@@ -74,6 +74,4 @@ instance : OrderTop E where
   top := 1
   le_top a := ⟨aᶜ, perp_compl a, add_compl_eq_one a⟩
 
-
-
 end EffectAlgebra
