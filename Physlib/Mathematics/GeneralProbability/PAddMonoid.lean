@@ -66,13 +66,27 @@ open PAddMonoid
 
 class PAddCommMonoid (M : Type*) extends PAddMonoid M where
   perp_comm : ∀ {a b : M}, a ⟂ b → b ⟂ a
-  add_comm : ∀ {a b : M}, a ⟂ b → b + a = a + b
+  add_comm : ∀ {a b : M}, a ⟂ b → a + b = b + a
 
 namespace PAddCommMonoid
 
-variable (M : Type*) [PAddCommMonoid M]
+variable {M : Type*} [PAddCommMonoid M]
+
+lemma perp_comm_iff {a b : M} : a ⟂ b ↔ b ⟂ a := by
+  constructor <;> exact perp_comm
+
+lemma add_comm' {a b : M} (h : b ⟂ a) : a + b = b + a := (add_comm h).symm
+
+lemma perp_of_perp_of_perp_add {a b c : M} (hbc : b ⟂ c) (habc : a ⟂ (b + c)) : a ⟂ b := by
+  rw [perp_comm_iff] at *
+  exact perp_of_perp_of_add_perp hbc (add_comm hbc ▸ habc)
+
+lemma add_perp_of_perp_perp_add {a b c : M} (hbc : b ⟂ c) (habc : a ⟂ (b + c)) : (a + b) ⟂ c := by
+  rw [add_comm (perp_of_perp_of_perp_add hbc habc)]
+  rw [perp_comm_iff] at *
+  exact perp_add_of_perp_of_add_perp hbc (add_comm hbc ▸ habc)
 
 lemma le_iff' {a b : M} : a ≤ b ↔ ∃ c : M, c ⟂ a ∧ c + a = b := by
-  constructor <;> (rintro ⟨c, c_perp, c_add⟩; exact ⟨c, perp_comm c_perp, c_add ▸ add_comm c_perp⟩)
+  constructor <;> (rintro ⟨c, c_perp, c_add⟩; exact ⟨c, perp_comm c_perp, c_add ▸ add_comm' c_perp⟩)
 
 end PAddCommMonoid
