@@ -25,6 +25,8 @@ public import Mathlib.Basic.Real.Basic
 
 -/
 
+@[expose] public section
+
 namespace GeneralProbability
 
 class GeneralizedEffectAlgebra (E : Type*) extends PAddCommMonoid E where
@@ -133,29 +135,11 @@ lemma le_iff_perp_compl (a b : E) : a ≤ b ↔ a ⟂ bᶜ := by
   convert (perp_iff_le_compl a bᶜ).symm using 1
   rw [compl_compl]
 
-lemma compl_le_compl {a b : E} (h : a ≤ b) : bᶜ ≤ aᶜ := by
-  obtain ⟨c, c_perp, c_add⟩ := h
-  rw [le_iff_comm]
-  refine ⟨c, ?_, ?_⟩
-  · exact perp_of_add_perp c_perp (c_add ▸ perp_compl b)
-  · apply eq_compl_of_add_left_eq_one
-    · exact (perp_add_of_add_perp c_perp (c_add ▸ perp_compl b))
-    · rw [← add_assoc c_perp (c_add ▸ perp_compl b), c_add, add_compl_eq_one]
-
 lemma compl_le_compl_iff {a b : E} : aᶜ ≤ bᶜ ↔ b ≤ a := by
-  refine ⟨fun h ↦ ?_, fun h ↦ compl_le_compl h⟩
-  rw [← compl_compl a, ← compl_compl b]
-  exact compl_le_compl h
+  simpa only [le_iff_perp_compl, compl_compl] using perp_comm_iff
+
+lemma compl_le_compl {a b : E} (h : a ≤ b) : bᶜ ≤ aᶜ := compl_le_compl_iff.mpr h
 
 end EffectAlgebra
-
-class ConvexEffectAlgebra (E : Type*) extends EffectAlgebra E, SMul ℝ E where
-
-section ConvexEffectAlgebra
-
-variable {E : Type*} [ConvexEffectAlgebra E]
-
-
-end ConvexEffectAlgebra
 
 end GeneralProbability
