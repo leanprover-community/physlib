@@ -138,7 +138,6 @@ lemma eulerLagrange_eq_zero_of_isCriticalPoint (ht : t₁ -ᵥ t₀ ≠ 0)
       fderiv ℝ (fun p : ℝ × ℝ ↦ h.toFun (p.1, p.2 +ᵥ t₀)) (0, τ) (1, 0) = ψ τ • w := by
     rw [← fderiv_curry_fst _ 0 τ (h.contDiff_comp_vadd.differentiable (by simp) _)]
     simpa [Function.curry, hh] using ((hasDerivAt_id (0 : ℝ)).smul_const (ψ τ • w)).deriv
-  -- the derivative at `s = 0` is unique, and zero by criticality
   have hu := (S.hasDerivAt_action_variation h ht.le).unique (hc.2 h)
   simp only [hq, hV] at hu
   exact hu
