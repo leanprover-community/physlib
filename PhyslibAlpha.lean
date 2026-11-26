@@ -474,6 +474,7 @@ public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.ContinuousMonoid
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.PontryaginDual
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Principal.Basic
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Pullback
+public import PhyslibAlpha.Mathematics.TauCeti.Topology.Instances.Matrix
 public import PhyslibAlpha.Mathematics.TensorProductComm
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.GeorgiGlashow.StandardModelHom
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.ChargeBalance
