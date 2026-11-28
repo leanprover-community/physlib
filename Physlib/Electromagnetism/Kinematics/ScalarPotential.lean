@@ -84,16 +84,16 @@ lemma ofStaticScalarPotential_scalarPotential {d} (c : SpeedOfLight)
   simp [ofStaticScalarPotential]
 
 @[simp]
-lemma ofVectorPotential_scalarPotential {d} (c : SpeedOfLight)
+lemma ofVectorPotential_scalarPotential {d} (c c' : SpeedOfLight)
     (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
-    (ofVectorPotential c A).scalarPotential = 0 := by
-  simp only [scalarPotential, SpeedOfLight.val_one, ofVectorPotential, Fin.isValue, mul_zero]
+    (ofVectorPotential c A).scalarPotential c' = 0 := by
+  simp only [scalarPotential, ofVectorPotential, Fin.isValue, mul_zero]
   rfl
 
 @[simp]
-lemma ofStaticVectorPotential_scalarPotential {d} (c : SpeedOfLight)
+lemma ofStaticVectorPotential_scalarPotential {d} (c c' : SpeedOfLight)
     (A : Space d → EuclideanSpace ℝ (Fin d)) :
-    (ofStaticVectorPotential c A).scalarPotential = 0 := by
+    (ofStaticVectorPotential c A).scalarPotential c' = 0 := by
   simp [ofStaticVectorPotential]
 
 @[simp]
