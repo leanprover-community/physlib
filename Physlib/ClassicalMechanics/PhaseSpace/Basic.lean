@@ -109,7 +109,6 @@ lemma contMDiff_zeroMomentum :
 
 variable (E)
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma momentum_inCoordinates (q₀ : E) (s : PhaseSpace 𝓘(ℝ, E) ⟨E⟩) :
     ContinuousLinearMap.inCoordinates E (TangentSpace 𝓘(ℝ, E)) ℝ (Trivial E ℝ)
       q₀ s.position q₀ s.position s.momentum =
