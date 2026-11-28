@@ -112,7 +112,8 @@ lemma isNormal_dirac (x : X) : (dirac _ x : State (measurable X)).IsNormal :=
 
 /-- Different configurations give different Dirac states. -/
 lemma dirac_injective [MeasurableSingletonClass X] :
-    Function.Injective (dirac _ : X → State (measurable X)) := fun x y h ↦ by
+    Function.Injective (dirac _ : X → State (measurable X)) := by
+  intro x y h
   have := DFunLike.congr_fun h (indicator ⟨{y}, .singleton y⟩ : Observables (measurable X))
   rw [dirac_apply, dirac_apply, coe_indicator, Set.indicator_of_mem (Set.mem_singleton y)] at this
   by_contra hxy

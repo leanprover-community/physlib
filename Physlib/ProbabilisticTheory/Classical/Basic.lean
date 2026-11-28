@@ -92,34 +92,25 @@ lemma ofReal_apply (f : Observables (classical S)) (x : X) :
     (f x : ℂ) = ((toSelfAdjoint f).1 : lp (fun _ : X ↦ ℂ) ∞) x :=
   Complex.conj_eq_iff_re.mp (congrFun (congrArg (⇑) (congrArg Subtype.val (toSelfAdjoint f).2)) x)
 
-@[simp] lemma zero_apply (x : X) : (0 : Observables (classical S)) x = 0 := rfl
+instance : IsZeroApply (Observables (classical S)) where
 
-@[simp] lemma one_apply (x : X) : (1 : Observables (classical S)) x = 1 := rfl
+instance : IsOneApply (Observables (classical S)) where
 
-@[simp] lemma add_apply (f g : Observables (classical S)) (x : X) : (f + g) x = f x + g x := rfl
+instance : IsAddApply (Observables (classical S)) where
 
-@[simp] lemma sub_apply (f g : Observables (classical S)) (x : X) : (f - g) x = f x - g x := rfl
+instance : IsSubApply (Observables (classical S)) where
 
-/-- The sum of observables adds their values. -/
-@[simp] lemma sum_apply {ι : Type*} (s : Finset ι) (f : ι → Observables (classical S))
-    (x : X) : (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => simp [Finset.sum_insert hi, ih]
+instance : IsNegApply (Observables (classical S)) where
 
-@[simp] lemma smul_apply (c : ℝ) (f : Observables (classical S)) (x : X) :
-    (c • f) x = c * f x :=
-  Complex.re_ofReal_mul _ _
+instance : IsSMulApply ℝ (Observables (classical S)) where
+  smul_apply _ _ _ := Complex.re_ofReal_mul _ _
 
-/-- The product of two observables multiplies their values. -/
-@[simp] lemma mul_apply (f g : Observables (classical S)) (x : X) : (f * g) x = f x * g x :=
-  Complex.ofReal_injective <| by
+instance : IsMulApply (Observables (classical S)) where
+  mul_apply f g x := Complex.ofReal_injective <| by
     rw [Complex.ofReal_mul, ofReal_apply, ofReal_apply, ofReal_apply]; rfl
 
-@[simp] lemma pow_apply (f : Observables (classical S)) (n : ℕ) (x : X) :
-    (f ^ n) x = f x ^ n := by
-  induction n <;> simp [pow_succ, *]
+instance : IsPowApply ℕ (Observables (classical S)) where
+  pow_apply f n x := by induction n <;> simp [pow_succ, *]
 
 /-- Observables are ordered by their values. -/
 lemma le_def {f g : Observables (classical S)} : f ≤ g ↔ ∀ x, f x ≤ g x :=

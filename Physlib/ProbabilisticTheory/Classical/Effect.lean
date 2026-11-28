@@ -75,10 +75,11 @@ lemma hasSum_indicator {ι : Type*} [Countable ι] {s : ι → Event X}
 union. -/
 lemma isLUB_sum_indicator {s : ℕ → Event X} (hd : Pairwise (Disjoint on fun n ↦ (s n : Set X))) :
     IsLUB (range fun N ↦ ∑ n ∈ Finset.range N, (indicator (s n) : Observables (measurable X)))
-      (indicator (Event.iUnion s) : Observables (measurable X)) :=
-  isLUB_range_of_apply fun x ↦ by
-    simpa only [sum_apply, Function.comp_def] using isLUB_of_tendsto_atTop
-      ((Finset.sum_mono_set_of_nonneg fun n ↦ (mem_effect_iff.mp (indicator (s n)).2 x).1).comp
-        Finset.range_mono) (hasSum_indicator hd x).tendsto_sum_nat
+      (indicator (Event.iUnion s) : Observables (measurable X)) := by
+  apply isLUB_range_of_apply
+  intro x
+  simpa only [sum_apply, Function.comp_def] using isLUB_of_tendsto_atTop
+    ((Finset.sum_mono_set_of_nonneg fun n ↦ (mem_effect_iff.mp (indicator (s n)).2 x).1).comp
+      Finset.range_mono) (hasSum_indicator hd x).tendsto_sum_nat
 
 end ProbabilisticTheory.Classical
