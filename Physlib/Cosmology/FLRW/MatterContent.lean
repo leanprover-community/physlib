@@ -50,7 +50,8 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
 - `CosmicFluid.EquationOfState`: the condition `p = w ρ c²` on the pressure of a cosmic fluid,
   with an equation-of-state parameter `w` that may depend on time;
   `deriv_of_continuityEquation_eos`: under its continuity equation,
-  `∂ₜ ρ = -3 (1 + w) H ρ`.
+  `∂ₜ ρ = -3 (1 + w) H ρ`; `density_eq_of_continuityEquation_eos`: on an open interval of time,
+  if `f` is an antiderivative of `(1 + w) H`, then `ρ t = ρ t₀ exp(-3 (f t - f t₀))`.
 - `density_scaling`: under the barotropic
   continuity equation at all times, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`;
   `continuityEquation_of_scaling`: the converse; `density_scaling_dust`,
@@ -256,36 +257,57 @@ lemma deriv_of_continuityEquation_barotropic {a : Time → ℝ} {F : CosmicFluid
 
 -/
 
+/-- The general solution of the continuity equation with `p = w ρ c²`, on an open interval `S`
+  of time: if `f` is an antiderivative of `(1 + w) H` on `S`, then
+  `ρ t = ρ t₀ exp(-3 (f t - f t₀))` for `t` and `t₀` in `S`. Each e-fold of expansion dilutes
+  the density by the factor `exp(-3 (1 + w))`, with `w` its value at that time. -/
+lemma density_eq_of_continuityEquation_eos {a w f : Time → ℝ} {F : CosmicFluid}
+    {c : SpeedOfLight} {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S)
+    (hdρ : DifferentiableOn ℝ F.ρ S) (hdf : DifferentiableOn ℝ f S)
+    (hf : ∀ s ∈ S, ∂ₜ f s = (1 + w s) * hubbleConstant a s) (hp : F.EquationOfState w c)
+    (hC : ∀ s ∈ S, ContinuityEquation a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ S)
+    (ht₀ : t₀ ∈ S) : F.ρ t = F.ρ t₀ * Real.exp (-3 * (f t - f t₀)) := by
+  have hg : DifferentiableOn ℝ (fun s => F.ρ s * Real.exp (3 * f s)) S :=
+    hdρ.mul (hdf.const_mul 3).exp
+  have hzero : S.EqOn (fderiv ℝ (fun s => F.ρ s * Real.exp (3 * f s))) 0 := by
+    intro s hs
+    have hR := hasDerivAt_mk_of_differentiableAt (hdρ.differentiableAt (hS.mem_nhds hs))
+    have hE := ((hasDerivAt_mk_of_differentiableAt
+      (hdf.differentiableAt (hS.mem_nhds hs))).const_mul 3).exp
+    have hd : ∂ₜ (fun s => F.ρ s * Real.exp (3 * f s)) s = 0 := by
+      refine deriv_eq_of_hasDerivAt ((hR.mul hE).congr_deriv ?_)
+      rw [deriv_of_continuityEquation_eos hp (hC s hs), hf s hs]
+      ring
+    ext1 v
+    rw [eq_one_smul v, map_smul, ← Time.deriv_eq, hd, smul_zero]
+    rfl
+  have h := hS.is_const_of_fderiv_eq_zero hS' hg hzero ht ht₀
+  beta_reduce at h
+  rw [show -3 * (f t - f t₀) = 3 * f t₀ - 3 * f t by ring, Real.exp_sub]
+  have he := (Real.exp_pos (3 * f t)).ne'
+  field_simp
+  linear_combination h
+
 /-- The density scaling law: under the barotropic continuity equation at all times, with `a`
-  and `ρ` differentiable and `a > 0`, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`. The proof shows that
-  `ρ a^(3(1+w))` has zero derivative along the time chart. -/
+  and `ρ` differentiable and `a > 0`, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`. This is the general
+  solution `density_eq_of_continuityEquation_eos` with the antiderivative `(1 + w) log a` of
+  `(1 + w) H`. -/
 lemma density_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ} {c : SpeedOfLight}
     (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
     (hp : F.EquationOfState (fun _ => w) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
     (t t₀ : Time) :
     F.ρ t = F.ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w))) := by
-  have hderiv : ∀ τ : ℝ, HasDerivAt (fun σ : ℝ => F.ρ ⟨σ⟩ * a ⟨σ⟩ ^ (3 * (1 + w))) 0 τ := by
-    intro τ
-    have hA := hasDerivAt_mk_of_differentiableAt (hd1 ⟨τ⟩)
-    have hR := hasDerivAt_mk_of_differentiableAt (hdρ ⟨τ⟩)
-    have hP := hA.rpow_const (p := 3 * (1 + w)) (Or.inl (hapos ⟨τ⟩).ne')
-    refine (hR.mul hP).congr_deriv ?_
-    rw [deriv_of_continuityEquation_barotropic hp (hC ⟨τ⟩), Real.rpow_sub_one (hapos ⟨τ⟩).ne']
-    unfold hubbleConstant
-    field_simp
-    ring
-  have hconst := is_const_of_deriv_eq_zero (fun τ => (hderiv τ).differentiableAt)
-    (fun τ => (hderiv τ).deriv)
-  obtain ⟨τ⟩ := t
-  obtain ⟨τ₀⟩ := t₀
-  have h := hconst τ τ₀
-  beta_reduce at h
-  have h1 := Real.rpow_pos_of_pos (hapos ⟨τ⟩) (3 * (1 + w))
-  have h0 := Real.rpow_pos_of_pos (hapos ⟨τ₀⟩) (3 * (1 + w))
-  rw [Real.rpow_neg (div_pos (hapos ⟨τ⟩) (hapos ⟨τ₀⟩)).le,
-    Real.div_rpow (hapos ⟨τ⟩).le (hapos ⟨τ₀⟩).le]
-  field_simp
-  linear_combination h
+  have hla : Differentiable ℝ (fun s => Real.log (a s)) := fun s => (hd1 s).log (hapos s).ne'
+  rw [density_eq_of_continuityEquation_eos (f := fun s => Real.log (a s) * (1 + w)) isOpen_univ
+    isPreconnected_univ hdρ.differentiableOn (hla.mul_const _).differentiableOn
+    (fun s _ => by
+      rw [Time.deriv_mul_const _ _ (hla s), deriv_log_eq_hubbleConstant (hd1 s) (hapos s).ne']
+      ring)
+    hp (fun s _ => hC s) trivial trivial,
+    Real.rpow_def_of_pos (div_pos (hapos t) (hapos t₀)),
+    Real.log_div (hapos t).ne' (hapos t₀).ne']
+  congr 2
+  ring
 
 /-- Conversely, `ρ = ρ₀ (a / a₀)^(-3(1+w))` satisfies the barotropic continuity equation at
   all times, for `a` differentiable and positive. -/
