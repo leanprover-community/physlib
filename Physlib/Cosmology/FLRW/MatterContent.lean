@@ -29,9 +29,10 @@ the lemma `FLRW.FriedmannSolution.continuityEquation`. For a barotropic equation
 `p = w ρ c²` with constant `w`, the continuity equation gives the density scaling law
 `ρ ∝ a^(-3(1+w))`, specialised to dust, radiation and vacuum energy;
 `CosmicFluid.EquationOfState` lets the equation-of-state parameter `w` depend on time, as in
-models of dynamical dark energy, with constant `w` as its barotropic case; and the cosmological
-constant is equivalent to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid
-stress-energy tensor is still a TODO item.
+models of dynamical dark energy, with constant `w` as its barotropic case, and the
+Chevallier-Polarski-Linder parametrization `w = w₀ + wₐ (1 - a / a₀)` gives a closed-form density;
+and the cosmological constant is equivalent to a `w = -1` fluid of density
+`ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid stress-energy tensor is still a TODO item.
 
 Time derivatives of curves `Time → ℝ` are computed through the bridge
 `Time.hasDerivAt_mk_of_differentiableAt` to Mathlib's `HasDerivAt` on `ℝ`.
@@ -56,6 +57,9 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
   continuity equation at all times, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`;
   `continuityEquation_of_scaling`: the converse; `density_scaling_dust`,
   `density_scaling_radiation`, `density_scaling_vacuum`: `ρ ∝ a⁻³`, `ρ ∝ a⁻⁴`, `ρ` constant.
+- `cplEoS`: the Chevallier-Polarski-Linder equation of state `w = w₀ + wₐ (1 - a / a₀)`;
+  `density_eq_cpl`: its density `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w₀+wₐ)) exp(3 wₐ (a t - a t₀) / a₀)`;
+  `equationOfState_cplEoS_zero_iff`: with `wₐ = 0` it is the barotropic case.
 - `firstOrderFriedmann_iff_lambdaFluid`, `secondOrderFriedmann_iff_lambdaFluid`: the Friedmann
   equations with `Λ` are the Friedmann equations without `Λ` for the fluid `ρ + ρ_Λ`, `p + p_Λ`,
   where `ρ_Λ = Λ c² / (8 π G)` and `p_Λ = - ρ_Λ c²` (`cosmologicalConstantDensity` and
@@ -74,11 +78,16 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
   - B.1. The equation of state
   - B.2. The density scaling law
   - B.3. Dust, radiation and vacuum energy
+  - B.4. The Chevallier-Polarski-Linder equation of state
 - C. The cosmological constant as a fluid
 - D. Remaining TODO items
 
 ## iv. References
 
+* M. Chevallier and D. Polarski, Accelerating Universes with Scaling Dark Matter, Int. J. Mod.
+  Phys. D 10 (2001) 213, https://arxiv.org/abs/gr-qc/0009008 [ref: chevallier_polarski_2001]
+* E. V. Linder, Exploring the Expansion History of the Universe, Phys. Rev. Lett. 90 (2003)
+  091301, https://arxiv.org/abs/astro-ph/0208512 [ref: linder_2003]
 * D. Tong, Cosmology, Cambridge Part II lecture notes (2019), Section 1.2.1 (perfect fluids: the
   energy density and the pressure are two quantities, related by the equation of state
   `P = P(ρ)`, with `P = w ρ` as in (1.35)),
@@ -368,6 +377,76 @@ lemma density_scaling_vacuum {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLi
     F.ρ t = F.ρ t₀ := by
   rw [density_scaling hd1 hdρ hapos hp hC t t₀,
     show -(3 * (1 + (-1 : ℝ))) = 0 by norm_num, Real.rpow_zero, mul_one]
+
+/-!
+
+### B.4. The Chevallier-Polarski-Linder equation of state
+
+The Chevallier-Polarski-Linder (CPL) parametrization is a two-parameter model of dynamical dark
+energy, in which the equation-of-state parameter is linear in the scale factor,
+`w = w₀ + wₐ (1 - a / a₀)`. Here `a₀` is a reference value of the scale factor, usually its value
+today, so that `w = w₀` today and `w → w₀ + wₐ` at early times. With `wₐ = 0` it is a constant
+equation of state, `w₀ = -1` being vacuum energy.
+
+-/
+
+/-- The Chevallier-Polarski-Linder (CPL) equation-of-state parameter `w = w₀ + wₐ (1 - a / a₀)`,
+  linear in the scale factor `a`, with `a₀` a reference value of the scale factor. -/
+noncomputable def cplEoS (w₀ wₐ a₀ : ℝ) (a : Time → ℝ) : Time → ℝ :=
+  fun t => w₀ + wₐ * (1 - a t / a₀)
+
+/-- At the reference time, when `a` equals the reference value `a₀ = a(t₀)`, the CPL
+  equation-of-state parameter is `w₀`. -/
+lemma cplEoS_self {w₀ wₐ : ℝ} {a : Time → ℝ} {t₀ : Time} (ha : a t₀ ≠ 0) :
+    cplEoS w₀ wₐ (a t₀) a t₀ = w₀ := by
+  simp [cplEoS, div_self ha]
+
+/-- With `wₐ = 0`, the CPL equation of state is the constant equation of state `w₀`. -/
+lemma equationOfState_cplEoS_zero_iff {F : CosmicFluid} {w₀ a₀ : ℝ} {a : Time → ℝ}
+    {c : SpeedOfLight} :
+    F.EquationOfState (cplEoS w₀ 0 a₀ a) c ↔ F.EquationOfState (fun _ => w₀) c := by
+  simp [CosmicFluid.EquationOfState, cplEoS]
+
+/-- The function `(1 + w₀ + wₐ) log a - wₐ a / a₀`, an antiderivative of `(1 + w) H` for the CPL
+  equation of state (`deriv_cplAntiderivative`). -/
+noncomputable def cplAntiderivative (w₀ wₐ a₀ : ℝ) (a : Time → ℝ) : Time → ℝ :=
+  fun s => (1 + w₀ + wₐ) * Real.log (a s) - wₐ * a s / a₀
+
+/-- The time derivative of `cplAntiderivative` is `(1 + w) H`, with `w` the CPL
+  equation-of-state parameter. -/
+lemma deriv_cplAntiderivative {a : Time → ℝ} {w₀ wₐ a₀ : ℝ} {t : Time}
+    (ha : DifferentiableAt ℝ a t) (haz : a t ≠ 0) :
+    ∂ₜ (cplAntiderivative w₀ wₐ a₀ a) t = (1 + cplEoS w₀ wₐ a₀ a t) * hubbleConstant a t := by
+  have hA := hasDerivAt_mk_of_differentiableAt ha
+  have hF := ((HasDerivAt.log hA haz).const_mul (1 + w₀ + wₐ)).sub
+    ((hA.const_mul wₐ).div_const a₀)
+  rw [deriv_eq_of_hasDerivAt hF, cplEoS, hubbleConstant]
+  field_simp
+  ring
+
+/-- The density of a CPL fluid on an open interval `S` of time on which `a > 0`: under its
+  continuity equation, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w₀+wₐ)) exp(3 wₐ (a t - a t₀) / a₀)`. The
+  density dilutes as a power law with the early-time parameter `w₀ + wₐ`, corrected by the
+  exponential factor as `w` evolves towards `w₀`. -/
+lemma density_eq_cpl {a : Time → ℝ} {F : CosmicFluid} {w₀ wₐ a₀ : ℝ} {c : SpeedOfLight}
+    {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S) (ha_diff : DifferentiableOn ℝ a S)
+    (hdρ : DifferentiableOn ℝ F.ρ S) (hapos : ∀ s ∈ S, 0 < a s)
+    (hp : F.EquationOfState (cplEoS w₀ wₐ a₀ a) c)
+    (hC : ∀ s ∈ S, ContinuityEquation a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ S) (ht₀ : t₀ ∈ S) :
+    F.ρ t = F.ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w₀ + wₐ))) *
+      Real.exp (3 * wₐ * (a t - a t₀) / a₀) := by
+  have hdf : DifferentiableOn ℝ (cplAntiderivative w₀ wₐ a₀ a) S := fun s hs => by
+    have h := ha_diff.differentiableAt (hS.mem_nhds hs)
+    have := h.log (hapos s hs).ne'
+    exact DifferentiableAt.differentiableWithinAt (by unfold cplAntiderivative; fun_prop)
+  rw [density_eq_of_continuityEquation_eos hS hS' hdρ hdf
+    (fun s hs => deriv_cplAntiderivative (ha_diff.differentiableAt (hS.mem_nhds hs))
+      (hapos s hs).ne') hp hC ht ht₀,
+    Real.rpow_def_of_pos (div_pos (hapos t ht) (hapos t₀ ht₀)),
+    Real.log_div (hapos t ht).ne' (hapos t₀ ht₀).ne', mul_assoc, ← Real.exp_add]
+  congr 2
+  unfold cplAntiderivative
+  ring
 
 /-!
 
