@@ -117,7 +117,7 @@ private lemma momentum_inCoordinates (q₀ : E) (s : PhaseSpace 𝓘(ℝ, E) ⟨
   change ((Trivial.trivialization E ℝ).continuousLinearMapAt ℝ s.position).comp
     (s.momentum.comp (1 : E →L[ℝ] E)) = _
   simp only [Trivial.continuousLinearMapAt_trivialization, ContinuousLinearMap.id_comp,
-    ContinuousLinearMap.one_def, ContinuousLinearMap.comp_id]
+    ContinuousLinearMap.one_def]
   rfl
 
 /-- Global covector-position coordinates on the phase space of a real normed space. -/
