@@ -159,6 +159,7 @@ public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Cohomology
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMass
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMassCocycle
+public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.FieldEnergy
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.FieldEnergyByParts
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.GaussianDensity.Basic
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.GaussianDensity.InteractionEnergy
