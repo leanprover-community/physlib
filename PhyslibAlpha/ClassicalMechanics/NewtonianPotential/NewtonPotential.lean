@@ -24,6 +24,8 @@ potential `‖x - y‖⁻¹`, which is `-4π` times the Dirac delta at `y`.
 ## ii. Key results
 
 - `newtonPotential` : the Newtonian potential of a Schwartz mass density, linear in the density.
+- `integrable_abs_mul_inv_norm_sub` : `|f(y)| / ‖x - y‖` is integrable for a bounded integrable
+  `f`.
 - `exists_integral_abs_mul_inv_norm_sub_le` : `∫ |ρ(y)| / ‖x - y‖ dy` is bounded uniformly in `x`.
 - `exists_abs_newtonPotential_le` : the Newtonian potential is bounded.
 - `isDistBounded_newtonPotential` : hence it defines a tempered distribution.
@@ -56,48 +58,61 @@ open scoped SchwartzMap LineDeriv Laplacian
 
 -/
 
+/-- For `|f| ≤ S`, near `x` the function `|f(y)| / ‖x - y‖` is at most `S / ‖x - y‖`, away from
+`x` it is at most `|f(y)|`. -/
+lemma abs_mul_inv_norm_sub_le {f : Space 3 → ℝ} {S : ℝ} (hS : ∀ y, |f y| ≤ S) (x y : Space 3) :
+    |f y| * ‖x - y‖⁻¹ ≤ S * 8 * (‖y - x‖⁻¹ * ((1 + ‖y - x‖) ^ 3)⁻¹) + |f y| := by
+  rw [norm_sub_rev x y]
+  set r := ‖y - x‖
+  have hr : 0 ≤ r := norm_nonneg _
+  have hS0 : 0 ≤ S := le_trans (abs_nonneg _) (hS y)
+  rcases le_or_gt r 1 with h | h
+  · have h8 : 1 ≤ 8 * ((1 + r) ^ 3)⁻¹ := by
+      rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+      nlinarith [pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ 1 + r)
+        (by linarith : 1 + r ≤ 2) 3]
+    have : |f y| * r⁻¹ ≤ S * r⁻¹ * (8 * ((1 + r) ^ 3)⁻¹) :=
+      calc |f y| * r⁻¹ ≤ S * r⁻¹ := by gcongr; exact hS y
+        _ ≤ S * r⁻¹ * (8 * ((1 + r) ^ 3)⁻¹) := le_mul_of_one_le_right (by positivity) h8
+    nlinarith [abs_nonneg (f y)]
+  · have : |f y| * r⁻¹ ≤ |f y| :=
+      mul_le_of_le_one_right (abs_nonneg _) (inv_le_one_of_one_le₀ h.le)
+    have : 0 ≤ S * 8 * (r⁻¹ * ((1 + r) ^ 3)⁻¹) := by positivity
+    linarith
+
 open PhyslibAlpha.Hydrogen in
+/-- For a bounded integrable `f` on `Space 3`, the integrand `|f(y)| / ‖x - y‖` is integrable. -/
+lemma integrable_abs_mul_inv_norm_sub {f : Space 3 → ℝ} (hf : Integrable f) {S : ℝ}
+    (hS : ∀ y, |f y| ≤ S) (x : Space 3) :
+    Integrable (fun y => |f y| * ‖x - y‖⁻¹) := by
+  have hk : Integrable (fun y : Space 3 => ‖y - x‖⁻¹ * ((1 + ‖y - x‖) ^ 3)⁻¹) :=
+    (integrable_inv_norm_mul_one_add_norm_pow (d := 3) (by norm_num) (M := 3)
+      le_rfl).comp_sub_right x
+  refine ((hk.const_mul (S * 8)).add hf.abs).mono'
+    (hf.abs.aestronglyMeasurable.mul (by fun_prop)) (Filter.Eventually.of_forall fun y => ?_)
+  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  exact abs_mul_inv_norm_sub_le hS x y
+
 /-- For a Schwartz map `ρ` on `Space 3`, the integral `∫ |ρ(y)| / ‖x - y‖ dy` is bounded
-uniformly in `x`. Near `x` the integrand is at most `sup |ρ| / ‖x - y‖`, away from `x` it is at
-most `|ρ(y)|`. -/
+uniformly in `x`. -/
 lemma exists_integral_abs_mul_inv_norm_sub_le (ρ : 𝓢(Space 3, ℝ)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : Space 3, ∫ y, |ρ y| * ‖x - y‖⁻¹ ≤ C := by
   set S := SchwartzMap.seminorm ℝ 0 0 ρ
-  have hS' : ∀ y, |ρ y| ≤ S := fun y => by
-    simpa using SchwartzMap.norm_le_seminorm ℝ ρ y
+  have hS : ∀ y, |ρ y| ≤ S := fun y => by simpa using SchwartzMap.norm_le_seminorm ℝ ρ y
   have hk : Integrable (fun z : Space 3 => ‖z‖⁻¹ * ((1 + ‖z‖) ^ 3)⁻¹) :=
-    integrable_inv_norm_mul_one_add_norm_pow (d := 3) (by norm_num) (M := 3) le_rfl
-  have hρ : Integrable (fun y : Space 3 => |ρ y|) := ρ.integrable.norm
-  have hS0 : 0 ≤ S := le_trans (abs_nonneg _) (hS' 0)
+    PhyslibAlpha.Hydrogen.integrable_inv_norm_mul_one_add_norm_pow (d := 3) (by norm_num)
+      (M := 3) le_rfl
+  have hS0 : 0 ≤ S := le_trans (abs_nonneg _) (hS 0)
   refine ⟨S * 8 * (∫ z : Space 3, ‖z‖⁻¹ * ((1 + ‖z‖) ^ 3)⁻¹) + ∫ y : Space 3, |ρ y|, ?_,
     fun x => ?_⟩
   · positivity
-  have hkx : Integrable (fun y : Space 3 => ‖y - x‖⁻¹ * ((1 + ‖y - x‖) ^ 3)⁻¹) :=
-    hk.comp_sub_right x
-  have hint : Integrable (fun y : Space 3 => |ρ y| * ‖x - y‖⁻¹) := by
-    simpa [norm_sub_rev] using ((IsDistBounded.inv_shift (d := 3) x).integrable_space_mul ρ).norm
+  have hkx := hk.comp_sub_right x
   calc ∫ y, |ρ y| * ‖x - y‖⁻¹
-      ≤ ∫ y, (S * 8 * (‖y - x‖⁻¹ * ((1 + ‖y - x‖) ^ 3)⁻¹) + |ρ y|) := by
-        refine integral_mono hint ((hkx.const_mul _).add hρ) fun y => ?_
-        simp only
-        rw [norm_sub_rev x y]
-        set r := ‖y - x‖
-        have hr : 0 ≤ r := norm_nonneg _
-        rcases le_or_gt r 1 with h | h
-        · have h8 : 1 ≤ 8 * ((1 + r) ^ 3)⁻¹ := by
-            rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-            nlinarith [pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ 1 + r)
-              (by linarith : 1 + r ≤ 2) 3]
-          have : |ρ y| * r⁻¹ ≤ S * r⁻¹ * (8 * ((1 + r) ^ 3)⁻¹) := by
-            calc |ρ y| * r⁻¹ ≤ S * r⁻¹ := by gcongr; exact hS' y
-              _ ≤ S * r⁻¹ * (8 * ((1 + r) ^ 3)⁻¹) := le_mul_of_one_le_right (by positivity) h8
-          nlinarith [abs_nonneg (ρ y)]
-        · have : |ρ y| * r⁻¹ ≤ |ρ y| :=
-            mul_le_of_le_one_right (abs_nonneg _) (inv_le_one_of_one_le₀ h.le)
-          have : 0 ≤ S * 8 * (r⁻¹ * ((1 + r) ^ 3)⁻¹) := by positivity
-          linarith
+      ≤ ∫ y, (S * 8 * (‖y - x‖⁻¹ * ((1 + ‖y - x‖) ^ 3)⁻¹) + |ρ y|) :=
+        integral_mono (integrable_abs_mul_inv_norm_sub ρ.integrable hS x)
+          ((hkx.const_mul _).add ρ.integrable.abs) (abs_mul_inv_norm_sub_le hS x)
     _ = S * 8 * (∫ z : Space 3, ‖z‖⁻¹ * ((1 + ‖z‖) ^ 3)⁻¹) + ∫ y : Space 3, |ρ y| := by
-        rw [integral_add (hkx.const_mul _) hρ, integral_const_mul]
+        rw [integral_add (hkx.const_mul _) ρ.integrable.abs, integral_const_mul]
         congr 2
         exact integral_sub_right_eq_self (fun z : Space 3 => ‖z‖⁻¹ * ((1 + ‖z‖) ^ 3)⁻¹) x
 
