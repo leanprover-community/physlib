@@ -28,7 +28,9 @@ the continuity equation is derived from them; accordingly, the proposition
 the lemma `FLRW.FriedmannSolution.continuityEquation`. For a barotropic equation of state
 `p = w ρ c²` with
 constant `w`, the continuity equation gives the density scaling law `ρ ∝ a^(-3(1+w))`,
-specialised to dust, radiation and vacuum energy; and the cosmological constant is equivalent
+specialised to dust, radiation and vacuum energy; `eosPressure` lets the equation-of-state
+parameter `w` depend on time, as in models of dynamical dark energy, with `barotropicPressure` as
+its constant case; and the cosmological constant is equivalent
 to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid stress-energy
 tensor is still a TODO item.
 
@@ -46,10 +48,13 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
   from the first-order equation and the continuity equation when `∂ₜ a ≠ 0`.
 - `FLRW.FriedmannSolution.continuityEquation`: the continuity equation holds on the interval of
   an FLRW model whose cosmic fluid solves the Friedmann equations.
-- `barotropicPressure`: `p = w ρ c²`; `density_scaling`: under the barotropic continuity
-  equation at all times, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`; `continuityEquation_of_scaling`:
-  the converse; `density_scaling_dust`, `density_scaling_radiation`,
-  `density_scaling_vacuum`: `ρ ∝ a⁻³`, `ρ ∝ a⁻⁴`, `ρ` constant.
+- `eosPressure`: `p = w ρ c²` with an equation-of-state parameter `w` that may depend on time;
+  `deriv_of_continuityEquation_eos`: under its continuity equation,
+  `∂ₜ ρ = -3 (1 + w) H ρ`.
+- `barotropicPressure`: `p = w ρ c²` with constant `w`; `density_scaling`: under the barotropic
+  continuity equation at all times, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`;
+  `continuityEquation_of_scaling`: the converse; `density_scaling_dust`,
+  `density_scaling_radiation`, `density_scaling_vacuum`: `ρ ∝ a⁻³`, `ρ ∝ a⁻⁴`, `ρ` constant.
 - `firstOrderFriedmann_iff_lambdaFluid`, `secondOrderFriedmann_iff_lambdaFluid`: the Friedmann
   equations with `Λ` are the Friedmann equations without `Λ` for the fluid `ρ + ρ_Λ`, `p + p_Λ`,
   where `ρ_Λ = Λ c² / (8 π G)` and `p_Λ = - ρ_Λ c²` (`cosmologicalConstantDensity` and
@@ -211,16 +216,34 @@ lemma _root_.Cosmology.FLRW.FriedmannSolution.continuityEquation {U : FLRW} {F :
 noncomputable def barotropicPressure (w : ℝ) (ρ : Time → ℝ) (c : SpeedOfLight) : Time → ℝ :=
   fun t => w * ρ t * (c : ℝ) ^ 2
 
-/-- Under the barotropic continuity equation, `∂ₜ ρ = -3 (1 + w) H ρ`. -/
-lemma deriv_of_continuityEquation_barotropic {a ρ : Time → ℝ} {w : ℝ} {c : SpeedOfLight}
-    {t : Time} (hC : ContinuityEquation a ρ (barotropicPressure w ρ c) c t) :
-    ∂ₜ ρ t = -3 * (1 + w) * hubbleConstant a t * ρ t := by
+/-- The pressure `p = w ρ c²` of a fluid whose equation-of-state parameter `w` may depend on time.
+  Dark-energy models such as the Chevallier-Polarski-Linder parametrization let `w` evolve with
+  the scale factor, so that the pressure is no longer a fixed multiple of the density: such a
+  fluid is not barotropic, and `barotropicPressure` is the special case of a constant `w`. -/
+noncomputable def eosPressure (w ρ : Time → ℝ) (c : SpeedOfLight) : Time → ℝ :=
+  fun t => w t * ρ t * (c : ℝ) ^ 2
+
+/-- The barotropic pressure is the pressure of a constant equation-of-state parameter. -/
+lemma barotropicPressure_eq_eosPressure (w : ℝ) (ρ : Time → ℝ) (c : SpeedOfLight) :
+    barotropicPressure w ρ c = eosPressure (fun _ => w) ρ c := rfl
+
+/-- Under the continuity equation with `p = w ρ c²`, `∂ₜ ρ = -3 (1 + w) H ρ`, with `w`
+  evaluated at the same time. -/
+lemma deriv_of_continuityEquation_eos {a ρ w : Time → ℝ} {c : SpeedOfLight} {t : Time}
+    (hC : ContinuityEquation a ρ (eosPressure w ρ c) c t) :
+    ∂ₜ ρ t = -3 * (1 + w t) * hubbleConstant a t * ρ t := by
   have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
-  unfold ContinuityEquation barotropicPressure at hC
-  have h : w * ρ t * (c : ℝ) ^ 2 / (c : ℝ) ^ 2 = w * ρ t := by
+  unfold ContinuityEquation eosPressure at hC
+  have h : w t * ρ t * (c : ℝ) ^ 2 / (c : ℝ) ^ 2 = w t * ρ t := by
     field_simp
   rw [h] at hC
   linear_combination hC
+
+/-- Under the barotropic continuity equation, `∂ₜ ρ = -3 (1 + w) H ρ`. -/
+lemma deriv_of_continuityEquation_barotropic {a ρ : Time → ℝ} {w : ℝ} {c : SpeedOfLight}
+    {t : Time} (hC : ContinuityEquation a ρ (barotropicPressure w ρ c) c t) :
+    ∂ₜ ρ t = -3 * (1 + w) * hubbleConstant a t * ρ t :=
+  deriv_of_continuityEquation_eos (w := fun _ => w) hC
 
 /-!
 
