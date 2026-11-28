@@ -6,6 +6,7 @@ Authors: Elijah Cavan
 module
 
 public import Physlib.Cosmology.FLRW.Solutions
+public import Physlib.Cosmology.FLRW.MatterContent
 /-!
 
 # Linear growth of matter perturbations
@@ -31,6 +32,9 @@ exponentially, and at late times only the growing mode survives.
   `δ ∝ t^n` solves the growth equation if and only if `n = 2/3` or `n = -1`.
 - `growthEquation_einsteinDeSitter_growingMode`: the growing mode `δ ∝ a`.
 - `growthEquation_einsteinDeSitter_decayingMode`: the decaying mode `δ ∝ t⁻¹`.
+- `deriv_hubbleConstant_of_friedmannSolution`: `Ḣ = -4 π G (ρ + p / c²) + k c² / a²`.
+- `growthEquation_hubbleConstant`: with dust and a cosmological constant, the Hubble parameter
+  `H` solves the growth equation; in the matter era it is the decaying mode.
 - `MeszarosEquation`, `meszarosEquation_growingMode`: in a universe of matter and radiation, the
   matter density contrast as a function of `y = a / a_eq` has the growing mode `δ ∝ 1 + 3y/2`.
 
@@ -39,6 +43,7 @@ exponentially, and at late times only the growing mode survives.
 - A. The linear growth equation
 - B. Growth in the Einstein-de Sitter universe
 - C. Growth through matter-radiation equality: the Mészáros equation
+- D. The decaying mode with dust and a cosmological constant
 
 ## iv. References
 
@@ -146,6 +151,77 @@ lemma meszarosEquation_growingMode {y : ℝ} (hy : 0 < y) :
   unfold MeszarosEquation
   rw [hd, _root_.deriv_const]
   beta_reduce
+  field_simp
+  ring
+
+/-!
+
+## D. The decaying mode with dust and a cosmological constant
+
+For any solution of the Friedmann equations, `Ḣ = -4 π G (ρ + p / c²) + k c² / a²`. For an
+FLRW universe filled with dust and a cosmological constant, of any spatial curvature,
+differentiating once more and using the continuity equation `ρ̇ = -3 H ρ` of dust shows that the
+Hubble parameter `H` itself solves the linear growth equation. In an expanding universe with
+`k ≤ 0`, `H` decreases, and during matter domination it is the decaying mode `H ∝ t⁻¹` of the
+Einstein-de Sitter universe. A second solution follows by reduction of order (section E).
+
+-/
+
+/-- For an FLRW model that solves the Friedmann equations,
+  `Ḣ = -4 π G (ρ + p / c²) + k c² / a²` on the interval of the model, with `k` the curvature
+  parameter. -/
+lemma deriv_hubbleConstant_of_friedmannSolution {U : FLRW} {F : CosmicFluid} {Λ G : ℝ}
+    {c : SpeedOfLight} (h : U.FriedmannSolution F Λ G c) {t : Time} (ht : t ∈ U.I) :
+    ∂ₜ (hubbleConstant U.a) t = -(4 * π * G * (F.ρ t + F.p t / (c : ℝ) ^ 2)) +
+      U.geometry.curvature * (c : ℝ) ^ 2 / U.a t ^ 2 := by
+  have h1 := h.firstOrder t ht
+  have h2 := h.secondOrder t ht
+  unfold FirstOrderFriedmann at h1
+  unfold SecondOrderFriedmann at h2
+  have ha := U.a_ne_zero ht
+  rw [deriv_hubbleConstant (U.differentiableAt_a ht) (U.differentiableAt_deriv_a ht) ha]
+  have e : (∂ₜ (∂ₜ U.a) t * U.a t - ∂ₜ U.a t ^ 2) / U.a t ^ 2 =
+      ∂ₜ (∂ₜ U.a) t / U.a t - (∂ₜ U.a t / U.a t) ^ 2 := by
+    field_simp
+  rw [e, h1, h2]
+  ring
+
+/-- In an FLRW model filled with dust that solves the Friedmann equations with a cosmological
+  constant, the Hubble parameter `H` solves the linear growth equation for the density contrast.
+  In an expanding universe with `k ≤ 0` it decreases, and in the matter era it is the decaying
+  mode `∝ t⁻¹`. -/
+lemma growthEquation_hubbleConstant {U : FLRW} {F : CosmicFluid} {Λ G : ℝ} {c : SpeedOfLight}
+    (h : U.FriedmannSolution F Λ G c) (hp : F.p = fun _ => 0) (hG : G ≠ 0)
+    (hdρ : DifferentiableOn ℝ F.ρ U.I) {t : Time} (ht : t ∈ U.I) :
+    GrowthEquation U.a (hubbleConstant U.a) F.ρ G t := by
+  have hρt := hdρ.differentiableAt (U.isOpen_I.mem_nhds ht)
+  have heq : ∂ₜ (hubbleConstant U.a) =ᶠ[nhds t]
+      fun s => -(4 * π * G * F.ρ s) + U.geometry.curvature * (c : ℝ) ^ 2 * (U.a s ^ 2)⁻¹ := by
+    filter_upwards [U.isOpen_I.mem_nhds ht] with s hs
+    rw [deriv_hubbleConstant_of_friedmannSolution h hs, hp, zero_div, add_zero, div_eq_mul_inv]
+  have ha := U.a_ne_zero ht
+  have hR := hasDerivAt_mk_of_differentiableAt hρt
+  have hA := hasDerivAt_mk_of_differentiableAt (U.differentiableAt_a ht)
+  have hD := (hR.const_mul (4 * π * G)).neg.add
+    (((hA.pow 2).inv (pow_ne_zero 2 ha)).const_mul (U.geometry.curvature * (c : ℝ) ^ 2))
+  have hdd : ∂ₜ (∂ₜ (hubbleConstant U.a)) t = -(4 * π * G * ∂ₜ F.ρ t) -
+      2 * U.geometry.curvature * (c : ℝ) ^ 2 * ∂ₜ U.a t / U.a t ^ 3 := by
+    rw [Time.deriv_eq, Filter.EventuallyEq.fderiv_eq heq, ← Time.deriv_eq]
+    refine deriv_eq_of_hasDerivAt ?_
+    convert hD using 1
+    · simp only [Pi.pow_apply]
+      field_simp
+      ring
+  have hC := h.continuityEquation hG ht hρt
+  rw [hp] at hC
+  unfold ContinuityEquation at hC
+  unfold GrowthEquation
+  rw [hdd, deriv_hubbleConstant_of_friedmannSolution h ht, hp, zero_div, add_zero]
+  have hρ' : ∂ₜ F.ρ t = -(3 * hubbleConstant U.a t * F.ρ t) := by
+    simp only [zero_div, add_zero] at hC
+    linarith
+  rw [hρ']
+  unfold hubbleConstant
   field_simp
   ring
 
