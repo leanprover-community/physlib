@@ -6,8 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
-public import Physlib.Mathematics.Calculus.Exponential
-public import Physlib.ProbabilisticTheory.CStarAlgebra.State
+public import Physlib.Mathematics.ForMathlib.Exponential
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Centered
 
 /-!
 # Moments of observables
@@ -25,7 +25,6 @@ characteristic function of `a` in `ω` is `t ↦ ω (exp (i t a))`. Its `n`-th d
 
 ## ii. Key results
 
-- `ProbabilisticTheory.State.centered` : an observable minus its mean.
 - `ProbabilisticTheory.State.moment`, `ProbabilisticTheory.State.centralMoment` : the moments and
   the central moments of an observable.
 - `ProbabilisticTheory.State.charFun` : the characteristic function of an observable.
@@ -34,9 +33,8 @@ characteristic function of `a` in `ω` is `t ↦ ω (exp (i t a))`. Its `n`-th d
 
 ## iii. Table of contents
 
-- A. Centered observables
-- B. Moments
-- C. The characteristic function
+- A. Moments
+- B. The characteristic function
 
 ## iv. References
 
@@ -52,23 +50,7 @@ namespace ProbabilisticTheory.State
 
 variable {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing 𝒜]
 
-/-! ## A. Centered observables -/
-
-/-- The observable `a` minus its mean in the state `ω`. -/
-noncomputable def centered (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint 𝒜) : selfAdjoint 𝒜 :=
-  a - ω a • 1
-
-/-- A centered observable has mean zero. -/
-@[simp]
-lemma apply_centered (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint 𝒜) : ω (ω.centered a) = 0 := by
-  simp [centered]
-
-/-- The centered observable as an operator. -/
-lemma coe_centered (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint 𝒜) :
-    (ω.centered a : 𝒜) = a - (ω a : ℂ) • 1 := by
-  simp [centered, Complex.coe_smul]
-
-/-! ## B. Moments -/
+/-! ## A. Moments -/
 
 /-- The `n`-th moment of an observable, the value of `ω` on its `n`-th power. -/
 noncomputable def moment (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint 𝒜) (n : ℕ) : ℝ :=
@@ -95,7 +77,7 @@ lemma centralMoment_one (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint 𝒜
     ω.centralMoment a 1 = 0 := by
   rw [centralMoment, moment_one, apply_centered]
 
-/-! ## C. The characteristic function -/
+/-! ## B. The characteristic function -/
 
 /-- The characteristic function `t ↦ ω (exp (i t a))` of an observable `a` in the state `ω`. -/
 noncomputable def charFun (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint 𝒜) (t : ℝ) : ℂ :=

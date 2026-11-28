@@ -65,31 +65,10 @@ noncomputable def variance (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint �
 
 /-! ## B. Symmetry and positivity of covariance -/
 
-/-- Swapping two centered observables conjugates the value of `ω` on their product. -/
-lemma extend_centered_mul_swap (ω : (ofCStarAlgebra 𝒜).State) (a b : selfAdjoint 𝒜) :
-    ω.extend ((ω.centered b : 𝒜) * ω.centered a) =
-      star (ω.extend ((ω.centered a : 𝒜) * ω.centered b)) := by
-  rw [← map_star, star_mul, (ω.centered a).2.star_eq, (ω.centered b).2.star_eq]
-
 /-- The covariance is symmetric. -/
 lemma covariance_comm (ω : (ofCStarAlgebra 𝒜).State) (a b : selfAdjoint 𝒜) :
     ω.covariance a b = ω.covariance b a := by
-  rw [covariance, covariance, extend_centered_mul_swap, Complex.star_def, Complex.conj_re]
-
-/-- In a state, the matrix of expectations of products of centered observables is positive
-semidefinite. -/
-lemma posSemidef_extend_centered_mul (ω : (ofCStarAlgebra 𝒜).State) {ι : Type*}
-    (a : ι → selfAdjoint 𝒜) :
-    (Matrix.of fun i j ↦ ω.extend ((ω.centered (a i) : 𝒜) * ω.centered (a j))).PosSemidef := by
-  refine ⟨?_, ?_⟩
-  · ext i j
-    exact (ω.extend_centered_mul_swap (a j) (a i)).symm
-  intro c
-  convert ω.extend.map_nonneg
-    (star_mul_self_nonneg (Finsupp.linearCombination ℂ (Subtype.val ∘ ω.centered ∘ a) c)) using 1
-  simp [Finsupp.linearCombination_apply, Finsupp.sum, star_sum, Finset.sum_mul, Finset.mul_sum,
-    mul_comm, mul_left_comm, (ω.centered _).2.star_eq]
-  exact Finset.sum_comm
+  rw [covariance, covariance, extend_mul_swap, Complex.star_def, Complex.conj_re]
 
 /-- The covariance matrix of a family of observables is positive semidefinite. -/
 lemma posSemidef_covarianceMatrix (ω : (ofCStarAlgebra 𝒜).State) {ι : Type*}
@@ -98,7 +77,8 @@ lemma posSemidef_covarianceMatrix (ω : (ofCStarAlgebra 𝒜).State) {ι : Type*
   · ext i j
     exact (star_trivial _).trans (covariance_comm ω _ _)
   intro x
-  have h := (ω.posSemidef_extend_centered_mul a).2 (x.mapRange Complex.ofReal Complex.ofReal_zero)
+  have h :=
+    (ω.posSemidef_extend_mul (ω.centered ∘ a)).2 (x.mapRange Complex.ofReal Complex.ofReal_zero)
   simpa [Finsupp.sum, Finsupp.support_mapRange_of_injective _ x Complex.ofReal_injective,
     Complex.re_sum, covarianceMatrix, covariance] using (Complex.nonneg_iff.mp h).1
 

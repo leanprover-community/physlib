@@ -53,9 +53,11 @@ lemma iteratedDeriv_exp_smul_const (x : 𝔸) (n : ℕ) (t : 𝕂) :
     rw [iteratedDeriv_succ, funext ih, ((hasDerivAt_exp_smul_const x t).mul_const _).deriv,
       pow_succ', mul_assoc]
 
+namespace ContinuousLinearMap
+
 /-- The `n`-th derivative of `t ↦ L (exp (t x))` is `L (exp (t x) xⁿ)`. -/
-lemma ContinuousLinearMap.iteratedDeriv_comp_exp_smul_const (L : 𝔸 →L[𝕂] F) (x : 𝔸) (n : ℕ)
-    (t : 𝕂) : iteratedDeriv n (fun u : 𝕂 ↦ L (NormedSpace.exp (u • x))) t =
+lemma iteratedDeriv_comp_exp_smul_const (L : 𝔸 →L[𝕂] F) (x : 𝔸) (n : ℕ) (t : 𝕂) :
+    iteratedDeriv n (fun u : 𝕂 ↦ L (NormedSpace.exp (u • x))) t =
       L (NormedSpace.exp (t • x) * x ^ n) := by
   induction n generalizing t with
   | zero => simp
@@ -66,6 +68,8 @@ lemma ContinuousLinearMap.iteratedDeriv_comp_exp_smul_const (L : 𝔸 →L[𝕂]
     rw [pow_succ', ← mul_assoc]
 
 /-- The derivatives at `0` of `t ↦ L (exp (t x))` are the moments `L (xⁿ)`. -/
-lemma ContinuousLinearMap.iteratedDeriv_comp_exp_smul_const_zero (L : 𝔸 →L[𝕂] F) (x : 𝔸)
-    (n : ℕ) : iteratedDeriv n (fun u : 𝕂 ↦ L (NormedSpace.exp (u • x))) 0 = L (x ^ n) := by
+lemma iteratedDeriv_comp_exp_smul_const_zero (L : 𝔸 →L[𝕂] F) (x : 𝔸) (n : ℕ) :
+    iteratedDeriv n (fun u : 𝕂 ↦ L (NormedSpace.exp (u • x))) 0 = L (x ^ n) := by
   rw [L.iteratedDeriv_comp_exp_smul_const, zero_smul, NormedSpace.exp_zero, one_mul]
+
+end ContinuousLinearMap
