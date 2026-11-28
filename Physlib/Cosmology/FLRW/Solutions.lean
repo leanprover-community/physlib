@@ -17,10 +17,9 @@ This file collects the standard closed-form solutions of the Friedmann equations
 (`FirstOrderFriedmann` and `SecondOrderFriedmann` of `Physlib.Cosmology.FLRW.Basic`) and
 proves that they solve them: the spatially flat power-law solutions (radiation-dominated
 and Einstein-de Sitter), the Milne model, and the equilibrium relations of the Einstein static
-universe. The de Sitter solution is in `Physlib.Cosmology.FLRW.DeSitter`. The vanishing of the
-curvature of the Milne model and the instability of the Einstein static universe are still TODO
-items: neither the curvature of the FLRW metric nor a perturbation theory of the Friedmann
-equations is available yet.
+universe and its instability. The de Sitter solution is in `Physlib.Cosmology.FLRW.DeSitter`.
+The vanishing of the curvature of the Milne model is still a TODO item: the curvature of the FLRW
+metric is not available yet.
 
 The flat power-law solutions are also given as FLRW models: `FLRW.powerLaw` in
 `Physlib.Cosmology.FLRW.SpecificCases.PowerLaw`, `FLRW.radiationDominated` in
@@ -55,6 +54,8 @@ coordinate `t.val`. Its time derivative `∂ₜ a` is computed through the bridg
 - `einsteinStatic_density`, `einsteinStatic_curvature`: if `∂ₜ a = ∂ₜ ∂ₜ a = 0` at `t` and the
   Friedmann equations hold there with `p = 0`, then `ρ = Λ c² / (4 π G)` and
   `k c² / a² = 4 π G ρ`, so that `k > 0` when `ρ > 0` (`einsteinStatic_curvature_pos`).
+- `einsteinStatic_unstable`: for dust with `ρ ∝ a⁻³`, `∂ₜ ∂ₜ a > 0` exactly when `a` is larger
+  than its equilibrium value, so the Einstein static universe is unstable.
 
 In the power-law solutions `t₀ : Time` is the normalisation epoch (`a(t₀) = 1`) and the Big
 Bang is at the origin `t.val = 0` of the time chart.
@@ -69,6 +70,12 @@ Bang is at the origin `t.val = 0` of the time chart.
 - B. The Milne solution
 - C. The Einstein static universe
 - D. Remaining TODO items
+
+## iv. References
+
+* A. S. Eddington, On the Instability of Einstein's Spherical World, Monthly Notices of the Royal
+  Astronomical Society 90 (1930) 668, https://doi.org/10.1093/mnras/90.7.668
+  [ref: eddington_1930]
 
 -/
 
@@ -396,7 +403,8 @@ At an instant where `∂ₜ a = ∂ₜ ∂ₜ a = 0`, the two Friedmann equation
 force the density `ρ = Λ c² / (4 π G)` (twice the density `Λ c² / (8 π G)` that the
 cosmological constant carries as a `w = -1` fluid, a matter-content statement that belongs to
 `Physlib.Cosmology.FLRW.MatterContent`) and `k c² / a² = 4 π G ρ`, hence a positive curvature
-parameter when `ρ > 0`. That this equilibrium is unstable is not stated here.
+parameter when `ρ > 0`. The equilibrium is unstable: with `ρ ∝ a⁻³`,
+`∂ₜ ∂ₜ a = (Λ c² / 3) (a³ - a₀³) / a²`, so `a` accelerates away from its equilibrium value `a₀`.
 
 -/
 
@@ -440,6 +448,32 @@ lemma einsteinStatic_curvature_pos {a ρ : Time → ℝ} {k Λ G : ℝ} {c : Spe
   rw [div_pos_iff_of_pos_right ha2] at hpos
   exact (mul_pos_iff_of_pos_right hc2).mp hpos
 
+/-- The Einstein static universe is unstable: take dust, diluting as `ρ ∝ a⁻³`, with
+  `∂ₜ ∂ₜ a = 0` at `t₀`. Then at any instant `∂ₜ ∂ₜ a` has the sign of `a - a(t₀)`: a universe
+  slightly larger than the static one accelerates outwards, and one slightly smaller decelerates
+  inwards. -/
+lemma einsteinStatic_unstable {a ρ : Time → ℝ} {Λ G : ℝ} {c : SpeedOfLight} {t₀ t : Time}
+    (hG : 0 < G) (hρ : 0 < ρ t₀) (ha₀ : 0 < a t₀) (ha : 0 < a t)
+    (h2 : ∂ₜ (∂ₜ a) t₀ = 0) (hF2₀ : SecondOrderFriedmann a ρ (fun _ => 0) Λ G c t₀)
+    (hF2 : SecondOrderFriedmann a ρ (fun _ => 0) Λ G c t)
+    (hdust : ρ t = ρ t₀ * (a t₀ / a t) ^ 3) :
+    0 < ∂ₜ (∂ₜ a) t ↔ a t₀ < a t := by
+  have hE := einsteinStatic_density hG h2 hF2₀
+  have hΛ : 0 < Λ * (c : ℝ) ^ 2 := by
+    have hπ := Real.pi_pos
+    rw [hE] at hρ
+    exact (div_pos_iff_of_pos_right (by positivity)).mp hρ
+  have key : ∂ₜ (∂ₜ a) t = Λ * (c : ℝ) ^ 2 / 3 * (a t ^ 3 - a t₀ ^ 3) / a t ^ 2 := by
+    unfold SecondOrderFriedmann at hF2
+    simp only [mul_zero, zero_div, add_zero] at hF2
+    rw [div_eq_iff ha.ne'] at hF2
+    rw [hF2, hdust, hE]
+    field_simp
+    ring
+  rw [key, div_pos_iff_of_pos_right (by positivity), mul_pos_iff_of_pos_left (by positivity),
+    sub_pos]
+  exact pow_lt_pow_iff_left₀ ha₀.le ha.le (by norm_num)
+
 /-!
 
 ## D. Remaining TODO items
@@ -448,8 +482,5 @@ lemma einsteinStatic_curvature_pos {a ρ : Time → ℝ} {k Λ G : ℝ} {c : Spe
 
 TODO "Prove that the Milne solution `milneScaleFactor` (empty universe, `K < 0`) has
   vanishing scalar curvature, i.e. it is Minkowski space in expanding coordinates."
-
-TODO "Prove that the Einstein static universe (`∂ₜ a = ∂ₜ ∂ₜ a = 0`, `einsteinStatic_density`,
-  `einsteinStatic_curvature`) is an unstable equilibrium."
 
 end Cosmology.FLRW.FriedmannEquation
