@@ -31,16 +31,21 @@ exponentially, and at late times only the growing mode survives.
   `δ ∝ t^n` solves the growth equation if and only if `n = 2/3` or `n = -1`.
 - `growthEquation_einsteinDeSitter_growingMode`: the growing mode `δ ∝ a`.
 - `growthEquation_einsteinDeSitter_decayingMode`: the decaying mode `δ ∝ t⁻¹`.
+- `MeszarosEquation`, `meszarosEquation_growingMode`: in a universe of matter and radiation, the
+  matter density contrast as a function of `y = a / a_eq` has the growing mode `δ ∝ 1 + 3y/2`.
 
 ## iii. Table of contents
 
 - A. The linear growth equation
 - B. Growth in the Einstein-de Sitter universe
+- C. Growth through matter-radiation equality: the Mészáros equation
 
 ## iv. References
 
 * D. Tong, Lectures on Cosmology, Section 3.1.4, pages 141-142,
   https://davidtong.org/pdfs/teaching/cosmology/cosmo3.pdf#page=14 [ref: tong_cosmology]
+* P. Mészáros, The behaviour of point masses in an expanding cosmological substratum,
+  Astronomy and Astrophysics 37 (1974) 225. [ref: meszaros_1974]
 
 -/
 
@@ -106,5 +111,46 @@ lemma growthEquation_einsteinDeSitter_decayingMode {t₀ : Time} {G : ℝ} (ht�
     GrowthEquation (einsteinDeSitterScaleFactor t₀) (fun s => (s.val / t₀.val) ^ (-1 : ℝ))
       (fun s => 1 / (6 * π * G * s.val ^ 2)) G t :=
   (growthEquation_einsteinDeSitter_powerLaw_iff ht₀ hG ht).mpr (Or.inr rfl)
+
+/-!
+
+## C. Growth through matter-radiation equality: the Mészáros equation
+
+In a flat universe of matter and radiation, take as variable the scale factor in units of its
+value at matter-radiation equality, `y = a / a_eq`. Well inside the horizon the radiation is
+smooth, and the matter density contrast obeys the Mészáros equation
+`δ'' + (2 + 3y) / (2y (1 + y)) δ' - 3 / (2y (1 + y)) δ = 0`, where `'` is `d / dy`.
+Its growing mode is `δ ∝ 1 + 3y/2`: deep in the radiation era (`y ≪ 1`) the density contrast
+barely grows, and between `y = 0` and equality it grows only by a factor `5/2`. This is the
+Mészáros effect. Well after equality (`y ≫ 1`), `δ ∝ y ∝ a` as in the Einstein-de Sitter
+universe.
+
+Here the Mészáros equation is stated directly in the variable `y`. Its derivation from
+`GrowthEquation`, by changing variable from `t` to `y` using the Friedmann equation for matter and
+radiation, is not yet formalized.
+
+-/
+
+/-- The Mészáros equation `δ'' + (2 + 3y) / (2y (1 + y)) δ' - 3 / (2y (1 + y)) δ = 0` at
+  `y = a / a_eq` for the matter density contrast `δ` as a function of `y`. -/
+def MeszarosEquation (δ : ℝ → ℝ) (y : ℝ) : Prop :=
+  deriv (deriv δ) y + (2 + 3 * y) / (2 * y * (1 + y)) * deriv δ y
+    - 3 / (2 * y * (1 + y)) * δ y = 0
+
+/-- The growing mode `δ = 1 + 3y/2` solves the Mészáros equation for `y > 0`. -/
+lemma meszarosEquation_growingMode {y : ℝ} (hy : 0 < y) :
+    MeszarosEquation (fun y => 1 + 3 * y / 2) y := by
+  have hd : deriv (fun y : ℝ => 1 + 3 * y / 2) = fun _ => 3 / 2 := by
+    funext x
+    exact ((hasDerivAt_id x).const_mul 3 |>.div_const 2 |>.const_add 1).deriv.trans (by ring)
+  unfold MeszarosEquation
+  rw [hd, _root_.deriv_const]
+  beta_reduce
+  field_simp
+  ring
+
+TODO "Derive the Mészáros equation `MeszarosEquation` from `GrowthEquation` by changing variable
+  from the time `t` to `y = a / a_eq`, using the first-order Friedmann equation for a flat universe
+  of matter and radiation."
 
 end Cosmology.FLRW.LinearGrowth
