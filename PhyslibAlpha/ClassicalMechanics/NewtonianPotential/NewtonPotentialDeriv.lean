@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.NewtonPotential
 public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 
 /-!
 # The derivative of the Newtonian potential
@@ -24,11 +25,13 @@ differentiating under the integral. In particular `Φ` is continuous.
 - `fderiv_newtonPotential_apply` : the derivative of the potential is the potential of the
   derivative.
 - `continuous_newtonPotential` : the Newtonian potential is continuous.
+- `contDiff_newtonPotential` : the Newtonian potential is `Cⁿ` for every `n`.
 
 ## iii. Table of contents
 
 - A. Differentiating under the integral
 - B. Continuity
+- C. Smoothness
 
 ## iv. References
 
@@ -175,5 +178,25 @@ lemma fderiv_newtonPotential_apply (G : ℝ) (ρ : 𝓢(Space 3, ℝ)) (x v : Sp
 lemma continuous_newtonPotential (G : ℝ) (ρ : 𝓢(Space 3, ℝ)) :
     Continuous (newtonPotential G ρ) :=
   continuous_iff_continuousAt.mpr fun x => (hasFDerivAt_newtonPotential G ρ x).continuousAt
+
+/-!
+
+## C. Smoothness
+
+-/
+
+/-- The Newtonian potential of a Schwartz density is `Cⁿ` for every `n`: its derivative in a
+direction `v` is the potential of `∂ᵥρ`. -/
+lemma contDiff_newtonPotential (G : ℝ) (n : ℕ) (ρ : 𝓢(Space 3, ℝ)) :
+    ContDiff ℝ n (newtonPotential G ρ) := by
+  induction n generalizing ρ with
+  | zero => exact contDiff_zero.mpr (continuous_newtonPotential G ρ)
+  | succ n ih =>
+    rw [Nat.cast_succ, contDiff_succ_iff_fderiv_apply]
+    refine ⟨fun x => (hasFDerivAt_newtonPotential G ρ x).differentiableAt, by simp, fun v => ?_⟩
+    have h : (fun x => fderiv ℝ (newtonPotential G ρ) x v) = newtonPotential G (∂_{v} ρ) :=
+      funext fun x => fderiv_newtonPotential_apply G ρ x v
+    rw [h]
+    exact ih _
 
 end PhyslibAlpha.NewtonianPotential
