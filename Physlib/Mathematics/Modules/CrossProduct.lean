@@ -6,7 +6,9 @@ Authors: Giuseppe Sorge
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.LinearAlgebra.CrossProduct
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 
 # The cross product of three-dimensional vectors
@@ -45,3 +47,16 @@ lemma contDiff_cross_dotProduct_cross (ω : Fin 3 → ℝ) :
   fun_prop
 
 end Matrix
+
+open scoped Matrix
+
+/-- Differentiating the cross product of two vector-valued curves gives the product rule. -/
+lemma HasDerivAt.crossProduct {f g : ℝ → Fin 3 → ℝ} {f' g' : Fin 3 → ℝ} {t : ℝ}
+    (hf : HasDerivAt f f' t) (hg : HasDerivAt g g' t) :
+    HasDerivAt (fun s => f s ⨯₃ g s) (f' ⨯₃ g t + f t ⨯₃ g') t := by
+  let c : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
+    LinearMap.toContinuousLinearMap
+      ((LinearMap.toContinuousLinearMap :
+        ((Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ)) ≃ₗ[ℝ]
+          ((Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ))).toLinearMap.comp _root_.crossProduct)
+  exact (c.hasFDerivAt.comp_hasDerivAt t hf).clm_apply hg

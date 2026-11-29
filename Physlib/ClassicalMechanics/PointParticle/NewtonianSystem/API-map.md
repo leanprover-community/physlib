@@ -36,6 +36,15 @@ and its velocity is R′(t) = P(t) / M. [6] If the collection of external forces
 center of mass moves at constant velocity. Its position at any time t is
 R(t) = R(t₀) + (t − t₀) P(t₀) / M for any reference time t₀ {1}. [7]
 
+### Angular momentum and torque
+
+In three spatial dimensions, angular momentum about the frame origin is the sum of each
+position crossed with its momentum. If internal forces act along the line joining their
+particles, their torques cancel in pairs by Newton's third law. The derivative of total
+angular momentum is then the net external torque. When that torque vanishes, total angular
+momentum is conserved. The vectors are expressed in fixed geometric coordinates obtained
+from the frame's displacement isometry. [11]
+
 ### An isolated binary star
 
 Consider two stars of masses m₀ and m₁ at positions x₀(t) and x₁(t), interacting only
@@ -64,6 +73,10 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
    `centerOfMass_eq_of_two_particles`
 10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
     `hasDerivAt_deriv_relativePosition_of_gravity`
+11. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/AngularMomentum.lean —
+    `spatialCoords`, `Particle.angularMomentum`, `angularMomentum`, `netExternalTorque`,
+    `internalTorque_sum_zero`, `hasDerivAt_angularMomentum`,
+    `angularMomentum_eq_of_netExternalTorque_eq_zero`
 
 ## References
 
