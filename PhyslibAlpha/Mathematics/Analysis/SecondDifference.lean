@@ -47,8 +47,8 @@ application that motivates them.
 ## iv. References
 
 * J. D. Bekenstein, *Relativistic Gravitation Theory for the Modified Newtonian Dynamics
-  Paradigm* (2004), the AQUAL discrete action that motivates the sampled second difference.
-  [ref: Bekenstein2004]
+  Paradigm* (2004), §II.1, Eqs. (2)–(3), for the continuum AQUAL Lagrangian and field equation.
+  (https://arxiv.org/html/astro-ph/0403694#S2.SS1) [ref: Bekenstein2004]
 
 -/
 
