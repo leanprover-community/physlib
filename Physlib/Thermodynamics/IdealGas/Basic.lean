@@ -89,3 +89,27 @@ theorem adiabatic_relation_UaUbVaVb
     show (Ua / Ub) ^ c * (Va / Vb) = 1
     rw [Real.rpow_def_of_pos (div_pos hUa hUb), ← Real.exp_log (div_pos hVa hVb),
         ← Real.exp_add, mul_comm (log (Ua / Ub)) c, hlog, Real.exp_zero]
+
+/-- Adiabatic relation in conserved form:
+    If S(Ua,Va,N) = S(Ub,Vb,N) with N fixed,
+    then Ua^c * Va = Ub^c * Vb, that is `U ^ c * V` is constant along an adiabat.
+-/
+lemma adiabatic_relation_UaVa_eq_UbVb
+    {s0 U0 V0 N0 c R : ℝ}
+    {Ua Ub Va Vb N : ℝ}
+    (hUa : 0 < Ua) (hUb : 0 < Ub)
+    (hVa : 0 < Va) (hVb : 0 < Vb)
+    (hN : 0 < N)
+    (hU0 : 0 < U0) (hV0 : 0 < V0)
+    (hR : 0 < R)
+    (hS :
+      entropy c R s0 U0 V0 N0 Ua Va N =
+      entropy c R s0 U0 V0 N0 Ub Vb N) :
+    Ua ^ c * Va = Ub ^ c * Vb := by
+  have h := adiabatic_relation_UaUbVaVb hUa hUb hVa hVb hN hU0 hV0 hR hS
+  -- Split the powers of the quotient, then clear the positive denominators.
+  change (Ua / Ub) ^ c * (Va / Vb) = 1 at h
+  rw [Real.div_rpow hUa.le hUb.le] at h
+  have hUbc : 0 < Ub ^ c := Real.rpow_pos_of_pos hUb c
+  field_simp at h
+  exact h
