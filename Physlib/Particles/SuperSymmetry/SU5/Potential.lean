@@ -5,6 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
+public import Mathlib.Tactic.DeriveFintype  -- shake: keep (deriving handlers not tracked yet)
 public import Physlib.Particles.SuperSymmetry.SU5.FieldLabels
 /-!
 
@@ -45,9 +46,8 @@ The terms of the Kahler potential are:
 
 ## iv. References
 
-- The main reference for the terms, and notation used in this module is: arXiv:0912.0853
-A previous version of this code was replaced in PR#569.
-
+* The main reference for the terms, and notation used in this module is: arXiv:0912.0853 A previous
+  version of this code was replaced in PR#569. [ref: arxiv_0912_0853]
 -/
 
 @[expose] public section

@@ -9,7 +9,7 @@ public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.Basic
 public import QuantumInfo.ForMathlib.ComplexLaplaceTransform
 /-!
 
-## The theormodynamical quantities of a microcanonical ensemble
+# The theormodynamical quantities of a microcanonical ensemble
 
 -/
 @[expose] public section
@@ -38,7 +38,7 @@ def PartitionZComplex (z : ℂ) : ℂ :=
 def ZComplexConvergenceDomain : Set ℂ :=
   ComplexLaplaceConvergenceDomain (fun config : H.dim d → ℝ => H.H config)
 
-private theorem partitionZ_eq_re_partitionZComplex {β : ℝ}
+private lemma partitionZ_eq_re_partitionZComplex {β : ℝ}
     (hβ : (β : ℂ) ∈ H.ZComplexConvergenceDomain d) :
     H.partitionZ d β = (H.PartitionZComplex d β).re := by
   have hInt : MeasureTheory.Integrable (μ := MeasureTheory.volume)
@@ -62,7 +62,7 @@ private theorem partitionZ_eq_re_partitionZComplex {β : ℝ}
         (fun config : H.dim d → ℝ => H.H config) (β : ℂ) x) := integral_re hInt
 
 open scoped ContDiff Topology in
-theorem contDiffAt_partitionZ_of_mem_interior_convergenceDomain {β : ℝ}
+lemma contDiffAt_partitionZ_of_mem_interior_convergenceDomain {β : ℝ}
     (hβ : (β : ℂ) ∈ interior (H.ZComplexConvergenceDomain d)) :
     ContDiffAt ℝ ⊤ (H.partitionZ d) β := by
   refine (analyticAt_complexLaplaceTransform_of_mem_interior_convergenceDomain
@@ -139,7 +139,7 @@ theorem entropy_A_eq_entropy_Z (T : ℝ) (hT : T ≠ 0)
       (by simp)
   dsimp [entropyS, entropySβ, internalU, partitionZT]
   unfold helmholtzA
-  erw [deriv_mul]
+  rw [deriv_fun_mul]
   rw [deriv_neg'', neg_mul, one_mul, neg_add_rev, neg_neg, mul_neg, add_comm]
   congr 1
   simp_rw [partitionZT]
@@ -189,9 +189,9 @@ theorem β_eq_deriv_S_U {β : ℝ}
 
   --Main goal
   simp only [mul_neg]
-  erw [deriv.neg', deriv_add, deriv.neg']
+  rw [deriv.fun_neg', deriv_fun_add, deriv.fun_neg']
   dsimp
-  erw [deriv_mul]
+  rw [deriv_fun_mul]
   simp only [deriv_id'', one_mul, neg_add_rev, add_neg_cancel_comm_assoc, neg_div_neg_eq]
   exact (mul_div_cancel_right₀ β hderiv).symm
   --Discharge those side-goals

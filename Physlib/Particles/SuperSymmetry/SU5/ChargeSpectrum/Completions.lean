@@ -49,8 +49,7 @@ are complete, and have their charges in the given subsets.
 
 ## iv. References
 
-There are no known references for the material in this module.
-
+* None.
 -/
 
 @[expose] public section
@@ -177,7 +176,7 @@ lemma completions_nodup (S5 S10 : Finset 𝓩) (x : ChargeSpectrum 𝓩) :
     refine Multiset.Nodup.map toProd.symm.injective ?_
     refine Multiset.Nodup.product ?_ (Multiset.Nodup.product ?_ (Multiset.Nodup.product ?_ ?_))
   any_goals exact Multiset.nodup_singleton _
-  any_goals exact Finset.nodup_map_iff_injOn.mpr (by simp)
+  all_goals exact Finset.nodup_map_iff_injOn.mpr (by simp)
 
 /-!
 

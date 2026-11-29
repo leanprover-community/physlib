@@ -5,12 +5,11 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Relativity.Tensors.ComponentIdx.Single
 public import Physlib.Relativity.Tensors.Reindexing
-public import Physlib.Relativity.Tensors.Contraction.SuccSuccAbove
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Tactic.Cases
+public import Physlib.Relativity.Tensors.ComponentIdx.Basic
 /-!
 
 # Tensors
@@ -40,7 +39,7 @@ This file realizes `Tensor S c` as a `PiTensorProduct`, relates pure tensors to
 their components, constructs the component basis, and supplies the inherited
 finite-dimensional and module-topology instances. It also defines the natural
 action of `G` on pure tensors and tensors, the associated permutation maps, and
-the map from rank-zero tensors to the base field.
+the map from rank-zero tensors to the scalars `k`.
 
 From this setup we get the usual index-notation operations in a uniform way:
 contraction, raising/lowering, and permutation of indices.
@@ -225,7 +224,7 @@ lemma component_update_smul {n : ℕ} [inst : DecidableEq (Fin n)]
 /-- The multilinear map taking pure tensors `p` to a map `ComponentIdx c → k` which when
   evaluated returns the components of `p`. -/
 noncomputable def componentMap {n : ℕ} (c : Fin n → C) :
-    MultilinearMap k (fun i => V (c i)) (ComponentIdx (S := S) c → k) where
+    MultilinearMap (RingHom.id k) (fun i => V (c i)) (ComponentIdx (S := S) c → k) where
   toFun p := fun b => component p b
   map_update_add' p i x y := by
     ext b
@@ -301,7 +300,12 @@ lemma ofComponents_componentMap {n : ℕ} (c : Fin n → C) (t : S.Tensor c) :
   induction t using induction_on_pure with
   | h p =>
     simp only [componentMap_pure, Pure.componentMap_apply]
-    simp_rw [Pure.component_eq, Pure.toTensor, ← MultilinearMap.map_smul_univ, Pure.basisVector]
+    have hsmul (a : Fin n → k) (q : Pure S c) :
+        (∏ i, a i) • (PiTensorProduct.tprod k) q =
+          (PiTensorProduct.tprod k) (fun i => a i • q i) := by
+      simpa only [RingHom.id_apply] using
+        ((PiTensorProduct.tprod k).map_smul_univ a q).symm
+    simp_rw [Pure.component_eq, Pure.toTensor, hsmul, Pure.basisVector]
     trans (PiTensorProduct.tprod k) fun i =>
       ∑ x, ((b (c i)).repr (p i)) x • (b (c i)) x
     · exact (MultilinearMap.map_sum _ fun i j => ((b (c i)).repr (p i)) j • (b (c i)) j).symm
@@ -378,7 +382,7 @@ instance {k : Type} [RCLike k] {C : Type} {G : Type} [Group G]
     {rep : (c : C) → Representation k G (V c)} {b : (c : C) → Basis (basisIdx c) k (V c)}
     (S : TensorSpecies k C G V basisIdx rep b)
     {c : Fin n → C} : IsTopologicalAddGroup (S.Tensor c) :=
-  IsModuleTopology.topologicalAddGroup (R := k) (S.Tensor c)
+  IsModuleTopology.isTopologicalAddGroup (R := k) (S.Tensor c)
 
 /-!
 
@@ -426,13 +430,16 @@ end Pure
 
 -/
 
-noncomputable instance : SMul G (S.Tensor c) where
+/- The action on `S.Tensor c` is given priority above `Tensorial.smulAction` (which has
+  `priority := high` so that it beats Mathlib's left action on tensor products), so that for a
+  bare tensor `g • t` elaborates to this instance, as used in the `*_equivariant` lemmas. -/
+noncomputable instance (priority := high + 1) instSMul : SMul G (S.Tensor c) where
   smul g t := PiTensorProduct.map (fun i => rep (c i) g) t
 
 lemma actionT_eq {g : G} {t : S.Tensor c} : g • t =
     PiTensorProduct.map (fun i => rep (c i) g) t := rfl
 
-noncomputable instance actionT : MulAction G (S.Tensor c) where
+noncomputable instance (priority := high + 1) actionT : MulAction G (S.Tensor c) where
   one_smul t := by
     simp [actionT_eq]
   mul_smul g g' t := by
@@ -464,9 +471,15 @@ lemma actionT_neg {g : G} {t : S.Tensor c} :
   simp only [map_neg, neg_inj]
   rfl
 
-noncomputable instance : DistribMulAction G (S.Tensor c) where
+noncomputable instance (priority := high + 1) : DistribMulAction G (S.Tensor c) where
   smul_zero g := by simp [actionT_zero]
   smul_add g t1 t2 := by simp [actionT_add]
+
+instance : SMulCommClass k G (S.Tensor c) where
+  smul_comm _ _ _ := actionT_smul.symm
+
+-- `SMulCommClass.symm` is not registered as an instance, as it would cause a loop
+instance : SMulCommClass G k (S.Tensor c) := SMulCommClass.symm _ _ _
 
 
 /-!
@@ -610,6 +623,17 @@ lemma permT_basis_repr_symm_apply {n m : ℕ} {c : Fin n → C} {c1 : Fin m → 
   | hsmul r t h => simp [h]
   | hadd t1 t2 h1 h2 => simp [h1, h2]
 
+/-- A reindexing whose slot map is pointwise the identity only transports the labels. -/
+lemma permT_basis_repr_of_id {n : ℕ} {c c1 : Fin n → C} {σ : Fin n → Fin n}
+    (hσ : ∀ i, σ i = i) (h : IsReindexing c c1 σ) (t : S.Tensor c)
+    (φ : ComponentIdx (S := S) c1) :
+    (basis c1).repr (permT σ h t) φ =
+    (basis c).repr t (fun i => basisIdxCongr (by rw [← h.2 i, hσ]) (φ i)) := by
+  rw [permT_basis_repr_symm_apply]
+  congr 1
+  funext i
+  exact basisIdxCongr_heq_arg _ _ (by rw [h.inv_eq_self_of_pointwise_eq hσ])
+
 lemma permT_basis {n m : ℕ} {c : Fin n → C} {c1 : Fin m → C}
     {σ : Fin m → Fin n} (h : IsReindexing c c1 σ)
     (b : ComponentIdx c) :
@@ -633,63 +657,63 @@ lemma permT_injective {n m : ℕ} {c : Fin n → C} {c1 : Fin m → C}
   (injective_iff_map_eq_zero' _).mpr (permT_eq_zero_iff h)
 
 /-!
-## field
+## Rank-zero tensors as scalars
 -/
 
-/-- The linear map between tensors with zero indices and the underlying field
+/-- The linear map between tensors with zero indices and the underlying scalars
   `k`. -/
-noncomputable def toField {c : Fin 0 → C} : S.Tensor c →ₗ[k] k :=
+noncomputable def toScalar {c : Fin 0 → C} : S.Tensor c →ₗ[k] k :=
   (PiTensorProduct.isEmptyEquiv (Fin 0)).toLinearMap
 
-lemma toField_default {c : Fin 0 → C} :
-    toField (Pure.toTensor default : S.Tensor c) = 1 := by
-  simp [toField, Pure.toTensor]
+lemma toScalar_default {c : Fin 0 → C} :
+    toScalar (Pure.toTensor default : S.Tensor c) = 1 := by
+  simp [toScalar, Pure.toTensor]
 
-lemma toField_injective {c : Fin 0 → C} :
-    Function.Injective (toField : S.Tensor c → k) :=
+lemma toScalar_injective {c : Fin 0 → C} :
+    Function.Injective (toScalar : S.Tensor c → k) :=
   (PiTensorProduct.isEmptyEquiv (Fin 0)).injective
 
 @[simp]
-lemma toField_pure {c : Fin 0 → C} (p : Pure S c) :
-    toField (p.toTensor : S.Tensor c) = 1 := by
-  rw [Subsingleton.elim p default, toField_default]
+lemma toScalar_pure {c : Fin 0 → C} (p : Pure S c) :
+    toScalar (p.toTensor : S.Tensor c) = 1 := by
+  rw [Subsingleton.elim p default, toScalar_default]
 
-lemma toField_permT {c c1 : Fin 0 → C} (σ : Fin 0 → Fin 0)
+lemma toScalar_permT {c c1 : Fin 0 → C} (σ : Fin 0 → Fin 0)
     (h : IsReindexing c c1 σ) (t : S.Tensor c) :
-    toField (permT σ h t) = toField t := by
+    toScalar (permT σ h t) = toScalar t := by
   induction' t using induction_on_basis with b r t ht t1 t2 h1 h2
-  · simp [toField_pure, basis_apply, permT_pure]
+  · simp [toScalar_pure, basis_apply, permT_pure]
   · simp
   · simp [ht]
   · simp [h1, h2]
 
 @[simp]
-lemma toField_basis_default {c : Fin 0 → C} :
-    toField (basis c (@default (ComponentIdx (S := S) c) Unique.instInhabited)) = 1 := by
+lemma toScalar_basis_default {c : Fin 0 → C} :
+    toScalar (basis c (@default (ComponentIdx (S := S) c) Unique.instInhabited)) = 1 := by
   simp [basis_apply]
 
-lemma toField_basis {c : Fin 0 → C} (b : ComponentIdx (S := S) c) :
-    toField (basis c b) = 1 := by
+lemma toScalar_basis {c : Fin 0 → C} (b : ComponentIdx (S := S) c) :
+    toScalar (basis c b) = 1 := by
   simp [basis_apply]
 
-lemma toField_eq_repr {c : Fin 0 → C} (t : Tensor S c) :
-    t.toField = (basis c).repr t (fun j => Fin.elim0 j) := by
+lemma toScalar_eq_repr {c : Fin 0 → C} (t : Tensor S c) :
+    t.toScalar = (basis c).repr t (fun j => Fin.elim0 j) := by
   obtain ⟨t, rfl⟩ := (basis c).repr.symm.surjective t
   simp only [Basis.repr_symm_apply, Basis.repr_linearCombination]
-  rw [Finsupp.linearCombination_unique, map_smul, toField_basis_default, smul_eq_mul, mul_one]
+  rw [Finsupp.linearCombination_unique, map_smul, toScalar_basis_default, smul_eq_mul, mul_one]
   rfl
 
 @[simp]
-lemma toField_equivariant {c : Fin 0 → C} (g : G) (t : Tensor S c) :
-    toField (g • t) = toField t := by
+lemma toScalar_equivariant {c : Fin 0 → C} (g : G) (t : Tensor S c) :
+    toScalar (g • t) = toScalar t := by
   induction t using induction_on_pure with
   | h p => simp [actionT_pure]
   | hsmul r t hp => simp [hp]
   | hadd t1 t2 hp1 hp2 => simp [hp1, hp2]
 
-lemma eq_smul_toField {c : Fin 0 → C} (t : Tensor S c) :
-    t = toField t • (basis c (@default (ComponentIdx (S := S) c) Unique.instInhabited)) := by
-  apply toField_injective
+lemma eq_smul_toScalar {c : Fin 0 → C} (t : Tensor S c) :
+    t = toScalar t • (basis c (@default (ComponentIdx (S := S) c) Unique.instInhabited)) := by
+  apply toScalar_injective
   simp
 
 end Tensor

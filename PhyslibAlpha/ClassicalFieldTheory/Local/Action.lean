@@ -10,6 +10,8 @@ public import PhyslibAlpha.ClassicalFieldTheory.Local.Variation
 /-!
 # Local action functionals
 
+The local action of a field, its value under admissible variations, and critical fields.
+
 ## i. Overview
 
 This module defines the local action functional associated with a local Lagrangian, together with
@@ -37,9 +39,8 @@ for its variations are kept explicit in the API.
 
 ## iv. References
 
-- J. Cortés and A. Haupt, *Lecture Notes on Mathematical Methods of Classical Physics*,
-  Chapter 5.
-
+* J. Cortés and A. Haupt, Lecture Notes on Mathematical Methods of Classical Physics, Chapter 5.
+  [ref: cortes_haupt_2016]
 -/
 
 @[expose] public section

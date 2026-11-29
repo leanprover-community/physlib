@@ -5,9 +5,8 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Electromagnetism.Distributional.Dynamics.IsExtrema
+public import Physlib.Electromagnetism.TemperedDistributional.Dynamics.IsExtrema
 public import Physlib.SpaceAndTime.Space.Norm.Basic
-public import Physlib.SpaceAndTime.Space.Translations
 /-!
 
 # The electrostatics of a stationary point particle in 1d
@@ -38,6 +37,7 @@ sitting at the origin in 1d space.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -46,8 +46,9 @@ namespace Electromagnetism
 open Physlib
 open Distribution SchwartzMap
 open Space MeasureTheory
+open SpaceTime
 
-namespace DistElectromagneticPotential
+namespace TempDistElectromagneticPotential
 
 /-!
 
@@ -58,11 +59,11 @@ namespace DistElectromagneticPotential
 /-- The current density of a point particle stationary at the origin
   of 1d space. -/
 noncomputable def oneDimPointParticleCurrentDensity (c : SpeedOfLight) (q : ℝ) (r₀ : Space 1) :
-    DistLorentzCurrentDensity 1 := (SpaceTime.distTimeSlice c).symm <|
+    TempDistLorentzCurrentDensity 1 := (timeSliceOfTempDist c).symm <|
   constantTime ((c * q) • diracDelta' ℝ r₀ (Lorentz.Vector.basis (Sum.inl 0)))
 
 lemma oneDimPointParticleCurrentDensity_eq_distTranslate (c : SpeedOfLight) (q : ℝ) (r₀ : Space 1) :
-    oneDimPointParticleCurrentDensity c q r₀ = ((SpaceTime.distTimeSlice c).symm <|
+    oneDimPointParticleCurrentDensity c q r₀ = ((timeSliceOfTempDist c).symm <|
     constantTime <|
     distTranslate (basis.repr r₀) <|
     ((c * q) • diracDelta' ℝ 0 (Lorentz.Vector.basis (Sum.inl 0)))) := by
@@ -75,7 +76,7 @@ lemma oneDimPointParticleCurrentDensity_eq_distTranslate (c : SpeedOfLight) (q :
 lemma oneDimPointParticleCurrentDensity_currentDensity (c : SpeedOfLight) (q : ℝ) (r₀ : Space 1) :
     (oneDimPointParticleCurrentDensity c q r₀).currentDensity c = 0 := by
   ext ε i
-  simp [oneDimPointParticleCurrentDensity, DistLorentzCurrentDensity.currentDensity,
+  simp [oneDimPointParticleCurrentDensity, TempDistLorentzCurrentDensity.currentDensity,
     Lorentz.Vector.spatialCLM, constantTime_apply]
 
 @[simp]
@@ -83,7 +84,7 @@ lemma oneDimPointParticleCurrentDensity_chargeDensity (c : SpeedOfLight) (q : �
     (oneDimPointParticleCurrentDensity c q r₀).chargeDensity c =
     constantTime (q • diracDelta ℝ r₀) := by
   ext ε
-  simp only [DistLorentzCurrentDensity.chargeDensity, one_div, Lorentz.Vector.temporalCLM,
+  simp only [TempDistLorentzCurrentDensity.chargeDensity, one_div, Lorentz.Vector.temporalCLM,
     Fin.isValue, oneDimPointParticleCurrentDensity, map_smul, LinearMap.coe_mk, AddHom.coe_mk,
     ContinuousLinearEquiv.apply_symm_apply, FunLike.coe_smul,
     ContinuousLinearMap.coe_comp, LinearMap.coe_toContinuousLinearMap', Pi.smul_apply,
@@ -106,12 +107,13 @@ lemma oneDimPointParticleCurrentDensity_chargeDensity (c : SpeedOfLight) (q : �
 /-- The electromagnetic potential of a point particle stationary at `r₀`
   of 1d space. -/
 noncomputable def oneDimPointParticle (𝓕 : FreeSpace) (q : ℝ) (r₀ : Space 1) :
-    DistElectromagneticPotential 1 := (SpaceTime.distTimeSlice 𝓕.c).symm <| Space.constantTime <|
-  distOfFunction (fun x => ((- (q * 𝓕.μ₀ * 𝓕.c)/ 2) * ‖x - r₀‖) • Lorentz.Vector.basis (Sum.inl 0))
-    (by fun_prop)
+    TempDistElectromagneticPotential 1 := (timeSliceOfTempDist 𝓕.c).symm <| Space.constantTime
+  <| distOfFunction (fun x => ((- (q * 𝓕.μ₀ * 𝓕.c)/ 2) * ‖x - r₀‖) • Lorentz.Vector.basis
+  (Sum.inl 0))
+  (by fun_prop)
 
 lemma oneDimPointParticle_eq_distTranslate (𝓕 : FreeSpace) (q : ℝ) (r₀ : Space 1) :
-    oneDimPointParticle 𝓕 q r₀ = ((SpaceTime.distTimeSlice 𝓕.c).symm <|
+    oneDimPointParticle 𝓕 q r₀ = ((timeSliceOfTempDist 𝓕.c).symm <|
     constantTime <|
     distTranslate (basis.repr r₀) <|
     distOfFunction (fun x => ((- (q * 𝓕.μ₀ * 𝓕.c)/ 2) * ‖x‖) • Lorentz.Vector.basis (Sum.inl 0))
@@ -255,5 +257,5 @@ lemma oneDimPointParticle_isExterma (𝓕 : FreeSpace) (q : ℝ) (r₀ : Space 1
     rw [gradLagrangian_sum_inr_i]
     simp
 
-end DistElectromagneticPotential
+end TempDistElectromagneticPotential
 end Electromagnetism

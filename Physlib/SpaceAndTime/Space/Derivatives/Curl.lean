@@ -7,9 +7,11 @@ module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
 public import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
-public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Physlib.Mathematics.LeviCivita.Basic
+public import Physlib.Mathematics.Calculus.ParametricIntegration
+public import Mathlib.Tactic.Cases
 
 /-!
 
@@ -27,6 +29,16 @@ We also prove some basic vector-identities involving of the curl operator.
 - `curl` : The curl operator on functions from `Space 3` to `EuclideanSpace ℝ (Fin 3)`.
 - `distCurl` : The curl operator on distributions from `Space 3` to `EuclideanSpace ℝ (Fin 3)`.
 - `div_of_curl_eq_zero` : The divergence of the curl of a function is zero.
+- `exists_curl_of_div_zero` : A divergence-free `C¹` vector field admits a differentiable
+  vector potential whose curl equals the field.
+- `exists_curl_of_div_zero_time_dependent` : For any finite or infinite differentiability order
+  `n ≥ 1`, a jointly `Cⁿ` time-dependent vector field that is divergence-free at each time admits
+  a vector potential that is jointly `Cⁿ` in time and space.
+- `exists_grad_of_curl_zero_time_dependent` : For any finite or infinite order `n ≥ 1`, a jointly
+  `Cⁿ` field with zero spatial curl at each time admits a jointly `Cⁿ` scalar potential that
+  vanishes at the spatial origin at each time.
+- `eq_of_grad_eq_time_dependent` : Spatial gradients and values at the origin determine a
+  time-dependent scalar potential that is differentiable on each time slice.
 - `distCurl_distGrad_eq_zero` : The curl of the gradient of a distribution is zero.
 - `curl_eq_sum_leviCivitaSymbol` : The components of the curl as a contraction with the
   Levi-Civita symbol.
@@ -52,6 +64,7 @@ We also prove some basic vector-identities involving of the curl operator.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -179,8 +192,8 @@ lemma deriv_coord_2nd_add (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : ContD
   repeat rw [deriv_eq_fderiv_fun]
   ext x
   rw [fderiv_fun_add, fderiv_fun_add]
-  simp only [_root_.add_apply, Pi.add_apply]
-  ring
+  · simp only [_root_.add_apply, Pi.add_apply]
+    ring
   repeat fun_prop
 
 /-- Second derivatives distribute coordinate-wise over subtraction (two components for curl). -/
@@ -191,7 +204,7 @@ lemma deriv_coord_2nd_sub (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : ContD
   ext x
   simp only [Pi.sub_apply]
   rw [fderiv_fun_sub]
-  simp only [FunLike.coe_sub, Pi.sub_apply]
+  · simp only [FunLike.coe_sub, Pi.sub_apply]
   repeat fun_prop
 
 /-!
@@ -211,7 +224,7 @@ lemma div_of_curl_eq_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : ContD
   simp only [Fin.isValue, Pi.sub_apply]
   rw [deriv_commute fun x => f x 0, deriv_commute fun x => f x 1,
     deriv_commute fun x => f x 2]
-  simp only [Fin.isValue, sub_add_sub_cancel', sub_self]
+  · simp only [Fin.isValue, sub_add_sub_cancel', sub_self]
   repeat
     try apply contDiff_euclidean.mp
     exact hf
@@ -266,10 +279,14 @@ then we construct
 ```
 ∫ t in 0..1, (t • x) ⨯ f (t • x)
 ```
-and show that the curl of this is equal to `f`.
+and show that the negative curl of this is equal to `f`.
 
 We call the integrand of this function the `homotopyOperatorIntegrand`.
 We build API around this to help in our proof.
+
+We extend this result to time-dependent vector fields, preserving joint
+continuous differentiability in time and space for any finite or infinite
+differentiability order `n ≥ 1`.
 
 -/
 open Matrix MeasureTheory
@@ -346,7 +363,7 @@ private lemma fderiv_homotopyOperatorIntegrand_eq_fderiv_crossProduct
   · change _ = t • (fderiv ℝ (EuclideanSpace.proj i ∘
       (fun x => (WithLp.toLp 2 ((crossProduct (basis.repr x).ofLp) (f (t • x)).ofLp)))) x) y
     rw [fderiv_comp]
-    simp only [ContinuousLinearMap.fderiv, ContinuousLinearMap.coe_comp, Function.comp_apply,
+    · simp only [ContinuousLinearMap.fderiv, ContinuousLinearMap.coe_comp, Function.comp_apply,
       PiLp.proj_apply]
     · fun_prop
     · exact Differentiable.differentiableAt (cross_diff t)
@@ -466,8 +483,8 @@ private lemma deriv_intervalIntegral_homotopyOperatorIntegrand_sub
       intro i
       apply MeasureTheory.IntegrableOn.integrable
       rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le]
-      apply Continuous.intervalIntegrable
-      fun_prop
+      · apply Continuous.intervalIntegrable
+        fun_prop
       simp
   repeat rw [Space.deriv_euclid, Space.deriv, (hfderiv x₀).fderiv]
   rotate_left
@@ -489,10 +506,8 @@ lemma eq_neg_curl_of_div_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : C
     rw [fderiv_comp _ (by fun_prop) (by fun_prop), fderiv_comp _ (by fun_prop) (by fun_prop),
       fderiv_fun_smul (by fun_prop) (by fun_prop)]
     simp only [Function.comp_apply, ContinuousLinearMap.fderiv, fderiv_fun_const, Pi.zero_apply,
-      fderiv_fun_id, ContinuousLinearMap.coe_comp, _root_.add_apply,
-      FunLike.coe_smul, Pi.smul_apply, _root_.zero_apply, smul_zero,
-      ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.coe_id', id_eq, one_smul, zero_add,
-      PiLp.proj_apply]
+      fderiv_fun_id, ContinuousLinearMap.coe_comp, smul_zero, ContinuousLinearMap.smulRight_apply,
+      ContinuousLinearMap.coe_id', id_eq, one_smul, zero_add, PiLp.proj_apply]
   have hi (x : Space) (i : Fin 3) : ∫ (t : ℝ) in 0..1, (t * f (t • x) i * 2) -
         t * (- fderiv ℝ f (t • x) (t • x)) i ∂(volume) = f x i := by
     trans ∫ (t : ℝ) in 0..1, fderiv ℝ (fun t => t ^ 2 * f (t • x) i) t 1 ∂(volume)
@@ -503,8 +518,8 @@ lemma eq_neg_curl_of_div_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : C
       ring
     simp only [fderiv_eq_smul_deriv, smul_eq_mul, one_mul]
     rw [intervalIntegral.integral_deriv_eq_sub (by fun_prop)]
-    simp only [one_pow, one_smul, one_mul, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      zero_smul, zero_mul, sub_zero]
+    · simp only [one_pow, one_smul, one_mul, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      zero_pow, zero_smul, zero_mul, sub_zero]
     · apply Continuous.intervalIntegrable
       fun_prop
   change f = -curl fun x => ∫ (t : ℝ) in 0..1, homotopyOperatorIntegrand f x t
@@ -543,8 +558,35 @@ lemma exists_curl_of_div_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : C
   exact ⟨eq_neg_curl_of_div_zero f hf hdiv,
     fun x => (hasFDerivAt_intervalIntegral_homotopyOperatorIntegrand hf x).differentiableAt⟩
 
-TODO "Generalize the statement that a div-free field is a curl
-  to time-dependent fields."
+/-- For any finite or infinite differentiability order `n ≥ 1`, a time-dependent
+vector field that is jointly `Cⁿ` in time and space and divergence-free at each
+time admits a jointly `Cⁿ` vector potential whose spatial curl equals the field
+at each time. -/
+lemma exists_curl_of_div_zero_time_dependent {n : ENat} (hn : 1 ≤ n)
+    (f : Time → Space → EuclideanSpace ℝ (Fin 3))
+    (hf : ContDiff ℝ n ↿f)
+    (hdiv : ∀ t : Time, ∇ ⬝ (f t) = 0) :
+    ∃ g : Time → Space → EuclideanSpace ℝ (Fin 3),
+      (∀ t : Time, f t = curl (g t)) ∧ ContDiff ℝ n ↿g := by
+  have hf₁ : ContDiff ℝ 1 ↿f :=
+    hf.of_le (by exact_mod_cast hn)
+  let A : Time → Space → EuclideanSpace ℝ (Fin 3) :=
+    fun t x => ∫ (s : ℝ) in 0..1,
+      homotopyOperatorIntegrand (f t) x s ∂volume
+  have hA : ContDiff ℝ n ↿A := by
+    apply contDiff_iff_forall_nat_le.mpr
+    intro k hk
+    have hfk := contDiff_iff_forall_nat_le.mp hf k hk
+    dsimp only [A]
+    apply contDiff_parametric_intervalIntegral_of_contDiff
+    unfold homotopyOperatorIntegrand
+    fun_prop
+  have hA₁ : ContDiff ℝ 1 ↿A :=
+    hA.of_le (by exact_mod_cast hn)
+  refine ⟨-A, fun t => ?_, hA.neg⟩
+  change f t = curl (-(A t))
+  rw [curl_neg (A t) (by fun_prop)]
+  exact eq_neg_curl_of_div_zero (f t) (by fun_prop) (hdiv t)
 
 /-!
 
@@ -555,6 +597,13 @@ The key lemma here is
 `Convex.exists_forall_hasFDerivAt_of_fderiv_symmetric`, which is
 a more general version of this result in Mathlib. We turn this here into something
 more familiar, to the physicists via `deriv_comm_of_curl_zero`.
+
+For any finite or infinite order `n ≥ 1`, a time-dependent vector field that is jointly `Cⁿ`
+in time and space and curl-free at each time admits a jointly `Cⁿ` scalar potential.
+Integrating from the spatial origin gives a potential with `φ t 0 = 0` at every time.
+To see why this normalisation makes the potential unique, observe that two differentiable
+potentials with the same spatial gradient differ by a constant on each time slice. This constant
+vanishes if both potentials are zero at the origin.
 
 -/
 
@@ -605,10 +654,10 @@ lemma exists_grad_of_curl_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : 
         fun a => (basis.repr.symm (f a))) a x) y := by rfl
     rw [fderiv_comp _ (by exact
       (InnerProductSpace.toDual ℝ (Space)).differentiable.differentiableAt) (by fun_prop)]
-    erw [(InnerProductSpace.toDual ℝ (Space)).fderiv]
+    rw [(InnerProductSpace.toDual ℝ (Space)).fderiv]
     simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
       LinearIsometryEquiv.coe_toContinuousLinearEquiv, Function.comp_apply]
-    erw [InnerProductSpace.toDual_apply_apply]
+    rw [InnerProductSpace.toDual_apply_apply]
     rw [fderiv_fun_comp _ (by fun_prop) (by fun_prop)]
     simp
   have hdω: ∀ a ∈ s, ∀ (x y : Space), ((fderiv ℝ ω a) x) y = ((fderiv ℝ ω a) y) x := by
@@ -653,8 +702,43 @@ lemma eq_grad_integral_of_curl_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (
   refine ⟨fun x => ((toDual ℝ Space) (basis.repr.symm (∇ g x))), by fun_prop, fun x => ?_⟩
   exact hasGradientAt_iff_hasFDerivAt.mpr (DifferentiableAt.hasGradientAt_grad x (hg x))
 
-TODO "Generalize the statement that a curl-free field is a gradient
-  to time-dependent fields."
+/-- For any finite or infinite differentiability order `n ≥ 1`, a time-dependent vector field
+that is jointly `Cⁿ` in time and space and curl-free at each time admits a jointly `Cⁿ` scalar
+potential whose spatial gradient equals the field and whose value at the origin is zero
+at each time. -/
+lemma exists_grad_of_curl_zero_time_dependent {n : ENat} (hn : 1 ≤ n)
+    (f : Time → Space → EuclideanSpace ℝ (Fin 3))
+    (hf : ContDiff ℝ n ↿f)
+    (hcurl : ∀ t : Time, curl (f t) = 0) :
+    ∃ φ : Time → Space → ℝ,
+      (∀ t : Time, f t = grad (φ t)) ∧ ContDiff ℝ n ↿φ ∧ ∀ t, φ t 0 = 0 := by
+  have hf₁ : ContDiff ℝ 1 ↿f :=
+    hf.of_le (by exact_mod_cast hn)
+  let φ : Time → Space → ℝ :=
+    fun t x => ∫ (s : ℝ) in 0..1,
+      ⟪f t (s • x), basis.repr x⟫_ℝ ∂volume
+  have hφ : ContDiff ℝ n ↿φ := by
+    apply contDiff_iff_forall_nat_le.mpr
+    intro k hk
+    have hfk := contDiff_iff_forall_nat_le.mp hf k hk
+    dsimp only [φ]
+    apply contDiff_parametric_intervalIntegral_of_contDiff
+    dsimp only [Function.HasUncurry.uncurry, id]
+    apply ContDiff.inner ℝ <;> fun_prop
+  have hzero (t : Time) : φ t 0 = 0 := by simp [φ]
+  refine ⟨φ, fun t => ?_, hφ, hzero⟩
+  exact eq_grad_integral_of_curl_zero (f t) (by fun_prop) (hcurl t)
+
+/-- Two time-dependent scalar potentials that are spatially differentiable at each time are
+equal if their spatial gradients agree and they agree at the origin at each time. -/
+lemma eq_of_grad_eq_time_dependent {d : ℕ} {φ ψ : Time → Space d → ℝ}
+    (hφ : ∀ t, Differentiable ℝ (φ t)) (hψ : ∀ t, Differentiable ℝ (ψ t))
+    (hgrad : ∀ t, grad (φ t) = grad (ψ t)) (hzero : ∀ t, φ t 0 = ψ t 0) : φ = ψ := by
+  funext t
+  apply eq_of_fderiv_eq (hφ t) (hψ t) _ 0 (hzero t)
+  intro x
+  ext y
+  rw [← grad_inner_repr_eq, ← grad_inner_repr_eq, hgrad t]
 
 /-!
 

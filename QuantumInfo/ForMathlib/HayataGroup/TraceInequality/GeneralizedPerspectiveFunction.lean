@@ -6,7 +6,6 @@ Authors: Kei Tsukamoto, Kento Mori, Hayata Yamasaki
 module
 
 public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.JensenOperatorInequality
-public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.LownerHeinzTheorem
 
 @[expose] public section
 
@@ -257,7 +256,7 @@ private lemma conj_le_conj {X Y T : L ℋ} (hXY : X ≤ Y) (hT : IsSelfAdjoint T
 
 set_option maxHeartbeats 800000 in
 -- The generalized-perspective normalization expands several nested CFC products.
-private theorem theorem_2_5_forward_jointlyConvexOn_psd_pd_of_condV
+private lemma theorem_2_5_forward_jointlyConvexOn_psd_pd_of_condV
     {f h : ℝ → ℝ}
     (hcoreV : CondV (ℋ := ℋ) f)
     (hconc : OperatorConcaveOn (ℋ := ℋ) (Set.Ioi (0 : ℝ)) h)
@@ -449,7 +448,7 @@ private theorem theorem_2_5_forward_jointlyConvexOn_psd_pd_of_condV
   simpa [hleft, hright] using houter
 
 -- Restricted forward form of Theorem 2.5 on the positive cone.
-theorem theorem_2_5_forward_jointlyConvexOn_psd_pd
+lemma theorem_2_5_forward_jointlyConvexOn_psd_pd
     {f h : ℝ → ℝ}
     (hf : CondIAll.{u} f)
     (hconc : OperatorConcaveOn (ℋ := ℋ) (Set.Ioi (0 : ℝ)) h)
@@ -462,7 +461,7 @@ theorem theorem_2_5_forward_jointlyConvexOn_psd_pd
     (ℋ := ℋ) (f := f) (h := h) hcoreV hconc hcont hpos
 
 -- Restricted localized forward form of Theorem 2.5 on the positive cone.
-theorem theorem_2_5_forward_jointlyConvexOn_psd_pd_Ici
+lemma theorem_2_5_forward_jointlyConvexOn_psd_pd_Ici
     {f h : ℝ → ℝ}
     (hf : CondIciAll.{u} f)
     (hconc : OperatorConcaveOn (ℋ := ℋ) (Set.Ioi (0 : ℝ)) h)
@@ -480,7 +479,7 @@ private lemma generalizedPerspective_neg
     ((fun x : ℝ ↦ -f x) Δ h) A B = -((f Δ h) A B) := by
   simp [GeneralizedPerspective, cfcR, cfc_neg, mul_assoc]
 
-omit [Nontrivial ℋ] in
+omit [CompleteSpace ℋ] [Nontrivial ℋ] in
 private lemma jointlyConvexOn_neg
     {s : Set (L ℋ)} {t : Set (L ℋ)} {Φ : L ℋ → L ℋ → L ℋ}
     (hΦ : JointlyConvexOn s t (fun A B ↦ -Φ A B)) :

@@ -9,9 +9,50 @@ public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Analysis.Normed.Lp.lpSpace
 /-!
 # Quantum harmonic oscillator
+
+Ladder operators, commutation relation and coherent states of the quantum harmonic oscillator.
+
+## i. Overview
+
+The one-dimensional quantum harmonic oscillator in the number basis, with states modelled as
+sequences `ℕ → ℂ`. The annihilation operator `a` and creation operator `a_dag` act by
+`a |n + 1⟩ = √(n + 1) |n⟩` and `a† |n⟩ = √(n + 1) |n + 1⟩`, and satisfy the canonical commutation
+relation `a a† - a† a = 1`. The coherent states are the eigenvectors of `a`; their number
+distribution is Poisson, and they lie in `ℓ²`. The creation operator has no eigenvectors.
+
+## ii. Key results
+
+- `a`, `a_dag` : the annihilation and creation operators.
+- `aLin`, `a_dagLin` : the annihilation and creation operators as linear maps.
+- `commutation_relation`, `commutationRelation` : the canonical commutation relation.
+- `coherentState` : the coherent state with parameter `α`.
+- `probabilityOf_eq_poisson_C` : a coherent state has a Poisson number distribution.
+- `coherentState_only_eigenvector` : the only eigenvectors of `a` are the coherent states.
+- `no_a_dag_eigenvector` : `a_dag` has no nonzero eigenvectors.
+- `coherentState_ℓ2` : the coherent state as an element of `ℓ²(ℂ)`.
+
+## iii. Table of contents
+
+- A. The ladder operators
+- B. Matrix elements and the commutation relation
+- C. Coherent states
+- D. Eigenvectors of the creation operator
+- E. The commutation relation for linear maps
+- F. Coherent states in ℓ²
+
+## iv. References
+
+* None.
+
 -/
 
 noncomputable section
+
+/-!
+
+## A. The ladder operators
+
+-/
 
 /-- Annihilation operator. -/
 def a (x : ℕ → ℂ) : ℕ → ℂ := fun n => √(n + 1) * x (n + 1)
@@ -51,6 +92,12 @@ def a_dagLin : (ℕ → ℂ) →ₗ[ℂ] (ℕ → ℂ) := {
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_ite, mul_zero]
     ring_nf
 }
+
+/-!
+
+## B. Matrix elements and the commutation relation
+
+-/
 
 def ε (n : ℕ) (c : ℂ) : ℕ → ℂ := fun i => ite (i = n) c 0
 
@@ -135,6 +182,12 @@ lemma commutation_relation :
       refine Real.mul_self_sqrt ?_
       simp
 
+/-!
+
+## C. Coherent states
+
+-/
+
 def coherentState (α : ℂ) : ℕ → ℂ :=
     fun n : ℕ => Real.exp (-‖α‖^2 / 2) * α ^ n / √(n.factorial)
 
@@ -150,7 +203,7 @@ lemma probabilityOf_eq_poisson_C (n : ℕ) (α : ℂ) :
   simp only [Complex.ofReal_exp, Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_pow,
     Complex.ofReal_ofNat, Complex.norm_div, Complex.norm_mul, norm_pow, Complex.norm_real,
     Real.norm_eq_abs, MeasurableSpace.measurableSet_top, MeasureTheory.Measure.sum_apply,
-    MeasureTheory.Measure.smul_apply, MeasureTheory.Measure.dirac_apply', Set.indicator_singleton,
+    smul_apply, MeasureTheory.Measure.dirac_apply', Set.indicator_singleton,
     Pi.one_apply, smul_eq_mul]
   have : |√(n.factorial : ℝ)| = √(n.factorial : ℝ) := by simp
   simp_rw [this]
@@ -202,64 +255,64 @@ lemma coherentState_only_eigenvector (α : ℂ) (v : ℕ → ℂ) :
     a v = α • v ↔
     v = (Complex.exp (↑‖α‖ ^ 2 / 2) * v 0) • coherentState α := by
   constructor
-  intro hv
-  ext n
-  induction n with
-  | zero =>
+  · intro hv
+    ext n
+    induction n with
+    | zero =>
+      unfold coherentState
+      simp only [Complex.ofReal_exp, Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_pow,
+        Complex.ofReal_ofNat, Pi.smul_apply, pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one,
+        Real.sqrt_one, Complex.ofReal_one, div_one, smul_eq_mul]
+      field_simp
+      rw [mul_assoc]
+      rw [← Complex.exp_add]
+      field_simp
+      ring_nf
+      simp
+    | succ n hn =>
+      unfold a at hv
+      have h₀ := congrFun hv n
+      simp only [Pi.smul_apply, smul_eq_mul] at h₀
+      have : v (n + 1) = α * v n / √(n + 1) := by
+        field_simp
+        rw [← h₀, mul_comm]
+      rw [this, hn]
+      unfold coherentState
+      field_simp
+      ring_nf
+      simp only [one_div, Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_pow,
+        Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_one, Complex.ofReal_ofNat,
+        Pi.smul_apply, smul_eq_mul]
+      rw [pow_add]
+      field_simp
+      ring_nf
+      repeat rw [mul_assoc]
+      congr
+      field_simp
+      ring_nf
+      rw [add_comm]
+      nth_rw 2 [add_comm]
+      have : (n+1).factorial = (n+1) * n.factorial := rfl
+      rw [this]
+      norm_num
+      field_simp
+  · intro h
+    rw [h]
+    unfold a
+    ext n
+    have : (Complex.exp (↑‖α‖ ^ 2 / 2)) ≠ 0 := by simp
+    field_simp
     unfold coherentState
     simp only [Complex.ofReal_exp, Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_pow,
-      Complex.ofReal_ofNat, Pi.smul_apply, pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one,
-      Real.sqrt_one, Complex.ofReal_one, div_one, smul_eq_mul]
-    field_simp
-    rw [mul_assoc]
-    rw [← Complex.exp_add]
+      Complex.ofReal_ofNat, Pi.smul_apply, smul_eq_mul]
     field_simp
     ring_nf
-    simp
-  | succ n hn =>
-    unfold a at hv
-    have h₀ := congrFun hv n
-    simp only [Pi.smul_apply, smul_eq_mul] at h₀
-    have : v (n + 1) = α * v n / √(n + 1) := by
-      field_simp
-      rw [← h₀, mul_comm]
-    rw [this, hn]
-    unfold coherentState
     field_simp
-    ring_nf
-    simp only [one_div, Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_pow,
-      Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_one, Complex.ofReal_ofNat,
-      Pi.smul_apply, smul_eq_mul]
-    rw [pow_add]
-    field_simp
-    ring_nf
-    repeat rw [mul_assoc]
-    congr
-    field_simp
-    ring_nf
-    rw [add_comm]
-    nth_rw 2 [add_comm]
+    rw [mul_assoc, add_comm 1 n, add_comm 1 (n:ℝ)]
     have : (n+1).factorial = (n+1) * n.factorial := rfl
     rw [this]
     norm_num
     field_simp
-  intro h
-  rw [h]
-  unfold a
-  ext n
-  have : (Complex.exp (↑‖α‖ ^ 2 / 2)) ≠ 0 := by simp
-  field_simp
-  unfold coherentState
-  simp only [Complex.ofReal_exp, Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_pow,
-    Complex.ofReal_ofNat, Pi.smul_apply, smul_eq_mul]
-  field_simp
-  ring_nf
-  field_simp
-  rw [mul_assoc, add_comm 1 n, add_comm 1 (n:ℝ)]
-  have : (n+1).factorial = (n+1) * n.factorial := rfl
-  rw [this]
-  norm_num
-  field_simp
 
 lemma eigenvector_coherentState (α : ℂ) :
     a (coherentState α) = α • coherentState α := by
@@ -289,6 +342,12 @@ lemma distinct_eigenvectors_a (α β c : ℂ)
   subst A
   field_simp at h₁
   exact h₁
+
+/-!
+
+## D. Eigenvectors of the creation operator
+
+-/
 
 /-- Formal eigenvectors for `a_dag` (not in `ℓ²(ℂ)`)
 (fails at n=0) . -/
@@ -355,6 +414,12 @@ lemma no_a_dag_eigenvector (α : ℂ) (v : ℕ → ℂ) :
   simp
   rfl
 
+/-!
+
+## E. The commutation relation for linear maps
+
+-/
+
 lemma commutationRelation : ⁅aLin, a_dagLin⁆ = 1 := by
   simp only [Bracket.bracket]
   unfold aLin a_dagLin
@@ -363,6 +428,12 @@ lemma commutationRelation : ⁅aLin, a_dagLin⁆ = 1 := by
   rw [← commutation_relation]
   simp
 
+
+/-!
+
+## F. Coherent states in ℓ²
+
+-/
 
 /-- The `coherentState` with parameter `0` is just the first basis vector. -/
 example : coherentState 0 = fun n => ite (n = 0) 1 0 := by
@@ -388,7 +459,6 @@ def coherentState_ℓ2 (α : ℂ) : lp (fun _ : ℕ => ℂ) 2 := {
       simp_rw [div_pow] at this
       have h := this.mul_left (Real.exp (-‖α‖ ^ 2 / 2) ^ 2)
       convert h using 2 with i
-      · rfl
       · unfold coherentState
         rw [norm_div, norm_mul, norm_pow, Complex.norm_real, Complex.norm_real,
           Real.norm_eq_abs, Real.norm_eq_abs, Real.abs_exp, div_pow, mul_pow]

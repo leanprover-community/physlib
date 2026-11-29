@@ -19,10 +19,8 @@ surjection on certain subtypes of `MSSMACC.Sols`.
 
 # References
 
-The main reference for the material in this file is:
-
-- https://arxiv.org/pdf/2107.07926.pdf
-
+* The main reference for the material in this file is https://arxiv.org/pdf/2107.07926.pdf.
+  [ref: Allanach:2021yjy]
 -/
 
 @[expose] public section
@@ -409,7 +407,7 @@ lemma toSol_inQuadCube (T : InQuadCubeSol) : ∃ X, toSol X = T.val := by
   simp_all only [toSol]
   exact inQuadCubeToSol_proj T
 
-theorem toSol_surjective : Function.Surjective toSol := by
+lemma toSol_surjective : Function.Surjective toSol := by
   intro T
   by_cases h₁ : ¬ LineEqPropSol T
   · exact toSol_toSolNSProj ⟨T, h₁⟩

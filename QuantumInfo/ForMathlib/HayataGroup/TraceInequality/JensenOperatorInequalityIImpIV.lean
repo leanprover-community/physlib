@@ -6,9 +6,9 @@ Authors: Kei Tsukamoto, Kento Mori, Hayata Yamasaki
 module
 
 public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.BlockDiagonal
-public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.LownerHeinzTheorem
+public import Mathlib.Algebra.Algebra.Spectrum.Pi
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Pi
 public import Mathlib.Analysis.CStarAlgebra.Unitary.Span
-public import Mathlib.Algebra.Star.UnitaryStarAlgAut
 
 @[expose] public section
 
@@ -196,6 +196,7 @@ private lemma cfcR_blockDiagonal (f : ℝ → ℝ)
           simp [φ, blockDiagonalHom]
 
 -- Converting positivity on a block-diagonal operator to each diagonal block is expensive.
+omit [CompleteSpace ℋ] in
 private lemma blockDiagonal_le_left {A0 A1 B0 B1 : L ℋ}
     (h : blockDiagonal (ℋ := ℋ) A0 A1 ≤ blockDiagonal (ℋ := ℋ) B0 B1) :
     A0 ≤ B0 := by
@@ -211,7 +212,7 @@ private lemma blockDiagonal_le_left {A0 A1 B0 B1 : L ℋ}
     exact hsub ▸ sub_nonneg.mpr h
   have hpos :
       (blockDiagonal (ℋ := ℋ) (B0 - A0) (B1 - A1)).IsPositive :=
-    (ContinuousLinearMap.nonneg_iff_isPositive _).1 hnonneg
+    ContinuousLinearMap.nonneg_iff_isPositive.1 hnonneg
   have hleftPos : (B0 - A0).IsPositive := by
     rw [ContinuousLinearMap.isPositive_iff_complex]
     intro x
@@ -219,7 +220,7 @@ private lemma blockDiagonal_le_left {A0 A1 B0 B1 : L ℋ}
       (ContinuousLinearMap.isPositive_iff_complex
         (blockDiagonal (ℋ := ℋ) (B0 - A0) (B1 - A1))).1 hpos (hsumIncl ℋ 0 x)
     simpa [blockDiagonal, hsumProj, hsumIncl, hsumEquiv, PiLp.inner_apply] using hx
-  exact (sub_nonneg.mp ((ContinuousLinearMap.nonneg_iff_isPositive _).2 hleftPos))
+  exact (sub_nonneg.mp (ContinuousLinearMap.nonneg_iff_isPositive.2 hleftPos))
 
 private lemma blockDiagonal_selfAdjoint {A B : L ℋ}
     (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B) :
@@ -236,7 +237,7 @@ private lemma cfcR_zero (f : ℝ → ℝ) :
 private lemma cfcR_conj_unitary (f : ℝ → ℝ) (hcont : ContinuousOn f Set.univ)
     (u : unitary (L ℋ)) (A : L ℋ) (hA : IsSelfAdjoint A) :
     cfcR (ℋ := ℋ) f (star u * A * u) = star u * cfcR (ℋ := ℋ) f A * u := by
-  let φ : L ℋ →⋆ₐ[ℝ] L ℋ := Unitary.conjStarAlgAut ℝ (L ℋ) (star u)
+  let φ : L ℋ →⋆ₐ[ℝ] L ℋ := (Unitary.conjStarAlgAut ℝ (L ℋ) (star u)).toStarAlgHom
   have hφ : Continuous φ := by
     have h1 : Continuous (fun x : L ℋ => (star u : L ℋ) * x * (u : L ℋ)) := by
       fun_prop
@@ -254,7 +255,7 @@ private lemma cfcR_conj_unitary_on (s : Set ℝ) (f : ℝ → ℝ) (hcont : Cont
     {A : L ℋ} (hAs : spectrum ℝ A ⊆ s)
     (u : unitary (L ℋ)) (hA : IsSelfAdjoint A) :
     cfcR (ℋ := ℋ) f (star u * A * u) = star u * cfcR (ℋ := ℋ) f A * u := by
-  let φ : L ℋ →⋆ₐ[ℝ] L ℋ := Unitary.conjStarAlgAut ℝ (L ℋ) (star u)
+  let φ : L ℋ →⋆ₐ[ℝ] L ℋ := (Unitary.conjStarAlgAut ℝ (L ℋ) (star u)).toStarAlgHom
   have hφ : Continuous φ := by
     have h1 : Continuous (fun x : L ℋ => (star u : L ℋ) * x * (u : L ℋ)) := by
       fun_prop
@@ -273,7 +274,7 @@ private lemma cfcR_real_sqrt_eq_sqrt {A : L ℋ} (hA : (0 : L ℋ) ≤ A) :
   rw [CFC.sqrt_eq_real_sqrt A hA, cfcₙ_eq_cfc (f := Real.sqrt) (a := A) (hf0 := by simp), cfcR]
 
 omit [CompleteSpace ℋ] in
-private theorem nontrivial_hsumL [Nontrivial ℋ] : Nontrivial (L (HSum ℋ)) := by
+private lemma nontrivial_hsumL [Nontrivial ℋ] : Nontrivial (L (HSum ℋ)) := by
   have h_not_sub : ¬ Subsingleton ℋ := by
     intro hsub
     let : Subsingleton ℋ := hsub
@@ -542,7 +543,7 @@ private lemma spectrum_zero_subset_Ici :
 
 set_option maxHeartbeats 2000000 in
 -- The localized proof duplicates the block-matrix normalization from the global theorem.
-theorem theorem_2_5_2_i_ici_all_imp_iv {f : ℝ → ℝ} (hf : CondIciAll.{u} f) :
+lemma theorem_2_5_2_i_ici_all_imp_iv {f : ℝ → ℝ} (hf : CondIciAll.{u} f) :
     CondIV (ℋ := ℋ) f := by
   rcases hf with ⟨hconvAll, hcontIci, hf0⟩
   intro A X hA hAs hX
@@ -800,7 +801,7 @@ theorem theorem_2_5_2_i_ici_all_imp_iv {f : ℝ → ℝ} (hf : CondIciAll.{u} f)
 
 set_option maxHeartbeats 2000000 in
 -- The global proof repeats the same block-matrix normalization and unitary conjugation pattern.
-theorem theorem_2_5_2_i_all_imp_iv {f : ℝ → ℝ} (hf : CondIAll.{u} f) :
+lemma theorem_2_5_2_i_all_imp_iv {f : ℝ → ℝ} (hf : CondIAll.{u} f) :
     CondIV (ℋ := ℋ) f := by
   rcases hf with ⟨hconvAll, hf0⟩
   intro A X hA hAs hX

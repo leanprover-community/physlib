@@ -6,7 +6,7 @@ Authors: Alex Meiburg
 module
 
 public import QuantumInfo.ForMathlib.HermitianMat.Sqrt
-public import QuantumInfo.ForMathlib.HermitianMat.LiebConcavity
+public import QuantumInfo.ForMathlib.HermitianMat.Unitary
 
 @[expose] public section
 
@@ -66,7 +66,7 @@ theorem peierls_inequality (A : HermitianMat d ℂ) (g : ℝ → ℝ) (hg : Conv
     exact fun j => Matrix.unitaryGroup_row_norm (H A).eigenvectorUnitary j
   simp_all [trace_cfc_eq]
 
-theorem peierls_inequality_ici (A : HermitianMat d ℂ) (g : ℝ → ℝ) (hg : ConvexOn ℝ (Set.Ici 0) g)
+lemma peierls_inequality_ici (A : HermitianMat d ℂ) (g : ℝ → ℝ) (hg : ConvexOn ℝ (Set.Ici 0) g)
   (hA : 0 ≤ A) :
     ∑ i, g ((A.mat i i).re) ≤ (A.cfc g).trace := by
   -- By the properties of the trace and the convexity of $g$, we have:
@@ -141,8 +141,8 @@ theorem trace_function_convex_univ (g : ℝ → ℝ) (hg : ConvexOn ℝ Set.univ
           simp [conj_conj]
         simp_all [conj]
         convert congr_arg Complex.re ‹ (diagonal ℂ _) i i = _ › using 1
-        · exact Eq.symm (by erw [show (diagonal ℂ _ : HermitianMat d ℂ) i i =
-            (C.H.eigenvalues i : ℂ) by exact if_pos rfl]; norm_cast)
+        · exact Eq.symm (by rw [show (diagonal ℂ _ : HermitianMat d ℂ) i i =
+            (C.H.eigenvalues i : ℂ) by exact ite_eq_left rfl]; norm_cast)
         · norm_num [Complex.ext_iff]
       rw [h_eigenvalue]
       exact hg.2 trivial trivial ha hb hab
@@ -201,8 +201,8 @@ theorem trace_function_convex_ici {g : ℝ → ℝ} (hg : ConvexOn ℝ (Set.Ici 
           simp [conj_conj]
         simp_all [conj]
         convert congr_arg Complex.re h_eigenvalue using 1
-        · exact Eq.symm (by erw [show (diagonal ℂ _ : HermitianMat d ℂ) i i =
-            (C.H.eigenvalues i : ℂ) by exact if_pos rfl]; norm_cast)
+        · exact Eq.symm (by rw [show (diagonal ℂ _ : HermitianMat d ℂ) i i =
+            (C.H.eigenvalues i : ℂ) by exact ite_eq_left rfl]; norm_cast)
         · norm_num [Complex.ext_iff]
       rw [h_eigenvalue]
       refine hg.2 ?_ ?_ ha hb hab

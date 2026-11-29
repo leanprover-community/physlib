@@ -5,8 +5,9 @@ Authors: Gregory J. Loges
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.Momentum
-public import Physlib.QuantumMechanics.Operators.Multiplication
+public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.MomentumStates
+public import Physlib.QuantumMechanics.Operators.SpaceD.Multiplication
+public import Physlib.SpaceAndTime.Space.Translations
 /-!
 
 # Single-particle quantum system on `Space d`
@@ -27,9 +28,11 @@ namely the number of spatial dimensions, the particle's mass and the potential f
   - B.1. Kinetic energy
   - B.2. Potential energy
   - B.3. Hamiltonian
+- C. Reflectionless systems in one dimension
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -41,25 +44,22 @@ open MeasureTheory
 open SpaceDHilbertSpace
 
 /-- A single-particle quantum system with Hilbert space `SpaceDHilbertSpace d`,
-  characterized by the number of spatial dimensions `d : ℕ`, particle's mass `m > 0`
-  and potential function `potential : Space d → ℝ`. -/
+  characterized by the particle's mass `m > 0` and potential function `potential : Space d → ℝ`. -/
 @[ext]
-structure SpaceDQuantumSystem where
-  /-- The number of spatial dimensions. -/
-  d : ℕ
+structure SpaceDQuantumSystem (d : ℕ) where
   /-- The mass (positive). -/
   m : ℝ
   hm : 0 < m
   /-- The potential function. -/
   potential : Space d → ℝ
 
-variable {Q : SpaceDQuantumSystem}
+variable {d : ℕ} {Q : SpaceDQuantumSystem d}
 
 namespace SpaceDQuantumSystem
 noncomputable section
 
-/-- The Hilbert space, `SpaceDHilbertSpace Q.d`. -/
-abbrev HS := SpaceDHilbertSpace Q.d
+/-- The Hilbert space, `SpaceDHilbertSpace d`. -/
+abbrev HS (_ : SpaceDQuantumSystem d) := SpaceDHilbertSpace d
 
 /-!
 ## A. Basic properties
@@ -87,7 +87,7 @@ open LinearPMap
 -/
 
 /-- The kinetic operator `(2m)⁻¹𝐩²` as a continuous linear map on Schwartz space. -/
-def kineticCLM : 𝓢(Space Q.d, ℂ) →L[ℂ] 𝓢(Space Q.d, ℂ) := (2 * Q.m)⁻¹ • (𝐩 ⬝ᵥ 𝐩)
+def kineticCLM : 𝓢(Space d, ℂ) →L[ℂ] 𝓢(Space d, ℂ) := (2 * Q.m)⁻¹ • (𝐩 ⬝ᵥ 𝐩)
 
 lemma kineticCLM_eq : Q.kineticCLM = (2 * Q.m)⁻¹ • (𝐩 ⬝ᵥ 𝐩) := rfl
 
@@ -102,18 +102,18 @@ lemma kineticOperator_eq : Q.kineticOperator = ofReal (2 * Q.m)⁻¹ • momentu
 
 /-- The potential operator as a continuous linear map on Schwartz space,
   where `Q.potential` is a function of temperate growth. -/
-def potentialCLM : 𝓢(Space Q.d, ℂ) →L[ℂ] 𝓢(Space Q.d, ℂ) := smulLeftCLM ℂ (ofReal ∘ Q.potential)
+def potentialCLM : 𝓢(Space d, ℂ) →L[ℂ] 𝓢(Space d, ℂ) := smulLeftCLM ℂ (ofReal ∘ Q.potential)
 
 lemma potentialCLM_eq : Q.potentialCLM = smulLeftCLM ℂ (ofReal ∘ Q.potential) := rfl
 
-lemma potentialCLM_apply (h_HTG : Q.potential.HasTemperateGrowth) (ψ : 𝓢(Space Q.d, ℂ)) :
+lemma potentialCLM_apply (h_HTG : Q.potential.HasTemperateGrowth) (ψ : 𝓢(Space d, ℂ)) :
     Q.potentialCLM ψ = fun x ↦ Q.potential x • ψ x := by
   rw [potentialCLM_eq, smulLeftCLM_apply (by fun_prop)]
   simp
 
 @[simp]
 lemma potentialCLM_apply_apply
-    (h_HTG : Q.potential.HasTemperateGrowth) (ψ : 𝓢(Space Q.d, ℂ)) (x : Space Q.d) :
+    (h_HTG : Q.potential.HasTemperateGrowth) (ψ : 𝓢(Space d, ℂ)) (x : Space d) :
     Q.potentialCLM ψ x = Q.potential x • ψ x := by
   rw [potentialCLM_apply h_HTG]
 
@@ -128,7 +128,7 @@ lemma potentialOperator_isSelfAdjoint (h_AESM : AEStronglyMeasurable Q.potential
   mulOperator_isSelfAdjoint_ofReal (by fun_prop) (by ext; simp)
 
 lemma potentialOperator_domain_ge (h_HTG : Q.potential.HasTemperateGrowth) :
-    SchwartzSubmodule Q.d ≤ Q.potentialOperator.domain :=
+    SchwartzSubmodule d ≤ Q.potentialOperator.domain :=
   mulOperator_domain_ge_of_hasTemperateGrowth (by fun_prop) volume
 
 /-!
@@ -137,7 +137,7 @@ lemma potentialOperator_domain_ge (h_HTG : Q.potential.HasTemperateGrowth) :
 
 /-- The Hamiltonian operator as a continuous linear map on Schwartz space,
   where `Q.potential` is a function of temperate growth. -/
-def hamiltonianCLM : 𝓢(Space Q.d, ℂ) →L[ℂ] 𝓢(Space Q.d, ℂ) := Q.kineticCLM + Q.potentialCLM
+def hamiltonianCLM : 𝓢(Space d, ℂ) →L[ℂ] 𝓢(Space d, ℂ) := Q.kineticCLM + Q.potentialCLM
 
 lemma hamiltonianCLM_eq : Q.hamiltonianCLM = Q.kineticCLM + Q.potentialCLM := rfl
 
@@ -148,6 +148,29 @@ lemma hamiltonianOperator_eq : Q.hamiltonianOperator = Q.kineticOperator + Q.pot
   rfl
 
 end
+
+/-!
+## C. Reflectionless systems in one dimension
+-/
+
+open Constants Filter Topology SchwartzMap Space SpaceDHilbertSpace
+
+/-- A system in one dimension is reflectionless if for every wavenumber `k ≠ 0` there is a
+  generalized eigenvector `⟨Ψ|` of the Hamiltonian in the strong dual of the Schwartz space, with
+  energy `ℏ² k² / (2 m)`, which looks like a non-zero multiple of the plane wave bra `⟨k|` at both
+  ends. Far away is probed by translating a test function by `a`:
+  `e^{i k a} ⟨Ψ|τₐ φ⟩ → T ⟨k|φ⟩` as `a → ∞`, and likewise with `T'` as `a → -∞`. A reflected wave
+  `e^{-i k x}` would add a term oscillating like `e^{2 i k a}`, so the limits would not exist. -/
+def IsReflectionless (Q : SpaceDQuantumSystem 1) : Prop :=
+  ∀ k : ℝ, k ≠ 0 → ∃ Ψ : StrongDual ℂ 𝓢(Space 1, ℂ),
+    Ψ ∘L Q.hamiltonianCLM = ((ℏ ^ 2 * k ^ 2 / (2 * Q.m) : ℝ) : ℂ) • Ψ ∧
+    ∃ T T' : ℂ, T ≠ 0 ∧ T' ≠ 0 ∧ ∀ φ : 𝓢(Space 1, ℂ),
+      Tendsto (fun a : ℝ => exp (k * a * I) *
+        Ψ (translateSchwartz (EuclideanSpace.single 0 a) φ)) atTop
+        (𝓝 (T * momentumState (oneEquiv.symm k) φ)) ∧
+      Tendsto (fun a : ℝ => exp (k * a * I) *
+        Ψ (translateSchwartz (EuclideanSpace.single 0 a) φ)) atBot
+        (𝓝 (T' * momentumState (oneEquiv.symm k) φ))
 
 end
 end SpaceDQuantumSystem

@@ -6,12 +6,11 @@ Authors: Tom Diem
 module
 
 public import PhyslibAlpha.Mathematics.LadderSystem.Basic
-public import Mathlib.Data.List.Perm.Lattice
-public import Mathlib.Algebra.BigOperators.Group.List.Basic
-public import Mathlib.Algebra.Lie.Submodule
 /-!
 
 # Vacuum states and creation-operator words
+
+Vacuum states of a ladder system, creation-operator words, and the `n`-particle sector.
 
 ## i. Overview
 
@@ -45,6 +44,7 @@ Theorems:
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -82,7 +82,7 @@ def word (L : LadderSystem K V d) (v : List (Fin d)) (x : V) : V :=
 
 lemma word_cons (L : LadderSystem K V d) (i : Fin d) (v : List (Fin d)) (x : V) :
     L.word (i :: v) x = L.ac i (L.word v x) := by
-  simp [word, Module.End.mul_apply]
+  simp [word, mul_apply_eq_comp]
 
 /-- A word depends only on the multiset of colors it represents, not their order. -/
 lemma word_perm (L : LadderSystem K V d) {v v' : List (Fin d)} (h : v.Perm v') (x : V) :
@@ -112,19 +112,19 @@ lemma word_peel (L : LadderSystem K V d) (i : Fin d) {x : V} (hx : L.a i x = 0) 
         = L.ac c (L.a i (L.word v' x)) + (if i = c then L.word v' x else 0) := by
       rw [word_cons]
       have happly := congrArg (fun f : Module.End K V => f (L.word v' x)) hcomm
-      simpa [Module.End.mul_apply, apply_ite (fun f : Module.End K V => f (L.word v' x))]
+      simpa [mul_apply_eq_comp, apply_ite (fun f : Module.End K V => f (L.word v' x))]
         using happly
     rw [step, word_peel L i hx v']
     by_cases hic : i = c
     · subst hic
-      rw [if_pos rfl, List.count_cons_self, List.erase_cons_head]
+      rw [ite_eq_left rfl, List.count_cons_self, List.erase_cons_head]
       by_cases hmem : i ∈ v'
       · have hperm : L.word v' x = L.word (i :: v'.erase i) x :=
           word_perm L (List.perm_cons_erase hmem) x
         rw [succ_nsmul, map_nsmul, ← word_cons, ← hperm]
       · have hcount : v'.count i = 0 := List.count_eq_zero_of_not_mem hmem
         simp [hcount]
-    · rw [if_neg hic, List.count_cons_of_ne (Ne.symm hic),
+    · rw [ite_eq_right hic, List.count_cons_of_ne (Ne.symm hic),
         List.erase_cons_tail (by simpa using Ne.symm hic), map_nsmul, ← word_cons, add_zero]
 
 /-- How `E i j` acts on a word: removes one occurrence of `j`, adds one of `i`, scaled by `j`'s
@@ -133,7 +133,7 @@ lemma E_word (L : LadderSystem K V d) {x : V} (hx : ∀ i, L.a i x = 0) (i j : F
     (v : List (Fin d)) :
     (L.E i j) (L.word v x) = (v.count j) • L.word (i :: v.erase j) x := by
   show (L.ac i * L.a j) (L.word v x) = _
-  rw [Module.End.mul_apply, word_peel L j (hx j) v, map_nsmul, ← word_cons]
+  rw [mul_apply_eq_comp, word_peel L j (hx j) v, map_nsmul, ← word_cons]
 
 /-- Words are eigenvectors of the number operator, with eigenvalue their own color count. -/
 lemma N_word (L : LadderSystem K V d) {x : V} (hx : ∀ i, L.a i x = 0) (i : Fin d)
@@ -176,7 +176,7 @@ lemma count_countWord {d : ℕ} (α : Fin d → ℕ) (i : Fin d) :
         rw [List.count_replicate, hzero]
         simp
       · have hine : i ≠ c := fun h => hcl' (h ▸ hil')
-        rw [List.count_replicate, if_neg (by simpa using hine.symm), zero_add]
+        rw [List.count_replicate, ite_eq_right (by simpa using hine.symm), zero_add]
         exact ih hnodup' hil'
   exact key (List.finRange d) (List.nodup_finRange d) (List.mem_finRange i)
 
@@ -189,7 +189,7 @@ lemma sum_count_eq_length {d : ℕ} : ∀ v : List (Fin d), (∑ c : Fin d, v.co
       rw [List.count_cons]
       simp only [beq_iff_eq]
     have hone : (∑ c : Fin d, if a = c then (1 : ℕ) else 0) = 1 := by
-      rw [Finset.sum_eq_single a (fun b _ hb => if_neg (Ne.symm hb))
+      rw [Finset.sum_eq_single a (fun b _ hb => ite_eq_right (Ne.symm hb))
         (fun h => absurd (Finset.mem_univ a) h)]
       simp
     simp only [hcount, List.length_cons]
@@ -269,7 +269,7 @@ def vacuumSpanLieSubmodule (L : LadderSystem K V d) {Ω : V} (P : L.HasVacuum Ω
   rw [heq]
   exact forall_toGlHomLinear_mem_of_forall_E_mem L (E_mem_vacuumSpan L P n) x hm
 
-@[simp] theorem coe_vacuumSpanLieSubmodule (L : LadderSystem K V d) {Ω : V} (P : L.HasVacuum Ω)
+@[simp] lemma coe_vacuumSpanLieSubmodule (L : LadderSystem K V d) {Ω : V} (P : L.HasVacuum Ω)
     (n : ℕ) : (vacuumSpanLieSubmodule L P n : Submodule K V) = vacuumSpan L Ω n := rfl
 
 end LadderSystem

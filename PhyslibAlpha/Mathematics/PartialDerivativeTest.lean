@@ -6,33 +6,56 @@ Authors: Bjørn Kjos-Hanssen
 module
 
 public import Mathlib.Analysis.Calculus.Gradient.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Analysis.Analytic.IteratedFDeriv
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The Second Partial Derivatives Test
 
+A positive definite Hessian at a critical point of an analytic function gives a local minimum.
+
+## i. Overview
+
 We prove a version of the second partial derivative test from calculus for
 analytic functions `f : V → ℝ`, where `V` is a finite-dimensional vector space.
 
-## Main results
+The second iterated Fréchet derivative is packaged as a quadratic map, a positive definite
+quadratic map is shown to be coercive, and a little-o form of the test is combined with the
+quadratic approximation coming from a power series.
 
-* `second_derivative_test`:
-    Suppose `f` is a real-valued function on a
-    finite-dimensional inner product space that
-    has vanishing gradient at `x₀`, and has a power series on a ball of positive radius
-    around `x₀`. If the second Frechét derivative is positive definite at `x₀` then
-    `f` has  local minimum at `x₀`.
+Tags: partial derivative test, calculus.
 
-## Tags
-partial derivative test, calculus
+## ii. Key results
+
+- `iteratedFDerivQuadraticMap` : the second iterated Fréchet derivative as a quadratic map.
+- `coercive_of_posdef` : positive definiteness implies coercivity.
+- `isLocalMin_of_posDef_of_littleo` : the second partial derivative test, "little oh" form.
+- `second_derivative_test` : Suppose `f` is a real-valued function on a finite-dimensional inner
+  product space that has vanishing gradient at `x₀`, and has a power series on a ball of positive
+  radius around `x₀`. If the second Fréchet derivative is positive definite at `x₀` then `f` has a
+  local minimum at `x₀`.
+- `second_derivative_test_analyticAt` : the same test, assuming only that `f` is analytic at `x₀`.
+
+## iii. Table of contents
+
+- A. Updating vectors of length two
+- B. Quadratic maps from the second derivative
+- C. Coercivity of positive definite forms
+- D. The second derivative test
+
+## iv. References
+
+* None.
+
 -/
 
 @[expose] public section
+
+/-!
+
+## A. Updating vectors of length two
+
+-/
 
 /-- Update a vector of length 2 in coordinate 0. -/
 @[simp]
@@ -46,6 +69,12 @@ lemma Function.update₁ {α : Type*} {a b c : α} : Function.update ![a,b] 1 c 
 
 open Nat ContinuousMultilinearMap Finset Function
 
+
+/-!
+
+## B. Quadratic maps from the second derivative
+
+-/
 
 /-- The Hessian companion as a bilinear map. -/
 noncomputable def hessianBilinearCompanion {V : Type*} [NormedAddCommGroup V]
@@ -94,6 +123,7 @@ noncomputable def iteratedFDerivQuadraticMap {V : Type*} [NormedAddCommGroup V]
     have hsm₁ := hsm (u • v) 1
     simp only [update₀, update₁, MultilinearMap.toFun_eq_coe, coe_coe, smul_eq_mul]
         at hsm₀ hsm₁ hsm
+    simp only [RingHom.id_apply] at hsm₀ hsm₁
     rw [smul_eq_mul, mul_assoc, ← hsm₀, hsm₁]}
 
 
@@ -116,7 +146,7 @@ noncomputable def continuousBilinearMapOfContinuousMultilinearMap
 
 /-- . -/
 def QuadraticMap.toMultilinearMap {V : Type*} [AddCommGroup V] [Module ℝ V]
-    (Q : QuadraticMap ℝ V ℝ) : MultilinearMap ℝ (fun _ : Fin 2 => V) ℝ := {
+    (Q : QuadraticMap ℝ V ℝ) : MultilinearMap (RingHom.id ℝ) (fun _ : Fin 2 => V) ℝ := {
   toFun := fun v => Q.polarBilin (v 0) (v 1)
   map_update_add' := by simp
   map_update_smul' := by simp}
@@ -126,7 +156,7 @@ def QuadraticMap.toMultilinearMap {V : Type*} [AddCommGroup V] [Module ℝ V]
 noncomputable def QuadraticMap.toMultilinearMapHalfPolarBilin
     {V : Type*} [AddCommGroup V] [Module ℝ V]
     (Q : QuadraticMap ℝ V ℝ) :
-    MultilinearMap ℝ (fun _ : Fin 2 => V) ℝ :=
+    MultilinearMap (RingHom.id ℝ) (fun _ : Fin 2 => V) ℝ :=
   let B := Q.polarBilin
   { toFun := fun v => (1/2) * B (v 0) (v 1)
     map_update_add' := by
@@ -141,7 +171,8 @@ noncomputable def QuadraticMap.toMultilinearMapHalfPolarBilin
         exact Distrib.left_distrib 2⁻¹ _ _
     map_update_smul' := by
       simp +decide only [one_div, Fin.isValue, update_apply, smul_eq_mul, Fin.forall_fin_two,
-        ↓reduceIte, map_smul, one_ne_zero, LinearMap.smul_apply, zero_ne_one, forall_const]
+        ↓reduceIte, map_smul, one_ne_zero, LinearMap.smul_apply, zero_ne_one, forall_const,
+        RingHom.id_apply]
       intros
       constructor
       · intros
@@ -160,15 +191,8 @@ theorem QuadraticMap.toMultilinearMap_continuous {V : Type*}
     have h_bilinear : ∃ B : V →ₗ[ℝ] V →L[ℝ] ℝ, ∀ x y, B x y = Q.polarBilin x y := by
       have h_bilinear : ∀ x : V, ∃ Bx : V →L[ℝ] ℝ, ∀ y : V, Bx y = Q.polarBilin x y := by
         intro x
-        use (by
-          apply ContinuousLinearMap.mk
-          swap
-          exact Q.polarBilin x
-          simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom]
-          exact LinearMap.continuous_of_finiteDimensional (Q.polarBilin x)
-        )
-        intro y;rfl
-        -- exact fun x => ⟨ ContinuousLinearMap.mk ( Q.polarBilin x ), fun y => rfl ⟩
+        exact ⟨⟨Q.polarBilin x, (Q.polarBilin x).continuous_of_finiteDimensional⟩,
+          fun _ => rfl⟩
       choose B hB using h_bilinear;
       refine ⟨ { toFun := B, map_add' := ?_, map_smul' := ?_ }, hB ⟩ <;> aesop;
     aesop;
@@ -287,6 +311,12 @@ theorem QuadraticMap.toContinuousMultilinearMap_applyHalf {V : Type*} [NormedAdd
   rfl
 
 
+/-!
+
+## C. Coercivity of positive definite forms
+
+-/
+
 /-- . -/
 lemma coercive_of_posdefHalf {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] {F : QuadraticMap ℝ V ℝ}
@@ -347,7 +377,7 @@ lemma coercive_of_posdefHalf {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ
           ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk])
       have h₂ := update₁ ▸ update₁ ▸
         F.toContinuousMultilinearMapHalfPolarBilin.map_update_smul' ![‖u‖⁻¹ • u,u] 1 ‖u‖⁻¹ u
-      simp only [MultilinearMap.toFun_eq_coe, coe_coe, smul_eq_mul] at h₂
+      simp only [MultilinearMap.toFun_eq_coe, coe_coe, smul_eq_mul, RingHom.id_apply] at h₂
       have : F.toContinuousMultilinearMapHalfPolarBilin ![u, u] * ‖u‖⁻¹
            = F.toContinuousMultilinearMapHalfPolarBilin ![‖u‖⁻¹ • u, u] := by
         simp_rw [Matrix.vecCons, ← curryLeft_apply, mul_comm]
@@ -457,7 +487,7 @@ lemma coercive_of_posdef {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
           ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk])
       have h₂ := update₁ ▸ update₁ ▸
         (iteratedFDeriv ℝ 2 f x₀).map_update_smul' ![‖u‖⁻¹ • u,u] 1 ‖u‖⁻¹ u
-      simp only [MultilinearMap.toFun_eq_coe, coe_coe, smul_eq_mul] at h₂
+      simp only [MultilinearMap.toFun_eq_coe, coe_coe, smul_eq_mul, RingHom.id_apply] at h₂
       have : (iteratedFDeriv ℝ 2 f x₀) ![u, u] * ‖u‖⁻¹
            = (iteratedFDeriv ℝ 2 f x₀) ![‖u‖⁻¹ • u, u] := by
         simp_rw [Matrix.vecCons, ← curryLeft_apply, mul_comm]
@@ -468,6 +498,12 @@ lemma coercive_of_posdef {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
         congr
         refine Real.norm_of_nonneg ?_
         simp)
+
+/-!
+
+## D. The second derivative test
+
+-/
 
 /-- . -/
 theorem le_of_littleO {V : Type*}
@@ -497,8 +533,7 @@ theorem isLocalMin_of_posDef_of_littleo {V : Type*} [NormedAddCommGroup V]
     (hf : (iteratedFDerivQuadraticMap f x₀).PosDef) : IsLocalMin f x₀ := by
   have ⟨C,hC⟩ := coercive_of_posdef hf
   have ⟨C,hC⟩ := coercive_of_posdef_of_contdiff hcd hf
-  simp only [Asymptotics.IsLittleO, Asymptotics.IsBigOWith] at h
-  apply (h (half_pos hC.1)).mono
+  apply (h.bound (half_pos hC.1)).mono
   intro x
   have hx := hC.2 (x - x₀)
   simp only [continuousBilinearMapOfContinuousMultilinearMap, MultilinearMap.toFun_eq_coe,

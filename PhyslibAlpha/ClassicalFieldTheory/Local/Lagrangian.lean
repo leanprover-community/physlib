@@ -10,6 +10,8 @@ public import PhyslibAlpha.ClassicalFieldTheory.Local.TotalDerivative
 /-!
 # Local Lagrangians
 
+Local finite-order Lagrangians on jet points, their regularity, and evaluation along fields.
+
 ## i. Overview
 
 This module defines local Lagrangians of finite order for fields on `Space d` with values in
@@ -38,9 +40,8 @@ structure on local jet-point data has been made explicit enough to support it na
 
 ## iv. References
 
-- J. Cortés and A. Haupt, *Lecture Notes on Mathematical Methods of Classical Physics*,
-  Chapter 5.
-
+* J. Cortés and A. Haupt, Lecture Notes on Mathematical Methods of Classical Physics, Chapter 5.
+  [ref: cortes_haupt_2016]
 -/
 
 @[expose] public section

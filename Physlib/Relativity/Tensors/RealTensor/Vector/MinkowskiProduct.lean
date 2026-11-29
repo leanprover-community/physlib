@@ -38,20 +38,20 @@ open Tensor
 
 /-- The Minkowski product of Lorentz vectors in the +--- convention.. -/
 def minkowskiProductMap {d : ℕ} (p q : Vector d) : ℝ :=
-  {η' d | μ ν ⊗ p | μ ⊗ q | ν}ᵀ.toField
+  {η' d | μ ν ⊗ p | μ ⊗ q | ν}ᵀ.toScalar
 
 lemma minkowskiProductMap_toCoord {d : ℕ} (p q : Vector d) :
     minkowskiProductMap p q = p (Sum.inl 0) * q (Sum.inl 0) -
     ∑ i, p (Sum.inr i) * q (Sum.inr i) := by
   dsimp only [minkowskiProductMap, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue]
-  rw [toField_eq_repr, contrT_basis_repr_apply_eq_fin]
+  rw [toScalar_eq_repr, contrT_basis_repr_apply_eq_fin]
   conv_lhs =>
     enter [2, x]
     rw [prodT_basis_repr_apply, contrT_basis_repr_apply_eq_fin]
     enter [1, 2, y]
     rw [prodT_basis_repr_apply]
     enter [1]
-    erw [coMetric_repr_apply_eq_minkowskiMatrix]
+    rw [coMetric_repr_apply_eq_minkowskiMatrix]
   simp only [tensor_basis_repr_toTensor_apply]
   change ∑ x, (∑ y, minkowskiMatrix y x * p y) * q x = _
   conv_lhs =>
@@ -143,14 +143,13 @@ lemma minkowskiProduct_toCoord_minkowskiMatrix {d : ℕ} (p q : Vector d) :
     neg_mul, Finset.sum_neg_distrib]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma minkowskiProduct_invariant {d : ℕ} (p q : Vector d) (Λ : LorentzGroup d) :
     ⟪Λ • p, Λ • q⟫ₘ = ⟪p, q⟫ₘ := by
   rw [minkowskiProduct_apply, minkowskiProductMap, ← actionT_coMetric Λ]
   simp only [Tensorial.toTensor_smul]
   rw [prodT_equivariant, contrT_equivariant, prodT_equivariant, contrT_equivariant,
-    toField_equivariant]
+    toScalar_equivariant]
   rfl
 
 open InnerProductSpace in
@@ -172,6 +171,29 @@ lemma minkowskiProduct_self_le_timeComponent_sq {d : ℕ} (p : Vector d) :
     ⟪p, p⟫ₘ ≤ p.timeComponent ^ 2 := by
   rw [minkowskiProduct_self_eq_timeComponent_spatialPart]
   simp
+
+/-- `⟪u, u⟫ₘ = (u⁰)² - ‖u_spatial‖²`. -/
+lemma minkowskiProduct_self_eq_sq_sub {d : ℕ} (u : Vector d) :
+    ⟪u, u⟫ₘ = u.timeComponent ^ 2 - ‖u.spatialPart‖ ^ 2 := by
+  rw [minkowskiProduct_self_eq_timeComponent_spatialPart, Real.norm_eq_abs, sq_abs]
+
+/-- `⟪u + v, u + v⟫ₘ = ⟪u, u⟫ₘ + 2 ⟪u, v⟫ₘ + ⟪v, v⟫ₘ`. -/
+lemma minkowskiProduct_add_self {d : ℕ} (u v : Vector d) :
+    ⟪u + v, u + v⟫ₘ = ⟪u, u⟫ₘ + 2 * ⟪u, v⟫ₘ + ⟪v, v⟫ₘ := by
+  simp only [map_add, _root_.add_apply]
+  rw [minkowskiProduct_symm v u]
+  ring
+
+/-- `⟪μ • u, μ • u⟫ₘ = μ² ⟪u, u⟫ₘ`. -/
+lemma minkowskiProduct_smul_self {d : ℕ} (μ : ℝ) (u : Vector d) :
+    ⟪μ • u, μ • u⟫ₘ = μ ^ 2 * ⟪u, u⟫ₘ := by
+  simp only [map_smul, _root_.smul_apply, smul_eq_mul]
+  ring
+
+/-- `√⟪μ • u, μ • u⟫ₘ = μ √⟪u, u⟫ₘ` for `μ ≥ 0`. -/
+lemma sqrt_minkowskiProduct_smul_self {d : ℕ} {μ : ℝ} (hμ : 0 ≤ μ) (u : Vector d) :
+    √⟪μ • u, μ • u⟫ₘ = μ * √⟪u, u⟫ₘ := by
+  rw [minkowskiProduct_smul_self, Real.sqrt_mul (sq_nonneg μ), Real.sqrt_sq hμ]
 
 @[simp]
 lemma minkowskiProduct_basis_left {d : ℕ} (μ : Fin 1 ⊕ Fin d) (p : Vector d) :
@@ -226,7 +248,6 @@ def adjoint {d : ℕ} (f : Vector d →ₗ[ℝ] Vector d) : Vector d →ₗ[ℝ]
   minkowskiMatrix.dual <|
   LinearMap.toMatrix Vector.basis Vector.basis f
 
-set_option backward.isDefEq.respectTransparency false in
 lemma map_minkowskiProduct_eq_adjoint {d : ℕ} (f : Vector d →ₗ[ℝ] Vector d) (p q : Vector d) :
     ⟪f p, q⟫ₘ = ⟪p, adjoint f q⟫ₘ := by
   rw [minkowskiProduct_toCoord_minkowskiMatrix, minkowskiProduct_toCoord_minkowskiMatrix]

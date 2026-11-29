@@ -10,6 +10,8 @@ public import Physlib.Mathematics.VariationalCalculus.Basic
 /-!
 # First variation core objects
 
+The linearized first-variation density and its Euler-Lagrange pairing.
+
 ## i. Overview
 
 This module contains the basic objects used throughout the local first-variation theory:
@@ -27,9 +29,8 @@ the linearized density before integration by parts and its Euler-Lagrange pairin
 
 ## iv. References
 
-- J. Cortés and A. Haupt, *Lecture Notes on Mathematical Methods of Classical Physics*,
-  Chapter 5, Theorem 5.2.
-
+* J. Cortés and A. Haupt, Lecture Notes on Mathematical Methods of Classical Physics, Chapter 5,
+  Theorem 5.2. [ref: cortes_haupt_2016]
 -/
 
 @[expose] public section

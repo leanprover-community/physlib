@@ -7,10 +7,11 @@ module
 
 public import Physlib.Relativity.MinkowskiMatrix
 public import Physlib.Meta.TODO.Basic
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Topology.Maps.Basic
+public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Topology.Algebra.Ring.Real
 /-!
 # The Lorentz Group
 
@@ -18,9 +19,9 @@ We define the Lorentz group.
 
 ## References
 
-- *Lorentz Transformations, Rotations, and Boosts*, Jaffe.
-<https://cdn.ku.edu.tr/cdn/files/amostafazadeh/phys517_518/phys517_2016f/Handouts/A_Jaffi_Lorentz_Group.pdf>
-
+* Lorentz Transformations, Rotations, and Boosts, Jaffe.
+  <https://cdn.ku.edu.tr/cdn/files/amostafazadeh/phys517_518/phys517_2016f/Handouts/A_Jaffi_Lorentz_Group.pdf>.
+  [ref: jaffe_lorentz_notes]
 -/
 
 @[expose] public section
@@ -336,7 +337,7 @@ lemma toGL_embedding : IsEmbedding (@toGL d).toFun where
 /-- The embedding of the Lorentz group into `GL(n, ℝ)` gives `LorentzGroup d` an instance
   of a topological group. -/
 instance : IsTopologicalGroup (LorentzGroup d) :=
-  IsInducing.topologicalGroup toGL toGL_embedding.toIsInducing
+  IsInducing.isTopologicalGroup toGL toGL_embedding.toIsInducing
 
 /-!
 
@@ -447,6 +448,12 @@ lemma toComplex_inv (Λ : LorentzGroup d) : (toComplex Λ)⁻¹ = toComplex Λ�
   refine inv_eq_right_inv ?h
   rw [← toComplex.map_mul, mul_inv_cancel]
   simp
+
+/-- The entries of `toComplex Λ` are real. -/
+@[simp]
+lemma star_toComplex_apply (Λ : LorentzGroup d) (i j : Fin 1 ⊕ Fin d) :
+    star (toComplex Λ i j) = toComplex Λ i j := by
+  simp [toComplex]
 
 @[simp]
 lemma toComplex_mul_minkowskiMatrix_mul_transpose (Λ : LorentzGroup d) :

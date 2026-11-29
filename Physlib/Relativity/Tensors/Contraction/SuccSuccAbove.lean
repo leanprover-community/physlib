@@ -6,7 +6,6 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Mathlib.Data.Finset.Sort
-public import Mathlib.Data.Nat.SuccPred
 /-!
 
 # Defining succSuccAbove
@@ -156,7 +155,8 @@ lemma succSuccAbove_eq_orderEmbOfFin {n : ℕ}
     (i j : Fin (n + 1 + 1)) (hij : i ≠ j) :
     succSuccAbove i j = Finset.orderEmbOfFin {i, j}ᶜ
     (by rw [Finset.card_compl]; simp [Finset.card_pair hij]) := by
-  apply ((succSuccAbove_strictMono i j).range_inj (OrderEmbedding.strictMono _)).mp
+  apply ((succSuccAbove_strictMono i j).range_inj_of_wellFoundedLT
+    (OrderEmbedding.strictMono _)).mp
   simp only [succSuccAbove_range hij, Finset.range_orderEmbOfFin, Finset.coe_compl,
       Finset.coe_insert, Finset.coe_singleton]
 
@@ -281,7 +281,7 @@ lemma succSuccAbove_comm_natAdd {n n1 : ℕ}
     (i j : Fin (n + 1 + 1)) (m : Fin n) :
     succSuccAbove (n := n1 + n) (Fin.natAdd n1 i) (Fin.natAdd n1 j) (Fin.natAdd n1 m)
     = Fin.natAdd (n1) (succSuccAbove i j m) := by
-  simp only [succSuccAbove, val_natAdd, add_lt_add_iff_left, add_le_add_iff_left, Fin.ext_iff]
+  simp only [succSuccAbove, val_natAdd, Fin.ext_iff]
   grind
 
 /-!
@@ -317,7 +317,7 @@ lemma succSuccAbove_predPredAbove (i j : Fin (n + 1 + 1)) (hij : i ≠ j) (m : F
     (hm : m ≠ i ∧ m ≠ j) :
     succSuccAbove i j (predPredAbove i j hij m hm) = m := by
   dsimp [succSuccAbove, predPredAbove]
-  grind
+  split_ifs <;> simp_all [Fin.ext_iff] <;> omega
 
 lemma predPredAbove_eq_orderIsoOfFin (i j : Fin (n + 1 + 1)) (hij : i ≠ j) (m : Fin (n + 1 + 1))
     (hm : m ≠ i ∧ m ≠ j) :

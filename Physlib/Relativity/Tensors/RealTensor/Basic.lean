@@ -6,8 +6,8 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Metrics.Pre
-public import Physlib.Relativity.Tensors.Contraction.Basis
 public import Physlib.Relativity.Tensors.Elab
+public import Physlib.Relativity.Tensors.Conjugation.Basic
 /-!
 
 ## Real Lorentz tensors
@@ -21,13 +21,12 @@ which are used to define `realLorentzTensor`.
 
 open Matrix
 open MatrixGroups
-open Complex
 open TensorProduct
 
 namespace realLorentzTensor
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The colors associated with complex representations of SL(2, ℂ) of interest to physics. -/
+/-- The colors associated with real representations of O(1, 3) of interest to physics. -/
 inductive Color
   /-- The color associated with contravariant Lorentz vectors. -/
   | up : Color
@@ -35,7 +34,7 @@ inductive Color
   | down : Color
 deriving Fintype
 
-/-- Color for complex Lorentz tensors is decidable. -/
+/-- Color for real Lorentz tensors is decidable. -/
 instance : DecidableEq Color := fun x y =>
   match x, y with
   | Color.up, Color.up => isTrue rfl
@@ -65,7 +64,7 @@ TODO "Replace Lorentz.ContrMod and Lorentz.CoMod in the definition of realLorent
 
 noncomputable section
 open realLorentzTensor in
-/-- The tensor structure for complex Lorentz tensors. -/
+/-- The tensor structure for real Lorentz tensors. -/
 def realLorentzTensor (d : ℕ := 3) : TensorSpecies
     ℝ realLorentzTensor.Color (LorentzGroup d)
     (fun | Color.up => Lorentz.ContrMod d | Color.down => Lorentz.CoMod d)
@@ -82,34 +81,53 @@ def realLorentzTensor (d : ℕ := 3) : TensorSpecies
     | Color.down => rfl
   contr := fun c =>
     match c with
-    | Color.up => Lorentz.contrCoContract
-    | Color.down => Lorentz.coContrContract
-  metric := fun c =>
-    match c with
-    | Color.up => Lorentz.preContrMetric d
-    | Color.down => Lorentz.preCoMetric d
+    | Color.up => Lorentz.ContrMod.contr
+    | Color.down => Lorentz.CoMod.contr
   unit := fun c =>
     match c with
-    | Color.up => Lorentz.preCoContrUnit d
-    | Color.down => Lorentz.preContrCoUnit d
+    | Color.up => Lorentz.ContrMod.unit d
+    | Color.down => Lorentz.CoMod.unit d
   contr_tmul_symm := fun c =>
     match c with
-    | Color.up => Lorentz.contrCoContract_tmul_symm
-    | Color.down => Lorentz.coContrContract_tmul_symm
+    | Color.up => Lorentz.ContrMod.contr_tmul_symm
+    | Color.down => Lorentz.CoMod.contr_tmul_symm
   contr_unit := fun c =>
     match c with
-    | Color.up => Lorentz.contr_preCoContrUnit
-    | Color.down => Lorentz.contr_preContrCoUnit
+    | Color.up => Lorentz.ContrMod.contr_unit
+    | Color.down => Lorentz.CoMod.contr_unit
   unit_symm := fun c =>
     match c with
-    | Color.up => Lorentz.preCoContrUnit_symm
-    | Color.down => Lorentz.preContrCoUnit_symm
-  contr_metric := fun c =>
-    match c with
-    | Color.up => Lorentz.contrCoContract_apply_metric
-    | Color.down => Lorentz.coContrContract_apply_metric
+    | Color.up => Lorentz.ContrMod.unit_symm
+    | Color.down => Lorentz.CoMod.unit_symm
+
+
+open realLorentzTensor in
+/-- The real Lorentz tensors as a conjugation species: over `ℝ` conjugation is trivial, so every
+  colour is its own conjugate. -/
+def realLorentzConjTensor (d : ℕ := 3) : ConjTensorSpecies ℝ Color (LorentzGroup d)
+    (modules d) (fun _ => Fin 1 ⊕ Fin d)
+    (fun | Color.up => Lorentz.ContrMod.rep | Color.down => Lorentz.CoMod.rep)
+    (fun | Color.up => Lorentz.contrBasis d | Color.down => Lorentz.coBasis d) where
+  toTensorSpecies := realLorentzTensor d
+  bar := id
+  bar_involution _ := rfl
+  bar_tau _ := rfl
+  barIdx_eq _ := rfl
+  conj_basis_equivariant _ _ _ _ := by simp
+  conj_contrComm _ _ _ := by simp [TensorSpecies.basisIdxCongr]
 
 namespace realLorentzTensor
+
+/-- The Minkowski metric of the real Lorentz tensors, on both vector colors. -/
+instance instWithMetric (d : ℕ) : (realLorentzTensor d).WithMetric where
+  metric := fun c =>
+    match c with
+    | Color.up => Lorentz.ContrMod.metric d
+    | Color.down => Lorentz.CoMod.metric d
+  contr_metric := fun c =>
+    match c with
+    | Color.up => Lorentz.ContrMod.contr_metric
+    | Color.down => Lorentz.CoMod.contr_metric
 
 /-- Notation for a real Lorentz tensor. -/
 syntax (name := realLorentzTensorSyntax) "ℝT[" term,* "]" : term
@@ -134,11 +152,6 @@ scoped[realLorentzTensor] notation "ℝT(" d "," c ")" =>
 These re-express fields of `realLorentzTensor d` in terms of `Lorentz` data.
 
 -/
-
-@[simp]
-lemma basisIdxCongr_eq_refl {d : ℕ} {c1 c2 : realLorentzTensor.Color} (h : c1 = c2) :
-    TensorSpecies.basisIdxCongr (basisIdx := fun _ => Fin 1 ⊕ Fin d) h = Equiv.refl _ := by
-  rfl
 
 lemma basisIdxCongr_apply {d : ℕ} {c1 c2 : realLorentzTensor.Color} (h : c1 = c2)
     (i : Fin 1 ⊕ Fin d) :
@@ -166,26 +179,31 @@ lemma τ_down_eq_up {d : ℕ} : (realLorentzTensor d).τ Color.down = Color.up :
 attribute [-simp] Fintype.sum_sum_type
 open TensorSpecies Tensor
 
+/-- At every real Lorentz color, the bases at the color and its dual are dual bases, with
+labels matched by the identity. -/
+lemma isContrDualMatching_refl (c : realLorentzTensor.Color) :
+    IsContrDualMatching (realLorentzTensor d) c (Equiv.refl _) := by
+  intro x₁ x₂
+  cases c
+  · exact Lorentz.ContrMod.contr_basis x₁ x₂
+  · exact Lorentz.CoMod.contr_basis x₁ x₂
+
+/-- Real Lorentz tensors have dual bases under contraction, with the identity matching. -/
+instance : HasContrDualBases (realLorentzTensor d) where
+  exists_matching c := ⟨_, isContrDualMatching_refl c⟩
+
+/-- The dual-label matching of real Lorentz tensors is the identity. -/
+@[simp]
+lemma contrDualIdxEquiv_eq_refl (c : realLorentzTensor.Color) :
+    HasContrDualBases.contrDualIdxEquiv (realLorentzTensor d) c = Equiv.refl _ :=
+  HasContrDualBases.contrDualIdxEquiv_eq_of_isContrDualMatching (isContrDualMatching_refl c)
+
 lemma contrPCoeff_basis {d n : ℕ} {c : Fin n → realLorentzTensor.Color} (i j : Fin n)
     (hij : i ≠ j ∧ (realLorentzTensor d).τ (c i) = c j)
     (b : ComponentIdx (S := realLorentzTensor d) c) :
     Pure.contrPCoeff i j hij (Pure.basisVector c b) = if b i = b j then 1 else 0 := by
-  simp only [Pure.contrPCoeff, Pure.basisVector]
-  generalize_proofs h1 h2
-  generalize b i = b1 at *
-  generalize b j = b2 at *
-  generalize c i = ci at *
-  generalize c j = cj at *
-  subst h2
-  fin_cases ci
-  · simp [realLorentzTensor]
-    erw [LinearEquiv.cast_apply]
-    simp only [cast_eq]
-    erw [Lorentz.contrCoContract_basis]
-  · simp [realLorentzTensor]
-    erw [LinearEquiv.cast_apply]
-    simp only [cast_eq]
-    erw [Lorentz.coContrContract_basis]
+  rw [Pure.contrPCoeff_basisVector, contrDualIdxEquiv_eq_refl]
+  rfl
 
 lemma contrT_eq_sum_evalT {n} {d} (c : Fin (n + 1 + 1) → Color) (i j : Fin (n + 1 + 1))
     (h : i ≠ j ∧ (realLorentzTensor d).τ (c i) = c j) (t : ℝT(d, c)) :
@@ -209,7 +227,7 @@ lemma contrT_eq_sum_evalT {n} {d} (c : Fin (n + 1 + 1) → Color) (i j : Fin (n 
     · rw [permT_basis]
       congr
       ext x
-      simp only [Function.comp_apply, ComponentIdx.dropPair, id_eq, basisIdxCongr_eq_refl,
+      simp only [Function.comp_apply, ComponentIdx.dropPair, id_eq, basisIdxCongr_const,
         Equiv.refl_apply]
       rw [Fin.succSuccAbove_eq_predAbove h.1]
     · symm at h₁; contradiction
@@ -219,13 +237,13 @@ lemma contrT_eq_sum_evalT {n} {d} (c : Fin (n + 1 + 1) → Color) (i j : Fin (n 
   · simp [Finset.smul_sum, h]
   · simp [h1, h2, Finset.sum_add_distrib]
 
-lemma contrT_toField {d} (c : Fin 2 → Color)
+lemma contrT_toScalar {d} (c : Fin 2 → Color)
     (h : 0 ≠ 1 ∧ (realLorentzTensor d).τ (c 0) = c 1) (t : ℝT(d, c)) :
-    (contrT 0 0 1 h t).toField = ∑ (μ : Fin 1 ⊕ Fin d), {t | [μ] [μ]}ᵀ.toField := by
+    (contrT 0 0 1 h t).toScalar = ∑ (μ : Fin 1 ⊕ Fin d), {t | [μ] [μ]}ᵀ.toScalar := by
   rw [contrT_eq_sum_evalT, map_sum]
   congr
   ext μ
-  simp only [toField_permT]
+  simp only [toScalar_permT]
   rfl
 
 open ComponentIdx in
@@ -236,26 +254,8 @@ lemma contrT_basis_repr_apply_eq_fin {n d: ℕ} {c : Fin (n + 1 + 1) → realLor
     (basis (c ∘ Fin.succSuccAbove i j)).repr (contrT n i j h t) b =
     ∑ (x : Fin 1 ⊕ Fin d), ((basis c).repr t
     (DropPairSection.ofFinEquiv h.1 b ⟨x, x⟩)) := by
-  rw [contrT_basis_repr_apply_eq_sum_fin]
-  generalize_proofs h h2 h3
-  generalize c j = cj at *
-  generalize c i = ci at *
-  subst h3
-  fin_cases ci
-  · simp [realLorentzTensor]
-    congr
-    funext x
-    conv_lhs =>
-      enter [2, x];
-      erw [Lorentz.contrCoContract_basis]
-    simp
-  · simp [realLorentzTensor]
-    congr
-    funext x
-    conv_lhs =>
-      enter [2, x];
-      erw [Lorentz.coContrContract_basis]
-    simp
+  rw [contrT_basis_repr_apply_eq_sum_dual, contrDualIdxEquiv_eq_refl]
+  rfl
 
 end realLorentzTensor
 end

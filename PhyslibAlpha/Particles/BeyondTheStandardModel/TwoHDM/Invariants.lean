@@ -5,24 +5,24 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.EffectivePotential
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.SwapDoublet
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.GaugeSlice
-public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.OrbitRepresentative
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.ChargeBalance
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.Algebra.MvPolynomial.Division
-public import Mathlib.RingTheory.MvPolynomial.Tower
 public import Mathlib.Analysis.Real.Pi.Irrational
 /-!
 # The two Higgs doublet potential as a polynomial in the gauge invariants
 
+Every gauge-invariant polynomial 2HDM potential is a polynomial in the four Gram bilinears.
+
 ## i. Overview
 
-In the *bilinear formalism* of the two Higgs doublet model (hep-ph/0605184) the four
-gauge-invariant bilinears — the Gram vector `gramVector` — describe the gauge orbits of the
-configuration space. This file proves the corresponding statement for the potential: every
+In the *bilinear formalism* of the two Higgs doublet model (hep-ph/0605184
+[ref: arxiv_hep_ph_0605184]) the four gauge-invariant bilinears — the Gram vector `gramVector`
+— describe the gauge orbits of the configuration space. This file proves the corresponding
+statement for the potential: every
 gauge-invariant polynomial effective potential is a polynomial in these four gauge-invariant
 bilinears.
 
@@ -38,6 +38,9 @@ and runs the following physical pipeline:
 4. **Coprimality.** `‖Φ1‖²` and `‖Φ2‖²` are coprime in the (algebraically independent) Gram ring,
    which removes these factors and yields the Gram polynomial.
 
+Mathematically the result is the first fundamental theorem of invariant theory for `SU(2)`
+acting on two doublets in `ℂ²`.
+
 ## ii. Key results
 
 * `exists_polynomial_repHiggs_sliceBilinear` — on gauge representatives, the potential is a
@@ -51,20 +54,17 @@ and runs the following physical pipeline:
 
 ## iii. Table of contents
 
-* A. Gauge-torus invariance of the potential on the slice
-* B. Hypercharge eigen-coordinates and charge balancing
-* C. Generation by the neutral gauge-invariant bilinears
-* D. The potential on representatives as a polynomial in the bilinears
-* E. Clearing the `‖Φ1‖²` and `‖Φ2‖²` factors
-* F. Independence and coprimality of the Gram invariants
-* G. The gauge-invariant potential as a polynomial in the Gram vector
+- A. Gauge-torus invariance of the potential on the slice
+- B. Hypercharge eigen-coordinates and charge balancing
+- C. Generation by the neutral gauge-invariant bilinears
+- D. The potential on representatives as a polynomial in the bilinears
+- E. Clearing the `‖Φ1‖²` and `‖Φ2‖²` factors
+- F. Independence and coprimality of the Gram invariants
+- G. The gauge-invariant potential as a polynomial in the Gram vector
 
 ## iv. References
 
-* The bilinear formalism: https://arxiv.org/abs/hep-ph/0605184.
-
-Mathematically the result is the first fundamental theorem of invariant theory for `SU(2)` acting on
-two doublets in `ℂ²`.
+* The bilinear formalism: https://arxiv.org/abs/hep-ph/0605184. [ref: arxiv_hep_ph_0605184]
 
 -/
 
@@ -121,7 +121,7 @@ lemma aeval_cartanSubst_eq {V : EffectivePotential} (hI : IsInvariant V)
     rw [aeval_def, algebraMap_eq, ← MvPolynomial.eval_assoc]
     rfl
   rw [hcomp, eval_cartanSubst, ← hP (cartanRotParam u a), ← gaugeCartan_smul_sliceR,
-    hI (StandardModel.GaugeGroupI.gaugeCartan u), hP a]
+    hI (StandardModel.GaugeGroupI.gaugeCartan (star u)), hP a]
 
 open MvPolynomial in
 /-- The residual `U(1)` rotation of the perpendicular parameter, as a substitution. -/
@@ -148,8 +148,8 @@ lemma aeval_residualSubst_eq {V : EffectivePotential} (hI : IsInvariant V)
   have hcomp : eval a (aeval (residualSubst c) P) = P.eval
       (fun k => eval a (residualSubst c k)) := by
     rw [aeval_def, algebraMap_eq, ← MvPolynomial.eval_assoc]; rfl
-  rw [hcomp, eval_residualSubst, ← hP (resRotParam c a), ← ofU1Subgroup_smul_sliceR,
-    hI (StandardModel.GaugeGroupI.ofU1Subgroup c), hP a]
+  rw [hcomp, eval_residualSubst, ← hP (resRotParam c a), ← electromagnetismU1_smul_sliceR,
+    hI (StandardModel.GaugeGroupI.electromagnetismU1 c), hP a]
 
 /-!
 ## B. Hypercharge eigen-coordinates and charge balancing
@@ -297,7 +297,7 @@ lemma coeff_Qslice_eq_zero {V : EffectivePotential} (hI : IsInvariant V)
     {P : MvPolynomial (Fin 6) ℝ} (hP : ∀ a, V (sliceR a) = P.eval a) (m : Fin 6 →₀ ℕ)
     (hm : (∑ i ∈ m.support, (m i : ℤ) * cartanCharge i ≠ 0) ∨
           (∑ i ∈ m.support, (m i : ℤ) * hyperCharge i ≠ 0)) :
-    coeff m (Qslice P) = 0 := by
+    (Qslice P).coeff m = 0 := by
   obtain ⟨ω, hω⟩ := exists_infiniteOrder_unitary
   have hω0 : (ω : ℂ) ≠ 0 := by intro h; have := ω.2.1; rw [h] at this; simp at this
   rcases hm with hmA | hmB
@@ -376,10 +376,12 @@ lemma monomial_mem_adjoin_neutralBilinear (m : Fin 6 →₀ ℕ)
         by_cases h1 : i = k
         · by_cases h2 : j = k
           · exact absurd (h1.trans h2.symm) hij
-          · rw [if_pos h1, if_neg h2]; subst h1; simpa using Nat.one_le_iff_ne_zero.mpr hmi
+          · rw [ite_eq_left h1, ite_eq_right h2]; subst h1
+            simpa using Nat.one_le_iff_ne_zero.mpr hmi
         · by_cases h2 : j = k
-          · rw [if_neg h1, if_pos h2]; subst h2; simpa using Nat.one_le_iff_ne_zero.mpr hmj
-          · rw [if_neg h1, if_neg h2]; simp
+          · rw [ite_eq_right h1, ite_eq_left h2]; subst h2
+            simpa using Nat.one_le_iff_ne_zero.mpr hmj
+          · rw [ite_eq_right h1, ite_eq_right h2]; simp
       set m' := m - (Finsupp.single i 1 + Finsupp.single j 1) with hm'def
       have hdecomp : m = (Finsupp.single i 1 + Finsupp.single j 1) + m' := by
         rw [hm'def, add_tsub_cancel_of_le hle]
@@ -413,7 +415,7 @@ lemma monomial_mem_adjoin_neutralBilinear (m : Fin 6 →₀ ℕ)
             by rw [← X_pow_eq_monomial, pow_one],
           show (X j : MvPolynomial (Fin 6) ℂ) = monomial (Finsupp.single j 1) 1 from
             by rw [← X_pow_eq_monomial, pow_one],
-          monomial_mul, monomial_mul, one_mul, one_mul, add_assoc]
+          monomial_mul_monomial, monomial_mul_monomial, one_mul, one_mul, add_assoc]
       rw [hfact]
       exact Subalgebra.mul_mem _ hgen (ih (∑ k, m' k) hsum' m' rfl hA' hB')
     -- main case split
@@ -489,7 +491,7 @@ lemma Qslice_mem_adjoin_neutralBilinear {V : EffectivePotential} (hI : IsInvaria
   rw [(Qslice P).as_sum]
   apply Subalgebra.sum_mem
   intro m hm
-  have hcoeff : coeff m (Qslice P) ≠ 0 := MvPolynomial.mem_support_iff.mp hm
+  have hcoeff : (Qslice P).coeff m ≠ 0 := MvPolynomial.mem_support_iff.mp hm
   have hsuppA : ∑ i ∈ m.support, (m i : ℤ) * cartanCharge i = 0 := by
     by_contra h0
     exact hcoeff (coeff_Qslice_eq_zero hI hP m (Or.inl h0))
@@ -500,7 +502,7 @@ lemma Qslice_mem_adjoin_neutralBilinear {V : EffectivePotential} (hI : IsInvaria
     monomial_mem_adjoin_neutralBilinear m
       ((charge_univ_eq_support cartanCharge m).trans hsuppA)
       ((charge_univ_eq_support hyperCharge m).trans hsuppB)
-  have hrw : monomial m (coeff m (Qslice P)) = C (coeff m (Qslice P)) * monomial m 1 := by
+  have hrw : monomial m ((Qslice P).coeff m) = C ((Qslice P).coeff m) * monomial m 1 := by
     rw [C_mul_monomial, mul_one]
   rw [hrw]
   exact Subalgebra.mul_mem _
@@ -523,7 +525,7 @@ lemma exists_aeval_neutralBilinear {V : EffectivePotential} (hI : IsInvariant V)
 Evaluating at the hypercharge eigen-point of a representative `repHiggs X`, and descending from the
 complex value back to its real part, turns the generation result of part C into the statement that
 the value `V (repHiggs X)` is a polynomial in the five real gauge-invariant bilinears
-`‖Φ1‖², Re⟪⟫, Im⟪⟫, |Φ2₀|², |Φ2₁|²`.
+`‖Φ1‖², Re⟪⟫, Im⟪⟫, |Φ2₁|², |Φ2₀|²`.
 -/
 
 /-- The slice parameters realising `repHiggs X` as a point of the slice family. -/
@@ -548,7 +550,8 @@ lemma aeval_hyperchargeEigen_eigenPoint (X : Fin 4 → ℝ) (k : Fin 6) :
     simp only [hyperchargeEigen, eigenPoint, aRep, Fin.isValue] <;>
     (apply Complex.ext <;>
       simp [Complex.add_re, Complex.add_im, Complex.mul_re,
-        Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im] <;> ring)
+        Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im])
+  all_goals ring
 
 open MvPolynomial in
 /-- The complexified slice potential, evaluated at the eigen-point of `repHiggs X`, returns the real
@@ -570,8 +573,8 @@ noncomputable def realPart (H : MvPolynomial (Fin 5) ℂ) : MvPolynomial (Fin 5)
 
 open MvPolynomial in
 @[simp] lemma realPart_coeff (H : MvPolynomial (Fin 5) ℂ) (m : Fin 5 →₀ ℕ) :
-    coeff m (realPart H) = (coeff m H).re := by
-  simp only [realPart, coeff, AddMonoidAlgebra.coeff_ofCoeff, Finsupp.mapRange_apply]
+    (realPart H).coeff m = (H.coeff m).re := by
+  simp only [realPart, AddMonoidAlgebra.coeff_ofCoeff, Finsupp.mapRange_apply]
 
 open MvPolynomial in
 lemma realPart_C (a : ℂ) : realPart (C a) = C a.re := by
@@ -602,7 +605,7 @@ lemma realPart_eval (H : MvPolynomial (Fin 5) ℂ) (y : Fin 5 → ℝ) :
       Complex.ofReal_im, mul_zero, sub_zero, hp]
 
 /-- The five real gauge-invariant bilinears, evaluated at `repHiggs X`:
-  `‖Φ1‖², Re⟪⟫, Im⟪⟫, |Φ2₀|², |Φ2₁|²`. -/
+  `‖Φ1‖², Re⟪⟫, Im⟪⟫, |Φ2₁|², |Φ2₀|²`. -/
 def sliceBilinear (X : Fin 4 → ℝ) : Fin 5 → ℝ :=
   ![X 0 ^ 2, X 0 * X 1, X 0 * X 2, X 1 ^ 2 + X 2 ^ 2, X 3 ^ 2]
 
@@ -622,12 +625,13 @@ lemma neutralBilinear_eval_eigenPoint (X : Fin 4 → ℝ) (i : Fin 5) :
     simp only [neutralBilinear, transf, eigenPoint, sliceBilinear, Fin.isValue] <;>
     (apply Complex.ext <;>
       simp [pow_two, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.mul_re,
-        Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im] <;> ring)
+        Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im])
+  ring
 
 open MvPolynomial in
 /-- **The potential on representatives, in the bilinears.** A gauge-invariant polynomial potential,
   on the representative family, is a polynomial in the five real gauge-invariant bilinears
-  `‖Φ1‖², Re⟪⟫, Im⟪⟫, |Φ2₀|², |Φ2₁|²`. -/
+  `‖Φ1‖², Re⟪⟫, Im⟪⟫, |Φ2₁|², |Φ2₀|²`. -/
 lemma exists_polynomial_repHiggs_sliceBilinear {V : EffectivePotential} {n : ℕ}
     (hI : IsInvariant V) (h : HasMaxMassDimLE V n) :
     ∃ p : MvPolynomial (Fin 5) ℝ, ∀ X : Fin 4 → ℝ, V (repHiggs X) = p.eval (sliceBilinear X) := by
@@ -902,7 +906,7 @@ lemma uPow_dvd {N M : ℕ} {A B : MvPolynomial (Fin 1 ⊕ Fin 3) ℝ}
   have hrelXX : IsRelPrime (X (Sum.inl 0) : MvPolynomial (Fin 1 ⊕ Fin 3) ℝ) (X (Sum.inr 2)) := by
     intro d hd1 hd2
     obtain ⟨c, hc⟩ := hd1
-    rcases (MvPolynomial.X_prime).irreducible.isUnit_or_isUnit hc with h | h
+    rcases (MvPolynomial.prime_X).irreducible.isUnit_or_isUnit hc with h | h
     · exact h
     · exfalso
       apply hnd

@@ -7,11 +7,8 @@ module
 
 public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.OperatorGeometricMean
 public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.HilbertSchmidtOperatorSpace
-public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 public import Mathlib.LinearAlgebra.Lagrange
-public import Mathlib.LinearAlgebra.Trace
 
 @[expose] public section
 
@@ -146,7 +143,7 @@ omit [Nontrivial ℋ] in
 private lemma phiK_nonneg (K : L ℋ) {T : L (HSOp ℋ)} (hT : 0 ≤ T) :
     0 ≤ phiK (ℋ := ℋ) K T := by
   dsimp [phiK]
-  have hpos : T.IsPositive := (ContinuousLinearMap.nonneg_iff_isPositive T).1 hT
+  have hpos : T.IsPositive := ContinuousLinearMap.nonneg_iff_isPositive.1 hT
   have hnonneg : 0 ≤ Complex.re (inner ℂ (T (ofOp (star K))) (ofOp (star K))) := by
     exact ((ContinuousLinearMap.isPositive_iff_complex T).1 hpos (ofOp (star K))).2
   have hre :
@@ -208,7 +205,7 @@ private lemma re_inner_nonneg_of_nonneg
     {T : 𝓚 →L[ℂ] 𝓚} (hT : 0 ≤ T) :
     ∀ x : 𝓚, 0 ≤ Complex.re (inner ℂ x (T x)) := by
   intro x
-  have hpos : T.IsPositive := (ContinuousLinearMap.nonneg_iff_isPositive T).1 hT
+  have hpos : T.IsPositive := ContinuousLinearMap.nonneg_iff_isPositive.1 hT
   have hnonneg : 0 ≤ Complex.re (inner ℂ (T x) x) :=
     ((ContinuousLinearMap.isPositive_iff_complex T).1 hpos x).2
   have hre :
@@ -410,7 +407,7 @@ private lemma hmiddle_leftMul_rightMul
       calc
         B ^ (-s) = (B ^ (-1 : ℝ)) ^ s := by
           symm
-          simpa using (CFC.rpow_rpow B (-1 : ℝ) s (by norm_num) (hBunit.isStrictlyPositive hB0))
+          simpa using (CFC.rpow_rpow B (-1 : ℝ) s (hBunit.isStrictlyPositive hB0))
         _ = cfcR (ℋ := ℋ) (fun x : ℝ ↦ x ^ s) (B ^ (-1 : ℝ)) := by
           simpa [cfcR] using
             (CFC.rpow_eq_cfc_real (A := L ℋ) (a := B ^ (-1 : ℝ)) (y := s) (ha := hBinv0))]
@@ -1050,7 +1047,7 @@ private lemma phiK_weightedSum_operatorPowerMean_eq
     phiK_operatorPowerMean_eq_liebTraceMap (ℋ := ℋ) (s := s) K A₂ B₂ hA₂ hB₂]
 
 -- The `HSOp`-valued `operatorPowerMean` terms are large enough that the skeleton itself is expensive.
-theorem liebTrace_jointlyConcaveOn_pdSet
+lemma liebTrace_jointlyConcaveOn_pdSet
     {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (K : L ℋ) :
     JointlyConcaveOn (pdSet (ℋ := ℋ)) (pdSet (ℋ := ℋ))
       (liebTraceMap (ℋ := ℋ) s K) := by
@@ -1115,7 +1112,7 @@ theorem liebTrace_jointlyConcaveOn_pdSet
       ((1 - θ) • A₁ + θ • A₂) ((1 - θ) • B₁ + θ • B₂) hA_combo hB_combo] at hphi_mono
   simpa [add_comm, add_left_comm, add_assoc] using hphi_mono
 
-theorem liebTrace_jointlyConvexOn_pdSet
+lemma liebTrace_jointlyConvexOn_pdSet
     {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s ≤ 2) (K : L ℋ) :
     JointlyConvexOn (pdSet (ℋ := ℋ)) (pdSet (ℋ := ℋ))
       (liebTraceMap (ℋ := ℋ) s K) := by
@@ -1181,7 +1178,7 @@ theorem liebTrace_jointlyConvexOn_pdSet
   simpa [add_comm, add_left_comm, add_assoc] using hphi_mono
 
 set_option maxHeartbeats 600000 in
-theorem liebExtensionTrace_jointlyConcaveOn_pdSet
+lemma liebExtensionTrace_jointlyConcaveOn_pdSet
     {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p + q ≤ 1) (K : L ℋ) :
     JointlyConcaveOn (pdSet (ℋ := ℋ)) (pdSet (ℋ := ℋ))
       (liebExtensionTraceMap (ℋ := ℋ) q p K) := by
@@ -1298,7 +1295,7 @@ theorem liebExtensionTrace_jointlyConcaveOn_pdSet
     (le_trans hconc hmono)
 
 set_option maxHeartbeats 600000 in
-theorem andoTrace_jointlyConvexOn_pdSet
+lemma andoTrace_jointlyConvexOn_pdSet
     {q r : ℝ} (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (hqr : 1 ≤ q - r) (K : L ℋ) :
     JointlyConvexOn (pdSet (ℋ := ℋ)) (pdSet (ℋ := ℋ))
@@ -1433,13 +1430,13 @@ theorem andoTrace_jointlyConvexOn_pdSet
         · calc
             (B ^ β) ^ (1 - q) = B ^ (β * (1 - q)) := by
                 simpa [mul_comm] using
-                  (CFC.rpow_rpow B β (1 - q) hβzero (hBunit.isStrictlyPositive hB0))
+                  (CFC.rpow_rpow B β (1 - q) (hBunit.isStrictlyPositive hB0))
             _ = B ^ (-r) := by rw [hβmul]
       simp [liebTraceMap, andoTraceMap, hpow, mul_assoc]
     simpa [hpow_rewrite hB₁_mem, hpow_rewrite hB₂_mem, hpow_rewrite hB_combo_mem] using
       (le_trans hmono hconv)
 
-theorem liebCorollaryTrace_jointlyConvexOn_pdSet
+lemma liebCorollaryTrace_jointlyConvexOn_pdSet
     {q r : ℝ} (hr1 : 1 < r) (hrq : r ≤ q) (hq2 : q ≤ 2) (K : L ℋ) :
     JointlyConvexOn (pdSet (ℋ := ℋ)) (pdSet (ℋ := ℋ))
       (liebCorollaryTraceMap (ℋ := ℋ) q r K) := by

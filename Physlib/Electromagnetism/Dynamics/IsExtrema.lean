@@ -43,6 +43,7 @@ Maxwell's equations with sources, i.e. Gauss's law and Ampère's law.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -81,16 +82,18 @@ lemma isExtrema_iff_gradLagrangian {𝓕 : FreeSpace} (A : ElectromagneticPotent
 
 /-!
 
-### A.1. Extrema condition in terms of the field strength matrix
+### A.1. Extrema condition in terms of the field strength tensor
 
 -/
 
-lemma isExtrema_iff_fieldStrengthMatrix {𝓕 : FreeSpace}
+lemma isExtrema_iff_toFieldStrength_eval {𝓕 : FreeSpace}
     (A : ElectromagneticPotential d)
     (hA : ContDiff ℝ ∞ A) (J : LorentzCurrentDensity d) (hJ : ContDiff ℝ ∞ J) :
     IsExtrema 𝓕 A J ↔
-    ∀ x, ∀ ν, ∑ μ, ∂_ μ (A.fieldStrengthMatrix · (μ, ν)) x = 𝓕.μ₀ * J x ν := by
-  rw [isExtrema_iff_gradLagrangian, gradLagrangian_eq_sum_fieldStrengthMatrix A hA J hJ, funext_iff]
+    ∀ x, ∀ ν, ∑ μ, ∂_ μ (fun x => toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ) x =
+      𝓕.μ₀ * J x ν := by
+  rw [isExtrema_iff_gradLagrangian, gradLagrangian_eq_sum_toFieldStrength_eval A hA J hJ,
+    funext_iff]
   conv_lhs =>
     enter [x, 1, 2, ν]
     rw [smul_smul]
@@ -129,14 +132,14 @@ lemma isExtrema_iff_tensors {𝓕 : FreeSpace}
     (A : ElectromagneticPotential d)
     (hA : ContDiff ℝ ∞ A) (J : LorentzCurrentDensity d) (hJ : ContDiff ℝ ∞ J) :
     IsExtrema 𝓕 A J ↔ ∀ x,
-    {((1/ 𝓕.μ₀ : ℝ) • tensorDeriv A.toFieldStrength x | κ κ ν') + - (J x | ν')}ᵀ = 0 := by
+    {((1/ 𝓕.μ₀ : ℝ) • derivOfTensor A.toFieldStrength x | κ κ ν') + - (J x | ν')}ᵀ = 0 := by
   apply Iff.intro
   · intro h
     simp only [IsExtrema] at h
     intro x
     have h1 : ((Tensorial.toTensor (M := Lorentz.Vector d)).symm
-        (permT id (IsReindexing.auto) {((1/ 𝓕.μ₀ : ℝ) • tensorDeriv A.toFieldStrength x | κ κ ν') +
-        - (J x | ν')}ᵀ)) = 0 := by
+        (permT id (IsReindexing.auto) {((1/ 𝓕.μ₀ : ℝ) • derivOfTensor A.toFieldStrength x | κ κ ν')
+         + - (J x | ν')}ᵀ)) = 0 := by
       funext ν
       have h2 : gradLagrangian 𝓕 A J x ν = 0 := by simp [h]
       rw [gradLagrangian_eq_tensor A hA J hJ] at h2
@@ -147,7 +150,7 @@ lemma isExtrema_iff_tensors {𝓕 : FreeSpace}
       simp_all only [false_or, ne_eq, one_div, map_smul,
         map_neg, map_add, permT_permT, CompTriple.comp_eq, apply_add, apply_smul,
         Lorentz.Vector.neg_apply, Lorentz.Vector.zero_apply]
-    generalize {((1/ 𝓕.μ₀ : ℝ) • tensorDeriv A.toFieldStrength x | κ κ ν') +
+    generalize {((1/ 𝓕.μ₀ : ℝ) • derivOfTensor A.toFieldStrength x | κ κ ν') +
         - (J x | ν')}ᵀ = V at *
     simp only [EmbeddingLike.map_eq_zero_iff] at h1
     rw [permT_eq_zero_iff] at h1
@@ -171,8 +174,6 @@ the speed with which an electromagnetic wave propagates is invariant under Loren
 
 -/
 
-set_option maxHeartbeats 600000 in
-set_option backward.isDefEq.respectTransparency false in
 lemma isExtrema_lorentzGroup_apply_iff {𝓕 : FreeSpace}
     (A : ElectromagneticPotential d)
     (hA : ContDiff ℝ ∞ A) (J : LorentzCurrentDensity d) (hJ : ContDiff ℝ ∞ J)
@@ -182,12 +183,12 @@ lemma isExtrema_lorentzGroup_apply_iff {𝓕 : FreeSpace}
   rw [isExtrema_iff_tensors]
   conv_lhs =>
     enter [x, 1, 1, 2, 2, 2]
-    change tensorDeriv (fun x => toFieldStrength (Λ • A) x) x
+    change derivOfTensor (fun x => toFieldStrength (Λ • A) x) x
     enter [1,x]
     rw [toFieldStrength_equivariant _ _ (hA.differentiable (by simp))]
   conv_lhs =>
     enter [x]
-    rw [tensorDeriv_equivariant _ _ _ (differentiable_toFieldStrength_of_smooth hA)]
+    rw [derivOfTensor_equivariant _ _ _ (differentiable_toFieldStrength_of_smooth hA)]
     rw [smul_comm]
     rw [Tensorial.toTensor_smul, Tensorial.toTensor_smul]
     simp only [one_div, map_smul, actionT_smul,

@@ -89,7 +89,8 @@ along the equivalence `equivEuclidean`.
 
 noncomputable instance : AddCommGroup (FiniteHilbertSpace d) := equivEuclidean.addCommGroup
 
-noncomputable instance : Module ℂ (FiniteHilbertSpace d) := equivEuclidean.module ℂ
+noncomputable instance : Module ℂ (FiniteHilbertSpace d) :=
+  AddEquiv.module ℂ { equivEuclidean with map_add' := fun _ _ => rfl }
 
 @[simp]
 lemma val_add (ψ φ : FiniteHilbertSpace d) : (ψ + φ).val = ψ.val + φ.val := rfl
@@ -132,7 +133,7 @@ lemma inner_eq_val (ψ φ : FiniteHilbertSpace d) : inner ℂ ψ φ = inner ℂ 
 instance : FiniteDimensional ℂ (FiniteHilbertSpace d) :=
   Module.Finite.equiv linearEquivEuclidean.symm
 
-instance : CompleteSpace (FiniteHilbertSpace d) := FiniteDimensional.complete ℂ _
+instance : CompleteSpace (FiniteHilbertSpace d) := FiniteDimensional.completeSpace ℂ _
 
 /-- The equivalence between `FiniteHilbertSpace d` and `EuclideanSpace ℂ d`
   as a linear isometry equivalence, upgrading `linearEquivEuclidean`. -/

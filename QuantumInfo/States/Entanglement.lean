@@ -5,13 +5,8 @@ Authors: Leonardo A Lessa
 -/
 module
 
-public import QuantumInfo.States.Pure.Braket
 public import QuantumInfo.States.Ensemble
 public import QuantumInfo.Entropy.VonNeumann
-public import QuantumInfo.Entropy.SSA
-public import QuantumInfo.Entropy.Relative
-public import QuantumInfo.Entropy.DPI
-public import QuantumInfo.ClassicalInfo.Entropy
 
 /-!
 Entanglement measures. (Mixed) convex roof extensions. Definition of product / separable / entangled states
@@ -121,7 +116,7 @@ def convex_roof_of_MState_fun : MState d → ℝ≥0 := convex_roof (f ∘ pureQ
 
 set_option backward.isDefEq.respectTransparency false in
 omit [Nonempty d] in
-theorem le_mixed_convex_roof (ρ : MState d) :
+lemma le_mixed_convex_roof (ρ : MState d) :
   (∀ n > 0, ∀ e : MEnsemble d (Fin n), mix e = ρ → c ≤ average_NNReal f e) → (c ≤ mixed_convex_roof f ρ) := fun h => by
   unfold mixed_convex_roof
   rw [WithTop.le_untop_iff]
@@ -130,7 +125,7 @@ theorem le_mixed_convex_roof (ρ : MState d) :
   exact h n hnpos e hmix
 
 set_option backward.isDefEq.respectTransparency false in
-theorem le_convex_roof (ρ : MState d) :
+lemma le_convex_roof (ρ : MState d) :
   (∀ n > 0, ∀ e : PEnsemble d (Fin n), mix (toMEnsemble e) = ρ → c ≤ pure_average_NNReal (g ∘ KetUpToPhase.mk) e) → (c ≤ convex_roof g ρ) := fun h => by
   unfold convex_roof
   rw [WithTop.le_untop_iff]
@@ -139,7 +134,7 @@ theorem le_convex_roof (ρ : MState d) :
   exact h n hnpos e hmix
 
 set_option backward.isDefEq.respectTransparency false in
-theorem convex_roof_le (ρ : MState d):
+lemma convex_roof_le (ρ : MState d):
 (∃ n > 0, ∃ e : PEnsemble d (Fin n), mix (toMEnsemble e) = ρ ∧ pure_average_NNReal (g ∘ KetUpToPhase.mk) e ≤ c) → (convex_roof g ρ ≤ c) := fun h => by
   obtain ⟨n, hnpos, e, hmix, h⟩ := h
   unfold convex_roof
@@ -150,7 +145,7 @@ theorem convex_roof_le (ρ : MState d):
 
 set_option backward.isDefEq.respectTransparency false in
 omit [Nonempty d] in
-theorem mixed_convex_roof_le (ρ : MState d):
+lemma mixed_convex_roof_le (ρ : MState d):
 (∃ n > 0, ∃ e : MEnsemble d (Fin n), mix e = ρ ∧ average_NNReal f e ≤ c) → (mixed_convex_roof f ρ ≤ c) := fun h => by
   obtain ⟨n, hnpos, e, hmix, h⟩ := h
   unfold mixed_convex_roof
@@ -224,6 +219,30 @@ theorem mixed_convex_roof_of_pure (ψ : Ket d) : mixed_convex_roof f (pure ψ) =
       rw [mix_mEnsemble_pure_average (toReal ∘ f) hmix, Function.comp_apply]
     rfl
 
+/-- If `g` vanishes on every state in a pure-state ensemble whose mixture is `ρ`,
+then `convex_roof g ρ = 0`. -/
+lemma convex_roof_eq_zero_of_mix {n : ℕ} (hnpos : 0 < n) (e : PEnsemble d (Fin n))
+    {ρ : MState d} (hmix : mix (toMEnsemble e) = ρ)
+    (hg : ∀ i, g (KetUpToPhase.mk (e.states i)) = 0) :
+    convex_roof g ρ = 0 := by
+  refine le_antisymm (convex_roof_le g ρ ⟨n, hnpos, e, hmix, le_of_eq ?_⟩) zero_le
+  rw [← NNReal.coe_inj]
+  change (∑ i, (e.distr i : ℝ) • (g (KetUpToPhase.mk (e.states i)) : ℝ)) = 0
+  -- The ensemble average vanishes since `g` vanishes on every state in the ensemble.
+  simp [hg]
+
+/-- The convex roof of a function that vanishes on pure product states
+vanishes on every separable state. -/
+lemma convex_roof_eq_zero_of_isSeparable (g : KetUpToPhase (d₁ × d₂) → ℝ≥0)
+    (hg : ∀ (ξ : Ket d₁) (η : Ket d₂), g (KetUpToPhase.mk (ξ ⊗ᵠ η)) = 0)
+    {ρ : MState (d₁ × d₂)} (hρ : ρ.IsSeparable) :
+    convex_roof g ρ = 0 := by
+  obtain ⟨n, e, hnpos, hmix, hprod⟩ := hρ.exists_pEnsemble_isProd
+  refine convex_roof_eq_zero_of_mix g hnpos e hmix fun i ↦ ?_
+  obtain ⟨ξ, η, heq⟩ := hprod i
+  rw [heq]
+  exact hg ξ η
+
 /-- Entanglement of Formation of bipartite systems. It is the convex roof extension of the
 von Neumann entropy of one of the subsystems (here chosen to be the left one, but see `Entropy.Sᵥₙ_of_partial_eq`).
 
@@ -240,7 +259,7 @@ def EoF : MState (d₁ × d₂) → ℝ≥0 :=
 /-
 The partial trace of the maximally entangled state is the maximally mixed state.
 -/
-theorem traceRight_pure_MES (d : Type*) [Fintype d] [DecidableEq d] [Nonempty d] :
+lemma traceRight_pure_MES (d : Type*) [Fintype d] [DecidableEq d] [Nonempty d] :
     (MState.pure (Ket.MES d)).traceRight = MState.uniform := by
   -- By definition of partial trace, we sum over the second system.
   have h_partial_trace : ∀ (i j : d), ∑ k : d, (Ket.MES d).vec (i, k) * (star (Ket.MES d).vec (j, k)) = (1 / Fintype.card d : ℝ) * (if i = j then 1 else 0) := by
@@ -266,7 +285,7 @@ theorem traceRight_pure_MES (d : Type*) [Fintype d] [DecidableEq d] [Nonempty d]
 /-
 The von Neumann entropy of a state is equal to the trace of `ρ log ρ` (technically `cfc ρ negMulLog`).
 -/
-theorem Sᵥₙ_eq_trace_cfc {d : Type*} [Fintype d] [DecidableEq d] (ρ : MState d) :
+lemma Sᵥₙ_eq_trace_cfc {d : Type*} [Fintype d] [DecidableEq d] (ρ : MState d) :
     Sᵥₙ ρ = (HermitianMat.cfc ρ.M Real.negMulLog).trace := by
   -- By definition of von Neumann entropy, we have Sᵥₙ ρ = Finset.sum Finset.univ (fun x ↦ Real.negMulLog (ρ.M.H.eigenvalues x)).
   have h_def : Sᵥₙ ρ = Finset.sum Finset.univ (fun x ↦ Real.negMulLog (ρ.M.H.eigenvalues x)) := by
@@ -285,7 +304,7 @@ theorem Sᵥₙ_eq_trace_cfc {d : Type*} [Fintype d] [DecidableEq d] (ρ : MStat
 /-
 The von Neumann entropy of a classical state (diagonal in the basis) is equal to the Shannon entropy of the corresponding distribution.
 -/
-theorem Sᵥₙ_ofClassical {d : Type*} [Fintype d] [DecidableEq d] (dist : ProbDistribution d) :
+lemma Sᵥₙ_ofClassical {d : Type*} [Fintype d] [DecidableEq d] (dist : ProbDistribution d) :
     Sᵥₙ (MState.ofClassical dist) = Hₛ dist := by
   -- Let's unfold the definition of `Sᵥₙ` using `Sᵥₙ_eq_trace_cfc`.
   have h_def : Sᵥₙ (MState.ofClassical dist) = (HermitianMat.cfc (MState.ofClassical dist).M Real.negMulLog).trace := by
@@ -306,3 +325,12 @@ theorem EoF_of_MES : EoF (pure <| Ket.MES d) = Real.log (Finset.card Finset.univ
     rw [MState.uniform, Sᵥₙ_ofClassical ProbDistribution.uniform, Hₛ_uniform, Finset.card_univ]
   simp [traceRight_pure_MES]
   exact h_von_neumann
+
+/-- The entanglement of formation vanishes on separable states. -/
+lemma EoF_eq_zero_of_isSeparable {ρ : MState (d₁ × d₂)} (hρ : ρ.IsSeparable) : EoF ρ = 0 := by
+  unfold EoF
+  refine convex_roof_eq_zero_of_isSeparable _ (fun ξ η ↦ ?_) hρ
+  -- The reduced state of a pure product state is pure, so its entropy is zero.
+  change (⟨Sᵥₙ (pure (ξ ⊗ᵠ η)).traceRight, _⟩ : ℝ≥0) = 0
+  simp only [pure_prod_pure, traceRight_prod_eq, Sᵥₙ_of_pure_zero]
+  rfl

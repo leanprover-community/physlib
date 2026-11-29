@@ -5,8 +5,9 @@ Authors: Alex Meiburg
 -/
 module
 
-public import Mathlib
+public import Mathlib.Data.Set.PowersetCard
 public import QuantumInfo.ForMathlib.Matrix
+public import Mathlib.Tactic.Cases
 
 /-! # Majorization and weak log-majorization
 
@@ -83,7 +84,7 @@ lemma sum_singularValues_rpow_eq_sum_sorted (A : Matrix d d ℂ) (p : ℝ) :
   have h_sum_eq : Multiset.sum (Multiset.map (fun x => x ^ p) (Multiset.map (fun i => singularValues A i) Finset.univ.val)) = Multiset.sum (Multiset.map (fun x => x ^ p) (Multiset.map (fun i => singularValuesSorted A i) Finset.univ.val)) := by
     rw [h_perm]
   convert h_sum_eq using 1
-  · erw [Multiset.map_map, Finset.sum_eq_multiset_sum]
+  · rw [Multiset.map_map, Finset.sum_eq_multiset_sum]
     rfl
   · simp [Finset.sum]
     rfl
@@ -365,7 +366,7 @@ lemma prod_le_prod_sorted {n : ℕ} {f : Fin n → ℝ}
         ← Finset.prod_image (f := f) (fun a _ b _ h => hg'_inj (by simpa using h))]
     exact Finset.prod_congr hg'_eq (fun _ _ => rfl)
   rw [h_prod_eq]
-  apply Finset.prod_le_prod (fun i _ => hf_nn _) (fun i _ => ?_)
+  apply Finset.prod_le_prod₀ (fun i _ => hf_nn _) (fun i _ => ?_)
   apply hf
   -- Need: i.val ≤ (g' i).val for strictly monotone g'
   -- By induction: g'(0) ≥ 0, and g'(j+1) > g'(j) ≥ j implies g'(j+1) ≥ j+1
@@ -673,8 +674,8 @@ lemma IsHermitian.inner_le_sup_eigenvalue_mul_inner
     simp [dotProduct, Matrix.mulVec, Finset.mul_sum _ _ _, mul_assoc, mul_comm,]
     simp [Complex.normSq, Complex.sq_norm, diagonal]
     rw [← Finset.sum_sub_distrib]; refine' Finset.sum_congr rfl fun i hi => _; rw [Finset.sum_eq_single i, Finset.sum_eq_single i] <;> simp +contextual; ring_nf
-    · exact fun j hj => Or.inl (by rw [if_neg (Ne.symm hj)]; norm_num)
-    · exact fun j hj => Or.inl (by rw [if_neg (Ne.symm hj)]; norm_num)
+    · exact fun j hj => Or.inl (by rw [ite_eq_right (Ne.symm hj)]; norm_num)
+    · exact fun j hj => Or.inl (by rw [ite_eq_right (Ne.symm hj)]; norm_num)
   -- Since $U$ is unitary, we have $\|w\|^2 = \|v\|^2$.
   have h_unitary : ∑ i, ‖w i‖ ^ 2 = (star v ⬝ᵥ v).re := by
     have h_unitary : ∀ (U : Matrix e e ℂ), U.conjTranspose * U = 1 → ∀ (v : e → ℂ), ∑ i, ‖(U.mulVec v) i‖ ^ 2 = ∑ i, ‖v i‖ ^ 2 := by
@@ -866,8 +867,14 @@ lemma sum_mul_log_nonneg_of_weak_log_maj {n : ℕ}
     have h_abel : ∀ m : Fin (n + 1), ∑ i ∈ Finset.Iic m, x i * d i = x m * D m + ∑ i ∈ Finset.Iio m, (x i - x (i + 1)) * D i := by
       intro m
       induction' m using Fin.inductionOn with m ih
-      · simp +zetaDelta at *
-        rw [Finset.sum_eq_single 0, Finset.sum_eq_single 0] <;> aesop
+      · have hIio : Finset.Iio (0 : Fin (n + 1)) = ∅ := by
+          ext i
+          simp
+        have hIic : Finset.Iic (0 : Fin (n + 1)) = {0} := by
+          ext i
+          simp only [Finset.mem_Iic, Finset.mem_singleton, Fin.le_iff_val_le_val,
+            Fin.ext_iff, Fin.val_zero, Nat.le_zero_eq]
+        simp [D, hIio, hIic]
       · rw [show (Finset.Iic (Fin.succ m) : Finset (Fin (n + 1))) = Finset.Iic (Fin.castSucc m) ∪ { Fin.succ m } from ?_, Finset.sum_union] <;> norm_num [Finset.sum_singleton, Finset.sum_union, Finset.sum_Ioc_succ_top, (Nat.succ_eq_succ ▸ Finset.Icc_succ_left_eq_Ioc)] at *
         · rw [show (Finset.Iio (Fin.succ m) : Finset (Fin (n + 1))) = Finset.Iio (Fin.castSucc m) ∪ { Fin.castSucc m } from ?_, Finset.sum_union] <;> norm_num [Finset.sum_singleton, Finset.sum_union, Finset.sum_Ioc_succ_top, (Nat.succ_eq_succ ▸ Finset.Icc_succ_left_eq_Ioc)] at *
           · rw [ih]

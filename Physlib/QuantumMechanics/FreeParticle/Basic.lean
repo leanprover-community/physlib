@@ -6,8 +6,7 @@ Authors: Gregory J. Loges
 module
 
 public import Physlib.Meta.Informal.Basic
-public import Physlib.QuantumMechanics.Operators.Momentum
-public import Physlib.QuantumMechanics.QuantumSystem.Basic
+public import Physlib.QuantumMechanics.Operators.SpaceD.Momentum
 /-!
 
 # The free particle on `Space d`
@@ -29,6 +28,7 @@ to the Hamiltonian `p²/2m` with no potential.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section

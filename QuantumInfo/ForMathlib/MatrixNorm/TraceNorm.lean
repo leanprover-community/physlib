@@ -5,7 +5,6 @@ Authors: Alex Meiburg
 -/
 module
 
-public import QuantumInfo.ForMathlib.Matrix
 public import QuantumInfo.ForMathlib.Majorization
 public import QuantumInfo.ForMathlib.HermitianMat.Unitary
 public import QuantumInfo.ForMathlib.Isometry
@@ -30,7 +29,7 @@ def traceNorm (A : Matrix m n R) : ℝ :=
   RCLike.re (CFC.sqrt (Aᴴ * A)).trace
 
 @[simp]
-theorem traceNorm_zero : traceNorm (0 : Matrix m n R) = 0 := by
+lemma traceNorm_zero : traceNorm (0 : Matrix m n R) = 0 := by
   simp [traceNorm]
 
 /-- The trace norm of the negative is equal to the trace norm. -/
@@ -72,7 +71,7 @@ theorem traceNorm_isometry_right [Fintype k] {A : Matrix n m R} {u : Matrix k m 
   rw [hsqrt, Matrix.trace_mul_comm, ← Matrix.mul_assoc]
   simp [show uᴴ * u = 1 by exact hu₁]
 
-private theorem traceNorm_isometry_conj {A : Matrix n n R} {u : Matrix m n R}
+private lemma traceNorm_isometry_conj {A : Matrix n n R} {u : Matrix m n R}
   (hu : u.Isometry) {v : Matrix m n R} (hv : v.Isometry) :
     traceNorm (u * A * vᴴ) = traceNorm A := by
     rw [traceNorm_isometry_right hv, traceNorm_isometry_left hu]
@@ -201,7 +200,7 @@ theorem exists_svd_sqrt_eigenvalues (A : Matrix n n ℂ) :
     dsimp [u, s, Set.domRestrict]
     have hi' : hH.eigenvalues i.1 ≠ 0 := i.2
     have hj' : hH.eigenvalues j.1 ≠ 0 := j.2
-    simp only [hi', hj', not_false_eq_true, if_true]
+    simp only [hi', hj', not_false_eq_true, ite_true]
     rw [inner_smul_left, inner_smul_right, inner_A_mulVec_eq, hH.mulVec_eigenvectorBasis j.1]
     by_cases hij : i.1 = j.1
     · cases Subtype.ext hij

@@ -46,7 +46,8 @@ equivalence classes, essentially dropping information about the functions on the
 - `SpaceDHilbertSpaceOn Ω μ` : An abbreviation for the Hilbert space
     `SpaceDHilbertSpace d (μ.restrict Ω)` appropriate for describing the $L^2$-space of complex
     functions on a subset of `Space d`.
-- `subspaceProjection` : The projection of `SpaceDHilbertSpace d μ` onto `SpaceDHilbertSpaceOn Ω μ`.
+- `subspaceProjection` : The continuous linear projection of `SpaceDHilbertSpace d μ` onto
+    `SpaceDHilbertSpaceOn Ω μ`.
 - `subspaceIncl` : The linear isometry including `SpaceDHilbertSpaceOn Ω μ`
     as a sub-Hilbert space of `SpaceDHilbertspace d μ`.
 
@@ -62,6 +63,7 @@ equivalence classes, essentially dropping information about the functions on the
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -121,7 +123,9 @@ lemma memHS_coe : MemHS ψ μ := Lp.memLp ψ
 /-- A function `f : Space d → ℂ` satisfies `MemHS f μ` if and only if
   it is `μ`-a.e. strongly measurable and `∫ x, ‖f x‖ ^ 2 ∂μ` is finite. -/
 lemma memHS_iff : MemHS f μ ↔ AEStronglyMeasurable f μ ∧ Integrable (fun x ↦ ‖f x‖ ^ 2) μ :=
-  and_congr_right fun h ↦ (and_iff_right h).symm.trans (memLp_two_iff_integrable_sq_norm h)
+  ⟨fun h ↦ ⟨h.aestronglyMeasurable,
+      (memLp_two_iff_integrable_sq_norm h.aestronglyMeasurable).mp h⟩,
+    fun h ↦ (memLp_two_iff_integrable_sq_norm h.1).mpr h.2⟩
 
 lemma mem_iff {f : Space d →ₘ[μ] ℂ} : f ∈ SpaceDHilbertSpace d μ ↔ MemHS f μ := Lp.mem_Lp_iff_memLp
 
@@ -168,14 +172,14 @@ lemma MemHS.mono_restrict {Ω Ω' : Set (Space d)} (h : Ω' ≤ Ω) (hf : MemHS 
 
 lemma MemHS.indicator {Ω : Set (Space d)} (hΩ : MeasurableSet Ω) (hf : MemHS f μ) :
     MemHS (Ω.indicator f) μ :=
-  MemLp.indicator hΩ hf
+  MemLp.indicator hΩ.nullMeasurableSet hf
 
 /-- If `f` is a member of the Hilbert space with measure restricted to `Ω` then the representative
   `Ω.indicator f` which vanishes outside `Ω` is a member of `SpaceDHilbertSpace d μ`. -/
 lemma MemHS.indicator_of_restrict
     {Ω : Set (Space d)} (hΩ : MeasurableSet Ω) (hf : MemHS f (μ.restrict Ω)) :
     MemHS (Ω.indicator f) μ := by
-  refine memHS_iff.mpr ⟨(aestronglyMeasurable_indicator_iff hΩ).mpr hf.1, ?_⟩
+  refine memHS_iff.mpr ⟨(aestronglyMeasurable_indicator_iff hΩ).mpr hf.aestronglyMeasurable, ?_⟩
   refine (IntegrableOn.integrable_indicator (memHS_iff.mp hf).2 hΩ).congr ?_
   filter_upwards with x
   by_cases x ∈ Ω <;> simp_all
@@ -191,7 +195,8 @@ variable (hf : MemHS f μ) (hg : MemHS g μ)
 /-- Given a function `f : Space d → ℂ` such that `MemHS f μ` is true via `hf`,
   `mk hf` is the element of the Hilbert space defined by `f`. -/
 def mk : SpaceDHilbertSpace d μ :=
-  ⟨AEEqFun.mk f hf.1, mem_iff.mpr <| hf.ae_eq (AEEqFun.coeFn_mk f hf.1).symm⟩
+  ⟨AEEqFun.mk f hf.aestronglyMeasurable,
+    mem_iff.mpr <| hf.ae_eq (AEEqFun.coeFn_mk f hf.aestronglyMeasurable).symm⟩
 
 @[simp]
 lemma mk_neg : mk hf.neg = -mk hf := rfl
@@ -210,7 +215,7 @@ lemma mk_eq_iff : mk hf = mk hg ↔ f =ᵐ[μ] g := by simp [mk]
 lemma mk_surjective : ∃ (f : Space d → ℂ) (hf : MemHS f μ), mk hf = ψ :=
   ⟨ψ, memHS_coe ψ, by simp [mk]⟩
 
-lemma coeFn_mk : mk hf =ᵐ[μ] f := AEEqFun.coeFn_mk f hf.1
+lemma coeFn_mk : mk hf =ᵐ[μ] f := AEEqFun.coeFn_mk f hf.aestronglyMeasurable
 
 lemma inner_mk_mk : ⟪mk hf, mk hg⟫_ℂ = ∫ x, starRingEnd ℂ (f x) * g x ∂μ := by
   apply integral_congr_ae
@@ -257,7 +262,8 @@ lemma tendsto_zero_iff_tendsto_zero_lintegral_enorm_sq
     {α : Type*} {l : Filter α} {ψ : α → SpaceDHilbertSpace d μ} :
     Tendsto ψ l (nhds 0) ↔ Tendsto (fun a ↦ ∫⁻ x, ‖ψ a x‖ₑ ^ 2 ∂μ) l (nhds 0) := by
   trans Tendsto (fun a ↦ (∫⁻ x, ‖ψ a x‖ₑ ^ 2 ∂μ) ^ (2⁻¹ : ℝ)) l (nhds 0)
-  · simp [tendsto_iff_edist_tendsto_0, edist_zero_right, Lp.enorm_def, eLpNorm, eLpNorm']
+  · simp [tendsto_iff_edist_tendsto_0, edist_zero_right, Lp.eNorm_def, eLpNorm, eLpNorm',
+      Lp.aestronglyMeasurable]
   constructor <;> intro h
   · apply Tendsto.ennrpow_const 2 at h
     simp_all [← ENNReal.rpow_mul_natCast]
@@ -269,9 +275,6 @@ end SpaceDHilbertSpace
 /-!
 ## B. SpaceDHilbertSpaceOn
 -/
-
-TODO "Upgrade subspaceProjection to a ContinuousLinearMap when Lp.LpToLpOfMeasureLeSMul
-  becomes available."
 
 /-- The L²-space `SpaceDHilbertSpace d (μ.restrict Ω)`.
 
@@ -287,8 +290,12 @@ open SpaceDHilbertSpace
 variable {d : ℕ} (Ω : Set (Space d)) (hΩ : MeasurableSet Ω) (μ : Measure (Space d))
 variable (ψ : SpaceDHilbertSpace d μ) (φ : SpaceDHilbertSpaceOn Ω μ)
 
-/-- The linear map projecting `SpaceDHilbertSpace d μ` onto `SpaceDHilbertSpaceOn Ω μ`. -/
-def subspaceProjection : SpaceDHilbertSpace d μ →ₗ[ℂ] SpaceDHilbertSpaceOn Ω μ where
+/-- The continuous linear map projecting `SpaceDHilbertSpace d μ` onto `SpaceDHilbertSpaceOn Ω μ`.
+
+  As a function it agrees with `Lp.LpToLpOfMeasureLeSMul` for `c = 1` (since `μ.restrict Ω ≤ μ`),
+  the continuous `ℝ`-linear map of Mathlib from `Lp ℂ 2 μ` to `Lp ℂ 2 (μ.restrict Ω)`, from which
+  its continuity is deduced. -/
+def subspaceProjection : SpaceDHilbertSpace d μ →L[ℂ] SpaceDHilbertSpaceOn Ω μ where
   toFun ψ := mk ((memHS_coe ψ).restrict Ω)
   map_add' ψ φ := by
     rw [← mk_add, mk_eq_iff]
@@ -296,6 +303,13 @@ def subspaceProjection : SpaceDHilbertSpace d μ →ₗ[ℂ] SpaceDHilbertSpaceO
   map_smul' c ψ := by
     rw [← mk_const_smul, mk_eq_iff]
     exact (coeFn_smul c ψ).filter_mono ae_restrict_le
+  cont := by
+    have h : μ.restrict Ω ≤ (1 : ENNReal) • μ := by
+      rw [one_smul]
+      exact restrict_le_self
+    refine (Lp.LpToLpOfMeasureLeSMul ENNReal.one_ne_top h).continuous.congr fun ψ ↦ ?_
+    exact ext_iff.mpr ((Lp.coeFn_LpToLpOfMeasureLeSMul ENNReal.one_ne_top h ψ).trans
+      (coeFn_mk ((memHS_coe ψ).restrict Ω)).symm)
 
 variable {μ} in
 lemma subspaceProjection_apply : subspaceProjection Ω μ ψ =ᵐ[μ.restrict Ω] ψ :=
@@ -322,7 +336,7 @@ def subspaceIncl : SpaceDHilbertSpaceOn Ω μ →ₗᵢ[ℂ] SpaceDHilbertSpace 
     calc
       _ = (eLpNorm (mk ((memHS_coe ψ).indicator_of_restrict hΩ)) 2 μ).toReal := rfl
       _ = (eLpNorm (Ω.indicator ψ) 2 μ).toReal := congrArg _ (eLpNorm_congr_ae (coeFn_mk _))
-      _ = ‖ψ‖ := congrArg _ (eLpNorm_indicator_eq_eLpNorm_restrict hΩ)
+      _ = ‖ψ‖ := congrArg _ (eLpNorm_indicator_eq_eLpNorm_restrict hΩ.nullMeasurableSet)
 
 variable {μ} in
 lemma subspaceIncl_apply : subspaceIncl hΩ μ φ =ᵐ[μ] Ω.indicator φ :=
