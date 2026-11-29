@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Unitary
 public import Physlib.Mathematics.Projection.Compress
 
 /-!
@@ -22,15 +23,16 @@ extends to the ambient space by acting as zero on the orthogonal complement.
 
 ## ii. Key results
 
-- `effective_add` gives the composition law for the projected evolution.
-- `finite_dimensional_effective_dynamics` shows that the evolution is unitary on the
-  measured subspace and satisfies the Schrödinger equation with the compressed Hamiltonian.
+- `effectiveEvolution_add` gives the composition law for the projected evolution.
+- `effectiveEvolution_eq_unitaryGroup` relates the evolution to unitary one-parameter groups.
+- `effectiveEvolution_star_mul` gives unitarity on the measured subspace.
+- `hasDerivAt_effectiveEvolution_schrodinger` gives the compressed Schrödinger equation.
 
 ## iii. Table of contents
 
-- A. Projected exponential flow
+- A. Projected exponential evolution
 - B. Adjoint and differential equation
-- C. Finite-dimensional effective dynamics
+- C. Relation to unitary one-parameter groups
 
 ## iv. References
 
@@ -47,54 +49,45 @@ namespace QuantumZenoDynamics
 open Projection
 
 /-!
-## A. Projected exponential flow
+## A. Projected exponential evolution
 -/
 
 section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 
-/-- The exponential flow of a bounded generator at real time `t`. -/
-def flow (a : A) (t : ℝ) : A := NormedSpace.exp ((t : ℂ) • a)
-
 /-- The compressed evolution acts on the measured subspace and vanishes on its complement. -/
-def effective (P a : A) (t : ℝ) : A := flow (compress P a) t * P
+def effectiveEvolution (P a : A) (t : ℝ) : A := NormedSpace.exp ((t : ℂ) • compress P a) * P
 
 /-- The Schrödinger generator of a Hamiltonian `H` with reduced Planck constant `hbar`. -/
-def generator (H : A) (hbar : ℝ) : A := (-Complex.I / (hbar : ℂ)) • H
+def schrodingerGenerator (H : A) (hbar : ℝ) : A := (-Complex.I / (hbar : ℂ)) • H
 
 omit [CompleteSpace A] in
-@[simp] lemma flow_zero (a : A) : flow a 0 = 1 := by
-  simp [flow]
-
-omit [CompleteSpace A] in
-lemma commute_flow_compress (P a : A) (hP : IsIdempotentElem P) (t : ℝ) :
-    Commute P (flow (compress P a) t) := by
+private lemma commute_exp_compress (P a : A) (hP : IsIdempotentElem P) (t : ℝ) :
+    Commute P (NormedSpace.exp ((t : ℂ) • compress P a)) := by
   have h : Commute P (compress P a) := (hP.mul_compress a).trans (hP.compress_mul a).symm
   let : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
   exact (h.smul_right (t : ℂ)).exp_right
 
 omit [CompleteSpace A] in
-lemma effective_left (P a : A) (hP : IsIdempotentElem P) (t : ℝ) :
-    P * effective P a t = effective P a t := by
-  unfold effective
-  rw [← mul_assoc, (commute_flow_compress P a hP t).eq, mul_assoc, hP.eq]
+lemma effectiveEvolution_projection_left (P a : A) (hP : IsIdempotentElem P) (t : ℝ) :
+    P * effectiveEvolution P a t = effectiveEvolution P a t := by
+  simp only [effectiveEvolution]
+  rw [← mul_assoc, (commute_exp_compress P a hP t).eq, mul_assoc, hP.eq]
 
 omit [CompleteSpace A] in
-@[simp] lemma effective_zero (P a : A) : effective P a 0 = P := by
-  simp [effective]
+@[simp] lemma effectiveEvolution_zero (P a : A) : effectiveEvolution P a 0 = P := by
+  simp [effectiveEvolution]
 
-lemma flow_add (a : A) (s t : ℝ) : flow a (s + t) = flow a s * flow a t := by
-  have hc : Commute ((s : ℂ) • a) ((t : ℂ) • a) :=
-    ((Commute.refl a).smul_left (s : ℂ)).smul_right (t : ℂ)
-  let : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  simpa [flow, Complex.ofReal_add, add_smul] using
-    (NormedSpace.exp_add_of_commute hc)
+lemma effectiveEvolution_add (P a : A) (hP : IsIdempotentElem P) (s t : ℝ) :
+    effectiveEvolution P a (s + t) = effectiveEvolution P a s * effectiveEvolution P a t := by
+  rw [effectiveEvolution, effectiveEvolution]
 
-lemma effective_add (P a : A) (hP : IsIdempotentElem P) (s t : ℝ) :
-    effective P a (s + t) = effective P a s * effective P a t := by
-  change flow (compress P a) (s + t) * P = flow (compress P a) s * P * effective P a t
-  rw [flow_add, mul_assoc, mul_assoc, effective_left P a hP t]
+  have hc : Commute ((s : ℂ) • compress P a) ((t : ℂ) • compress P a) :=
+    ((Commute.refl (compress P a)).smul_left _).smul_right _
+  let : NormedAlgebra ℚ A := .restrictScalars ℚ ℂ A
+  rw [Complex.ofReal_add, add_smul, NormedSpace.exp_add_of_commute hc,
+    mul_assoc, mul_assoc, effectiveEvolution_projection_left P a hP t]
   rfl
 
 end
@@ -107,106 +100,94 @@ section
 
 variable {A : Type*} [CStarAlgebra A]
 
-lemma compress_skew (P a : A) (hP : IsSelfAdjoint P) (ha : star a = -a) :
+lemma compress_star_eq_neg (P a : A) (hP : IsSelfAdjoint P) (ha : star a = -a) :
     star (compress P a) = -compress P a := by
   rw [hP.star_compress, ha]
   simp only [compress_apply, mul_neg, neg_mul]
 
-lemma generator_skew (H : A) (hH : IsSelfAdjoint H) (hbar : ℝ) :
-    star (generator H hbar) = -generator H hbar := by
-  simp [generator, star_smul, hH.star_eq, neg_smul, neg_div]
+lemma schrodingerGenerator_star (H : A) (hH : IsSelfAdjoint H) (hbar : ℝ) :
+    star (schrodingerGenerator H hbar) = -schrodingerGenerator H hbar := by
+  simp [schrodingerGenerator, star_smul, hH.star_eq, neg_smul, neg_div]
 
-lemma star_flow (a : A) (ha : star a = -a) (t : ℝ) :
-    star (flow a t) = flow a (-t) := by
-  simp [flow, NormedSpace.star_exp, star_smul, ha, smul_neg, neg_smul]
+private lemma star_exp_smul (a : A) (ha : star a = -a) (t : ℝ) :
+    star (NormedSpace.exp ((t : ℂ) • a)) = NormedSpace.exp (((-t : ℝ) : ℂ) • a) := by
+  simp [NormedSpace.star_exp, star_smul, ha, smul_neg, neg_smul]
 
-lemma generator_compress (P H : A) (hbar : ℝ) :
-    compress P (generator H hbar) = generator (compress P H) hbar := by
-  simp [compress_apply, generator]
+lemma compress_schrodingerGenerator (P H : A) (hbar : ℝ) :
+    compress P (schrodingerGenerator H hbar) = schrodingerGenerator (compress P H) hbar := by
+  simp [compress_apply, schrodingerGenerator]
 
-lemma flow_derivative (a : A) (t : ℝ) :
-    HasDerivAt (flow a) (a * flow a t) t := by
-  have h := (hasDerivAt_exp_smul_const' (𝕂 := ℂ) a (t : ℂ)).hasFDerivAt
-  have hr := (h.restrictScalars ℝ).comp t Complex.ofRealCLM.hasFDerivAt
-  have hd := hr.hasDerivAt
-  change HasDerivAt (flow a) ((1 : ℂ) • (a * flow a t)) t at hd
-  rw [one_smul] at hd
-  exact hd
+private lemma hasDerivAt_exp_complex_smul (a : A) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => NormedSpace.exp ((s : ℂ) • a))
+      (a * NormedSpace.exp ((t : ℂ) • a)) t := by
+  exact hasDerivAt_exp_smul_const' (𝕂 := ℝ) a t
 
-lemma effective_derivative (P a : A) (t : ℝ) :
-    HasDerivAt (effective P a) (compress P a * effective P a t) t := by
+lemma hasDerivAt_effectiveEvolution (P a : A) (t : ℝ) :
+    HasDerivAt (effectiveEvolution P a) (compress P a * effectiveEvolution P a t) t := by
   let rightMul := (ContinuousLinearMap.mul ℂ A).flip P
   have h := ((rightMul.restrictScalars ℝ).hasFDerivAt).comp t
-    (flow_derivative (compress P a) t).hasFDerivAt
-  change HasDerivAt (fun s => flow (compress P a) s * P)
-    (compress P a * (flow (compress P a) t * P)) t
-  simpa [rightMul, Function.comp_def, mul_assoc] using h.hasDerivAt
+    (hasDerivAt_exp_complex_smul (compress P a) t).hasFDerivAt
+  simpa [effectiveEvolution, rightMul, Function.comp_def, mul_assoc] using! h.hasDerivAt
 
 /-- The projected evolution satisfies the Schrödinger equation for the compressed Hamiltonian. -/
-lemma effective_schrodinger (P H : A) (hbar : ℝ) (t : ℝ) :
-    HasDerivAt (effective P (generator H hbar))
+lemma hasDerivAt_effectiveEvolution_schrodinger (P H : A) (hbar : ℝ) (t : ℝ) :
+    HasDerivAt (effectiveEvolution P (schrodingerGenerator H hbar))
       ((-Complex.I / (hbar : ℂ)) •
-        (compress P H * effective P (generator H hbar) t)) t := by
-  have h := effective_derivative P (generator H hbar) t
-  rw [generator_compress] at h
-  simpa only [generator, smul_mul_assoc] using h
+        (compress P H * effectiveEvolution P (schrodingerGenerator H hbar) t)) t := by
+  have h := hasDerivAt_effectiveEvolution P (schrodingerGenerator H hbar) t
+  rw [compress_schrodingerGenerator] at h
+  simpa only [schrodingerGenerator, smul_mul_assoc] using h
 
-lemma effective_star (P a : A) (hP : IsStarProjection P)
+lemma star_effectiveEvolution (P a : A) (hP : IsStarProjection P)
     (ha : star a = -a) (t : ℝ) :
-    star (effective P a t) = effective P a (-t) := by
-  unfold effective
-  rw [star_mul, hP.isSelfAdjoint.star_eq, star_flow _ (compress_skew P a hP.isSelfAdjoint ha) t]
-  exact (commute_flow_compress P a hP.isIdempotentElem (-t)).eq
+    star (effectiveEvolution P a t) = effectiveEvolution P a (-t) := by
+  simp only [effectiveEvolution]
+  rw [star_mul, hP.isSelfAdjoint.star_eq,
+    star_exp_smul _ (compress_star_eq_neg P a hP.isSelfAdjoint ha) t]
+  exact (commute_exp_compress P a hP.isIdempotentElem (-t)).eq
 
-lemma effective_star_mul (P a : A) (hP : IsStarProjection P)
+lemma effectiveEvolution_star_mul (P a : A) (hP : IsStarProjection P)
     (ha : star a = -a) (t : ℝ) :
-    star (effective P a t) * effective P a t = P := by
-  rw [effective_star P a hP ha t, ← effective_add P a hP.isIdempotentElem]
+    star (effectiveEvolution P a t) * effectiveEvolution P a t = P := by
+  rw [star_effectiveEvolution P a hP ha t, ← effectiveEvolution_add P a hP.isIdempotentElem]
   simp
 
-lemma effective_mul_star (P a : A) (hP : IsStarProjection P)
+lemma effectiveEvolution_mul_star (P a : A) (hP : IsStarProjection P)
     (ha : star a = -a) (t : ℝ) :
-    effective P a t * star (effective P a t) = P := by
-  rw [effective_star P a hP ha t, ← effective_add P a hP.isIdempotentElem]
+    effectiveEvolution P a t * star (effectiveEvolution P a t) = P := by
+  rw [star_effectiveEvolution P a hP ha t, ← effectiveEvolution_add P a hP.isIdempotentElem]
   simp
 
 end
 
 /-!
-## C. Finite-dimensional effective dynamics
+## C. Relation to unitary one-parameter groups
 -/
 
-section
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-  [FiniteDimensional ℂ E]
+/-- Rescaling the compressed self-adjoint Hamiltonian by the reciprocal Planck constant
+preserves self-adjointness. -/
+lemma scaledCompression_selfAdjoint {P H : E →L[ℂ] E}
+    (hP : IsStarProjection P) (hH : IsSelfAdjoint H) (hbar : ℝ) :
+    IsSelfAdjoint ((hbar : ℂ)⁻¹ • compress P H) := by
+  have hc := hP.isSelfAdjoint.isSelfAdjoint_compress hH
+  show star ((hbar : ℂ)⁻¹ • compress P H) = (hbar : ℂ)⁻¹ • compress P H
+  simp [star_smul, hc.star_eq]
 
-local instance finiteDimensionalCompleteSpace : CompleteSpace E :=
-  FiniteDimensional.completeSpace ℂ E
-
-set_option linter.unusedVariables false in
-/-- With a positive reduced Planck constant, the effective evolution starts at `P`,
-composes in time, is unitary on the range of `P`, and satisfies the compressed
-Schrödinger equation. -/
-@[nolint unusedArguments]
-lemma finite_dimensional_effective_dynamics
-    (H P : E →L[ℂ] E) (hH : IsSelfAdjoint H) (hP : IsStarProjection P)
-    (hbar : ℝ) (hh : 0 < hbar) :
-    effective P (generator H hbar) 0 = P ∧
-    (∀ t : ℝ, P * effective P (generator H hbar) t = effective P (generator H hbar) t) ∧
-    (∀ s t : ℝ, effective P (generator H hbar) (s + t) =
-      effective P (generator H hbar) s * effective P (generator H hbar) t) ∧
-    (∀ t : ℝ, star (effective P (generator H hbar) t) * effective P (generator H hbar) t = P) ∧
-    (∀ t : ℝ, effective P (generator H hbar) t * star (effective P (generator H hbar) t) = P) ∧
-    (∀ t : ℝ, HasDerivAt (effective P (generator H hbar))
-      ((-Complex.I / (hbar : ℂ)) • (compress P H * effective P (generator H hbar) t)) t) := by
-  refine ⟨effective_zero _ _, ?_, ?_, ?_, ?_, ?_⟩
-  · exact effective_left P _ hP.isIdempotentElem
-  · exact effective_add P _ hP.isIdempotentElem
-  · exact effective_star_mul P _ hP (generator_skew H hH hbar)
-  · exact effective_mul_star P _ hP (generator_skew H hH hbar)
-  · exact effective_schrodinger P H hbar
-
-end
+/-- The projected evolution is the unitary group of the compressed Hamiltonian, composed
+with the projection onto the measured subspace. This applies to bounded operators on a
+complete Hilbert space. -/
+lemma effectiveEvolution_eq_unitaryGroup (P H : E →L[ℂ] E)
+    (hP : IsStarProjection P) (hH : IsSelfAdjoint H) (hbar t : ℝ) :
+    effectiveEvolution P (schrodingerGenerator H hbar) t =
+      UnitaryOneParameterGroup.ofSelfAdjoint
+        (scaledCompression_selfAdjoint hP hH hbar) t * P := by
+  rw [UnitaryOneParameterGroup.ofSelfAdjoint_apply]
+  apply congrArg (fun a => NormedSpace.exp a * P)
+  simp only [schrodingerGenerator, compress_apply, mul_smul_comm,
+    smul_mul_assoc, smul_smul]
+  congr 1
+  ring
 
 end QuantumZenoDynamics
