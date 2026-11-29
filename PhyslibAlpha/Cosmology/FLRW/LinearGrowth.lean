@@ -7,6 +7,7 @@ module
 
 public import Physlib.Cosmology.FLRW.Solutions
 public import Physlib.Cosmology.FLRW.MatterContent
+public import Physlib.Cosmology.FLRW.DensityParameters
 /-!
 
 # Linear growth of matter perturbations
@@ -46,6 +47,7 @@ exponentially, and at late times only the growing mode survives.
   written in the variable `y`.
 - `growthRate`, `growthRate_self`, `growthRate_equation`: the growth rate `f = d ln δ / d ln a`,
   equal to `1` for `δ ∝ a`, obeys `ḟ / H + f² + (2 + Ḣ / H²) f = 4 π G ρ / H²`.
+- `growthRate_equation_densityParameter`: the same equation with right side `(3/2) Ω_m`.
 
 ## iii. Table of contents
 
@@ -430,8 +432,8 @@ lemma growthRate_self {a : Time → ℝ} {t : Time} (ha : a t ≠ 0) (hda : ∂�
 /-- The growth-rate equation: if the density contrast `δ` solves the linear growth equation,
   its growth rate `f` obeys `ḟ / H + f² + (2 + Ḣ / H²) f = 4 π G ρ / H²`. With `d / d ln a`
   in place of `(1 / H) d / dt`, the right side is `(3/2) Ω_m` for the matter density parameter
-  `Ω_m`. This holds at a time where `H` and `δ` are nonzero and `δ`, `δ̇` and `H` are
-  differentiable. -/
+  `Ω_m` (see `growthRate_equation_densityParameter`). This holds at a time where `H` and `δ`
+  are nonzero and `δ`, `δ̇` and `H` are differentiable. -/
 lemma growthRate_equation {a δ ρ : Time → ℝ} {G : ℝ} {t : Time}
     (hδ : DifferentiableAt ℝ δ t) (hδ' : DifferentiableAt ℝ (∂ₜ δ) t)
     (hH : DifferentiableAt ℝ (hubbleConstant a) t) (hH0 : hubbleConstant a t ≠ 0)
@@ -449,6 +451,21 @@ lemma growthRate_equation {a δ ρ : Time → ℝ} {G : ℝ} {t : Time}
   rw [GrowthEquation, ← sub_eq_zero] at h
   have key : ∀ x : ℝ, x = 0 → x / (hubbleConstant a t ^ 2 * δ t) = 0 := fun x hx => by simp [hx]
   convert key _ h using 1
+  field_simp
+  ring
+
+/-- The growth-rate equation in terms of the matter density parameter: if the density contrast
+  `δ` of the matter `F` solves the linear growth equation, its growth rate obeys
+  `ḟ / H + f² + (2 + Ḣ / H²) f = (3/2) Ω_m`, where `Ω_m` is the density parameter of `F`. -/
+lemma growthRate_equation_densityParameter {U : FLRW} {F : CosmicFluid} {δ : Time → ℝ} {G : ℝ}
+    {t : Time} (hG : G ≠ 0)
+    (hδ : DifferentiableAt ℝ δ t) (hδ' : DifferentiableAt ℝ (∂ₜ δ) t)
+    (hH : DifferentiableAt ℝ (hubbleConstant U.a) t) (hH0 : hubbleConstant U.a t ≠ 0)
+    (hδ0 : δ t ≠ 0) (h : GrowthEquation U.a δ F.ρ G t) :
+    ∂ₜ (growthRate U.a δ) t / hubbleConstant U.a t + growthRate U.a δ t ^ 2 +
+      (2 + ∂ₜ (hubbleConstant U.a) t / hubbleConstant U.a t ^ 2) * growthRate U.a δ t =
+      3 / 2 * U.densityParameter F G t := by
+  rw [growthRate_equation hδ hδ' hH hH0 hδ0 h, densityParameter, criticalDensity]
   field_simp
   ring
 
