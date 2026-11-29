@@ -48,6 +48,8 @@ exponentially, and at late times only the growing mode survives.
 - `growthRate`, `growthRate_self`, `growthRate_equation`: the growth rate `f = d ln δ / d ln a`,
   equal to `1` for `δ ∝ a`, obeys `ḟ / H + f² + (2 + Ḣ / H²) f = 4 π G ρ / H²`.
 - `growthRate_equation_densityParameter`: the same equation with right side `(3/2) Ω_m`.
+- `deriv_hubbleConstant_div_sq`, `growthRate_equation_lambdaCDM`: in flat ΛCDM,
+  `Ḣ / H² = -(3/2) Ω_m`, so `ḟ / H + f² + (2 - (3/2) Ω_m) f = (3/2) Ω_m`.
 
 ## iii. Table of contents
 
@@ -468,5 +470,32 @@ lemma growthRate_equation_densityParameter {U : FLRW} {F : CosmicFluid} {δ : Ti
   rw [growthRate_equation hδ hδ' hH hH0 hδ0 h, densityParameter, criticalDensity]
   field_simp
   ring
+
+/-- In a spatially flat FLRW model filled with dust that solves the Friedmann equations with a
+  cosmological constant, the expansion decelerates at the rate `Ḣ / H² = -(3/2) Ω_m`, where `Ω_m`
+  is the density parameter of the dust. -/
+lemma deriv_hubbleConstant_div_sq {U : FLRW} {F : CosmicFluid} {Λ G : ℝ} {c : SpeedOfLight}
+    (h : U.FriedmannSolution F Λ G c) (hk : U.geometry.curvature = 0) (hp : F.p = fun _ => 0)
+    {t : Time} (ht : t ∈ U.I) (hH0 : hubbleConstant U.a t ≠ 0) :
+    ∂ₜ (hubbleConstant U.a) t / hubbleConstant U.a t ^ 2 = -(3 / 2 * U.densityParameter F G t) := by
+  rw [deriv_hubbleConstant_of_friedmannSolution h ht, hk, hp, densityParameter, criticalDensity]
+  field_simp
+  ring
+
+/-- The growth-rate equation of the ΛCDM model: in a spatially flat FLRW model filled with dust
+  and a cosmological constant, the growth rate `f` of a solution of the linear growth equation
+  obeys `ḟ / H + f² + (2 - (3/2) Ω_m) f = (3/2) Ω_m`. -/
+lemma growthRate_equation_lambdaCDM {U : FLRW} {F : CosmicFluid} {Λ G : ℝ} {c : SpeedOfLight}
+    {δ : Time → ℝ} (h : U.FriedmannSolution F Λ G c) (hk : U.geometry.curvature = 0)
+    (hp : F.p = fun _ => 0) (hG : G ≠ 0) {t : Time} (ht : t ∈ U.I)
+    (hδ : DifferentiableAt ℝ δ t) (hδ' : DifferentiableAt ℝ (∂ₜ δ) t)
+    (hH : DifferentiableAt ℝ (hubbleConstant U.a) t) (hH0 : hubbleConstant U.a t ≠ 0)
+    (hδ0 : δ t ≠ 0) (hg : GrowthEquation U.a δ F.ρ G t) :
+    ∂ₜ (growthRate U.a δ) t / hubbleConstant U.a t + growthRate U.a δ t ^ 2 +
+      (2 - 3 / 2 * U.densityParameter F G t) * growthRate U.a δ t =
+      3 / 2 * U.densityParameter F G t := by
+  have e := growthRate_equation_densityParameter hG hδ hδ' hH hH0 hδ0 hg
+  rw [deriv_hubbleConstant_div_sq h hk hp ht hH0] at e
+  linarith
 
 end Cosmology.FLRW.LinearGrowth
