@@ -163,6 +163,7 @@ public import Physlib.Mathematics.ForMathlib.Contraction
 public import Physlib.Mathematics.ForMathlib.Cutoff
 public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
 public import Physlib.Mathematics.ForMathlib.Distribution
+public import Physlib.Mathematics.ForMathlib.Exponential
 public import Physlib.Mathematics.ForMathlib.FDerivCurry
 public import Physlib.Mathematics.ForMathlib.Fin
 public import Physlib.Mathematics.ForMathlib.Fin.Involutions
@@ -310,10 +311,13 @@ public import Physlib.Particles.SuperSymmetry.SU5.FieldLabels
 public import Physlib.Particles.SuperSymmetry.SU5.Potential
 public import Physlib.ProbabilisticTheory.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Basic
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Centered
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Moment
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Traciality
 public import Physlib.ProbabilisticTheory.Channel.Basic
 public import Physlib.ProbabilisticTheory.Channel.Convex
