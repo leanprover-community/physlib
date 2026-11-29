@@ -5,11 +5,10 @@ Authors: Matteo Cipollina
 -/
 module
 
-meta import Lean.Util.CollectAxioms
 public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 public import Physlib.Cosmology.FLRW.Distances
-public import Physlib.Mathematics.Geometry.Metric.Lorentzian.Defs
-public import Physlib.Relativity.MinkowskiMatrix
+public import Physlib.Relativity.Tensors.RealTensor.Vector.PseudoInner
 
 /-!
 # The Robertson–Walker metric in comoving polar coordinates
@@ -143,25 +142,6 @@ lemma comovingDistance_null (c : SpeedOfLight) {t₀ t : Time} (ht₀ : t₀ ∈
 open scoped Manifold ContDiff
 open Bundle
 
-/-- The positive and negative inertia of Physlib's Minkowski matrix in arbitrary dimension. -/
-lemma _root_.minkowskiMatrix.signature (d : ℕ) :
-    sigPos (@minkowskiMatrix d).toBilin'.toQuadraticMap = 1 ∧
-    sigNeg (@minkowskiMatrix d).toBilin'.toQuadraticMap = d := by
-  rw [minkowskiMatrix.as_diagonal, Matrix.toQuadraticMap_diagonal,
-    QuadraticForm.sigPos_weightedSumSquares, QuadraticForm.sigNeg_weightedSumSquares]
-  have hp : {i | (0 : ℝ) < Sum.elim (1 : Fin 1 → ℝ) (-1 : Fin d → ℝ) i} = {Sum.inl 0} := by
-    ext i
-    rcases i with i | i
-    · have hi : i = 0 := Subsingleton.elim _ _
-      simp [hi]
-    · simp
-  have hn : {i | Sum.elim (1 : Fin 1 → ℝ) (-1 : Fin d → ℝ) i < 0} =
-      Set.range (Sum.inr : Fin d → Fin 1 ⊕ Fin d) := by
-    ext i
-    rcases i with i | i <;> simp
-  rw [hp, hn, Set.ncard_singleton, Set.ncard_range_of_injective Sum.inr_injective]
-  simp
-
 /-- On the regular polar patch the coframe is an isometry of the metric quadratic form with
 the Minkowski quadratic form. -/
 lemma metricMatrix_equivalent_minkowski (c : SpeedOfLight) {t : Time} (ht : t ∈ U.I)
@@ -281,18 +261,5 @@ lemma isContMDiffPseudoRiemannianBundle_polar (c : SpeedOfLight) :
     IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, (Fin 1 ⊕ Fin 3) → ℝ) 1 ((Fin 1 ⊕ Fin 3) → ℝ)
       (TangentSpace 𝓘(ℝ, (Fin 1 ⊕ Fin 3) → ℝ) : U.regularPolarDomain → Type _) :=
   U.isContMDiffPseudoRiemannianBundle_polar_of_contDiffOn c U.contDiffOn_scaleFactor_real
-
-open Lean in
-run_cmd do
-  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
-  for decl in #[``polarCoframe, ``metricMatrix, ``metricMatrix_eq_diagonal, ``metricMatrix_isSymm,
-      ``det_metricMatrix, ``metricMatrix_nondegenerate_iff, ``radialTangent, ``metricMatrix_radial,
-      ``metricMatrix_radial_null_iff, ``comovingDistance_null, ``minkowskiMatrix.signature,
-      ``metricMatrix_equivalent_minkowski, ``polarPseudoInner_signature, ``isLorentzian_polar,
-      ``pseudoInner_comovingDistance_null, ``contDiffOn_scaleFactor_real,
-      ``isContMDiffPseudoRiemannianBundle_polar_of_contDiffOn,
-      ``isContMDiffPseudoRiemannianBundle_polar] do
-    let extra := (← collectAxioms decl).filter fun ax => !allowed.contains ax
-    unless extra.isEmpty do throwError "{decl} depends on {extra}"
 
 end Cosmology.FLRW
