@@ -26,9 +26,10 @@ is interval integrable, its integral gives the change in total kinetic energy.
 
 ## ii. Key results
 
+- `Particle.hasDerivAt_kineticEnergy` gives the derivative of a particle's kinetic energy.
 - `totalPower` sums the powers delivered to the particles.
 - `hasDerivAt_kineticEnergy` gives the instantaneous work–energy relation.
-- `kineticEnergy_sub_eq_integral_totalPower` gives the work–energy relation over a time interval.
+- `kineticEnergy_sub_eq_integral_totalPower` integrates the total power over a time interval.
 
 ## iii. Table of contents
 
@@ -58,25 +59,44 @@ def totalPower (t : ℝ) : ℝ :=
   ∑ p : system.Particle,
     ⟪p.velocity t, netForce p system.internalForces system.externalForces t⟫_ℝ
 
-/-- The time derivative of total kinetic energy is the total power delivered to the system. -/
-lemma hasDerivAt_kineticEnergy (t : ℝ) :
-    HasDerivAt system.kineticEnergy (system.totalPower t) t := by
-  unfold kineticEnergy totalPower
-  apply HasDerivAt.fun_sum
-  intro p _
+/-- The kinetic energy of a particle in terms of its mass and speed. -/
+lemma Particle.kineticEnergy_eq {system : NewtonianSystem d} (p : system.Particle) (t : ℝ) :
+    p.kineticEnergy t = p.mass.val * ‖p.velocity t‖ ^ 2 / 2 := rfl
+
+/-- Total kinetic energy is the sum of the kinetic energies of the particles. -/
+lemma kineticEnergy_eq_sum (t : ℝ) :
+    system.kineticEnergy t = ∑ p : system.Particle, p.kineticEnergy t := rfl
+
+/-- Total power is the sum over particles of velocity paired with net force. -/
+lemma totalPower_eq_sum (t : ℝ) :
+    system.totalPower t =
+      ∑ p : system.Particle,
+        ⟪p.velocity t, netForce p system.internalForces system.externalForces t⟫_ℝ := rfl
+
+/-- The derivative of a particle's kinetic energy is its mass times the inner product of
+velocity and acceleration. -/
+lemma Particle.hasDerivAt_kineticEnergy {system : NewtonianSystem d} (p : system.Particle) (t : ℝ) :
+    HasDerivAt p.kineticEnergy (p.mass.val * ⟪p.velocity t, p.acceleration t⟫_ℝ) t := by
   have hv : HasDerivAt p.velocity (p.acceleration t) t :=
     (p.1.pos_twice_differentiable.2 t).hasDerivAt
-  have hf : netForce p system.internalForces system.externalForces t =
-      p.mass.val • p.acceleration t :=
-    congrFun (system.newton_second_law p) t
-  rw [hf, real_inner_smul_right]
-  change HasDerivAt (fun s => p.mass.val * ‖p.velocity s‖ ^ 2 / 2)
-    (p.mass.val * ⟪p.velocity t, p.acceleration t⟫_ℝ) t
+  rw [show p.kineticEnergy = _ from funext p.kineticEnergy_eq]
   convert (hv.norm_sq.const_mul p.mass.val).div_const (2 : ℝ) using 1
   ring
 
-/-- The change in total kinetic energy equals the work over the oriented time interval
-from `a` to `b`. -/
+/-- The time derivative of total kinetic energy is the total power delivered to the system. -/
+lemma hasDerivAt_kineticEnergy (t : ℝ) :
+    HasDerivAt system.kineticEnergy (system.totalPower t) t := by
+  rw [show system.kineticEnergy = _ from funext system.kineticEnergy_eq_sum,
+    system.totalPower_eq_sum]
+  refine HasDerivAt.fun_sum fun p _ => ?_
+  have hforce : netForce p system.internalForces system.externalForces t =
+      p.mass.val • p.acceleration t :=
+    congrFun (system.newton_second_law p) t
+  rw [hforce, real_inner_smul_right]
+  exact p.hasDerivAt_kineticEnergy t
+
+/-- The change in total kinetic energy equals the integral of the total power over the
+oriented time interval from `a` to `b`. -/
 lemma kineticEnergy_sub_eq_integral_totalPower (a b : ℝ)
     (h : IntervalIntegrable system.totalPower volume a b) :
     system.kineticEnergy b - system.kineticEnergy a = ∫ t in a..b, system.totalPower t :=

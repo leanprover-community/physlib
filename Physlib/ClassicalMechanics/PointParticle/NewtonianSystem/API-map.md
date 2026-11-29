@@ -40,7 +40,7 @@ R(t) = R(t₀) + (t − t₀) P(t₀) / M for any reference time t₀ {1}. [7]
 
 The rate of change of total kinetic energy is the sum over particles of their net force dotted
 with their velocity. When that total power is integrable over a time interval, its integral
-equals the change in total kinetic energy over the interval. [11]
+equals the change in total kinetic energy over the interval {1}. [11]
 
 ### An isolated binary star
 
@@ -71,7 +71,8 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
 10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
     `hasDerivAt_deriv_relativePosition_of_gravity`
 11. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Power.lean —
-    `totalPower`, `hasDerivAt_kineticEnergy`, `kineticEnergy_sub_eq_integral_totalPower`
+    `totalPower`, `Particle.hasDerivAt_kineticEnergy`, `hasDerivAt_kineticEnergy`,
+    `kineticEnergy_sub_eq_integral_totalPower`
 
 ## References
 
