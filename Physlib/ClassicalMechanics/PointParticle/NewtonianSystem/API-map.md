@@ -36,6 +36,14 @@ and its velocity is R′(t) = P(t) / M. [6] If the collection of external forces
 center of mass moves at constant velocity. Its position at any time t is
 R(t) = R(t₀) + (t − t₀) P(t₀) / M for any reference time t₀ {1}. [7]
 
+### Instantaneous virial identity
+
+The scalar virial G(t) is the sum of each position paired with its momentum.
+Its time derivative is 2 T + W, where T is total kinetic energy and W is the sum of
+positions paired with the net forces on the particles. The mass-weighted squared radius
+I(t) is the sum of mᵢ ‖rᵢ(t)‖². It satisfies I′ = 2 G and the Lagrange-Jacobi identity
+I″ = 4 T + 2 W in arbitrary spatial dimension. [11]
+
 ### An isolated binary star
 
 Consider two stars of masses m₀ and m₁ at positions x₀(t) and x₁(t), interacting only
@@ -64,6 +72,9 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
    `centerOfMass_eq_of_two_particles`
 10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
     `hasDerivAt_deriv_relativePosition_of_gravity`
+11. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Virial.lean —
+    `Particle.virial`, `Particle.momentOfInertia`, `virial`, `forceVirial`, `momentOfInertia`,
+    `hasDerivAt_virial`, `hasDerivAt_momentOfInertia`, `deriv_deriv_momentOfInertia`
 
 ## References
 
