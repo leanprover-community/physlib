@@ -44,6 +44,8 @@ exponentially, and at late times only the growing mode survives.
   matter density contrast as a function of `y = a / a_eq` has the growing mode `δ ∝ 1 + 3y/2`.
 - `growthEquation_iff_meszarosEquation`: the Mészáros equation is the linear growth equation
   written in the variable `y`.
+- `growthRate`, `growthRate_self`, `growthRate_equation`: the growth rate `f = d ln δ / d ln a`,
+  equal to `1` for `δ ∝ a`, obeys `ḟ / H + f² + (2 + Ḣ / H²) f = 4 π G ρ / H²`.
 
 ## iii. Table of contents
 
@@ -52,6 +54,7 @@ exponentially, and at late times only the growing mode survives.
 - C. Growth through matter-radiation equality: the Mészáros equation
 - D. The decaying mode with dust and a cosmological constant
 - E. The growing mode by reduction of order
+- F. The growth rate
 
 ## iv. References
 
@@ -401,5 +404,52 @@ lemma growthEquation_hubbleConstant_mul {U : FLRW} {F : CosmicFluid} {Λ G : ℝ
   exact growthEquation_reductionOfOrder hS (U.differentiableOn_a.mono hS_sub) (hdH.mono hS_sub)
     (hdH'.mono hS_sub) hu (fun s hs => U.a_ne_zero (hS_sub hs)) hH ht
     (growthEquation_hubbleConstant h hp hG hdρ (hS_sub ht))
+
+/-!
+
+## F. The growth rate
+
+The growth rate `f = d ln δ / d ln a` measures how fast perturbations grow per e-fold of
+expansion; it is the quantity that redshift-space distortion surveys measure. The growth
+equation, second order in `δ`, becomes a first-order equation for `f`.
+
+-/
+
+/-- The growth rate `f = d ln δ / d ln a = δ̇ / (H δ)` of the density contrast `δ`: the rate at
+  which perturbations grow per e-fold of expansion of the scale factor `a`. -/
+noncomputable def growthRate (a δ : Time → ℝ) (t : Time) : ℝ :=
+  ∂ₜ δ t / (hubbleConstant a t * δ t)
+
+/-- A density contrast growing in step with the scale factor, `δ ∝ a`, has growth rate `f = 1`.
+  This is the growing mode of the Einstein-de Sitter universe. -/
+lemma growthRate_self {a : Time → ℝ} {t : Time} (ha : a t ≠ 0) (hda : ∂ₜ a t ≠ 0) :
+    growthRate a a t = 1 := by
+  rw [growthRate, hubbleConstant]
+  field_simp
+
+/-- The growth-rate equation: if the density contrast `δ` solves the linear growth equation,
+  its growth rate `f` obeys `ḟ / H + f² + (2 + Ḣ / H²) f = 4 π G ρ / H²`. With `d / d ln a`
+  in place of `(1 / H) d / dt`, the right side is `(3/2) Ω_m` for the matter density parameter
+  `Ω_m`. This holds at a time where `H` and `δ` are nonzero and `δ`, `δ̇` and `H` are
+  differentiable. -/
+lemma growthRate_equation {a δ ρ : Time → ℝ} {G : ℝ} {t : Time}
+    (hδ : DifferentiableAt ℝ δ t) (hδ' : DifferentiableAt ℝ (∂ₜ δ) t)
+    (hH : DifferentiableAt ℝ (hubbleConstant a) t) (hH0 : hubbleConstant a t ≠ 0)
+    (hδ0 : δ t ≠ 0) (h : GrowthEquation a δ ρ G t) :
+    ∂ₜ (growthRate a δ) t / hubbleConstant a t + growthRate a δ t ^ 2 +
+      (2 + ∂ₜ (hubbleConstant a) t / hubbleConstant a t ^ 2) * growthRate a δ t =
+      4 * π * G * ρ t / hubbleConstant a t ^ 2 := by
+  have hf : ∂ₜ (growthRate a δ) t = (∂ₜ (∂ₜ δ) t * (hubbleConstant a t * δ t) -
+      ∂ₜ δ t * (∂ₜ (hubbleConstant a) t * δ t + hubbleConstant a t * ∂ₜ δ t)) /
+      (hubbleConstant a t * δ t) ^ 2 :=
+    deriv_eq_of_hasDerivAt ((hasDerivAt_mk_of_differentiableAt hδ').div
+      ((hasDerivAt_mk_of_differentiableAt hH).mul (hasDerivAt_mk_of_differentiableAt hδ))
+      (mul_ne_zero hH0 hδ0))
+  rw [← sub_eq_zero, hf, growthRate]
+  rw [GrowthEquation, ← sub_eq_zero] at h
+  have key : ∀ x : ℝ, x = 0 → x / (hubbleConstant a t ^ 2 * δ t) = 0 := fun x hx => by simp [hx]
+  convert key _ h using 1
+  field_simp
+  ring
 
 end Cosmology.FLRW.LinearGrowth
