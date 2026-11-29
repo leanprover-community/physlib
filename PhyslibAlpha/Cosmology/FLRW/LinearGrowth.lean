@@ -12,14 +12,17 @@ public import Physlib.Cosmology.FLRW.Solutions
 
 ## i. Overview
 
-On scales well inside the Hubble radius, a small density contrast `δ = δρ / ρ` of pressureless
-matter in an FLRW universe grows according to the linear growth equation
-`δ̈ + 2 H δ̇ = 4 π G ρ δ`. The term `2 H δ̇` is the Hubble drag: the expansion slows the
+Let `ρ` be the mean density of pressureless matter in an FLRW universe and `δ = δρ / ρ` the
+density contrast, the fractional overdensity relative to that mean. On scales much smaller than
+the Hubble radius `c / H`, where Newtonian gravity applies, a small `δ` obeys the linear growth
+equation `δ̈ + 2 H δ̇ = 4 π G ρ δ`. The term `2 H δ̇` is the Hubble drag: the expansion slows the
 collapse of an overdensity.
 
 In the Einstein-de Sitter universe, `a ∝ t^(2/3)`, `H = 2 / (3 t)` and `4 π G ρ = 2 / (3 t²)`.
 A power law `δ ∝ t^n` then solves the growth equation exactly when `n = 2/3` or `n = -1`. The
-first is the growing mode `δ ∝ a`, the second the decaying mode `δ ∝ t⁻¹`.
+first is the growing mode `δ ∝ a`, the second the decaying mode `δ ∝ t⁻¹`. So in a
+matter-dominated universe perturbations grow only as a power of the scale factor, not
+exponentially, and at late times only the growing mode survives.
 
 ## ii. Key results
 
@@ -54,7 +57,8 @@ open Real Time FriedmannEquation
 -/
 
 /-- The linear growth equation `δ̈ + 2 H δ̇ = 4 π G ρ δ` at time `t` for the density contrast `δ`
-  of pressureless matter, in an FLRW universe with scale factor `a` and matter density `ρ`. -/
+  of pressureless matter with mean density `ρ`, in an FLRW universe with scale factor `a`. Like
+  `FirstOrderFriedmann`, it takes the scale factor and density as plain functions of time. -/
 def GrowthEquation (a δ ρ : Time → ℝ) (G : ℝ) (t : Time) : Prop :=
   ∂ₜ (∂ₜ δ) t + 2 * hubbleConstant a t * ∂ₜ δ t = 4 * π * G * ρ t * δ t
 
@@ -64,8 +68,11 @@ def GrowthEquation (a δ ρ : Time → ℝ) (G : ℝ) (t : Time) : Prop :=
 
 -/
 
-/-- In the Einstein-de Sitter universe with dust density `ρ = 1 / (6 π G t²)`, the power law
-  `δ = (t / t₀)^n` solves the growth equation at `t > 0` exactly when `n = 2/3` or `n = -1`. -/
+/-- In a matter-dominated (Einstein-de Sitter) universe, a density contrast growing as a power of
+  cosmic time, `δ = (t / t₀)^n`, solves the growth equation at `t > 0` only for the exponents of
+  the growing mode `n = 2/3` and the decaying mode `n = -1`. Here `ρ = 1 / (6 π G t²)` is the
+  Einstein-de Sitter dust density, as in
+  `einsteinDeSitterScaleFactor_firstOrderFriedmann`. -/
 lemma growthEquation_einsteinDeSitter_powerLaw_iff {t₀ : Time} {G n : ℝ} (ht₀ : 0 < t₀.val)
     (hG : 0 < G) {t : Time} (ht : 0 < t.val) :
     GrowthEquation (einsteinDeSitterScaleFactor t₀) (fun s => (s.val / t₀.val) ^ n)
