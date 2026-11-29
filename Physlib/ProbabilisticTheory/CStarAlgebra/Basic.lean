@@ -25,6 +25,8 @@ Every observable lies below a multiple of the identity. So no outcome exceeds th
 An observable that lies below every positive multiple of the identity has no positive outcome.
 This is the Archimedean property.
 
+The commutator of two observables is skew-adjoint. So `-i ⁅a, b⁆` is again an observable.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.selfAdjoint_le_nsmul_one_ceil_norm` : bound observables by natural
@@ -33,14 +35,18 @@ This is the Archimedean property.
   every positive multiple of the identity is nonpositive.
 - `ProbabilisticTheory.ofCStarAlgebra` : the self-adjoint observables of a quantum system.
 - `ProbabilisticTheory.realEquivComplex` : real outcomes are the self-adjoint complex scalars.
+- `ProbabilisticTheory.commutatorObservable` : the observable `-i ⁅a, b⁆`.
 
 ## iii. Table of contents
 
 - A. The order-unit space of observables
 - B. The Archimedean property
 - C. Quantum observables and scalar outcomes
+- D. The commutator of observables
 
 ## iv. References
+
+* None.
 
 -/
 
@@ -109,5 +115,34 @@ noncomputable def realEquivComplex : Reversible real (ofCStarAlgebra ℂ) where
     change (x : ℂ) ≤ (y : ℂ) ↔ x ≤ y
     simp
   map_one' := Subtype.ext rfl
+
+/-! ## D. The commutator of observables -/
+
+/-- The observable `-i ⁅a, b⁆` of two observables `a` and `b`. -/
+noncomputable def commutatorObservable (a b : (ofCStarAlgebra 𝒜).Observables) :
+    (ofCStarAlgebra 𝒜).Observables :=
+  ⟨-(Complex.I • ⁅(a : 𝒜), (b : 𝒜)⁆), by
+    rw [selfAdjoint.mem_iff, star_neg, star_smul, Ring.lie_def, star_sub, star_mul, star_mul,
+      a.2.star_eq, b.2.star_eq, Complex.star_def, Complex.conj_I, neg_smul, ← smul_neg,
+      neg_sub]⟩
+
+/-- The commutator observable as an operator. -/
+lemma coe_commutatorObservable (a b : (ofCStarAlgebra 𝒜).Observables) :
+    (commutatorObservable a b : 𝒜) = -(Complex.I • ⁅(a : 𝒜), (b : 𝒜)⁆) :=
+  rfl
+
+/-- Swapping the observables changes the sign of the commutator observable. -/
+lemma commutatorObservable_swap (a b : (ofCStarAlgebra 𝒜).Observables) :
+    commutatorObservable b a = -commutatorObservable a b := by
+  ext
+  simp only [NegMemClass.coe_neg, coe_commutatorObservable, Ring.lie_def]
+  module
+
+/-- An observable commutes with itself. -/
+@[simp]
+lemma commutatorObservable_self (a : (ofCStarAlgebra 𝒜).Observables) :
+    commutatorObservable a a = 0 := by
+  ext
+  simp [coe_commutatorObservable, Ring.lie_def]
 
 end ProbabilisticTheory
