@@ -216,20 +216,20 @@ private lemma metricDeriv_r (K : KerrSpacetime) (x : Fin 4 → ℝ)
     coordDeriv 1 (fun y => K.metric y i j) x = K.metricCoordDeriv 1 x i j := by
   fin_cases i <;> fin_cases j
   · exact metricDeriv_r_00 K x hsig
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_r_03 K x hsig
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_r_11 K x hdel
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_r_22 K x
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_r_30 K x hsig
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_r_33 K x hsig
 
 private lemma metricDeriv_theta_00 (K : KerrSpacetime) (x : Fin 4 → ℝ)
@@ -274,7 +274,7 @@ private lemma metricDeriv_theta_11 (K : KerrSpacetime) (x : Fin 4 → ℝ) :
   have hval : K.metricCoordDeriv 2 x 1 1 =
       -2 * K.a ^ 2 * Real.cos (x 2) * Real.sin (x 2) / K.delta (x 1) := by
     simp [metricCoordDeriv]
-  rw [coordDeriv, hfun, hd.deriv, hval]
+  rw [coordDeriv_eq_deriv_update, hfun, hd.deriv, hval]
 
 private lemma metricDeriv_theta_22 (K : KerrSpacetime) (x : Fin 4 → ℝ) :
     coordDeriv 2 (fun y => K.metric y 2 2) x = K.metricCoordDeriv 2 x 2 2 := by
@@ -282,7 +282,7 @@ private lemma metricDeriv_theta_22 (K : KerrSpacetime) (x : Fin 4 → ℝ) :
       = fun t => K.sigma (x 1) t := by funext t; simp [metric]
   have hval : K.metricCoordDeriv 2 x 2 2 = -2 * K.a ^ 2 * Real.cos (x 2) * Real.sin (x 2) := by
     simp [metricCoordDeriv]
-  rw [coordDeriv, hfun, (K.hasDerivAt_sigma_theta (x 1) (x 2)).deriv, hval]
+  rw [coordDeriv_eq_deriv_update, hfun, (K.hasDerivAt_sigma_theta (x 1) (x 2)).deriv, hval]
 
 private lemma metricDeriv_theta_33 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
@@ -320,20 +320,20 @@ private lemma metricDeriv_theta (K : KerrSpacetime) (x : Fin 4 → ℝ)
     coordDeriv 2 (fun y => K.metric y i j) x = K.metricCoordDeriv 2 x i j := by
   fin_cases i <;> fin_cases j
   · exact metricDeriv_theta_00 K x hsig
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_theta_03 K x hsig
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_theta_11 K x
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_theta_22 K x
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_theta_30 K x hsig
-  · simp [coordDeriv, metric, metricCoordDeriv]
-  · simp [coordDeriv, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv]
   · exact metricDeriv_theta_33 K x hsig
 
 /-- Complete identification of all 64 partial derivatives of `K.metric` with
@@ -342,10 +342,10 @@ lemma pd_metric_eq (K : KerrSpacetime) (μ : Fin 4) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (i j : Fin 4) :
     coordDeriv μ (fun y => K.metric y i j) x = K.metricCoordDeriv μ x i j := by
   fin_cases μ
-  · simp [coordDeriv, metric, metricCoordDeriv, sigma, delta, axialFactor]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv, sigma, delta, axialFactor]
   · exact metricDeriv_r K x hsig hdel i j
   · exact metricDeriv_theta K x hsig i j
-  · simp [coordDeriv, metric, metricCoordDeriv, sigma, delta, axialFactor]
+  · simp [coordDeriv_eq_deriv_update, metric, metricCoordDeriv, sigma, delta, axialFactor]
 
 end KerrSpacetime
 

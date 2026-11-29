@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import PhyslibAlpha.Mathematics.FinSum
 public import PhyslibAlpha.Relativity.Metrics.MetricTrace
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -210,7 +209,10 @@ private lemma kkMetricInv_mul_kkMetric_44 (M : MetricTensor 4) (A : Fin 4 → �
   let i4 : Fin 4 := ⟨i.val, hi⟩
   let j4 : Fin 4 := ⟨j.val, hj⟩
   have hij : (i = j) ↔ (i4 = j4) := by simp [i4, j4, Fin.ext_iff]
-  rw [sum_fin5_split]
+  rw [Fin.sum_univ_castSucc]
+  change (∑ x : Fin 4, kkMetricInv M.ginv A φ i ⟨x.val, by omega⟩ *
+      kkMetric M.g A φ ⟨x.val, by omega⟩ j) + kkMetricInv M.ginv A φ i 4 * kkMetric M.g A φ 4 j =
+    if i = j then 1 else 0
   have h1 : ∀ x : Fin 4,
       kkMetricInv M.ginv A φ i ⟨x.val, by omega⟩ * kkMetric M.g A φ ⟨x.val, by omega⟩ j =
         M.ginv i4 x * M.g x j4 + φ ^ 2 * A j4 * (M.ginv i4 x * A x) := by
@@ -227,7 +229,9 @@ private lemma kkMetricInv_mul_kkMetric_45 (M : MetricTensor 4) (A : Fin 4 → �
     {i : Fin 5} (hi : i.val < 4) :
     (∑ k : Fin 5, kkMetricInv M.ginv A φ i k * kkMetric M.g A φ k 4) = 0 := by
   let i4 : Fin 4 := ⟨i.val, hi⟩
-  rw [sum_fin5_split]
+  rw [Fin.sum_univ_castSucc]
+  change (∑ x : Fin 4, kkMetricInv M.ginv A φ i ⟨x.val, by omega⟩ *
+      kkMetric M.g A φ ⟨x.val, by omega⟩ 4) + kkMetricInv M.ginv A φ i 4 * kkMetric M.g A φ 4 4 = 0
   have h1 : ∀ x : Fin 4,
       kkMetricInv M.ginv A φ i ⟨x.val, by omega⟩ * kkMetric M.g A φ ⟨x.val, by omega⟩ 4 =
         φ ^ 2 * (M.ginv i4 x * A x) := by
@@ -243,7 +247,9 @@ private lemma kkMetricInv_mul_kkMetric_54 (M : MetricTensor 4) (A : Fin 4 → �
     (∑ k : Fin 5, kkMetricInv M.ginv A φ 4 k * kkMetric M.g A φ k j) = 0 := by
   let j4 : Fin 4 := ⟨j.val, hj⟩
   have hφ2 : φ ^ 2 ≠ 0 := pow_ne_zero 2 hφ
-  rw [sum_fin5_split]
+  rw [Fin.sum_univ_castSucc]
+  change (∑ x : Fin 4, kkMetricInv M.ginv A φ 4 ⟨x.val, by omega⟩ *
+      kkMetric M.g A φ ⟨x.val, by omega⟩ j) + kkMetricInv M.ginv A φ 4 4 * kkMetric M.g A φ 4 j = 0
   have h1 : ∀ x : Fin 4,
       kkMetricInv M.ginv A φ 4 ⟨x.val, by omega⟩ * kkMetric M.g A φ ⟨x.val, by omega⟩ j =
         -(contravariantPotential M.ginv A x * M.g x j4)
@@ -261,7 +267,9 @@ private lemma kkMetricInv_mul_kkMetric_55 (M : MetricTensor 4) (A : Fin 4 → �
     (hφ : φ ≠ 0) :
     (∑ k : Fin 5, kkMetricInv M.ginv A φ 4 k * kkMetric M.g A φ k 4) = 1 := by
   have hφ2 : φ ^ 2 ≠ 0 := pow_ne_zero 2 hφ
-  rw [sum_fin5_split]
+  rw [Fin.sum_univ_castSucc]
+  change (∑ x : Fin 4, kkMetricInv M.ginv A φ 4 ⟨x.val, by omega⟩ *
+      kkMetric M.g A φ ⟨x.val, by omega⟩ 4) + kkMetricInv M.ginv A φ 4 4 * kkMetric M.g A φ 4 4 = 1
   have h1 : ∀ x : Fin 4,
       kkMetricInv M.ginv A φ 4 ⟨x.val, by omega⟩ * kkMetric M.g A φ ⟨x.val, by omega⟩ 4 =
         -(φ ^ 2 * (A x * contravariantPotential M.ginv A x)) := by

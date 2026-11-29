@@ -1257,7 +1257,7 @@ lemma sampledPath_residual_tendsto_of_contDiff_site
         ⟨i k, Nat.lt_succ_of_lt (Nat.lt_succ_self (i k))⟩ / h k)
       l (nhds (ρ - deriv (deriv φ) x / (4 * Real.pi * G))) := by
   apply sampledPath_residual_tendsto G ρ x φ hG h i hpos hh
-  exact secondDifference_tendsto_of_tendsto_site φ hφ h i hh hh0 hx
+  exact secondDifference_tendsto_of_tendsto_site φ hφ (fun k => (i k : ℝ) * h k) h hh0 hx
 
 /-- The same convergence, expressed as minus the continuum AQUAL residual in the
 Poisson limit `F' = 1`, `F'' = 0`. -/

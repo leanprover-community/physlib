@@ -138,7 +138,7 @@ private lemma metricDeriv_theta (S : StaticSphericalMetric) (x : Fin 4 → ℝ) 
   fin_cases a <;> fin_cases b <;>
     first
     | exact metricDeriv_theta_33 S x
-    | simp [coordDeriv, metric]
+    | simp [coordDeriv_eq_deriv_update, metric]
 
 private lemma metricDeriv_r_00 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf_diff : DifferentiableAt ℝ S.metricFn (x 1)) :
@@ -170,7 +170,7 @@ private lemma metricDeriv_r_22 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
       = fun s : ℝ => s ^ 2 := by
     funext s
     simp [metric]
-  rw [coordDeriv, hfun]
+  rw [coordDeriv_eq_deriv_update, hfun]
   simp
 
 private lemma metricDeriv_r_33 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
@@ -200,7 +200,7 @@ private lemma metricDeriv_r (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     | exact metricDeriv_r_11 S x hf_diff hf
     | exact metricDeriv_r_22 S x
     | exact metricDeriv_r_33 S x
-    | simp [coordDeriv, metric]
+    | simp [coordDeriv_eq_deriv_update, metric]
 
 /-- All 64 coordinate Christoffel symbols agree with the closed-form connection table at every
 regular point where the radial metric function is differentiable. -/
@@ -384,16 +384,16 @@ private lemma christoffelDeriv_r_inv (S : StaticSphericalMetric) (x : Fin 4 → 
   rcases hmatch with ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
   · have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 2 1 2)
         = fun s : ℝ => 1 / s := by funext s; simp [christoffel]
-    rw [coordDeriv, hfun, hderiv]; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
   · have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 2 2 1)
         = fun s : ℝ => 1 / s := by funext s; simp [christoffel]
-    rw [coordDeriv, hfun, hderiv]; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
   · have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 3 1 3)
         = fun s : ℝ => 1 / s := by funext s; simp [christoffel]
-    rw [coordDeriv, hfun, hderiv]; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
   · have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 3 3 1)
         = fun s : ℝ => 1 / s := by funext s; simp [christoffel]
-    rw [coordDeriv, hfun, hderiv]; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
 
 private lemma christoffelDeriv_theta_133 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
     coordDeriv 2 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 2 x 1 3 3 := by
@@ -408,7 +408,7 @@ private lemma christoffelDeriv_theta_133 (S : StaticSphericalMetric) (x : Fin 4 
   have hd := ((hsinSq.const_mul (x 1)).mul_const (S.metricFn (x 1))).neg
   have hderiv : deriv (fun s : ℝ => -(x 1 * Real.sin s ^ 2 * S.metricFn (x 1))) (x 2)
       = -(x 1 * (2 * Real.sin (x 2) * Real.cos (x 2)) * S.metricFn (x 1)) := hd.deriv
-  rw [coordDeriv, hfun, hderiv]
+  rw [coordDeriv_eq_deriv_update, hfun, hderiv]
   simp [christoffelDeriv]
 
 private lemma christoffelDeriv_theta_233 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
@@ -462,7 +462,7 @@ private lemma christoffelDeriv_theta_eq (S : StaticSphericalMetric) (x : Fin 4 �
       | exact christoffelDeriv_theta_133 S x
       | exact christoffelDeriv_theta_233 S x
       | exact christoffelDeriv_theta_323 S x hsin
-      | simp [coordDeriv, christoffel, christoffelDeriv])
+      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 private lemma christoffelDeriv_r_eq (S : StaticSphericalMetric) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hf1 : DifferentiableAt ℝ S.metricFn (x 1))
@@ -477,7 +477,7 @@ private lemma christoffelDeriv_r_eq (S : StaticSphericalMetric) (x : Fin 4 → �
       | exact christoffelDeriv_r_122 S x hf1
       | exact christoffelDeriv_r_133 S x hf1
       | exact christoffelDeriv_r_inv S x hr _ _ _ (by decide)
-      | simp [coordDeriv, christoffel, christoffelDeriv])
+      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 /-- Complete identification of all 256 partial derivatives of the static spherical Christoffel
 symbols with `StaticSphericalMetric.christoffelDeriv`. -/

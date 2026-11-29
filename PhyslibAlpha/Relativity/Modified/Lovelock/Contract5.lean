@@ -86,14 +86,14 @@ private lemma sum4_ite_eq_mul {n : ℕ} (a₁ a₂ a₃ a₄ : Fin n)
 lemma lovelockContract5_eq_kronecker_sum {n : ℕ} (C : AlgebraicCurvature n) (i j : Fin n) :
     (∑ a : Fin n, ∑ b : Fin n, ∑ c : Fin n, ∑ d : Fin n,
       ∑ e : Fin n, ∑ f : Fin n, ∑ g : Fin n, ∑ h : Fin n,
-        generalizedKroneckerDelta 5 ![i, a, b, c, d] ![j, e, f, g, h] *
+        generalizedKroneckerDelta ![i, a, b, c, d] ![j, e, f, g, h] *
           C.rUp e f a b * C.rUp g h c d)
       = lovelockContract5 C i j := by
   simp only [lovelockContract5]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
     Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
   have hgk : ∀ e f g h : Fin n,
-      generalizedKroneckerDelta 5 ![i, a, b, c, d] ![j, e, f, g, h] =
+      generalizedKroneckerDelta ![i, a, b, c, d] ![j, e, f, g, h] =
         ∑ p : Perm (Fin 5), ((Perm.sign p : ℤ) : ℝ) *
           (if ![i, a, b, c, d] (p 0) = j then (1 : ℝ) else 0) *
           ((if ![i, a, b, c, d] (p 1) = e then (1 : ℝ) else 0) *

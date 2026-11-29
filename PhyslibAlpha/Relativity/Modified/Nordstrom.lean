@@ -169,7 +169,7 @@ private lemma pd_conformal_eta (N : NordstromSpacetime) (x : Fin 4 → ℝ)
   have hfun : (fun s => N.metric (Function.update x μ s) i j)
       = fun s => N.φ (Function.update x μ s) ^ 2 * minkowskiMetric4 i j := by
     funext s; simp [NordstromSpacetime.metric, conformalRescaleMetric]
-  rw [coordDeriv, hfun, hsq.deriv]
+  rw [coordDeriv_eq_deriv_update, hfun, hsq.deriv]
 
 /-- Time components (`k = 0`) of the coordinate-versus-conformal Nordström Christoffel
 comparison. -/
@@ -256,7 +256,7 @@ private lemma pd_div_phi (φ : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) (hφ
     simpa [Function.update_eq_self] using hφ
   have hq := (hasDerivAt_update_slice μ (h2 ν)).fun_div
     (hasDerivAt_update_slice μ h1) hφ'
-  simpa [coordDeriv, Function.update_eq_self] using hq.deriv
+  simpa [coordDeriv_eq_deriv_update, Function.update_eq_self] using hq.deriv
 
 private lemma differentiableAt_ite_div_phi (φ : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) (hφ : φ x ≠ 0)
     (h1 : DifferentiableAt ℝ φ x) (h2 : ∀ μ, DifferentiableAt ℝ (coordDeriv μ φ) x)

@@ -222,7 +222,7 @@ private lemma pd_t (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha_diff : Differenti
     | exact pd_t_11 S x ha_diff
     | exact pd_t_22 S x ha_diff
     | exact pd_t_33 S x ha_diff
-    | simp [coordDeriv, metric]
+    | simp [coordDeriv_eq_deriv_update, metric]
 
 private lemma pd_r_11 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) :
     coordDeriv 1 (fun y => S.metric y 1 1) x
@@ -270,7 +270,7 @@ private lemma pd_r (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (x 1
     | exact pd_r_11 S x hkr
     | exact pd_r_22 S x
     | exact pd_r_33 S x
-    | simp [coordDeriv, metric]
+    | simp [coordDeriv_eq_deriv_update, metric]
 
 private lemma pd_theta_33 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
     coordDeriv 2 (fun y => S.metric y 3 3) x
@@ -293,7 +293,7 @@ private lemma pd_theta (S : FLRWSpacetime) (x : Fin 4 → ℝ) (c d : Fin 4) :
   fin_cases c <;> fin_cases d <;>
     first
     | exact pd_theta_33 S x
-    | simp [coordDeriv, metric]
+    | simp [coordDeriv_eq_deriv_update, metric]
 
 /-- Time components (`m = 0`) of the FLRW Christoffel comparison. -/
 private lemma christoffel_eq_m0 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
@@ -438,22 +438,22 @@ private lemma pd_G_0_H (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) �
       ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 1 0 1)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hH']; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 1 1 0)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hH']; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 2 0 2)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hH']; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 2 2 0)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hH']; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 3 0 3)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hH']; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 3 3 0)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hH']; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
 
 private lemma pd_G_eq_0 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
     (ha1 : DifferentiableAt ℝ S.a (x 0)) (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0))
@@ -466,7 +466,7 @@ private lemma pd_G_eq_0 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) 
       | exact pd_G_0_022 S x ha1 ha2
       | exact pd_G_0_033 S x ha1 ha2
       | exact pd_G_0_H S x ha ha1 ha2 _ _ _ (by decide)
-      | simp [coordDeriv, christoffel, christoffelDeriv])
+      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 private lemma pd_G_1_011 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) :
     coordDeriv 1 (fun y => S.christoffel y 0 1 1) x = S.christoffelDeriv 1 x 0 1 1 := by
@@ -496,7 +496,7 @@ private lemma pd_G_1_033 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
   have hfun : (fun s => S.christoffel (Function.update x 1 s) 0 3 3)
       = fun s => s ^ 2 * (S.a (x 0) * deriv S.a (x 0) * Real.sin (x 2) ^ 2) := by
     funext s; simp [christoffel]; ring
-  rw [coordDeriv, hfun,
+  rw [coordDeriv_eq_deriv_update, hfun,
     ((hasDerivAt_pow 2 (x 1)).mul_const (S.a (x 0) * deriv S.a (x 0) * Real.sin (x 2) ^ 2)).deriv]
   simp [christoffelDeriv]
   ring
@@ -558,16 +558,16 @@ private lemma pd_G_1_inv (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0
   rcases hmatch with ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
   · have hfun : (fun s => S.christoffel (Function.update x 1 s) 2 1 2) = fun s => 1 / s :=
       funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hinv]; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 1 s) 2 2 1) = fun s => 1 / s :=
       funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hinv]; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 1 s) 3 1 3) = fun s => 1 / s :=
       funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hinv]; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 1 s) 3 3 1) = fun s => 1 / s :=
       funext fun s => by simp [christoffel]
-    rw [coordDeriv, hfun, hinv]; simp [christoffelDeriv]
+    rw [coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
 
 private lemma pd_G_eq_1 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (m i j : Fin 4) :
@@ -582,7 +582,7 @@ private lemma pd_G_eq_1 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
       | exact pd_G_1_122 S x
       | exact pd_G_1_133 S x
       | exact pd_G_1_inv S x hr _ _ _ (by decide)
-      | simp [coordDeriv, christoffel, christoffelDeriv])
+      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 private lemma pd_G_2_033 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
     coordDeriv 2 (fun y => S.christoffel y 0 3 3) x = S.christoffelDeriv 2 x 0 3 3 := by
@@ -622,7 +622,7 @@ private lemma pd_G_2_233 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
       = Real.sin (x 2) ^ 2 - Real.cos (x 2) ^ 2 := by
     convert h.deriv using 1
     ring
-  rw [coordDeriv, hfun, hderiv]
+  rw [coordDeriv_eq_deriv_update, hfun, hderiv]
   simp [christoffelDeriv]
 
 private lemma pd_G_2_323 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
@@ -638,7 +638,7 @@ private lemma pd_G_2_323 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
   have hderiv : deriv (fun s => Real.cos s / Real.sin s) (x 2) = -1 / Real.sin (x 2) ^ 2 := by
     convert h.deriv using 1
     rw [h1]
-  rw [coordDeriv, hfun, hderiv]
+  rw [coordDeriv_eq_deriv_update, hfun, hderiv]
   simp [christoffelDeriv]
 
 private lemma pd_G_eq_2 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hsin : Real.sin (x 2) ≠ 0)
@@ -651,7 +651,7 @@ private lemma pd_G_eq_2 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hsin : Real.sin
       | exact pd_G_2_133 S x
       | exact pd_G_2_233 S x
       | exact pd_G_2_323 S x hsin
-      | simp [coordDeriv, christoffel, christoffelDeriv])
+      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 /-- All 256 partial derivatives of `FLRWSpacetime.christoffel` match
 `FLRWSpacetime.christoffelDeriv`. -/

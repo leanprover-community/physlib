@@ -9,6 +9,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.GroupTheory.Perm.Sign
+public import Physlib.Mathematics.KroneckerDelta.Basic
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -18,19 +19,24 @@ import Mathlib.Tactic.Ring
 
 # Generalized Kronecker deltas and symmetric-group coset decompositions
 
-Antisymmetric `k`-index generalized Kronecker delta `δ^{a_0 … a_{k-1}}_{b_0 … b_{k-1}}`,
-pigeonhole vanishing for `n < k`, and coset decompositions of `S_4` and `S_5`.
+The real-valued antisymmetric `k`-index generalized Kronecker delta
+`δ^{a_0 … a_{k-1}}_{b_0 … b_{k-1}}`, pigeonhole vanishing for `n < k`, and coset decompositions
+of `S_4` and `S_5`.
 
 ## i. Overview
 
-In `n` dimensions, any `k`-index generalized Kronecker delta vanishes identically whenever
-`n < k` by the pigeonhole principle. Pairing this with the coset split `perm_fin5_fiber_split`
-underlies the proof of the four-dimensional Bach–Lanczos identity in `Lovelock.Basic`.
+Physlib's `KroneckerDelta.generalizedKroneckerDelta` is the integer-valued determinant of the
+Kronecker matrix; `generalizedKroneckerDelta` here is its real-valued cast, the form in which the
+Lovelock contraction is summed. In `n` dimensions, any `k`-index generalized Kronecker delta
+vanishes identically whenever `n < k` by the pigeonhole principle. Pairing this with the coset
+split `perm_fin5_fiber_split` underlies the proof of the four-dimensional Bach–Lanczos identity in
+`Lovelock.Basic`.
 
 ## ii. Key results
 
-- `generalizedKroneckerDelta`, `generalizedKroneckerDelta_eq_zero_of_lt` : `k`-index generalized
-  Kronecker delta and dimensional pigeonhole vanishing.
+- `generalizedKroneckerDelta` : the real-valued cast of Physlib's integer-valued generalized
+  Kronecker delta.
+- `generalizedKroneckerDelta_eq_zero_of_lt` : dimensional pigeonhole vanishing.
 - `perm_fin5_fiber_split` : antisymmetric permutation-sum coset split on `S_5`.
 
 ## iii. Table of contents
@@ -67,55 +73,47 @@ The antisymmetrized `k`-index generalized Kronecker delta encodes total antisymm
 -/
 
 /-- Generalized `k`-index Kronecker delta `δ^{a_0 … a_{k-1}}_{b_0 … b_{k-1}}` in `n` dimensions,
-defined as the signed sum over all permutations `σ ∈ S_k`. -/
-noncomputable def generalizedKroneckerDelta {n : ℕ} (k : ℕ) (a b : Fin k → Fin n) : ℝ :=
-  ∑ σ : Perm (Fin k), ((Perm.sign σ : ℤ) : ℝ) * ∏ t : Fin k, if a t = b (σ t) then 1 else 0
+as the real-valued cast of the determinant `KroneckerDelta.generalizedKroneckerDelta`. -/
+def generalizedKroneckerDelta {n k : ℕ} (a b : Fin k → Fin n) : ℝ :=
+  (KroneckerDelta.generalizedKroneckerDelta a b : ℝ)
+
+/-- The real-valued generalized Kronecker delta as the signed sum over all permutations
+`σ ∈ S_k` of the index equalities `a t = b (σ t)`. -/
+private lemma generalizedKroneckerDelta_eq_signed_sum {n k : ℕ} (a b : Fin k → Fin n) :
+    generalizedKroneckerDelta a b =
+      ∑ σ : Perm (Fin k), ((Perm.sign σ : ℤ) : ℝ) *
+        ∏ t : Fin k, if a t = b (σ t) then 1 else 0 := by
+  let M : Matrix (Fin k) (Fin k) ℤ :=
+    Matrix.of fun i j => ((KroneckerDelta.kroneckerDelta (a i) (b j) : ℕ) : ℤ)
+  have hM : KroneckerDelta.generalizedKroneckerDelta a b = M.det := rfl
+  rw [generalizedKroneckerDelta, hM, ← Matrix.det_transpose M, Matrix.det_apply']
+  simp [M, Matrix.transpose_apply, KroneckerDelta.kroneckerDelta, apply_ite]
+
+/-- Pigeonhole vanishing of the integer-valued generalized Kronecker delta: in dimension `n < k`,
+any `k`-index generalized Kronecker delta vanishes identically. -/
+private lemma generalizedKroneckerDelta_eq_zero_of_lt_int {n k : ℕ} (h : n < k)
+    (a b : Fin k → Fin n) : KroneckerDelta.generalizedKroneckerDelta a b = 0 := by
+  obtain ⟨s₁, s₂, hne, heq⟩ :=
+    Fintype.exists_ne_map_eq_of_card_lt a (by simpa [Fintype.card_fin] using h)
+  exact Matrix.det_zero_of_row_eq hne (by simp [heq])
 
 /-- Pigeonhole vanishing of the generalized Kronecker delta: in dimension `n < k`, any `k`-index
 generalized Kronecker delta vanishes identically. -/
 lemma generalizedKroneckerDelta_eq_zero_of_lt {n k : ℕ} (h : n < k) (a b : Fin k → Fin n) :
-    generalizedKroneckerDelta k a b = 0 := by
-  have hcard : Fintype.card (Fin n) < Fintype.card (Fin k) := by
-    simpa [Fintype.card_fin] using h
-  obtain ⟨s₁, s₂, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt a hcard
-  let τ : Perm (Fin k) := Equiv.swap s₁ s₂
-  have hτ_sign : ((Perm.sign τ : ℤ) : ℝ) = -1 := by
-    simp [τ, Perm.sign_swap hne]
-  have hτ_a : ∀ t : Fin k, a (τ t) = a t := by
-    intro t
-    by_cases ht1 : t = s₁
-    · subst ht1; simp [τ, heq]
-    · by_cases ht2 : t = s₂
-      · subst ht2; simp [τ, heq]
-      · simp [τ, Equiv.swap_apply_of_ne_of_ne ht1 ht2]
-  have hprod : ∀ σ : Perm (Fin k),
-      (∏ t : Fin k, if a t = b ((σ * τ) t) then (1 : ℝ) else 0)
-        = ∏ t : Fin k, if a t = b (σ t) then (1 : ℝ) else 0 := by
-    intro σ
-    rw [← Equiv.prod_comp τ (fun t => if a t = b (σ t) then (1 : ℝ) else 0)]
-    refine Finset.prod_congr rfl fun t _ => ?_
-    rw [Perm.mul_apply, hτ_a t]
-  have hsum : generalizedKroneckerDelta k a b = -generalizedKroneckerDelta k a b := by
-    simp only [generalizedKroneckerDelta]
-    conv_lhs => rw [← Equiv.sum_comp (Equiv.mulRight τ)]
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    have hmr : Equiv.mulRight τ σ = σ * τ := rfl
-    rw [hmr, hprod σ, map_mul, Units.val_mul, Int.cast_mul, hτ_sign]
-    ring
-  linarith
+    generalizedKroneckerDelta a b = 0 := by
+  rw [generalizedKroneckerDelta, generalizedKroneckerDelta_eq_zero_of_lt_int h, Int.cast_zero]
 
 /-- Reindexing a 5-index generalized Kronecker delta `δ^{i a b c d}_{j e f g h}` by permutation
 inversion isolates the fiber condition `p 0 ↦ j` from the four tensor contraction indices. -/
 lemma generalizedKroneckerDelta_five_eq_sum_perm {n : ℕ} (i j a b c d e f g h : Fin n) :
-    generalizedKroneckerDelta 5 ![i, a, b, c, d] ![j, e, f, g, h] =
+    generalizedKroneckerDelta ![i, a, b, c, d] ![j, e, f, g, h] =
       ∑ p : Perm (Fin 5), ((Perm.sign p : ℤ) : ℝ) *
         (if ![i, a, b, c, d] (p 0) = j then (1 : ℝ) else 0) *
         ((if ![i, a, b, c, d] (p 1) = e then (1 : ℝ) else 0) *
          (if ![i, a, b, c, d] (p 2) = f then (1 : ℝ) else 0) *
          (if ![i, a, b, c, d] (p 3) = g then (1 : ℝ) else 0) *
          (if ![i, a, b, c, d] (p 4) = h then (1 : ℝ) else 0)) := by
-  simp only [generalizedKroneckerDelta]
+  rw [generalizedKroneckerDelta_eq_signed_sum]
   rw [← Equiv.sum_comp (Equiv.inv (Perm (Fin 5)))]
   refine Finset.sum_congr rfl fun p _ => ?_
   have hinv : Equiv.inv (Perm (Fin 5)) p = p⁻¹ := rfl

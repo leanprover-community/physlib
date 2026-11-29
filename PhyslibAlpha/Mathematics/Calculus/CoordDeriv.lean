@@ -8,10 +8,12 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pi
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.Ring
 
@@ -24,17 +26,24 @@ regularity API and Schwarz mixed-derivative symmetry.
 
 ## i. Overview
 
-On a coordinate chart `Fin n → ℝ`, `CoordinateCurvature.coordDeriv μ f x` differentiates the
-single-variable slice `s ↦ f (Function.update x μ s)` at `x μ`. This module supplies linearity,
-quotient rule, neighborhood congruence, `C²` differentiability, and Schwarz symmetry.
+On a coordinate chart `Fin n → ℝ`, `CoordinateCurvature.coordDeriv μ f x` is Mathlib's line
+derivative `lineDeriv ℝ f x (Pi.single μ 1)`: the derivative of the single-variable slice
+`s ↦ f (Function.update x μ s)` at `x μ`. This module supplies the slice form of that derivative,
+linearity, the quotient rule, neighbourhood congruence, `C³ → C²` regularity of coordinate
+derivatives and Schwarz symmetry.
 
 ## ii. Key results
 
-- `CoordinateCurvature.coordDeriv` : coordinate partial derivative `∂_μ f(x)`.
+- `CoordinateCurvature.coordDeriv` : coordinate partial derivative `∂_μ f(x)`, Mathlib's line
+  derivative along the coordinate direction `Pi.single μ 1`.
+- `CoordinateCurvature.coordDeriv_eq_deriv_update` : the coordinate derivative as the derivative
+  of the single-variable slice.
 - `CoordinateCurvature.coordDeriv_eq_fderiv` : directional Fréchet-derivative form.
+- `CoordinateCurvature.coordDeriv_congr_nhds` : agreement on a neighbourhood.
 - `CoordinateCurvature.coordDeriv_comm` : Schwarz mixed-derivative symmetry.
-- `CoordinateCurvature.contDiffAt_coordDeriv`, `CoordinateCurvature.coordDeriv_differentiableAt` :
-  regularity of coordinate derivatives.
+- `CoordinateCurvature.contDiffAt_coordDeriv` : a `C³` field has `C²` coordinate derivatives.
+- `CoordinateCurvature.coordDeriv_differentiableAt` : a `C²` field has differentiable coordinate
+  derivatives.
 - `CoordinateCurvature.hasDerivAt_sin_sq` : the derivative of the trigonometric slice
   `t ↦ sin² t`.
 - `CoordinateCurvature.coordDeriv_add`, `CoordinateCurvature.coordDeriv_mul`,
@@ -65,38 +74,55 @@ namespace CoordinateCurvature
 ## A. Coordinate partial derivatives and derivative API
 
 Coordinate partial derivatives along basis axes `μ : Fin n` evaluate directional derivatives
-`∂_μ f(x)` and preserve `C²` regularity and mixed-derivative symmetry.
+`∂_μ f(x)` and preserve `C³ → C²` regularity and mixed-derivative symmetry.
 
 -/
 
-/-- The partial derivative of a scalar field along a coordinate axis: the derivative of the
-single-variable slice `s ↦ f (Function.update x μ s)` at `x μ`. -/
+/-- The partial derivative of a scalar field along a coordinate axis: Mathlib's line derivative
+along the coordinate direction `Pi.single μ 1`, i.e. the derivative of the single-variable slice
+`s ↦ f (Function.update x μ s)` at `x μ`. -/
 noncomputable def coordDeriv {n : ℕ} (μ : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
-  deriv (fun s : ℝ => f (Function.update x μ s)) (x μ)
+  lineDeriv ℝ f x (Pi.single μ 1)
+
+/-- The coordinate derivative is the derivative of the single-variable slice
+`s ↦ f (Function.update x μ s)` at `x μ`. -/
+lemma coordDeriv_eq_deriv_update {n : ℕ} (μ : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
+    coordDeriv μ f x = deriv (fun s : ℝ => f (Function.update x μ s)) (x μ) := by
+  have hupd : ∀ s : ℝ,
+      Function.update x μ s = x + (s - x μ) • (Pi.single μ (1 : ℝ) : Fin n → ℝ) := by
+    intro s
+    ext k
+    by_cases hk : k = μ <;> simp [Function.update, hk]
+  rw [coordDeriv, lineDeriv]
+  simp only [hupd]
+  simpa using (deriv_comp_sub_const
+    (fun t : ℝ => f (x + t • (Pi.single μ (1 : ℝ) : Fin n → ℝ))) (x μ) (x μ)).symm
 
 /-- If the coordinate slice `s ↦ f (Function.update x μ s)` has derivative `d` at `x μ`, then
 `coordDeriv μ f x = d`. -/
 lemma coordDeriv_of_hasDerivAt {n : ℕ} (μ : Fin n) {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} {d : ℝ}
     (h : HasDerivAt (fun s => f (Function.update x μ s)) d (x μ)) :
-    coordDeriv μ f x = d :=
-  h.deriv
+    coordDeriv μ f x = d := by
+  rw [coordDeriv_eq_deriv_update, h.deriv]
 
 /-- If the coordinate slice `s ↦ f (Function.update x μ s)` is constant, then `coordDeriv μ f x`
 vanishes. -/
 lemma coordDeriv_const_slice {n : ℕ} (μ : Fin n) {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} (c : ℝ)
     (h : ∀ s, f (Function.update x μ s) = c) :
     coordDeriv μ f x = 0 := by
-  simp [coordDeriv, funext h]
+  rw [coordDeriv_eq_deriv_update, funext h]
+  simp
 
 /-- The coordinate partial derivative of a constant field vanishes. -/
 lemma coordDeriv_const {n : ℕ} (μ : Fin n) (c : ℝ) (x : Fin n → ℝ) :
     coordDeriv μ (fun _ => c) x = 0 := by
-  simp [coordDeriv]
+  rw [coordDeriv_eq_deriv_update]
+  simp
 
 /-- `coordDeriv` depends only on the pointwise values of the field. -/
 lemma coordDeriv_congr {n : ℕ} (μ : Fin n) {f g : (Fin n → ℝ) → ℝ} (x : Fin n → ℝ)
     (h : ∀ y, f y = g y) : coordDeriv μ f x = coordDeriv μ g x := by
-  simp only [coordDeriv]
+  rw [coordDeriv_eq_deriv_update, coordDeriv_eq_deriv_update]
   exact congrArg (fun F => deriv F (x μ)) (funext fun s => h _)
 
 /-- `coordDeriv` along `μ` equals the ordinary derivative of the slice, once the
@@ -104,41 +130,19 @@ slice is rewritten to a single-variable function `g`. -/
 lemma coordDeriv_eq_of_slice_eq {n : ℕ} {μ : Fin n} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     {g : ℝ → ℝ} (h : (fun s => f (Function.update x μ s)) = g) :
     coordDeriv μ f x = deriv g (x μ) := by
-  simp only [coordDeriv]
-  rw [h]
+  rw [coordDeriv_eq_deriv_update, h]
 
 /-- Agreement of partial derivatives for locally equal functions on a neighborhood of `x`. -/
 lemma coordDeriv_congr_nhds {n : ℕ} (μ : Fin n) {f g : (Fin n → ℝ) → ℝ} (x : Fin n → ℝ)
-    (hfg : f =ᶠ[nhds x] g) : coordDeriv μ f x = coordDeriv μ g x := by
-  have hcont : Continuous (fun s : ℝ => Function.update x μ s) := by
-    rw [continuous_pi_iff]
-    intro k
-    by_cases hk : k = μ
-    · subst hk; simp only [Function.update_self]; exact continuous_id
-    · simp only [Function.update, hk, ↓reduceDIte]; exact continuous_const
-  have htend : Filter.Tendsto (fun s : ℝ => Function.update x μ s) (nhds (x μ)) (nhds x) := by
-    convert hcont.continuousAt.tendsto using 1
-    simp [Function.update_eq_self]
-  exact (hfg.comp_tendsto htend).deriv_eq
+    (hfg : f =ᶠ[nhds x] g) : coordDeriv μ f x = coordDeriv μ g x :=
+  hfg.lineDeriv_eq
 
 /-- Partial derivative along axis `μ` equals directional Fréchet derivative along
 `Pi.single μ 1`. -/
 lemma coordDeriv_eq_fderiv {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} {μ : Fin n}
     (hf : DifferentiableAt ℝ f x) :
-    coordDeriv μ f x = fderiv ℝ f x (Pi.single μ 1) := by
-  have hupd : (fun s : ℝ => Function.update x μ s)
-      = fun s => x + (s - x μ) • (Pi.single μ 1 : Fin n → ℝ) := by
-    ext s k
-    by_cases hk : k = μ <;> simp [Function.update, hk]
-  have hd : HasDerivAt (fun s : ℝ => Function.update x μ s) (Pi.single μ (1 : ℝ)) (x μ) := by
-    rw [hupd]
-    have h1 : HasDerivAt (fun s : ℝ => s - x μ) 1 (x μ) := by
-      simpa using (hasDerivAt_id (x μ)).sub_const (x μ)
-    simpa using (h1.smul_const (Pi.single μ (1 : ℝ))).const_add x
-  rw [coordDeriv]
-  have hf' : HasFDerivAt f (fderiv ℝ f x) (Function.update x μ (x μ)) := by
-    simpa [Function.update_eq_self] using hf.hasFDerivAt
-  exact (hf'.comp_hasDerivAt (x μ) hd).deriv
+    coordDeriv μ f x = fderiv ℝ f x (Pi.single μ 1) :=
+  hf.lineDeriv_eq_fderiv
 
 /-- Schwarz symmetry of mixed second coordinate partial derivatives for `ContDiffAt ℝ 2`
 fields. -/
@@ -147,17 +151,19 @@ lemma coordDeriv_comm {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ
     coordDeriv μ (coordDeriv ν f) x = coordDeriv ν (coordDeriv μ f) x := by
   have hf_nhds : ∀ᶠ y in nhds x, ContDiffAt ℝ 2 f y := hf.eventually (by simp)
   have hcongr1 : coordDeriv ν f =ᶠ[nhds x] fun y => fderiv ℝ f y (Pi.single ν 1) :=
-    hf_nhds.mono fun y hy => coordDeriv_eq_fderiv (hy.differentiableAt (by norm_num))
+    hf_nhds.mono fun y hy => (hy.differentiableAt (by norm_num)).lineDeriv_eq_fderiv
   have hcongr2 : coordDeriv μ f =ᶠ[nhds x] fun y => fderiv ℝ f y (Pi.single μ 1) :=
-    hf_nhds.mono fun y hy => coordDeriv_eq_fderiv (hy.differentiableAt (by norm_num))
+    hf_nhds.mono fun y hy => (hy.differentiableAt (by norm_num)).lineDeriv_eq_fderiv
   have hdf' : DifferentiableAt ℝ (fderiv ℝ f) x :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hdiff1 : DifferentiableAt ℝ (fun y => fderiv ℝ f y (Pi.single ν 1)) x :=
     hdf'.clm_apply (differentiableAt_const _)
   have hdiff2 : DifferentiableAt ℝ (fun y => fderiv ℝ f y (Pi.single μ 1)) x :=
     hdf'.clm_apply (differentiableAt_const _)
-  rw [coordDeriv_congr_nhds μ x hcongr1, coordDeriv_congr_nhds ν x hcongr2,
-    coordDeriv_eq_fderiv hdiff1, coordDeriv_eq_fderiv hdiff2]
+  change lineDeriv ℝ (coordDeriv ν f) x (Pi.single μ 1) =
+    lineDeriv ℝ (coordDeriv μ f) x (Pi.single ν 1)
+  rw [hcongr1.lineDeriv_eq, hcongr2.lineDeriv_eq,
+    hdiff1.lineDeriv_eq_fderiv, hdiff2.lineDeriv_eq_fderiv]
   have hcl1 : fderiv ℝ (fun y => fderiv ℝ f y (Pi.single ν 1)) x (Pi.single μ 1)
       = fderiv ℝ (fderiv ℝ f) x (Pi.single μ 1) (Pi.single ν 1) := by
     rw [(hdf'.hasFDerivAt.clm_apply (hasFDerivAt_const _ x)).fderiv]
@@ -173,20 +179,22 @@ lemma coordDeriv_comm {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ
 lemma coordDeriv_add {n : ℕ} (μ : Fin n) {f g : (Fin n → ℝ) → ℝ} (x : Fin n → ℝ)
     (hf : DifferentiableAt ℝ (fun s => f (Function.update x μ s)) (x μ))
     (hg : DifferentiableAt ℝ (fun s => g (Function.update x μ s)) (x μ)) :
-    coordDeriv μ (fun y => f y + g y) x = coordDeriv μ f x + coordDeriv μ g x :=
-  deriv_add hf hg
+    coordDeriv μ (fun y => f y + g y) x = coordDeriv μ f x + coordDeriv μ g x := by
+  simp only [coordDeriv_eq_deriv_update]
+  exact deriv_add hf hg
 
 /-- Linearity of `coordDeriv` under pointwise subtraction of differentiable coordinate slices. -/
 lemma coordDeriv_sub {n : ℕ} (μ : Fin n) {f g : (Fin n → ℝ) → ℝ} (x : Fin n → ℝ)
     (hf : DifferentiableAt ℝ (fun s => f (Function.update x μ s)) (x μ))
     (hg : DifferentiableAt ℝ (fun s => g (Function.update x μ s)) (x μ)) :
-    coordDeriv μ (fun y => f y - g y) x = coordDeriv μ f x - coordDeriv μ g x :=
-  deriv_sub hf hg
+    coordDeriv μ (fun y => f y - g y) x = coordDeriv μ f x - coordDeriv μ g x := by
+  simp only [coordDeriv_eq_deriv_update]
+  exact deriv_sub hf hg
 
 /-- Linearity of `coordDeriv` under constant scalar multiplication. -/
 lemma coordDeriv_const_mul {n : ℕ} (μ : Fin n) (c : ℝ) {f : (Fin n → ℝ) → ℝ} (x : Fin n → ℝ) :
     coordDeriv μ (fun y => c * f y) x = c * coordDeriv μ f x := by
-  simp only [coordDeriv]
+  simp only [coordDeriv_eq_deriv_update]
   exact deriv_const_mul_field c
 
 /-- Linearity of `coordDeriv` over finite `Fin m` sums of differentiable slices. -/
@@ -196,7 +204,7 @@ lemma coordDeriv_sum {n m : ℕ} (μ : Fin n) (F : Fin m → (Fin n → ℝ) →
   have hs : (fun s => ∑ k : Fin m, F k (Function.update x μ s))
       = ∑ k : Fin m, fun s => F k (Function.update x μ s) := by
     funext s; simp only [Finset.sum_apply]
-  simp only [coordDeriv, hs]
+  simp only [coordDeriv_eq_deriv_update, hs]
   exact deriv_sum fun k _ => hF k
 
 /-- A `C³` scalar field has `C²` coordinate partial derivatives. -/
@@ -205,7 +213,7 @@ lemma contDiffAt_coordDeriv {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x : Fin n �
   have hf_nhds : ∀ᶠ y in nhds x, ContDiffAt ℝ 2 f y :=
     (hf.of_le (by norm_num)).eventually (by simp)
   have hcongr : coordDeriv μ f =ᶠ[nhds x] fun y => fderiv ℝ f y (Pi.single μ 1) :=
-    hf_nhds.mono fun y hy => coordDeriv_eq_fderiv (hy.differentiableAt (by norm_num))
+    hf_nhds.mono fun y hy => (hy.differentiableAt (by norm_num)).lineDeriv_eq_fderiv
   have hdf' : ContDiffAt ℝ 2 (fderiv ℝ f) x := hf.fderiv_right (m := 2) (by norm_num)
   have hclm : ContDiffAt ℝ 2 (fun y => fderiv ℝ f y (Pi.single μ 1)) x :=
     hdf'.clm_apply contDiffAt_const
@@ -217,7 +225,7 @@ lemma coordDeriv_differentiableAt {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x : F
     DifferentiableAt ℝ (fun y => coordDeriv μ f y) x := by
   have hf_nhds : ∀ᶠ y in nhds x, ContDiffAt ℝ 2 f y := hf.eventually (by simp)
   have hcongr : coordDeriv μ f =ᶠ[nhds x] fun y => fderiv ℝ f y (Pi.single μ 1) :=
-    hf_nhds.mono fun y hy => coordDeriv_eq_fderiv (hy.differentiableAt (by norm_num))
+    hf_nhds.mono fun y hy => (hy.differentiableAt (by norm_num)).lineDeriv_eq_fderiv
   have hdf' : DifferentiableAt ℝ (fderiv ℝ f) x :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   exact (hdf'.clm_apply (differentiableAt_const _)).congr_of_eventuallyEq hcongr
@@ -226,7 +234,8 @@ lemma coordDeriv_differentiableAt {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x : F
 derivative. -/
 lemma coordDeriv_neg {n : ℕ} (μ : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     coordDeriv μ (fun y => -f y) x = -coordDeriv μ f x := by
-  simp [coordDeriv]
+  rw [coordDeriv_eq_deriv_update, coordDeriv_eq_deriv_update]
+  simp
 
 /-- Leibniz rule for `coordDeriv` under pointwise multiplication of differentiable
 slices. -/
@@ -236,7 +245,7 @@ lemma coordDeriv_mul {n : ℕ} (μ : Fin n) {f g : (Fin n → ℝ) → ℝ} (x :
     coordDeriv μ (fun y => f y * g y) x =
       coordDeriv μ f x * g x + f x * coordDeriv μ g x := by
   have hm := hf.hasDerivAt.fun_mul hg.hasDerivAt
-  simpa [coordDeriv, Function.update_eq_self] using hm.deriv
+  simpa [coordDeriv_eq_deriv_update, Function.update_eq_self] using hm.deriv
 
 /-- Quotient rule for `coordDeriv` under pointwise division of differentiable slices. -/
 lemma coordDeriv_div {n : ℕ} (μ : Fin n) {f g : (Fin n → ℝ) → ℝ} (x : Fin n → ℝ)
@@ -246,23 +255,18 @@ lemma coordDeriv_div {n : ℕ} (μ : Fin n) {f g : (Fin n → ℝ) → ℝ} (x :
       (coordDeriv μ f x * g x - f x * coordDeriv μ g x) / g x ^ 2 := by
   have hg' : g (Function.update x μ (x μ)) ≠ 0 := by
     simpa [Function.update_eq_self] using hg0
-  simpa [coordDeriv, Function.update_eq_self] using (hf.hasDerivAt.fun_div hg.hasDerivAt hg').deriv
+  simp only [coordDeriv_eq_deriv_update]
+  simpa [Function.update_eq_self] using (hf.hasDerivAt.fun_div hg.hasDerivAt hg').deriv
 
 /-- A differentiable field on `ℝⁿ` admits `HasDerivAt` along each coordinate slice, with
 derivative `coordDeriv`. -/
 lemma hasDerivAt_update_slice {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} (μ : Fin n)
     (hf : DifferentiableAt ℝ f x) :
     HasDerivAt (fun s => f (Function.update x μ s)) (coordDeriv μ f x) (x μ) := by
-  have hupd : (fun s : ℝ => Function.update x μ s)
-      = fun s => x + (s - x μ) • (Pi.single μ 1 : Fin n → ℝ) := by
-    ext s k; by_cases hk : k = μ <;> simp [Function.update, hk]
-  have hd : HasDerivAt (fun s : ℝ => Function.update x μ s) (Pi.single μ (1 : ℝ)) (x μ) := by
-    rw [hupd]
-    simpa using (((hasDerivAt_id (x μ)).sub_const (x μ)).smul_const
-      (Pi.single μ (1 : ℝ))).const_add x
+  rw [coordDeriv_eq_deriv_update]
   have hf' : HasFDerivAt f (fderiv ℝ f x) (Function.update x μ (x μ)) := by
     simpa [Function.update_eq_self] using hf.hasFDerivAt
-  exact (hf'.comp_hasDerivAt (x μ) hd).differentiableAt.hasDerivAt
+  exact (hf'.comp_hasDerivAt (x μ) (hasDerivAt_update x μ (x μ))).differentiableAt.hasDerivAt
 
 /-- The derivative of the trigonometric slice `t ↦ sin² t`: `(sin² t)' = 2 sin t cos t`.
 This is the identity a coordinate derivative needs when it runs along an angular

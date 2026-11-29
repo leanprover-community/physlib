@@ -131,7 +131,7 @@ lemma flrwWeitzenbock_hubble (a : ℝ → ℝ) (x : Fin 4 → ℝ) (ha : a (x 0)
     simp [flrwTetradInv, Matrix.diagonal_apply]
   simp only [Tetrad.weitzenbockConnection, flrwTetradFrame, flrwTetradDeriv, Matrix.of_apply,
     hdiag, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-  rw [coordDeriv, hfun, div_eq_inv_mul]
+  rw [coordDeriv_eq_deriv_update, hfun, div_eq_inv_mul]
   fin_cases k
   · exact False.elim (hk rfl)
   · simp
@@ -180,7 +180,7 @@ private lemma flrwTetrad_coordDeriv_eq (a : ℝ → ℝ) (x : Fin 4 → ℝ) (u 
       · simp [flrwTetrad]
       · simp [flrwTetrad]
       · simp [flrwTetrad]
-    fin_cases A <;> fin_cases j <;> simp [flrwTetrad, coordDeriv]
+    fin_cases A <;> fin_cases j <;> simp [flrwTetrad, coordDeriv_eq_deriv_update]
   · have hconst : ∀ s, flrwTetrad a (Function.update x u s) A j = flrwTetrad a x A j := by
       intro s
       have h0 : Function.update x u s 0 = x 0 := Function.update_of_ne (Ne.symm hu) s x

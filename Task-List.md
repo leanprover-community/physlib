@@ -130,7 +130,7 @@
   - [ ] `PhyslibAlpha/Relativity/Modified/BransDicke.lean:92` *(Basic #5)* — Eliminate remaining raw-vs-structure duplicates (`gamma`/`coupling` vs `BransDickeTheory.*`; `KaluzaKlein/Basic.lean` `kkMetric`/`kkMetricInv`; `EinsteinCartan/Basic.lean` `torsion`; `EinsteinCartan/Contorsion.lean`; `Linearized/TraceReversed.lean`) and bundle bare parameters in `ChameleonScreening.lean:105-226`.
   - [x] `PhyslibAlpha/Relativity/General/ReissnerNordstrom/Basic.lean:423` *(Basic #6)* — `ricciTensor`, `ricciScalar`, and `einsteinTensor_eq_maxwell` moved from Section C into Section B, right after the private `*_raw` lemmas they restate (`c4b1366f`); `maxwellStressEnergyGaussian` and its `1 / (4π)`-scaling lemma moved to `Tensors/MaxwellStressEnergy.lean` as its Section B (`6314a14a`).
   - [x] `PhyslibAlpha/Relativity/Metrics/Einstein.lean:76` *(Basic #6)* — `christoffel_const`, `riemann_const`, `ricciTensor_const`, and `ricciScalar_const` moved next to their definitions in `Metrics/{Christoffel,Riemann,Ricci}.lean`; `Einstein.lean` keeps only `einsteinTensor_const` (`d7cc980e`).
-  - [~] `PhyslibAlpha/Relativity/Modified/KaluzaKlein/Basic.lean:200` *(Basic #7)* — `sum_fin5_split` is now proved by `rw [Fin.sum_univ_castSucc]` instead of the `Fin.sum_univ_five` case split. The wrapper is kept because the callers' `h1` rewrites are stated at `⟨x.val, _⟩` indices and fail to match Mathlib's `Fin.castSucc`-indexed form.
+  - [~] `PhyslibAlpha/Relativity/Modified/KaluzaKlein/Basic.lean:200` *(Basic #7)* — The `sum_fin5_split` wrapper is gone: the Kaluza–Klein callers now use Mathlib's `Fin.sum_univ_castSucc` directly, followed by a `change` that restores the `⟨x.val, _⟩` indices their `h1` rewrites need.
   - [~] `PhyslibAlpha/Relativity/Metrics/Basic.lean:66` *(Basic #7)* — Attempted and reverted: `Matrix.mul_eq_one_comm` does not resolve for `Tensor2 n` here (no `IsDedekindFiniteMonoid` instance in scope), so the local lemma stays until that instance is available.
   - [x] `PhyslibAlpha/Relativity/Metrics/Christoffel.lean:52` *(Basic #8)* — The `CoordinateMetric.*` blocks are gone from `Metrics/{Christoffel,Riemann,Ricci,Einstein}.lean`, which now hold a single `namespace CoordinateCurvature` section each; the chart-level API lives in `Metrics/CoordinateMetric.lean`; paths aligned for `Metrics/SpaceTimeDerivBridge.lean` and `General/InitialData/CovariantDerivTensor2.lean` (`ad75aa1b`).
 
@@ -171,7 +171,7 @@
 
 ## Deferred
 
-- [~] **13. `pr-splitting-strategy`** *(Basic #4 — deferred per user request)* — Split the PR into small coherent PRs (core foundations → `GravitationalConstant` → `StaticSphericalMetric`/black holes → `Kerr` → `FLRW` → `Linearized` → `GeodesicSystem`/`InitialData` → `Modified` gravity) and drop the unrelated diff outside gravity (`PhyslibAlpha/Particles/BeyondTheStandardModel/TwoHDM/Invariants.lean`); the four `Physlib/` diffs are out of scope.
+- [~] **13. `pr-splitting-strategy`** *(Basic #4 — deferred per user request)* — Split the PR into small coherent PRs: one or two PRs for the core foundations, then one PR for each complete theory (initial data and the wave stack, static spherical and black-hole metrics, cosmology, linearized gravity, modified gravity), and drop the unrelated diff outside gravity (`PhyslibAlpha/Particles/BeyondTheStandardModel/TwoHDM/Invariants.lean`); the four `Physlib/` diffs are out of scope. The measured plan is Task 30.
 
 ---
 
@@ -185,7 +185,9 @@ Proofs 4, Scope 4, References 3. Still diverging:
   `PhyslibAlpha/Mathematics/MatrixInverse.lean` and `FinSum.lean`, with the five consuming files
   and `KaluzaKlein/Basic.lean` importing them directly. Followed by `416ee372`, which dropped the
   matrix wrapper in favour of Mathlib's `Matrix.mul_eq_one_comm` (it needs no symmetry hypothesis)
-  and deleted `MatrixInverse.lean`; `FinSum.lean` stays.
+  and deleted `MatrixInverse.lean`. `FinSum.lean` was later dropped as well: Mathlib's
+  `Fin.sum_univ_castSucc` replaces `sum_fin5_split`, and `Fin.sum_univ_four` replaces
+  `sum_fin4_split`.
 - [x] *Basic #8* — `a15ea9b0`: the embedding moved to
   `SchwarzschildDeSitter/Embedding.lean`, so `Basic.lean` opens only its own namespaces; the
   Schwarzschild coordinate-curvature file imports the new module, and API-map entry 88 covers it.
@@ -546,16 +548,26 @@ six un-keyed reference lists). Work on either set closes both.
   - The one-way resolution is to move those four `ChartInitialData` imports **down** (they are
     chart-level ADM data and belong with the chart layer), after which:
 
-  1. **PR A — charts and core gravity.** Everything outside `InitialData/` and `Mathematics/`, with
-     `ChartInitialData` (and `CovariantDerivTensor2`) moved into `Metrics/` or `General/`. Builds on
-     `7910f51f`; no initial-data import remains.
-  2. **PR B — the wave and initial-data stack.** `InitialData/*` and the `Mathematics/` helpers
-     (`GraphDivergence`, `Analysis/SecondDifference`, `FinSum`), on top of A.
-  3. **PR C — modified-gravity field theories.** `Modified/{MOG,TeVeS,DiracCounting,MondFieldTheory,
-     AqualVariation,MassiveGravity/*}` on top of A; independent of B, so B and C can go in parallel.
+  1. **PR A — the mathematical helpers.** `Mathematics/{GraphDivergence,Analysis/SecondDifference,
+     Calculus/CoordDeriv,GeneralizedKronecker}` with the `PhyslibAlpha.lean` wiring. This is the
+     split already opened as `math-foundations`.
+  2. **PR B — charts and the core metric layer.** `Metrics/*`, `General/{ManifoldInterface,Bianchi,
+     BianchiContracted,BianchiChart}`, `GravitationalConstant`, and the chart-level curvature, with
+     `ChartInitialData` (and `CovariantDerivTensor2`) moved down into `Metrics/` or `General/` so no
+     initial-data import remains. A and B together are the "one or two core-foundation PRs"; merge
+     them if B is small enough.
+  3. **One PR per complete theory**, each on top of the core foundations and independent of the
+     others (so they can go in parallel):
+     - initial data and the wave/evolution stack (`InitialData/*`, `ReducedWave3D`, `WaveEnergy*`);
+     - static spherical metrics and black holes (`StaticSphericalMetric`, `Schwarzschild`,
+       `SchwarzschildDeSitter`, `Kerr`, Reissner–Nordström);
+     - cosmology (`Cosmology/FLRW/*`);
+     - linearized gravity (`General/Linearized/*`);
+     - modified gravity (`Modified/*`: MOG, TeVeS, Dirac counting, MOND field theory, AQUAL,
+       massive gravity, Einstein–Cartan, teleparallel, Lovelock).
 
   Checked on throwaway worktrees (`/tmp/split-core`, `/tmp/split-id`, both removed): the two
-  directions fail for the reasons above, so this order is forced. **Not started** — rewriting the
-  branch into three PRs changes what reviewers see and what CI runs, so it needs the human author's
-  decision on whether to do it now, at review time, or not at all (Task 13 is the same decision,
-  deferred earlier).
+  directions fail for the reasons above, so this order is forced. **Not started** beyond PR A —
+  rewriting the branch into these PRs changes what reviewers see and what CI runs, so it needs the
+  human author's decision on whether to do it now, at review time, or not at all (Task 13 is the same
+  decision, deferred earlier).

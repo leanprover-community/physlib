@@ -262,9 +262,8 @@ private lemma christoffel_eq_efGamma (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠
     (hsin : Real.sin (x 2) ≠ 0) (k i j : Fin 4) :
     CoordinateCurvature.christoffel (metric M) (metricInv M) x k i j = efGamma M x k i j := by
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [CoordinateCurvature.christoffel, CoordinateCurvature.coordDeriv, efGamma, metric,
-      metricInv,
-      Fin.sum_univ_four] <;>
+    simp [CoordinateCurvature.christoffel, CoordinateCurvature.coordDeriv_eq_deriv_update, efGamma,
+      metric, metricInv, Fin.sum_univ_four] <;>
     try field_simp [hr, hsin] <;>
     try ring_nf
 
@@ -272,7 +271,7 @@ private lemma coordDeriv_efGamma_eq (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 
     (hsin : Real.sin (x 2) ≠ 0) (μ k i j : Fin 4) :
     CoordinateCurvature.coordDeriv μ (fun y => efGamma M y k i j) x = efGammaDeriv M x μ k i j := by
   fin_cases μ <;> fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [CoordinateCurvature.coordDeriv, efGamma, efGammaDeriv, hr, hsin] <;>
+    simp [CoordinateCurvature.coordDeriv_eq_deriv_update, efGamma, efGammaDeriv, hr, hsin] <;>
     try ring_nf <;>
     try field_simp [hr, hsin] <;>
     try rw [deriv_gamma_100_alt M (x 1) hr] <;>

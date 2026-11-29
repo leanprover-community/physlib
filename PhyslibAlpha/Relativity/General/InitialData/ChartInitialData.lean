@@ -545,7 +545,7 @@ lemma warpedRiemann_0101 :
       (fun y => CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv y 0 1 1)
         0 = -1 := by
     rw [CoordinateCurvature.coordDeriv_congr 0 0 (fun y => warpedChristoffel_011 y)]
-    simp [CoordinateCurvature.coordDeriv]
+    simp [CoordinateCurvature.coordDeriv_eq_deriv_update]
   have h2 : CoordinateCurvature.coordDeriv 1
       (fun y => CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv y 0 0 1)
         0 = 0 := by

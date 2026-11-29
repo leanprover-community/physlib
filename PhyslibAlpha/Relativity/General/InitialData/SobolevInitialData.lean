@@ -610,7 +610,7 @@ lemma christoffel_eq_sdsSpatialG (M Λ : ℝ) (x : SpaceChart) (hr : x 0 ≠ 0)
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
     simp [CoordinateCurvature.christoffel, sdsSpatialMetric, sdsSpatialMetricInv,
       sdsSpatialG, h0_00, h0_11, h0_22, h1_22, h2_22] <;>
-    (try simp [CoordinateCurvature.coordDeriv]) <;>
+    (try simp [CoordinateCurvature.coordDeriv_eq_deriv_update]) <;>
     field_simp [hr, hf, hsin]
 
 lemma pd_christoffel_eq_pd_sdsSpatialG (M Λ : ℝ) (x : SpaceChart) (hr : x 0 ≠ 0)
@@ -720,7 +720,7 @@ lemma pd_sdsSpatialG_eq_sdsSpatialDG_0 (M Λ : ℝ) (x : SpaceChart) (hr : x 0 �
   all_goals first
     | exact h000 | exact h011 | exact h022
     | exact h101
-    | simp [CoordinateCurvature.coordDeriv, sdsSpatialG, sdsSpatialDG]
+    | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, sdsSpatialG, sdsSpatialDG]
 
 lemma pd_sdsSpatialG_eq_sdsSpatialDG_1 (M Λ : ℝ) (x : SpaceChart)
     (hsin : Real.sin (x 1) ≠ 0) (k i j : Fin 3) :
@@ -761,13 +761,13 @@ lemma pd_sdsSpatialG_eq_sdsSpatialDG_1 (M Λ : ℝ) (x : SpaceChart)
   fin_cases k <;> fin_cases i <;> fin_cases j
   all_goals first
     | exact h022 | exact h122 | exact h212
-    | simp [CoordinateCurvature.coordDeriv, sdsSpatialG, sdsSpatialDG]
+    | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, sdsSpatialG, sdsSpatialDG]
 
 lemma pd_sdsSpatialG_eq_sdsSpatialDG_2 (M Λ : ℝ) (x : SpaceChart) (k i j : Fin 3) :
     CoordinateCurvature.coordDeriv 2 (fun y => sdsSpatialG M Λ y k i j) x =
       sdsSpatialDG M Λ 2 x k i j := by
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [CoordinateCurvature.coordDeriv, sdsSpatialG, sdsSpatialDG]
+    simp [CoordinateCurvature.coordDeriv_eq_deriv_update, sdsSpatialG, sdsSpatialDG]
 
 lemma pd_sdsSpatialG_eq_sdsSpatialDG (M Λ : ℝ) (x : SpaceChart) (hr : x 0 ≠ 0)
     (hf : (sdsSpacetime M Λ).metricFn (x 0) ≠ 0) (hsin : Real.sin (x 1) ≠ 0)
