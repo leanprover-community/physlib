@@ -23,11 +23,11 @@ The symmetric second difference of a real profile, and its Taylor limits: at a f
 
 The symmetric second difference `(φ (x + h) - 2 φ x + φ (x - h)) / h^2` is the standard finite
 difference approximation of the second derivative. For a `C^2` profile it tends to the second
-derivative at the centre as the step tends to zero, which is Taylor's theorem at order two. The same
-limit holds along any refinement whose sites tend to the centre and whose steps tend to zero, with
-no relation between the rate of the site and the spacing: the Lagrange remainder form of Taylor's
-theorem is applied at each moving centre, and continuity of the second derivative gives the same
-limit.
+derivative at the centre as the step tends to zero, and the same limit holds along any family of
+centres tending to the centre with steps tending to zero, with no relation between the rate of the
+centre and the spacing. The general statement takes an arbitrary centre family `xk` tending to `x`,
+and the proof applies the Lagrange remainder form of Taylor's theorem at each moving centre and
+uses continuity of the second derivative. The fixed-centre statement is the constant-centre case.
 
 These statements are pure analysis; the sampled residual of the AQUAL discrete action is the
 application that motivates them.
@@ -35,8 +35,9 @@ application that motivates them.
 ## ii. Key results
 
 - `secondDifference` : the symmetric second difference of a profile.
+- `secondDifference_tendsto_of_tendsto_site` : the limit along any family of centres tending
+  to `x` and steps tending to zero.
 - `secondDifference_tendsto` : the `C^2` Taylor limit at a fixed centre.
-- `secondDifference_tendsto_of_tendsto_site` : the limit along refinements with moving sites.
 
 ## iii. Table of contents
 
@@ -62,13 +63,6 @@ noncomputable def secondDifference (φ : ℝ → ℝ) (x h : ℝ) : ℝ :=
   (φ (x + h) - 2 * φ x + φ (x - h)) / h ^ 2
 
 /-! ## B. The Taylor limits -/
-
-private lemma taylorWithinEval_two (f : ℝ → ℝ) (x y : ℝ) :
-    taylorWithinEval f 2 Set.univ x y =
-      f x + (y - x) * deriv f x + (1 / 2) * (y - x) ^ 2 * deriv (deriv f) x := by
-  rw [taylor_within_apply]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-  simp [iteratedDerivWithin_succ]
 
 private lemma taylorWithinEval_one_eq (φ : ℝ → ℝ) (x₀ y : ℝ)
     (hφ : DifferentiableAt ℝ φ x₀) (hxy : x₀ ≠ y) :
@@ -115,105 +109,53 @@ private lemma secondDifference_eq_lagrange (φ : ℝ → ℝ) (hφ : ContDiff �
   field_simp [hh]
   ring
 
-/-- The symmetric second difference of a `C^2` profile tends to the second
-derivative at the centre.  This is Taylor's theorem at order two. -/
-lemma secondDifference_tendsto (φ : ℝ → ℝ) (hφ : ContDiff ℝ 2 φ) (x : ℝ) :
-    Filter.Tendsto (fun h : ℝ => secondDifference φ x h)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds (deriv (deriv φ) x)) := by
-  let r : ℝ → ℝ := fun y => φ y - taylorWithinEval φ 2 Set.univ x y
-  have ht : Filter.Tendsto (fun y : ℝ => ((y - x) ^ 2)⁻¹ • r y) (nhds x) (nhds 0) := by
-    have h := taylor_tendsto (s := Set.univ) convex_univ (Set.mem_univ x) (n := 2)
-      hφ.contDiffOn
-    simpa [r] using h
-  have hplus0 : Filter.Tendsto (fun h : ℝ => x + h) (nhds 0) (nhds x) := by
-    have hc : Continuous fun h : ℝ => x + h := continuous_const.add continuous_id
-    simpa using hc.tendsto (0 : ℝ)
-  have hplus : Filter.Tendsto (fun h : ℝ => x + h)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds x) :=
-    hplus0.mono_left nhdsWithin_le_nhds
-  have hminus0 : Filter.Tendsto (fun h : ℝ => x - h) (nhds 0) (nhds x) := by
-    have hc : Continuous fun h : ℝ => x - h := continuous_const.sub continuous_id
-    simpa using hc.tendsto (0 : ℝ)
-  have hminus : Filter.Tendsto (fun h : ℝ => x - h)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds x) :=
-    hminus0.mono_left nhdsWithin_le_nhds
-  have hdiv : ∀ (s : ℝ → ℝ) (hs : Filter.Tendsto s (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds x))
-      (hxs : ∀ h, (s h - x) ^ 2 = h ^ 2),
-      Filter.Tendsto (fun h : ℝ => r (s h) / h ^ 2) (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds 0) := by
-    intro s hs hxs
-    have h := ht.comp hs
-    convert h using 1
-    ext h
-    simp only [Function.comp_apply]
-    rw [hxs h, smul_eq_mul]
-    ring_nf
-  have hp : Filter.Tendsto (fun h : ℝ => r (x + h) / h ^ 2)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds 0) :=
-    hdiv (fun h => x + h) hplus (fun h => by ring)
-  have hm : Filter.Tendsto (fun h : ℝ => r (x - h) / h ^ 2)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds 0) :=
-    hdiv (fun h => x - h) hminus (fun h => by ring)
-  have hsum : Filter.Tendsto (fun h : ℝ => (r (x + h) + r (x - h)) / h ^ 2)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds 0) := by
-    have h := hp.add hm
-    convert h using 1
-    · ext h
-      ring_nf
-    · simp
-  have htarget : Filter.Tendsto
-      (fun h : ℝ => deriv (deriv φ) x + (r (x + h) + r (x - h)) / h ^ 2)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds (deriv (deriv φ) x)) := by
-    simpa [Pi.add_apply] using (tendsto_const_nhds (x := deriv (deriv φ) x)).add hsum
-  have hsd : ∀ᶠ h in nhdsWithin (0 : ℝ) ({0}ᶜ),
-      secondDifference φ x h = deriv (deriv φ) x + (r (x + h) + r (x - h)) / h ^ 2 := by
-    filter_upwards [self_mem_nhdsWithin] with h hh
-    simp only [r]
-    rw [secondDifference, taylorWithinEval_two φ x (x + h), taylorWithinEval_two φ x (x - h)]
-    have hh0 : h ≠ 0 := by simpa using hh
-    field_simp [hh0]
-    ring
-  exact htarget.congr' (hsd.mono fun h hh => hh.symm)
-
-/-- The symmetric second difference of a `C^2` profile tends to the second
-derivative at the centre, along any refinement whose sampled sites tend to the
-centre.  The proof uses Taylor's theorem with the Lagrange remainder at each
-moving centre, so no relation between the rate of the site and the spacing is
-needed. -/
+/-- The symmetric second difference of a `C^2` profile tends to the second derivative at the
+centre, along any family of centres `xk` tending to `x` and any steps `h` tending to zero. The
+proof uses Taylor's theorem with the Lagrange remainder at each moving centre, so no relation
+between the rate of the centre and the spacing is needed. -/
 lemma secondDifference_tendsto_of_tendsto_site (φ : ℝ → ℝ) (hφ : ContDiff ℝ 2 φ)
-    {ι : Type*} {l : Filter ι} {x : ℝ} (h : ι → ℝ) (i : ι → ℕ)
-    (hh : ∀ k, h k ≠ 0)
-    (hh0 : Filter.Tendsto h l (nhdsWithin (0 : ℝ) ({0}ᶜ)))
-    (hx : Filter.Tendsto (fun k => (i k : ℝ) * h k) l (nhds x)) :
-    Filter.Tendsto (fun k => secondDifference φ ((i k : ℝ) * h k) (h k))
-      l (nhds (deriv (deriv φ) x)) := by
-  let xk : ι → ℝ := fun k => (i k : ℝ) * h k
-  have hx' : Filter.Tendsto xk l (nhds x) := hx
+    {ι : Type*} {l : Filter ι} {x : ℝ} (xk h : ι → ℝ)
+    (hh : Filter.Tendsto h l (nhdsWithin (0 : ℝ) ({0}ᶜ)))
+    (hx : Filter.Tendsto xk l (nhds x)) :
+    Filter.Tendsto (fun k => secondDifference φ (xk k) (h k)) l (nhds (deriv (deriv φ) x)) := by
   classical
-  choose ξ η hξ hη heq using fun k =>
-    secondDifference_eq_lagrange φ hφ (xk k) (h k) (hh k)
-  have hξclose : ∀ k, |ξ k - xk k| ≤ |h k| := by
+  -- Replace vanishing steps by `1`; the two step families agree eventually.
+  let h' : ι → ℝ := fun k => if h k = 0 then 1 else h k
+  have hhne : ∀ k, h' k ≠ 0 := by
     intro k
-    have hmem : ξ k ∈ Set.uIcc (xk k) (xk k + h k) := Set.Ioo_subset_Icc_self (hξ k)
-    simpa using Set.abs_sub_left_of_mem_uIcc hmem
-  have hηclose : ∀ k, |η k - xk k| ≤ |h k| := by
+    simp only [h']
+    split_ifs with hk
+    · norm_num
+    · exact hk
+  have hh' : h' =ᶠ[l] h := by
+    filter_upwards [hh self_mem_nhdsWithin] with k hk
+    have hk' : h k ≠ 0 := by simpa using hk
+    simp [h', hk']
+  choose ξ η hξ hη heq using fun k => secondDifference_eq_lagrange φ hφ (xk k) (h' k) (hhne k)
+  have hξclose : ∀ k, |ξ k - xk k| ≤ |h' k| := by
     intro k
-    have hmem : η k ∈ Set.uIcc (xk k) (xk k - h k) := Set.Ioo_subset_Icc_self (hη k)
+    have hmem : ξ k ∈ Set.uIcc (xk k) (xk k + h' k) := Set.Ioo_subset_Icc_self (hξ k)
     simpa using Set.abs_sub_left_of_mem_uIcc hmem
-  have hhab : Filter.Tendsto (fun k => |h k|) l (nhds 0) := by
-    simpa [Function.comp_def, abs_zero] using
-      (continuous_abs.tendsto 0).comp (hh0.mono_right nhdsWithin_le_nhds)
-  have hclose_tendsto : ∀ (ζ : ι → ℝ) (hζclose : ∀ k, |ζ k - xk k| ≤ |h k|),
+  have hηclose : ∀ k, |η k - xk k| ≤ |h' k| := by
+    intro k
+    have hmem : η k ∈ Set.uIcc (xk k) (xk k - h' k) := Set.Ioo_subset_Icc_self (hη k)
+    simpa using Set.abs_sub_left_of_mem_uIcc hmem
+  have hhab : Filter.Tendsto (fun k => |h' k|) l (nhds 0) := by
+    have hh0' : Filter.Tendsto h' l (nhds 0) :=
+      (hh.mono_right nhdsWithin_le_nhds).congr' hh'.symm
+    simpa [Function.comp_def, abs_zero] using (continuous_abs.tendsto 0).comp hh0'
+  have hclose_tendsto : ∀ (ζ : ι → ℝ) (hζclose : ∀ k, |ζ k - xk k| ≤ |h' k|),
       Filter.Tendsto ζ l (nhds x) := by
     intro ζ hζclose
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero (f := fun k => ‖ζ k - x‖)
-      (g := fun k => |h k| + |xk k - x|) (fun k => abs_nonneg _) (fun k => ?_) ?_
+      (g := fun k => |h' k| + |xk k - x|) (fun k => abs_nonneg _) (fun k => ?_) ?_
     · rw [Real.norm_eq_abs]
       calc |ζ k - x| = |(ζ k - xk k) + (xk k - x)| := by ring_nf
         _ ≤ |ζ k - xk k| + |xk k - x| := abs_add_le _ _
-        _ ≤ |h k| + |xk k - x| := add_le_add (hζclose k) le_rfl
+        _ ≤ |h' k| + |xk k - x| := add_le_add (hζclose k) le_rfl
     · have h2 : Filter.Tendsto (fun k => |xk k - x|) l (nhds 0) := by
-        simpa using (hx'.sub_const x).abs
+        simpa using (hx.sub_const x).abs
       simpa using hhab.add h2
   have hξt : Filter.Tendsto ξ l (nhds x) := hclose_tendsto ξ hξclose
   have hηt : Filter.Tendsto η l (nhds x) := hclose_tendsto η hηclose
@@ -230,7 +172,19 @@ lemma secondDifference_tendsto_of_tendsto_site (φ : ℝ → ℝ) (hφ : ContDif
       l (nhds (deriv (deriv φ) x)) := by
     convert hhalf using 1
     ring_nf
-  refine hhalf'.congr' (Filter.Eventually.of_forall fun k => ?_)
-  exact (heq k).symm
+  have hstep : Filter.Tendsto (fun k => secondDifference φ (xk k) (h' k))
+      l (nhds (deriv (deriv φ) x)) :=
+    hhalf'.congr' (Filter.Eventually.of_forall fun k => (heq k).symm)
+  refine hstep.congr' ?_
+  filter_upwards [hh'] with k hk
+  rw [hk]
+
+/-- The symmetric second difference of a `C^2` profile tends to the second
+derivative at the centre.  This is Taylor's theorem at order two. -/
+lemma secondDifference_tendsto (φ : ℝ → ℝ) (hφ : ContDiff ℝ 2 φ) (x : ℝ) :
+    Filter.Tendsto (fun h : ℝ => secondDifference φ x h)
+      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds (deriv (deriv φ) x)) :=
+  secondDifference_tendsto_of_tendsto_site φ hφ (fun _ => x) id Filter.tendsto_id
+    tendsto_const_nhds
 
 end GeneralRelativity
