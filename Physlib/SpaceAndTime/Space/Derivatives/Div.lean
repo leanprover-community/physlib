@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
+Authors: Zhi Kai Pong, Morgan Tang, Joseph Tooby-Smith, Lode Vermeulen
 -/
 module
 
@@ -21,6 +21,7 @@ properties about it.
 
 - `div` : The divergence operator on functions from `Space d` to `EuclideanSpace ℝ (Fin d)`.
 - `distDiv` : The divergence operator on distributions from `Space d` to `EuclideanSpace ℝ (Fin d)`.
+- `div_fun_smul` : Product rule `∇ ⬝ (φ • f) = ⟪∇ φ, f⟫ + φ (∇ ⬝ f)`.
 - `distDiv_ofFunction` : The divergence of a distribution from a bounded function.
 
 ## iii. Table of contents
@@ -31,6 +32,7 @@ properties about it.
   - A.3. The divergence distributes over addition
   - A.4. The divergence distributes over scalar multiplication
   - A.5. The divergence of a linear map is a linear map
+  - A.6. Product rule for divergence of a scalar-multiplied vector field
 - B. Divergence of distributions
   - B.1. Basic equalities
   - B.2. Divergence on distributions from bounded functions
@@ -164,6 +166,35 @@ lemma div_linear_map (f : W → Space 3 → EuclideanSpace ℝ (Fin 3))
     rw [hf'.map_smul]
     rw [div_smul]
     fun_prop
+
+/-!
+
+### A.6. Product rule for divergence of a scalar-multiplied vector field
+
+-/
+
+/-- Product rule for divergence: `∇ ⬝ (φ • f) = ⟪∇ φ, f⟫ + φ (∇ ⬝ f)` on `Space d`. -/
+lemma div_fun_smul {d : ℕ} (φ : Space d → ℝ) (f : Space d → EuclideanSpace ℝ (Fin d))
+    (hφ : Differentiable ℝ φ) (hf : Differentiable ℝ f) (x : Space d) :
+    (∇ ⬝ (fun y => φ y • f y)) x = inner ℝ (∇ φ x) (f x) + φ x * (∇ ⬝ f) x := by
+  unfold div
+  have hterm : ∀ i : Fin d,
+      ∂[i] (fun y => (φ y • f y) i) x =
+        ∂[i] φ x * f x i + φ x * ∂[i] (fun y => f y i) x := by
+    intro i
+    have hcomp : (fun y => (φ y • f y) i) = fun y => φ y * f y i := rfl
+    rw [hcomp, Space.deriv_eq_fderiv_basis, Space.deriv_eq_fderiv_basis,
+        Space.deriv_eq_fderiv_basis]
+    have hf_i : DifferentiableAt ℝ (fun y => f y i) x :=
+      (differentiable_euclidean.mp hf i).differentiableAt
+    rw [fderiv_fun_mul (hφ x) hf_i]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
+    ring
+  simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum]
+  congr 1
+  rw [grad_inner_eq]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
 
 /-!
 

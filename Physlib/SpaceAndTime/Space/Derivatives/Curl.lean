@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
+Authors: Zhi Kai Pong, Morgan Tang, Joseph Tooby-Smith, Lode Vermeulen
 -/
 module
 
@@ -42,6 +42,7 @@ We also prove some basic vector-identities involving of the curl operator.
 - `distCurl_distGrad_eq_zero` : The curl of the gradient of a distribution is zero.
 - `curl_eq_sum_leviCivitaSymbol` : The components of the curl as a contraction with the
   Levi-Civita symbol.
+- `div_cross` : Vector calculus identity `∇ ⬝ (f × g) = ⟪g, ∇ ⨯ f⟫ - ⟪f, ∇ ⨯ g⟫`.
 
 ## iii. Table of contents
 
@@ -57,6 +58,7 @@ We also prove some basic vector-identities involving of the curl operator.
   - A.9. A divergence-free field is a curl
   - A.10. A curl-free field is a gradient
   - A.11. The curl in terms of the Levi-Civita symbol
+  - A.12. Divergence of a cross product
 - B. The curl on distributions
   - B.1. The components of the curl
   - B.2. Basic equalities
@@ -760,6 +762,40 @@ lemma curl_eq_sum_leviCivitaSymbol (f : Space → EuclideanSpace ℝ (Fin 3))
       Matrix.tail_cons] <;>
     norm_num <;>
     ring
+
+/-!
+
+### A.12. Divergence of a cross product
+
+-/
+
+/-- Vector calculus identity `∇ ⬝ (f × g) = ⟪g, ∇ ⨯ f⟫ - ⟪f, ∇ ⨯ g⟫` on `Space 3`. -/
+lemma div_cross (f g : Space 3 → EuclideanSpace ℝ (Fin 3))
+    (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (x : Space 3) :
+    (∇ ⬝ (fun y => f y ⨯ₑ₃ g y)) x =
+      inner ℝ (g x) ((∇ ⨯ f) x) - inner ℝ (f x) ((∇ ⨯ g) x) := by
+  have hf_i : ∀ i : Fin 3, DifferentiableAt ℝ (fun y => f y i) x :=
+    fun i => (differentiable_euclidean.mp hf i).differentiableAt
+  have hg_i : ∀ i : Fin 3, DifferentiableAt ℝ (fun y => g y i) x :=
+    fun i => (differentiable_euclidean.mp hg i).differentiableAt
+  have hprod : ∀ a b : Fin 3, ∀ k : Fin 3,
+      ∂[k] (fun y => f y a * g y b - f y b * g y a) x =
+        ∂[k] (fun y => f y a) x * g x b + f x a * ∂[k] (fun y => g y b) x -
+        (∂[k] (fun y => f y b) x * g x a + f x b * ∂[k] (fun y => g y a) x) := by
+    intro a b k
+    simp only [Space.deriv_eq_fderiv_basis]
+    have h1 : DifferentiableAt ℝ (fun y => f y a * g y b) x := (hf_i a).mul (hg_i b)
+    have h2 : DifferentiableAt ℝ (fun y => f y b * g y a) x := (hf_i b).mul (hg_i a)
+    rw [fderiv_fun_sub h1 h2, fderiv_fun_mul (hf_i a) (hg_i b), fderiv_fun_mul (hf_i b) (hg_i a)]
+    simp only [FunLike.coe_sub, Pi.sub_apply, _root_.add_apply, _root_.smul_apply, smul_eq_mul]
+    ring
+  unfold div curl
+  simp only [Fin.sum_univ_three, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+    WithLp.equiv_apply, WithLp.equiv_symm_apply, crossProduct, LinearMap.mk₂_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+    Matrix.tail_cons, Fin.isValue, Fin.reduceAdd, zero_add]
+  rw [hprod 1 2 0, hprod 2 0 1, hprod 0 1 2]
+  ring
 
 /-!
 
