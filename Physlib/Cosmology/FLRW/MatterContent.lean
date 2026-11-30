@@ -29,8 +29,8 @@ the lemma `FLRW.FriedmannSolution.continuityEquation`. For a barotropic equation
 `p = w ρ c²` with
 constant `w`, the continuity equation gives the density scaling law `ρ ∝ a^(-3(1+w))`,
 specialised to dust, radiation and vacuum energy; `eosPressure` lets the equation-of-state
-parameter `w` depend on time, as in models of dynamical dark energy, with `barotropicPressure` as
-its constant case; and the cosmological constant is equivalent
+parameter `w` depend on time, as in models of dynamical dark energy, with constant `w` as its
+barotropic case; and the cosmological constant is equivalent
 to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid stress-energy
 tensor is still a TODO item.
 
@@ -51,7 +51,7 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
 - `eosPressure`: `p = w ρ c²` with an equation-of-state parameter `w` that may depend on time;
   `deriv_of_continuityEquation_eos`: under its continuity equation,
   `∂ₜ ρ = -3 (1 + w) H ρ`.
-- `barotropicPressure`: `p = w ρ c²` with constant `w`; `density_scaling`: under the barotropic
+- `density_scaling`: under the barotropic
   continuity equation at all times, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`;
   `continuityEquation_of_scaling`: the converse; `density_scaling_dust`,
   `density_scaling_radiation`, `density_scaling_vacuum`: `ρ ∝ a⁻³`, `ρ ∝ a⁻⁴`, `ρ` constant.
@@ -212,20 +212,12 @@ lemma _root_.Cosmology.FLRW.FriedmannSolution.continuityEquation {U : FLRW} {F :
 
 -/
 
-/-- The barotropic pressure `p = w ρ c²` with constant equation-of-state parameter `w`. -/
-noncomputable def barotropicPressure (w : ℝ) (ρ : Time → ℝ) (c : SpeedOfLight) : Time → ℝ :=
-  fun t => w * ρ t * (c : ℝ) ^ 2
-
-/-- The pressure `p = w ρ c²` of a fluid whose equation-of-state parameter `w` may depend on time.
-  Dark-energy models such as the Chevallier-Polarski-Linder parametrization let `w` evolve with
-  the scale factor, so that the pressure is no longer a fixed multiple of the density: such a
-  fluid is not barotropic, and `barotropicPressure` is the special case of a constant `w`. -/
+/-- The pressure `p = w ρ c²` given by the equation of state with equation-of-state parameter
+  `w`, which may depend on time. A constant `w`, written `fun _ => w`, is a barotropic equation of
+  state: dust (`w = 0`), radiation (`w = 1/3`) and vacuum energy (`w = -1`). Dark-energy models
+  such as the Chevallier-Polarski-Linder parametrization let `w` evolve with the scale factor. -/
 noncomputable def eosPressure (w ρ : Time → ℝ) (c : SpeedOfLight) : Time → ℝ :=
   fun t => w t * ρ t * (c : ℝ) ^ 2
-
-/-- The barotropic pressure is the pressure of a constant equation-of-state parameter. -/
-lemma barotropicPressure_eq_eosPressure (w : ℝ) (ρ : Time → ℝ) (c : SpeedOfLight) :
-    barotropicPressure w ρ c = eosPressure (fun _ => w) ρ c := rfl
 
 /-- Under the continuity equation with `p = w ρ c²`, `∂ₜ ρ = -3 (1 + w) H ρ`, with `w`
   evaluated at the same time. -/
@@ -241,7 +233,7 @@ lemma deriv_of_continuityEquation_eos {a ρ w : Time → ℝ} {c : SpeedOfLight}
 
 /-- Under the barotropic continuity equation, `∂ₜ ρ = -3 (1 + w) H ρ`. -/
 lemma deriv_of_continuityEquation_barotropic {a ρ : Time → ℝ} {w : ℝ} {c : SpeedOfLight}
-    {t : Time} (hC : ContinuityEquation a ρ (barotropicPressure w ρ c) c t) :
+    {t : Time} (hC : ContinuityEquation a ρ (eosPressure (fun _ => w) ρ c) c t) :
     ∂ₜ ρ t = -3 * (1 + w) * hubbleConstant a t * ρ t :=
   deriv_of_continuityEquation_eos (w := fun _ => w) hC
 
@@ -256,7 +248,7 @@ lemma deriv_of_continuityEquation_barotropic {a ρ : Time → ℝ} {w : ℝ} {c 
   `ρ a^(3(1+w))` has zero derivative along the time chart. -/
 lemma density_scaling {a ρ : Time → ℝ} {w : ℝ} {c : SpeedOfLight} (hd1 : Differentiable ℝ a)
     (hdρ : Differentiable ℝ ρ) (hapos : ∀ s, 0 < a s)
-    (hC : ∀ s, ContinuityEquation a ρ (barotropicPressure w ρ c) c s) (t t₀ : Time) :
+    (hC : ∀ s, ContinuityEquation a ρ (eosPressure (fun _ => w) ρ c) c s) (t t₀ : Time) :
     ρ t = ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w))) := by
   have hderiv : ∀ τ : ℝ, HasDerivAt (fun σ : ℝ => ρ ⟨σ⟩ * a ⟨σ⟩ ^ (3 * (1 + w))) 0 τ := by
     intro τ
@@ -286,7 +278,7 @@ lemma density_scaling {a ρ : Time → ℝ} {w : ℝ} {c : SpeedOfLight} (hd1 : 
 lemma continuityEquation_of_scaling {a : Time → ℝ} {w : ℝ} {c : SpeedOfLight} {ρ₀ a₀ : ℝ}
     (ha₀ : a₀ ≠ 0) (hd1 : Differentiable ℝ a) (hapos : ∀ s, 0 < a s) (t : Time) :
     ContinuityEquation a (fun s => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w))))
-      (barotropicPressure w (fun s => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w)))) c) c t := by
+      (eosPressure (fun _ => w) (fun s => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w)))) c) c t := by
   have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
   obtain ⟨τ⟩ := t
   have hA := hasDerivAt_mk_of_differentiableAt (hd1 ⟨τ⟩)
@@ -295,7 +287,7 @@ lemma continuityEquation_of_scaling {a : Time → ℝ} {w : ℝ} {c : SpeedOfLig
   have hd : ∂ₜ (fun s : Time => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w)))) ⟨τ⟩
       = ρ₀ * (∂ₜ a ⟨τ⟩ / a₀ * -(3 * (1 + w)) * (a ⟨τ⟩ / a₀) ^ (-(3 * (1 + w)) - 1)) :=
     deriv_comp_toRealCLE_of_hasDerivAt (fun σ => ρ₀ * (a ⟨σ⟩ / a₀) ^ (-(3 * (1 + w)))) ⟨τ⟩ _ hP
-  unfold ContinuityEquation barotropicPressure hubbleConstant
+  unfold ContinuityEquation eosPressure hubbleConstant
   rw [hd, Real.rpow_sub_one hx]
   have ha := (hapos ⟨τ⟩).ne'
   field_simp
@@ -310,7 +302,7 @@ lemma continuityEquation_of_scaling {a : Time → ℝ} {w : ℝ} {c : SpeedOfLig
 /-- Dust, `w = 0`: `ρ ∝ a⁻³`. -/
 lemma density_scaling_dust {a ρ : Time → ℝ} {c : SpeedOfLight} (hd1 : Differentiable ℝ a)
     (hdρ : Differentiable ℝ ρ) (hapos : ∀ s, 0 < a s)
-    (hC : ∀ s, ContinuityEquation a ρ (barotropicPressure 0 ρ c) c s) (t t₀ : Time) :
+    (hC : ∀ s, ContinuityEquation a ρ (eosPressure (fun _ => 0) ρ c) c s) (t t₀ : Time) :
     ρ t = ρ t₀ * (a t₀ / a t) ^ 3 := by
   rw [density_scaling hd1 hdρ hapos hC t t₀]
   have hx : 0 < a t / a t₀ := div_pos (hapos t) (hapos t₀)
@@ -320,7 +312,7 @@ lemma density_scaling_dust {a ρ : Time → ℝ} {c : SpeedOfLight} (hd1 : Diffe
 /-- Radiation, `w = 1/3`: `ρ ∝ a⁻⁴`. -/
 lemma density_scaling_radiation {a ρ : Time → ℝ} {c : SpeedOfLight} (hd1 : Differentiable ℝ a)
     (hdρ : Differentiable ℝ ρ) (hapos : ∀ s, 0 < a s)
-    (hC : ∀ s, ContinuityEquation a ρ (barotropicPressure (1 / 3) ρ c) c s) (t t₀ : Time) :
+    (hC : ∀ s, ContinuityEquation a ρ (eosPressure (fun _ => 1 / 3) ρ c) c s) (t t₀ : Time) :
     ρ t = ρ t₀ * (a t₀ / a t) ^ 4 := by
   rw [density_scaling hd1 hdρ hapos hC t t₀]
   have hx : 0 < a t / a t₀ := div_pos (hapos t) (hapos t₀)
@@ -330,7 +322,7 @@ lemma density_scaling_radiation {a ρ : Time → ℝ} {c : SpeedOfLight} (hd1 : 
 /-- Vacuum energy, `w = -1`: `ρ` is constant. -/
 lemma density_scaling_vacuum {a ρ : Time → ℝ} {c : SpeedOfLight} (hd1 : Differentiable ℝ a)
     (hdρ : Differentiable ℝ ρ) (hapos : ∀ s, 0 < a s)
-    (hC : ∀ s, ContinuityEquation a ρ (barotropicPressure (-1) ρ c) c s) (t t₀ : Time) :
+    (hC : ∀ s, ContinuityEquation a ρ (eosPressure (fun _ => -1) ρ c) c s) (t t₀ : Time) :
     ρ t = ρ t₀ := by
   rw [density_scaling hd1 hdρ hapos hC t t₀,
     show -(3 * (1 + (-1 : ℝ))) = 0 by norm_num, Real.rpow_zero, mul_one]
@@ -381,8 +373,8 @@ lemma secondOrderFriedmann_iff_lambdaFluid {a ρ p : Time → ℝ} {Λ G : ℝ} 
 /-- `p_Λ` is the barotropic pressure of `ρ_Λ` with `w = -1`. -/
 lemma cosmologicalConstantPressure_eq_barotropic (Λ G : ℝ) (c : SpeedOfLight) (t : Time) :
     cosmologicalConstantPressure Λ G c
-      = barotropicPressure (-1) (fun _ => cosmologicalConstantDensity Λ G c) c t := by
-  unfold cosmologicalConstantPressure barotropicPressure
+      = eosPressure (fun _ => -1) (fun _ => cosmologicalConstantDensity Λ G c) c t := by
+  unfold cosmologicalConstantPressure eosPressure
   ring
 
 /-!
