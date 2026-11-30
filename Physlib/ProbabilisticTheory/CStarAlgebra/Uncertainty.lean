@@ -7,6 +7,7 @@ module
 
 public import Physlib.Mathematics.ForMathlib.PosSemidef
 public import Physlib.Meta.TODO.Basic
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Commutator
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
 
 /-!
@@ -25,7 +26,6 @@ covariance leaves the Robertson relation `|ω ⁅a, b⁆|² / 4 ≤ Var a · Var
 
 ## ii. Key results
 
-- `ProbabilisticTheory.State.commutatorMatrix` : the commutator matrix of a family of observables.
 - `ProbabilisticTheory.State.covarianceMatrix_add_commutatorMatrix` : `Σ + i Ω` is the matrix of
   values of `ω` on products of centered observables.
 - `ProbabilisticTheory.State.posSemidef_covarianceMatrix_add_commutatorMatrix` : the uncertainty
@@ -36,9 +36,8 @@ covariance leaves the Robertson relation `|ω ⁅a, b⁆|² / 4 ≤ Var a · Var
 
 ## iii. Table of contents
 
-- A. The commutator matrix
-- B. The uncertainty relation for a family of observables
-- C. Two observables
+- A. An uncertainty relation for a family of observables
+- B. Two observables
 
 ## iv. References
 
@@ -62,12 +61,7 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing
 TODO "Connect the covariance, the variance and the uncertainty relations of states with their
   vector-state versions for symmetric operators in `QuantumMechanics.Operators.Uncertainty`."
 
-/-! ## A. The commutator matrix -/
-
-/-- The commutator matrix of a family of observables with entries `ω ⁅aᵢ, aⱼ⁆ / 2i`. -/
-noncomputable def commutatorMatrix (ω : (ofCStarAlgebra 𝒜).State) {ι : Type*}
-    (a : ι → selfAdjoint 𝒜) : Matrix ι ι ℝ :=
-  Matrix.of fun i j ↦ ω (commutatorObservable (a i) (a j)) / 2
+/-! ## A. An uncertainty relation for a family of observables -/
 
 /-- `Σ + i Ω` is the matrix of values of `ω` on products of centered observables. -/
 lemma covarianceMatrix_add_commutatorMatrix (ω : (ofCStarAlgebra 𝒜).State) {ι : Type*}
@@ -78,8 +72,6 @@ lemma covarianceMatrix_add_commutatorMatrix (ω : (ofCStarAlgebra 𝒜).State) {
   ext i j
   simp [covarianceMatrix, commutatorMatrix, covariance, im_extend_mul,
     commutatorObservable_centered, Complex.ext_iff]
-
-/-! ## B. The uncertainty relation for a family of observables -/
 
 /-- The uncertainty relation for a family of observables: `Σ + i Ω` is positive semidefinite. -/
 lemma posSemidef_covarianceMatrix_add_commutatorMatrix (ω : (ofCStarAlgebra 𝒜).State)
@@ -94,7 +86,7 @@ theorem robertson_det (ω : (ofCStarAlgebra 𝒜).State) {ι : Type*} [Fintype �
     (a : ι → selfAdjoint 𝒜) : |(ω.commutatorMatrix a).det| ≤ (ω.covarianceMatrix a).det :=
   Matrix.abs_det_le_det_of_posSemidef (posSemidef_covarianceMatrix_add_commutatorMatrix ω a)
 
-/-! ## C. Two observables -/
+/-! ## B. Two observables -/
 
 /-- The Robertson–Schrödinger relation `Cov(a, b)² + |ω ⁅a, b⁆|² / 4 ≤ Var a · Var b`. -/
 theorem robertson_schrodinger (ω : (ofCStarAlgebra 𝒜).State) (a b : selfAdjoint 𝒜) :

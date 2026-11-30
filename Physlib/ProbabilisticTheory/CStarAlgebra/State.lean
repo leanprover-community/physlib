@@ -28,8 +28,6 @@ Equivalently its complex extension is cyclic on products.
 
 The values `ω (aᵢ aⱼ)` of a state on products of observables form a positive semidefinite matrix,
 since `ω (b⋆ b)` is nonnegative for every linear combination `b` of the observables `aᵢ`.
-Swapping two observables conjugates the value on their product. Its imaginary part is half the
-value on the commutator observable `-i ⁅a, b⁆`.
 
 ## ii. Key results
 
@@ -37,8 +35,6 @@ value on the commutator observable `-i ⁅a, b⁆`.
 - `ProbabilisticTheory.State.complexEquiv` : states correspond to normalized positive
   complex-linear functionals.
 - `ProbabilisticTheory.State.extend_comap` : extension respects state pullback.
-- `ProbabilisticTheory.State.im_extend_mul` : the imaginary part of `ω (a b)` is half of
-  `ω (-i ⁅a, b⁆)`.
 - `ProbabilisticTheory.State.posSemidef_extend_mul` : the values `ω (aᵢ aⱼ)` on products of
   observables form a positive semidefinite matrix.
 - `ProbabilisticTheory.State.IsTracial` : equality of expectations on `a⋆a` and `aa⋆`.
@@ -52,8 +48,6 @@ value on the commutator observable `-i ⁅a, b⁆`.
 - C. Tracial states
 
 ## iv. References
-
-* None.
 
 -/
 
@@ -105,17 +99,6 @@ noncomputable def complexEquiv (𝒜 : Type*) [CStarAlgebra 𝒜] [PartialOrder 
 lemma extend_mul_swap (ω : (ofCStarAlgebra 𝒜).State) (a b : selfAdjoint 𝒜) :
     ω.extend ((b : 𝒜) * a) = star (ω.extend ((a : 𝒜) * b)) := by
   rw [← map_star, star_mul, a.2.star_eq, b.2.star_eq]
-
-/-- The imaginary part of the value of `ω` on a product of observables is half the value on the
-commutator observable `-i ⁅a, b⁆`. -/
-lemma im_extend_mul (ω : (ofCStarAlgebra 𝒜).State) (a b : selfAdjoint 𝒜) :
-    (ω.extend ((a : 𝒜) * b)).im = ω (commutatorObservable a b) / 2 := by
-  have h := ω.extend_apply (commutatorObservable a b)
-  rw [coe_commutatorObservable, map_neg, map_smul, Ring.lie_def, map_sub, extend_mul_swap ω a b,
-    Complex.star_def, Complex.sub_conj] at h
-  have h' := congrArg Complex.re h
-  simp at h'
-  linarith
 
 /-- The values `ω (aᵢ aⱼ)` of a state on products of observables form a positive semidefinite
 matrix. -/

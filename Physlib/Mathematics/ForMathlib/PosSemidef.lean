@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
+public import Physlib.Mathematics.ForMathlib.Hermitian
 
 /-!
 # A determinant bound for positive semidefinite matrices
@@ -14,11 +14,10 @@ If `-A ≤ B ≤ A` in the Loewner order, then `‖det B‖ ≤ det A`.
 
 ## i. Overview
 
-Matrices are ordered by `A ≤ B` when `B - A` is positive semidefinite. A hermitian `K` with
-`-1 ≤ K ≤ 1` has its eigenvalues between `-1` and `1`. So `‖det K‖ ≤ 1`. For a positive definite
-`A` its inverse square root `T` satisfies `T A Tᴴ = 1`. Conjugating by `T` turns `-A ≤ B ≤ A`
-into `-1 ≤ K ≤ 1` for `K = T B Tᴴ`. So `‖det B‖ ≤ det A`. If `A` is only positive semidefinite,
-adding `ε` makes it positive definite and the bound follows as `ε → 0`.
+The order `A ≤ B` means that `B - A` is positive semidefinite. The inequalities
+`-A ≤ B ≤ A` imply that `A` is positive semidefinite and `B` is Hermitian.
+For positive definite `A` conjugation by its inverse square root reduces the determinant bound
+to the case `A = 1`. Adding `ε` to the diagonal gives the bound for positive semidefinite `A`.
 
 ## ii. Key results
 
@@ -30,8 +29,8 @@ adding `ε` makes it positive definite and the bound follows as `ε → 0`.
 ## iii. Table of contents
 
 - A. Matrices between `-1` and `1`
-- B. The inverse square root of a positive definite matrix
-- C. The determinant bound
+- B. Positive definite matrices
+- C. Positive semidefinite matrices
 - D. Real and imaginary parts
 
 ## iv. References
@@ -51,23 +50,6 @@ variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
 /-! ## A. Matrices between `-1` and `1` -/
 
-/-- The eigenvalues of a hermitian `K` with `-1 ≤ K ≤ 1` lie in `[-1, 1]`. -/
-lemma IsHermitian.abs_eigenvalues_le_one {K : Matrix n n 𝕜} (hK : K.IsHermitian)
-    (h₁ : -1 ≤ K) (h₂ : K ≤ 1) (i : n) : |hK.eigenvalues i| ≤ 1 := by
-  set v := hK.eigenvectorBasis i
-  have hv : star (v : n → 𝕜) ⬝ᵥ (v : n → 𝕜) = 1 := by
-    rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K,
-      hK.eigenvectorBasis.orthonormal.1 i]
-    simp
-  have h0 := (le_iff.mp h₂).re_dotProduct_nonneg (v : n → 𝕜)
-  have h1 := (le_iff.mp h₁).re_dotProduct_nonneg (v : n → 𝕜)
-  rw [sub_mulVec, one_mulVec, dotProduct_sub, hK.mulVec_eigenvectorBasis, dotProduct_smul,
-    hv] at h0
-  rw [sub_neg_eq_add, add_mulVec, one_mulVec, dotProduct_add, hK.mulVec_eigenvectorBasis,
-    dotProduct_smul, hv] at h1
-  simp [RCLike.smul_re] at h0 h1
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
-
 /-- A matrix `K` with `-1 ≤ K ≤ 1` has `‖det K‖ ≤ 1`. -/
 lemma norm_det_le_one {K : Matrix n n 𝕜} (h₁ : -1 ≤ K) (h₂ : K ≤ 1) : ‖K.det‖ ≤ 1 := by
   have hK : K.IsHermitian := by simpa using isHermitian_one.sub (le_iff.mp h₂).1
@@ -77,41 +59,43 @@ lemma norm_det_le_one {K : Matrix n n 𝕜} (h₁ : -1 ≤ K) (h₂ : K ≤ 1) :
   rw [RCLike.norm_ofReal]
   exact hK.abs_eigenvalues_le_one h₁ h₂ i
 
-/-! ## B. The inverse square root of a positive definite matrix -/
+/-! ## B. Positive definite matrices -/
+
+namespace PosDef
 
 /-- The inverse square root `T` of a positive definite `A` satisfies `T A Tᴴ = 1`. -/
-lemma PosDef.inv_sqrt_mul_mul_conjTranspose {A : Matrix n n 𝕜} (hA : A.PosDef) :
+lemma inv_sqrt_mul_mul_conjTranspose {A : Matrix n n 𝕜} (hA : A.PosDef) :
     (CFC.sqrt A)⁻¹ * A * ((CFC.sqrt A)⁻¹)ᴴ = 1 := by
   have hs : (CFC.sqrt A)ᴴ = CFC.sqrt A := (CFC.sqrt_nonneg A).isSelfAdjoint
-  have hu : IsUnit (CFC.sqrt A).det := by
-    rw [hA.posSemidef.det_sqrt, isUnit_iff_ne_zero, RCLike.sqrt_of_nonneg hA.det_pos.le]
-    exact RCLike.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (RCLike.pos_iff.mp hA.det_pos).1).ne'
+  have hu := (isUnit_iff_isUnit_det _).mp
+    (IsStrictlyPositive.isUnit_cfcSqrt A hA.isStrictlyPositive)
   rw [conjTranspose_nonsing_inv, hs]
   nth_rw 2 [← CFC.sqrt_mul_sqrt_self A hA.posSemidef.nonneg]
   rw [← mul_assoc, nonsing_inv_mul _ hu, one_mul, mul_nonsing_inv _ hu]
 
-/-! ## C. The determinant bound -/
-
 /-- If `-A ≤ B ≤ A` for a positive definite `A`, then `‖det B‖ ≤ re (det A)`: conjugating by the
 inverse square root of `A` puts `B` between `-1` and `1`. -/
-lemma PosDef.norm_det_le_re_det {A B : Matrix n n 𝕜} (hA : A.PosDef) (h₁ : -A ≤ B) (h₂ : B ≤ A) :
+lemma norm_det_le_re_det {A B : Matrix n n 𝕜} (hA : A.PosDef) (h₁ : -A ≤ B) (h₂ : B ≤ A) :
     ‖B.det‖ ≤ RCLike.re A.det := by
   set T := (CFC.sqrt A)⁻¹
-  have hT := hA.inv_sqrt_mul_mul_conjTranspose
-  have hm := (le_iff.mp h₂).mul_mul_conjTranspose_same T
-  have hp := (le_iff.mp h₁).mul_mul_conjTranspose_same T
-  rw [mul_sub, sub_mul, hT] at hm
-  rw [sub_neg_eq_add, mul_add, add_mul, hT, ← sub_neg_eq_add] at hp
-  have hBK : B.det = (T * B * Tᴴ).det * A.det := by
-    have h := congrArg det hT
-    rw [det_mul, det_mul, det_one] at h
-    simp only [det_mul]
-    linear_combination (-B.det) * h
+  have hT : T * A * Tᴴ = 1 := hA.inv_sqrt_mul_mul_conjTranspose
+  have hm : T * B * Tᴴ ≤ 1 := by
+    simpa only [star_eq_conjTranspose, hT] using star_right_conjugate_le_conjugate h₂ T
+  have hp : -1 ≤ T * B * Tᴴ := by
+    simpa only [star_eq_conjTranspose, mul_neg, neg_mul, hT] using
+      star_right_conjugate_le_conjugate h₁ T
+  have hBK : B.det = (T * B * Tᴴ).det * A.det := calc
+    B.det = B.det * (T * A * Tᴴ).det := by rw [hT, det_one, mul_one]
+    _ = _ := by simp only [det_mul]; ring
   have hdet : RCLike.re A.det = ‖A.det‖ := by
-    conv_lhs => rw [← RCLike.norm_of_nonneg' hA.det_pos.le]
-    exact RCLike.ofReal_re _
+    simpa only [RCLike.ofReal_re] using
+      (congrArg RCLike.re (RCLike.norm_of_nonneg' hA.det_pos.le)).symm
   rw [hBK, norm_mul, hdet]
-  exact mul_le_of_le_one_left (norm_nonneg _) (norm_det_le_one (le_iff.mpr hp) (le_iff.mpr hm))
+  exact mul_le_of_le_one_left (norm_nonneg _) (norm_det_le_one hp hm)
+
+end PosDef
+
+/-! ## C. Positive semidefinite matrices -/
 
 /-- If `-A ≤ B ≤ A`, then `‖det B‖ ≤ re (det A)`. Adding `ε` makes `A` positive definite and the
 bound follows as `ε → 0`. -/

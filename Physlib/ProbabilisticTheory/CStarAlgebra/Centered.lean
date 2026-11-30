@@ -21,8 +21,6 @@ uncertainty relations are built from centered observables.
 ## ii. Key results
 
 - `ProbabilisticTheory.State.centered` : an observable minus its mean.
-- `ProbabilisticTheory.State.commutatorObservable_centered` : centering does not change the
-  commutator observable.
 
 ## iii. Table of contents
 
@@ -55,13 +53,5 @@ lemma apply_centered (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint 𝒜) :
 lemma coe_centered (ω : (ofCStarAlgebra 𝒜).State) (a : selfAdjoint 𝒜) :
     (ω.centered a : 𝒜) = a - (ω a : ℂ) • 1 := by
   simp [centered, Complex.coe_smul]
-
-/-- Centering does not change the commutator observable. -/
-lemma commutatorObservable_centered (ω : (ofCStarAlgebra 𝒜).State) (a b : selfAdjoint 𝒜) :
-    commutatorObservable (ω.centered a) (ω.centered b) = commutatorObservable a b := by
-  ext
-  simp only [coe_commutatorObservable, coe_centered, Ring.lie_def, sub_mul, mul_sub,
-    smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
-  module
 
 end ProbabilisticTheory.State
