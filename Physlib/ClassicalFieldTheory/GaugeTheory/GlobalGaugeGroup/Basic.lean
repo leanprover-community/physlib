@@ -19,7 +19,7 @@ A global gauge group as a closed group of invertible matrices.
 
 ## i. Overview
 
-In a gauge theory a gauge transformation may vary from one spacetime point to the next, while
+In a gauge theory, a gauge transformation may vary from one spacetime point to the next, while
 its value at each point lies in one fixed group. In an `SU(2)` gauge theory, for instance, it is
 a function `U(x)` whose value at every point is a unitary `2 × 2` matrix of determinant one.
 That fixed group is the global gauge group of the theory, so called because its own elements
