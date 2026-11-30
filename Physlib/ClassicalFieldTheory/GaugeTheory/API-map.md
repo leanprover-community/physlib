@@ -79,8 +79,8 @@ add. [7] They commute with the action of the Lorentz group. [8]
 
 #### Global gauge groups
 
-The global gauge group of a gauge theory is a closed group of invertible complex matrices, a matrix
-Lie group, and its elements are the global gauge transformations. [16] A group cut out of the
+We define a global gauge group of a gauge theory as a closed group of invertible complex matrices,
+a matrix Lie group, whose elements are the global gauge transformations. [16] A group cut out of the
 matrices by closed conditions, such as unitarity or a fixed determinant, is built from the closed
 submonoid those conditions define. For unitary conditions an invertible matrix lies in the group
 exactly when it satisfies them. [17]
