@@ -187,11 +187,24 @@ lemma magneticFieldMatrix_apply_x_boost_succ_succ {d : ℕ} {c : SpeedOfLight} (
 
 ## C. Boost invariants and purely electric rest frames
 
+Consider an electromagnetic potential `A` whose magnetic field vanishes in its rest frame
+(a purely electric rest frame, such as the field of a static charge distribution). In particular,
+each transverse magnetic component `A.magneticFieldMatrix c t' x' (0, i.succ)` vanishes at the
+corresponding rest-frame event `(t', x')`. Under an `x`-boost `Λ` with speed parameter `β`
+(`|β| < 1`), the boosted potential `Λ • A` acquires a transverse electric field
+`E_{i+1} = γ E'_{i+1}` and an induced magnetic field component `B_{0, i+1} = (β / c) E_{i+1}`
+generated purely by the rest-frame electric field.
+
+For a general electromagnetic potential `A` (not necessarily purely electric), we also prove
+exact invariance of the transverse quadratic combination `E_{i+1}² - c² B_{0, i+1}²` under
+an `x`-boost.
+
 -/
 
-/-- When the rest-frame transverse magnetic component `B'_{0, i+1}` vanishes, an `x`-boost of
-speed `β` (`|β| < 1`) generates `E_{i+1} = γ E'_{i+1}` and exact lab-frame magnetic field
-`B_{0, i+1} = (β / c) E_{i+1}` for all relativistic speeds. -/
+/-- When the rest-frame transverse magnetic component `B'_{0, i+1}` vanishes at `(t', x')` (for
+instance in a purely electric rest frame where the magnetic field of `A` is identically zero), an
+`x`-boost of speed `β` (`|β| < 1`) produces `E_{i+1} = γ E'_{i+1}` and an induced magnetic
+component `B_{0, i+1} = (β / c) E_{i+1}` in the boosted frame. -/
 lemma magneticFieldMatrix_x_boost_of_rest_zero {d : ℕ} {c : SpeedOfLight} (β : ℝ) (hβ : |β| < 1)
     (A : ElectromagneticPotential d.succ) (hA : Differentiable ℝ A) (t : Time) (x : Space d.succ)
     (i : Fin d)
