@@ -10,14 +10,14 @@ public import Physlib.Mathematics.ForMathlib.Hermitian
 /-!
 # A determinant bound for positive semidefinite matrices
 
-If `-A ≤ B ≤ A` in the Loewner order, then `‖det B‖ ≤ det A`.
+If `-A ≤ B ≤ A`, then `‖det B‖ ≤ det A`.
 
 ## i. Overview
 
 The order `A ≤ B` means that `B - A` is positive semidefinite. The inequalities
 `-A ≤ B ≤ A` imply that `A` is positive semidefinite and `B` is Hermitian.
 For positive definite `A` conjugation by its inverse square root reduces the determinant bound
-to the case `A = 1`. Adding `ε` to the diagonal gives the bound for positive semidefinite `A`.
+to the case `A = 1`.
 
 ## ii. Key results
 
@@ -97,8 +97,7 @@ end PosDef
 
 /-! ## C. Positive semidefinite matrices -/
 
-/-- If `-A ≤ B ≤ A`, then `‖det B‖ ≤ re (det A)`. Adding `ε` makes `A` positive definite and the
-bound follows as `ε → 0`. -/
+/-- If `-A ≤ B ≤ A`, then `‖det B‖ ≤ re (det A)`. -/
 lemma norm_det_le_re_det {A B : Matrix n n 𝕜} (h₁ : -A ≤ B) (h₂ : B ≤ A) :
     ‖B.det‖ ≤ RCLike.re A.det := by
   have hA : A.PosSemidef := by

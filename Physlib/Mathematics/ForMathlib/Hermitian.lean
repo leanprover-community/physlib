@@ -10,11 +10,11 @@ public import Mathlib.Analysis.Matrix.Order
 /-!
 # Eigenvalue bounds for Hermitian matrices
 
-Bounds on the spectrum of a Hermitian matrix in the Loewner order.
+The matrix order bounds the eigenvalues of a Hermitian matrix.
 
 ## i. Overview
 
-The Loewner bounds `-1 ≤ K ≤ 1` bound the real spectrum of a Hermitian matrix `K`.
+If a Hermitian matrix `K` lies between `-1` and `1`, so do its eigenvalues.
 
 ## ii. Key results
 
