@@ -443,7 +443,7 @@ noncomputable def growthRate (a δ : Time → ℝ) (t : Time) : ℝ :=
 
 /-- A density contrast growing in step with the scale factor, `δ ∝ a`, has growth rate `f = 1`.
   This is the growing mode of the Einstein-de Sitter universe. -/
-lemma growthRate_self {a : Time → ℝ} {t : Time} (ha : a t ≠ 0) (hda : ∂ₜ a t ≠ 0) :
+lemma growthRate_self {a : Time → ℝ} {t : Time} (ha : a t ≠ 0) (ha_diff : ∂ₜ a t ≠ 0) :
     growthRate a a t = 1 := by
   rw [growthRate, hubbleConstant]
   field_simp
