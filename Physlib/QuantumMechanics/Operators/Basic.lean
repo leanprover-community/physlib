@@ -20,9 +20,8 @@ An import class of operators in NRQM are those which are both densely defined an
 which we refer to as _unbounded_. When `H = H'` operators may also be symmetric, self-adjoint or
 essentially self-adjoint (closure is self-adjoint).
 
-In this module we collect results on how the properties `HasDenseDomain` and `IsUnbounded`
-interact with the basic algebraic
-operations, closure, adjoints, unitary conjugation and each other.
+In this module we collect results on how the properties `HasDenseDomain`
+interact with the basic algebraic operations, closure, adjoints, unitary conjugation and each other.
 
 **Notes**
 
@@ -30,18 +29,10 @@ operations, closure, adjoints, unitary conjugation and each other.
     have a name of the form `[…]Operator` and notation should use calligraphic capital letters,
     e.g. `mulOperator f` (`𝓜 f`) for the multiplication operator associated with the function `f`.
 
-- Implementation : Although operators encountered in quantum mechanics are almost always unbounded,
-    we opt to implement unbounded operators via the property `IsUnbounded` on `LinearPMap` rather
-    than as a structure `UnboundedOperator` extending `LinearPMap`. The basic reason for this
-    is that addition/subtraction and composition of unbounded operators in general does not result
-    in another unbounded operator. This means, for example, that any attempt to define addition of
-    `UnboundedOperator`s would inevitably require introducing junk values that spoil associativity.
-
 ## ii. Key results
 
 Definitions
 - `HasDenseDomain` : An operator `U : H →ₗ.[ℂ] H'` has dense domain if `U.domain` is dense in `H`.
-- `IsUnbounded` : An operator is unbounded if it is both densely defined and closable.
 
 Results
 - `adjoint_add_le_add_adjoint` : The inequality `U₁† + U₂† ≤ (U₁ + U₂)†` when `U₁ + U₂` has
@@ -54,10 +45,6 @@ Results
     then so is `u A u⁻¹ - z`.
 - `adjoint_compRestricted_le_compRestricted_adjoint` : The inequality `U† ∘ᵣ V† ≤ (V ∘ᵣ U)†`
     when `V` and `V ∘ᵣ U` have dense domain.
-- `IsUnbounded.adjoint` : The adjoint of an unbounded operator is also unbounded.
-- `IsUnbounded.adjoint_closure_eq_adjoint` : An unbounded operator and its closure have
-    the same adjoint.
-- `IsUnbounded.adjoint_adjoint_eq_closure` : An unbounded operator `U` satisfies `U†† = U.closure`.
 
 ## iii. Table of contents
 
@@ -68,9 +55,7 @@ Results
   - B.3. Adjoints
   - B.4. Continuity / boundedness
   - B.5. Unitary conjugation
-- C. Classes of operators
-  - C.1. Unbounded operators
-- D. Polarization identities
+- C. Polarization identities
 
 ## iv. References
 
@@ -622,11 +607,7 @@ lemma unitaryConj_sub_smul_surjective {z : ℂ} (h : Function.Surjective (A - z 
   rw [unitaryConj_apply_map, ← _root_.map_smul u, ← _root_.map_sub, hw, u.apply_symm_apply]
 
 /-!
-## C. Classes of operators
--/
-
-/-!
-## D. Polarization identities
+## C. Polarization identities
 -/
 
 /-- The analogue of `inner_map_polarization` for LinearPMap. -/
