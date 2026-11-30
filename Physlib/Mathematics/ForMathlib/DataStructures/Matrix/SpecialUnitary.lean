@@ -6,7 +6,6 @@ Authors: Nikolai Kashcheev
 module
 
 public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
-public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.Topology
 
 /-!
 # Special unitary generators and matrix exponentiation
@@ -21,11 +20,6 @@ unitary matrices, and zero trace forces the determinant to one by Lie's trace fo
 The construction works for every finite matrix index type.
 The exponential is continuous in the usual matrix topology.
 
-The operator norm induced by the coordinate `ℓ∞` norm supplies a real normed structure
-on the generators, with the usual topology of matrix entries. These coordinates can
-therefore be used for real analysis of matrix-valued families without choosing local
-charts on the group.
-
 ## ii. Key results
 
 * `Matrix.specialUnitaryGroup.modelSubmodule`: the traceless skew-Hermitian model space.
@@ -38,7 +32,6 @@ charts on the group.
 
 - A. The model space
 - B. The matrix exponential
-- C. Normed coordinates
 
 ## iv. References
 
@@ -103,32 +96,5 @@ def exp (A : modelSubmodule ι) : SU[ι] := ⟨NormedSpace.exp A.val, exp_mem A.
 @[fun_prop] lemma continuous_exp : Continuous (exp : modelSubmodule ι → SU[ι]) := by
   simp only [continuous_induced_rng, Function.comp_def, coe_exp]
   exact NormedSpace.exp_continuous.comp continuous_subtype_val
-
-/-!
-## C. Normed coordinates
--/
-
-/-- Exponential coordinates inherit the matrix operator norm induced by the coordinate `ℓ∞` norm. -/
-instance instNormedAddCommGroupModel (ι : Type*) [Fintype ι] :
-    NormedAddCommGroup (modelSubmodule ι) := inferInstance
-
-/-- The normed coordinate space has its usual real scalar multiplication. -/
-instance instNormedSpaceModel (ι : Type*) [Fintype ι] :
-    NormedSpace ℝ (modelSubmodule ι) := inferInstance
-
-/-- The coordinate subspace has a countable basis of open sets. -/
-instance instSecondCountableTopologyModel (ι : Type*) [Fintype ι] :
-    SecondCountableTopology (modelSubmodule ι) :=
-  TopologicalSpace.Subtype.secondCountableTopology _
-
-/-- The finite-dimensional real coordinate subspace is locally compact. -/
-instance instLocallyCompactSpaceModel (ι : Type*) [Fintype ι] :
-    LocallyCompactSpace (modelSubmodule ι) :=
-  @locallyCompact_of_proper (modelSubmodule ι) _ (FiniteDimensional.proper ℝ _)
-
-/-- The special unitary group has a countable basis in its usual matrix topology. -/
-instance instSecondCountableTopology (ι : Type*) [Fintype ι] [DecidableEq ι] :
-    SecondCountableTopology (SU[ι]) :=
-  TopologicalSpace.Subtype.secondCountableTopology _
 
 end Matrix.specialUnitaryGroup

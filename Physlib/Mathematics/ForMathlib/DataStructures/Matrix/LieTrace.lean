@@ -1,6 +1,5 @@
 /-
 Copyright (c) 2025 Matteo Cipollina. All rights reserved.
-Copyright (c) 2026 Nikolai Kashcheev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matteo Cipollina, Nikolai Kashcheev
 -/
@@ -13,7 +12,7 @@ public import Mathlib.Topology.UniformSpace.Matrix
 public import Physlib.Mathematics.ForMathlib.SchurTriangulation
 
 /-!
-# Lie's trace formula
+# Lie's Trace Formula
 
 The determinant of a matrix exponential is the exponential of its trace.
 
