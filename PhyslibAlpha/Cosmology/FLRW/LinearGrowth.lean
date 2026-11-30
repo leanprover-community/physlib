@@ -328,7 +328,7 @@ for the growing mode in these universes; here only the fact that `H u` is a solu
   where the function of time `u` has `u̇ = 1 / (a² δ²)`. This holds on an open set `S` of times
   on which the scale factor `a` and `δ` are nonzero. -/
 lemma growthEquation_reductionOfOrder {a δ ρ u : Time → ℝ} {G : ℝ} {S : Set Time}
-    (hS : IsOpen S) (hda : DifferentiableOn ℝ a S) (hdδ : DifferentiableOn ℝ δ S)
+    (hS : IsOpen S) (ha_diff : DifferentiableOn ℝ a S) (hdδ : DifferentiableOn ℝ δ S)
     (hdδ' : DifferentiableOn ℝ (∂ₜ δ) S) (hu : ∀ s ∈ S, ∂ₜ u s = 1 / (a s ^ 2 * δ s ^ 2))
     (ha : ∀ s ∈ S, a s ≠ 0) (hδ : ∀ s ∈ S, δ s ≠ 0) {t : Time} (ht : t ∈ S)
     (h : GrowthEquation a δ ρ G t) : GrowthEquation a (fun s => δ s * u s) ρ G t := by
@@ -354,7 +354,7 @@ lemma growthEquation_reductionOfOrder {a δ ρ u : Time → ℝ} {G : ℝ} {S : 
       fun s => ∂ₜ δ s * u s + (a s ^ 2 * δ s)⁻¹ := by
     filter_upwards [hS.mem_nhds ht] with s hs
     exact hfirst s hs
-  have hA := hasDerivAt_mk_of_differentiableAt (hda.differentiableAt (hS.mem_nhds ht))
+  have hA := hasDerivAt_mk_of_differentiableAt (ha_diff.differentiableAt (hS.mem_nhds ht))
   have hD := hasDerivAt_mk_of_differentiableAt (hdδ.differentiableAt (hS.mem_nhds ht))
   have hD' := hasDerivAt_mk_of_differentiableAt (hdδ'.differentiableAt (hS.mem_nhds ht))
   have hU := hasDerivAt_mk_of_differentiableAt (hdu.differentiableAt (hS.mem_nhds ht))
@@ -383,7 +383,7 @@ lemma growthEquation_reductionOfOrder {a δ ρ u : Time → ℝ} {G : ℝ} {S : 
 lemma growthEquation_hubbleConstant_mul {U : FLRW} {F : CosmicFluid} {Λ G : ℝ}
     {c : SpeedOfLight} (h : U.FriedmannSolution F Λ G c) (hp : F.p = fun _ => 0) (hG : G ≠ 0)
     (hdρ : DifferentiableOn ℝ F.ρ U.I) {u : Time → ℝ} {S : Set Time} (hS : IsOpen S)
-    (hSI : S ⊆ U.I) (hH : ∀ s ∈ S, hubbleConstant U.a s ≠ 0)
+    (hS_sub : S ⊆ U.I) (hH : ∀ s ∈ S, hubbleConstant U.a s ≠ 0)
     (hu : ∀ s ∈ S, ∂ₜ u s = 1 / (U.a s ^ 2 * hubbleConstant U.a s ^ 2)) {t : Time}
     (ht : t ∈ S) : GrowthEquation U.a (fun s => hubbleConstant U.a s * u s) F.ρ G t := by
   have hdH : DifferentiableOn ℝ (fun s => ∂ₜ U.a s / U.a s) U.I := by
@@ -398,8 +398,8 @@ lemma growthEquation_hubbleConstant_mul {U : FLRW} {F : CosmicFluid} {Λ G : ℝ
       exact (hdρ.const_mul _).neg.add (hinv.const_mul (U.geometry.curvature * (c : ℝ) ^ 2))
     exact hg.congr (fun s hs => by
       rw [deriv_hubbleConstant_of_friedmannSolution h hs, hp, zero_div, add_zero])
-  exact growthEquation_reductionOfOrder hS (U.differentiableOn_a.mono hSI) (hdH.mono hSI)
-    (hdH'.mono hSI) hu (fun s hs => U.a_ne_zero (hSI hs)) hH ht
-    (growthEquation_hubbleConstant h hp hG hdρ (hSI ht))
+  exact growthEquation_reductionOfOrder hS (U.differentiableOn_a.mono hS_sub) (hdH.mono hS_sub)
+    (hdH'.mono hS_sub) hu (fun s hs => U.a_ne_zero (hS_sub hs)) hH ht
+    (growthEquation_hubbleConstant h hp hG hdρ (hS_sub ht))
 
 end Cosmology.FLRW.LinearGrowth
