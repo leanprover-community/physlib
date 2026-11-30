@@ -17,11 +17,20 @@ which is both densely-defined and closable.
 
 ## ii. Key results
 
+- `IsUnbounded` : The definition of an unbounded operator as being both densely defined
+  and closable.
+- `IsUnbounded.adjoint` : The adjoint of an unbounded operator is unbounded.
+- `IsUnbounded.adjoint_closure_eq_adjoint` : The identity `U.closure† = U†` for unbounded `U`.
+- `IsUnbounded.adjoint_adjoint_eq_closure` : The identity `U†† = U.closure` for unbounded `U`.
+
 ## iii. Table of contents
 
 - A. Definition of unbounded operator
 - B. Unbounded from dense domain and closable
 - C. Properties of unbounded operators
+  - C.1. Algebraic
+  - C.2. Adjoints and closures
+  - C.3. Range, kernel and orthogonal subspaces
 
 ## iv. References
 
@@ -41,7 +50,7 @@ variable {H H' : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 ## A. Definition of unbounded operator
 -/
 
-/-- A LinearPMap is an unbounded operator if it has dense domain and is closable. -/
+/-- A `LinearPMap` is an unbounded operator if it has dense domain and is closable. -/
 def IsUnbounded (U : H →ₗ.[ℂ] H') : Prop := U.HasDenseDomain ∧ U.IsClosable
 
 lemma isUnbounded_def : U.IsUnbounded ↔ U.HasDenseDomain ∧ U.IsClosable := Iff.rfl
@@ -80,11 +89,19 @@ lemma hasDenseDomain : U.HasDenseDomain := h.1
 /-- An unbounded operator is closable. -/
 lemma isClosable : U.IsClosable := h.2
 
+/-!
+### C.1. Algebraic
+-/
+
 @[aesop safe apply]
 protected lemma smul (c : ℂ) : (c • U).IsUnbounded := ⟨h.1.smul c, h.2.smul c⟩
 
 @[aesop safe apply]
 protected lemma neg : (-U).IsUnbounded := ⟨h.1.neg, h.2.neg⟩
+
+/-!
+### C.2. Adjoints and closures
+-/
 
 /-- The adjoint of an unbounded operator is unbounded. -/
 lemma adjoint [CompleteSpace H] [CompleteSpace H'] : U†.IsUnbounded := by
@@ -133,6 +150,10 @@ lemma le_adjoint_adjoint [CompleteSpace H] [CompleteSpace H'] : U ≤ U†† :=
 
 lemma isClosed_iff [CompleteSpace H] [CompleteSpace H'] : U.IsClosed ↔ U†† = U :=
   h.adjoint_adjoint_eq_closure ▸ h.2.isClosed_iff
+
+/-!
+### C.3. Range, kernel and orthogonal subspaces
+-/
 
 /-- `U†.rangeᗮ = U.closure.ker` -/
 lemma orthogonal_adjoint_range [CompleteSpace H] [CompleteSpace H'] :
