@@ -122,7 +122,7 @@ lemma linearMap_ext_mk {f g : QuarkDoublet →ₗ[ℂ] QuarkDoublet}
   doublet, the Kronecker product of the fundamental representations of `SU(3)` and `SU(2)`
   twisted by the power `1` of the hypercharge. -/
 noncomputable def gaugeRep :
-    globalGaugeGroup.group →ₜ* (Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ)ˣ :=
+    globalGaugeGroup.toSubgroup →ₜ* (Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ)ˣ :=
   MatrixRep.charge 1 hypercharge (MatrixRep.kron su3Fund su2Fund)
 
 /-!

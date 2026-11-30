@@ -215,7 +215,7 @@ lemma X_smul_mem_jetLieAlgebra (μ : Fin 1 ⊕ Fin 3) {A : Matrix κ κ SpaceTim
   action of the group, and the derivative of `U⁻¹ A U` is again of this form,
   `U⁻¹ (∂_μ A − [(∂_μ U) U⁻¹, A]) U`. -/
 lemma inv_mul_mul_mem_jetLieAlgebra {U : GeneralLinearGroup κ SpaceTimeAlgebra}
-    (hU : unitsEval U ∈ G.group)
+    (hU : unitsEval U ∈ G.toSubgroup)
     (hω : ∀ μ, (U : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) *
       (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra) ∈ G.jetLieAlgebra)
     {A : Matrix κ κ SpaceTimeAlgebra} (hA : A ∈ G.jetLieAlgebra) :
@@ -224,11 +224,11 @@ lemma inv_mul_mul_mem_jetLieAlgebra {U : GeneralLinearGroup κ SpaceTimeAlgebra}
     (P := fun D => ∃ A ∈ G.jetLieAlgebra, D = (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra) * A * U)
     ?_ ?_ ⟨A, hA, rfl⟩
   · rintro _ ⟨A, hA, rfl⟩
-    have h := conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed)
+    have h := conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed')
       ⟨(unitsEval U)⁻¹, inv_mem hU⟩ (hA 0)
     rw [derivValueMatrix_zero] at h
     rw [map_mul, map_mul, ← unitsEval_val, ← unitsEval_val, map_inv]
-    show _ ∈ lieAlgebraOfIsClosed G.group G.isClosed
+    show _ ∈ lieAlgebraOfIsClosed G.toSubgroup G.isClosed'
     simpa using h
   · rintro _ ⟨A, hA, rfl⟩ μ
     exact ⟨_, sub_mem (G.map_pderiv_mem_jetLieAlgebra hA μ)
@@ -239,7 +239,7 @@ lemma inv_mul_mul_mem_jetLieAlgebra {U : GeneralLinearGroup κ SpaceTimeAlgebra}
   an invertible matrix of jets `U` with value in the group and `(∂_μ U) U⁻¹` a Lie algebra jet,
   `(∂_μ U⁻¹) U = −U⁻¹ ((∂_μ U) U⁻¹) U` is a Lie algebra jet. -/
 lemma map_pderiv_inv_mul_mem_jetLieAlgebra {U : GeneralLinearGroup κ SpaceTimeAlgebra}
-    (hU : unitsEval U ∈ G.group)
+    (hU : unitsEval U ∈ G.toSubgroup)
     (hω : ∀ μ, (U : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) *
       (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra) ∈ G.jetLieAlgebra) (μ : Fin 1 ⊕ Fin 3) :
     (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) * (U : Matrix κ κ SpaceTimeAlgebra)
@@ -251,7 +251,7 @@ lemma map_pderiv_inv_mul_mem_jetLieAlgebra {U : GeneralLinearGroup κ SpaceTimeA
 /-- Conjugation `A ↦ U A U⁻¹` preserves the Lie algebra jets, when the value of `U` lies in
   the group and `(∂_μ U) U⁻¹` is a Lie algebra jet. -/
 lemma mul_mul_inv_mem_jetLieAlgebra {U : GeneralLinearGroup κ SpaceTimeAlgebra}
-    (hU : unitsEval U ∈ G.group)
+    (hU : unitsEval U ∈ G.toSubgroup)
     (hω : ∀ μ, (U : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) *
       (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra) ∈ G.jetLieAlgebra)
     {A : Matrix κ κ SpaceTimeAlgebra} (hA : A ∈ G.jetLieAlgebra) :

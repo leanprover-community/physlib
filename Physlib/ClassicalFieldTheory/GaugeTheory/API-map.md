@@ -131,8 +131,7 @@ principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
 14. Physlib/ClassicalFieldTheory/GaugeTheory/LocalGaugeData/Basic.lean — `LocalGaugeData.Hom`,
    `LocalGaugeData.Hom.lie_adjoint`, `LocalGaugeData.Hom.lieJ_iteratedDeriv`
 15. Physlib/ClassicalFieldTheory/GaugeTheory/LocalGaugeData/Basic.lean — `LocalGaugeData.Hom.id`, `LocalGaugeData.Hom.comp`
-16. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean — `GlobalGaugeGroup`,
-   `GlobalGaugeGroup.group`, `GlobalGaugeGroup.isClosed`
+16. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean — `GlobalGaugeGroup`
 17. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean — `GlobalGaugeGroup.ofSubmonoid`,
    `GlobalGaugeGroup.mem_ofSubmonoid_iff`, `GlobalGaugeGroup.mem_ofSubmonoid_iff_of_star_mem`
 

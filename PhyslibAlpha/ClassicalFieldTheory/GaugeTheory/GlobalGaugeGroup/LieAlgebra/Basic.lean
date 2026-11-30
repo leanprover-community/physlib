@@ -63,10 +63,10 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
 /-- The Lie algebra of a global gauge group, the generators of its one-parameter
   subgroups. -/
 def lieAlgebra : Submodule ℝ (Matrix κ κ ℂ) :=
-  lieAlgebraOfIsClosed G.group G.isClosed
+  lieAlgebraOfIsClosed G.toSubgroup G.isClosed'
 
 lemma mem_lieAlgebra_iff (X : Matrix κ κ ℂ) : X ∈ G.lieAlgebra ↔
-    ∀ t : ℝ, exp (t • X) ∈ Set.range fun g : G.group => (g.1 : Matrix κ κ ℂ) := Iff.rfl
+    ∀ t : ℝ, exp (t • X) ∈ Set.range fun g : G.toSubgroup => (g.1 : Matrix κ κ ℂ) := Iff.rfl
 
 /-!
 

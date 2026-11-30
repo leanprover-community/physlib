@@ -27,13 +27,11 @@ are the gauge transformations which take the same value at every point.
 
 We take a global gauge group to be a matrix Lie group, a closed subgroup `G` of the invertible
 complex matrices `GL(κ, ℂ)`. This is general enough to include every compact Lie group, and
-with them the gauge groups of the Standard Model. An element `g : G.group` is then a single
-such matrix, which for `SU(2)` is the value `U(x)` of a gauge transformation at one point.
+with them the gauge groups of the Standard Model.
 
 ## ii. Key results
 
 - `GlobalGaugeGroup` : a closed subgroup of a general linear group.
-- `GlobalGaugeGroup.group` : the group, as a subgroup of the general linear group.
 - `GlobalGaugeGroup.ofSubmonoid` : the group of units of a closed matrix submonoid.
 - `GlobalGaugeGroup.mem_ofSubmonoid_iff_of_star_mem` : for unitary `S` stable under `†`,
   membership in the group is membership in `S`.
@@ -68,13 +66,6 @@ namespace GlobalGaugeGroup
 
 variable {κ : Type} [Fintype κ] [DecidableEq κ]
 
-/-- The gauge group as a subgroup of `GL(κ, ℂ)`. -/
-abbrev group (G : GlobalGaugeGroup κ) : Subgroup (GeneralLinearGroup κ ℂ) := G.toSubgroup
-
-/-- The group is closed in the general linear group. -/
-lemma isClosed (G : GlobalGaugeGroup κ) : IsClosed (G.group : Set (GeneralLinearGroup κ ℂ)) :=
-  G.isClosed'
-
 /-!
 
 ## B. Global gauge groups from closed submonoids of matrices
@@ -93,14 +84,14 @@ def ofSubmonoid (S : Submonoid (Matrix κ κ ℂ)) (hS : IsClosed (S : Set (Matr
 
 lemma mem_ofSubmonoid_iff {S : Submonoid (Matrix κ κ ℂ)} {hS : IsClosed (S : Set (Matrix κ κ ℂ))}
     {g : GeneralLinearGroup κ ℂ} :
-    g ∈ (ofSubmonoid S hS).group ↔ (g : Matrix κ κ ℂ) ∈ S ∧ (↑g⁻¹ : Matrix κ κ ℂ) ∈ S :=
+    g ∈ (ofSubmonoid S hS).toSubgroup ↔ (g : Matrix κ κ ℂ) ∈ S ∧ (↑g⁻¹ : Matrix κ κ ℂ) ∈ S :=
   Iff.rfl
 
 /-- For unitary `S` stable under `†`, `g` lies in the group exactly when `g ∈ S`. -/
 lemma mem_ofSubmonoid_iff_of_star_mem {S : Submonoid (Matrix κ κ ℂ)}
     {hS : IsClosed (S : Set (Matrix κ κ ℂ))} (hU : S ≤ unitaryGroup κ ℂ)
     (hstar : ∀ A ∈ S, star A ∈ S) {g : GeneralLinearGroup κ ℂ} :
-    g ∈ (ofSubmonoid S hS).group ↔ (g : Matrix κ κ ℂ) ∈ S := by
+    g ∈ (ofSubmonoid S hS).toSubgroup ↔ (g : Matrix κ κ ℂ) ∈ S := by
   refine ⟨fun h => h.1, fun h => mem_ofSubmonoid_iff.2 ⟨h, ?_⟩⟩
   rw [Units.inv_eq_of_mul_eq_one_left ((mem_unitaryGroup_iff' (α := ℂ)).1 (hU h))]
   exact hstar _ h
