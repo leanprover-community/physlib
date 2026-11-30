@@ -80,6 +80,12 @@ lemma hasDenseDomain : U.HasDenseDomain := h.1
 /-- An unbounded operator is closable. -/
 lemma isClosable : U.IsClosable := h.2
 
+@[aesop safe apply]
+protected lemma smul (c : ℂ) : (c • U).IsUnbounded := ⟨h.1.smul c, h.2.smul c⟩
+
+@[aesop safe apply]
+protected lemma neg : (-U).IsUnbounded := ⟨h.1.neg, h.2.neg⟩
+
 /-- The adjoint of an unbounded operator is unbounded. -/
 lemma adjoint [CompleteSpace H] [CompleteSpace H'] : U†.IsUnbounded := by
   refine ⟨?_, (adjoint_isClosed h.1).isClosable⟩
