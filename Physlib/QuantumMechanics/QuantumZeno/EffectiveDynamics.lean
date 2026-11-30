@@ -100,11 +100,6 @@ section
 
 variable {A : Type*} [CStarAlgebra A]
 
-lemma compress_star_eq_neg (P a : A) (hP : IsSelfAdjoint P) (ha : star a = -a) :
-    star (compress P a) = -compress P a := by
-  rw [hP.star_compress, ha]
-  simp only [compress_apply, mul_neg, neg_mul]
-
 lemma schrodingerGenerator_star (H : A) (hH : IsSelfAdjoint H) (hbar : ℝ) :
     star (schrodingerGenerator H hbar) = -schrodingerGenerator H hbar := by
   simp [schrodingerGenerator, star_smul, hH.star_eq, neg_smul, neg_div]
@@ -143,7 +138,7 @@ lemma star_effectiveEvolution (P a : A) (hP : IsStarProjection P)
     star (effectiveEvolution P a t) = effectiveEvolution P a (-t) := by
   simp only [effectiveEvolution]
   rw [star_mul, hP.isSelfAdjoint.star_eq,
-    star_exp_smul _ (compress_star_eq_neg P a hP.isSelfAdjoint ha) t]
+    star_exp_smul _ (hP.isSelfAdjoint.star_compress_eq_neg ha) t]
   exact (commute_exp_compress P a hP.isIdempotentElem (-t)).eq
 
 lemma effectiveEvolution_star_mul (P a : A) (hP : IsStarProjection P)

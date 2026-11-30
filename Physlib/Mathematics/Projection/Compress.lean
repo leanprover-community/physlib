@@ -116,3 +116,9 @@ lemma isSelfAdjoint_compress {a : A} (ha : IsSelfAdjoint a) : IsSelfAdjoint (com
   ha.conjugate_self hp
 
 end IsSelfAdjoint
+
+/-- Compression by a self-adjoint element preserves skew-adjointness. -/
+lemma IsSelfAdjoint.star_compress_eq_neg {A : Type*} [Ring A] [StarMul A] {p a : A}
+    (hp : IsSelfAdjoint p) (ha : star a = -a) : star (compress p a) = -compress p a := by
+  rw [hp.star_compress, ha]
+  simp only [compress_apply, mul_neg, neg_mul]
