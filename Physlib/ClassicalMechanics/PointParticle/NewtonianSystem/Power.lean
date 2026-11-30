@@ -6,11 +6,8 @@ Authors: Qianli Ma
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Basic
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEnergy
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.Ring
 
 /-!
 # Power in a Newtonian system
@@ -26,9 +23,8 @@ is interval integrable, its integral gives the change in total kinetic energy.
 
 ## ii. Key results
 
-- `Particle.hasDerivAt_kineticEnergy` gives the derivative of a particle's kinetic energy.
 - `totalPower` sums the powers delivered to the particles.
-- `hasDerivAt_kineticEnergy` gives the instantaneous work–energy relation.
+- `hasDerivAt_kineticEnergy_totalPower` gives the instantaneous work–energy relation.
 - `kineticEnergy_sub_eq_integral_totalPower` integrates the total power over a time interval.
 
 ## iii. Table of contents
@@ -59,32 +55,14 @@ def totalPower (t : ℝ) : ℝ :=
   ∑ p : system.Particle,
     ⟪p.velocity t, netForce p system.internalForces system.externalForces t⟫_ℝ
 
-/-- The kinetic energy of a particle in terms of its mass and speed. -/
-lemma Particle.kineticEnergy_eq {system : NewtonianSystem d} (p : system.Particle) (t : ℝ) :
-    p.kineticEnergy t = p.mass.val * ‖p.velocity t‖ ^ 2 / 2 := rfl
-
-/-- Total kinetic energy is the sum of the kinetic energies of the particles. -/
-lemma kineticEnergy_eq_sum (t : ℝ) :
-    system.kineticEnergy t = ∑ p : system.Particle, p.kineticEnergy t := rfl
-
 /-- Total power is the sum over particles of velocity paired with net force. -/
 lemma totalPower_eq_sum (t : ℝ) :
     system.totalPower t =
       ∑ p : system.Particle,
         ⟪p.velocity t, netForce p system.internalForces system.externalForces t⟫_ℝ := rfl
 
-/-- The derivative of a particle's kinetic energy is its mass times the inner product of
-velocity and acceleration. -/
-lemma Particle.hasDerivAt_kineticEnergy {system : NewtonianSystem d} (p : system.Particle) (t : ℝ) :
-    HasDerivAt p.kineticEnergy (p.mass.val * ⟪p.velocity t, p.acceleration t⟫_ℝ) t := by
-  have hv : HasDerivAt p.velocity (p.acceleration t) t :=
-    (p.1.pos_twice_differentiable.2 t).hasDerivAt
-  rw [show p.kineticEnergy = _ from funext p.kineticEnergy_eq]
-  convert (hv.norm_sq.const_mul p.mass.val).div_const (2 : ℝ) using 1
-  ring
-
 /-- The time derivative of total kinetic energy is the total power delivered to the system. -/
-lemma hasDerivAt_kineticEnergy (t : ℝ) :
+lemma hasDerivAt_kineticEnergy_totalPower (t : ℝ) :
     HasDerivAt system.kineticEnergy (system.totalPower t) t := by
   rw [show system.kineticEnergy = _ from funext system.kineticEnergy_eq_sum,
     system.totalPower_eq_sum]
@@ -101,6 +79,6 @@ lemma kineticEnergy_sub_eq_integral_totalPower (a b : ℝ)
     (h : IntervalIntegrable system.totalPower volume a b) :
     system.kineticEnergy b - system.kineticEnergy a = ∫ t in a..b, system.totalPower t :=
   (intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t _ => system.hasDerivAt_kineticEnergy t) h).symm
+    (fun t _ => system.hasDerivAt_kineticEnergy_totalPower t) h).symm
 
 end ClassicalMechanics.PointParticle.NewtonianSystem
