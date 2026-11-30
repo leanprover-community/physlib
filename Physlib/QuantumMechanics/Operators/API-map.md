@@ -120,7 +120,7 @@ Hall {1}. The uncertainty bounds go back to Robertson {9} and Schrödinger {10}.
 2. Physlib/QuantumMechanics/Operators/Basic.lean — `adjoint_smul`, `adjoint_neg`,
    `adjoint_antitone`, `adjoint_add_le_add_adjoint`,
    `adjoint_compRestricted_le_compRestricted_adjoint`
-3. Physlib/QuantumMechanics/Operator/Unbounded.lean — `IsUnbounded`, `IsUnbounded.adjoint`,
+3. Physlib/QuantumMechanics/Operators/Unbounded.lean — `IsUnbounded`, `IsUnbounded.adjoint`,
    `IsUnbounded.adjoint_closure_eq_adjoint`, `IsUnbounded.adjoint_adjoint_eq_closure`
 4. Physlib/QuantumMechanics/Operators/Symmetric.lean — `IsSymmetric`,
    `isSymmetric_iff_inner_map_self_real`
