@@ -19,6 +19,10 @@ which is both densely-defined and closable.
 
 ## iii. Table of contents
 
+- A. Definition of unbounded operator
+- B. Unbounded from dense domain and closable
+- C. Properties of unbounded operators
+
 ## iv. References
 
 -/
@@ -33,14 +37,30 @@ variable {H H' : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
   {U : H →ₗ.[ℂ] H'}
 
+/-!
+## A. Definition of unbounded operator
+-/
+
 /-- A LinearPMap is an unbounded operator iff it has dense domain and is closable. -/
 def IsUnbounded (U : H →ₗ.[ℂ] H') : Prop := U.HasDenseDomain ∧ U.IsClosable
 
 lemma isUnbounded_def : U.IsUnbounded ↔ U.HasDenseDomain ∧ U.IsClosable := Iff.rfl
 
+/-!
+## B. Unbounded from dense domain and closable
+-/
+
 lemma HasDenseDomain.isUnbounded_iff_isClosable (h : U.HasDenseDomain) :
     U.IsUnbounded ↔ U.IsClosable :=
   and_iff_right h
+
+lemma IsClosable.isUnbounded_iff_hasDenseDomain (h : U.IsClosable) :
+    U.IsUnbounded ↔ U.HasDenseDomain :=
+  and_iff_left h
+
+/-!
+## C. Properties of unbounded operators
+-/
 
 namespace IsUnbounded
 
