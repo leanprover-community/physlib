@@ -40,9 +40,10 @@ R(t) = R(t₀) + (t − t₀) P(t₀) / M for any reference time t₀ {1}. [7]
 
 The scalar virial G(t) is the sum of each position paired with its momentum.
 Its time derivative is 2 T + W, where T is total kinetic energy and W is the sum of
-positions paired with the net forces on the particles. The mass-weighted squared radius
-I(t) is the sum of mᵢ ‖rᵢ(t)‖². It satisfies I′ = 2 G and the Lagrange-Jacobi identity
-I″ = 4 T + 2 W in arbitrary spatial dimension. [11]
+positions paired with the net forces on the particles. [11]
+
+The mass-weighted squared radius I(t) is the sum of mᵢ ‖rᵢ(t)‖². It satisfies I′ = 2 G and the Lagrange-Jacobi identity
+I″ = 4 T + 2 W in arbitrary spatial dimension. [12]
 
 ### An isolated binary star
 
@@ -73,8 +74,10 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
 10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
     `hasDerivAt_deriv_relativePosition_of_gravity`
 11. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Virial.lean —
-    `Particle.virial`, `Particle.momentOfInertia`, `virial`, `forceVirial`, `momentOfInertia`,
-    `hasDerivAt_virial`, `hasDerivAt_momentOfInertia`, `deriv_deriv_momentOfInertia`
+    `Particle.virial`, `virial`, `forceVirial`, `hasDerivAt_virial`
+12. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/MomentOfInertia.lean —
+    `Particle.momentOfInertia`, `momentOfInertia`, `hasDerivAt_momentOfInertia`,
+    `deriv_deriv_momentOfInertia`
 
 ## References
 
