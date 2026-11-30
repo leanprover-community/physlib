@@ -187,7 +187,6 @@ public import Physlib.Mathematics.ForMathlib.SesquilinearForm
 public import Physlib.Mathematics.ForMathlib.TestFunction
 public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
-public import Physlib.Mathematics.ForMathlib.Unitary
 public import Physlib.Mathematics.Groups.SO3.Basic
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Adjoint
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
@@ -453,7 +452,9 @@ public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.PlaneWaves
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.PositionStates
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.SchwartzSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Basic
-public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates
+public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Hadamard
+public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Pauli
+public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Phase
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.DirichletSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Fourier
