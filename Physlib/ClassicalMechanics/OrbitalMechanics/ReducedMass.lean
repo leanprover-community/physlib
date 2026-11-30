@@ -11,7 +11,7 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 /-!
-# Two-body kinetic energy
+# Reduced mass of a Newtonian binary
 
 The kinetic energy of two particles relative to their center of mass.
 
