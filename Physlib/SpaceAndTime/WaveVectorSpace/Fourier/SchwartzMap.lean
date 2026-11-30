@@ -111,35 +111,44 @@ section
 
 include 𝕜
 
-lemma continuous_fourierIntegral_coe : Continuous (fourierIntegral a b f) :=
+@[fun_prop]
+lemma continuous_fourierIntegral_coe_of_schwartzMap : Continuous (fourierIntegral a b f) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).continuous
 
-lemma continuous_fourierIntegralInv_coe : Continuous (fourierIntegralInv a b g) :=
+@[fun_prop]
+lemma continuous_fourierIntegralInv_coe_of_schwartzMap : Continuous (fourierIntegralInv a b g) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).continuous
 
-lemma differentiable_fourierIntegral_coe : Differentiable ℝ (fourierIntegral a b f) :=
+@[fun_prop]
+lemma differentiable_fourierIntegral_coe_of_schwartzMap :
+    Differentiable ℝ (fourierIntegral a b f) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).differentiable
 
-lemma differentiable_fourierIntegralInv_coe : Differentiable ℝ (fourierIntegralInv a b g) :=
+@[fun_prop]
+lemma differentiable_fourierIntegralInv_coe_of_schwartzMap :
+    Differentiable ℝ (fourierIntegralInv a b g) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).differentiable
 
-lemma smooth_fourierIntegral_coe (n : ℕ∞) : ContDiff ℝ n (fourierIntegral a b f) :=
+@[fun_prop]
+lemma smooth_fourierIntegral_coe_of_schwartzMap (n : ℕ∞) : ContDiff ℝ n (fourierIntegral a b f) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).smooth n
 
-lemma smooth_fourierIntegralInv_coe (n : ℕ∞) : ContDiff ℝ n (fourierIntegralInv a b g) :=
+@[fun_prop]
+lemma smooth_fourierIntegralInv_coe_of_schwartzMap (n : ℕ∞) :
+    ContDiff ℝ n (fourierIntegralInv a b g) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).smooth n
 
-lemma integrable_fourierIntegral_coe : Integrable (fourierIntegral a b f) :=
+lemma integrable_fourierIntegral_coe_of_schwartzMap : Integrable (fourierIntegral a b f) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).integrable
 
-lemma integrable_fourierIntegralInv_coe : Integrable (fourierIntegralInv a b g) :=
+lemma integrable_fourierIntegralInv_coe_of_schwartzMap : Integrable (fourierIntegralInv a b g) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).integrable
 
-lemma integrable_pow_mul_fourierIntegral_coe (n : ℕ) :
+lemma integrable_pow_mul_fourierIntegral_coe_of_schwartzMap (n : ℕ) :
     Integrable (fun k ↦ ‖k‖ ^ n * ‖fourierIntegral a b f k‖) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).integrable_pow_mul _ n
 
-lemma integrable_pow_mul_fourierIntegralInv_coe (n : ℕ) :
+lemma integrable_pow_mul_fourierIntegralInv_coe_of_schwartzMap (n : ℕ) :
     Integrable (fun x ↦ ‖x‖ ^ n * ‖fourierIntegralInv a b g x‖) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).integrable_pow_mul _ n
 
@@ -155,7 +164,7 @@ lemma fourierSchwartzInv_fourierSchwartz_eq [CompleteSpace E] :
     fourierSchwartzInv a b 𝕜 (fourierSchwartz a b 𝕜 f) = f := by
   ext
   simp [fourierSchwartzInv_apply, coe_fourierSchwartz, f.continuous, f.integrable,
-    fourierIntegralInv_fourierIntegral_eq, integrable_fourierIntegral_coe a b 𝕜]
+    fourierIntegralInv_fourierIntegral_eq, integrable_fourierIntegral_coe_of_schwartzMap a b 𝕜]
 
 /-- The Fourier inversion formula: `𝓕 (𝓕⁻ g) = g` for `g : 𝓢(WaveVectorSpace d, E)`. -/
 @[simp]
@@ -163,7 +172,7 @@ lemma fourierSchwartz_fourierSchwartzInv_eq [CompleteSpace E] :
     fourierSchwartz a b 𝕜 (fourierSchwartzInv a b 𝕜 g) = g := by
   ext
   simp [fourierSchwartz_apply, coe_fourierSchwartzInv, g.continuous, g.integrable,
-    fourierIntegral_fourierIntegralInv_eq, integrable_fourierIntegralInv_coe a b 𝕜]
+    fourierIntegral_fourierIntegralInv_eq, integrable_fourierIntegralInv_coe_of_schwartzMap a b 𝕜]
 
 /-!
 ### A.4. As a continuous linear equivalence
