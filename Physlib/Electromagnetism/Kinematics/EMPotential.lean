@@ -180,10 +180,10 @@ lemma smul_apply {d} (r : ℝ) (A : ElectromagneticPotential d) (x : SpaceTime d
   the vector potential is set to zero. -/
 noncomputable def ofScalarPotential {d} (c : SpeedOfLight)
     (ϕ : Time → Space d → ℝ) : ElectromagneticPotential d where
-  val x μ :=
+  val x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => ((timeSlice c).symm ϕ x) / c
-    | Sum.inr _ => 0
+    | Sum.inr _ => 0⟩
 
 /-- The creation of an electromagnetic potential from a static scalar potential. -/
 noncomputable def ofStaticScalarPotential {d} (c : SpeedOfLight)
@@ -195,10 +195,10 @@ noncomputable def ofStaticScalarPotential {d} (c : SpeedOfLight)
 noncomputable def ofVectorPotential {d} (c : SpeedOfLight)
     (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
     ElectromagneticPotential d where
-  val x μ :=
+  val x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => 0
-    | Sum.inr i => (timeSlice c).symm A x i
+    | Sum.inr i => (timeSlice c).symm A x i⟩
 
 /-- The creation of an electromagnetic potential from a static vector potential. -/
 noncomputable def ofStaticVectorPotential {d} (c : SpeedOfLight)
@@ -209,10 +209,10 @@ noncomputable def ofStaticVectorPotential {d} (c : SpeedOfLight)
 noncomputable def ofPotentials {d} (c : SpeedOfLight) (ϕ : Time → Space d → ℝ)
     (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
     ElectromagneticPotential d where
-  val x μ :=
+  val x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => ((timeSlice c).symm ϕ x) / c
-    | Sum.inr i => (timeSlice c).symm A x i
+    | Sum.inr i => (timeSlice c).symm A x i⟩
 
 lemma ofPotentials_eq_add {d} (c : SpeedOfLight) (ϕ : Time → Space d → ℝ)
     (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
@@ -305,17 +305,17 @@ lemma contDiff_action {d} (Λ : LorentzGroup d) (A : ElectromagneticPotential d)
   exact (ContinuousLinearMap.contDiff (Lorentz.Vector.actionCLM Λ)).comp
     (hA.comp (ContinuousLinearMap.contDiff (Lorentz.Vector.actionCLM Λ⁻¹)))
 
+/-- The derivative `∂_ μ A` of a smooth potential is differentiable. -/
 @[fun_prop]
-lemma differentiable_deriv_component_of_smooth {d} {A : ElectromagneticPotential d}
-    (hA : ContDiff ℝ ∞ A) (μ ν : Fin 1 ⊕ Fin d) :
-    Differentiable ℝ (fun x => ∂_ μ A x ν) := by
+lemma differentiable_spaceTimeDeriv_of_smooth {d} {A : ElectromagneticPotential d}
+    (hA : ContDiff ℝ ∞ A) (μ : Fin 1 ⊕ Fin d) : Differentiable ℝ (∂_ μ A) := by
   have h : ContDiff ℝ 2 A := hA.of_le ENat.LEInfty.out
   fun_prop
 
+/-- The derivative `∂_ μ A` of a smooth potential is `C^n`. -/
 @[fun_prop]
-lemma contDiff_deriv_component_of_smooth {n : ℕ} {d} {A : ElectromagneticPotential d}
-    (hA : ContDiff ℝ ∞ A) (μ ν : Fin 1 ⊕ Fin d) :
-    ContDiff ℝ n (fun x => ∂_ μ A x ν) := by
+lemma contDiff_spaceTimeDeriv_of_smooth {n : ℕ} {d} {A : ElectromagneticPotential d}
+    (hA : ContDiff ℝ ∞ A) (μ : Fin 1 ⊕ Fin d) : ContDiff ℝ n (∂_ μ A) := by
   have h : ContDiff ℝ (n + 1) A := hA.of_le (mod_cast le_top)
   fun_prop
 
