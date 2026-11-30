@@ -52,7 +52,8 @@ Plancherel's theorem), so this Hamiltonian, defined on their span, is essentiall
 - B. Regularity domain
 - C. Point spectrum
 - D. The norm of `T - μ i`
-- E. Essential self-adjointness
+- E. Defect numbers on the half-planes
+- F. Essential self-adjointness
 
 ## iv. References
 
@@ -260,7 +261,7 @@ lemma norm_sub_smul_I_sq (μ : ℝ) (x : T.domain) :
 
 /-!
 
-## E. Essential self-adjointness
+## E. Defect numbers on the half-planes
 
 -/
 
@@ -281,6 +282,12 @@ lemma defectNumber_eq_of_im_neg (hdense : T.HasDenseDomain) {z₁ z₂ : ℂ} (h
   (hT.isClosable hdense).defectNumber_const <|
     (convex_halfSpace_im_lt 0).isPreconnected.subset_connectedComponentIn h₁
       (fun _ hz ↦ hT.mem_regularityDomain_of_im_ne_zero (ne_of_lt hz)) h₂
+
+/-!
+
+## F. Essential self-adjointness
+
+-/
 
 /-- The basic criterion for essential self-adjointness: a symmetric, densely-defined operator
 whose defect numbers at `I` and `-I` both vanish is essentially self-adjoint. -/

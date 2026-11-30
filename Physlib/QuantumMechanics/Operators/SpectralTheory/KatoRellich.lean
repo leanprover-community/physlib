@@ -74,17 +74,15 @@ lemma IsEssentiallySelfAdjoint.defectNumber_add_eq_zero (hA : A.IsEssentiallySel
     refine (hA.dense_range_sub_smul hz).induction (P := fun u => ‖⟪u, y⟫_ℂ‖ ≤ c * ‖u‖ * ‖y‖)
       ?_ (isClosed_le (by fun_prop) (by fun_prop)) y
     rintro _ ⟨⟨x, hx⟩, rfl⟩
-    have h0 : ⟪A ⟨x, hx.1⟩ + B ⟨x, hdom hx.1⟩ - z • x, y⟫_ℂ = 0 :=
-      (Submodule.mem_orthogonal _ _).mp hy _
-        (LinearMap.mem_range_self (A + B - z • 1).toFun ⟨x, ⟨⟨hx.1, hdom hx.1⟩, trivial⟩⟩)
+    have hAz : (A - z • 1).toFun ⟨x, hx⟩ = A ⟨x, hx.1⟩ - z • x := by
+      simp [toFun_eq_coe, sub_apply, smul_apply]
     have h1 : ⟪A ⟨x, hx.1⟩ - z • x, y⟫_ℂ = -⟪B ⟨x, hdom hx.1⟩, y⟫_ℂ := by
-      rw [inner_sub_left, inner_add_left] at h0
-      rw [inner_sub_left]
-      linear_combination h0
-    change ‖⟪A ⟨x, hx.1⟩ - z • x, y⟫_ℂ‖ ≤ c * ‖A ⟨x, hx.1⟩ - z • x‖ * ‖y‖
-    rw [h1, norm_neg]
-    exact (norm_inner_le_norm _ _).trans
-      (mul_le_mul_of_nonneg_right (hbound x hx.1) (norm_nonneg y))
+      rw [eq_neg_iff_add_eq_zero, ← inner_add_left]
+      convert (Submodule.mem_orthogonal _ _).mp hy _
+        (LinearMap.mem_range_self (A + B - z • 1).toFun ⟨x, ⟨⟨hx.1, hdom hx.1⟩, trivial⟩⟩) using 2
+      simp [toFun_eq_coe, sub_apply, add_apply, smul_apply, sub_add_eq_add_sub]
+    simp only [hAz, h1, norm_neg]
+    exact (norm_inner_le_norm _ _).trans (by gcongr; exact hbound x hx.1)
   have h2 : ‖y‖ ^ 2 ≤ c * ‖y‖ * ‖y‖ := by
     rw [← @inner_self_eq_norm_sq ℂ]
     exact (Complex.re_le_norm _).trans hy'
@@ -115,9 +113,9 @@ lemma IsEssentiallySelfAdjoint.add_of_relBound (hA : A.IsEssentiallySelfAdjoint)
   have hμ : 0 < μ := by linarith [div_nonneg hb'0 (sub_nonneg.mpr ha'.le)]
   set c : ℝ := a' + b' / μ with hc_def
   have hc : c < 1 := by
-    have h : b' < μ * (1 - a') := (div_lt_iff₀ (sub_pos.mpr ha')).mp (by linarith)
-    have h' : b' / μ < 1 - a' := by rw [div_lt_iff₀ hμ]; linarith
-    linarith
+    apply add_lt_of_lt_sub_left
+    apply (div_lt_iff₀' hμ).mpr
+    simp_all [add_mul, show 1 - a' ≠ 0 by linarith]
   -- The relative bound with respect to `A - s i` for `s = ± μ`.
   have hrel (s : ℝ) (hs : s ^ 2 = μ ^ 2) (x : H) (hx : x ∈ A.domain) :
       ‖B ⟨x, hdom hx⟩‖ ≤ c * ‖A ⟨x, hx⟩ - ((s : ℂ) * I) • x‖ := by
@@ -127,14 +125,10 @@ lemma IsEssentiallySelfAdjoint.add_of_relBound (hA : A.IsEssentiallySelfAdjoint)
       nlinarith [norm_nonneg (A ⟨x, hx⟩), norm_nonneg (A ⟨x, hx⟩ - ((s : ℂ) * I) • x),
         sq_nonneg (s * ‖x‖)]
     have hxN : μ * ‖x‖ ≤ N := by
-      nlinarith [norm_nonneg x, norm_nonneg (A ⟨x, hx⟩ - ((s : ℂ) * I) • x),
-        sq_nonneg ‖A ⟨x, hx⟩‖]
-    calc ‖B ⟨x, hdom hx⟩‖ ≤ a' * ‖A ⟨x, hx⟩‖ + b' / μ * (μ * ‖x‖) := by
-          rw [← mul_assoc, div_mul_cancel₀ _ hμ.ne']
-          exact hbound' x hx
-      _ ≤ a' * N + b' / μ * N :=
-          add_le_add (mul_le_mul_of_nonneg_left hAN ha'0)
-            (mul_le_mul_of_nonneg_left hxN (div_nonneg hb'0 hμ.le))
+      nlinarith [norm_nonneg x, norm_nonneg (A ⟨x, hx⟩ - ((s : ℂ) * I) • x), sq_nonneg ‖A ⟨x, hx⟩‖]
+    calc
+      _ ≤ a' * ‖A ⟨x, hx⟩‖ + b' / μ * (μ * ‖x‖) := by simp [hbound', hμ.ne', ← mul_assoc]
+      _ ≤ a' * N + b' / μ * N := by bound
       _ = c * N := by rw [hc_def]; ring
   have hsum := hA.isSymmetric.add hB
   have hdense : (A + B).HasDenseDomain := by
