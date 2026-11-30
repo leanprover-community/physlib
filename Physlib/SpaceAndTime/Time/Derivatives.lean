@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Nikolai Kashcheev, Zhi Kai Pong, Joseph Tooby-Smith
+Authors: Nikolai Kashcheev, Zhi Kai Pong, Morgan Tang, Joseph Tooby-Smith
 -/
 module
 
@@ -33,6 +33,7 @@ In this module we define and prove basic lemmas about derivatives of functions o
   real-valued curve `f : Time → ℝ`, stated at `t : Time` through the curve `τ ↦ f ⟨τ⟩` on `ℝ`.
 - `deriv_comp_neg` and `deriv_deriv_comp_neg` : The first and second time derivatives under the
   reversal of time `t ↦ -t`.
+- `deriv_inner` : Product rule for `Time.deriv` of the real inner product.
 
 ## iii. Table of contents
 
@@ -263,6 +264,17 @@ lemma deriv_div {c g : Time → ℝ}
   simp [fderiv_fun_mul hc (DifferentiableAt.fun_inv (by fun_prop) hgz),
     fderiv_fun_comp t (differentiableAt_inv hgz) hg]
   field_simp
+  ring
+
+/-- Product rule for `Time.deriv` of the real inner product of two differentiable curves. -/
+lemma deriv_inner [NormedAddCommGroup M] [InnerProductSpace ℝ M]
+    {f g : Time → M} (hf : DifferentiableAt ℝ f t) (hg : DifferentiableAt ℝ g t) :
+    ∂ₜ (fun s => inner ℝ (f s) (g s)) t =
+      inner ℝ (∂ₜ f t) (g t) + inner ℝ (f t) (∂ₜ g t) := by
+  have h := hf.hasFDerivAt.inner ℝ hg.hasFDerivAt
+  rw [Time.deriv_eq, Time.deriv_eq, Time.deriv_eq, h.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
+    fderivInnerCLM_apply]
   ring
 
 /-!

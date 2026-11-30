@@ -43,7 +43,7 @@ position crossed with its momentum. If internal forces act along the line joinin
 particles, their torques cancel in pairs by Newton's third law. The derivative of total
 angular momentum is then the net external torque. When that torque vanishes, total angular
 momentum is conserved. The vectors are expressed in fixed geometric coordinates obtained
-from the frame's displacement isometry. [11]
+from the frame's displacement isometry. [11][12]
 
 ### An isolated binary star
 
@@ -74,9 +74,10 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
 10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
     `hasDerivAt_deriv_relativePosition_of_gravity`
 11. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/AngularMomentum.lean —
-    `spatialCoords`, `Particle.angularMomentum`, `angularMomentum`, `netExternalTorque`,
-    `internalTorque_sum_zero`, `hasDerivAt_angularMomentum`,
+    `Particle.angularMomentum`, `angularMomentum`, `hasDerivAt_angularMomentum`,
     `angularMomentum_eq_of_netExternalTorque_eq_zero`
+12. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Torque.lean —
+    `spatialCoords`, `netExternalTorque`, `internalTorque_sum_zero`
 
 ## References
 
