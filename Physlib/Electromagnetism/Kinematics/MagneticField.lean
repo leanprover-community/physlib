@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joseph Tooby-Smith
+Authors: Morgan Tang, Joseph Tooby-Smith
 -/
 module
 
@@ -33,6 +33,7 @@ field strength matrix. This is an antisymmetric matrix.
 - A. The magnetic field
   - A.1. Relation between the magnetic field and the field strength matrix
   - A.2. Divergence of the magnetic field
+  - A.3. Smoothness and differentiability of the magnetic field
 - B. The field strength matrix in terms of the electric and magnetic fields
 - C. Magnetic field matrix
   - C.1. Antisymmetry of the magnetic field matrix
@@ -117,6 +118,36 @@ lemma magneticField_div_eq_zero (A : ElectromagneticPotential)
     (hA : ContDiff ℝ 2 A) (t : Time) : Space.div (A.magneticField c t) = 0 := by
   simp only [magneticField_eq]
   rw [Space.div_of_curl_eq_zero]
+  fun_prop
+
+/-!
+
+### A.3. Smoothness and differentiability of the magnetic field
+
+-/
+
+@[fun_prop]
+lemma magneticField_contDiff {n} {c : SpeedOfLight} {A : ElectromagneticPotential}
+    (hA : ContDiff ℝ (n + 1) A) : ContDiff ℝ n ↿(A.magneticField c) := by
+  rw [@contDiff_euclidean]
+  intro i
+  conv =>
+    enter [3, x]
+    change A.magneticField c x.1 x.2 i
+    rw [magneticField_coord_eq_toFieldStrength_eval A x.1 x.2 (hA.differentiable (by simp))]
+  exact ContDiff.neg ((toFieldStrength_eval_contDiff hA).comp
+    (ContinuousLinearEquiv.contDiff (toTimeAndSpace c).symm))
+
+@[fun_prop]
+lemma magneticField_apply_contDiff_space {n} {A : ElectromagneticPotential}
+    {c : SpeedOfLight}
+    (hA : ContDiff ℝ (n + 1) A) (t : Time) :
+    ContDiff ℝ n (fun x => A.magneticField c t x i) := by
+  fun_prop
+
+@[fun_prop]
+lemma magneticField_differentiable_time {A : ElectromagneticPotential} {c : SpeedOfLight}
+    (hA : ContDiff ℝ 2 A) (x : Space) : Differentiable ℝ (A.magneticField c · x) := by
   fun_prop
 
 /-!
