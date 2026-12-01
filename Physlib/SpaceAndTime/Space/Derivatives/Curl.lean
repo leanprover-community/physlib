@@ -12,6 +12,7 @@ public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Physlib.Mathematics.LeviCivita.Basic
 public import Physlib.Mathematics.Calculus.ParametricIntegration
 public import Mathlib.Tactic.Cases
+import Physlib.Mathematics.ForMathlib.Fin
 
 /-!
 
@@ -43,6 +44,8 @@ We also prove some basic vector-identities involving of the curl operator.
   vanishes at the spatial origin at each time.
 - `eq_of_grad_eq_time_dependent` : Spatial gradients and values at the origin determine a
   time-dependent scalar potential that is differentiable on each time slice.
+- `distDeriv_comm_of_distCurl_zero` : The component derivatives of a curl-free tempered field
+  are symmetric.
 - `distCurl_distGrad_eq_zero` : The curl of the gradient of a distribution is zero.
 - `curl_eq_sum_leviCivitaSymbol` : The components of the curl as a contraction with the
   Levi-Civita symbol.
@@ -880,6 +883,16 @@ lemma distCurl_apply_two (f : Space →d[ℝ] (EuclideanSpace ℝ (Fin 3))) (η 
     (∇ᵈ ⨯ f) η 2 = - f (SchwartzMap.evalCLM ℝ Space ℝ (basis 1) (fderivCLM ℝ Space ℝ η)) 0
     + f (SchwartzMap.evalCLM ℝ Space ℝ (basis 0) (fderivCLM ℝ Space ℝ η)) 1 := by
   simpa using distCurl_coord_apply (i := 2) f η
+
+/-- The coordinate derivatives of a curl-free tempered vector field are symmetric. -/
+lemma distDeriv_comm_of_distCurl_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3))
+    (hf : distCurl f = 0) (η : 𝓢(Space, ℝ)) (i j : Fin 3) :
+    distDeriv i f η j = distDeriv j f η i := by
+  apply Physlib.Fin.symmetric_of_cyclic (fun i j => distDeriv i f η j) _ i j
+  intro k
+  have hz : distCurl f η k = 0 := by simp [hf]
+  simpa only [distCurl_coord_apply, neg_add_eq_zero, distDeriv_apply, fderivD_apply,
+    PiLp.neg_apply, neg_inj] using hz
 
 /-!
 
