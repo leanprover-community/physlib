@@ -13,87 +13,89 @@
   - `3161ea3b` — `chore(wip): add temporary riemann-tensor Task-List.md (DO NOT MERGE)`
   - `5a9b0dc9` — `refactor(PhyslibAlpha/Relativity/General): split CoordinateMetric and Riemann, add C² Riemann symmetries and API-map`
   - `fa8e95e7` — `chore(wip): update temporary riemann-tensor Task-List.md (DO NOT MERGE)`
+  - `00edb2c6` — `refactor(PhyslibAlpha/Relativity/General): separate RiemannOfConnection, CovariantRiemann, and ToRiemannTensor; add christoffel_differentiableAt and polish docs/refs`
+  - `6336174a` — `chore(wip): update temporary riemann-tensor Task-List.md for v4 (DO NOT MERGE)`
+  - `4b32d1d2` — `refactor(PhyslibAlpha/Relativity/General): add ginv_differentiableAt, const/minkowski metrics, pair_symm_of_skew, and move ToRiemannTensor`
 - **Handbook reports (scratch):**
   - `v1` (`2026-12-01`): `handbook-riemann-v1/report.md`
   - `v2` (`2026-12-01`, `b164caeb`): `handbook-riemann-v2/report.md`
   - `v3` (`2026-12-01`, `5a9b0dc9`): `handbook-riemann-v3/report.md`
-- **Current files in scope (v4 iteration, uncommitted):**
+  - `v4` (`2026-12-01`, `00edb2c6`): `handbook-riemann-v4/report.md`
+- **Current files in scope (`4b32d1d2`):**
   - `PhyslibAlpha.lean` *(modified — 7 public imports)*
   - `PhyslibAlpha/Relativity/General/RiemannOfConnection.lean`
   - `PhyslibAlpha/Relativity/General/CoordinateMetric/Basic.lean`
   - `PhyslibAlpha/Relativity/General/CoordinateMetric/Christoffel.lean`
   - `PhyslibAlpha/Relativity/General/CoordinateMetric/Riemann.lean`
   - `PhyslibAlpha/Relativity/General/CoordinateMetric/CovariantRiemann.lean`
+  - `PhyslibAlpha/Relativity/General/CoordinateMetric/ToRiemannTensor.lean` *(moved from `Riemann/ToRiemannTensor.lean`)*
   - `PhyslibAlpha/Relativity/General/Riemann/Basic.lean`
-  - `PhyslibAlpha/Relativity/General/Riemann/ToRiemannTensor.lean`
   - `PhyslibAlpha/Relativity/General/Riemann/API-map.md`
 - **Score history:**
   - `v1`: Basic `3/5` *(10)* | CodeSafety `5/5` | CopyrightAndAuthors `5/5` | Documentation `3/5` *(10)* | Organization `2/5` *(4)* | Proofs `4/5` *(3)* | References `4/5` *(3)* | Scope `4/5` *(1)* — **31 suggestions**
   - `v2` (`b164caeb`): Basic `3/5` *(7)* | CodeSafety `5/5` | CopyrightAndAuthors `5/5` | Documentation `4/5` *(7)* | Organization `3/5` *(4)* | Proofs `4/5` *(3)* | References `4/5` *(1)* | Scope `4/5` *(4)* — **25 suggestions**
   - `v3` (`5a9b0dc9`): Basic `4/5` *(6)* | CodeSafety `5/5` | CopyrightAndAuthors `5/5` | Documentation `3/5` *(8)* | Organization `3/5` *(4)* | Proofs `4/5` *(2)* | References `4/5` *(2)* | Scope `4/5` *(3)* — **25 suggestions**
+  - `v4` (`00edb2c6`): Basic `3/5` *(6)* | CodeSafety `5/5` | CopyrightAndAuthors `5/5` | Documentation `3/5` *(9)* | Organization `4/5` *(3)* | Proofs `3/5` *(4)* | References `5/5` *(0)* | Scope `4/5` *(2)* — **24 suggestions**
 
 ---
 
 ## Session status
 
-- **Completed `v3` audit (`2026-12-01`):** `Basic` improved to `4/5` (`Proofs`, `References`, `Scope` at `4/5`; `CodeSafety` and `CopyrightAndAuthors` at `5/5`).
-- **Completed `v4` polish iteration (`2026-12-01`, uncommitted):**
-  - Addressed all 25 `v3` suggestions across `Organization`, `Documentation`, `Basic`, `Proofs`, `References`, and `Scope`.
-  - Checked open [PR #968](https://github.com/leanprover-community/physlib/pull/968) (`feat(Pseudo-Riemannian/Lorentzian): major refactor / add Lorentzian metric`) for Task 2: operates strictly at the coordinate-free bundle/manifold layer (`PseudoInnerProductSpace`, `IsLorentzian`, `LeviCivita`), does not define Christoffel symbols or curvature tensors, and stays out of scope (`[TODO]` in `API-map.md`).
+- **Completed `v5` iteration (`2026-12-01`, committed in `4b32d1d2`):**
+  - Addressed all 24 `v4` suggestions across `Basic` (6), `Documentation` (9), `Organization` (3), `Proofs` (4), and `Scope` (2).
   - **Verified (`2026-12-01`):**
-    - `lake build` on all 7 modules passed (4811 jobs).
-    - `lake exe api_map_lint` passed (`PhyslibAlpha/Relativity/General/Riemann/API-map.md`: `11 done, 2 TODO, 53 names ok, 0 need-Lean`).
-    - `lint-style.py` passed on all 7 `.lean` files (0 issues).
-    - `alphaFileImports.py` passed (all 863 `.lean` files imported in `PhyslibAlpha.lean`).
+    - `lake build` on all 7 modules passed (5477 jobs).
+    - `lake exe api_map_lint` passed (`PhyslibAlpha/Relativity/General/Riemann/API-map.md`: `18 done, 2 TODO, 61 names ok, 0 need-Lean`).
+    - `lint-style.py` passed on all 7 `.lean` files (`STYLE:0`).
+    - `alphaFileImports.py` passed (`All 863 .lean files ... imported`).
     - `noAlphaImports.py` passed.
-    - `module_doc_lint` and `check_references.py`: 0 issues in `CoordinateMetric` / `Riemann`.
+    - `module_doc_lint` and `scripts/lint/optional/check_references.py`: 0 issues in `CoordinateMetric` / `Riemann`.
     - `git diff --check`: clean.
+- **Note on PR #968:** Checked open [PR #968](https://github.com/leanprover-community/physlib/pull/968) (`feat(Pseudo-Riemannian/Lorentzian): major refactor / add Lorentzian metric`); operates strictly at the coordinate-free bundle/manifold layer (`PseudoInnerProductSpace`, `IsLorentzian`, `LeviCivita`) and stays out of scope (`[TODO]` in `API-map.md`).
 
 ---
 
-## 1. v4 Organization (`Organization: 1., 3., 4.`)
+## 1. v5 Organization (`Organization: 1., 3.`)
 
-- [x] **1.1 Move `RiemannOfConnection.lean` out of `CoordinateMetric/`**
-  Moved to `PhyslibAlpha/Relativity/General/RiemannOfConnection.lean`, since it never imports or depends on `CoordinateMetric`.
-- [x] **1.2 Split `CovariantRiemann` and the `RiemannTensor` bridge by dependency hierarchy**
-  - Moved `CoordinateMetric.covariantRiemann` and its component lemmas into `PhyslibAlpha/Relativity/General/CoordinateMetric/CovariantRiemann.lean`.
-  - Created dedicated `PhyslibAlpha/Relativity/General/Riemann/ToRiemannTensor.lean` for `toRiemannTensorOfC2`, `toRiemannTensor`, and `toRiemannTensorOfLocallyConst`.
-
----
-
-## 2. v4 Reusable Foundations, Scope Names & Proofs (`Basic`, `Proofs`, `Scope`)
-
-- [x] **2.1 Add `CoordinateMetric.christoffel_differentiableAt` (`Basic: 2.`)**
-  Derived `DifferentiableAt ℝ (fun y => C.christoffel y k i j) x` in `Christoffel.lean` from `hgC2` and differentiability of `C.ginv`.
-- [x] **2.2 Use standard physics declaration names (`Scope: 2.`)**
-  - Renamed `bianchi` → `first_bianchi` (and `riemann_bianchi` → `riemann_first_bianchi`, `covariantRiemann_bianchi` → `covariantRiemann_first_bianchi`).
-  - Renamed `coordDeriv_g_eq` → `metric_compatibility` and `coordDeriv_g_eq_nhds` → `metric_compatibility_nhds`.
-  - Renamed `toRiemannTensorOfContDiff` → `toRiemannTensorOfC2` and explained why `toRiemannTensor` exists separately.
-- [x] **2.3 Refactor `CovariantRiemann.lean` proofs (`Basic: 7.`, `Proofs: 4.`)**
-  - Inlined `sum_swap` and `sum_cross` locally inside `covariantRiemann_add_swap_eq_comm` (removing stray private math lemmas).
-  - Factored the repeated `hm1`/`hm2` expansion inside `coordDeriv_coordDeriv_g` into one shared `have hm` helper.
-  - Extracted `covariantRiemann_add_swap_eq_comm` so `covariantRiemann_skew_first` reduces to 4 lines applying `coordDeriv_comm`.
+- [x] **1.1 Move `ToRiemannTensor.lean` under `CoordinateMetric/`**
+  Moved `PhyslibAlpha/Relativity/General/Riemann/ToRiemannTensor.lean` to `PhyslibAlpha/Relativity/General/CoordinateMetric/ToRiemannTensor.lean`, updated sorted imports in `PhyslibAlpha.lean`, and updated `PhyslibAlpha/Relativity/General/Riemann/API-map.md`.
+- [x] **1.2 Reorder definitions cleanly**
+  - `CoordinateMetric/ToRiemannTensor.lean`: placed `toRiemannTensor` and `toRiemannTensor_comp` first, then `toRiemannTensorOfC2` (built via `toRiemannTensor`), then `toRiemannTensorOfLocallyConst` and concrete flat-metric examples.
+  - `Riemann/Basic.lean`: placed `RiemannTensor.flat` and `flat_comp` right after `ofSkew` before the symmetry lemmas.
 
 ---
 
-## 3. v4 Documentation & References (`Documentation`, `Basic`, `References`)
+## 2. v5 Reusable Foundations, Proofs & Scope (`Basic`, `Proofs`, `Scope`)
 
-- [x] **3.1 Remove Lean-implementation phrasing and unexplained variables (`Documentation: 1., 2., 3., 4.`, `Basic: 3., 9., 10.`)**
-  - `CoordinateMetric/Basic.lean`: moved Lean-engineering details (subtypes, `Matrix.inv`, `minkowskiMatrix`) from `CoordinateMetric`'s docstring into a `--` comment; removed dangling `x` in field docstrings.
-  - `RiemannOfConnection.lean`: rewrote docstring purely in physics terms without duplicating Section A prose.
-  - `Christoffel.lean` & `Riemann.lean`: noted totality/regular-domain interpretation on `christoffel` and `riemann`; fixed declarative `riemann_eq_riemannOfConnection` and tightened `riemann_of_connection_eventuallyEq` docstrings.
-  - `Riemann/Basic.lean`: rewrote Section A prose around physical interdependence of Riemann symmetries, trimmed redundant `bianchi` explanation on `RiemannTensor`, clarified `swap_mixed` (`R_{ijkl} = R_{jilk}`), and removed unexplained variables from `flat_comp`.
-  - `CovariantRiemann.lean` & `ToRiemannTensor.lean`: replaced `"on an open neighborhood of the regular domain"` with `"in the interior of the regular domain"`, dropped `"unconditional"`, and wrote a clear physics progression story across `toRiemannTensor*`.
-  - `API-map.md`: replaced `"locally flat backgrounds"` with `"locally constant metrics"` and clarified `"vanishing identically around points where the metric is locally constant"`.
-- [x] **3.2 Fix Carroll (1997) page links (`References: 5.`)**
-  - `CoordinateMetric/Basic.lean`: updated Carroll (1997) citation to `Ch. 2, The Metric Again (https://arxiv.org/pdf/gr-qc/9712019#page=48)`.
-  - `Riemann/API-map.md`: linked Carroll (1997) directly to the arXiv PDF anchors for Ch. 2 and Ch. 3 (`#page=48`, `#page=63`, `#page=72`).
+- [x] **2.1 Prove `CoordinateMetric.ginv_differentiableAt` and remove extra `hΓD` parameters (`Basic: 2.`)**
+  Proved `ginv_differentiableAt` on `C.domain ∈ nhds x` from metric differentiability in `Christoffel.lean`, dropped `hginvD` from `christoffel_differentiableAt`, and derived `hΓD` internally in `CovariantRiemann.lean` and `CoordinateMetric/ToRiemannTensor.lean`.
+- [x] **2.2 Extract `RiemannTensor.pair_symm_of_skew` and replace 12-fact `linarith` (`Basic: 2.`, `Proofs: 4., 5.`)**
+  Extracted `pair_symm_of_skew` in `Riemann/Basic.lean` with the explicit 4-equation cyclic combination, used it in `ofSkew`, and called it in `covariantRiemann_pair_symm`.
+- [x] **2.3 Extract `riemannOfConnection_first_bianchi` (`Basic: 6.`, `Proofs: 4.`)**
+  Proved `riemannOfConnection_first_bianchi` under torsion-free symmetry of `G` and `dG` in `RiemannOfConnection.lean` and delegated `CoordinateMetric.riemann_first_bianchi` to it.
+- [x] **2.4 Refactor `CovariantRiemann.lean` helpers (`Proofs: 4.`)**
+  Moved `sum_weighted_swap` and `sum_metric_cross_swap` into private helpers in `CovariantRiemann.lean`, replaced `hr` with `mul_comm (C.g x _ _)`, and made `coordDeriv_coordDeriv_g` public with a docstring.
+- [x] **2.5 Add concrete `CoordinateMetric.const` & `CoordinateMetric.minkowski` + worked examples (`Basic: 3.`)**
+  Added `CoordinateMetric.const` and `CoordinateMetric.minkowski` in `CoordinateMetric/Basic.lean` (via `Physlib.Relativity.MinkowskiMatrix`) and proved `const_toRiemannTensorOfLocallyConst_eq_flat` and `minkowski_toRiemannTensorOfC2_eq_flat` in `CoordinateMetric/ToRiemannTensor.lean`.
+- [x] **2.6 Rename congruence lemmas & clarify `riemannOfConnection` scope (`Scope: 2.`)**
+  Renamed `riemann_of_connection` → `riemann_eq_riemannOfConnection_of_eq` and `riemann_of_connection_eventuallyEq` → `riemann_eq_riemannOfConnection_of_eventuallyEq`, and explained the unbundled role of `riemannOfConnection` in its docstring.
+
+---
+
+## 3. v5 Documentation & API-map Polish (`Documentation`, `Basic: 9., 10.`)
+
+- [x] **3.1 Clean up `CoordinateMetric/Basic.lean` rationale & docstrings (`Basic: 9., 10.`, `Documentation: 1., 3.`)**
+  Moved the design note into module documentation, fixed `"on its regular coordinate \`domain\`"`, replaced `` `ginv * g = I` `` with `g^{-1}(x) g(x) = I`, and removed `"follows by matrix commutation of one-sided inverses"`.
+- [x] **3.2 Polish docstrings across `Riemann/Basic.lean`, `Christoffel.lean`, `Riemann.lean`, `ToRiemannTensor.lean` (`Documentation: 1., 2., 3., 4.`, `Basic: 10.`)**
+  Replaced `"algebraic Riemann tensor"` with `"covariant Riemann tensor"`, replaced `"collapse the contraction"`, removed `"This is a total coordinate function using \`coordDeriv\`"`, eliminated dangling `"that point"` / `"the point"` antecedents, fixed `swap_mixed` / `zero_of_repeated_*`, rewrote `metric_compatibility_nhds` and `riemann_eq_riemannOfConnection_of_eventuallyEq` cleanly, and replaced `"Component projection of ..."` + `"via \`RiemannTensor.ofSkew\`"`.
+- [x] **3.3 Update and tighten `PhyslibAlpha/Relativity/General/Riemann/API-map.md` (`Documentation: 3.`)**
+  Synced paths and declaration names, replaced non-standard terminology, and broke up long run-on sentences in `## Content (Alpha)`.
 
 ---
 
 ## 4. Build, Linters & Pre-Merge Verification
 
-- [x] **4.1 Build all 7 modules with `lake build` (4811 jobs)**
+- [x] **4.1 Build all 7 modules with `lake build` (5477 jobs)**
 - [x] **4.2 Verify linters (`api_map_lint`, `lint-style.py`, `alphaFileImports.py`, `noAlphaImports.py`, `module_doc_lint`, `check_references.py`, `git diff --check`)**
-- [ ] **4.3 Commit v4 changes, verify commit-based linters, and re-run `handbook-alignment` (`v4`)**
+- [ ] **4.3 Re-run `handbook-alignment` (`v5`) and final full-repo checks (`lake build`, `theorem_lint`, `lint-style.sh`, `alphaPythonLinters.sh`)**
 - [ ] **4.4 Delete `Task-List.md` (`git rm Task-List.md`) before merging PR — NEVER merge this file into `master`**
