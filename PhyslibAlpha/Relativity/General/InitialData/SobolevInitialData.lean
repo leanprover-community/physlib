@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 
 module
 
-public import PhyslibAlpha.Relativity.General.Bianchi
+public import PhyslibAlpha.Relativity.General.Bianchi.Basic
 public import PhyslibAlpha.Relativity.General.InitialData.ChartInitialData
 public import PhyslibAlpha.Relativity.General.InitialData.ReducedWave3D
 public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy
@@ -88,7 +88,12 @@ bounded box.  This module supplies the parts of that picture formalised here:
 -/
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors
+    GeneralRelativity.Metrics
+
+open GeneralRelativity
+
+namespace GeneralRelativity.InitialData
 
 open MeasureTheory Filter Topology
 open scoped Interval
@@ -327,17 +332,17 @@ lemma grad_le_sobolevH1_3D
 /-- Spatial Riemann curvature tensor `³R^a_{bcd}` computed from a 3-metric field. -/
 noncomputable def spatialRiemannOf (h hinv : SpaceChart → Tensor2 3)
     (x : SpaceChart) (a b c d : Fin 3) : ℝ :=
-  CoordinateCurvature.riemann h hinv x a b c d
+  riemann h hinv x a b c d
 
 /-- Spatial Ricci tensor `³Ric_{ab}` computed from a 3-metric field. -/
 noncomputable def spatialRicciOf (h hinv : SpaceChart → Tensor2 3)
     (x : SpaceChart) (a b : Fin 3) : ℝ :=
-  CoordinateCurvature.ricciTensor h hinv x a b
+  ricciTensor h hinv x a b
 
 /-- Spatial scalar curvature `³R` computed from a 3-metric field. -/
 noncomputable def spatialScalarCurvOf (h hinv : SpaceChart → Tensor2 3)
     (x : SpaceChart) : ℝ :=
-  CoordinateCurvature.ricciScalar h hinv x
+  ricciScalar h hinv x
 
 /-- ADM Hamiltonian constraint functional
 `H(h, K) = ³R(h) + (tr K)² - K_{ij} K^{ij}`, with `³R(h)` derived from the
@@ -374,7 +379,7 @@ lemma minkowskiChart_spatial_constraints_zero (x : SpaceChart) :
           minkowskiChart, minkowski, euclideanMetric3, minkowskiMetric4_apply]
     have hS : spatialScalarCurvOf minkowskiChart.spatialMetricField
         (fun _ => euclideanMetric3.ginv) x = 0 :=
-      CoordinateCurvature.ricciScalar_const minkowskiChart.spatialMetricField
+      ricciScalar_const minkowskiChart.spatialMetricField
         (fun _ => euclideanMetric3.ginv) euclideanMetric3.g hconst x
     simp [hamiltonianConstraintOf, hS]
   · intro i
@@ -570,7 +575,7 @@ lemma pd_sdsSpatial_00 (M Λ : ℝ) (x : SpaceChart) (hr : x 0 ≠ 0)
 lemma christoffel_eq_sdsSpatialG (M Λ : ℝ) (x : SpaceChart) (hr : x 0 ≠ 0)
     (hf : (sdsSpacetime M Λ).metricFn (x 0) ≠ 0) (hsin : Real.sin (x 1) ≠ 0)
     (k i j : Fin 3) :
-    CoordinateCurvature.christoffel (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x k i j =
+    GeneralRelativity.Metrics.christoffel (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x k i j =
       sdsSpatialG M Λ x k i j := by
   have h0_00 := pd_sdsSpatial_00 M Λ x hr hf
   have h0_11 : CoordinateCurvature.coordDeriv 0 (fun y : SpaceChart => y 0 ^ 2) x = 2 * x 0 := by
@@ -608,7 +613,7 @@ lemma christoffel_eq_sdsSpatialG (M Λ : ℝ) (x : SpaceChart) (hr : x 0 ≠ 0)
       funext s; simp
     rw [CoordinateCurvature.coordDeriv_eq_of_slice_eq hfun, deriv_const']
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [CoordinateCurvature.christoffel, sdsSpatialMetric, sdsSpatialMetricInv,
+    simp [christoffel, sdsSpatialMetric, sdsSpatialMetricInv,
       sdsSpatialG, h0_00, h0_11, h0_22, h1_22, h2_22] <;>
     (try simp [CoordinateCurvature.coordDeriv_eq_deriv_update]) <;>
     field_simp [hr, hf, hsin]
@@ -617,7 +622,7 @@ lemma pd_christoffel_eq_pd_sdsSpatialG (M Λ : ℝ) (x : SpaceChart) (hr : x 0 �
     (hf : (sdsSpacetime M Λ).metricFn (x 0) ≠ 0) (hsin : Real.sin (x 1) ≠ 0)
     (μ k i j : Fin 3) :
     CoordinateCurvature.coordDeriv μ
-        (fun y => CoordinateCurvature.christoffel (sdsSpatialMetric M Λ)
+        (fun y => GeneralRelativity.Metrics.christoffel (sdsSpatialMetric M Λ)
           (sdsSpatialMetricInv M Λ) y k i j) x =
       CoordinateCurvature.coordDeriv μ (fun y => sdsSpatialG M Λ y k i j) x := by
   have hev_r : ∀ᶠ r in 𝓝 (x 0), r ≠ 0 ∧ (sdsSpacetime M Λ).metricFn r ≠ 0 := by
@@ -788,11 +793,13 @@ lemma spatialScalarCurvOf_sdsSpatial (M Λ : ℝ) (x : SpaceChart) (hr : x 0 ≠
     (hf : (sdsSpacetime M Λ).metricFn (x 0) ≠ 0) (hsin : Real.sin (x 1) ≠ 0) :
     spatialScalarCurvOf (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x = 2 * Λ := by
   have hG : ∀ k i j,
-      CoordinateCurvature.christoffel (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x k i j =
+      GeneralRelativity.Metrics.christoffel (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x k i
+          j =
         sdsSpatialG M Λ x k i j :=
     christoffel_eq_sdsSpatialG M Λ x hr hf hsin
   have hpd : ∀ μ k i j,
-      CoordinateCurvature.coordDeriv μ (fun y => CoordinateCurvature.christoffel (sdsSpatialMetric M
+      CoordinateCurvature.coordDeriv μ (fun y => GeneralRelativity.Metrics.christoffel
+          (sdsSpatialMetric M
         Λ)
           (sdsSpatialMetricInv M Λ) y k i j) x =
         sdsSpatialDG M Λ μ x k i j := by
@@ -801,54 +808,54 @@ lemma spatialScalarCurvOf_sdsSpatial (M Λ : ℝ) (x : SpaceChart) (hr : x 0 ≠
       pd_sdsSpatialG_eq_sdsSpatialDG M Λ x hr hf hsin μ k i j]
   have hcos_sq : Real.cos (x 1) ^ 2 = 1 - Real.sin (x 1) ^ 2 := by
     linear_combination Real.sin_sq_add_cos_sq (x 1)
-  have hric00 : CoordinateCurvature.ricciTensor (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x 0
+  have hric00 : ricciTensor (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x 0
     0 =
       -(2 * (sdsSpacetime M Λ).metricFnHalfDeriv (x 0) /
         (x 0 * (sdsSpacetime M Λ).metricFn (x 0))) := by
-    simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    simp [ricciTensor, riemann, Fin.sum_univ_three,
       hpd, hG, sdsSpatialG, sdsSpatialDG]
     field_simp [hr, hf]
     ring
-  have hric11 : CoordinateCurvature.ricciTensor (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x 1
+  have hric11 : ricciTensor (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x 1
     1 =
       1 - (sdsSpacetime M Λ).metricFn (x 0) -
         x 0 * (sdsSpacetime M Λ).metricFnHalfDeriv (x 0) := by
-    simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    simp [ricciTensor, riemann, Fin.sum_univ_three,
       hpd, hG, sdsSpatialG, sdsSpatialDG]
     field_simp [hr, hsin]
     rw [hcos_sq]
     ring
-  have hric22 : CoordinateCurvature.ricciTensor (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x 2
+  have hric22 : ricciTensor (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x 2
     2 =
       Real.sin (x 1) ^ 2 * (1 - (sdsSpacetime M Λ).metricFn (x 0) -
         x 0 * (sdsSpacetime M Λ).metricFnHalfDeriv (x 0)) := by
-    simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    simp [ricciTensor, riemann, Fin.sum_univ_three,
       hpd, hG, sdsSpatialG, sdsSpatialDG]
     field_simp [hr, hsin]
     rw [hcos_sq]
     ring
   have hoff : ∀ σ ν : Fin 3, σ ≠ ν →
-      CoordinateCurvature.ricciTensor (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x σ ν
+      ricciTensor (sdsSpatialMetric M Λ) (sdsSpatialMetricInv M Λ) x σ ν
         = 0 := by
     intro σ ν hne
     fin_cases σ <;> fin_cases ν
     · exact absurd rfl hne
-    · simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    · simp [ricciTensor, riemann, Fin.sum_univ_three,
         hpd, hG, sdsSpatialG, sdsSpatialDG]
-    · simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    · simp [ricciTensor, riemann, Fin.sum_univ_three,
         hpd, hG, sdsSpatialG, sdsSpatialDG]
-    · simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    · simp [ricciTensor, riemann, Fin.sum_univ_three,
         hpd, hG, sdsSpatialG, sdsSpatialDG]
       ring
     · exact absurd rfl hne
-    · simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    · simp [ricciTensor, riemann, Fin.sum_univ_three,
         hpd, hG, sdsSpatialG, sdsSpatialDG]
-    · simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    · simp [ricciTensor, riemann, Fin.sum_univ_three,
         hpd, hG, sdsSpatialG, sdsSpatialDG]
-    · simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, Fin.sum_univ_three,
+    · simp [ricciTensor, riemann, Fin.sum_univ_three,
         hpd, hG, sdsSpatialG, sdsSpatialDG]
     · exact absurd rfl hne
-  simp [spatialScalarCurvOf, CoordinateCurvature.ricciScalar, Fin.sum_univ_three,
+  simp [spatialScalarCurvOf, ricciScalar, Fin.sum_univ_three,
     sdsSpatialMetricInv,
     hric00, hric11, hric22]
   field_simp [hr, hf, hsin]
@@ -880,7 +887,7 @@ lemma flrw_initial_constraints (a₀ H : ℝ) (ha : a₀ ≠ 0) (x : SpaceChart)
         (fun _ => (H * a₀ ^ 2) • (1 : Tensor2 3)) x i = 0 := by
   have hS : spatialScalarCurvOf (fun _ => a₀ ^ 2 • (1 : Tensor2 3))
       (fun _ => (a₀ ^ 2)⁻¹ • (1 : Tensor2 3)) x = 0 :=
-    CoordinateCurvature.ricciScalar_const _ _ (a₀ ^ 2 • (1 : Tensor2 3)) (fun _ => rfl) x
+    ricciScalar_const _ _ (a₀ ^ 2 • (1 : Tensor2 3)) (fun _ => rfl) x
   constructor
   · simp [hamiltonianConstraintOf, hS, Fin.sum_univ_three]
     field_simp [ha]
@@ -888,4 +895,4 @@ lemma flrw_initial_constraints (a₀ H : ℝ) (ha : a₀ ≠ 0) (x : SpaceChart)
   · intro i
     simp [momentumConstraintOf, CoordinateCurvature.coordDeriv_const]
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

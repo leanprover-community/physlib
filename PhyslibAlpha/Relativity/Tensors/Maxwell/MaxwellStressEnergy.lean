@@ -52,7 +52,9 @@ Kaluza–Klein reduction.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+namespace GeneralRelativity.Tensors.Maxwell
 
 /-!
 
@@ -127,4 +129,4 @@ lemma maxwellStressEnergyGaussian_eq_smul (M : MetricTensor 4) (F : Tensor2 4) :
     maxwellStressEnergyGaussian M F =
       (1 / (4 * Real.pi)) • maxwellStressEnergy M F := rfl
 
-end GeneralRelativity
+end GeneralRelativity.Tensors.Maxwell

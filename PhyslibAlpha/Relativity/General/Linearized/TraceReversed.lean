@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Linearized.Basic
+public import PhyslibAlpha.Relativity.Metrics.Minkowski
 import Mathlib.Tactic.Ring
 
 /-!
@@ -47,9 +48,9 @@ preserves `C²` regularity.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 /-!
 
@@ -121,6 +122,4 @@ lemma MetricPerturbation.IsC2At.traceReversed {P : MetricPerturbation} {x : Fin 
     (hP : P.IsC2At x) : P.traceReversed.IsC2At x :=
   fun i j => contDiffAt_traceReversed hP i j
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

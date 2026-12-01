@@ -65,9 +65,9 @@ kinetic term.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace Ostrogradsky
 
@@ -124,6 +124,4 @@ lemma HigherDerivativeOscillator.ostrogradsky_unbounded_below (H : HigherDerivat
 
 end Ostrogradsky
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

@@ -55,7 +55,7 @@ regular chart domain, and constructs the resulting `MetricTensor 4` and `Coordin
 
 @[expose] public section
 
-open GeneralRelativity
+open GeneralRelativity GeneralRelativity.Tensors GeneralRelativity.Metrics
 
 namespace Cosmology
 

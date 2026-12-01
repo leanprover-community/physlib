@@ -57,11 +57,9 @@ tracelessness constraint `h = 0` for `m ≠ 0`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
-
-namespace MassiveGravity
+namespace GeneralRelativity.Modified.MassiveGravity
 
 /-!
 
@@ -158,8 +156,4 @@ lemma FierzPauliTheory.traceless_of_zero_trace_source (T : FierzPauliTheory) (hm
   · exfalso; apply hm2; linarith
   · exact h2
 
-end MassiveGravity
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.MassiveGravity

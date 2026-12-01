@@ -5,18 +5,18 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.BianchiContracted
+public import PhyslibAlpha.Relativity.General.Bianchi.Contracted
 public import PhyslibAlpha.Relativity.General.ManifoldInterface
 
 /-!
 # The Bianchi identities on a chart spacetime
 
-The general second and contracted Bianchi identities of `General/Bianchi.lean`,
+The general second and contracted Bianchi identities of `General/Bianchi/Basic.lean`,
 instantiated on any `ChartSpacetime`.
 
 ## i. Overview
 
-`General/Bianchi.lean` proves the second Bianchi identity and the contracted
+`General/Bianchi/Basic.lean` proves the second Bianchi identity and the contracted
 Bianchi identity for any smooth coordinate metric `(g, ginv)` in arbitrary
 dimension.  A `ChartSpacetime` carries exactly such a coordinate metric and its
 inverse, so the two identities hold there as soon as the metric and its
@@ -44,9 +44,9 @@ of the general statements are read off the `MetricTensor` fields of the chart.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Einstein GeneralRelativity.Metrics
 
-namespace Bianchi
+namespace GeneralRelativity.Bianchi
 
 open CoordinateCurvature Topology Filter
 
@@ -94,5 +94,4 @@ lemma chartSpacetime_covDiv_einstein_eq_zero (X : ChartSpacetime) {x : Spacetime
     (Filter.Eventually.of_forall hInvR)
     hgC2 hginvD hΓC2 l
 
-end Bianchi
-end GeneralRelativity
+end GeneralRelativity.Bianchi

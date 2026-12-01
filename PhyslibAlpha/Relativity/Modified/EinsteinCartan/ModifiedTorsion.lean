@@ -45,11 +45,7 @@ invertible, and vanishing spin implies vanishing torsion.
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Modified
-
-namespace EinsteinCartan
+namespace GeneralRelativity.Modified.EinsteinCartan
 
 /-!
 
@@ -134,8 +130,4 @@ lemma cartan_vacuum_torsion_zero (κ : ℝ) (T spin : AffineConnection 4)
   rw [cartan_algebraic_inversion κ T spin hcartan k i j]
   simp [invertModifiedTorsion, torsionTrace, hvac]
 
-end EinsteinCartan
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.EinsteinCartan

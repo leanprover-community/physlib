@@ -60,9 +60,7 @@ This module packages `CubicGalileon` and formalises the one-dimensional core of 
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace Galileon
 
@@ -107,6 +105,4 @@ lemma shift_total_derivative (v a : ℝ → ℝ) (t c : ℝ) (hv : HasDerivAt v 
 
 end Galileon
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

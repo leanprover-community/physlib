@@ -74,7 +74,7 @@ bracket is not formalised.
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Modified
 
 /-! ## A. The counting formula -/
 
@@ -419,4 +419,4 @@ lemma smearedUnitVectorPrimary_first_class {ι : Type*} [Fintype ι]
       (smearedUnitVectorPrimary η) = 0 := by
   simp [smearedUnitVectorBracket, smearedUnitVectorPrimary]
 
-end GeneralRelativity
+end GeneralRelativity.Modified

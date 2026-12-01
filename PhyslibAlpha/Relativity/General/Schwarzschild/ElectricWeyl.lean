@@ -5,10 +5,10 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.FrameSumOfSquares
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannTensor
 public import PhyslibAlpha.Relativity.General.Schwarzschild.Basic
 public import PhyslibAlpha.Relativity.Metrics.Minkowski
-public import PhyslibAlpha.Relativity.Tensors.RicciTensor
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciTensor
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -66,10 +66,13 @@ Hessian of `Φ`, not the frame Riemann tensor.)
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci GeneralRelativity.Metrics
 
-namespace Schwarzschild
+open GeneralRelativity
 
+open GeneralRelativity.Schwarzschild
+
+namespace GeneralRelativity.Schwarzschild
 /-!
 
 ## A. The electric Weyl tensor and frame curvature
@@ -284,6 +287,4 @@ lemma electricPart_from_metric (S : SchwarzschildSpacetime) (r th : ℝ) (hr : r
 
 end SchwarzschildSpacetime
 
-end Schwarzschild
-
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

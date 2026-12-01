@@ -5,10 +5,14 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Cosmology.FLRW.Christoffel
-public import PhyslibAlpha.Relativity.Metrics.RiemannFromData
+public import PhyslibAlpha.Cosmology.FLRW.ChristoffelForFriedmann
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannCurvature
 public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
-public import PhyslibAlpha.Relativity.Tensors.EinsteinTensor
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinTensor
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciScalar
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannMetric
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -46,7 +50,8 @@ curvature `R = 6 (a''/a + (a'/a)² + k/a²)`, and the Einstein tensor directly f
 
 @[expose] public section
 
-open GeneralRelativity
+open GeneralRelativity GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann
+    GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors.Einstein GeneralRelativity.Metrics
 
 namespace Cosmology
 
@@ -54,7 +59,7 @@ namespace FLRW
 
 namespace FLRWSpacetime
 
-open CoordinateCurvature
+
 
 /-!
 
@@ -69,9 +74,9 @@ private lemma ricci_00 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) �
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x 0 0
+    ricciTensor S.metric S.metricInv x 0 0
       = -3 * deriv (deriv S.a) (x 0) / S.a (x 0) := by
-  simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+  simp [ricciTensor, Fin.sum_univ_four,
     S.riemann_eq_data_raw x ha hr hkr hsin ha_diff ha2,
     riemannFromData, christoffel, christoffelDeriv]
   field_simp [ha]
@@ -81,10 +86,10 @@ private lemma ricci_11 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) �
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x 1 1
+    ricciTensor S.metric S.metricInv x 1 1
       = (S.a (x 0) * deriv (deriv S.a) (x 0) + 2 * (deriv S.a (x 0)) ^ 2 + 2 * S.k)
           / (1 - S.k * (x 1) ^ 2) := by
-  simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+  simp [ricciTensor, Fin.sum_univ_four,
     S.riemann_eq_data_raw x ha hr hkr hsin ha_diff ha2,
     riemannFromData, christoffel, christoffelDeriv]
   field_simp [ha, hr, hkr]
@@ -94,11 +99,11 @@ private lemma ricci_22 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) �
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x 2 2
+    ricciTensor S.metric S.metricInv x 2 2
       = (S.a (x 0) * deriv (deriv S.a) (x 0) + 2 * (deriv S.a (x 0)) ^ 2 + 2 * S.k)
           * (x 1) ^ 2 := by
   have hkr' : 1 - (x 1) ^ 2 * S.k ≠ 0 := by rwa [mul_comm]
-  simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+  simp [ricciTensor, Fin.sum_univ_four,
     S.riemann_eq_data_raw x ha hr hkr hsin ha_diff ha2,
     riemannFromData, christoffel, christoffelDeriv]
   field_simp [ha, hr, hkr, hkr', hsin]
@@ -109,11 +114,11 @@ private lemma ricci_33 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) �
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x 3 3
+    ricciTensor S.metric S.metricInv x 3 3
       = (S.a (x 0) * deriv (deriv S.a) (x 0) + 2 * (deriv S.a (x 0)) ^ 2 + 2 * S.k) * (x 1) ^ 2
           * Real.sin (x 2) ^ 2 := by
   have hkr' : 1 - (x 1) ^ 2 * S.k ≠ 0 := by rwa [mul_comm]
-  simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+  simp [ricciTensor, Fin.sum_univ_four,
     S.riemann_eq_data_raw x ha hr hkr hsin ha_diff ha2,
     riemannFromData, christoffel, christoffelDeriv]
   field_simp [ha, hr, hkr, hkr', hsin]
@@ -123,10 +128,10 @@ private lemma ricci_offdiag (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) {σ ν : Fin 4} (h : σ ≠ ν) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x σ ν = 0 := by
+    ricciTensor S.metric S.metricInv x σ ν = 0 := by
   fin_cases σ <;> fin_cases ν <;> try exact absurd rfl h
   all_goals
-    simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+    simp [ricciTensor, Fin.sum_univ_four,
       S.riemann_eq_data_raw x ha hr hkr hsin ha_diff ha2,
       riemannFromData, christoffel, christoffelDeriv]
   all_goals ring
@@ -136,7 +141,7 @@ private lemma ricciTensor_raw (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a 
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x σ ν
+    ricciTensor S.metric S.metricInv x σ ν
       = if σ = ν then
           if σ = 0 then -3 * deriv (deriv S.a) (x 0) / S.a (x 0)
           else if σ = 1 then
@@ -163,10 +168,10 @@ private lemma ricciScalar_raw (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a 
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) :
-    CoordinateCurvature.ricciScalar S.metric S.metricInv x
+    ricciScalar S.metric S.metricInv x
       = 6 * (deriv (deriv S.a) (x 0) / S.a (x 0) + (deriv S.a (x 0) / S.a (x 0)) ^ 2
           + S.k / (S.a (x 0)) ^ 2) := by
-  simp only [CoordinateCurvature.ricciScalar, S.ricciTensor_raw x ha hr hkr hsin ha_diff ha2]
+  simp only [ricciScalar, S.ricciTensor_raw x ha hr hkr hsin ha_diff ha2]
   simp only [Fin.sum_univ_four, metricInv, Matrix.of_apply, Fin.reduceEq, ↓reduceIte,
     Fin.isValue, mul_zero, add_zero, zero_add]
   field_simp [ha, hr, hkr, hsin]
@@ -178,13 +183,13 @@ private lemma einsteinTensor_raw (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) (i j : Fin 4) :
-    CoordinateCurvature.einsteinTensor S.metric S.metricInv x i j
+    einsteinTensor S.metric S.metricInv x i j
       = if i = j then
           if i = 0 then 3 * ((deriv S.a (x 0) / S.a (x 0)) ^ 2 + S.k / (S.a (x 0)) ^ 2)
           else -(2 * (deriv (deriv S.a) (x 0) / S.a (x 0))
             + (deriv S.a (x 0) / S.a (x 0)) ^ 2 + S.k / (S.a (x 0)) ^ 2) * S.metric x i j
         else 0 := by
-  simp only [CoordinateCurvature.einsteinTensor, S.ricciTensor_raw x ha hr hkr hsin ha_diff ha2,
+  simp only [einsteinTensor, S.ricciTensor_raw x ha hr hkr hsin ha_diff ha2,
     S.ricciScalar_raw x ha hr hkr hsin ha_diff ha2, metric]
   fin_cases i <;> fin_cases j <;> simp
   · field_simp [ha]; ring
@@ -197,9 +202,9 @@ private lemma einsteinTensor_raw (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S
 lemma riemann_eq_data (S : FLRWSpacetime) (p : S.RegularPoint)
     (ha_diff : ∀ᶠ t in nhds (p.x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (p.x 0)) (ρ σ μ ν : Fin 4) :
-    S.toCoordinateMetric.riemann p.x ρ σ μ ν
+    riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x ρ σ μ ν
       = riemannFromData S.christoffel S.christoffelDeriv p.x ρ σ μ ν := by
-  simp only [CoordinateMetric.riemann_apply, S.toCoordinateMetric_g,
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.riemann_eq_data_raw p.x p.ha p.hr p.hkr p.hsin ha_diff ha2 ρ σ μ ν
 
@@ -207,7 +212,7 @@ lemma riemann_eq_data (S : FLRWSpacetime) (p : S.RegularPoint)
 lemma ricciTensor (S : FLRWSpacetime) (p : S.RegularPoint)
     (ha_diff : ∀ᶠ t in nhds (p.x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (p.x 0)) (σ ν : Fin 4) :
-    S.toCoordinateMetric.ricciTensor p.x σ ν
+    ricciTensor S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x σ ν
       = if σ = ν then
           if σ = 0 then -3 * deriv (deriv S.a) (p.x 0) / S.a (p.x 0)
           else if σ = 1 then
@@ -220,7 +225,7 @@ lemma ricciTensor (S : FLRWSpacetime) (p : S.RegularPoint)
             (S.a (p.x 0) * deriv (deriv S.a) (p.x 0) + 2 * (deriv S.a (p.x 0)) ^ 2 + 2 * S.k)
               * (p.x 1) ^ 2 * Real.sin (p.x 2) ^ 2
         else 0 := by
-  simp only [CoordinateMetric.ricciTensor_apply, S.toCoordinateMetric_g,
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.ricciTensor_raw p.x p.ha p.hr p.hkr p.hsin ha_diff ha2 σ ν
 
@@ -228,10 +233,10 @@ lemma ricciTensor (S : FLRWSpacetime) (p : S.RegularPoint)
 lemma ricciScalar (S : FLRWSpacetime) (p : S.RegularPoint)
     (ha_diff : ∀ᶠ t in nhds (p.x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (p.x 0)) :
-    S.toCoordinateMetric.ricciScalar p.x
+    ricciScalar S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x
       = 6 * (deriv (deriv S.a) (p.x 0) / S.a (p.x 0) + (deriv S.a (p.x 0) / S.a (p.x 0)) ^ 2
           + S.k / (S.a (p.x 0)) ^ 2) := by
-  simp only [CoordinateMetric.ricciScalar_apply, S.toCoordinateMetric_g,
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.ricciScalar_raw p.x p.ha p.hr p.hkr p.hsin ha_diff ha2
 
@@ -239,14 +244,12 @@ lemma ricciScalar (S : FLRWSpacetime) (p : S.RegularPoint)
 lemma einsteinTensor (S : FLRWSpacetime) (p : S.RegularPoint)
     (ha_diff : ∀ᶠ t in nhds (p.x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (p.x 0)) (i j : Fin 4) :
-    S.toCoordinateMetric.einsteinTensor p.x i j
+    einsteinTensor S.metric S.metricInv p.x i j
       = if i = j then
           if i = 0 then 3 * ((deriv S.a (p.x 0) / S.a (p.x 0)) ^ 2 + S.k / (S.a (p.x 0)) ^ 2)
           else -(2 * (deriv (deriv S.a) (p.x 0) / S.a (p.x 0))
             + (deriv S.a (p.x 0) / S.a (p.x 0)) ^ 2 + S.k / (S.a (p.x 0)) ^ 2) * S.metric p.x i j
         else 0 := by
-  simp only [CoordinateMetric.einsteinTensor_apply, S.toCoordinateMetric_g,
-    S.toCoordinateMetric_ginv]
   exact S.einsteinTensor_raw p.x p.ha p.hr p.hkr p.hsin ha_diff ha2 i j
 
 end FLRWSpacetime

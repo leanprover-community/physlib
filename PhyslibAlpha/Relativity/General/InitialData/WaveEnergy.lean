@@ -26,7 +26,6 @@ and proves its time derivative, differentiating under the interval integral.
 The next step is the integration-by-parts identity that makes this derivative
 zero for a solution of `u_tt = u_xx` with homogeneous Dirichlet data.
 
-
 ## ii. Key results
 
 - `waveEnergy`
@@ -53,7 +52,7 @@ zero for a solution of `u_tt = u_xx` with homogeneous Dirichlet data.
 open scoped Interval Topology
 open MeasureTheory
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 /-- The energy density `u_t² + u_x²` of a one-dimensional wave field. -/
 noncomputable def waveEnergyIntegrand (ut ux : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
@@ -572,4 +571,4 @@ lemma wave_unique_of_same_data
   have h := hzero t x hx
   simpa [w] using sub_eq_zero.mp h
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

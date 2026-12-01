@@ -5,9 +5,10 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
 public import PhyslibAlpha.Relativity.Metrics.MetricTrace
-public import PhyslibAlpha.Relativity.Metrics.Ricci
-public import PhyslibAlpha.Relativity.Tensors.RicciTensor
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciTensor
 
 /-!
 
@@ -21,22 +22,28 @@ coordinate counterpart.
 Contracting the Ricci tensor against the inverse metric produces the scalar curvature invariant
 `R = g^{ij} Ric_{ij}`, both for a bundled `MetricTensor` acting on an algebraic `RiemannTensor`
 and, coordinate by coordinate, for a metric field and its inverse.  This module defines both
-`ricciScalar` functions and verifies that they vanish identically for flat spacetime and for a
+`ricciScalarOfRiemannTensor` functions and verifies that they vanish identically for flat spacetime
+    and for a
 constant metric.
 
 ## ii. Key results
 
-- `ricciScalar` : scalar curvature `R = ∑ i j, g^{ij} Ric_{ij}` of a `MetricTensor` and a
+- `ricciScalarOfRiemannTensor` : scalar curvature `R = ∑ i j, g^{ij} Ric_{ij}` of a `MetricTensor`
+    and a
   `RiemannTensor`.
-- `ricciScalar_eq_metricTrace` : the scalar curvature as the metric trace of the Ricci tensor.
-- `ricciScalar_flat` : vanishing scalar curvature for flat spacetime.
-- `CoordinateCurvature.ricciScalar`, `CoordinateCurvature.ricciScalar_const` : the coordinate
+- `ricciScalarOfRiemannTensor_eq_metricTrace` : the scalar curvature as the metric trace of the
+    Ricci tensor.
+- `ricciScalarOfRiemannTensor_flat` : vanishing scalar curvature for flat spacetime.
+- `ricciScalarOfRiemannTensor`, `ricciScalarOfRiemannTensor_const` : the coordinate
   scalar curvature and its vanishing for a constant metric.
+- `CoordinateMetric.ricciScalarOfRiemannTensor` : the chart-level scalar curvature of a coordinate
+    metric.
 
 ## iii. Table of contents
 
 - A. Scalar curvature
 - B. Coordinate scalar curvature
+- C. The scalar curvature of a coordinate metric
 
 ## iv. References
 
@@ -49,7 +56,9 @@ constant metric.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann GeneralRelativity.Metrics
+
+namespace GeneralRelativity.Tensors.Ricci
 
 /-!
 
@@ -61,20 +70,19 @@ tensor.
 -/
 
 /-- Scalar curvature `R = ∑ i j, g^{ij} Ric_{ij}`. -/
-noncomputable def ricciScalar {n : ℕ} (M : MetricTensor n) (R : RiemannTensor n) : ℝ :=
+noncomputable def ricciScalarOfRiemannTensor {n : ℕ} (M : MetricTensor n)
+    (R : RiemannTensor n) : ℝ :=
   ∑ i, ∑ j, M.ginv i j * ricci M R i j
 
 /-- Scalar curvature is the metric trace of the Ricci tensor. -/
-lemma ricciScalar_eq_metricTrace {n : ℕ} (M : MetricTensor n) (R : RiemannTensor n) :
-    ricciScalar M R = metricTrace M (ricci M R) := rfl
+lemma ricciScalarOfRiemannTensor_eq_metricTrace {n : ℕ} (M : MetricTensor n) (R : RiemannTensor n) :
+    ricciScalarOfRiemannTensor M R = metricTrace M (ricci M R) := rfl
 
 /-- The flat Riemann curvature tensor has identically vanishing scalar curvature. -/
 @[simp]
-lemma ricciScalar_flat {n : ℕ} (M : MetricTensor n) :
-    ricciScalar M (RiemannTensor.flat n) = 0 := by
-  simp [ricciScalar]
-
-namespace CoordinateCurvature
+lemma ricciScalarOfRiemannTensor_flat {n : ℕ} (M : MetricTensor n) :
+    ricciScalarOfRiemannTensor M (RiemannTensor.flat n) = 0 := by
+  simp [ricciScalarOfRiemannTensor]
 
 /-!
 
@@ -101,6 +109,13 @@ lemma ricciScalar_const {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) (G : 
   rw [ricciTensor_const g ginv G hg x σ ν]
   ring
 
-end CoordinateCurvature
+/-!
 
-end GeneralRelativity
+## C. The scalar curvature of a coordinate metric
+
+Tracing the chart-level Ricci tensor against the inverse metric gives the scalar curvature of a
+coordinate metric.
+
+-/
+
+end GeneralRelativity.Tensors.Ricci

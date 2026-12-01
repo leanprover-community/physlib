@@ -51,7 +51,7 @@ the paper.
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Modified
 
 /-! ## A. The interpolating function -/
 
@@ -153,4 +153,4 @@ noncomputable def MondFieldTheory.fieldResidual (T : MondFieldTheory) (rho divMu
     ℝ :=
   aqualFieldResidual T.G rho divMuGrad
 
-end GeneralRelativity
+end GeneralRelativity.Modified

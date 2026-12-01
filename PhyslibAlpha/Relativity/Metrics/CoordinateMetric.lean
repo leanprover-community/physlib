@@ -8,19 +8,13 @@ module
 public import PhyslibAlpha.Relativity.General.GeodesicSystem
 public import PhyslibAlpha.Relativity.Metrics.Basic
 public import PhyslibAlpha.Relativity.Metrics.Christoffel
-public import PhyslibAlpha.Relativity.Metrics.Einstein
-public import PhyslibAlpha.Relativity.Metrics.Minkowski
-public import PhyslibAlpha.Relativity.Metrics.Ricci
-public import PhyslibAlpha.Relativity.Metrics.RicciScalar
-public import PhyslibAlpha.Relativity.Metrics.Riemann
-public import PhyslibAlpha.Relativity.Tensors.EinsteinTensor
 
 /-!
 
 # Coordinate metrics
 
 Coordinate-chart metric fields, their pointwise `MetricTensor` restrictions, and the chart-level
-connection and curvature operators.
+connection and geodesic operators.
 
 ## i. Overview
 
@@ -28,9 +22,12 @@ A `CoordinateMetric n` collects a coordinate-dependent symmetric metric field `g
 inverse `g^{ij}(x)`, and the regular chart domain on which the two are two-sided inverses. At a
 point of that domain `CoordinateMetric.metricTensor` restricts the field to a pointwise
 `MetricTensor n`. On the chart, `CoordinateMetric.christoffel` assembles the Levi-Civita symbols
-from the field and its inverse, `CoordinateMetric.geodesicAccel` gives the geodesic acceleration,
-and `CoordinateMetric.riemann`, `CoordinateMetric.ricciTensor`, `CoordinateMetric.ricciScalar`,
-and `CoordinateMetric.einsteinTensor` evaluate the curvature componentwise.
+from the field and its inverse and `CoordinateMetric.geodesicAccel` gives the geodesic
+acceleration. The curvature operators of a coordinate metric live with the curvature they
+compute: `CoordinateMetric.riemann` in `Tensors/Riemann/RiemannMetric.lean`,
+`CoordinateMetric.ricciTensor` in `Tensors/Ricci/RicciMetric.lean`,
+`CoordinateMetric.ricciScalar` in `Tensors/Ricci/RicciScalar.lean`, and
+`CoordinateMetric.einsteinTensor` in `Tensors/Einstein/EinsteinMetric.lean`.
 
 ## ii. Key results
 
@@ -38,13 +35,11 @@ and `CoordinateMetric.einsteinTensor` evaluate the curvature componentwise.
   domain and pointwise `MetricTensor` restriction.
 - `CoordinateMetric.christoffel`, `CoordinateMetric.geodesicAccel`, `CoordinateMetric.IsGeodesic`,
   `CoordinateMetric.isGeodesic_iff` : chart connection and geodesic motion.
-- `CoordinateMetric.riemann`, `CoordinateMetric.ricciTensor`, `CoordinateMetric.ricciScalar`,
-  `CoordinateMetric.einsteinTensor` : Levi-Civita curvature of a coordinate metric.
 
 ## iii. Table of contents
 
 - A. Coordinate metrics and pointwise restrictions
-- B. Connection, geodesics, and curvature
+- B. Connection and geodesics
 
 ## iv. References
 
@@ -59,7 +54,9 @@ and `CoordinateMetric.einsteinTensor` evaluate the curvature componentwise.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics
 
 /-!
 
@@ -106,24 +103,23 @@ def CoordinateMetric.metricTensor {n : ℕ} (C : CoordinateMetric n) (x : Fin n 
 
 /-!
 
-## B. Connection, geodesics, and curvature
+## B. Connection and geodesics
 
-The Levi-Civita connection is assembled from the metric field and its explicit inverse;
-contracting the derivatives of the symbols gives the Riemann, Ricci, scalar, and Einstein tensors
-componentwise, and the same symbols give the affine geodesic equation of the chart.
+The Levi-Civita connection is assembled from the metric field and its explicit inverse, and the
+symbols give the affine geodesic equation of the chart.
 
 -/
 
 /-- Christoffel symbols of a `CoordinateMetric`. -/
 noncomputable def CoordinateMetric.christoffel {n : ℕ} (C : CoordinateMetric n)
     (x : Fin n → ℝ) (k i j : Fin n) : ℝ :=
-  CoordinateCurvature.christoffel C.g C.ginv x k i j
+  Metrics.christoffel C.g C.ginv x k i j
 
 /-- The Christoffel symbol of a coordinate metric is the Christoffel symbol of its metric field
 and its inverse. -/
 @[simp] lemma CoordinateMetric.christoffel_apply {n : ℕ} (C : CoordinateMetric n)
     (x : Fin n → ℝ) (k i j : Fin n) :
-    C.christoffel x k i j = CoordinateCurvature.christoffel C.g C.ginv x k i j := rfl
+    C.christoffel x k i j = Metrics.christoffel C.g C.ginv x k i j := rfl
 
 /-- Chart geodesic acceleration `-Γ^k_{ij}(x) v^i v^j` of a coordinate metric at position `x` for
 velocity `v`. -/
@@ -147,47 +143,4 @@ lemma CoordinateMetric.isGeodesic_iff {n : ℕ} (C : CoordinateMetric n)
   · simpa [CoordinateMetric.IsGeodesic, GeneralRelativity.IsGeodesic, hΓ] using h t ht
   · simpa [CoordinateMetric.IsGeodesic, GeneralRelativity.IsGeodesic, hΓ] using h t ht
 
-/-- Riemann curvature tensor of a `CoordinateMetric`. -/
-noncomputable def CoordinateMetric.riemann {n : ℕ} (C : CoordinateMetric n)
-    (x : Fin n → ℝ) (ρ σ μ ν : Fin n) : ℝ :=
-  CoordinateCurvature.riemann C.g C.ginv x ρ σ μ ν
-
-/-- The Riemann tensor of a coordinate metric is the Riemann tensor of its metric field and its
-inverse. -/
-@[simp] lemma CoordinateMetric.riemann_apply {n : ℕ} (C : CoordinateMetric n)
-    (x : Fin n → ℝ) (ρ σ μ ν : Fin n) :
-    C.riemann x ρ σ μ ν = CoordinateCurvature.riemann C.g C.ginv x ρ σ μ ν := rfl
-
-/-- Ricci tensor of a `CoordinateMetric`. -/
-noncomputable def CoordinateMetric.ricciTensor {n : ℕ} (C : CoordinateMetric n)
-    (x : Fin n → ℝ) (σ ν : Fin n) : ℝ :=
-  CoordinateCurvature.ricciTensor C.g C.ginv x σ ν
-
-/-- The Ricci tensor of a coordinate metric is the Ricci tensor of its metric field and its
-inverse. -/
-@[simp] lemma CoordinateMetric.ricciTensor_apply {n : ℕ} (C : CoordinateMetric n)
-    (x : Fin n → ℝ) (σ ν : Fin n) :
-    C.ricciTensor x σ ν = CoordinateCurvature.ricciTensor C.g C.ginv x σ ν := rfl
-
-/-- Scalar curvature of a `CoordinateMetric`. -/
-noncomputable def CoordinateMetric.ricciScalar {n : ℕ} (C : CoordinateMetric n)
-    (x : Fin n → ℝ) : ℝ :=
-  CoordinateCurvature.ricciScalar C.g C.ginv x
-
-/-- The Ricci scalar of a coordinate metric is the Ricci scalar of its metric field and its
-inverse. -/
-@[simp] lemma CoordinateMetric.ricciScalar_apply {n : ℕ} (C : CoordinateMetric n)
-    (x : Fin n → ℝ) : C.ricciScalar x = CoordinateCurvature.ricciScalar C.g C.ginv x := rfl
-
-/-- Einstein tensor of a `CoordinateMetric`. -/
-noncomputable def CoordinateMetric.einsteinTensor {n : ℕ} (C : CoordinateMetric n)
-    (x : Fin n → ℝ) (i j : Fin n) : ℝ :=
-  CoordinateCurvature.einsteinTensor C.g C.ginv x i j
-
-/-- The Einstein tensor of a coordinate metric is the Einstein tensor of its metric field and its
-inverse. -/
-@[simp] lemma CoordinateMetric.einsteinTensor_apply {n : ℕ} (C : CoordinateMetric n)
-    (x : Fin n → ℝ) (i j : Fin n) :
-    C.einsteinTensor x i j = CoordinateCurvature.einsteinTensor C.g C.ginv x i j := rfl
-
-end GeneralRelativity
+end GeneralRelativity.Metrics

@@ -63,9 +63,7 @@ at large radius when `μ > 0`.
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace MOG
 
@@ -202,6 +200,4 @@ structure IsMogSolution (G Ecouple T divB mu phiComp : ℝ) : Prop where
 
 end MOG
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

@@ -38,7 +38,7 @@ It is layer L1 of the paper on the constraint equations.
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 /-! ## A. The interface -/
 
@@ -84,4 +84,4 @@ structure ManifoldSobolev (s : ℝ) where
   /-- The product is bounded by the product of the norms. -/
   mul_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ u v, norm (mul u v) ≤ C * norm u * norm v
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

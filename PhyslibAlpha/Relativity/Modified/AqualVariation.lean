@@ -108,7 +108,7 @@ its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Modified
 
 /-! ## A. The free function and the one-dimensional density -/
 
@@ -1430,4 +1430,4 @@ lemma hasDerivAt_aqualActionLine_of_decay
   exact hasDerivAt_aqualActionLine_of_dominated a0 G F F' ρ φ φ' v v' bound
     hG ha0 hF hL0_int hmeas hmeas' hbound hbound_int
 
-end GeneralRelativity
+end GeneralRelativity.Modified

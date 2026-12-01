@@ -37,9 +37,9 @@ derivative is `∇_μ K_{ij} = ∂_μ K_{ij} - Γ^l_{μi} K_{lj} - Γ^l_{μj} K_
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace InitialData
+namespace GeneralRelativity.InitialData
 
 /-!
 
@@ -62,6 +62,4 @@ lemma covariantDerivTensor2_eq_of_zero (dK : Fin 3 → Tensor2 3) (K : Tensor2 3
   ext μ i j
   simp [covariantDerivTensor2]
 
-end InitialData
-
-end GeneralRelativity
+end GeneralRelativity.InitialData

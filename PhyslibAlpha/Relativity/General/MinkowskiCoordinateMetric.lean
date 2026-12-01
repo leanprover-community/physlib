@@ -7,7 +7,8 @@ module
 
 public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
 public import PhyslibAlpha.Relativity.Metrics.Minkowski
-public import PhyslibAlpha.Relativity.Tensors.EinsteinTensor
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinMetric
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinTensor
 
 /-!
 
@@ -50,6 +51,9 @@ and Minkowski spacetime solves the vacuum Einstein equations `G_{ij} = 0`.
 
 @[expose] public section
 
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Tensors.Einstein GeneralRelativity.Metrics
+
 namespace GeneralRelativity
 
 /-!
@@ -73,44 +77,44 @@ noncomputable def minkowskiCoordinateMetric : CoordinateMetric 4 where
 /-- In inertial coordinates, all Christoffel symbols of Minkowski spacetime vanish. -/
 lemma minkowskiCoordinateMetric_christoffel (x : Fin 4 → ℝ) (k i j : Fin 4) :
     minkowskiCoordinateMetric.christoffel x k i j = 0 :=
-  CoordinateCurvature.christoffel_const minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv
+  christoffel_const minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv
     minkowskiMetric4 (fun _ => rfl) x k i j
 
 /-- All coordinate Riemann curvature components of Minkowski spacetime vanish. -/
 lemma minkowskiCoordinateMetric_riemann (x : Fin 4 → ℝ) (ρ σ μ ν : Fin 4) :
-    minkowskiCoordinateMetric.riemann x ρ σ μ ν = 0 :=
-  CoordinateCurvature.riemann_const minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv
+    riemann minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv x ρ σ μ ν = 0 :=
+  riemann_const minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv
     minkowskiMetric4 (fun _ => rfl) x ρ σ μ ν
 
 /-- Minkowski spacetime is Ricci flat in global inertial coordinates. -/
 lemma minkowskiCoordinateMetric_ricciTensor (x : Fin 4 → ℝ) (σ ν : Fin 4) :
-    minkowskiCoordinateMetric.ricciTensor x σ ν = 0 :=
-  CoordinateCurvature.ricciTensor_const minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv
+    ricciTensor minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv x σ ν = 0 :=
+  ricciTensor_const minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv
     minkowskiMetric4 (fun _ => rfl) x σ ν
 
 /-- Minkowski spacetime has vanishing scalar curvature in global inertial coordinates. -/
 lemma minkowskiCoordinateMetric_ricciScalar (x : Fin 4 → ℝ) :
-    minkowskiCoordinateMetric.ricciScalar x = 0 :=
-  CoordinateCurvature.ricciScalar_const minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv
+    ricciScalar minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv x = 0 :=
+  ricciScalar_const minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv
     minkowskiMetric4 (fun _ => rfl) x
 
 /-- Minkowski spacetime satisfies the vacuum Einstein equations (`G_{ij} = 0`). -/
 lemma minkowskiCoordinateMetric_einsteinTensor (x : Fin 4 → ℝ) (i j : Fin 4) :
-    minkowskiCoordinateMetric.einsteinTensor x i j = 0 :=
-  CoordinateCurvature.einsteinTensor_const minkowskiCoordinateMetric.g
+    einsteinTensor minkowskiCoordinateMetric.g minkowskiCoordinateMetric.ginv x i j = 0 :=
+  einsteinTensor_const minkowskiCoordinateMetric.g
     minkowskiCoordinateMetric.ginv minkowskiMetric4 (fun _ => rfl) x i j
 
 /-- Explicit Christoffel-data evaluation of the Riemann tensor vanishes identically on
 `minkowskiCoordinateMetric`. -/
 lemma minkowskiCoordinateMetric_riemannFromData (x : Fin 4 → ℝ) (ρ σ μ ν : Fin 4) :
-    CoordinateCurvature.riemannFromData
-      (CoordinateCurvature.christoffel minkowskiCoordinateMetric.g
+    riemannFromData
+      (GeneralRelativity.Metrics.christoffel minkowskiCoordinateMetric.g
         minkowskiCoordinateMetric.ginv)
       (fun μ y a b c => CoordinateCurvature.coordDeriv μ
-        (fun z => CoordinateCurvature.christoffel minkowskiCoordinateMetric.g
+        (fun z => GeneralRelativity.Metrics.christoffel minkowskiCoordinateMetric.g
           minkowskiCoordinateMetric.ginv z a b c) y)
       x ρ σ μ ν = 0 := by
-  rw [← CoordinateCurvature.riemann_eq_riemannFromData]
+  rw [← riemann_eq_riemannFromData]
   exact minkowskiCoordinateMetric_riemann x ρ σ μ ν
 
 /-!
@@ -127,8 +131,9 @@ lemma minkowski_ricci_eq_zero : ricci minkowski (RiemannTensor.flat 4) = 0 :=
   ricci_flat 4 minkowski
 
 /-- The flat curvature tensor on Minkowski spacetime has zero scalar curvature `R = 0`. -/
-lemma minkowski_ricciScalar_eq_zero : ricciScalar minkowski (RiemannTensor.flat 4) = 0 :=
-  ricciScalar_flat minkowski
+lemma minkowski_ricciScalar_eq_zero : ricciScalarOfRiemannTensor minkowski (RiemannTensor.flat 4) =
+    0 :=
+  ricciScalarOfRiemannTensor_flat minkowski
 
 /-- Minkowski spacetime is a vacuum solution of the Einstein equations. -/
 lemma minkowski_einstein_eq_zero : einstein minkowski (RiemannTensor.flat 4) = 0 :=

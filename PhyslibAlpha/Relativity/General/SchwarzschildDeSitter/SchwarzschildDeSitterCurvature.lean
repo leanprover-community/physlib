@@ -69,13 +69,13 @@ formulas in `GeneralRelativity.StaticSpherical`:
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Tensors.Einstein GeneralRelativity.Metrics
+    GeneralRelativity.Metrics.StaticSphericalMetric GeneralRelativity.CoordinateCurvature
 
-namespace SchwarzschildDeSitter
+open GeneralRelativity
 
-open GeneralRelativity.CoordinateCurvature
-open GeneralRelativity.StaticSpherical
-
+namespace GeneralRelativity.SchwarzschildDeSitter
 namespace SchwarzschildDeSitterSpacetime
 
 /-!
@@ -199,7 +199,7 @@ private lemma christoffelDeriv_eq_staticSpherical (S : SchwarzschildDeSitterSpac
 `SchwarzschildDeSitterSpacetime.christoffel`, for every `Λ`. -/
 lemma christoffel_eq (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) :
-    ∀ k i j, CoordinateCurvature.christoffel S.metric S.metricInv x k i j
+    ∀ k i j, GeneralRelativity.Metrics.christoffel S.metric S.metricInv x k i j
       = S.christoffel x k i j := by
   intro k i j
   have hm : S.metric = S.toStaticSpherical.metric := rfl
@@ -217,8 +217,9 @@ Christoffel symbols and the closed-form table agree, so their coordinate partial
 along every axis. -/
 lemma pd_christoffel_eq (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (μ a b c : Fin 4) :
-    coordDeriv μ (fun y => CoordinateCurvature.christoffel S.metric S.metricInv y a b c) x
-      = coordDeriv μ (fun y => S.christoffel y a b c) x := by
+    CoordinateCurvature.coordDeriv μ (fun y => GeneralRelativity.Metrics.christoffel S.metric
+        S.metricInv y a b c) x
+      = CoordinateCurvature.coordDeriv μ (fun y => S.christoffel y a b c) x := by
   have hm : S.metric = S.toStaticSpherical.metric := rfl
   have hmi : S.metricInv = S.toStaticSpherical.metricInv := rfl
   have h := S.toStaticSpherical.pd_christoffel_eq x hr hf hsin
@@ -233,20 +234,21 @@ lemma pd_christoffel_eq (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ)
       fun y => S.christoffel y a b c := by
     filter_upwards [hr_nhds] with y hy
     exact (S.christoffel_eq_staticSpherical y hy a b c).symm
-  exact coordDeriv_congr_nhds μ x heq
+  exact CoordinateCurvature.coordDeriv_congr_nhds μ x heq
 
 /-- Every partial derivative of the closed-form Christoffel table equals the matching entry of the
 derivative table, across all 256 index tuples `(μ, k, i, j)`. -/
 lemma pd_christoffel_eq_deriv (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (μ k i j : Fin 4) :
-    coordDeriv μ (fun y => S.christoffel y k i j) x = S.christoffelDeriv μ x k i j := by
+    CoordinateCurvature.coordDeriv μ (fun y => S.christoffel y k i j) x = S.christoffelDeriv μ x k
+        i j := by
   have hr_nhds : ∀ᶠ y in nhds x, y 1 ≠ 0 :=
     (continuous_apply (1 : Fin 4)).continuousAt.eventually_ne hr
   have heq : (fun y => S.christoffel y k i j) =ᶠ[nhds x]
       fun y => S.toStaticSpherical.christoffel y k i j := by
     filter_upwards [hr_nhds] with y hy
     exact S.christoffel_eq_staticSpherical y hy k i j
-  rw [coordDeriv_congr_nhds μ x heq,
+  rw [CoordinateCurvature.coordDeriv_congr_nhds μ x heq,
     S.toStaticSpherical.pd_christoffel_eq_deriv x hr hf hsin
       (S.hasDerivAt_metricFn (x 1) hr).differentiableAt
       (S.hasDerivAt_deriv_metricFn (x 1) hr).differentiableAt μ k i j,
@@ -267,14 +269,16 @@ general `Λ`. -/
 private lemma riemann_eq_data_raw (S : SchwarzschildDeSitterSpacetime)
     (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (ρ σ μ ν : Fin 4) :
-    CoordinateCurvature.riemann S.metric S.metricInv x ρ σ μ ν
+    riemann S.metric S.metricInv x ρ σ μ ν
       = riemannFromData S.christoffel S.christoffelDeriv x ρ σ μ ν := by
   rw [riemann_eq_riemannFromData]
-  have h1 : coordDeriv μ (fun z => CoordinateCurvature.christoffel S.metric S.metricInv z ρ ν σ) x
+  have h1 : CoordinateCurvature.coordDeriv μ (fun z => GeneralRelativity.Metrics.christoffel
+      S.metric S.metricInv z ρ ν σ) x
       = S.christoffelDeriv μ x ρ ν σ :=
     (S.pd_christoffel_eq x hr hf hsin μ ρ ν σ).trans
       (S.pd_christoffel_eq_deriv x hr hf hsin μ ρ ν σ)
-  have h2 : coordDeriv ν (fun z => CoordinateCurvature.christoffel S.metric S.metricInv z ρ μ σ) x
+  have h2 : CoordinateCurvature.coordDeriv ν (fun z => GeneralRelativity.Metrics.christoffel
+      S.metric S.metricInv z ρ μ σ) x
       = S.christoffelDeriv ν x ρ μ σ :=
     (S.pd_christoffel_eq x hr hf hsin ν ρ μ σ).trans
       (S.pd_christoffel_eq_deriv x hr hf hsin ν ρ μ σ)
@@ -285,17 +289,17 @@ coordinate metric, for general `Λ`. -/
 private lemma riemann_components_from_metric_raw (S : SchwarzschildDeSitterSpacetime)
     (x : Fin 4 → ℝ)
     (hr : x 1 ≠ 0) (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) :
-    (CoordinateCurvature.riemann S.metric S.metricInv x 0 1 0 1
+    (riemann S.metric S.metricInv x 0 1 0 1
         = (2 * S.M / (x 1) ^ 3 + S.Λ / 3) / S.metricFn (x 1))
-      ∧ (CoordinateCurvature.riemann S.metric S.metricInv x 0 2 0 2
+      ∧ (riemann S.metric S.metricInv x 0 2 0 2
           = S.Λ * (x 1) ^ 2 / 3 - S.M / (x 1))
-      ∧ (CoordinateCurvature.riemann S.metric S.metricInv x 0 3 0 3
+      ∧ (riemann S.metric S.metricInv x 0 3 0 3
           = (S.Λ * (x 1) ^ 2 / 3 - S.M / (x 1)) * Real.sin (x 2) ^ 2)
-      ∧ (CoordinateCurvature.riemann S.metric S.metricInv x 1 2 1 2
+      ∧ (riemann S.metric S.metricInv x 1 2 1 2
           = S.Λ * (x 1) ^ 2 / 3 - S.M / (x 1))
-      ∧ (CoordinateCurvature.riemann S.metric S.metricInv x 1 3 1 3
+      ∧ (riemann S.metric S.metricInv x 1 3 1 3
           = (S.Λ * (x 1) ^ 2 / 3 - S.M / (x 1)) * Real.sin (x 2) ^ 2)
-      ∧ (CoordinateCurvature.riemann S.metric S.metricInv x 2 3 2 3
+      ∧ (riemann S.metric S.metricInv x 2 3 2 3
           = (2 * S.M / (x 1) + S.Λ * (x 1) ^ 2 / 3) * Real.sin (x 2) ^ 2) := by
   have hd := S.deriv_metricFnHalfDeriv_div_metricFn (x 1) hr hf
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -325,7 +329,7 @@ private lemma riemann_components_from_metric_raw (S : SchwarzschildDeSitterSpace
 from the coordinate metric. -/
 private lemma ricciTensor_raw (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x σ ν = S.Λ * S.metric x σ ν := by
+    ricciTensor S.metric S.metricInv x σ ν = S.Λ * S.metric x σ ν := by
   have hm : S.metric = S.toStaticSpherical.metric := rfl
   have hmi : S.metricInv = S.toStaticSpherical.metricInv := rfl
   have hf1 := S.deriv_metricFn (x 1) hr
@@ -345,7 +349,7 @@ private lemma ricciTensor_raw (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 �
 /-- Metric-level scalar curvature for Schwarzschild–de Sitter: `R = 4 Λ`. -/
 private lemma ricciScalar_raw (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciScalar S.metric S.metricInv x = 4 * S.Λ := by
+    ricciScalar S.metric S.metricInv x = 4 * S.Λ := by
   have hm : S.metric = S.toStaticSpherical.metric := rfl
   have hmi : S.metricInv = S.toStaticSpherical.metricInv := rfl
   have hf1 := S.deriv_metricFn (x 1) hr
@@ -363,8 +367,8 @@ private lemma ricciScalar_raw (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 �
 `G_{ij} + Λ g_{ij} = 0`. -/
 private lemma einsteinTensor_raw (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (i j : Fin 4) :
-    CoordinateCurvature.einsteinTensor S.metric S.metricInv x i j = -(S.Λ * S.metric x i j) := by
-  simp only [CoordinateCurvature.einsteinTensor, S.ricciTensor_raw x hr hf hsin,
+    einsteinTensor S.metric S.metricInv x i j = -(S.Λ * S.metric x i j) := by
+  simp only [GeneralRelativity.Tensors.Einstein.einsteinTensor, S.ricciTensor_raw x hr hf hsin,
     S.ricciScalar_raw x hr hf hsin]
   ring
 
@@ -385,7 +389,7 @@ noncomputable def frameScale (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 →
 orthonormal frame. -/
 lemma ricciTensor_frame (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (σ ν : Fin 4) :
-    S.frameScale x σ * CoordinateCurvature.ricciTensor S.metric S.metricInv x σ ν
+    S.frameScale x σ * ricciTensor S.metric S.metricInv x σ ν
       = S.Λ * minkowskiMetric4 σ ν := by
   rw [S.ricciTensor_raw x hr hf hsin]
   fin_cases σ <;> fin_cases ν <;>
@@ -399,9 +403,9 @@ lemma ricciTensor_frame (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ)
 closed-form Christoffel and derivative tables, stated with the chart-level operator. -/
 lemma riemann_eq_data (S : SchwarzschildDeSitterSpacetime)
     (p : S.toStaticSpherical.RegularPoint) (ρ σ μ ν : Fin 4) :
-    S.toCoordinateMetric.riemann p.x ρ σ μ ν
+    riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x ρ σ μ ν
       = riemannFromData S.christoffel S.christoffelDeriv p.x ρ σ μ ν := by
-  simp only [CoordinateMetric.riemann_apply, S.toCoordinateMetric_g,
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.riemann_eq_data_raw p.x p.hr p.hf p.hsin ρ σ μ ν
 
@@ -409,19 +413,19 @@ lemma riemann_eq_data (S : SchwarzschildDeSitterSpacetime)
 operator, for general `Λ`. -/
 lemma riemann_components_from_metric (S : SchwarzschildDeSitterSpacetime)
     (p : S.toStaticSpherical.RegularPoint) :
-    (S.toCoordinateMetric.riemann p.x 0 1 0 1
+    (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 0 1 0 1
         = (2 * S.M / (p.x 1) ^ 3 + S.Λ / 3) / S.metricFn (p.x 1))
-      ∧ (S.toCoordinateMetric.riemann p.x 0 2 0 2
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 0 2 0 2
           = S.Λ * (p.x 1) ^ 2 / 3 - S.M / (p.x 1))
-      ∧ (S.toCoordinateMetric.riemann p.x 0 3 0 3
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 0 3 0 3
           = (S.Λ * (p.x 1) ^ 2 / 3 - S.M / (p.x 1)) * Real.sin (p.x 2) ^ 2)
-      ∧ (S.toCoordinateMetric.riemann p.x 1 2 1 2
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 1 2 1 2
           = S.Λ * (p.x 1) ^ 2 / 3 - S.M / (p.x 1))
-      ∧ (S.toCoordinateMetric.riemann p.x 1 3 1 3
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 1 3 1 3
           = (S.Λ * (p.x 1) ^ 2 / 3 - S.M / (p.x 1)) * Real.sin (p.x 2) ^ 2)
-      ∧ (S.toCoordinateMetric.riemann p.x 2 3 2 3
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 2 3 2 3
           = (2 * S.M / (p.x 1) + S.Λ * (p.x 1) ^ 2 / 3) * Real.sin (p.x 2) ^ 2) := by
-  simp only [CoordinateMetric.riemann_apply, S.toCoordinateMetric_g,
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.riemann_components_from_metric_raw p.x p.hr p.hf p.hsin
 
@@ -429,16 +433,17 @@ lemma riemann_components_from_metric (S : SchwarzschildDeSitterSpacetime)
 operator. -/
 lemma ricciTensor_eq (S : SchwarzschildDeSitterSpacetime)
     (p : S.toStaticSpherical.RegularPoint) (σ ν : Fin 4) :
-    S.toCoordinateMetric.ricciTensor p.x σ ν = S.Λ * S.metric p.x σ ν := by
-  simp only [CoordinateMetric.ricciTensor_apply, S.toCoordinateMetric_g,
+    ricciTensor S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x σ ν =
+      S.Λ * S.metric p.x σ ν := by
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.ricciTensor_raw p.x p.hr p.hf p.hsin σ ν
 
 /-- Schwarzschild–de Sitter scalar curvature `R = 4 Λ`, stated with the chart-level operator. -/
 lemma ricciScalar_eq (S : SchwarzschildDeSitterSpacetime)
     (p : S.toStaticSpherical.RegularPoint) :
-    S.toCoordinateMetric.ricciScalar p.x = 4 * S.Λ := by
-  simp only [CoordinateMetric.ricciScalar_apply, S.toCoordinateMetric_g,
+    ricciScalar S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x = 4 * S.Λ := by
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.ricciScalar_raw p.x p.hr p.hf p.hsin
 
@@ -446,13 +451,12 @@ lemma ricciScalar_eq (S : SchwarzschildDeSitterSpacetime)
 operator. -/
 lemma einsteinTensor_eq (S : SchwarzschildDeSitterSpacetime)
     (p : S.toStaticSpherical.RegularPoint) (i j : Fin 4) :
-    S.toCoordinateMetric.einsteinTensor p.x i j = -(S.Λ * S.metric p.x i j) := by
-  simp only [CoordinateMetric.einsteinTensor_apply, S.toCoordinateMetric_g,
+    einsteinTensor S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x i j =
+      -(S.Λ * S.metric p.x i j) := by
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.einsteinTensor_raw p.x p.hr p.hf p.hsin i j
 
 end SchwarzschildDeSitterSpacetime
 
-end SchwarzschildDeSitter
-
-end GeneralRelativity
+end GeneralRelativity.SchwarzschildDeSitter

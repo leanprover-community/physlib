@@ -44,7 +44,9 @@ vacuum constraints identically.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci GeneralRelativity.Metrics
+
+namespace GeneralRelativity.InitialData
 
 /-!
 
@@ -74,7 +76,7 @@ def flatInitialData : InitialData where
 /-- The flat initial slice has vanishing Hamiltonian constraint. -/
 lemma flatInitialData_hamiltonianConstraint_zero : flatInitialData.hamiltonianConstraint = 0 := by
   rw [InitialData.hamiltonianConstraint_eq_ricciScalar_of_K_zero flatInitialData rfl]
-  exact ricciScalar_flat euclideanMetric3
+  exact ricciScalarOfRiemannTensor_flat euclideanMetric3
 
 /-- Zero extrinsic curvature has zero covariant derivative, so the flat slice satisfies the
 momentum constraint. -/
@@ -88,4 +90,4 @@ lemma flatInitialData_momentumConstraint_zero :
 lemma flatInitialData_isVacuum : flatInitialData.IsVacuumData 0 (fun _ => 0) :=
   ⟨flatInitialData_hamiltonianConstraint_zero, flatInitialData_momentumConstraint_zero⟩
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

@@ -44,7 +44,9 @@ together with the underlying componentwise rescalings `conformalRescaleMetric` a
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics.Conformal
 
 /-!
 
@@ -107,4 +109,4 @@ lemma conformalRescaleMetricInv_mul {n : ℕ} (M : MetricTensor n) (φ : ℝ) (h
     conformalRescaleMetricInv M.ginv φ * conformalRescaleMetric M.g φ = 1 :=
   (conformalMetric M φ hφ).inv_right
 
-end GeneralRelativity
+end GeneralRelativity.Metrics.Conformal

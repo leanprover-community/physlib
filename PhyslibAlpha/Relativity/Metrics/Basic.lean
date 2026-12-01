@@ -47,7 +47,9 @@ so contractions and trace operations use an inverse certified for that metric.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics
 
 /-!
 
@@ -119,4 +121,4 @@ lemma MetricTensor.sum_mul_ginv_g_apply {n : ℕ} (M : MetricTensor n) (j : Fin 
     _ = f j := by
         simp [M.sum_ginv_mul_g_right j]
 
-end GeneralRelativity
+end GeneralRelativity.Metrics

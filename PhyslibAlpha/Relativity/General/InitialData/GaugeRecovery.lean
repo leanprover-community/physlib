@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 
 module
 
-public import PhyslibAlpha.Relativity.General.BianchiContracted
+public import PhyslibAlpha.Relativity.General.Bianchi.Contracted
 public import PhyslibAlpha.Relativity.General.InitialData.ReducedCauchy
 public import PhyslibAlpha.Cosmology.FLRW.Basic
 public import PhyslibAlpha.Cosmology.FLRW.FriedmannEquations
@@ -80,7 +80,13 @@ conservation identity:
 open MeasureTheory BoxIntegral Set
 open scoped Topology
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+open GeneralRelativity
+
+open GeneralRelativity.Linearized
+
+namespace GeneralRelativity.InitialData
 
 /-- FLRW spacetime with scale factor `a` and curvature `k`, named so the
 structure-based metric API reads as `(flrwSpacetime a k).metric`. -/
@@ -103,19 +109,20 @@ lemma bianchi_constraint_propagation_split
       ∑ k, g y i k * ginv y k j = if i = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x)
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => CoordinateCurvature.christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (l : Fin 4) :
     ginv x 0 0 * CoordinateCurvature.coordDeriv 0
-      (fun y => CoordinateCurvature.einsteinTensor g ginv y 0 l) x =
+      (fun y => einsteinTensor g ginv y 0 l) x =
       -(ginv x 0 0 *
-          (-(∑ a : Fin 4, CoordinateCurvature.christoffel g ginv x a 0 0 *
-              CoordinateCurvature.einsteinTensor g ginv x a l)
-            - ∑ a : Fin 4, CoordinateCurvature.christoffel g ginv x a 0 l *
-              CoordinateCurvature.einsteinTensor g ginv x 0 a)
+          (-(∑ a : Fin 4, GeneralRelativity.Metrics.christoffel g ginv x a 0 0 *
+              einsteinTensor g ginv x a l)
+            - ∑ a : Fin 4, GeneralRelativity.Metrics.christoffel g ginv x a 0 l *
+              einsteinTensor g ginv x 0 a)
         + ∑ ν : Fin 3, ginv x 0 ν.succ *
-            Bianchi.covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x 0 ν.succ l
+            Bianchi.covDeriv2 g ginv (einsteinTensor g ginv) x 0 ν.succ l
         + ∑ μ : Fin 3, ∑ ν : Fin 4, ginv x μ.succ ν *
-            Bianchi.covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x μ.succ ν l) := by
+            Bianchi.covDeriv2 g ginv (einsteinTensor g ginv) x μ.succ ν l) := by
   have hdiv := Bianchi.covDiv_einstein_eq_zero g ginv
     hgSymm hginvSymm hInvL hInvR hgC2 hginvD hΓC2 l
   unfold Bianchi.covDiv2 at hdiv
@@ -123,13 +130,13 @@ lemma bianchi_constraint_propagation_split
     Fin.sum_univ_succ
   rw [hsum4] at hdiv
   rw [hsum4 (fun ν => ginv x 0 ν *
-    Bianchi.covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x 0 ν l)] at hdiv
-  have h00 : Bianchi.covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x 0 0 l =
-      CoordinateCurvature.coordDeriv 0 (fun y => CoordinateCurvature.einsteinTensor g ginv y 0 l) x
-        - ∑ a : Fin 4, CoordinateCurvature.christoffel g ginv x a 0 0 *
-            CoordinateCurvature.einsteinTensor g ginv x a l
-        - ∑ a : Fin 4, CoordinateCurvature.christoffel g ginv x a 0 l *
-            CoordinateCurvature.einsteinTensor g ginv x 0 a := rfl
+    Bianchi.covDeriv2 g ginv (einsteinTensor g ginv) x 0 ν l)] at hdiv
+  have h00 : Bianchi.covDeriv2 g ginv (einsteinTensor g ginv) x 0 0 l =
+      CoordinateCurvature.coordDeriv 0 (fun y => einsteinTensor g ginv y 0 l) x
+        - ∑ a : Fin 4, GeneralRelativity.Metrics.christoffel g ginv x a 0 0 *
+            einsteinTensor g ginv x a l
+        - ∑ a : Fin 4, GeneralRelativity.Metrics.christoffel g ginv x a 0 l *
+            einsteinTensor g ginv x 0 a := rfl
   rw [h00] at hdiv
   linarith
 
@@ -330,7 +337,7 @@ lemma flrw_full_einstein_of_reduced
     (hham0 : 3 * a' 0 ^ 2 = Λ * a 0 ^ 2)
     {x : Fin 4 → ℝ} (hx0 : x 0 ∈ Ioo (-δ) δ)
     (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (i j : Fin 4) :
-    CoordinateCurvature.einsteinTensor ((flrwSpacetime a 0).metric)
+    einsteinTensor ((flrwSpacetime a 0).metric)
       ((flrwSpacetime a 0).metricInv) x i j +
       Λ * (flrwSpacetime a 0).metric x i j = 0 := by
   have hham := flrw_constraint_propagates a a' a'' Λ δ hδ ha_ne ha1 ha2 hevol hham0
@@ -362,11 +369,7 @@ lemma flrw_full_einstein_of_reduced
     (flrwSpacetime a 0) 1 Λ 1 0 0 x
     ha_x0 hr (by norm_num) hsin hdiff_nhds hd2.differentiableAt).mpr
       ⟨by simpa using hf1, by simpa using hf2⟩ i j
-  have heq : (flrwSpacetime a 0).toCoordinateMetric.einsteinTensor x i j =
-      CoordinateCurvature.einsteinTensor ((flrwSpacetime a 0).metric)
-        ((flrwSpacetime a 0).metricInv) x i j := rfl
-  rw [heq] at hiff
-  simpa [GeneralRelativity.perfectFluidStressEnergy] using hiff
+  simpa [GeneralRelativity.Tensors.perfectFluidStressEnergy] using hiff
 
 /-- Reduced Cauchy problem for flat FLRW with initial Hamiltonian constraint
 `3 a'(0)² = Λ a(0)²`. -/
@@ -390,7 +393,7 @@ noncomputable def flrwGaugeRecoveryProblem (Λ δ : ℝ) (hδ : 0 < δ) :
   IsFullEinsteinSolution := fun a =>
     ∀ x : Fin 4 → ℝ, x 0 ∈ Ioo (-δ) δ → x 1 ≠ 0 → Real.sin (x 2) ≠ 0 →
       ∀ i j : Fin 4,
-        CoordinateCurvature.einsteinTensor ((flrwSpacetime a 0).metric)
+        einsteinTensor ((flrwSpacetime a 0).metric)
       ((flrwSpacetime a 0).metricInv) x i j +
           Λ * (flrwSpacetime a 0).metric x i j = 0
   ConstraintsPreserved := fun a =>
@@ -419,4 +422,4 @@ lemma flrw_gaugeRecovery (Λ δ : ℝ) (hδ : 0 < δ) :
         (fun s hs => (hsol s hs).2.2.2)
         hham0 t ht⟩
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

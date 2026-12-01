@@ -43,11 +43,9 @@ dimensions while the Lanczos variation is non-zero in five.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
-
-namespace Lovelock
+namespace GeneralRelativity.Modified.Lovelock
 
 /-!
 
@@ -221,8 +219,4 @@ lemma lanczosTensor_constantCurvature_five (κ : ℝ) (i : Fin 5) :
     simp only [Fin.sum_univ_five, Fin.isValue, Fin.reduceEq, ↓reduceIte] <;>
     ring
 
-end Lovelock
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.Lovelock

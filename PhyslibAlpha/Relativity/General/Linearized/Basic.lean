@@ -46,9 +46,9 @@ waves, and the Newtonian limit.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 open CoordinateCurvature
 
@@ -92,6 +92,4 @@ def MetricPerturbation.add (P Q : MetricPerturbation) : MetricPerturbation where
     dsimp
     rw [P.symm_apply x j i, Q.symm_apply x j i]
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

@@ -54,11 +54,9 @@ factor `1/2`, producing the van Dam–Veltman–Zakharov (vDVZ) discontinuity be
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
-
-namespace MassiveGravity
+namespace GeneralRelativity.Modified.MassiveGravity
 
 /-!
 
@@ -108,8 +106,4 @@ lemma vdvz_light_deflection_ratio (M : MassiveGravityTheory) (hM : M.c = 1 / 3)
     MassiveGravityTheory.propagatorCoupling, MassiveGravityTheory.generalRelativity, hM, hnull]
   ring
 
-end MassiveGravity
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.MassiveGravity

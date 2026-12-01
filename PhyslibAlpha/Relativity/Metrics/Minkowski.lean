@@ -60,7 +60,9 @@ property from `minkowskiMatrix.eq_transpose` and `minkowskiMatrix.sq`, and is br
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics
 
 /-!
 
@@ -173,4 +175,4 @@ lemma metricTrace_minkowski (T : Tensor2 4) :
 /-- The constant Minkowski metric field on `ℝ⁴` in global inertial coordinates. -/
 noncomputable def minkowskiMetricField : (Fin 4 → ℝ) → Tensor2 4 := fun _ => minkowskiMetric4
 
-end GeneralRelativity
+end GeneralRelativity.Metrics

@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.Metrics.RicciScalar
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciScalar
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -49,7 +49,10 @@ cosmological Einstein-space equation `G + Λ g = 0` and `Ric = Λ g`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors.Riemann
+    GeneralRelativity.Metrics
+
+namespace GeneralRelativity.Tensors.Einstein
 
 variable {n : ℕ}
 
@@ -64,7 +67,7 @@ dimension-dependent trace identity `(1 - n/2) R`.
 
 /-- The Einstein tensor `G_{ij} = Ric_{ij} - (1/2) R g_{ij}`. -/
 noncomputable def einstein (M : MetricTensor n) (R : RiemannTensor n) : Tensor2 n :=
-  fun i j => ricci M R i j - (1 / 2) * ricciScalar M R * M.g i j
+  fun i j => ricci M R i j - (1 / 2) * ricciScalarOfRiemannTensor M R * M.g i j
 
 /-- The Einstein tensor is symmetric. -/
 lemma einstein_symm (M : MetricTensor n) (R : RiemannTensor n) : IsSymm (einstein M R) := by
@@ -80,12 +83,13 @@ lemma einstein_flat (M : MetricTensor n) : einstein M (RiemannTensor.flat n) = 0
 
 /-- Metric trace of the Einstein tensor: `g^{ij} G_{ij} = (1 - n/2) R`. -/
 lemma metricTrace_einstein (M : MetricTensor n) (R : RiemannTensor n) :
-    metricTrace M (einstein M R) = (1 - (n : ℝ) / 2) * ricciScalar M R := by
-  have hsub := metricTrace_sub_fun M (ricci M R) (fun i j => ((1 / 2) * ricciScalar M R) * M.g i j)
-  have hmul := metricTrace_mul_g M ((1 / 2) * ricciScalar M R)
+    metricTrace M (einstein M R) = (1 - (n : ℝ) / 2) * ricciScalarOfRiemannTensor M R := by
+  have hsub := metricTrace_sub_fun M (ricci M R) (fun i j => ((1 / 2) * ricciScalarOfRiemannTensor
+      M R) * M.g i j)
+  have hmul := metricTrace_mul_g M ((1 / 2) * ricciScalarOfRiemannTensor M R)
   have heq : einstein M R =
-      fun i j => ricci M R i j - ((1 / 2) * ricciScalar M R) * M.g i j := rfl
-  rw [heq, hsub, hmul, ← ricciScalar_eq_metricTrace]
+      fun i j => ricci M R i j - ((1 / 2) * ricciScalarOfRiemannTensor M R) * M.g i j := rfl
+  rw [heq, hsub, hmul, ← ricciScalarOfRiemannTensor_eq_metricTrace]
   ring
 
 /-!
@@ -98,8 +102,9 @@ In four spacetime dimensions, vanishing Einstein tensor forces scalar and Ricci 
 -/
 
 /-- In four dimensions, `G = 0` forces the scalar curvature to vanish. -/
-lemma ricciScalar_eq_zero_of_einstein_eq_zero (M : MetricTensor 4) (R : RiemannTensor 4)
-    (h : einstein M R = 0) : ricciScalar M R = 0 := by
+lemma ricciScalarOfRiemannTensor_eq_zero_of_einstein_eq_zero (M : MetricTensor 4) (R :
+    RiemannTensor 4)
+    (h : einstein M R = 0) : ricciScalarOfRiemannTensor M R = 0 := by
   have htr : metricTrace M (einstein M R) = 0 := by
     rw [h, metricTrace_zero]
   rw [metricTrace_einstein] at htr
@@ -111,16 +116,16 @@ lemma vacuum_iff_ricci_flat (M : MetricTensor 4) (R : RiemannTensor 4) :
     einstein M R = 0 ↔ ricci M R = 0 := by
   constructor
   · intro h
-    have hS := ricciScalar_eq_zero_of_einstein_eq_zero M R h
+    have hS := ricciScalarOfRiemannTensor_eq_zero_of_einstein_eq_zero M R h
     ext i j
-    have hij : ricci M R i j - (1 / 2) * ricciScalar M R * M.g i j = 0 := by
+    have hij : ricci M R i j - (1 / 2) * ricciScalarOfRiemannTensor M R * M.g i j = 0 := by
       have hc := congrFun (congrFun h i) j
       simpa [einstein] using hc
     rw [hS] at hij
     simpa using hij
   · intro h
     ext i j
-    have hS : ricciScalar M R = 0 := by simp [ricciScalar, h]
+    have hS : ricciScalarOfRiemannTensor M R = 0 := by simp [ricciScalarOfRiemannTensor, h]
     simp [einstein, h, hS]
 
 /-- In four dimensions, the Einstein equation with cosmological constant `G + Λ g = 0` is
@@ -134,18 +139,18 @@ lemma einsteinSpace_iff (M : MetricTensor 4) (R : RiemannTensor 4) (Λ : ℝ) :
       simp [metricTrace, h]
     rw [metricTrace_add_fun (A := einstein M R) (B := fun i j => Λ * M.g i j),
       metricTrace_einstein, metricTrace_mul_g] at htr
-    have hS : ricciScalar M R = 4 * Λ := by linarith
+    have hS : ricciScalarOfRiemannTensor M R = 4 * Λ := by linarith
     intro i j
     have hij := h i j
     simp only [einstein, hS] at hij
     linarith
   · intro h i j
-    have hS : ricciScalar M R = 4 * Λ := by
-      have htr : ricciScalar M R = metricTrace M (fun a b => Λ * M.g a b) := by
-        simp only [ricciScalar, metricTrace, h]
+    have hS : ricciScalarOfRiemannTensor M R = 4 * Λ := by
+      have htr : ricciScalarOfRiemannTensor M R = metricTrace M (fun a b => Λ * M.g a b) := by
+        simp only [ricciScalarOfRiemannTensor, metricTrace, h]
       rw [htr, metricTrace_mul_g]
       ring
     simp only [einstein, h i j, hS]
     ring
 
-end GeneralRelativity
+end GeneralRelativity.Tensors.Einstein

@@ -28,7 +28,6 @@ underneath the Cauchy-problem programme, alongside the pointwise constraint
 formalisation and the local geodesic ODE theorem.  No uniqueness theorem is
 claimed here.
 
-
 ## ii. Key results
 
 - `dAlembert`
@@ -50,7 +49,7 @@ claimed here.
 open scoped Interval Topology
 open MeasureTheory
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 /-- The d'Alembert formula for the solution of the one-dimensional wave equation
 with initial position `f` and initial velocity `g`. -/
@@ -233,4 +232,4 @@ lemma dAlembert_cauchy_data (f g f' : ℝ → ℝ)
       HasDerivAt (fun t : ℝ => dAlembert f g t x) (g x) 0 :=
   ⟨dAlembert_zero f g x, hasDerivAt_dAlembert_zero f g f' hf hg x⟩
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

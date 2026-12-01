@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Kerr.MetricDeriv
+public import PhyslibAlpha.Relativity.General.Kerr.KerrMetric
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
@@ -15,16 +15,17 @@ import Mathlib.Tactic.Tauto
 # Boyer–Lindquist Kerr Christoffel symbols
 
 All 20 independent Christoffel connection coefficients `KerrSpacetime.christoffel`, their
-agreement with `CoordinateCurvature.christoffel`, and the contracted trace
+agreement with `christoffel`, and the contracted trace
 `KerrSpacetime.christoffelTrace`.
 
 ## i. Overview
 
-Using the coordinate partial derivatives `KerrSpacetime.metricCoordDeriv` from `Kerr.MetricDeriv`,
+Using the coordinate partial derivatives `KerrSpacetime.metricCoordDeriv` from `Kerr.KerrMetric`,
 this module defines the analytical closed-form Christoffel symbol table `KerrSpacetime.christoffel`
 (20 non-zero symmetric components) and its contracted trace `KerrSpacetime.christoffelTrace`
 (`tr_r = 2 r / Σ`, `tr_θ = cot θ - 2 a² cos θ sin θ / Σ`), and establishes that
-`CoordinateCurvature.christoffel K.metric K.metricInv` equals `K.christoffel` everywhere on regular
+`GeneralRelativity.Metrics.christoffel K.metric K.metricInv` equals `K.christoffel` everywhere on
+    regular
 coordinates (`Σ ≠ 0`, `Δ ≠ 0`, `sin θ ≠ 0`) and on a neighborhood thereof.
 
 ## ii. Key results
@@ -32,7 +33,7 @@ coordinates (`Σ ≠ 0`, `Δ ≠ 0`, `sin θ ≠ 0`) and on a neighborhood there
 - `KerrSpacetime.christoffel`, `KerrSpacetime.christoffel_symm` : explicit Christoffel symbols of
   Boyer–Lindquist Kerr spacetime and lower-index symmetry.
 - `KerrSpacetime.christoffel_eq`, `KerrSpacetime.eventually_christoffel_eq` : agreement with
-  `CoordinateCurvature.christoffel`.
+  `christoffel`.
 - `KerrSpacetime.christoffelTrace`, `KerrSpacetime.sum_christoffel_trace` : contracted Christoffel
   trace `∑ ρ, Γ^ρ_{ρ μ}`.
 
@@ -53,9 +54,9 @@ coordinates (`Σ ≠ 0`, `Δ ≠ 0`, `sin θ ≠ 0`) and on a neighborhood there
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Kerr
+namespace GeneralRelativity.Kerr
 
 open CoordinateCurvature
 
@@ -140,18 +141,18 @@ lemma christoffel_symm (K : KerrSpacetime) (x : Fin 4 → ℝ) (k i j : Fin 4) :
 
 /-- `K.christoffel` does not depend on the `t` (`μ = 0`) or `φ` (`μ = 3`) coordinates. -/
 lemma pd_christoffel_const_03 (K : KerrSpacetime) (x : Fin 4 → ℝ) (μ : Fin 4) (hμ : μ = 0 ∨ μ = 3)
-    (k i j : Fin 4) : coordDeriv μ (fun y => K.christoffel y k i j) x = 0 := by
+    (k i j : Fin 4) : CoordinateCurvature.coordDeriv μ (fun y => K.christoffel y k i j) x = 0 := by
   rcases hμ with rfl | rfl
-  · exact coordDeriv_const_slice 0 (K.christoffel x k i j)
+  · exact CoordinateCurvature.coordDeriv_const_slice 0 (K.christoffel x k i j)
       (fun _ => by simp [christoffel, sigma, delta])
-  · exact coordDeriv_const_slice 3 (K.christoffel x k i j)
+  · exact CoordinateCurvature.coordDeriv_const_slice 3 (K.christoffel x k i j)
       (fun _ => by simp [christoffel, sigma, delta])
 
 /-!
 
 ## B. Agreement with the Levi-Civita formula and trace identity
 
-Evaluating `CoordinateCurvature.christoffel` confirms the 20 closed-form Christoffel symbols
+Evaluating `christoffel` confirms the 20 closed-form Christoffel symbols
 across all 64 components and yields the logarithmic divergence formula
 `∑ ρ, Γ^ρ_{ρ μ} = ∂_μ ln(Σ sin θ)`.
 
@@ -162,10 +163,11 @@ across all 64 components and yields the logarithmic divergence formula
 private lemma christoffel_eq_raw_k0 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (i j : Fin 4) :
-    CoordinateCurvature.christoffel K.metric K.metricInv x 0 i j = K.christoffel x 0 i j := by
+    GeneralRelativity.Metrics.christoffel K.metric K.metricInv x 0 i j = K.christoffel x 0 i j := by
   have hs2 : Real.sin (x 2) ^ 2 = 1 - Real.cos (x 2) ^ 2 := Real.sin_sq (x 2)
   fin_cases i <;> fin_cases j <;>
-    simp only [CoordinateCurvature.christoffel, Fin.sum_univ_four, K.pd_metric_eq _ x hsig hdel,
+    simp only [GeneralRelativity.Metrics.christoffel, Fin.sum_univ_four, K.pd_metric_eq _ x hsig
+        hdel,
       metricInv, metricCoordDeriv, christoffel, Matrix.of_apply] <;> norm_num
   all_goals field_simp [hsig, hdel, hs]
   all_goals simp -failIfUnchanged only [sigma, delta, axialFactor, hs2]
@@ -176,10 +178,11 @@ private lemma christoffel_eq_raw_k0 (K : KerrSpacetime) (x : Fin 4 → ℝ)
 private lemma christoffel_eq_raw_k1 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (i j : Fin 4) :
-    CoordinateCurvature.christoffel K.metric K.metricInv x 1 i j = K.christoffel x 1 i j := by
+    GeneralRelativity.Metrics.christoffel K.metric K.metricInv x 1 i j = K.christoffel x 1 i j := by
   have hs2 : Real.sin (x 2) ^ 2 = 1 - Real.cos (x 2) ^ 2 := Real.sin_sq (x 2)
   fin_cases i <;> fin_cases j <;>
-    simp only [CoordinateCurvature.christoffel, Fin.sum_univ_four, K.pd_metric_eq _ x hsig hdel,
+    simp only [GeneralRelativity.Metrics.christoffel, Fin.sum_univ_four, K.pd_metric_eq _ x hsig
+        hdel,
       metricInv, metricCoordDeriv, christoffel, Matrix.of_apply] <;> norm_num
   all_goals field_simp [hsig, hdel, hs]
   all_goals simp -failIfUnchanged only [sigma, delta, axialFactor, hs2]
@@ -190,10 +193,11 @@ private lemma christoffel_eq_raw_k1 (K : KerrSpacetime) (x : Fin 4 → ℝ)
 private lemma christoffel_eq_raw_k2 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (i j : Fin 4) :
-    CoordinateCurvature.christoffel K.metric K.metricInv x 2 i j = K.christoffel x 2 i j := by
+    GeneralRelativity.Metrics.christoffel K.metric K.metricInv x 2 i j = K.christoffel x 2 i j := by
   have hs2 : Real.sin (x 2) ^ 2 = 1 - Real.cos (x 2) ^ 2 := Real.sin_sq (x 2)
   fin_cases i <;> fin_cases j <;>
-    simp only [CoordinateCurvature.christoffel, Fin.sum_univ_four, K.pd_metric_eq _ x hsig hdel,
+    simp only [GeneralRelativity.Metrics.christoffel, Fin.sum_univ_four, K.pd_metric_eq _ x hsig
+        hdel,
       metricInv, metricCoordDeriv, christoffel, Matrix.of_apply] <;> norm_num
   all_goals field_simp [hsig, hdel, hs]
   all_goals simp -failIfUnchanged only [sigma, delta, axialFactor, hs2]
@@ -204,10 +208,11 @@ private lemma christoffel_eq_raw_k2 (K : KerrSpacetime) (x : Fin 4 → ℝ)
 private lemma christoffel_eq_raw_k3 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (i j : Fin 4) :
-    CoordinateCurvature.christoffel K.metric K.metricInv x 3 i j = K.christoffel x 3 i j := by
+    GeneralRelativity.Metrics.christoffel K.metric K.metricInv x 3 i j = K.christoffel x 3 i j := by
   have hs2 : Real.sin (x 2) ^ 2 = 1 - Real.cos (x 2) ^ 2 := Real.sin_sq (x 2)
   fin_cases i <;> fin_cases j <;>
-    simp only [CoordinateCurvature.christoffel, Fin.sum_univ_four, K.pd_metric_eq _ x hsig hdel,
+    simp only [GeneralRelativity.Metrics.christoffel, Fin.sum_univ_four, K.pd_metric_eq _ x hsig
+        hdel,
       metricInv, metricCoordDeriv, christoffel, Matrix.of_apply] <;> norm_num
   all_goals field_simp [hsig, hdel, hs]
   all_goals simp -failIfUnchanged only [sigma, delta, axialFactor, hs2]
@@ -218,7 +223,7 @@ every regular coordinate point (`Σ ≠ 0`, `Δ ≠ 0`, `sin θ ≠ 0`). -/
 private lemma christoffel_eq_raw (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (k i j : Fin 4) :
-    CoordinateCurvature.christoffel K.metric K.metricInv x k i j = K.christoffel x k i j := by
+    GeneralRelativity.Metrics.christoffel K.metric K.metricInv x k i j = K.christoffel x k i j := by
   fin_cases k
   · exact K.christoffel_eq_raw_k0 x hsig hdel hs i j
   · exact K.christoffel_eq_raw_k1 x hsig hdel hs i j
@@ -238,12 +243,12 @@ private lemma eventually_regular (K : KerrSpacetime) (x : Fin 4 → ℝ)
   exact (hcSig.continuousAt.eventually_ne hsig).and
     ((hcDel.continuousAt.eventually_ne hdel).and (hcS.continuousAt.eventually_ne hs))
 
-/-- Continuity-neighborhood equality between `CoordinateCurvature.christoffel` and
+/-- Continuity-neighborhood equality between `christoffel` and
 `K.christoffel`. -/
 lemma eventually_christoffel_eq (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (k i j : Fin 4) :
-    (fun y => CoordinateCurvature.christoffel K.metric K.metricInv y k i j)
+    (fun y => GeneralRelativity.Metrics.christoffel K.metric K.metricInv y k i j)
       =ᶠ[nhds x] fun y => K.christoffel y k i j := by
   filter_upwards [K.eventually_regular x hsig hdel hs] with y ⟨hySig, hyDel, hyS⟩
   exact K.christoffel_eq_raw y hySig hyDel hyS k i j
@@ -289,6 +294,4 @@ lemma christoffel_eq (K : KerrSpacetime) (x : Fin 4 → ℝ)
 
 end KerrSpacetime
 
-end Kerr
-
-end GeneralRelativity
+end GeneralRelativity.Kerr

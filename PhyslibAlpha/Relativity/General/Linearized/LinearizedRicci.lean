@@ -39,9 +39,9 @@ Ricci tensor `R^{(1)}_{ij}`, and taking its Minkowski trace yields the linearize
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 /-!
 
@@ -59,6 +59,4 @@ noncomputable def linearizedRicci (P : MetricPerturbation) (x : Fin 4 → ℝ) (
 noncomputable def linearizedRicciScalar (P : MetricPerturbation) (x : Fin 4 → ℝ) : ℝ :=
   ∑ i : Fin 4, minkowskiMetric4 i i * linearizedRicci P x i i
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

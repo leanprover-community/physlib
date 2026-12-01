@@ -9,6 +9,7 @@ module
 public import PhyslibAlpha.Relativity.General.InitialData.ChartInitialData
 public import PhyslibAlpha.Relativity.General.InitialData.CovariantDerivTensor2
 public import PhyslibAlpha.Relativity.General.InitialData.SobolevInitialData
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciCurvature
 
 /-!
 
@@ -60,12 +61,19 @@ not claim a global development.
 
 /-! ## A. The Schwarzschild chart as a chart spacetime -/
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors
+    GeneralRelativity.Metrics GeneralRelativity.Metrics.StaticSphericalMetric
+
+open GeneralRelativity
+
+open GeneralRelativity.InitialData
+
+open GeneralRelativity.Schwarzschild
+
+namespace GeneralRelativity.Schwarzschild
 
 open Filter Topology
 open scoped ContDiff
-
-namespace Schwarzschild
 
 /-- The regular exterior coordinate map used for the Schwarzschild manifold
 chart: `r = 2M + exp x₁` and `θ = π/2 + arctan x₂`. -/
@@ -278,46 +286,23 @@ lemma ricciScalar_spatialRiemannTensorOf
     (hgSymm : ∀ᶠ y in 𝓝 x, ∀ i j, h y i j = h y j i)
     (hInv : ∀ᶠ y in 𝓝 x, ∀ m j, ∑ a, hinv y a m * h y a j = if m = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => h y i j) x)
-    (hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => CoordinateCurvature.christoffel h hinv y k i j) x)
+    (hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => GeneralRelativity.Metrics.christoffel h hinv y k i
+        j) x)
     (hΓ : ∀ᶠ y in 𝓝 x, ∀ k i j,
-      CoordinateCurvature.christoffel h hinv y k i j
-        = CoordinateCurvature.christoffel h hinv y k j i) :
-    ricciScalar M (spatialRiemannTensorOf h hinv x hgSymm hInv hgC2 hΓD hΓ) =
-      CoordinateCurvature.ricciScalar h hinv x := by
-  simp only [ricciScalar, ricci, spatialRiemannTensorOf, CoordinateCurvature.ricciScalar,
-    CoordinateCurvature.ricciTensor]
+      GeneralRelativity.Metrics.christoffel h hinv y k i j
+        = GeneralRelativity.Metrics.christoffel h hinv y k j i) :
+    ricciScalarOfRiemannTensor M (spatialRiemannTensorOf h hinv x hgSymm hInv hgC2 hΓD hΓ) =
+      ricciScalar h hinv x := by
+  simp only [ricciScalarOfRiemannTensor, ricci, spatialRiemannTensorOf, ricciScalar,
+    ricciTensor]
   rw [← hMinv]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl
   intro j _
   congr 1
-  have hrel := hInv.self_of_nhds
-  calc
-    (∑ k, ∑ l, hinv x k l * ∑ e, h x k e * CoordinateCurvature.riemann h hinv x e i l j)
-        = ∑ l, ∑ k, hinv x k l * ∑ e, h x k e * CoordinateCurvature.riemann h hinv x e i l j := by
-          rw [Finset.sum_comm]
-    _ = ∑ l, ∑ e, (∑ k, hinv x k l * h x k e) * CoordinateCurvature.riemann h hinv x e i l j := by
-          apply Finset.sum_congr rfl
-          intro l _
-          simp_rw [Finset.mul_sum]
-          rw [Finset.sum_comm]
-          apply Finset.sum_congr rfl
-          intro e _
-          rw [Finset.sum_mul]
-          apply Finset.sum_congr rfl
-          intro k _
-          ring
-    _ = ∑ l, CoordinateCurvature.riemann h hinv x l i l j := by
-          apply Finset.sum_congr rfl
-          intro l _
-          rw [Finset.sum_eq_single l]
-          · simp [hrel]
-          · intro e _ hne
-            simp [hrel, hne.symm]
-          · intro hnot
-            exact absurd (Finset.mem_univ l) hnot
-    _ = ∑ ρ, CoordinateCurvature.riemann h hinv x ρ i ρ j := rfl
+  exact ricci_lowered (h x) (hinv x) hInv.self_of_nhds
+    (fun ρ σ μ ν => riemann h hinv x ρ σ μ ν) i j
 
 lemma sdsSpatialMetric_isSymm (M Λ : ℝ) (x : SpaceChart) :
     IsSymm (sdsSpatialMetric M Λ x) := by
@@ -421,18 +406,18 @@ noncomputable def chartInitialData (M : ℝ) (hM : 0 < M) :
   have hginvD : ∀ i j, DifferentiableAt ℝ (fun y : SpaceChart => hinv y i j) x :=
     fun i j => (contDiffAt_sdsSpatialMetricInv M x hr hf hsin i j).differentiableAt (by norm_num)
   have hΓD : ∀ k i j,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.christoffel h hinv y k i j) x :=
+      DifferentiableAt ℝ (fun y => GeneralRelativity.Metrics.christoffel h hinv y k i j) x :=
     differentiableAt_christoffel_of_contDiffAt_two hC2 hginvD
   have hΓ : ∀ᶠ y in 𝓝 x, ∀ k i j,
-      CoordinateCurvature.christoffel h hinv y k i j =
-        CoordinateCurvature.christoffel h hinv y k j i := by
+      GeneralRelativity.Metrics.christoffel h hinv y k i j =
+        GeneralRelativity.Metrics.christoffel h hinv y k j i := by
     filter_upwards with y k i j
     exact Bianchi.christoffel_symm h hinv
       (Filter.Eventually.of_forall fun z i j =>
         ((sdsSpatialMetric_isSymm M 0 z).apply i j).symm) k i j
   have hKsymm : IsSymm (K x) := Matrix.isSymm_zero
   let R3 := spatialRiemannTensorOf h hinv x hsymm hInv hC2 hΓD hΓ
-  have hscalar : ricciScalar (exteriorSpatialMetricTensor M hM) R3 = 0 := by
+  have hscalar : ricciScalarOfRiemannTensor (exteriorSpatialMetricTensor M hM) R3 = 0 := by
     rw [show R3 = spatialRiemannTensorOf h hinv x hsymm hInv hC2 hΓD hΓ from rfl]
     rw [ricciScalar_spatialRiemannTensorOf (exteriorSpatialMetricTensor M hM)
       h hinv x (by rfl) hsymm hInv hC2 hΓD hΓ]
@@ -440,8 +425,9 @@ noncomputable def chartInitialData (M : ℝ) (hM : 0 < M) :
       intro h
       apply hf
       rwa [SchwarzschildDeSitter.SchwarzschildDeSitterSpacetime.metricFn_zero_lambda]
-    have hham := GeneralRelativity.schwarzschild_spatial_hamiltonian_zero M x hr hfS hsin
-    change CoordinateCurvature.ricciScalar (sdsSpatialMetric M 0)
+    have hham := GeneralRelativity.InitialData.schwarzschild_spatial_hamiltonian_zero M x hr hfS
+        hsin
+    change ricciScalar (sdsSpatialMetric M 0)
       (sdsSpatialMetricInv M 0) x = 0
     simpa [spatialScalarCurvOf, hamiltonianConstraintOf] using hham
   refine ChartInitialData.ofFields (exteriorChart M hM) (exteriorSpatialMetricTensor M hM)
@@ -482,6 +468,4 @@ lemma manifoldInitialData_isCompatible (M : ℝ) (hM : 0 < M) :
   ManifoldInitialData.IsCompatible.refl (manifoldInitialData M hM)
     (manifoldInitialData_isInduced M hM)
 
-end Schwarzschild
-
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

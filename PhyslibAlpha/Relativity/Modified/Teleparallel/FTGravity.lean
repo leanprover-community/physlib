@@ -51,11 +51,7 @@ Einstein–Hilbert Friedmann left-hand side `3 H²` by
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Modified
-
-namespace Teleparallel
+namespace GeneralRelativity.Modified.Teleparallel
 
 /-!
 
@@ -111,8 +107,4 @@ lemma FTTheory.friedmannLHS_quadratic (H α : ℝ) :
   simp only [FTTheory.friedmannLHS, FTTheory.quadratic]
   ring
 
-end Teleparallel
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.Teleparallel

@@ -8,6 +8,10 @@ module
 
 public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
 public import PhyslibAlpha.Relativity.Metrics.Minkowski
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciScalar
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannMetric
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Geometry.Manifold.ChartedSpace
@@ -71,6 +75,9 @@ with Minkowski spacetime as its first instance.
 
 -/
 @[expose] public section
+
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Metrics
 
 namespace GeneralRelativity
 
@@ -211,59 +218,60 @@ noncomputable def ChartSpacetime.coordinateInverseMetric (X : ChartSpacetime) :
 /-- Chart Christoffel symbols computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.christoffel (X : ChartSpacetime)
     (x : SpacetimeChart) (k i j : Fin 4) : ℝ :=
-  CoordinateCurvature.christoffel X.coordinateMetric X.coordinateInverseMetric x k i j
+  GeneralRelativity.Metrics.christoffel X.coordinateMetric X.coordinateInverseMetric x k i j
 
 /-- Chart Riemann curvature computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.riemann (X : ChartSpacetime)
     (x : SpacetimeChart) (ρ σ μ ν : Fin 4) : ℝ :=
-  CoordinateCurvature.riemann X.coordinateMetric X.coordinateInverseMetric x ρ σ μ ν
+  GeneralRelativity.Tensors.Riemann.riemann X.coordinateMetric X.coordinateInverseMetric x ρ σ μ ν
 
 /-- Chart Ricci tensor computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.ricci (X : ChartSpacetime)
     (x : SpacetimeChart) (σ ν : Fin 4) : ℝ :=
-  CoordinateCurvature.ricciTensor X.coordinateMetric X.coordinateInverseMetric x σ ν
+  GeneralRelativity.Tensors.Ricci.ricciTensor X.coordinateMetric X.coordinateInverseMetric x σ ν
 
 /-- Chart scalar curvature computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.scalarCurvature (X : ChartSpacetime)
     (x : SpacetimeChart) : ℝ :=
-  CoordinateCurvature.ricciScalar X.coordinateMetric X.coordinateInverseMetric x
+  GeneralRelativity.Tensors.Ricci.ricciScalar X.coordinateMetric X.coordinateInverseMetric x
 
 /-- Chart Einstein tensor computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.einstein (X : ChartSpacetime)
     (x : SpacetimeChart) (i j : Fin 4) : ℝ :=
-  CoordinateCurvature.einsteinTensor X.coordinateMetric X.coordinateInverseMetric x i j
+  GeneralRelativity.Tensors.Einstein.einsteinTensor X.coordinateMetric X.coordinateInverseMetric x
+      i j
 
 lemma minkowskiChart_christoffel_zero (x : SpacetimeChart) (k i j : Fin 4) :
     minkowskiChart.christoffel x k i j = 0 := by
   simpa [ChartSpacetime.christoffel] using
-    CoordinateCurvature.christoffel_const minkowskiChart.coordinateMetric
+    christoffel_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x k i j
 
 lemma minkowskiChart_riemann_zero (x : SpacetimeChart)
     (ρ σ μ ν : Fin 4) :
     minkowskiChart.riemann x ρ σ μ ν = 0 := by
   simpa [ChartSpacetime.riemann] using
-    CoordinateCurvature.riemann_const minkowskiChart.coordinateMetric
+    riemann_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x ρ σ μ ν
 
 lemma minkowskiChart_ricci_zero (x : SpacetimeChart) (σ ν : Fin 4) :
     minkowskiChart.ricci x σ ν = 0 := by
   simpa [ChartSpacetime.ricci, ChartSpacetime.coordinateMetric,
     ChartSpacetime.coordinateInverseMetric, minkowskiChart, minkowski] using
-    CoordinateCurvature.ricciTensor_const minkowskiChart.coordinateMetric
+    ricciTensor_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x σ ν
 
 lemma minkowskiChart_scalar_zero (x : SpacetimeChart) :
     minkowskiChart.scalarCurvature x = 0 := by
   simpa [ChartSpacetime.scalarCurvature, ChartSpacetime.coordinateMetric,
     ChartSpacetime.coordinateInverseMetric, minkowskiChart, minkowski] using
-    CoordinateCurvature.ricciScalar_const minkowskiChart.coordinateMetric
+    ricciScalar_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x
 
 lemma minkowskiChart_einstein_zero (x : SpacetimeChart) (i j : Fin 4) :
     minkowskiChart.einstein x i j = 0 := by
   simpa [ChartSpacetime.einstein] using
-    CoordinateCurvature.einsteinTensor_const minkowskiChart.coordinateMetric
+    einsteinTensor_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x i j
 
 /-! ## D. Chart causal classification -/
@@ -386,7 +394,7 @@ lemma minkowskiChart_covariantDerivVector_const
 lemma ChartSpacetime.christoffel_symm (X : ChartSpacetime)
     (x : SpacetimeChart) (k i j : Fin 4) :
     X.christoffel x k i j = X.christoffel x k j i := by
-  simp only [ChartSpacetime.christoffel, CoordinateCurvature.christoffel]
+  simp only [ChartSpacetime.christoffel, GeneralRelativity.Metrics.christoffel]
   congr 1
   apply Finset.sum_congr rfl
   intro l _
@@ -463,7 +471,7 @@ lemma ChartSpacetime.metricCovariantDeriv_eq_zero (X : ChartSpacetime)
           + CoordinateCurvature.coordDeriv p (fun y => X.coordinateMetric y i q) x
           - CoordinateCurvature.coordDeriv q (fun y => X.coordinateMetric y i p) x) := by
     intro p q
-    simp only [ChartSpacetime.christoffel, CoordinateCurvature.christoffel,
+    simp only [ChartSpacetime.christoffel, GeneralRelativity.Metrics.christoffel,
       Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     calc

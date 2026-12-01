@@ -53,13 +53,9 @@ cosmological FLRW and `f(T)` reductions can instantiate them directly.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics GeneralRelativity.Modified.EinsteinCartan
 
-namespace Modified
-
-namespace Teleparallel
-
-open GeneralRelativity.Modified.EinsteinCartan
+namespace GeneralRelativity.Modified.Teleparallel
 
 /-!
 
@@ -162,8 +158,4 @@ noncomputable def torsionScalar (M : MetricTensor 4) (T : AffineConnection 4) : 
       (∑ q : Fin 4, ∑ r : Fin 4, M.ginv i q * M.ginv j r *
         (∑ s : Fin 4, M.g k s * T s q r))
 
-end Teleparallel
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.Teleparallel

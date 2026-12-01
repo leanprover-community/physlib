@@ -28,7 +28,6 @@ is the explicit sum of coordinate second derivatives.
 No gauge, quasilinearity, constraint propagation, or manifold statement is
 claimed here.
 
-
 ## ii. Key results
 
 - `planeWave3D`
@@ -47,7 +46,7 @@ claimed here.
 
 /-! ## A. Plane waves and the three-dimensional Laplacian -/
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 /-- The derivative along one coordinate direction at a point. -/
 noncomputable def coordDeriv (u : SpaceChart → ℝ) (i : Fin 3) (x : SpaceChart) : ℝ :=
@@ -200,4 +199,4 @@ lemma planeWave3D_cauchy_data
       HasDerivAt (fun t : ℝ => planeWave3D f g t x) (g (x 0)) 0 :=
   ⟨planeWave3D_zero f g x, hasDerivAt_planeWave3D_zero f g f' hf hg x⟩
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

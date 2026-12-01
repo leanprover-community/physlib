@@ -42,13 +42,11 @@ it is what lets a Schwarzschild result be transported to `Λ = 0` inside the lar
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Schwarzschild
+namespace GeneralRelativity.Schwarzschild
 
 namespace SchwarzschildSpacetime
 
-open SchwarzschildDeSitter
+open GeneralRelativity.SchwarzschildDeSitter
 
 /-!
 
@@ -78,17 +76,17 @@ lemma toDeSitter_metricFn (S : SchwarzschildSpacetime) (r : ℝ) :
 lemma toDeSitter_metric (S : SchwarzschildSpacetime) : S.toDeSitter.metric = S.metric := by
   ext x i j
   simp [SchwarzschildDeSitterSpacetime.metric, SchwarzschildDeSitterSpacetime.toStaticSpherical,
-    StaticSpherical.StaticSphericalMetric.metric, metric, toStaticSpherical]
+    GeneralRelativity.Metrics.StaticSphericalMetric.StaticSpherical.StaticSphericalMetric.metric,
+        metric, toStaticSpherical]
 
 /-- At `Λ = 0`, `S.toDeSitter.metricInv` reduces to `S.metricInv`. -/
 lemma toDeSitter_metricInv (S : SchwarzschildSpacetime) :
     S.toDeSitter.metricInv = S.metricInv := by
   ext x i j
   simp [SchwarzschildDeSitterSpacetime.metricInv, SchwarzschildDeSitterSpacetime.toStaticSpherical,
-    StaticSpherical.StaticSphericalMetric.metricInv, metricInv, toStaticSpherical]
+    GeneralRelativity.Metrics.StaticSphericalMetric.StaticSpherical.StaticSphericalMetric.metricInv,
+    metricInv, toStaticSpherical]
 
 end SchwarzschildSpacetime
 
-end Schwarzschild
-
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

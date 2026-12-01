@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import PhyslibAlpha.Relativity.Modified.KaluzaKlein.Basic
 public import PhyslibAlpha.Relativity.Metrics.Basic
-public import PhyslibAlpha.Relativity.Tensors.MaxwellStressEnergy
+public import PhyslibAlpha.Relativity.Tensors.Maxwell.MaxwellStressEnergy
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -34,9 +34,11 @@ Einstein–Maxwell scalar.
 
 ## ii. Key results
 
-- `GeneralRelativity.maxwellFieldInvariant`, `GeneralRelativity.maxwellStressEnergy`,
-  `GeneralRelativity.maxwellStressEnergy_trace_zero` (all in `Tensors/MaxwellStressEnergy.lean`) :
-  4D Maxwell invariant, stress-energy tensor, and tracelessness.
+- `GeneralRelativity.Tensors.Maxwell.maxwellFieldInvariant`,
+    `GeneralRelativity.Tensors.Maxwell.maxwellStressEnergy`,
+  `GeneralRelativity.Tensors.Maxwell.maxwellStressEnergy_trace_zero`
+  (all in `Tensors/Maxwell/MaxwellStressEnergy.lean`) : 4D Maxwell invariant,
+  stress-energy tensor, and tracelessness.
 - `KaluzaKleinData.ricci44`, `KaluzaKleinData.ricci5DHorizontal`, `KaluzaKleinData.scalar5D`,
   `KaluzaKleinData.kaluza_miracle` : Kaluza miracle scalar reduction on `KaluzaKleinData`.
 - `KaluzaKleinData.einstein4D_eq_zero_iff` : equivalence of 5D vacuum and 4D Einstein–Maxwell
@@ -61,11 +63,9 @@ Einstein–Maxwell scalar.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Maxwell GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
-
-namespace KaluzaKlein
+namespace GeneralRelativity.Modified.KaluzaKlein
 
 /-!
 
@@ -131,14 +131,11 @@ lemma KaluzaKleinData.einstein4D_eq_zero_iff (D : KaluzaKleinData) (R4 : Tensor2
     (F : Tensor2 4) (a b : Fin 4) :
     D.ricci5DHorizontal R4 F a b - (1 / 2) * D.M.g a b * D.scalar5D R4 F = 0 ↔
       R4 a b - (1 / 2) * D.M.g a b * (∑ c : Fin 4, ∑ d : Fin 4, D.M.ginv c d * R4 c d) =
-        (1 / 2) * GeneralRelativity.maxwellStressEnergy D.M F a b := by
+        (1 / 2) * GeneralRelativity.Tensors.Maxwell.maxwellStressEnergy D.M F a b := by
   rw [D.kaluza_miracle]
   simp only [KaluzaKleinData.ricci5DHorizontal,
-    GeneralRelativity.maxwellStressEnergy, GeneralRelativity.maxwellFieldInvariant]
+    GeneralRelativity.Tensors.Maxwell.maxwellStressEnergy,
+        GeneralRelativity.Tensors.Maxwell.maxwellFieldInvariant]
   constructor <;> intro h <;> linarith
 
-end KaluzaKlein
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.KaluzaKlein

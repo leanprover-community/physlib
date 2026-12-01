@@ -43,9 +43,9 @@ for `C²` perturbations, and local additivity around Minkowski spacetime.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 open CoordinateCurvature
 
@@ -62,8 +62,9 @@ symmetric metric perturbation `P.h`.
 noncomputable def linearizedChristoffel (P : MetricPerturbation) (x : Fin 4 → ℝ)
     (k i j : Fin 4) : ℝ :=
   (1 / 2) * minkowskiMetric4 k k
-    * (coordDeriv j (fun y => P.h y k i) x + coordDeriv i (fun y => P.h y k j) x
-      - coordDeriv k (fun y => P.h y i j) x)
+    * (CoordinateCurvature.coordDeriv j (fun y => P.h y k i) x + CoordinateCurvature.coordDeriv i
+        (fun y => P.h y k j) x
+      - CoordinateCurvature.coordDeriv k (fun y => P.h y i j) x)
 
 /-- Lower-index symmetry of linearized Christoffel symbols for a `MetricPerturbation`. -/
 lemma linearizedChristoffel_symm (P : MetricPerturbation) (x : Fin 4 → ℝ) (k i j : Fin 4) :
@@ -78,9 +79,9 @@ lemma differentiableAt_linearizedChristoffel {P : MetricPerturbation} {x : Fin 4
     (hP : P.IsC2At x) (k i j : Fin 4) :
     DifferentiableAt ℝ (fun y => linearizedChristoffel P y k i j) x := by
   simp only [linearizedChristoffel]
-  exact (((coordDeriv_differentiableAt j (hP k i)).add
-    (coordDeriv_differentiableAt i (hP k j))).sub
-    (coordDeriv_differentiableAt k (hP i j))).const_mul _
+  exact (((CoordinateCurvature.coordDeriv_differentiableAt j (hP k i)).add
+    (CoordinateCurvature.coordDeriv_differentiableAt i (hP k j))).sub
+    (CoordinateCurvature.coordDeriv_differentiableAt k (hP i j))).const_mul _
 
 /-- Local additivity of `linearizedChristoffel` on a neighborhood of `x` for `C²` perturbations. -/
 lemma linearizedChristoffel_add_eventuallyEq {P Q : MetricPerturbation} {x : Fin 4 → ℝ}
@@ -93,11 +94,12 @@ lemma linearizedChristoffel_add_eventuallyEq {P Q : MetricPerturbation} {x : Fin
   have d2 : ∀ a b, DifferentiableAt ℝ (fun z => Q.h z a b) y :=
     fun a b => (hy2 a b).differentiableAt (by norm_num)
   simp only [linearizedChristoffel, MetricPerturbation.add, Matrix.add_apply]
-  rw [coordDeriv_add j y (slice_differentiableAt j (d1 k i)) (slice_differentiableAt j (d2 k i)),
-    coordDeriv_add i y (slice_differentiableAt i (d1 k j)) (slice_differentiableAt i (d2 k j)),
-    coordDeriv_add k y (slice_differentiableAt k (d1 i j)) (slice_differentiableAt k (d2 i j))]
+  rw [CoordinateCurvature.coordDeriv_add j y (slice_differentiableAt j (d1 k i))
+      (slice_differentiableAt j (d2 k i)),
+    CoordinateCurvature.coordDeriv_add i y (slice_differentiableAt i (d1 k j))
+        (slice_differentiableAt i (d2 k j)),
+    CoordinateCurvature.coordDeriv_add k y (slice_differentiableAt k (d1 i j))
+        (slice_differentiableAt k (d2 i j))]
   ring
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

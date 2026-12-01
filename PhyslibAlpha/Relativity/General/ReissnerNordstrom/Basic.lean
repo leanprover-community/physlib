@@ -9,7 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import PhyslibAlpha.Relativity.General.Schwarzschild.Basic
 public import PhyslibAlpha.Relativity.Metrics.StaticSphericalMetric.Christoffel
-public import PhyslibAlpha.Relativity.Tensors.MaxwellStressEnergy
+public import PhyslibAlpha.Relativity.Tensors.Maxwell.MaxwellStressEnergy
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -53,7 +53,7 @@ this module proves:
   and coordinate metric.
 - `ReissnerNordstromSpacetime.coulombFieldStrength` : radial electric field strength, which feeds
   the Gaussian-unit Maxwell stress-energy `maxwellStressEnergyGaussian` of
-  `Tensors/MaxwellStressEnergy.lean`.
+  `Tensors/Maxwell/MaxwellStressEnergy.lean`.
 - `ReissnerNordstromSpacetime.ricciTensor_eq`, `ReissnerNordstromSpacetime.ricciScalar_eq_zero`,
   `ReissnerNordstromSpacetime.maxwellStressEnergy_trace_zero`,
   `ReissnerNordstromSpacetime.einsteinTensor_eq_maxwell` : coordinate-metric verification of the
@@ -83,12 +83,13 @@ this module proves:
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors.Einstein
+    GeneralRelativity.Tensors.Maxwell GeneralRelativity.Tensors GeneralRelativity.Metrics
+    GeneralRelativity.Metrics.StaticSphericalMetric GeneralRelativity.CoordinateCurvature
 
-namespace ReissnerNordstrom
+open GeneralRelativity
 
-open GeneralRelativity.CoordinateCurvature GeneralRelativity.StaticSpherical
-
+namespace GeneralRelativity.ReissnerNordstrom
 /-!
 
 ## A. Metric, Maxwell field, and horizon radii
@@ -264,7 +265,7 @@ Einstein–Maxwell equation `G_{ij} = 8 π T^{EM}_{ij}`.
 /-- Coordinate Ricci tensor of a Reissner–Nordström spacetime. -/
 private lemma ricciTensor_raw (S : ReissnerNordstromSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x σ ν
+    ricciTensor S.metric S.metricInv x σ ν
       = if σ = ν then
           if σ = 0 then S.metricFn (x 1) * S.Q ^ 2 / (x 1) ^ 4
           else if σ = 1 then -(S.Q ^ 2 / ((x 1) ^ 4 * S.metricFn (x 1)))
@@ -287,7 +288,7 @@ private lemma ricciTensor_raw (S : ReissnerNordstromSpacetime) (x : Fin 4 → �
 reflecting conformal invariance of 4D Maxwell electromagnetism. -/
 private lemma ricciScalar_raw (S : ReissnerNordstromSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciScalar S.metric S.metricInv x = 0 := by
+    ricciScalar S.metric S.metricInv x = 0 := by
   have hfdiff := S.eventually_differentiableAt_metricFn (x 1) hr
   have hf2diff := (S.hasDerivAt_deriv_metricFn (x 1) hr).differentiableAt
   rw [S.metric_eq_staticSpherical, S.metricInv_eq_staticSpherical,
@@ -304,14 +305,15 @@ lemma maxwellStressEnergy_trace_zero (S : ReissnerNordstromSpacetime) (x : Fin 4
       (maxwellStressEnergyGaussian (S.toStaticSpherical.metricTensor x hr hf hsin)
         (S.coulombFieldStrength (x 1))) = 0 := by
   rw [maxwellStressEnergyGaussian_eq_smul, metricTrace_smul,
-    GeneralRelativity.maxwellStressEnergy_trace_zero, mul_zero]
+    GeneralRelativity.Tensors.Maxwell.maxwellStressEnergy_trace_zero, mul_zero]
 
 /-- The Maxwell field-strength invariant of the Coulomb field: `F_{ab} F^{ab} = -2 Q² / r⁴`. -/
 lemma maxwellFieldInvariant_coulomb (S : ReissnerNordstromSpacetime) (x : Fin 4 → ℝ)
     (hr : x 1 ≠ 0) (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) :
-    GeneralRelativity.maxwellFieldInvariant (S.toStaticSpherical.metricTensor x hr hf hsin)
+    GeneralRelativity.Tensors.Maxwell.maxwellFieldInvariant (S.toStaticSpherical.metricTensor x hr
+        hf hsin)
       (S.coulombFieldStrength (x 1)) = -2 * S.Q ^ 2 / (x 1) ^ 4 := by
-  simp only [GeneralRelativity.maxwellFieldInvariant,
+  simp only [GeneralRelativity.Tensors.Maxwell.maxwellFieldInvariant,
     StaticSpherical.StaticSphericalMetric.metricTensor,
     StaticSpherical.StaticSphericalMetric.metric,
     StaticSpherical.StaticSphericalMetric.metricInv, toStaticSpherical, coulombFieldStrength,
@@ -324,7 +326,8 @@ lemma maxwellFieldInvariant_coulomb (S : ReissnerNordstromSpacetime) (x : Fin 4 
 regular chart point. -/
 lemma maxwellStressEnergy_apply (S : ReissnerNordstromSpacetime) (x : Fin 4 → ℝ)
     (hr : x 1 ≠ 0) (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (i j : Fin 4) :
-    GeneralRelativity.maxwellStressEnergy (S.toStaticSpherical.metricTensor x hr hf hsin)
+    GeneralRelativity.Tensors.Maxwell.maxwellStressEnergy (S.toStaticSpherical.metricTensor x hr hf
+        hsin)
       (S.coulombFieldStrength (x 1)) i j =
       if i = j then
         if i = 0 then (1 / 2 : ℝ) * S.metricFn (x 1) * S.Q ^ 2 / (x 1) ^ 4
@@ -332,7 +335,7 @@ lemma maxwellStressEnergy_apply (S : ReissnerNordstromSpacetime) (x : Fin 4 → 
         else if i = 2 then (1 / 2 : ℝ) * S.Q ^ 2 / (x 1) ^ 2
         else (1 / 2 : ℝ) * S.Q ^ 2 * Real.sin (x 2) ^ 2 / (x 1) ^ 2
       else 0 := by
-  simp only [GeneralRelativity.maxwellStressEnergy]
+  simp only [GeneralRelativity.Tensors.Maxwell.maxwellStressEnergy]
   rw [maxwellFieldInvariant_coulomb S x hr hf hsin]
   simp only [StaticSpherical.StaticSphericalMetric.metricTensor,
     StaticSpherical.StaticSphericalMetric.metric, StaticSpherical.StaticSphericalMetric.metricInv,
@@ -361,12 +364,12 @@ lemma maxwellStressEnergyGaussian_apply (S : ReissnerNordstromSpacetime) (x : Fi
 curvature of `S.metric`: `G_{ij} = 8 π T^{EM}_{ij}` at every coordinate index `(i, j)`. -/
 private lemma einsteinTensor_eq_maxwell_raw (S : ReissnerNordstromSpacetime) (x : Fin 4 → ℝ)
     (hr : x 1 ≠ 0) (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (i j : Fin 4) :
-    CoordinateCurvature.einsteinTensor S.metric S.metricInv x i j
+    einsteinTensor S.metric S.metricInv x i j
       = 8 * Real.pi
           * maxwellStressEnergyGaussian (S.toStaticSpherical.metricTensor x hr hf hsin)
               (S.coulombFieldStrength (x 1)) i j := by
   have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  simp only [CoordinateCurvature.einsteinTensor, S.ricciTensor_raw x hr hf hsin,
+  simp only [einsteinTensor, S.ricciTensor_raw x hr hf hsin,
     S.ricciScalar_raw x hr hf hsin]
   rw [S.maxwellStressEnergyGaussian_apply x hr hf hsin i j]
   fin_cases i <;> fin_cases j <;> simp
@@ -379,22 +382,22 @@ private lemma einsteinTensor_eq_maxwell_raw (S : ReissnerNordstromSpacetime) (x 
 operator. -/
 lemma ricciTensor_eq (S : ReissnerNordstromSpacetime)
     (p : S.toStaticSpherical.RegularPoint) (σ ν : Fin 4) :
-    S.toCoordinateMetric.ricciTensor p.x σ ν
+    ricciTensor S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x σ ν
       = if σ = ν then
           if σ = 0 then S.metricFn (p.x 1) * S.Q ^ 2 / (p.x 1) ^ 4
           else if σ = 1 then -(S.Q ^ 2 / ((p.x 1) ^ 4 * S.metricFn (p.x 1)))
           else if σ = 2 then S.Q ^ 2 / (p.x 1) ^ 2
           else S.Q ^ 2 * Real.sin (p.x 2) ^ 2 / (p.x 1) ^ 2
         else 0 := by
-  simp only [CoordinateMetric.ricciTensor_apply, S.toCoordinateMetric_g,
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.ricciTensor_raw p.x p.hr p.hf p.hsin σ ν
 
 /-- The Reissner–Nordström scalar curvature vanishes, stated with the chart-level operator. -/
 lemma ricciScalar_eq_zero (S : ReissnerNordstromSpacetime)
     (p : S.toStaticSpherical.RegularPoint) :
-    S.toCoordinateMetric.ricciScalar p.x = 0 := by
-  simp only [CoordinateMetric.ricciScalar_apply, S.toCoordinateMetric_g,
+    ricciScalar S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x = 0 := by
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.ricciScalar_raw p.x p.hr p.hf p.hsin
 
@@ -402,11 +405,11 @@ lemma ricciScalar_eq_zero (S : ReissnerNordstromSpacetime)
 operator: `G_{ij} = 8 π T^{EM}_{ij}`. -/
 lemma einsteinTensor_eq_maxwell (S : ReissnerNordstromSpacetime)
     (p : S.toStaticSpherical.RegularPoint) (i j : Fin 4) :
-    S.toCoordinateMetric.einsteinTensor p.x i j
+    einsteinTensor S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x i j
       = 8 * Real.pi
           * maxwellStressEnergyGaussian (S.toStaticSpherical.metricTensor p.x p.hr p.hf p.hsin)
               (S.coulombFieldStrength (p.x 1)) i j := by
-  simp only [CoordinateMetric.einsteinTensor_apply, S.toCoordinateMetric_g,
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   exact S.einsteinTensor_eq_maxwell_raw p.x p.hr p.hf p.hsin i j
 
@@ -484,6 +487,4 @@ lemma metricFn_pos_of_overcharged (S : ReissnerNordstromSpacetime) (hQ : S.M ^ 2
 
 end ReissnerNordstromSpacetime
 
-end ReissnerNordstrom
-
-end GeneralRelativity
+end GeneralRelativity.ReissnerNordstrom

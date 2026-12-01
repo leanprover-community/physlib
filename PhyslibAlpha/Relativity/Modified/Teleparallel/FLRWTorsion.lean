@@ -56,15 +56,12 @@ computed from the coordinate metric satisfies `R_LC = -T + B`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors GeneralRelativity.Metrics
+    GeneralRelativity.CoordinateCurvature GeneralRelativity.Modified.EinsteinCartan
 
-namespace Modified
+namespace GeneralRelativity.Modified.Teleparallel
 
-namespace Teleparallel
-
-open GeneralRelativity.CoordinateCurvature
 open Cosmology.FLRW
-open GeneralRelativity.Modified.EinsteinCartan
 
 /-!
 
@@ -110,7 +107,7 @@ noncomputable def flrwTetradFrame (a : ℝ → ℝ) (x : Fin 4 → ℝ) (ha : a 
 
 /-- Coordinate partial derivatives `∂_u e^A_j` of the flat FLRW comoving tetrad `flrwTetrad`. -/
 noncomputable def flrwTetradDeriv (a : ℝ → ℝ) (x : Fin 4 → ℝ) : Fin 4 → Tensor2 4 :=
-  fun u => Matrix.of fun A j => coordDeriv u (fun y => flrwTetrad a y A j) x
+  fun u => Matrix.of fun A j => CoordinateCurvature.coordDeriv u (fun y => flrwTetrad a y A j) x
 
 /-- Spatial Weitzenböck connection component `Γ^k_{0k} = H = a'(t) / a(t)` for `k ∈ {1, 2, 3}` on
 a flat FLRW background, computed from `flrwTetradFrame.weitzenbockConnection`. -/
@@ -131,7 +128,7 @@ lemma flrwWeitzenbock_hubble (a : ℝ → ℝ) (x : Fin 4 → ℝ) (ha : a (x 0)
     simp [flrwTetradInv, Matrix.diagonal_apply]
   simp only [Tetrad.weitzenbockConnection, flrwTetradFrame, flrwTetradDeriv, Matrix.of_apply,
     hdiag, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-  rw [coordDeriv_eq_deriv_update, hfun, div_eq_inv_mul]
+  rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, div_eq_inv_mul]
   fin_cases k
   · exact False.elim (hk rfl)
   · simp
@@ -180,13 +177,14 @@ private lemma flrwTetrad_coordDeriv_eq (a : ℝ → ℝ) (x : Fin 4 → ℝ) (u 
       · simp [flrwTetrad]
       · simp [flrwTetrad]
       · simp [flrwTetrad]
-    fin_cases A <;> fin_cases j <;> simp [flrwTetrad, coordDeriv_eq_deriv_update]
+    fin_cases A <;> fin_cases j <;> simp [flrwTetrad,
+        CoordinateCurvature.coordDeriv_eq_deriv_update]
   · have hconst : ∀ s, flrwTetrad a (Function.update x u s) A j = flrwTetrad a x A j := by
       intro s
       have h0 : Function.update x u s 0 = x 0 := Function.update_of_ne (Ne.symm hu) s x
       simp [flrwTetrad, h0]
     simp [hu]
-    exact coordDeriv_const_slice u (f := fun y => flrwTetrad a y A j) _ hconst
+    exact CoordinateCurvature.coordDeriv_const_slice u (f := fun y => flrwTetrad a y A j) _ hconst
 
 private lemma flrwTetradFrame_weitzenbockTorsion_eq_k0 (a : ℝ → ℝ) (x : Fin 4 → ℝ)
     (ha : a (x 0) ≠ 0) (i j : Fin 4) :
@@ -310,7 +308,8 @@ lemma ricciScalar_flrw_flat_eq_neg_torsion_add_boundary (a : ℝ → ℝ) (x : F
     (ha : a (x 0) ≠ 0) (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ a t)
     (ha2 : DifferentiableAt ℝ (deriv a) (x 0)) :
-    (FLRWSpacetime.mk a 0).toCoordinateMetric.ricciScalar x =
+    ricciScalar (FLRWSpacetime.mk a 0).toCoordinateMetric.g (FLRWSpacetime.mk a
+        0).toCoordinateMetric.ginv x =
       -flrwTorsionScalar a (x 0) + flrwBoundaryTerm a (x 0) := by
   have hkr : 1 - (0 : ℝ) * (x 1) ^ 2 ≠ 0 := by norm_num
   rw [FLRWSpacetime.ricciScalar ⟨a, 0⟩ ⟨x, ha, hr, hkr, hsin⟩ ha_diff ha2]
@@ -327,8 +326,4 @@ lemma flrwTorsionScalar_ofCosmology (U : Cosmology.FLRW) {t : Time} (ht : t ∈ 
   simp only [SpeedOfLight.val_one, one_mul, div_one] at hd ha
   simp only [flrwTorsionScalar, hd, ha, Cosmology.FLRW.FriedmannEquation.hubbleConstant]
 
-end Teleparallel
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.Teleparallel

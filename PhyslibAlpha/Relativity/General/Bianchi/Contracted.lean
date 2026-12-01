@@ -5,7 +5,8 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Bianchi
+public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
+public import PhyslibAlpha.Relativity.General.Bianchi.Basic
 
 /-!
 # The contracted Bianchi identity and Einstein tensor conservation
@@ -48,23 +49,27 @@ of the Ricci scalar.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Bianchi
+namespace GeneralRelativity.Bianchi
 
-open CoordinateCurvature Topology Filter
+open _root_.GeneralRelativity.CoordinateCurvature Topology Filter
 
 /-! ## A. The contracted identity -/
 
 /-- Differentiability of `riemann` from `C²` Christoffel symbols. -/
 lemma differentiableAt_riemann {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (ρ σ μ ν : Fin n) :
     DifferentiableAt ℝ (fun y => riemann g ginv y ρ σ μ ν) x := by
-  have hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => christoffel g ginv y k i j) x :=
+  have hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => GeneralRelativity.Metrics.christoffel g ginv y k
+      i j) x :=
     fun k i j => (hΓC2 k i j).differentiableAt two_ne_zero
   have hdΓD : ∀ a k i j,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.coordDeriv a (fun z => christoffel g ginv z k
+      DifferentiableAt ℝ (fun y => CoordinateCurvature.coordDeriv a (fun z =>
+          GeneralRelativity.Metrics.christoffel g ginv z k
         i j) y) x :=
     fun a k i j => (contDiffAt_one_pd (hΓC2 k i j) a).differentiableAt one_ne_zero
   unfold riemann
@@ -72,52 +77,56 @@ lemma differentiableAt_riemann {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n
     (DifferentiableAt.fun_sum fun l _ =>
       ((hΓD ρ μ l).mul (hΓD l ν σ)).sub ((hΓD ρ ν l).mul (hΓD l μ σ)))
 
-/-- Differentiability of `CoordinateCurvature.ricciTensor` from `C²` Christoffel symbols. -/
+/-- Differentiability of `ricciTensor` from `C²` Christoffel symbols. -/
 lemma differentiableAt_ricciOf {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (σ ν : Fin n) :
-    DifferentiableAt ℝ (fun y => CoordinateCurvature.ricciTensor g ginv y σ ν) x := by
-  unfold CoordinateCurvature.ricciTensor
+    DifferentiableAt ℝ (fun y => ricciTensor g ginv y σ ν) x := by
+  unfold ricciTensor
   exact DifferentiableAt.fun_sum fun ρ _ => differentiableAt_riemann g ginv hΓC2 ρ σ ρ ν
 
-/-- Differentiability of `CoordinateCurvature.ricciScalar` from `C²` Christoffel symbols and
+/-- Differentiability of `ricciScalar` from `C²` Christoffel symbols and
 differentiable `ginv`. -/
 lemma differentiableAt_scalarOf {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x) :
-    DifferentiableAt ℝ (CoordinateCurvature.ricciScalar g ginv) x := by
-  unfold CoordinateCurvature.ricciScalar
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x) :
+    DifferentiableAt ℝ (ricciScalar g ginv) x := by
+  unfold ricciScalar
   exact DifferentiableAt.fun_sum fun σ _ =>
     DifferentiableAt.fun_sum fun ν _ =>
       (hginvD σ ν).mul (differentiableAt_ricciOf g ginv hΓC2 σ ν)
 
 /-- Contracting `ρ = μ` in `covDerivRiemann` yields `covDeriv2` of the Ricci tensor. -/
 lemma sum_covDerivRiemann_ricci {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (m σ l : Fin n) :
     (∑ r, covDerivRiemann g ginv x m r σ r l) =
-      covDeriv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x m σ l := by
+      covDeriv2 g ginv (ricciTensor g ginv) x m σ l := by
   simp only [covDerivRiemann, Finset.sum_add_distrib, Finset.sum_sub_distrib]
   have hpd : (∑ r, CoordinateCurvature.coordDeriv m (fun y => riemann g ginv y r σ r l) x) =
-      CoordinateCurvature.coordDeriv m (fun y => CoordinateCurvature.ricciTensor g ginv y σ l) x :=
-    (coordDeriv_sum m (fun r y => riemann g ginv y r σ r l) x
+      CoordinateCurvature.coordDeriv m (fun y => ricciTensor g ginv y σ l) x :=
+    (CoordinateCurvature.coordDeriv_sum m (fun r y => riemann g ginv y r σ r l) x
       (fun r => slice_differentiableAt m
         (differentiableAt_riemann g ginv hΓC2 r σ r l))).symm
   have hcancel :
-      (∑ r, ∑ a, christoffel g ginv x r m a * riemann g ginv x a σ r l) =
-      (∑ r, ∑ a, christoffel g ginv x a m r * riemann g ginv x r σ a l) := by
+      (∑ r, ∑ a, GeneralRelativity.Metrics.christoffel g ginv x r m a * riemann g ginv x a σ r l) =
+      (∑ r, ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a m r *
+        riemann g ginv x r σ a l) := by
     rw [Finset.sum_comm]
   have hsig :
-      (∑ r, ∑ a, christoffel g ginv x a m σ * riemann g ginv x r a r l) =
-      (∑ a, christoffel g ginv x a m σ * CoordinateCurvature.ricciTensor g ginv x a l) := by
+      (∑ r, ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a m σ * riemann g ginv x r a r l) =
+      (∑ a, GeneralRelativity.Metrics.christoffel g ginv x a m σ * ricciTensor g ginv x a l) := by
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro a _
     rw [← Finset.mul_sum]
     rfl
   have hl :
-      (∑ r, ∑ a, christoffel g ginv x a m l * riemann g ginv x r σ r a) =
-      (∑ a, christoffel g ginv x a m l * CoordinateCurvature.ricciTensor g ginv x σ a) := by
+      (∑ r, ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a m l * riemann g ginv x r σ r a) =
+      (∑ a, GeneralRelativity.Metrics.christoffel g ginv x a m l * ricciTensor g ginv x σ a) := by
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro a _
@@ -129,7 +138,7 @@ lemma sum_covDerivRiemann_ricci {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 
 
 /-- The coordinate derivative of the inverse metric in terms of the metric
 derivative: `∂_a g^{ij} = -Γ^i_{ac} g^{cj} - Γ^j_{ac} g^{ic}`. -/
-lemma coordDeriv_ginv {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
+lemma CoordinateCurvature.coordDeriv_ginv {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
     (hgSymm : ∀ᶠ y in 𝓝 x, ∀ i j, g y i j = g y j i)
     (hInvL : ∀ᶠ y in 𝓝 x, ∀ i j, ∑ k, ginv y i k * g y k j = if i = j then 1 else 0)
     (hInvR : ∀ i j, ∑ k, g x i k * ginv x k j = if i = j then 1 else 0)
@@ -138,8 +147,8 @@ lemma coordDeriv_ginv {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fi
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
     (a i j : Fin n) :
     CoordinateCurvature.coordDeriv a (fun y => ginv y i j) x =
-      -(∑ c, christoffel g ginv x i a c * ginv x c j)
-        - ∑ c, christoffel g ginv x j a c * ginv x i c := by
+      -(∑ c, GeneralRelativity.Metrics.christoffel g ginv x i a c * ginv x c j)
+        - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x j a c * ginv x i c := by
   have h := inv_metric_compat g ginv hgSymm hInvL hInvR hginvSymm hgD hginvD a i j
   unfold covDeriv2Up at h
   linarith
@@ -148,7 +157,8 @@ lemma coordDeriv_ginv {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fi
 sum to zero. -/
 lemma sum_covDerivRiemann_second_bianchi {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
     (hgSymm : ∀ᶠ y in 𝓝 x, ∀ i j, g y i j = g y j i)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (l : Fin n) :
     (∑ m, ∑ σ, ginv x m σ * ∑ r, covDerivRiemann g ginv x m r σ r l)
     + (∑ m, ∑ σ, ginv x m σ * ∑ r, covDerivRiemann g ginv x r r σ l m)
@@ -177,10 +187,11 @@ lemma sum_covDerivRiemann_second_bianchi {n : ℕ} (g ginv : (Fin n → ℝ) →
 /-- Contracting the first second-Bianchi term with the inverse metric gives the
 covariant divergence of the Ricci tensor. -/
 lemma sum_ginv_covDerivRiemann_ricci {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (l : Fin n) :
     (∑ m, ∑ σ, ginv x m σ * ∑ r, covDerivRiemann g ginv x m r σ r l) =
-    covDiv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x l := by
+    covDiv2 g ginv (ricciTensor g ginv) x l := by
   unfold covDiv2
   apply Finset.sum_congr rfl
   intro m _
@@ -193,47 +204,48 @@ of the Ricci scalar. -/
 lemma sum_ginv_covDerivRiemann_scalar {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
     (hginvSymm : ∀ᶠ y in 𝓝 x, ∀ i j, ginv y i j = ginv y j i)
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (hInvUp : ∀ a i j, CoordinateCurvature.coordDeriv a (fun y => ginv y i j) x =
-      -(∑ c, christoffel g ginv x i a c * ginv x c j)
-        - ∑ c, christoffel g ginv x j a c * ginv x i c)
+      -(∑ c, GeneralRelativity.Metrics.christoffel g ginv x i a c * ginv x c j)
+        - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x j a c * ginv x i c)
     (l : Fin n) :
     (∑ m, ∑ σ, ginv x m σ * ∑ r, covDerivRiemann g ginv x l r σ m r) =
-    -CoordinateCurvature.coordDeriv l (CoordinateCurvature.ricciScalar g ginv) x := by
+    -CoordinateCurvature.coordDeriv l (ricciScalar g ginv) x := by
   have hRicD : ∀ σ ν,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.ricciTensor g ginv y σ ν) x :=
+      DifferentiableAt ℝ (fun y => ricciTensor g ginv y σ ν) x :=
     fun σ ν => differentiableAt_ricciOf g ginv hΓC2 σ ν
-  have hpdS : CoordinateCurvature.coordDeriv l (CoordinateCurvature.ricciScalar g ginv) x =
+  have hpdS : CoordinateCurvature.coordDeriv l (ricciScalar g ginv) x =
       ∑ m, ∑ σ, (CoordinateCurvature.coordDeriv l (fun y => ginv y m σ) x
-        * CoordinateCurvature.ricciTensor g ginv x m σ
+        * ricciTensor g ginv x m σ
         + ginv x m σ
-          * CoordinateCurvature.coordDeriv l (fun y => CoordinateCurvature.ricciTensor g ginv y m σ)
+          * CoordinateCurvature.coordDeriv l (fun y => ricciTensor g ginv y m σ)
           x) := by
-    unfold CoordinateCurvature.ricciScalar
-    rw [coordDeriv_sum l
-      (fun m y => ∑ σ, ginv y m σ * CoordinateCurvature.ricciTensor g ginv y m σ) x
+    unfold ricciScalar
+    rw [CoordinateCurvature.coordDeriv_sum l
+      (fun m y => ∑ σ, ginv y m σ * ricciTensor g ginv y m σ) x
       (fun m => slice_differentiableAt l
         (DifferentiableAt.fun_sum fun σ _ => (hginvD m σ).fun_mul (hRicD m σ)))]
     apply Finset.sum_congr rfl
     intro m _
-    rw [coordDeriv_sum l
-      (fun σ y => ginv y m σ * CoordinateCurvature.ricciTensor g ginv y m σ) x
+    rw [CoordinateCurvature.coordDeriv_sum l
+      (fun σ y => ginv y m σ * ricciTensor g ginv y m σ) x
       (fun σ => slice_differentiableAt l ((hginvD m σ).fun_mul (hRicD m σ)))]
     apply Finset.sum_congr rfl
     intro σ _
-    exact coordDeriv_mul l x (slice_differentiableAt l (hginvD m σ))
+    exact CoordinateCurvature.coordDeriv_mul l x (slice_differentiableAt l (hginvD m σ))
       (slice_differentiableAt l (hRicD m σ))
   have hric_neg : ∀ m σ,
       (∑ r, covDerivRiemann g ginv x l r σ m r) =
-        -covDeriv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x l σ m := by
+        -covDeriv2 g ginv (ricciTensor g ginv) x l σ m := by
     intro m σ
     have hskew_cov : ∀ r, covDerivRiemann g ginv x l r σ m r =
         -covDerivRiemann g ginv x l r σ r m := by
       intro r
       have hpd_skew : CoordinateCurvature.coordDeriv l (fun y => riemann g ginv y r σ m r) x =
           -CoordinateCurvature.coordDeriv l (fun y => riemann g ginv y r σ r m) x := by
-        rw [coordDeriv_congr l x (fun y => riemann_skew_last g ginv y r σ m r),
-          coordDeriv_neg]
+        rw [CoordinateCurvature.coordDeriv_congr l x (fun y => riemann_skew_last g ginv y r σ m r),
+          CoordinateCurvature.coordDeriv_neg]
       unfold covDerivRiemann
       rw [hpd_skew]
       have h1 : ∀ a, riemann g ginv x a σ m r = -riemann g ginv x a σ r m :=
@@ -252,18 +264,18 @@ lemma sum_ginv_covDerivRiemann_scalar {n : ℕ} (g ginv : (Fin n → ℝ) → Te
   congr 1
   have hginv0 : ∀ a b, ginv x a b = ginv x b a := hginvSymm.self_of_nhds
   have hmain :
-      (∑ m, ∑ σ, ginv x m σ * covDeriv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x l σ m) =
+      (∑ m, ∑ σ, ginv x m σ * covDeriv2 g ginv (ricciTensor g ginv) x l σ m) =
       (∑ m, ∑ σ, (CoordinateCurvature.coordDeriv l (fun y => ginv y m σ) x
-        * CoordinateCurvature.ricciTensor g ginv x σ m
+        * ricciTensor g ginv x σ m
         + ginv x m σ
-          * CoordinateCurvature.coordDeriv l (fun y => CoordinateCurvature.ricciTensor g ginv y σ m)
+          * CoordinateCurvature.coordDeriv l (fun y => ricciTensor g ginv y σ m)
           x)) := by
     simp only [covDeriv2, mul_sub, Finset.sum_sub_distrib, hInvUp]
     have hA :
-        (∑ m, ∑ σ, ginv x m σ * ∑ a, christoffel g ginv x a l σ
-          * CoordinateCurvature.ricciTensor g ginv x a m) =
-        (∑ m, ∑ σ, (∑ c, christoffel g ginv x σ l c * ginv x m c)
-          * CoordinateCurvature.ricciTensor g ginv x σ m) := by
+        (∑ m, ∑ σ, ginv x m σ * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a l σ
+          * ricciTensor g ginv x a m) =
+        (∑ m, ∑ σ, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ l c * ginv x m c)
+          * ricciTensor g ginv x σ m) := by
       apply Finset.sum_congr rfl
       intro m _
       simp_rw [Finset.mul_sum, Finset.sum_mul]
@@ -274,10 +286,10 @@ lemma sum_ginv_covDerivRiemann_scalar {n : ℕ} (g ginv : (Fin n → ℝ) → Te
       intro c _
       ring
     have hB :
-        (∑ m, ∑ σ, ginv x m σ * ∑ a, christoffel g ginv x a l m
-          * CoordinateCurvature.ricciTensor g ginv x σ a) =
-        (∑ m, ∑ σ, (∑ c, christoffel g ginv x m l c * ginv x c σ)
-          * CoordinateCurvature.ricciTensor g ginv x σ m) := by
+        (∑ m, ∑ σ, ginv x m σ * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a l m
+          * ricciTensor g ginv x σ a) =
+        (∑ m, ∑ σ, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m l c * ginv x c σ)
+          * ricciTensor g ginv x σ m) := by
       rw [Finset.sum_comm]
       conv_rhs => rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
@@ -291,19 +303,19 @@ lemma sum_ginv_covDerivRiemann_scalar {n : ℕ} (g ginv : (Fin n → ℝ) → Te
       rw [hginv0 c σ]
       ring
     have hsplit :
-        (∑ m, ∑ σ, ((-(∑ c, christoffel g ginv x m l c * ginv x c σ)
-          - ∑ c, christoffel g ginv x σ l c * ginv x m c)
-            * CoordinateCurvature.ricciTensor g ginv x σ m
+        (∑ m, ∑ σ, ((-(∑ c, GeneralRelativity.Metrics.christoffel g ginv x m l c * ginv x c σ)
+          - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ l c * ginv x m c)
+            * ricciTensor g ginv x σ m
           + ginv x m σ
-            * CoordinateCurvature.coordDeriv l (fun y => CoordinateCurvature.ricciTensor g ginv y σ
+            * CoordinateCurvature.coordDeriv l (fun y => ricciTensor g ginv y σ
             m) x)) =
         (∑ m, ∑ σ, ginv x m σ
-          * CoordinateCurvature.coordDeriv l (fun y => CoordinateCurvature.ricciTensor g ginv y σ m)
+          * CoordinateCurvature.coordDeriv l (fun y => ricciTensor g ginv y σ m)
           x)
-          - (∑ m, ∑ σ, (∑ c, christoffel g ginv x σ l c * ginv x m c)
-            * CoordinateCurvature.ricciTensor g ginv x σ m)
-          - (∑ m, ∑ σ, (∑ c, christoffel g ginv x m l c * ginv x c σ)
-            * CoordinateCurvature.ricciTensor g ginv x σ m) := by
+          - (∑ m, ∑ σ, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ l c * ginv x m c)
+            * ricciTensor g ginv x σ m)
+          - (∑ m, ∑ σ, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m l c * ginv x c σ)
+            * ricciTensor g ginv x σ m) := by
       simp_rw [← Finset.sum_sub_distrib]
       apply Finset.sum_congr rfl
       intro m _
@@ -319,7 +331,7 @@ lemma sum_ginv_covDerivRiemann_scalar {n : ℕ} (g ginv : (Fin n → ℝ) → Te
   intro σ _
   have hpd_g_sym : CoordinateCurvature.coordDeriv l (fun y => ginv y σ m) x =
       CoordinateCurvature.coordDeriv l (fun y => ginv y m σ) x :=
-    coordDeriv_congr_nhds l x (hginvSymm.mono fun y hy => hy σ m)
+    CoordinateCurvature.coordDeriv_congr_nhds l x (hginvSymm.mono fun y hy => hy σ m)
   rw [hpd_g_sym, hginv0 σ m]
 
 /-- A double contraction of the Riemann tensor with the inverse metric is the Ricci
@@ -330,10 +342,11 @@ lemma sum_ginv_riemann_ricci {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) 
     (hInvL : ∀ᶠ y in 𝓝 x, ∀ i j, ∑ k, ginv y i k * g y k j = if i = j then 1 else 0)
     (hInvR : ∀ᶠ y in 𝓝 x, ∀ i j, ∑ k, g y i k * ginv y k j = if i = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x) :
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x) :
     ∀ r a : Fin n,
     (fun y => ∑ m, ∑ σ, ginv y m σ * riemann g ginv y r σ a m) =ᶠ[𝓝 x]
-    fun y => ∑ m, ginv y r m * CoordinateCurvature.ricciTensor g ginv y m a := by
+    fun y => ∑ m, ginv y r m * ricciTensor g ginv y m a := by
   intro r a
   have hS : ∀ᶠ y in 𝓝 x, ∀ᶠ z in 𝓝 y, ∀ i j, g z i j = g z j i :=
     eventually_eventually_nhds.mpr hgSymm
@@ -352,7 +365,7 @@ lemma sum_ginv_riemann_ricci {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) 
       exact (h'u.mono vu y hy).contDiffAt (v_open.mem_nhds hy)
     exact eventually_all.mpr fun i => eventually_all.mpr fun j => hall i j
   have hΓD_ev : ∀ᶠ y in 𝓝 x, ∀ k i j,
-      DifferentiableAt ℝ (fun z => christoffel g ginv z k i j) y :=
+      DifferentiableAt ℝ (fun z => GeneralRelativity.Metrics.christoffel g ginv z k i j) y :=
     eventually_all.mpr fun k => eventually_all.mpr fun i => eventually_all.mpr fun j =>
       eventually_differentiableAt_of_contDiffAt_two (hΓC2 k i j)
   filter_upwards [hS, hI, hInvL, hInvR, hginvSymm, hC2_ev, hΓD_ev] with
@@ -438,11 +451,11 @@ lemma sum_ginv_riemann_ricci {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) 
           intro m _
           simp_rw [hyL m]
           simp
-    _ = ∑ m, ginv y r m * CoordinateCurvature.ricciTensor g ginv y m a := by
+    _ = ∑ m, ginv y r m * ricciTensor g ginv y m a := by
           apply Finset.sum_congr rfl
           intro α _
           congr 1
-          unfold CoordinateCurvature.ricciTensor
+          unfold ricciTensor
           apply Finset.sum_congr rfl
           intro m _
           rw [riemann_skew_last g ginv y m α a m]
@@ -453,29 +466,30 @@ covariant divergence of the Ricci tensor. -/
 lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x : Fin n → ℝ}
     (hginvSymm : ∀ᶠ y in 𝓝 x, ∀ i j, ginv y i j = ginv y j i)
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (hRcontract_nhds : ∀ r a : Fin n,
       (fun y => ∑ m, ∑ σ, ginv y m σ * riemann g ginv y r σ a m) =ᶠ[𝓝 x]
-        fun y => ∑ m, ginv y r m * CoordinateCurvature.ricciTensor g ginv y m a)
+        fun y => ∑ m, ginv y r m * ricciTensor g ginv y m a)
     (hInvUp : ∀ a i j, CoordinateCurvature.coordDeriv a (fun y => ginv y i j) x =
-      -(∑ c, christoffel g ginv x i a c * ginv x c j)
-        - ∑ c, christoffel g ginv x j a c * ginv x i c)
+      -(∑ c, GeneralRelativity.Metrics.christoffel g ginv x i a c * ginv x c j)
+        - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x j a c * ginv x i c)
     (l : Fin n) :
     (∑ m, ∑ σ, ginv x m σ * ∑ r, covDerivRiemann g ginv x r r σ l m) =
-    covDiv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x l := by
+    covDiv2 g ginv (ricciTensor g ginv) x l := by
   have hRD : ∀ ρ σ μ ν, DifferentiableAt ℝ (fun y => riemann g ginv y ρ σ μ ν) x :=
     fun ρ σ μ ν => differentiableAt_riemann g ginv hΓC2 ρ σ μ ν
   have hRicD : ∀ σ ν,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.ricciTensor g ginv y σ ν) x :=
+      DifferentiableAt ℝ (fun y => ricciTensor g ginv y σ ν) x :=
     fun σ ν => differentiableAt_ricciOf g ginv hΓC2 σ ν
   have hginv0 : ∀ a b, ginv x a b = ginv x b a := hginvSymm.self_of_nhds
   have hstep : ∀ r,
       (∑ m, ∑ σ, ginv x m σ * covDerivRiemann g ginv x r r σ l m) =
         CoordinateCurvature.coordDeriv r
           (fun y => ∑ m, ∑ σ, ginv y m σ * riemann g ginv y r σ l m) x
-        + ∑ a, christoffel g ginv x r r a *
+        + ∑ a, GeneralRelativity.Metrics.christoffel g ginv x r r a *
             (∑ m, ∑ σ, ginv x m σ * riemann g ginv x a σ l m)
-        - ∑ a, christoffel g ginv x a r l *
+        - ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r l *
             (∑ m, ∑ σ, ginv x m σ * riemann g ginv x r σ a m) := by
     intro r
     have hpd_lhs :
@@ -485,18 +499,18 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
             * riemann g ginv x r σ l m
             + ginv x m σ
               * CoordinateCurvature.coordDeriv r (fun y => riemann g ginv y r σ l m) x) := by
-      rw [coordDeriv_sum r
+      rw [CoordinateCurvature.coordDeriv_sum r
         (fun m y => ∑ σ, ginv y m σ * riemann g ginv y r σ l m) x
         (fun m => slice_differentiableAt r
           (DifferentiableAt.fun_sum fun σ _ => (hginvD m σ).fun_mul (hRD r σ l m)))]
       apply Finset.sum_congr rfl
       intro m _
-      rw [coordDeriv_sum r
+      rw [CoordinateCurvature.coordDeriv_sum r
         (fun σ y => ginv y m σ * riemann g ginv y r σ l m) x
         (fun σ => slice_differentiableAt r ((hginvD m σ).fun_mul (hRD r σ l m)))]
       apply Finset.sum_congr rfl
       intro σ _
-      exact coordDeriv_mul r x (slice_differentiableAt r (hginvD m σ))
+      exact CoordinateCurvature.coordDeriv_mul r x (slice_differentiableAt r (hginvD m σ))
         (slice_differentiableAt r (hRD r σ l m))
     have hsplit :
         (∑ m, ∑ σ, ((CoordinateCurvature.coordDeriv r (fun y => ginv y m σ) x)
@@ -504,29 +518,35 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
           + ginv x m σ * CoordinateCurvature.coordDeriv r (fun y => riemann g ginv y r σ l m) x)) =
         (∑ m, ∑ σ, ginv x m σ
           * CoordinateCurvature.coordDeriv r (fun y => riemann g ginv y r σ l m) x)
-          - (∑ m, ∑ σ, (∑ c, christoffel g ginv x σ r c * ginv x m c) *
+          - (∑ m, ∑ σ, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ r c * ginv x m c) *
               riemann g ginv x r σ l m)
-          - (∑ m, ∑ σ, (∑ c, christoffel g ginv x m r c * ginv x c σ) *
+          - (∑ m, ∑ σ, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x c σ) *
               riemann g ginv x r σ l m) := by
       simp_rw [hInvUp]
       have heach : ∀ m σ,
-          (-(∑ c, christoffel g ginv x m r c * ginv x c σ)
-            - ∑ c, christoffel g ginv x σ r c * ginv x m c) * riemann g ginv x r σ l m
+          (-(∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x c σ)
+            - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ r c * ginv x m c) * riemann g
+                ginv x r σ l m
             + ginv x m σ * CoordinateCurvature.coordDeriv r (fun y => riemann g ginv y r σ l m) x =
           ginv x m σ * CoordinateCurvature.coordDeriv r (fun y => riemann g ginv y r σ l m) x
-            - (∑ c, christoffel g ginv x σ r c * ginv x m c) * riemann g ginv x r σ l m
-            - (∑ c, christoffel g ginv x m r c * ginv x c σ) * riemann g ginv x r σ l m := by
+            - (∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ r c * ginv x m c) * riemann g
+                ginv x r σ l m
+            - (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x c σ) * riemann g
+                ginv x r σ l m := by
         intro m σ; ring
       have hstep_sum :
           (∑ m, ∑ σ,
-            ((-(∑ c, christoffel g ginv x m r c * ginv x c σ)
-              - ∑ c, christoffel g ginv x σ r c * ginv x m c) * riemann g ginv x r σ l m
+            ((-(∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x c σ)
+              - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ r c * ginv x m c) * riemann g
+                  ginv x r σ l m
               + ginv x m σ
                 * CoordinateCurvature.coordDeriv r (fun y => riemann g ginv y r σ l m) x)) =
           ∑ m, ∑ σ,
             (ginv x m σ * CoordinateCurvature.coordDeriv r (fun y => riemann g ginv y r σ l m) x
-              - (∑ c, christoffel g ginv x σ r c * ginv x m c) * riemann g ginv x r σ l m
-              - (∑ c, christoffel g ginv x m r c * ginv x c σ) * riemann g ginv x r σ l m) := by
+              - (∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ r c * ginv x m c) * riemann
+                  g ginv x r σ l m
+              - (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x c σ) * riemann
+                  g ginv x r σ l m) := by
         apply Finset.sum_congr rfl
         intro m _
         apply Finset.sum_congr rfl
@@ -537,8 +557,10 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
     rw [hpd_lhs, hsplit]
     simp only [covDerivRiemann, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
     have hA :
-        (∑ m, ∑ σ, ginv x m σ * ∑ a, christoffel g ginv x r r a * riemann g ginv x a σ l m) =
-        (∑ a, christoffel g ginv x r r a * ∑ m, ∑ σ, ginv x m σ * riemann g ginv x a σ l m) := by
+        (∑ m, ∑ σ, ginv x m σ * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x r r a * riemann
+            g ginv x a σ l m) =
+        (∑ a, GeneralRelativity.Metrics.christoffel g ginv x r r a * ∑ m, ∑ σ, ginv x m σ * riemann
+            g ginv x a σ l m) := by
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_comm]
       conv_lhs => arg 2; ext σ; rw [Finset.sum_comm]
@@ -552,8 +574,10 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
       intro σ _
       ring
     have hB :
-        (∑ m, ∑ σ, ginv x m σ * ∑ a, christoffel g ginv x a r l * riemann g ginv x r σ a m) =
-        (∑ a, christoffel g ginv x a r l * ∑ m, ∑ σ, ginv x m σ * riemann g ginv x r σ a m) := by
+        (∑ m, ∑ σ, ginv x m σ * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r l * riemann
+            g ginv x r σ a m) =
+        (∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r l * ∑ m, ∑ σ, ginv x m σ * riemann
+            g ginv x r σ a m) := by
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_comm]
       conv_lhs => arg 2; ext σ; rw [Finset.sum_comm]
@@ -567,8 +591,9 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
       intro σ _
       ring
     have hC :
-        (∑ m, ∑ σ, ginv x m σ * ∑ a, christoffel g ginv x a r σ * riemann g ginv x r a l m) =
-        (∑ m, ∑ σ, (∑ c, christoffel g ginv x σ r c * ginv x m c) *
+        (∑ m, ∑ σ, ginv x m σ * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r σ * riemann
+            g ginv x r a l m) =
+        (∑ m, ∑ σ, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x σ r c * ginv x m c) *
           riemann g ginv x r σ l m) := by
       apply Finset.sum_congr rfl
       intro m _
@@ -581,8 +606,9 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
       rw [hginv0 m c]
       ring
     have hD :
-        (∑ m, ∑ σ, ginv x m σ * ∑ a, christoffel g ginv x a r m * riemann g ginv x r σ l a) =
-        (∑ m, ∑ σ, (∑ c, christoffel g ginv x m r c * ginv x c σ) *
+        (∑ m, ∑ σ, ginv x m σ * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r m * riemann
+            g ginv x r σ l a) =
+        (∑ m, ∑ σ, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x c σ) *
           riemann g ginv x r σ l m) := by
       rw [Finset.sum_comm]
       conv_rhs => rw [Finset.sum_comm]
@@ -612,33 +638,33 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
   simp_rw [hstep]
   have hstep2 : ∀ r,
       CoordinateCurvature.coordDeriv r (fun y => ∑ m, ∑ σ, ginv y m σ * riemann g ginv y r σ l m) x
-        + (∑ a, christoffel g ginv x r r a *
+        + (∑ a, GeneralRelativity.Metrics.christoffel g ginv x r r a *
             ∑ m, ∑ σ, ginv x m σ * riemann g ginv x a σ l m)
-        - (∑ a, christoffel g ginv x a r l *
+        - (∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r l *
             ∑ m, ∑ σ, ginv x m σ * riemann g ginv x r σ a m) =
-      ∑ m, ginv x r m * covDeriv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x r m l := by
+      ∑ m, ginv x r m * covDeriv2 g ginv (ricciTensor g ginv) x r m l := by
     intro r
-    rw [coordDeriv_congr_nhds r x (hRcontract_nhds r l)]
+    rw [CoordinateCurvature.coordDeriv_congr_nhds r x (hRcontract_nhds r l)]
     simp_rw [(hRcontract_nhds _ l).self_of_nhds, (hRcontract_nhds r _).self_of_nhds]
-    rw [coordDeriv_sum r
-      (fun m y => ginv y r m * CoordinateCurvature.ricciTensor g ginv y m l) x
+    rw [CoordinateCurvature.coordDeriv_sum r
+      (fun m y => ginv y r m * ricciTensor g ginv y m l) x
       (fun m => slice_differentiableAt r ((hginvD r m).fun_mul (hRicD m l)))]
     have hpm : ∀ m, CoordinateCurvature.coordDeriv r (fun y => ginv y r m
-      * CoordinateCurvature.ricciTensor g ginv y m l) x =
+      * ricciTensor g ginv y m l) x =
         CoordinateCurvature.coordDeriv r (fun y => ginv y r m) x
-          * CoordinateCurvature.ricciTensor g ginv x m l
+          * ricciTensor g ginv x m l
           + ginv x r m
-            * CoordinateCurvature.coordDeriv r (fun y => CoordinateCurvature.ricciTensor g ginv y m
+            * CoordinateCurvature.coordDeriv r (fun y => ricciTensor g ginv y m
             l) x :=
-      fun m => coordDeriv_mul r x (slice_differentiableAt r (hginvD r m))
+      fun m => CoordinateCurvature.coordDeriv_mul r x (slice_differentiableAt r (hginvD r m))
         (slice_differentiableAt r (hRicD m l))
     simp_rw [hpm, hInvUp]
     simp only [covDeriv2, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
     have hX :
-        (∑ a, christoffel g ginv x r r a * ∑ m, ginv x a m
-          * CoordinateCurvature.ricciTensor g ginv x m l) =
-        (∑ m, (∑ c, christoffel g ginv x r r c * ginv x c m)
-          * CoordinateCurvature.ricciTensor g ginv x m l) := by
+        (∑ a, GeneralRelativity.Metrics.christoffel g ginv x r r a * ∑ m, ginv x a m
+          * ricciTensor g ginv x m l) =
+        (∑ m, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x r r c * ginv x c m)
+          * ricciTensor g ginv x m l) := by
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
@@ -648,10 +674,10 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
       intro c _
       ring
     have hY :
-        (∑ m, ginv x r m * ∑ a, christoffel g ginv x a r m
-          * CoordinateCurvature.ricciTensor g ginv x a l) =
-        (∑ m, (∑ c, christoffel g ginv x m r c * ginv x r c)
-          * CoordinateCurvature.ricciTensor g ginv x m l) := by
+        (∑ m, ginv x r m * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r m
+          * ricciTensor g ginv x a l) =
+        (∑ m, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x r c)
+          * ricciTensor g ginv x m l) := by
       simp_rw [Finset.mul_sum, Finset.sum_mul]
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
@@ -660,10 +686,10 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
       intro c _
       ring
     have hZ :
-        (∑ a, christoffel g ginv x a r l * ∑ m, ginv x r m
-          * CoordinateCurvature.ricciTensor g ginv x m a) =
-        (∑ m, ginv x r m * ∑ a, christoffel g ginv x a r l
-          * CoordinateCurvature.ricciTensor g ginv x m a) := by
+        (∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r l * ∑ m, ginv x r m
+          * ricciTensor g ginv x m a) =
+        (∑ m, ginv x r m * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a r l
+          * ricciTensor g ginv x m a) := by
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
@@ -672,21 +698,21 @@ lemma sum_ginv_covDerivRiemann_ricci_div {n : ℕ} (g ginv : (Fin n → ℝ) →
       intro a _
       ring
     have hsplit :
-        (∑ m, (-(∑ c, christoffel g ginv x r r c * ginv x c m)
-          - ∑ c, christoffel g ginv x m r c * ginv x r c)
-            * CoordinateCurvature.ricciTensor g ginv x m l) =
-        -(∑ m, (∑ c, christoffel g ginv x r r c * ginv x c m)
-          * CoordinateCurvature.ricciTensor g ginv x m l)
-          - (∑ m, (∑ c, christoffel g ginv x m r c * ginv x r c)
-            * CoordinateCurvature.ricciTensor g ginv x m l) := by
+        (∑ m, (-(∑ c, GeneralRelativity.Metrics.christoffel g ginv x r r c * ginv x c m)
+          - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x r c)
+            * ricciTensor g ginv x m l) =
+        -(∑ m, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x r r c * ginv x c m)
+          * ricciTensor g ginv x m l)
+          - (∑ m, (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x r c)
+            * ricciTensor g ginv x m l) := by
       have hm : ∀ m,
-          (-(∑ c, christoffel g ginv x r r c * ginv x c m)
-            - ∑ c, christoffel g ginv x m r c * ginv x r c)
-              * CoordinateCurvature.ricciTensor g ginv x m l =
-          -((∑ c, christoffel g ginv x r r c * ginv x c m)
-            * CoordinateCurvature.ricciTensor g ginv x m l)
-            - (∑ c, christoffel g ginv x m r c * ginv x r c)
-              * CoordinateCurvature.ricciTensor g ginv x m l := by
+          (-(∑ c, GeneralRelativity.Metrics.christoffel g ginv x r r c * ginv x c m)
+            - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x r c)
+              * ricciTensor g ginv x m l =
+          -((∑ c, GeneralRelativity.Metrics.christoffel g ginv x r r c * ginv x c m)
+            * ricciTensor g ginv x m l)
+            - (∑ c, GeneralRelativity.Metrics.christoffel g ginv x m r c * ginv x r c)
+              * ricciTensor g ginv x m l := by
         intro m; ring
       simp_rw [hm, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
     rw [hsplit, hX, hY, hZ]
@@ -703,16 +729,17 @@ lemma contracted_bianchi {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) {x :
     (hInvR : ∀ᶠ y in 𝓝 x, ∀ i j, ∑ k, g y i k * ginv y k j = if i = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x)
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (l : Fin n) :
-    covDiv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x l = (1 / 2)
-      * CoordinateCurvature.coordDeriv l (CoordinateCurvature.ricciScalar g ginv) x := by
+    covDiv2 g ginv (ricciTensor g ginv) x l = (1 / 2)
+      * CoordinateCurvature.coordDeriv l (ricciScalar g ginv) x := by
   have hgD : ∀ i j, DifferentiableAt ℝ (fun y => g y i j) x :=
     fun i j => (hgC2 i j).differentiableAt two_ne_zero
   have hInvUp : ∀ a i j, CoordinateCurvature.coordDeriv a (fun y => ginv y i j) x =
-      -(∑ c, christoffel g ginv x i a c * ginv x c j)
-        - ∑ c, christoffel g ginv x j a c * ginv x i c :=
-    fun a i j => coordDeriv_ginv g ginv hgSymm hInvL (hInvR.self_of_nhds)
+      -(∑ c, GeneralRelativity.Metrics.christoffel g ginv x i a c * ginv x c j)
+        - ∑ c, GeneralRelativity.Metrics.christoffel g ginv x j a c * ginv x i c :=
+    fun a i j => CoordinateCurvature.coordDeriv_ginv g ginv hgSymm hInvL (hInvR.self_of_nhds)
       (hginvSymm.self_of_nhds) hgD hginvD a i j
   have hBsum := sum_covDerivRiemann_second_bianchi g ginv hgSymm hΓC2 l
   have hT1 := sum_ginv_covDerivRiemann_ricci g ginv hΓC2 l
@@ -731,73 +758,74 @@ lemma covDiv_einstein_eq_zero {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n)
     (hInvR : ∀ᶠ y in 𝓝 x, ∀ i j, ∑ k, g y i k * ginv y k j = if i = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x)
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (l : Fin n) :
-    covDiv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x l = 0 := by
+    covDiv2 g ginv (einsteinTensor g ginv) x l = 0 := by
   have hgD : ∀ i j, DifferentiableAt ℝ (fun y => g y i j) x :=
     fun i j => (hgC2 i j).differentiableAt two_ne_zero
   have hRicD : ∀ σ ν,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.ricciTensor g ginv y σ ν) x :=
+      DifferentiableAt ℝ (fun y => ricciTensor g ginv y σ ν) x :=
     fun σ ν => differentiableAt_ricciOf g ginv hΓC2 σ ν
-  have hSD : DifferentiableAt ℝ (CoordinateCurvature.ricciScalar g ginv) x :=
+  have hSD : DifferentiableAt ℝ (ricciScalar g ginv) x :=
     differentiableAt_scalarOf g ginv hginvD hΓC2
   have hInvAt : ∀ m j, ∑ a, ginv x a m * g x a j = if m = j then 1 else 0 := by
     intro m j
     simpa [hginvSymm.self_of_nhds] using hInvL.self_of_nhds m j
   have hcd : ∀ μ ν,
-      covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x μ ν l =
-        covDeriv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x μ ν l
-          - (1 / 2) * CoordinateCurvature.coordDeriv μ (CoordinateCurvature.ricciScalar g ginv) x
+      covDeriv2 g ginv (einsteinTensor g ginv) x μ ν l =
+        covDeriv2 g ginv (ricciTensor g ginv) x μ ν l
+          - (1 / 2) * CoordinateCurvature.coordDeriv μ (ricciScalar g ginv) x
             * g x ν l := by
     intro μ ν
-    unfold covDeriv2 CoordinateCurvature.einsteinTensor
-    have hsub := coordDeriv_sub μ x (slice_differentiableAt μ (hRicD ν l))
+    unfold covDeriv2 einsteinTensor
+    have hsub := CoordinateCurvature.coordDeriv_sub μ x (slice_differentiableAt μ (hRicD ν l))
       (slice_differentiableAt μ ((hSD.const_mul (1 / 2 : ℝ)).fun_mul (hgD ν l)))
-    have hmul := coordDeriv_mul μ x
+    have hmul := CoordinateCurvature.coordDeriv_mul μ x
       (slice_differentiableAt μ (hSD.const_mul (1 / 2 : ℝ)))
       (slice_differentiableAt μ (hgD ν l))
     have hcmul : CoordinateCurvature.coordDeriv μ
-        (fun y => (1 / 2 : ℝ) * CoordinateCurvature.ricciScalar g ginv y) x
+        (fun y => (1 / 2 : ℝ) * ricciScalar g ginv y) x
         = (1 / 2) * CoordinateCurvature.coordDeriv μ
-            (CoordinateCurvature.ricciScalar g ginv) x :=
-      coordDeriv_const_mul μ (1 / 2 : ℝ) x
+            (ricciScalar g ginv) x :=
+      CoordinateCurvature.coordDeriv_const_mul μ (1 / 2 : ℝ) x
     have hmc := metric_compat g ginv hgSymm hInvAt μ ν l
     unfold covDeriv2 at hmc
     rw [hsub, hmul, hcmul]
     simp_rw [mul_sub, Finset.sum_sub_distrib]
     have h1 :
-        (∑ a, christoffel g ginv x a μ ν * ((1 / 2) * CoordinateCurvature.ricciScalar g ginv x
+        (∑ a, GeneralRelativity.Metrics.christoffel g ginv x a μ ν * ((1 / 2) * ricciScalar g ginv x
           * g x a l)) =
-        (1 / 2) * CoordinateCurvature.ricciScalar g ginv x * ∑ a, christoffel g ginv x a μ ν
+        (1 / 2) * ricciScalar g ginv x * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a μ ν
           * g x a l := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro a _
       ring
     have h2 :
-        (∑ a, christoffel g ginv x a μ l * ((1 / 2) * CoordinateCurvature.ricciScalar g ginv x
+        (∑ a, GeneralRelativity.Metrics.christoffel g ginv x a μ l * ((1 / 2) * ricciScalar g ginv x
           * g x ν a)) =
-        (1 / 2) * CoordinateCurvature.ricciScalar g ginv x * ∑ a, christoffel g ginv x a μ l
+        (1 / 2) * ricciScalar g ginv x * ∑ a, GeneralRelativity.Metrics.christoffel g ginv x a μ l
           * g x ν a := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro a _
       ring
     rw [h1, h2]
-    linear_combination -((1 / 2) * CoordinateCurvature.ricciScalar g ginv x) * hmc
+    linear_combination -((1 / 2) * ricciScalar g ginv x) * hmc
   have hdiv :
-      covDiv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x l =
-        covDiv2 g ginv (CoordinateCurvature.ricciTensor g ginv) x l
+      covDiv2 g ginv (einsteinTensor g ginv) x l =
+        covDiv2 g ginv (ricciTensor g ginv) x l
           - (1 / 2)
-            * CoordinateCurvature.coordDeriv l (CoordinateCurvature.ricciScalar g ginv) x := by
+            * CoordinateCurvature.coordDeriv l (ricciScalar g ginv) x := by
     unfold covDiv2
     simp_rw [hcd, mul_sub, Finset.sum_sub_distrib]
     congr 1
     calc
       ∑ μ, ∑ ν, ginv x μ ν * ((1 / 2)
-        * CoordinateCurvature.coordDeriv μ (CoordinateCurvature.ricciScalar g ginv) x * g x ν l)
+        * CoordinateCurvature.coordDeriv μ (ricciScalar g ginv) x * g x ν l)
           = ∑ μ, (1 / 2)
-            * CoordinateCurvature.coordDeriv μ (CoordinateCurvature.ricciScalar g ginv) x
+            * CoordinateCurvature.coordDeriv μ (ricciScalar g ginv) x
             * (∑ ν, ginv x μ ν * g x ν l) := by
             apply Finset.sum_congr rfl
             intro μ _
@@ -806,11 +834,10 @@ lemma covDiv_einstein_eq_zero {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n)
             intro ν _
             ring
       _ = (1 / 2) * CoordinateCurvature.coordDeriv l
-            (CoordinateCurvature.ricciScalar g ginv) x := by
+            (ricciScalar g ginv) x := by
             simp_rw [hInvL.self_of_nhds]
             simp
   rw [hdiv, contracted_bianchi g ginv hgSymm hginvSymm hInvL hInvR hgC2 hginvD hΓC2 l]
   ring
 
-end Bianchi
-end GeneralRelativity
+end GeneralRelativity.Bianchi

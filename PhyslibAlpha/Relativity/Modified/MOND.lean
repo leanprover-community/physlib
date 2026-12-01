@@ -72,9 +72,7 @@ functions, and the bridge to Physlib's classical Newtonian acceleration.
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace MOND
 
@@ -216,6 +214,4 @@ lemma norm_pairGravityAcceleration_eq_newtonianAcceleration {d : ℕ}
 
 end MOND
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

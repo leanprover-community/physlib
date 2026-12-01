@@ -48,7 +48,10 @@ are nontrivial even on spatially flat slices.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors
+    GeneralRelativity.Metrics
+
+namespace GeneralRelativity.InitialData
 
 /-!
 
@@ -94,4 +97,4 @@ lemma anisotropicSliceData_hamiltonianConstraint_ne_zero :
   rw [anisotropicSliceData_hamiltonianConstraint]
   norm_num
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

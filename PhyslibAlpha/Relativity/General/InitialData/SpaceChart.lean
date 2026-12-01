@@ -24,7 +24,6 @@ The next layer will identify the energy derivative with this divergence for a
 solution of `u_tt = Δu`; the present file only supplies the integration-by-parts
 tool.
 
-
 ## ii. Key results
 
 - `SpaceChart` : the coordinate model `Fin 3 → ℝ` on which the box integrals are taken,
@@ -46,7 +45,7 @@ tool.
 
 open Set MeasureTheory BoxIntegral
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 /-- The coordinate model for a three-dimensional spatial chart: `Fin 3 → ℝ`, the spatial
 analogue of the four-dimensional `SpacetimeChart`. -/
@@ -95,4 +94,4 @@ lemma integral_divergence_box_eq_zero
   rw [hR] at h
   simpa [Box.Icc_def] using h
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

@@ -62,9 +62,9 @@ In an orthonormal frame where `g = η = diag(-1, 1, 1, 1)` and `U = ∂_t`, this
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace TeVeS
 
@@ -194,6 +194,4 @@ structure IsTeVeSSolution (G Ecouple T projBox source : ℝ) : Prop where
 
 end TeVeS
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

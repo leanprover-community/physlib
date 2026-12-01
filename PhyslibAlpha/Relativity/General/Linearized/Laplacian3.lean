@@ -46,9 +46,9 @@ coordinates `1, 2, 3`. This module introduces the constant-time slice embedding
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 open CoordinateCurvature
 
@@ -63,8 +63,9 @@ slice to the Euclidean Laplacian `Space.laplacian` in `Physlib`.
 
 /-- Three-dimensional spatial Laplacian `∇² Φ = ∂₁² Φ + ∂₂² Φ + ∂₃² Φ`. -/
 noncomputable def laplacian3 (Φ : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ :=
-  coordDeriv 1 (coordDeriv 1 Φ) x + coordDeriv 2 (coordDeriv 2 Φ) x +
-    coordDeriv 3 (coordDeriv 3 Φ) x
+  CoordinateCurvature.coordDeriv 1 (CoordinateCurvature.coordDeriv 1 Φ) x +
+      CoordinateCurvature.coordDeriv 2 (CoordinateCurvature.coordDeriv 2 Φ) x +
+    CoordinateCurvature.coordDeriv 3 (CoordinateCurvature.coordDeriv 3 Φ) x
 
 /-- Embedding of a three-dimensional `Space 3` point `s` into spacetime coordinates at fixed time
 slice `t`, sending `s ↦ (t, s₀, s₁, s₂)`. -/
@@ -88,11 +89,11 @@ private lemma spatialSliceLinearMap_basis (k : Fin 3) :
   fin_cases k <;> fin_cases i <;> simp [spatialSliceLinearMap, Space.basis_apply]
 
 /-- First-derivative chain rule relating `Space.deriv` along `spatialSliceEmbedding t` to the
-spacetime coordinate partial derivative `coordDeriv k.succ`. -/
+spacetime coordinate partial derivative `CoordinateCurvature.coordDeriv k.succ`. -/
 lemma spaceDeriv_comp_spatialSliceEmbedding (g : (Fin 4 → ℝ) → ℝ) (t : ℝ) (s : Space 3)
     (k : Fin 3) (hg : DifferentiableAt ℝ g (spatialSliceEmbedding t s)) :
     Space.deriv k (fun u => g (spatialSliceEmbedding t u)) s =
-      coordDeriv k.succ g (spatialSliceEmbedding t s) := by
+      CoordinateCurvature.coordDeriv k.succ g (spatialSliceEmbedding t s) := by
   have hfun : (fun u => g (spatialSliceEmbedding t u)) =
       fun u => g (![t, 0, 0, 0] + spatialSliceLinearMap u) :=
     funext fun u => congrArg g (spatialSliceEmbedding_eq_add t u)
@@ -106,7 +107,8 @@ lemma spaceDeriv_comp_spatialSliceEmbedding (g : (Fin 4 → ℝ) → ℝ) (t : �
       ((fderiv ℝ g (![t, 0, 0, 0] + spatialSliceLinearMap s)).comp spatialSliceLinearMap) s :=
     hg'.hasFDerivAt.comp s hf_deriv
   rw [hfun, Space.deriv_eq_fderiv_basis, hcomp.fderiv, ContinuousLinearMap.comp_apply,
-    spatialSliceLinearMap_basis k, ← spatialSliceEmbedding_eq_add t s, coordDeriv_eq_fderiv hg]
+    spatialSliceLinearMap_basis k, ← spatialSliceEmbedding_eq_add t s,
+        CoordinateCurvature.coordDeriv_eq_fderiv hg]
 
 /-- `laplacian3 Φ x` coincides with `Space.laplacian` on the constant-time spatial slice at
 `x 0`. -/
@@ -131,21 +133,19 @@ lemma laplacian3_eq_space_laplacian (Φ : (Fin 4 → ℝ) → ℝ) (x : Fin 4 �
   have hΦs0 : ContDiffAt ℝ 2 Φ (spatialSliceEmbedding (x 0) s₀) := hfs0.symm ▸ hΦ
   have h_snd : ∀ k : Fin 3,
       Space.deriv k (Space.deriv k (fun u : Space 3 => Φ (spatialSliceEmbedding (x 0) u))) s₀ =
-        coordDeriv k.succ (coordDeriv k.succ Φ) x := by
+        CoordinateCurvature.coordDeriv k.succ (CoordinateCurvature.coordDeriv k.succ Φ) x := by
     intro k
     have hev : Space.deriv k (fun u => Φ (spatialSliceEmbedding (x 0) u)) =ᶠ[nhds s₀]
-        fun u => coordDeriv k.succ Φ (spatialSliceEmbedding (x 0) u) := by
+        fun u => CoordinateCurvature.coordDeriv k.succ Φ (spatialSliceEmbedding (x 0) u) := by
       filter_upwards [hs_nhds] with u hu
       exact spaceDeriv_comp_spatialSliceEmbedding Φ (x 0) u k (hu.differentiableAt (by norm_num))
     rw [Space.deriv_eq_fderiv_basis, hev.fderiv_eq, ← Space.deriv_eq_fderiv_basis,
-      spaceDeriv_comp_spatialSliceEmbedding (coordDeriv k.succ Φ) (x 0) s₀ k
-        (coordDeriv_differentiableAt k.succ hΦs0), hfs0]
+      spaceDeriv_comp_spatialSliceEmbedding (CoordinateCurvature.coordDeriv k.succ Φ) (x 0) s₀ k
+        (CoordinateCurvature.coordDeriv_differentiableAt k.succ hΦs0), hfs0]
   rw [congrFun (Space.laplacian_eq_sum_snd_deriv
     (fun s => Φ (spatialSliceEmbedding (x 0) s))) s₀, Fin.sum_univ_three,
     h_snd 0, h_snd 1, h_snd 2]
   simp only [laplacian3, Fin.succ_zero_eq_one]
   rfl
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

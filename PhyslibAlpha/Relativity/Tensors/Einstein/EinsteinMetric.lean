@@ -5,8 +5,9 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.Metrics.Ricci
-public import PhyslibAlpha.Relativity.Metrics.RicciScalar
+public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciScalar
 
 /-!
 
@@ -20,21 +21,23 @@ metrics.
 The Einstein tensor `G_{ij} = Ric_{ij} - (1/2) R g_{ij}` combines the coordinate Ricci tensor and
 scalar curvature. When every metric component is constant, all coordinate partial derivatives
 vanish, so the Christoffel symbols, Riemann tensor, Ricci tensor, scalar curvature, and Einstein
-tensor vanish identically. The chart-level wrapper `CoordinateMetric.einsteinTensor` lives in
-`Metrics/CoordinateMetric.lean`.
+tensor vanish identically. The chart-level wrapper `CoordinateMetric.einsteinTensor` is defined in
+section C.
 
 ## ii. Key results
 
-- `CoordinateCurvature.einsteinTensor` : coordinate Einstein tensor.
-- `CoordinateCurvature.christoffel_const`, `CoordinateCurvature.riemann_const`,
-  `CoordinateCurvature.ricciTensor_const`, `CoordinateCurvature.ricciScalar_const`,
-  `CoordinateCurvature.einsteinTensor_const` : vanishing connection and curvature for any constant
+- `einsteinTensor` : coordinate Einstein tensor.
+- `christoffel_const`, `riemann_const`,
+  `ricciTensor_const`, `ricciScalar_const`,
+  `einsteinTensor_const` : vanishing connection and curvature for any constant
   metric.
+- `CoordinateMetric.einsteinTensor` : the chart-level Einstein tensor of a coordinate metric.
 
 ## iii. Table of contents
 
 - A. The Einstein tensor
 - B. Flatness of constant metrics
+- C. The Einstein tensor of a coordinate metric
 
 ## iv. References
 
@@ -47,9 +50,10 @@ tensor vanish identically. The chart-level wrapper `CoordinateMetric.einsteinTen
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors.Riemann
+    GeneralRelativity.Metrics
 
-namespace CoordinateCurvature
+namespace GeneralRelativity.Tensors.Einstein
 
 /-!
 
@@ -84,7 +88,13 @@ lemma einsteinTensor_const {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) (G
   rw [ricciTensor_const g ginv G hg x i j, ricciScalar_const g ginv G hg x]
   ring
 
-end CoordinateCurvature
+/-!
 
+## C. The Einstein tensor of a coordinate metric
 
-end GeneralRelativity
+Combining the chart-level Ricci tensor and scalar curvature gives the Einstein tensor of a
+coordinate metric.
+
+-/
+
+end GeneralRelativity.Tensors.Einstein

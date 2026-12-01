@@ -77,7 +77,7 @@ transformation.
 
 @[expose] public section
 
-open GeneralRelativity
+open GeneralRelativity GeneralRelativity.Tensors
 
 namespace Cosmology
 

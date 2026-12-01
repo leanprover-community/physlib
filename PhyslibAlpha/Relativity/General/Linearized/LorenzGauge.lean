@@ -47,9 +47,9 @@ wave operator `-(1/2) □_η h̄_{ij}`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 open CoordinateCurvature
 
@@ -65,7 +65,8 @@ the flat-space gravitational wave operator `-(1/2) □_η h̄_{ij}`.
 
 /-- Lorenz (harmonic/de Donder) gauge divergence vector `∂^k h̄_{kj} = η^{kk} ∂_k h̄_{kj}`. -/
 noncomputable def lorenzDivergence (P : MetricPerturbation) (x : Fin 4 → ℝ) (j : Fin 4) : ℝ :=
-  ∑ k : Fin 4, minkowskiMetric4 k k * coordDeriv k (fun y => P.traceReversed.h y k j) x
+  ∑ k : Fin 4, minkowskiMetric4 k k * CoordinateCurvature.coordDeriv k (fun y => P.traceReversed.h
+      y k j) x
 
 /-- Lorenz gauge condition `lorenzDivergence P x j = 0`. -/
 def IsLorenzGauge (P : MetricPerturbation) (x : Fin 4 → ℝ) (j : Fin 4) : Prop :=
@@ -74,27 +75,31 @@ def IsLorenzGauge (P : MetricPerturbation) (x : Fin 4 → ℝ) (j : Fin 4) : Pro
 private lemma linearizedChristoffel_trace (P : MetricPerturbation) (y : Fin 4 → ℝ)
     (hP : ∀ a b, DifferentiableAt ℝ (fun z => P.h z a b) y) (i : Fin 4) :
     (∑ r : Fin 4, linearizedChristoffel P y r r i) =
-      (1 / 2) * coordDeriv i (fun z => perturbationTrace (P.h z)) y := by
+      (1 / 2) * CoordinateCurvature.coordDeriv i (fun z => perturbationTrace (P.h z)) y := by
   have heq : ∀ r, (fun z => P.h z r i) = fun z => P.h z i r :=
     fun r => funext fun z => P.symm_apply z r i
   simp only [linearizedChristoffel, heq, add_sub_cancel_right]
-  have hsum : (∑ r : Fin 4, (1 / 2) * minkowskiMetric4 r r * coordDeriv i (fun z => P.h z r r) y)
-      = (1 / 2) * coordDeriv i (fun z => ∑ r : Fin 4, minkowskiMetric4 r r * P.h z r r) y := by
-    rw [coordDeriv_sum i (fun r z => minkowskiMetric4 r r * P.h z r r) y
+  have hsum : (∑ r : Fin 4, (1 / 2) * minkowskiMetric4 r r * CoordinateCurvature.coordDeriv i (fun
+      z => P.h z r r) y)
+      = (1 / 2) * CoordinateCurvature.coordDeriv i (fun z => ∑ r : Fin 4, minkowskiMetric4 r r *
+          P.h z r r) y := by
+    rw [CoordinateCurvature.coordDeriv_sum i (fun r z => minkowskiMetric4 r r * P.h z r r) y
       (fun r => (slice_differentiableAt i (hP r r)).const_mul _), Finset.mul_sum]
     refine Finset.sum_congr rfl fun r _ => ?_
-    rw [coordDeriv_const_mul, mul_assoc]
+    rw [CoordinateCurvature.coordDeriv_const_mul, mul_assoc]
   simpa [perturbationTrace] using hsum
 
 private lemma pd_linearizedChristoffel_diag (P : MetricPerturbation) (x : Fin 4 → ℝ)
     (hP : P.IsC2At x) (i j : Fin 4) :
-    (∑ r : Fin 4, coordDeriv j (fun y => linearizedChristoffel P y r r i) x)
+    (∑ r : Fin 4, CoordinateCurvature.coordDeriv j (fun y => linearizedChristoffel P y r r i) x)
       = -(1 / 2) *
-        coordDeriv j (coordDeriv i (fun z => perturbationTrace (P.traceReversed.h z))) x := by
-  rw [← coordDeriv_sum j (fun r y => linearizedChristoffel P y r r i) x
+        CoordinateCurvature.coordDeriv j (CoordinateCurvature.coordDeriv i (fun z =>
+            perturbationTrace (P.traceReversed.h z))) x := by
+  rw [← CoordinateCurvature.coordDeriv_sum j (fun r y => linearizedChristoffel P y r r i) x
     fun r => slice_differentiableAt j (differentiableAt_linearizedChristoffel hP r r i)]
   have hcongr : (fun y => ∑ r : Fin 4, linearizedChristoffel P y r r i) =ᶠ[nhds x]
-      fun y => -(1 / 2) * coordDeriv i (fun z => perturbationTrace (P.traceReversed.h z)) y := by
+      fun y => -(1 / 2) * CoordinateCurvature.coordDeriv i (fun z => perturbationTrace
+          (P.traceReversed.h z)) y := by
     filter_upwards [hP.eventually] with y hy
     rw [linearizedChristoffel_trace P y
       (fun a b => (hy a b).differentiableAt (by norm_num)) i]
@@ -102,27 +107,32 @@ private lemma pd_linearizedChristoffel_diag (P : MetricPerturbation) (x : Fin 4 
         fun z => -perturbationTrace (P.traceReversed.h z) := by
       funext z; simp [MetricPerturbation.traceReversed, traceReversed_trace]
     rw [hT]
-    have hdneg : coordDeriv i (fun z => -perturbationTrace (P.traceReversed.h z)) y
-        = -coordDeriv i (fun z => perturbationTrace (P.traceReversed.h z)) y := by
+    have hdneg : CoordinateCurvature.coordDeriv i (fun z => -perturbationTrace (P.traceReversed.h
+        z)) y
+        = -CoordinateCurvature.coordDeriv i
+            (fun z => perturbationTrace (P.traceReversed.h z)) y := by
       have : (fun z => -perturbationTrace (P.traceReversed.h z))
           = fun z => (-1 : ℝ) * perturbationTrace (P.traceReversed.h z) := by funext z; ring
-      rw [this, coordDeriv_const_mul]; ring
+      rw [this, CoordinateCurvature.coordDeriv_const_mul]; ring
     rw [hdneg]
     ring
-  rw [coordDeriv_congr_nhds j x hcongr, coordDeriv_const_mul]
+  rw [CoordinateCurvature.coordDeriv_congr_nhds j x hcongr,
+      CoordinateCurvature.coordDeriv_const_mul]
 
 private lemma linearizedChristoffel_eventuallyEq_traceReversed (P : MetricPerturbation)
     (x : Fin 4 → ℝ) (hP : P.IsC2At x) (i j r : Fin 4) :
     (fun y => linearizedChristoffel P y r j i) =ᶠ[nhds x] fun y =>
-      (1 / 2) * minkowskiMetric4 r r * (coordDeriv i (fun z => P.traceReversed.h z r j) y
-        + coordDeriv j (fun z => P.traceReversed.h z r i) y
-        - coordDeriv r (fun z => P.traceReversed.h z j i) y)
+      (1 / 2) * minkowskiMetric4 r r * (CoordinateCurvature.coordDeriv i (fun z =>
+          P.traceReversed.h z r j) y
+        + CoordinateCurvature.coordDeriv j (fun z => P.traceReversed.h z r i) y
+        - CoordinateCurvature.coordDeriv r (fun z => P.traceReversed.h z j i) y)
         - (1 / 4) * minkowskiMetric4 r r * (minkowskiMetric4 r j *
-            coordDeriv i (fun z => perturbationTrace (P.traceReversed.h z)) y
+            CoordinateCurvature.coordDeriv i (fun z => perturbationTrace (P.traceReversed.h z)) y
           + minkowskiMetric4 r i *
-            coordDeriv j (fun z => perturbationTrace (P.traceReversed.h z)) y
+            CoordinateCurvature.coordDeriv j (fun z => perturbationTrace (P.traceReversed.h z)) y
           - minkowskiMetric4 j i *
-            coordDeriv r (fun z => perturbationTrace (P.traceReversed.h z)) y) := by
+            CoordinateCurvature.coordDeriv r
+              (fun z => perturbationTrace (P.traceReversed.h z)) y) := by
   filter_upwards [hP.eventually] with y hy
   have hb_c2 : P.traceReversed.IsC2At y := hy.traceReversed
   have hT_c2 : ContDiffAt ℝ 2 (fun z => perturbationTrace (P.traceReversed.h z)) y :=
@@ -138,91 +148,109 @@ private lemma linearizedChristoffel_eventuallyEq_traceReversed (P : MetricPertur
   have d_T : DifferentiableAt ℝ (fun z => perturbationTrace (P.traceReversed.h z)) y :=
     hT_c2.differentiableAt (by norm_num)
   simp only [linearizedChristoffel, hcd]
-  rw [coordDeriv_sub i y (slice_differentiableAt i (d_b r j))
+  rw [CoordinateCurvature.coordDeriv_sub i y (slice_differentiableAt i (d_b r j))
       ((slice_differentiableAt i d_T).const_mul _),
-    coordDeriv_sub j y (slice_differentiableAt j (d_b r i))
+    CoordinateCurvature.coordDeriv_sub j y (slice_differentiableAt j (d_b r i))
       ((slice_differentiableAt j d_T).const_mul _),
-    coordDeriv_sub r y (slice_differentiableAt r (d_b j i))
+    CoordinateCurvature.coordDeriv_sub r y (slice_differentiableAt r (d_b j i))
       ((slice_differentiableAt r d_T).const_mul _),
-    coordDeriv_const_mul, coordDeriv_const_mul, coordDeriv_const_mul]
+    CoordinateCurvature.coordDeriv_const_mul, CoordinateCurvature.coordDeriv_const_mul,
+        CoordinateCurvature.coordDeriv_const_mul]
   ring
 
-private lemma coordDeriv_traceReversed_differentiableAt (P : MetricPerturbation)
+private lemma CoordinateCurvature.coordDeriv_traceReversed_differentiableAt (P : MetricPerturbation)
     (x : Fin 4 → ℝ) (hP : P.IsC2At x) (p q μ : Fin 4) :
-    DifferentiableAt ℝ (coordDeriv μ fun z => P.traceReversed.h z p q) x :=
-  coordDeriv_differentiableAt μ (hP.traceReversed p q)
+    DifferentiableAt ℝ (CoordinateCurvature.coordDeriv μ fun z => P.traceReversed.h z p q) x :=
+  CoordinateCurvature.coordDeriv_differentiableAt μ (hP.traceReversed p q)
 
-private lemma coordDeriv_perturbationTrace_traceReversed_differentiableAt
+private lemma CoordinateCurvature.coordDeriv_perturbationTrace_traceReversed_differentiableAt
     (P : MetricPerturbation) (x : Fin 4 → ℝ) (hP : P.IsC2At x) (μ : Fin 4) :
-    DifferentiableAt ℝ (coordDeriv μ fun z => perturbationTrace (P.traceReversed.h z)) x :=
-  coordDeriv_differentiableAt μ (contDiffAt_perturbationTrace hP.traceReversed)
+    DifferentiableAt ℝ (CoordinateCurvature.coordDeriv μ fun z => perturbationTrace
+        (P.traceReversed.h z)) x :=
+  CoordinateCurvature.coordDeriv_differentiableAt μ (contDiffAt_perturbationTrace hP.traceReversed)
 
 private lemma sum_eta_diag_mul_coordDeriv_perturbationTrace (P : MetricPerturbation)
     (x : Fin 4 → ℝ) (k l : Fin 4) :
     (∑ r : Fin 4, (1 / 4 : ℝ) * (minkowskiMetric4 r r * minkowskiMetric4 r k) *
-      coordDeriv l (coordDeriv r fun z => perturbationTrace (P.traceReversed.h z)) x)
+      CoordinateCurvature.coordDeriv l (CoordinateCurvature.coordDeriv r fun z => perturbationTrace
+          (P.traceReversed.h z)) x)
       = (1 / 4) *
-        coordDeriv l (coordDeriv k fun z => perturbationTrace (P.traceReversed.h z)) x := by
+        CoordinateCurvature.coordDeriv l (CoordinateCurvature.coordDeriv k fun z =>
+            perturbationTrace (P.traceReversed.h z)) x := by
   fin_cases k <;> simp
 
 private lemma pd_linearizedChristoffel_traceReversed (P : MetricPerturbation) (x : Fin 4 → ℝ)
     (hP : P.IsC2At x) (i j r : Fin 4) :
-    coordDeriv r (fun y => linearizedChristoffel P y r j i) x =
+    CoordinateCurvature.coordDeriv r (fun y => linearizedChristoffel P y r j i) x =
       (1 / 2) * minkowskiMetric4 r r *
-        coordDeriv i (coordDeriv r fun z => P.traceReversed.h z r j) x
+        CoordinateCurvature.coordDeriv i (CoordinateCurvature.coordDeriv r fun z =>
+            P.traceReversed.h z r j) x
       + (1 / 2) * minkowskiMetric4 r r *
-        coordDeriv j (coordDeriv r fun z => P.traceReversed.h z r i) x
+        CoordinateCurvature.coordDeriv j (CoordinateCurvature.coordDeriv r fun z =>
+            P.traceReversed.h z r i) x
       - (1 / 2) * minkowskiMetric4 r r *
-        coordDeriv r (coordDeriv r fun z => P.traceReversed.h z j i) x
+        CoordinateCurvature.coordDeriv r (CoordinateCurvature.coordDeriv r fun z =>
+            P.traceReversed.h z j i) x
       - (1 / 4) * (minkowskiMetric4 r r * minkowskiMetric4 r j) *
-          coordDeriv i (coordDeriv r fun z => perturbationTrace (P.traceReversed.h z)) x
+          CoordinateCurvature.coordDeriv i (CoordinateCurvature.coordDeriv r fun z =>
+              perturbationTrace (P.traceReversed.h z)) x
       - (1 / 4) * (minkowskiMetric4 r r * minkowskiMetric4 r i) *
-          coordDeriv j (coordDeriv r fun z => perturbationTrace (P.traceReversed.h z)) x
+          CoordinateCurvature.coordDeriv j (CoordinateCurvature.coordDeriv r fun z =>
+              perturbationTrace (P.traceReversed.h z)) x
       + (1 / 4) * minkowskiMetric4 j i *
           (minkowskiMetric4 r r *
-            coordDeriv r (coordDeriv r fun z => perturbationTrace (P.traceReversed.h z)) x) := by
+            CoordinateCurvature.coordDeriv r (CoordinateCurvature.coordDeriv r fun z =>
+                perturbationTrace (P.traceReversed.h z)) x) := by
   have hb := hP.traceReversed
   have hT := contDiffAt_perturbationTrace hb
-  have db := coordDeriv_traceReversed_differentiableAt P x hP
-  have dT := coordDeriv_perturbationTrace_traceReversed_differentiableAt P x hP
+  have db := CoordinateCurvature.coordDeriv_traceReversed_differentiableAt P x hP
+  have dT := CoordinateCurvature.coordDeriv_perturbationTrace_traceReversed_differentiableAt P x hP
   have h1 : DifferentiableAt ℝ (fun y => (1 / 2 : ℝ) * minkowskiMetric4 r r *
-      (coordDeriv i (fun z => P.traceReversed.h z r j) y
-        + coordDeriv j (fun z => P.traceReversed.h z r i) y
-        - coordDeriv r (fun z => P.traceReversed.h z j i) y)) x :=
+      (CoordinateCurvature.coordDeriv i (fun z => P.traceReversed.h z r j) y
+        + CoordinateCurvature.coordDeriv j (fun z => P.traceReversed.h z r i) y
+        - CoordinateCurvature.coordDeriv r (fun z => P.traceReversed.h z j i) y)) x :=
     (((db r j i).add (db r i j)).sub (db j i r)).const_mul _
   have h2 : DifferentiableAt ℝ (fun y => (1 / 4 : ℝ) * minkowskiMetric4 r r *
       (minkowskiMetric4 r j *
-          coordDeriv i (fun z => perturbationTrace (P.traceReversed.h z)) y
+          CoordinateCurvature.coordDeriv i (fun z => perturbationTrace (P.traceReversed.h z)) y
         + minkowskiMetric4 r i *
-          coordDeriv j (fun z => perturbationTrace (P.traceReversed.h z)) y
+          CoordinateCurvature.coordDeriv j (fun z => perturbationTrace (P.traceReversed.h z)) y
         - minkowskiMetric4 j i *
-          coordDeriv r (fun z => perturbationTrace (P.traceReversed.h z)) y)) x :=
+          CoordinateCurvature.coordDeriv r
+            (fun z => perturbationTrace (P.traceReversed.h z)) y)) x :=
     ((((dT i).const_mul _).add ((dT j).const_mul _)).sub ((dT r).const_mul _)).const_mul _
-  rw [coordDeriv_congr_nhds r x (linearizedChristoffel_eventuallyEq_traceReversed P x hP i j r),
-    coordDeriv_sub r x (slice_differentiableAt r h1) (slice_differentiableAt r h2),
-    coordDeriv_const_mul, coordDeriv_const_mul,
-    coordDeriv_sub r x ((slice_differentiableAt r (db r j i)).add
+  rw [CoordinateCurvature.coordDeriv_congr_nhds r x
+      (linearizedChristoffel_eventuallyEq_traceReversed P x hP i j r),
+    CoordinateCurvature.coordDeriv_sub r x (slice_differentiableAt r h1) (slice_differentiableAt r
+        h2),
+    CoordinateCurvature.coordDeriv_const_mul, CoordinateCurvature.coordDeriv_const_mul,
+    CoordinateCurvature.coordDeriv_sub r x ((slice_differentiableAt r (db r j i)).add
       (slice_differentiableAt r (db r i j))) (slice_differentiableAt r (db j i r)),
-    coordDeriv_add r x (slice_differentiableAt r (db r j i)) (slice_differentiableAt r (db r i j)),
-    coordDeriv_sub r x (((slice_differentiableAt r (dT i)).const_mul _).add
+    CoordinateCurvature.coordDeriv_add r x (slice_differentiableAt r (db r j i))
+        (slice_differentiableAt r (db r i j)),
+    CoordinateCurvature.coordDeriv_sub r x (((slice_differentiableAt r (dT i)).const_mul _).add
       ((slice_differentiableAt r (dT j)).const_mul _))
       ((slice_differentiableAt r (dT r)).const_mul _),
-    coordDeriv_add r x ((slice_differentiableAt r (dT i)).const_mul _)
+    CoordinateCurvature.coordDeriv_add r x ((slice_differentiableAt r (dT i)).const_mul _)
       ((slice_differentiableAt r (dT j)).const_mul _),
-    coordDeriv_const_mul, coordDeriv_const_mul, coordDeriv_const_mul,
-    coordDeriv_comm r i (hb r j), coordDeriv_comm r j (hb r i),
-    coordDeriv_comm r i hT, coordDeriv_comm r j hT]
+    CoordinateCurvature.coordDeriv_const_mul, CoordinateCurvature.coordDeriv_const_mul,
+        CoordinateCurvature.coordDeriv_const_mul,
+    CoordinateCurvature.coordDeriv_comm r i (hb r j), CoordinateCurvature.coordDeriv_comm r j (hb r
+        i),
+    CoordinateCurvature.coordDeriv_comm r i hT, CoordinateCurvature.coordDeriv_comm r j hT]
   ring
 
 private lemma pd_lorenzDivergence (P : MetricPerturbation) (x : Fin 4 → ℝ)
     (hP : P.IsC2At x) (i j : Fin 4) :
-    coordDeriv i (fun y => lorenzDivergence P y j) x = ∑ r : Fin 4,
-      minkowskiMetric4 r r * coordDeriv i (coordDeriv r fun z => P.traceReversed.h z r j) x := by
+    CoordinateCurvature.coordDeriv i (fun y => lorenzDivergence P y j) x = ∑ r : Fin 4,
+      minkowskiMetric4 r r * CoordinateCurvature.coordDeriv i (CoordinateCurvature.coordDeriv r fun
+          z => P.traceReversed.h z r j) x := by
   simp only [lorenzDivergence]
-  rw [coordDeriv_sum i _ x fun r =>
+  rw [CoordinateCurvature.coordDeriv_sum i _ x fun r =>
     slice_differentiableAt i
-      ((coordDeriv_differentiableAt r (hP.traceReversed r j)).const_mul _)]
-  refine Finset.sum_congr rfl fun r _ => coordDeriv_const_mul i (minkowskiMetric4 r r) x
+      ((CoordinateCurvature.coordDeriv_differentiableAt r (hP.traceReversed r j)).const_mul _)]
+  refine Finset.sum_congr rfl fun r _ => CoordinateCurvature.coordDeriv_const_mul i
+      (minkowskiMetric4 r r) x
 
 /-- Expansion of `linearizedRicci P x i j` in terms of `P.traceReversed` and
 `lorenzDivergence P`. -/
@@ -230,8 +258,8 @@ lemma linearizedRicci_in_traceReversed (P : MetricPerturbation) (x : Fin 4 → �
     (hP : P.IsC2At x) (i j : Fin 4) :
     linearizedRicci P x i j =
       -(1 / 2) * minkowskiDalembertian (fun y => P.traceReversed.h y i j) x
-        + (1 / 2) * coordDeriv i (fun y => lorenzDivergence P y j) x
-        + (1 / 2) * coordDeriv j (fun y => lorenzDivergence P y i) x
+        + (1 / 2) * CoordinateCurvature.coordDeriv i (fun y => lorenzDivergence P y j) x
+        + (1 / 2) * CoordinateCurvature.coordDeriv j (fun y => lorenzDivergence P y i) x
         + (1 / 4) * minkowskiMetric4 i j *
           minkowskiDalembertian (fun y => perturbationTrace (P.traceReversed.h y)) x := by
   have hT := contDiffAt_perturbationTrace hP.traceReversed
@@ -247,19 +275,24 @@ lemma linearizedRicci_in_traceReversed (P : MetricPerturbation) (x : Fin 4 → �
     minkowskiMetric4_symm.apply i j,
     sum_eta_diag_mul_coordDeriv_perturbationTrace P x j i,
     sum_eta_diag_mul_coordDeriv_perturbationTrace P x i j,
-    coordDeriv_comm j i hT]
+    CoordinateCurvature.coordDeriv_comm j i hT]
   have hs1 : (∑ r : Fin 4, (1 / 2 : ℝ) * minkowskiMetric4 r r *
-      coordDeriv i (coordDeriv r fun z => P.traceReversed.h z r j) x)
+      CoordinateCurvature.coordDeriv i (CoordinateCurvature.coordDeriv r fun z => P.traceReversed.h
+          z r j) x)
       = (1 / 2) * ∑ r : Fin 4, minkowskiMetric4 r r *
-        coordDeriv i (coordDeriv r fun z => P.traceReversed.h z r j) x := by
+        CoordinateCurvature.coordDeriv i (CoordinateCurvature.coordDeriv r fun z =>
+            P.traceReversed.h z r j) x := by
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ => by ring
   have hs2 : (∑ r : Fin 4, (1 / 2 : ℝ) * minkowskiMetric4 r r *
-      coordDeriv j (coordDeriv r fun z => P.traceReversed.h z r i) x)
+      CoordinateCurvature.coordDeriv j (CoordinateCurvature.coordDeriv r fun z => P.traceReversed.h
+          z r i) x)
       = (1 / 2) * ∑ r : Fin 4, minkowskiMetric4 r r *
-        coordDeriv j (coordDeriv r fun z => P.traceReversed.h z r i) x := by
+        CoordinateCurvature.coordDeriv j (CoordinateCurvature.coordDeriv r fun z =>
+            P.traceReversed.h z r i) x := by
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ => by ring
   have hs3 : (∑ r : Fin 4, (1 / 2 : ℝ) * minkowskiMetric4 r r *
-      coordDeriv r (coordDeriv r fun z => P.traceReversed.h z j i) x)
+      CoordinateCurvature.coordDeriv r (CoordinateCurvature.coordDeriv r fun z => P.traceReversed.h
+          z j i) x)
       = (1 / 2) * minkowskiDalembertian (fun y => P.traceReversed.h y j i) x := by
     simp only [minkowskiDalembertian, Finset.mul_sum]
     refine Finset.sum_congr rfl fun _ _ => by ring
@@ -274,33 +307,40 @@ private lemma minkowskiDalembertian_perturbationTrace (Q : MetricPerturbation) (
   simp only [minkowskiDalembertian, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun μ _ => ?_
-  have hdμ : ∀ i, DifferentiableAt ℝ (coordDeriv μ fun y => Q.h y i i) x :=
-    fun i => coordDeriv_differentiableAt μ (hQ i i)
+  have hdμ : ∀ i, DifferentiableAt ℝ (CoordinateCurvature.coordDeriv μ fun y => Q.h y i i) x :=
+    fun i => CoordinateCurvature.coordDeriv_differentiableAt μ (hQ i i)
   have hcongr :
       (fun y => ∑ i : Fin 4, minkowskiMetric4 i i * Q.h y i i) =
         fun y => perturbationTrace (Q.h y) :=
     funext fun y => (metricTrace_minkowski (Q.h y)).symm
   have hpd1 : ∀ y, (∀ i, DifferentiableAt ℝ (fun z => Q.h z i i) y) →
-      coordDeriv μ (fun z => perturbationTrace (Q.h z)) y =
-        ∑ i : Fin 4, minkowskiMetric4 i i * coordDeriv μ (fun z => Q.h z i i) y := by
+      CoordinateCurvature.coordDeriv μ (fun z => perturbationTrace (Q.h z)) y =
+        ∑ i : Fin 4, minkowskiMetric4 i i *
+          CoordinateCurvature.coordDeriv μ (fun z => Q.h z i i) y := by
     intro y hy
-    rw [← hcongr, coordDeriv_sum μ _ y fun i => (slice_differentiableAt μ (hy i)).const_mul _]
-    refine Finset.sum_congr rfl fun i _ => coordDeriv_const_mul μ (minkowskiMetric4 i i) y
-  have hev : coordDeriv μ (fun z => perturbationTrace (Q.h z)) =ᶠ[nhds x] fun y =>
-      ∑ i : Fin 4, minkowskiMetric4 i i * coordDeriv μ (fun z => Q.h z i i) y := by
+    rw [← hcongr, CoordinateCurvature.coordDeriv_sum μ _ y fun i => (slice_differentiableAt μ (hy
+        i)).const_mul _]
+    refine Finset.sum_congr rfl fun i _ => CoordinateCurvature.coordDeriv_const_mul μ
+        (minkowskiMetric4 i i) y
+  have hev : CoordinateCurvature.coordDeriv μ (fun z => perturbationTrace (Q.h z)) =ᶠ[nhds x] fun y
+      =>
+      ∑ i : Fin 4, minkowskiMetric4 i i *
+        CoordinateCurvature.coordDeriv μ (fun z => Q.h z i i) y := by
     filter_upwards [hQ.eventually] with y hy
     exact hpd1 y fun i => (hy i i).differentiableAt (by norm_num)
-  rw [coordDeriv_congr_nhds μ x hev,
-    coordDeriv_sum μ _ x fun i => slice_differentiableAt μ ((hdμ i).const_mul _),
+  rw [CoordinateCurvature.coordDeriv_congr_nhds μ x hev,
+    CoordinateCurvature.coordDeriv_sum μ _ x fun i => slice_differentiableAt μ ((hdμ i).const_mul
+        _),
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [coordDeriv_const_mul, mul_left_comm]
+  rw [CoordinateCurvature.coordDeriv_const_mul, mul_left_comm]
 
 private lemma linearizedRicciScalar_in_traceReversed (P : MetricPerturbation) (x : Fin 4 → ℝ)
     (hP : P.IsC2At x) :
     linearizedRicciScalar P x =
       (1 / 2) * minkowskiDalembertian (fun y => perturbationTrace (P.traceReversed.h y)) x
-        + ∑ a : Fin 4, minkowskiMetric4 a a * coordDeriv a (fun y => lorenzDivergence P y a) x := by
+        + ∑ a : Fin 4, minkowskiMetric4 a a * CoordinateCurvature.coordDeriv a (fun y =>
+            lorenzDivergence P y a) x := by
   have hbox_trace := minkowskiDalembertian_perturbationTrace P.traceReversed x hP.traceReversed
   have heta_sq : (∑ i : Fin 4, minkowskiMetric4 i i * minkowskiMetric4 i i) = 4 := by
     simp [Fin.sum_univ_four]
@@ -330,9 +370,10 @@ private lemma linearizedRicciScalar_in_traceReversed (P : MetricPerturbation) (x
           rw [heta_sq]; ring
   rw [h1, h4]
   have h2 : (∑ i : Fin 4, minkowskiMetric4 i i *
-      ((1 / 2) * coordDeriv i (fun y => lorenzDivergence P y i) x))
+      ((1 / 2) * CoordinateCurvature.coordDeriv i (fun y => lorenzDivergence P y i) x))
       = (1 / 2) * ∑ a : Fin 4,
-          minkowskiMetric4 a a * coordDeriv a (fun y => lorenzDivergence P y a) x := by
+          minkowskiMetric4 a a * CoordinateCurvature.coordDeriv a (fun y => lorenzDivergence P y a)
+              x := by
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ => by ring
   rw [h2]
   ring
@@ -343,10 +384,11 @@ lemma linearizedEinstein_in_traceReversed (P : MetricPerturbation) (x : Fin 4 �
     (hP : P.IsC2At x) (i j : Fin 4) :
     linearizedEinstein P x i j =
       -(1 / 2) * minkowskiDalembertian (fun y => P.traceReversed.h y i j) x
-        + (1 / 2) * coordDeriv i (fun y => lorenzDivergence P y j) x
-        + (1 / 2) * coordDeriv j (fun y => lorenzDivergence P y i) x
+        + (1 / 2) * CoordinateCurvature.coordDeriv i (fun y => lorenzDivergence P y j) x
+        + (1 / 2) * CoordinateCurvature.coordDeriv j (fun y => lorenzDivergence P y i) x
         - (1 / 2) * minkowskiMetric4 i j * ∑ a : Fin 4,
-          minkowskiMetric4 a a * coordDeriv a (fun y => lorenzDivergence P y a) x := by
+          minkowskiMetric4 a a * CoordinateCurvature.coordDeriv a (fun y => lorenzDivergence P y a)
+              x := by
   simp only [linearizedEinstein, linearizedRicci_in_traceReversed P x hP i j,
     linearizedRicciScalar_in_traceReversed P x hP]
   ring
@@ -358,15 +400,13 @@ lemma linearizedEinstein_lorenz_gauge (P : MetricPerturbation) (x : Fin 4 → �
     (i j : Fin 4) :
     linearizedEinstein P x i j =
       -(1 / 2) * minkowskiDalembertian (fun y => P.traceReversed.h y i j) x := by
-  have hdiv0 : ∀ μ k, coordDeriv μ (fun y => lorenzDivergence P y k) x = 0 := by
+  have hdiv0 : ∀ μ k, CoordinateCurvature.coordDeriv μ (fun y => lorenzDivergence P y k) x = 0 := by
     intro μ k
     have hev : (fun y => lorenzDivergence P y k) =ᶠ[nhds x] fun _ => 0 :=
       hlz.mono fun y hy => hy k
-    rw [coordDeriv_congr_nhds μ x hev]
-    exact coordDeriv_const μ 0 x
+    rw [CoordinateCurvature.coordDeriv_congr_nhds μ x hev]
+    exact CoordinateCurvature.coordDeriv_const μ 0 x
   rw [linearizedEinstein_in_traceReversed P x hP i j]
   simp [hdiv0]
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

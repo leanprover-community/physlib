@@ -69,9 +69,7 @@ exhibits `ω = 0` (`γ = 1/2`) as the metric `f(R)` value, and proves `1 ≤ cou
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace BransDicke
 
@@ -203,6 +201,4 @@ lemma BransDickeTheory.effectiveCouplingRatio_bounds (T : BransDickeTheory) (hω
 
 end BransDicke
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

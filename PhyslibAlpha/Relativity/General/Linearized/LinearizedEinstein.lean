@@ -39,9 +39,9 @@ the Newtonian Poisson limit.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 /-!
 
@@ -57,6 +57,4 @@ noncomputable def linearizedEinstein (P : MetricPerturbation) (x : Fin 4 → ℝ
     (i j : Fin 4) : ℝ :=
   linearizedRicci P x i j - (1 / 2) * minkowskiMetric4 i j * linearizedRicciScalar P x
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

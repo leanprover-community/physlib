@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.Metrics.ConformalMetric
+public import PhyslibAlpha.Relativity.Metrics.Conformal.ConformalMetric
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -72,7 +72,9 @@ constraint equations.
 
 open scoped ContDiff
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics.Conformal
 
 /-! ## A. Conformal data -/
 
@@ -252,4 +254,4 @@ structure IsShiftSolution (D : ConformalData) (divKilling divSigma gradTau : Fin
   /-- The momentum constraint for the shift vanishes. -/
   momentum : ∀ i, shiftMomentumResidual divKilling divSigma gradTau D.phi i = 0
 
-end GeneralRelativity
+end GeneralRelativity.Metrics.Conformal

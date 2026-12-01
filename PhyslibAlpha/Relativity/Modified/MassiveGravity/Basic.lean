@@ -41,11 +41,9 @@ is the origin of the van Dam–Veltman–Zakharov discontinuity.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
-
-namespace MassiveGravity
+namespace GeneralRelativity.Modified.MassiveGravity
 
 /-!
 
@@ -96,8 +94,4 @@ noncomputable def fierzPauli (m : ℝ) (hm : 0 ≤ m) : MassiveGravityTheory whe
 
 end MassiveGravityTheory
 
-end MassiveGravity
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.MassiveGravity

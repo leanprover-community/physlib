@@ -66,7 +66,7 @@ or causality theory.
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 universe u v
 
@@ -210,7 +210,7 @@ lemma MaximalDevelopmentCertificate.unique_up_to_isometry
 /-- A chart-level development relation: the chart-induced spatial metric is
 the ADM metric.  This is the only development condition exported at chart
 scope; it does not assert that the chart solves the evolution equations. -/
-def ChartSpacetime.IsChartDevelopment (X : ChartSpacetime)
+def _root_.GeneralRelativity.ChartSpacetime.IsChartDevelopment (X : ChartSpacetime)
     (D : ChartInitialData X) : Prop :=
   X.spatialMetric = D.data.h.g
 
@@ -273,4 +273,4 @@ lemma ExplicitDevelopmentCertificate.flrw_recovered
     O.flrw :=
   h.flrw
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

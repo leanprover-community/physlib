@@ -5,7 +5,8 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.Metrics.Riemann
+public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannMetric
 
 /-!
 
@@ -16,18 +17,20 @@ The Ricci tensor obtained by contracting the coordinate Riemann tensor.
 ## i. Overview
 
 The Ricci tensor `Ric_{σν} = ∑ ρ, R^ρ_{σρν}` contracts the coordinate Riemann tensor in its first
-and third indices.  Its contraction with the inverse metric, the scalar curvature, lives in
-`Metrics/RicciScalar.lean`, and the chart-level wrappers `CoordinateMetric.ricciTensor` and
-`CoordinateMetric.ricciScalar` live in `Metrics/CoordinateMetric.lean`.
+and third indices. Its contraction with the inverse metric, the scalar curvature, lives in
+`Tensors/Ricci/RicciScalar.lean`; the chart-level wrappers `CoordinateMetric.ricciTensor` and
+`CoordinateMetric.ricciScalar` are defined in this file and in `RicciScalar.lean` respectively.
 
 ## ii. Key results
 
-- `CoordinateCurvature.ricciTensor` : coordinate Ricci tensor.
-- `CoordinateCurvature.ricciTensor_const` : vanishing Ricci tensor for a constant metric.
+- `ricciTensor` : coordinate Ricci tensor.
+- `ricciTensor_const` : vanishing Ricci tensor for a constant metric.
+- `CoordinateMetric.ricciTensor` : the chart-level Ricci tensor of a coordinate metric.
 
 ## iii. Table of contents
 
 - A. The Ricci tensor
+- B. The Ricci tensor of a coordinate metric
 
 ## iv. References
 
@@ -40,9 +43,9 @@ and third indices.  Its contraction with the inverse metric, the scalar curvatur
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann GeneralRelativity.Metrics
 
-namespace CoordinateCurvature
+namespace GeneralRelativity.Tensors.Ricci
 
 /-!
 
@@ -66,6 +69,12 @@ lemma ricciTensor_const {n : ℕ} (g ginv : (Fin n → ℝ) → Tensor2 n) (G : 
   intro ρ _
   exact riemann_const g ginv G hg x ρ σ ρ ν
 
-end CoordinateCurvature
+/-!
 
-end GeneralRelativity
+## B. The Ricci tensor of a coordinate metric
+
+Contracting the chart-level Riemann tensor of a coordinate metric gives its Ricci tensor.
+
+-/
+
+end GeneralRelativity.Tensors.Ricci

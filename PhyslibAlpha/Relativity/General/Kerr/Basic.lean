@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
-public import PhyslibAlpha.Relativity.Tensors.EinsteinTensor
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinTensor
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -64,9 +64,9 @@ at `a = 0`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Kerr
+namespace GeneralRelativity.Kerr
 
 /-!
 
@@ -325,6 +325,4 @@ lemma metric_zero_spin (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
 
 end KerrSpacetime
 
-end Kerr
-
-end GeneralRelativity
+end GeneralRelativity.Kerr

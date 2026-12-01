@@ -6,10 +6,14 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Linearized.MinkowskiDalembertian
-public import PhyslibAlpha.Relativity.Metrics.ConformalMetric
+public import PhyslibAlpha.Relativity.Metrics.Conformal.ConformalMetric
 public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
 public import PhyslibAlpha.Relativity.Metrics.Minkowski
-public import PhyslibAlpha.Relativity.Metrics.NullVector
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciScalar
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannMetric
+public import PhyslibAlpha.Relativity.Metrics.Conformal.NullVector
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -68,9 +72,12 @@ Einstein–Fokker equation `R = 24 π T` and Nordström's nonlinear scalar wave 
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Metrics GeneralRelativity.Metrics.Conformal
 
-namespace Modified
+open GeneralRelativity.Linearized
+
+namespace GeneralRelativity.Modified
 
 namespace Nordstrom
 
@@ -154,22 +161,23 @@ connection coefficients in terms of first partial derivatives of `N.φ`.
 Christoffel formula so conformal Ricci computations stay tractable. -/
 noncomputable def NordstromSpacetime.christoffel (N : NordstromSpacetime) (x : Fin 4 → ℝ)
     (k i j : Fin 4) : ℝ :=
-  ((if k = i then coordDeriv j N.φ x else 0) + (if k = j then coordDeriv i N.φ x else 0)
-    - minkowskiMetric4 i j * minkowskiMetric4 k k * coordDeriv k N.φ x) / N.φ x
+  ((if k = i then CoordinateCurvature.coordDeriv j N.φ x else 0) + (if k = j then
+      CoordinateCurvature.coordDeriv i N.φ x else 0)
+    - minkowskiMetric4 i j * minkowskiMetric4 k k * CoordinateCurvature.coordDeriv k N.φ x) / N.φ x
 
 private lemma pd_conformal_eta (N : NordstromSpacetime) (x : Fin 4 → ℝ)
     (hd : DifferentiableAt ℝ N.φ x) (μ i j : Fin 4) :
-    coordDeriv μ (fun y => N.metric y i j) x =
-      2 * N.φ x * coordDeriv μ N.φ x * minkowskiMetric4 i j := by
+    CoordinateCurvature.coordDeriv μ (fun y => N.metric y i j) x =
+      2 * N.φ x * CoordinateCurvature.coordDeriv μ N.φ x * minkowskiMetric4 i j := by
   have hs := hasDerivAt_update_slice μ hd
   have hsq : HasDerivAt (fun s => N.φ (Function.update x μ s) ^ 2 * minkowskiMetric4 i j)
-      (2 * N.φ x * coordDeriv μ N.φ x * minkowskiMetric4 i j) (x μ) :=
+      (2 * N.φ x * CoordinateCurvature.coordDeriv μ N.φ x * minkowskiMetric4 i j) (x μ) :=
     ((hs.pow 2).mul_const (minkowskiMetric4 i j)).congr_deriv
       (by simp only [Function.update_eq_self]; ring)
   have hfun : (fun s => N.metric (Function.update x μ s) i j)
       = fun s => N.φ (Function.update x μ s) ^ 2 * minkowskiMetric4 i j := by
     funext s; simp [NordstromSpacetime.metric, conformalRescaleMetric]
-  rw [coordDeriv_eq_deriv_update, hfun, hsq.deriv]
+  rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hsq.deriv]
 
 /-- Time components (`k = 0`) of the coordinate-versus-conformal Nordström Christoffel
 comparison. -/
@@ -248,20 +256,24 @@ of `φ² η` with `-6 □φ / φ³`, equating `R = 24 π T` to `□φ = -4 π φ
 -/
 
 private lemma pd_div_phi (φ : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) (hφ : φ x ≠ 0)
-    (h1 : DifferentiableAt ℝ φ x) (h2 : ∀ μ, DifferentiableAt ℝ (coordDeriv μ φ) x) (μ ν : Fin 4) :
-    coordDeriv μ (fun y => coordDeriv ν φ y / φ y) x =
-      (coordDeriv μ (coordDeriv ν φ) x * φ x - coordDeriv ν φ x * coordDeriv μ φ x) /
+    (h1 : DifferentiableAt ℝ φ x) (h2 : ∀ μ, DifferentiableAt ℝ (CoordinateCurvature.coordDeriv μ
+        φ) x) (μ ν : Fin 4) :
+    CoordinateCurvature.coordDeriv μ (fun y => CoordinateCurvature.coordDeriv ν φ y / φ y) x =
+      (CoordinateCurvature.coordDeriv μ (CoordinateCurvature.coordDeriv ν φ) x * φ x -
+          CoordinateCurvature.coordDeriv ν φ x * CoordinateCurvature.coordDeriv μ φ x) /
         φ x ^ 2 := by
   have hφ' : φ (Function.update x μ (x μ)) ≠ 0 := by
     simpa [Function.update_eq_self] using hφ
   have hq := (hasDerivAt_update_slice μ (h2 ν)).fun_div
     (hasDerivAt_update_slice μ h1) hφ'
-  simpa [coordDeriv_eq_deriv_update, Function.update_eq_self] using hq.deriv
+  simpa [CoordinateCurvature.coordDeriv_eq_deriv_update, Function.update_eq_self] using hq.deriv
 
 private lemma differentiableAt_ite_div_phi (φ : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) (hφ : φ x ≠ 0)
-    (h1 : DifferentiableAt ℝ φ x) (h2 : ∀ μ, DifferentiableAt ℝ (coordDeriv μ φ) x)
+    (h1 : DifferentiableAt ℝ φ x) (h2 : ∀ μ, DifferentiableAt ℝ (CoordinateCurvature.coordDeriv μ
+        φ) x)
     (P : Prop) [Decidable P] (μ ν : Fin 4) :
-    DifferentiableAt ℝ (fun s => if P then coordDeriv ν φ (Function.update x μ s)
+    DifferentiableAt ℝ (fun s => if P then CoordinateCurvature.coordDeriv ν φ (Function.update x μ
+        s)
       / φ (Function.update x μ s) else 0) (x μ) := by
   have hφ' : φ (Function.update x μ (x μ)) ≠ 0 := by
     simpa [Function.update_eq_self] using hφ
@@ -270,82 +282,96 @@ private lemma differentiableAt_ite_div_phi (φ : (Fin 4 → ℝ) → ℝ) (x : F
       (hasDerivAt_update_slice μ h1) hφ').differentiableAt
   · exact differentiableAt_const _
 
-private lemma coordDeriv_ite_div_phi (φ : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) (hφ : φ x ≠ 0)
-    (h1 : DifferentiableAt ℝ φ x) (h2 : ∀ μ, DifferentiableAt ℝ (coordDeriv μ φ) x)
+private lemma CoordinateCurvature.coordDeriv_ite_div_phi (φ : (Fin 4 → ℝ) → ℝ)
+    (x : Fin 4 → ℝ) (hφ : φ x ≠ 0)
+    (h1 : DifferentiableAt ℝ φ x) (h2 : ∀ μ, DifferentiableAt ℝ (CoordinateCurvature.coordDeriv μ
+        φ) x)
     (P : Prop) [Decidable P] (μ ν : Fin 4) :
-    coordDeriv μ (fun y => if P then coordDeriv ν φ y / φ y else 0) x =
-      if P then (coordDeriv μ (coordDeriv ν φ) x * φ x - coordDeriv ν φ x * coordDeriv μ φ x) /
+    CoordinateCurvature.coordDeriv μ (fun y => if P then CoordinateCurvature.coordDeriv ν φ y / φ y
+        else 0) x =
+      if P then (CoordinateCurvature.coordDeriv μ (CoordinateCurvature.coordDeriv ν φ) x * φ x -
+          CoordinateCurvature.coordDeriv ν φ x * CoordinateCurvature.coordDeriv μ φ x) /
         φ x ^ 2 else 0 := by
   split_ifs
   · exact pd_div_phi φ x hφ h1 h2 μ ν
-  · exact coordDeriv_const μ 0 x
+  · exact CoordinateCurvature.coordDeriv_const μ 0 x
 
 private lemma pd_nordstromChristoffel (N : NordstromSpacetime) (x : Fin 4 → ℝ) (hφ : N.φ x ≠ 0)
     (hc2 : ContDiffAt ℝ 2 N.φ x) (μ k i j : Fin 4) :
-    coordDeriv μ (fun y => N.christoffel y k i j) x =
-      ((if k = i then (coordDeriv μ (coordDeriv j N.φ) x * N.φ x
-          - coordDeriv j N.φ x * coordDeriv μ N.φ x) / N.φ x ^ 2 else 0)
-        + (if k = j then (coordDeriv μ (coordDeriv i N.φ) x * N.φ x
-          - coordDeriv i N.φ x * coordDeriv μ N.φ x) / N.φ x ^ 2 else 0)
+    CoordinateCurvature.coordDeriv μ (fun y => N.christoffel y k i j) x =
+      ((if k = i then (CoordinateCurvature.coordDeriv μ (CoordinateCurvature.coordDeriv j N.φ) x *
+          N.φ x
+          - CoordinateCurvature.coordDeriv j N.φ x * CoordinateCurvature.coordDeriv μ N.φ x) / N.φ
+              x ^ 2 else 0)
+        + (if k = j then (CoordinateCurvature.coordDeriv μ (CoordinateCurvature.coordDeriv i N.φ) x
+            * N.φ x
+          - CoordinateCurvature.coordDeriv i N.φ x * CoordinateCurvature.coordDeriv μ N.φ x) / N.φ
+              x ^ 2 else 0)
         - minkowskiMetric4 i j * minkowskiMetric4 k k *
-          ((coordDeriv μ (coordDeriv k N.φ) x * N.φ x
-            - coordDeriv k N.φ x * coordDeriv μ N.φ x) / N.φ x ^ 2)) := by
+          ((CoordinateCurvature.coordDeriv μ (CoordinateCurvature.coordDeriv k N.φ) x * N.φ x
+            - CoordinateCurvature.coordDeriv k N.φ x * CoordinateCurvature.coordDeriv μ N.φ x) /
+                N.φ x ^ 2)) := by
   have h1 : DifferentiableAt ℝ N.φ x := hc2.differentiableAt (by norm_num)
-  have h2 : ∀ ν, DifferentiableAt ℝ (coordDeriv ν N.φ) x :=
-    fun ν => coordDeriv_differentiableAt ν hc2
+  have h2 : ∀ ν, DifferentiableAt ℝ (CoordinateCurvature.coordDeriv ν N.φ) x :=
+    fun ν => CoordinateCurvature.coordDeriv_differentiableAt ν hc2
   have hrew : (fun y => N.christoffel y k i j) = fun y =>
-      (if k = i then coordDeriv j N.φ y / N.φ y else 0)
-      + (if k = j then coordDeriv i N.φ y / N.φ y else 0)
-      - minkowskiMetric4 i j * minkowskiMetric4 k k * (coordDeriv k N.φ y / N.φ y) := by
+      (if k = i then CoordinateCurvature.coordDeriv j N.φ y / N.φ y else 0)
+      + (if k = j then CoordinateCurvature.coordDeriv i N.φ y / N.φ y else 0)
+      - minkowskiMetric4 i j * minkowskiMetric4 k k * (CoordinateCurvature.coordDeriv k N.φ y / N.φ
+          y) := by
     funext y
     simp only [NordstromSpacetime.christoffel]
     split_ifs <;> ring
   have hφ' : N.φ (Function.update x μ (x μ)) ≠ 0 := by
     simpa [Function.update_eq_self] using hφ
-  have hd_q : DifferentiableAt ℝ (fun s => coordDeriv k N.φ (Function.update x μ s)
+  have hd_q : DifferentiableAt ℝ (fun s => CoordinateCurvature.coordDeriv k N.φ (Function.update x
+      μ s)
       / N.φ (Function.update x μ s)) (x μ) :=
     ((hasDerivAt_update_slice μ (h2 k)).fun_div (hasDerivAt_update_slice μ h1) hφ').differentiableAt
-  rw [hrew, coordDeriv_sub μ x
+  rw [hrew, CoordinateCurvature.coordDeriv_sub μ x
       ((differentiableAt_ite_div_phi N.φ x hφ h1 h2 (k = i) μ j).add
         (differentiableAt_ite_div_phi N.φ x hφ h1 h2 (k = j) μ i))
       (hd_q.const_mul _),
-    coordDeriv_add μ x (differentiableAt_ite_div_phi N.φ x hφ h1 h2 (k = i) μ j)
+    CoordinateCurvature.coordDeriv_add μ x (differentiableAt_ite_div_phi N.φ x hφ h1 h2 (k = i) μ j)
       (differentiableAt_ite_div_phi N.φ x hφ h1 h2 (k = j) μ i),
-    coordDeriv_const_mul,
-    coordDeriv_ite_div_phi N.φ x hφ h1 h2 (k = i) μ j,
-    coordDeriv_ite_div_phi N.φ x hφ h1 h2 (k = j) μ i,
+    CoordinateCurvature.coordDeriv_const_mul,
+    CoordinateCurvature.coordDeriv_ite_div_phi N.φ x hφ h1 h2 (k = i) μ j,
+    CoordinateCurvature.coordDeriv_ite_div_phi N.φ x hφ h1 h2 (k = j) μ i,
     pd_div_phi N.φ x hφ h1 h2 μ k]
 
 private lemma ricciTensor_nordstrom_diag (N : NordstromSpacetime) (x : Fin 4 → ℝ)
     (hφ : N.φ x ≠ 0) (hc2 : ContDiffAt ℝ 2 N.φ x) (s : Fin 4) :
-    CoordinateCurvature.ricciTensor N.metric N.metricInv x s s =
-      (-(2 : ℝ) * (coordDeriv s (coordDeriv s N.φ) x * N.φ x - 2 * coordDeriv s N.φ x ^ 2) /
+    ricciTensor N.metric N.metricInv x s s =
+      (-(2 : ℝ) * (CoordinateCurvature.coordDeriv s (CoordinateCurvature.coordDeriv s N.φ) x * N.φ
+          x - 2 * CoordinateCurvature.coordDeriv s N.φ x ^ 2) /
           N.φ x ^ 2
         - minkowskiMetric4 s s * (∑ ρ : Fin 4, minkowskiMetric4 ρ ρ *
-          (coordDeriv ρ (coordDeriv ρ N.φ) x * N.φ x + coordDeriv ρ N.φ x ^ 2)) / N.φ x ^ 2) := by
+          (CoordinateCurvature.coordDeriv ρ (CoordinateCurvature.coordDeriv ρ N.φ) x * N.φ x +
+              CoordinateCurvature.coordDeriv ρ N.φ x ^ 2)) / N.φ x ^ 2) := by
   have nh : ∀ᶠ y in nhds x, ContDiffAt ℝ 2 N.φ y := hc2.eventually (by simp)
   have hne : ∀ᶠ y in nhds x, N.φ y ≠ 0 := hc2.continuousAt.eventually_ne hφ
   have hconv : ∀ (y : Fin 4 → ℝ) (k i j : Fin 4),
       N.toCoordinateMetric.christoffel y k i j =
-        CoordinateCurvature.christoffel N.metric N.metricInv y k i j :=
+        GeneralRelativity.Metrics.christoffel N.metric N.metricInv y k i j :=
     fun _ _ _ _ => rfl
   have hev : ∀ k i j,
-      (fun y => CoordinateCurvature.christoffel N.metric N.metricInv y k i j)
+      (fun y => GeneralRelativity.Metrics.christoffel N.metric N.metricInv y k i j)
         =ᶠ[nhds x] fun y => N.christoffel y k i j := by
     intro k i j
     filter_upwards [nh, hne] with y hy hyne
     rw [← hconv y k i j]
     exact N.christoffel_eq y hyne (hy.differentiableAt (by norm_num)) k i j
   have hpt : ∀ k i j,
-      CoordinateCurvature.christoffel N.metric N.metricInv x k i j = N.christoffel x k i j :=
+      GeneralRelativity.Metrics.christoffel N.metric N.metricInv x k i j = N.christoffel x k i j :=
     fun k i j => by
       rw [← hconv x k i j]
       exact N.christoffel_eq x hφ (hc2.differentiableAt (by norm_num)) k i j
   have hpd : ∀ μ k i j,
-      coordDeriv μ (fun y => CoordinateCurvature.christoffel N.metric N.metricInv y k i j) x
-        = coordDeriv μ (fun y => N.christoffel y k i j) x :=
-    fun μ k i j => coordDeriv_congr_nhds μ x (hev k i j)
-  simp only [CoordinateCurvature.ricciTensor, riemann, hpd, hpt, Fin.sum_univ_four]
+      CoordinateCurvature.coordDeriv μ (fun y => GeneralRelativity.Metrics.christoffel N.metric
+          N.metricInv y k i j) x
+        = CoordinateCurvature.coordDeriv μ (fun y => N.christoffel y k i j) x :=
+    fun μ k i j => CoordinateCurvature.coordDeriv_congr_nhds μ x (hev k i j)
+  simp only [ricciTensor, riemann, hpd, hpt, Fin.sum_univ_four]
   simp only [pd_nordstromChristoffel N x hφ hc2]
   simp only [NordstromSpacetime.christoffel]
   fin_cases s
@@ -357,11 +383,10 @@ private lemma ricciTensor_nordstrom_diag (N : NordstromSpacetime) (x : Fin 4 →
 obtained from the coordinate metric `N.metric`. -/
 lemma NordstromSpacetime.ricciScalar (N : NordstromSpacetime) (x : Fin 4 → ℝ) (hφ : N.φ x ≠ 0)
     (hc2 : ContDiffAt ℝ 2 N.φ x) :
-    N.toCoordinateMetric.ricciScalar x
+    ricciScalar N.metric N.metricInv x
       = -6 * minkowskiDalembertian N.φ x / N.φ x ^ 3 := by
-  rw [show N.toCoordinateMetric.ricciScalar x =
-      CoordinateCurvature.ricciScalar N.metric N.metricInv x from rfl]
-  simp only [CoordinateCurvature.ricciScalar, Fin.sum_univ_four, NordstromSpacetime.metricInv,
+  simp only [GeneralRelativity.Tensors.Ricci.ricciScalar, Fin.sum_univ_four,
+      NordstromSpacetime.metricInv,
     conformalRescaleMetricInv, minkowskiMetric4_apply]
   norm_num
   simp only [ricciTensor_nordstrom_diag N x hφ hc2, minkowskiDalembertian, Fin.sum_univ_four,
@@ -374,9 +399,9 @@ lemma NordstromSpacetime.ricciScalar (N : NordstromSpacetime) (x : Fin 4 → ℝ
 scalar wave equation `□φ = -4 π φ³ T`. -/
 lemma NordstromSpacetime.einsteinFokker_iff (N : NordstromSpacetime) (x : Fin 4 → ℝ)
     (hφ : N.φ x ≠ 0) (hc2 : ContDiffAt ℝ 2 N.φ x) (T : ℝ) :
-    N.toCoordinateMetric.ricciScalar x = 24 * Real.pi * T
+    GeneralRelativity.Tensors.Ricci.ricciScalar N.metric N.metricInv x = 24 * Real.pi * T
       ↔ minkowskiDalembertian N.φ x = -4 * Real.pi * N.φ x ^ 3 * T := by
-  rw [N.ricciScalar x hφ hc2]
+  rw [NordstromSpacetime.ricciScalar N x hφ hc2]
   have h3 : N.φ x ^ 3 ≠ 0 := pow_ne_zero 3 hφ
   constructor <;> intro h
   · field_simp [h3] at h; linarith
@@ -384,6 +409,4 @@ lemma NordstromSpacetime.einsteinFokker_iff (N : NordstromSpacetime) (x : Fin 4 
 
 end Nordstrom
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

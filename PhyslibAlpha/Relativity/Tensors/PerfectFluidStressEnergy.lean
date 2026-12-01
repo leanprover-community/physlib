@@ -36,7 +36,7 @@ For a comoving observer `u = (-1, 0, 0, 0)`, mass density `ρ`, pressure `p`, an
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Tensors
 
 /-!
 
@@ -53,4 +53,4 @@ comoving observer `u = (-1, 0, 0, 0)` with speed of light `c`, mass density `ρ`
 def perfectFluidStressEnergy (c : SpeedOfLight) (ρ p : ℝ) (g : Tensor2 4) : Tensor2 4 :=
   Matrix.of fun i j => (ρ * (c : ℝ) ^ 2 + p) * (if i = 0 ∧ j = 0 then 1 else 0) + p * g i j
 
-end GeneralRelativity
+end GeneralRelativity.Tensors

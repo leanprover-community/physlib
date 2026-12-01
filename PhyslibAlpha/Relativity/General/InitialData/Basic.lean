@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import PhyslibAlpha.Relativity.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.InitialData.CovariantDerivTensor2
-public import PhyslibAlpha.Relativity.Metrics.RicciScalar
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciScalar
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -63,7 +63,10 @@ nor axiomatised here.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann
+    GeneralRelativity.Metrics
+
+namespace GeneralRelativity.InitialData
 
 /-!
 
@@ -99,7 +102,7 @@ noncomputable def momentumConstraint (D : InitialData) (Γ : Fin 3 → Fin 3 →
 /-- The Hamiltonian (energy) constraint `H = ³R + (tr K)² - K_ij K^ij`, contracting `K` with the
 inverse spatial metric `D.h.ginv`. -/
 noncomputable def hamiltonianConstraint (D : InitialData) : ℝ :=
-  ricciScalar D.h D.R3 + (metricTrace D.h D.K) ^ 2
+  ricciScalarOfRiemannTensor D.h D.R3 + (metricTrace D.h D.K) ^ 2
     - ∑ i, ∑ j, ∑ k, ∑ l, D.h.ginv i k * D.h.ginv j l * D.K i j * D.K k l
 
 /-- Combined predicate stating that the data satisfy both vacuum constraints. -/
@@ -119,26 +122,26 @@ simplifies directly into algebraic conditions on the spatial scalar curvature `�
 /-- At a moment of time symmetry (`K = 0`), the Hamiltonian constraint reduces to the 3D scalar
 curvature. -/
 lemma hamiltonianConstraint_eq_ricciScalar_of_K_zero (D : InitialData) (hK : D.K = 0) :
-    D.hamiltonianConstraint = ricciScalar D.h D.R3 := by
+    D.hamiltonianConstraint = ricciScalarOfRiemannTensor D.h D.R3 := by
   simp [hamiltonianConstraint, hK]
 
 /-- At a moment of time symmetry (`K = 0`), vanishing Hamiltonian constraint is equivalent to
 scalar flatness. -/
 lemma hamiltonianConstraint_zero_iff_ricciScalar_zero_of_K_zero (D : InitialData)
-    (hK : D.K = 0) : D.hamiltonianConstraint = 0 ↔ ricciScalar D.h D.R3 = 0 := by
+    (hK : D.K = 0) : D.hamiltonianConstraint = 0 ↔ ricciScalarOfRiemannTensor D.h D.R3 = 0 := by
   rw [hamiltonianConstraint_eq_ricciScalar_of_K_zero D hK]
 
 /-- Under maximal slicing (`tr K = 0`), the Hamiltonian constraint becomes
 `H = ³R - K_ij K^ij`. -/
 lemma hamiltonianConstraint_eq_of_trace_zero (D : InitialData) (htr : metricTrace D.h D.K = 0) :
     D.hamiltonianConstraint =
-      ricciScalar D.h D.R3 -
+      ricciScalarOfRiemannTensor D.h D.R3 -
         ∑ i, ∑ j, ∑ k, ∑ l, D.h.ginv i k * D.h.ginv j l * D.K i j * D.K k l := by
   simp [hamiltonianConstraint, htr]
 
 /-- On a scalar-flat slice, `H = 0` forces `(tr K)² = K_ij K^ij`. -/
 lemma trace_sq_eq_of_hamiltonianConstraint_zero (D : InitialData)
-    (hH : D.hamiltonianConstraint = 0) (hR : ricciScalar D.h D.R3 = 0) :
+    (hH : D.hamiltonianConstraint = 0) (hR : ricciScalarOfRiemannTensor D.h D.R3 = 0) :
     (metricTrace D.h D.K) ^ 2 =
       ∑ i, ∑ j, ∑ k, ∑ l, D.h.ginv i k * D.h.ginv j l * D.K i j * D.K k l := by
   simp only [hamiltonianConstraint] at hH
@@ -155,4 +158,4 @@ lemma momentumConstraint_zero_of_covariantDeriv_zero (D : InitialData)
 
 end InitialData
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

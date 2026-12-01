@@ -9,7 +9,7 @@ module
 public import PhyslibAlpha.Relativity.General.ManifoldInterface
 public import PhyslibAlpha.Relativity.Metrics.Basic
 public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
-public import PhyslibAlpha.Relativity.General.Schwarzschild.CoordinateCurvature
+public import PhyslibAlpha.Relativity.General.Schwarzschild.SchwarzschildCurvature
 public import PhyslibAlpha.Relativity.General.Schwarzschild.SchwarzschildManifold
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -95,7 +95,16 @@ choice from theirs.
 -/
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors
+    GeneralRelativity.Metrics GeneralRelativity.Metrics.StaticSphericalMetric
+
+open GeneralRelativity
+
+open GeneralRelativity.Schwarzschild
+
+open GeneralRelativity.InitialData
+
+namespace GeneralRelativity.Schwarzschild
 
 namespace EddingtonFinkelstein
 
@@ -260,14 +269,14 @@ private noncomputable def efGammaDeriv (M : ℝ) (x : Fin 4 → ℝ) (μ k i j :
 
 private lemma christoffel_eq_efGamma (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hsin : Real.sin (x 2) ≠ 0) (k i j : Fin 4) :
-    CoordinateCurvature.christoffel (metric M) (metricInv M) x k i j = efGamma M x k i j := by
+    GeneralRelativity.Metrics.christoffel (metric M) (metricInv M) x k i j = efGamma M x k i j := by
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [CoordinateCurvature.christoffel, CoordinateCurvature.coordDeriv_eq_deriv_update, efGamma,
+    simp [christoffel, CoordinateCurvature.coordDeriv_eq_deriv_update, efGamma,
       metric, metricInv, Fin.sum_univ_four] <;>
     try field_simp [hr, hsin] <;>
     try ring_nf
 
-private lemma coordDeriv_efGamma_eq (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
+private lemma CoordinateCurvature.coordDeriv_efGamma_eq (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hsin : Real.sin (x 2) ≠ 0) (μ k i j : Fin 4) :
     CoordinateCurvature.coordDeriv μ (fun y => efGamma M y k i j) x = efGammaDeriv M x μ k i j := by
   fin_cases μ <;> fin_cases k <;> fin_cases i <;> fin_cases j <;>
@@ -290,26 +299,26 @@ point with `r ≠ 0` and `sin θ ≠ 0`.  No condition on `1 - 2M/r` is used, so
 statement includes the horizon `r = 2M`. -/
 lemma ricciTensorOf_metric (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hsin : Real.sin (x 2) ≠ 0) (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor (metric M) (metricInv M) x σ ν = 0 := by
+    ricciTensor (metric M) (metricInv M) x σ ν = 0 := by
   have hr' : ∀ᶠ y in nhds x, y 1 ≠ 0 :=
     (continuous_apply 1).continuousAt.eventually_ne hr
   have hsin' : ∀ᶠ y in nhds x, Real.sin (y 2) ≠ 0 :=
     (Real.continuous_sin.continuousAt.comp (continuous_apply 2).continuousAt).eventually_ne hsin
   have hcoord : ∀ (μ k i j : Fin 4),
       CoordinateCurvature.coordDeriv μ
-        (fun y => CoordinateCurvature.christoffel (metric M) (metricInv M) y k i j) x =
+        (fun y => GeneralRelativity.Metrics.christoffel (metric M) (metricInv M) y k i j) x =
       CoordinateCurvature.coordDeriv μ (fun y => efGamma M y k i j) x := by
     intro μ k i j
     apply CoordinateCurvature.coordDeriv_congr_nhds
     filter_upwards [hr', hsin'] with y hy1 hy2
     exact christoffel_eq_efGamma M y hy1 hy2 k i j
-  obtain hdata := CoordinateCurvature.riemann_of_christoffel_data
+  obtain hdata := riemann_of_christoffel_data
     (metric M) (metricInv M) (efGamma M) (fun μ y => efGammaDeriv M y μ) x
     (fun a b c => christoffel_eq_efGamma M x hr hsin a b c)
     (fun μ a b c => hcoord μ a b c)
-    (fun μ a b c => coordDeriv_efGamma_eq M x hr hsin μ a b c)
+    (fun μ a b c => CoordinateCurvature.coordDeriv_efGamma_eq M x hr hsin μ a b c)
   fin_cases σ <;> fin_cases ν <;>
-    simp [CoordinateCurvature.ricciTensor, hdata, Fin.sum_univ_four, hr, hsin]
+    simp [ricciTensor, hdata, Fin.sum_univ_four, hr, hsin]
   all_goals simp [efGamma, efGammaDeriv]
   all_goals try field_simp [hr, hsin]
   all_goals try ring_nf
@@ -458,7 +467,7 @@ vanishing coordinate Ricci tensor.  This is the same direct computation as
 continuation from the exterior Schwarzschild chart. -/
 lemma ricciTensorOf_metric_horizon (M v θ φ : ℝ) (hM : M ≠ 0)
     (hsin : Real.sin θ ≠ 0) (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor (metric M) (metricInv M) (horizonPoint M v θ φ) σ ν = 0 := by
+    ricciTensor (metric M) (metricInv M) (horizonPoint M v θ φ) σ ν = 0 := by
   exact ricciTensorOf_metric M (horizonPoint M v θ φ)
     (by
       simp only [horizonPoint_one]
@@ -672,4 +681,4 @@ noncomputable def eddingtonFinkelsteinRestrictedChart (M : ℝ) : PartialChartSp
 noncomputable def eddingtonFinkelsteinChart (M : ℝ) : PartialChartSpacetime :=
   EddingtonFinkelstein.partialChart M
 
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

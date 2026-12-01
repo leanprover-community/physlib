@@ -76,9 +76,9 @@ a full coordinate-chart Euler–Lagrange solver.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace EinsteinAether
 
@@ -261,6 +261,4 @@ lemma AetherCouplings.effectiveNewtonG_eq_bare_iff (C : AetherCouplings)
 
 end EinsteinAether
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

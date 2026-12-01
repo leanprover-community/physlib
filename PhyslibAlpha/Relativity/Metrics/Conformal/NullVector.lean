@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.Metrics.ConformalMetric
+public import PhyslibAlpha.Relativity.Metrics.Conformal.ConformalMetric
 import Mathlib.Tactic.Ring
 
 /-!
@@ -41,7 +41,9 @@ cone identically, explaining why conformally flat metrics cannot bend light rays
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics.Conformal
 
 /-!
 
@@ -65,4 +67,4 @@ lemma nullVector_conformal_iff {n : ℕ} (ω : ℝ) (hω : ω ≠ 0) (g : Tensor
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
   simp only [NullVector, hsum, mul_eq_zero, hω, false_or]
 
-end GeneralRelativity
+end GeneralRelativity.Metrics.Conformal

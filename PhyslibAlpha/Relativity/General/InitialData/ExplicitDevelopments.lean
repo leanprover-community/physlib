@@ -12,9 +12,9 @@ public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
 public import PhyslibAlpha.Cosmology.FLRW.Basic
 public import PhyslibAlpha.Cosmology.FLRW.FriedmannEquations
 public import PhyslibAlpha.Relativity.General.SchwarzschildDeSitter.Basic
-public import PhyslibAlpha.Relativity.General.Schwarzschild.CoordinateCurvature
-public import PhyslibAlpha.Relativity.General.SchwarzschildDeSitter.CoordinateCurvature
-public import PhyslibAlpha.Relativity.General.Kerr.RicciCurvature
+public import PhyslibAlpha.Relativity.General.Schwarzschild.SchwarzschildCurvature
+public import PhyslibAlpha.Relativity.General.SchwarzschildDeSitter.SchwarzschildDeSitterCurvature
+public import PhyslibAlpha.Relativity.General.Kerr.KerrCurvature
 
 /-!
 
@@ -73,7 +73,12 @@ theorems and the curved 3D initial-data theorems in `SobolevInitialData`:
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Einstein GeneralRelativity.Metrics
+    GeneralRelativity.Metrics.StaticSphericalMetric
+
+open GeneralRelativity
+
+namespace GeneralRelativity.InitialData
 
 /-! ## A. Explicit-solution obligations and verifications -/
 
@@ -89,7 +94,7 @@ def explicitSolutionObligations : ExplicitDevelopmentObligations where
     ∀ (M : ℝ),
       (∀ (x : Fin 4 → ℝ), x 1 ≠ 0 → (schwarzschildSpacetime M).metricFn (x 1) ≠ 0 →
         Real.sin (x 2) ≠ 0 → ∀ i j : Fin 4,
-          CoordinateCurvature.einsteinTensor ((schwarzschildSpacetime M).metric)
+          einsteinTensor ((schwarzschildSpacetime M).metric)
             ((schwarzschildSpacetime M).metricInv) x i j = 0) ∧
       (∀ (r θ φ : ℝ), r ≠ 0 → (schwarzschildSpacetime M).metricFn r ≠ 0 → Real.sin θ ≠ 0 →
         (∀ i j : Fin 3,
@@ -101,7 +106,7 @@ def explicitSolutionObligations : ExplicitDevelopmentObligations where
     ∀ (M Λ : ℝ),
       (∀ (x : Fin 4 → ℝ), x 1 ≠ 0 → (sdsSpacetime M Λ).metricFn (x 1) ≠ 0 →
         Real.sin (x 2) ≠ 0 → ∀ i j : Fin 4,
-          CoordinateCurvature.einsteinTensor ((sdsSpacetime M Λ).metric)
+          einsteinTensor ((sdsSpacetime M Λ).metric)
             ((sdsSpacetime M Λ).metricInv) x i j +
             Λ * (sdsSpacetime M Λ).metric x i j = 0) ∧
       (∀ (r θ φ : ℝ), r ≠ 0 → (sdsSpacetime M Λ).metricFn r ≠ 0 → Real.sin θ ≠ 0 →
@@ -114,7 +119,7 @@ def explicitSolutionObligations : ExplicitDevelopmentObligations where
     ∀ (M a : ℝ),
       (∀ (x : Fin 4 → ℝ), (kerrSpacetime M a).sigma (x 1) (x 2) ≠ 0 →
         (kerrSpacetime M a).delta (x 1) ≠ 0 → Real.sin (x 2) ≠ 0 → ∀ i j : Fin 4,
-          CoordinateCurvature.einsteinTensor ((kerrSpacetime M a).metric)
+          einsteinTensor ((kerrSpacetime M a).metric)
             ((kerrSpacetime M a).metricInv) x i j = 0) ∧
       (∀ (x : Fin 4 → ℝ) (i j : Fin 4),
         (kerrSpacetime M a).metric x i j = (kerrSpacetime M a).metric x j i) ∧
@@ -132,10 +137,11 @@ def explicitSolutionObligations : ExplicitDevelopmentObligations where
         deriv (deriv a) (x 0) / a (x 0) =
           -(4 * Real.pi * G.val / (3 * (c : ℝ) ^ 2)) * (ρ + 3 * p / (c : ℝ) ^ 2) + Λ / 3) →
       (∀ i j : Fin 4,
-        (⟨a, k⟩ : Cosmology.FLRW.FLRWSpacetime).toCoordinateMetric.einsteinTensor x i j +
+        einsteinTensor (⟨a, k⟩ : Cosmology.FLRW.FLRWSpacetime).toCoordinateMetric.g (⟨a, k⟩ :
+            Cosmology.FLRW.FLRWSpacetime).toCoordinateMetric.ginv x i j +
           Λ * (⟨a, k⟩ : Cosmology.FLRW.FLRWSpacetime).metric x i j =
           8 * Real.pi * G.val / (c : ℝ) ^ 4 *
-            GeneralRelativity.perfectFluidStressEnergy c ρ p
+            GeneralRelativity.Tensors.perfectFluidStressEnergy c ρ p
               ((⟨a, k⟩ : Cosmology.FLRW.FLRWSpacetime).metric x) i j) ∧
       (∀ (r θ φ : ℝ),
         (⟨a, 0⟩ : Cosmology.FLRW.FLRWSpacetime).metric ![0, r, θ, φ] 1 1 = a 0 ^ 2 ∧
@@ -172,7 +178,7 @@ lemma sds_explicit_development : explicitSolutionObligations.deSitter := by
       simpa using hf
     have h := SchwarzschildDeSitter.SchwarzschildDeSitterSpacetime.einsteinTensor_eq
       (sdsSpacetime M Λ) ⟨x, hr, hf', hsin⟩ i j
-    have h' : CoordinateCurvature.einsteinTensor (sdsSpacetime M Λ).metric
+    have h' : einsteinTensor (sdsSpacetime M Λ).metric
         (sdsSpacetime M Λ).metricInv x i j = -(Λ * (sdsSpacetime M Λ).metric x i j) := by
       simpa using h
     linarith
@@ -214,4 +220,4 @@ lemma explicitSolutions_certificate :
   kerr := kerr_explicit_development
   flrw := flrw_explicit_development
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

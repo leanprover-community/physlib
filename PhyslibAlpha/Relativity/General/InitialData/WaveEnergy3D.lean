@@ -57,7 +57,7 @@ divergence identity is an explicit hypothesis in Section B and is derived from
 open MeasureTheory BoxIntegral
 open scoped Topology
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 /-! ## A. The three-dimensional wave energy -/
 
@@ -682,4 +682,4 @@ lemma wave_unique3D_of_same_data
   have h := hzero t x hx
   simpa [w] using sub_eq_zero.mp h
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

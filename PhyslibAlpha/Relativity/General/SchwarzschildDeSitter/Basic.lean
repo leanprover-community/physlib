@@ -76,10 +76,12 @@ leaving the Weyl tidal field unchanged.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+    GeneralRelativity.Metrics.StaticSphericalMetric
 
-namespace SchwarzschildDeSitter
+open GeneralRelativity
 
+namespace GeneralRelativity.SchwarzschildDeSitter
 /-!
 
 ## A. Metric function, half-derivative, and Christoffel symbols
@@ -395,6 +397,4 @@ lemma weyl_phiphi (S : SchwarzschildDeSitterSpacetime) (r th : ℝ) (hr : r ≠ 
 
 end SchwarzschildDeSitterSpacetime
 
-end SchwarzschildDeSitter
-
-end GeneralRelativity
+end GeneralRelativity.SchwarzschildDeSitter

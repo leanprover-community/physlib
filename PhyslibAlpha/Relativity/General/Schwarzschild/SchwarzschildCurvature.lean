@@ -5,8 +5,8 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.SchwarzschildDeSitter.CoordinateCurvature
-public import PhyslibAlpha.Relativity.General.SchwarzschildDeSitter.Embedding
+public import PhyslibAlpha.Relativity.General.SchwarzschildDeSitter.SchwarzschildDeSitterCurvature
+public import PhyslibAlpha.Relativity.General.Schwarzschild.Embedding
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -46,12 +46,15 @@ vanishing scalar curvature `R = 0`, and vacuum Einstein equations `G = 0`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Tensors.Einstein GeneralRelativity.Metrics.StaticSphericalMetric
+    GeneralRelativity.CoordinateCurvature GeneralRelativity.SchwarzschildDeSitter
 
-namespace Schwarzschild
+open GeneralRelativity
 
-open GeneralRelativity.CoordinateCurvature GeneralRelativity.SchwarzschildDeSitter
+open GeneralRelativity.Schwarzschild
 
+namespace GeneralRelativity.Schwarzschild
 namespace SchwarzschildSpacetime
 
 /-!
@@ -68,21 +71,21 @@ at `Λ = 0`.
 specialized from `SchwarzschildDeSitterSpacetime.riemann_components_from_metric` at `Λ = 0`. -/
 lemma riemann_components_from_coordinateMetric (S : SchwarzschildSpacetime)
     (p : S.toStaticSpherical.RegularPoint) :
-    (S.toCoordinateMetric.riemann p.x 0 1 0 1
+    (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 0 1 0 1
         = 2 * S.M / ((p.x 1) ^ 3 * S.metricFn (p.x 1)))
-      ∧ (S.toCoordinateMetric.riemann p.x 0 2 0 2 = -S.M / (p.x 1))
-      ∧ (S.toCoordinateMetric.riemann p.x 0 3 0 3
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 0 2 0 2 = -S.M / (p.x 1))
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 0 3 0 3
           = -(S.M / (p.x 1)) * Real.sin (p.x 2) ^ 2)
-      ∧ (S.toCoordinateMetric.riemann p.x 1 2 1 2 = -S.M / (p.x 1))
-      ∧ (S.toCoordinateMetric.riemann p.x 1 3 1 3
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 1 2 1 2 = -S.M / (p.x 1))
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 1 3 1 3
           = -(S.M / (p.x 1)) * Real.sin (p.x 2) ^ 2)
-      ∧ (S.toCoordinateMetric.riemann p.x 2 3 2 3
+      ∧ (riemann S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x 2 3 2 3
           = (2 * S.M / (p.x 1)) * Real.sin (p.x 2) ^ 2) := by
-  simp only [CoordinateMetric.riemann_apply, S.toCoordinateMetric_g, S.toCoordinateMetric_ginv]
+  simp only [S.toCoordinateMetric_g, S.toCoordinateMetric_ginv]
   have hf0 : S.toDeSitter.toStaticSpherical.metricFn (p.x 1) ≠ 0 := by simpa using p.hf
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ :=
     S.toDeSitter.riemann_components_from_metric ⟨p.x, p.hr, hf0, p.hsin⟩
-  simp only [CoordinateMetric.riemann_apply, S.toDeSitter.toCoordinateMetric_g,
+  simp only [S.toDeSitter.toCoordinateMetric_g,
     S.toDeSitter.toCoordinateMetric_ginv] at c1 c2 c3 c4 c5 c6
   rw [S.toDeSitter_metric, S.toDeSitter_metricInv] at c1 c2 c3 c4 c5 c6
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -99,22 +102,22 @@ lemma riemann_components_from_coordinateMetric (S : SchwarzschildSpacetime)
 `S.metricInv`. -/
 lemma ricciTensor_eq_zero (S : SchwarzschildSpacetime)
     (p : S.toStaticSpherical.RegularPoint) (σ ν : Fin 4) :
-    S.toCoordinateMetric.ricciTensor p.x σ ν = 0 := by
-  simp only [CoordinateMetric.ricciTensor_apply, S.toCoordinateMetric_g, S.toCoordinateMetric_ginv]
+    ricciTensor S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x σ ν = 0 := by
+  simp only [S.toCoordinateMetric_g, S.toCoordinateMetric_ginv]
   have hf0 : S.toDeSitter.toStaticSpherical.metricFn (p.x 1) ≠ 0 := by simpa using p.hf
   have h := S.toDeSitter.ricciTensor_eq ⟨p.x, p.hr, hf0, p.hsin⟩ σ ν
-  simp only [CoordinateMetric.ricciTensor_apply, S.toDeSitter.toCoordinateMetric_g,
+  simp only [S.toDeSitter.toCoordinateMetric_g,
     S.toDeSitter.toCoordinateMetric_ginv] at h
   rw [S.toDeSitter_metric, S.toDeSitter_metricInv] at h
   simpa using h
 
 /-- Metric-level vanishing scalar curvature for Schwarzschild: `R = 0`. -/
 lemma ricciScalar_eq_zero (S : SchwarzschildSpacetime) (p : S.toStaticSpherical.RegularPoint) :
-    S.toCoordinateMetric.ricciScalar p.x = 0 := by
-  simp only [CoordinateMetric.ricciScalar_apply, S.toCoordinateMetric_g, S.toCoordinateMetric_ginv]
+    ricciScalar S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x = 0 := by
+  simp only [S.toCoordinateMetric_g, S.toCoordinateMetric_ginv]
   have hf0 : S.toDeSitter.toStaticSpherical.metricFn (p.x 1) ≠ 0 := by simpa using p.hf
   have h := S.toDeSitter.ricciScalar_eq ⟨p.x, p.hr, hf0, p.hsin⟩
-  simp only [CoordinateMetric.ricciScalar_apply, S.toDeSitter.toCoordinateMetric_g,
+  simp only [S.toDeSitter.toCoordinateMetric_g,
     S.toDeSitter.toCoordinateMetric_ginv] at h
   rw [S.toDeSitter_metric, S.toDeSitter_metricInv] at h
   simpa using h
@@ -123,18 +126,16 @@ lemma ricciScalar_eq_zero (S : SchwarzschildSpacetime) (p : S.toStaticSpherical.
 `g = diag(-f, 1/f, r², r² sin²θ)`. -/
 lemma einsteinTensor_eq_zero (S : SchwarzschildSpacetime)
     (p : S.toStaticSpherical.RegularPoint) (i j : Fin 4) :
-    S.toCoordinateMetric.einsteinTensor p.x i j = 0 := by
-  simp only [CoordinateMetric.einsteinTensor_apply, S.toCoordinateMetric_g,
+    einsteinTensor S.toCoordinateMetric.g S.toCoordinateMetric.ginv p.x i j = 0 := by
+  simp only [S.toCoordinateMetric_g,
     S.toCoordinateMetric_ginv]
   have hf0 : S.toDeSitter.toStaticSpherical.metricFn (p.x 1) ≠ 0 := by simpa using p.hf
   have h := S.toDeSitter.einsteinTensor_eq ⟨p.x, p.hr, hf0, p.hsin⟩ i j
-  simp only [CoordinateMetric.einsteinTensor_apply, S.toDeSitter.toCoordinateMetric_g,
+  simp only [S.toDeSitter.toCoordinateMetric_g,
     S.toDeSitter.toCoordinateMetric_ginv] at h
   rw [S.toDeSitter_metric, S.toDeSitter_metricInv] at h
   simpa using h
 
 end SchwarzschildSpacetime
 
-end Schwarzschild
-
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

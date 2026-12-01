@@ -58,7 +58,9 @@ yielding both pointwise `MetricTensor 4` instances and a `CoordinateMetric 4`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics.StaticSphericalMetric
 
 namespace StaticSpherical
 
@@ -194,4 +196,4 @@ end StaticSphericalMetric
 
 end StaticSpherical
 
-end GeneralRelativity
+end GeneralRelativity.Metrics.StaticSphericalMetric

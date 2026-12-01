@@ -83,7 +83,11 @@ hyperbolic theorem without symmetry.
 open MeasureTheory BoxIntegral Metric Set
 open scoped Topology ContDiff NNReal
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+open GeneralRelativity.Linearized
+
+namespace GeneralRelativity.InitialData
 
 /-! ## A. Directional 3D plane waves and superposition -/
 
@@ -265,17 +269,18 @@ spacetime chart point `x`. -/
 noncomputable def harmonicGaugeCond (g ginv : (Fin 4 → ℝ) → Tensor2 4)
     (x : Fin 4 → ℝ) (μ : Fin 4) : Prop :=
   (∑ α : Fin 4, ∑ β : Fin 4,
-    ginv x α β * CoordinateCurvature.christoffel g ginv x μ α β) = 0
+    ginv x α β * GeneralRelativity.Metrics.christoffel g ginv x μ α β) = 0
 
 /-- Minkowski spacetime satisfies the nonlinear harmonic gauge condition
 identically. -/
 lemma minkowski_harmonicGauge (x : Fin 4 → ℝ) (μ : Fin 4) :
     harmonicGaugeCond (fun _ => minkowski.g) (fun _ => minkowski.ginv) x μ := by
   unfold harmonicGaugeCond
-  have hG : ∀ α β, CoordinateCurvature.christoffel (fun _ => minkowski.g) (fun _ => minkowski.ginv)
+  have hG : ∀ α β, GeneralRelativity.Metrics.christoffel (fun _ => minkowski.g) (fun _ =>
+      minkowski.ginv)
       x μ α β = 0 := by
     intro α β
-    simp [CoordinateCurvature.christoffel, CoordinateCurvature.coordDeriv_const]
+    simp [christoffel, CoordinateCurvature.coordDeriv_const]
   simp [hG]
 
 /-! ## C. Linearized 3D wave-gauge reduced Cauchy problem on a box -/
@@ -716,4 +721,4 @@ lemma flrw_reducedLocalExistence (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     funext t
     rw [(hz₁ t.1 t.2).1, (hz₂ t.1 t.2).1, heq t.2]
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

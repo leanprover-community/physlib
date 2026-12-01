@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import PhyslibAlpha.Relativity.Tensors.EinsteinTensor
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinTensor
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -77,9 +77,10 @@ constant-scalar or General Relativity solutions), and formalises:
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace FRGravity
 
@@ -125,7 +126,8 @@ def FRTheory.starobinsky (α : ℝ) : FRTheory where
 (exact when `f'(R)` is constant so `-∇_i ∇_j f' + g_{ij} □f'` vanishes). -/
 noncomputable def FRTheory.algebraicFieldEqn (T : FRTheory) {n : ℕ} (M : MetricTensor n)
     (R : RiemannTensor n) : Tensor2 n :=
-  fun i j => T.df (ricciScalar M R) * ricci M R i j - (1 / 2) * T.f (ricciScalar M R) * M.g i j
+  fun i j => T.df (ricciScalarOfRiemannTensor M R) * ricci M R i j - (1 / 2) * T.f
+      (ricciScalarOfRiemannTensor M R) * M.g i j
 
 /-- `f(R) = R - 2 Λ` reduces exactly to general relativity with cosmological constant `Λ`, whose
 equations read `G + Λ g = 0`. -/
@@ -141,34 +143,35 @@ lemma linear_is_einstein {n : ℕ} (M : MetricTensor n) (R : RiemannTensor n) (�
 `f'(R) R - (n/2) f(R) + (n - 1) □f'`. -/
 lemma trace_algebraicFieldEqn (T : FRTheory) {n : ℕ} (M : MetricTensor n) (R : RiemannTensor n)
     (box : ℝ) (d2 : Tensor2 n) (hbox : metricTrace M d2 = box) :
-    metricTrace M (fun i j => T.df (ricciScalar M R) * ricci M R i j
-        - (1 / 2) * T.f (ricciScalar M R) * M.g i j + (M.g i j * box - d2 i j))
-      = T.df (ricciScalar M R) * ricciScalar M R
-        - (1 / 2) * T.f (ricciScalar M R) * (n : ℝ) + ((n : ℝ) - 1) * box := by
+    metricTrace M (fun i j => T.df (ricciScalarOfRiemannTensor M R) * ricci M R i j
+        - (1 / 2) * T.f (ricciScalarOfRiemannTensor M R) * M.g i j + (M.g i j * box - d2 i j))
+      = T.df (ricciScalarOfRiemannTensor M R) * ricciScalarOfRiemannTensor M R
+        - (1 / 2) * T.f (ricciScalarOfRiemannTensor M R) * (n : ℝ) + ((n : ℝ) - 1) * box := by
   have hcomm : (fun i j => M.g i j * box) = fun i j => box * M.g i j := by
     funext i j
     ring
   have h1 := metricTrace_add_fun M
-    (fun i j => T.df (ricciScalar M R) * ricci M R i j
-      - (1 / 2) * T.f (ricciScalar M R) * M.g i j)
+    (fun i j => T.df (ricciScalarOfRiemannTensor M R) * ricci M R i j
+      - (1 / 2) * T.f (ricciScalarOfRiemannTensor M R) * M.g i j)
     (fun i j => M.g i j * box - d2 i j)
   have h2 := metricTrace_sub_fun M
-    (fun i j => T.df (ricciScalar M R) * ricci M R i j)
-    (fun i j => (1 / 2) * T.f (ricciScalar M R) * M.g i j)
+    (fun i j => T.df (ricciScalarOfRiemannTensor M R) * ricci M R i j)
+    (fun i j => (1 / 2) * T.f (ricciScalarOfRiemannTensor M R) * M.g i j)
   have h3 := metricTrace_sub_fun M (fun i j => M.g i j * box) d2
-  have h4 := metricTrace_smul_fun M (T.df (ricciScalar M R)) (ricci M R)
+  have h4 := metricTrace_smul_fun M (T.df (ricciScalarOfRiemannTensor M R)) (ricci M R)
   have h5 := metricTrace_mul_g M box
-  have h6 := metricTrace_mul_g M ((1 / 2) * T.f (ricciScalar M R))
-  rw [h1, h2, h3, hcomm, h5, h6, h4, ← ricciScalar_eq_metricTrace, hbox]
+  have h6 := metricTrace_mul_g M ((1 / 2) * T.f (ricciScalarOfRiemannTensor M R))
+  rw [h1, h2, h3, hcomm, h5, h6, h4, ← ricciScalarOfRiemannTensor_eq_metricTrace, hbox]
   ring
 
 /-- Four-dimensional trace of the `f(R)` field equation tensor:
 `f'(R) R - 2 f(R) + 3 □f'`. -/
 lemma trace_algebraicFieldEqn_four (T : FRTheory) (M : MetricTensor 4) (R : RiemannTensor 4)
     (box : ℝ) (d2 : Tensor2 4) (hbox : metricTrace M d2 = box) :
-    metricTrace M (fun i j => T.df (ricciScalar M R) * ricci M R i j
-        - (1 / 2) * T.f (ricciScalar M R) * M.g i j + (M.g i j * box - d2 i j))
-      = T.df (ricciScalar M R) * ricciScalar M R - 2 * T.f (ricciScalar M R) + 3 * box := by
+    metricTrace M (fun i j => T.df (ricciScalarOfRiemannTensor M R) * ricci M R i j
+        - (1 / 2) * T.f (ricciScalarOfRiemannTensor M R) * M.g i j + (M.g i j * box - d2 i j))
+      = T.df (ricciScalarOfRiemannTensor M R) * ricciScalarOfRiemannTensor M R - 2 * T.f
+          (ricciScalarOfRiemannTensor M R) + 3 * box := by
   rw [trace_algebraicFieldEqn T M R box d2 hbox]
   push_cast
   ring
@@ -261,6 +264,4 @@ lemma starobinsky_plateau (α : ℝ) (hα : α ≠ 0) :
 
 end FRGravity
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

@@ -49,12 +49,9 @@ the constant-curvature model live in `Lovelock/Contract5.lean` and
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
-
-namespace Lovelock
-
+namespace GeneralRelativity.Modified.Lovelock
 
 /-!
 
@@ -113,8 +110,4 @@ noncomputable def AlgebraicCurvature.lanczosTensor {n : ℕ} (C : AlgebraicCurva
     - 4 * (∑ b : Fin n, ∑ c : Fin n, C.rUp i c j b * C.ricciMixed b c)
     + 2 * (∑ b : Fin n, ∑ c : Fin n, ∑ d : Fin n, C.rUp c d j b * C.rUp i b c d)
 
-end Lovelock
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.Lovelock

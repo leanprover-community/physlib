@@ -75,7 +75,7 @@ of arbitrary smooth 3-manifold data remains outside this abstract/1D domain laye
 
 open Set
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 universe u v
 
@@ -253,4 +253,4 @@ lemma intervalMaximalDevelopmentCertificate :
     MaximalDevelopmentCertificate intervalDevelopmentSystem.toDevelopmentInterface :=
   intervalDevelopmentSystem.maximalDevelopmentCertificate
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

@@ -45,11 +45,9 @@ antisymmetry and vanishing properties.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Modified
-
-namespace EinsteinCartan
+namespace GeneralRelativity.Modified.EinsteinCartan
 
 /-!
 
@@ -112,9 +110,4 @@ lemma torsion_add_symm {n : ℕ} (Γ S : AffineConnection n) (hs : ∀ k i j, S 
   simp only [torsion, hs k i j]
   ring
 
-
-end EinsteinCartan
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.EinsteinCartan

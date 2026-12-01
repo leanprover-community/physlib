@@ -46,9 +46,9 @@ automatically in Lorenz gauge for any profile `f`, and solves `linearizedEinstei
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 open CoordinateCurvature
 
@@ -85,12 +85,12 @@ lemma traceReversed_ttWave (hPlus hCross : ℝ) (f : ℝ → ℝ) (x : Fin 4 →
   simp [MetricPerturbation.traceReversed, traceReversed, Matrix.of_apply, ttWave_trace_zero]
 
 private lemma pd_1_wave (c : ℝ) (f : ℝ → ℝ) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => c * f (y 0 - y 3)) x = 0 :=
-  coordDeriv_const_slice 1 (c * f (x 0 - x 3)) (fun _ => by simp)
+    CoordinateCurvature.coordDeriv 1 (fun y => c * f (y 0 - y 3)) x = 0 :=
+  CoordinateCurvature.coordDeriv_const_slice 1 (c * f (x 0 - x 3)) (fun _ => by simp)
 
 private lemma pd_2_wave (c : ℝ) (f : ℝ → ℝ) (x : Fin 4 → ℝ) :
-    coordDeriv 2 (fun y => c * f (y 0 - y 3)) x = 0 :=
-  coordDeriv_const_slice 2 (c * f (x 0 - x 3)) (fun _ => by simp)
+    CoordinateCurvature.coordDeriv 2 (fun y => c * f (y 0 - y 3)) x = 0 :=
+  CoordinateCurvature.coordDeriv_const_slice 2 (c * f (x 0 - x 3)) (fun _ => by simp)
 
 /-- A `TT` wave automatically satisfies the Lorenz gauge condition `∂^k h^{TT}_{kj} = 0`
 for any wave profile `f`. -/
@@ -98,9 +98,9 @@ lemma ttWave_lorenz_gauge (hPlus hCross : ℝ) (f : ℝ → ℝ) (x : Fin 4 → 
     IsLorenzGauge (ttWave hPlus hCross f) x j := by
   have htr : ∀ y, (ttWave hPlus hCross f).traceReversed.h y = (ttWave hPlus hCross f).h y :=
     traceReversed_ttWave hPlus hCross f
-  have hc0 : ∀ μ, coordDeriv μ (fun _ : Fin 4 → ℝ => (0 : ℝ)) x = 0 :=
-    fun μ => coordDeriv_const μ 0 x
-  have h1neg : coordDeriv 2 (fun y => -(hPlus * f (y 0 - y 3))) x = 0 := by
+  have hc0 : ∀ μ, CoordinateCurvature.coordDeriv μ (fun _ : Fin 4 → ℝ => (0 : ℝ)) x = 0 :=
+    fun μ => CoordinateCurvature.coordDeriv_const μ 0 x
+  have h1neg : CoordinateCurvature.coordDeriv 2 (fun y => -(hPlus * f (y 0 - y 3))) x = 0 := by
     have hfun : (fun y : Fin 4 → ℝ => -(hPlus * f (y 0 - y 3)))
         = fun y => (-hPlus) * f (y 0 - y 3) := funext fun y => by ring
     rw [hfun, pd_2_wave]
@@ -113,17 +113,18 @@ lemma ttWave_lorenz_gauge (hPlus hCross : ℝ) (f : ℝ → ℝ) (x : Fin 4 → 
   · simp [hc0]
 
 private lemma pd_0_wave (c : ℝ) (f : ℝ → ℝ) (hf : Differentiable ℝ f) (x : Fin 4 → ℝ) :
-    coordDeriv 0 (fun y => c * f (y 0 - y 3)) x = c * deriv f (x 0 - x 3) := by
+    CoordinateCurvature.coordDeriv 0 (fun y => c * f (y 0 - y 3)) x = c * deriv f (x 0 - x 3) := by
   have hfun : (fun s => c * f (Function.update x 0 s 0 - Function.update x 0 s 3))
       = fun s => c * f (s - x 3) := by funext s; simp
   have hsub : HasDerivAt (fun s => s - x 3) 1 (x 0) := by
     simpa using (hasDerivAt_id (x 0)).sub_const (x 3)
   have hd : HasDerivAt (fun s => c * f (s - x 3)) (c * deriv f (x 0 - x 3)) (x 0) := by
     simpa using ((hf (x 0 - x 3)).hasDerivAt.comp (x 0) hsub).const_mul c
-  exact coordDeriv_of_hasDerivAt 0 (hfun ▸ hd)
+  exact CoordinateCurvature.coordDeriv_of_hasDerivAt 0 (hfun ▸ hd)
 
 private lemma pd_3_wave (c : ℝ) (f : ℝ → ℝ) (hf : Differentiable ℝ f) (x : Fin 4 → ℝ) :
-    coordDeriv 3 (fun y => c * f (y 0 - y 3)) x = -(c * deriv f (x 0 - x 3)) := by
+    CoordinateCurvature.coordDeriv 3 (fun y => c * f (y 0 - y 3)) x =
+      -(c * deriv f (x 0 - x 3)) := by
   have hfun : (fun s => c * f (Function.update x 3 s 0 - Function.update x 3 s 3))
       = fun s => c * f (x 0 - s) := by funext s; simp
   have hsub : HasDerivAt (fun s => x 0 - s) (-1) (x 3) :=
@@ -132,30 +133,32 @@ private lemma pd_3_wave (c : ℝ) (f : ℝ → ℝ) (hf : Differentiable ℝ f) 
     (hf (x 0 - x 3)).hasDerivAt.comp (x 3) hsub
   have hd : HasDerivAt (fun s => c * f (x 0 - s)) (-(c * deriv f (x 0 - x 3))) (x 3) :=
     (hd0.const_mul c).congr_deriv (by ring)
-  exact coordDeriv_of_hasDerivAt 3 (hfun ▸ hd)
+  exact CoordinateCurvature.coordDeriv_of_hasDerivAt 3 (hfun ▸ hd)
 
 private lemma minkowskiDalembertian_wave (f : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (x : Fin 4 → ℝ) :
     minkowskiDalembertian (fun y => f (y 0 - y 3)) x = 0 := by
   have hf1 : Differentiable ℝ f := hf.differentiable (by norm_num)
   have hf2 : Differentiable ℝ (deriv f) :=
     ((contDiff_succ_iff_deriv (n := 1)).mp hf).2.2.differentiable (by norm_num)
-  have h0eq : coordDeriv (0 : Fin 4) (fun y : Fin 4 → ℝ => f (y 0 - y 3))
+  have h0eq : CoordinateCurvature.coordDeriv (0 : Fin 4) (fun y : Fin 4 → ℝ => f (y 0 - y 3))
       = fun y => deriv f (y 0 - y 3) := by
     funext y
     simpa using pd_0_wave 1 f hf1 y
-  have h3eq : coordDeriv (3 : Fin 4) (fun y : Fin 4 → ℝ => f (y 0 - y 3))
+  have h3eq : CoordinateCurvature.coordDeriv (3 : Fin 4) (fun y : Fin 4 → ℝ => f (y 0 - y 3))
       = fun y => (-1 : ℝ) * deriv f (y 0 - y 3) := by
     funext y
     simpa using pd_3_wave 1 f hf1 y
-  have hc1 : coordDeriv (1 : Fin 4) (fun y : Fin 4 → ℝ => f (y 0 - y 3)) = fun _ => 0 := by
+  have hc1 : CoordinateCurvature.coordDeriv (1 : Fin 4) (fun y : Fin 4 → ℝ => f (y 0 - y 3)) = fun
+      _ => 0 := by
     funext y; simpa using pd_1_wave 1 f y
-  have hc2 : coordDeriv (2 : Fin 4) (fun y : Fin 4 → ℝ => f (y 0 - y 3)) = fun _ => 0 := by
+  have hc2 : CoordinateCurvature.coordDeriv (2 : Fin 4) (fun y : Fin 4 → ℝ => f (y 0 - y 3)) = fun
+      _ => 0 := by
     funext y; simpa using pd_2_wave 1 f y
   simp only [minkowskiDalembertian, Fin.sum_univ_four, minkowskiMetric4_apply, h0eq, hc1, hc2, h3eq]
   have hp0 := pd_0_wave 1 (deriv f) hf2 x
   have hp3 := pd_3_wave (-1) (deriv f) hf2 x
   simp only [one_mul] at hp0
-  rw [hp0, hp3, coordDeriv_const, coordDeriv_const]
+  rw [hp0, hp3, CoordinateCurvature.coordDeriv_const, CoordinateCurvature.coordDeriv_const]
   norm_num
 
 private lemma contDiffAt_wave (c : ℝ) (f : ℝ → ℝ) (hf : ContDiff ℝ 2 f) (x : Fin 4 → ℝ) :
@@ -191,6 +194,4 @@ lemma ttWave_linearizedEinstein_zero (hPlus hCross : ℝ) (f : ℝ → ℝ) (hf 
     | (rw [minkowskiDalembertian_neg, minkowskiDalembertian_const_mul,
         minkowskiDalembertian_wave f hf x, mul_zero, neg_zero])
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

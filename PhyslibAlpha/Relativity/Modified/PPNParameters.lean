@@ -79,9 +79,7 @@ Nordström scalar gravity, and the four benchmark solar-system observable factor
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace PPN
 
@@ -321,6 +319,4 @@ lemma cassini_deviation_bransDickePPN (T : BransDicke.BransDickeTheory) (hω : 4
 
 end PPN
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

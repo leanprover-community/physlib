@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import PhyslibAlpha.Cosmology.FLRW.Basic
 public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
-public import PhyslibAlpha.Relativity.Tensors.EinsteinTensor
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinTensor
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -61,13 +61,12 @@ connection directly from the metric components:
 
 @[expose] public section
 
-open GeneralRelativity
+open GeneralRelativity GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann
+    GeneralRelativity.Tensors.Ricci GeneralRelativity.Metrics GeneralRelativity.CoordinateCurvature
 
 namespace Cosmology
 
 namespace FLRW
-
-open GeneralRelativity.CoordinateCurvature
 
 namespace FLRWSpacetime
 
@@ -81,7 +80,7 @@ Hubble-rate terms `a' / a`, spatial curvature factor `1 - k r²`, and angular fa
 
 -/
 
--- Factored out separately from `CoordinateCurvature.christoffel` so symbolic time derivatives
+-- Factored out separately from `christoffel` so symbolic time derivatives
 -- of `S.a(t)` remain isolated from metric-inverse index sums.
 /-- Closed-form Levi-Civita Christoffel symbols `Γ^m_{ij}` of an FLRW spacetime in comoving
 coordinates `(t, r, θ, φ)`. -/
@@ -108,7 +107,7 @@ noncomputable def christoffel (S : FLRWSpacetime) (x : Fin 4 → ℝ) (m i j : F
      else if (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2) then Real.cos (x 2) / Real.sin (x 2)
      else 0)
 
--- Decouples scalar derivative evaluation from `CoordinateCurvature.riemann` assembly.
+-- Decouples scalar derivative evaluation from `riemann` assembly.
 /-- Complete partial-derivative table `∂_μ Γ^m_{ij}` of the FLRW Christoffel symbols across all
 256 coordinate and connection index tuples. -/
 noncomputable def christoffelDeriv (S : FLRWSpacetime) (μ : Fin 4) (x : Fin 4 → ℝ)
@@ -157,8 +156,8 @@ noncomputable def christoffelDeriv (S : FLRWSpacetime) (μ : Fin 4) (x : Fin 4 �
 
 @[simp]
 private lemma metricDeriv_phi_eq_zero (S : FLRWSpacetime) (x : Fin 4 → ℝ) (c d : Fin 4) :
-    coordDeriv 3 (fun y => S.metric y c d) x = 0 :=
-  coordDeriv_const_slice 3 (S.metric x c d) fun _ => by simp [metric]
+    CoordinateCurvature.coordDeriv 3 (fun y => S.metric y c d) x = 0 :=
+  CoordinateCurvature.coordDeriv_const_slice 3 (S.metric x c d) fun _ => by simp [metric]
 
 /-- Derivative of the squared scale factor with respect to comoving coordinate time. -/
 private lemma hasDerivAt_a_sq (S : FLRWSpacetime) (x : Fin 4 → ℝ)
@@ -181,37 +180,40 @@ private lemma hasDerivAt_one_sub_k_sq (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
 
 private lemma pd_t_11 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
     (ha_diff : DifferentiableAt ℝ S.a (x 0)) :
-    coordDeriv 0 (fun y => S.metric y 1 1) x
+    CoordinateCurvature.coordDeriv 0 (fun y => S.metric y 1 1) x
       = 2 * S.a (x 0) * deriv S.a (x 0) / (1 - S.k * (x 1) ^ 2) := by
   have haSq := hasDerivAt_a_sq S x ha_diff
   have hfun : (fun s : ℝ => S.metric (Function.update x 0 s) 1 1)
       = fun s : ℝ => S.a s ^ 2 / (1 - S.k * (x 1) ^ 2) := by
     funext s; simp [metric]
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (haSq.div_const (1 - S.k * (x 1) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (haSq.div_const (1 - S.k * (x 1) ^
+      2)))]
 
 private lemma pd_t_22 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
     (ha_diff : DifferentiableAt ℝ S.a (x 0)) :
-    coordDeriv 0 (fun y => S.metric y 2 2) x = 2 * S.a (x 0) * deriv S.a (x 0) * (x 1) ^ 2 := by
+    CoordinateCurvature.coordDeriv 0 (fun y => S.metric y 2 2) x = 2 * S.a (x 0) * deriv S.a (x 0)
+        * (x 1) ^ 2 := by
   have haSq := hasDerivAt_a_sq S x ha_diff
   have hfun : (fun s : ℝ => S.metric (Function.update x 0 s) 2 2)
       = fun s : ℝ => S.a s ^ 2 * (x 1) ^ 2 := by
     funext s; simp [metric]
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (haSq.mul_const ((x 1) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (haSq.mul_const ((x 1) ^ 2)))]
 
 private lemma pd_t_33 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
     (ha_diff : DifferentiableAt ℝ S.a (x 0)) :
-    coordDeriv 0 (fun y => S.metric y 3 3) x
+    CoordinateCurvature.coordDeriv 0 (fun y => S.metric y 3 3) x
       = 2 * S.a (x 0) * deriv S.a (x 0) * (x 1) ^ 2 * Real.sin (x 2) ^ 2 := by
   have haSq := hasDerivAt_a_sq S x ha_diff
   have hfun : (fun s : ℝ => S.metric (Function.update x 0 s) 3 3)
       = fun s : ℝ => S.a s ^ 2 * ((x 1) ^ 2 * Real.sin (x 2) ^ 2) := by
     funext s; simp [metric, mul_assoc]
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (haSq.mul_const ((x 1) ^ 2 * Real.sin (x 2) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (haSq.mul_const ((x 1) ^ 2 * Real.sin
+      (x 2) ^ 2)))]
   ring
 
 private lemma pd_t (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha_diff : DifferentiableAt ℝ S.a (x 0))
     (c d : Fin 4) :
-    coordDeriv 0 (fun y => S.metric y c d) x
+    CoordinateCurvature.coordDeriv 0 (fun y => S.metric y c d) x
       = if c = 1 ∧ d = 1 then 2 * S.a (x 0) * deriv S.a (x 0) / (1 - S.k * (x 1) ^ 2)
         else if c = 2 ∧ d = 2 then 2 * S.a (x 0) * deriv S.a (x 0) * (x 1) ^ 2
         else if c = 3 ∧ d = 3 then
@@ -222,10 +224,10 @@ private lemma pd_t (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha_diff : Differenti
     | exact pd_t_11 S x ha_diff
     | exact pd_t_22 S x ha_diff
     | exact pd_t_33 S x ha_diff
-    | simp [coordDeriv_eq_deriv_update, metric]
+    | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, metric]
 
 private lemma pd_r_11 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) :
-    coordDeriv 1 (fun y => S.metric y 1 1) x
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y 1 1) x
       = (S.a (x 0)) ^ 2 * (2 * S.k * x 1) / (1 - S.k * (x 1) ^ 2) ^ 2 := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 1 s) 1 1)
       = fun s : ℝ => S.a (x 0) ^ 2 * (1 - S.k * s ^ 2)⁻¹ := by
@@ -234,32 +236,33 @@ private lemma pd_r_11 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (
   have hd : HasDerivAt (fun s : ℝ => S.a (x 0) ^ 2 * (1 - S.k * s ^ 2)⁻¹)
       (S.a (x 0) ^ 2 * (-(-2 * S.k * x 1) / (1 - S.k * (x 1) ^ 2) ^ 2)) (x 1) := by
     convert (hden.inv hkr).const_mul (S.a (x 0) ^ 2) using 1
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   ring
 
 private lemma pd_r_22 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => S.metric y 2 2) x = 2 * (S.a (x 0)) ^ 2 * x 1 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y 2 2) x = 2 * (S.a (x 0)) ^ 2 * x 1 := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 1 s) 2 2)
       = fun s : ℝ => S.a (x 0) ^ 2 * s ^ 2 := by
     funext s; simp [metric]
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ ((hasDerivAt_pow 2 (x 1)).const_mul (S.a (x 0) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ ((hasDerivAt_pow 2 (x 1)).const_mul
+      (S.a (x 0) ^ 2)))]
   simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
   ring
 
 private lemma pd_r_33 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => S.metric y 3 3) x =
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y 3 3) x =
       2 * (S.a (x 0)) ^ 2 * x 1 * Real.sin (x 2) ^ 2 := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 1 s) 3 3)
       = fun s : ℝ => s ^ 2 * (S.a (x 0) ^ 2 * Real.sin (x 2) ^ 2) := by
     funext s; simp [metric]; ring
   have hd := (hasDerivAt_pow 2 (x 1)).mul_const (S.a (x 0) ^ 2 * Real.sin (x 2) ^ 2)
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
   ring
 
 private lemma pd_r (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0)
     (c d : Fin 4) :
-    coordDeriv 1 (fun y => S.metric y c d) x
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y c d) x
       = if c = 1 ∧ d = 1 then
           (S.a (x 0)) ^ 2 * (2 * S.k * x 1) / (1 - S.k * (x 1) ^ 2) ^ 2
         else if c = 2 ∧ d = 2 then 2 * (S.a (x 0)) ^ 2 * x 1
@@ -270,10 +273,10 @@ private lemma pd_r (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (x 1
     | exact pd_r_11 S x hkr
     | exact pd_r_22 S x
     | exact pd_r_33 S x
-    | simp [coordDeriv_eq_deriv_update, metric]
+    | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, metric]
 
 private lemma pd_theta_33 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 2 (fun y => S.metric y 3 3) x
+    CoordinateCurvature.coordDeriv 2 (fun y => S.metric y 3 3) x
       = 2 * (S.a (x 0)) ^ 2 * (x 1) ^ 2 * Real.sin (x 2) * Real.cos (x 2) := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 2 s) 3 3)
       = fun s : ℝ => (S.a (x 0) ^ 2 * (x 1) ^ 2) * Real.sin s ^ 2 := by
@@ -282,24 +285,25 @@ private lemma pd_theta_33 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
       (2 * Real.sin (x 2) * Real.cos (x 2)) (x 2) :=
     ((hasDerivAt_pow 2 (Real.sin (x 2))).comp (x 2)
       (Real.hasDerivAt_sin (x 2))).congr_deriv (by ring)
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (hsinSq.const_mul (S.a (x 0) ^ 2 * (x 1) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (hsinSq.const_mul (S.a (x 0) ^ 2 * (x
+      1) ^ 2)))]
   ring
 
 private lemma pd_theta (S : FLRWSpacetime) (x : Fin 4 → ℝ) (c d : Fin 4) :
-    coordDeriv 2 (fun y => S.metric y c d) x
+    CoordinateCurvature.coordDeriv 2 (fun y => S.metric y c d) x
       = if c = 3 ∧ d = 3 then
           2 * (S.a (x 0)) ^ 2 * (x 1) ^ 2 * Real.sin (x 2) * Real.cos (x 2)
         else 0 := by
   fin_cases c <;> fin_cases d <;>
     first
     | exact pd_theta_33 S x
-    | simp [coordDeriv_eq_deriv_update, metric]
+    | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, metric]
 
 /-- Time components (`m = 0`) of the FLRW Christoffel comparison. -/
 private lemma christoffel_eq_m0 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : DifferentiableAt ℝ S.a (x 0)) (i j : Fin 4) :
-    CoordinateCurvature.christoffel S.metric S.metricInv x 0 i j = S.christoffel x 0 i j := by
+    GeneralRelativity.Metrics.christoffel S.metric S.metricInv x 0 i j = S.christoffel x 0 i j := by
   rw [christoffel_diag S.metric S.metricInv x 0 i j
     (fun l hl => S.metricInv_offdiag x (Ne.symm hl))]
   fin_cases i <;> fin_cases j <;>
@@ -310,7 +314,7 @@ private lemma christoffel_eq_m0 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.
 private lemma christoffel_eq_m1 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : DifferentiableAt ℝ S.a (x 0)) (i j : Fin 4) :
-    CoordinateCurvature.christoffel S.metric S.metricInv x 1 i j = S.christoffel x 1 i j := by
+    GeneralRelativity.Metrics.christoffel S.metric S.metricInv x 1 i j = S.christoffel x 1 i j := by
   rw [christoffel_diag S.metric S.metricInv x 1 i j
     (fun l hl => S.metricInv_offdiag x (Ne.symm hl))]
   fin_cases i <;> fin_cases j <;>
@@ -321,7 +325,7 @@ private lemma christoffel_eq_m1 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.
 private lemma christoffel_eq_m2 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : DifferentiableAt ℝ S.a (x 0)) (i j : Fin 4) :
-    CoordinateCurvature.christoffel S.metric S.metricInv x 2 i j = S.christoffel x 2 i j := by
+    GeneralRelativity.Metrics.christoffel S.metric S.metricInv x 2 i j = S.christoffel x 2 i j := by
   rw [christoffel_diag S.metric S.metricInv x 2 i j
     (fun l hl => S.metricInv_offdiag x (Ne.symm hl))]
   fin_cases i <;> fin_cases j <;>
@@ -332,7 +336,7 @@ private lemma christoffel_eq_m2 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.
 private lemma christoffel_eq_m3 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : DifferentiableAt ℝ S.a (x 0)) (i j : Fin 4) :
-    CoordinateCurvature.christoffel S.metric S.metricInv x 3 i j = S.christoffel x 3 i j := by
+    GeneralRelativity.Metrics.christoffel S.metric S.metricInv x 3 i j = S.christoffel x 3 i j := by
   rw [christoffel_diag S.metric S.metricInv x 3 i j
     (fun l hl => S.metricInv_offdiag x (Ne.symm hl))]
   fin_cases i <;> fin_cases j <;>
@@ -344,7 +348,7 @@ private lemma christoffel_eq_m3 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.
 lemma christoffel_eq (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : DifferentiableAt ℝ S.a (x 0)) :
-    ∀ m i j, CoordinateCurvature.christoffel S.metric S.metricInv x m i j =
+    ∀ m i j, GeneralRelativity.Metrics.christoffel S.metric S.metricInv x m i j =
       S.christoffel x m i j := by
   intro m i j
   fin_cases m
@@ -359,7 +363,7 @@ lemma eventually_christoffel_eq (S : FLRWSpacetime) (x : Fin 4 → ℝ)
     (ha : S.a (x 0) ≠ 0) (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0)
     (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t) (m i j : Fin 4) :
-    (fun y => CoordinateCurvature.christoffel S.metric S.metricInv y m i j)
+    (fun y => GeneralRelativity.Metrics.christoffel S.metric S.metricInv y m i j)
       =ᶠ[nhds x] fun y => S.christoffel y m i j := by
   have hc0 : Continuous (fun y : Fin 4 → ℝ => y 0) := continuous_apply 0
   have hc1 : Continuous (fun y : Fin 4 → ℝ => y 1) := continuous_apply 1
@@ -384,38 +388,45 @@ axis `μ`. -/
 lemma pd_christoffel_eq (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t) (μ m i j : Fin 4) :
-    coordDeriv μ (fun y => CoordinateCurvature.christoffel S.metric S.metricInv y m i j) x
-      = coordDeriv μ (fun y => S.christoffel y m i j) x :=
-  coordDeriv_congr_nhds μ x (S.eventually_christoffel_eq x ha hr hkr hsin ha_diff m i j)
+    CoordinateCurvature.coordDeriv μ (fun y => GeneralRelativity.Metrics.christoffel S.metric
+        S.metricInv y m i j) x
+      = CoordinateCurvature.coordDeriv μ (fun y => S.christoffel y m i j) x :=
+  CoordinateCurvature.coordDeriv_congr_nhds μ x (S.eventually_christoffel_eq x ha hr hkr hsin
+      ha_diff m i j)
 
 private lemma pd_G_0_011 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
     (ha1 : DifferentiableAt ℝ S.a (x 0)) (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) :
-    coordDeriv 0 (fun y => S.christoffel y 0 1 1) x = S.christoffelDeriv 0 x 0 1 1 := by
+    CoordinateCurvature.coordDeriv 0 (fun y => S.christoffel y 0 1 1) x = S.christoffelDeriv 0 x 0
+        1 1 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 0 s) 0 1 1)
       = fun s : ℝ => (S.a s * deriv S.a s) / (1 - S.k * (x 1) ^ 2) := by
     funext s; simp [christoffel]
   have haa' := hasDerivAt_a_mul_deriv_a S x ha1 ha2
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (haa'.div_const (1 - S.k * (x 1) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (haa'.div_const (1 - S.k * (x 1) ^
+      2)))]
   simp [christoffelDeriv]
 
 private lemma pd_G_0_022 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
     (ha1 : DifferentiableAt ℝ S.a (x 0)) (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) :
-    coordDeriv 0 (fun y => S.christoffel y 0 2 2) x = S.christoffelDeriv 0 x 0 2 2 := by
+    CoordinateCurvature.coordDeriv 0 (fun y => S.christoffel y 0 2 2) x = S.christoffelDeriv 0 x 0
+        2 2 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 0 s) 0 2 2)
       = fun s : ℝ => (S.a s * deriv S.a s) * (x 1) ^ 2 := by
     funext s; simp [christoffel]
   have haa' := hasDerivAt_a_mul_deriv_a S x ha1 ha2
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (haa'.mul_const ((x 1) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (haa'.mul_const ((x 1) ^ 2)))]
   simp [christoffelDeriv]
 
 private lemma pd_G_0_033 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
     (ha1 : DifferentiableAt ℝ S.a (x 0)) (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) :
-    coordDeriv 0 (fun y => S.christoffel y 0 3 3) x = S.christoffelDeriv 0 x 0 3 3 := by
+    CoordinateCurvature.coordDeriv 0 (fun y => S.christoffel y 0 3 3) x = S.christoffelDeriv 0 x 0
+        3 3 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 0 s) 0 3 3)
       = fun s : ℝ => (S.a s * deriv S.a s) * ((x 1) ^ 2 * Real.sin (x 2) ^ 2) := by
     funext s; simp [christoffel, mul_assoc]
   have haa' := hasDerivAt_a_mul_deriv_a S x ha1 ha2
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (haa'.mul_const ((x 1) ^ 2 * Real.sin (x 2) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (haa'.mul_const ((x 1) ^ 2 * Real.sin
+      (x 2) ^ 2)))]
   have hval : S.christoffelDeriv 0 x 0 3 3 =
       ((deriv S.a (x 0)) ^ 2 + S.a (x 0) * deriv (deriv S.a) (x 0)) *
         (x 1) ^ 2 * Real.sin (x 2) ^ 2 := by
@@ -429,7 +440,8 @@ private lemma pd_G_0_H (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) �
     (hmatch : (m = 1 ∧ ((i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0)))
       ∨ (m = 2 ∧ ((i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0)))
       ∨ (m = 3 ∧ ((i = 0 ∧ j = 3) ∨ (i = 3 ∧ j = 0)))) :
-    coordDeriv 0 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 0 x m i j := by
+    CoordinateCurvature.coordDeriv 0 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 0 x m
+        i j := by
   have hH' : deriv (fun s : ℝ => deriv S.a s / S.a s) (x 0)
       = (deriv (deriv S.a) (x 0) * S.a (x 0) - (deriv S.a (x 0)) ^ 2) / (S.a (x 0)) ^ 2 := by
     convert (ha2.hasDerivAt.div ha1.hasDerivAt ha).deriv using 2
@@ -438,27 +450,28 @@ private lemma pd_G_0_H (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) �
       ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 1 0 1)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 1 1 0)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 2 0 2)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 2 2 0)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 3 0 3)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 0 s) 3 3 0)
       = fun s => deriv S.a s / S.a s := funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hH']; simp [christoffelDeriv]
 
 private lemma pd_G_eq_0 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) ≠ 0)
     (ha1 : DifferentiableAt ℝ S.a (x 0)) (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0))
     (m i j : Fin 4) :
-    coordDeriv 0 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 0 x m i j := by
+    CoordinateCurvature.coordDeriv 0 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 0 x m
+        i j := by
   fin_cases m <;>
     (fin_cases i <;> fin_cases j <;>
       first
@@ -466,10 +479,11 @@ private lemma pd_G_eq_0 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0) 
       | exact pd_G_0_022 S x ha1 ha2
       | exact pd_G_0_033 S x ha1 ha2
       | exact pd_G_0_H S x ha ha1 ha2 _ _ _ (by decide)
-      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
+      | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 private lemma pd_G_1_011 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) :
-    coordDeriv 1 (fun y => S.christoffel y 0 1 1) x = S.christoffelDeriv 1 x 0 1 1 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 0 1 1) x = S.christoffelDeriv 1 x 0
+        1 1 := by
   have hfun : (fun s => S.christoffel (Function.update x 1 s) 0 1 1)
       = fun s => (S.a (x 0) * deriv S.a (x 0)) * (1 - S.k * s ^ 2)⁻¹ := by
     funext s; simp [christoffel, div_eq_mul_inv]
@@ -477,32 +491,35 @@ private lemma pd_G_1_011 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k 
   have hd : HasDerivAt (fun s : ℝ => (S.a (x 0) * deriv S.a (x 0)) * (1 - S.k * s ^ 2)⁻¹)
       ((S.a (x 0) * deriv S.a (x 0)) * (-(-2 * S.k * x 1) / (1 - S.k * (x 1) ^ 2) ^ 2)) (x 1) := by
     convert (hden.inv hkr).const_mul (S.a (x 0) * deriv S.a (x 0)) using 1
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
   ring
 
 private lemma pd_G_1_022 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => S.christoffel y 0 2 2) x = S.christoffelDeriv 1 x 0 2 2 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 0 2 2) x = S.christoffelDeriv 1 x 0
+        2 2 := by
   have hfun : (fun s => S.christoffel (Function.update x 1 s) 0 2 2)
       = fun s => (S.a (x 0) * deriv S.a (x 0)) * s ^ 2 := by
     funext s; simp [christoffel]
-  rw [coordDeriv_of_hasDerivAt _
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _
     (hfun ▸ ((hasDerivAt_pow 2 (x 1)).const_mul (S.a (x 0) * deriv S.a (x 0))))]
   simp [christoffelDeriv]
   ring
 
 private lemma pd_G_1_033 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => S.christoffel y 0 3 3) x = S.christoffelDeriv 1 x 0 3 3 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 0 3 3) x = S.christoffelDeriv 1 x 0
+        3 3 := by
   have hfun : (fun s => S.christoffel (Function.update x 1 s) 0 3 3)
       = fun s => s ^ 2 * (S.a (x 0) * deriv S.a (x 0) * Real.sin (x 2) ^ 2) := by
     funext s; simp [christoffel]; ring
-  rw [coordDeriv_eq_deriv_update, hfun,
+  rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun,
     ((hasDerivAt_pow 2 (x 1)).mul_const (S.a (x 0) * deriv S.a (x 0) * Real.sin (x 2) ^ 2)).deriv]
   simp [christoffelDeriv]
   ring
 
 private lemma pd_G_1_111 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) :
-    coordDeriv 1 (fun y => S.christoffel y 1 1 1) x = S.christoffelDeriv 1 x 1 1 1 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 1 1 1) x = S.christoffelDeriv 1 x 1
+        1 1 := by
   have hfun : (fun s => S.christoffel (Function.update x 1 s) 1 1 1)
       = fun s => S.k * s / (1 - S.k * s ^ 2) := by
     funext s; simp [christoffel]
@@ -513,12 +530,13 @@ private lemma pd_G_1_111 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hkr : 1 - S.k 
       ((S.k * (1 - S.k * (x 1) ^ 2) - (S.k * x 1) * (-2 * S.k * x 1)) /
         (1 - S.k * (x 1) ^ 2) ^ 2) (x 1) := by
     convert hnum.div hden hkr using 1
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
   ring
 
 private lemma pd_G_1_122 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => S.christoffel y 1 2 2) x = S.christoffelDeriv 1 x 1 2 2 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 1 2 2) x = S.christoffelDeriv 1 x 1
+        2 2 := by
   have hfun : (fun s => S.christoffel (Function.update x 1 s) 1 2 2)
       = fun s => -(s * (1 - S.k * s ^ 2)) := by
     funext s; simp [christoffel]
@@ -526,12 +544,13 @@ private lemma pd_G_1_122 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
   have hd : HasDerivAt (fun s : ℝ => -(s * (1 - S.k * s ^ 2)))
       (-(1 * (1 - S.k * (x 1) ^ 2) + x 1 * (-2 * S.k * x 1))) (x 1) := by
     convert ((hasDerivAt_id (x 1)).mul hden).neg using 2 <;> simp
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
   ring
 
 private lemma pd_G_1_133 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 1 x 1 3 3 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 1 x 1
+        3 3 := by
   have hfun : (fun s => S.christoffel (Function.update x 1 s) 1 3 3)
       = fun s => -(s * (1 - S.k * s ^ 2)) * Real.sin (x 2) ^ 2 := by
     funext s; simp [christoffel]
@@ -539,7 +558,7 @@ private lemma pd_G_1_133 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
   have hd : HasDerivAt (fun s : ℝ => -(s * (1 - S.k * s ^ 2)) * Real.sin (x 2) ^ 2)
       ((-(1 * (1 - S.k * (x 1) ^ 2) + x 1 * (-2 * S.k * x 1))) * Real.sin (x 2) ^ 2) (x 1) := by
     convert ((hasDerivAt_id (x 1)).mul hden).neg.mul_const (Real.sin (x 2) ^ 2) using 2 <;> simp
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   have hval : S.christoffelDeriv 1 x 1 3 3
     = -(1 - 3 * S.k * (x 1) ^ 2) * Real.sin (x 2) ^ 2 := by
     simp [christoffelDeriv]
@@ -550,7 +569,8 @@ private lemma pd_G_1_inv (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0
     (m i j : Fin 4)
     (hmatch : (m = 2 ∧ ((i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1)))
       ∨ (m = 3 ∧ ((i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1)))) :
-    coordDeriv 1 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 1 x m i j := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 1 x m
+        i j := by
   have hinv : deriv (fun s : ℝ => 1 / s) (x 1) = -1 / (x 1) ^ 2 := by
     rw [show (fun s : ℝ => 1 / s) = fun s : ℝ => s⁻¹ by funext s; simp [one_div]]
     rw [(hasDerivAt_inv hr).deriv]
@@ -558,20 +578,21 @@ private lemma pd_G_1_inv (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0
   rcases hmatch with ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
   · have hfun : (fun s => S.christoffel (Function.update x 1 s) 2 1 2) = fun s => 1 / s :=
       funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 1 s) 2 2 1) = fun s => 1 / s :=
       funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 1 s) 3 1 3) = fun s => 1 / s :=
       funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
   · have hfun : (fun s => S.christoffel (Function.update x 1 s) 3 3 1) = fun s => 1 / s :=
       funext fun s => by simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hinv]; simp [christoffelDeriv]
 
 private lemma pd_G_eq_1 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (m i j : Fin 4) :
-    coordDeriv 1 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 1 x m i j := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 1 x m
+        i j := by
   fin_cases m <;>
     (fin_cases i <;> fin_cases j <;>
       first
@@ -582,10 +603,11 @@ private lemma pd_G_eq_1 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
       | exact pd_G_1_122 S x
       | exact pd_G_1_133 S x
       | exact pd_G_1_inv S x hr _ _ _ (by decide)
-      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
+      | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 private lemma pd_G_2_033 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 2 (fun y => S.christoffel y 0 3 3) x = S.christoffelDeriv 2 x 0 3 3 := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y 0 3 3) x = S.christoffelDeriv 2 x 0
+        3 3 := by
   have hfun : (fun s => S.christoffel (Function.update x 2 s) 0 3 3)
       = fun s => (S.a (x 0) * deriv S.a (x 0) * (x 1) ^ 2) * Real.sin s ^ 2 := by
     funext s; simp [christoffel]
@@ -593,12 +615,13 @@ private lemma pd_G_2_033 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
       (2 * Real.sin (x 2) * Real.cos (x 2)) (x 2) :=
     ((hasDerivAt_pow 2 (Real.sin (x 2))).comp (x 2)
       (Real.hasDerivAt_sin (x 2))).congr_deriv (by ring)
-  rw [coordDeriv_of_hasDerivAt _
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _
     (hfun ▸ (hsinSq.const_mul (S.a (x 0) * deriv S.a (x 0) * (x 1) ^ 2)))]
   simp [christoffelDeriv]
 
 private lemma pd_G_2_133 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 2 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 2 x 1 3 3 := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 2 x 1
+        3 3 := by
   have hfun : (fun s => S.christoffel (Function.update x 2 s) 1 3 3)
       = fun s => -(x 1 * (1 - S.k * (x 1) ^ 2) * Real.sin s ^ 2) := by
     funext s; simp [christoffel]
@@ -609,11 +632,12 @@ private lemma pd_G_2_133 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
   have hd : HasDerivAt (fun s : ℝ => -(x 1 * (1 - S.k * (x 1) ^ 2) * Real.sin s ^ 2))
       (-(x 1 * (1 - S.k * (x 1) ^ 2) * (2 * Real.sin (x 2) * Real.cos (x 2)))) (x 2) := by
     convert (hsinSq.const_mul (x 1 * (1 - S.k * (x 1) ^ 2))).neg using 1
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
 
 private lemma pd_G_2_233 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
-    coordDeriv 2 (fun y => S.christoffel y 2 3 3) x = S.christoffelDeriv 2 x 2 3 3 := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y 2 3 3) x = S.christoffelDeriv 2 x 2
+        3 3 := by
   have hfun : (fun s => S.christoffel (Function.update x 2 s) 2 3 3)
       = fun s => -(Real.sin s * Real.cos s) := by
     funext s; simp [christoffel]
@@ -622,12 +646,13 @@ private lemma pd_G_2_233 (S : FLRWSpacetime) (x : Fin 4 → ℝ) :
       = Real.sin (x 2) ^ 2 - Real.cos (x 2) ^ 2 := by
     convert h.deriv using 1
     ring
-  rw [coordDeriv_eq_deriv_update, hfun, hderiv]
+  rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hderiv]
   simp [christoffelDeriv]
 
 private lemma pd_G_2_323 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
     (hsin : Real.sin (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => S.christoffel y 3 2 3) x = S.christoffelDeriv 2 x 3 2 3 := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y 3 2 3) x = S.christoffelDeriv 2 x 3
+        2 3 := by
   have hfun : (fun s => S.christoffel (Function.update x 2 s) 3 2 3)
       = fun s => Real.cos s / Real.sin s := by
     funext s; simp [christoffel]
@@ -638,12 +663,13 @@ private lemma pd_G_2_323 (S : FLRWSpacetime) (x : Fin 4 → ℝ)
   have hderiv : deriv (fun s => Real.cos s / Real.sin s) (x 2) = -1 / Real.sin (x 2) ^ 2 := by
     convert h.deriv using 1
     rw [h1]
-  rw [coordDeriv_eq_deriv_update, hfun, hderiv]
+  rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hderiv]
   simp [christoffelDeriv]
 
 private lemma pd_G_eq_2 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hsin : Real.sin (x 2) ≠ 0)
     (m i j : Fin 4) :
-    coordDeriv 2 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 2 x m i j := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y m i j) x = S.christoffelDeriv 2 x m
+        i j := by
   fin_cases m <;>
     (fin_cases i <;> fin_cases j <;> dsimp only <;>
       first
@@ -651,7 +677,7 @@ private lemma pd_G_eq_2 (S : FLRWSpacetime) (x : Fin 4 → ℝ) (hsin : Real.sin
       | exact pd_G_2_133 S x
       | exact pd_G_2_233 S x
       | exact pd_G_2_323 S x hsin
-      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
+      | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 /-- All 256 partial derivatives of `FLRWSpacetime.christoffel` match
 `FLRWSpacetime.christoffelDeriv`. -/
@@ -659,13 +685,15 @@ lemma pd_christoffel_eq_deriv (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a 
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha1 : DifferentiableAt ℝ S.a (x 0)) (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0))
     (μ m i j : Fin 4) :
-    coordDeriv μ (fun y => S.christoffel y m i j) x = S.christoffelDeriv μ x m i j := by
+    CoordinateCurvature.coordDeriv μ (fun y => S.christoffel y m i j) x = S.christoffelDeriv μ x m
+        i j := by
   fin_cases μ
   · exact pd_G_eq_0 S x ha ha1 ha2 m i j
   · exact pd_G_eq_1 S x hr hkr m i j
   · exact pd_G_eq_2 S x hsin m i j
-  · have hc : coordDeriv 3 (fun y => S.christoffel y m i j) x = 0 :=
-      coordDeriv_const_slice 3 (S.christoffel x m i j) fun _ => by simp [christoffel]
+  · have hc : CoordinateCurvature.coordDeriv 3 (fun y => S.christoffel y m i j) x = 0 :=
+      CoordinateCurvature.coordDeriv_const_slice 3 (S.christoffel x m i j) fun _ => by simp
+          [christoffel]
     simp [hc, christoffelDeriv]
 
 /-- The coordinate Riemann tensor of an FLRW spacetime equals
@@ -674,7 +702,7 @@ lemma riemann_eq_data_raw (S : FLRWSpacetime) (x : Fin 4 → ℝ) (ha : S.a (x 0
     (hr : x 1 ≠ 0) (hkr : 1 - S.k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (ha_diff : ∀ᶠ t in nhds (x 0), DifferentiableAt ℝ S.a t)
     (ha2 : DifferentiableAt ℝ (deriv S.a) (x 0)) (ρ σ μ ν : Fin 4) :
-    CoordinateCurvature.riemann S.metric S.metricInv x ρ σ μ ν
+    riemann S.metric S.metricInv x ρ σ μ ν
       = riemannFromData S.christoffel S.christoffelDeriv x ρ σ μ ν := by
   rw [riemann_eq_riemannFromData]
   have ha1 := ha_diff.self_of_nhds

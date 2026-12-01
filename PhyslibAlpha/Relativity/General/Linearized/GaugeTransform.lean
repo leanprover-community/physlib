@@ -45,9 +45,9 @@ field `ξ` induces the pure-gauge metric perturbation `pureGauge ξ` and transfo
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Metrics
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 open CoordinateCurvature
 
@@ -62,7 +62,8 @@ Commutativity of partial derivatives causes infinitesimal coordinate gauge trans
 
 /-- Pure-gauge metric perturbation `δh_{ij} = ∂_i ξ_j + ∂_j ξ_i`. -/
 noncomputable def pureGauge (ξ : (Fin 4 → ℝ) → (Fin 4 → ℝ)) : MetricPerturbation where
-  h x i j := coordDeriv i (fun y => ξ y j) x + coordDeriv j (fun y => ξ y i) x
+  h x i j := CoordinateCurvature.coordDeriv i (fun y => ξ y j) x + CoordinateCurvature.coordDeriv j
+      (fun y => ξ y i) x
   symm _ := Matrix.IsSymm.ext fun _ _ => add_comm _ _
 
 /-- Infinitesimal coordinate gauge transformation `h'_{ij} = h_{ij} + ∂_i ξ_j + ∂_j ξ_i`. -/
@@ -73,24 +74,29 @@ noncomputable def gaugeTransform (P : MetricPerturbation)
 private lemma linearizedChristoffel_pureGauge (ξ : (Fin 4 → ℝ) → (Fin 4 → ℝ)) (x : Fin 4 → ℝ)
     (hξ : ∀ a, ContDiffAt ℝ 2 (fun z => ξ z a) x) (k i j : Fin 4) :
     linearizedChristoffel (pureGauge ξ) x k i j
-      = minkowskiMetric4 k k * coordDeriv j (coordDeriv i fun z => ξ z k) x := by
-  have d_ki : DifferentiableAt ℝ (coordDeriv k fun z => ξ z i) x :=
-    coordDeriv_differentiableAt k (hξ i)
-  have d_ik : DifferentiableAt ℝ (coordDeriv i fun z => ξ z k) x :=
-    coordDeriv_differentiableAt i (hξ k)
-  have d_kj : DifferentiableAt ℝ (coordDeriv k fun z => ξ z j) x :=
-    coordDeriv_differentiableAt k (hξ j)
-  have d_jk : DifferentiableAt ℝ (coordDeriv j fun z => ξ z k) x :=
-    coordDeriv_differentiableAt j (hξ k)
-  have d_ij : DifferentiableAt ℝ (coordDeriv i fun z => ξ z j) x :=
-    coordDeriv_differentiableAt i (hξ j)
-  have d_ji : DifferentiableAt ℝ (coordDeriv j fun z => ξ z i) x :=
-    coordDeriv_differentiableAt j (hξ i)
+      = minkowskiMetric4 k k * CoordinateCurvature.coordDeriv j (CoordinateCurvature.coordDeriv i
+          fun z => ξ z k) x := by
+  have d_ki : DifferentiableAt ℝ (CoordinateCurvature.coordDeriv k fun z => ξ z i) x :=
+    CoordinateCurvature.coordDeriv_differentiableAt k (hξ i)
+  have d_ik : DifferentiableAt ℝ (CoordinateCurvature.coordDeriv i fun z => ξ z k) x :=
+    CoordinateCurvature.coordDeriv_differentiableAt i (hξ k)
+  have d_kj : DifferentiableAt ℝ (CoordinateCurvature.coordDeriv k fun z => ξ z j) x :=
+    CoordinateCurvature.coordDeriv_differentiableAt k (hξ j)
+  have d_jk : DifferentiableAt ℝ (CoordinateCurvature.coordDeriv j fun z => ξ z k) x :=
+    CoordinateCurvature.coordDeriv_differentiableAt j (hξ k)
+  have d_ij : DifferentiableAt ℝ (CoordinateCurvature.coordDeriv i fun z => ξ z j) x :=
+    CoordinateCurvature.coordDeriv_differentiableAt i (hξ j)
+  have d_ji : DifferentiableAt ℝ (CoordinateCurvature.coordDeriv j fun z => ξ z i) x :=
+    CoordinateCurvature.coordDeriv_differentiableAt j (hξ i)
   simp only [linearizedChristoffel, pureGauge]
-  rw [coordDeriv_add j x (slice_differentiableAt j d_ki) (slice_differentiableAt j d_ik),
-    coordDeriv_add i x (slice_differentiableAt i d_kj) (slice_differentiableAt i d_jk),
-    coordDeriv_add k x (slice_differentiableAt k d_ij) (slice_differentiableAt k d_ji),
-    coordDeriv_comm k i (hξ j), coordDeriv_comm k j (hξ i), coordDeriv_comm i j (hξ k)]
+  rw [CoordinateCurvature.coordDeriv_add j x (slice_differentiableAt j d_ki)
+      (slice_differentiableAt j d_ik),
+    CoordinateCurvature.coordDeriv_add i x (slice_differentiableAt i d_kj) (slice_differentiableAt
+        i d_jk),
+    CoordinateCurvature.coordDeriv_add k x (slice_differentiableAt k d_ij) (slice_differentiableAt
+        k d_ji),
+    CoordinateCurvature.coordDeriv_comm k i (hξ j), CoordinateCurvature.coordDeriv_comm k j (hξ i),
+        CoordinateCurvature.coordDeriv_comm i j (hξ k)]
   ring
 
 /-- Vanishing of the linearized Riemann tensor on any `C³` pure-gauge perturbation
@@ -103,21 +109,29 @@ lemma linearizedRiemann_pureGauge (ξ : (Fin 4 → ℝ) → (Fin 4 → ℝ)) (x 
     exact ((hξ a).of_le (by norm_num)).eventually (by simp)
   have hcongr : ∀ a b,
       (fun y => linearizedChristoffel (pureGauge ξ) y r a b) =ᶠ[nhds x]
-        fun y => minkowskiMetric4 r r * coordDeriv b (coordDeriv a fun z => ξ z r) y := by
+        fun y => minkowskiMetric4 r r * CoordinateCurvature.coordDeriv b
+            (CoordinateCurvature.coordDeriv a fun z => ξ z r) y := by
     intro a b
     filter_upwards [nh] with y hy
     exact linearizedChristoffel_pureGauge ξ y hy r a b
-  rw [linearizedRiemann, coordDeriv_congr_nhds m x (hcongr n s),
-    coordDeriv_congr_nhds n x (hcongr m s), coordDeriv_const_mul, coordDeriv_const_mul]
-  have hcomm1 : (fun y => coordDeriv s (coordDeriv n fun z => ξ z r) y)
-      =ᶠ[nhds x] fun y => coordDeriv n (coordDeriv s fun z => ξ z r) y := by
-    filter_upwards [nh] with y hy; exact coordDeriv_comm s n (hy r)
-  have hcomm2 : (fun y => coordDeriv s (coordDeriv m fun z => ξ z r) y)
-      =ᶠ[nhds x] fun y => coordDeriv m (coordDeriv s fun z => ξ z r) y := by
-    filter_upwards [nh] with y hy; exact coordDeriv_comm s m (hy r)
-  rw [coordDeriv_congr_nhds m x hcomm1, coordDeriv_congr_nhds n x hcomm2]
-  have hpds : ContDiffAt ℝ 2 (coordDeriv s fun z => ξ z r) x := contDiffAt_coordDeriv s (hξ r)
-  rw [coordDeriv_comm m n hpds]
+  rw [linearizedRiemann, CoordinateCurvature.coordDeriv_congr_nhds m x (hcongr n s),
+    CoordinateCurvature.coordDeriv_congr_nhds n x (hcongr m s),
+        CoordinateCurvature.coordDeriv_const_mul, CoordinateCurvature.coordDeriv_const_mul]
+  have hcomm1 : (fun y => CoordinateCurvature.coordDeriv s (CoordinateCurvature.coordDeriv n fun z
+      => ξ z r) y)
+      =ᶠ[nhds x] fun y => CoordinateCurvature.coordDeriv n (CoordinateCurvature.coordDeriv s fun z
+          => ξ z r) y := by
+    filter_upwards [nh] with y hy; exact CoordinateCurvature.coordDeriv_comm s n (hy r)
+  have hcomm2 : (fun y => CoordinateCurvature.coordDeriv s (CoordinateCurvature.coordDeriv m fun z
+      => ξ z r) y)
+      =ᶠ[nhds x] fun y => CoordinateCurvature.coordDeriv m (CoordinateCurvature.coordDeriv s fun z
+          => ξ z r) y := by
+    filter_upwards [nh] with y hy; exact CoordinateCurvature.coordDeriv_comm s m (hy r)
+  rw [CoordinateCurvature.coordDeriv_congr_nhds m x hcomm1,
+      CoordinateCurvature.coordDeriv_congr_nhds n x hcomm2]
+  have hpds : ContDiffAt ℝ 2 (CoordinateCurvature.coordDeriv s fun z => ξ z r) x :=
+      CoordinateCurvature.contDiffAt_coordDeriv s (hξ r)
+  rw [CoordinateCurvature.coordDeriv_comm m n hpds]
   ring
 
 /-- Linearized Riemann curvature tensor is invariant under `C³` infinitesimal diffeomorphisms
@@ -127,7 +141,8 @@ lemma linearizedRiemann_gauge_invariant (P : MetricPerturbation)
     (hP : P.IsC2At x) (hξ : ∀ a, ContDiffAt ℝ 3 (fun z => ξ z a) x) (r s m n : Fin 4) :
     linearizedRiemann (gaugeTransform P ξ) x r s m n = linearizedRiemann P x r s m n := by
   have hpg : (pureGauge ξ).IsC2At x := fun a b =>
-    (contDiffAt_coordDeriv a (hξ b)).add (contDiffAt_coordDeriv b (hξ a))
+    (CoordinateCurvature.contDiffAt_coordDeriv a (hξ b)).add
+        (CoordinateCurvature.contDiffAt_coordDeriv b (hξ a))
   rw [gaugeTransform, linearizedRiemann_add P (pureGauge ξ) x hP hpg r s m n,
     linearizedRiemann_pureGauge ξ x hξ r s m n, add_zero]
 
@@ -147,6 +162,4 @@ lemma linearizedEinstein_gauge_invariant (P : MetricPerturbation)
   simp only [linearizedEinstein, linearizedRicciScalar,
     linearizedRicci_gauge_invariant P ξ x hP hξ]
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

@@ -54,11 +54,9 @@ evaluation, and the cubic dRGT potential `DRGTTheory.potential T K = e₂(K) + T
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
-
-namespace MassiveGravity
+namespace GeneralRelativity.Modified.MassiveGravity
 
 /-!
 
@@ -124,8 +122,4 @@ lemma DRGTTheory.potential_vacuum_zero (T : DRGTTheory) :
     T.potential 0 = 0 := by
   simp [potential, elemSymm2, elemSymm3, traceK, traceKSq, traceKCube]
 
-end MassiveGravity
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.MassiveGravity

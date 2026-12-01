@@ -42,7 +42,9 @@ translates Physlib's `Electromagnetism.ElectromagneticPotential.toFieldStrength`
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Tensors.Maxwell
 
 /-!
 
@@ -69,4 +71,4 @@ lemma emFieldStrengthComponents_antisymm (A : Electromagnetism.ElectromagneticPo
     emFieldStrengthComponents A x i j = -emFieldStrengthComponents A x j i :=
   Electromagnetism.ElectromagneticPotential.toFieldStrength_eval_antisymm A x _ _
 
-end GeneralRelativity
+end GeneralRelativity.Tensors.Maxwell

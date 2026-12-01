@@ -44,7 +44,7 @@ Mathlib's `Matrix.IsSymm` for use across `PhyslibAlpha.Relativity.Metrics` and
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Tensors
 
 /-!
 
@@ -62,4 +62,4 @@ abbrev Tensor2 (n : ℕ) : Type := Matrix (Fin n) (Fin n) ℝ
 and `j`). -/
 abbrev IsSymm {n : ℕ} (T : Tensor2 n) : Prop := Matrix.IsSymm T
 
-end GeneralRelativity
+end GeneralRelativity.Tensors

@@ -5,9 +5,9 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.FrameSumOfSquares
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannTensor
 public import PhyslibAlpha.Relativity.General.SchwarzschildDeSitter.Basic
-public import PhyslibAlpha.Relativity.Metrics.CurvatureDerivatives
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinTensorConservation
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -69,10 +69,11 @@ contracted Bianchi identity holds without being assumed (`frame_einstein_conserv
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Einstein GeneralRelativity.Metrics
 
-namespace SchwarzschildDeSitter
+open GeneralRelativity
 
+namespace GeneralRelativity.SchwarzschildDeSitter
 /-!
 
 ## A. The de Sitter trace part and its symmetries
@@ -376,6 +377,4 @@ lemma frame_einstein_conserved (b : Fin 4) :
 
 end SchwarzschildDeSitterSpacetime
 
-end SchwarzschildDeSitter
-
-end GeneralRelativity
+end GeneralRelativity.SchwarzschildDeSitter

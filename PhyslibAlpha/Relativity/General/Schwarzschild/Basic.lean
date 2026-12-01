@@ -71,10 +71,14 @@ The coordinate Riemann, Ricci, scalar, and Einstein tensors are proved in
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+    GeneralRelativity.Metrics.StaticSphericalMetric
 
-namespace Schwarzschild
+open GeneralRelativity
 
+open GeneralRelativity.Schwarzschild
+
+namespace GeneralRelativity.Schwarzschild
 /-!
 
 ## A. Metric function and radial Christoffel symbols
@@ -303,6 +307,4 @@ lemma metric_rr_ofIncompressibleSphere (I : IncompressibleSphere) (x : Fin 4 →
 
 end SchwarzschildSpacetime
 
-end Schwarzschild
-
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

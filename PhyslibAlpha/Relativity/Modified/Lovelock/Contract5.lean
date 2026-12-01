@@ -44,11 +44,9 @@ contraction `L^i_j`. The contraction vanishes whenever `n < 5`, so `H^i_j = 0` i
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
-
-namespace Lovelock
+namespace GeneralRelativity.Modified.Lovelock
 
 open Equiv GeneralizedKronecker
 
@@ -478,9 +476,4 @@ lemma bach_lanczos_four (C : AlgebraicCurvature 4) (i j : Fin 4) :
     C.lanczosTensor i j = 0 :=
   bach_lanczos_lt_five (by decide) C i j
 
-
-end Lovelock
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.Lovelock

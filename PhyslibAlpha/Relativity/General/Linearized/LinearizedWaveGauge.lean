@@ -57,9 +57,9 @@ it is not a manifold-level derivation of the linearized equations.
 
 open scoped Topology
 
-namespace GeneralRelativity
+open GeneralRelativity.InitialData
 
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 /-! ## A. Wave-gauge perturbations -/
 

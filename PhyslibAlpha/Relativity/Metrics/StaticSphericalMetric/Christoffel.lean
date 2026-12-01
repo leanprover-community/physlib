@@ -7,6 +7,13 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import PhyslibAlpha.Relativity.Metrics.StaticSphericalMetric.Basic
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciMetric
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannCurvature
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannMetric
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciMetric
+public import PhyslibAlpha.Relativity.Tensors.Ricci.RicciScalar
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannMetric
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -63,13 +70,14 @@ coordinate Christoffel symbols with the closed-form table `S.christoffel` and id
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann
+    GeneralRelativity.Tensors.Ricci GeneralRelativity.CoordinateCurvature
+
+namespace GeneralRelativity.Metrics.StaticSphericalMetric
 
 namespace StaticSpherical
 
 namespace StaticSphericalMetric
-
-open GeneralRelativity.CoordinateCurvature
 
 /-!
 
@@ -110,16 +118,16 @@ noncomputable def christoffel (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
 
 @[simp]
 private lemma metricDeriv_t_eq_zero (S : StaticSphericalMetric) (x : Fin 4 → ℝ) (a b : Fin 4) :
-    coordDeriv 0 (fun y => S.metric y a b) x = 0 :=
-  coordDeriv_const_slice 0 (S.metric x a b) fun _ => by simp [metric]
+    CoordinateCurvature.coordDeriv 0 (fun y => S.metric y a b) x = 0 :=
+  CoordinateCurvature.coordDeriv_const_slice 0 (S.metric x a b) fun _ => by simp [metric]
 
 @[simp]
 private lemma metricDeriv_phi_eq_zero (S : StaticSphericalMetric) (x : Fin 4 → ℝ) (a b : Fin 4) :
-    coordDeriv 3 (fun y => S.metric y a b) x = 0 :=
-  coordDeriv_const_slice 3 (S.metric x a b) fun _ => by simp [metric]
+    CoordinateCurvature.coordDeriv 3 (fun y => S.metric y a b) x = 0 :=
+  CoordinateCurvature.coordDeriv_const_slice 3 (S.metric x a b) fun _ => by simp [metric]
 
 private lemma metricDeriv_theta_33 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
-    coordDeriv 2 (fun y => S.metric y 3 3) x
+    CoordinateCurvature.coordDeriv 2 (fun y => S.metric y 3 3) x
       = 2 * (x 1) ^ 2 * Real.sin (x 2) * Real.cos (x 2) := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 2 s) 3 3)
       = fun s : ℝ => (x 1) ^ 2 * Real.sin s ^ 2 := by
@@ -129,31 +137,31 @@ private lemma metricDeriv_theta_33 (S : StaticSphericalMetric) (x : Fin 4 → �
       (2 * Real.sin (x 2) * Real.cos (x 2)) (x 2) :=
     ((hasDerivAt_pow 2 (Real.sin (x 2))).comp (x 2)
       (Real.hasDerivAt_sin (x 2))).congr_deriv (by ring)
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (hsinSq.const_mul ((x 1) ^ 2)))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (hsinSq.const_mul ((x 1) ^ 2)))]
   ring
 
 private lemma metricDeriv_theta (S : StaticSphericalMetric) (x : Fin 4 → ℝ) (a b : Fin 4) :
-    coordDeriv 2 (fun y => S.metric y a b) x
+    CoordinateCurvature.coordDeriv 2 (fun y => S.metric y a b) x
       = if a = 3 ∧ b = 3 then 2 * (x 1) ^ 2 * Real.sin (x 2) * Real.cos (x 2) else 0 := by
   fin_cases a <;> fin_cases b <;>
     first
     | exact metricDeriv_theta_33 S x
-    | simp [coordDeriv_eq_deriv_update, metric]
+    | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, metric]
 
 private lemma metricDeriv_r_00 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf_diff : DifferentiableAt ℝ S.metricFn (x 1)) :
-    coordDeriv 1 (fun y => S.metric y 0 0) x = -(deriv S.metricFn (x 1)) := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y 0 0) x = -(deriv S.metricFn (x 1)) := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 1 s) 0 0)
       = fun s : ℝ => -S.metricFn s := by
     funext s
     simp [metric]
   have hd : HasDerivAt (fun s : ℝ => -S.metricFn s) (-deriv S.metricFn (x 1)) (x 1) :=
     hf_diff.hasDerivAt.neg
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
 
 private lemma metricDeriv_r_11 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf_diff : DifferentiableAt ℝ S.metricFn (x 1)) (hf : S.metricFn (x 1) ≠ 0) :
-    coordDeriv 1 (fun y => S.metric y 1 1) x
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y 1 1) x
       = -(deriv S.metricFn (x 1)) / (S.metricFn (x 1)) ^ 2 := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 1 s) 1 1)
       = fun s : ℝ => (S.metricFn s)⁻¹ := by
@@ -162,19 +170,20 @@ private lemma metricDeriv_r_11 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
   have hd : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-deriv S.metricFn (x 1) / (S.metricFn (x 1)) ^ 2) (x 1) := by
     convert hf_diff.hasDerivAt.inv hf using 1
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
 
 private lemma metricDeriv_r_22 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => S.metric y 2 2) x = 2 * (x 1) := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y 2 2) x = 2 * (x 1) := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 1 s) 2 2)
       = fun s : ℝ => s ^ 2 := by
     funext s
     simp [metric]
-  rw [coordDeriv_eq_deriv_update, hfun]
+  rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun]
   simp
 
 private lemma metricDeriv_r_33 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
-    coordDeriv 1 (fun y => S.metric y 3 3) x = 2 * (x 1) * Real.sin (x 2) ^ 2 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y 3 3) x =
+      2 * (x 1) * Real.sin (x 2) ^ 2 := by
   have hfun : (fun s : ℝ => S.metric (Function.update x 1 s) 3 3)
       = fun s : ℝ => s ^ 2 * Real.sin (x 2) ^ 2 := by
     funext s
@@ -183,12 +192,12 @@ private lemma metricDeriv_r_33 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
       (2 * (x 1) * Real.sin (x 2) ^ 2) (x 1) := by
     convert (hasDerivAt_pow 2 (x 1)).mul_const (Real.sin (x 2) ^ 2) using 1
     ring
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
 
 private lemma metricDeriv_r (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf_diff : DifferentiableAt ℝ S.metricFn (x 1)) (hf : S.metricFn (x 1) ≠ 0)
     (a b : Fin 4) :
-    coordDeriv 1 (fun y => S.metric y a b) x
+    CoordinateCurvature.coordDeriv 1 (fun y => S.metric y a b) x
       = if a = 0 ∧ b = 0 then -(deriv S.metricFn (x 1))
         else if a = 1 ∧ b = 1 then -(deriv S.metricFn (x 1)) / (S.metricFn (x 1)) ^ 2
         else if a = 2 ∧ b = 2 then 2 * (x 1)
@@ -200,7 +209,7 @@ private lemma metricDeriv_r (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     | exact metricDeriv_r_11 S x hf_diff hf
     | exact metricDeriv_r_22 S x
     | exact metricDeriv_r_33 S x
-    | simp [coordDeriv_eq_deriv_update, metric]
+    | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, metric]
 
 /-- All 64 coordinate Christoffel symbols agree with the closed-form connection table at every
 regular point where the radial metric function is differentiable. -/
@@ -245,9 +254,10 @@ closed-form static spherical Christoffel table along every coordinate axis. -/
 lemma pd_christoffel_eq (S : StaticSphericalMetric) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (hf_diff : ∀ᶠ s in nhds (x 1), DifferentiableAt ℝ S.metricFn s) (μ a b c : Fin 4) :
-    coordDeriv μ (fun y => S.toCoordinateMetric.christoffel y a b c) x
-      = coordDeriv μ (fun y => S.christoffel y a b c) x :=
-  coordDeriv_congr_nhds μ x (S.eventually_christoffel_eq x hr hf hsin hf_diff a b c)
+    CoordinateCurvature.coordDeriv μ (fun y => S.toCoordinateMetric.christoffel y a b c) x
+      = CoordinateCurvature.coordDeriv μ (fun y => S.christoffel y a b c) x :=
+  CoordinateCurvature.coordDeriv_congr_nhds μ x (S.eventually_christoffel_eq x hr hf hsin hf_diff a
+      b c)
 
 /-!
 
@@ -292,7 +302,8 @@ noncomputable def christoffelDeriv (S : StaticSphericalMetric) (μ : Fin 4) (x :
 private lemma christoffelDeriv_r_001 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf : S.metricFn (x 1) ≠ 0) (hf1 : DifferentiableAt ℝ S.metricFn (x 1))
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) :
-    coordDeriv 1 (fun y => S.christoffel y 0 0 1) x = S.christoffelDeriv 1 x 0 0 1 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 0 0 1) x = S.christoffelDeriv 1 x 0
+        0 1 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 0 0 1)
       = fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s) := by
     funext s
@@ -303,14 +314,15 @@ private lemma christoffelDeriv_r_001 (S : StaticSphericalMetric) (x : Fin 4 → 
         - deriv S.metricFn (x 1) * (2 * deriv S.metricFn (x 1))) /
         (2 * S.metricFn (x 1)) ^ 2) (x 1) := by
     convert hf2.hasDerivAt.div (hf1.hasDerivAt.const_mul 2) h2f using 1
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
   field_simp [hf]
 
 private lemma christoffelDeriv_r_100 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf1 : DifferentiableAt ℝ S.metricFn (x 1))
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) :
-    coordDeriv 1 (fun y => S.christoffel y 1 0 0) x = S.christoffelDeriv 1 x 1 0 0 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 1 0 0) x = S.christoffelDeriv 1 x 1
+        0 0 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 1 0 0)
       = fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2 := by
     funext s
@@ -319,14 +331,15 @@ private lemma christoffelDeriv_r_100 (S : StaticSphericalMetric) (x : Fin 4 → 
       ((deriv S.metricFn (x 1) * deriv S.metricFn (x 1)
         + S.metricFn (x 1) * deriv (deriv S.metricFn) (x 1)) / 2) (x 1) := by
     convert (hf1.hasDerivAt.mul hf2.hasDerivAt).div_const 2 using 1
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
   ring
 
 private lemma christoffelDeriv_r_111 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf : S.metricFn (x 1) ≠ 0) (hf1 : DifferentiableAt ℝ S.metricFn (x 1))
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) :
-    coordDeriv 1 (fun y => S.christoffel y 1 1 1) x = S.christoffelDeriv 1 x 1 1 1 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 1 1 1) x = S.christoffelDeriv 1 x 1
+        1 1 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 1 1 1)
       = fun s : ℝ => -(deriv S.metricFn s / (2 * S.metricFn s)) := by
     funext s
@@ -337,13 +350,14 @@ private lemma christoffelDeriv_r_111 (S : StaticSphericalMetric) (x : Fin 4 → 
         - deriv S.metricFn (x 1) * (2 * deriv S.metricFn (x 1))) /
         (2 * S.metricFn (x 1)) ^ 2)) (x 1) := by
     convert (hf2.hasDerivAt.div (hf1.hasDerivAt.const_mul 2) h2f).neg using 1
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
   field_simp [hf]
 
 private lemma christoffelDeriv_r_122 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf1 : DifferentiableAt ℝ S.metricFn (x 1)) :
-    coordDeriv 1 (fun y => S.christoffel y 1 2 2) x = S.christoffelDeriv 1 x 1 2 2 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 1 2 2) x = S.christoffelDeriv 1 x 1
+        2 2 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 1 2 2)
       = fun s : ℝ => -(s * S.metricFn s) := by
     funext s
@@ -351,13 +365,14 @@ private lemma christoffelDeriv_r_122 (S : StaticSphericalMetric) (x : Fin 4 → 
   have hd : HasDerivAt (fun s : ℝ => -(s * S.metricFn s))
       (-(1 * S.metricFn (x 1) + x 1 * deriv S.metricFn (x 1))) (x 1) := by
     convert ((hasDerivAt_id (x 1)).mul hf1.hasDerivAt).neg using 2 <;> simp
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
   ring
 
 private lemma christoffelDeriv_r_133 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hf1 : DifferentiableAt ℝ S.metricFn (x 1)) :
-    coordDeriv 1 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 1 x 1 3 3 := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 1 x 1
+        3 3 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 1 3 3)
       = fun s : ℝ => -(s * (Real.sin (x 2) ^ 2 * S.metricFn s)) := by
     funext s
@@ -368,7 +383,7 @@ private lemma christoffelDeriv_r_133 (S : StaticSphericalMetric) (x : Fin 4 → 
         + x 1 * (Real.sin (x 2) ^ 2 * deriv S.metricFn (x 1)))) (x 1) := by
     convert ((hasDerivAt_id (x 1)).mul (hf1.hasDerivAt.const_mul (Real.sin (x 2) ^ 2))).neg
       using 2 <;> simp
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
   ring
 
@@ -376,7 +391,8 @@ private lemma christoffelDeriv_r_inv (S : StaticSphericalMetric) (x : Fin 4 → 
     (k i j : Fin 4)
     (hmatch : (k = 2 ∧ ((i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1)))
       ∨ (k = 3 ∧ ((i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1)))) :
-    coordDeriv 1 (fun y => S.christoffel y k i j) x = S.christoffelDeriv 1 x k i j := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y k i j) x = S.christoffelDeriv 1 x k
+        i j := by
   have hderiv : deriv (fun s : ℝ => 1 / s) (x 1) = -1 / (x 1) ^ 2 := by
     have hfun : (fun s : ℝ => 1 / s) = fun s : ℝ => s⁻¹ := by funext s; simp [one_div]
     rw [hfun, (hasDerivAt_inv hr).deriv]
@@ -384,19 +400,20 @@ private lemma christoffelDeriv_r_inv (S : StaticSphericalMetric) (x : Fin 4 → 
   rcases hmatch with ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
   · have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 2 1 2)
         = fun s : ℝ => 1 / s := by funext s; simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
   · have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 2 2 1)
         = fun s : ℝ => 1 / s := by funext s; simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
   · have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 3 1 3)
         = fun s : ℝ => 1 / s := by funext s; simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
   · have hfun : (fun s : ℝ => S.christoffel (Function.update x 1 s) 3 3 1)
         = fun s : ℝ => 1 / s := by funext s; simp [christoffel]
-    rw [coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
+    rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hderiv]; simp [christoffelDeriv]
 
 private lemma christoffelDeriv_theta_133 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
-    coordDeriv 2 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 2 x 1 3 3 := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y 1 3 3) x = S.christoffelDeriv 2 x 1
+        3 3 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 2 s) 1 3 3)
       = fun s : ℝ => -(x 1 * Real.sin s ^ 2 * S.metricFn (x 1)) := by
     funext s
@@ -408,11 +425,12 @@ private lemma christoffelDeriv_theta_133 (S : StaticSphericalMetric) (x : Fin 4 
   have hd := ((hsinSq.const_mul (x 1)).mul_const (S.metricFn (x 1))).neg
   have hderiv : deriv (fun s : ℝ => -(x 1 * Real.sin s ^ 2 * S.metricFn (x 1))) (x 2)
       = -(x 1 * (2 * Real.sin (x 2) * Real.cos (x 2)) * S.metricFn (x 1)) := hd.deriv
-  rw [coordDeriv_eq_deriv_update, hfun, hderiv]
+  rw [CoordinateCurvature.coordDeriv_eq_deriv_update, hfun, hderiv]
   simp [christoffelDeriv]
 
 private lemma christoffelDeriv_theta_233 (S : StaticSphericalMetric) (x : Fin 4 → ℝ) :
-    coordDeriv 2 (fun y => S.christoffel y 2 3 3) x = S.christoffelDeriv 2 x 2 3 3 := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y 2 3 3) x = S.christoffelDeriv 2 x 2
+        3 3 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 2 s) 2 3 3)
       = fun s : ℝ => -(Real.sin s * Real.cos s) := by
     funext s
@@ -421,12 +439,13 @@ private lemma christoffelDeriv_theta_233 (S : StaticSphericalMetric) (x : Fin 4 
       (Real.sin (x 2) ^ 2 - Real.cos (x 2) ^ 2) (x 2) := by
     convert ((Real.hasDerivAt_sin (x 2)).mul (Real.hasDerivAt_cos (x 2))).neg using 1
     ring
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
 
 private lemma christoffelDeriv_theta_323 (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hsin : Real.sin (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => S.christoffel y 3 2 3) x = S.christoffelDeriv 2 x 3 2 3 := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y 3 2 3) x = S.christoffelDeriv 2 x 3
+        2 3 := by
   have hfun : (fun s : ℝ => S.christoffel (Function.update x 2 s) 3 2 3)
       = fun s : ℝ => Real.cos s / Real.sin s := by
     funext s
@@ -439,35 +458,40 @@ private lemma christoffelDeriv_theta_323 (S : StaticSphericalMetric) (x : Fin 4 
       linear_combination -hsc
     convert h using 1
     rw [h1]
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   simp [christoffelDeriv]
 
 private lemma christoffelDeriv_t_phi_eq (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (μ k i j : Fin 4) (hμ : μ = 0 ∨ μ = 3) :
-    coordDeriv μ (fun y => S.christoffel y k i j) x = S.christoffelDeriv μ x k i j := by
+    CoordinateCurvature.coordDeriv μ (fun y => S.christoffel y k i j) x = S.christoffelDeriv μ x k
+        i j := by
   rcases hμ with rfl | rfl
-  · have hc : coordDeriv 0 (fun y => S.christoffel y k i j) x = 0 :=
-      coordDeriv_const_slice 0 (S.christoffel x k i j) fun _ => by simp [christoffel]
+  · have hc : CoordinateCurvature.coordDeriv 0 (fun y => S.christoffel y k i j) x = 0 :=
+      CoordinateCurvature.coordDeriv_const_slice 0 (S.christoffel x k i j) fun _ => by simp
+          [christoffel]
     simp [hc, christoffelDeriv]
-  · have hc : coordDeriv 3 (fun y => S.christoffel y k i j) x = 0 :=
-      coordDeriv_const_slice 3 (S.christoffel x k i j) fun _ => by simp [christoffel]
+  · have hc : CoordinateCurvature.coordDeriv 3 (fun y => S.christoffel y k i j) x = 0 :=
+      CoordinateCurvature.coordDeriv_const_slice 3 (S.christoffel x k i j) fun _ => by simp
+          [christoffel]
     simp [hc, christoffelDeriv]
 
 private lemma christoffelDeriv_theta_eq (S : StaticSphericalMetric) (x : Fin 4 → ℝ)
     (hsin : Real.sin (x 2) ≠ 0) (k i j : Fin 4) :
-    coordDeriv 2 (fun y => S.christoffel y k i j) x = S.christoffelDeriv 2 x k i j := by
+    CoordinateCurvature.coordDeriv 2 (fun y => S.christoffel y k i j) x = S.christoffelDeriv 2 x k
+        i j := by
   fin_cases k <;>
     (fin_cases i <;> fin_cases j <;>
       first
       | exact christoffelDeriv_theta_133 S x
       | exact christoffelDeriv_theta_233 S x
       | exact christoffelDeriv_theta_323 S x hsin
-      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
+      | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 private lemma christoffelDeriv_r_eq (S : StaticSphericalMetric) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hf : S.metricFn (x 1) ≠ 0) (hf1 : DifferentiableAt ℝ S.metricFn (x 1))
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) (k i j : Fin 4) :
-    coordDeriv 1 (fun y => S.christoffel y k i j) x = S.christoffelDeriv 1 x k i j := by
+    CoordinateCurvature.coordDeriv 1 (fun y => S.christoffel y k i j) x = S.christoffelDeriv 1 x k
+        i j := by
   fin_cases k <;>
     (fin_cases i <;> fin_cases j <;>
       first
@@ -477,7 +501,7 @@ private lemma christoffelDeriv_r_eq (S : StaticSphericalMetric) (x : Fin 4 → �
       | exact christoffelDeriv_r_122 S x hf1
       | exact christoffelDeriv_r_133 S x hf1
       | exact christoffelDeriv_r_inv S x hr _ _ _ (by decide)
-      | simp [coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
+      | simp [CoordinateCurvature.coordDeriv_eq_deriv_update, christoffel, christoffelDeriv])
 
 /-- Complete identification of all 256 partial derivatives of the static spherical Christoffel
 symbols with `StaticSphericalMetric.christoffelDeriv`. -/
@@ -485,7 +509,8 @@ lemma pd_christoffel_eq_deriv (S : StaticSphericalMetric) (x : Fin 4 → ℝ) (h
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (hf1 : DifferentiableAt ℝ S.metricFn (x 1))
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) (μ k i j : Fin 4) :
-    coordDeriv μ (fun y => S.christoffel y k i j) x = S.christoffelDeriv μ x k i j := by
+    CoordinateCurvature.coordDeriv μ (fun y => S.christoffel y k i j) x = S.christoffelDeriv μ x k
+        i j := by
   fin_cases μ
   · exact christoffelDeriv_t_phi_eq S x 0 k i j (Or.inl rfl)
   · exact christoffelDeriv_r_eq S x hr hf hf1 hf2 k i j
@@ -507,25 +532,25 @@ spherically symmetric spacetimes such as Schwarzschild, Kottler, and Reissner–
 lemma riemann_eq_data (S : StaticSphericalMetric) (p : S.RegularPoint)
     (hf_diff : ∀ᶠ s in nhds (p.x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (p.x 1)) (ρ σ μ ν : Fin 4) :
-    CoordinateCurvature.riemann S.metric S.metricInv p.x ρ σ μ ν
+    riemann S.metric S.metricInv p.x ρ σ μ ν
       = riemannFromData S.christoffel S.christoffelDeriv p.x ρ σ μ ν := by
   rw [riemann_eq_riemannFromData]
   have hf1 : DifferentiableAt ℝ S.metricFn (p.x 1) := hf_diff.self_of_nhds
-  have hconv : ∀ y k i j, CoordinateCurvature.christoffel S.metric S.metricInv y k i j
+  have hconv : ∀ y k i j, GeneralRelativity.Metrics.christoffel S.metric S.metricInv y k i j
       = S.toCoordinateMetric.christoffel y k i j := fun _ _ _ _ => rfl
-  have h1 : coordDeriv μ (fun y =>
-      CoordinateCurvature.christoffel S.metric S.metricInv y ρ ν σ) p.x
+  have h1 : CoordinateCurvature.coordDeriv μ (fun y =>
+      GeneralRelativity.Metrics.christoffel S.metric S.metricInv y ρ ν σ) p.x
       = S.christoffelDeriv μ p.x ρ ν σ := by
     simp only [hconv]
     exact (S.pd_christoffel_eq p.x p.hr p.hf p.hsin hf_diff μ ρ ν σ).trans
       (S.pd_christoffel_eq_deriv p.x p.hr p.hf p.hsin hf1 hf2 μ ρ ν σ)
-  have h2 : coordDeriv ν (fun y =>
-      CoordinateCurvature.christoffel S.metric S.metricInv y ρ μ σ) p.x
+  have h2 : CoordinateCurvature.coordDeriv ν (fun y =>
+      GeneralRelativity.Metrics.christoffel S.metric S.metricInv y ρ μ σ) p.x
       = S.christoffelDeriv ν p.x ρ μ σ := by
     simp only [hconv]
     exact (S.pd_christoffel_eq p.x p.hr p.hf p.hsin hf_diff ν ρ μ σ).trans
       (S.pd_christoffel_eq_deriv p.x p.hr p.hf p.hsin hf1 hf2 ν ρ μ σ)
-  have hquad : ∀ k i j, CoordinateCurvature.christoffel S.metric S.metricInv p.x k i j
+  have hquad : ∀ k i j, GeneralRelativity.Metrics.christoffel S.metric S.metricInv p.x k i j
       = S.christoffel p.x k i j :=
     fun k i j => (hconv p.x k i j).trans (S.christoffel_eq p.x p.hr p.hf p.hsin hf1 k i j)
   simp only [riemannFromData, h1, h2, hquad]
@@ -534,10 +559,10 @@ private lemma ricciComponent_tt (S : StaticSphericalMetric) (x : Fin 4 → ℝ) 
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (hf_diff : ∀ᶠ s in nhds (x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x 0 0
+    ricciTensor S.metric S.metricInv x 0 0
       = S.metricFn (x 1) * (deriv (deriv S.metricFn) (x 1) / 2
           + deriv S.metricFn (x 1) / x 1) := by
-  simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+  simp [ricciTensor, Fin.sum_univ_four,
     S.riemann_eq_data ⟨x, hr, hf, hsin⟩ hf_diff hf2,
     riemannFromData, christoffel, christoffelDeriv]
   field_simp [hr, hf]
@@ -547,10 +572,10 @@ private lemma ricciComponent_rr (S : StaticSphericalMetric) (x : Fin 4 → ℝ) 
     (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (hf_diff : ∀ᶠ s in nhds (x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x 1 1
+    ricciTensor S.metric S.metricInv x 1 1
       = -(deriv (deriv S.metricFn) (x 1) / 2
           + deriv S.metricFn (x 1) / x 1) / S.metricFn (x 1) := by
-  simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+  simp [ricciTensor, Fin.sum_univ_four,
     S.riemann_eq_data ⟨x, hr, hf, hsin⟩ hf_diff hf2,
     riemannFromData, christoffel, christoffelDeriv]
   field_simp [hr, hf]
@@ -560,9 +585,9 @@ private lemma ricciComponent_thetatheta (S : StaticSphericalMetric) (x : Fin 4 �
     (hr : x 1 ≠ 0) (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (hf_diff : ∀ᶠ s in nhds (x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x 2 2
+    ricciTensor S.metric S.metricInv x 2 2
       = 1 - S.metricFn (x 1) - x 1 * deriv S.metricFn (x 1) := by
-  simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+  simp [ricciTensor, Fin.sum_univ_four,
     S.riemann_eq_data ⟨x, hr, hf, hsin⟩ hf_diff hf2,
     riemannFromData, christoffel, christoffelDeriv]
   field_simp [hr, hf, hsin]
@@ -573,9 +598,9 @@ private lemma ricciComponent_phiphi (S : StaticSphericalMetric) (x : Fin 4 → �
     (hr : x 1 ≠ 0) (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (hf_diff : ∀ᶠ s in nhds (x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x 3 3
+    ricciTensor S.metric S.metricInv x 3 3
       = (1 - S.metricFn (x 1) - x 1 * deriv S.metricFn (x 1)) * Real.sin (x 2) ^ 2 := by
-  simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+  simp [ricciTensor, Fin.sum_univ_four,
     S.riemann_eq_data ⟨x, hr, hf, hsin⟩ hf_diff hf2,
     riemannFromData, christoffel, christoffelDeriv]
   field_simp [hr, hf, hsin]
@@ -585,10 +610,10 @@ private lemma ricciComponent_offdiag (S : StaticSphericalMetric) (x : Fin 4 → 
     (hr : x 1 ≠ 0) (hf : S.metricFn (x 1) ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
     (hf_diff : ∀ᶠ s in nhds (x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (x 1)) {σ ν : Fin 4} (h : σ ≠ ν) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv x σ ν = 0 := by
+    ricciTensor S.metric S.metricInv x σ ν = 0 := by
   fin_cases σ <;> fin_cases ν <;> try exact absurd rfl h
   all_goals
-    simp [CoordinateCurvature.ricciTensor, Fin.sum_univ_four,
+    simp [ricciTensor, Fin.sum_univ_four,
       S.riemann_eq_data ⟨x, hr, hf, hsin⟩ hf_diff hf2,
       riemannFromData, christoffel, christoffelDeriv]
   ring
@@ -598,7 +623,7 @@ private lemma ricciComponent_offdiag (S : StaticSphericalMetric) (x : Fin 4 → 
 lemma ricciTensor (S : StaticSphericalMetric) (p : S.RegularPoint)
     (hf_diff : ∀ᶠ s in nhds (p.x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (p.x 1)) (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor S.metric S.metricInv p.x σ ν
+    ricciTensor S.metric S.metricInv p.x σ ν
       = if σ = ν then
           if σ = 0 then S.metricFn (p.x 1) * (deriv (deriv S.metricFn) (p.x 1) / 2
             + deriv S.metricFn (p.x 1) / p.x 1)
@@ -621,10 +646,10 @@ lemma ricciTensor (S : StaticSphericalMetric) (p : S.RegularPoint)
 lemma ricciScalar (S : StaticSphericalMetric) (p : S.RegularPoint)
     (hf_diff : ∀ᶠ s in nhds (p.x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (p.x 1)) :
-    CoordinateCurvature.ricciScalar S.metric S.metricInv p.x
+    ricciScalar S.metric S.metricInv p.x
       = -deriv (deriv S.metricFn) (p.x 1) - 4 * deriv S.metricFn (p.x 1) / p.x 1
           + 2 * (1 - S.metricFn (p.x 1)) / (p.x 1) ^ 2 := by
-  simp only [CoordinateCurvature.ricciScalar,
+  simp only [GeneralRelativity.Tensors.Ricci.ricciScalar,
     S.ricciTensor ⟨p.x, p.hr, p.hf, p.hsin⟩ hf_diff hf2]
   simp only [Fin.sum_univ_four, metricInv, Fin.reduceEq, ↓reduceIte,
     Fin.isValue, mul_zero, add_zero, zero_add, Matrix.of_apply]
@@ -635,7 +660,7 @@ lemma ricciScalar (S : StaticSphericalMetric) (p : S.RegularPoint)
 lemma einsteinTensor (S : StaticSphericalMetric) (p : S.RegularPoint)
     (hf_diff : ∀ᶠ s in nhds (p.x 1), DifferentiableAt ℝ S.metricFn s)
     (hf2 : DifferentiableAt ℝ (deriv S.metricFn) (p.x 1)) (i j : Fin 4) :
-    CoordinateCurvature.einsteinTensor S.metric S.metricInv p.x i j
+    einsteinTensor S.metric S.metricInv p.x i j
       = if i = j then
           if i = 0 then
             S.metricFn (p.x 1) * (1 - S.metricFn (p.x 1) - p.x 1 * deriv S.metricFn (p.x 1))
@@ -648,7 +673,7 @@ lemma einsteinTensor (S : StaticSphericalMetric) (p : S.RegularPoint)
           else (p.x 1) ^ 2 * Real.sin (p.x 2) ^ 2
             * (deriv (deriv S.metricFn) (p.x 1) / 2 + deriv S.metricFn (p.x 1) / p.x 1)
         else 0 := by
-  simp only [CoordinateCurvature.einsteinTensor,
+  simp only [GeneralRelativity.Tensors.Einstein.einsteinTensor,
     S.ricciTensor ⟨p.x, p.hr, p.hf, p.hsin⟩ hf_diff hf2,
     S.ricciScalar ⟨p.x, p.hr, p.hf, p.hsin⟩ hf_diff hf2, metric]
   fin_cases i <;> fin_cases j <;> simp
@@ -661,4 +686,4 @@ end StaticSphericalMetric
 
 end StaticSpherical
 
-end GeneralRelativity
+end GeneralRelativity.Metrics.StaticSphericalMetric

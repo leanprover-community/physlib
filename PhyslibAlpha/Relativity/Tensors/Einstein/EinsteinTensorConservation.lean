@@ -5,9 +5,9 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.Metrics.SpaceTimeDerivBridge
+public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import PhyslibAlpha.Relativity.Metrics.Minkowski
-public import PhyslibAlpha.Relativity.Tensors.EinsteinTensor
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinTensor
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -35,7 +35,8 @@ hypothesis in locally inertial (Riemann normal) coordinates at a point (`g = gin
 - `CurvatureDerivatives` : the pointwise partial derivatives of `Ric` and `R` in locally inertial
   coordinates.
 - `CurvatureDerivatives.einsteinDeriv` : pointwise derivative of the Einstein tensor.
-- `CurvatureDerivatives.ofCoordinate` : curvature derivatives read from `coordDeriv`.
+- `CurvatureDerivatives.ofCoordinate` : curvature derivatives read from
+    `CoordinateCurvature.coordDeriv`.
 - `inertialDivergence` : divergence `∇^a T_ab = ∑ a, η^{aa} ∂_a T_ab` in locally inertial
   coordinates.
 - `inertialDivergence_combination` : divergence of `α Ric + β R g`.
@@ -59,7 +60,9 @@ hypothesis in locally inertial (Riemann normal) coordinates at a point (`g = gin
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+namespace GeneralRelativity.Tensors.Einstein
 
 /-!
 
@@ -67,7 +70,7 @@ namespace GeneralRelativity
 
 At any point in locally inertial (Riemann normal) coordinates, `g_{ab} = η_{ab}` and
 `∂_e g_{ab} = 0`, so covariant derivatives of `Ric`, `R`, and `G` reduce to the partial derivatives
-stored in `CurvatureDerivatives`, separately from `coordDeriv`.
+stored in `CurvatureDerivatives`, separately from `CoordinateCurvature.coordDeriv`.
 
 -/
 
@@ -81,7 +84,8 @@ structure CurvatureDerivatives where
   dS : Fin 4 → ℝ
 
 /-- Curvature derivatives of a Ricci tensor field `Ric` and scalar curvature field `R`, read from
-their coordinate partial derivatives via `coordDeriv`. In locally inertial coordinates these are
+their coordinate partial derivatives via `CoordinateCurvature.coordDeriv`. In locally inertial
+    coordinates these are
 the partial derivatives appearing in the contracted Bianchi identity. -/
 noncomputable def CurvatureDerivatives.ofCoordinate
     (Ric : (Fin 4 → ℝ) → Tensor2 4) (R : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) :
@@ -171,4 +175,4 @@ lemma combination_conserved_iff (D : CurvatureDerivatives)
     · exact absurd h2 hb
   linarith
 
-end GeneralRelativity
+end GeneralRelativity.Tensors.Einstein

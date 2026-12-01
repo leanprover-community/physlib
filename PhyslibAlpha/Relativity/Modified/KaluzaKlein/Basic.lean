@@ -54,11 +54,9 @@ symmetry, and assembles the `MetricTensor 5` `kkMetricTensor`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
-
-namespace KaluzaKlein
+namespace GeneralRelativity.Modified.KaluzaKlein
 
 /-!
 
@@ -364,8 +362,4 @@ noncomputable def KaluzaKleinData.toMetricTensor (D : KaluzaKleinData) (hφ : D.
     MetricTensor 5 :=
   kkMetricTensor D.M D.A D.φ hφ
 
-end KaluzaKlein
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.KaluzaKlein

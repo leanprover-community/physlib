@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 
 module
 
-public import PhyslibAlpha.Relativity.General.Bianchi
+public import PhyslibAlpha.Relativity.General.Bianchi.Basic
 public import PhyslibAlpha.Relativity.General.ManifoldInterface
 public import PhyslibAlpha.Relativity.General.InitialData.Basic
 public import PhyslibAlpha.Relativity.General.InitialData.FlatSlice
@@ -88,7 +88,11 @@ constraint solving remain outside this interface.
 -/
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+open GeneralRelativity
+
+namespace GeneralRelativity.InitialData
 
 open Filter Topology
 open scoped ContDiff
@@ -119,21 +123,22 @@ lemma contDiff_spacetimeSlice : ContDiff ℝ ∞ spacetimeSlice := by
 /-- Smoothness of the metric components in a chart.  This is the chart-level
 regularity input; it is stronger than, and not a substitute for, manifold
 Sobolev regularity. -/
-def ChartSpacetime.IsSmooth (X : ChartSpacetime) : Prop :=
+def _root_.GeneralRelativity.ChartSpacetime.IsSmooth (X : ChartSpacetime) : Prop :=
   ∀ i j : Fin 4, ContDiff ℝ ∞ fun x : SpacetimeChart => X.coordinateMetric x i j
 
 /-- The spatial metric induced on the `t = 0` chart slice. -/
-noncomputable def ChartSpacetime.spatialMetric (X : ChartSpacetime) : Tensor2 3 :=
+noncomputable def _root_.GeneralRelativity.ChartSpacetime.spatialMetric (X : ChartSpacetime) :
+    Tensor2 3 :=
   fun i j => X.coordinateMetric 0 (Fin.succ i) (Fin.succ j)
 
 /-- The spatial metric as a field on the three-dimensional slice. -/
-noncomputable def ChartSpacetime.spatialMetricField
+noncomputable def _root_.GeneralRelativity.ChartSpacetime.spatialMetricField
     (X : ChartSpacetime) : (Fin 3 → ℝ) → Tensor2 3 :=
   fun y i j => X.coordinateMetric (spacetimeSlice y) (Fin.succ i) (Fin.succ j)
 
 /-- The spatial metric field restricts to the previously defined slice metric at
 the origin. -/
-lemma ChartSpacetime.spatialMetricField_zero (X : ChartSpacetime) :
+lemma _root_.GeneralRelativity.ChartSpacetime.spatialMetricField_zero (X : ChartSpacetime) :
     X.spatialMetricField 0 = X.spatialMetric := by
   have hzero : spacetimeSlice (0 : Fin 3 → ℝ) = 0 := by
     funext k
@@ -143,7 +148,7 @@ lemma ChartSpacetime.spatialMetricField_zero (X : ChartSpacetime) :
 
 /-- Smooth chart metrics restrict to smooth spatial metric components on the
 `t = 0` slice. -/
-lemma ChartSpacetime.spatialMetricField_contDiff (X : ChartSpacetime)
+lemma _root_.GeneralRelativity.ChartSpacetime.spatialMetricField_contDiff (X : ChartSpacetime)
     (hX : X.IsSmooth) (i j : Fin 3) :
     ContDiff ℝ ∞ fun y : Fin 3 → ℝ => X.spatialMetricField y i j := by
   change ContDiff ℝ ∞
@@ -177,19 +182,19 @@ noncomputable def spatialRiemannTensorOf
     (hInv : ∀ᶠ y in 𝓝 x, ∀ m j, ∑ a, hinv y a m * h y a j = if m = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => h y i j) x)
     (hΓD : ∀ k i j,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.christoffel h hinv y k i j) x)
-    (hΓ : ∀ᶠ y in 𝓝 x, ∀ k i j, CoordinateCurvature.christoffel h hinv y k i j =
-      CoordinateCurvature.christoffel h hinv y k j i) : RiemannTensor 3 where
-  comp := fun a b c d => ∑ e, h x a e * CoordinateCurvature.riemann h hinv x e b c d
+      DifferentiableAt ℝ (fun y => GeneralRelativity.Metrics.christoffel h hinv y k i j) x)
+    (hΓ : ∀ᶠ y in 𝓝 x, ∀ k i j, GeneralRelativity.Metrics.christoffel h hinv y k i j =
+      GeneralRelativity.Metrics.christoffel h hinv y k j i) : RiemannTensor 3 where
+  comp := fun a b c d => ∑ e, h x a e * riemann h hinv x e b c d
   skew_last := by
     intro a b c d
     calc
-      (∑ e, h x a e * CoordinateCurvature.riemann h hinv x e b c d)
-          = ∑ e, h x a e * (-CoordinateCurvature.riemann h hinv x e b d c) := by
+      (∑ e, h x a e * riemann h hinv x e b c d)
+          = ∑ e, h x a e * (-riemann h hinv x e b d c) := by
             apply Finset.sum_congr rfl
             intro e _
             rw [Bianchi.riemann_skew_last]
-      _ = -∑ e, h x a e * CoordinateCurvature.riemann h hinv x e b d c := by
+      _ = -∑ e, h x a e * riemann h hinv x e b d c := by
             simp_rw [mul_neg, Finset.sum_neg_distrib]
   pair_symm := by
     intro a b c d
@@ -206,17 +211,17 @@ lemma spatialRiemannTensorOf_const
     (hInv : ∀ᶠ y in 𝓝 x, ∀ m j, ∑ a, hinv y a m * h y a j = if m = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => h y i j) x)
     (hΓD : ∀ k i j,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.christoffel h hinv y k i j) x)
-    (hΓ : ∀ᶠ y in 𝓝 x, ∀ k i j, CoordinateCurvature.christoffel h hinv y k i j =
-      CoordinateCurvature.christoffel h hinv y k j i) :
+      DifferentiableAt ℝ (fun y => GeneralRelativity.Metrics.christoffel h hinv y k i j) x)
+    (hΓ : ∀ᶠ y in 𝓝 x, ∀ k i j, GeneralRelativity.Metrics.christoffel h hinv y k i j =
+      GeneralRelativity.Metrics.christoffel h hinv y k j i) :
     spatialRiemannTensorOf h hinv x hgSymm hInv hgC2 hΓD hΓ =
       RiemannTensor.flat 3 := by
   apply riemannTensor_ext
   intro a b c d
-  change (∑ e, h x a e * CoordinateCurvature.riemann h hinv x e b c d) = 0
+  change (∑ e, h x a e * riemann h hinv x e b c d) = 0
   apply Finset.sum_eq_zero
   intro e _
-  rw [CoordinateCurvature.riemann_const h hinv G hG x e b c d]
+  rw [riemann_const h hinv G hG x e b c d]
   ring
 
 /-- The derived Riemann tensor of a constant bundled metric.  Symmetry and the
@@ -241,18 +246,18 @@ noncomputable def spatialRiemannTensorOfConstMetric
     (by
       intro k i j
       have hc : (fun y : Fin 3 → ℝ =>
-          CoordinateCurvature.christoffel (fun _ => M.g) (fun _ => M.ginv) y k i j)
+          GeneralRelativity.Metrics.christoffel (fun _ => M.g) (fun _ => M.ginv) y k i j)
             = fun _ => 0 := by
         funext y
-        exact CoordinateCurvature.christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
+        exact christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
           (fun _ => rfl) y k i j
       rw [hc]
       exact differentiableAt_const 0)
     (by
       filter_upwards with y k i j
-      rw [CoordinateCurvature.christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
+      rw [christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
           (fun _ => rfl) y k i j,
-        CoordinateCurvature.christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
+        christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
           (fun _ => rfl) y k j i])
 
 /-- A constant bundled metric has flat derived Riemann curvature. -/
@@ -276,18 +281,18 @@ lemma spatialRiemannTensorOfConstMetric_eq_flat
     (by
       intro k i j
       have hc : (fun y : Fin 3 → ℝ =>
-          CoordinateCurvature.christoffel (fun _ => M.g) (fun _ => M.ginv) y k i j)
+          GeneralRelativity.Metrics.christoffel (fun _ => M.g) (fun _ => M.ginv) y k i j)
             = fun _ => 0 := by
         funext y
-        exact CoordinateCurvature.christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
+        exact christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
           (fun _ => rfl) y k i j
       rw [hc]
       exact differentiableAt_const 0)
     (by
       filter_upwards with y k i j
-      rw [CoordinateCurvature.christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
+      rw [christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
           (fun _ => rfl) y k i j,
-        CoordinateCurvature.christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
+        christoffel_const (fun _ => M.g) (fun _ => M.ginv) M.g
           (fun _ => rfl) y k j i])
 
 /-- The momentum-constraint derivative table `dK_μij = ∂_μ K_ij` derived from
@@ -350,20 +355,20 @@ noncomputable def ChartInitialData.ofFields
       ∑ a, hinv y a m * h y a j = if m = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => h y i j) x)
     (hΓD : ∀ k i j,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.christoffel h hinv y k i j) x)
+      DifferentiableAt ℝ (fun y => GeneralRelativity.Metrics.christoffel h hinv y k i j) x)
     (hΓ : ∀ᶠ y in 𝓝 x, ∀ k i j,
-      CoordinateCurvature.christoffel h hinv y k i j
-        = CoordinateCurvature.christoffel h hinv y k j i)
+      GeneralRelativity.Metrics.christoffel h hinv y k i j
+        = GeneralRelativity.Metrics.christoffel h hinv y k j i)
     (Ksymm : IsSymm (K x))
     (vacuum : (InitialData.mk M
       (spatialRiemannTensorOf h hinv x hgSymm hInv hgC2 hΓD hΓ)
       (K x) Ksymm).IsVacuumData
-      (fun k i j => CoordinateCurvature.christoffel h hinv x k i j)
+      (fun k i j => GeneralRelativity.Metrics.christoffel h hinv x k i j)
       (extrinsicDerivativeOf K x)) :
     ChartInitialData X :=
   ChartInitialData.ofDerivedData X M (K x) Ksymm
     (spatialRiemannTensorOf h hinv x hgSymm hInv hgC2 hΓD hΓ)
-    (fun k i j => CoordinateCurvature.christoffel h hinv x k i j)
+    (fun k i j => GeneralRelativity.Metrics.christoffel h hinv x k i j)
     (extrinsicDerivativeOf K x) vacuum
 
 /-- A field of bundled metrics is symmetric near every point. -/
@@ -389,8 +394,8 @@ lemma metricField_inv (M : (Fin 3 → ℝ) → MetricTensor 3) (x : Fin 3 → �
 lemma metricField_christoffel_symm (M : (Fin 3 → ℝ) → MetricTensor 3)
     (x : Fin 3 → ℝ) :
     ∀ᶠ y in 𝓝 x, ∀ k i j,
-      CoordinateCurvature.christoffel (fun z => (M z).g) (fun z => (M z).ginv) y k i j =
-        CoordinateCurvature.christoffel (fun z => (M z).g) (fun z => (M z).ginv) y k j i := by
+      GeneralRelativity.Metrics.christoffel (fun z => (M z).g) (fun z => (M z).ginv) y k i j =
+        GeneralRelativity.Metrics.christoffel (fun z => (M z).g) (fun z => (M z).ginv) y k j i := by
   filter_upwards with y k i j
   exact Bianchi.christoffel_symm (fun z => (M z).g) (fun z => (M z).ginv)
     (x := y) (by
@@ -404,7 +409,7 @@ lemma differentiableAt_christoffel_of_contDiffAt_two {n : ℕ}
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x)
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
     (k i j : Fin n) :
-    DifferentiableAt ℝ (fun y => CoordinateCurvature.christoffel g ginv y k i j) x := by
+    DifferentiableAt ℝ (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j) x := by
   have hpdD : ∀ (μ a b : Fin n),
       DifferentiableAt ℝ (fun y => CoordinateCurvature.coordDeriv μ (fun z => g z a b) y) x :=
     fun μ a b => CoordinateCurvature.coordDeriv_differentiableAt μ (hgC2 a b)
@@ -415,7 +420,7 @@ lemma differentiableAt_christoffel_of_contDiffAt_two {n : ℕ}
           - CoordinateCurvature.coordDeriv l (fun z => g z i j) y)) x := by
     intro l
     exact (hginvD k l).mul (((hpdD i j l).add (hpdD j i l)).sub (hpdD l i j))
-  unfold CoordinateCurvature.christoffel
+  unfold christoffel
   exact DifferentiableAt.const_mul (DifferentiableAt.fun_sum fun l _ => hterm l) _
 
 /-- Warped spatial metric `dx₀² + (1 + x₀²)(dx₁² + dx₂²)`. -/
@@ -494,7 +499,8 @@ noncomputable def warpedSpatialRiemann : RiemannTensor 3 := by
       (Filter.Eventually.of_forall hsymmAll) k i j
 
 lemma warpedChristoffel_011 (x : Fin 3 → ℝ) :
-    CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv x 0 1 1 = -x 0 := by
+    GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv x 0 1 1 =
+      -x 0 := by
   have hderiv : CoordinateCurvature.coordDeriv 0 (fun y : Fin 3 → ℝ => 1 + (y 0) ^ 2) x = 2
     * x 0 := by
     apply CoordinateCurvature.coordDeriv_of_hasDerivAt
@@ -505,16 +511,18 @@ lemma warpedChristoffel_011 (x : Fin 3 → ℝ) :
     rw [h]
     convert (hasDerivAt_const (x 0) (1 : ℝ)).add (hasDerivAt_pow 2 (x 0)) using 1
     ring
-  simp only [CoordinateCurvature.christoffel, warpedSpatialMetric, warpedSpatialMetricInv]
+  simp only [christoffel, warpedSpatialMetric, warpedSpatialMetricInv]
   simp [hderiv, CoordinateCurvature.coordDeriv_const]
 
 lemma warpedChristoffel_001 (x : Fin 3 → ℝ) :
-    CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv x 0 0 1 = 0 := by
-  simp only [CoordinateCurvature.christoffel, warpedSpatialMetric, warpedSpatialMetricInv]
+    GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv x 0 0 1 =
+      0 := by
+  simp only [christoffel, warpedSpatialMetric, warpedSpatialMetricInv]
   simp [CoordinateCurvature.coordDeriv_const]
 
 lemma warpedChristoffel_zero (x : Fin 3 → ℝ) (hx : x = 0) :
-    ∀ k i j, CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv x k i j
+    ∀ k i j, GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv x k i
+        j
       = 0 := by
   subst hx
   have hderiv : CoordinateCurvature.coordDeriv 0 (fun y : Fin 3 → ℝ => 1 + (y 0) ^ 2) 0 = 0 := by
@@ -536,30 +544,32 @@ lemma warpedChristoffel_zero (x : Fin 3 → ℝ) (hx : x = 0) :
     simp
   intro k i j
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [CoordinateCurvature.christoffel, warpedSpatialMetric, warpedSpatialMetricInv,
+    simp [christoffel, warpedSpatialMetric, warpedSpatialMetricInv,
       hderiv, hderiv1, hderiv2, CoordinateCurvature.coordDeriv_const]
 
 lemma warpedRiemann_0101 :
-    CoordinateCurvature.riemann warpedSpatialMetric warpedSpatialMetricInv 0 0 1 0 1 = -1 := by
+    riemann warpedSpatialMetric warpedSpatialMetricInv 0 0 1 0 1 = -1 := by
   have h1 : CoordinateCurvature.coordDeriv 0
-      (fun y => CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv y 0 1 1)
+      (fun y => GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv y
+          0 1 1)
         0 = -1 := by
     rw [CoordinateCurvature.coordDeriv_congr 0 0 (fun y => warpedChristoffel_011 y)]
     simp [CoordinateCurvature.coordDeriv_eq_deriv_update]
   have h2 : CoordinateCurvature.coordDeriv 1
-      (fun y => CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv y 0 0 1)
+      (fun y => GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv y
+          0 0 1)
         0 = 0 := by
     rw [CoordinateCurvature.coordDeriv_congr 1 0 (fun y => warpedChristoffel_001 y)]
     exact CoordinateCurvature.coordDeriv_const 1 0 0
   have h3 : (∑ l : Fin 3,
-      (CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv 0 0 0 l *
-        CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv 0 l 1 1 -
-      CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv 0 0 1 l *
-        CoordinateCurvature.christoffel warpedSpatialMetric warpedSpatialMetricInv 0 l 0 1))
+      (GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv 0 0 0 l *
+        GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv 0 l 1 1 -
+      GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv 0 0 1 l *
+        GeneralRelativity.Metrics.christoffel warpedSpatialMetric warpedSpatialMetricInv 0 l 0 1))
           = 0 := by
     have hz := warpedChristoffel_zero 0 rfl
     simp [hz]
-  simp only [CoordinateCurvature.riemann, h1, h2, h3]
+  simp only [riemann, h1, h2, h3]
   ring
 
 /-- The nonconstant warped metric gives nonzero derived curvature: `R_{0101} = -1`. -/
@@ -567,7 +577,7 @@ lemma spatialRiemannTensorOf_warped_nonconstant :
     warpedSpatialRiemann.comp 0 1 0 1 = -1 := by
   rw [warpedSpatialRiemann]
   change (∑ e, warpedSpatialMetric 0 0 e *
-    CoordinateCurvature.riemann warpedSpatialMetric warpedSpatialMetricInv 0 e 1 0 1) = -1
+    riemann warpedSpatialMetric warpedSpatialMetricInv 0 e 1 0 1) = -1
   rw [Fin.sum_univ_three]
   norm_num [warpedSpatialMetric, warpedRiemann_0101]
 
@@ -587,7 +597,7 @@ noncomputable def ChartInitialData.ofChartData
         (fun k i j => differentiableAt_christoffel_of_contDiffAt_two hgC2 hginvD k i j)
         (metricField_christoffel_symm M x))
       (K x) Ksymm).IsVacuumData
-      (fun k i j => CoordinateCurvature.christoffel (fun y => (M y).g)
+      (fun k i j => GeneralRelativity.Metrics.christoffel (fun y => (M y).g)
         (fun y => (M y).ginv) x k i j)
       (extrinsicDerivativeOf K x)) :
     ChartInitialData X :=
@@ -712,20 +722,20 @@ noncomputable def minkowskiChartInitialDataDerived : ChartInitialData minkowskiC
     intro i j
     exact contDiffAt_const
   let hΓD : ∀ k i j,
-      DifferentiableAt ℝ (fun y => CoordinateCurvature.christoffel h hinv y k i j) 0 := by
+      DifferentiableAt ℝ (fun y => GeneralRelativity.Metrics.christoffel h hinv y k i j) 0 := by
     intro k i j
-    have hc : (fun y : Fin 3 → ℝ => CoordinateCurvature.christoffel h hinv y k i j)
+    have hc : (fun y : Fin 3 → ℝ => GeneralRelativity.Metrics.christoffel h hinv y k i j)
       = fun _ => 0 := by
       funext y
-      exact CoordinateCurvature.christoffel_const h hinv euclideanMetric3.g (fun _ => rfl) y k i j
+      exact christoffel_const h hinv euclideanMetric3.g (fun _ => rfl) y k i j
     rw [hc]
     exact differentiableAt_const 0
   let hΓ : ∀ᶠ y in 𝓝 (0 : Fin 3 → ℝ), ∀ k i j,
-      CoordinateCurvature.christoffel h hinv y k i j
-        = CoordinateCurvature.christoffel h hinv y k j i := by
+      GeneralRelativity.Metrics.christoffel h hinv y k i j
+        = GeneralRelativity.Metrics.christoffel h hinv y k j i := by
     filter_upwards with y k i j
-    rw [CoordinateCurvature.christoffel_const h hinv euclideanMetric3.g (fun _ => rfl) y k i j,
-      CoordinateCurvature.christoffel_const h hinv euclideanMetric3.g (fun _ => rfl) y k j i]
+    rw [christoffel_const h hinv euclideanMetric3.g (fun _ => rfl) y k i j,
+      christoffel_const h hinv euclideanMetric3.g (fun _ => rfl) y k j i]
   have hR3 : spatialRiemannTensorOf h hinv 0 hgSymm hInv hgC2 hΓD hΓ =
       RiemannTensor.flat 3 :=
     spatialRiemannTensorOf_const euclideanMetric3.g h hinv 0 (fun _ => rfl) hgSymm hInv hgC2 hΓD hΓ
@@ -733,9 +743,9 @@ noncomputable def minkowskiChartInitialDataDerived : ChartInitialData minkowskiC
     change extrinsicDerivativeOf (fun _ : Fin 3 → ℝ => (0 : Tensor2 3)) 0 = fun _ => 0
     funext μ
     exact extrinsicDerivativeOf_const 0 0 μ
-  have hΓ0 : (fun k i j => CoordinateCurvature.christoffel h hinv 0 k i j) = 0 := by
+  have hΓ0 : (fun k i j => GeneralRelativity.Metrics.christoffel h hinv 0 k i j) = 0 := by
     funext k i j
-    exact CoordinateCurvature.christoffel_const h hinv euclideanMetric3.g (fun _ => rfl) 0 k i j
+    exact christoffel_const h hinv euclideanMetric3.g (fun _ => rfl) 0 k i j
   refine ChartInitialData.ofFields minkowskiChart euclideanMetric3 h hinv K 0
     hgSymm hInv hgC2 hΓD hΓ
     Matrix.isSymm_zero ?_
@@ -940,7 +950,7 @@ noncomputable def ofChartData
         (fun k i j => differentiableAt_christoffel_of_contDiffAt_two hgC2 hginvD k i j)
         (metricField_christoffel_symm M x))
       (K x) Ksymm).IsVacuumData
-      (fun k i j => CoordinateCurvature.christoffel (fun y => (M y).g)
+      (fun k i j => GeneralRelativity.Metrics.christoffel (fun y => (M y).g)
         (fun y => (M y).ginv) x k i j)
       (extrinsicDerivativeOf K x)) :
     ManifoldInitialData X :=
@@ -1000,4 +1010,4 @@ lemma minkowskiManifoldInitialData_isCompatible :
   ManifoldInitialData.IsCompatible.refl minkowskiManifoldInitialData
     minkowskiManifoldInitialData_isInduced
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

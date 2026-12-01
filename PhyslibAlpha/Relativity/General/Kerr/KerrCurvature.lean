@@ -5,7 +5,8 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Kerr.Christoffel
+public import PhyslibAlpha.Relativity.General.Kerr.ChristoffelForKerr
+public import PhyslibAlpha.Relativity.Tensors.Einstein.EinsteinMetric
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -26,7 +27,8 @@ Einstein equation `G = 0`.
 ## i. Overview
 
 Using the Boyer–Lindquist Christoffel agreement `KerrSpacetime.christoffel_eq` and trace identity
-`KerrSpacetime.sum_christoffel_trace` from `Kerr.Christoffel`, this module evaluates all required
+`KerrSpacetime.sum_christoffel_trace` from `Kerr.ChristoffelForKerr`, this module evaluates all
+    required
 partial derivatives of `KerrSpacetime.christoffel` and `KerrSpacetime.christoffelTrace` and proves
 that the coordinate Ricci tensor vanishes for every index pair `(σ, ν)` at all regular points
 (`Σ ≠ 0`, `Δ ≠ 0`, `sin θ ≠ 0`). It immediately follows that the scalar curvature and Einstein
@@ -61,9 +63,10 @@ tensor vanish identically.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Kerr
+namespace GeneralRelativity.Kerr
 
 open CoordinateCurvature
 
@@ -81,11 +84,11 @@ Ricci tensor components.
 
 /-- Boyer–Lindquist Kerr Ricci tensor computed from the coordinate metric `K.metric`. -/
 noncomputable def ricci (K : KerrSpacetime) (x : Fin 4 → ℝ) : Tensor2 4 :=
-  CoordinateCurvature.ricciTensor K.metric K.metricInv x
+  ricciTensor K.metric K.metricInv x
 
 /-- Boyer–Lindquist Kerr Einstein tensor computed from the coordinate metric `K.metric`. -/
 noncomputable def einstein (K : KerrSpacetime) (x : Fin 4 → ℝ) : Tensor2 4 :=
-  CoordinateCurvature.einsteinTensor K.metric K.metricInv x
+  einsteinTensor K.metric K.metricInv x
 
 private lemma hasDerivAt_sigmaPow3_r (K : KerrSpacetime) (r θ : ℝ) :
     HasDerivAt (fun s => K.sigma s θ ^ 3) (3 * K.sigma r θ ^ 2 * (2 * r)) r :=
@@ -129,14 +132,14 @@ private lemma differentiableAt_christoffel_theta (K : KerrSpacetime) (x : Fin 4 
 /-- Radial partial derivative of the radial trace `∂_r (K.christoffelTrace · 1)`. -/
 lemma christoffelTraceDeriv_rr (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 1 (fun y => K.christoffelTrace y 1) x
+    CoordinateCurvature.coordDeriv 1 (fun y => K.christoffelTrace y 1) x
       = -2 * (x 1 ^ 2 - K.a ^ 2 * Real.cos (x 2) ^ 2) / K.sigma (x 1) (x 2) ^ 2 := by
   have hfun : (fun s => K.christoffelTrace (Function.update x 1 s) 1)
       = fun s => 2 * s / K.sigma s (x 2) := by funext s; simp [christoffelTrace]
   have hm : HasDerivAt (fun s : ℝ => 2 * s) 2 (x 1) :=
     ((hasDerivAt_const (x 1) 2).fun_mul (hasDerivAt_id (x 1))).congr_deriv (by ring)
   have hd := hm.fun_div (K.hasDerivAt_sigma_r (x 1) (x 2)) hsig
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma]
   ring
@@ -144,19 +147,19 @@ lemma christoffelTraceDeriv_rr (K : KerrSpacetime) (x : Fin 4 → ℝ)
 /-- Polar partial derivative of the radial trace `∂_θ (K.christoffelTrace · 1)`. -/
 lemma christoffelTraceDeriv_thetar (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => K.christoffelTrace y 1) x
+    CoordinateCurvature.coordDeriv 2 (fun y => K.christoffelTrace y 1) x
       = 4 * K.a ^ 2 * Real.cos (x 2) * x 1 * Real.sin (x 2) / K.sigma (x 1) (x 2) ^ 2 := by
   have hfun : (fun t => K.christoffelTrace (Function.update x 2 t) 1)
       = fun t => 2 * x 1 / K.sigma (x 1) t := by funext t; simp [christoffelTrace]
   have hd := (hasDerivAt_const (x 2) (2 * x 1)).fun_div
     (K.hasDerivAt_sigma_theta (x 1) (x 2)) hsig
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   ring
 
 /-- Radial partial derivative of the polar trace `∂_r (K.christoffelTrace · 2)`. -/
 lemma christoffelTraceDeriv_rtheta (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 1 (fun y => K.christoffelTrace y 2) x
+    CoordinateCurvature.coordDeriv 1 (fun y => K.christoffelTrace y 2) x
       = 4 * K.a ^ 2 * Real.cos (x 2) * x 1 * Real.sin (x 2) / K.sigma (x 1) (x 2) ^ 2 := by
   have hfun : (fun s => K.christoffelTrace (Function.update x 1 s) 2)
       = fun s => Real.cos (x 2) / Real.sin (x 2)
@@ -165,13 +168,13 @@ lemma christoffelTraceDeriv_rtheta (K : KerrSpacetime) (x : Fin 4 → ℝ)
   have hd1 := hasDerivAt_const (x 1) (Real.cos (x 2) / Real.sin (x 2))
   have hd2 := (hasDerivAt_const (x 1) (2 * K.a ^ 2 * Real.cos (x 2) * Real.sin (x 2))).fun_div
     (K.hasDerivAt_sigma_r (x 1) (x 2)) hsig
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (hd1.fun_sub hd2))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (hd1.fun_sub hd2))]
   ring
 
 /-- Polar partial derivative of the polar trace `∂_θ (K.christoffelTrace · 2)`. -/
 lemma christoffelTraceDeriv_thetatheta (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => K.christoffelTrace y 2) x
+    CoordinateCurvature.coordDeriv 2 (fun y => K.christoffelTrace y 2) x
       = -(1 / Real.sin (x 2) ^ 2)
         - 2 * K.a ^ 2 * ((Real.cos (x 2) ^ 2 - Real.sin (x 2) ^ 2) * K.sigma (x 1) (x 2)
           + 2 * K.a ^ 2 * Real.cos (x 2) ^ 2 * Real.sin (x 2) ^ 2) / K.sigma (x 1) (x 2) ^ 2 := by
@@ -185,7 +188,7 @@ lemma christoffelTraceDeriv_thetatheta (K : KerrSpacetime) (x : Fin 4 → ℝ)
   have hcs := (Real.hasDerivAt_cos (x 2)).fun_mul (Real.hasDerivAt_sin (x 2))
   have hnum := hcs.const_mul (2 * K.a ^ 2)
   have hq := hnum.fun_div (K.hasDerivAt_sigma_theta (x 1) (x 2)) hsig
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ (hcot.fun_sub hq))]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ (hcot.fun_sub hq))]
   have hsc := Real.sin_sq_add_cos_sq (x 2)
   field_simp [hs, hsig]
   linear_combination -K.sigma (x 1) (x 2) ^ 2 * hsc
@@ -199,7 +202,7 @@ private lemma hasDerivAt_christoffelNum_r_00 (K : KerrSpacetime) (x : Fin 4 → 
 
 private lemma christoffelDeriv_r_00 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (_hdel : K.delta (x 1) ≠ 0) :
-    coordDeriv 1 (fun y => K.christoffel y 1 0 0) x =
+    CoordinateCurvature.coordDeriv 1 (fun y => K.christoffel y 1 0 0) x =
       (-2 * K.M * (-K.M * K.a ^ 4 * Real.cos (x 2) ^ 4
         + 8 * K.M * K.a ^ 2 * Real.cos (x 2) ^ 2 * x 1 ^ 2
         - 3 * K.M * x 1 ^ 4 + K.a ^ 4 * Real.cos (x 2) ^ 4 * x 1
@@ -211,14 +214,14 @@ private lemma christoffelDeriv_r_00 (K : KerrSpacetime) (x : Fin 4 → ℝ)
         / K.sigma s (x 2) ^ 3 := by funext s; simp [christoffel]
   have hd := (hasDerivAt_christoffelNum_r_00 K x).fun_div
     (hasDerivAt_sigmaPow3_r K (x 1) (x 2)) (pow_ne_zero 3 hsig)
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma, delta]
   ring
 
 private lemma christoffelDeriv_r_03 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 1 (fun y => K.christoffel y 1 0 3) x =
+    CoordinateCurvature.coordDeriv 1 (fun y => K.christoffel y 1 0 3) x =
       (2 * K.M * K.a * Real.sin (x 2) ^ 2 * (-K.M * K.a ^ 4 * Real.cos (x 2) ^ 4
         + 8 * K.M * K.a ^ 2 * Real.cos (x 2) ^ 2 * x 1 ^ 2 - 3 * K.M * x 1 ^ 4
         + K.a ^ 4 * Real.cos (x 2) ^ 4 * x 1 - 4 * K.a ^ 4 * Real.cos (x 2) ^ 2 * x 1
@@ -235,14 +238,14 @@ private lemma christoffelDeriv_r_03 (K : KerrSpacetime) (x : Fin 4 → ℝ)
   have hd := ((hasDerivAt_christoffelNum_r_00 K x).fun_div
     (hasDerivAt_sigmaPow3_r K (x 1) (x 2)) (pow_ne_zero 3 hsig)).const_mul
       (-(K.a * Real.sin (x 2) ^ 2))
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma, delta]
   ring
 
 private lemma christoffelDeriv_r_11 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) :
-    coordDeriv 1 (fun y => K.christoffel y 1 1 1) x =
+    CoordinateCurvature.coordDeriv 1 (fun y => K.christoffel y 1 1 1) x =
       (2 * K.M ^ 2 * K.a ^ 4 * Real.cos (x 2) ^ 4
         + 8 * K.M ^ 2 * K.a ^ 2 * Real.cos (x 2) ^ 2 * x 1 ^ 2
         - 2 * K.M ^ 2 * x 1 ^ 4 - 2 * K.M * K.a ^ 4 * Real.cos (x 2) ^ 4 * x 1
@@ -268,26 +271,26 @@ private lemma christoffelDeriv_r_11 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     exact ((h1.fun_add h2).fun_neg).congr_deriv (by ring)
   have hden := (K.hasDerivAt_sigma_r (x 1) (x 2)).fun_mul (K.hasDerivAt_delta_r (x 1))
   have hd := hnum.fun_div hden (mul_ne_zero hsig hdel)
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig, hdel]
   simp only [sigma, delta, c0, c1]
   ring
 
 private lemma christoffelDeriv_r_12 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 1 (fun y => K.christoffel y 1 1 2) x =
+    CoordinateCurvature.coordDeriv 1 (fun y => K.christoffel y 1 1 2) x =
       2 * K.a ^ 2 * Real.cos (x 2) * x 1 * Real.sin (x 2) / K.sigma (x 1) (x 2) ^ 2 := by
   have hfun : (fun s => K.christoffel (Function.update x 1 s) 1 1 2)
       = fun s => -K.a ^ 2 * Real.cos (x 2) * Real.sin (x 2) / K.sigma s (x 2) := by
     funext s; simp [christoffel]
   have hd := (hasDerivAt_const (x 1) (-K.a ^ 2 * Real.cos (x 2) * Real.sin (x 2))).fun_div
     (K.hasDerivAt_sigma_r (x 1) (x 2)) hsig
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   ring
 
 private lemma christoffelDeriv_r_22 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 1 (fun y => K.christoffel y 1 2 2) x =
+    CoordinateCurvature.coordDeriv 1 (fun y => K.christoffel y 1 2 2) x =
       -(-4 * K.M * K.a ^ 2 * Real.cos (x 2) ^ 2 * x 1 + K.a ^ 4 * Real.cos (x 2) ^ 2
         + 3 * K.a ^ 2 * Real.cos (x 2) ^ 2 * x 1 ^ 2 - K.a ^ 2 * x 1 ^ 2 + x 1 ^ 4)
         / K.sigma (x 1) (x 2) ^ 2 := by
@@ -295,14 +298,14 @@ private lemma christoffelDeriv_r_22 (K : KerrSpacetime) (x : Fin 4 → ℝ)
       = fun s => (-s * K.delta s) / K.sigma s (x 2) := by funext s; simp [christoffel]
   have hnum := (hasDerivAt_id' (x 1)).fun_neg.fun_mul (K.hasDerivAt_delta_r (x 1))
   have hd := hnum.fun_div (K.hasDerivAt_sigma_r (x 1) (x 2)) hsig
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma, delta]
   ring
 
 private lemma christoffelDeriv_r_33 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 1 (fun y => K.christoffel y 1 3 3) x =
+    CoordinateCurvature.coordDeriv 1 (fun y => K.christoffel y 1 3 3) x =
       (-Real.sin (x 2) ^ 2 * (2 * K.M ^ 2 * K.a ^ 6 * Real.cos (x 2) ^ 6
         - 2 * K.M ^ 2 * K.a ^ 6 * Real.cos (x 2) ^ 4
         - 16 * K.M ^ 2 * K.a ^ 4 * Real.cos (x 2) ^ 4 * x 1 ^ 2
@@ -339,14 +342,14 @@ private lemma christoffelDeriv_r_33 (K : KerrSpacetime) (x : Fin 4 → ℝ)
   have hd := (((K.hasDerivAt_delta_r (x 1)).fun_mul hP).fun_div
     (hasDerivAt_sigmaPow3_r K (x 1) (x 2)) (pow_ne_zero 3 hsig)).const_mul
       (-(Real.sin (x 2) ^ 2))
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma, delta, P, P', k0, k1, k2, k3]
   ring
 
 private lemma christoffelDeriv_theta_00 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => K.christoffel y 2 0 0) x =
+    CoordinateCurvature.coordDeriv 2 (fun y => K.christoffel y 2 0 0) x =
       2 * K.M * K.a ^ 2 * x 1 * (-K.a ^ 2 * Real.cos (x 2) ^ 4
         - 5 * K.a ^ 2 * Real.cos (x 2) ^ 2 * Real.sin (x 2) ^ 2
         - Real.cos (x 2) ^ 2 * x 1 ^ 2 + x 1 ^ 2 * Real.sin (x 2) ^ 2)
@@ -362,14 +365,14 @@ private lemma christoffelDeriv_theta_00 (K : KerrSpacetime) (x : Fin 4 → ℝ)
   have hcs := (Real.hasDerivAt_cos (x 2)).fun_mul (Real.hasDerivAt_sin (x 2))
   have hd := (hcs.fun_div (hasDerivAt_sigmaPow3_theta K (x 1) (x 2))
     (pow_ne_zero 3 hsig)).const_mul (-2 * K.M * K.a ^ 2 * x 1)
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma]
   ring
 
 private lemma christoffelDeriv_theta_03 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => K.christoffel y 2 0 3) x =
+    CoordinateCurvature.coordDeriv 2 (fun y => K.christoffel y 2 0 3) x =
       -2 * K.M * K.a * x 1 * (K.a ^ 2 + x 1 ^ 2) * (-K.a ^ 2 * Real.cos (x 2) ^ 4
         - 5 * K.a ^ 2 * Real.cos (x 2) ^ 2 * Real.sin (x 2) ^ 2
         - Real.cos (x 2) ^ 2 * x 1 ^ 2 + x 1 ^ 2 * Real.sin (x 2) ^ 2)
@@ -385,14 +388,14 @@ private lemma christoffelDeriv_theta_03 (K : KerrSpacetime) (x : Fin 4 → ℝ)
   have hcs := (Real.hasDerivAt_cos (x 2)).fun_mul (Real.hasDerivAt_sin (x 2))
   have hd := (hcs.fun_div (hasDerivAt_sigmaPow3_theta K (x 1) (x 2))
     (pow_ne_zero 3 hsig)).const_mul (2 * K.M * K.a * x 1 * (K.a ^ 2 + x 1 ^ 2))
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma]
   ring
 
 private lemma christoffelDeriv_theta_11 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) :
-    coordDeriv 2 (fun y => K.christoffel y 2 1 1) x =
+    CoordinateCurvature.coordDeriv 2 (fun y => K.christoffel y 2 1 1) x =
       -K.a ^ 2 * (-K.a ^ 2 * Real.cos (x 2) ^ 4
         - K.a ^ 2 * Real.cos (x 2) ^ 2 * Real.sin (x 2) ^ 2
         - Real.cos (x 2) ^ 2 * x 1 ^ 2 + x 1 ^ 2 * Real.sin (x 2) ^ 2)
@@ -407,25 +410,25 @@ private lemma christoffelDeriv_theta_11 (K : KerrSpacetime) (x : Fin 4 → ℝ)
   have hcs := (Real.hasDerivAt_cos (x 2)).fun_mul (Real.hasDerivAt_sin (x 2))
   have hd := (hcs.fun_div (K.hasDerivAt_sigma_theta (x 1) (x 2)) hsig).const_mul
     (K.a ^ 2 / K.delta (x 1))
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig, hdel]
   simp only [sigma]
   ring
 
 private lemma christoffelDeriv_theta_12 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => K.christoffel y 2 1 2) x =
+    CoordinateCurvature.coordDeriv 2 (fun y => K.christoffel y 2 1 2) x =
       2 * K.a ^ 2 * Real.cos (x 2) * x 1 * Real.sin (x 2) / K.sigma (x 1) (x 2) ^ 2 := by
   have hfun : (fun t => K.christoffel (Function.update x 2 t) 2 1 2)
       = fun t => x 1 / K.sigma (x 1) t := by funext t; simp [christoffel]
   have hd := (hasDerivAt_const (x 2) (x 1)).fun_div
     (K.hasDerivAt_sigma_theta (x 1) (x 2)) hsig
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   ring
 
 private lemma christoffelDeriv_theta_22 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => K.christoffel y 2 2 2) x =
+    CoordinateCurvature.coordDeriv 2 (fun y => K.christoffel y 2 2 2) x =
       K.a ^ 2 * (-K.a ^ 2 * Real.cos (x 2) ^ 4
         - K.a ^ 2 * Real.cos (x 2) ^ 2 * Real.sin (x 2) ^ 2
         - Real.cos (x 2) ^ 2 * x 1 ^ 2 + x 1 ^ 2 * Real.sin (x 2) ^ 2)
@@ -439,14 +442,14 @@ private lemma christoffelDeriv_theta_22 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     ring
   have hcs := (Real.hasDerivAt_cos (x 2)).fun_mul (Real.hasDerivAt_sin (x 2))
   have hd := (hcs.fun_div (K.hasDerivAt_sigma_theta (x 1) (x 2)) hsig).const_mul (-K.a ^ 2)
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma]
   ring
 
 private lemma christoffelDeriv_theta_33 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) :
-    coordDeriv 2 (fun y => K.christoffel y 2 3 3) x =
+    CoordinateCurvature.coordDeriv 2 (fun y => K.christoffel y 2 3 3) x =
       (2 * K.M * K.a ^ 6 * Real.cos (x 2) ^ 8 * x 1
         + 2 * K.M * K.a ^ 6 * Real.cos (x 2) ^ 6 * x 1 * Real.sin (x 2) ^ 2
         - 2 * K.M * K.a ^ 6 * Real.cos (x 2) ^ 4 * x 1
@@ -500,7 +503,7 @@ private lemma christoffelDeriv_theta_33 (K : KerrSpacetime) (x : Fin 4 → ℝ)
   have hcs := (Real.hasDerivAt_cos (x 2)).fun_mul (Real.hasDerivAt_sin (x 2))
   have hd := (((hcs.fun_mul hQ).fun_div
     (hasDerivAt_sigmaPow3_theta K (x 1) (x 2)) (pow_ne_zero 3 hsig)).fun_neg)
-  rw [coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
+  rw [CoordinateCurvature.coordDeriv_of_hasDerivAt _ (hfun ▸ hd)]
   field_simp [hsig]
   simp only [sigma, Q, c4, c2, c0]
   ring
@@ -518,8 +521,9 @@ entries.
 private lemma sum_pd_christoffel_diag (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (σ ν : Fin 4) :
-    (∑ ρ : Fin 4, coordDeriv ν (fun y => K.christoffel y ρ ρ σ) x)
-      = if ν = 1 ∨ ν = 2 then coordDeriv ν (fun y => K.christoffelTrace y σ) x else 0 := by
+    (∑ ρ : Fin 4, CoordinateCurvature.coordDeriv ν (fun y => K.christoffel y ρ ρ σ) x)
+      = if ν = 1 ∨ ν = 2 then CoordinateCurvature.coordDeriv ν (fun y => K.christoffelTrace y σ) x
+          else 0 := by
   have hcongrTr : (fun y => ∑ ρ : Fin 4, K.christoffel y ρ ρ σ) =ᶠ[nhds x]
       fun y => K.christoffelTrace y σ := by
     have hcSig : Continuous (fun y : Fin 4 → ℝ => K.sigma (y 1) (y 2)) := by
@@ -535,44 +539,46 @@ private lemma sum_pd_christoffel_diag (K : KerrSpacetime) (x : Fin 4 → ℝ)
   rcases hν with rfl | rfl | rfl | rfl
   · simp [K.pd_christoffel_const_03 x 0 (Or.inl rfl)]
   · simp only [Fin.isValue, true_or, ↓reduceIte]
-    rw [← coordDeriv_sum 1 (fun ρ y => K.christoffel y ρ ρ σ) x
+    rw [← CoordinateCurvature.coordDeriv_sum 1 (fun ρ y => K.christoffel y ρ ρ σ) x
       (fun ρ => differentiableAt_christoffel_r K x hsig hdel hs ρ ρ σ)]
-    exact coordDeriv_congr_nhds 1 x hcongrTr
+    exact CoordinateCurvature.coordDeriv_congr_nhds 1 x hcongrTr
   · simp only [Fin.isValue, or_true, ↓reduceIte]
-    rw [← coordDeriv_sum 2 (fun ρ y => K.christoffel y ρ ρ σ) x
+    rw [← CoordinateCurvature.coordDeriv_sum 2 (fun ρ y => K.christoffel y ρ ρ σ) x
       (fun ρ => differentiableAt_christoffel_theta K x hsig hdel hs ρ ρ σ)]
-    exact coordDeriv_congr_nhds 2 x hcongrTr
+    exact CoordinateCurvature.coordDeriv_congr_nhds 2 x hcongrTr
   · simp [K.pd_christoffel_const_03 x 3 (Or.inr rfl)]
 
 private lemma ricciOf_eq_sum (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x σ ν
-      = coordDeriv 1 (fun y => K.christoffel y 1 ν σ) x
-        + coordDeriv 2 (fun y => K.christoffel y 2 ν σ) x
-        - (if ν = 1 ∨ ν = 2 then coordDeriv ν (fun y => K.christoffelTrace y σ) x else 0)
+    ricciTensor K.metric K.metricInv x σ ν
+      = CoordinateCurvature.coordDeriv 1 (fun y => K.christoffel y 1 ν σ) x
+        + CoordinateCurvature.coordDeriv 2 (fun y => K.christoffel y 2 ν σ) x
+        - (if ν = 1 ∨ ν = 2 then CoordinateCurvature.coordDeriv ν (fun y => K.christoffelTrace y σ)
+            x else 0)
         + ∑ lam : Fin 4, K.christoffelTrace x lam * K.christoffel x lam ν σ
         - ∑ ρ : Fin 4, ∑ lam : Fin 4,
           K.christoffel x ρ ν lam * K.christoffel x lam ρ σ := by
   have hev : ∀ k i j,
-      (fun y => CoordinateCurvature.christoffel K.metric K.metricInv y k i j)
+      (fun y => GeneralRelativity.Metrics.christoffel K.metric K.metricInv y k i j)
         =ᶠ[nhds x] fun y => K.christoffel y k i j :=
     K.eventually_christoffel_eq x hsig hdel hs
   have hpt : ∀ k i j,
-      CoordinateCurvature.christoffel K.metric K.metricInv x k i j = K.christoffel x k i j :=
+      GeneralRelativity.Metrics.christoffel K.metric K.metricInv x k i j = K.christoffel x k i j :=
     K.christoffel_eq x hsig hdel hs
   have hpd : ∀ μ k i j,
-      coordDeriv μ (fun y => CoordinateCurvature.christoffel K.metric K.metricInv y k i j) x
-        = coordDeriv μ (fun y => K.christoffel y k i j) x :=
-    fun μ k i j => coordDeriv_congr_nhds μ x (hev k i j)
+      CoordinateCurvature.coordDeriv μ (fun y => GeneralRelativity.Metrics.christoffel K.metric
+          K.metricInv y k i j) x
+        = CoordinateCurvature.coordDeriv μ (fun y => K.christoffel y k i j) x :=
+    fun μ k i j => CoordinateCurvature.coordDeriv_congr_nhds μ x (hev k i j)
   have hsumG : ∀ lam, (∑ ρ : Fin 4, K.christoffel x ρ ρ lam) = K.christoffelTrace x lam :=
     K.sum_christoffel_trace x hsig hdel hs
   have htr_pd := sum_pd_christoffel_diag K x hsig hdel hs σ ν
-  simp only [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, hpd, hpt,
+  simp only [ricciTensor, riemann, hpd, hpt,
     Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  have h1 : (∑ ρ : Fin 4, coordDeriv ρ (fun y => K.christoffel y ρ ν σ) x)
-      = coordDeriv 1 (fun y => K.christoffel y 1 ν σ) x
-        + coordDeriv 2 (fun y => K.christoffel y 2 ν σ) x := by
+  have h1 : (∑ ρ : Fin 4, CoordinateCurvature.coordDeriv ρ (fun y => K.christoffel y ρ ν σ) x)
+      = CoordinateCurvature.coordDeriv 1 (fun y => K.christoffel y 1 ν σ) x
+        + CoordinateCurvature.coordDeriv 2 (fun y => K.christoffel y 2 ν σ) x := by
     simp [Fin.sum_univ_four, K.pd_christoffel_const_03 x 0 (Or.inl rfl),
       K.pd_christoffel_const_03 x 3 (Or.inr rfl)]
   have h3 : (∑ ρ : Fin 4, ∑ lam : Fin 4,
@@ -600,14 +606,14 @@ local macro "kerr_ricci_clear" : tactic =>
 
 private lemma ricciOf_00 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x 0 0 = 0 := by
+    ricciTensor K.metric K.metricInv x 0 0 = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs 0 0, christoffelDeriv_r_00 K x hsig hdel,
     christoffelDeriv_theta_00 K x hsig]
   kerr_ricci_clear
 
 private lemma ricciOf_03 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x 0 3 = 0 := by
+    ricciTensor K.metric K.metricInv x 0 3 = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs 0 3,
     christoffel_swap_slice K 1 3 0, christoffel_swap_slice K 2 3 0,
     christoffelDeriv_r_03 K x hsig, christoffelDeriv_theta_03 K x hsig]
@@ -615,14 +621,14 @@ private lemma ricciOf_03 (K : KerrSpacetime) (x : Fin 4 → ℝ)
 
 private lemma ricciOf_30 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x 3 0 = 0 := by
+    ricciTensor K.metric K.metricInv x 3 0 = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs 3 0, christoffelDeriv_r_03 K x hsig,
     christoffelDeriv_theta_03 K x hsig]
   kerr_ricci_clear
 
 private lemma ricciOf_11 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x 1 1 = 0 := by
+    ricciTensor K.metric K.metricInv x 1 1 = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs 1 1, christoffelDeriv_r_11 K x hsig hdel,
     christoffelDeriv_theta_11 K x hsig hdel]
   simp only [Fin.isValue, ↓reduceIte, true_or]
@@ -631,7 +637,7 @@ private lemma ricciOf_11 (K : KerrSpacetime) (x : Fin 4 → ℝ)
 
 private lemma ricciOf_12 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x 1 2 = 0 := by
+    ricciTensor K.metric K.metricInv x 1 2 = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs 1 2,
     christoffel_swap_slice K 1 2 1, christoffel_swap_slice K 2 2 1,
     christoffelDeriv_r_12 K x hsig, christoffelDeriv_theta_12 K x hsig]
@@ -641,7 +647,7 @@ private lemma ricciOf_12 (K : KerrSpacetime) (x : Fin 4 → ℝ)
 
 private lemma ricciOf_21 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x 2 1 = 0 := by
+    ricciTensor K.metric K.metricInv x 2 1 = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs 2 1, christoffelDeriv_r_12 K x hsig,
     christoffelDeriv_theta_12 K x hsig]
   simp only [Fin.isValue, ↓reduceIte, true_or]
@@ -650,7 +656,7 @@ private lemma ricciOf_21 (K : KerrSpacetime) (x : Fin 4 → ℝ)
 
 private lemma ricciOf_22 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x 2 2 = 0 := by
+    ricciTensor K.metric K.metricInv x 2 2 = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs 2 2, christoffelDeriv_r_22 K x hsig,
     christoffelDeriv_theta_22 K x hsig]
   simp only [Fin.isValue, ↓reduceIte, or_true]
@@ -659,27 +665,27 @@ private lemma ricciOf_22 (K : KerrSpacetime) (x : Fin 4 → ℝ)
 
 private lemma ricciOf_33 (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x 3 3 = 0 := by
+    ricciTensor K.metric K.metricInv x 3 3 = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs 3 3, christoffelDeriv_r_33 K x hsig,
     christoffelDeriv_theta_33 K x hsig]
   kerr_ricci_clear
 
 private lemma christoffelDeriv_zero_of_const (K : KerrSpacetime) (x : Fin 4 → ℝ) (μ k i j : Fin 4)
     (h : ∀ s, K.christoffel (Function.update x μ s) k i j = 0) :
-    coordDeriv μ (fun y => K.christoffel y k i j) x = 0 :=
-  coordDeriv_const_slice μ 0 h
+    CoordinateCurvature.coordDeriv μ (fun y => K.christoffel y k i j) x = 0 :=
+  CoordinateCurvature.coordDeriv_const_slice μ 0 h
 
 private lemma christoffelTraceDeriv_zero_of_const (K : KerrSpacetime) (x : Fin 4 → ℝ) (μ σ : Fin 4)
     (h : ∀ s, K.christoffelTrace (Function.update x μ s) σ = 0) :
-    coordDeriv μ (fun y => K.christoffelTrace y σ) x = 0 :=
-  coordDeriv_const_slice μ 0 h
+    CoordinateCurvature.coordDeriv μ (fun y => K.christoffelTrace y σ) x = 0 :=
+  CoordinateCurvature.coordDeriv_const_slice μ 0 h
 
 private lemma ricciOf_offblock (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (σ ν : Fin 4)
     (hoff : (σ = 0 ∧ (ν = 1 ∨ ν = 2)) ∨ ((σ = 1 ∨ σ = 2) ∧ (ν = 0 ∨ ν = 3))
       ∨ (σ = 3 ∧ (ν = 1 ∨ ν = 2))) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x σ ν = 0 := by
+    ricciTensor K.metric K.metricInv x σ ν = 0 := by
   rw [ricciOf_eq_sum K x hsig hdel hs σ ν]
   rcases hoff with ⟨rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩
   all_goals
@@ -695,7 +701,7 @@ coordinate point (`Σ ≠ 0`, `Δ ≠ 0`, `sin θ ≠ 0`) through `GeneralRelati
 private lemma ricciTensor_eq_zero_raw (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor K.metric K.metricInv x σ ν = 0 := by
+    ricciTensor K.metric K.metricInv x σ ν = 0 := by
   fin_cases σ <;> fin_cases ν
   · exact ricciOf_00 K x hsig hdel hs
   · exact ricciOf_offblock K x hsig hdel hs 0 1 (by simp)
@@ -726,32 +732,32 @@ equations `G = 0`.
 /-- The Boyer–Lindquist Kerr metric has identically vanishing scalar curvature `R = 0`. -/
 private lemma ricciScalar_eq_zero_raw (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    CoordinateCurvature.ricciScalar K.metric K.metricInv x = 0 := by
-  simp [CoordinateCurvature.ricciScalar, K.ricciTensor_eq_zero_raw x hsig hdel hs]
+    ricciScalar K.metric K.metricInv x = 0 := by
+  simp [ricciScalar, K.ricciTensor_eq_zero_raw x hsig hdel hs]
 
 /-- Vacuum Einstein equations for the Kerr black hole through
 `GeneralRelativity.CoordinateCurvature`: `G_{i j} = 0` for all `i, j : Fin 4`. -/
 private lemma einsteinTensor_eq_zero_raw (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (i j : Fin 4) :
-    CoordinateCurvature.einsteinTensor K.metric K.metricInv x i j = 0 := by
-  simp [CoordinateCurvature.einsteinTensor, K.ricciTensor_eq_zero_raw x hsig hdel hs,
+    einsteinTensor K.metric K.metricInv x i j = 0 := by
+  simp [einsteinTensor, K.ricciTensor_eq_zero_raw x hsig hdel hs,
     K.ricciScalar_eq_zero_raw x hsig hdel hs]
 
 /-- Kerr vacuum Ricci flatness, stated with the chart-level operator. -/
 lemma ricciTensor_eq_zero (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (σ ν : Fin 4) :
-    K.toCoordinateMetric.ricciTensor x σ ν = 0 := by
-  simp only [CoordinateMetric.ricciTensor_apply, K.toCoordinateMetric_g,
+    ricciTensor K.toCoordinateMetric.g K.toCoordinateMetric.ginv x σ ν = 0 := by
+  simp only [K.toCoordinateMetric_g,
     K.toCoordinateMetric_ginv]
   exact K.ricciTensor_eq_zero_raw x hsig hdel hs σ ν
 
 /-- Kerr vanishing scalar curvature, stated with the chart-level operator. -/
 lemma ricciScalar_eq_zero (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0) :
-    K.toCoordinateMetric.ricciScalar x = 0 := by
-  simp only [CoordinateMetric.ricciScalar_apply, K.toCoordinateMetric_g,
+    ricciScalar K.toCoordinateMetric.g K.toCoordinateMetric.ginv x = 0 := by
+  simp only [K.toCoordinateMetric_g,
     K.toCoordinateMetric_ginv]
   exact K.ricciScalar_eq_zero_raw x hsig hdel hs
 
@@ -759,13 +765,11 @@ lemma ricciScalar_eq_zero (K : KerrSpacetime) (x : Fin 4 → ℝ)
 lemma einsteinTensor_eq_zero (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (hsig : K.sigma (x 1) (x 2) ≠ 0) (hdel : K.delta (x 1) ≠ 0) (hs : Real.sin (x 2) ≠ 0)
     (i j : Fin 4) :
-    K.toCoordinateMetric.einsteinTensor x i j = 0 := by
-  simp only [CoordinateMetric.einsteinTensor_apply, K.toCoordinateMetric_g,
+    einsteinTensor K.toCoordinateMetric.g K.toCoordinateMetric.ginv x i j = 0 := by
+  simp only [K.toCoordinateMetric_g,
     K.toCoordinateMetric_ginv]
   exact K.einsteinTensor_eq_zero_raw x hsig hdel hs i j
 
 end KerrSpacetime
 
-end Kerr
-
-end GeneralRelativity
+end GeneralRelativity.Kerr

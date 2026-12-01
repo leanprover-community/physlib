@@ -42,9 +42,7 @@ Differentiating `linearizedChristoffel` yields the linearized Riemann curvature 
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Linearized
+namespace GeneralRelativity.Linearized
 
 open CoordinateCurvature
 
@@ -60,8 +58,8 @@ linearized Riemann curvature `∂_m Γ^r_{ns} - ∂_n Γ^r_{ms}`.
 /-- Linearized Riemann curvature tensor `R^r_{s m n} = ∂_m Γ^r_{n s} - ∂_n Γ^r_{m s}`. -/
 noncomputable def linearizedRiemann (P : MetricPerturbation) (x : Fin 4 → ℝ)
     (r s m n : Fin 4) : ℝ :=
-  coordDeriv m (fun y => linearizedChristoffel P y r n s) x
-    - coordDeriv n (fun y => linearizedChristoffel P y r m s) x
+  CoordinateCurvature.coordDeriv m (fun y => linearizedChristoffel P y r n s) x
+    - CoordinateCurvature.coordDeriv n (fun y => linearizedChristoffel P y r m s) x
 
 /-- Antisymmetry of `linearizedRiemann` in its last two indices. -/
 lemma linearizedRiemann_antisymm (P : MetricPerturbation) (x : Fin 4 → ℝ) (r s m n : Fin 4) :
@@ -75,14 +73,16 @@ lemma linearizedRiemann_add (P Q : MetricPerturbation) (x : Fin 4 → ℝ)
     linearizedRiemann (P.add Q) x r s m n =
       linearizedRiemann P x r s m n + linearizedRiemann Q x r s m n := by
   simp only [linearizedRiemann]
-  rw [coordDeriv_congr_nhds m x (linearizedChristoffel_add_eventuallyEq hP hQ r n s),
-    coordDeriv_congr_nhds n x (linearizedChristoffel_add_eventuallyEq hP hQ r m s),
-    coordDeriv_add m x (slice_differentiableAt m (differentiableAt_linearizedChristoffel hP r n s))
+  rw [CoordinateCurvature.coordDeriv_congr_nhds m x (linearizedChristoffel_add_eventuallyEq hP hQ r
+      n s),
+    CoordinateCurvature.coordDeriv_congr_nhds n x (linearizedChristoffel_add_eventuallyEq hP hQ r m
+        s),
+    CoordinateCurvature.coordDeriv_add m x (slice_differentiableAt m
+        (differentiableAt_linearizedChristoffel hP r n s))
       (slice_differentiableAt m (differentiableAt_linearizedChristoffel hQ r n s)),
-    coordDeriv_add n x (slice_differentiableAt n (differentiableAt_linearizedChristoffel hP r m s))
+    CoordinateCurvature.coordDeriv_add n x (slice_differentiableAt n
+        (differentiableAt_linearizedChristoffel hP r m s))
       (slice_differentiableAt n (differentiableAt_linearizedChristoffel hQ r m s))]
   ring
 
-end Linearized
-
-end GeneralRelativity
+end GeneralRelativity.Linearized

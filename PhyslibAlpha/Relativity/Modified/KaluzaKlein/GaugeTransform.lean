@@ -49,11 +49,9 @@ to `kkMetric g4 (A + ∂λ) φ`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
-
-namespace KaluzaKlein
+namespace GeneralRelativity.Modified.KaluzaKlein
 
 /-!
 
@@ -105,8 +103,4 @@ lemma KaluzaKleinData.gaugeJacobian_pullback (D : KaluzaKleinData) (dlam : Fin 4
       (D.gaugeShift dlam).metric :=
   kkGaugeJacobian_pullback D.M.g D.A dlam D.φ
 
-end KaluzaKlein
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.KaluzaKlein

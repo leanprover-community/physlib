@@ -73,7 +73,9 @@ Eddington–Finkelstein charts.
 -/
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+namespace GeneralRelativity.Schwarzschild
 
 namespace KruskalSzekeres
 
@@ -367,7 +369,6 @@ lemma contDiffOn_kruskalRadius (M : ℝ) (hM : 0 < M) :
   intro w hw
   exact contDiffAt_kruskalRadius M hM w hw
 
-
 /-! ## B. Metric and inverse -/
 
 /-- Kruskal–Szekeres metric in coordinates `(T, X, θ, φ)`.  The radial
@@ -626,4 +627,4 @@ lemma horizonTensor_regular (M T θ φ : ℝ) (hM : 0 < M)
 
 end KruskalSzekeres
 
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

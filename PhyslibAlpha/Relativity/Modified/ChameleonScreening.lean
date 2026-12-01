@@ -66,9 +66,7 @@ This module packages `ChameleonModel` and formalises both halves of the mechanis
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace Modified
+namespace GeneralRelativity.Modified
 
 namespace ChameleonScreening
 
@@ -251,6 +249,4 @@ lemma thick_shell_strong (Δ Phi R r : ℝ) (hPR : Phi * R ≠ 0) (hr : r ≠ 0)
 
 end ChameleonScreening
 
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified

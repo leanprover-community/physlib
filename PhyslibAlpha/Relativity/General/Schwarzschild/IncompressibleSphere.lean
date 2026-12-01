@@ -86,7 +86,7 @@ be positive.
 
 noncomputable section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Schwarzschild
 
 open Real
 
@@ -702,6 +702,6 @@ example : 9 / 8 * (⟨1, 3 / 5, 1, by norm_num, by norm_num, by norm_num, by nor
 
 end IncompressibleSphere
 
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild
 
 end

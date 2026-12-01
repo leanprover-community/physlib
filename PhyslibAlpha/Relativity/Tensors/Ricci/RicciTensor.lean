@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import PhyslibAlpha.Relativity.Metrics.Basic
-public import PhyslibAlpha.Relativity.Tensors.RiemannTensor
+public import PhyslibAlpha.Relativity.Tensors.Riemann.RiemannTensor
 
 /-!
 
@@ -47,7 +47,9 @@ when `M.ginv` is diagonal, and verifies that the flat curvature tensor is Ricci 
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann GeneralRelativity.Metrics
+
+namespace GeneralRelativity.Tensors.Ricci
 
 /-!
 
@@ -92,4 +94,4 @@ lemma ricci_flat (n : ℕ) (M : MetricTensor n) : ricci M (RiemannTensor.flat n)
   ext i j
   simp [ricci]
 
-end GeneralRelativity
+end GeneralRelativity.Tensors.Ricci

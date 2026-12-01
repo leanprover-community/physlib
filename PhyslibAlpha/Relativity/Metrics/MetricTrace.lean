@@ -43,7 +43,9 @@ sums, differences, and scalar multiples, as well as the dimension identity `g^{i
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics
 
 variable {n : ℕ}
 
@@ -133,4 +135,4 @@ lemma metricTrace_diag {n : ℕ} (M : MetricTensor n) (T : Tensor2 n)
   refine Finset.sum_congr rfl fun i _ => ?_
   exact Finset.sum_eq_single i (fun j _ hj => by simp [hdiag i j hj.symm]) (by simp)
 
-end GeneralRelativity
+end GeneralRelativity.Metrics

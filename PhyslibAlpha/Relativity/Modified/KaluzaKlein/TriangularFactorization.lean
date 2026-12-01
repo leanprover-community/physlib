@@ -48,11 +48,9 @@ unit-determinant shearing transformation `det (kkTriangular A) = 1`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
-
-namespace KaluzaKlein
+namespace GeneralRelativity.Modified.KaluzaKlein
 
 /-!
 
@@ -107,8 +105,4 @@ lemma KaluzaKleinData.metric_eq_triangular_conj (D : KaluzaKleinData) :
     D.metric = kkTriangular D.A * kkBlockDiag D.M.g D.φ * (kkTriangular D.A).transpose :=
   kkMetric_eq_triangular_conj D.M.g D.A D.φ
 
-end KaluzaKlein
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.KaluzaKlein

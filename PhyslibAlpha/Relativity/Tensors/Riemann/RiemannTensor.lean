@@ -31,12 +31,14 @@ is derived from the other two rather than assumed.
 - `RiemannTensor.zero_of_repeated_first`, `RiemannTensor.zero_of_repeated_last`,
   `RiemannTensor.swap_mixed` : vanishing and mixed-swap identities.
 - `RiemannTensor.flat`, `RiemannTensor.flat_comp` : flat curvature tensor.
+- `RiemannTensor.frameSumOfSquares` : sum of squared orthonormal-frame curvature components.
 
 ## iii. Table of contents
 
 - A. The Riemann curvature tensor
   - A.1. Algebraic symmetries and vanishing components
   - A.2. The flat curvature tensor
+- B. Sum of squared frame curvature components
 
 ## iv. References
 
@@ -51,7 +53,9 @@ is derived from the other two rather than assumed.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Tensors.Riemann
 
 /-!
 
@@ -144,6 +148,23 @@ def flat (n : ℕ) : RiemannTensor n where
 @[simp]
 lemma flat_comp (i j k l : Fin n) : (flat n).comp i j k l = 0 := rfl
 
+/-!
+
+## B. Sum of squared frame curvature components
+
+The frame sum squares each covariant component without raising indices, so it reproduces the
+Lorentzian Kretschmann scalar only when the gravitomagnetic components vanish.
+
+-/
+
+/-- Sum of squared orthonormal-frame curvature components `∑_{a,b,c,d} R_{abcd}²`. In a Lorentzian
+orthonormal frame of signature `(-, +, +, +)`, `R_{abcd} R^{abcd}` weights components with an odd
+number of temporal indices by `-1`, so this expression coincides with the Lorentzian Kretschmann
+scalar whenever odd-time-index (gravitomagnetic) components vanish (such as purely electric static
+curvature), as well as in any Riemannian orthonormal frame. -/
+noncomputable def frameSumOfSquares (R : RiemannTensor 4) : ℝ :=
+  ∑ i, ∑ j, ∑ l, ∑ m, R.comp i j l m * R.comp i j l m
+
 end RiemannTensor
 
-end GeneralRelativity
+end GeneralRelativity.Tensors.Riemann

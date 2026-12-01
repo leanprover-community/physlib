@@ -44,11 +44,9 @@ is the contorsion tensor.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
 
-namespace Modified
-
-namespace EinsteinCartan
+namespace GeneralRelativity.Modified.EinsteinCartan
 
 /-!
 
@@ -275,9 +273,4 @@ lemma EinsteinCartanData.connection_unique {n : ℕ} (D : EinsteinCartanData n)
       leviCivitaOfDeriv D.M.ginv dg k i j + contorsion D.M D.torsion k i j :=
   EinsteinCartan.connection_unique D.M dg D.conn hmc
 
-
-end EinsteinCartan
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.EinsteinCartan
