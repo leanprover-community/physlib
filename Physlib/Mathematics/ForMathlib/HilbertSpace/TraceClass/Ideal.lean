@@ -1,0 +1,89 @@
+/-
+Copyright (c) 2026 Tom Ole Diem. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tom Ole Diem
+-/
+module
+
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Basic
+
+/-!
+# The ideal of trace-class operators
+
+The trace-class operators are a left ideal of the bounded operators.
+
+## i. Overview
+
+Sums of trace-class operators and their products with bounded operators are trace class. The
+trace-class operators are therefore a left ideal and a bounded operator `A` acts on a trace-class
+operator `T` by `A • T`. They have their own type, since their natural norm is not the operator
+norm.
+
+## ii. Key results
+
+- `ContinuousLinearMap.traceClassIdeal` : the left ideal of trace-class operators.
+- `ContinuousLinearMap.TraceClass` : the space of trace-class operators.
+- `ContinuousLinearMap.TraceClass.toOperator` : the inclusion into the bounded operators.
+
+## iii. Table of contents
+
+- A. The left ideal
+- B. The space of trace-class operators
+
+## iv. References
+
+* None.
+
+-/
+
+@[expose] public section
+
+namespace ContinuousLinearMap
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+
+/-! ## A. The left ideal -/
+
+variable (H) in
+/-- The trace-class operators as a left ideal of the bounded operators. -/
+def traceClassIdeal : Submodule (H →L[ℂ] H) (H →L[ℂ] H) where
+  carrier := {T | T.IsTraceClass}
+  zero_mem' := ⟨0, 0, by simp, by simp, by simp⟩
+  add_mem' := IsTraceClass.add
+  smul_mem' A _ := fun ⟨_, _, hT⟩ ↦ ⟨_, _, hT.mul_left A⟩
+
+/-! ## B. The space of trace-class operators -/
+
+variable (H) in
+/-- The space of trace-class operators. It does not carry the operator norm. -/
+def TraceClass : Type _ := traceClassIdeal H
+
+namespace TraceClass
+
+instance : AddCommGroup (TraceClass H) := inferInstanceAs (AddCommGroup (traceClassIdeal H))
+
+instance : Module (H →L[ℂ] H) (TraceClass H) :=
+  inferInstanceAs (Module (H →L[ℂ] H) (traceClassIdeal H))
+
+instance : Module ℂ (TraceClass H) := inferInstanceAs (Module ℂ (traceClassIdeal H))
+
+instance : IsScalarTower ℂ (H →L[ℂ] H) (TraceClass H) :=
+  inferInstanceAs (IsScalarTower ℂ (H →L[ℂ] H) (traceClassIdeal H))
+
+/-- The inclusion of the trace class into the bounded operators. -/
+def toOperator : TraceClass H →ₗ[H →L[ℂ] H] H →L[ℂ] H := (traceClassIdeal H).subtype
+
+lemma toOperator_injective : Function.Injective (toOperator (H := H)) := Subtype.val_injective
+
+lemma isTraceClass (T : TraceClass H) : (toOperator T).IsTraceClass := T.2
+
+/-- A trace-class bounded operator as an element of the trace class. -/
+def ofOperator (T : H →L[ℂ] H) (hT : T.IsTraceClass) : TraceClass H :=
+  (⟨T, hT⟩ : traceClassIdeal H)
+
+@[simp] lemma toOperator_ofOperator (T : H →L[ℂ] H) (hT : T.IsTraceClass) :
+    toOperator (ofOperator T hT) = T := rfl
+
+end TraceClass
+
+end ContinuousLinearMap
