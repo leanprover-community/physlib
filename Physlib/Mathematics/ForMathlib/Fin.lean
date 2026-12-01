@@ -286,6 +286,7 @@ lemma equivCons_succ {n m : ℕ} (e : Fin n ≃ Fin m) (i : ℕ) (hi : i + 1 < n
 /-- The three cyclic off-diagonal equalities suffice for a three-by-three array to be symmetric. -/
 lemma symmetric_of_cyclic {α : Sort*} (a : Fin 3 → Fin 3 → α)
     (h : ∀ k, a (k + 2) (k + 1) = a (k + 1) (k + 2)) (i j : Fin 3) : a i j = a j i := by
+  -- For distinct indices, the remaining index is -(i + j) modulo three.
   have pair := h (-(i + j))
   fin_cases i <;> fin_cases j <;> first | rfl | exact pair | exact pair.symm
 

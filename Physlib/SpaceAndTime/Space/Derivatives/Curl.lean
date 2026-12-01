@@ -888,11 +888,10 @@ lemma distCurl_apply_two (f : Space →d[ℝ] (EuclideanSpace ℝ (Fin 3))) (η 
 lemma distDeriv_comm_of_distCurl_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3))
     (hf : distCurl f = 0) (η : 𝓢(Space, ℝ)) (i j : Fin 3) :
     distDeriv i f η j = distDeriv j f η i := by
-  apply Physlib.Fin.symmetric_of_cyclic (fun i j => distDeriv i f η j) _ i j
-  intro k
-  have hz : distCurl f η k = 0 := by simp [hf]
-  simpa only [distCurl_coord_apply, neg_add_eq_zero, distDeriv_apply, fderivD_apply,
-    PiLp.neg_apply, neg_inj] using hz
+  refine Physlib.Fin.symmetric_of_cyclic (fun i j => distDeriv i f η j) (fun k => ?_) i j
+  apply sub_eq_zero.mp
+  change distCurl f η k = 0
+  simp [hf]
 
 /-!
 
