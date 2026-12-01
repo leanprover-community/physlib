@@ -54,7 +54,7 @@ position state at x multiplies the input evaluation by f(x). [10]
 8. Physlib/QuantumMechanics/Operators/SpaceD/Position.lean — `positionOperator`
 9. Physlib/QuantumMechanics/Operators/SpaceD/Multiplication.lean — `mulOperator_apply_schwartzIncl`
 10. Physlib/QuantumMechanics/HilbertSpaces/SpaceD/PositionStates.lean —
-    `positionState_mulOperator`, `positionState_comp_smulLeftCLM`
+    `positionState_mulOperator`
 
 ## References
 
