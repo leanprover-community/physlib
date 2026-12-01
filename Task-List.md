@@ -649,13 +649,17 @@ six un-keyed reference lists). Work on either set closes both.
   23. `modified-theories` — `Modified/{AqualVariation,ChameleonScreening,DiracCounting,
       EinsteinAether,FRGravity,Galileon,MOG,MOND,MondFieldTheory,Nordstrom,Ostrogradsky,TeVeS}.lean`.
 
-  **Namespaces (`2026-12-01`):** every file in `Relativity/` now uses a namespace equal to its
+  **Namespaces (`2026-12-01`):** every file in the reorganised groups uses a namespace equal to its
   directory path below `GeneralRelativity`: `Tensors/Riemann/` → `GeneralRelativity.Tensors.Riemann`,
   `Metrics/Conformal/` → `GeneralRelativity.Metrics.Conformal`, `General/Schwarzschild/` →
   `GeneralRelativity.Schwarzschild` (no `General` level), `Modified/Lovelock/` →
   `GeneralRelativity.Modified.Lovelock`. Files directly in `General/` stay in `GeneralRelativity`,
   and `Cosmology/` keeps its own `Cosmology` root. Consumers carry a single top-level
   `open GeneralRelativity.<path>` before their namespace.
+  Modules outside these groups (`Tensors/ComplexTensor/`, `Bispinors/`, `Fermions/`, `LorentzGroup/`,
+  `Poincare/`, `SL2C/`, `PauliMatrices/`, `Causality/`, `MinkowskiMatrix`, `Equivariant`) still carry
+  their original flat namespaces (`Lorentz`, `PauliMatrix`, `TensorSpecies`, …); they belong to other
+  PR groups and are not renamed here.
 
   Groups 2–6 are independent after group 1 and may be reordered; groups 17–23 are independent after
   the core groups they import. `docs/references.bib` citations go with the group that first needs

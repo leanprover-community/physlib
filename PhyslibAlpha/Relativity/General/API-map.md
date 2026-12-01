@@ -19,7 +19,9 @@ Namespaces follow the directory path inside `PhyslibAlpha/Relativity`, e.g.
 `GeneralRelativity.Tensors.Riemann`, `GeneralRelativity.Metrics.Conformal`,
 `GeneralRelativity.Schwarzschild`, `GeneralRelativity.Modified.Lovelock`. There is no `General`
 namespace level, and `Cosmology/` keeps its own `Cosmology` root. Files directly in
-`General/` remain in `GeneralRelativity`.
+`General/` remain in `GeneralRelativity`. Modules predating this convention (`Bispinors/`,
+`Fermions/`, `LorentzGroup/`, `Poincare/`, `SL2C/`, `PauliMatrices/`, `Causality/`,
+`Tensors/ComplexTensor/`) keep their original namespaces.
 
 ### Metric geometry, curvature, coordinate differentiation, and Einstein field equations
 
