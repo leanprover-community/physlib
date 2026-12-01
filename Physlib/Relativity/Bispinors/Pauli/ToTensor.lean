@@ -42,7 +42,6 @@ and properties thereof.
 
 -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The equivalence between the type of indices of a [.up, .upL, .upR] tensor and
   `(Fin 1 ⊕ Fin 3) × Fin 2 × Fin 2`. -/
 def indexEquiv : ComponentIdx (S := complexLorentzTensor) ![.up, .upL, .upR] ≃

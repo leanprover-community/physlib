@@ -488,16 +488,16 @@ variable (T)
 
 /-- The action of the ordinary gauge group on the covariant field algebra, the jet action at
   the constant jets. -/
-noncomputable def repValue : Representation ℂ G.group T.LocalCovFieldAlgebra :=
+noncomputable def repValue : Representation ℂ G.toSubgroup T.LocalCovFieldAlgebra :=
   (repJet T).comp G.gaugeJetOfConstant
 
 variable {T}
 
 @[simp]
-lemma coe_repValue (g : G.group) (x : T.LocalCovFieldAlgebra) :
+lemma coe_repValue (g : G.toSubgroup) (x : T.LocalCovFieldAlgebra) :
     (repValue T g x : T.LocalFieldAlgebra) = T.repJet (G.gaugeJetOfConstant g) x := rfl
 
-lemma repValue_apply_mul (g : G.group) (x y : T.LocalCovFieldAlgebra) :
+lemma repValue_apply_mul (g : G.toSubgroup) (x y : T.LocalCovFieldAlgebra) :
     repValue T g (x * y) = repValue T g x * repValue T g y :=
   repJet_apply_mul (G.gaugeJetOfConstant g) x y
 
@@ -547,7 +547,7 @@ lemma repJet_eq_repValue_eval (U : G.gaugeJetGroup)
 
 /-- The ordinary gauge group rotates the adjoint index of the field-strength tower through
   the dual adjoint action of the inverse. -/
-lemma repValue_covFieldStrength (g : G.group) (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
+lemma repValue_covFieldStrength (g : G.toSubgroup) (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
     (φ : Module.Dual ℝ G.lieSubalgebra) :
     repValue T g (covFieldStrength T l μ ν φ)
       = covFieldStrength T l μ ν ((G.adjointRep g⁻¹).dualMap φ) := by
@@ -650,14 +650,14 @@ lemma repLorentzGroup_covConjBoson (hGL : T.GaugeLorentzCompatible) (Λ : SL(2,�
 
 A constant jet acts on a matter tower through the zeroth Taylor coefficient of its inverse,
 which is the species representation of the inverse value. When that representation factors
-through a representation `ρ` of a group `H` along `e : H →* G.group`, the ordinary gauge
+through a representation `ρ` of a group `H` along `e : H →* G.toSubgroup`, the ordinary gauge
 group acts on the tower through the contragredient `ρ.dual`.
 
 -/
 
 /-- The zeroth Taylor coefficient of the jet action of a matter field at the constant jet of
   a group element is the action of that element. -/
-lemma repCoeff_zero_gaugeJetOfConstant (M : G.MatterField) (g : G.group) :
+lemma repCoeff_zero_gaugeJetOfConstant (M : G.MatterField) (g : G.toSubgroup) :
     GlobalGaugeGroup.repCoeff M.repJet (G.gaugeJetOfConstant g) 0 =
       (((M.rep g : (M.V →L[ℂ] M.V)ˣ) : M.V →L[ℂ] M.V) : M.V →ₗ[ℂ] M.V) :=
   (M.repCoeff_zero (G.gaugeJetOfConstant g)).trans (congrArg (fun x => (((M.rep x :
@@ -665,7 +665,7 @@ lemma repCoeff_zero_gaugeJetOfConstant (M : G.MatterField) (g : G.group) :
 
 /-- The ordinary gauge group acts on the covariant tower of a fermionic species through the
   contragredient of a representation `ρ` that the species representation factors through. -/
-lemma repValue_covFermion_eq_dual {H : Type} [Group H] (e : H →* G.group)
+lemma repValue_covFermion_eq_dual {H : Type} [Group H] (e : H →* G.toSubgroup)
     (i : T.FermionSpecies) {ρ : Representation ℂ H (T.FermionValue i)}
     (hρ : ∀ h : H, ((((T.fermion i).rep (e h) : ((T.fermion i).V →L[ℂ] (T.fermion i).V)ˣ) :
       (T.fermion i).V →L[ℂ] (T.fermion i).V) : (T.fermion i).V →ₗ[ℂ] (T.fermion i).V) = ρ h)
@@ -679,7 +679,7 @@ lemma repValue_covFermion_eq_dual {H : Type} [Group H] (e : H →* G.group)
 
 /-- The conjugate form of `repValue_covFermion_eq_dual`. The conjugate tower transforms
   through the conjugate contragredient `ρ.conj.dual`. -/
-lemma repValue_covConjFermion_eq_dual {H : Type} [Group H] (e : H →* G.group)
+lemma repValue_covConjFermion_eq_dual {H : Type} [Group H] (e : H →* G.toSubgroup)
     (i : T.FermionSpecies) {ρ : Representation ℂ H (T.FermionValue i)}
     (hρ : ∀ h : H, ((((T.fermion i).rep (e h) : ((T.fermion i).V →L[ℂ] (T.fermion i).V)ˣ) :
       (T.fermion i).V →L[ℂ] (T.fermion i).V) : (T.fermion i).V →ₗ[ℂ] (T.fermion i).V) = ρ h)
@@ -694,7 +694,7 @@ lemma repValue_covConjFermion_eq_dual {H : Type} [Group H] (e : H →* G.group)
 
 /-- The ordinary gauge group acts on the covariant tower of a bosonic species through the
   contragredient of a representation `ρ` that the species representation factors through. -/
-lemma repValue_covBoson_eq_dual {H : Type} [Group H] (e : H →* G.group)
+lemma repValue_covBoson_eq_dual {H : Type} [Group H] (e : H →* G.toSubgroup)
     (j : T.BosonSpecies) {ρ : Representation ℂ H (T.BosonValue j)}
     (hρ : ∀ h : H, ((((T.boson j).rep (e h) : ((T.boson j).V →L[ℂ] (T.boson j).V)ˣ) :
       (T.boson j).V →L[ℂ] (T.boson j).V) : (T.boson j).V →ₗ[ℂ] (T.boson j).V) = ρ h)
@@ -707,7 +707,7 @@ lemma repValue_covBoson_eq_dual {H : Type} [Group H] (e : H →* G.group)
   rfl
 
 /-- The conjugate form of `repValue_covBoson_eq_dual`. -/
-lemma repValue_covConjBoson_eq_dual {H : Type} [Group H] (e : H →* G.group)
+lemma repValue_covConjBoson_eq_dual {H : Type} [Group H] (e : H →* G.toSubgroup)
     (j : T.BosonSpecies) {ρ : Representation ℂ H (T.BosonValue j)}
     (hρ : ∀ h : H, ((((T.boson j).rep (e h) : ((T.boson j).V →L[ℂ] (T.boson j).V)ˣ) :
       (T.boson j).V →L[ℂ] (T.boson j).V) : (T.boson j).V →ₗ[ℂ] (T.boson j).V) = ρ h)

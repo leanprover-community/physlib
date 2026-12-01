@@ -50,14 +50,14 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
 -/
 
 /-- The adjoint action `X ↦ g X g⁻¹` of an element `g` of the group on its Lie algebra. -/
-def adjoint (g : G.group) (X : G.lieAlgebra) : G.lieAlgebra :=
+def adjoint (g : G.toSubgroup) (X : G.lieAlgebra) : G.lieAlgebra :=
   ⟨(g.1 : Matrix κ κ ℂ) * X * (↑g.1⁻¹ : Matrix κ κ ℂ),
-    conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed) g X.2⟩
+    conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed') g X.2⟩
 
 variable {G}
 
 @[simp]
-lemma adjoint_val (g : G.group) (X : G.lieAlgebra) :
+lemma adjoint_val (g : G.toSubgroup) (X : G.lieAlgebra) :
     (G.adjoint g X : Matrix κ κ ℂ) = (g.1 : Matrix κ κ ℂ) * X * (↑g.1⁻¹ : Matrix κ κ ℂ) := rfl
 
 /-!
@@ -67,7 +67,7 @@ lemma adjoint_val (g : G.group) (X : G.lieAlgebra) :
 -/
 
 /-- The one-parameter subgroup of `g X g⁻¹` is the conjugate by `g` of that of `X`. -/
-lemma oneParameterSubgroup_adjoint (g : G.group) (X : G.lieAlgebra) (t : ℝ) :
+lemma oneParameterSubgroup_adjoint (g : G.toSubgroup) (X : G.lieAlgebra) (t : ℝ) :
     G.oneParameterSubgroup (G.adjoint g X) t = g * G.oneParameterSubgroup X t * g⁻¹ := by
   refine (eq_oneParameterSubgroup ?_).symm
   have hinv : (↑g.1⁻¹ : Matrix κ κ ℂ) = (g.1 : Matrix κ κ ℂ)⁻¹ := Matrix.coe_units_inv g.1

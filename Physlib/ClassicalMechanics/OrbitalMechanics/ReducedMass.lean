@@ -5,7 +5,7 @@ Authors: Qianli Ma
 -/
 module
 
-public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
+public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEnergy
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -27,6 +27,7 @@ relative speed.
 - `binaryReducedMass` is the product of the two particle masses divided by their sum.
 - `sum_relativeKineticEnergy_eq_binaryReducedMass` expresses the kinetic energy relative to
   the center of mass in terms of the reduced mass and the relative velocity.
+- `kineticEnergy_eq_centerOfMass_add_binaryReducedMass` gives the total kinetic energy of the pair.
 
 ## iii. Table of contents
 
@@ -56,15 +57,15 @@ def binaryReducedMass : ℝ :=
 /-- The kinetic energy of a Newtonian binary relative to its center of mass equals half the
 reduced mass times the squared relative speed. -/
 lemma sum_relativeKineticEnergy_eq_binaryReducedMass (t : ℝ) :
-    (∑ p : system.Particle, p.mass.val * ‖p.velocity t - system.centerOfMassVelocity t‖ ^ 2 / 2) =
+    (∑ p : system.Particle, p.mass.val * ‖p.velocity t - deriv system.centerOfMass t‖ ^ 2 / 2) =
       system.binaryReducedMass e * ‖(e 1).velocity t - (e 0).velocity t‖ ^ 2 / 2 := by
   let m₀ := (e 0).mass.val
   let m₁ := (e 1).mass.val
   let v₀ := (e 0).velocity t
   let v₁ := (e 1).velocity t
-  let v := system.centerOfMassVelocity t
+  let v := deriv system.centerOfMass t
   have hv : v = (m₀ + m₁)⁻¹ • (m₀ • v₀ + m₁ • v₁) := by
-    dsimp only [v, centerOfMassVelocity]
+    dsimp only [v]
     rw [(system.hasDerivAt_centerOfMass t).deriv]
     unfold mass momentum
     rw [← e.sum_comp (fun p => p.mass.val), ← e.sum_comp (fun p => p.momentum t)]
@@ -87,5 +88,14 @@ lemma sum_relativeKineticEnergy_eq_binaryReducedMass (t : ℝ) :
   simp only [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   field_simp [hm]
   ring
+
+/-- The total kinetic energy of a Newtonian binary is the translational kinetic energy of its
+center of mass plus half the reduced mass times the squared relative speed. -/
+lemma kineticEnergy_eq_centerOfMass_add_binaryReducedMass (t : ℝ) :
+    system.kineticEnergy t = system.mass * ‖deriv system.centerOfMass t‖ ^ 2 / 2 +
+      system.binaryReducedMass e * ‖(e 1).velocity t - (e 0).velocity t‖ ^ 2 / 2 := by
+  exact (system.kineticEnergy_eq_centerOfMass_add_relative t).trans
+    (congrArg (system.mass * ‖deriv system.centerOfMass t‖ ^ 2 / 2 + ·)
+      (system.sum_relativeKineticEnergy_eq_binaryReducedMass e t))
 
 end ClassicalMechanics.PointParticle.NewtonianSystem

@@ -74,7 +74,7 @@ structure MatterField (G : GlobalGaugeGroup κ) where
   [instNormedSpace : NormedSpace ℂ V]
   [instFiniteDimensional : FiniteDimensional ℂ V]
   /-- The continuous representation of the global gauge group on the target space. -/
-  rep : G.group →ₜ* (V →L[ℂ] V)ˣ
+  rep : G.toSubgroup →ₜ* (V →L[ℂ] V)ˣ
   /-- The representation of the Lorentz group on the target space. -/
   repLorentz : Representation ℂ SL(2,ℂ) V
   /-- The mass weight of the field. -/

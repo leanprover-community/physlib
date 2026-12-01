@@ -67,6 +67,9 @@ MicroHamiltonian.β_eq_deriv_S_U
 adiabatic_relation_log
 adiabatic_relation_UaUbVaVb
 UnitSystem.ext
+ProbabilisticTheory.State.robertson_det
+ProbabilisticTheory.State.robertson_schrodinger
+ProbabilisticTheory.State.robertson
 
 [QuantumInfo]
 CPTPMap.emulates_self

@@ -45,11 +45,16 @@ Changing the reference point changes the phase at all points in space by the sam
 The Fourier transform (FT) takes a suitably nice function of space to a function of wavevector,
 resolving its spatial dependence into plane-wave components; the inverse Fourier transform (IFT)
 reconstructs the spatial function from those components. [8]
-The FT maps derivatives with respect to space to multiplication by wavevector and *vice versa*,
-under suitable regularity and integrability assumptions. [9]
-The FT and IFT are in fact left and right inverses with a consistent choice of normalization
-under suitable continuity and integrability assumptions. [10]
-Both FT and IFT preserve inner products up to a constant normalization factor. [TODO]
+Under suitable regularity and integrability assumptions,
+the FT maps derivatives with respect to space to multiplication by wavevector and *vice versa* [9],
+the FT and IFT are in fact left and right inverses with a consistent choice of normalization [10],
+and the FT and IFT are continuously differentiable [11].
+The FT and IFT between Schwartz spaces are continuous linear maps, and together comprise
+a continuous linear equivalence when the target space is complete. [12]
+
+The FT and IFT between $L^2$ spaces are continuous linear maps and preserve inner products up
+to a multiplicative constant. [TODO]
+For a certain choice of parameter the transforms are linear isometries. [TODO]
 
 ## Lean References
 
@@ -62,13 +67,18 @@ Both FT and IFT preserve inner products up to a constant normalization factor. [
    `deriv_const_smul`, `deriv_smul`, `deriv_pow`
 6. Physlib/SpaceAndTime/WaveVectorSpace/DualPairing.lean — `pairingCLM`
 7. Physlib/SpaceAndTime/WaveVectorSpace/DualPairing.lean — `WaveVectorSpace.dual`, `Space.dual`
-8. Physlib/SpaceAndTime/WaveVectorSpace/Fourier.lean — `fourierIntegral`, `fourierIntegralInv`
-9. Physlib/SpaceAndTime/WaveVectorSpace/Fourier.lean — `fderiv_fourierIntegral`,
+8. Physlib/SpaceAndTime/WaveVectorSpace/Fourier/Basic.lean —
+   `fourierIntegral`, `fourierIntegralInv`
+9. Physlib/SpaceAndTime/WaveVectorSpace/Fourier/Basic.lean — `fderiv_fourierIntegral`,
    `fderiv_fourierIntegralInv`, `deriv_fourierIntegral`, `deriv_fourierIntegralInv`,
    `fourierIntegral_fderiv`, `fourierIntegralInv_fderiv`, `fourierIntegral_deriv`,
    `fourierIntegralInv_deriv`
-10. Physlib/SpaceAndTime/WaveVectorSpace/Fourier.lean —
+10. Physlib/SpaceAndTime/WaveVectorSpace/Fourier/Basic.lean —
    `fourierIntegralInv_fourierIntegral_eq`, `fourierIntegral_fourierIntegralInv_eq`
+11. Physlib/SpaceAndTime/WaveVectorSpace/Fourier/Basic.lean — `differentiable_fourierIntegral`,
+   `differentiable_fourierIntegralInv`, `contDiff_fourierIntegral`, `contDiff_fourierIntegralInv`
+12. Physlib/SpaceAndTime/WaveVectorSpace/Fourier/SchwartzMap.lean — `fourierSchwartz`,
+   `fourierSchwartzInv`, `fourierSchwartzEquiv`
 
 ## References
 

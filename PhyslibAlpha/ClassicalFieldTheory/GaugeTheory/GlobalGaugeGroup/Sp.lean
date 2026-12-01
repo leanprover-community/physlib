@@ -5,7 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import Mathlib.LinearAlgebra.SymplecticGroup
 /-!
 # The global gauge group Sp(n)
@@ -93,7 +93,8 @@ lemma star_mem_compactSymplecticGroup {n : ℕ} {A : Matrix (Fin n ⊕ Fin n) (F
 
 /-- An invertible matrix lies in `Sp(n)` exactly when it is unitary and symplectic. -/
 lemma mem_Sp_iff {n : ℕ} {g : GeneralLinearGroup (Fin n ⊕ Fin n) ℂ} :
-    g ∈ (Sp n).group ↔ (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ) ∈ compactSymplecticGroup n :=
+    g ∈ (Sp n).toSubgroup ↔
+      (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ) ∈ compactSymplecticGroup n :=
   mem_ofSubmonoid_iff_of_star_mem inf_le_left fun _ => star_mem_compactSymplecticGroup
 
 end GlobalGaugeGroup

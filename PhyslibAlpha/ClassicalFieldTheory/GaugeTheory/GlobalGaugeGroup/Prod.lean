@@ -74,16 +74,18 @@ variable {κ₁ κ₂ : Type} [Fintype κ₁] [DecidableEq κ₁] [Fintype κ₂
   block-diagonal embedding of pairs of invertible matrices, which is closed since taking the
   two diagonal blocks is a continuous left inverse. -/
 def prod : GlobalGaugeGroup (κ₁ ⊕ κ₂) where
-  group := (G₁.group.prod G₂.group).map <|
+  toSubgroup := (G₁.toSubgroup.prod G₂.toSubgroup).map <|
     (Units.map
       { toFun A := fromBlocks A.1 0 0 A.2
         map_one' := fromBlocks_one
         map_mul' A B := by simp [fromBlocks_multiply] :
         Matrix κ₁ κ₁ ℂ × Matrix κ₂ κ₂ ℂ →* Matrix (κ₁ ⊕ κ₂) (κ₁ ⊕ κ₂) ℂ}).comp
       MulEquiv.prodUnits.symm.toMonoidHom
-  isClosed := by
+  isClosed' := by
+    change IsClosed ((Subgroup.map _ _ : Subgroup (GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ)) :
+      Set (GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ))
     rw [Subgroup.coe_map, Subgroup.coe_prod]
-    refine IsClosedEmbedding.isClosedMap ?_ _ (G₁.isClosed.prod G₂.isClosed)
+    refine IsClosedEmbedding.isClosedMap ?_ _ (G₁.isClosed'.prod G₂.isClosed')
     rw [MonoidHom.coe_comp]
     refine (IsClosedEmbedding.units_map ?_).comp (Homeomorph.prodUnits).symm.isClosedEmbedding
     exact Function.LeftInverse.isClosedEmbedding (f := fun M => (M.toBlocks₁₁, M.toBlocks₂₂))
@@ -95,7 +97,7 @@ def prod : GlobalGaugeGroup (κ₁ ⊕ κ₂) where
 /-- The elements of the product are the block-diagonal matrices `diag(g₁, g₂)` with
   `g₁ ∈ G₁` and `g₂ ∈ G₂`. -/
 lemma mem_prod_iff {g : GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ} :
-    g ∈ (G₁.prod G₂).group ↔ ∃ g₁ ∈ G₁.group, ∃ g₂ ∈ G₂.group,
+    g ∈ (G₁.prod G₂).toSubgroup ↔ ∃ g₁ ∈ G₁.toSubgroup, ∃ g₂ ∈ G₂.toSubgroup,
       fromBlocks (g₁ : Matrix κ₁ κ₁ ℂ) 0 0 (g₂ : Matrix κ₂ κ₂ ℂ) = g := by
   constructor
   · rintro ⟨⟨g₁, g₂⟩, ⟨hg₁, hg₂⟩, rfl⟩
@@ -110,18 +112,18 @@ lemma mem_prod_iff {g : GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ} :
 -/
 
 /-- The pair `(g₁, g₂)` as the element `diag(g₁, g₂)` of the product. -/
-noncomputable def prodGroupHom : G₁.group × G₂.group →* (G₁.prod G₂).group where
+noncomputable def prodGroupHom : G₁.toSubgroup × G₂.toSubgroup →* (G₁.prod G₂).toSubgroup where
   toFun g := ⟨_, Subgroup.mem_map_of_mem _
     (show ((g.1 : GeneralLinearGroup κ₁ ℂ), (g.2 : GeneralLinearGroup κ₂ ℂ)) ∈
-      G₁.group.prod G₂.group from ⟨g.1.2, g.2.2⟩)⟩
+      G₁.toSubgroup.prod G₂.toSubgroup from ⟨g.1.2, g.2.2⟩)⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' g h := Subtype.ext (map_mul _ (((g.1 : GeneralLinearGroup κ₁ ℂ),
     (g.2 : GeneralLinearGroup κ₂ ℂ))) (((h.1 : GeneralLinearGroup κ₁ ℂ),
       (h.2 : GeneralLinearGroup κ₂ ℂ))))
 
 @[simp]
-lemma prodGroupHom_val (g : G₁.group × G₂.group) :
-    (((prodGroupHom G₁ G₂ g : (G₁.prod G₂).group) : GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ) :
+lemma prodGroupHom_val (g : G₁.toSubgroup × G₂.toSubgroup) :
+    (((prodGroupHom G₁ G₂ g : (G₁.prod G₂).toSubgroup) : GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ) :
       Matrix (κ₁ ⊕ κ₂) (κ₁ ⊕ κ₂) ℂ) = fromBlocks ((g.1 : GeneralLinearGroup κ₁ ℂ) :
         Matrix κ₁ κ₁ ℂ) 0 0 ((g.2 : GeneralLinearGroup κ₂ ℂ) : Matrix κ₂ κ₂ ℂ) := rfl
 
@@ -139,12 +141,12 @@ lemma prodGroupHom_injective : Function.Injective (prodGroupHom G₁ G₂) := fu
 
 /-- The elements of the product of two global gauge groups are the pairs of their elements, as
   block-diagonal matrices. -/
-noncomputable def prodGroupEquiv : G₁.group × G₂.group ≃* (G₁.prod G₂).group :=
+noncomputable def prodGroupEquiv : G₁.toSubgroup × G₂.toSubgroup ≃* (G₁.prod G₂).toSubgroup :=
   MulEquiv.ofBijective (prodGroupHom G₁ G₂)
     ⟨prodGroupHom_injective G₁ G₂, prodGroupHom_surjective G₁ G₂⟩
 
 @[simp]
-lemma prodGroupEquiv_apply (g : G₁.group × G₂.group) :
+lemma prodGroupEquiv_apply (g : G₁.toSubgroup × G₂.toSubgroup) :
     prodGroupEquiv G₁ G₂ g = prodGroupHom G₁ G₂ g := rfl
 
 /-!
@@ -164,7 +166,7 @@ lemma fromBlocks_mem_lieAlgebra_prod {X₁ : Matrix κ₁ κ₁ ℂ} {X₂ : Mat
   obtain ⟨g₁, hg₁⟩ := hX₁ t
   obtain ⟨g₂, hg₂⟩ := hX₂ t
   refine ⟨⟨_, Subgroup.mem_map_of_mem _
-    (show (g₁.1, g₂.1) ∈ G₁.group.prod G₂.group from ⟨g₁.2, g₂.2⟩)⟩, ?_⟩
+    (show (g₁.1, g₂.1) ∈ G₁.toSubgroup.prod G₂.toSubgroup from ⟨g₁.2, g₂.2⟩)⟩, ?_⟩
   show fromBlocks ((g₁ : GeneralLinearGroup κ₁ ℂ) : Matrix κ₁ κ₁ ℂ) 0 0
     ((g₂ : GeneralLinearGroup κ₂ ℂ) : Matrix κ₂ κ₂ ℂ) = _
   simp only [hg₁, hg₂, fromBlocks_smul, smul_zero, exp_fromBlocks_zero]
@@ -204,7 +206,7 @@ lemma toBlocks_mem_lieAlgebra_of_mem_lieAlgebra_prod {X : Matrix (κ₁ ⊕ κ�
     (hX : X ∈ (G₁.prod G₂).lieAlgebra) :
     X.toBlocks₁₁ ∈ G₁.lieAlgebra ∧ X.toBlocks₂₂ ∈ G₂.lieAlgebra := by
   have hX' := G₁.eq_fromBlocks_of_mem_lieAlgebra_prod G₂ hX
-  have key (t : ℝ) : ∃ g₁ ∈ G₁.group, ∃ g₂ ∈ G₂.group,
+  have key (t : ℝ) : ∃ g₁ ∈ G₁.toSubgroup, ∃ g₂ ∈ G₂.toSubgroup,
       (g₁ : Matrix κ₁ κ₁ ℂ) = exp (t • X.toBlocks₁₁) ∧
         (g₂ : Matrix κ₂ κ₂ ℂ) = exp (t • X.toBlocks₂₂) := by
     obtain ⟨⟨g, hg⟩, hgX⟩ := hX t
