@@ -96,7 +96,7 @@ lemma tensorEquiv_symm_tmul (s : Fermion.RightHandedWeyl) (w : Fin 3 → ℂ) :
 /-- The representation of the global gauge group on the colour index of the down-type
   singlet, the fundamental representation of `SU(3)` twisted by the power `-2` of the
   hypercharge. -/
-noncomputable def gaugeRep : globalGaugeGroup.group →ₜ* (Matrix (Fin 3) (Fin 3) ℂ)ˣ :=
+noncomputable def gaugeRep : globalGaugeGroup.toSubgroup →ₜ* (Matrix (Fin 3) (Fin 3) ℂ)ˣ :=
   MatrixRep.charge (-2) hypercharge su3Fund
 
 /-!

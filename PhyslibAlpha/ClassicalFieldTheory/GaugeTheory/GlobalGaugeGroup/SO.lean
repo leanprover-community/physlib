@@ -141,7 +141,7 @@ def SO (n : ℕ) : GlobalGaugeGroup (Fin n) :=
 /-- An invertible matrix lies in `SO(n)` exactly when it is a real orthogonal matrix of
   determinant one. -/
 lemma mem_SO_iff {n : ℕ} {g : GeneralLinearGroup (Fin n) ℂ} :
-    g ∈ (SO n).group ↔ ∃ B : Matrix (Fin n) (Fin n) ℝ,
+    g ∈ (SO n).toSubgroup ↔ ∃ B : Matrix (Fin n) (Fin n) ℝ,
       Bᵀ * B = 1 ∧ B.det = 1 ∧ Complex.ofRealHom.mapMatrix B = g := by
   rw [SO, mem_ofSubmonoid_iff_of_star_mem (S := realSpecialOrthogonalGroup n)
     (fun _ hA => hA.1.1) fun _ => star_mem_realSpecialOrthogonalGroup]

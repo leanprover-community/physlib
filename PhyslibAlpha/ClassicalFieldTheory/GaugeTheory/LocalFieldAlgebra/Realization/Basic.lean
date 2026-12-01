@@ -135,19 +135,19 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {G : GlobalGaugeGroup κ} {T 
 
 /-- For a compact gauge group, the joint action of the gauge and Lorentz groups has a Reynolds
 element on `finiteSubrep`, the product of the Reynolds elements of the two groups. -/
-lemma exists_isReynolds_finiteSubrep [CompactSpace G.group] (hL : T.LorentzContinuous)
+lemma exists_isReynolds_finiteSubrep [CompactSpace G.toSubgroup] (hL : T.LorentzContinuous)
     (hC : T.GaugeLorentzCommute) (a : T.LocalCovFieldAlgebra) :
-    ∃ (r₁ : MonoidAlgebra ℂ G.group) (r₂ : MonoidAlgebra ℂ SL(2,ℂ)),
+    ∃ (r₁ : MonoidAlgebra ℂ G.toSubgroup) (r₂ : MonoidAlgebra ℂ SL(2,ℂ)),
       Representation.IsReynolds ((repGaugeLorentz T hC).comp (MonoidHom.inl _ _))
         (finiteSubrep hL hC a).toSubmodule r₁ ∧
       Representation.IsReynolds ((repGaugeLorentz T hC).comp (MonoidHom.inr _ _))
         (finiteSubrep hL hC a).toSubmodule r₂ := by
   -- Term-mode eliminations: `obtain` is very slow on these goals.
   exact (Representation.exists_isReynolds_of_compactSpace
-    ((finiteSubrep hL hC a).comp (MonoidHom.inl G.group SL(2,ℂ)))
+    ((finiteSubrep hL hC a).comp (MonoidHom.inl G.toSubgroup SL(2,ℂ)))
     (continuousMatrixCoeff_finiteSubrep_inl hL hC a)).elim fun r₁ hr₁ =>
     (Representation.exists_isReynolds_of_specialLinearGroup
-      ((finiteSubrep hL hC a).comp (MonoidHom.inr G.group SL(2,ℂ)))
+      ((finiteSubrep hL hC a).comp (MonoidHom.inr G.toSubgroup SL(2,ℂ)))
       (continuousMatrixCoeff_finiteSubrep_inr hL hC a)).elim fun r₂ hr₂ =>
     ⟨r₁, r₂, hr₁, hr₂⟩
 
@@ -159,21 +159,21 @@ lemma exists_isReynolds_finiteSubrep [CompactSpace G.group] (hL : T.LorentzConti
 
 namespace Realization
 
-variable {B : Type} [Ring B] [Algebra ℂ B] {repGauge : Representation ℂ G.group B}
+variable {B : Type} [Ring B] [Algebra ℂ B] {repGauge : Representation ℂ G.toSubgroup B}
   {repLorentz : Representation ℂ SL(2,ℂ) B} {hGL : T.GaugeLorentzCompatible}
 
 /-- Invariants descend along realizations. If the image `k a` of a covariant expression under a
 realization is invariant under the gauge and Lorentz groups, it is the image of a covariant
 expression invariant under both groups. This needs a compact gauge group, continuous Lorentz
 representations, and commuting gauge and Lorentz representations of every species. -/
-lemma exists_mem_invariants_map_eq [CompactSpace G.group] (hL : T.LorentzContinuous)
+lemma exists_mem_invariants_map_eq [CompactSpace G.toSubgroup] (hL : T.LorentzContinuous)
     (hC : T.GaugeLorentzCommute) (k : Realization T hGL B repGauge repLorentz)
     (a : T.LocalCovFieldAlgebra) (h₁ : k.toAlgHom a ∈ repGauge.invariants)
     (h₂ : k.toAlgHom a ∈ repLorentz.invariants) :
     ∃ a' : T.LocalCovFieldAlgebra, a' ∈ (repValue T).invariants ∧
       a' ∈ (repLorentzGroup T hGL).invariants ∧ k.toAlgHom a' = k.toAlgHom a := by
   refine (exists_isReynolds_finiteSubrep hL hC a).elim fun r₁ h => h.elim fun r₂ hr => ?_
-  have hf₁ (g : G.group) (v : T.LocalCovFieldAlgebra) :
+  have hf₁ (g : G.toSubgroup) (v : T.LocalCovFieldAlgebra) :
       k.toAlgHom.toLinearMap (((repGaugeLorentz T hC).comp (MonoidHom.inl _ _)) g v) =
         repGauge g (k.toAlgHom.toLinearMap v) :=
     (congrArg k.toAlgHom (LinearMap.congr_fun
@@ -374,7 +374,7 @@ lemma exists_mem_localCovFieldAlgebra_map_eq (x : T.LocalFieldAlgebra)
 of a covariant expression invariant under the ordinary gauge group and the Lorentz group. This
 needs a compact gauge group, continuous Lorentz representations, and commuting gauge and
 Lorentz representations of every species. -/
-lemma mem_invariants_iff_exists_mem_invariants [CompactSpace G.group]
+lemma mem_invariants_iff_exists_mem_invariants [CompactSpace G.toSubgroup]
     (hL : T.LorentzContinuous) (hC : T.GaugeLorentzCommute) (x : T.LocalFieldAlgebra) :
     k.toAlgHom x ∈ repJet.invariants ∧ k.toAlgHom x ∈ repLorentz.invariants ↔
       ∃ a' : T.LocalCovFieldAlgebra, a' ∈ (LocalCovFieldAlgebra.repValue T).invariants ∧
