@@ -121,9 +121,6 @@ def acceleration : system.Vector := particle.1.acceleration t
 /-- The particle's momentum at `t`. -/
 def momentum : system.Vector := particle.mass • particle.velocity t
 
-/-- The particle's kinetic energy at `t`. -/
-def kineticEnergy : ℝ := particle.mass * ‖particle.velocity t‖ ^ 2 / 2
-
 end Particle
 
 /-!
@@ -227,10 +224,6 @@ def mass : ℝ :=
 /-- Total momentum at `t`. -/
 def momentum : system.Vector :=
   ∑ particle : system.Particle, particle.momentum t
-
-/-- Total kinetic energy at `t`. -/
-def kineticEnergy : ℝ :=
-  ∑ particle : system.Particle, particle.kineticEnergy t
 
 /-!
 ### D.1. Net external force

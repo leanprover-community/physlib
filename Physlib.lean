@@ -54,6 +54,7 @@ public import Physlib.ClassicalMechanics.PointParticle.Basic
 public import Physlib.ClassicalMechanics.PointParticle.ConfigurationSpace
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Basic
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
+public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEnergy
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.MomentOfInertia
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Virial
 public import Physlib.ClassicalMechanics.RigidBody.AngularMomentum
