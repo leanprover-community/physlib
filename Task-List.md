@@ -572,7 +572,7 @@ six un-keyed reference lists). Work on either set closes both.
   human author's decision on whether to do it now, at review time, or not at all (Task 13 is the same
   decision, deferred earlier).
 
-- [ ] **31. `pr-group-chain`** *(Organization / Scope — layout applied, PRs not opened)*
+- [ ] **31. `pr-group-chain`** *(Organization / Scope — layout and namespaces applied, PRs not opened)*
 
   Task 30 is refined into a linear chain of self-contained PR groups. The structural change is that
   curvature modules are grouped by **concept** rather than by directory: `Tensors/Riemann/`,
@@ -581,13 +581,21 @@ six un-keyed reference lists). Work on either set closes both.
   order. The `ChartInitialData` move proposed in Task 30 is not required by this chain: initial data
   is group 12 and the black-hole manifolds that import it are group 16.
 
-  **Layout applied in the working tree:**
+  **Layout and namespaces committed** in `b2b9cbec` (code: 115 files) and `c14bc55f` (this task and
+  the API map). Every file under `Relativity/` now namespaces by its directory path, with no
+  `General` level; see the namespace note under the chained groups. The longer dotted names pushed
+  350 lines past 100 characters, all re-wrapped in `b2b9cbec`, and `alphaPythonLinters.sh` and
+  `lint-style.sh` pass at that commit.
+
+  **Layout applied:**
   - `Tensors/Riemann/` — `RiemannTensor.lean` (from `Tensors/RiemannTensor.lean`, with
     `RiemannTensor.frameSumOfSquares` merged in from `General/FrameSumOfSquares.lean`),
     `RiemannMetric.lean` (from `Metrics/Riemann.lean`), `RiemannCurvature.lean` (from
     `Metrics/RiemannFromData.lean`).
-  - `Tensors/Ricci/` — `RicciTensor.lean` (from `Tensors/RicciTensor.lean`), `RicciMetric.lean`
-    (from `Metrics/Ricci.lean`), `RicciScalar.lean` (from `Metrics/RicciScalar.lean`).
+  - `Tensors/Ricci/` — `RicciCurvature.lean` (new: the chart Ricci tensor and scalar, with
+    `ricci_lowered` generalised), `RicciTensor.lean` (from `Tensors/RicciTensor.lean`),
+    `RicciMetric.lean` (from `Metrics/Ricci.lean`), `RicciScalar.lean` (from
+    `Metrics/RicciScalar.lean`).
   - `Tensors/Einstein/` — `EinsteinTensor.lean` (from `Tensors/EinsteinTensor.lean`),
     `EinsteinMetric.lean` (from `Metrics/Einstein.lean`), `EinsteinTensorConservation.lean`
     (from `Metrics/CurvatureDerivatives.lean`).
