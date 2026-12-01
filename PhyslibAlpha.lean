@@ -816,10 +816,12 @@ public import PhyslibAlpha.Relativity.Fermions.Weyl.Metric
 public import PhyslibAlpha.Relativity.Fermions.Weyl.MetricPairing
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Tensorial
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Unit
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.RiemannOfConnection
 public import PhyslibAlpha.Relativity.General.Riemann.Basic
-public import PhyslibAlpha.Relativity.General.Riemann.Christoffel
-public import PhyslibAlpha.Relativity.General.Riemann.CoordinateMetric
-public import PhyslibAlpha.Relativity.General.Riemann.CoordinateRiemann
+public import PhyslibAlpha.Relativity.General.Riemann.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Relativity.LorentzGroup.Basic

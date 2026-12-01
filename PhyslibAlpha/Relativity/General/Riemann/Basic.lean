@@ -17,11 +17,13 @@ Covariant Riemann curvature tensor with its algebraic symmetries and flat-space 
 
 ## i. Overview
 
-The Riemann tensor (`RiemannTensor n`) carries covariant components `R_{ijkl}` on `Fin n` (with
-no metric signature fixed at this algebraic level) together with three structural laws:
-antisymmetry in the last pair, pair symmetry `R_{ijkl} = R_{klij}`, and the first (algebraic)
-Bianchi identity. Antisymmetry in the first pair (`RiemannTensor.skew_first`) follows from the
-last two laws. The flat curvature tensor (`RiemannTensor.flat`) provides the zero-curvature model.
+In `n` dimensions (with no metric signature fixed at this algebraic level), the covariant Riemann
+tensor `R_{ijkl}` satisfies three defining symmetries: antisymmetry in the last pair, pair
+symmetry `R_{ijkl} = R_{klij}`, and the first (algebraic) Bianchi identity. Antisymmetry in the
+first pair (`RiemannTensor.skew_first`) follows from pair symmetry and last-pair antisymmetry, while
+`RiemannTensor.ofSkew` builds a Riemann tensor when both index-pair antisymmetries and the first
+Bianchi identity are known. The flat curvature tensor (`RiemannTensor.flat`) provides the
+zero-curvature model.
 
 ## ii. Key results
 
@@ -29,6 +31,8 @@ last two laws. The flat curvature tensor (`RiemannTensor.flat`) provides the zer
   symmetry, and the first Bianchi identity.
 - `RiemannTensor.skew_first` : antisymmetry in the first pair, proved from pair symmetry and
   antisymmetry in the last pair.
+- `RiemannTensor.ofSkew` : constructor deriving pair symmetry from first-pair antisymmetry,
+  last-pair antisymmetry, and the first Bianchi identity.
 - `RiemannTensor.zero_of_repeated_first`, `RiemannTensor.zero_of_repeated_last`,
   `RiemannTensor.swap_mixed` : vanishing and mixed-swap identities.
 - `RiemannTensor.flat`, `RiemannTensor.flat_comp` : the flat curvature tensor.
@@ -58,15 +62,17 @@ namespace GeneralRelativity
 
 ## A. The Riemann curvature tensor
 
-An algebraic `RiemannTensor n` carries last-pair antisymmetry, pair-exchange symmetry, and the
-first Bianchi identity, inducing the full component symmetry relations.
+Taking last-pair antisymmetry, pair-exchange symmetry, and the first Bianchi identity as the
+defining fields mirrors the symmetry group of `R_{ijkl}` directly and yields first-pair
+antisymmetry immediately; when first-pair antisymmetry is derived first from geometry instead,
+`RiemannTensor.ofSkew` recovers pair symmetry from the first Bianchi identity.
 
 -/
 
-/-- Covariant components of the Riemann tensor with its algebraic symmetries. `bianchi` is the
-first (algebraic) Bianchi identity `R_{ijkl} + R_{iklj} + R_{iljk} = 0`. -/
+/-- Covariant components of the Riemann tensor in `n` dimensions with its algebraic symmetries.
+`bianchi` is the first (algebraic) Bianchi identity `R_{ijkl} + R_{iklj} + R_{iljk} = 0`. -/
 structure RiemannTensor (n : ℕ) where
-  /-- Component function `R_{ijkl}` on `Fin n`. -/
+  /-- Covariant component function `R_{ijkl}` in `n` dimensions. -/
   comp : Fin n → Fin n → Fin n → Fin n → ℝ
   /-- Antisymmetry in the last pair of indices: `R_{ijkl} = -R_{ijlk}`. -/
   skew_last : ∀ i j k l, comp i j k l = -comp i j l k
@@ -89,7 +95,7 @@ pair and force every component with a repeated index to vanish.
 
 variable {n : ℕ} (R : RiemannTensor n)
 
-/-- Extensionality for the algebraic Riemann tensor: equality of all covariant components. -/
+/-- Two algebraic Riemann tensors are equal when all of their covariant components agree. -/
 @[ext] lemma ext {R S : RiemannTensor n}
     (h : ∀ i j k l, R.comp i j k l = S.comp i j k l) : R = S := by
   cases R with
@@ -100,6 +106,25 @@ variable {n : ℕ} (R : RiemannTensor n)
     funext fun i => funext fun j => funext fun k => funext fun l => h i j k l
   subst hc
   rfl
+
+/-- Construct an algebraic `RiemannTensor` from antisymmetry in both index pairs and the first
+Bianchi identity, deriving pair symmetry `R_{ijkl} = R_{klij}` by cyclic summation. -/
+def ofSkew (comp : Fin n → Fin n → Fin n → Fin n → ℝ)
+    (skew_first : ∀ i j k l, comp i j k l = -comp j i k l)
+    (skew_last : ∀ i j k l, comp i j k l = -comp i j l k)
+    (bianchi : ∀ i j k l, comp i j k l + comp i k l j + comp i l j k = 0) :
+    RiemannTensor n where
+  comp := comp
+  skew_last := skew_last
+  pair_symm := fun i j k l => by
+    have e1 := bianchi i j k l
+    have e2 := bianchi j i k l
+    have e3 := bianchi k l i j
+    have e4 := bianchi l k i j
+    linarith [e1, e2, e3, e4, skew_first j i k l, skew_first l k i j,
+      skew_last k i j l, skew_first k i l j, skew_first l i j k,
+      skew_first k j l i, skew_first l j k i, skew_last j l k i]
+  bianchi := bianchi
 
 /-- Antisymmetry in the first index pair (`R_{ijkl} = -R_{jikl}`), following from pair symmetry
 and antisymmetry in the last pair. -/
