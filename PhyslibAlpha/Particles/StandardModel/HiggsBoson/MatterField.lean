@@ -63,7 +63,7 @@ noncomputable def tensorEquiv : HiggsVec ≃ₗ[ℂ] ℂ ⊗[ℂ] (Fin 2 → ℂ
 
 /-- The representation of the global gauge group on the weak index of the Higgs, the
   fundamental representation of `SU(2)` twisted by the power `3` of the hypercharge. -/
-noncomputable def gaugeRep : globalGaugeGroup.group →ₜ* (Matrix (Fin 2) (Fin 2) ℂ)ˣ :=
+noncomputable def gaugeRep : globalGaugeGroup.toSubgroup →ₜ* (Matrix (Fin 2) (Fin 2) ℂ)ˣ :=
   MatrixRep.charge 3 hypercharge su2Fund
 
 /-!

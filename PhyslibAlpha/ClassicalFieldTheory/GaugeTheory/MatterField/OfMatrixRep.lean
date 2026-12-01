@@ -20,7 +20,7 @@ they define.
 A model-building table says how a field transforms by writing down a matrix. The field has an
 internal index `ι`, and a gauge transformation acts on it by an invertible `ι × ι` complex
 matrix. Such a matrix representation of the global gauge group `G` is a continuous
-homomorphism `G.group →ₜ* (Matrix ι ι ℂ)ˣ`. Its derivative `GlobalGaugeGroup.derivMat ρ c` is
+homomorphism `G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ`. Its derivative `GlobalGaugeGroup.derivMat ρ c` is
 the matrix by which an element `c` of the Lie algebra acts. It is the matrix version of
 `GlobalGaugeGroup.derivRep`, and is characterised by the exponential law
 `ρ (exp (t c)) = exp (t derivMat ρ c)`.
@@ -123,11 +123,11 @@ lemma matrixCLM_exp_smul (t : ℝ) (A : Matrix ι ι ℂ) :
 
 /-- A matrix representation of the global gauge group `G`, as a representation on Euclidean
   space. -/
-noncomputable def clmRep (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ) :
-    G.group →ₜ* (EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι)ˣ :=
+noncomputable def clmRep (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ) :
+    G.toSubgroup →ₜ* (EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι)ˣ :=
   (unitsMapHom (matrixCLM (ι := ι) : Matrix ι ι ℂ →* _) continuous_matrixCLM).comp ρ
 
-variable (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ)
+variable (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ)
 
 /-- The derivative of a continuous matrix representation `ρ` of the global gauge group. It is the
   matrix by which an element `c` of the Lie algebra acts, with
@@ -141,7 +141,7 @@ lemma matrixCLM_derivMat (c : G.lieSubalgebra) :
 
 /-- The matrix representation maps the one-parameter subgroup of a generator `c` to the
   exponential of its derivative, `ρ (exp (t c)) = exp (t derivMat ρ c)`. -/
-lemma apply_eq_exp_derivMat {c : G.lieSubalgebra} {t : ℝ} {g : G.group}
+lemma apply_eq_exp_derivMat {c : G.lieSubalgebra} {t : ℝ} {g : G.toSubgroup}
     (hg : ((g : GL κ ℂ) : Matrix κ κ ℂ) = exp (t • (c : Matrix κ κ ℂ))) :
     ((ρ g : (Matrix ι ι ℂ)ˣ) : Matrix ι ι ℂ) = exp (t • derivMat ρ c) := by
   refine matrixCLM_injective ?_
@@ -151,7 +151,7 @@ lemma apply_eq_exp_derivMat {c : G.lieSubalgebra} {t : ℝ} {g : G.group}
 /-- The derivative of a matrix representation at `c` is the unique matrix `Z` with
   `ρ (exp (t c)) = exp (t Z)` for all `t`. -/
 lemma derivMat_eq_of {c : G.lieSubalgebra} {Z : Matrix ι ι ℂ}
-    (hZ : ∀ (t : ℝ) (g : G.group),
+    (hZ : ∀ (t : ℝ) (g : G.toSubgroup),
       ((g : GL κ ℂ) : Matrix κ κ ℂ) = exp (t • (c : Matrix κ κ ℂ)) →
         ((ρ g : (Matrix ι ι ℂ)ˣ) : Matrix ι ι ℂ) = exp (t • Z)) :
     derivMat ρ c = Z := by
@@ -180,7 +180,7 @@ integer power. The derivative of a character `χ` at `c` is a number `z` with
 
 /-- The trivial representation on one internal index. Every gauge transformation acts as the
   identity. -/
-noncomputable def trivial : G.group →ₜ* (Matrix (Fin 1) (Fin 1) ℂ)ˣ :=
+noncomputable def trivial : G.toSubgroup →ₜ* (Matrix (Fin 1) (Fin 1) ℂ)ˣ :=
   ⟨1, continuous_const⟩
 
 /-- The derivative of the trivial representation is zero. -/
@@ -204,8 +204,9 @@ lemma continuous_kroneckerMonoidHom :
 
 /-- The Kronecker product of two matrix representations, acting on the product of their
   internal indices. -/
-noncomputable def kron (ρ₁ : G.group →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ) (ρ₂ : G.group →ₜ* (Matrix ι₂ ι₂ ℂ)ˣ) :
-    G.group →ₜ* (Matrix (ι₁ × ι₂) (ι₁ × ι₂) ℂ)ˣ :=
+noncomputable def kron (ρ₁ : G.toSubgroup →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ)
+    (ρ₂ : G.toSubgroup →ₜ* (Matrix ι₂ ι₂ ℂ)ˣ) :
+    G.toSubgroup →ₜ* (Matrix (ι₁ × ι₂) (ι₁ × ι₂) ℂ)ˣ :=
   ⟨(Units.map kroneckerMonoidHom).comp
     ((MulEquiv.prodUnits (M := Matrix ι₁ ι₁ ℂ) (N := Matrix ι₂ ι₂ ℂ)).symm.toMonoidHom.comp
       (ρ₁.prod ρ₂).toMonoidHom),
@@ -218,15 +219,15 @@ noncomputable def kron (ρ₁ : G.group →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ) (ρ�
 
 /-- A gauge transformation acts on the Kronecker product by the Kronecker product of its two
   actions. -/
-lemma kron_val (ρ₁ : G.group →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ) (ρ₂ : G.group →ₜ* (Matrix ι₂ ι₂ ℂ)ˣ)
-    (g : G.group) :
+lemma kron_val (ρ₁ : G.toSubgroup →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ) (ρ₂ : G.toSubgroup →ₜ* (Matrix ι₂ ι₂ ℂ)ˣ)
+    (g : G.toSubgroup) :
     ((kron ρ₁ ρ₂ g : (Matrix (ι₁ × ι₂) (ι₁ × ι₂) ℂ)ˣ) : Matrix (ι₁ × ι₂) (ι₁ × ι₂) ℂ) =
       (ρ₁ g : Matrix ι₁ ι₁ ℂ) ⊗ₖ (ρ₂ g : Matrix ι₂ ι₂ ℂ) := rfl
 
 /-- The derivative of the Kronecker product of two representations is the Kronecker sum of
   their derivatives. -/
-lemma derivMat_kron (ρ₁ : G.group →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ) (ρ₂ : G.group →ₜ* (Matrix ι₂ ι₂ ℂ)ˣ)
-    (c : G.lieSubalgebra) :
+lemma derivMat_kron (ρ₁ : G.toSubgroup →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ)
+    (ρ₂ : G.toSubgroup →ₜ* (Matrix ι₂ ι₂ ℂ)ˣ) (c : G.lieSubalgebra) :
     derivMat (kron ρ₁ ρ₂) c =
       derivMat ρ₁ c ⊗ₖ (1 : Matrix ι₂ ι₂ ℂ) + (1 : Matrix ι₁ ι₁ ℂ) ⊗ₖ derivMat ρ₂ c := by
   refine derivMat_eq_of _ fun t g hg => ?_
@@ -250,8 +251,8 @@ lemma mul_scalarUnits_comm (U : (Matrix ι ι ℂ)ˣ) (z : ℂˣ) :
 /-- The twist of a matrix representation `ρ` by the `n`-th power of a character `χ`. A gauge
   transformation `g` acts by `χ(g)ⁿ ρ(g)`. This is how a field of charge `n` under a `U(1)`
   factor is built from its neutral part. -/
-noncomputable def charge (n : ℤ) (χ : G.group →ₜ* ℂˣ) (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ) :
-    G.group →ₜ* (Matrix ι ι ℂ)ˣ where
+noncomputable def charge (n : ℤ) (χ : G.toSubgroup →ₜ* ℂˣ) (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ) :
+    G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ where
   toMonoidHom :=
     { toFun g := scalarUnits ι (χ g ^ n) * ρ g
       map_one' := by simp
@@ -265,16 +266,17 @@ noncomputable def charge (n : ℤ) (χ : G.group →ₜ* ℂˣ) (ρ : G.group �
 
 /-- A gauge transformation acts on the charge twist by the scalar `χ(g)ⁿ` times its action
   on `ρ`. -/
-lemma charge_val (n : ℤ) (χ : G.group →ₜ* ℂˣ) (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ) (g : G.group) :
+lemma charge_val (n : ℤ) (χ : G.toSubgroup →ₜ* ℂˣ) (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ)
+    (g : G.toSubgroup) :
     ((charge n χ ρ g : (Matrix ι ι ℂ)ˣ) : Matrix ι ι ℂ) =
       ((χ g ^ n : ℂˣ) : ℂ) • (ρ g : Matrix ι ι ℂ) :=
   (Algebra.smul_def _ _).symm
 
 /-- The derivative of the charge twist. If `z` is the derivative of the character `χ` at `c`,
   that is `χ (exp (t c)) = exp (t z)`, the derivative of the twist is `dρ + (n z) 1`. -/
-lemma derivMat_charge (n : ℤ) (χ : G.group →ₜ* ℂˣ) (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ)
+lemma derivMat_charge (n : ℤ) (χ : G.toSubgroup →ₜ* ℂˣ) (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ)
     {c : G.lieSubalgebra} {z : ℂ}
-    (hχ : ∀ (t : ℝ) (g : G.group),
+    (hχ : ∀ (t : ℝ) (g : G.toSubgroup),
       ((g : GL κ ℂ) : Matrix κ κ ℂ) = exp (t • (c : Matrix κ κ ℂ)) →
         ((χ g : ℂˣ) : ℂ) = Complex.exp (t * z)) :
     derivMat (charge n χ ρ) c = derivMat ρ c + ((n : ℂ) * z) • (1 : Matrix ι ι ℂ) := by
@@ -381,7 +383,8 @@ lemma continuous_valEndCLM : Continuous (valEndCLM e) :=
 
 /-- The continuous representation of the global gauge group on `V` by the matrices of a matrix
   representation on the internal index. -/
-noncomputable def valEndRep (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ) : G.group →ₜ* (V →L[ℂ] V)ˣ :=
+noncomputable def valEndRep (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ) :
+    G.toSubgroup →ₜ* (V →L[ℂ] V)ˣ :=
   (unitsMapHom (valEndCLM e : Matrix ι ι ℂ →* (V →L[ℂ] V)) (continuous_valEndCLM e)).comp ρ
 
 end ValEndCLM
@@ -409,7 +412,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {S : Type} [AddCommGroup S] [
 /-- The matter field of a matrix representation `ρ`, on a target space `V ≃ S ⊗ (ι → ℂ)`.
   The global gauge group acts by `ρ` on the internal index and the Lorentz group through
   `repL` on `S`. The field has mass weight `w` and statistics `σ`. -/
-noncomputable def ofMatrixRep (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ)
+noncomputable def ofMatrixRep (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ)
     (repL : Representation ℂ SL(2,ℂ) S) (w : ℕ) (σ : FieldStatistic) : G.MatterField where
   V := V
   rep := valEndRep e ρ
@@ -417,7 +420,7 @@ noncomputable def ofMatrixRep (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ)
   massWeight := w
   statistic := σ
 
-variable (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ) (repL : Representation ℂ SL(2,ℂ) S) (w : ℕ)
+variable (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ) (repL : Representation ℂ SL(2,ℂ) S) (w : ℕ)
   (σ : FieldStatistic)
 
 set_option backward.isDefEq.respectTransparency false in

@@ -92,7 +92,7 @@ lemma continuous_prodMapRingHom : Continuous (prodMapRingHom M N) :=
   (ContinuousLinearMap.prodMapL ℂ M.V M.V N.V N.V).continuous
 
 /-- The direct sum `g ↦ ρ_M(g) × ρ_N(g)` of the representations of two matter fields. -/
-noncomputable def repProd : G.group →ₜ* ((M.V × N.V) →L[ℂ] (M.V × N.V))ˣ where
+noncomputable def repProd : G.toSubgroup →ₜ* ((M.V × N.V) →L[ℂ] (M.V × N.V))ˣ where
   toMonoidHom := (Units.map (prodMapRingHom M N).toMonoidHom).comp
     (MulEquiv.prodUnits.symm.toMonoidHom.comp (M.rep.toMonoidHom.prod N.rep.toMonoidHom))
   continuous_toFun := Units.continuous_iff.2
@@ -102,7 +102,7 @@ noncomputable def repProd : G.group →ₜ* ((M.V × N.V) →L[ℂ] (M.V × N.V)
         (Units.continuous_coe_inv.comp N.rep.continuous))⟩
 
 @[simp]
-lemma repProd_apply (g : G.group) :
+lemma repProd_apply (g : G.toSubgroup) :
     ((repProd M N g : ((M.V × N.V) →L[ℂ] (M.V × N.V))ˣ) : (M.V × N.V) →L[ℂ] (M.V × N.V)) =
       ((M.rep g : (M.V →L[ℂ] M.V)ˣ) : M.V →L[ℂ] M.V).prodMap
         ((N.rep g : (N.V →L[ℂ] N.V)ˣ) : N.V →L[ℂ] N.V) := rfl

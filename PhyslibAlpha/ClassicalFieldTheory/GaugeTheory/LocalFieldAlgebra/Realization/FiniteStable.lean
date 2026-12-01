@@ -98,7 +98,7 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {G : GlobalGaugeGroup κ} (M 
 
 /-- A constant gauge jet acts on the dual of the value space through the gauge representation of
 the inverse of its value. -/
-lemma repDualCoeff_gaugeJetOfConstant_inv (g : G.group) :
+lemma repDualCoeff_gaugeJetOfConstant_inv (g : G.toSubgroup) :
     repDualCoeff M.repJet (G.gaugeJetOfConstant g)⁻¹ 0 =
       ((M.rep g⁻¹ : M.V →L[ℂ] M.V) : M.V →ₗ[ℂ] M.V).dualMap := by
   show (repCoeff M _ 0).dualMap = _
@@ -106,7 +106,7 @@ lemma repDualCoeff_gaugeJetOfConstant_inv (g : G.group) :
 
 /-- A constant gauge jet acts on the dual of the conjugate value space through the conjugate of
 the gauge representation of the inverse of its value. -/
-lemma repDualCoeff_repConj_gaugeJetOfConstant_inv (g : G.group) :
+lemma repDualCoeff_repConj_gaugeJetOfConstant_inv (g : G.toSubgroup) :
     repDualCoeff (FieldDerivSpace.repConj M.repJet) (G.gaugeJetOfConstant g)⁻¹ 0 =
       (ConjModule.endConj ((M.rep g⁻¹ : M.V →L[ℂ] M.V) : M.V →ₗ[ℂ] M.V)).dualMap := by
   show (GlobalGaugeGroup.repCoeff _ _ 0).dualMap = _
@@ -115,18 +115,18 @@ lemma repDualCoeff_repConj_gaugeJetOfConstant_inv (g : G.group) :
   rw [repCoeff_zero, G.evalGaugeJet.map_inv, G.evalGaugeJet_gaugeJetOfConstant]
 
 lemma continuousCoeff_rep :
-    ContinuousCoeff fun g : G.group => ((M.rep g : M.V →L[ℂ] M.V) : Module.End ℂ M.V) :=
+    ContinuousCoeff fun g : G.toSubgroup => ((M.rep g : M.V →L[ℂ] M.V) : Module.End ℂ M.V) :=
   fun v φ => M.continuous_rep_apply v φ
 
 /-- The gauge group acts on the dual of the value space with continuous coefficients. -/
 lemma continuousCoeff_repDualCoeff :
-    ContinuousCoeff fun g : G.group => repDualCoeff M.repJet (G.gaugeJetOfConstant g)⁻¹ 0 := by
+    ContinuousCoeff fun g : G.toSubgroup => repDualCoeff M.repJet (G.gaugeJetOfConstant g)⁻¹ 0 := by
   simp only [repDualCoeff_gaugeJetOfConstant_inv]
   exact ((continuousCoeff_rep M).comp continuous_inv).dualMap
 
 /-- The gauge group acts on the dual of the conjugate value space with continuous
 coefficients. -/
-lemma continuousCoeff_repDualCoeff_repConj : ContinuousCoeff fun g : G.group =>
+lemma continuousCoeff_repDualCoeff_repConj : ContinuousCoeff fun g : G.toSubgroup =>
     repDualCoeff (FieldDerivSpace.repConj M.repJet) (G.gaugeJetOfConstant g)⁻¹ 0 := by
   simp only [repDualCoeff_repConj_gaugeJetOfConstant_inv]
   exact ((continuousCoeff_rep M).comp continuous_inv).endConj.dualMap
@@ -155,7 +155,7 @@ lemma LorentzContinuous.continuousCoeff_conj_dual {M : G.MatterField}
 /-- When the gauge and Lorentz representations commute, so do their actions on the dual of the
 value space. -/
 lemma GaugeLorentzCommute.repDualCoeff_dual {M : G.MatterField} (hM : M.GaugeLorentzCommute)
-    (g : G.group) (Λ : SL(2,ℂ)) (φ : Module.Dual ℂ M.V) :
+    (g : G.toSubgroup) (Λ : SL(2,ℂ)) (φ : Module.Dual ℂ M.V) :
     repDualCoeff M.repJet (G.gaugeJetOfConstant g)⁻¹ 0 (M.repLorentz.dual Λ φ) =
       M.repLorentz.dual Λ (repDualCoeff M.repJet (G.gaugeJetOfConstant g)⁻¹ 0 φ) := by
   rw [repDualCoeff_gaugeJetOfConstant_inv]
@@ -167,7 +167,7 @@ lemma GaugeLorentzCommute.repDualCoeff_dual {M : G.MatterField} (hM : M.GaugeLor
 /-- When the gauge and Lorentz representations commute, so do their actions on the dual of the
 conjugate value space. -/
 lemma GaugeLorentzCommute.repDualCoeff_conj_dual {M : G.MatterField}
-    (hM : M.GaugeLorentzCommute) (g : G.group) (Λ : SL(2,ℂ))
+    (hM : M.GaugeLorentzCommute) (g : G.toSubgroup) (Λ : SL(2,ℂ))
     (φ : Module.Dual ℂ (ConjModule M.V)) :
     repDualCoeff (FieldDerivSpace.repConj M.repJet) (G.gaugeJetOfConstant g)⁻¹ 0
         (M.repLorentz.conj.dual Λ φ) =
@@ -197,7 +197,7 @@ local notation:max "L[" Λ "]" b:max a:max => (((SL2C.toLorentzGroup Λ).1 b a :
 -/
 
 /-- A constant gauge jet commutes with the Lorentz group on the field-strength tower. -/
-lemma repJet_repLorentzGroup_covDerivFieldStrength (g : G.group) (Λ : SL(2,ℂ))
+lemma repJet_repLorentzGroup_covDerivFieldStrength (g : G.toSubgroup) (Λ : SL(2,ℂ))
     (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
     T.repJet (G.gaugeJetOfConstant g) (T.repLorentzGroup Λ (T.covDerivFieldStrength l μ ν φ)) =
       T.repLorentzGroup Λ
@@ -208,7 +208,7 @@ lemma repJet_repLorentzGroup_covDerivFieldStrength (g : G.group) (Λ : SL(2,ℂ)
     map_smul]
 
 /-- A constant gauge jet commutes with the Lorentz group on the tower of a fermionic species. -/
-lemma repJet_repLorentzGroup_covDerivFermion (hC : T.GaugeLorentzCommute) (g : G.group)
+lemma repJet_repLorentzGroup_covDerivFermion (hC : T.GaugeLorentzCommute) (g : G.toSubgroup)
     (Λ : SL(2,ℂ)) (i : T.FermionSpecies) {n : ℕ}
     (l : Fin n → Fin 1 ⊕ Fin 3) (φ : Module.Dual ℂ (T.FermionValue i)) :
     T.repJet (G.gaugeJetOfConstant g) (T.repLorentzGroup Λ (T.covDerivFermion i l φ)) =
@@ -217,7 +217,7 @@ lemma repJet_repLorentzGroup_covDerivFermion (hC : T.GaugeLorentzCommute) (g : G
     repJet_covDerivFermion, map_sum,
     map_smul, (hC.1 i).repDualCoeff_dual]
 
-lemma repJet_repLorentzGroup_covDerivConjFermion (hC : T.GaugeLorentzCommute) (g : G.group)
+lemma repJet_repLorentzGroup_covDerivConjFermion (hC : T.GaugeLorentzCommute) (g : G.toSubgroup)
     (Λ : SL(2,ℂ)) (i : T.FermionSpecies) {n : ℕ}
     (l : Fin n → Fin 1 ⊕ Fin 3) (φ : Module.Dual ℂ (ConjModule (T.FermionValue i))) :
     T.repJet (G.gaugeJetOfConstant g) (T.repLorentzGroup Λ (T.covDerivConjFermion i l φ)) =
@@ -226,7 +226,7 @@ lemma repJet_repLorentzGroup_covDerivConjFermion (hC : T.GaugeLorentzCommute) (g
     repJet_covDerivConjFermion,
     map_sum, map_smul, (hC.1 i).repDualCoeff_conj_dual]
 
-lemma repJet_repLorentzGroup_covDerivBoson (hC : T.GaugeLorentzCommute) (g : G.group)
+lemma repJet_repLorentzGroup_covDerivBoson (hC : T.GaugeLorentzCommute) (g : G.toSubgroup)
     (Λ : SL(2,ℂ)) (j : T.BosonSpecies) {n : ℕ}
     (l : Fin n → Fin 1 ⊕ Fin 3) (φ : Module.Dual ℂ (T.BosonValue j)) :
     T.repJet (G.gaugeJetOfConstant g) (T.repLorentzGroup Λ (T.covDerivBoson j l φ)) =
@@ -235,7 +235,7 @@ lemma repJet_repLorentzGroup_covDerivBoson (hC : T.GaugeLorentzCommute) (g : G.g
     repJet_covDerivBoson, map_sum,
     map_smul, (hC.2 j).repDualCoeff_dual]
 
-lemma repJet_repLorentzGroup_covDerivConjBoson (hC : T.GaugeLorentzCommute) (g : G.group)
+lemma repJet_repLorentzGroup_covDerivConjBoson (hC : T.GaugeLorentzCommute) (g : G.toSubgroup)
     (Λ : SL(2,ℂ)) (j : T.BosonSpecies) {n : ℕ}
     (l : Fin n → Fin 1 ⊕ Fin 3) (φ : Module.Dual ℂ (ConjModule (T.BosonValue j))) :
     T.repJet (G.gaugeJetOfConstant g) (T.repLorentzGroup Λ (T.covDerivConjBoson j l φ)) =
@@ -246,7 +246,7 @@ lemma repJet_repLorentzGroup_covDerivConjBoson (hC : T.GaugeLorentzCommute) (g :
 
 /-- On the covariant field algebra, a constant gauge jet commutes with the Lorentz group when
 the gauge and Lorentz representations of every species commute. -/
-lemma repJet_repLorentzGroup_comm (hC : T.GaugeLorentzCommute) (g : G.group) (Λ : SL(2,ℂ))
+lemma repJet_repLorentzGroup_comm (hC : T.GaugeLorentzCommute) (g : G.toSubgroup) (Λ : SL(2,ℂ))
     {x : T.LocalFieldAlgebra} (hx : x ∈ T.LocalCovFieldAlgebra) :
     T.repJet (G.gaugeJetOfConstant g) (T.repLorentzGroup Λ x) =
       T.repLorentzGroup Λ (T.repJet (G.gaugeJetOfConstant g) x) := by
@@ -265,7 +265,7 @@ lemma repJet_repLorentzGroup_comm (hC : T.GaugeLorentzCommute) (g : G.group) (Λ
         ((GaugeFieldData.repLorentzGroup_apply_mul Λ _ _).symm.trans
           (congrArg (T.repLorentzGroup Λ) (GaugeFieldData.repJet_apply_mul _ x y).symm)))
 
-lemma repValue_apply_one (g : G.group) : repValue T g 1 = 1 :=
+lemma repValue_apply_one (g : G.toSubgroup) : repValue T g 1 = 1 :=
   Subtype.ext (GaugeFieldData.repJet_apply_one _)
 
 lemma repLorentzGroup_apply_one (hGL : T.GaugeLorentzCompatible) (Λ : SL(2,ℂ)) :
@@ -274,7 +274,8 @@ lemma repLorentzGroup_apply_one (hGL : T.GaugeLorentzCompatible) (Λ : SL(2,ℂ)
 
 /-- The ordinary gauge group and the Lorentz group act on the covariant field algebra by
 commuting operators, when the gauge and Lorentz representations of every species commute. -/
-lemma commute_repValue_repLorentzGroup (hC : T.GaugeLorentzCommute) (g : G.group) (Λ : SL(2,ℂ)) :
+lemma commute_repValue_repLorentzGroup (hC : T.GaugeLorentzCommute) (g : G.toSubgroup)
+    (Λ : SL(2,ℂ)) :
     Commute (repValue T g) (repLorentzGroup T hC.gaugeLorentzCompatible Λ) :=
   LinearMap.ext fun x => Subtype.ext (repJet_repLorentzGroup_comm hC g Λ x.2)
 
@@ -282,16 +283,16 @@ variable (T) in
 /-- The action of `G × SL(2,ℂ)` on the covariant field algebra, built from the commuting actions
 of the ordinary gauge group and of the Lorentz group. -/
 noncomputable def repGaugeLorentz (hC : T.GaugeLorentzCommute) :
-    Representation ℂ (G.group × SL(2,ℂ)) T.LocalCovFieldAlgebra :=
+    Representation ℂ (G.toSubgroup × SL(2,ℂ)) T.LocalCovFieldAlgebra :=
   Representation.prodOfCommute (repValue T) (repLorentzGroup T hC.gaugeLorentzCompatible)
     (commute_repValue_repLorentzGroup hC)
 
 lemma repGaugeLorentz_comp_inl (hC : T.GaugeLorentzCommute) :
-    (repGaugeLorentz T hC).comp (MonoidHom.inl G.group SL(2,ℂ)) = repValue T :=
+    (repGaugeLorentz T hC).comp (MonoidHom.inl G.toSubgroup SL(2,ℂ)) = repValue T :=
   Representation.prodOfCommute_comp_inl _ _ _
 
 lemma repGaugeLorentz_comp_inr (hC : T.GaugeLorentzCommute) :
-    (repGaugeLorentz T hC).comp (MonoidHom.inr G.group SL(2,ℂ)) =
+    (repGaugeLorentz T hC).comp (MonoidHom.inr G.toSubgroup SL(2,ℂ)) =
       repLorentzGroup T hC.gaugeLorentzCompatible :=
   Representation.prodOfCommute_comp_inr _ _ _
 
@@ -318,18 +319,18 @@ lemma continuous_toLorentzGroup_apply (b a : Fin 1 ⊕ Fin 3) :
 -/
 
 /-- The adjoint representation of the gauge group has continuous coefficients. -/
-lemma continuousCoeff_adjointRep : ContinuousCoeff fun g : G.group => G.adjointRep g := by
+lemma continuousCoeff_adjointRep : ContinuousCoeff fun g : G.toSubgroup => G.adjointRep g := by
   intro a ψ
   obtain ⟨F, hF⟩ := LinearMap.exists_extend (p := G.lieAlgebra) ψ
-  have h (g : G.group) : ψ (G.adjointRep g a) =
+  have h (g : G.toSubgroup) : ψ (G.adjointRep g a) =
       F ((g : GeneralLinearGroup κ ℂ) * (a : Matrix κ κ ℂ) * ((g : GeneralLinearGroup κ ℂ)⁻¹ :
         GeneralLinearGroup κ ℂ)) := by
     rw [← hF]
     rfl
   simp only [h]
-  have hv : Continuous fun g : G.group => ((g : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) :=
+  have hv : Continuous fun g : G.toSubgroup => ((g : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) :=
     Units.continuous_val.comp continuous_subtype_val
-  have hi : Continuous fun g : G.group =>
+  have hi : Continuous fun g : G.toSubgroup =>
       (((g : GeneralLinearGroup κ ℂ)⁻¹ : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) :=
     Units.continuous_coe_inv.comp continuous_subtype_val
   exact F.continuous_of_finiteDimensional.comp ((hv.matrix_mul continuous_const).matrix_mul hi)
@@ -389,7 +390,7 @@ span. -/
 lemma hasContinuousSpan_tower (hGL : T.GaugeLorentzCompatible) {D : Type} [AddCommGroup D]
     [Module ℂ D] [FiniteDimensional ℂ D] {n : ℕ}
     (t : (Fin n → Fin 1 ⊕ Fin 3) → D →ₗ[ℂ] T.LocalCovFieldAlgebra)
-    {σ₁ : G.group → Module.End ℂ D} (hσ₁ : ContinuousCoeff σ₁)
+    {σ₁ : G.toSubgroup → Module.End ℂ D} (hσ₁ : ContinuousCoeff σ₁)
     (h₁ : ∀ g p x, repValue T g (t p x) = t p (σ₁ g x))
     {σ₂ : SL(2,ℂ) → Module.End ℂ D} (hσ₂ : ContinuousCoeff σ₂)
     (h₂ : ∀ Λ p x, repLorentzGroup T hGL Λ (t p x) =
@@ -465,8 +466,8 @@ lemma exists_subrepresentation (hL : T.LorentzContinuous) (hC : T.GaugeLorentzCo
     (a : T.LocalCovFieldAlgebra) :
     ∃ W : Subrepresentation (repGaugeLorentz T hC), a ∈ W.toSubmodule ∧
       FiniteDimensional ℂ W.toSubmodule ∧
-      Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inl G.group SL(2,ℂ))) ∧
-      Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inr G.group SL(2,ℂ))) := by
+      Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inl G.toSubgroup SL(2,ℂ))) ∧
+      Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inr G.toSubgroup SL(2,ℂ))) := by
   have h := hasContinuousSpan hC.gaugeLorentzCompatible hL a
   unfold Representation.HasContinuousSpan at h
   obtain ⟨ι, _, v, ha_v, h₁, h₂⟩ := h
@@ -489,11 +490,11 @@ instance finiteDimensional_finiteSubrep :
   (exists_subrepresentation hL hC a).choose_spec.2.1
 
 lemma continuousMatrixCoeff_finiteSubrep_inl : Representation.ContinuousMatrixCoeff
-    ((finiteSubrep hL hC a).comp (MonoidHom.inl G.group SL(2,ℂ))) :=
+    ((finiteSubrep hL hC a).comp (MonoidHom.inl G.toSubgroup SL(2,ℂ))) :=
   (exists_subrepresentation hL hC a).choose_spec.2.2.1
 
 lemma continuousMatrixCoeff_finiteSubrep_inr : Representation.ContinuousMatrixCoeff
-    ((finiteSubrep hL hC a).comp (MonoidHom.inr G.group SL(2,ℂ))) :=
+    ((finiteSubrep hL hC a).comp (MonoidHom.inr G.toSubgroup SL(2,ℂ))) :=
   (exists_subrepresentation hL hC a).choose_spec.2.2.2
 
 end GaugeFieldData.LocalCovFieldAlgebra

@@ -353,7 +353,7 @@ lemma repJet_mem_massWeightSubmodule (hP : IsMassWeightPoly P) (U : G.gaugeJetGr
   map_mem_massWeightSubmodule hP (fun _ _ _ h => repJet_mem_span_weightedMonomials U h) hx
 
 /-- The ordinary gauge group preserves every weight piece. -/
-lemma repValue_mem_massWeightSubmodule (hP : IsMassWeightPoly P) (g : G.group) {w : ℕ}
+lemma repValue_mem_massWeightSubmodule (hP : IsMassWeightPoly P) (g : G.toSubgroup) {w : ℕ}
     {x : T.LocalCovFieldAlgebra} (hx : x ∈ massWeightSubmodule P w) :
     repValue T g x ∈ massWeightSubmodule P w :=
   repJet_mem_massWeightSubmodule hP (G.gaugeJetOfConstant g) hx
@@ -366,7 +366,7 @@ lemma repLorentzGroup_mem_massWeightSubmodule (hP : IsMassWeightPoly P)
     (fun _ _ _ h => repLorentzGroup_mem_span_weightedMonomials hGL Λ h) hx
 
 /-- Taking a weight component commutes with the ordinary gauge group. -/
-lemma massWeightComponent_repValue (hP : IsMassWeightPoly P) (g : G.group) (k : ℕ)
+lemma massWeightComponent_repValue (hP : IsMassWeightPoly P) (g : G.toSubgroup) (k : ℕ)
     (x : T.LocalCovFieldAlgebra) :
     massWeightComponent P k (repValue T g x) = repValue T g (massWeightComponent P k x) :=
   (map_massWeightComponent hP (fun _ _ hy => repValue_mem_massWeightSubmodule hP g hy) k x).symm
@@ -470,7 +470,7 @@ lemma map_mem_massWeightSubmoduleLE {f : T.LocalCovFieldAlgebra →ₗ[ℂ] T.Lo
     fun k hk y hy => massWeightSubmodule_le_massWeightSubmoduleLE hk (hf k y hy)) hx
 
 /-- The ordinary gauge group preserves the filtration. -/
-lemma repValue_mem_massWeightSubmoduleLE (hP : IsMassWeightPoly P) (g : G.group) {w : ℕ}
+lemma repValue_mem_massWeightSubmoduleLE (hP : IsMassWeightPoly P) (g : G.toSubgroup) {w : ℕ}
     {x : T.LocalCovFieldAlgebra} (hx : x ∈ massWeightSubmoduleLE P w) :
     repValue T g x ∈ massWeightSubmoduleLE P w :=
   map_mem_massWeightSubmoduleLE (fun _ _ hy => repValue_mem_massWeightSubmodule hP g hy) hx
