@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Zhi Kai Pong, Morgan Tang, Joseph Tooby-Smith, Lode Vermeulen
+Authors: Robert Forrest, Zhi Kai Pong, Morgan Tang, Joseph Tooby-Smith, Lode Vermeulen
 -/
 module
 
@@ -44,6 +44,8 @@ We also prove some basic vector-identities involving of the curl operator.
 - `eq_of_grad_eq_time_dependent` : Spatial gradients and values at the origin determine a
   time-dependent scalar potential that is differentiable on each time slice.
 - `distCurl_distGrad_eq_zero` : The curl of the gradient of a distribution is zero.
+- `distDiv_distCurl_eq_zero` : The divergence of the curl of a vector-valued tempered
+  distribution is zero.
 - `curl_eq_sum_leviCivitaSymbol` : The components of the curl as a contraction with the
   Levi-Civita symbol.
 - `div_cross` : Vector calculus identity `∇ ⬝ (f × g) = ⟪g, ∇ ⨯ f⟫ - ⟪f, ∇ ⨯ g⟫`.
@@ -67,6 +69,7 @@ We also prove some basic vector-identities involving of the curl operator.
   - B.1. The components of the curl
   - B.2. Basic equalities
   - B.3. The curl of a grad is zero
+  - B.4. The div of a curl is zero
 
 ## iv. References
 
@@ -910,12 +913,22 @@ lemma distCurl_distGrad_eq_zero (f : (Space) →d[ℝ] ℝ) :
   simp only [Fin.isValue, neg_smul, Finset.sum_neg_distrib, PiLp.neg_apply, WithLp.ofLp_sum,
     WithLp.ofLp_smul, PiLp.ofLp_single, Finset.sum_apply, Pi.smul_apply, Pi.single_apply,
     smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
-    neg_neg]
-  rw [← map_neg, ← map_add, ← ContinuousLinearMap.map_zero f]
-  congr
-  ext x
-  simp only [Fin.isValue, _root_.add_apply, _root_.neg_apply, _root_.zero_apply]
-  rw [schwartMap_fderiv_comm]
-  simp
+    neg_neg, schwartzMap_fderivCLM_comm, add_neg_cancel]
+
+/-!
+
+### B.4. The div of a curl is zero
+
+-/
+
+/-- The distributional divergence of the curl of a vector-valued tempered distribution is zero. -/
+@[simp]
+lemma distDiv_distCurl_eq_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3)) :
+    ∇ᵈ ⬝ (∇ᵈ ⨯ f) = 0 := by
+  ext η
+  rw [distDiv_apply_eq_sum_distDeriv, Fin.sum_univ_three]
+  simp only [_root_.zero_apply, distDeriv_apply, fderivD_apply, PiLp.neg_apply,
+    distCurl_coord_apply, Fin.reduceAdd, zero_add, schwartzMap_fderivCLM_comm]
+  abel
 
 end Space
