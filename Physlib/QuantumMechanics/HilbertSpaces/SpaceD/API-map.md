@@ -36,9 +36,9 @@ on the Hilbert space [TODO], as does the reflection through a general hyperplane
 The general theory of these operators lives in the operator algebra {2}.
 
 For a function and a measure of temperate growth, the multiplication operator acts on the
-Schwartz subspace by pointwise multiplication. [9] In the Schwartz dual, the position state at a
-point is a generalized eigenvector of this action with eigenvalue given by the function's value
-at that point. [10]
+Schwartz subspace by pointwise multiplication. [9] If the measure gives positive mass to every
+nonempty open set, the output has a unique Schwartz representative. Evaluating it at the
+position state at x multiplies the input evaluation by f(x). [10]
 
 ## Lean References
 
@@ -53,7 +53,8 @@ at that point. [10]
 7. Physlib/QuantumMechanics/Operators/SpaceD/Multiplication.lean — `mulOperator`
 8. Physlib/QuantumMechanics/Operators/SpaceD/Position.lean — `positionOperator`
 9. Physlib/QuantumMechanics/Operators/SpaceD/Multiplication.lean — `mulOperator_apply_schwartzIncl`
-10. Physlib/QuantumMechanics/HilbertSpaces/SpaceD/PositionStates.lean — `positionState_comp_smulLeftCLM`
+10. Physlib/QuantumMechanics/HilbertSpaces/SpaceD/PositionStates.lean —
+    `positionState_mulOperator`, `positionState_comp_smulLeftCLM`
 
 ## References
 

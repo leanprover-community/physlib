@@ -20,8 +20,8 @@ of the dual of `𝓢(Space d, ℂ)` defined by evaluation at `x`.
 ## ii. Key results
 
 - `positionState` : the position state as a member of the strong dual of the Schwartz space.
-- `positionState_comp_smulLeftCLM` : for the Schwartz-space action of the multiplication
-  operator `𝓜 μ f`, the position state at `x` is a generalized eigenvector with eigenvalue `f x`.
+- `positionState_mulOperator` : on the Schwartz subspace, the position state at `x` is a
+  generalized eigenvector of `𝓜 μ f` with eigenvalue `f x`.
 - `positionState_comp_positionCLM` : the position state `positionState x` is a generalized
   eigenvector of `𝐱 i` with eigenvalue `xᵢ`.
 
@@ -42,6 +42,7 @@ namespace SpaceDHilbertSpace
 
 noncomputable section
 
+open MeasureTheory
 open scoped SchwartzMap
 
 variable {d : ℕ}
@@ -73,14 +74,28 @@ lemma eq_of_eq_positionState {f g : 𝓢(Space d, ℂ)}
 
 -/
 
-/-- The position state `positionState x` is a generalized eigenvector with eigenvalue `f x`
-  for multiplication by `f` on Schwartz space, in bra form. For a measure `μ` of temperate growth,
-  `mulOperator_apply_schwartzIncl` identifies this action with that of the multiplication operator
-  `𝓜 μ f` on embedded Schwartz maps. -/
+/-- The position state at `x` is a generalized eigenvector of Schwartz multiplication with
+  eigenvalue `f x`. -/
 lemma positionState_comp_smulLeftCLM (x : Space d) {f : Space d → ℂ} (hf : f.HasTemperateGrowth) :
     positionState x ∘L SchwartzMap.smulLeftCLM ℂ f = f x • positionState x := by
   ext ψ
   simp [SchwartzMap.smulLeftCLM_apply_apply hf]
+
+/-- If `φ` represents the result of applying `𝓜 μ f` to the embedded Schwartz map `ψ`,
+  then evaluating `φ` at `x` multiplies the evaluation of `ψ` by `f x`. The measure
+  assigns positive mass to every nonempty open set, so the Schwartz representative is unique. -/
+lemma positionState_mulOperator (μ : Measure (Space d)) [μ.HasTemperateGrowth]
+    [μ.IsOpenPosMeasure] (x : Space d) {f : Space d → ℂ} (hf : f.HasTemperateGrowth)
+    {ψ φ : 𝓢(Space d, ℂ)}
+    (hφ : schwartzIncl μ φ =
+      𝓜 μ f ⟨schwartzIncl μ ψ, mulOperator_domain_ge_of_hasTemperateGrowth hf μ ⟨ψ, rfl⟩⟩) :
+    positionState x φ = f x * positionState x ψ := by
+  have h : φ = SchwartzMap.smulLeftCLM ℂ f ψ := by
+    apply (schwartzEquiv μ).injective
+    apply Subtype.ext
+    simpa only [SchwartzSubmodule.schwartzEquiv_apply_coe] using
+      hφ.trans (mulOperator_apply_schwartzIncl hf μ ψ)
+  simp [h, SchwartzMap.smulLeftCLM_apply_apply hf]
 
 /-- The position state `positionState x` is a generalized eigenvector of `𝐱 i` with eigenvalue
 `xᵢ`, in the bra form `⟨x| 𝐱ᵢ = xᵢ ⟨x|` as functionals on Schwartz space. Since `𝐱 i` is
