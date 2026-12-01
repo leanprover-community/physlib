@@ -65,8 +65,9 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
   spacetime into the group, the gauge transformations seen to all orders. This is not the jet
   group of diffeomorphisms of differential geometry. -/
 def gaugeJetGroup : Subgroup (GeneralLinearGroup κ SpaceTimeAlgebra) where
-  carrier := {U | unitsEval U ∈ G.group ∧ ∀ μ, (U : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) *
-    (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra) ∈ G.jetLieAlgebra}
+  carrier := {U | unitsEval U ∈ G.toSubgroup ∧
+    ∀ μ, (U : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) *
+      (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra) ∈ G.jetLieAlgebra}
   one_mem' := ⟨by rw [map_one]; exact one_mem _, fun μ => by
     rw [inv_one, Units.val_one, mul_one, ← map_one (C : ℂ →+* SpaceTimeAlgebra).mapMatrix,
       map_pderiv_mapMatrix_C]
@@ -79,7 +80,7 @@ def gaugeJetGroup : Subgroup (GeneralLinearGroup κ SpaceTimeAlgebra) where
     exact G.map_pderiv_inv_mul_mem_jetLieAlgebra hU.1 hU.2 μ⟩
 
 lemma mem_gaugeJetGroup {U : GeneralLinearGroup κ SpaceTimeAlgebra} :
-    U ∈ G.gaugeJetGroup ↔ unitsEval U ∈ G.group ∧ ∀ μ,
+    U ∈ G.gaugeJetGroup ↔ unitsEval U ∈ G.toSubgroup ∧ ∀ μ,
       (U : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) * (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra)
         ∈ G.jetLieAlgebra :=
   Iff.rfl
@@ -91,7 +92,7 @@ lemma mem_gaugeJetGroup {U : GeneralLinearGroup κ SpaceTimeAlgebra} :
 -/
 
 /-- The value of a gauge jet at the base point, as a homomorphism to the group. -/
-noncomputable def evalGaugeJet : G.gaugeJetGroup →* G.group where
+noncomputable def evalGaugeJet : G.gaugeJetGroup →* G.toSubgroup where
   toFun U := ⟨unitsEval U.1, U.2.1⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' _ _ := Subtype.ext (map_mul _ _ _)
@@ -102,26 +103,26 @@ lemma evalGaugeJet_val (U : G.gaugeJetGroup) :
       (constantCoeff : SpaceTimeAlgebra →+* ℂ).mapMatrix U.1 := rfl
 
 /-- The jet of a constant gauge transformation is a gauge jet. -/
-lemma unitsOfConstant_mem_gaugeJetGroup {g : GeneralLinearGroup κ ℂ} (hg : g ∈ G.group) :
+lemma unitsOfConstant_mem_gaugeJetGroup {g : GeneralLinearGroup κ ℂ} (hg : g ∈ G.toSubgroup) :
     unitsOfConstant g ∈ G.gaugeJetGroup := by
   refine ⟨by rw [unitsEval_unitsOfConstant]; exact hg, fun μ => ?_⟩
   rw [unitsOfConstant_val, map_pderiv_mapMatrix_C, zero_mul]
   exact zero_mem _
 
 /-- The jet of a constant gauge transformation, as a homomorphism from the group. -/
-noncomputable def gaugeJetOfConstant : G.group →* G.gaugeJetGroup where
+noncomputable def gaugeJetOfConstant : G.toSubgroup →* G.gaugeJetGroup where
   toFun g := ⟨unitsOfConstant g.1, G.unitsOfConstant_mem_gaugeJetGroup g.2⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' _ _ := Subtype.ext (map_mul _ _ _)
 
 @[simp]
-lemma gaugeJetOfConstant_val (g : G.group) :
+lemma gaugeJetOfConstant_val (g : G.toSubgroup) :
     ((G.gaugeJetOfConstant g).1 : Matrix κ κ SpaceTimeAlgebra) =
       (C : ℂ →+* SpaceTimeAlgebra).mapMatrix g.1 := rfl
 
 /-- A constant gauge jet has the constant as its value. -/
 @[simp]
-lemma evalGaugeJet_gaugeJetOfConstant (g : G.group) :
+lemma evalGaugeJet_gaugeJetOfConstant (g : G.toSubgroup) :
     G.evalGaugeJet (G.gaugeJetOfConstant g) = g :=
   Subtype.ext (unitsEval_unitsOfConstant g.1)
 

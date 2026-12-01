@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
+Authors: Zhi Kai Pong, Morgan Tang, Joseph Tooby-Smith, Lode Vermeulen
 -/
 module
 
@@ -31,6 +31,10 @@ We also prove some basic vector-identities involving of the curl operator.
 - `div_of_curl_eq_zero` : The divergence of the curl of a function is zero.
 - `exists_curl_of_div_zero` : A divergence-free `C¹` vector field admits a differentiable
   vector potential whose curl equals the field.
+- `exists_curl_of_div_zero_contDiff` : For finite or infinite order `n ≥ 1`, a divergence-free
+  `Cⁿ` spatial field admits a `Cⁿ` vector potential.
+- `exists_grad_of_curl_zero_contDiff` : For finite or infinite order `n ≥ 1`, a curl-free
+  `Cⁿ` spatial field admits a scalar potential of differentiability order `n + 1`.
 - `exists_curl_of_div_zero_time_dependent` : For any finite or infinite differentiability order
   `n ≥ 1`, a jointly `Cⁿ` time-dependent vector field that is divergence-free at each time admits
   a vector potential that is jointly `Cⁿ` in time and space.
@@ -42,6 +46,7 @@ We also prove some basic vector-identities involving of the curl operator.
 - `distCurl_distGrad_eq_zero` : The curl of the gradient of a distribution is zero.
 - `curl_eq_sum_leviCivitaSymbol` : The components of the curl as a contraction with the
   Levi-Civita symbol.
+- `div_cross` : Vector calculus identity `∇ ⬝ (f × g) = ⟪g, ∇ ⨯ f⟫ - ⟪f, ∇ ⨯ g⟫`.
 
 ## iii. Table of contents
 
@@ -57,6 +62,7 @@ We also prove some basic vector-identities involving of the curl operator.
   - A.9. A divergence-free field is a curl
   - A.10. A curl-free field is a gradient
   - A.11. The curl in terms of the Levi-Civita symbol
+  - A.12. Divergence of a cross product
 - B. The curl on distributions
   - B.1. The components of the curl
   - B.2. Basic equalities
@@ -544,20 +550,6 @@ lemma eq_neg_curl_of_div_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : C
   · linear_combination (norm := {simp [Fin.sum_univ_three]; ring}) - t ^ 2 * x 1 * hdiv
   · linear_combination (norm := {simp [Fin.sum_univ_three]; ring}) - t ^ 2 * x 2 * hdiv
 
-lemma exists_curl_of_div_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : ContDiff ℝ 1 f)
-    (hdiv : ∇ ⬝ f = 0) :
-    ∃ g : Space → EuclideanSpace ℝ (Fin 3), f = curl g ∧ Differentiable ℝ g := by
-  suffices hneg : ∃ g: Space → EuclideanSpace ℝ (Fin 3), f = - curl g ∧ Differentiable ℝ g by
-    obtain ⟨g, hcurl, hdifferentiable⟩ := hneg
-    use -g
-    subst f
-    simp_all
-    rw [curl_neg]
-    fun_prop
-  use fun x => ∫ (t : ℝ) in 0..1, homotopyOperatorIntegrand f x t ∂(volume)
-  exact ⟨eq_neg_curl_of_div_zero f hf hdiv,
-    fun x => (hasFDerivAt_intervalIntegral_homotopyOperatorIntegrand hf x).differentiableAt⟩
-
 /-- For any finite or infinite differentiability order `n ≥ 1`, a time-dependent
 vector field that is jointly `Cⁿ` in time and space and divergence-free at each
 time admits a jointly `Cⁿ` vector potential whose spatial curl equals the field
@@ -587,6 +579,21 @@ lemma exists_curl_of_div_zero_time_dependent {n : ENat} (hn : 1 ≤ n)
   change f t = curl (-(A t))
   rw [curl_neg (A t) (by fun_prop)]
   exact eq_neg_curl_of_div_zero (f t) (by fun_prop) (hdiv t)
+
+/-- A divergence-free spatial field of finite or infinite order `n ≥ 1` admits a
+`Cⁿ` vector potential. -/
+lemma exists_curl_of_div_zero_contDiff {n : ENat} (hn : 1 ≤ n)
+    (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : ContDiff ℝ n f) (hdiv : div f = 0) :
+    ∃ A : Space → EuclideanSpace ℝ (Fin 3), f = curl A ∧ ContDiff ℝ n A := by
+  obtain ⟨A, hA, hreg⟩ := exists_curl_of_div_zero_time_dependent hn
+    (fun _ => f) (by exact hf.comp contDiff_snd) (fun _ => hdiv)
+  exact ⟨A 0, hA 0, by fun_prop⟩
+
+lemma exists_curl_of_div_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : ContDiff ℝ 1 f)
+    (hdiv : ∇ ⬝ f = 0) :
+    ∃ g : Space → EuclideanSpace ℝ (Fin 3), f = curl g ∧ Differentiable ℝ g := by
+  obtain ⟨A, hcurl, hA⟩ := exists_curl_of_div_zero_contDiff (n := 1) le_rfl f hf hdiv
+  exact ⟨A, hcurl, hA.differentiable one_ne_zero⟩
 
 /-!
 
@@ -729,6 +736,26 @@ lemma exists_grad_of_curl_zero_time_dependent {n : ENat} (hn : 1 ≤ n)
   refine ⟨φ, fun t => ?_, hφ, hzero⟩
   exact eq_grad_integral_of_curl_zero (f t) (by fun_prop) (hcurl t)
 
+/-- A curl-free spatial field of finite or infinite order `n ≥ 1` admits a scalar potential
+of order `n + 1` that vanishes at the origin. -/
+lemma exists_grad_of_curl_zero_contDiff {n : ENat} (hn : 1 ≤ n)
+    (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : ContDiff ℝ n f) (hcurl : curl f = 0) :
+    ∃ φ : Space → ℝ, f = grad φ ∧ ContDiff ℝ (n + 1) φ ∧ φ 0 = 0 := by
+  have hf₁ : ContDiff ℝ 1 f := hf.of_le (by exact_mod_cast hn)
+  obtain ⟨φ, hgrad, hφ⟩ := exists_grad_of_curl_zero f (hf₁.differentiable one_ne_zero) hcurl
+  have hderiv : fderiv ℝ φ = fun x => toDual ℝ Space (basis.repr.symm (f x)) := by
+    funext x
+    rw [hgrad]
+    exact (hasGradientAt_iff_hasFDerivAt.mp
+      (DifferentiableAt.hasGradientAt_grad x (hφ x))).fderiv
+  have hreg : ContDiff ℝ (n + 1) φ := by
+    apply contDiff_succ_iff_fderiv.mpr
+    refine ⟨hφ, by simp, ?_⟩
+    rw [hderiv]
+    exact (toDual ℝ Space).contDiff.comp (basis.repr.symm.contDiff.comp hf)
+  refine ⟨fun x => φ x + -φ 0, ?_, hreg.add contDiff_const, by simp⟩
+  rw [grad_fun_add_const, hgrad]
+
 /-- Two time-dependent scalar potentials that are spatially differentiable at each time are
 equal if their spatial gradients agree and they agree at the origin at each time. -/
 lemma eq_of_grad_eq_time_dependent {d : ℕ} {φ ψ : Time → Space d → ℝ}
@@ -760,6 +787,40 @@ lemma curl_eq_sum_leviCivitaSymbol (f : Space → EuclideanSpace ℝ (Fin 3))
       Matrix.tail_cons] <;>
     norm_num <;>
     ring
+
+/-!
+
+### A.12. Divergence of a cross product
+
+-/
+
+/-- Vector calculus identity `∇ ⬝ (f × g) = ⟪g, ∇ ⨯ f⟫ - ⟪f, ∇ ⨯ g⟫` on `Space 3`. -/
+lemma div_cross (f g : Space 3 → EuclideanSpace ℝ (Fin 3))
+    (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (x : Space 3) :
+    (∇ ⬝ (fun y => f y ⨯ₑ₃ g y)) x =
+      inner ℝ (g x) ((∇ ⨯ f) x) - inner ℝ (f x) ((∇ ⨯ g) x) := by
+  have hf_i : ∀ i : Fin 3, DifferentiableAt ℝ (fun y => f y i) x :=
+    fun i => (differentiable_euclidean.mp hf i).differentiableAt
+  have hg_i : ∀ i : Fin 3, DifferentiableAt ℝ (fun y => g y i) x :=
+    fun i => (differentiable_euclidean.mp hg i).differentiableAt
+  have hprod : ∀ a b : Fin 3, ∀ k : Fin 3,
+      ∂[k] (fun y => f y a * g y b - f y b * g y a) x =
+        ∂[k] (fun y => f y a) x * g x b + f x a * ∂[k] (fun y => g y b) x -
+        (∂[k] (fun y => f y b) x * g x a + f x b * ∂[k] (fun y => g y a) x) := by
+    intro a b k
+    simp only [Space.deriv_eq_fderiv_basis]
+    have h1 : DifferentiableAt ℝ (fun y => f y a * g y b) x := (hf_i a).mul (hg_i b)
+    have h2 : DifferentiableAt ℝ (fun y => f y b * g y a) x := (hf_i b).mul (hg_i a)
+    rw [fderiv_fun_sub h1 h2, fderiv_fun_mul (hf_i a) (hg_i b), fderiv_fun_mul (hf_i b) (hg_i a)]
+    simp only [FunLike.coe_sub, Pi.sub_apply, _root_.add_apply, _root_.smul_apply, smul_eq_mul]
+    ring
+  unfold div curl
+  simp only [Fin.sum_univ_three, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+    WithLp.equiv_apply, WithLp.equiv_symm_apply, crossProduct, LinearMap.mk₂_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+    Matrix.tail_cons, Fin.isValue, Fin.reduceAdd, zero_add]
+  rw [hprod 1 2 0, hprod 2 0 1, hprod 0 1 2]
+  ring
 
 /-!
 

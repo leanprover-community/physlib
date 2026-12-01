@@ -93,18 +93,20 @@ namespace GlobalGaugeGroup
 
 /-- The global gauge group `SL(n, ℂ)`, the complex `n × n` matrices of determinant one. -/
 def SL (n : ℕ) : GlobalGaugeGroup (Fin n) where
-  group := GeneralLinearGroup.det.ker
-  isClosed := by
+  toSubgroup := GeneralLinearGroup.det.ker
+  isClosed' := by
     have h : ((GeneralLinearGroup.det.ker : Subgroup (GL (Fin n) ℂ)) : Set (GL (Fin n) ℂ)) =
         (fun g : GL (Fin n) ℂ => (g : Matrix (Fin n) (Fin n) ℂ).det) ⁻¹' {1} := by
       ext g
       simp [Units.ext_iff]
+    change IsClosed ((GeneralLinearGroup.det.ker : Subgroup (GL (Fin n) ℂ)) :
+      Set (GL (Fin n) ℂ))
     rw [h]
     exact isClosed_singleton.preimage (Units.continuous_val.matrix_det)
 
 /-- An invertible matrix lies in `SL(n, ℂ)` exactly when it has determinant one. -/
 lemma mem_SL_iff {n : ℕ} {g : GL (Fin n) ℂ} :
-    g ∈ (SL n).group ↔ (g : Matrix (Fin n) (Fin n) ℂ).det = 1 := by
+    g ∈ (SL n).toSubgroup ↔ (g : Matrix (Fin n) (Fin n) ℂ).det = 1 := by
   simp [SL, Units.ext_iff]
 
 /-- A traceless matrix is a generator of `SL(n, ℂ)`, since `det (exp (t X)) = exp (t tr X) = 1`. -/
@@ -123,7 +125,7 @@ lemma mem_lieSubalgebra_SL {n : ℕ} {X : Matrix (Fin n) (Fin n) ℂ} (htr : X.t
 /-- The elements of `SL(n, ℂ)` as a global gauge group are those of Mathlib's special linear
 group. -/
 noncomputable def SL.toSpecialLinearGroup (n : ℕ) :
-    (SL n).group ≃* SpecialLinearGroup (Fin n) ℂ where
+    (SL n).toSubgroup ≃* SpecialLinearGroup (Fin n) ℂ where
   toFun g := ⟨g.1.1, mem_SL_iff.1 g.2⟩
   invFun g := ⟨⟨g.1, (g⁻¹ : SpecialLinearGroup (Fin n) ℂ).1,
     congrArg Subtype.val (mul_inv_cancel g), congrArg Subtype.val (inv_mul_cancel g)⟩,
@@ -218,7 +220,7 @@ namespace GlobalGaugeGroup
 
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {G : GlobalGaugeGroup κ}
   {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimensional ℂ W]
-  (ρ : G.group →ₜ* (W →L[ℂ] W)ˣ)
+  (ρ : G.toSubgroup →ₜ* (W →L[ℂ] W)ˣ)
 
 /-- The derivative of a representation along a generator lies in the span of the operators
 `ρ g - 1`, as the limit of the difference quotients `(ρ (exp (t X)) - 1) / t`. -/
@@ -274,7 +276,7 @@ lemma SL.tracelessPart_of_trace_eq_zero {X : Matrix (Fin 2) (Fin 2) ℂ} (htr : 
   Subtype.ext <| by simp [SL.tracelessPart, htr]
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
-  (ρ : (SL 2).group →ₜ* (E →L[ℂ] E)ˣ)
+  (ρ : (SL 2).toSubgroup →ₜ* (E →L[ℂ] E)ˣ)
 
 /-- The derivative of a continuous representation of `SL(2, ℂ)`, extended to all `2 × 2` complex
 matrices through their traceless part. -/
@@ -288,7 +290,7 @@ lemma SL.derivRepMatrix_mem_span (X : Matrix (Fin 2) (Fin 2) ℂ) :
   derivRep_mem_span ρ _
 
 /-- The representation maps `exp X`, for a traceless `X`, to `exp (dρ X)`. -/
-lemma SL.apply_eq_exp_derivRepMatrix {g : (SL 2).group} {X : Matrix (Fin 2) (Fin 2) ℂ}
+lemma SL.apply_eq_exp_derivRepMatrix {g : (SL 2).toSubgroup} {X : Matrix (Fin 2) (Fin 2) ℂ}
     (htr : X.trace = 0) (hg : ((g : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = exp X) :
     ((ρ g : (E →L[ℂ] E)ˣ) : E →L[ℂ] E) = exp (SL.derivRepMatrix ρ X) := by
   rw [SL.derivRepMatrix, LieHom.comp_apply, SL.tracelessPart_of_trace_eq_zero htr,
@@ -303,15 +305,15 @@ lemma SL.apply_eq_exp_derivRepMatrix {g : (SL 2).group} {X : Matrix (Fin 2) (Fin
 
 /-- An induction principle for `SL(2, ℂ)`. A property of group elements which holds for every
 exponential of a traceless matrix and is stable under products holds for every element. -/
-lemma SL.induction {p : (SL 2).group → Prop}
-    (hexp : ∀ (g : (SL 2).group) (X : Matrix (Fin 2) (Fin 2) ℂ), X.trace = 0 →
+lemma SL.induction {p : (SL 2).toSubgroup → Prop}
+    (hexp : ∀ (g : (SL 2).toSubgroup) (X : Matrix (Fin 2) (Fin 2) ℂ), X.trace = 0 →
       ((g : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = exp X → p g)
-    (hmul : ∀ g h, p g → p h → p (g * h)) (g : (SL 2).group) : p g := by
+    (hmul : ∀ g h, p g → p h → p (g * h)) (g : (SL 2).toSubgroup) : p g := by
   let e := SL.toSpecialLinearGroup 2
   have key (A : Matrix (Fin 2) (Fin 2) ℂ)
       (hA : A ∈ Submonoid.closure {A | ∃ X : Matrix (Fin 2) (Fin 2) ℂ, X.trace = 0 ∧ exp X = A}) :
       A.det = 1 ∧
-        ∀ g : (SL 2).group, ((g : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = A → p g := by
+        ∀ g : (SL 2).toSubgroup, ((g : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = A → p g := by
     induction hA using Submonoid.closure_induction with
     | mem A hA =>
       obtain ⟨X, htr, rfl⟩ := hA
@@ -339,7 +341,7 @@ lemma SL.apply_eq_self_of_sl2 {w : E}
     (hL : ∀ X ∈ ({sl2E, sl2F, sl2H} : Set (Matrix (Fin 2) (Fin 2) ℂ)),
       (SL.derivRepMatrix ρ).holPart X w = 0)
     (hR : ∀ X ∈ ({sl2E, sl2F, sl2H} : Set (Matrix (Fin 2) (Fin 2) ℂ)),
-      (SL.derivRepMatrix ρ).antiholPart X w = 0) (g : (SL 2).group) :
+      (SL.derivRepMatrix ρ).antiholPart X w = 0) (g : (SL 2).toSubgroup) :
     ((ρ g : (E →L[ℂ] E)ˣ) : E →L[ℂ] E) w = w := by
   set D := SL.derivRepMatrix ρ
   have hD {X : Matrix (Fin 2) (Fin 2) ℂ} (htr : X.trace = 0) : D X w = 0 := by
@@ -438,7 +440,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 /-- The coordinate form of a continuous finite-dimensional subrepresentation of `SL(2, ℂ)`, as a
 continuous homomorphism from `SL(2, ℂ)` as a global gauge group into the invertible operators. -/
 noncomputable def coordRepSL (hW : ContinuousMatrixCoeff W) :
-    (SL 2).group →ₜ* ((Fin (Module.finrank ℂ W.toSubmodule) → ℂ) →L[ℂ]
+    (SL 2).toSubgroup →ₜ* ((Fin (Module.finrank ℂ W.toSubmodule) → ℂ) →L[ℂ]
       (Fin (Module.finrank ℂ W.toSubmodule) → ℂ))ˣ where
   toMonoidHom := (MonoidHom.toHomUnits
     { toFun := coordRep W
@@ -452,7 +454,7 @@ noncomputable def coordRepSL (hW : ContinuousMatrixCoeff W) :
 
 /-- The coordinate form on `SL(2, ℂ)` as a global gauge group is that on Mathlib's special linear
 group. -/
-lemma coordRepSL_apply (hW : ContinuousMatrixCoeff W) (g : (SL 2).group) :
+lemma coordRepSL_apply (hW : ContinuousMatrixCoeff W) (g : (SL 2).toSubgroup) :
     ((coordRepSL W hW g : (_ →L[ℂ] _)ˣ) : _ →L[ℂ] _) = coordRep W (SL.toSpecialLinearGroup 2 g) :=
   rfl
 

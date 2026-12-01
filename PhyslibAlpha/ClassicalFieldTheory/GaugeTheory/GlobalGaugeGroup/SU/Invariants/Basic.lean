@@ -394,12 +394,12 @@ the Haar average gives a Reynolds element, which is pushed forward to `SU(N)`.
 /-- The matrix entries of every color depend continuously on the element of the global gauge group
   `SU(N)`. -/
 lemma continuous_toMatrix_rep (k : Color) (x y : basisIdx N k) :
-    Continuous fun h : (GlobalGaugeGroup.SU N).group => LinearMap.toMatrix (basis N k)
+    Continuous fun h : (GlobalGaugeGroup.SU N).toSubgroup => LinearMap.toMatrix (basis N k)
       (basis N k) (rep N k ((GlobalGaugeGroup.SU.groupEquiv N).symm h)) x y := by
-  have hg : Continuous fun h : (GlobalGaugeGroup.SU N).group =>
+  have hg : Continuous fun h : (GlobalGaugeGroup.SU N).toSubgroup =>
       (((GlobalGaugeGroup.SU.groupEquiv N).symm h : SU N) : Matrix (Fin N) (Fin N) ℂ) :=
     Units.continuous_val.comp continuous_subtype_val
-  have hi : Continuous fun h : (GlobalGaugeGroup.SU N).group =>
+  have hi : Continuous fun h : (GlobalGaugeGroup.SU N).toSubgroup =>
       ((((GlobalGaugeGroup.SU.groupEquiv N).symm h)⁻¹ : SU N) : Matrix (Fin N) (Fin N) ℂ) := by
     simp_rw [← map_inv]
     exact hg.comp continuous_inv

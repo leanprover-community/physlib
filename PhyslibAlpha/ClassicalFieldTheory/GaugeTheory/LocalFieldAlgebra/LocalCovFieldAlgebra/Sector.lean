@@ -279,7 +279,7 @@ lemma repJet_mem_sector (U : G.gaugeJetGroup) {A : Finset FieldKind}
     (fun _ _ _ hb => Submodule.subset_span (repJet_mem_weightedGenerators U hb)) hx
 
 /-- The ordinary gauge group preserves every sector. -/
-lemma repValue_mem_sector (g : G.group) {A : Finset FieldKind} {x : T.LocalCovFieldAlgebra}
+lemma repValue_mem_sector (g : G.toSubgroup) {A : Finset FieldKind} {x : T.LocalCovFieldAlgebra}
     (hx : x ∈ T.sector A) : repValue T g x ∈ T.sector A :=
   repJet_mem_sector (G.gaugeJetOfConstant g) hx
 
@@ -293,7 +293,7 @@ lemma repLorentzGroup_mem_sector (hGL : T.GaugeLorentzCompatible) (Λ : SL(2,ℂ
     (fun _ _ _ hb => repLorentzGroup_mem_span_weightedGenerators hGL Λ hb) hx
 
 /-- The joint action of the gauge and Lorentz groups preserves every sector. -/
-lemma repGaugeLorentz_mem_sector (hC : T.GaugeLorentzCommute) (q : G.group × SL(2,ℂ))
+lemma repGaugeLorentz_mem_sector (hC : T.GaugeLorentzCommute) (q : G.toSubgroup × SL(2,ℂ))
     {A : Finset FieldKind}
     {x : T.LocalCovFieldAlgebra} (hx : x ∈ T.sector A) :
     repGaugeLorentz T hC q x ∈ T.sector A := by
@@ -302,7 +302,7 @@ lemma repGaugeLorentz_mem_sector (hC : T.GaugeLorentzCommute) (q : G.group × SL
 
 /-- Every element of the monoid algebra of `G × SL(2,ℂ)` preserves every sector. -/
 lemma asAlgebraHom_repGaugeLorentz_mem_sector (hC : T.GaugeLorentzCommute)
-    (r : MonoidAlgebra ℂ (G.group × SL(2,ℂ)))
+    (r : MonoidAlgebra ℂ (G.toSubgroup × SL(2,ℂ)))
     {A : Finset FieldKind} {x : T.LocalCovFieldAlgebra} (hx : x ∈ T.sector A) :
     (repGaugeLorentz T hC).asAlgebraHom r x ∈ T.sector A := by
   induction r using MonoidAlgebra.induction_linear with
@@ -401,7 +401,7 @@ lemma mul_mem_sectorMassWeight {A B : Finset FieldKind} {v w : ℕ} {x y : T.Loc
   exact mul_mem_weightedMonomials ha hb
 
 /-- The gauge group preserves the weight pieces of every sector. -/
-lemma repValue_mem_sectorMassWeight (g : G.group) {A : Finset FieldKind} {w : ℕ}
+lemma repValue_mem_sectorMassWeight (g : G.toSubgroup) {A : Finset FieldKind} {w : ℕ}
     {x : T.LocalCovFieldAlgebra} (hx : x ∈ T.sectorMassWeight A w) :
     repValue T g x ∈ T.sectorMassWeight A w :=
   repValue_mem_span_weightedMonomials g hx
@@ -769,16 +769,16 @@ lemma exists_subrepresentation_forall_mem (hL : T.LorentzContinuous) (hC : T.Gau
     (a : ι → T.LocalCovFieldAlgebra) :
     ∃ W : Subrepresentation (repGaugeLorentz T hC), (∀ i, a i ∈ W.toSubmodule) ∧
       FiniteDimensional ℂ W.toSubmodule ∧
-      Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inl G.group SL(2,ℂ))) ∧
-      Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inr G.group SL(2,ℂ))) := by
+      Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inl G.toSubgroup SL(2,ℂ))) ∧
+      Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inr G.toSubgroup SL(2,ℂ))) := by
   obtain ⟨ι', _, v, hv, h₁, h₂⟩ :=
     exists_isContinuousFamily_forall_mem_span hC.gaugeLorentzCompatible hL a Finset.univ
   have h₁' : Representation.IsContinuousFamily
-      ((repGaugeLorentz T hC).comp (MonoidHom.inl G.group SL(2,ℂ))) v := by
+      ((repGaugeLorentz T hC).comp (MonoidHom.inl G.toSubgroup SL(2,ℂ))) v := by
     rw [LocalCovFieldAlgebra.repGaugeLorentz_comp_inl]
     exact h₁
   have h₂' : Representation.IsContinuousFamily
-      ((repGaugeLorentz T hC).comp (MonoidHom.inr G.group SL(2,ℂ))) v := by
+      ((repGaugeLorentz T hC).comp (MonoidHom.inr G.toSubgroup SL(2,ℂ))) v := by
     rw [LocalCovFieldAlgebra.repGaugeLorentz_comp_inr]
     exact h₂
   refine ⟨Representation.spanSubrepresentation
@@ -790,17 +790,17 @@ lemma exists_subrepresentation_forall_mem (hL : T.LorentzContinuous) (hC : T.Gau
 
 /-- For a compact gauge group, the joint action of the gauge and Lorentz groups has a Reynolds
   element on every finite-dimensional subrepresentation with continuous matrix coefficients. -/
-lemma exists_isReynolds_repGaugeLorentz [CompactSpace G.group]
+lemma exists_isReynolds_repGaugeLorentz [CompactSpace G.toSubgroup]
     (hC : T.GaugeLorentzCommute)
     (W : Subrepresentation (repGaugeLorentz T hC)) [FiniteDimensional ℂ W.toSubmodule]
-    (h₁ : Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inl G.group SL(2,ℂ))))
-    (h₂ : Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inr G.group SL(2,ℂ)))) :
+    (h₁ : Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inl G.toSubgroup SL(2,ℂ))))
+    (h₂ : Representation.ContinuousMatrixCoeff (W.comp (MonoidHom.inr G.toSubgroup SL(2,ℂ)))) :
     ∃ r, (repGaugeLorentz T hC).IsReynolds W.toSubmodule r :=
   -- Term-mode eliminations: `obtain` is slow on these goals.
   (Representation.exists_isReynolds_of_compactSpace
-    (W.comp (MonoidHom.inl G.group SL(2,ℂ))) h₁).elim fun _ hr₁ =>
+    (W.comp (MonoidHom.inl G.toSubgroup SL(2,ℂ))) h₁).elim fun _ hr₁ =>
   (Representation.exists_isReynolds_of_specialLinearGroup
-    (W.comp (MonoidHom.inr G.group SL(2,ℂ))) h₂).elim fun _ hr₂ =>
+    (W.comp (MonoidHom.inr G.toSubgroup SL(2,ℂ))) h₂).elim fun _ hr₂ =>
   ⟨_, hr₁.mul_mapDomain hr₂⟩
 
 /-!
@@ -814,7 +814,7 @@ lemma exists_isReynolds_repGaugeLorentz [CompactSpace G.group]
   both groups. This needs a compact gauge group, continuous Lorentz representations, and
   commuting gauge and Lorentz representations of every species. The decomposition is not
   unique, since the covariant field algebra is not free on its generators. -/
-lemma exists_eq_sum_sector_of_mem_invariants [CompactSpace G.group]
+lemma exists_eq_sum_sector_of_mem_invariants [CompactSpace G.toSubgroup]
     (hL : T.LorentzContinuous) (hC : T.GaugeLorentzCommute)
     {x : T.LocalCovFieldAlgebra} (h₁ : x ∈ (repValue T).invariants)
     (h₂ : x ∈ (LocalCovFieldAlgebra.repLorentzGroup T hC.gaugeLorentzCompatible).invariants) :
@@ -850,7 +850,7 @@ lemma exists_eq_sum_sector_of_mem_invariants [CompactSpace G.group]
   The Ricci identity `[∇_μ, ∇_ν] ψ = F_μν ψ` and the Bianchi identity relate products of
   different kinds, so the sectors span the covariant field algebra but their sum is not
   direct. -/
-lemma exists_eq_smul_one_add_sum_sector_of_mem_invariants [CompactSpace G.group]
+lemma exists_eq_smul_one_add_sum_sector_of_mem_invariants [CompactSpace G.toSubgroup]
     (hL : T.LorentzContinuous) (hC : T.GaugeLorentzCommute)
     {x : T.LocalCovFieldAlgebra} (h₁ : x ∈ (repValue T).invariants)
     (h₂ : x ∈ (LocalCovFieldAlgebra.repLorentzGroup T hC.gaugeLorentzCompatible).invariants) :
@@ -877,7 +877,7 @@ unique.
 /-- Under `IsMassWeightPoly P`, an invariant element of mass weight at most `w` is a sum of one
   element from the sector of each set of kinds, every one of them of mass weight at most `w` and
   invariant under the gauge and Lorentz groups. -/
-lemma exists_eq_sum_sector_of_mem_invariants_massWeightLE [CompactSpace G.group]
+lemma exists_eq_sum_sector_of_mem_invariants_massWeightLE [CompactSpace G.toSubgroup]
     (hP : LocalCovFieldAlgebra.IsMassWeightPoly P)
     (hL : T.LorentzContinuous) (hC : T.GaugeLorentzCommute)
     {w : ℕ} {x : T.LocalCovFieldAlgebra} (hx : x ∈ LocalCovFieldAlgebra.massWeightSubmoduleLE P w)
@@ -914,7 +914,7 @@ lemma exists_eq_sum_sector_of_mem_invariants_massWeightLE [CompactSpace G.group]
   representations, and commuting gauge and Lorentz representations of every species. The
   decomposition is not unique. -/
 lemma exists_eq_smul_one_add_sum_sector_of_mem_invariants_massWeightLE
-    [CompactSpace G.group] (hP : LocalCovFieldAlgebra.IsMassWeightPoly P)
+    [CompactSpace G.toSubgroup] (hP : LocalCovFieldAlgebra.IsMassWeightPoly P)
     (hL : T.LorentzContinuous) (hC : T.GaugeLorentzCommute)
     {w : ℕ} {x : T.LocalCovFieldAlgebra} (hx : x ∈ LocalCovFieldAlgebra.massWeightSubmoduleLE P w)
     (h₁ : x ∈ (repValue T).invariants)
@@ -930,7 +930,7 @@ lemma exists_eq_smul_one_add_sum_sector_of_mem_invariants_massWeightLE
 /-- Under `IsMassWeightPoly P`, an invariant element of mass weight `w` is a sum of one element
   from the sector of each set of kinds, every one of them of mass weight `w` and invariant under
   the gauge and Lorentz groups. -/
-lemma exists_eq_sum_sector_of_mem_invariants_massWeight [CompactSpace G.group]
+lemma exists_eq_sum_sector_of_mem_invariants_massWeight [CompactSpace G.toSubgroup]
     (hP : LocalCovFieldAlgebra.IsMassWeightPoly P)
     (hL : T.LorentzContinuous) (hC : T.GaugeLorentzCommute)
     {w : ℕ} {x : T.LocalCovFieldAlgebra} (hx : x ∈ LocalCovFieldAlgebra.massWeightSubmodule P w)
@@ -955,7 +955,7 @@ lemma exists_eq_sum_sector_of_mem_invariants_massWeight [CompactSpace G.group]
   `x_A` of mass weight `w` and invariant under the gauge and Lorentz groups. The decomposition is
   not unique. -/
 lemma exists_eq_smul_one_add_sum_sector_of_mem_invariants_massWeight
-    [CompactSpace G.group] (hP : LocalCovFieldAlgebra.IsMassWeightPoly P)
+    [CompactSpace G.toSubgroup] (hP : LocalCovFieldAlgebra.IsMassWeightPoly P)
     (hL : T.LorentzContinuous) (hC : T.GaugeLorentzCommute)
     {w : ℕ} {x : T.LocalCovFieldAlgebra} (hx : x ∈ LocalCovFieldAlgebra.massWeightSubmodule P w)
     (h₁ : x ∈ (repValue T).invariants)

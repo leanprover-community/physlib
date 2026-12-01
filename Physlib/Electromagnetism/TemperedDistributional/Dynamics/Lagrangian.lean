@@ -200,7 +200,7 @@ lemma gradLagrangian_eq_tensor {𝓕 : FreeSpace}
   simp only [one_div, map_smul, apply_smul,
     permT_id_self, LinearEquiv.symm_apply_apply]
   ring_nf
-  congr
+  congr 2
   rw [permT_congr_eq_id]
   simp only [LinearEquiv.symm_apply_apply]
   funext i

@@ -330,13 +330,15 @@ lemma kineticTerm_add_time_mul_const {d} {𝓕 : FreeSpace} (A : Electromagnetic
         2 * c ν * (∂_ ν A x (Sum.inl 0)))) + 1/(2 * 𝓕.μ₀) * c (Sum.inl 0) ^2) := by
   have diff_a : ∂_ (Sum.inl 0) (fun x => A x + x (Sum.inl 0) • c) =
       ∂_ (Sum.inl 0) A + (fun x => c) := by
-    funext x ν
+    funext x
+    ext ν
     rw [SpaceTime.deriv_eq, fderiv_fun_add ha.differentiableAt (by fun_prop),
       fderiv_smul_const (by fun_prop)]
     simp [Lorentz.Vector.coordCLM, SpaceTime.deriv_eq]
   have diff_b (i : Fin d) : ∂_ (Sum.inr i) (fun x => A x + x (Sum.inl 0) • c) =
       ∂_ (Sum.inr i) A := by
-    funext x ν
+    funext x
+    ext ν
     rw [SpaceTime.deriv_eq, fderiv_fun_add ha.differentiableAt (by fun_prop),
       fderiv_smul_const (by fun_prop)]
     simp [Lorentz.Vector.coordCLM, SpaceTime.deriv_eq]

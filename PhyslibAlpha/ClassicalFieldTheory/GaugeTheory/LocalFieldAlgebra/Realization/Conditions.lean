@@ -28,11 +28,11 @@ covariant field algebra itself when both symmetry groups can be averaged over. T
 conditions on a gauge theory.
 
 The gauge group must be compact, so that it has a normalized Haar measure. This is
-`CompactSpace G.group`, for the topology of `G.group` as a subspace of `GL(κ, ℂ)`. A global
-gauge group made of unitary matrices is compact, being closed in the compact unitary group, and
-this covers `SU(n)`, `U(1)`, `SO(n)` and `Sp(n)`. The product of two compact global gauge groups
-is compact, being the continuous image of the product of the two groups. So the gauge group of
-the Standard Model is compact by these instances.
+`CompactSpace G.toSubgroup`, for the topology of `G.toSubgroup` as a subspace of `GL(κ, ℂ)`. A
+global gauge group made of unitary matrices is compact, being closed in the compact unitary group,
+and this covers `SU(n)`, `U(1)`, `SO(n)` and `Sp(n)`. The product of two compact global gauge
+groups is compact, being the continuous image of the product of the two groups. So the gauge group
+of the Standard Model is compact by these instances.
 
 The Lorentz representation of every species must be continuous, in the sense that its matrix
 coefficients `Λ ↦ φ (ρ(Λ) v)` are continuous on `SL(2,ℂ)`. The gauge representation of a matter
@@ -110,7 +110,7 @@ lemma isCompact_unitaryGroup : IsCompact (unitaryGroup κ ℂ : Set (Matrix κ �
 /-- The global gauge group of a closed submonoid of unitary matrices is compact. -/
 lemma compactSpace_ofSubmonoid {S : Submonoid (Matrix κ κ ℂ)}
     (hS : IsClosed (S : Set (Matrix κ κ ℂ))) (hU : S ≤ unitaryGroup κ ℂ) :
-    CompactSpace (ofSubmonoid S hS).group :=
+    CompactSpace (ofSubmonoid S hS).toSubgroup :=
   isCompact_iff_compactSpace.1 (Submonoid.units_isCompact
     (isCompact_unitaryGroup.of_isClosed_subset hS hU))
 
@@ -120,14 +120,14 @@ lemma compactSpace_ofSubmonoid {S : Submonoid (Matrix κ κ ℂ)}
 
 -/
 
-instance (n : ℕ) : CompactSpace (SU n).group := compactSpace_ofSubmonoid _ inf_le_left
+instance (n : ℕ) : CompactSpace (SU n).toSubgroup := compactSpace_ofSubmonoid _ inf_le_left
 
-instance : CompactSpace U1.group := compactSpace_ofSubmonoid _ le_rfl
+instance : CompactSpace U1.toSubgroup := compactSpace_ofSubmonoid _ le_rfl
 
-instance (n : ℕ) : CompactSpace (SO n).group :=
+instance (n : ℕ) : CompactSpace (SO n).toSubgroup :=
   compactSpace_ofSubmonoid _ fun _ hA => hA.1.1
 
-instance (n : ℕ) : CompactSpace (Sp n).group := compactSpace_ofSubmonoid _ inf_le_left
+instance (n : ℕ) : CompactSpace (Sp n).toSubgroup := compactSpace_ofSubmonoid _ inf_le_left
 
 /-!
 
@@ -144,10 +144,11 @@ variable {κ₁ κ₂ : Type} [Fintype κ₁] [DecidableEq κ₁] [Fintype κ₂
 `diag(g₁, g₂)` of the product. -/
 lemma continuous_prodGroupHom : Continuous (prodGroupHom G₁ G₂) := by
   have hv {ι : Type} [Fintype ι] [DecidableEq ι] (G : GlobalGaugeGroup ι) :
-      Continuous fun g : G.group => ((g : GeneralLinearGroup ι ℂ) : Matrix ι ι ℂ) :=
+      Continuous fun g : G.toSubgroup => ((g : GeneralLinearGroup ι ℂ) : Matrix ι ι ℂ) :=
     Units.continuous_val.comp continuous_subtype_val
   have hi {ι : Type} [Fintype ι] [DecidableEq ι] (G : GlobalGaugeGroup ι) :
-      Continuous fun g : G.group => (((g⁻¹ : G.group) : GeneralLinearGroup ι ℂ) : Matrix ι ι ℂ) :=
+      Continuous fun g : G.toSubgroup =>
+        (((g⁻¹ : G.toSubgroup) : GeneralLinearGroup ι ℂ) : Matrix ι ι ℂ) :=
     (hv G).comp continuous_inv
   refine continuous_induced_rng.2 (Units.continuous_iff.2 ⟨?_, ?_⟩)
   · exact ((hv G₁).comp continuous_fst).matrix_fromBlocks (continuous_const (y := 0))
@@ -161,8 +162,8 @@ lemma continuous_prodGroupHom : Continuous (prodGroupHom G₁ G₂) := by
     exact h.symm
 
 /-- The product of two compact global gauge groups is compact. -/
-instance compactSpace_prod [CompactSpace G₁.group] [CompactSpace G₂.group] :
-    CompactSpace (G₁.prod G₂).group :=
+instance compactSpace_prod [CompactSpace G₁.toSubgroup] [CompactSpace G₂.toSubgroup] :
+    CompactSpace (G₁.prod G₂).toSubgroup :=
   Function.Surjective.compactSpace (continuous_prodGroupHom G₁ G₂) (prodGroupHom_surjective G₁ G₂)
 
 end Prod
@@ -182,7 +183,7 @@ variable {G : GlobalGaugeGroup κ} (M : G.MatterField)
 /-- The matrix coefficients `g ↦ φ (ρ(g) v)` of the gauge representation of a matter field are
 continuous. -/
 lemma continuous_rep_apply (v : M.V) (φ : Module.Dual ℂ M.V) :
-    Continuous fun g : G.group => φ ((M.rep g : M.V →L[ℂ] M.V) v) :=
+    Continuous fun g : G.toSubgroup => φ ((M.rep g : M.V →L[ℂ] M.V) v) :=
   φ.continuous_of_finiteDimensional.comp
     ((Units.continuous_val.comp M.rep.continuous).clm_apply continuous_const)
 
@@ -206,7 +207,7 @@ def LorentzContinuous : Prop :=
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {S : Type} [AddCommGroup S] [Module ℂ S]
   {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
-  (e : V ≃ₗ[ℂ] S ⊗[ℂ] (ι → ℂ)) (ρ : G.group →ₜ* (Matrix ι ι ℂ)ˣ)
+  (e : V ≃ₗ[ℂ] S ⊗[ℂ] (ι → ℂ)) (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ)
   (repL : Representation ℂ SL(2,ℂ) S) (w : ℕ) (σ : FieldStatistic)
 
 /-- The gauge and Lorentz representations of the matter field of a matrix representation
