@@ -119,14 +119,13 @@ end Variance
 -/
 
 /-- A color `⟨κ, v⟩`, made of a kind of index `κ : K` and its variance `v`. -/
+@[pp_using_anonymous_constructor]
 structure Color (K : Type) where
   /-- The kind of index, such as a Lorentz vector index or a left-handed Weyl spinor index. -/
   kind : K
   /-- Whether the index is up or down. -/
   variance : Variance
 deriving DecidableEq
-
-attribute [pp_using_anonymous_constructor] Color
 
 /-- The dual color, with the same kind and the other variance. It is reducible, as is
 `Variance.dual`, so that instance search and unification see `⟨κ, up⟩.dual` as `⟨κ, down⟩`. -/
