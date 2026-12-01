@@ -15,6 +15,12 @@ alternative theories and frameworks of gravitation.
 
 ## Content (Alpha)
 
+Namespaces follow the directory path inside `PhyslibAlpha/Relativity`, e.g.
+`GeneralRelativity.Tensors.Riemann`, `GeneralRelativity.Metrics.Conformal`,
+`GeneralRelativity.Schwarzschild`, `GeneralRelativity.Modified.Lovelock`. There is no `General`
+namespace level, and `Cosmology/` keeps its own `Cosmology` root. Files directly in
+`General/` remain in `GeneralRelativity`.
+
 ### Metric geometry, curvature, coordinate differentiation, and Einstein field equations
 
 A rank-2 covariant tensor is represented as an n × n matrix of components [1], paired with a
@@ -22,13 +28,11 @@ nondegenerate metric carrying its explicit two-sided inverse [2], with the four-
 Minkowski metric η = diag(-1, 1, 1, 1) as the flat reference background [3]. Conformal
 rescalings g ↦ Ω g preserve metric invertibility [4] and leave null tangent cones invariant [5].
 Algebraic (0, 4) Riemann curvature tensors satisfy pair antisymmetry, pair-exchange symmetry, and
-the first Bianchi identity [6][81], and contract with the inverse metric to the symmetric Ricci tensor
+the first Bianchi identity [6], and contract with the inverse metric to the symmetric Ricci tensor
 [7] and scalar curvature defined as its metric trace [8][9]. Using coordinate-axis partial
-derivatives bridged to `SpaceTime.deriv` [10][83], coordinate curvature operators compute the
+derivatives [10], coordinate curvature operators compute the
 Levi-Civita Christoffel symbols from a coordinate metric field [11], construct the Riemann
-curvature tensor [12][13], Ricci tensor, Ricci scalar, and Einstein tensor, and establish that any
-covariant coordinate components lower to algebraic curvature contractions through the bridge
-in [78], and that any
+curvature tensor [12][13], Ricci tensor, Ricci scalar, and Einstein tensor, and that any
 locally constant metric has identically vanishing connection and curvature [13]. From any metric
 and curvature tensor, the Einstein tensor G_{ij} = R_{ij} - ½ R g_{ij} is symmetric, has metric
 trace (1 - n / 2) R in n dimensions, and in n = 4 spacetime dimensions makes the vacuum Einstein
@@ -38,10 +42,10 @@ Einstein tensor and stress-energy conservation [15]. In four dimensions, the tra
 stress-energy tensor [16] bridges index-level electrovacuum sources to Physlib's coordinate-free
 electromagnetic field strength [17]{2}{3}.
 A chart-level interface packages the domain, metric field, connection, causal classification and
-chart isometries, together with partial-chart smoothness and overlap certificates [89]. In
+chart isometries, together with partial-chart smoothness and overlap certificates [86]. In
 arbitrary dimension and arbitrary coordinates the layered identities are proved as well: metric
 compatibility, the Riemann symmetries, the general second Bianchi identity, and the contracted
-Bianchi identity with the conservation of the Einstein tensor [95].
+Bianchi identity with the conservation of the Einstein tensor [92].
 Coordinate-free covariant differentiation on general smooth manifolds is a planned extension. [TODO]
 
 ### Geodesics, ADM 3+1 decomposition, linearized gravity, and physical constants
@@ -52,15 +56,15 @@ solutions by the Picard-Lindelöf theorem, reducing to straight lines when the c
 [18]. In the Arnowitt-Deser-Misner 3+1 initial-value formulation, spatial slices carry a
 Riemannian 3-metric and symmetric extrinsic curvature tensor K_{ij} subject to the Hamiltonian and
 momentum constraint equations (using the 3D Levi-Civita covariant derivative `∇K`), which simplify
-on time-symmetric (K_{ij} = 0) and maximal (tr K = 0) slices [19][82], distinguish flat Minkowski
+on time-symmetric (K_{ij} = 0) and maximal (tr K = 0) slices [19][80], distinguish flat Minkowski
 vacuum data [20] from non-vacuum initial data with anisotropic extrinsic curvature [21]. The
 analytic infrastructure behind the constraints is in place as well: the 3D divergence theorem
-[97], the one-dimensional wave Cauchy problem with its d'Alembert representation [98], the
-reduced wave equation in three space dimensions [99], the one- and three-dimensional wave
-energy [100] and the three-dimensional energy with its conservation [101], and the uniqueness
-of one- and three-dimensional wave solutions [102][103]. The initial-data interface assembles
-these into Sobolev data and well-posedness statements [104][105], and the Schwarzschild manifold
-chart carries the corresponding initial data [106]. Around the
+[94], the one-dimensional wave Cauchy problem with its d'Alembert representation [95], the
+reduced wave equation in three space dimensions [96], the one- and three-dimensional wave
+energy [97] and the three-dimensional energy with its conservation [98], and the uniqueness
+of one- and three-dimensional wave solutions [99][100]. The initial-data interface assembles
+these into Sobolev data and well-posedness statements [101][102], and the Schwarzschild manifold
+chart carries the corresponding initial data [103]. Around the
 Minkowski background g = η + h, first-order perturbation theory packages symmetric metric
 perturbations `MetricPerturbation` [22], defines the Minkowski trace `perturbationTrace` and
 trace-reversed perturbation h̄_{ij} = h_{ij} - ½ η_{ij} h [23], and defines the Minkowski
@@ -85,8 +89,8 @@ The orthonormal Schwarzschild Weyl electric tidal tensor yields the Kretschmann 
 and proves purely electric Weyl curvature [38], while `SchwarzschildSpacetime` with metric
 function f(r) = 1 - 2 M / r gives direct metric-derivative Christoffel and Riemann components and
 matches the exterior of `IncompressibleSphere` [39], the ingoing Eddington-Finkelstein chart
-regularises the horizon with a cross term [90] while the Kruskal-Szekeres chart carries the radial
-function implicitly across it [91], with vacuum flatness proved by specializing
+regularises the horizon with a cross term [87] while the Kruskal-Szekeres chart carries the radial
+function implicitly across it [88], with vacuum flatness proved by specializing
 the Schwarzschild-de Sitter coordinate metric at Λ = 0 [40]. Inside the fluid sphere,
 `IncompressibleSphere` formalizes Schwarzschild's 1916 constant-density interior pressure profile,
 surface continuity/differentiability junction properties, and compactness bound `α < (8 / 9) Ra`
@@ -96,7 +100,7 @@ de Sitter frame components, Kretschmann invariant 48 M² / r⁶ + 8 Λ² / 3, an
 conservation [42], Λ-independent Weyl electric components [43], and full coordinate-metric
 verification of R_{ij} = Λ g_{ij}, R = 4 Λ, and G_{ij} = -Λ g_{ij} [44]; every Schwarzschild
 spacetime embeds in this family at Λ = 0 with the same mass, its metric function, metric and
-inverse reducing to the Schwarzschild ones [88]. Adding electric charge
+inverse reducing to the Schwarzschild ones [85]. Adding electric charge
 yields the Reissner-Nordström electrovacuum metric f(r) = 1 - 2 M / r + Q² / r², the radial
 Coulomb-Maxwell field strength tensor F_{ab}, and the trace-free electromagnetic stress-energy
 tensor satisfying the Einstein-Maxwell equations [45]. Rotating black holes are represented by
@@ -108,10 +112,10 @@ vacuum [49]. Homogeneous and isotropic cosmology is formalized on `FLRWSpacetime
 factor a(t) and spatial curvature k [50], evaluating all FLRW Christoffel symbols, Ricci
 components, scalar curvature, and Einstein tensor from the coordinate metric [51][52], proving
 equivalence with the Friedmann equations for a comoving perfect fluid with arbitrary speed of
-light c and gravitational constant G [53][80], and bridging directly to Physlib's `Cosmology.FLRW`
+light c and gravitational constant G [53][79], and bridging directly to Physlib's `Cosmology.FLRW`
 [53]. On that background the scalar sector of a linear perturbation is fixed by two Bardeen
 potentials, which are proved gauge invariant, and the anisotropic, energy, momentum and pressure
-sectors of the perturbed field equations are stated and shown gauge invariant [96].
+sectors of the perturbed field equations are stated and shown gauge invariant [93].
 
 ### Scalar-tensor, higher-curvature, and screening gravity theories
 
@@ -146,7 +150,7 @@ fifth forces for screened bodies via the thin-shell parameter Δ = |δφ| / (2 �
 Einstein-Cartan-Sciama-Kibble theory (`EinsteinCartanData`) relaxes the torsion-free constraint on
 the affine connection, proving that any metric-compatible connection decomposes uniquely into the
 Levi-Civita connection plus the contorsion tensor built from torsion, and inverting the algebraic
-4D Palatini spin-torsion equation [60][84][85]. In the Teleparallel Equivalent of General Relativity
+4D Palatini spin-torsion equation [60][81][82]. In the Teleparallel Equivalent of General Relativity
 (TEGR), gravity is carried by the curvature-free Weitzenböck connection of an orthonormal `Tetrad`
 and its torsion `superpotential` [61]; on flat FLRW cosmologies the general `torsionScalar` matches
 `flrwTorsionScalar = 6 H²` and the Levi-Civita scalar curvature satisfies R_LC = -T + B up to the
@@ -156,8 +160,8 @@ Kronecker delta `generalizedKroneckerDelta` and proves dimensional pigeonhole va
 permutation-sum coset splits [64], defines `AlgebraicCurvature`, the quadratic Gauss-Bonnet scalar
 𝒢 = R² - 4 R^a_b R^b_a + R^{cd}_{ab} R^{ab}_{cd}, and Lanczos variation tensor H^i_j [65], proves via
 `lovelockContract5 = -8 H^i_j` that H^i_j vanishes identically in dimension n ≤ 4 (the 4D
-Bach-Lanczos theorem) [86], and contrasts the 4D topological invariant with non-zero 5D dynamics on
-`constantCurvature` spaces [87]. Five-dimensional Kaluza-Klein theory (`KaluzaKleinData`) unifies
+Bach-Lanczos theorem) [83], and contrasts the 4D topological invariant with non-zero 5D dynamics on
+`constantCurvature` spaces [84]. Five-dimensional Kaluza-Klein theory (`KaluzaKleinData`) unifies
 4D General Relativity and Maxwell electromagnetism inside a 5D metric G_{AB} built from g_{μν},
 four-potential A_μ, and dilaton φ, establishing the exact 5D inverse metric and `MetricTensor 5`
 [66], unit-determinant upper-unitriangular vielbein factorization [67], diffeomorphism-to-U(1)
@@ -173,7 +177,7 @@ gravity formalize the Lorentz-invariant mass term -(m² / 4)(h_{ab} h^{ab} + α 
 longitudinal derivative mode and enforces vacuum tracelessness h = 0 [71], derive the van
 Dam-Veltman-Zakharov (vDVZ) 4 / 3 static coupling ratio and 3 / 4 light-deflection discontinuity
 between `massivePropagatorCoupling` and `grPropagatorCoupling`, both built on the shared
-`MassiveGravityTheory` core [72][79], and construct the ghost-free
+`MassiveGravityTheory` core [72][78], and construct the ghost-free
 dRGT potential on `DRGTTheory` from elementary symmetric polynomials of trace powers [73]. Galactic
 rotation-curve alternatives without non-baryonic dark matter are represented by Milgrom's Modified
 Newtonian Dynamics (`MONDTheory`), which interpolates between the Newtonian regime a ≫ a₀ and the
@@ -183,9 +187,9 @@ Tensor-Vector-Scalar (`TeVeSMetric`) disformal physical metric and its exact ana
 inverse [75], and by Moffat's Scalar-Tensor-Vector Gravity (`MOGTheory`) Yukawa-enhancement factor
 `1 + α (1 - e^{-μ r})` and Yukawa-enhanced gravitational potential
 `Φ(r) = -(G M / r) (1 + α (1 - e^{-μ r}))` [76]. The MOND interpolating function and the
-pointwise AQUAL field equation are stated separately [93], the Euler-Lagrange residual of the
-AQUAL action is derived with discrete and continuum first-variation steps [94], and Dirac's
-degree-of-freedom formula is applied to the STVG and TeVeS field content [92]. Finally, the
+pointwise AQUAL field equation are stated separately [90], the Euler-Lagrange residual of the
+AQUAL action is derived with discrete and continuum first-variation steps [91], and Dirac's
+degree-of-freedom formula is applied to the STVG and TeVeS field content [89]. Finally, the
 Will-Nordtvedt Parameterized
 Post-Newtonian (PPN) formalism unifies solar-system tests across metric theories via ten
 dimensionless parameters (γ, β, ξ, α₁, α₂, α₃, ζ₁, ζ₂, ζ₃, ζ₄), classifying fully conservative and
@@ -202,42 +206,44 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
 3. PhyslibAlpha/Relativity/Metrics/Minkowski.lean — `minkowskiMetric4`, `minkowskiMetric4_symm`,
    `minkowskiMetric4_mul_self`, `minkowskiMetric4_eq_neg_coMetric_repr`, `minkowski`,
    `minkowski_ginv_offdiag`, `metricTrace_minkowski`, `minkowskiMetricField`
-4. PhyslibAlpha/Relativity/Metrics/ConformalMetric.lean — `conformalRescaleMetric`,
+4. PhyslibAlpha/Relativity/Metrics/Conformal/ConformalMetric.lean — `conformalRescaleMetric`,
    `conformalRescaleMetricInv`, `conformalMetric`
-5. PhyslibAlpha/Relativity/Metrics/NullVector.lean — `NullVector`, `nullVector_conformal_iff`
-6. PhyslibAlpha/Relativity/Tensors/RiemannTensor.lean — `RiemannTensor`, `RiemannTensor.ext`,
-   `skew_first`, `zero_of_repeated_first`, `zero_of_repeated_last`, `swap_mixed`, `flat`
-7. PhyslibAlpha/Relativity/Tensors/RicciTensor.lean — `ricci`, `ricci_symm`, `ricci_of_diag`,
+5. PhyslibAlpha/Relativity/Metrics/Conformal/NullVector.lean — `NullVector`, `nullVector_conformal_iff`
+6. PhyslibAlpha/Relativity/Tensors/Riemann/RiemannTensor.lean — `RiemannTensor`, `RiemannTensor.ext`,
+   `skew_first`, `zero_of_repeated_first`, `zero_of_repeated_last`, `swap_mixed`, `flat`,
+   `frameSumOfSquares`
+7. PhyslibAlpha/Relativity/Tensors/Ricci/RicciTensor.lean — `ricci`, `ricci_symm`, `ricci_of_diag`,
    `ricci_flat`
 8. PhyslibAlpha/Relativity/Metrics/MetricTrace.lean — `metricTrace`, `metricTrace_diag`,
    `sum_ginv_mul_g`, `metricTrace_mul_g`
-9. PhyslibAlpha/Relativity/Metrics/RicciScalar.lean — `ricciScalar`, `ricciScalar_eq_metricTrace`,
-   `ricciScalar_flat`, `CoordinateCurvature.ricciScalar`, `CoordinateCurvature.ricciScalar_const`
+9. PhyslibAlpha/Relativity/Tensors/Ricci/RicciScalar.lean — `ricciScalar`,
+   `ricciScalarOfRiemannTensor`, `ricciScalar_eq_metricTrace`, `ricciScalar_flat`,
+   `ricciScalar_const`
 10. PhyslibAlpha/Mathematics/Calculus/CoordDeriv.lean — `coordDeriv`, `coordDeriv_of_hasDerivAt`,
     `coordDeriv_const_slice`, `coordDeriv_const`, `coordDeriv_congr`, `coordDeriv_congr_nhds`,
     `coordDeriv_eq_fderiv`, `coordDeriv_comm`
 11. PhyslibAlpha/Relativity/Metrics/CoordinateMetric.lean — `CoordinateMetric`,
-    `CoordinateMetric.metricTensor`, `CoordinateMetric.christoffel`, `CoordinateMetric.riemann`,
-    `CoordinateMetric.ricciTensor`, `CoordinateMetric.ricciScalar`,
-    `CoordinateMetric.einsteinTensor`, `CoordinateMetric.geodesicAccel`,
-    `CoordinateMetric.IsGeodesic`, `CoordinateMetric.isGeodesic_iff`
-12. PhyslibAlpha/Relativity/Metrics/RiemannFromData.lean — `riemannFromData`,
+    `CoordinateMetric.metricTensor`, `CoordinateMetric.christoffel`, `CoordinateMetric.geodesicAccel`,
+    `CoordinateMetric.IsGeodesic`, `CoordinateMetric.isGeodesic_iff`. The chart curvature operators
+    moved out of this file: `Tensors.Riemann.riemann`, `Tensors.Ricci.ricciTensor`,
+    `Tensors.Ricci.ricciScalar`, `Tensors.Einstein.einsteinTensor`.
+12. PhyslibAlpha/Relativity/Tensors/Riemann/RiemannCurvature.lean — `riemannFromData`,
     `riemannFromData_congr`
-13. PhyslibAlpha/Relativity/Metrics/Christoffel.lean — namespace `CoordinateCurvature`:
+13. PhyslibAlpha/Relativity/Metrics/Christoffel.lean — namespace `GeneralRelativity.Metrics`:
     `christoffel`, `christoffel_diag`, `christoffel_const`. The companion Riemann, Ricci, and
     Einstein modules supply the remaining component-level curvature operators and the
     constant-metric vanishing lemmas; the chart-level `CoordinateMetric` operators are in
     `CoordinateMetric.lean`.
-14. PhyslibAlpha/Relativity/Tensors/EinsteinTensor.lean — `einstein`, `einstein_symm`,
+14. PhyslibAlpha/Relativity/Tensors/Einstein/EinsteinTensor.lean — `einstein`, `einstein_symm`,
     `einstein_flat`, `metricTrace_einstein`, `ricciScalar_eq_zero_of_einstein_eq_zero`,
     `vacuum_iff_ricci_flat`, `einsteinSpace_iff`
-15. PhyslibAlpha/Relativity/Metrics/CurvatureDerivatives.lean — `CurvatureDerivatives`,
+15. PhyslibAlpha/Relativity/Tensors/Einstein/EinsteinTensorConservation.lean — `CurvatureDerivatives`,
     `CurvatureDerivatives.einsteinDeriv`, `inertialDivergence`, `inertialDivergence_combination`,
     `inertialDivergence_einstein_eq_zero`, `combination_conserved_iff`
-16. PhyslibAlpha/Relativity/Tensors/MaxwellStressEnergy.lean — `maxwellFieldInvariant`,
+16. PhyslibAlpha/Relativity/Tensors/Maxwell/MaxwellStressEnergy.lean — `maxwellFieldInvariant`,
     `metricTrace_maxwellQuad`, `maxwellStressEnergy`, `maxwellStressEnergy_trace_zero`,
     `maxwellStressEnergyGaussian`, `maxwellStressEnergyGaussian_eq_smul`
-17. PhyslibAlpha/Relativity/Tensors/EMFieldStrength.lean — `emFieldStrengthComponents`,
+17. PhyslibAlpha/Relativity/Tensors/Maxwell/MaxwellFieldStrength.lean — `emFieldStrengthComponents`,
     `emFieldStrengthComponents_antisymm`
 18. PhyslibAlpha/Relativity/General/GeodesicSystem.lean — `Christoffel`, `GeodesicSystem`,
     `GeodesicSystem.accel`, `GeodesicSystem.field`, `IsGeodesic`, `contDiffAt_geodesicField`,
@@ -377,11 +383,11 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
 50. PhyslibAlpha/Cosmology/FLRW/Basic.lean — `FLRWSpacetime`, `FLRWSpacetime.metric`,
     `FLRWSpacetime.metricInv`, `FLRWSpacetime.metric_symm`, `FLRWSpacetime.metric_mul_inv`,
     `FLRWSpacetime.metricTensor`, `FLRWSpacetime.toCoordinateMetric`
-51. PhyslibAlpha/Cosmology/FLRW/Christoffel.lean — `FLRWSpacetime.christoffel`,
+51. PhyslibAlpha/Cosmology/FLRW/ChristoffelForFriedmann.lean — `FLRWSpacetime.christoffel`,
     `FLRWSpacetime.christoffelDeriv`, `FLRWSpacetime.christoffel_eq`,
     `FLRWSpacetime.eventually_christoffel_eq`, `FLRWSpacetime.pd_christoffel_eq_deriv`,
     `FLRWSpacetime.riemann_eq_data_raw`
-52. PhyslibAlpha/Cosmology/FLRW/Curvature.lean — `FLRWSpacetime.riemann_eq_data`,
+52. PhyslibAlpha/Cosmology/FLRW/FriedmannCurvature.lean — `FLRWSpacetime.riemann_eq_data`,
     `FLRWSpacetime.ricciTensor`, `FLRWSpacetime.ricciScalar`,
     `FLRWSpacetime.einsteinTensor`
 53. PhyslibAlpha/Cosmology/FLRW/FriedmannEquations.lean — `flrwScaleFactorOfReal`,
@@ -508,46 +514,34 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `perihelionPrecessionFactor_nordstrom`, `perihelionPrecessionFactor_bransDicke`,
     `nordtvedtParameter_gr`, `nordtvedtParameter_bransDicke`, `nordtvedtParameter_fRMetric`,
     `cassini_deviation_bransDickePPN`
-78. PhyslibAlpha/Relativity/Metrics/CurvatureBridge.lean — `CoordinateMetric.loweredRiemann`,
-    `CoordinateMetric.riemann_skew_last`, `CoordinateMetric.loweredRiemann_skew_last`,
-    `CoordinateMetric.toRiemannTensor`, `ricci_lowered`,
-    `CoordinateMetric.ricci_toRiemannTensor`, `CoordinateMetric.ricciScalar_toRiemannTensor`,
-    `CoordinateMetric.einstein_toRiemannTensor`, `CoordinateMetric.toRiemannTensorConst`,
-    `CoordinateMetric.toRiemannTensorConst_eq_flat`,
-    `CoordinateMetric.ricci_toRiemannTensorConst`,
-    `CoordinateMetric.ricciScalar_toRiemannTensorConst`,
-    `CoordinateMetric.einstein_toRiemannTensorConst`
-79. PhyslibAlpha/Relativity/Modified/MassiveGravity/Basic.lean — `MassiveGravityTheory`,
+78. PhyslibAlpha/Relativity/Modified/MassiveGravity/Basic.lean — `MassiveGravityTheory`,
     `MassiveGravityTheory.massSq`, `MassiveGravityTheory.propagatorCoupling`,
     `MassiveGravityTheory.generalRelativity`, `MassiveGravityTheory.fierzPauli`
-80. PhyslibAlpha/Relativity/Tensors/PerfectFluidStressEnergy.lean — `perfectFluidStressEnergy`
-81. PhyslibAlpha/Relativity/General/FrameSumOfSquares.lean —
-    `RiemannTensor.frameSumOfSquares`
-82. PhyslibAlpha/Relativity/General/InitialData/CovariantDerivTensor2.lean —
+79. PhyslibAlpha/Relativity/Tensors/PerfectFluidStressEnergy.lean — `perfectFluidStressEnergy`
+80. PhyslibAlpha/Relativity/General/InitialData/CovariantDerivTensor2.lean —
     `InitialData.covariantDerivTensor2`
-83. PhyslibAlpha/Relativity/Metrics/SpaceTimeDerivBridge.lean — `coordDeriv_eq_spaceTime_deriv`
-84. PhyslibAlpha/Relativity/Modified/EinsteinCartan/Contorsion.lean —
+81. PhyslibAlpha/Relativity/Modified/EinsteinCartan/Contorsion.lean —
     `EinsteinCartanData.MetricCompatible`, `EinsteinCartanData.connection_unique`,
     `MetricCompatible`, `leviCivitaOfDeriv`, `leviCivitaOfDeriv_compatible`, `contorsion`,
     `contorsion_antisymm_outer`, `contorsion_torsion`, `connection_unique`
-85. PhyslibAlpha/Relativity/Modified/EinsteinCartan/ModifiedTorsion.lean — `modifiedTorsion`,
+82. PhyslibAlpha/Relativity/Modified/EinsteinCartan/ModifiedTorsion.lean — `modifiedTorsion`,
     `invertModifiedTorsion`
-86. PhyslibAlpha/Relativity/Modified/Lovelock/Contract5.lean — `lovelockContract5`,
+83. PhyslibAlpha/Relativity/Modified/Lovelock/Contract5.lean — `lovelockContract5`,
     `lovelockContract5_eq_kronecker_sum`, `lovelockContract5_eq_zero_of_lt`,
     `lovelockContract5_eq_neg_eight_lanczos`, `bach_lanczos_lt_five`, `bach_lanczos_four`
-87. PhyslibAlpha/Relativity/Modified/Lovelock/ConstantCurvature.lean — `constantCurvature`,
+84. PhyslibAlpha/Relativity/Modified/Lovelock/ConstantCurvature.lean — `constantCurvature`,
     `gaussBonnetScalar_constantCurvature_four`, `lanczosTensor_constantCurvature_five`
-88. PhyslibAlpha/Relativity/General/SchwarzschildDeSitter/Embedding.lean —
+85. PhyslibAlpha/Relativity/General/Schwarzschild/Embedding.lean —
     `SchwarzschildSpacetime.toDeSitter`, `SchwarzschildSpacetime.toDeSitter_M`,
     `SchwarzschildSpacetime.toDeSitter_Λ`, `SchwarzschildSpacetime.toDeSitter_metricFn`,
     `SchwarzschildSpacetime.toDeSitter_metric`, `SchwarzschildSpacetime.toDeSitter_metricInv`
-89. PhyslibAlpha/Relativity/General/ManifoldInterface.lean — `ChartSpacetime`, `minkowskiChart`,
+86. PhyslibAlpha/Relativity/General/ManifoldInterface.lean — `ChartSpacetime`, `minkowskiChart`,
     `ChartSpacetime.christoffel`, `ChartSpacetime.riemann`, `ChartSpacetime.IsCauchySurface`,
     `ChartSpacetime.IsGloballyHyperbolic`, `minkowskiChart_globallyHyperbolic`,
     `ChartSpacetime.Isometry`, `ChartSpacetime.Embedding`, `ChartSpacetime.IsIsometric`,
     `PartialChartSpacetime`, `PartialChartSpacetime.IsSmooth`, `PartialChartTransition`,
     `PartialChartTransition.refl`
-90. PhyslibAlpha/Relativity/General/Schwarzschild/EddingtonFinkelstein.lean —
+87. PhyslibAlpha/Relativity/General/Schwarzschild/EddingtonFinkelstein.lean —
     `EddingtonFinkelstein.metric`, `EddingtonFinkelstein.metricInv`,
     `EddingtonFinkelstein.metricTensor`, `EddingtonFinkelstein.partialChart`,
     `EddingtonFinkelstein.partialChartDomain`, `EddingtonFinkelstein.partialChart_isSmooth`,
@@ -555,31 +549,31 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `EddingtonFinkelstein.horizonTensor_g_vr`, `EddingtonFinkelstein.ricciTensorOf_metric`,
     `EddingtonFinkelstein.ricciTensorOf_metric_horizon`, `EddingtonFinkelstein.tortoiseStar`,
     `EddingtonFinkelstein.deriv_tortoiseStar`
-91. PhyslibAlpha/Relativity/General/Schwarzschild/KruskalSzekeres.lean —
+88. PhyslibAlpha/Relativity/General/Schwarzschild/KruskalSzekeres.lean —
     `KruskalSzekeres.metric`, `KruskalSzekeres.metricInv`, `KruskalSzekeres.metricTensor`,
     `KruskalSzekeres.horizonPoint`, `KruskalSzekeres.horizonTensor`,
     `KruskalSzekeres.horizonTensor_g_00`, `KruskalSzekeres.horizonTensor_g_11`,
     `KruskalSzekeres.horizonTensor_regular`, `KruskalSzekeres.partialChart`,
     `KruskalSzekeres.partialChartDomain`, `KruskalSzekeres.partialChart_isSmooth`,
     `KruskalSzekeres.horizonPoint_mem_partialChartDomain`
-92. PhyslibAlpha/Relativity/Modified/DiracCounting.lean — `ConstraintCount`, `ConstraintCount.dof`,
+89. PhyslibAlpha/Relativity/Modified/DiracCounting.lean — `ConstraintCount`, `ConstraintCount.dof`,
     `procaCount_dof`, `unitVectorCount_dof`, `realScalarCount_dof`, `gravitonCount_dof`,
     `stvgCount_dof`, `tevesCount_dof`, `STVGContent`, `STVGContent.count`,
     `TeVeSContent`, `TeVeSContent.count`, `STVGContent.count_dof`, `TeVeSContent.count_dof`,
     `procaDiracMatrix_det`, `proca_constraints_second_class`, `smearedBracket_primary_gauss`,
     `smeared_constraints_second_class`, `unitVectorPrimary_first_class`,
     `smearedUnitVectorPrimary_first_class`
-93. PhyslibAlpha/Relativity/Modified/MondFieldTheory.lean — `mondMu`, `tendsto_mondMu_div_self`,
+90. PhyslibAlpha/Relativity/Modified/MondFieldTheory.lean — `mondMu`, `tendsto_mondMu_div_self`,
     `mondMu_le_self`, `aqualActionDensity`, `aqualFieldResidual`, `IsAqualSolution`,
     `aqualFieldResidual_eq_zero_iff`, `MondFieldTheory`, `MondFieldTheory.actionDensity`,
     `MondFieldTheory.fieldResidual`
-94. PhyslibAlpha/Relativity/Modified/AqualVariation.lean — `AqualFreeFunction`,
+91. PhyslibAlpha/Relativity/Modified/AqualVariation.lean — `AqualFreeFunction`,
     `aqualLagrangianDensity1D`, `aqualMomentumDensity`, `aqualDivergence1D`,
     `aqualEulerLagrangeResidual_eq`, `aqual_euler_lagrange_iff`,
     `GraphDivergence.sum_link_mul_difference`,
     `discrete_stationary_iff`, `quadraticProfile_stationary`,
     `aqual_first_variation_eq_integral_residual`, `aqual_fundamental_lemma`
-95. PhyslibAlpha/Relativity/General/Bianchi.lean — `Bianchi.covDeriv2_eq`,
+92. PhyslibAlpha/Relativity/General/Bianchi.lean — `Bianchi.covDeriv2_eq`,
     `Bianchi.covDeriv2Up_eq`, `Bianchi.covDerivRiemann_eq`, `Bianchi.covDiv2_eq`,
     `Bianchi.riemann_apply`, `Bianchi.metric_compat`, `Bianchi.inv_metric_compat`,
     `Bianchi.riemann_lower_skew_first`,
@@ -590,67 +584,67 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `Bianchi.sum_ginv_riemann_ricci`, `Bianchi.sum_ginv_covDerivRiemann_ricci_div`
 95a. PhyslibAlpha/Relativity/General/BianchiContracted.lean — `Bianchi.differentiableAt_riemann`,
     `Bianchi.contracted_bianchi`, `Bianchi.covDiv_einstein_eq_zero`
-95b. PhyslibAlpha/Relativity/General/BianchiChart.lean — `Bianchi.chartSpacetime_second_bianchi`,
+95b. PhyslibAlpha/Relativity/General/Bianchi/Chart.lean — `Bianchi.chartSpacetime_second_bianchi`,
     `Bianchi.chartSpacetime_covDiv_einstein_eq_zero`
-96. PhyslibAlpha/Cosmology/FLRW/Perturbation.lean — `Cosmology.FLRW.ScalarPerturbation`,
+93. PhyslibAlpha/Cosmology/FLRW/Perturbation.lean — `Cosmology.FLRW.ScalarPerturbation`,
     `Cosmology.FLRW.perturbationMetric`, `Cosmology.FLRW.bardeenPhi`,
     `Cosmology.FLRW.bardeenPsi`, `Cosmology.FLRW.bardeenPhi_invariant`,
     `Cosmology.FLRW.bardeenPsi_invariant`, `Cosmology.FLRW.anisotropicSource`,
     `Cosmology.FLRW.energyEquation`, `Cosmology.FLRW.momentumEquation`,
     `Cosmology.FLRW.pressureEquation`, `Cosmology.FLRW.PerturbedFieldEq`,
     `Cosmology.FLRW.perturbedFieldEq_gauge`
- 97. PhyslibAlpha/Relativity/General/InitialData/SpaceChart.lean — `SpaceChart`,
+94. PhyslibAlpha/Relativity/General/InitialData/SpaceChart.lean — `SpaceChart`,
     `integral_divergence_box_eq_zero`
-98. PhyslibAlpha/Relativity/General/InitialData/WaveCauchy.lean — `dAlembert`,
+95. PhyslibAlpha/Relativity/General/InitialData/WaveCauchy.lean — `dAlembert`,
     `dAlembert_wave_equation`, `dAlembert_cauchy_data`, `hasDerivAt_dAlembert_t`
-99. PhyslibAlpha/Relativity/General/InitialData/ReducedWave3D.lean — `planeWave3D`,
+96. PhyslibAlpha/Relativity/General/InitialData/ReducedWave3D.lean — `planeWave3D`,
     `spatialLaplacian3D_planeWave3D`, `planeWave3D_wave_equation`, `planeWave3D_cauchy_data`
-100. PhyslibAlpha/Relativity/General/InitialData/WaveEnergy.lean — `waveEnergy`,
+97. PhyslibAlpha/Relativity/General/InitialData/WaveEnergy.lean — `waveEnergy`,
     `hasDerivAt_waveEnergy`, `waveEnergy_eq_initial`, `wave_zero_of_zero_data`,
     `WaveSolutionOn`, `WaveSolutionOn.sub`, `wave_unique_of_same_data`
-101. PhyslibAlpha/Relativity/General/InitialData/WaveEnergy3D.lean — `waveEnergy3D`,
+98. PhyslibAlpha/Relativity/General/InitialData/WaveEnergy3D.lean — `waveEnergy3D`,
     `hasDerivAt_waveEnergy3D`, `waveEnergy3D_eq_initial_of_divergence`, `waveFlux3D`,
     `waveEnergy3D_eq_initial_of_wave`, `waveEnergy3DIntegrand_nonneg`,
     `eq_zero_of_waveEnergy3D_eq_zero`, `WaveSolution3D`, `WaveSolution3D.sub`,
     `wave_zero_of_zero_data3D`, `wave_unique3D_of_same_data`
-102. PhyslibAlpha/Relativity/General/InitialData/ChartInitialData.lean —
+99. PhyslibAlpha/Relativity/General/InitialData/ChartInitialData.lean —
     `ChartSpacetime.spatialMetric`, `ChartSpacetime.spatialMetricField`,
     `spatialRiemannTensorOf`, `extrinsicDerivativeOf`,
     `spatialRiemannTensorOfConstMetric_eq_flat`, `ChartInitialData`
-103. PhyslibAlpha/Relativity/General/InitialData/SobolevInitialData.lean — `sobolevH1NormSq1D`,
+100. PhyslibAlpha/Relativity/General/InitialData/SobolevInitialData.lean — `sobolevH1NormSq1D`,
     `sobolev_embedding_1D`, `trace_estimate_1D`, `sobolevH1NormSq3D`, `l2_le_sobolevH1_3D`
-104. PhyslibAlpha/Relativity/General/Schwarzschild/SchwarzschildManifold.lean —
+101. PhyslibAlpha/Relativity/General/Schwarzschild/SchwarzschildManifold.lean —
     `schwarzschildSpacetime`, `Schwarzschild.SchwarzschildSpacetime.toStaticSpherical`,
     `Schwarzschild.SchwarzschildSpacetime.metricFn`,
     `Schwarzschild.SchwarzschildSpacetime.metric`,
     `Schwarzschild.exteriorPartialDomain`,
     `Schwarzschild.exteriorPartialDomain_isOpen`,
     `Schwarzschild.exteriorPartialChart`
-105. PhyslibAlpha/Relativity/General/InitialData/ManifoldSobolev.lean — `ManifoldSobolev`
-106. PhyslibAlpha/Relativity/General/InitialData/CauchyInterfaces.lean —
+102. PhyslibAlpha/Relativity/General/InitialData/ManifoldSobolev.lean — `ManifoldSobolev`
+103. PhyslibAlpha/Relativity/General/InitialData/CauchyInterfaces.lean —
     `ReducedCauchyProblem`, `ReducedLocalExistenceCertificate`, `GaugeRecoveryProblem`,
     `GaugeRecoveryCertificate`, `DevelopmentInterface`, `MaximalDevelopmentCertificate`,
     `ChartSpacetime.IsChartDevelopment`, `ExplicitDevelopmentObligations`,
     `ExplicitDevelopmentCertificate`
-107. PhyslibAlpha/Relativity/General/Linearized/LinearizedWaveGauge.lean —
+104. PhyslibAlpha/Relativity/General/Linearized/LinearizedWaveGauge.lean —
     `Linearized.WaveGaugePerturbation`, `Linearized.ttWave_waveGauge`,
     `Linearized.linearizedEinstein_eq_zero_of_waveGauge`
-108. PhyslibAlpha/Relativity/Metrics/ConformalDecomposition.lean — `ConformalData`,
+105. PhyslibAlpha/Relativity/Metrics/Conformal/ConformalDecomposition.lean — `ConformalData`,
     `ConformalData.physicalMetric`, `ConformalData.extrinsicCurvature`,
     `hamiltonianResidual`, `linearisedHamiltonianResidual`, `momentumResidual`,
     `IsLichnerowiczYorkSolution`, `shiftMomentumResidual`, `IsShiftSolution`
-109. PhyslibAlpha/Relativity/General/InitialData/ReducedCauchy.lean —
+106. PhyslibAlpha/Relativity/General/InitialData/ReducedCauchy.lean —
     `directionalWave3D`, `directionalWave3D_wave_equation`, `spatialLaplacian3D_add`,
     `harmonicGaugeCond`, `linearizedBox_reducedLocalExistence`, `ttWave_reduced_solution`,
     `flrw_reducedLocalExistence`
-110. PhyslibAlpha/Relativity/General/InitialData/MaximalDevelopment.lean —
+107. PhyslibAlpha/Relativity/General/InitialData/MaximalDevelopment.lean —
     `OrderedDevelopmentSystem`, `OrderedDevelopmentSystem.exists_maximal`,
     `OrderedDevelopmentSystem.unique_up_to_isometry`, `chartDevelopmentInterface`,
     `intervalDevelopmentSystem`, `intervalMaximalDevelopmentCertificate`
-111. PhyslibAlpha/Relativity/General/InitialData/GaugeRecovery.lean —
+108. PhyslibAlpha/Relativity/General/InitialData/GaugeRecovery.lean —
     `bianchi_constraint_propagation_split`, `linearizedBox_gaugeRecovery`,
     `flrw_constraint_propagates`, `flrw_full_einstein_of_reduced`, `flrw_gaugeRecovery`
-112. PhyslibAlpha/Relativity/General/InitialData/ExplicitDevelopments.lean —
+109. PhyslibAlpha/Relativity/General/InitialData/ExplicitDevelopments.lean —
     `explicitSolutionObligations`, `explicitSolutions_certificate`
 
 ## References

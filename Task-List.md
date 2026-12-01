@@ -121,7 +121,7 @@
   - [x] `PhyslibAlpha/Cosmology/FLRW/PerfectFluid.lean:154` *(Proofs #4)* — The shared algebra is now the private lemma `spatial_coef_eq`, used by `einsteinTensor_spatial_iff_friedmann` and by the `hcoef` step of `einsteinTensor_iff_friedmann`.
   - [x] `PhyslibAlpha/Relativity/Modified/Lovelock/ConstantCurvature.lean:125` *(Proofs #4)* — The inner contraction is now the private lemma `rUp_inner_constantCurvature`, reused by `riemannSq_constantCurvature`.
   - [x] `PhyslibAlpha/Relativity/General/Kerr/Christoffel.lean:160` *(Proofs #5)* — `christoffel_eq_raw` is now four private lemmas `christoffel_eq_raw_k0…k3` (one per upper index) plus a dispatcher, and the `maxHeartbeats 1000000` override is gone.
-  - [x] `PhyslibAlpha/Cosmology/FLRW/Christoffel.lean:310` *(Proofs #5)* — `simp_all [metricInv]` replaced by `@[simp] metricInv_offdiag` lemmas (`FLRW/Basic.lean`, `StaticSphericalMetric/Basic.lean`, `Nordstrom.lean`), and the 64-way `fin_cases` is split into one private lemma per upper index here, in `Nordstrom.lean:182`, and in `Teleparallel/FLRWTorsion.lean:204`.
+  - [x] `PhyslibAlpha/Cosmology/FLRW/ChristoffelForFriedmann.lean:310` *(Proofs #5)* — `simp_all [metricInv]` replaced by `@[simp] metricInv_offdiag` lemmas (`FLRW/Basic.lean`, `StaticSphericalMetric/Basic.lean`, `Nordstrom.lean`), and the 64-way `fin_cases` is split into one private lemma per upper index here, in `Nordstrom.lean:182`, and in `Teleparallel/FLRWTorsion.lean:204`.
 
 - [ ] **14. `basic-foundations-mathlib-and-namespaces`** *(Basic #2, #4, #5, #6, #7, #8 — 9 suggestions)*:
   - [x] **Whole change** *(Basic #4)* — `PhyslibAlpha/Particles/BeyondTheStandardModel/TwoHDM/Invariants.lean` restored to its merge-base content, so the branch no longer carries that unrelated diff (`c3b44b7e`). *(The four `Physlib/` diffs are out of scope: `Physlib` is not modified on this branch.)*
@@ -135,15 +135,15 @@
   - [x] `PhyslibAlpha/Relativity/Metrics/Christoffel.lean:52` *(Basic #8)* — The `CoordinateMetric.*` blocks are gone from `Metrics/{Christoffel,Riemann,Ricci,Einstein}.lean`, which now hold a single `namespace CoordinateCurvature` section each; the chart-level API lives in `Metrics/CoordinateMetric.lean`; paths aligned for `Metrics/SpaceTimeDerivBridge.lean` and `General/InitialData/CovariantDerivTensor2.lean` (`ad75aa1b`).
 
 - [ ] **15. `docs-terminology-stale-headers-and-vars`** *(Documentation #1–#5; Basic #1, #10 — 12 suggestions)*:
-  - [x] `PhyslibAlpha/Cosmology/FLRW/Christoffel.lean:555` *(Doc #2)* — Both docstrings now say "comoving coordinate time", matching `g_{00} = -1`.
+  - [x] `PhyslibAlpha/Cosmology/FLRW/ChristoffelForFriedmann.lean:555` *(Doc #2)* — Both docstrings now say "comoving coordinate time", matching `g_{00} = -1`.
   - [x] `PhyslibAlpha/Relativity/Modified/EinsteinCartan/ModifiedTorsion.lean:20` *(Doc #2)* — One notation throughout: `T^k_{ij}` for torsion, `T_i = T^m_{im}` for its trace, `S^k_{ij} = T^k_{ij} + δ^k_i T_j - δ^k_j T_i` for the modified torsion, and `S^k_{ij} = κ spin^k_{ij}` for Cartan's equation in the overview, Section A, and every docstring (`f3771c38`).
   - [x] `PhyslibAlpha/Relativity/General/Schwarzschild/Basic.lean:25` *(Doc #4)* — Overview and key results now claim only `Γ^t_{tr}` and `Γ^r_{rr}`, the two `*_from_metric` lemmas that actually exist in the file.
-  - [x] `PhyslibAlpha/Cosmology/FLRW/Christoffel.lean:47` *(Doc #4)* — Both the overview step 3 and the key-results entry now name `FLRWSpacetime.riemann_eq_data_raw`.
+  - [x] `PhyslibAlpha/Cosmology/FLRW/ChristoffelForFriedmann.lean:47` *(Doc #4)* — Both the overview step 3 and the key-results entry now name `FLRWSpacetime.riemann_eq_data_raw`.
   - [x] `PhyslibAlpha/Relativity/Modified/KaluzaKlein/KaluzaMiracle.lean:31,37` *(Basic #1; Doc #2)* — The prose now says `D.metric`, and the key-results entry names `Tensors/MaxwellStressEnergy.lean` as the home of the three Maxwell declarations.
   - [x] `PhyslibAlpha/Relativity/Modified/Lovelock/Basic.lean:27` *(Doc #3)* — Key results split into the structure, the contracted invariants (`ricciMixed`, `ricciScalar`, `ricciSq`, `riemannSq`), and the quadratic pair, with no duplicates.
   - [x] `PhyslibAlpha/Relativity/General/API-map.md:142,158` *(Doc #1)* — The 5D metric is now described as built from `g_{μν}`, and the dRGT potential from "elementary symmetric polynomials of trace powers".
   - [x] `PhyslibAlpha/Relativity/Metrics/Christoffel.lean:89` *(Doc #1)* — Lean-internal wording replaced: the "Unfolding lemma for ..." docstrings now say which tensor of the metric field the chart-level operator is, "bundled regular chart point" became "a point of the regular chart", "definitionally" was dropped, and the `ModifiedTorsion` "algebraic inverse helper" note now states the torsion formula it proves (`162ccf4f`).
-  - [~] `PhyslibAlpha/Cosmology/FLRW/Basic.lean:29` *(Doc #3)* — The duplicated overview paragraph is trimmed; the `FLRW/Curvature.lean:63` Section A prose is still to differentiate.
+  - [~] `PhyslibAlpha/Cosmology/FLRW/Basic.lean:29` *(Doc #3)* — The duplicated overview paragraph is trimmed; the `FLRW/FriedmannCurvature.lean:63` Section A prose is still to differentiate.
   - [x] `PhyslibAlpha/Relativity/Metrics/CoordinateMetric.lean:54` *(Doc #5)* — already satisfied (checked): the module header closes at line 58, after `## iv. References`, and `## A.` is outside it; the Section A blocks of `Lovelock/ConstantCurvature.lean` and of `Tensors/RiemannTensor.lean` both carry prose. No change needed.
   - [ ] `PhyslibAlpha/Relativity/Modified/KaluzaKlein/Basic.lean:332` *(Basic #10)* — DONE in `72ec09c0` — the genuine bare-name cases (`gaugeShift`'s `dlam`, the `S.toCoordinateMetric` family) are fixed; `PPNParameters`/`EinsteinAether`/`ChameleonScreening` were re-read and already tie each entry to its observable or structure field. Original scope was `KaluzaKlein/Basic:332`, `MOG:95`, `ChameleonScreening:92`, `Linearized/Basic:71`, `GeodesicSystem:93`, `PPNParameters:159`, `EinsteinAether:176`, `Metrics/Basic:175`, and `*_toCoordinateMetric_g/_ginv` lemmas.
 
@@ -153,7 +153,7 @@
   - [x] `PhyslibAlpha/Relativity/Metrics/Ricci.lean:61` *(Org #2)* — already satisfied (checked): `Ricci.lean` holds only `CoordinateCurvature.ricciTensor` and `ricciTensor_const`; both scalar curvatures are Section A and Section B of `Metrics/RicciScalar.lean`, and `CoordinateMetric.ricciScalar` is in `Metrics/CoordinateMetric.lean`. No change needed.
   - [ ] `PhyslibAlpha/Cosmology/FLRW/Basic.lean:77` *(Org #1)* — Build FLRW coordinate metric and curvature API directly on `Physlib`'s `Cosmology.FLRW` structure (`FLRW.a` / `FLRW.geometry`) rather than duplicating `FLRWSpacetime`.
   - [x] `PhyslibAlpha/Cosmology/FLRW/PerfectFluid.lean:87` & `StaticSphericalMetric/RicciCurvature.lean` *(Org #2, #3)* — Merged: `FLRW/PerfectFluid.lean` is Section A of `FriedmannEquations.lean` and `StaticSphericalMetric/RicciCurvature.lean` is Section C of `StaticSphericalMetric/Christoffel.lean`; headers, imports and API-map entries merged and renumbered (`f3771c38`).
-  - [x] `PhyslibAlpha/Cosmology/FLRW/Curvature.lean:1` *(Org #3)* — The merge of `FLRW/Curvature.lean` into `FLRW/Christoffel.lean` (`f3771c38`) was reversed on review: a module named after the tensors it defines is what Org #3 asks for, so `ricciTensor`/`ricciScalar`/`einsteinTensor`/`riemann_eq_data` are back in `FLRW/Curvature.lean`, with `FriedmannEquations` importing the curvature module and the API map entry split (`7de4c843`).
+  - [x] `PhyslibAlpha/Cosmology/FLRW/FriedmannCurvature.lean:1` *(Org #3)* — The merge of `FLRW/FriedmannCurvature.lean` into `FLRW/ChristoffelForFriedmann.lean` (`f3771c38`) was reversed on review: a module named after the tensors it defines is what Org #3 asks for, so `ricciTensor`/`ricciScalar`/`einsteinTensor`/`riemann_eq_data` are back in `FLRW/FriedmannCurvature.lean`, with `FriedmannEquations` importing the curvature module and the API map entry split (`7de4c843`).
   - [~] `PhyslibAlpha/Relativity/General/Schwarzschild/CoordinateCurvature.lean:70` *(Org #3)* — The wrapper lemmas no longer shadow the component-level names: `SchwarzschildSpacetime.{ricciTensor_eq_zero,ricciScalar_eq_zero,einsteinTensor_eq_zero}`, `SchwarzschildDeSitterSpacetime.{ricciTensor_eq,ricciScalar_eq,einsteinTensor_eq}`, and `ReissnerNordstromSpacetime.{ricciTensor_eq,ricciScalar_eq_zero}` (`8046e2b0`). `SchwarzschildSpacetime.toDeSitter` and its `Λ = 0` reductions moved to `SchwarzschildDeSitter/Basic.lean`, beside the structure they produce and `metricFn_zero_lambda` (`2e271cc2`).
   - [x] `PhyslibAlpha/Relativity/General/Schwarzschild/ElectricWeyl.lean:169` & `SchwarzschildDeSitter/DeSitterFrame.lean:86` *(Org #2)* — already satisfied (checked): `tidalPart` and `frameRiemann` are each Section A of their namespace (with their own constants and lemmas following), and in `DeSitterFrame.lean` every definition is immediately followed by its own lemmas (`frameCurvatureComponent`/`frameSumOfSquares` before the sum lemmas, `frameRicciTensor` before its trace-free and pure-trace lemmas). No change needed.
   - [x] `PhyslibAlpha/Relativity/General/ReissnerNordstrom/Basic.lean:110` *(Org #2)* — `maxwellStressEnergyGaussian` lives in `Tensors/MaxwellStressEnergy.lean` (`6314a14a`), and the chart operations (`metricFn`, `coulombFieldStrength`, `horizonPlus`/`horizonMinus`) are now grouped in Section A before the curvature lemmas, with Section B/C keeping only their consequences (`8046e2b0`).
@@ -189,7 +189,7 @@ Proofs 4, Scope 4, References 3. Still diverging:
   `Fin.sum_univ_castSucc` replaces `sum_fin5_split`, and `Fin.sum_univ_four` replaces
   `sum_fin4_split`.
 - [x] *Basic #8* — `a15ea9b0`: the embedding moved to
-  `SchwarzschildDeSitter/Embedding.lean`, so `Basic.lean` opens only its own namespaces; the
+  `Schwarzschild/Embedding.lean`, so `Basic.lean` opens only its own namespaces; the
   Schwarzschild coordinate-curvature file imports the new module, and API-map entry 88 covers it.
 - [x] *Basic #10 / Doc #3* — `61505fa6` removed the inventory-of-declarations sentence from the
   `Modified/MOG.lean` overview, and `bff75e60` replaced the variable `S.` in the
@@ -216,7 +216,7 @@ Proofs 4, Scope 4, References 3. Still diverging:
 - [x] *Results from `../physics`, modified gravity* — `4391dfb8` adds `Modified/DiracCounting.lean`,
   `Modified/MondFieldTheory.lean` and `Modified/AqualVariation.lean` (API-map 92–94).
 - [x] *Results from `../physics`, Bianchi* — `c419c3c1` ports `Bianchi.lean` to
-  `Relativity/General/Bianchi.lean` (API-map 95).
+  `Relativity/General/Bianchi/Basic.lean` (API-map 95).
 - [x] *Results from `../physics`, FLRW perturbations* — `e13e6636` ports `Perturbation.lean` to
   `Cosmology/FLRW/Perturbation.lean` (API-map 96).
 - [x] *Results from `../physics`, wave and initial-data stack* — `277cc874` ports `Divergence3D`,
@@ -272,7 +272,7 @@ the new ports brought long proofs, uncited modules and invented names.
   - [x] `InitialData/SobolevInitialData.lean:76` *(Basic 7)* — done in `8faf7554`: the lemma is
     now `CoordinateCurvature.hasDerivAt_sin_sq` in `Mathematics/Calculus/CoordDeriv.lean`, beside
     `slice_differentiableAt`, so the physics file only calls it.
-  - [x] `General/Bianchi.lean:77-167` *(Basic 7)* — done in `8a13c4b0`: the twelve `pd_*` lemmas
+  - [x] `General/Bianchi/Basic.lean:77-167` *(Basic 7)* — done in `8a13c4b0`: the twelve `pd_*` lemmas
     are deleted, `coordDeriv_mul` and `coordDeriv_neg` were the only rules the shared API lacked
     and now live in `Mathematics/Calculus/CoordDeriv.lean`, and every `Bianchi` call site uses
     the `CoordinateCurvature` lemmas (with `slice_differentiableAt` where a pointwise hypothesis
@@ -293,7 +293,7 @@ the new ports brought long proofs, uncited modules and invented names.
     (`STVGContent.count_dof`, `TeVeSContent.count_dof`); API-map entry 92 updated.
   - [x] Whole change *(Basic 12)* — done (working tree): every ported header that carried
     `Copyright (c) 2026 The Gravitation formalisation contributors.` now reads
-    `Copyright (c) 2026 Alex Vergara Gil.` (20 files: `General/Bianchi.lean`,
+    `Copyright (c) 2026 Alex Vergara Gil.` (20 files: `General/Bianchi/Basic.lean`,
     `General/InitialData/*`, `General/Linearized/LinearizedWaveGauge.lean`, `General/ManifoldInterface.lean`,
     `General/Schwarzschild/{EddingtonFinkelstein,KruskalSzekeres,SchwarzschildManifold}.lean`); no
     file elsewhere in the repository names them.
@@ -308,7 +308,7 @@ the new ports brought long proofs, uncited modules and invented names.
 - [ ] **19. `handbook-documentation-2026-11-28`** *(Documentation 3/5)*
   - [x] `InitialData/InitialDataInterface.lean:21,120` and `SobolevInitialData.lean:31`
     *(Doc 2)* — done in `235fdd79`: the "M2 layer" shorthand is gone from both overviews.
-  - [x] `General/Bianchi.lean:69` *(Doc 4)* — done in `1a50922d`: the refactor note is removed and the
+  - [x] `General/Bianchi/Basic.lean:69` *(Doc 4)* — done in `1a50922d`: the refactor note is removed and the
     eight `pd_*` lemmas now carry docstrings.
   - [x] `InitialData/SobolevInitialData.lean:5` *(Doc 4)* — done in `8faf7554`: the overview
     opens with the Cauchy problem and the need for Sobolev control before the inventory, and the
@@ -331,7 +331,7 @@ the new ports brought long proofs, uncited modules and invented names.
   - [x] `InitialData/InitialDataInterface.lean` *(Org 2)* — renamed to `ChartInitialData.lean`, moved
     first among InitialData imports in `PhyslibAlpha.lean`, API-map entry 102 updated (working tree,
     uncommitted).
-  - [ ] `General/Bianchi.lean` *(Org 3)* — split by object or rename after an operator.
+  - [ ] `General/Bianchi/Basic.lean` *(Org 3)* — split by object or rename after an operator.
   - [x] `InitialData/Divergence3D.lean` *(Org 3)* — done in `963057c5`: renamed to
     `InitialData/SpaceChart.lean` after its key definition `SpaceChart`; importers
     (`WaveEnergy3D`, `ReducedWave3D`), `PhyslibAlpha.lean` and API-map entry 97 updated.
@@ -339,17 +339,17 @@ the new ports brought long proofs, uncited modules and invented names.
     and its `dof` are Section A before any application, and the applications follow in Section B
     (checked at `2a1a3d90`; no move was needed).
 - [ ] **21. `handbook-proofs-2026-11-28`** *(Proofs 2/5)*
-  - [x] `General/Bianchi.lean:964` *(Proofs 4)* — done in `7885325c`: the proof is six lemmas
+  - [x] `General/Bianchi/Basic.lean:964` *(Proofs 4)* — done in `7885325c`: the proof is six lemmas
     (`coordDeriv_ginv`, `sum_covDerivRiemann_second_bianchi`,
     `sum_ginv_covDerivRiemann_ricci`, `sum_ginv_covDerivRiemann_scalar`,
     `sum_ginv_riemann_ricci`, `sum_ginv_covDerivRiemann_ricci_div`) and `contracted_bianchi`
     is 26 lines of assembly. The largest extracted lemma is 223 lines and could be split again
     along its `hstep`/`hstep2` steps.
-  - [x] `General/Bianchi.lean:454,321` *(Proofs 4)* — done in `1578d78a` + `22abe72d`:
+  - [x] `General/Bianchi/Basic.lean:454,321` *(Proofs 4)* — done in `1578d78a` + `22abe72d`:
     `inv_metric_compat` now uses `coordDeriv_g_eq` (component form of metric compatibility);
     `riemann_lower_skew_first` uses `coordDeriv_g_eq_nhds` and `coordDeriv_coordDeriv_g`
     (second coordinate derivative of the metric), replacing the inline `hmc_nhds`/`h2pd` haves.
-  - [x] `General/Bianchi.lean` *(Proofs 3)* — done (working tree): added the component projection
+  - [x] `General/Bianchi/Basic.lean` *(Proofs 3)* — done (working tree): added the component projection
     lemmas `covDeriv2_eq`, `covDeriv2Up_eq`, `covDerivRiemann_eq`, `covDiv2_eq` and
     `riemann_apply`, and replaced every `unfold riemann`/`unfold covDeriv2`/`unfold covDeriv2Up`
     in `Bianchi.lean` and `BianchiContracted.lean` by those rewrites (`riemann_skew_last`, the
@@ -476,10 +476,10 @@ Nothing here is a CI or linter matter — `lint-style`, `module_doc_lint` and th
     layer.
 
 - [ ] **27. `handbook-proofs-e26eb962`** *(Proofs `3/5`, 6 suggestions)*
-  - [ ] `General/BianchiContracted.lean` — `sum_ginv_covDerivRiemann_ricci_div` (246 lines),
+  - [ ] `General/Bianchi/Contracted.lean` — `sum_ginv_covDerivRiemann_ricci_div` (246 lines),
     `sum_ginv_covDerivRiemann_scalar` (134) and `sum_ginv_riemann_ricci` (126) are far over the
     50-line guideline; split each along the contraction stage it performs.
-  - [x] `General/Bianchi.lean` — done in `2e93b31c`: the inline "coordDeriv of riemann"
+  - [x] `General/Bianchi/Basic.lean` — done in `2e93b31c`: the inline "coordDeriv of riemann"
     product-rule computation is now the named lemma `coordDeriv_riemann` (using `coordDeriv_mul`),
     and `second_bianchi` just rewrites with it; the unused `hΓD`/`hdΓD` haves are gone.
   - [ ] `Cosmology/FLRW/Perturbation.lean` — long `calc` blocks of scalar algebra whose steps are
@@ -507,7 +507,7 @@ Nothing here is a CI or linter matter — `lint-style`, `module_doc_lint` and th
     already keyed (`CauchyInterfaces.lean` cites `sbierski_2013` etc.); the earlier report entry
     was wrong on this file.
   - [x] `InitialData/MaximalDevelopment.lean` — done in `72ec09c0`: `ChoquetBruhatGeroch1969` (CMP 14, 329–335) cited beside Sbierski.
-  - [x] `General/BianchiContracted.lean` — done in `72ec09c0`: Wald (Ch. 3) and MTW (Ch. 13) cited beside Carroll.
+  - [x] `General/Bianchi/Contracted.lean` — done in `72ec09c0`: Wald (Ch. 3) and MTW (Ch. 13) cited beside Carroll.
   - [x] `Modified/BransDicke.lean:60` — done in `72ec09c0`: the entry pins the Shapiro delay on pp. 374–375.
 
 - [ ] **29. `handbook-scope-e26eb962`** *(Scope `4/5`, 5 suggestions)*
@@ -540,7 +540,7 @@ six un-keyed reference lists). Work on either set closes both.
   dependency graph is a DAG — no cycles — but not in the order the earlier notes assumed:
 
   - **Initial data cannot come first.** `InitialData/CauchyInterfaces.lean` imports
-    `General.Bianchi`; `SobolevInitialData`, `CauchyInterfaces`, `ExplicitDevelopments` and the
+    `General.Bianchi.Basic`; `SobolevInitialData`, `CauchyInterfaces`, `ExplicitDevelopments` and the
     `ReducedWave3D`/`WaveEnergy*` modules import `Metrics.CoordinateMetric`, and the group also
     needs `General.ManifoldInterface` and the black-hole modules.
   - **Core foundations cannot sit at the base either.** `Schwarzschild/SchwarzschildManifold.lean`
@@ -571,3 +571,113 @@ six un-keyed reference lists). Work on either set closes both.
   rewriting the branch into these PRs changes what reviewers see and what CI runs, so it needs the
   human author's decision on whether to do it now, at review time, or not at all (Task 13 is the same
   decision, deferred earlier).
+
+- [ ] **31. `pr-group-chain`** *(Organization / Scope — layout applied, PRs not opened)*
+
+  Task 30 is refined into a linear chain of self-contained PR groups. The structural change is that
+  curvature modules are grouped by **concept** rather than by directory: `Tensors/Riemann/`,
+  `Tensors/Ricci/`, `Tensors/Einstein/`, `Tensors/Maxwell/` and `Metrics/Conformal/`. Each group
+  imports only earlier groups (verified from the import graph), so the PRs can be stacked in this
+  order. The `ChartInitialData` move proposed in Task 30 is not required by this chain: initial data
+  is group 12 and the black-hole manifolds that import it are group 16.
+
+  **Layout applied in the working tree:**
+  - `Tensors/Riemann/` — `RiemannTensor.lean` (from `Tensors/RiemannTensor.lean`, with
+    `RiemannTensor.frameSumOfSquares` merged in from `General/FrameSumOfSquares.lean`),
+    `RiemannMetric.lean` (from `Metrics/Riemann.lean`), `RiemannCurvature.lean` (from
+    `Metrics/RiemannFromData.lean`).
+  - `Tensors/Ricci/` — `RicciTensor.lean` (from `Tensors/RicciTensor.lean`), `RicciMetric.lean`
+    (from `Metrics/Ricci.lean`), `RicciScalar.lean` (from `Metrics/RicciScalar.lean`).
+  - `Tensors/Einstein/` — `EinsteinTensor.lean` (from `Tensors/EinsteinTensor.lean`),
+    `EinsteinMetric.lean` (from `Metrics/Einstein.lean`), `EinsteinTensorConservation.lean`
+    (from `Metrics/CurvatureDerivatives.lean`).
+  - `Tensors/Maxwell/` — `MaxwellFieldStrength.lean` (from `Tensors/EMFieldStrength.lean`),
+    `MaxwellStressEnergy.lean` (from `Tensors/MaxwellStressEnergy.lean`).
+  - `Metrics/Conformal/` — `ConformalMetric.lean`, `ConformalDecomposition.lean` and
+    `NullVector.lean`, moved from `Metrics/`.
+  - Every affected import, module doc and `General/API-map.md` path was updated; the moved modules
+    and `PhyslibAlpha` build successfully.
+
+  **Chained groups** (one PR per item, in this order; `PhyslibAlpha.lean` receives only that group's
+  import lines):
+
+  0. `math-foundations` — `Mathematics/{GraphDivergence,Analysis/SecondDifference,
+     Calculus/CoordDeriv,GeneralizedKronecker}.lean`. Already opened as PR A.
+  1. `tensor-metric-base` — `Tensors/Tensor2.lean`; `Metrics/{Basic,MetricTrace,
+     Minkowski,Christoffel}.lean`; `General/GeodesicSystem.lean`.
+  2. `conformal` — `Metrics/Conformal/{ConformalMetric,NullVector,ConformalDecomposition}.lean`.
+  3. `riemann` — `Tensors/Riemann/{RiemannTensor,RiemannCurvature,RiemannMetric}.lean`.
+  4. `ricci` — `Tensors/Ricci/{RicciCurvature,RicciTensor,RicciMetric,RicciScalar}.lean`.
+  5. `einstein` — `Tensors/Einstein/{EinsteinTensor,EinsteinMetric,EinsteinTensorConservation}.lean`.
+  6. `maxwell-matter` — `Tensors/Maxwell/{MaxwellFieldStrength,MaxwellStressEnergy}.lean` and
+     `Tensors/PerfectFluidStressEnergy.lean`.
+  7. `chart-layer` — `Metrics/CoordinateMetric.lean`;
+     `General/{ManifoldInterface,MinkowskiCoordinateMetric,GravitationalConstant}.lean`.
+  8. `bianchi` — `General/Bianchi/{Basic,Contracted,Chart}.lean`.
+  9. `static-spherical-black-holes` — `Metrics/StaticSphericalMetric/{Basic,Christoffel}.lean`;
+     `General/Schwarzschild/{IncompressibleSphere,Basic,ElectricWeyl,SchwarzschildCurvature,Embedding}.lean`;
+     `General/SchwarzschildDeSitter/{Basic,SchwarzschildDeSitterCurvature,DeSitterFrame}.lean`;
+     `General/ReissnerNordstrom/Basic.lean`.
+  10. `kerr` — `General/Kerr/{Basic,KerrMetric,ChristoffelForKerr,KerrCurvature}.lean`.
+  11. `flrw` — `Cosmology/FLRW/{Basic,ChristoffelForFriedmann,FriedmannCurvature,FriedmannEquations,Perturbation}.lean`.
+  12. `initial-data-wave` — `General/InitialData/{Basic,CovariantDerivTensor2,FlatSlice,
+      AnisotropicSlice,SpaceChart,WaveCauchy,WaveEnergy,WaveEnergy3D,ManifoldSobolev,
+      ReducedWave3D,ChartInitialData,CauchyInterfaces,MaximalDevelopment,SobolevInitialData}.lean`.
+  13. `linearized-core` — `General/Linearized/{Basic,TraceReversed,LinearizedChristoffel,
+      LinearizedRiemann,LinearizedRicci,LinearizedEinstein,GaugeTransform,Laplacian3,
+      MinkowskiDalembertian,LorenzGauge,NewtonianPerturbation,TTWave}.lean`.
+  14. `linearized-wave-gauge` — `General/Linearized/LinearizedWaveGauge.lean`.
+  15. `reduced-evolution` — `General/InitialData/{ReducedCauchy,GaugeRecovery,
+      ExplicitDevelopments}.lean`.
+  16. `black-hole-charts` — `General/Schwarzschild/{SchwarzschildManifold,EddingtonFinkelstein,
+      KruskalSzekeres}.lean`.
+  17. `lovelock` — `Modified/Lovelock/{Basic,ConstantCurvature,Contract5}.lean`.
+  18. `einstein-cartan` — `Modified/EinsteinCartan/{Basic,Contorsion,ModifiedTorsion}.lean`.
+  19. `teleparallel` — `Modified/Teleparallel/{Basic,FTGravity,FLRWTorsion}.lean`.
+  20. `kaluza-klein` — `Modified/KaluzaKlein/{Basic,GaugeTransform,KaluzaMiracle,
+      TriangularFactorization}.lean`.
+  21. `massive-gravity` — `Modified/MassiveGravity/{Basic,FierzPauli,DRGT,VDVZ}.lean`.
+  22. `brans-dicke-ppn` — `Modified/{BransDicke,PPNParameters}.lean`.
+  23. `modified-theories` — `Modified/{AqualVariation,ChameleonScreening,DiracCounting,
+      EinsteinAether,FRGravity,Galileon,MOG,MOND,MondFieldTheory,Nordstrom,Ostrogradsky,TeVeS}.lean`.
+
+  **Namespaces (`2026-12-01`):** every file in `Relativity/` now uses a namespace equal to its
+  directory path below `GeneralRelativity`: `Tensors/Riemann/` → `GeneralRelativity.Tensors.Riemann`,
+  `Metrics/Conformal/` → `GeneralRelativity.Metrics.Conformal`, `General/Schwarzschild/` →
+  `GeneralRelativity.Schwarzschild` (no `General` level), `Modified/Lovelock/` →
+  `GeneralRelativity.Modified.Lovelock`. Files directly in `General/` stay in `GeneralRelativity`,
+  and `Cosmology/` keeps its own `Cosmology` root. Consumers carry a single top-level
+  `open GeneralRelativity.<path>` before their namespace.
+
+  Groups 2–6 are independent after group 1 and may be reordered; groups 17–23 are independent after
+  the core groups they import. `docs/references.bib` citations go with the group that first needs
+  them; `General/API-map.md` goes with the group whose API it documents. The final PR carries only
+  `Task-List.md` and any remaining wiring.
+
+  **Decision (`2026-11-30`):** the human author accepts many small PRs, so all 24 groups above stay
+  separate; do not merge adjacent groups. Materialising them is still a separate step.
+
+  **Removed (`2026-11-30`):** `Metrics/SpaceTimeDerivBridge.lean` is gone. Its only lemma,
+  `coordDeriv_eq_spaceTime_deriv`, had no users: nothing in the gravity stack calls
+  `SpaceTime.deriv`, and `Christoffel`, `EinsteinTensorConservation` and `RiemannCurvature` use only
+  `coordDeriv` (or nothing) from it, so their imports now point at
+  `Mathematics/Calculus/CoordDeriv` or at `Tensor2` directly. The API-map entry was dropped and the
+  later entries renumbered.
+
+  **Removed (`2026-11-30`, continued):** `Metrics/CurvatureBridge.lean` is also gone. Its
+  `ricci_lowered` was the one result there with a real use, so it moved (generalised to raw
+  component matrices with the inverse relation as an explicit hypothesis) to
+  `Tensors/Ricci/RicciCurvature.lean`, and `General/Schwarzschild/SchwarzschildManifold.lean` now
+  uses it instead of re-proving the contraction inline. The rest of that file duplicated content
+  that already exists and is used: `CoordinateMetric.riemann_skew_last` restated
+  `Bianchi.riemann_skew_last`, `toRiemannTensor` restated `ChartInitialData.spatialRiemannTensorOf`,
+  and the constant-metric lemmas restated `spatialRiemannTensorOf_const`. While renumbering its
+  API-map entry, a pre-existing indented (and therefore mis-numbered) `SpaceChart` entry was also
+  fixed; the map is now contiguous with no dangling references.
+
+  **Renamed and merged (`2026-11-30`):** `Tensors/Einstein/CurvatureDerivatives.lean` is now
+  `Tensors/Einstein/EinsteinTensorConservation.lean` and `Tensors/Riemann/RiemannFromData.lean` is
+  now `Tensors/Riemann/RiemannCurvature.lean`; the declarations inside them are unchanged.
+  `Tensors/Riemann/FrameSumOfSquares.lean` was merged into `RiemannTensor.lean` (the definition is
+  `RiemannTensor.frameSumOfSquares`, which belongs with the type it acts on), so group 3 is three
+  files and the API-map entry for it is gone.
