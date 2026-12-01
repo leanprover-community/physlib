@@ -17,32 +17,32 @@ the induced `QuantumChannel Qubit Qubit` channels.
 ## i. Overview
 
 Bounded linear operators on the single-qubit Hilbert space `Qubit` form the C⋆-algebra `𝓑(Qubit)`,
-which is star-algebra isomorphic to `Matrix (Fin 2) (Fin 2) ℂ` via `FiniteHilbertSpace.toOperator`.
-Conjugation by each Pauli gate `Qubit.pauli μ` (`μ : Fin 4`) from
-`Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Pauli` is a unital star-algebra automorphism
-`pauliConj μ : 𝓑(Qubit) →⋆ₐ[ℂ] 𝓑(Qubit)` and hence completely positive and trace-preserving. A
-qubit Pauli map `QuantumMechanics.Qubit.pauliMap lx ly lz : 𝓑(Qubit) →ₗ[ℂ] 𝓑(Qubit)` is the
-affine combination of these four Pauli conjugations with real weights `(1 + lx + ly + lz) / 4`,
-`(1 + lx - ly - lz) / 4`, `(1 - lx + ly - lz) / 4`, and `(1 - lx - ly + lz) / 4`; it is unital,
-trace-preserving, and scales `pauli 1`, `pauli 2`, and `pauli 3` by the real parameters `lx`,
-`ly`, and `lz` respectively.
+which is star-algebra isomorphic to `Matrix (Fin 2) (Fin 2) ℂ` via `FiniteHilbertSpace.toOperator`
+and to `CStarMatrix (Fin 2) (Fin 2) ℂ` via `FiniteHilbertSpace.cstarToOperator`.
 
-We prove the Fujiwara–Algoet theorem (`QuantumMechanics.Qubit.pauliMap_isCompletelyPositive_iff`):
-a qubit Pauli map is completely positive on `𝓑(Qubit)` if and only if its three Pauli scaling
-parameters satisfy the four tetrahedron inequalities `0 ≤ 1 + lx + ly + lz`,
-`0 ≤ 1 + lx - ly - lz`, `0 ≤ 1 - lx + ly - lz`, and `0 ≤ 1 - lx - ly + lz`. Sufficiency follows
-from complete positivity of the four star-algebra homomorphisms `pauliConj μ`, and necessity
-follows by transporting the `2 × 2` maximally entangled Choi input along `cstarToOperator`,
-applying the block extension of `pauliMap`, and conjugating by four Bell witnesses. Every valid
-parameter triple induces a `QuantumChannel Qubit Qubit` (`pauliChannel`) via
-`Channel.completelyPositiveEquiv.symm`, whose composition multiplies `(lx, ly, lz)` componentwise.
+The file is organized around three definitions:
+
+1. `QuantumMechanics.Qubit.pauliConj`: conjugation by a Pauli gate `Qubit.pauli μ` (`μ : Fin 4`)
+   as a unital star-algebra automorphism of `𝓑(Qubit)`, which is therefore completely positive and
+   trace-preserving.
+2. `QuantumMechanics.Qubit.pauliMap`: the unital, trace-preserving qubit Pauli map on `𝓑(Qubit)`,
+   defined as an affine combination of the four Pauli conjugations with real weights
+   `(1 + lx + ly + lz) / 4`, `(1 + lx - ly - lz) / 4`, `(1 - lx + ly - lz) / 4`, and
+   `(1 - lx - ly + lz) / 4`, scaling `pauli 1`, `pauli 2`, and `pauli 3` by `lx`, `ly`, and `lz`.
+   Its complete positivity is characterized by the Fujiwara–Algoet theorem
+   (`pauliMap_isCompletelyPositive_iff`): sufficiency follows from complete positivity of the four
+   Pauli conjugations, and necessity follows by evaluating `pauliMap` on the canonical positive
+   Choi input `cstarMatrix_toOperator_single_nonneg`, transporting to `CStarMatrix` along
+   `cstarToOperator.symm`, and conjugating by four Bell witnesses.
+3. `QuantumMechanics.Qubit.pauliChannel`: the bundled `QuantumChannel Qubit Qubit` built via
+   `Channel.completelyPositiveEquiv.symm`, whose composition multiplies the three Pauli eigenvalues
+   componentwise.
 
 ## ii. Key results
 
-- `QuantumMechanics.Qubit.pauliConj` : conjugation by a Pauli gate `Qubit.pauli μ` as a unital
-  `ℂ`-star-algebra homomorphism on `𝓑(Qubit)`.
-- `QuantumMechanics.Qubit.pauliMap` : the unital trace-preserving qubit Pauli map on `𝓑(Qubit)`
-  scaling `pauli 1`, `pauli 2`, and `pauli 3` by `(lx, ly, lz)`.
+- `QuantumMechanics.Qubit.pauliConj` : conjugation by a Pauli gate as a unital `ℂ`-star-algebra
+  homomorphism on `𝓑(Qubit)`.
+- `QuantumMechanics.Qubit.pauliMap` : the unital trace-preserving qubit Pauli map on `𝓑(Qubit)`.
 - `QuantumMechanics.Qubit.pauliMap_trace` : every qubit Pauli map preserves `LinearMap.trace`.
 - `QuantumMechanics.Qubit.pauliMap_comp` : composition multiplies Pauli eigenvalues componentwise.
 - `QuantumMechanics.Qubit.pauliMap_isCompletelyPositive_iff` : the Fujiwara–Algoet theorem
@@ -52,10 +52,11 @@ parameter triple induces a `QuantumChannel Qubit Qubit` (`pauliChannel`) via
 
 ## iii. Table of contents
 
-- A. Pauli conjugations on the qubit
-- B. Qubit Pauli maps and algebraic properties
-- C. The Fujiwara–Algoet complete positivity theorem
-- D. Bundled qubit Pauli quantum channels
+- A. Pauli conjugations
+- B. Qubit Pauli maps
+  - B.1. Matrix entries and algebraic properties
+  - B.2. Complete positivity
+- C. Qubit Pauli quantum channels
 
 ## iv. References
 
@@ -77,12 +78,11 @@ noncomputable section
 
 /-!
 
-## A. Pauli conjugations on the qubit
+## A. Pauli conjugations
 
 -/
 
-/-- Conjugation by a Pauli gate `Qubit.pauli μ` as a unital star-algebra homomorphism on
-`𝓑(Qubit)`. -/
+/-- Conjugation by a Pauli gate as a unital star-algebra homomorphism on `𝓑(Qubit)`. -/
 def pauliConj (μ : Fin 4) : 𝓑(Qubit) →⋆ₐ[ℂ] 𝓑(Qubit) where
   toFun A := pauli μ * A * pauli μ
   map_one' := by rw [mul_one, pauli_mul_self]
@@ -99,65 +99,77 @@ def pauliConj (μ : Fin 4) : 𝓑(Qubit) →⋆ₐ[ℂ] 𝓑(Qubit) where
       pauli_mul_self]
   map_star' A := by simp only [star_mul, (isSelfAdjoint_pauli μ).star_eq, mul_assoc]
 
-/-- Conjugation by `pauli 0` is the identity on `𝓑(Qubit)`. -/
+/-- Action of Pauli conjugation on a bounded operator on `Qubit`. -/
+lemma pauliConj_apply (μ : Fin 4) (A : 𝓑(Qubit)) :
+    pauliConj μ A = pauli μ * A * pauli μ := rfl
+
+/-- Conjugation by the identity Pauli gate `pauli 0` is the identity on `𝓑(Qubit)`. -/
 @[simp]
 lemma pauliConj_zero (A : 𝓑(Qubit)) : pauliConj 0 A = A := by
-  change pauli 0 * A * pauli 0 = A
-  rw [pauli_zero, one_mul, mul_one]
+  rw [pauliConj_apply, pauli_zero, one_mul, mul_one]
 
-/-- Matrix representation of `pauliConj 1` under `toOperator.symm`. -/
+/-- Matrix representation of Pauli conjugation by `pauli 1` under `toOperator.symm`. -/
 lemma toOperator_symm_pauliConj_one (A : 𝓑(Qubit)) :
     toOperator.symm (pauliConj 1 A) =
       !![0, 1; 1, 0] * toOperator.symm A * !![0, 1; 1, 0] := by
-  change toOperator.symm (pauli 1 * A * pauli 1) = _
+  rw [pauliConj_apply]
   simp only [pauli_one, map_mul, StarAlgEquiv.symm_apply_apply]
 
-/-- Matrix representation of `pauliConj 2` under `toOperator.symm`. -/
+/-- Matrix representation of Pauli conjugation by `pauli 2` under `toOperator.symm`. -/
 lemma toOperator_symm_pauliConj_two (A : 𝓑(Qubit)) :
     toOperator.symm (pauliConj 2 A) =
       !![0, -Complex.I; Complex.I, 0] * toOperator.symm A * !![0, -Complex.I; Complex.I, 0] := by
-  change toOperator.symm (pauli 2 * A * pauli 2) = _
+  rw [pauliConj_apply]
   simp only [pauli_two, map_mul, StarAlgEquiv.symm_apply_apply]
 
-/-- Matrix representation of `pauliConj 3` under `toOperator.symm`. -/
+/-- Matrix representation of Pauli conjugation by `pauli 3` under `toOperator.symm`. -/
 lemma toOperator_symm_pauliConj_three (A : 𝓑(Qubit)) :
     toOperator.symm (pauliConj 3 A) =
       !![1, 0; 0, -1] * toOperator.symm A * !![1, 0; 0, -1] := by
-  change toOperator.symm (pauli 3 * A * pauli 3) = _
+  rw [pauliConj_apply]
   simp only [pauli_three, map_mul, StarAlgEquiv.symm_apply_apply]
 
 /-- Conjugation by any Pauli gate preserves the operator trace on `Qubit`. -/
 lemma pauliConj_trace (μ : Fin 4) (A : 𝓑(Qubit)) :
     LinearMap.trace ℂ Qubit (pauliConj μ A).toLinearMap =
       LinearMap.trace ℂ Qubit A.toLinearMap := by
-  change LinearMap.trace ℂ Qubit
-      (((pauli μ).toLinearMap * A.toLinearMap) * (pauli μ).toLinearMap) = _
-  rw [LinearMap.trace_mul_comm]
+  have hmul : (pauliConj μ A).toLinearMap =
+      (pauli μ).toLinearMap * A.toLinearMap * (pauli μ).toLinearMap := rfl
   have hsq : (pauli μ).toLinearMap * (pauli μ).toLinearMap = 1 :=
     congrArg ContinuousLinearMap.toLinearMap (pauli_mul_self μ)
-  rw [← mul_assoc, hsq, one_mul]
+  rw [hmul, LinearMap.trace_mul_comm, ← mul_assoc, hsq, one_mul]
 
 /-!
 
-## B. Qubit Pauli maps and algebraic properties
+## B. Qubit Pauli maps
+
+### B.1. Matrix entries and algebraic properties
 
 -/
 
-/-- The unital, trace-preserving qubit Pauli map on `𝓑(Qubit)` scaling the Pauli gates
-`pauli 1`, `pauli 2`, and `pauli 3` by three real eigenvalues. -/
+/-- The unital, trace-preserving qubit Pauli map on `𝓑(Qubit)` scaling `pauli 1`, `pauli 2`, and
+`pauli 3` by three real eigenvalues. -/
 def pauliMap (lx ly lz : ℝ) : 𝓑(Qubit) →ₗ[ℂ] 𝓑(Qubit) :=
   (((1 + lx + ly + lz) / 4 : ℝ) : ℂ) • (pauliConj 0).toLinearMap +
   (((1 + lx - ly - lz) / 4 : ℝ) : ℂ) • (pauliConj 1).toLinearMap +
   (((1 - lx + ly - lz) / 4 : ℝ) : ℂ) • (pauliConj 2).toLinearMap +
   (((1 - lx - ly + lz) / 4 : ℝ) : ℂ) • (pauliConj 3).toLinearMap
 
+/-- Action of a qubit Pauli map as an affine combination of the four Pauli conjugations. -/
+lemma pauliMap_apply (lx ly lz : ℝ) (A : 𝓑(Qubit)) :
+    pauliMap lx ly lz A =
+      (((1 + lx + ly + lz) / 4 : ℝ) : ℂ) • pauliConj 0 A +
+      (((1 + lx - ly - lz) / 4 : ℝ) : ℂ) • pauliConj 1 A +
+      (((1 - lx + ly - lz) / 4 : ℝ) : ℂ) • pauliConj 2 A +
+      (((1 - lx - ly + lz) / 4 : ℝ) : ℂ) • pauliConj 3 A := rfl
+
 /-- The `(0, 0)` matrix entry of a qubit Pauli map under `toOperator.symm`. -/
 lemma pauliMap_matrix_00 (lx ly lz : ℝ) (A : 𝓑(Qubit)) :
     toOperator.symm (pauliMap lx ly lz A) 0 0 =
       ((1 + lz : ℝ) : ℂ) / 2 * toOperator.symm A 0 0 +
         ((1 - lz : ℝ) : ℂ) / 2 * toOperator.symm A 1 1 := by
-  simp only [pauliMap, LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-    StarAlgHom.coe_toAlgHom, map_add, map_smul, pauliConj_zero, toOperator_symm_pauliConj_one,
+  rw [pauliMap_apply]
+  simp only [map_add, map_smul, pauliConj_zero, toOperator_symm_pauliConj_one,
     toOperator_symm_pauliConj_two, toOperator_symm_pauliConj_three, Matrix.add_apply,
     Matrix.smul_apply, Matrix.mul_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.sum_univ_two, Fin.isValue, smul_eq_mul]
@@ -170,8 +182,8 @@ lemma pauliMap_matrix_01 (lx ly lz : ℝ) (A : 𝓑(Qubit)) :
     toOperator.symm (pauliMap lx ly lz A) 0 1 =
       ((lx + ly : ℝ) : ℂ) / 2 * toOperator.symm A 0 1 +
         ((lx - ly : ℝ) : ℂ) / 2 * toOperator.symm A 1 0 := by
-  simp only [pauliMap, LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-    StarAlgHom.coe_toAlgHom, map_add, map_smul, pauliConj_zero, toOperator_symm_pauliConj_one,
+  rw [pauliMap_apply]
+  simp only [map_add, map_smul, pauliConj_zero, toOperator_symm_pauliConj_one,
     toOperator_symm_pauliConj_two, toOperator_symm_pauliConj_three, Matrix.add_apply,
     Matrix.smul_apply, Matrix.mul_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.sum_univ_two, Fin.isValue, smul_eq_mul]
@@ -184,8 +196,8 @@ lemma pauliMap_matrix_10 (lx ly lz : ℝ) (A : 𝓑(Qubit)) :
     toOperator.symm (pauliMap lx ly lz A) 1 0 =
       ((lx - ly : ℝ) : ℂ) / 2 * toOperator.symm A 0 1 +
         ((lx + ly : ℝ) : ℂ) / 2 * toOperator.symm A 1 0 := by
-  simp only [pauliMap, LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-    StarAlgHom.coe_toAlgHom, map_add, map_smul, pauliConj_zero, toOperator_symm_pauliConj_one,
+  rw [pauliMap_apply]
+  simp only [map_add, map_smul, pauliConj_zero, toOperator_symm_pauliConj_one,
     toOperator_symm_pauliConj_two, toOperator_symm_pauliConj_three, Matrix.add_apply,
     Matrix.smul_apply, Matrix.mul_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.sum_univ_two, Fin.isValue, smul_eq_mul]
@@ -198,8 +210,8 @@ lemma pauliMap_matrix_11 (lx ly lz : ℝ) (A : 𝓑(Qubit)) :
     toOperator.symm (pauliMap lx ly lz A) 1 1 =
       ((1 - lz : ℝ) : ℂ) / 2 * toOperator.symm A 0 0 +
         ((1 + lz : ℝ) : ℂ) / 2 * toOperator.symm A 1 1 := by
-  simp only [pauliMap, LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-    StarAlgHom.coe_toAlgHom, map_add, map_smul, pauliConj_zero, toOperator_symm_pauliConj_one,
+  rw [pauliMap_apply]
+  simp only [map_add, map_smul, pauliConj_zero, toOperator_symm_pauliConj_one,
     toOperator_symm_pauliConj_two, toOperator_symm_pauliConj_three, Matrix.add_apply,
     Matrix.smul_apply, Matrix.mul_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.sum_univ_two, Fin.isValue, smul_eq_mul]
@@ -207,79 +219,81 @@ lemma pauliMap_matrix_11 (lx ly lz : ℝ) (A : 𝓑(Qubit)) :
   have hI : Complex.I * Complex.I = -1 := Complex.I_mul_I
   linear_combination (-(1 - (lx : ℂ) + (ly : ℂ) - (lz : ℂ)) / 4 * toOperator.symm A 0 0) * hI
 
+/-- Matrix entries of a qubit Pauli map applied to a standard matrix unit. -/
+lemma toOperator_symm_pauliMap_single (lx ly lz : ℝ) (p q a b : Fin 2) :
+    toOperator.symm (pauliMap lx ly lz (toOperator (Matrix.single p q 1))) a b =
+      match p, q, a, b with
+      | 0, 0, 0, 0 => ((1 + lz : ℝ) : ℂ) / 2
+      | 0, 0, 1, 1 => ((1 - lz : ℝ) : ℂ) / 2
+      | 0, 1, 0, 1 => ((lx + ly : ℝ) : ℂ) / 2
+      | 0, 1, 1, 0 => ((lx - ly : ℝ) : ℂ) / 2
+      | 1, 0, 0, 1 => ((lx - ly : ℝ) : ℂ) / 2
+      | 1, 0, 1, 0 => ((lx + ly : ℝ) : ℂ) / 2
+      | 1, 1, 0, 0 => ((1 - lz : ℝ) : ℂ) / 2
+      | 1, 1, 1, 1 => ((1 + lz : ℝ) : ℂ) / 2
+      | _, _, _, _ => 0 := by
+  fin_cases p <;> fin_cases q <;> fin_cases a <;> fin_cases b <;>
+    simp [pauliMap_matrix_00, pauliMap_matrix_01, pauliMap_matrix_10, pauliMap_matrix_11,
+      Matrix.single]
+
 /-- Every qubit Pauli map is unital. -/
 @[simp]
 lemma pauliMap_one (lx ly lz : ℝ) : pauliMap lx ly lz 1 = 1 := by
-  simp only [pauliMap, LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-    map_one, ← add_smul]
-  have h1 : (((1 + lx + ly + lz) / 4 : ℝ) : ℂ) + (((1 + lx - ly - lz) / 4 : ℝ) : ℂ) +
-      (((1 - lx + ly - lz) / 4 : ℝ) : ℂ) + (((1 - lx - ly + lz) / 4 : ℝ) : ℂ) = 1 := by
-    push_cast
-    ring
-  rw [h1, one_smul]
+  rw [pauliMap_apply]
+  simp only [map_one]
+  push_cast
+  module
 
 /-- Every qubit Pauli map fixes `pauli 0`. -/
 @[simp]
 lemma pauliMap_pauli_zero (lx ly lz : ℝ) : pauliMap lx ly lz (pauli 0) = pauli 0 := by
   rw [pauli_zero, pauliMap_one]
 
-/-- Evaluating a qubit Pauli map on `pauli 1` scales it by `lx`. -/
+/-- A qubit Pauli map scales `pauli 1` by its first real eigenvalue. -/
 @[simp]
 lemma pauliMap_pauli_one (lx ly lz : ℝ) :
     pauliMap lx ly lz (pauli 1) = (lx : ℂ) • pauli 1 := by
   have h1 : pauliConj 1 (pauli 1) = pauli 1 := by
-    change pauli 1 * pauli 1 * pauli 1 = pauli 1
-    rw [pauli_mul_self, one_mul]
+    rw [pauliConj_apply, pauli_mul_self, one_mul]
   have h2 : pauliConj 2 (pauli 1) = -pauli 1 := by
-    change pauli 2 * pauli 1 * pauli 2 = -pauli 1
-    rw [pauli_two_mul_pauli_one, neg_mul, mul_assoc, pauli_mul_self, mul_one]
+    rw [pauliConj_apply, pauli_two_mul_pauli_one, neg_mul, mul_assoc, pauli_mul_self, mul_one]
   have h3 : pauliConj 3 (pauli 1) = -pauli 1 := by
-    change pauli 3 * pauli 1 * pauli 3 = -pauli 1
-    rw [pauli_three_mul_pauli_one, neg_mul, mul_assoc, pauli_mul_self, mul_one]
-  simp only [pauliMap, LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-    StarAlgHom.coe_toAlgHom, pauliConj_zero, h1, h2, h3]
+    rw [pauliConj_apply, pauli_three_mul_pauli_one, neg_mul, mul_assoc, pauli_mul_self, mul_one]
+  rw [pauliMap_apply, pauliConj_zero, h1, h2, h3]
   push_cast
   module
 
-/-- Evaluating a qubit Pauli map on `pauli 2` scales it by `ly`. -/
+/-- A qubit Pauli map scales `pauli 2` by its second real eigenvalue. -/
 @[simp]
 lemma pauliMap_pauli_two (lx ly lz : ℝ) :
     pauliMap lx ly lz (pauli 2) = (ly : ℂ) • pauli 2 := by
   have h1 : pauliConj 1 (pauli 2) = -pauli 2 := by
-    change pauli 1 * pauli 2 * pauli 1 = -pauli 2
     have h12 : pauli 1 * pauli 2 = -(pauli 2 * pauli 1) := by
       rw [pauli_two_mul_pauli_one, neg_neg]
-    rw [h12, neg_mul, mul_assoc, pauli_mul_self, mul_one]
+    rw [pauliConj_apply, h12, neg_mul, mul_assoc, pauli_mul_self, mul_one]
   have h2 : pauliConj 2 (pauli 2) = pauli 2 := by
-    change pauli 2 * pauli 2 * pauli 2 = pauli 2
-    rw [pauli_mul_self, one_mul]
+    rw [pauliConj_apply, pauli_mul_self, one_mul]
   have h3 : pauliConj 3 (pauli 2) = -pauli 2 := by
-    change pauli 3 * pauli 2 * pauli 3 = -pauli 2
-    rw [pauli_three_mul_pauli_two, neg_mul, mul_assoc, pauli_mul_self, mul_one]
-  simp only [pauliMap, LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-    StarAlgHom.coe_toAlgHom, pauliConj_zero, h1, h2, h3]
+    rw [pauliConj_apply, pauli_three_mul_pauli_two, neg_mul, mul_assoc, pauli_mul_self, mul_one]
+  rw [pauliMap_apply, pauliConj_zero, h1, h2, h3]
   push_cast
   module
 
-/-- Evaluating a qubit Pauli map on `pauli 3` scales it by `lz`. -/
+/-- A qubit Pauli map scales `pauli 3` by its third real eigenvalue. -/
 @[simp]
 lemma pauliMap_pauli_three (lx ly lz : ℝ) :
     pauliMap lx ly lz (pauli 3) = (lz : ℂ) • pauli 3 := by
   have h1 : pauliConj 1 (pauli 3) = -pauli 3 := by
-    change pauli 1 * pauli 3 * pauli 1 = -pauli 3
     have h13 : pauli 1 * pauli 3 = -(pauli 3 * pauli 1) := by
       rw [pauli_three_mul_pauli_one, neg_neg]
-    rw [h13, neg_mul, mul_assoc, pauli_mul_self, mul_one]
+    rw [pauliConj_apply, h13, neg_mul, mul_assoc, pauli_mul_self, mul_one]
   have h2 : pauliConj 2 (pauli 3) = -pauli 3 := by
-    change pauli 2 * pauli 3 * pauli 2 = -pauli 3
     have h23 : pauli 2 * pauli 3 = -(pauli 3 * pauli 2) := by
       rw [pauli_three_mul_pauli_two, neg_neg]
-    rw [h23, neg_mul, mul_assoc, pauli_mul_self, mul_one]
+    rw [pauliConj_apply, h23, neg_mul, mul_assoc, pauli_mul_self, mul_one]
   have h3 : pauliConj 3 (pauli 3) = pauli 3 := by
-    change pauli 3 * pauli 3 * pauli 3 = pauli 3
-    rw [pauli_mul_self, one_mul]
-  simp only [pauliMap, LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply,
-    StarAlgHom.coe_toAlgHom, pauliConj_zero, h1, h2, h3]
+    rw [pauliConj_apply, pauli_mul_self, one_mul]
+  rw [pauliMap_apply, pauliConj_zero, h1, h2, h3]
   push_cast
   module
 
@@ -287,11 +301,14 @@ lemma pauliMap_pauli_three (lx ly lz : ℝ) :
 lemma pauliMap_trace (lx ly lz : ℝ) (A : 𝓑(Qubit)) :
     LinearMap.trace ℂ Qubit (pauliMap lx ly lz A).toLinearMap =
       LinearMap.trace ℂ Qubit A.toLinearMap := by
-  change LinearMap.trace ℂ Qubit (
+  have hlin : (pauliMap lx ly lz A).toLinearMap =
       (((1 + lx + ly + lz) / 4 : ℝ) : ℂ) • (pauliConj 0 A).toLinearMap +
       (((1 + lx - ly - lz) / 4 : ℝ) : ℂ) • (pauliConj 1 A).toLinearMap +
       (((1 - lx + ly - lz) / 4 : ℝ) : ℂ) • (pauliConj 2 A).toLinearMap +
-      (((1 - lx - ly + lz) / 4 : ℝ) : ℂ) • (pauliConj 3 A).toLinearMap) = _
+      (((1 - lx - ly + lz) / 4 : ℝ) : ℂ) • (pauliConj 3 A).toLinearMap := by
+    rw [pauliMap_apply]
+    rfl
+  rw [hlin]
   simp only [map_add, map_smul, pauliConj_trace, smul_eq_mul]
   push_cast
   ring
@@ -323,126 +340,13 @@ lemma pauliMap_comp (lx₁ ly₁ lz₁ lx₂ ly₂ lz₂ : ℝ) :
 
 /-!
 
-## C. The Fujiwara–Algoet complete positivity theorem
+### B.2. Complete positivity
 
 -/
 
-/-- The `2 × 2` maximally entangled Choi input matrix `(i, j) ↦ |i⟩⟨j|` is positive because it
-factors as `star V * V`. -/
-private lemma choiInput_nonneg :
-    (0 : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ)) ≤
-      CStarMatrix.ofMatrix (Matrix.of fun i j => CStarMatrix.ofMatrix (Matrix.single i j 1)) := by
-  let V : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
-    CStarMatrix.ofMatrix (Matrix.of fun i j =>
-      if i = 0 then CStarMatrix.ofMatrix (Matrix.single 0 j 1) else 0)
-  have h : star V * V =
-      CStarMatrix.ofMatrix (Matrix.of fun i j => CStarMatrix.ofMatrix (Matrix.single i j 1)) := by
-    apply CStarMatrix.ext
-    intro i j
-    apply CStarMatrix.ext
-    intro a b
-    fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp [V, CStarMatrix.mul_apply, CStarMatrix.star_apply, Matrix.single]
-  rw [← h]
-  exact star_mul_self_nonneg V
-
-/-- A real multiple of the rank-one projection `|00⟩⟨00|` is nonnegative only if the scalar is
-nonnegative. -/
-private lemma nonneg_of_smul_e00_nonneg {c : ℝ}
-    (hc : (0 : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ)) ≤
-      c • CStarMatrix.ofMatrix (Matrix.single 0 0 (CStarMatrix.ofMatrix (Matrix.single 0 0 1)))) :
-    0 ≤ c := by
-  let P : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
-    CStarMatrix.ofMatrix (Matrix.single 0 0 (CStarMatrix.ofMatrix (Matrix.single 0 0 1)))
-  have hP : 0 ≤ P := by
-    have h : star P * P = P := by
-      apply CStarMatrix.ext
-      intro i j
-      apply CStarMatrix.ext
-      intro a b
-      fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-        simp [P, CStarMatrix.mul_apply, CStarMatrix.star_apply, Matrix.single]
-    rw [← h]
-    exact star_mul_self_nonneg P
-  by_contra hlt
-  push Not at hlt
-  have hneg : 0 ≤ (-c) • P := smul_nonneg (neg_nonneg.mpr hlt.le) hP
-  rw [neg_smul, Left.nonneg_neg_iff] at hneg
-  have hzero : c • P = 0 := le_antisymm hneg hc
-  have h00 : (c • P) 0 0 0 0 = (0 : ℂ) := by
-    rw [hzero]
-    rfl
-  simp [P, CStarMatrix.smul_apply, Matrix.single, Complex.real_smul] at h00
-  linarith
-
-/-- Matrix entry of `pauliMap lx ly lz` applied to the `(p, q)` matrix unit. -/
-private lemma pauliMap_matrixUnit_entry (lx ly lz : ℝ) (p q a b : Fin 2) :
-    cstarToOperator.symm
-        (pauliMap lx ly lz (cstarToOperator (CStarMatrix.ofMatrix (Matrix.single p q 1)))) a b =
-      match p, q, a, b with
-      | 0, 0, 0, 0 => ((1 + lz : ℝ) : ℂ) / 2
-      | 0, 0, 1, 1 => ((1 - lz : ℝ) : ℂ) / 2
-      | 0, 1, 0, 1 => ((lx + ly : ℝ) : ℂ) / 2
-      | 0, 1, 1, 0 => ((lx - ly : ℝ) : ℂ) / 2
-      | 1, 0, 0, 1 => ((lx - ly : ℝ) : ℂ) / 2
-      | 1, 0, 1, 0 => ((lx + ly : ℝ) : ℂ) / 2
-      | 1, 1, 0, 0 => ((1 - lz : ℝ) : ℂ) / 2
-      | 1, 1, 1, 1 => ((1 + lz : ℝ) : ℂ) / 2
-      | _, _, _, _ => 0 := by
-  have hsymm (A : 𝓑(Qubit)) (r s : Fin 2) : cstarToOperator.symm A r s = toOperator.symm A r s :=
-    rfl
-  have hmat (M : Matrix (Fin 2) (Fin 2) ℂ) :
-      toOperator.symm (cstarToOperator (CStarMatrix.ofMatrix M)) = M :=
-    StarAlgEquiv.symm_apply_apply toOperator M
-  fin_cases p <;> fin_cases q <;> fin_cases a <;> fin_cases b <;>
-    simp [hsymm, hmat, pauliMap_matrix_00, pauliMap_matrix_01, pauliMap_matrix_10,
-      pauliMap_matrix_11, Matrix.single]
-
-/-- Conjugating a positive Choi matrix of `pauliMap lx ly lz` by the four Bell witnesses forces
-each Fujiwara–Algoet quantity `1 ± lx ± ly ± lz` to be nonnegative. -/
-private lemma fujiwara_algoet_of_choi_nonneg (lx ly lz : ℝ)
-    (hChoi : (0 : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ)) ≤
-      (((CStarMatrix.ofMatrix (Matrix.of fun i j =>
-        CStarMatrix.ofMatrix (Matrix.single i j (1 : ℂ)))).map
-          cstarToOperator).map (pauliMap lx ly lz)).map cstarToOperator.symm)
-    (k : Fin 4) :
-    0 ≤ ![1 + lx + ly + lz, 1 + lx - ly - lz, 1 - lx + ly - lz, 1 - lx - ly + lz] k := by
-  let W : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
-    CStarMatrix.ofMatrix <| Matrix.of fun i j =>
-      if j ≠ 0 then 0
-      else match k, i with
-      | 0, 0 => CStarMatrix.ofMatrix (Matrix.single 0 0 1)
-      | 0, 1 => CStarMatrix.ofMatrix (Matrix.single 1 0 1)
-      | 1, 0 => CStarMatrix.ofMatrix (Matrix.single 1 0 1)
-      | 1, 1 => CStarMatrix.ofMatrix (Matrix.single 0 0 1)
-      | 2, 0 => CStarMatrix.ofMatrix (Matrix.single 1 0 1)
-      | 2, 1 => -CStarMatrix.ofMatrix (Matrix.single 0 0 1)
-      | 3, 0 => CStarMatrix.ofMatrix (Matrix.single 0 0 1)
-      | 3, 1 => -CStarMatrix.ofMatrix (Matrix.single 1 0 1)
-  have hconj := star_left_conjugate_nonneg hChoi W
-  have heval : star W *
-      (((CStarMatrix.ofMatrix (Matrix.of fun i j =>
-        CStarMatrix.ofMatrix (Matrix.single i j (1 : ℂ)))).map
-          cstarToOperator).map (pauliMap lx ly lz)).map cstarToOperator.symm * W =
-      (![1 + lx + ly + lz, 1 + lx - ly - lz, 1 - lx + ly - lz, 1 - lx - ly + lz] k : ℝ) •
-        CStarMatrix.ofMatrix (Matrix.single 0 0 (CStarMatrix.ofMatrix (Matrix.single 0 0 1))) := by
-    clear hChoi hconj
-    apply CStarMatrix.ext
-    intro i j
-    apply CStarMatrix.ext
-    intro a b
-    simp only [CStarMatrix.mul_apply, CStarMatrix.add_apply, CStarMatrix.star_apply,
-      CStarMatrix.map_apply, CStarMatrix.smul_apply, CStarMatrix.ofMatrix_apply, Matrix.of_apply,
-      Fin.sum_univ_two, pauliMap_matrixUnit_entry]
-    fin_cases k <;> fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp [W, Matrix.single, Complex.real_smul] <;>
-      ring
-  rw [heval] at hconj
-  exact nonneg_of_smul_e00_nonneg hconj
-
-/-- Entrywise application of a qubit Pauli map decomposes as a real linear combination of the
-four completely positive Pauli conjugations. -/
-private lemma map_pauliMap_eq_sum {k : ℕ} (lx ly lz : ℝ)
+/-- Entrywise application of a qubit Pauli map to a block matrix of qubit operators decomposes as
+a linear combination of the four Pauli conjugations. -/
+lemma map_pauliMap_eq_sum {k : ℕ} (lx ly lz : ℝ)
     (M : CStarMatrix (Fin k) (Fin k) 𝓑(Qubit)) :
     M.map (pauliMap lx ly lz) =
       (((1 + lx + ly + lz) / 4 : ℝ) : ℂ) • M.map (pauliConj 0) +
@@ -451,13 +355,71 @@ private lemma map_pauliMap_eq_sum {k : ℕ} (lx ly lz : ℝ)
       (((1 - lx - ly + lz) / 4 : ℝ) : ℂ) • M.map (pauliConj 3) := by
   apply CStarMatrix.ext
   intro i j
-  simp only [CStarMatrix.map_apply, CStarMatrix.add_apply, CStarMatrix.smul_apply, pauliMap,
-    LinearMap.add_apply, LinearMap.smul_apply, AlgHom.toLinearMap_apply, StarAlgHom.coe_toAlgHom]
+  simp only [CStarMatrix.map_apply, CStarMatrix.add_apply, CStarMatrix.smul_apply, pauliMap_apply]
+
+/-- If the Choi matrix of a qubit Pauli map is positive, each of its four Fujiwara–Algoet
+parameters is nonnegative. -/
+lemma pauliMap_tetrahedron_of_choi_nonneg (lx ly lz : ℝ)
+    (hChoi : 0 ≤ (CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 2 =>
+      toOperator (Matrix.single i j (1 : ℂ)))).map (pauliMap lx ly lz))
+    (k : Fin 4) :
+    0 ≤ ![1 + lx + ly + lz, 1 + lx - ly - lz, 1 - lx + ly - lz, 1 - lx - ly + lz] k := by
+  let c : ℝ := ![1 + lx + ly + lz, 1 + lx - ly - lz, 1 - lx + ly - lz, 1 - lx - ly + lz] k
+  have hChoiMat : 0 ≤ ((CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 2 =>
+      toOperator (Matrix.single i j (1 : ℂ)))).map (pauliMap lx ly lz)).map
+        cstarToOperator.symm :=
+    CompletelyPositiveMapClass.map_cstarMatrix_nonneg' cstarToOperator.symm 2 _ hChoi
+  let e00 : CStarMatrix (Fin 2) (Fin 2) ℂ := CStarMatrix.ofMatrix (Matrix.single 0 0 1)
+  let e10 : CStarMatrix (Fin 2) (Fin 2) ℂ := CStarMatrix.ofMatrix (Matrix.single 1 0 1)
+  let W : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
+    CStarMatrix.ofMatrix <| Matrix.of fun i j =>
+      if j ≠ 0 then 0 else ![![e00, e10], ![e10, e00], ![e10, -e00], ![e00, -e10]] k i
+  let P : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
+    CStarMatrix.ofMatrix (Matrix.single 0 0 e00)
+  have hconj : 0 ≤ c • P := by
+    have hstep := star_left_conjugate_nonneg hChoiMat W
+    have heval : star W *
+        (((CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 2 =>
+          toOperator (Matrix.single i j (1 : ℂ)))).map (pauliMap lx ly lz)).map
+            cstarToOperator.symm) * W = c • P := by
+      clear hChoi hChoiMat hstep
+      apply CStarMatrix.ext
+      intro i j
+      fin_cases i <;> fin_cases j
+      · apply CStarMatrix.ext
+        intro a b
+        simp only [P, e00, CStarMatrix.mul_apply, CStarMatrix.add_apply, CStarMatrix.star_apply,
+          CStarMatrix.map_apply, CStarMatrix.smul_apply, CStarMatrix.ofMatrix_apply,
+          Matrix.of_apply, Fin.sum_univ_two, cstarToOperator_symm_apply,
+          toOperator_symm_pauliMap_single]
+        fin_cases a <;> fin_cases b <;> fin_cases k <;>
+          simp [c, W, e00, e10, Matrix.single, Complex.real_smul] <;> ring
+      · simp [W, P, CStarMatrix.mul_apply, Matrix.single]
+      · simp [W, P, CStarMatrix.mul_apply, CStarMatrix.star_apply, Matrix.single]
+      · simp [W, P, CStarMatrix.mul_apply, Matrix.single]
+    rwa [heval] at hstep
+  have hP : 0 ≤ P := by
+    have hsq : star P * P = P := by
+      apply CStarMatrix.ext
+      intro i j
+      apply CStarMatrix.ext
+      intro a b
+      fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
+        simp [P, e00, CStarMatrix.mul_apply, CStarMatrix.star_apply, Matrix.single]
+    rw [← hsq]
+    exact star_mul_self_nonneg P
+  by_contra hlt
+  push Not at hlt
+  have hneg : 0 ≤ (-c) • P := smul_nonneg (neg_nonneg.mpr hlt.le) hP
+  rw [neg_smul, Left.nonneg_neg_iff] at hneg
+  rcases smul_eq_zero.mp (le_antisymm hneg hconj) with hc0 | hP0
+  · linarith
+  · have h00 := congrArg (fun M : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) =>
+      M 0 0 0 0) hP0
+    simp [P, e00, Matrix.single] at h00
 
 /-- The Fujiwara–Algoet theorem: a qubit Pauli map is completely positive on `𝓑(Qubit)` if and
-only if its three real Pauli eigenvalues satisfy the four tetrahedron inequalities
-`0 ≤ 1 + lx + ly + lz`, `0 ≤ 1 + lx - ly - lz`, `0 ≤ 1 - lx + ly - lz`, and
-`0 ≤ 1 - lx - ly + lz`. -/
+only if its three real Pauli eigenvalues satisfy the four tetrahedron inequalities. -/
 theorem pauliMap_isCompletelyPositive_iff (lx ly lz : ℝ) :
     (∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) 𝓑(Qubit)),
       0 ≤ M → 0 ≤ M.map (pauliMap lx ly lz)) ↔
@@ -465,14 +427,8 @@ theorem pauliMap_isCompletelyPositive_iff (lx ly lz : ℝ) :
       0 ≤ 1 - lx + ly - lz ∧ 0 ≤ 1 - lx - ly + lz := by
   constructor
   · intro hCP
-    let E : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
-      CStarMatrix.ofMatrix (Matrix.of fun i j => CStarMatrix.ofMatrix (Matrix.single i j (1 : ℂ)))
-    have hIn : 0 ≤ E.map cstarToOperator :=
-      CompletelyPositiveMapClass.map_cstarMatrix_nonneg' cstarToOperator 2 E choiInput_nonneg
-    have hOut : 0 ≤ (E.map cstarToOperator).map (pauliMap lx ly lz) := hCP 2 _ hIn
-    have hChoi : 0 ≤ ((E.map cstarToOperator).map (pauliMap lx ly lz)).map cstarToOperator.symm :=
-      CompletelyPositiveMapClass.map_cstarMatrix_nonneg' cstarToOperator.symm 2 _ hOut
-    have hkey := fujiwara_algoet_of_choi_nonneg lx ly lz hChoi
+    have hChoi := hCP 2 _ (cstarMatrix_toOperator_single_nonneg (d := Fin 2))
+    have hkey := pauliMap_tetrahedron_of_choi_nonneg lx ly lz hChoi
     exact ⟨hkey 0, hkey 1, hkey 2, hkey 3⟩
   · rintro ⟨h₀, h₁, h₂, h₃⟩ k M hM
     rw [map_pauliMap_eq_sum]
@@ -486,39 +442,8 @@ theorem pauliMap_isCompletelyPositive_iff (lx ly lz : ℝ) :
         (hterm _ (by linarith) 2))
       (hterm _ (by linarith) 3)
 
-/-!
-
-## D. Bundled qubit Pauli quantum channels
-
--/
-
-/-- The qubit Pauli channel bundled as a `QuantumChannel Qubit Qubit`. -/
-def pauliChannel (lx ly lz : ℝ)
-    (h₀ : 0 ≤ 1 + lx + ly + lz) (h₁ : 0 ≤ 1 + lx - ly - lz)
-    (h₂ : 0 ≤ 1 - lx + ly - lz) (h₃ : 0 ≤ 1 - lx - ly + lz) :
-    QuantumChannel Qubit Qubit :=
-  Channel.completelyPositiveEquiv.symm
-    ⟨{ toLinearMap := pauliMap lx ly lz
-       map_cstarMatrix_nonneg' :=
-         (pauliMap_isCompletelyPositive_iff lx ly lz).mpr ⟨h₀, h₁, h₂, h₃⟩ },
-      pauliMap_one lx ly lz⟩
-
-/-- Extending a qubit Pauli quantum channel back to all operators on `Qubit` recovers its
-Pauli map. -/
-@[simp]
-lemma pauliChannel_extend_apply (lx ly lz : ℝ)
-    (h₀ : 0 ≤ 1 + lx + ly + lz) (h₁ : 0 ≤ 1 + lx - ly - lz)
-    (h₂ : 0 ≤ 1 - lx + ly - lz) (h₃ : 0 ≤ 1 - lx - ly + lz) (A : 𝓑(Qubit)) :
-    (pauliChannel lx ly lz h₀ h₁ h₂ h₃).1.extend A = pauliMap lx ly lz A := by
-  have heq := congrArg Subtype.val
-    (Channel.completelyPositiveEquiv.apply_symm_apply
-      ⟨{ toLinearMap := pauliMap lx ly lz
-         map_cstarMatrix_nonneg' :=
-           (pauliMap_isCompletelyPositive_iff lx ly lz).mpr ⟨h₀, h₁, h₂, h₃⟩ },
-        pauliMap_one lx ly lz⟩)
-  exact DFunLike.congr_fun heq A
-
-/-- The Fujiwara–Algoet tetrahedron is closed under componentwise multiplication. -/
+/-- The Fujiwara–Algoet tetrahedron of valid qubit Pauli map parameters is closed under
+componentwise multiplication. -/
 lemma pauli_tetrahedron_mul {lx₁ ly₁ lz₁ lx₂ ly₂ lz₂ : ℝ}
     (h₁₀ : 0 ≤ 1 + lx₁ + ly₁ + lz₁) (h₁₁ : 0 ≤ 1 + lx₁ - ly₁ - lz₁)
     (h₁₂ : 0 ≤ 1 - lx₁ + ly₁ - lz₁) (h₁₃ : 0 ≤ 1 - lx₁ - ly₁ + lz₁)
@@ -540,7 +465,39 @@ lemma pauli_tetrahedron_mul {lx₁ ly₁ lz₁ lx₂ ly₂ lz₂ : ℝ}
   rw [hcomp]
   exact h1 k _ (h2 k M hM)
 
-/-- The Pauli channel with parameters `(1, 1, 1)` is the identity channel on `Qubit`. -/
+/-!
+
+## C. Qubit Pauli quantum channels
+
+-/
+
+/-- The qubit Pauli channel bundled as a `QuantumChannel Qubit Qubit`. -/
+def pauliChannel (lx ly lz : ℝ)
+    (h₀ : 0 ≤ 1 + lx + ly + lz) (h₁ : 0 ≤ 1 + lx - ly - lz)
+    (h₂ : 0 ≤ 1 - lx + ly - lz) (h₃ : 0 ≤ 1 - lx - ly + lz) :
+    QuantumChannel Qubit Qubit :=
+  Channel.completelyPositiveEquiv.symm
+    ⟨{ toLinearMap := pauliMap lx ly lz
+       map_cstarMatrix_nonneg' :=
+         (pauliMap_isCompletelyPositive_iff lx ly lz).mpr ⟨h₀, h₁, h₂, h₃⟩ },
+      pauliMap_one lx ly lz⟩
+
+/-- Extending a qubit Pauli quantum channel back to all bounded operators on `Qubit` recovers its
+Pauli map. -/
+@[simp]
+lemma pauliChannel_extend_apply (lx ly lz : ℝ)
+    (h₀ : 0 ≤ 1 + lx + ly + lz) (h₁ : 0 ≤ 1 + lx - ly - lz)
+    (h₂ : 0 ≤ 1 - lx + ly - lz) (h₃ : 0 ≤ 1 - lx - ly + lz) (A : 𝓑(Qubit)) :
+    (pauliChannel lx ly lz h₀ h₁ h₂ h₃).1.extend A = pauliMap lx ly lz A := by
+  have heq := congrArg Subtype.val
+    (Channel.completelyPositiveEquiv.apply_symm_apply
+      ⟨{ toLinearMap := pauliMap lx ly lz
+         map_cstarMatrix_nonneg' :=
+           (pauliMap_isCompletelyPositive_iff lx ly lz).mpr ⟨h₀, h₁, h₂, h₃⟩ },
+        pauliMap_one lx ly lz⟩)
+  exact DFunLike.congr_fun heq A
+
+/-- The qubit Pauli channel with parameters `(1, 1, 1)` is the identity channel on `Qubit`. -/
 lemma pauliChannel_id :
     (pauliChannel 1 1 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 =
       Channel.id (quantum Qubit) := by

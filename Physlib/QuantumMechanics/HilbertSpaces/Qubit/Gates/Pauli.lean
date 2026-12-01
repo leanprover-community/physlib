@@ -6,6 +6,7 @@ Authors: Daniel Leonforte
 module
 
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Basic
+public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Operators
 public import Physlib.Relativity.PauliMatrices.Basic
 
 /-!
