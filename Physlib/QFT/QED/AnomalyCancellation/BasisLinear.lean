@@ -38,10 +38,9 @@ lemma asCharges_eq_castSucc (j : Fin n) :
     asCharges j (Fin.castSucc j) = 1 := by
   simp [asCharges]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma asCharges_ne_castSucc {k j : Fin n} (h : k ≠ j) :
     asCharges k j.castSucc = 0 := by
-  simp [asCharges, Fin.ext_iff]
+  simp [asCharges]
   grind
 
 set_option backward.isDefEq.respectTransparency false in

@@ -130,7 +130,7 @@ lemma exists_toVector_toLorentzGroup_eq (u : Velocity 3) :
     by rw [det_fin_two_of]; field_simp; simp [hx0.ne']⟩
   refine ⟨M, ?_⟩
   rw [LorentzGroup.toVector_eq_fun]
-  funext μ
+  ext μ
   refine (congrFun (toLorentzGroup_fst_col M) μ).trans ?_
   rcases μ with μ | μ <;> fin_cases μ <;>
     simp [M, Complex.sq_norm, normSq_mk] <;> field_simp <;> nlinarith

@@ -57,7 +57,9 @@ bilinear and satisfies the Leibniz rule, with the differentiability assumptions 
 for the gradient rules. [5] Along a differentiable solution of Hamilton's equations, a
 time-independent observable differentiable at the current state satisfies
 d f(p(t), q(t))/dt = {f, H(t)}(p(t), q(t)).
-[6] The canonical coordinate relations are {qᵢ, pⱼ} = δᵢⱼ and {qᵢ, qⱼ} = {pᵢ, pⱼ} = 0. [21]
+[6] For a Euclidean phase space indexed by finitely many coordinates with decidable equality,
+the canonical relations {qᵢ, pⱼ} = δᵢⱼ and {qᵢ, qⱼ} = {pᵢ, pⱼ} = 0 hold at every point,
+with momentum as the first phase-space argument and position second. [21]
 For Hilbert coordinate observables, restriction to the system domain commutes with taking
 their bracket. [22] Twice continuously differentiable Hilbert coordinate observables and their
 restrictions satisfy the Jacobi identity. At a fixed time in a globally defined system, if two
