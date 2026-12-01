@@ -24,8 +24,7 @@ connection with coefficients `Γ^ρ_{νσ}` and partial derivatives `∂_μ Γ^�
 
 ## ii. Key results
 
-- `riemannOfConnection` : Riemann curvature tensor from explicit connection coefficients and
-  their coordinate partial derivatives.
+- `riemannOfConnection` : Riemann curvature tensor of an arbitrary linear connection.
 - `riemannOfConnection_formula` : explicit component formula.
 - `riemannOfConnection_congr` : congruence in the connection coefficients and required partial
   derivatives.
@@ -55,18 +54,15 @@ namespace GeneralRelativity
 
 ## A. Curvature from explicit connection coefficients
 
-Evaluating `R^ρ_{σμν}` directly from closed-form connection coefficients and their partial
-derivatives avoids differentiating sums of inverse-metric products when explicit Christoffel
-formulas are known.
+For a general affine connection `Γ^ρ_{νσ}` supplied with coordinate partial derivatives
+`∂_μ Γ^ρ_{νσ}`, the mixed-index Riemann curvature tensor is assembled directly without referring
+to a metric.
 
 -/
 
-/-- Mixed-index Riemann curvature tensor evaluated from connection coefficients and their
-coordinate partial derivatives:
-`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
-This auxiliary form separates the algebraic curvature assembly from metric-based differentiation so
-spacetimes with closed-form Christoffel symbols do not need to re-differentiate the inverse-metric
-contraction. -/
+/-- The mixed-index Riemann curvature tensor of an arbitrary linear connection `Γ^ρ_{νσ}` with
+coordinate partial derivatives `∂_α Γ^ρ_{νσ}`:
+`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`. -/
 noncomputable def riemannOfConnection {n : ℕ}
     (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
     (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)

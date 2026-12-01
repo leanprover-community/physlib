@@ -43,8 +43,8 @@ contraction identities `g_{ik} g^{kj} = δ_i^j` and `g^{ik} g_{kj} = δ^i_j`.
   Ch. 13, Sec. 13.1. [ref: mtw_1973_gravitation]
 * B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity* (1983), Ch. 3,
   Metric Tensors. [ref: oneill_1983_semi_riemannian]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 3, The Metric
-  (https://arxiv.org/pdf/gr-qc/9712019#page=58). [ref: Carroll1997]
+* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 2, The Metric Again
+  (https://arxiv.org/pdf/gr-qc/9712019#page=48). [ref: Carroll1997]
 -/
 
 @[expose] public section
@@ -61,20 +61,21 @@ inverses.
 
 -/
 
-/-- A coordinate-chart metric field `g` paired with its inverse `ginv` and regularity domain.
-Both `g` and `ginv` are total matrix fields on all of `ℝ^n` rather than maps restricted to a
-subtype, so coordinate partial derivatives (`coordDeriv`) apply directly without domain coercions;
-storing `ginv` explicitly rather than calling `Matrix.inv` accommodates closed-form inverse metrics
-(unlike constant background tensors such as `MinkowskiMatrix`), while restricting invertibility
-to `domain`. -/
+-- Design note: `g` and `ginv` are total maps on `ℝ^n` paired with `domain` (rather than
+-- maps on a subtype, which would complicate `coordDeriv`), and `ginv` is stored explicitly
+-- rather than via `Matrix.inv` so closed-form inverse metrics are used directly (unlike
+-- constant background tensors such as `minkowskiMatrix`).
+
+/-- A metric tensor field `g_{ij}(x)` and its inverse `g^{ij}(x)` on coordinate space `ℝ^n`
+that are symmetric and mutual matrix inverses on a regular coordinate domain `domain`. -/
 structure CoordinateMetric (n : ℕ) where
-  /-- Covariant metric components `g_{ij}(x)` in coordinate chart `x`. -/
+  /-- Covariant metric components `g_{ij}` at a coordinate point. -/
   g : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ
-  /-- Contravariant inverse metric components `g^{ij}(x)` in coordinate chart `x`. -/
+  /-- Contravariant inverse metric components `g^{ij}` at a coordinate point. -/
   ginv : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ
   /-- Coordinate domain where the metric is nondegenerate and invertible. -/
   domain : Set (Fin n → ℝ)
-  /-- Symmetry of the covariant metric components: `g_{ij}(x) = g_{ji}(x)`. -/
+  /-- Symmetry of the covariant metric components: `g_{ij} = g_{ji}` at every point. -/
   symm : ∀ x i j, g x i j = g x j i
   /-- Left-to-right matrix inverse relation `g(x) g^{-1}(x) = I` on `domain`. -/
   inv_left : ∀ x ∈ domain, g x * ginv x = 1

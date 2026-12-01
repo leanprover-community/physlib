@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
-public import PhyslibAlpha.Relativity.General.CoordinateMetric.RiemannOfConnection
+public import PhyslibAlpha.Relativity.General.RiemannOfConnection
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -21,9 +21,9 @@ Mixed-index Riemann curvature tensor of a coordinate metric field.
 Using the commutator convention `[∇_μ, ∇_ν] V^ρ = R^ρ_{σμν} V^σ`, the coordinate Riemann
 curvature tensor of a metric field is
 `R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
-When closed-form Christoffel expressions and partial derivatives match the metric connection at
-or near a point, the metric Riemann tensor coincides with `riemannOfConnection`. For a locally
-constant metric, all components vanish.
+When Christoffel expressions and partial derivatives match the metric connection at or near a
+point, the metric Riemann tensor coincides with `riemannOfConnection`. For a locally constant
+metric, all components vanish.
 
 ## ii. Key results
 
@@ -31,15 +31,16 @@ constant metric, all components vanish.
 - `CoordinateMetric.riemann_formula` : explicit coordinate-derivative expression.
 - `CoordinateMetric.riemann_eq_riemannOfConnection` : identification with `riemannOfConnection`.
 - `CoordinateMetric.riemann_skew_last` : antisymmetry in the last two curvature indices.
-- `CoordinateMetric.riemann_bianchi` : first (algebraic) Bianchi identity from Christoffel symmetry.
+- `CoordinateMetric.riemann_first_bianchi` : first (algebraic) Bianchi identity from Christoffel
+  symmetry.
 - `CoordinateMetric.riemann_of_connection`, `CoordinateMetric.riemann_of_connection_eventuallyEq` :
-  agreement with closed-form connection expressions.
+  agreement with supplied connection data.
 - `CoordinateMetric.riemann_const` : vanishing curvature for a locally constant metric.
 
 ## iii. Table of contents
 
 - A. Coordinate Riemann curvature of a metric
-  - A.1. Agreement with closed-form connection expressions
+  - A.1. Agreement with supplied connection data
   - A.2. Locally constant metrics
 
 ## iv. References
@@ -71,7 +72,9 @@ Differentiating the Levi-Civita Christoffel symbols gives the mixed-index Rieman
 -/
 
 /-- Coordinate Riemann curvature tensor of a metric in mixed-index form:
-`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`. -/
+`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
+This is a total coordinate function using `coordDeriv`; its Levi-Civita geometric properties apply
+at regular domain points where the metric is twice differentiable. -/
 noncomputable def riemann {n : ℕ} (C : CoordinateMetric n)
     (x : Fin n → ℝ) (ρ σ μ ν : Fin n) : ℝ :=
   coordDeriv μ (fun y => C.christoffel y ρ ν σ) x
@@ -89,8 +92,8 @@ lemma riemann_formula {n : ℕ} (C : CoordinateMetric n)
               - C.christoffel x ρ ν l * C.christoffel x l μ σ) :=
   rfl
 
-/-- Expressing the coordinate Riemann tensor as `riemannOfConnection` supplied with the
-metric's Christoffel symbols and their partial derivatives. -/
+/-- The coordinate Riemann tensor equals `riemannOfConnection` evaluated at the metric's
+Christoffel symbols and their coordinate partial derivatives. -/
 lemma riemann_eq_riemannOfConnection {n : ℕ} (C : CoordinateMetric n)
     (x : Fin n → ℝ) (ρ σ μ ν : Fin n) :
     C.riemann x ρ σ μ ν =
@@ -110,7 +113,7 @@ lemma riemann_skew_last {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
 /-- Algebraic first Bianchi identity for the coordinate Riemann tensor:
 `R^ρ_{σμν} + R^ρ_{μνσ} + R^ρ_{νσμ} = 0`, following from symmetry of the Christoffel symbols in
 their lower indices. -/
-lemma riemann_bianchi {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
+lemma riemann_first_bianchi {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (ρ σ μ ν : Fin n) :
     C.riemann x ρ σ μ ν + C.riemann x ρ μ ν σ + C.riemann x ρ ν σ μ = 0 := by
   have hd : ∀ a k i j,
@@ -134,9 +137,9 @@ lemma riemann_bianchi {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
 
 /-!
 
-### A.1. Agreement with closed-form connection expressions
+### A.1. Agreement with supplied connection data
 
-When the Christoffel symbols of a metric match closed-form expressions at or near a point and
+When the Christoffel symbols of a metric match supplied expressions `G` at or near a point and
 share the partial derivatives `∂_μ Γ^ρ_{νσ}` and `∂_ν Γ^ρ_{μσ}` there, the coordinate Riemann
 tensor coincides with `riemannOfConnection`.
 
@@ -156,9 +159,8 @@ lemma riemann_of_connection {n : ℕ} (C : CoordinateMetric n)
   rw [C.riemann_eq_riemannOfConnection]
   exact riemannOfConnection_congr x ρ σ μ ν hG hd1 hd2
 
-/-- The coordinate Riemann tensor agrees with `riemannOfConnection` when the metric Christoffel
-symbols match closed-form expressions at the point and in a neighborhood for the two differentiated
-components, with partial derivatives given by the supplied values there. -/
+/-- `C.riemann` agrees with `riemannOfConnection G dG` at `x` when `C.christoffel` matches `G`
+at `x` and near `x` for the differentiated components, with partial derivatives `dG`. -/
 lemma riemann_of_connection_eventuallyEq {n : ℕ} (C : CoordinateMetric n)
     (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
     (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)

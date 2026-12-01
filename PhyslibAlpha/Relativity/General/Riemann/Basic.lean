@@ -62,15 +62,14 @@ namespace GeneralRelativity
 
 ## A. The Riemann curvature tensor
 
-Taking last-pair antisymmetry, pair-exchange symmetry, and the first Bianchi identity as the
-defining fields mirrors the symmetry group of `R_{ijkl}` directly and yields first-pair
-antisymmetry immediately; when first-pair antisymmetry is derived first from geometry instead,
-`RiemannTensor.ofSkew` recovers pair symmetry from the first Bianchi identity.
+The algebraic symmetries of the covariant Riemann tensor `R_{ijkl}` are interdependent: last-pair
+antisymmetry, pair-exchange symmetry, and the first Bianchi identity force antisymmetry in the
+first pair, while antisymmetry in both index pairs together with the first Bianchi identity
+implies pair-exchange symmetry (`RiemannTensor.ofSkew`).
 
 -/
 
-/-- Covariant components of the Riemann tensor in `n` dimensions with its algebraic symmetries.
-`bianchi` is the first (algebraic) Bianchi identity `R_{ijkl} + R_{iklj} + R_{iljk} = 0`. -/
+/-- Covariant components of the Riemann tensor in `n` dimensions with its algebraic symmetries. -/
 structure RiemannTensor (n : ℕ) where
   /-- Covariant component function `R_{ijkl}` in `n` dimensions. -/
   comp : Fin n → Fin n → Fin n → Fin n → ℝ
@@ -79,7 +78,7 @@ structure RiemannTensor (n : ℕ) where
   /-- Symmetry under exchange of the first and second index pairs: `R_{ijkl} = R_{klij}`. -/
   pair_symm : ∀ i j k l, comp i j k l = comp k l i j
   /-- First (algebraic) Bianchi identity: `R_{ijkl} + R_{iklj} + R_{iljk} = 0`. -/
-  bianchi : ∀ i j k l, comp i j k l + comp i k l j + comp i l j k = 0
+  first_bianchi : ∀ i j k l, comp i j k l + comp i k l j + comp i l j k = 0
 
 namespace RiemannTensor
 
@@ -112,19 +111,19 @@ Bianchi identity, deriving pair symmetry `R_{ijkl} = R_{klij}` by cyclic summati
 def ofSkew (comp : Fin n → Fin n → Fin n → Fin n → ℝ)
     (skew_first : ∀ i j k l, comp i j k l = -comp j i k l)
     (skew_last : ∀ i j k l, comp i j k l = -comp i j l k)
-    (bianchi : ∀ i j k l, comp i j k l + comp i k l j + comp i l j k = 0) :
+    (first_bianchi : ∀ i j k l, comp i j k l + comp i k l j + comp i l j k = 0) :
     RiemannTensor n where
   comp := comp
   skew_last := skew_last
   pair_symm := fun i j k l => by
-    have e1 := bianchi i j k l
-    have e2 := bianchi j i k l
-    have e3 := bianchi k l i j
-    have e4 := bianchi l k i j
+    have e1 := first_bianchi i j k l
+    have e2 := first_bianchi j i k l
+    have e3 := first_bianchi k l i j
+    have e4 := first_bianchi l k i j
     linarith [e1, e2, e3, e4, skew_first j i k l, skew_first l k i j,
       skew_last k i j l, skew_first k i l j, skew_first l i j k,
       skew_first k j l i, skew_first l j k i, skew_last j l k i]
-  bianchi := bianchi
+  first_bianchi := first_bianchi
 
 /-- Antisymmetry in the first index pair (`R_{ijkl} = -R_{jikl}`), following from pair symmetry
 and antisymmetry in the last pair. -/
@@ -145,7 +144,8 @@ lemma zero_of_repeated_last (i j k : Fin n) : R.comp i j k k = 0 := by
   have h := R.skew_last i j k k
   linarith
 
-/-- Swapping one index in each antisymmetric pair preserves the component. -/
+/-- Simultaneously swapping the first pair and the last pair of indices preserves every component
+(`R_{ijkl} = R_{jilk}`). -/
 lemma swap_mixed (i j k l : Fin n) : R.comp i j k l = R.comp j i l k := by
   rw [R.skew_first i j k l, R.skew_last j i k l]
   ring
@@ -164,9 +164,9 @@ def flat (n : ℕ) : RiemannTensor n where
   comp := fun _ _ _ _ => 0
   skew_last := by intro i j k l; ring
   pair_symm := by intro i j k l; rfl
-  bianchi := by intro i j k l; ring
+  first_bianchi := by intro i j k l; ring
 
-/-- Every component of `flat n` vanishes: `(flat n).comp i j k l = 0`. -/
+/-- Every component of the flat curvature tensor vanishes. -/
 @[simp]
 lemma flat_comp (i j k l : Fin n) : (flat n).comp i j k l = 0 := rfl
 
