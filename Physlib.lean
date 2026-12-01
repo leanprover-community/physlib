@@ -625,6 +625,7 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Deriv
 public import Physlib.Relativity.Tensors.Reindexing
+public import Physlib.Relativity.Tensors.SpeciesExamples
 public import Physlib.Relativity.Tensors.TensorSpecies.Basic
 public import Physlib.Relativity.Tensors.TensorSpecies.DualBasis
 public import Physlib.Relativity.Tensors.Tensorial
