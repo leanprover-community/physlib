@@ -24,7 +24,7 @@ needs to be updated here if necessary:
   the physlib repository. If no folder is specified, a label like `t-quantum-mechanics` will be
   interpreted as matching the folder `"Physlib" / "QuantumMechanics"`.
 * The `PhyslibAlpha` label is exclusive: it is only added when every modified file lies in
-  `PhyslibAlpha/` or is `PhyslibAlpha.lean`.
+  `PhyslibAlpha/` or is `PhyslibAlpha.lean` or `docs/references-physlibAlpha.bib`.
 * `AutoLabel.physlibUnlabelled` contains subfolders of `Physlib/` which are deliberately
   left without topic label.
 
@@ -243,7 +243,9 @@ def physlibLabelData: (l: Label) → LabelData l
   | .«t-resource-theory-qi» => {}
   | .«t-states-qi» => {}
   | .«CI» => { dirs := #["scripts"] }
-  | .«PhyslibAlpha» => { dirs := #["PhyslibAlpha", "PhyslibAlpha.lean"], exclusive := true }
+  | .«PhyslibAlpha» => {
+      dirs := #["PhyslibAlpha", "PhyslibAlpha.lean", "docs" / "references-physlibAlpha.bib"]
+      exclusive := true }
 
 /-- Exceptions inside `Physlib/` which are not covered by any label.
 (For the First versions, no exceptions) -/
@@ -322,6 +324,10 @@ section Tests
 #guard getMatchingLabels #["PhyslibAlpha.lean", "Physlib" / "Cosmology" / "Basic.lean"] ==
   #[.«t-cosmology»]
 #guard getMatchingLabels #["PhyslibAlpha.lean", "README.md"] == #[]
+-- References cited only in `PhyslibAlpha` live in their own bibliography file
+#guard getMatchingLabels #["PhyslibAlpha.lean", "docs" / "references-physlibAlpha.bib"] ==
+  #[.«PhyslibAlpha»]
+#guard getMatchingLabels #["PhyslibAlpha.lean", "docs" / "references.bib"] == #[]
 
 /-- Testing function to ensure the labels defined in `physlibLabels` cover all
 subfolders of `Physlib/` and `QuantumInfo/`. -/

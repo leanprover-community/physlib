@@ -64,7 +64,7 @@ def U1 : GlobalGaugeGroup (Fin 1) :=
   ofSubmonoid (unitaryGroup (Fin 1) ℂ) isClosed_unitary
 
 lemma mem_U1_iff_mem_unitaryGroup {g : GeneralLinearGroup (Fin 1) ℂ} :
-    g ∈ U1.group ↔ (g : Matrix (Fin 1) (Fin 1) ℂ) ∈ unitaryGroup (Fin 1) ℂ :=
+    g ∈ U1.toSubgroup ↔ (g : Matrix (Fin 1) (Fin 1) ℂ) ∈ unitaryGroup (Fin 1) ℂ :=
   mem_ofSubmonoid_iff_of_star_mem le_rfl fun _ hA => Unitary.star_mem hA
 
 /-!
@@ -76,7 +76,7 @@ lemma mem_U1_iff_mem_unitaryGroup {g : GeneralLinearGroup (Fin 1) ℂ} :
 /-- An invertible `1 × 1` matrix lies in `U(1)` exactly when its entry is a phase, of
   modulus one. -/
 lemma mem_U1_iff {g : GeneralLinearGroup (Fin 1) ℂ} :
-    g ∈ U1.group ↔ ‖(g : Matrix (Fin 1) (Fin 1) ℂ) 0 0‖ = 1 := by
+    g ∈ U1.toSubgroup ↔ ‖(g : Matrix (Fin 1) (Fin 1) ℂ) 0 0‖ = 1 := by
   rw [mem_U1_iff_mem_unitaryGroup, mem_unitaryGroup_iff']
   have h : star (g : Matrix (Fin 1) (Fin 1) ℂ) * g = 1 ↔
       starRingEnd ℂ ((g : Matrix (Fin 1) (Fin 1) ℂ) 0 0) * (g : Matrix (Fin 1) (Fin 1) ℂ) 0 0
@@ -92,7 +92,7 @@ lemma mem_U1_iff {g : GeneralLinearGroup (Fin 1) ℂ} :
 
 /-- The phases are the elements of the global gauge group `U(1)`, as scalar `1 × 1`
   matrices. -/
-noncomputable def U1.groupEquiv : unitary ℂ ≃* U1.group where
+noncomputable def U1.groupEquiv : unitary ℂ ≃* U1.toSubgroup where
   toFun u := ⟨⟨scalar (Fin 1) (u : ℂ), scalar (Fin 1) (star (u : ℂ)),
       by rw [← map_mul, Unitary.mul_star_self_of_mem u.2, map_one],
       by rw [← map_mul, Unitary.star_mul_self_of_mem u.2, map_one]⟩,
@@ -111,8 +111,8 @@ noncomputable def U1.groupEquiv : unitary ℂ ≃* U1.group where
 
 @[simp]
 lemma U1.groupEquiv_val (u : unitary ℂ) :
-    (((U1.groupEquiv u : U1.group) : GeneralLinearGroup (Fin 1) ℂ) : Matrix (Fin 1) (Fin 1) ℂ) =
-      scalar (Fin 1) (u : ℂ) := rfl
+    (((U1.groupEquiv u : U1.toSubgroup) : GeneralLinearGroup (Fin 1) ℂ) :
+      Matrix (Fin 1) (Fin 1) ℂ) = scalar (Fin 1) (u : ℂ) := rfl
 
 /-!
 

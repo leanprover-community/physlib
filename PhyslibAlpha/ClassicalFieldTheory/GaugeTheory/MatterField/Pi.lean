@@ -134,7 +134,7 @@ lemma continuous_piMapRingHom : Continuous (piMapRingHom M) := by
 
 /-- The direct sum `g ↦ (ρ_{M i}(g))ᵢ` of the representations of a family of matrix matter
   fields. -/
-noncomputable def repPiUnits : G.group →ₜ* ((∀ i, (M i).V) →L[ℂ] (∀ i, (M i).V))ˣ where
+noncomputable def repPiUnits : G.toSubgroup →ₜ* ((∀ i, (M i).V) →L[ℂ] (∀ i, (M i).V))ˣ where
   toMonoidHom := (Units.map (piMapRingHom M).toMonoidHom).comp
     (MulEquiv.piUnits.symm.toMonoidHom.comp (MonoidHom.pi fun i => (M i).rep.toMonoidHom))
   continuous_toFun := Units.continuous_iff.2
@@ -145,7 +145,7 @@ noncomputable def repPiUnits : G.group →ₜ* ((∀ i, (M i).V) →L[ℂ] (∀ 
 
 omit [DecidableEq ι] in
 @[simp]
-lemma repPiUnits_apply (g : G.group) :
+lemma repPiUnits_apply (g : G.toSubgroup) :
     ((repPiUnits M g : ((∀ i, (M i).V) →L[ℂ] (∀ i, (M i).V))ˣ) :
         (∀ i, (M i).V) →L[ℂ] (∀ i, (M i).V)) =
       piMapRingHom M fun i => ((M i).rep g : (M i).V →L[ℂ] (M i).V) := rfl

@@ -16,14 +16,14 @@ Equivariant algebra maps out of the covariant field algebra of a gauge theory.
 
 A complex algebra `B` carries the covariant expressions of a gauge-field datum when the
 covariant field algebra maps into it by a complex algebra map equivariant for the ordinary
-gauge group `G.group` and for the Lorentz group, both acting on `B` by algebra endomorphisms.
+gauge group `G.toSubgroup` and for the Lorentz group, both acting on `B` by algebra endomorphisms.
 Such a map is a `GaugeFieldData.LocalCovFieldAlgebra.Realization`. The gauge compatibility is
-with `G.group` alone because the source action of the ordinary gauge group is the jet action at
+with `G.toSubgroup` alone because the source action of the ordinary gauge group is the jet action at
 the constant jets. The Lorentz action of the source exists only under
 `GaugeFieldData.GaugeLorentzCompatible`, which is therefore a parameter.
 
 A realization of the local field algebra restricts to one of the covariant field algebra
-(`GaugeFieldData.Realization.restrict`), with `G.group` acting on the target through the
+(`GaugeFieldData.Realization.restrict`), with `G.toSubgroup` acting on the target through the
 constant jets. The converse extension is not claimed.
 
 ## ii. Key results
@@ -69,19 +69,19 @@ namespace LocalCovFieldAlgebra
   `map_fst`, `map_snd`, `fst_mul`, `snd_mul` of `Representation.EquivariantAlgHom`, which
   the lemmas `map_repValue`, `map_repLorentz`, `repGauge_mul` and `repLorentz_mul` name. -/
 abbrev Realization (T : GaugeFieldData G) (hGL : T.GaugeLorentzCompatible) (B : Type)
-    [Semiring B] [Algebra ℂ B] (repGauge : Representation ℂ G.group B)
+    [Semiring B] [Algebra ℂ B] (repGauge : Representation ℂ G.toSubgroup B)
     (repLorentz : Representation ℂ SL(2,ℂ) B) :=
   Representation.EquivariantAlgHom (repValue T) repGauge (repLorentzGroup T hGL) repLorentz
 
 namespace Realization
 
-variable {B : Type} [Semiring B] [Algebra ℂ B] {repGauge : Representation ℂ G.group B}
+variable {B : Type} [Semiring B] [Algebra ℂ B] {repGauge : Representation ℂ G.toSubgroup B}
   {repLorentz : Representation ℂ SL(2,ℂ) B} {hGL : T.GaugeLorentzCompatible}
 
 variable (k : Realization T hGL B repGauge repLorentz)
 
 /-- The map is equivariant for the ordinary gauge group. -/
-lemma map_repValue (g : G.group) (x : ↥T.LocalCovFieldAlgebra) :
+lemma map_repValue (g : G.toSubgroup) (x : ↥T.LocalCovFieldAlgebra) :
     k.toAlgHom (repValue T g x) = repGauge g (k.toAlgHom x) :=
   k.map_fst g x
 
@@ -92,7 +92,7 @@ lemma map_repLorentz (Λ : SL(2,ℂ)) (x : ↥T.LocalCovFieldAlgebra) :
 
 include k in
 /-- The ordinary gauge group acts on the whole of `B` by algebra endomorphisms. -/
-lemma repGauge_mul (g : G.group) (b₁ b₂ : B) :
+lemma repGauge_mul (g : G.toSubgroup) (b₁ b₂ : B) :
     repGauge g (b₁ * b₂) = repGauge g b₁ * repGauge g b₂ :=
   k.fst_mul g b₁ b₂
 
