@@ -13,22 +13,23 @@ public import Physlib.Mathematics.Tensors.Color
 
 # Tensor species
 
-A species gives each color a vector space with a group action, and pairs each color with its dual.
+A species is a kind of tensor, such as the real Lorentz tensors or the complex Lorentz tensors with
+Weyl spinor indices. It assigns a vector space to each index, says how the group acts on it, and
+says how an upper index contracts with a lower one.
 
 ## i. Overview
 
-A species turns each color of index (`Color.lean`) into a vector space with an action of the group
-`G`, and pairs the upper and lower vector spaces of each kind (A). Its vector spaces are a family
-`V : Color K → Type`, and a species `S` stores
+Each index of a tensor has a color (`Color.lean`). A species assigns to each color a vector space
+with an action of the group `G`. For real Lorentz tensors in `1 + d` dimensions, `G` is the Lorentz
+group, the vector space of an upper index `v^μ` is `Lorentz.Vector d` and that of a lower index
+`α_μ` is `Lorentz.CoVector d`, and the two contract by `u^μ α_μ` (`Lorentz.Vector.contract`). A
+tensor `T^μ_ν` of this species is an element of `Lorentz.Vector d ⊗ Lorentz.CoVector d`.
+
+The vector spaces of a species are a family `V : Color K → Type`, and a species `S` stores
 - `S.rep c`, the action of `G` on `V c`, for each color `c`;
 - `S.pairing κ`, an invariant pairing `u ⊗ α ↦ u^μ α_μ` of `V ⟨κ, up⟩` with `V ⟨κ, down⟩`, for each
   kind `κ`;
 - `S.isPerfPair κ`, the fact that this pairing is perfect.
-
-A model gives `V` as `PairedSpaces W W'`, which is `W κ` at `⟨κ, up⟩` and `W' κ` at `⟨κ, down⟩`,
-and writes its species as a structure. Real Lorentz tensors have one kind, with `Lorentz.Vector d`
-up and `Lorentz.CoVector d` down, the actions `Lorentz.Vector.rep` and `Lorentz.CoVector.rep`, and
-the pairing `Lorentz.Vector.contract`.
 
 From the pairings the file derives
 - `S.contr c : V c ⊗ V c.dual → k`, the contraction of every color with its dual, which is the
@@ -38,12 +39,10 @@ From the pairings the file derives
   `α ↦ u^μ α_μ`, so that Mathlib's linear algebra of dual spaces applies (B).
 
 `S.cast` moves a vector between the vector spaces of two colors that are equal by a proof (C).
-Bases, needed only for components, are in `Basis.lean`.
 
 ## ii. Key results
 
 - `Species` : the representations of the colors and the pairing of each kind of a species.
-- `Species.PairedSpaces` : the vector spaces `W κ` up and `W' κ` down.
 - `Species.contr` : the contraction `u^μ α_μ`, a perfect pairing, with
   `Species.contr_invariant` : it is invariant, and `Species.contr_tmul_symm` : it is symmetric.
 - `Species.isReflexive`, `Species.finite` : the vector space of each color is reflexive and
@@ -75,24 +74,23 @@ namespace Tensor
 ## A. Species
 
 The vector spaces are a parameter `V` of the structure, as the factors are for Mathlib's
-`PiTensorProduct`, so lemmas on the vector spaces of a model apply to its species unchanged. For
-`realSpecies d`, a vector of `V .up` is a `Lorentz.Vector d`.
+`PiTensorProduct`, so lemmas on `Lorentz.Vector d` apply unchanged to the vectors of the real
+Lorentz tensors.
 
 A species stores only the independent data, the pairing of each kind. The contraction at every
 color, its symmetry and its perfectness at `down` are derived (A.1).
 
-`PairedSpaces W W'` is defined by cases on the color and is reducible, so
-`PairedSpaces W W' ⟨κ, up⟩` is `W κ` and adds no type. Its instances are given by cases on the
-color. A vector and a covector have different types only when `V` gives their colors different
-types. When `W κ` and `W' κ` are different types, a vector is rejected where a covector is expected,
-and `T^{μν}` where `T^μ_ν` is expected.
+A vector and a covector have different types only when `V` gives their colors different types,
+as `Lorentz.Vector d` and `Lorentz.CoVector d` are. Then a vector is rejected where a covector is
+expected, and `T^{μν}` where `T^μ_ν` is expected.
 
-Implementation note. A model is an `abbrev`, so that its operations are the model's own: the action
-of real Lorentz tensors at `.up` is `Lorentz.Vector.rep`. `simp` sees through the `abbrev`, so a
-general `simp` lemma marks the types it matches `no_index`, as `toDual_apply` does. Without it,
-`simp` skips the lemma at a model with no error. A model's own lemmas, such as its contraction, are
-fully applied, `no_index` and `simp low`: the general lemmas apply first, and the model's lemmas
-give the result in the model's names. Through the unification hints of `Color.lean`, a lemma about
+Implementation note. A concrete species, such as the real Lorentz tensors, is an `abbrev`, so that
+its operations are those of its vector spaces: its action at `.up` is `Lorentz.Vector.rep`. `simp`
+sees through the `abbrev`, so a general `simp` lemma marks the types it matches `no_index`, as
+`toDual_apply` does. Without it, `simp` skips the lemma at a concrete species with no error. The
+lemmas of a concrete species, such as its contraction, are fully applied, `no_index` and
+`simp low`: the general lemmas apply first, and the lemmas of the concrete species give the result
+in the names of its vector spaces. Through the unification hints of `Color.lean`, a lemma about
 `c` and `c.dual` applies at either color. A lemma whose conclusion does not mention `S`, such as
 `finite`, takes `S` explicitly.
 
@@ -116,32 +114,6 @@ attribute [instance] Species.isPerfPair
 namespace Species
 
 variable {k : Type} [RCLike k] {G : Type} [Group G] {K : Type}
-
-/-- The vector spaces `W κ` at `⟨κ, up⟩` and `W' κ` at `⟨κ, down⟩`. -/
-@[reducible] def PairedSpaces (W W' : K → Type) : Color K → Type
-  | ⟨κ, .up⟩ => W κ
-  | ⟨κ, .down⟩ => W' κ
-
-variable {W W' : K → Type}
-
-/-- The vector spaces of `PairedSpaces` are additive groups. -/
-instance [∀ κ, AddCommGroup (W κ)] [∀ κ, AddCommGroup (W' κ)] :
-    ∀ c, AddCommGroup (PairedSpaces W W' c)
-  | ⟨κ, .up⟩ => inferInstanceAs (AddCommGroup (W κ))
-  | ⟨κ, .down⟩ => inferInstanceAs (AddCommGroup (W' κ))
-
-/-- The vector spaces of `PairedSpaces` are modules over `k`. -/
-instance [∀ κ, AddCommGroup (W κ)] [∀ κ, AddCommGroup (W' κ)] [∀ κ, Module k (W κ)]
-    [∀ κ, Module k (W' κ)] : ∀ c, Module k (PairedSpaces W W' c)
-  | ⟨κ, .up⟩ => inferInstanceAs (Module k (W κ))
-  | ⟨κ, .down⟩ => inferInstanceAs (Module k (W' κ))
-
-/-- The vector spaces of `PairedSpaces` are finite-dimensional. -/
-instance [∀ κ, AddCommGroup (W κ)] [∀ κ, AddCommGroup (W' κ)] [∀ κ, Module k (W κ)]
-    [∀ κ, Module k (W' κ)] [∀ κ, Module.Finite k (W κ)] [∀ κ, Module.Finite k (W' κ)] :
-    ∀ c, Module.Finite k (PairedSpaces W W' c)
-  | ⟨κ, .up⟩ => inferInstanceAs (Module.Finite k (W κ))
-  | ⟨κ, .down⟩ => inferInstanceAs (Module.Finite k (W' κ))
 
 variable {V : Color K → Type} [∀ c, AddCommGroup (V c)] [∀ c, Module k (V c)]
   (S : Species k G K V)
