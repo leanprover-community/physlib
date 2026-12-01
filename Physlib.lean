@@ -50,10 +50,13 @@ public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Solution
 public import Physlib.ClassicalMechanics.Pendulum.SlidingPendulum
 public import Physlib.ClassicalMechanics.PhaseSpace.Basic
 public import Physlib.ClassicalMechanics.PointParticle.Basic
+public import Physlib.ClassicalMechanics.PointParticle.ConfigurationSpace
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Basic
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEnergy
+public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.MomentOfInertia
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Power
+public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Virial
 public import Physlib.ClassicalMechanics.RigidBody.AngularMomentum
 public import Physlib.ClassicalMechanics.RigidBody.AngularVelocity
 public import Physlib.ClassicalMechanics.RigidBody.Basic
@@ -328,6 +331,8 @@ public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.Channel.Reversible
 public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Physlib.ProbabilisticTheory.Classical.Dirac
+public import Physlib.ProbabilisticTheory.Classical.Effect
+public import Physlib.ProbabilisticTheory.Classical.Measurable
 public import Physlib.ProbabilisticTheory.Effect.Basic
 public import Physlib.ProbabilisticTheory.Effect.Complement
 public import Physlib.ProbabilisticTheory.Effect.Convex

@@ -93,7 +93,7 @@ attribute [-simp] Nat.succ_eq_add_one
   the diagonal form (which equals `η μ μ * ∂_ μ χ` since `η` is diagonal) is derived in
   `ofGradient_apply`. -/
 noncomputable def ofGradient {d} (χ : SpaceTime d → ℝ) : ElectromagneticPotential d where
-  val x μ := ∑ κ, η μ κ * ∂_ κ χ x
+  val x := ⟨fun μ => ∑ κ, η μ κ * ∂_ κ χ x⟩
 
 /-- Unfolding of the summed definition of `ofGradient`. -/
 lemma ofGradient_apply_sum {d} (χ : SpaceTime d → ℝ) (x : SpaceTime d) (μ : Fin 1 ⊕ Fin d) :
@@ -120,7 +120,7 @@ lemma ofGradient_zero {d} (x : SpaceTime d) (μ : Fin 1 ⊕ Fin d) :
 lemma ofGradient_add {d} {χ₁ χ₂ : SpaceTime d → ℝ}
     (hχ₁ : Differentiable ℝ χ₁) (hχ₂ : Differentiable ℝ χ₂) :
     ofGradient (χ₁ + χ₂) = ofGradient χ₁ + ofGradient χ₂ := by
-  apply eq_of_val_eq; funext x μ
+  apply eq_of_val_eq; funext x; ext μ
   show ofGradient (χ₁ + χ₂) x μ = ofGradient χ₁ x μ + ofGradient χ₂ x μ
   simp only [ofGradient_apply, SpaceTime.deriv_eq,
     fderiv_add hχ₁.differentiableAt hχ₂.differentiableAt, _root_.add_apply,
@@ -201,7 +201,7 @@ lemma ofGradient_equivariant {d} (χ : SpaceTime d → ℝ) (hχ : Differentiabl
     have h := congr_fun₂ (LorentzGroup.comm_minkowskiMatrix (Λ := Λ)) μ κ
     simp only [Matrix.mul_apply, LorentzGroup.transpose_val, Matrix.transpose_apply] at h
     exact h
-  apply eq_of_val_eq; funext x μ
+  apply eq_of_val_eq; funext x; ext μ
   -- Let a κ = ∂_ κ χ (Λ⁻¹ • x). Both sides equal ∑ κ, (∑ ν, Λ.1 μ ν * η ν κ) * a κ.
   set a : Fin 1 ⊕ Fin d → ℝ := fun κ => ∂_ κ χ (Λ⁻¹ • x)
   -- Expand LHS: action_val → smul_eq_sum → ofGradient_apply_sum → reassociate + factor
@@ -287,7 +287,7 @@ The `ofGradient` lemmas used here — `ofGradient_zero` and `ofGradient_add` —
 /-- Shifting by the zero gauge function is the identity. -/
 lemma gaugeTransform_zero {d} (A : ElectromagneticPotential d) :
     gaugeTransform (0 : SpaceTime d → ℝ) A = A := by
-  apply eq_of_val_eq; funext x μ
+  apply eq_of_val_eq; funext x; ext μ
   show gaugeTransform (0 : SpaceTime d → ℝ) A x μ = A x μ
   simp [gaugeTransform, add_apply, ofGradient_zero]
 
@@ -296,7 +296,7 @@ lemma gaugeTransform_zero {d} (A : ElectromagneticPotential d) :
 lemma gaugeTransform_gaugeTransform {d} (A : ElectromagneticPotential d)
     (χ₁ χ₂ : SpaceTime d → ℝ) (hχ₁ : Differentiable ℝ χ₁) (hχ₂ : Differentiable ℝ χ₂) :
     gaugeTransform χ₁ (gaugeTransform χ₂ A) = gaugeTransform (χ₁ + χ₂) A := by
-  apply eq_of_val_eq; funext x μ
+  apply eq_of_val_eq; funext x; ext μ
   simp only [gaugeTransform, add_apply]
   rw [ofGradient_add hχ₁ hχ₂]
   simp [add_apply, add_comm, add_left_comm]
@@ -321,7 +321,7 @@ lemma gaugeTransform_equivariant {d} (A : ElectromagneticPotential d)
   simp only [gaugeTransform]
   rw [← ofGradient_equivariant χ hχ Λ]
   -- Goal: Λ • (A + ofGradient χ) = Λ • A + Λ • ofGradient χ
-  apply eq_of_val_eq; funext x μ
+  apply eq_of_val_eq; funext x; ext μ
   simp only [ElectromagneticPotential.action_val, add_val, Pi.add_apply,
     Lorentz.Vector.smul_add]
 
@@ -342,7 +342,7 @@ contraction in `ofGradient` is required for gauge invariance.
 lemma toFieldStrength_eval_bareGradient_inl_inr {d : ℕ} (i : Fin d)
     (x : SpaceTime d) :
     let χ : SpaceTime d → ℝ := fun y => y (Sum.inl 0) * y (Sum.inr i)
-    let B : ElectromagneticPotential d := ⟨fun y μ => ∂_ μ χ y⟩
+    let B : ElectromagneticPotential d := ⟨fun y => ⟨fun μ => ∂_ μ χ y⟩⟩
     toScalar {B.toFieldStrength x | [Sum.inl 0] [Sum.inr i]}ᵀ = 2 := by
   intro χ B
   have hχ : ContDiff ℝ 2 χ := by
@@ -390,7 +390,7 @@ lemma toFieldStrength_eval_bareGradient_inl_inr {d : ℕ} (i : Fin d)
 lemma toFieldStrength_bareGradient_ne_zero {d : ℕ} (i : Fin d)
     (x : SpaceTime d) :
     let χ : SpaceTime d → ℝ := fun y => y (Sum.inl 0) * y (Sum.inr i)
-    let B : ElectromagneticPotential d := ⟨fun y μ => ∂_ μ χ y⟩
+    let B : ElectromagneticPotential d := ⟨fun y => ⟨fun μ => ∂_ μ χ y⟩⟩
     B.toFieldStrength x ≠ 0 := by
   intro χ B h
   have h2 := toFieldStrength_eval_bareGradient_inl_inr i x
