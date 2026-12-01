@@ -436,7 +436,6 @@ by the operator `permT`.
       (fun j => basisIdxCongr (h.2 j) (b (σ j))) := by
   simp [Tensor.basis_apply, permT_pure, Pure.permP_basisVector]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The map `toComplex` commutes with permT. -/
 lemma permT_toComplex {n m : ℕ}
     {c : Fin n → realLorentzTensor.Color}

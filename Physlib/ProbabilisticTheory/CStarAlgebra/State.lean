@@ -26,12 +26,17 @@ A state is a channel into ℝ. The scalar identification
 A tracial state assigns the same expectation to the positive observables `a⋆a` and `aa⋆`.
 Equivalently its complex extension is cyclic on products.
 
+The values `ω (aᵢ aⱼ)` of a state on products of observables form a positive semidefinite matrix,
+since `ω (b⋆ b)` is nonnegative for every linear combination `b` of the observables `aᵢ`.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.State.extend` : complex expectation values on all operators.
 - `ProbabilisticTheory.State.complexEquiv` : states correspond to normalized positive
   complex-linear functionals.
 - `ProbabilisticTheory.State.extend_comap` : extension respects state pullback.
+- `ProbabilisticTheory.State.posSemidef_extend_mul` : the values `ω (aᵢ aⱼ)` on products of
+  observables form a positive semidefinite matrix.
 - `ProbabilisticTheory.State.IsTracial` : equality of expectations on `a⋆a` and `aa⋆`.
 - `ProbabilisticTheory.State.isTracial_iff_extend_map_mul_comm` : traciality is equivalent to
   cyclicity of the complex extension.
@@ -39,7 +44,8 @@ Equivalently its complex extension is cyclic on products.
 ## iii. Table of contents
 
 - A. States on all operators
-- B. Tracial states
+- B. Products of observables
+- C. Tracial states
 
 ## iv. References
 
@@ -87,7 +93,28 @@ noncomputable def complexEquiv (𝒜 : Type*) [CStarAlgebra 𝒜] [PartialOrder 
       right_inv Φ := Channel.ext fun A => realEquivComplex.apply_symm_apply (Φ A) }
     (Channel.complexEquiv (𝒜 := 𝒜) (ℬ := ℂ))
 
-/-! ## B. Tracial states -/
+/-! ## B. Products of observables -/
+
+/-- Swapping two observables conjugates the value of `ω` on their product. -/
+lemma extend_mul_swap (ω : (ofCStarAlgebra 𝒜).State) (a b : selfAdjoint 𝒜) :
+    ω.extend ((b : 𝒜) * a) = star (ω.extend ((a : 𝒜) * b)) := by
+  rw [← map_star, star_mul, a.2.star_eq, b.2.star_eq]
+
+/-- The values `ω (aᵢ aⱼ)` of a state on products of observables form a positive semidefinite
+matrix. -/
+lemma posSemidef_extend_mul (ω : (ofCStarAlgebra 𝒜).State) {ι : Type*} (a : ι → selfAdjoint 𝒜) :
+    (Matrix.of fun i j ↦ ω.extend ((a i : 𝒜) * a j)).PosSemidef := by
+  refine ⟨?_, ?_⟩
+  · ext i j
+    exact (ω.extend_mul_swap (a j) (a i)).symm
+  intro c
+  convert ω.extend.map_nonneg
+    (star_mul_self_nonneg (Finsupp.linearCombination ℂ (Subtype.val ∘ a) c)) using 1
+  simp [Finsupp.linearCombination_apply, Finsupp.sum, star_sum, Finset.sum_mul, Finset.mul_sum,
+    mul_comm, mul_left_comm]
+  exact Finset.sum_comm
+
+/-! ## C. Tracial states -/
 
 /-- A state is tracial when `a⋆a` and `aa⋆` have the same expectation for every operator `a`. -/
 def IsTracial (ω : (ofCStarAlgebra 𝒜).State) : Prop :=
