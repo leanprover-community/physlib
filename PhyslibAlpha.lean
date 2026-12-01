@@ -23,7 +23,6 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.Fermi
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.FermionMatterField
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.FermionModule
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.AdjointCoeff
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.GaugeJetGroup
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
@@ -160,6 +159,7 @@ public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Cohomology
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMass
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMassCocycle
+public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.InteractionEnergy
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.NewtonPotential
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Basic
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Determinism
@@ -273,6 +273,8 @@ public import PhyslibAlpha.Mathematics.AlgebraRepresentation
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
 public import PhyslibAlpha.Mathematics.Analysis.RealBounds
+public import PhyslibAlpha.Mathematics.Analysis.SecondDifference
+public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import PhyslibAlpha.Mathematics.Calculus.IteratedFDerivBounds
 public import PhyslibAlpha.Mathematics.Calculus.ParametricIntegral
 public import PhyslibAlpha.Mathematics.Calculus.SmoothDistance
@@ -311,10 +313,12 @@ public import PhyslibAlpha.Mathematics.Fourier.Inversion
 public import PhyslibAlpha.Mathematics.Fourier.LinearChange
 public import PhyslibAlpha.Mathematics.Fourier.Marginal
 public import PhyslibAlpha.Mathematics.Fourier.SchwartzDecay
+public import PhyslibAlpha.Mathematics.GeneralizedKronecker
 public import PhyslibAlpha.Mathematics.Geometry.Simplex
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Fourier
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Polar
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Profile
+public import PhyslibAlpha.Mathematics.GraphDivergence
 public import PhyslibAlpha.Mathematics.HomogeneousGenerators
 public import PhyslibAlpha.Mathematics.InvariantReduction
 public import PhyslibAlpha.Mathematics.LadderSystem.Basic

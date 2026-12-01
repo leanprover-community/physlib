@@ -66,7 +66,7 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
 /-- The generators of a global gauge group all of whose elements are unitary are
   anti-hermitian. The conjugate transpose of `exp (t X)` is `exp (t X†)` and is the inverse
   `exp (−t X)`, so the two one-parameter families have the same derivative at `t = 0`. -/
-lemma star_eq_neg_of_mem_lieAlgebra (hG : ∀ g ∈ G.group, star (g : Matrix κ κ ℂ) * g = 1)
+lemma star_eq_neg_of_mem_lieAlgebra (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ ℂ) * g = 1)
     {X : Matrix κ κ ℂ} (hX : X ∈ G.lieAlgebra) : star X = -X := by
   let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
@@ -102,7 +102,7 @@ lemma derivValueMatrix_star (s : Multiset (Fin 1 ⊕ Fin 3)) (M : Matrix κ κ S
 
 /-- A Lie algebra jet of a global gauge group all of whose elements are unitary is
   anti-hermitian as a matrix of jets. -/
-lemma star_eq_neg_of_mem_jetLieAlgebra (hG : ∀ g ∈ G.group, star (g : Matrix κ κ ℂ) * g = 1)
+lemma star_eq_neg_of_mem_jetLieAlgebra (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ ℂ) * g = 1)
     {A : Matrix κ κ SpaceTimeAlgebra} (hA : A ∈ G.jetLieAlgebra) : star A = -A := by
   refine matrix_ext_of_derivValueMatrix fun s => ?_
   rw [derivValueMatrix_star, G.star_eq_neg_of_mem_lieAlgebra hG (hA s)]
@@ -117,7 +117,7 @@ lemma star_eq_neg_of_mem_jetLieAlgebra (hG : ∀ g ∈ G.group, star (g : Matrix
 /-- A gauge jet of a global gauge group all of whose elements are unitary is a unitary
   matrix of jets, `U† U = 1`. The product `U† U` has vanishing derivatives, since the
   Maurer–Cartan form is anti-hermitian, so it is the constant of its value. -/
-lemma star_mul_self_gaugeJet (hG : ∀ g ∈ G.group, star (g : Matrix κ κ ℂ) * g = 1)
+lemma star_mul_self_gaugeJet (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ ℂ) * g = 1)
     (U : G.gaugeJetGroup) :
     star (U.1 : Matrix κ κ SpaceTimeAlgebra) * (U.1 : Matrix κ κ SpaceTimeAlgebra) = 1 := by
   set A := (U.1 : Matrix κ κ SpaceTimeAlgebra)
@@ -140,7 +140,7 @@ lemma star_mul_self_gaugeJet (hG : ∀ g ∈ G.group, star (g : Matrix κ κ ℂ
 
 /-- The inverse of a gauge jet of a global gauge group all of whose elements are unitary is
   its conjugate transpose. -/
-lemma star_eq_inv_gaugeJet (hG : ∀ g ∈ G.group, star (g : Matrix κ κ ℂ) * g = 1)
+lemma star_eq_inv_gaugeJet (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ ℂ) * g = 1)
     (U : G.gaugeJetGroup) :
     star (U.1 : Matrix κ κ SpaceTimeAlgebra) = (↑U.1⁻¹ : Matrix κ κ SpaceTimeAlgebra) := by
   calc star (U.1 : Matrix κ κ SpaceTimeAlgebra)
@@ -158,7 +158,7 @@ lemma star_eq_inv_gaugeJet (hG : ∀ g ∈ G.group, star (g : Matrix κ κ ℂ) 
 
 /-- The elements of `SU(n)` are unitary, `g† g = 1`. -/
 lemma SU.star_mul_self_val {n : ℕ} {g : GeneralLinearGroup (Fin n) ℂ}
-    (hg : g ∈ (SU n).group) : star (g : Matrix (Fin n) (Fin n) ℂ) * g = 1 :=
+    (hg : g ∈ (SU n).toSubgroup) : star (g : Matrix (Fin n) (Fin n) ℂ) * g = 1 :=
   mem_unitaryGroup_iff'.1 (mem_specialUnitaryGroup_iff.1 (mem_SU_iff.1 hg)).1
 
 /-- A gauge jet of `SU(n)` is a unitary matrix of jets, `U† U = 1`. -/
@@ -184,7 +184,7 @@ lemma SU.star_eq_inv {n : ℕ} (U : (SU n).gaugeJetGroup) :
 -/
 
 /-- The elements of `U(1)` are unitary, `g† g = 1`. -/
-lemma U1.star_mul_self_val {g : GeneralLinearGroup (Fin 1) ℂ} (hg : g ∈ U1.group) :
+lemma U1.star_mul_self_val {g : GeneralLinearGroup (Fin 1) ℂ} (hg : g ∈ U1.toSubgroup) :
     star (g : Matrix (Fin 1) (Fin 1) ℂ) * g = 1 :=
   mem_unitaryGroup_iff'.1 (mem_U1_iff_mem_unitaryGroup.1 hg)
 

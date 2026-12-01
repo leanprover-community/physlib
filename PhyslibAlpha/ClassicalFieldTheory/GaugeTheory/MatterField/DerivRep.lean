@@ -78,7 +78,7 @@ namespace GlobalGaugeGroup
 
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {G : GlobalGaugeGroup κ}
   {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimensional ℂ W]
-  (ρ : G.group →ₜ* (W →L[ℂ] W)ˣ)
+  (ρ : G.toSubgroup →ₜ* (W →L[ℂ] W)ˣ)
 
 /-- A finite-dimensional complex normed space is complete. -/
 local instance instCompleteSpaceW : CompleteSpace W := FiniteDimensional.completeSpace ℂ W
@@ -154,7 +154,7 @@ lemma derivRepFun_add (X Y : G.lieAlgebra) :
   let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
   have _ : NormOneClass (Matrix κ κ ℂ) := Matrix.linfty_opNormOneClass
-  set g : ℕ → G.group := fun n =>
+  set g : ℕ → G.toSubgroup := fun n =>
     (G.oneParameterSubgroup X ((n : ℝ)⁻¹ * t) * G.oneParameterSubgroup Y ((n : ℝ)⁻¹ * t)) ^ n
   -- The products `g n` converge in the group to `exp (t (X + Y))`.
   have hg : Tendsto g atTop (𝓝 (G.oneParameterSubgroup (X + Y) t)) := by
@@ -194,7 +194,7 @@ noncomputable def derivRepLinear : G.lieAlgebra →ₗ[ℝ] W →L[ℂ] W where
 
 /-- The derivative of the representation intertwines the adjoint actions,
   `dρ(g X g⁻¹) = ρ(g) dρ(X) ρ(g)⁻¹`. -/
-lemma derivRepFun_adjoint (g : G.group) (X : G.lieAlgebra) :
+lemma derivRepFun_adjoint (g : G.toSubgroup) (X : G.lieAlgebra) :
     derivRepFun ρ (G.adjoint g X) =
       ((ρ g : (W →L[ℂ] W)ˣ) : W →L[ℂ] W) * derivRepFun ρ X *
         (↑(ρ g : (W →L[ℂ] W)ˣ)⁻¹ : W →L[ℂ] W) := by
@@ -261,7 +261,7 @@ noncomputable def derivRep : G.lieSubalgebra →ₗ⁅ℝ⁆ W →L[ℂ] W where
 
 /-- The representation maps the one-parameter subgroup of a generator `X` to that of `dρ(X)`,
   `ρ (exp (t X)) = exp (t dρ(X))`. -/
-lemma apply_eq_exp_derivRep {X : G.lieSubalgebra} {t : ℝ} {g : G.group}
+lemma apply_eq_exp_derivRep {X : G.lieSubalgebra} {t : ℝ} {g : G.toSubgroup}
     (hg : ((g : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) = exp (t • (X : Matrix κ κ ℂ))) :
     ((ρ g : (W →L[ℂ] W)ˣ) : W →L[ℂ] W) = exp (t • derivRep ρ X) := by
   rw [eq_oneParameterSubgroup (X := ⟨X.1, X.2⟩) hg]
@@ -270,7 +270,7 @@ lemma apply_eq_exp_derivRep {X : G.lieSubalgebra} {t : ℝ} {g : G.group}
 /-- The Lie algebra representation at a generator `X` is the unique linear map `Z` with
   `ρ (exp (t X)) = exp (t Z)` for all `t`. -/
 lemma derivRep_eq_of {X : G.lieSubalgebra} {Z : W →L[ℂ] W}
-    (hZ : ∀ (t : ℝ) (g : G.group),
+    (hZ : ∀ (t : ℝ) (g : G.toSubgroup),
       ((g : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) = exp (t • (X : Matrix κ κ ℂ)) →
         ((ρ g : (W →L[ℂ] W)ˣ) : W →L[ℂ] W) = exp (t • Z)) :
     derivRep ρ X = Z :=
@@ -278,9 +278,9 @@ lemma derivRep_eq_of {X : G.lieSubalgebra} {Z : W →L[ℂ] W}
 
 /-- The Lie algebra representation intertwines the adjoint actions,
   `dρ(g X g⁻¹) = ρ(g) dρ(X) ρ(g)⁻¹`. -/
-lemma derivRep_adjoint (g : G.group) (X : G.lieSubalgebra) :
+lemma derivRep_adjoint (g : G.toSubgroup) (X : G.lieSubalgebra) :
     derivRep ρ ⟨(g.1 : Matrix κ κ ℂ) * X * (↑g.1⁻¹ : Matrix κ κ ℂ),
-      conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed) g X.2⟩ =
+      conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed') g X.2⟩ =
       ((ρ g : (W →L[ℂ] W)ˣ) : W →L[ℂ] W) * derivRep ρ X *
         (↑(ρ g : (W →L[ℂ] W)ˣ)⁻¹ : W →L[ℂ] W) :=
   derivRepFun_adjoint ρ g ⟨X.1, X.2⟩
@@ -332,7 +332,7 @@ noncomputable def lieAlgebraRepLinear : G.lieAlgebra →ₗ[ℝ] M.V →L[ℂ] M
 
 /-- The derivative of the representation intertwines the adjoint actions,
   `dρ(g X g⁻¹) = ρ(g) dρ(X) ρ(g)⁻¹`. -/
-lemma lieAlgebraRepFun_adjoint (g : G.group) (X : G.lieAlgebra) :
+lemma lieAlgebraRepFun_adjoint (g : G.toSubgroup) (X : G.lieAlgebra) :
     lieAlgebraRepFun M (G.adjoint g X) =
       ((M.rep g : (M.V →L[ℂ] M.V)ˣ) : M.V →L[ℂ] M.V) * lieAlgebraRepFun M X *
         (↑(M.rep g : (M.V →L[ℂ] M.V)ˣ)⁻¹ : M.V →L[ℂ] M.V) :=
@@ -351,7 +351,7 @@ noncomputable def lieAlgebraRep : G.lieSubalgebra →ₗ⁅ℝ⁆ M.V →L[ℂ] 
 
 /-- The representation maps the one-parameter subgroup of a generator `X` to that of `dρ(X)`,
   `ρ (exp (t X)) = exp (t dρ(X))`. -/
-lemma rep_eq_exp_lieAlgebraRep {X : G.lieSubalgebra} {t : ℝ} {g : G.group}
+lemma rep_eq_exp_lieAlgebraRep {X : G.lieSubalgebra} {t : ℝ} {g : G.toSubgroup}
     (hg : ((g : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) = exp (t • (X : Matrix κ κ ℂ))) :
     ((M.rep g : (M.V →L[ℂ] M.V)ˣ) : M.V →L[ℂ] M.V) = exp (t • lieAlgebraRep M X) :=
   apply_eq_exp_derivRep M.rep hg
@@ -359,7 +359,7 @@ lemma rep_eq_exp_lieAlgebraRep {X : G.lieSubalgebra} {t : ℝ} {g : G.group}
 /-- The Lie algebra representation at a generator `X` is the unique linear map `Z` with
   `ρ (exp (t X)) = exp (t Z)` for all `t`. -/
 lemma lieAlgebraRep_eq_of {X : G.lieSubalgebra} {Z : M.V →L[ℂ] M.V}
-    (hZ : ∀ (t : ℝ) (g : G.group),
+    (hZ : ∀ (t : ℝ) (g : G.toSubgroup),
       ((g : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) = exp (t • (X : Matrix κ κ ℂ)) →
         ((M.rep g : (M.V →L[ℂ] M.V)ˣ) : M.V →L[ℂ] M.V) = exp (t • Z)) :
     lieAlgebraRep M X = Z :=

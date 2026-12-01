@@ -102,7 +102,7 @@ lemma map_pderiv_eq_maurerCartan_mul (U : G.gaugeJetGroup) (ρ : Fin 1 ⊕ Fin 3
 
 /-- A constant gauge jet has vanishing Maurer–Cartan form. -/
 @[simp]
-lemma maurerCartan_gaugeJetOfConstant (g : G.group) (μ : Fin 1 ⊕ Fin 3) :
+lemma maurerCartan_gaugeJetOfConstant (g : G.toSubgroup) (μ : Fin 1 ⊕ Fin 3) :
     G.maurerCartan (G.gaugeJetOfConstant g) μ = 0 := by
   ext1
   rw [maurerCartan_val, gaugeJetOfConstant_val, map_pderiv_mapMatrix_C, zero_mul]

@@ -339,10 +339,10 @@ lemma adjointJ_val (U : G.gaugeJetGroup) (A : G.jetLieSubalgebra) :
     (G.adjointJ U A).1 = U.1.1 * A.1 * (U.1⁻¹).1 := rfl
 
 /-- The adjoint action `a ↦ g a g⁻¹` of the group on its Lie algebra. -/
-noncomputable def adjointRep : Representation ℝ G.group G.lieSubalgebra where
+noncomputable def adjointRep : Representation ℝ G.toSubgroup G.lieSubalgebra where
   toFun g :=
     { toFun a := ⟨g.1.1 * a.1 * (g.1⁻¹).1,
-        conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed) g a.2⟩
+        conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed') g a.2⟩
       map_add' a b := Subtype.ext (by simp [mul_add, add_mul])
       map_smul' r a := Subtype.ext (by simp) }
   map_one' := LinearMap.ext fun a => Subtype.ext (by simp)
@@ -350,7 +350,7 @@ noncomputable def adjointRep : Representation ℝ G.group G.lieSubalgebra where
     simp [_root_.mul_inv_rev, mul_assoc])
 
 @[simp]
-lemma adjointRep_val (g : G.group) (a : G.lieSubalgebra) :
+lemma adjointRep_val (g : G.toSubgroup) (a : G.lieSubalgebra) :
     (G.adjointRep g a).1 = g.1.1 * a.1 * (g.1⁻¹).1 := rfl
 
 /-- The adjoint action of a gauge jet is by Lie algebra automorphisms. -/

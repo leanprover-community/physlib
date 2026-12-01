@@ -28,8 +28,11 @@ internal forces vanishes at each time {1}. [2][4]
 ### Total quantities and the center of mass
 
 Summing the particle masses gives the total mass M. Summing their momenta gives the total
-momentum P(t), and summing their individual kinetic energies gives the total kinetic energy.
-The net external force sums just the forces applied from outside the system. [5]
+momentum P(t). The net external force sums the forces applied from outside the system. [5]
+
+The total kinetic energy is the sum of the individual particle kinetic energies. It splits into
+the translational kinetic energy of the center of mass and the kinetic energy of the particles
+relative to it. [13]
 
 For positive M, the center of mass R(t) is the mass-weighted average of the particle positions
 and its velocity is R′(t) = P(t) / M. [6] If the collection of external forces is empty, the
@@ -52,7 +55,7 @@ position crossed with its momentum. If internal forces act along the line joinin
 particles, their torques cancel in pairs by Newton's third law. The derivative of total
 angular momentum is then the net external torque. When that torque vanishes, total angular
 momentum is conserved. The vectors are expressed in fixed geometric coordinates obtained
-from the frame's displacement isometry. [13][14]
+from the frame's displacement isometry. [14][15]
 
 ### An isolated binary star
 
@@ -71,7 +74,7 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
 3. Physlib/ClassicalMechanics/Force.lean — `Force`, `InternalForce`, `netForce`
 4. Physlib/ClassicalMechanics/Force.lean — `InternalForce.reverse`
 5. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Basic.lean —
-   `mass`, `momentum`, `kineticEnergy`, `netExternalForce`
+   `mass`, `momentum`, `netExternalForce`
 6. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/CenterOfMass.lean —
    `centerOfMass`, `hasDerivAt_centerOfMass`
 7. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/CenterOfMass.lean —
@@ -87,10 +90,12 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
 12. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/MomentOfInertia.lean —
     `Particle.momentOfInertia`, `momentOfInertia`, `hasDerivAt_momentOfInertia`,
     `deriv_deriv_momentOfInertia`
-13. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/AngularMomentum.lean —
+13. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/KineticEnergy.lean —
+    `Particle.kineticEnergy`, `kineticEnergy`, `kineticEnergy_eq_centerOfMass_add_relative`
+14. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/AngularMomentum.lean —
     `Particle.angularMomentum`, `angularMomentum`, `hasDerivAt_angularMomentum`,
     `angularMomentum_eq_of_netExternalTorque_eq_zero`
-14. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Torque.lean —
+15. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Torque.lean —
     `spatialCoords`, `netExternalTorque`, `internalTorque_sum_zero`
 
 ## References
