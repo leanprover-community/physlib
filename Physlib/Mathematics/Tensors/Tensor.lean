@@ -20,10 +20,10 @@ them index by index.
 color `c i`. It is built on Mathlib's tensor product `⨂[k] i, V (c i)` of the vector spaces of the
 colors, for any index type `ι` (A). The file defines
 - `Tensor S c`, a structure around `⨂[k] i, V (c i)`, with its vector space structure (A);
+- `Tensor.rep S c`, the action of `G` that transforms each index by the representation of its
+  color, and the action `Λ • T` (B);
 - `S.pure`, the pure tensors `⨂ₜ i, f i`, a multilinear map from Mathlib's
-  `PiTensorProduct.tprod` (A);
-- `S.tensorRep c`, the action of `G` that transforms each index by the representation of its color,
-  and the action `Λ • T` (B).
+  `PiTensorProduct.tprod`, with the action of `G` on them (C).
 
 For a real Lorentz tensor `T^μ_ν`, the index type has the two elements `μ` and `ν`, with
 `c μ = .up` and `c ν = .down`, and `Tensor S c` is the tensor product of `Lorentz.Vector d` and
@@ -32,16 +32,16 @@ For a real Lorentz tensor `T^μ_ν`, the index type has the two elements `μ` an
 
 ## ii. Key results
 
-- `Tensor` : the vector space of tensors, with `Tensor.linearEquiv` to `⨂[k] i, V (c i)`, and
-  `Species.pure` : a pure tensor.
-- `Tensor.ext_pure` : linear maps out of tensors that agree on pure tensors are equal.
-- `Species.tensorRep` : the group action on tensors, and `Tensor.smul_pure` : the action on a
-  pure tensor.
+- `Tensor` : the vector space of tensors, with `Tensor.linearEquiv` to `⨂[k] i, V (c i)`.
+- `Tensor.rep` : the group action on tensors.
+- `Species.pure` : a pure tensor, with `Tensor.ext_pure` : linear maps out of tensors that agree on
+  pure tensors are equal, and `Tensor.smul_pure` : the action on a pure tensor.
 
 ## iii. Table of contents
 
 - A. Tensors
 - B. The group action
+- C. Pure tensors
 
 ## iv. References
 
@@ -59,11 +59,6 @@ variable {k : Type} [RCLike k] {G : Type} [Group G] {K : Type} {V : Tensor.Color
 /-!
 
 ## A. Tensors
-
-Every tensor is a sum of scalar multiples of pure tensors `S.pure f`, such as `u ⊗ α`. So linear
-maps out of tensors are equal if they agree on pure tensors (`ext_pure`), and `induction t` reduces
-to pure tensors (`inductionOn_pure`). `S.pure` is a multilinear map, so Mathlib's lemmas on
-multilinear maps apply to it.
 
 A tensor holds only its element of `⨂[k] i, V (c i)`. The species is a parameter of the type,
 since all tensors of `S` share its representations and pairings, through which `G` acts (B).
@@ -140,6 +135,55 @@ instance instFinite [Finite ι] : Module.Finite k (Tensor S c) :=
   have := S.finite
   Module.Finite.equiv (linearEquiv S c).symm
 
+/-!
+
+## B. The group action
+
+`Tensor.rep S c` transforms each index by the representation of its color. It is
+`Representation.piTprod` carried to tensors by `Tensor.linearEquiv` (`ofTensor_smul_eq_piTprod`).
+For a vector `u` and a covector `α`, `Λ • (u ⊗ α) = Λu ⊗ Λα` (`smul_pure`), in components
+`u^μ α_ν ↦ Λ^μ_ρ u^ρ (Λ⁻¹)^σ_ν α_σ`.
+
+-/
+
+variable (S) in
+/-- The action of the group on tensors, `Representation.piTprod` of the representations of the
+colors carried to tensors. -/
+noncomputable def rep (c : ι → Color K) : Representation k G (Tensor S c) :=
+  ((linearEquiv S c).symm.conjRingEquiv : Module.End k (⨂[k] i, V (c i)) ≃+* _).toMonoidHom.comp
+    (Representation.piTprod fun i => S.rep (c i))
+
+/-- The action `Λ • T` of the group on tensors, `Tensor.rep S c Λ T`. For a group that Mathlib lets
+act on every complex vector space, such as `Circle`, `unitary ℂ` or `ℂˣ`, `z • T` is Mathlib's
+multiplication instead, so a species over such a group takes a one-field structure around the
+group. -/
+noncomputable instance instDistribMulAction :
+    DistribMulAction G (Tensor S c) :=
+  DistribMulAction.compHom (M := Module.End k (Tensor S c)) _ (Tensor.rep S c)
+
+/-- The element of `Λ • t` is `Representation.piTprod` applied to `t.ofTensor`. -/
+@[simp]
+lemma ofTensor_smul_eq_piTprod (g : G) (t : Tensor S c) :
+    (g • t).ofTensor = Representation.piTprod (fun i => S.rep (c i)) g t.ofTensor := rfl
+
+-- The law is the instance `SMulCommClass G k`. `SMulCommClass k G` is not an instance, because
+-- with it Mathlib's `TensorProduct.leftHasSMul` would let `Λ` act on `T ⊗ₜ U` through `T` alone,
+-- as `(Λ • T) ⊗ₜ U`. A local `SMulCommClass.symm` restores that action where wanted.
+/-- The action of the group commutes with the scalars, `Λ • (r • T) = r • (Λ • T)`. -/
+instance instSMulCommClass : SMulCommClass G k (Tensor S c) where
+  smul_comm g r t := map_smul (Tensor.rep S c g) r t
+
+/-!
+
+## C. Pure tensors
+
+Every tensor is a sum of scalar multiples of pure tensors `S.pure f`, such as `u ⊗ α`. So linear
+maps out of tensors are equal if they agree on pure tensors (`ext_pure`), and `induction t` reduces
+to pure tensors (`inductionOn_pure`). `S.pure` is a multilinear map, so Mathlib's lemmas on
+multilinear maps apply to it. The group acts on a pure tensor vector by vector (`smul_pure`).
+
+-/
+
 variable (S) in
 /-- The pure tensor `⨂ₜ i, f i` of vectors `f i` in `V (c i)`, such as `u ⊗ α`, as a multilinear
 map of the vectors. -/
@@ -171,44 +215,6 @@ lemma ext_pure {E : Type*} [AddCommMonoid E] [Module k E] {f g : Tensor S c →�
   have : f ∘ₗ (linearEquiv S c).symm.toLinearMap = g ∘ₗ (linearEquiv S c).symm.toLinearMap :=
     PiTensorProduct.ext (MultilinearMap.ext h)
   exact LinearMap.ext fun t => by simpa using LinearMap.congr_fun this (linearEquiv S c t)
-
-/-!
-
-## B. The group action
-
-`S.tensorRep c` transforms each index by the representation of its color. It is
-`Representation.piTprod` carried to tensors by `Tensor.linearEquiv` (`ofTensor_smul_eq_piTprod`).
-For a vector `u` and a covector `α`, `Λ • (u ⊗ α) = Λu ⊗ Λα` (`smul_pure`), in components
-`u^μ α_ν ↦ Λ^μ_ρ u^ρ (Λ⁻¹)^σ_ν α_σ`.
-
--/
-
-variable (S) in
-/-- The action of the group on tensors, `Representation.piTprod` of the representations of the
-colors carried to tensors. -/
-noncomputable def Species.tensorRep (c : ι → Color K) : Representation k G (Tensor S c) :=
-  ((linearEquiv S c).symm.conjRingEquiv : Module.End k (⨂[k] i, V (c i)) ≃+* _).toMonoidHom.comp
-    (Representation.piTprod fun i => S.rep (c i))
-
-/-- The action `Λ • T` of the group on tensors, `S.tensorRep c Λ T`. For a group that Mathlib lets
-act on every complex vector space, such as `Circle`, `unitary ℂ` or `ℂˣ`, `z • T` is Mathlib's
-multiplication instead, so a species over such a group takes a one-field structure around the
-group. -/
-noncomputable instance instDistribMulAction :
-    DistribMulAction G (Tensor S c) :=
-  DistribMulAction.compHom (M := Module.End k (Tensor S c)) _ (S.tensorRep c)
-
-/-- The element of `Λ • t` is `Representation.piTprod` applied to `t.ofTensor`. -/
-@[simp]
-lemma ofTensor_smul_eq_piTprod (g : G) (t : Tensor S c) :
-    (g • t).ofTensor = Representation.piTprod (fun i => S.rep (c i)) g t.ofTensor := rfl
-
--- The law is the instance `SMulCommClass G k`. `SMulCommClass k G` is not an instance, because
--- with it Mathlib's `TensorProduct.leftHasSMul` would let `Λ` act on `T ⊗ₜ U` through `T` alone,
--- as `(Λ • T) ⊗ₜ U`. A local `SMulCommClass.symm` restores that action where wanted.
-/-- The action of the group commutes with the scalars, `Λ • (r • T) = r • (Λ • T)`. -/
-instance instSMulCommClass : SMulCommClass G k (Tensor S c) where
-  smul_comm g r t := map_smul (S.tensorRep c g) r t
 
 /-- On a pure tensor the group acts on each vector by the representation of its color. -/
 @[simp]
