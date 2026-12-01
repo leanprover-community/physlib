@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module proves the general differential curvature identities in arbitrary
 dimension `n : ℕ` for any smooth coordinate metric `(g, ginv)`.  The general
 contracted Bianchi identity and Einstein tensor conservation are in
-`General/BianchiContracted.lean`, and their chart-level case is in
+`General/Bianchi/Contracted.lean`, and their chart-level case is in
 `General/Bianchi/Chart.lean`.
 
 ## ii. Key results
@@ -45,7 +45,7 @@ contracted Bianchi identity and Einstein tensor conservation are in
   (without assuming normal coordinates);
 * the contraction lemmas `CoordinateCurvature.coordDeriv_ginv`, `sum_covDerivRiemann_second_bianchi`
   and the three `sum_ginv_covDerivRiemann_*` contractions, which
-  `General/BianchiContracted.lean` uses to prove the contracted Bianchi
+  `General/Bianchi/Contracted.lean` uses to prove the contracted Bianchi
   identity.
 
 ## iii. Table of contents

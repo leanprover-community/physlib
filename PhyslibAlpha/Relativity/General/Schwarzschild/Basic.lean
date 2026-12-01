@@ -53,7 +53,7 @@ Note that this module uses the `(-, +, +, +)` signature (`g_tt = -f`), whereas
   the metric.
 
 The coordinate Riemann, Ricci, scalar, and Einstein tensors are proved in
-`Schwarzschild/CoordinateCurvature.lean` from `SchwarzschildSpacetime.toCoordinateMetric`.
+`Schwarzschild/SchwarzschildCurvature.lean` from `SchwarzschildSpacetime.toCoordinateMetric`.
 
 ## iii. Table of contents
 
@@ -276,7 +276,7 @@ lemma deriv_christoffelTtr (S : SchwarzschildSpacetime) (r : ℝ) (hr : r ≠ 0)
 Matching the exterior mass `M = r_s / 2` to the constant-density sphere connects the point-mass
 Schwarzschild geometry to the uniform-density stellar interior. The Riemann, Ricci, scalar, and
 Einstein tensors are computed from the coordinate metric in
-`Schwarzschild/CoordinateCurvature.lean`.
+`Schwarzschild/SchwarzschildCurvature.lean`.
 
 -/
 

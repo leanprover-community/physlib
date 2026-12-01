@@ -321,7 +321,7 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `SchwarzschildSpacetime.metricFn_ofIncompressibleSphere`,
     `SchwarzschildSpacetime.christoffelTtr_from_metric`,
     `SchwarzschildSpacetime.christoffelRrr_from_metric`
-40. PhyslibAlpha/Relativity/General/Schwarzschild/CoordinateCurvature.lean —
+40. PhyslibAlpha/Relativity/General/Schwarzschild/SchwarzschildCurvature.lean —
     `SchwarzschildSpacetime.riemann_components_from_coordinateMetric`,
     `SchwarzschildSpacetime.ricciTensor_eq_zero`,
     `SchwarzschildSpacetime.ricciScalar_eq_zero`, `SchwarzschildSpacetime.einsteinTensor_eq_zero`
@@ -346,7 +346,7 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `SchwarzschildDeSitterSpacetime.christoffelTtr`,
     `SchwarzschildDeSitterSpacetime.christoffelRrr`, `SchwarzschildDeSitterSpacetime.weyl_rr`,
     `SchwarzschildDeSitterSpacetime.weyl_thetatheta`, `SchwarzschildDeSitterSpacetime.weyl_phiphi`
-44. PhyslibAlpha/Relativity/General/SchwarzschildDeSitter/CoordinateCurvature.lean —
+44. PhyslibAlpha/Relativity/General/SchwarzschildDeSitter/SchwarzschildDeSitterCurvature.lean —
     `SchwarzschildDeSitterSpacetime.christoffel`, `SchwarzschildDeSitterSpacetime.christoffelDeriv`,
     `SchwarzschildDeSitterSpacetime.christoffel_eq`,
     `SchwarzschildDeSitterSpacetime.riemann_components_from_metric`,
@@ -368,14 +368,14 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `KerrSpacetime.metric_symm`, `KerrSpacetime.metricInv_mul_metric`,
     `KerrSpacetime.metric_mul_metricInv`, `KerrSpacetime.metricTensor`,
     `KerrSpacetime.metric_zero_spin`
-47. PhyslibAlpha/Relativity/General/Kerr/MetricDeriv.lean — `KerrSpacetime.metricCoordDeriv`,
+47. PhyslibAlpha/Relativity/General/Kerr/KerrMetric.lean — `KerrSpacetime.metricCoordDeriv`,
     `KerrSpacetime.hasDerivAt_sigma_r`, `KerrSpacetime.hasDerivAt_sigma_theta`,
     `KerrSpacetime.hasDerivAt_delta_r`, `KerrSpacetime.pd_metric_eq`
-48. PhyslibAlpha/Relativity/General/Kerr/Christoffel.lean — `KerrSpacetime.christoffel`,
+48. PhyslibAlpha/Relativity/General/Kerr/ChristoffelForKerr.lean — `KerrSpacetime.christoffel`,
     `KerrSpacetime.christoffel_symm`, `KerrSpacetime.christoffel_eq`,
     `KerrSpacetime.eventually_christoffel_eq`, `KerrSpacetime.christoffelTrace`,
     `KerrSpacetime.sum_christoffel_trace`
-49. PhyslibAlpha/Relativity/General/Kerr/RicciCurvature.lean — `KerrSpacetime.ricci`,
+49. PhyslibAlpha/Relativity/General/Kerr/KerrCurvature.lean — `KerrSpacetime.ricci`,
     `KerrSpacetime.einstein`, `KerrSpacetime.christoffelTraceDeriv_rr`,
     `KerrSpacetime.christoffelTraceDeriv_thetar`, `KerrSpacetime.christoffelTraceDeriv_rtheta`,
     `KerrSpacetime.christoffelTraceDeriv_thetatheta`, `KerrSpacetime.ricciTensor_eq_zero`,
@@ -573,7 +573,7 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `GraphDivergence.sum_link_mul_difference`,
     `discrete_stationary_iff`, `quadraticProfile_stationary`,
     `aqual_first_variation_eq_integral_residual`, `aqual_fundamental_lemma`
-92. PhyslibAlpha/Relativity/General/Bianchi.lean — `Bianchi.covDeriv2_eq`,
+92. PhyslibAlpha/Relativity/General/Bianchi/Basic.lean — `Bianchi.covDeriv2_eq`,
     `Bianchi.covDeriv2Up_eq`, `Bianchi.covDerivRiemann_eq`, `Bianchi.covDiv2_eq`,
     `Bianchi.riemann_apply`, `Bianchi.metric_compat`, `Bianchi.inv_metric_compat`,
     `Bianchi.riemann_lower_skew_first`,
@@ -582,7 +582,7 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `Bianchi.coordDeriv_ginv`, `Bianchi.sum_covDerivRiemann_second_bianchi`,
     `Bianchi.sum_ginv_covDerivRiemann_ricci`, `Bianchi.sum_ginv_covDerivRiemann_scalar`,
     `Bianchi.sum_ginv_riemann_ricci`, `Bianchi.sum_ginv_covDerivRiemann_ricci_div`
-95a. PhyslibAlpha/Relativity/General/BianchiContracted.lean — `Bianchi.differentiableAt_riemann`,
+95a. PhyslibAlpha/Relativity/General/Bianchi/Contracted.lean — `Bianchi.differentiableAt_riemann`,
     `Bianchi.contracted_bianchi`, `Bianchi.covDiv_einstein_eq_zero`
 95b. PhyslibAlpha/Relativity/General/Bianchi/Chart.lean — `Bianchi.chartSpacetime_second_bianchi`,
     `Bianchi.chartSpacetime_covDiv_einstein_eq_zero`

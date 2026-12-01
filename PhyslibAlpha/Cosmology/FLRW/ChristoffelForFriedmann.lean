@@ -36,7 +36,7 @@ connection directly from the metric components:
 2. Proves all 64 Christoffel symbols and all 256 partial derivatives match the general coordinate
    expressions (`christoffel_eq`, `eventually_christoffel_eq`, `pd_christoffel_eq_deriv`).
 3. Identifies the coordinate Riemann tensor with `riemannFromData` (`riemann_eq_data_raw`); the
-   Ricci, scalar, and Einstein tensors are in `FLRW/Curvature.lean`.
+   Ricci, scalar, and Einstein tensors are in `FLRW/FriedmannCurvature.lean`.
 
 ## ii. Key results
 
