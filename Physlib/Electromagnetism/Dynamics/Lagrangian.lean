@@ -256,7 +256,8 @@ lemma lagrangian_hasVarGradientAt_eq_add_gradKineticTerm {𝓕 : FreeSpace}
     (A.gradKineticTerm 𝓕 - A.gradFreeCurrentPotential J) A := by
   conv =>
     enter [1, q', x]
-    rw [lagrangian]
+    rw [lagrangian, sub_eq_add_neg]
+  rw [sub_eq_add_neg]
   apply HasVarGradientAt.add
   · exact A.kineticTerm_hasVarGradientAt hA
   apply HasVarGradientAt.neg

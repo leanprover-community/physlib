@@ -36,6 +36,15 @@ and its velocity is R′(t) = P(t) / M. [6] If the collection of external forces
 center of mass moves at constant velocity. Its position at any time t is
 R(t) = R(t₀) + (t − t₀) P(t₀) / M for any reference time t₀ {1}. [7]
 
+### Instantaneous virial identity
+
+The scalar virial G(t) is the sum of each position paired with its momentum.
+Its time derivative is 2 T + W, where T is total kinetic energy and W is the sum of
+positions paired with the net forces on the particles. [11]
+
+The mass-weighted squared radius I(t) is the sum of mᵢ ‖rᵢ(t)‖². It satisfies I′ = 2 G and the Lagrange-Jacobi identity
+I″ = 4 T + 2 W in arbitrary spatial dimension. [12]
+
 ### Angular momentum and torque
 
 In three spatial dimensions, angular momentum about the frame origin is the sum of each
@@ -43,7 +52,7 @@ position crossed with its momentum. If internal forces act along the line joinin
 particles, their torques cancel in pairs by Newton's third law. The derivative of total
 angular momentum is then the net external torque. When that torque vanishes, total angular
 momentum is conserved. The vectors are expressed in fixed geometric coordinates obtained
-from the frame's displacement isometry. [11][12]
+from the frame's displacement isometry. [13][14]
 
 ### An isolated binary star
 
@@ -73,10 +82,15 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
    `centerOfMass_eq_of_two_particles`
 10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
     `hasDerivAt_deriv_relativePosition_of_gravity`
-11. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/AngularMomentum.lean —
+11. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Virial.lean —
+    `Particle.virial`, `virial`, `forceVirial`, `hasDerivAt_virial`
+12. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/MomentOfInertia.lean —
+    `Particle.momentOfInertia`, `momentOfInertia`, `hasDerivAt_momentOfInertia`,
+    `deriv_deriv_momentOfInertia`
+13. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/AngularMomentum.lean —
     `Particle.angularMomentum`, `angularMomentum`, `hasDerivAt_angularMomentum`,
     `angularMomentum_eq_of_netExternalTorque_eq_zero`
-12. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Torque.lean —
+14. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Torque.lean —
     `spatialCoords`, `netExternalTorque`, `internalTorque_sum_zero`
 
 ## References
