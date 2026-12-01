@@ -20,10 +20,12 @@ Levi-Civita Christoffel symbols of a coordinate metric field and their basic pro
 For a coordinate metric, the Christoffel symbols of the second kind are defined in terms of the
 inverse metric components and coordinate partial derivatives by
 `Γ^k_{ij} = (1/2) g^{kl} (∂_i g_{jl} + ∂_j g_{il} - ∂_l g_{ij})`.
-Symmetry of the metric guarantees torsion-free symmetry `Γ^k_{ij} = Γ^k_{ji}`. Diagonal inverse
-metrics collapse the contraction, locally constant metrics have vanishing connection coefficients
-in a neighborhood of the point, and on the regular domain the Levi-Civita connection satisfies
-metric compatibility `∂_l g_{kj} = Γ^a_{lk} g_{aj} + Γ^a_{lj} g_{ka}`.
+Symmetry of the metric guarantees torsion-free symmetry `Γ^k_{ij} = Γ^k_{ji}`. For a diagonal
+inverse metric, the contraction sum reduces to a single term; for a differentiable metric in the
+interior of the regular domain, the inverse metric is differentiable and a `C²` metric has
+differentiable Christoffel symbols; locally constant metrics have vanishing connection coefficients
+in a neighborhood; and on the regular domain the Levi-Civita connection satisfies metric
+compatibility `∂_l g_{kj} = Γ^a_{lk} g_{aj} + Γ^a_{lj} g_{ka}`.
 
 ## ii. Key results
 
@@ -31,9 +33,12 @@ metric compatibility `∂_l g_{kj} = Γ^a_{lk} g_{aj} + Γ^a_{lj} g_{ka}`.
   metric.
 - `CoordinateMetric.christoffel_formula` : explicit coordinate-derivative expression.
 - `CoordinateMetric.christoffel_symm` : torsion-free symmetry `Γ^k_{ij} = Γ^k_{ji}`.
-- `CoordinateMetric.christoffel_diag` : collapse of the contraction for diagonal inverse metrics.
+- `CoordinateMetric.christoffel_diag` : reduction of the sum to a single term for diagonal inverse
+  metrics.
+- `CoordinateMetric.ginv_differentiableAt` : differentiability of the inverse metric `g^{ij}` in
+  the interior of the regular domain.
 - `CoordinateMetric.christoffel_differentiableAt` : differentiability of `Γ^k_{ij}` for a `C²`
-  metric with differentiable inverse.
+  metric in the interior of its regular domain.
 - `CoordinateMetric.christoffel_congr_nhds` : local dependence on a neighborhood of the metric.
 - `CoordinateMetric.christoffel_const`, `CoordinateMetric.christoffel_eventuallyEq_zero_of_const` :
   vanishing symbols at and near a locally constant metric point.
@@ -73,9 +78,7 @@ derivatives `∂_μ g_{ij}` yields the Levi-Civita connection coefficients.
 -/
 
 /-- Levi-Civita Christoffel symbols of the second kind for a coordinate metric:
-`Γ^k_{ij} = (1/2) g^{kl} (∂_i g_{jl} + ∂_j g_{il} - ∂_l g_{ij})`.
-This is a total coordinate function using `coordDeriv`; its Levi-Civita geometric properties apply
-at regular domain points where the metric is differentiable. -/
+`Γ^k_{ij} = (1/2) g^{kl} (∂_i g_{jl} + ∂_j g_{il} - ∂_l g_{ij})`. -/
 noncomputable def christoffel {n : ℕ} (C : CoordinateMetric n)
     (x : Fin n → ℝ) (k i j : Fin n) : ℝ :=
   (1 / 2) * ∑ l, C.ginv x k l *
@@ -103,8 +106,8 @@ lemma christoffel_symm {n : ℕ} (C : CoordinateMetric n)
   rw [coordDeriv_congr l x (fun y => C.symm y i j)]
   ring
 
-/-- When the `k`-th row of the inverse metric has only a diagonal entry at the point, `Γ^k_{ij}`
-reduces to the single contraction term `l = k`. -/
+/-- When the `k`-th row of the inverse metric has only a diagonal entry at a coordinate point,
+the contraction sum reduces to the single term `l = k`. -/
 lemma christoffel_diag {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (k i j : Fin n) (hdiag : ∀ l : Fin n, l ≠ k → C.ginv x k l = 0) :
     C.christoffel x k i j =
@@ -114,21 +117,60 @@ lemma christoffel_diag {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
   rw [christoffel_formula]
   rw [Finset.sum_eq_single k (fun l _ hl => by simp [hdiag l hl]) (by simp)]
 
-/-- The Christoffel symbols of a `C²` metric with differentiable inverse components are
-differentiable at that point. -/
+private lemma matrix_det_differentiableAt {n : ℕ} {M : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ}
+    {x : Fin n → ℝ} (hM : ∀ a b, DifferentiableAt ℝ (fun y => M y a b) x) :
+    DifferentiableAt ℝ (fun y => (M y).det) x := by
+  simp_rw [Matrix.det_apply']
+  refine DifferentiableAt.fun_sum fun σ _ => ?_
+  refine (differentiableAt_const _).mul ?_
+  exact (HasFDerivAt.finsetProd fun i _ => (hM (σ i) i).hasFDerivAt).differentiableAt
+
+/-- For a coordinate metric whose components are differentiable at an interior point `x` of the
+regular domain, the inverse metric components `g^{ab}` are also differentiable at `x`. -/
+lemma ginv_differentiableAt {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
+    (hdom : C.domain ∈ nhds x)
+    (hgD : ∀ a b, DifferentiableAt ℝ (fun y => C.g y a b) x)
+    (a b : Fin n) :
+    DifferentiableAt ℝ (fun y => C.ginv y a b) x := by
+  have hdet : DifferentiableAt ℝ (fun y => (C.g y).det) x :=
+    matrix_det_differentiableAt hgD
+  have hdet_ne : (C.g x).det ≠ 0 :=
+    (Matrix.isUnit_det_of_right_inverse (C.inv_left x (mem_of_mem_nhds hdom))).ne_zero
+  have hadj : DifferentiableAt ℝ (fun y => (C.g y).adjugate a b) x := by
+    simp_rw [Matrix.adjugate_apply]
+    refine matrix_det_differentiableAt fun r c => ?_
+    by_cases h : r = b
+    · subst h
+      simp only [Matrix.updateRow_self]
+      exact differentiableAt_const _
+    · simp only [Matrix.updateRow_ne h]
+      exact hgD r c
+  have heq : (fun y => C.ginv y a b) =ᶠ[nhds x]
+      fun y => (C.g y).det⁻¹ * (C.g y).adjugate a b :=
+    Filter.Eventually.mono hdom fun y hy => by
+      dsimp only
+      rw [← Matrix.inv_eq_right_inv (C.inv_left y hy), Matrix.inv_def,
+        Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv]
+  exact ((hdet.inv hdet_ne).mul hadj).congr_of_eventuallyEq heq
+
+/-- The Christoffel symbols of a `C²` coordinate metric are differentiable at every interior point
+`x` of its regular domain. -/
 lemma christoffel_differentiableAt {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
+    (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ a b, ContDiffAt ℝ 2 (fun y => C.g y a b) x)
-    (hginvD : ∀ a b, DifferentiableAt ℝ (fun y => C.ginv y a b) x)
     (k i j : Fin n) :
     DifferentiableAt ℝ (fun y => C.christoffel y k i j) x := by
+  have hgD : ∀ a b, DifferentiableAt ℝ (fun y => C.g y a b) x :=
+    fun a b => (hgC2 a b).differentiableAt two_ne_zero
   simp only [christoffel_formula]
-  refine (DifferentiableAt.fun_sum fun l _ => (hginvD k l).fun_mul ?_).const_mul (1 / 2)
+  refine (DifferentiableAt.fun_sum fun l _ =>
+    (C.ginv_differentiableAt hdom hgD k l).fun_mul ?_).const_mul (1 / 2)
   exact ((coordDeriv_differentiableAt i (hgC2 j l)).fun_add
     (coordDeriv_differentiableAt j (hgC2 i l))).fun_sub
     (coordDeriv_differentiableAt l (hgC2 i j))
 
-/-- Christoffel symbols depend only on the metric values in a neighborhood of the point and the
-inverse metric at that point. -/
+/-- Christoffel symbols at `x` depend only on the covariant metric in a neighborhood of `x` and
+the inverse metric at `x`. -/
 lemma christoffel_congr_nhds {n : ℕ} {C₁ C₂ : CoordinateMetric n} (x : Fin n → ℝ)
     (k i j : Fin n) (hg : ∀ᶠ y in nhds x, C₁.g y = C₂.g y)
     (hginv : C₁.ginv x = C₂.ginv x) :
@@ -141,7 +183,7 @@ lemma christoffel_congr_nhds {n : ℕ} {C₁ C₂ : CoordinateMetric n} (x : Fin
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [hpd i j l, hpd j i l, hpd l i j]
 
-/-- A locally constant metric has vanishing Christoffel symbols at that point. -/
+/-- If the metric is constant in a neighborhood of `x`, its Christoffel symbols vanish at `x`. -/
 lemma christoffel_const {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) (k i j : Fin n) :
     C.christoffel x k i j = 0 := by
@@ -153,8 +195,8 @@ lemma christoffel_const {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
   rw [Finset.sum_eq_zero (fun l _ => by rw [hpd i j l, hpd j i l, hpd l i j]; ring)]
   ring
 
-/-- A locally constant metric has Christoffel symbols vanishing identically in a neighborhood of
-that point. -/
+/-- If the metric is constant in a neighborhood of `x`, its Christoffel symbols vanish identically
+in a neighborhood of `x`. -/
 lemma christoffel_eventuallyEq_zero_of_const {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) (k i j : Fin n) :
     (fun y => C.christoffel y k i j) =ᶠ[nhds x] fun _ => 0 :=
@@ -202,8 +244,7 @@ lemma metric_compatibility {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ
   rw [h1, h2, h3, hpd]
   ring
 
-/-- Neighborhood form of metric compatibility when the point lies in the interior of the
-regular domain. -/
+/-- Metric compatibility holds in a neighborhood of any interior point of the regular domain. -/
 lemma metric_compatibility_nhds {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
     (hdom : C.domain ∈ nhds x) (a b c : Fin n) :
     (fun y => coordDeriv c (fun z => C.g z a b) y) =ᶠ[nhds x]

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -29,6 +30,8 @@ connection with coefficients `Γ^ρ_{νσ}` and partial derivatives `∂_μ Γ^�
 - `riemannOfConnection_congr` : congruence in the connection coefficients and required partial
   derivatives.
 - `riemannOfConnection_skew_last` : antisymmetry in the last two curvature indices.
+- `riemannOfConnection_first_bianchi` : first (algebraic) Bianchi identity for torsion-free
+  connection data.
 - `riemannOfConnection_zero` : vanishing curvature for vanishing connection data.
 
 ## iii. Table of contents
@@ -62,7 +65,10 @@ to a metric.
 
 /-- The mixed-index Riemann curvature tensor of an arbitrary linear connection `Γ^ρ_{νσ}` with
 coordinate partial derivatives `∂_α Γ^ρ_{νσ}`:
-`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`. -/
+`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
+Unlike `CoordinateMetric.riemann`, this unbundled form evaluates curvature directly from supplied
+affine connection coefficients and precomputed analytic derivatives without differentiating a
+metric. -/
 noncomputable def riemannOfConnection {n : ℕ}
     (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
     (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
@@ -107,6 +113,29 @@ lemma riemannOfConnection_skew_last {n : ℕ}
     exact Finset.sum_congr rfl fun l _ => by ring
   rw [riemannOfConnection_formula, riemannOfConnection_formula, hsum]
   ring
+
+/-- First (algebraic) Bianchi identity `R^ρ_{σμν} + R^ρ_{μνσ} + R^ρ_{νσμ} = 0` for any
+torsion-free connection whose coefficients and partial derivatives are symmetric in their lower two
+indices at the evaluation point. -/
+lemma riemannOfConnection_first_bianchi {n : ℕ}
+    (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
+    (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
+    (x : Fin n → ℝ) (ρ σ μ ν : Fin n)
+    (hG : ∀ k i j, G x k i j = G x k j i)
+    (hdG : ∀ a k i j, dG a x k i j = dG a x k j i) :
+    riemannOfConnection G dG x ρ σ μ ν + riemannOfConnection G dG x ρ μ ν σ +
+      riemannOfConnection G dG x ρ ν σ μ = 0 := by
+  rw [riemannOfConnection_formula, riemannOfConnection_formula, riemannOfConnection_formula]
+  rw [hdG ν ρ μ σ, hdG σ ρ ν μ, hdG μ ρ σ ν]
+  have hsum :
+      (∑ l, (G x ρ μ l * G x l ν σ - G x ρ ν l * G x l μ σ)) +
+      (∑ l, (G x ρ ν l * G x l σ μ - G x ρ σ l * G x l ν μ)) +
+      (∑ l, (G x ρ σ l * G x l μ ν - G x ρ μ l * G x l σ ν)) = 0 := by
+    simp_rw [← Finset.sum_add_distrib]
+    refine Finset.sum_eq_zero fun l _ => ?_
+    rw [hG l ν σ, hG l μ σ, hG l ν μ]
+    ring
+  linarith [hsum]
 
 /-- Vanishing curvature when both the connection coefficients and their partial derivatives
 vanish. -/

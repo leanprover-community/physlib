@@ -820,8 +820,8 @@ public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.ToRiemannTensor
 public import PhyslibAlpha.Relativity.General.Riemann.Basic
-public import PhyslibAlpha.Relativity.General.Riemann.ToRiemannTensor
 public import PhyslibAlpha.Relativity.General.RiemannOfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv

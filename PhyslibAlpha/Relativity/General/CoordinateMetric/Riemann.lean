@@ -7,8 +7,6 @@ module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 public import PhyslibAlpha.Relativity.General.RiemannOfConnection
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 
@@ -33,8 +31,9 @@ metric, all components vanish.
 - `CoordinateMetric.riemann_skew_last` : antisymmetry in the last two curvature indices.
 - `CoordinateMetric.riemann_first_bianchi` : first (algebraic) Bianchi identity from Christoffel
   symmetry.
-- `CoordinateMetric.riemann_of_connection`, `CoordinateMetric.riemann_of_connection_eventuallyEq` :
-  agreement with supplied connection data.
+- `CoordinateMetric.riemann_eq_riemannOfConnection_of_eq`,
+  `CoordinateMetric.riemann_eq_riemannOfConnection_of_eventuallyEq` : agreement with supplied
+  connection data.
 - `CoordinateMetric.riemann_const` : vanishing curvature for a locally constant metric.
 
 ## iii. Table of contents
@@ -72,9 +71,7 @@ Differentiating the Levi-Civita Christoffel symbols gives the mixed-index Rieman
 -/
 
 /-- Coordinate Riemann curvature tensor of a metric in mixed-index form:
-`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
-This is a total coordinate function using `coordDeriv`; its Levi-Civita geometric properties apply
-at regular domain points where the metric is twice differentiable. -/
+`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`. -/
 noncomputable def riemann {n : ℕ} (C : CoordinateMetric n)
     (x : Fin n → ℝ) (ρ σ μ ν : Fin n) : ℝ :=
   coordDeriv μ (fun y => C.christoffel y ρ ν σ) x
@@ -116,24 +113,11 @@ their lower indices. -/
 lemma riemann_first_bianchi {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (ρ σ μ ν : Fin n) :
     C.riemann x ρ σ μ ν + C.riemann x ρ μ ν σ + C.riemann x ρ ν σ μ = 0 := by
-  have hd : ∀ a k i j,
-      coordDeriv a (fun y => C.christoffel y k i j) x =
-        coordDeriv a (fun y => C.christoffel y k j i) x :=
-    fun a k i j => coordDeriv_congr a x (fun y => C.christoffel_symm y k i j)
-  rw [C.riemann_formula, C.riemann_formula, C.riemann_formula]
-  rw [hd ν ρ μ σ, hd σ ρ ν μ, hd μ ρ σ ν]
-  have hsum :
-      (∑ l, (C.christoffel x ρ μ l * C.christoffel x l ν σ -
-          C.christoffel x ρ ν l * C.christoffel x l μ σ)) +
-      (∑ l, (C.christoffel x ρ ν l * C.christoffel x l σ μ -
-          C.christoffel x ρ σ l * C.christoffel x l ν μ)) +
-      (∑ l, (C.christoffel x ρ σ l * C.christoffel x l μ ν -
-          C.christoffel x ρ μ l * C.christoffel x l σ ν)) = 0 := by
-    simp_rw [← Finset.sum_add_distrib]
-    refine Finset.sum_eq_zero fun l _ => ?_
-    rw [C.christoffel_symm x l ν σ, C.christoffel_symm x l μ σ, C.christoffel_symm x l ν μ]
-    ring
-  linarith [hsum]
+  simp_rw [C.riemann_eq_riemannOfConnection]
+  exact riemannOfConnection_first_bianchi C.christoffel
+    (fun α y a b c => coordDeriv α (fun z => C.christoffel z a b c) y)
+    x ρ σ μ ν (fun k i j => C.christoffel_symm x k i j)
+    (fun α k i j => coordDeriv_congr α x (fun y => C.christoffel_symm y k i j))
 
 /-!
 
@@ -146,9 +130,9 @@ tensor coincides with `riemannOfConnection`.
 -/
 
 /-- The coordinate Riemann tensor agrees with `riemannOfConnection` when the connection
-coefficients match at the point and the two partial derivatives `∂_μ Γ^ρ_{νσ}` and
+coefficients match at the evaluation point and the two partial derivatives `∂_μ Γ^ρ_{νσ}` and
 `∂_ν Γ^ρ_{μσ}` take the supplied values there. -/
-lemma riemann_of_connection {n : ℕ} (C : CoordinateMetric n)
+lemma riemann_eq_riemannOfConnection_of_eq {n : ℕ} (C : CoordinateMetric n)
     (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
     (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
     (x : Fin n → ℝ) (ρ σ μ ν : Fin n)
@@ -159,9 +143,10 @@ lemma riemann_of_connection {n : ℕ} (C : CoordinateMetric n)
   rw [C.riemann_eq_riemannOfConnection]
   exact riemannOfConnection_congr x ρ σ μ ν hG hd1 hd2
 
-/-- `C.riemann` agrees with `riemannOfConnection G dG` at `x` when `C.christoffel` matches `G`
-at `x` and near `x` for the differentiated components, with partial derivatives `dG`. -/
-lemma riemann_of_connection_eventuallyEq {n : ℕ} (C : CoordinateMetric n)
+/-- The coordinate Riemann tensor agrees with `riemannOfConnection` when the connection
+coefficients match at the evaluation point, the differentiated components agree in a neighborhood of
+that point, and their partial derivatives equal the supplied values there. -/
+lemma riemann_eq_riemannOfConnection_of_eventuallyEq {n : ℕ} (C : CoordinateMetric n)
     (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
     (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
     (x : Fin n → ℝ) (ρ σ μ ν : Fin n)
@@ -171,7 +156,7 @@ lemma riemann_of_connection_eventuallyEq {n : ℕ} (C : CoordinateMetric n)
     (hd1 : coordDeriv μ (fun y => G y ρ ν σ) x = dG μ x ρ ν σ)
     (hd2 : coordDeriv ν (fun y => G y ρ μ σ) x = dG ν x ρ μ σ) :
     C.riemann x ρ σ μ ν = riemannOfConnection G dG x ρ σ μ ν :=
-  C.riemann_of_connection G dG x ρ σ μ ν hG
+  C.riemann_eq_riemannOfConnection_of_eq G dG x ρ σ μ ν hG
     (by rw [coordDeriv_congr_nhds μ x h1_eq, hd1])
     (by rw [coordDeriv_congr_nhds ν x h2_eq, hd2])
 
@@ -184,12 +169,13 @@ point, so its coordinate Riemann curvature vanishes there.
 
 -/
 
-/-- A locally constant metric has zero coordinate Riemann curvature at that point. -/
+/-- If the metric is constant in a neighborhood of `x`, its coordinate Riemann curvature vanishes
+at `x`. -/
 lemma riemann_const {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) (ρ σ μ ν : Fin n) :
     C.riemann x ρ σ μ ν = 0 := by
   have hc := fun a b c => C.christoffel_eventuallyEq_zero_of_const x hg a b c
-  rw [C.riemann_of_connection_eventuallyEq (fun _ _ _ _ => 0) (fun _ _ _ _ _ => 0)
+  rw [C.riemann_eq_riemannOfConnection_of_eventuallyEq (fun _ _ _ _ => 0) (fun _ _ _ _ _ => 0)
     x ρ σ μ ν (fun a b c => (hc a b c).eq_of_nhds) (hc ρ ν σ) (hc ρ μ σ)
     (coordDeriv_const μ 0 x) (coordDeriv_const ν 0 x),
     riemannOfConnection_zero]

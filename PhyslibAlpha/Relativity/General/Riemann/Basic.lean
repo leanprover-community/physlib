@@ -11,7 +11,7 @@ import Mathlib.Tactic.Ring
 
 /-!
 
-# Algebraic Riemann curvature tensor
+# Covariant Riemann curvature tensor
 
 Covariant Riemann curvature tensor with its algebraic symmetries and flat-space specialization.
 
@@ -21,27 +21,29 @@ In `n` dimensions (with no metric signature fixed at this algebraic level), the 
 tensor `R_{ijkl}` satisfies three defining symmetries: antisymmetry in the last pair, pair
 symmetry `R_{ijkl} = R_{klij}`, and the first (algebraic) Bianchi identity. Antisymmetry in the
 first pair (`RiemannTensor.skew_first`) follows from pair symmetry and last-pair antisymmetry, while
-`RiemannTensor.ofSkew` builds a Riemann tensor when both index-pair antisymmetries and the first
-Bianchi identity are known. The flat curvature tensor (`RiemannTensor.flat`) provides the
-zero-curvature model.
+`RiemannTensor.pair_symm_of_skew` and `RiemannTensor.ofSkew` derive pair symmetry whenever both
+index-pair antisymmetries and the first Bianchi identity hold. The flat curvature tensor
+(`RiemannTensor.flat`) provides the zero-curvature model.
 
 ## ii. Key results
 
 - `RiemannTensor` : covariant Riemann tensor carrying antisymmetry in the last pair, pair
   symmetry, and the first Bianchi identity.
+- `RiemannTensor.pair_symm_of_skew` : pair-exchange symmetry derived from first-pair antisymmetry,
+  last-pair antisymmetry, and the first Bianchi identity.
+- `RiemannTensor.ofSkew` : constructor deriving pair symmetry from antisymmetry in both pairs and
+  the first Bianchi identity.
+- `RiemannTensor.flat`, `RiemannTensor.flat_comp` : the flat curvature tensor.
 - `RiemannTensor.skew_first` : antisymmetry in the first pair, proved from pair symmetry and
   antisymmetry in the last pair.
-- `RiemannTensor.ofSkew` : constructor deriving pair symmetry from first-pair antisymmetry,
-  last-pair antisymmetry, and the first Bianchi identity.
 - `RiemannTensor.zero_of_repeated_first`, `RiemannTensor.zero_of_repeated_last`,
   `RiemannTensor.swap_mixed` : vanishing and mixed-swap identities.
-- `RiemannTensor.flat`, `RiemannTensor.flat_comp` : the flat curvature tensor.
 
 ## iii. Table of contents
 
-- A. The Riemann curvature tensor
-  - A.1. Algebraic symmetries and vanishing components
-  - A.2. The flat curvature tensor
+- A. The covariant Riemann curvature tensor
+  - A.1. Constructors and the flat curvature tensor
+  - A.2. Algebraic symmetries and vanishing components
 
 ## iv. References
 
@@ -60,7 +62,7 @@ namespace GeneralRelativity
 
 /-!
 
-## A. The Riemann curvature tensor
+## A. The covariant Riemann curvature tensor
 
 The algebraic symmetries of the covariant Riemann tensor `R_{ijkl}` are interdependent: last-pair
 antisymmetry, pair-exchange symmetry, and the first Bianchi identity force antisymmetry in the
@@ -84,17 +86,69 @@ namespace RiemannTensor
 
 /-!
 
-### A.1. Algebraic symmetries and vanishing components
+### A.1. Constructors and the flat curvature tensor
 
-The algebraic identities carried by a curvature tensor — antisymmetry in the last pair, symmetry
-under exchange of the two pairs, and the first Bianchi identity — force antisymmetry in the first
-pair and force every component with a repeated index to vanish.
+A covariant Riemann tensor may be built from antisymmetry in both index pairs together with the
+first Bianchi identity, or specialized directly to the vanishing flat-spacetime tensor.
+
+-/
+
+/-- Derive pair-exchange symmetry `R_{ijkl} = R_{klij}` from antisymmetry in the first pair,
+antisymmetry in the last pair, and the first Bianchi identity. -/
+lemma pair_symm_of_skew {n : ℕ} (comp : Fin n → Fin n → Fin n → Fin n → ℝ)
+    (skew_first : ∀ i j k l, comp i j k l = -comp j i k l)
+    (skew_last : ∀ i j k l, comp i j k l = -comp i j l k)
+    (first_bianchi : ∀ i j k l, comp i j k l + comp i k l j + comp i l j k = 0)
+    (i j k l : Fin n) : comp i j k l = comp k l i j := by
+  have h : (comp i j k l + comp i k l j + comp i l j k)
+      - (comp j i k l + comp j k l i + comp j l i k)
+      - (comp k l i j + comp k i j l + comp k j l i)
+      + (comp l k i j + comp l i j k + comp l j k i) = 0 := by
+    rw [first_bianchi i j k l, first_bianchi j i k l,
+      first_bianchi k l i j, first_bianchi l k i j]
+    ring
+  rw [skew_first j i k l, skew_first l k i j,
+    skew_last k i j l, skew_first k i l j,
+    skew_first l i j k, skew_first k j l i,
+    skew_last l j k i, skew_first l j i k] at h
+  linarith
+
+/-- Construct a covariant `RiemannTensor` from antisymmetry in both index pairs and the first
+Bianchi identity, deriving pair symmetry `R_{ijkl} = R_{klij}` by cyclic summation. -/
+def ofSkew {n : ℕ} (comp : Fin n → Fin n → Fin n → Fin n → ℝ)
+    (skew_first : ∀ i j k l, comp i j k l = -comp j i k l)
+    (skew_last : ∀ i j k l, comp i j k l = -comp i j l k)
+    (first_bianchi : ∀ i j k l, comp i j k l + comp i k l j + comp i l j k = 0) :
+    RiemannTensor n where
+  comp := comp
+  skew_last := skew_last
+  pair_symm := pair_symm_of_skew comp skew_first skew_last first_bianchi
+  first_bianchi := first_bianchi
+
+/-- The flat curvature tensor with vanishing components. -/
+def flat (n : ℕ) : RiemannTensor n where
+  comp := fun _ _ _ _ => 0
+  skew_last := by intro i j k l; ring
+  pair_symm := by intro i j k l; rfl
+  first_bianchi := by intro i j k l; ring
+
+/-- Every component of the flat curvature tensor vanishes. -/
+@[simp]
+lemma flat_comp {n : ℕ} (i j k l : Fin n) : (flat n).comp i j k l = 0 := rfl
+
+/-!
+
+### A.2. Algebraic symmetries and vanishing components
+
+The algebraic identities carried by a covariant Riemann tensor — antisymmetry in the last pair,
+symmetry under exchange of the two pairs, and the first Bianchi identity — force antisymmetry in the
+first pair and force every component with a repeated index to vanish.
 
 -/
 
 variable {n : ℕ} (R : RiemannTensor n)
 
-/-- Two algebraic Riemann tensors are equal when all of their covariant components agree. -/
+/-- Two covariant Riemann tensors are equal when all of their covariant components agree. -/
 @[ext] lemma ext {R S : RiemannTensor n}
     (h : ∀ i j k l, R.comp i j k l = S.comp i j k l) : R = S := by
   cases R with
@@ -106,25 +160,6 @@ variable {n : ℕ} (R : RiemannTensor n)
   subst hc
   rfl
 
-/-- Construct an algebraic `RiemannTensor` from antisymmetry in both index pairs and the first
-Bianchi identity, deriving pair symmetry `R_{ijkl} = R_{klij}` by cyclic summation. -/
-def ofSkew (comp : Fin n → Fin n → Fin n → Fin n → ℝ)
-    (skew_first : ∀ i j k l, comp i j k l = -comp j i k l)
-    (skew_last : ∀ i j k l, comp i j k l = -comp i j l k)
-    (first_bianchi : ∀ i j k l, comp i j k l + comp i k l j + comp i l j k = 0) :
-    RiemannTensor n where
-  comp := comp
-  skew_last := skew_last
-  pair_symm := fun i j k l => by
-    have e1 := first_bianchi i j k l
-    have e2 := first_bianchi j i k l
-    have e3 := first_bianchi k l i j
-    have e4 := first_bianchi l k i j
-    linarith [e1, e2, e3, e4, skew_first j i k l, skew_first l k i j,
-      skew_last k i j l, skew_first k i l j, skew_first l i j k,
-      skew_first k j l i, skew_first l j k i, skew_last j l k i]
-  first_bianchi := first_bianchi
-
 /-- Antisymmetry in the first index pair (`R_{ijkl} = -R_{jikl}`), following from pair symmetry
 and antisymmetry in the last pair. -/
 lemma skew_first (i j k l : Fin n) : R.comp i j k l = -R.comp j i k l := by
@@ -134,41 +169,21 @@ lemma skew_first (i j k l : Fin n) : R.comp i j k l = -R.comp j i k l := by
   rw [h1, h2, h3]
   ring
 
-/-- A component with a repeated first pair index vanishes. -/
+/-- A component with repeated indices in the first pair vanishes (`R_{iikl} = 0`). -/
 lemma zero_of_repeated_first (i k l : Fin n) : R.comp i i k l = 0 := by
   have h := R.skew_first i i k l
   linarith
 
-/-- A component with a repeated last pair index vanishes. -/
+/-- A component with repeated indices in the last pair vanishes (`R_{ijkk} = 0`). -/
 lemma zero_of_repeated_last (i j k : Fin n) : R.comp i j k k = 0 := by
   have h := R.skew_last i j k k
   linarith
 
-/-- Simultaneously swapping the first pair and the last pair of indices preserves every component
-(`R_{ijkl} = R_{jilk}`). -/
+/-- Simultaneously swapping the two indices within the first pair and within the last pair
+preserves every component (`R_{ijkl} = R_{jilk}`). -/
 lemma swap_mixed (i j k l : Fin n) : R.comp i j k l = R.comp j i l k := by
   rw [R.skew_first i j k l, R.skew_last j i k l]
   ring
-
-/-!
-
-### A.2. The flat curvature tensor
-
-The zero element of `RiemannTensor n` represents a flat spacetime in which all curvature
-components vanish.
-
--/
-
-/-- The flat curvature tensor with vanishing components. -/
-def flat (n : ℕ) : RiemannTensor n where
-  comp := fun _ _ _ _ => 0
-  skew_last := by intro i j k l; ring
-  pair_symm := by intro i j k l; rfl
-  first_bianchi := by intro i j k l; ring
-
-/-- Every component of the flat curvature tensor vanishes. -/
-@[simp]
-lemma flat_comp (i j k l : Fin n) : (flat n).comp i j k l = 0 := rfl
 
 end RiemannTensor
 

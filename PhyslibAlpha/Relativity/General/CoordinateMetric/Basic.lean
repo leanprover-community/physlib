@@ -8,6 +8,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Physlib.Relativity.MinkowskiMatrix
 
 /-!
 
@@ -27,6 +28,8 @@ contraction identities `g_{ik} g^{kj} = δ_i^j` and `g^{ik} g_{kj} = δ^i_j`.
 
 - `CoordinateMetric` : symmetric coordinate metric field paired with its inverse and domain.
 - `CoordinateMetric.ofInvLeft` : constructor deriving the right-inverse law from the left.
+- `CoordinateMetric.const`, `CoordinateMetric.minkowski` : constant symmetric metric and
+  `(d + 1)`-dimensional Minkowski spacetime metric constructors.
 - `CoordinateMetric.ginv_symm` : symmetry of the inverse metric on the regular domain.
 - `CoordinateMetric.sum_g_mul_ginv`, `CoordinateMetric.sum_ginv_mul_g` : componentwise Kronecker
   contraction identities on the regular domain.
@@ -34,7 +37,8 @@ contraction identities `g_{ik} g^{kj} = δ_i^j` and `g^{ik} g_{kj} = δ^i_j`.
 ## iii. Table of contents
 
 - A. Coordinate metric structure
-  - A.1. Inverse metric symmetry and contraction identities
+  - A.1. Constructors and Minkowski specialization
+  - A.2. Inverse metric symmetry and contraction identities
 
 ## iv. References
 
@@ -57,17 +61,15 @@ namespace GeneralRelativity
 
 A coordinate metric carries covariant components `g_{ij}(x)`, contravariant inverse components
 `g^{ij}(x)`, symmetry of `g`, and the regular chart domain where `g` and `ginv` are mutual matrix
-inverses.
+inverses. Defining `g` and `ginv` as total functions on coordinate space `ℝ^n` paired with the
+regular domain avoids restricting partial derivatives to domain subtypes, while carrying `ginv`
+explicitly allows closed-form inverse metrics (such as diagonal or constant metrics) to be used
+directly without inverting matrices entrywise.
 
 -/
 
--- Design note: `g` and `ginv` are total maps on `ℝ^n` paired with `domain` (rather than
--- maps on a subtype, which would complicate `coordDeriv`), and `ginv` is stored explicitly
--- rather than via `Matrix.inv` so closed-form inverse metrics are used directly (unlike
--- constant background tensors such as `minkowskiMatrix`).
-
 /-- A metric tensor field `g_{ij}(x)` and its inverse `g^{ij}(x)` on coordinate space `ℝ^n`
-that are symmetric and mutual matrix inverses on a regular coordinate domain `domain`. -/
+that are symmetric and mutual matrix inverses on its regular coordinate `domain`. -/
 structure CoordinateMetric (n : ℕ) where
   /-- Covariant metric components `g_{ij}` at a coordinate point. -/
   g : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ
@@ -86,17 +88,17 @@ namespace CoordinateMetric
 
 /-!
 
-### A.1. Inverse metric symmetry and contraction identities
+### A.1. Constructors and Minkowski specialization
 
-On the regular domain of a coordinate metric, left-invertibility implies right-invertibility,
-symmetry of `g` implies symmetry of `ginv`, and matrix multiplication recovers the Kronecker delta
-identities.
+A coordinate metric may be built from a single left-inverse identity `g(x) g^{-1}(x) = I`, from a
+constant symmetric invertible matrix everywhere on coordinate space, or specialized directly to
+the `(d + 1)`-dimensional Minkowski spacetime metric `η`.
 
 -/
 
 /-- Construct a coordinate metric from the covariant metric, its inverse, symmetry, and the
-left-to-right inverse law `g(x) g^{-1}(x) = I` on the domain; `ginv * g = I` follows by matrix
-commutation of one-sided inverses. -/
+left-to-right inverse law `g(x) g^{-1}(x) = I` on the domain, which also determines
+`g^{-1}(x) g(x) = I`. -/
 def ofInvLeft {n : ℕ}
     (g ginv : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (domain : Set (Fin n → ℝ))
@@ -108,6 +110,35 @@ def ofInvLeft {n : ℕ}
   symm := symm
   inv_left := inv_left
   inv_right := fun x hx => mul_eq_one_comm.2 (inv_left x hx)
+
+/-- Constant symmetric invertible metric field defined everywhere on `n`-dimensional coordinate
+space. -/
+def const {n : ℕ} (G Ginv : Matrix (Fin n) (Fin n) ℝ)
+    (hsymm : ∀ i j, G i j = G j i) (hinv : G * Ginv = 1) : CoordinateMetric n :=
+  ofInvLeft (fun _ => G) (fun _ => Ginv) Set.univ (fun _ => hsymm) (fun _ _ => hinv)
+
+/-- The `(d + 1)`-dimensional flat Minkowski spacetime coordinate metric `η = diag(1, -1, ..., -1)`
+with global regular domain `Set.univ`. -/
+def minkowski (d : ℕ) : CoordinateMetric (d + 1) :=
+  let e : Fin (d + 1) ≃ Fin 1 ⊕ Fin d :=
+    (finCongr (Nat.add_comm d 1)).trans finSumFinEquiv.symm
+  let η : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := minkowskiMatrix.submatrix e e
+  const η η
+    (fun i j => by
+      change minkowskiMatrix (e i) (e j) = minkowskiMatrix (e j) (e i)
+      rw [← Matrix.transpose_apply minkowskiMatrix (e j) (e i), minkowskiMatrix.eq_transpose])
+    (by
+      change minkowskiMatrix.submatrix e e * minkowskiMatrix.submatrix e e = 1
+      rw [Matrix.submatrix_mul_equiv, minkowskiMatrix.sq, Matrix.submatrix_one_equiv])
+
+/-!
+
+### A.2. Inverse metric symmetry and contraction identities
+
+On the regular domain of a coordinate metric, symmetry of `g` implies symmetry of `ginv`, and
+matrix multiplication recovers the Kronecker delta identities.
+
+-/
 
 /-- On the regular domain of a symmetric coordinate metric, the inverse metric is also symmetric:
 `g^{ij}(x) = g^{ji}(x)`. -/

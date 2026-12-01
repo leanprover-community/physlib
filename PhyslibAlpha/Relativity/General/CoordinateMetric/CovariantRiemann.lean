@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
-import Mathlib.Tactic.Linarith
+import PhyslibAlpha.Relativity.General.Riemann.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -21,10 +21,10 @@ relations from metric regularity.
 Lowering the first index of the mixed coordinate curvature tensor `R^λ_{σμν}` with the covariant
 metric `g_{ρλ}` yields the covariant curvature components `R_{ρσμν} = g_{ρλ} R^λ_{σμν}`. This
 covariant tensor automatically satisfies antisymmetry in the last index pair `(μ, ν)` and the first
-(algebraic) Bianchi identity. For a `C²` metric evaluated in the interior of the regular domain with
-differentiable Christoffel symbols, Schwarz mixed-derivative symmetry of `∂_μ ∂_ν g_{ασ}` yields
-antisymmetry in the first index pair, and the cyclic Bianchi identity then implies pair-exchange
-symmetry `R_{ρσμν} = R_{μνρσ}`. For a locally constant metric, all covariant components vanish.
+(algebraic) Bianchi identity. For a `C²` metric evaluated in the interior of the regular domain,
+Schwarz mixed-derivative symmetry of `∂_μ ∂_ν g_{ασ}` yields antisymmetry in the first index
+pair, and the cyclic Bianchi identity then implies pair-exchange symmetry `R_{ρσμν} = R_{μνρσ}`.
+For a locally constant metric, all covariant components vanish.
 
 ## ii. Key results
 
@@ -34,6 +34,8 @@ symmetry `R_{ρσμν} = R_{μνρσ}`. For a locally constant metric, all covar
 - `CoordinateMetric.covariantRiemann_first_bianchi` : first (algebraic) Bianchi identity.
 - `CoordinateMetric.covariantRiemann_const` : vanishing covariant components for a locally constant
   metric.
+- `CoordinateMetric.coordDeriv_coordDeriv_g` : second coordinate partial derivatives of a regular
+  `C²` metric expanded in terms of Christoffel derivatives and quadratic connection products.
 - `CoordinateMetric.covariantRiemann_add_swap_eq_comm` : relation between `R_{ασμν} + R_{σαμν}`
   and the commutator of second coordinate partial derivatives of `g_{ασ}`.
 - `CoordinateMetric.covariantRiemann_skew_first`, `CoordinateMetric.covariantRiemann_pair_symm` :
@@ -104,9 +106,7 @@ lemma covariantRiemann_first_bianchi {n : ℕ} (C : CoordinateMetric n) (x : Fin
     ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_eq_zero fun a _ => ?_
   have hb := C.riemann_first_bianchi x a σ μ ν
-  have hmul : C.g x α a * (C.riemann x a σ μ ν + C.riemann x a μ ν σ +
-      C.riemann x a ν σ μ) = 0 := by rw [hb, mul_zero]
-  linarith
+  rw [← mul_add, ← mul_add, hb, mul_zero]
 
 /-- A locally constant metric has vanishing covariant curvature components. -/
 lemma covariantRiemann_const {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
@@ -126,10 +126,11 @@ antisymmetry and pair-exchange symmetry follows from the algebraic first Bianchi
 
 -/
 
-private lemma coordDeriv_coordDeriv_g {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
+/-- Second coordinate partial derivative of a regular `C²` metric expanded via metric
+compatibility in terms of Christoffel derivatives and quadratic Christoffel products. -/
+lemma coordDeriv_coordDeriv_g {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.g y i j) x)
-    (hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => C.christoffel y k i j) x)
     (α σ p q : Fin n) :
     coordDeriv p (coordDeriv q (fun z => C.g z α σ)) x =
       (∑ β, coordDeriv p (fun y => C.christoffel y β q α) x * C.g x β σ)
@@ -140,6 +141,8 @@ private lemma coordDeriv_coordDeriv_g {n : ℕ} (C : CoordinateMetric n) {x : Fi
         + (∑ β, ∑ γ, C.christoffel x β q σ * C.christoffel x γ p β * C.g x α γ) := by
   have hgD : ∀ i j, DifferentiableAt ℝ (fun y => C.g y i j) x :=
     fun i j => (hgC2 i j).differentiableAt two_ne_zero
+  have hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => C.christoffel y k i j) x :=
+    C.christoffel_differentiableAt hdom hgC2
   rw [coordDeriv_congr_nhds p x (C.metric_compatibility_nhds hdom α σ q)]
   have h1 : DifferentiableAt ℝ (fun y => ∑ β, C.christoffel y β q α * C.g y β σ) x :=
     DifferentiableAt.fun_sum fun β _ => (hΓD β q α).mul (hgD β σ)
@@ -160,51 +163,46 @@ private lemma coordDeriv_coordDeriv_g {n : ℕ} (C : CoordinateMetric n) {x : Fi
   simp_rw [hm, mul_add, Finset.mul_sum, Finset.sum_add_distrib, mul_assoc]
   ring
 
+private lemma sum_weighted_swap {n : ℕ} (w : Fin n → ℝ) (A B : Fin n → Fin n → ℝ) :
+    (∑ β, ∑ γ, A β γ * B γ β * w γ) = ∑ β, w β * ∑ γ, B β γ * A γ β := by
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun β _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun γ _ => by ring
+
+private lemma sum_metric_cross_swap {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
+    (A B : Fin n → ℝ) :
+    (∑ β, ∑ γ, A β * B γ * C.g x β γ) = ∑ β, ∑ γ, B β * A γ * C.g x γ β := by
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by
+    rw [C.symm x γ β]; ring
+
 /-- The symmetric sum `R_{ασμν} + R_{σαμν}` equals the commutator
 `∂_μ ∂_ν g_{ασ} - ∂_ν ∂_μ g_{ασ}` of second coordinate partial derivatives of the metric. -/
 lemma covariantRiemann_add_swap_eq_comm {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.g y i j) x)
-    (hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => C.christoffel y k i j) x)
     (α σ μ ν : Fin n) :
     C.covariantRiemann x α σ μ ν + C.covariantRiemann x σ α μ ν =
       coordDeriv μ (coordDeriv ν (fun z => C.g z α σ)) x -
         coordDeriv ν (coordDeriv μ (fun z => C.g z α σ)) x := by
-  have sum_swap : ∀ (w : Fin n → ℝ) (A B : Fin n → Fin n → ℝ),
-      (∑ β, ∑ γ, A β γ * B γ β * w γ) = ∑ β, w β * ∑ γ, B β γ * A γ β := fun w A B => by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun β _ => ?_
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun γ _ => by ring
-  have sum_cross : ∀ (A B : Fin n → ℝ),
-      (∑ β, ∑ γ, A β * B γ * C.g x β γ) = ∑ β, ∑ γ, B β * A γ * C.g x γ β := fun A B => by
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by
-      rw [C.symm x γ β]; ring
-  rw [coordDeriv_coordDeriv_g C hdom hgC2 hΓD α σ μ ν,
-    coordDeriv_coordDeriv_g C hdom hgC2 hΓD α σ ν μ,
-    sum_cross (fun β => C.christoffel x β ν α) (fun γ => C.christoffel x γ μ σ),
-    sum_cross (fun β => C.christoffel x β μ α) (fun γ => C.christoffel x γ ν σ)]
+  rw [coordDeriv_coordDeriv_g C hdom hgC2 α σ μ ν,
+    coordDeriv_coordDeriv_g C hdom hgC2 α σ ν μ,
+    sum_metric_cross_swap C x (fun β => C.christoffel x β ν α) (fun γ => C.christoffel x γ μ σ),
+    sum_metric_cross_swap C x (fun β => C.christoffel x β μ α) (fun γ => C.christoffel x γ ν σ)]
   have hs_sym : ∀ γ, C.g x γ σ = C.g x σ γ := fun γ => C.symm x γ σ
   simp_rw [hs_sym]
-  rw [sum_swap (fun β => C.g x σ β) (fun β γ => C.christoffel x β ν α)
+  rw [sum_weighted_swap (fun β => C.g x σ β) (fun β γ => C.christoffel x β ν α)
     (fun γ β => C.christoffel x γ μ β),
-    sum_swap (fun β => C.g x σ β) (fun β γ => C.christoffel x β μ α)
+    sum_weighted_swap (fun β => C.g x σ β) (fun β γ => C.christoffel x β μ α)
     (fun γ β => C.christoffel x γ ν β),
-    sum_swap (fun β => C.g x α β) (fun β γ => C.christoffel x β ν σ)
+    sum_weighted_swap (fun β => C.g x α β) (fun β γ => C.christoffel x β ν σ)
     (fun γ β => C.christoffel x γ μ β),
-    sum_swap (fun β => C.g x α β) (fun β γ => C.christoffel x β μ σ)
+    sum_weighted_swap (fun β => C.g x α β) (fun β γ => C.christoffel x β μ σ)
     (fun γ β => C.christoffel x γ ν β)]
   rw [covariantRiemann_formula, covariantRiemann_formula]
   simp_rw [C.riemann_formula, Finset.sum_sub_distrib, mul_add, mul_sub,
-    Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  have hr : ∀ (u : Fin n) (f : Fin n → ℝ),
-      (∑ β, C.g x u β * f β) = ∑ β, f β * C.g x u β := fun u f =>
-    Finset.sum_congr rfl fun β _ => by ring
-  simp_rw [hr σ (fun β => coordDeriv μ (fun y => C.christoffel y β ν α) x),
-    hr σ (fun β => coordDeriv ν (fun y => C.christoffel y β μ α) x),
-    hr α (fun β => coordDeriv μ (fun y => C.christoffel y β ν σ) x),
-    hr α (fun β => coordDeriv ν (fun y => C.christoffel y β μ σ) x)]
+    Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_comm (C.g x _ _)]
   ring
 
 /-- Antisymmetry of the covariant coordinate Riemann components in their first index pair
@@ -213,28 +211,26 @@ in the interior of the regular domain. -/
 lemma covariantRiemann_skew_first {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.g y i j) x)
-    (hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => C.christoffel y k i j) x)
     (α σ μ ν : Fin n) :
     C.covariantRiemann x α σ μ ν = -C.covariantRiemann x σ α μ ν := by
   have hcomm : coordDeriv μ (coordDeriv ν (fun z => C.g z α σ)) x -
       coordDeriv ν (coordDeriv μ (fun z => C.g z α σ)) x = 0 := by
     rw [coordDeriv_comm μ ν (hgC2 α σ)]; ring
-  linarith [C.covariantRiemann_add_swap_eq_comm hdom hgC2 hΓD α σ μ ν, hcomm]
+  have hadd := C.covariantRiemann_add_swap_eq_comm hdom hgC2 α σ μ ν
+  rw [hcomm] at hadd
+  exact eq_neg_of_add_eq_zero_left hadd
 
 /-- Pair-exchange symmetry `R_{ασμν} = R_{μνασ}` for the covariant coordinate Riemann tensor of a
 `C²` metric in the interior of the regular domain. -/
 lemma covariantRiemann_pair_symm {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.g y i j) x)
-    (hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => C.christoffel y k i j) x)
     (α σ μ ν : Fin n) :
-    C.covariantRiemann x α σ μ ν = C.covariantRiemann x μ ν α σ := by
-  have hs1 := C.covariantRiemann_skew_first hdom hgC2 hΓD
-  have hs2 := C.covariantRiemann_skew_last x
-  have hb := C.covariantRiemann_first_bianchi x
-  linarith [hb α σ μ ν, hb σ α μ ν, hb μ ν α σ, hb ν μ α σ,
-    hs1 σ α μ ν, hs1 ν μ α σ, hs2 μ α σ ν, hs1 μ α ν σ,
-    hs1 ν α σ μ, hs1 μ σ ν α, hs1 ν σ μ α, hs2 σ ν μ α]
+    C.covariantRiemann x α σ μ ν = C.covariantRiemann x μ ν α σ :=
+  RiemannTensor.pair_symm_of_skew (C.covariantRiemann x)
+    (C.covariantRiemann_skew_first hdom hgC2)
+    (C.covariantRiemann_skew_last x)
+    (C.covariantRiemann_first_bianchi x) α σ μ ν
 
 end CoordinateMetric
 
