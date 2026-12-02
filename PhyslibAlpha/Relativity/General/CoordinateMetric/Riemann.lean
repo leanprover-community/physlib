@@ -12,34 +12,30 @@ public import PhyslibAlpha.Relativity.General.RiemannOfConnection
 
 # Coordinate Riemann curvature
 
-Mixed-index `(1, 3)` Riemann curvature tensor of a spacetime coordinate metric field in
-`realLorentzTensor d`.
+Mixed-index `(1, 3)` Riemann curvature tensor of a spacetime coordinate metric field.
 
 ## i. Overview
 
 Using the commutator convention `[∇_μ, ∇_ν] V^ρ = R^ρ_{σμν} V^σ`, the coordinate Riemann
-curvature tensor of a metric field on `SpaceTime d` is the `(1, 3)` real Lorentz tensor
-`C.riemann x : ℝT[d, .up, .down, .down, .down]` with components
+curvature tensor of a metric field on `SpaceTime d` has mixed `(1, 3)` components
 `R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
-Antisymmetry in the last pair and the algebraic first Bianchi identity hold directly in tensor
-index notation. Whenever closed-form connection expressions match the metric's Christoffel symbols
-locally, `CoordinateMetric.riemann` reduces to `riemannOfConnection`, and for a locally constant
-metric the curvature tensor vanishes identically.
+Antisymmetry in the last pair and the algebraic first Bianchi identity follow directly from the
+torsion-free Levi-Civita connection. Whenever closed-form connection expressions match the
+metric's Christoffel symbols locally, `CoordinateMetric.riemann` reduces to `riemannOfConnection`,
+and for a locally constant metric the curvature vanishes identically.
 
 ## ii. Key results
 
 - `CoordinateMetric.riemannComp` : mixed-index curvature components `R^ρ_{σμν}` on `SpaceTime d`.
-- `CoordinateMetric.riemann` : mixed-index `(1, 3)` Riemann curvature tensor
-  `ℝT[d, .up, .down, .down, .down]` of a coordinate metric.
+- `CoordinateMetric.riemann` : mixed-index `(1, 3)` Riemann curvature tensor of a coordinate
+  metric.
 - `CoordinateMetric.riemann_basis_repr_apply` : standard-basis components of `riemann`.
 - `CoordinateMetric.riemann_eq_riemannOfConnection` : identification with `riemannOfConnection`.
-- `CoordinateMetric.riemann_skew_last` : antisymmetry in the last two curvature indices in tensor
-  index notation.
-- `CoordinateMetric.riemann_first_bianchi` : first (algebraic) Bianchi identity in tensor index
-  notation.
+- `CoordinateMetric.riemann_skew_last` : antisymmetry in the last two curvature indices.
+- `CoordinateMetric.riemann_first_bianchi` : first (algebraic) Bianchi identity.
 - `CoordinateMetric.riemannComp_eq_riemannOfConnectionComp_of_eq`,
   `CoordinateMetric.riemannComp_eq_riemannOfConnectionComp_of_eventuallyEq` : agreement with
-  analytic connection expressions.
+  closed-form connection expressions.
 - `CoordinateMetric.riemann_const` : vanishing curvature tensor for a locally constant metric.
 
 ## iii. Table of contents
@@ -71,9 +67,8 @@ namespace CoordinateMetric
 
 ## A. Coordinate Riemann curvature of a metric
 
-Differentiating the Levi-Civita Christoffel symbols gives the mixed-index Riemann tensor
-`R^ρ_{σμν} : ℝT[d, .up, .down, .down, .down]` in the commutator convention
-`[∇_μ, ∇_ν] V^ρ = R^ρ_{σμν} V^σ`.
+Differentiating the Levi-Civita Christoffel symbols gives the mixed-index `(1, 3)` Riemann tensor
+`R^ρ_{σμν}` in the commutator convention `[∇_μ, ∇_ν] V^ρ = R^ρ_{σμν} V^σ`.
 
 -/
 
@@ -86,8 +81,7 @@ noncomputable def riemannComp {d : ℕ} (C : CoordinateMetric d)
     + ∑ l, (C.christoffel x ρ μ l * C.christoffel x l ν σ
           - C.christoffel x ρ ν l * C.christoffel x l μ σ)
 
-/-- Coordinate Riemann curvature tensor of a metric in mixed-index `(1, 3)` form
-`ℝT[d, .up, .down, .down, .down]`. -/
+/-- Mixed-index `(1, 3)` Riemann curvature tensor of a coordinate metric on `SpaceTime d`. -/
 noncomputable def riemann {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
     ℝT[d, .up, .down, .down, .down] :=
   riemannOfConnection (C.christoffel x)
@@ -118,7 +112,7 @@ lemma riemann_eq_riemannOfConnection {d : ℕ} (C : CoordinateMetric d) (x : Spa
         (fun α a b c => ∂_ α (fun z => C.christoffel z a b c) x) :=
   rfl
 
-/-- Antisymmetry of `riemannComp` in its last two curvature indices:
+/-- Antisymmetry of `riemannComp` in its last two curvature indices,
 `R^ρ_{σμν} = -R^ρ_{σνμ}`. -/
 lemma riemannComp_skew_last {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (ρ σ μ ν : Fin 1 ⊕ Fin d) :
@@ -126,13 +120,13 @@ lemma riemannComp_skew_last {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
   riemannOfConnectionComp_skew_last (C.christoffel x)
     (fun α a b c => ∂_ α (fun z => C.christoffel z a b c) x) ρ σ μ ν
 
-/-- Antisymmetry of the coordinate Riemann tensor in its last two curvature indices in tensor index
-notation: `{C.riemann x | ρ σ μ ν = -(C.riemann x | ρ σ ν μ)}ᵀ`. -/
+/-- Antisymmetry of the coordinate Riemann tensor in its last two curvature indices,
+`R^ρ_{σμν} = -R^ρ_{σνμ}`. -/
 lemma riemann_skew_last {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
     {C.riemann x | ρ σ μ ν = -(C.riemann x | ρ σ ν μ)}ᵀ :=
   riemannOfConnection_skew_last _ _
 
-/-- Algebraic first Bianchi identity for the coordinate Riemann components:
+/-- Algebraic first Bianchi identity for the coordinate Riemann components,
 `R^ρ_{σμν} + R^ρ_{μνσ} + R^ρ_{νσμ} = 0`. -/
 lemma riemannComp_first_bianchi {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (ρ σ μ ν : Fin 1 ⊕ Fin d) :
@@ -145,8 +139,8 @@ lemma riemannComp_first_bianchi {d : ℕ} (C : CoordinateMetric d) (x : SpaceTim
         funext fun y => C.christoffel_symm y k i j
       rw [hsym])
 
-/-- Algebraic first Bianchi identity for the coordinate Riemann tensor in tensor index notation:
-`{C.riemann x | ρ σ μ ν + C.riemann x | ρ μ ν σ + C.riemann x | ρ ν σ μ}ᵀ = 0`. -/
+/-- Algebraic first Bianchi identity for the coordinate Riemann tensor,
+`R^ρ_{σμν} + R^ρ_{μνσ} + R^ρ_{νσμ} = 0`. -/
 lemma riemann_first_bianchi {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
     {C.riemann x | ρ σ μ ν + C.riemann x | ρ μ ν σ + C.riemann x | ρ ν σ μ}ᵀ = 0 :=
   riemannOfConnection_first_bianchi (C.christoffel x)
@@ -197,8 +191,8 @@ lemma riemannComp_eq_riemannOfConnectionComp_of_eventuallyEq {d : ℕ} (C : Coor
     (hd2 : ∂_ ν (fun y => G y ρ μ σ) x = dΓ ν ρ μ σ) :
     C.riemannComp x ρ σ μ ν = riemannOfConnectionComp (G x) dΓ ρ σ μ ν :=
   C.riemannComp_eq_riemannOfConnectionComp_of_eq (G x) dΓ x ρ σ μ ν hG
-    (by rw [spaceTimeDeriv_congr_nhds μ h1_eq, hd1])
-    (by rw [spaceTimeDeriv_congr_nhds ν h2_eq, hd2])
+    (by rw [SpaceTime.deriv_congr_nhds μ h1_eq, hd1])
+    (by rw [SpaceTime.deriv_congr_nhds ν h2_eq, hd2])
 
 /-!
 
@@ -217,7 +211,7 @@ lemma riemannComp_const {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
   have hc := fun a b c => C.christoffel_eventuallyEq_zero_of_const x hg a b c
   rw [C.riemannComp_eq_riemannOfConnectionComp_of_eventuallyEq (fun _ _ _ _ => 0) (fun _ _ _ _ => 0)
     x ρ σ μ ν (fun a b c => (hc a b c).eq_of_nhds) (hc ρ ν σ) (hc ρ μ σ)
-    (spaceTimeDeriv_const μ 0 x) (spaceTimeDeriv_const ν 0 x),
+    (SpaceTime.deriv_const_at μ 0 x) (SpaceTime.deriv_const_at ν 0 x),
     riemannOfConnectionComp_zero]
 
 /-- If the metric is constant in a neighborhood of a spacetime point, its coordinate Riemann

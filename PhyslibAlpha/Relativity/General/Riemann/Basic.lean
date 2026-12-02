@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Physlib.Relativity.Tensors.RealTensor.Basic
+public import PhyslibAlpha.Relativity.Tensors.Reindexing
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -13,45 +13,43 @@ import Mathlib.Tactic.Ring
 
 # Covariant Riemann curvature tensor
 
-Covariant Riemann curvature tensor as a `(0, 4)` real Lorentz tensor with its algebraic symmetries
-in index notation and flat-space specialization.
+Covariant `(0, 4)` Riemann curvature tensor with its algebraic symmetries and flat-spacetime
+specialization.
 
 ## i. Overview
 
 The Riemann curvature tensor measures spacetime curvature and geodesic (tidal) deviation; in flat
-spacetime (`RiemannTensor.flat`), the curvature tensor vanishes identically. Represented as an
-all-covariant `(0, 4)` real Lorentz tensor `R_{ρσμν} : ℝT[d, .down, .down, .down, .down]`, it
-satisfies three defining algebraic symmetries stated in tensor index notation: antisymmetry in the
-last pair `{R | ρ σ μ ν = -(R | ρ σ ν μ)}ᵀ`, pair-exchange symmetry
-`{R | ρ σ μ ν = R | μ ν ρ σ}ᵀ`, and the first (algebraic) Bianchi identity
-`{R | ρ σ μ ν + R | ρ μ ν σ + R | ρ ν σ μ}ᵀ = 0`. Antisymmetry in the first pair
-(`RiemannTensor.skew_first`) follows from pair symmetry and last-pair antisymmetry, while
-`RiemannTensor.pair_symm_of_skew` and `RiemannTensor.ofSkew` derive pair symmetry whenever both
-index-pair antisymmetries and the first Bianchi identity hold.
+spacetime (`RiemannTensor.flat`), all curvature vanishes identically. Represented as an
+all-covariant `(0, 4)` real Lorentz tensor `R_{ρσμν}`, it satisfies three defining algebraic
+symmetries: antisymmetry in the last pair (`R_{ρσμν} = -R_{ρσνμ}`), pair-exchange symmetry
+(`R_{ρσμν} = R_{μνρσ}`), and the first (algebraic) Bianchi identity
+(`R_{ρσμν} + R_{ρμνσ} + R_{ρνσμ} = 0`). Antisymmetry in the first pair (`RiemannTensor.skew_first`)
+follows from pair symmetry and last-pair antisymmetry, while `RiemannTensor.pair_symm_of_skew` and
+`RiemannTensor.ofSkew` derive pair symmetry whenever both index-pair antisymmetries and the first
+Bianchi identity hold.
 
 ## ii. Key results
 
-- `RiemannTensor` : all-covariant `(0, 4)` Riemann tensor in `ℝT[d, .down, .down, .down, .down]`
-  carrying antisymmetry in the last pair, pair symmetry, and the first Bianchi identity in index
-  notation.
+- `RiemannTensor` : all-covariant `(0, 4)` Riemann curvature tensor carrying last-pair
+  antisymmetry, pair symmetry, and the first Bianchi identity.
 - `RiemannTensor.comp` : standard-basis components `R_{ρσμν}` indexed by `Fin 1 ⊕ Fin d`.
 - `RiemannTensor.pair_symm_of_skew_comp`, `RiemannTensor.pair_symm_of_skew` : pair-exchange
-  symmetry derived from first-pair antisymmetry, last-pair antisymmetry, and the first Bianchi
-  identity.
-- `RiemannTensor.ofSkew` : constructor deriving pair symmetry from antisymmetry in both pairs and
-  the first Bianchi identity.
-- `RiemannTensor.flat`, `RiemannTensor.flat_tensor`, `RiemannTensor.flat_comp` : the flat
-  curvature tensor.
-- `RiemannTensor.skew_first`, `RiemannTensor.swap_mixed` : first-pair antisymmetry and mixed-swap
-  identities in tensor index notation.
+  symmetry derived from antisymmetry in both index pairs and the first Bianchi identity.
+- `RiemannTensor.ofSkew` : constructs a covariant Riemann tensor from both index-pair
+  antisymmetries and the first Bianchi identity.
+- `RiemannTensor.flat`, `RiemannTensor.flat_tensor`, `RiemannTensor.flat_comp` : the zero
+  curvature tensor of flat spacetime.
+- `RiemannTensor.skew_first`, `RiemannTensor.swap_mixed` : first-pair antisymmetry and
+  simultaneous pair-internal swap symmetry.
 - `RiemannTensor.zero_of_repeated_first`, `RiemannTensor.zero_of_repeated_last` : vanishing of
   components with repeated indices in either pair.
 
 ## iii. Table of contents
 
 - A. The covariant Riemann curvature tensor
-  - A.1. Constructors and the flat curvature tensor
-  - A.2. Algebraic symmetries and vanishing components
+  - A.1. Component symmetries of covariant four-index tensors
+  - A.2. Pair symmetry and flat spacetime
+  - A.3. Algebraic symmetries and vanishing components
 
 ## iv. References
 
@@ -81,11 +79,10 @@ implies pair-exchange symmetry (`RiemannTensor.ofSkew`).
 
 -/
 
-/-- All-covariant `(0, 4)` Riemann curvature tensor in `(1 + d)` spacetime dimensions as a real
-Lorentz tensor `ℝT[d, .down, .down, .down, .down]`, carrying last-pair antisymmetry, pair-exchange
-symmetry, and the first (algebraic) Bianchi identity in tensor index notation. -/
+/-- All-covariant `(0, 4)` Riemann curvature tensor in `(1 + d)` spacetime dimensions, carrying
+last-pair antisymmetry, pair-exchange symmetry, and the first (algebraic) Bianchi identity. -/
 structure RiemannTensor (d : ℕ := 3) where
-  /-- Underlying covariant `(0, 4)` real Lorentz tensor `R_{ρσμν}`. -/
+  /-- Underlying covariant `(0, 4)` tensor `R_{ρσμν}`. -/
   tensor : ℝT[d, .down, .down, .down, .down]
   /-- Antisymmetry in the last pair of indices: `R_{ρσμν} = -R_{ρσνμ}`. -/
   skew_last : {tensor | ρ σ μ ν = -(tensor | ρ σ ν μ)}ᵀ
@@ -96,12 +93,11 @@ structure RiemannTensor (d : ℕ := 3) where
 
 namespace RiemannTensor
 
-/-- Covariant component `R_{ρσμν}` of a `RiemannTensor` in the standard basis of
-`realLorentzTensor d`. -/
+/-- Covariant component `R_{ρσμν}` in the standard basis. -/
 noncomputable def comp {d : ℕ} (R : RiemannTensor d) (ρ σ μ ν : Fin 1 ⊕ Fin d) : ℝ :=
   (Tensor.basis _).repr R.tensor ![ρ, σ, μ, ν]
 
-/-- Standard-basis evaluation of a `RiemannTensor` matches `comp`. -/
+/-- Standard-basis evaluation of a covariant Riemann tensor matches `comp`. -/
 lemma basis_repr_apply {d : ℕ} (R : RiemannTensor d)
     (b : ComponentIdx (S := realLorentzTensor d) ![.down, .down, .down, .down]) :
     (Tensor.basis _).repr R.tensor b = R.comp (b 0) (b 1) (b 2) (b 3) := by
@@ -110,58 +106,93 @@ lemma basis_repr_apply {d : ℕ} (R : RiemannTensor d)
     fin_cases i <;> rfl
   simpa [comp] using congrArg ((Tensor.basis _).repr R.tensor) hb
 
-private lemma inv_perm_eq {n : ℕ} {c₁ c₂ : Fin n → Color} (f g : Fin n → Fin n)
-    (hinj : ∀ a b : Fin n, f a = f b → a = b)
-    (hfg : ∀ i : Fin n, f (g i) = i) {hf : IsReindexing c₁ c₂ f} (i : Fin n) :
-    IsReindexing.inv f hf i = g i :=
-  hinj _ _ (by rw [IsReindexing.inv_apply_apply f hf, hfg])
+/-!
 
-/-- Component form of last-pair antisymmetry: `R_{ρσμν} = -R_{ρσνμ}`. -/
-lemma comp_skew_last {d : ℕ} (R : RiemannTensor d) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
-    R.comp ρ σ μ ν = -R.comp ρ σ ν μ := by
+### A.1. Component symmetries of covariant four-index tensors
+
+Translating index-permutation identities on any `(0, 4)` real Lorentz tensor into component
+identities on the standard basis.
+
+-/
+
+/-- Extract first-pair antisymmetry on standard-basis components from a tensor identity. -/
+lemma basis_repr_skew_first {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
+    (hskew : {T | ρ σ μ ν = -(T | σ ρ μ ν)}ᵀ) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    (Tensor.basis _).repr T ![ρ, σ, μ, ν] = -(Tensor.basis _).repr T ![σ, ρ, μ, ν] := by
   have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
-    (Tensor.basis _).repr t ![ρ, σ, μ, ν]) R.skew_last
+    (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hskew
   simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
     basisIdxCongr_const, Equiv.refl_apply,
-    inv_perm_eq ![0, 1, 3, 2] ![0, 1, 3, 2] (by decide) (by decide)] at h
+    IsReindexing.inv_eq_of_rightInverse ![1, 0, 2, 3] ![1, 0, 2, 3] (by decide) (by decide)] at h
+  have hp : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![1, 0, 2, 3] i)) = ![σ, ρ, μ, ν] := by
+    ext i; fin_cases i <;> rfl
+  simpa [hp] using h
+
+/-- Extract last-pair antisymmetry on standard-basis components from a tensor identity. -/
+lemma basis_repr_skew_last {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
+    (hskew : {T | ρ σ μ ν = -(T | ρ σ ν μ)}ᵀ) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    (Tensor.basis _).repr T ![ρ, σ, μ, ν] = -(Tensor.basis _).repr T ![ρ, σ, ν, μ] := by
+  have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
+    (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hskew
+  simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
+    basisIdxCongr_const, Equiv.refl_apply,
+    IsReindexing.inv_eq_of_rightInverse ![0, 1, 3, 2] ![0, 1, 3, 2] (by decide) (by decide)] at h
   have hp : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![0, 1, 3, 2] i)) = ![ρ, σ, ν, μ] := by
     ext i; fin_cases i <;> rfl
-  simpa [comp, hp] using h
+  simpa [hp] using h
 
-/-- Component form of pair-exchange symmetry: `R_{ρσμν} = R_{μνρσ}`. -/
-lemma comp_pair_symm {d : ℕ} (R : RiemannTensor d) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
-    R.comp ρ σ μ ν = R.comp μ ν ρ σ := by
+/-- Extract pair-exchange symmetry on standard-basis components from a tensor identity. -/
+lemma basis_repr_pair_symm {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
+    (hpair : {T | ρ σ μ ν = T | μ ν ρ σ}ᵀ) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    (Tensor.basis _).repr T ![ρ, σ, μ, ν] = (Tensor.basis _).repr T ![μ, ν, ρ, σ] := by
   have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
-    (Tensor.basis _).repr t ![ρ, σ, μ, ν]) R.pair_symm
+    (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hpair
   simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
-    inv_perm_eq ![2, 3, 0, 1] ![2, 3, 0, 1] (by decide) (by decide)] at h
+    IsReindexing.inv_eq_of_rightInverse ![2, 3, 0, 1] ![2, 3, 0, 1] (by decide) (by decide)] at h
   have hp : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![2, 3, 0, 1] i)) = ![μ, ν, ρ, σ] := by
     ext i; fin_cases i <;> rfl
-  simpa [comp, hp] using h
+  simpa [hp] using h
 
-/-- Component form of the first (algebraic) Bianchi identity:
-`R_{ρσμν} + R_{ρμνσ} + R_{ρνσμ} = 0`. -/
-lemma comp_first_bianchi {d : ℕ} (R : RiemannTensor d) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
-    R.comp ρ σ μ ν + R.comp ρ μ ν σ + R.comp ρ ν σ μ = 0 := by
+/-- Extract the cyclic first Bianchi identity on standard-basis components from a tensor
+identity. -/
+lemma basis_repr_first_bianchi {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
+    (hbianchi : {T | ρ σ μ ν + T | ρ μ ν σ + T | ρ ν σ μ}ᵀ = 0) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    (Tensor.basis _).repr T ![ρ, σ, μ, ν] + (Tensor.basis _).repr T ![ρ, μ, ν, σ] +
+      (Tensor.basis _).repr T ![ρ, ν, σ, μ] = 0 := by
   have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
-    (Tensor.basis _).repr t ![ρ, σ, μ, ν]) R.first_bianchi
+    (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hbianchi
   simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_zero, Finsupp.coe_zero, Pi.zero_apply,
     permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
-    inv_perm_eq ![0, 3, 1, 2] ![0, 2, 3, 1] (by decide) (by decide)] at h
+    IsReindexing.inv_eq_of_rightInverse ![0, 3, 1, 2] ![0, 2, 3, 1] (by decide) (by decide)] at h
   have h1 : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![0, 2, 3, 1] i)) = ![ρ, μ, ν, σ] := by
     ext i; fin_cases i <;> rfl
   have h2 : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![0, 2, 3, 1] (![0, 2, 3, 1] i))) = ![ρ, ν, σ, μ] := by
     ext i; fin_cases i <;> rfl
   rw [h1, h2] at h
-  change R.comp ρ σ μ ν + (R.comp ρ μ ν σ + R.comp ρ ν σ μ) = 0 at h
   linarith [h]
+
+/-- Component form of last-pair antisymmetry: `R_{ρσμν} = -R_{ρσνμ}`. -/
+lemma comp_skew_last {d : ℕ} (R : RiemannTensor d) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    R.comp ρ σ μ ν = -R.comp ρ σ ν μ :=
+  basis_repr_skew_last R.tensor R.skew_last ρ σ μ ν
+
+/-- Component form of pair-exchange symmetry: `R_{ρσμν} = R_{μνρσ}`. -/
+lemma comp_pair_symm {d : ℕ} (R : RiemannTensor d) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    R.comp ρ σ μ ν = R.comp μ ν ρ σ :=
+  basis_repr_pair_symm R.tensor R.pair_symm ρ σ μ ν
+
+/-- Component form of the first (algebraic) Bianchi identity:
+`R_{ρσμν} + R_{ρμνσ} + R_{ρνσμ} = 0`. -/
+lemma comp_first_bianchi {d : ℕ} (R : RiemannTensor d) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    R.comp ρ σ μ ν + R.comp ρ μ ν σ + R.comp ρ ν σ μ = 0 :=
+  basis_repr_first_bianchi R.tensor R.first_bianchi ρ σ μ ν
 
 /-!
 
-### A.1. Constructors and the flat curvature tensor
+### A.2. Pair symmetry and flat spacetime
 
-A covariant Riemann tensor may be built from antisymmetry in both index pairs together with the
-first Bianchi identity, or specialized directly to the vanishing flat-spacetime tensor.
+Pair-exchange symmetry follows algebraically from antisymmetry in both index pairs together with
+the first Bianchi identity; in flat spacetime, all curvature vanishes identically.
 
 -/
 
@@ -185,8 +216,8 @@ lemma pair_symm_of_skew_comp {ι : Type*} (comp : ι → ι → ι → ι → �
     skew_last l j k i, skew_first l j i k] at h
   linarith
 
-/-- Derive pair-exchange symmetry `{T | ρ σ μ ν = T | μ ν ρ σ}ᵀ` for a `(0, 4)` real Lorentz
-tensor from antisymmetry in both index pairs and the first Bianchi identity. -/
+/-- Pair-exchange symmetry `R_{ρσμν} = R_{μνρσ}` derived from antisymmetry in both index pairs
+and the first Bianchi identity. -/
 lemma pair_symm_of_skew {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
     (skew_first : {T | ρ σ μ ν = -(T | σ ρ μ ν)}ᵀ)
     (skew_last : {T | ρ σ μ ν = -(T | ρ σ ν μ)}ᵀ)
@@ -194,55 +225,22 @@ lemma pair_symm_of_skew {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
     {T | ρ σ μ ν = T | μ ν ρ σ}ᵀ := by
   apply (Tensor.basis _).repr.injective
   ext b
-  have hsf : ∀ i j k l, (Tensor.basis _).repr T ![i, j, k, l] =
-      -(Tensor.basis _).repr T ![j, i, k, l] := fun i j k l => by
-    have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
-      (Tensor.basis _).repr t ![i, j, k, l]) skew_first
-    simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
-      basisIdxCongr_const, Equiv.refl_apply,
-      inv_perm_eq ![1, 0, 2, 3] ![1, 0, 2, 3] (by decide) (by decide)] at h
-    have hp : (fun m : Fin 4 => ![i, j, k, l] (![1, 0, 2, 3] m)) = ![j, i, k, l] := by
-      ext m; fin_cases m <;> rfl
-    simpa [hp] using h
-  have hsl : ∀ i j k l, (Tensor.basis _).repr T ![i, j, k, l] =
-      -(Tensor.basis _).repr T ![i, j, l, k] := fun i j k l => by
-    have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
-      (Tensor.basis _).repr t ![i, j, k, l]) skew_last
-    simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
-      basisIdxCongr_const, Equiv.refl_apply,
-      inv_perm_eq ![0, 1, 3, 2] ![0, 1, 3, 2] (by decide) (by decide)] at h
-    have hp : (fun m : Fin 4 => ![i, j, k, l] (![0, 1, 3, 2] m)) = ![i, j, l, k] := by
-      ext m; fin_cases m <;> rfl
-    simpa [hp] using h
-  have hfb : ∀ i j k l,
-      (Tensor.basis _).repr T ![i, j, k, l] + (Tensor.basis _).repr T ![i, k, l, j] +
-        (Tensor.basis _).repr T ![i, l, j, k] = 0 := fun i j k l => by
-    have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
-      (Tensor.basis _).repr t ![i, j, k, l]) first_bianchi
-    simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_zero, Finsupp.coe_zero, Pi.zero_apply,
-      permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
-      inv_perm_eq ![0, 3, 1, 2] ![0, 2, 3, 1] (by decide) (by decide)] at h
-    have hp1 : (fun m : Fin 4 => ![i, j, k, l] (![0, 2, 3, 1] m)) = ![i, k, l, j] := by
-      ext m; fin_cases m <;> rfl
-    have hp2 : (fun m : Fin 4 => ![i, j, k, l] (![0, 2, 3, 1] (![0, 2, 3, 1] m))) =
-        ![i, l, j, k] := by
-      ext m; fin_cases m <;> rfl
-    rw [hp1, hp2] at h
-    linarith [h]
   have hb : b = ![b 0, b 1, b 2, b 3] := by ext i; fin_cases i <;> rfl
   simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply]
   conv_rhs =>
     arg 2
     ext i
-    rw [inv_perm_eq ![2, 3, 0, 1] ![2, 3, 0, 1] (by decide) (by decide)]
+    rw [IsReindexing.inv_eq_of_rightInverse ![2, 3, 0, 1] ![2, 3, 0, 1] (by decide) (by decide)]
   have hperm : (fun i : Fin 4 => b (![2, 3, 0, 1] i)) = ![b 2, b 3, b 0, b 1] := by
     ext i; fin_cases i <;> rfl
   rw [hperm, hb]
   exact pair_symm_of_skew_comp (fun i j k l => (Tensor.basis _).repr T ![i, j, k, l])
-    hsf hsl hfb (b 0) (b 1) (b 2) (b 3)
+    (basis_repr_skew_first T skew_first)
+    (basis_repr_skew_last T skew_last)
+    (basis_repr_first_bianchi T first_bianchi) (b 0) (b 1) (b 2) (b 3)
 
-/-- Construct a covariant `RiemannTensor` from antisymmetry in both index pairs and the first
-Bianchi identity, deriving pair symmetry `{T | ρ σ μ ν = T | μ ν ρ σ}ᵀ` by cyclic summation. -/
+/-- Construct a covariant Riemann tensor from antisymmetry in both index pairs and the first
+Bianchi identity, deriving pair symmetry `R_{ρσμν} = R_{μνρσ}` by cyclic summation. -/
 def ofSkew {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
     (skew_first : {T | ρ σ μ ν = -(T | σ ρ μ ν)}ᵀ)
     (skew_last : {T | ρ σ μ ν = -(T | ρ σ ν μ)}ᵀ)
@@ -253,25 +251,25 @@ def ofSkew {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
   pair_symm := pair_symm_of_skew T skew_first skew_last first_bianchi
   first_bianchi := first_bianchi
 
-/-- The flat curvature tensor with vanishing underlying `(0, 4)` tensor. -/
+/-- The zero Riemann curvature tensor of flat spacetime. -/
 def flat (d : ℕ := 3) : RiemannTensor d where
   tensor := 0
   skew_last := by simp
   pair_symm := by simp
   first_bianchi := by simp
 
-/-- The underlying tensor of the flat curvature tensor is zero. -/
+/-- The flat-spacetime curvature tensor vanishes identically. -/
 @[simp]
 lemma flat_tensor {d : ℕ} : (flat d).tensor = 0 := rfl
 
-/-- Every component of the flat curvature tensor vanishes. -/
+/-- Every component of the flat-spacetime curvature tensor vanishes. -/
 @[simp]
 lemma flat_comp {d : ℕ} (ρ σ μ ν : Fin 1 ⊕ Fin d) : (flat d).comp ρ σ μ ν = 0 := by
   simp [comp, flat]
 
 /-!
 
-### A.2. Algebraic symmetries and vanishing components
+### A.3. Algebraic symmetries and vanishing components
 
 The algebraic identities carried by a covariant Riemann tensor — antisymmetry in the last pair,
 symmetry under exchange of the two pairs, and the first Bianchi identity — force antisymmetry in the
@@ -281,7 +279,7 @@ first pair and force every component with a repeated index to vanish.
 
 variable {d : ℕ} (R : RiemannTensor d)
 
-/-- Two covariant Riemann tensors are equal when their underlying tensors agree. -/
+/-- Two covariant Riemann tensors are equal when their underlying curvature tensors agree. -/
 @[ext]
 lemma ext {R S : RiemannTensor d} (h : R.tensor = S.tensor) : R = S := by
   cases R
@@ -307,8 +305,8 @@ lemma comp_skew_first (ρ σ μ ν : Fin 1 ⊕ Fin d) : R.comp ρ σ μ ν = -R.
   rw [h1, h2, h3]
   ring
 
-/-- Antisymmetry in the first index pair in tensor index notation:
-`{R.tensor | ρ σ μ ν = -(R.tensor | σ ρ μ ν)}ᵀ`. -/
+/-- Antisymmetry of the covariant Riemann tensor in its first index pair,
+`R_{ρσμν} = -R_{σρμν}`. -/
 lemma skew_first : {R.tensor | ρ σ μ ν = -(R.tensor | σ ρ μ ν)}ᵀ := by
   apply (Tensor.basis _).repr.injective
   ext b
@@ -333,8 +331,8 @@ lemma comp_swap_mixed (ρ σ μ ν : Fin 1 ⊕ Fin d) : R.comp ρ σ μ ν = R.c
   rw [R.comp_skew_first ρ σ μ ν, R.comp_skew_last σ ρ μ ν]
   ring
 
-/-- Simultaneously swapping the two indices within each pair preserves the covariant Riemann tensor:
-`{R.tensor | ρ σ μ ν = R.tensor | σ ρ ν μ}ᵀ`. -/
+/-- Simultaneously swapping the two indices within each pair preserves the covariant Riemann tensor,
+`R_{ρσμν} = R_{σρνμ}`. -/
 lemma swap_mixed : {R.tensor | ρ σ μ ν = R.tensor | σ ρ ν μ}ᵀ := by
   apply (Tensor.basis _).repr.injective
   ext b

@@ -40,8 +40,9 @@ adjugate entry, and—where the determinant is nonzero—to each entry of the ma
 
 * J. R. Magnus and H. Neudecker, *Matrix Differential Calculus with Applications in Statistics
   and Econometrics* (3rd ed., 2019), Ch. 8, Sec. 8.3–8.4. [ref: magnus_neudecker_2019]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 2, The Metric Again
-  (https://arxiv.org/pdf/gr-qc/9712019#page=54). [ref: Carroll1997]
+* K. B. Petersen and M. S. Pedersen, *The Matrix Cookbook* (2012), Sec. 2.1–2.2, Derivatives of
+  Determinants and Inverses (https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf#page=8).
+  [ref: petersen_pedersen_2012]
 -/
 
 @[expose] public section
@@ -57,8 +58,8 @@ cofactor adjugates, and nonsingular inverses from entrywise differentiability.
 
 -/
 
-/-- If every entry of a matrix-valued map `M` is differentiable at `x`, then `fun y => (M y).det`
-is differentiable at `x`. -/
+/-- If every entry of a matrix-valued map is differentiable at a point, then its determinant is
+differentiable at that point. -/
 lemma matrix_det {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : E → Matrix ι ι ℝ} {x : E}
@@ -69,8 +70,8 @@ lemma matrix_det {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   refine (differentiableAt_const _).mul ?_
   exact (HasFDerivAt.finsetProd fun i _ => (hM (σ i) i).hasFDerivAt).differentiableAt
 
-/-- If every entry of a matrix-valued map `M` is differentiable at `x`, then every entry of its
-adjugate `fun y => (M y).adjugate a b` is differentiable at `x`. -/
+/-- If every entry of a matrix-valued map is differentiable at a point, then every entry of its
+adjugate is differentiable at that point. -/
 lemma matrix_adjugate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : E → Matrix ι ι ℝ} {x : E}
@@ -85,8 +86,8 @@ lemma matrix_adjugate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   · simp only [Matrix.updateRow_ne h]
     exact hM r c
 
-/-- If every entry of a matrix-valued map `M` is differentiable at `x` and `(M x).det ≠ 0`, then
-every entry of its inverse `fun y => (M y)⁻¹ a b` is differentiable at `x`. -/
+/-- If every entry of a matrix-valued map is differentiable at a nonsingular point, then every
+entry of its matrix inverse is differentiable at that point. -/
 lemma matrix_inv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : E → Matrix ι ι ℝ} {x : E}

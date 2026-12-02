@@ -5,35 +5,33 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.Ring
 
 /-!
 
 # Coordinate Christoffel symbols
 
-Levi-Civita Christoffel symbols of a spacetime coordinate metric field and metric compatibility
-using `SpaceTime.deriv`.
+Levi-Civita Christoffel symbols of a spacetime coordinate metric field and metric compatibility.
 
 ## i. Overview
 
 On a curved coordinate chart on `SpaceTime d`, parallel transport and the geodesic equation are
 governed by the Levi-Civita Christoffel symbols
-`Γ^k_{ij} = (1/2) g^{kl} (∂_i g_{jl} + ∂_j g_{il} - ∂_l g_{ij})`, where `∂_μ` is
-`SpaceTime.deriv`. Symmetry of the metric guarantees torsion-free symmetry `Γ^k_{ij} = Γ^k_{ji}`,
-and for a diagonal inverse metric the contraction sum reduces to a single term. In locally flat
-coordinates where the metric is constant in a neighborhood, all connection coefficients vanish
-identically. Everywhere on the regular domain, the Levi-Civita connection satisfies metric
-compatibility `∇_l g_{kj} = 0`, relating `SpaceTime.deriv` of the metric components to Christoffel
-contractions and yielding the second partial derivatives `∂_p ∂_q g_{ασ}` for `C²` metrics.
+`Γ^k_{ij} = (1/2) g^{kl} (∂_i g_{jl} + ∂_j g_{il} - ∂_l g_{ij})`. Symmetry of the metric
+guarantees torsion-free symmetry `Γ^k_{ij} = Γ^k_{ji}`, and for a diagonal inverse metric the
+contraction sum reduces to a single term. In locally flat coordinates where the metric is constant
+in a neighborhood, all connection coefficients vanish identically. Everywhere on the regular
+domain, the Levi-Civita connection satisfies metric compatibility `∇_l g_{kj} = 0`; differentiating
+this relation once more yields the second partial derivative expansion `∂_p ∂_q g_{ασ}` used to
+establish first-pair antisymmetry of the covariant Riemann curvature tensor.
 
 ## ii. Key results
 
 - `CoordinateMetric.christoffel` : Levi-Civita Christoffel symbols `Γ^k_{ij}` of a coordinate
   metric on `SpaceTime d`.
-- `CoordinateMetric.christoffel_formula` : explicit `SpaceTime.deriv` expression.
+- `CoordinateMetric.christoffel_formula` : explicit coordinate-derivative expression.
 - `CoordinateMetric.christoffel_symm` : torsion-free symmetry `Γ^k_{ij} = Γ^k_{ji}`.
 - `CoordinateMetric.christoffel_diag` : reduction of the sum to a single term for diagonal inverse
   metrics.
@@ -50,8 +48,7 @@ contractions and yielding the second partial derivatives `∂_p ∂_q g_{ασ}` 
 
 ## iii. Table of contents
 
-- A. Local spacetime partial derivative helpers
-- B. Christoffel symbols from a coordinate metric
+- A. Christoffel symbols from a coordinate metric
 
 ## iv. References
 
@@ -74,49 +71,7 @@ namespace CoordinateMetric
 
 /-!
 
-## A. Local spacetime partial derivative helpers
-
-Pointwise and neighborhood lemmas for `SpaceTime.deriv` (`∂_ μ`) on `SpaceTime d`, complementing
-the global lemmas in `Physlib.SpaceAndTime.SpaceTime.Derivatives`.
-
--/
-
-/-- Agreement of `SpaceTime.deriv` for functions that agree on a neighborhood of `x`. -/
-lemma spaceTimeDeriv_congr_nhds {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hfg : f =ᶠ[nhds x] g) :
-    ∂_ μ f x = ∂_ μ g x := by
-  rw [SpaceTime.deriv_eq, SpaceTime.deriv_eq, hfg.fderiv_eq]
-
-/-- `SpaceTime.deriv` of a constant scalar field vanishes at every point. -/
-lemma spaceTimeDeriv_const {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) (x : SpaceTime d) :
-    ∂_ μ (fun _ : SpaceTime d => c) x = 0 := by
-  simp [SpaceTime.deriv_eq]
-
-/-- A scalar field that is `C²` at `x` has a differentiable `SpaceTime.deriv` at `x`. -/
-lemma spaceTimeDeriv_differentiableAt {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hf : ContDiffAt ℝ 2 f x) :
-    DifferentiableAt ℝ (∂_ μ f) x :=
-  ((hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)).clm_apply
-    (differentiableAt_const _)
-
-/-- Local Schwarz symmetry of mixed second `SpaceTime.deriv` partial derivatives for `C²` fields
-at a point `x`. -/
-lemma spaceTimeDeriv_comm_at {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hf : ContDiffAt ℝ 2 f x) :
-    ∂_ μ (∂_ ν f) x = ∂_ ν (∂_ μ f) x := by
-  have hdf' : DifferentiableAt ℝ (fderiv ℝ f) x :=
-    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  show fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis ν)) x (Lorentz.Vector.basis μ) =
-    fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis μ)) x (Lorentz.Vector.basis ν)
-  rw [(hdf'.hasFDerivAt.clm_apply (hasFDerivAt_const _ x)).fderiv,
-    (hdf'.hasFDerivAt.clm_apply (hasFDerivAt_const _ x)).fderiv]
-  simp only [ContinuousLinearMap.flip_apply, add_apply,
-    ContinuousLinearMap.comp_apply, zero_apply, map_zero, zero_add]
-  exact (hf.isSymmSndFDerivAt (by norm_num)).eq _ _
-
-/-!
-
-## B. Christoffel symbols from a coordinate metric
+## A. Christoffel symbols from a coordinate metric
 
 At any spacetime point, contracting the inverse metric `g^{kl}` against the spacetime partial
 derivatives `∂_μ g_{ij}` yields the Levi-Civita connection coefficients.
@@ -177,9 +132,9 @@ lemma christoffel_differentiableAt {d : ℕ} (C : CoordinateMetric d) {x : Space
   simp only [christoffel_formula]
   refine (DifferentiableAt.fun_sum fun l _ =>
     (C.ginvComp_differentiableAt hdom hgD k l).fun_mul ?_).const_mul (1 / 2)
-  exact ((spaceTimeDeriv_differentiableAt i (hgC2 j l)).fun_add
-    (spaceTimeDeriv_differentiableAt j (hgC2 i l))).fun_sub
-    (spaceTimeDeriv_differentiableAt l (hgC2 i j))
+  exact ((SpaceTime.deriv_differentiableAt i (hgC2 j l)).fun_add
+    (SpaceTime.deriv_differentiableAt j (hgC2 i l))).fun_sub
+    (SpaceTime.deriv_differentiableAt l (hgC2 i j))
 
 /-- Christoffel symbols at a spacetime point depend only on the covariant metric in a neighborhood
 of that point and the inverse metric there. -/
@@ -189,7 +144,7 @@ lemma christoffel_congr_nhds {d : ℕ} {C₁ C₂ : CoordinateMetric d} (x : Spa
     C₁.christoffel x k i j = C₂.christoffel x k i j := by
   have hpd : ∀ (μ a b : Fin 1 ⊕ Fin d),
       ∂_ μ (fun y => C₁.gComp y a b) x = ∂_ μ (fun y => C₂.gComp y a b) x :=
-    fun μ a b => spaceTimeDeriv_congr_nhds μ
+    fun μ a b => SpaceTime.deriv_congr_nhds μ
       (hg.mono fun _ hy => congrArg (fun t : ℝT[d, .down, .down] =>
         (Tensor.basis _).repr t ![a, b]) hy)
   have hginv' : ∀ a b, C₁.ginvComp x a b = C₂.ginvComp x a b := fun a b =>
@@ -206,10 +161,10 @@ lemma christoffel_const {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     C.christoffel x k i j = 0 := by
   have hpd : ∀ (μ a b : Fin 1 ⊕ Fin d), ∂_ μ (fun y => C.gComp y a b) x = 0 := by
     intro μ a b
-    rw [spaceTimeDeriv_congr_nhds μ
+    rw [SpaceTime.deriv_congr_nhds μ
       (hg.mono fun _ hy => show C.gComp _ a b = C.gComp x a b from
         congrArg (fun t : ℝT[d, .down, .down] => (Tensor.basis _).repr t ![a, b]) hy),
-      spaceTimeDeriv_const]
+      SpaceTime.deriv_const_at]
   rw [christoffel_formula]
   rw [Finset.sum_eq_zero (fun l _ => by rw [hpd i j l, hpd j i l, hpd l i j]; ring)]
   ring
@@ -282,16 +237,12 @@ lemma deriv_christoffel_mul_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime 
           ∑ γ, C.christoffel x γ p c * C.gComp x b γ) := by
   have hgD := (hgC2 b c).differentiableAt two_ne_zero
   have hΓD := C.christoffel_differentiableAt hdom hgC2 β q a
-  have hmul : ∂_ p (fun y => C.christoffel y β q a * C.gComp y b c) x =
-      ∂_ p (fun y => C.christoffel y β q a) x * C.gComp x b c +
-        C.christoffel x β q a * ∂_ p (fun y => C.gComp y b c) x := by
-    simp only [SpaceTime.deriv_eq, fderiv_fun_mul hΓD hgD, add_apply,
-      smul_apply, smul_eq_mul]
-    ring
-  rw [hmul, C.metric_compatibility (mem_of_mem_nhds hdom) p b c]
+  rw [SpaceTime.deriv_mul_at p hΓD hgD,
+    C.metric_compatibility (mem_of_mem_nhds hdom) p b c]
 
 /-- Second spacetime partial derivative of a regular `C²` metric expanded via metric
-compatibility in terms of Christoffel derivatives and quadratic Christoffel products. -/
+compatibility in terms of Christoffel derivatives and quadratic Christoffel products; subtracting
+the swapped indices `(p, q)` isolates the symmetric part of the covariant Riemann tensor. -/
 lemma deriv_deriv_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x)
@@ -307,20 +258,16 @@ lemma deriv_deriv_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     fun i j => (hgC2 i j).differentiableAt two_ne_zero
   have hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => C.christoffel y k i j) x :=
     C.christoffel_differentiableAt hdom hgC2
-  rw [spaceTimeDeriv_congr_nhds p (C.metric_compatibility_nhds hdom α σ q)]
+  rw [SpaceTime.deriv_congr_nhds p (C.metric_compatibility_nhds hdom α σ q)]
   have h1 : DifferentiableAt ℝ (fun y => ∑ β, C.christoffel y β q α * C.gComp y β σ) x :=
     DifferentiableAt.fun_sum fun β _ => (hΓD β q α).mul (hgD β σ)
   have h2 : DifferentiableAt ℝ (fun y => ∑ β, C.christoffel y β q σ * C.gComp y α β) x :=
     DifferentiableAt.fun_sum fun β _ => (hΓD β q σ).mul (hgD α β)
-  have hadd : ∂_ p (fun y => (∑ β, C.christoffel y β q α * C.gComp y β σ) +
-      ∑ β, C.christoffel y β q σ * C.gComp y α β) x =
-      (∑ β, ∂_ p (fun y => C.christoffel y β q α * C.gComp y β σ) x) +
-        ∑ β, ∂_ p (fun y => C.christoffel y β q σ * C.gComp y α β) x := by
-    simp only [SpaceTime.deriv_eq, fderiv_fun_add h1 h2,
-      fderiv_fun_sum (fun β _ => (hΓD β q α).fun_mul (hgD β σ)),
-      fderiv_fun_sum (fun β _ => (hΓD β q σ).fun_mul (hgD α β)),
-      add_apply, sum_apply]
-  rw [hadd]
+  rw [SpaceTime.deriv_add_at p h1 h2,
+    SpaceTime.deriv_sum_at p (fun β y => C.christoffel y β q α * C.gComp y β σ)
+      (fun β => (hΓD β q α).fun_mul (hgD β σ)),
+    SpaceTime.deriv_sum_at p (fun β y => C.christoffel y β q σ * C.gComp y α β)
+      (fun β => (hΓD β q σ).fun_mul (hgD α β))]
   simp_rw [C.deriv_christoffel_mul_g hdom hgC2, mul_add, Finset.mul_sum,
     Finset.sum_add_distrib, mul_assoc]
   ring

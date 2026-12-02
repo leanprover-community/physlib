@@ -13,42 +13,35 @@ import Mathlib.Tactic.Ring
 
 # Covariant coordinate Riemann curvature
 
-Lowering the first index of the coordinate Riemann tensor via tensor contraction and deriving its
-full covariant symmetry relations in tensor index notation.
+Lowering the first index of the coordinate Riemann tensor with the metric and deriving its full
+covariant symmetry relations from metric regularity.
 
 ## i. Overview
 
-Contracting the first index of the mixed coordinate curvature tensor
-`C.riemann x : ℝT[d, .up, .down, .down, .down]` against the covariant metric
-`C.g x : ℝT[d, .down, .down]` via `{C.g x | ρ λ ⊗ C.riemann x | λ σ μ ν}ᵀ` yields the all-covariant
-`(0, 4)` curvature tensor `C.covariantRiemann x : ℝT[d, .down, .down, .down, .down]`. This tensor
-automatically satisfies antisymmetry in the last index pair and the first (algebraic) Bianchi
-identity in tensor index notation. For a `C²` metric evaluated in the interior of the regular
-domain, Schwarz mixed-derivative symmetry of `∂_μ ∂_ν g_{ασ}` yields first-pair antisymmetry
-`{C.covariantRiemann x | ρ σ μ ν = -(C.covariantRiemann x | σ ρ μ ν)}ᵀ`, and the cyclic Bianchi
-identity then implies pair-exchange symmetry
-`{C.covariantRiemann x | ρ σ μ ν = C.covariantRiemann x | μ ν ρ σ}ᵀ`. For a locally constant
-metric, the covariant curvature tensor vanishes identically.
+Lowering the first index of the mixed coordinate curvature tensor `R^α_{σμν}` against the
+covariant metric `g_{ρα}` yields the all-covariant `(0, 4)` curvature tensor
+`R_{ρσμν} = g_{ρα} R^α_{σμν}`. This tensor automatically inherits antisymmetry in the last index
+pair and the first (algebraic) Bianchi identity. For a `C²` metric evaluated in the interior of
+the regular domain, Schwarz mixed-derivative symmetry of `∂_μ ∂_ν g_{ασ}` yields first-pair
+antisymmetry `R_{ρσμν} = -R_{σρμν}`, and the cyclic Bianchi identity then implies pair-exchange
+symmetry `R_{ρσμν} = R_{μνρσ}`. For a locally constant metric, the covariant curvature tensor
+vanishes identically.
 
 ## ii. Key results
 
 - `CoordinateMetric.covariantRiemann` : covariant `(0, 4)` coordinate Riemann tensor obtained by
-  contracting `g_{ρλ}` with `R^λ_{σμν}` in tensor index notation.
+  contracting `g_{ρα}` with `R^α_{σμν}`.
 - `CoordinateMetric.covariantRiemannComp` : standard-basis covariant components `R_{ρσμν}`.
 - `CoordinateMetric.covariantRiemann_basis_repr_apply` : contraction formula for the standard-basis
   components of `covariantRiemann`.
-- `CoordinateMetric.covariantRiemann_skew_last` : antisymmetry in the last index pair in tensor
-  index notation.
-- `CoordinateMetric.covariantRiemann_first_bianchi` : first (algebraic) Bianchi identity in tensor
-  index notation.
+- `CoordinateMetric.covariantRiemann_skew_last` : antisymmetry in the last index pair.
+- `CoordinateMetric.covariantRiemann_first_bianchi` : first (algebraic) Bianchi identity.
 - `CoordinateMetric.covariantRiemann_const` : vanishing covariant curvature tensor for a locally
   constant metric.
 - `CoordinateMetric.covariantRiemannComp_add_swap_eq_comm` : relation between
-  `R_{ασμν} + R_{σαμν}` and the commutator of second `SpaceTime.deriv` partial derivatives of
-  `g_{ασ}`.
+  `R_{ασμν} + R_{σαμν}` and the commutator of second partial derivatives of `g_{ασ}`.
 - `CoordinateMetric.covariantRiemann_skew_first`, `CoordinateMetric.covariantRiemann_pair_symm` :
-  first-pair antisymmetry and pair-exchange symmetry in tensor index notation for regular `C²`
-  metrics.
+  first-pair antisymmetry and pair-exchange symmetry for regular `C²` metrics.
 
 ## iii. Table of contents
 
@@ -78,14 +71,14 @@ namespace CoordinateMetric
 
 ## A. Covariant coordinate Riemann curvature
 
-Contracting the mixed curvature tensor `R^λ_{σμν}` against `g_{ρλ}` produces the covariant
-`(0, 4)` tensor `R_{ρσμν} : ℝT[d, .down, .down, .down, .down]`, directly inheriting last-pair
-antisymmetry and the first Bianchi identity.
+Contracting the mixed curvature tensor `R^α_{σμν}` against `g_{ρα}` produces the covariant
+`(0, 4)` curvature tensor `R_{ρσμν}`, directly inheriting last-pair antisymmetry and the first
+Bianchi identity.
 
 -/
 
 /-- Covariant `(0, 4)` coordinate Riemann curvature tensor obtained by lowering the first index
-with the metric via tensor contraction: `R_{ρσμν} = g_{ρα} R^α_{σμν}`. -/
+with the metric: `R_{ρσμν} = g_{ρα} R^α_{σμν}`. -/
 noncomputable def covariantRiemann {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
     ℝT[d, .down, .down, .down, .down] :=
   permT id (IsReindexing.auto) {C.g x | ρ α ⊗ C.riemann x | α σ μ ν}ᵀ
@@ -114,7 +107,7 @@ lemma covariantRiemann_basis_repr_apply {d : ℕ} (C : CoordinateMetric d) (x : 
   refine Finset.sum_congr rfl fun a _ => ?_
   rfl
 
-/-- Covariant coordinate Riemann components are antisymmetric in the last index pair:
+/-- Antisymmetry of the covariant coordinate Riemann components in the last index pair,
 `R_{ρσμν} = -R_{ρσνμ}`. -/
 lemma covariantRiemannComp_skew_last {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (ρ σ μ ν : Fin 1 ⊕ Fin d) :
@@ -124,14 +117,8 @@ lemma covariantRiemannComp_skew_last {d : ℕ} (C : CoordinateMetric d) (x : Spa
   rw [C.riemannComp_skew_last]
   ring
 
-private lemma inv_perm_eq {n : ℕ} {c₁ c₂ : Fin n → Color} (f g : Fin n → Fin n)
-    (hinj : ∀ a b : Fin n, f a = f b → a = b)
-    (hfg : ∀ i : Fin n, f (g i) = i) {hf : IsReindexing c₁ c₂ f} (i : Fin n) :
-    IsReindexing.inv f hf i = g i :=
-  hinj _ _ (by rw [IsReindexing.inv_apply_apply f hf, hfg])
-
-/-- Covariant coordinate Riemann tensor is antisymmetric in the last index pair in tensor index
-notation: `{C.covariantRiemann x | ρ σ μ ν = -(C.covariantRiemann x | ρ σ ν μ)}ᵀ`. -/
+/-- Antisymmetry of the covariant coordinate Riemann tensor in its last index pair,
+`R_{ρσμν} = -R_{ρσνμ}`. -/
 lemma covariantRiemann_skew_last {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
     {C.covariantRiemann x | ρ σ μ ν = -(C.covariantRiemann x | ρ σ ν μ)}ᵀ := by
   apply (Tensor.basis _).repr.injective
@@ -140,7 +127,7 @@ lemma covariantRiemann_skew_last {d : ℕ} (C : CoordinateMetric d) (x : SpaceTi
     basisIdxCongr_const, Equiv.refl_apply, covariantRiemann_basis_repr_apply]
   exact C.covariantRiemannComp_skew_last x (b 0) (b 1) (b 2) (b 3)
 
-/-- Algebraic first Bianchi identity for the covariant coordinate Riemann components:
+/-- Algebraic first Bianchi identity for the covariant coordinate Riemann components,
 `R_{ασμν} + R_{αμνσ} + R_{ανσμ} = 0`. -/
 lemma covariantRiemannComp_first_bianchi {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (α σ μ ν : Fin 1 ⊕ Fin d) :
@@ -152,13 +139,8 @@ lemma covariantRiemannComp_first_bianchi {d : ℕ} (C : CoordinateMetric d) (x :
   have hb := C.riemannComp_first_bianchi x a σ μ ν
   rw [← mul_add, ← mul_add, hb, mul_zero]
 
-private lemma inv_cycle3 {c₁ c₂ : Fin 4 → Color} {hf : IsReindexing c₁ c₂ ![0, 3, 1, 2]}
-    (i : Fin 4) : IsReindexing.inv ![0, 3, 1, 2] hf i = ![0, 2, 3, 1] i :=
-  inv_perm_eq ![0, 3, 1, 2] ![0, 2, 3, 1] (by decide) (by decide) i
-
-/-- Algebraic first Bianchi identity for the covariant coordinate Riemann tensor in tensor index
-notation: `{C.covariantRiemann x | ρ σ μ ν + C.covariantRiemann x | ρ μ ν σ +
-C.covariantRiemann x | ρ ν σ μ}ᵀ = 0`. -/
+/-- Algebraic first Bianchi identity for the covariant coordinate Riemann tensor,
+`R_{ρσμν} + R_{ρμνσ} + R_{ρνσμ} = 0`. -/
 lemma covariantRiemann_first_bianchi {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
     {C.covariantRiemann x | ρ σ μ ν + C.covariantRiemann x | ρ μ ν σ +
       C.covariantRiemann x | ρ ν σ μ}ᵀ = 0 := by
@@ -167,12 +149,9 @@ lemma covariantRiemann_first_bianchi {d : ℕ} (C : CoordinateMetric d) (x : Spa
   simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_zero, Finsupp.coe_zero, Pi.zero_apply,
     permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
     covariantRiemann_basis_repr_apply]
-  repeat rw [inv_cycle3]
-  change C.covariantRiemannComp x (b 0) (b 1) (b 2) (b 3) +
-    (C.covariantRiemannComp x (b 0) (b 2) (b 3) (b 1) +
-      C.covariantRiemannComp x (b 0) (b 3) (b 1) (b 2)) = 0
-  have hb := C.covariantRiemannComp_first_bianchi x (b 0) (b 1) (b 2) (b 3)
-  linarith [hb]
+  repeat rw [IsReindexing.inv_cycle3]
+  rw [← add_assoc]
+  exact C.covariantRiemannComp_first_bianchi x (b 0) (b 1) (b 2) (b 3)
 
 /-- A locally constant metric has vanishing covariant curvature components. -/
 lemma covariantRiemannComp_const {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
@@ -250,13 +229,13 @@ lemma covariantRiemannComp_skew_first {d : ℕ} (C : CoordinateMetric d) {x : Sp
     C.covariantRiemannComp x α σ μ ν = -C.covariantRiemannComp x σ α μ ν := by
   have hcomm : ∂_ μ (∂_ ν (fun z => C.gComp z α σ)) x -
       ∂_ ν (∂_ μ (fun z => C.gComp z α σ)) x = 0 := by
-    rw [spaceTimeDeriv_comm_at μ ν (hgC2 α σ)]; ring
+    rw [SpaceTime.deriv_comm_at μ ν (hgC2 α σ)]; ring
   have hadd := C.covariantRiemannComp_add_swap_eq_comm hdom hgC2 α σ μ ν
   rw [hcomm] at hadd
   exact eq_neg_of_add_eq_zero_left hadd
 
-/-- Antisymmetry of the covariant coordinate Riemann tensor in its first index pair in tensor index
-notation: `{C.covariantRiemann x | ρ σ μ ν = -(C.covariantRiemann x | σ ρ μ ν)}ᵀ`. -/
+/-- Antisymmetry of the covariant coordinate Riemann tensor in its first index pair,
+`R_{ρσμν} = -R_{σρμν}`, for a regular `C²` metric. -/
 lemma covariantRiemann_skew_first {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -267,9 +246,8 @@ lemma covariantRiemann_skew_first {d : ℕ} (C : CoordinateMetric d) {x : SpaceT
     basisIdxCongr_const, Equiv.refl_apply, covariantRiemann_basis_repr_apply]
   exact C.covariantRiemannComp_skew_first hdom hgC2 (b 0) (b 1) (b 2) (b 3)
 
-/-- Pair-exchange symmetry `{C.covariantRiemann x | ρ σ μ ν = C.covariantRiemann x | μ ν ρ σ}ᵀ`
-for the covariant coordinate Riemann tensor of a `C²` metric in the interior of the regular
-domain. -/
+/-- Pair-exchange symmetry `R_{ρσμν} = R_{μνρσ}` of the covariant coordinate Riemann tensor for a
+regular `C²` metric. -/
 lemma covariantRiemann_pair_symm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :

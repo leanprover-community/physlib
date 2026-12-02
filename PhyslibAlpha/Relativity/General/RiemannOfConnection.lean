@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Physlib.Relativity.Tensors.RealTensor.Basic
+public import PhyslibAlpha.Relativity.Tensors.Reindexing
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -13,30 +13,28 @@ import Mathlib.Tactic.Ring
 
 # Riemann curvature from connection coefficients
 
-The mixed-index `(1, 3)` Riemann curvature tensor in `realLorentzTensor d` evaluated directly from
-connection coefficients and their coordinate partial derivatives.
+The mixed-index `(1, 3)` Riemann curvature tensor of an affine connection evaluated directly from
+its connection coefficients and their coordinate partial derivatives.
 
 ## i. Overview
 
-In the commutator convention `[∇_μ, ∇_ν] V^ρ = R^ρ_{σμν} V^σ`, the Riemann tensor of a linear
-connection with coefficients `Γ^ρ_{νσ}` and partial derivatives `∂_μ Γ^ρ_{νσ}` has components
-`R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`, assembled
-into a mixed real Lorentz tensor `riemannOfConnection Γ dΓ : ℝT[d, .up, .down, .down, .down]`.
-Antisymmetry in the last pair and the algebraic first Bianchi identity are stated in tensor index
-notation.
+In the commutator convention `[∇_μ, ∇_ν] V^ρ = R^ρ_{σμν} V^σ`, the Riemann curvature tensor of a
+linear connection with coefficients `Γ^ρ_{νσ}` and partial derivatives `∂_μ Γ^ρ_{νσ}` has
+components `R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
+This metric-free construction applies to any affine connection; antisymmetry in the last pair holds
+unconditionally, and the first (algebraic) Bianchi identity holds whenever the connection is
+torsion-free.
 
 ## ii. Key results
 
 - `riemannOfConnectionComp` : explicit component formula `R^ρ_{σμν}` indexed by `Fin 1 ⊕ Fin d`.
-- `riemannOfConnection` : mixed-index `(1, 3)` Riemann curvature tensor
-  `ℝT[d, .up, .down, .down, .down]` of an arbitrary linear connection.
+- `riemannOfConnection` : mixed-index `(1, 3)` Riemann curvature tensor of an affine connection.
 - `riemannOfConnection_basis_repr_apply` : standard-basis components of `riemannOfConnection`.
 - `riemannOfConnectionComp_congr` : congruence in the connection coefficients and required partial
   derivatives.
-- `riemannOfConnection_skew_last` : antisymmetry in the last two curvature indices in tensor index
-  notation.
+- `riemannOfConnection_skew_last` : antisymmetry in the last two curvature indices.
 - `riemannOfConnection_first_bianchi` : first (algebraic) Bianchi identity for torsion-free
-  connection data in tensor index notation.
+  connection data.
 - `riemannOfConnection_zero` : vanishing curvature tensor for vanishing connection data.
 
 ## iii. Table of contents
@@ -64,14 +62,14 @@ open TensorSpecies Tensor realLorentzTensor
 
 ## A. Curvature from explicit connection coefficients
 
-For a general affine connection `Γ^ρ_{νσ}` supplied with coordinate partial derivatives
-`∂_μ Γ^ρ_{νσ}`, the mixed-index Riemann curvature tensor is assembled directly as a
-`ℝT[d, .up, .down, .down, .down]` tensor without referring to a metric.
+For a general affine connection with coefficients `Γ^ρ_{νσ}` and coordinate partial derivatives
+`∂_μ Γ^ρ_{νσ}`, the mixed-index `(1, 3)` Riemann curvature tensor is assembled directly without
+referring to a metric.
 
 -/
 
-/-- Component formula for the mixed-index Riemann curvature tensor of an arbitrary linear
-connection `Γ^ρ_{νσ}` with coordinate partial derivatives `∂_α Γ^ρ_{νσ}`:
+/-- Component formula for the mixed-index Riemann curvature tensor of an affine connection with
+coefficients `Γ^ρ_{νσ}` and coordinate partial derivatives `∂_α Γ^ρ_{νσ}`:
 `R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`. -/
 noncomputable def riemannOfConnectionComp {d : ℕ}
     (Γ : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ)
@@ -80,11 +78,8 @@ noncomputable def riemannOfConnectionComp {d : ℕ}
   dΓ μ ρ ν σ - dΓ ν ρ μ σ
     + ∑ l, (Γ ρ μ l * Γ l ν σ - Γ ρ ν l * Γ l μ σ)
 
-/-- The mixed-index `(1, 3)` Riemann curvature tensor of an arbitrary linear connection `Γ^ρ_{νσ}`
-with coordinate partial derivatives `∂_α Γ^ρ_{νσ}`, represented in
-`ℝT[d, .up, .down, .down, .down]`. Unlike `CoordinateMetric.riemann`, this metric-free expression
-evaluates curvature directly from explicit connection coefficients and precomputed analytic
-derivatives without differentiating a metric. -/
+/-- The mixed-index `(1, 3)` Riemann curvature tensor of a general affine connection given its
+connection coefficients and their coordinate partial derivatives, without requiring a metric. -/
 noncomputable def riemannOfConnection {d : ℕ}
     (Γ : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ)
     (dΓ : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) :
@@ -110,8 +105,7 @@ lemma riemannOfConnection_basis_repr_apply {d : ℕ}
     (b : ComponentIdx (S := realLorentzTensor d) ![.up, .down, .down, .down]) :
     (Tensor.basis _).repr (riemannOfConnection Γ dΓ) b =
       riemannOfConnectionComp Γ dΓ (b 0) (b 1) (b 2) (b 3) := by
-  change Tensor.componentMap _ (Tensor.ofComponents _ _) b = _
-  rw [Tensor.componentMap_ofComponents]
+  rw [← Tensor.componentMap_eq_repr, riemannOfConnection, Tensor.componentMap_ofComponents]
 
 /-- `riemannOfConnectionComp` depends only on the connection coefficients and the two partial
 derivatives `∂_μ Γ^ρ_{νσ}` and `∂_ν Γ^ρ_{μσ}`. -/
@@ -127,7 +121,7 @@ lemma riemannOfConnectionComp_congr {d : ℕ}
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [hΓ ρ μ l, hΓ l ν σ, hΓ ρ ν l, hΓ l μ σ]
 
-/-- Antisymmetry of `riemannOfConnectionComp` in its last two curvature indices:
+/-- Antisymmetry of `riemannOfConnectionComp` in its last two curvature indices,
 `R^ρ_{σμν} = -R^ρ_{σνμ}`. -/
 lemma riemannOfConnectionComp_skew_last {d : ℕ}
     (Γ : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ)
@@ -141,14 +135,8 @@ lemma riemannOfConnectionComp_skew_last {d : ℕ}
   rw [riemannOfConnectionComp_formula, riemannOfConnectionComp_formula, hsum]
   ring
 
-private lemma inv_perm_eq {n : ℕ} {c₁ c₂ : Fin n → Color} (f g : Fin n → Fin n)
-    (hinj : ∀ a b : Fin n, f a = f b → a = b)
-    (hfg : ∀ i : Fin n, f (g i) = i) {hf : IsReindexing c₁ c₂ f} (i : Fin n) :
-    IsReindexing.inv f hf i = g i :=
-  hinj _ _ (by rw [IsReindexing.inv_apply_apply f hf, hfg])
-
-/-- Antisymmetry of `riemannOfConnection` in its last two curvature indices in tensor index
-notation: `{riemannOfConnection Γ dΓ | ρ σ μ ν = -(riemannOfConnection Γ dΓ | ρ σ ν μ)}ᵀ`. -/
+/-- Antisymmetry of the affine-connection Riemann tensor in its last two curvature indices,
+`R^ρ_{σμν} = -R^ρ_{σνμ}`. -/
 lemma riemannOfConnection_skew_last {d : ℕ}
     (Γ : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ)
     (dΓ : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) :
@@ -183,13 +171,8 @@ lemma riemannOfConnectionComp_first_bianchi {d : ℕ}
     ring
   linarith [hsum]
 
-private lemma inv_cycle3 {c₁ c₂ : Fin 4 → Color} {hf : IsReindexing c₁ c₂ ![0, 3, 1, 2]}
-    (i : Fin 4) : IsReindexing.inv ![0, 3, 1, 2] hf i = ![0, 2, 3, 1] i :=
-  inv_perm_eq ![0, 3, 1, 2] ![0, 2, 3, 1] (by decide) (by decide) i
-
-/-- First (algebraic) Bianchi identity in tensor index notation for any torsion-free connection:
-`{riemannOfConnection Γ dΓ | ρ σ μ ν + riemannOfConnection Γ dΓ | ρ μ ν σ +
-riemannOfConnection Γ dΓ | ρ ν σ μ}ᵀ = 0`. -/
+/-- First (algebraic) Bianchi identity `R^ρ_{σμν} + R^ρ_{μνσ} + R^ρ_{νσμ} = 0` for any
+torsion-free affine connection. -/
 lemma riemannOfConnection_first_bianchi {d : ℕ}
     (Γ : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ)
     (dΓ : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ)
@@ -202,12 +185,9 @@ lemma riemannOfConnection_first_bianchi {d : ℕ}
   simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_zero, Finsupp.coe_zero, Pi.zero_apply,
     permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
     riemannOfConnection_basis_repr_apply]
-  repeat rw [inv_cycle3]
-  change riemannOfConnectionComp Γ dΓ (b 0) (b 1) (b 2) (b 3) +
-    (riemannOfConnectionComp Γ dΓ (b 0) (b 2) (b 3) (b 1) +
-      riemannOfConnectionComp Γ dΓ (b 0) (b 3) (b 1) (b 2)) = 0
-  have hb := riemannOfConnectionComp_first_bianchi Γ dΓ (b 0) (b 1) (b 2) (b 3) hΓ hdΓ
-  linarith [hb]
+  repeat rw [IsReindexing.inv_cycle3]
+  rw [← add_assoc]
+  exact riemannOfConnectionComp_first_bianchi Γ dΓ (b 0) (b 1) (b 2) (b 3) hΓ hdΓ
 
 /-- Vanishing curvature components when both the connection coefficients and their partial
 derivatives vanish. -/

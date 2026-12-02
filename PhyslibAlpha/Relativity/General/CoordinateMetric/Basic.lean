@@ -9,55 +9,56 @@ public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Units.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
+public import PhyslibAlpha.Relativity.Tensors.Reindexing
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 
 # Coordinate metric fields
 
-Spacetime coordinate metric fields `g : SpaceTime d → ℝT[d, .down, .down]` and inverse metric
-fields `ginv : SpaceTime d → ℝT[d, .up, .up]`, together with regularity, symmetry, and
-contraction identities in tensor index notation.
+Spacetime coordinate metric fields `g_{μν}` and inverse metric fields `g^{μν}` on `SpaceTime d`,
+together with symmetry, differentiability, and Kronecker-delta contraction identities.
 
 ## i. Overview
 
-A `CoordinateMetric d` packages a covariant metric tensor field
-`g : SpaceTime d → ℝT[d, .down, .down]`, a contravariant inverse metric tensor field
-`ginv : SpaceTime d → ℝT[d, .up, .up]`, and a regular coordinate patch `domain : Set (SpaceTime d)`
-on which `g` and `ginv` contract to the real Lorentz unit tensors (`δ_μ^ν` and `δ^μ_ν`). Storing
-`ginv` explicitly allows closed-form inverse metrics (such as diagonal or constant metrics,
-including flat Minkowski spacetime `η' d` and `η d`) to be supplied directly, while on `domain`
-the component matrix of `ginv` agrees with `(gMatrix x)⁻¹`, inherits symmetry
-`{C.ginv x | μ ν = C.ginv x | ν μ}ᵀ`, and inherits componentwise differentiability from `g`.
+On a coordinate chart in `(1 + d)` spacetime dimensions, the metric tensor field `g_{μν}`
+determines spacetime intervals, raises and lowers indices via its inverse `g^{μν}`, and satisfies
+the mutual inverse contraction `g_{μρ} g^{ρν} = δ_μ^ν` on the regular coordinate patch `domain`
+where the metric is nondegenerate. Here `SpaceTime d` and `realLorentzTensor d` serve as the
+coordinate carrier and tensor index space, while all curved-space contractions and index
+raising/lowering are carried out explicitly with the chart metric `g` and inverse `ginv` rather
+than the flat Minkowski metric `η`. On `domain`, the inverse metric is automatically symmetric,
+agrees with the matrix inverse of the covariant components, and inherits componentwise
+differentiability from `g`.
 
 ## ii. Key results
 
-- `CoordinateMetric` : spacetime metric and inverse metric tensor fields on `SpaceTime d` with
-  symmetry and mutual inverse contractions in tensor index notation.
-- `CoordinateMetric.gComp`, `CoordinateMetric.ginvComp` : standard-basis components `g_{μν}(x)`
-  and `g^{μν}(x)` indexed by `Fin 1 ⊕ Fin d`.
-- `CoordinateMetric.ofInvLeft` : constructor deriving the right-inverse contraction from the
-  left-inverse contraction.
+- `CoordinateMetric` : spacetime metric and inverse metric fields on a coordinate chart with
+  symmetry and mutual inverse contractions.
+- `CoordinateMetric.gComp`, `CoordinateMetric.ginvComp` : standard-basis components `g_{μν}` and
+  `g^{μν}` indexed by `Fin 1 ⊕ Fin d`.
+- `CoordinateMetric.ofInvLeft` : derives the right-inverse contraction from the left-inverse
+  contraction.
 - `CoordinateMetric.const`, `CoordinateMetric.minkowski` : constant metric fields and the
-  `(1 + d)`-dimensional Minkowski spacetime metric built from `η' d` and `η d`.
+  `(1 + d)`-dimensional flat Minkowski metric built from `η' d` and `η d`.
 - `CoordinateMetric.ginv_symm`, `CoordinateMetric.ginvComp_symm` : symmetry of the inverse metric
-  on `domain` in index notation and component form.
+  on the regular domain.
 - `CoordinateMetric.ginvComp_differentiableAt` : differentiability of inverse metric components at
-  interior points of `domain`.
+  interior points of the regular domain.
 - `CoordinateMetric.sum_g_mul_ginv`, `CoordinateMetric.sum_ginv_mul_g` : Kronecker-delta
-  contraction identities on `domain`.
+  contraction identities on the regular domain.
 
 ## iii. Table of contents
 
 - A. Coordinate metric structure
-  - A.1. Component accessors and matrix bridge
-  - A.2. Constructors and Minkowski specialization
+  - A.1. Metric components and matrix representation
+  - A.2. Constant and Minkowski metrics
   - A.3. Inverse metric symmetry, differentiability, and contractions
 
 ## iv. References
 
-* R. M. Wald, *General Relativity* (1984), Ch. 2 & Ch. 3. [ref: wald_1984_general_relativity]
-* C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 8 & Ch. 13.
+* R. M. Wald, *General Relativity* (1984), Ch. 2, Sec. 2.3. [ref: wald_1984_general_relativity]
+* C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 8, Sec. 8.4.
   [ref: mtw_1973_gravitation]
 * B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity* (1983), Ch. 3,
   Metric Tensors. [ref: oneill_1983_semi_riemannian]
@@ -75,24 +76,25 @@ open TensorSpecies Tensor realLorentzTensor
 
 ## A. Coordinate metric structure
 
-A coordinate metric carries covariant tensor components `g_{μν}(x) : ℝT[d, .down, .down]`,
-contravariant inverse tensor components `g^{μν}(x) : ℝT[d, .up, .up]`, symmetry of `g`, and the
-regular coordinate patch `domain : Set (SpaceTime d)` on which `g` and `ginv` contract to the
-real Lorentz unit tensors.
+A coordinate metric carries a covariant metric field `g_{μν}`, a contravariant inverse metric
+field `g^{μν}`, symmetry of `g`, and the regular coordinate patch `domain` on which `g` and `ginv`
+contract to the Kronecker delta.
 
 -/
 
-/-- A metric tensor field `g : SpaceTime d → ℝT[d, .down, .down]` and its inverse
-`ginv : SpaceTime d → ℝT[d, .up, .up]` on `SpaceTime d` that are symmetric and mutual tensor
-inverses on the nondegenerate coordinate patch `domain`. -/
+/-- A spacetime metric tensor field `g_{μν}` and its inverse `g^{μν}` on a coordinate chart
+`SpaceTime d` that are symmetric and mutual inverses on the regular coordinate patch `domain`.
+Carrying `ginv` explicitly alongside `domain` allows closed-form inverse metrics (such as diagonal
+or constant metrics) to be used directly on open chart domains where the metric is nondegenerate,
+without inverting matrices pointwise. -/
 structure CoordinateMetric (d : ℕ := 3) where
-  /-- Covariant metric tensor field `g_{μν}(x)` on `SpaceTime d`. -/
+  /-- Covariant metric tensor field `g_{μν}` on `SpaceTime d`. -/
   g : SpaceTime d → ℝT[d, .down, .down]
-  /-- Contravariant inverse metric tensor field `g^{μν}(x)` on `SpaceTime d`. -/
+  /-- Contravariant inverse metric tensor field `g^{μν}` on `SpaceTime d`. -/
   ginv : SpaceTime d → ℝT[d, .up, .up]
   /-- Coordinate domain where the metric is nondegenerate and invertible. -/
   domain : Set (SpaceTime d)
-  /-- Symmetry of the covariant metric tensor: `{g x | μ ν = g x | ν μ}ᵀ`. -/
+  /-- Symmetry of the covariant metric tensor: `g_{μν} = g_{νμ}`. -/
   symm : ∀ x, {g x | μ ν = g x | ν μ}ᵀ
   /-- Left inverse contraction `g_{μρ} g^{ρν} = δ_μ^ν` on `domain`. -/
   inv_left : ∀ x ∈ domain,
@@ -107,59 +109,53 @@ namespace CoordinateMetric
 
 /-!
 
-### A.1. Component accessors and matrix bridge
+### A.1. Metric components and matrix representation
 
-Evaluating `g x` and `ginv x` in the standard basis of `realLorentzTensor d` yields component
-functions `gComp` and `ginvComp` and `(Fin 1 ⊕ Fin d)`-indexed matrices `gMatrix` and `ginvMatrix`.
+Evaluating the covariant and inverse metric fields in the standard basis gives coordinate
+components `g_{μν}` and `g^{μν}` and their corresponding `(Fin 1 ⊕ Fin d)`-indexed matrices.
 
 -/
 
-/-- Standard-basis covariant metric component `g_{μν}(x)`. -/
+/-- Standard-basis covariant metric component `g_{μν}` at a spacetime point. -/
 noncomputable def gComp {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (μ ν : Fin 1 ⊕ Fin d) : ℝ :=
   (Tensor.basis _).repr (C.g x) ![μ, ν]
 
-/-- Standard-basis contravariant inverse metric component `g^{μν}(x)`. -/
+/-- Standard-basis contravariant inverse metric component `g^{μν}` at a spacetime point. -/
 noncomputable def ginvComp {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (μ ν : Fin 1 ⊕ Fin d) : ℝ :=
   (Tensor.basis _).repr (C.ginv x) ![μ, ν]
 
-/-- Standard-basis evaluation of `C.g x` matches `C.gComp x`. -/
+/-- Standard-basis evaluation of the covariant metric matches `gComp`. -/
 lemma g_basis_repr_apply {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (b : ComponentIdx (S := realLorentzTensor d) ![.down, .down]) :
     (Tensor.basis _).repr (C.g x) b = C.gComp x (b 0) (b 1) := by
   have hb : b = ![b 0, b 1] := by ext i; fin_cases i <;> rfl
   simpa [gComp] using congrArg ((Tensor.basis _).repr (C.g x)) hb
 
-/-- Standard-basis evaluation of `C.ginv x` matches `C.ginvComp x`. -/
+/-- Standard-basis evaluation of the inverse metric matches `ginvComp`. -/
 lemma ginv_basis_repr_apply {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (b : ComponentIdx (S := realLorentzTensor d) ![.up, .up]) :
     (Tensor.basis _).repr (C.ginv x) b = C.ginvComp x (b 0) (b 1) := by
   have hb : b = ![b 0, b 1] := by ext i; fin_cases i <;> rfl
   simpa [ginvComp] using congrArg ((Tensor.basis _).repr (C.ginv x)) hb
 
-/-- Matrix of covariant metric components `g_{μν}(x)`. -/
+/-- Matrix of covariant metric components `g_{μν}` at a spacetime point. -/
 noncomputable def gMatrix {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
     Matrix (Fin 1 ⊕ Fin d) (Fin 1 ⊕ Fin d) ℝ :=
   Matrix.of (C.gComp x)
 
-/-- Matrix of contravariant inverse metric components `g^{μν}(x)`. -/
+/-- Matrix of contravariant inverse metric components `g^{μν}` at a spacetime point. -/
 noncomputable def ginvMatrix {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
     Matrix (Fin 1 ⊕ Fin d) (Fin 1 ⊕ Fin d) ℝ :=
   Matrix.of (C.ginvComp x)
 
-private lemma inv_perm_eq {n : ℕ} {c₁ c₂ : Fin n → Color} (f g : Fin n → Fin n)
-    (hinj : ∀ a b : Fin n, f a = f b → a = b)
-    (hfg : ∀ i : Fin n, f (g i) = i) {hf : IsReindexing c₁ c₂ f} (i : Fin n) :
-    IsReindexing.inv f hf i = g i :=
-  hinj _ _ (by rw [IsReindexing.inv_apply_apply f hf, hfg])
-
-/-- Symmetry of covariant metric components: `g_{μν}(x) = g_{νμ}(x)`. -/
+/-- Symmetry of covariant metric components: `g_{μν} = g_{νμ}`. -/
 lemma gComp_symm {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
     C.gComp x μ ν = C.gComp x ν μ := by
   have h := congrArg (fun t : ℝT[d, .down, .down] => (Tensor.basis _).repr t ![μ, ν]) (C.symm x)
   simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
-    inv_perm_eq ![1, 0] ![1, 0] (by decide) (by decide)] at h
+    IsReindexing.inv_eq_of_rightInverse ![1, 0] ![1, 0] (by decide) (by decide)] at h
   have hp : (fun i : Fin 2 => ![μ, ν] (![1, 0] i)) = ![ν, μ] := by
     ext i; fin_cases i <;> rfl
   simpa [gComp, hp] using h
@@ -199,11 +195,11 @@ lemma contr_ginv_g_basis_repr {d : ℕ} (G : ℝT[d, .down, .down]) (Ginv : ℝT
 
 /-!
 
-### A.2. Constructors and Minkowski specialization
+### A.2. Constant and Minkowski metrics
 
-A coordinate metric may be built from a single left-inverse contraction `g_{μρ} g^{ρν} = δ_μ^ν`,
-from a constant symmetric inverse pair everywhere on `SpaceTime d`, or specialized directly to the
-`(1 + d)`-dimensional Minkowski spacetime metric `η' d` and `η d`.
+A coordinate metric is uniquely determined on its regular domain by symmetry and the single
+left-inverse contraction `g_{μρ} g^{ρν} = δ_μ^ν`; constant metrics and the flat Minkowski metric
+`η` provide globally regular examples on `SpaceTime d`.
 
 -/
 
@@ -276,9 +272,9 @@ noncomputable def minkowski (d : ℕ := 3) : CoordinateMetric d :=
 
 ### A.3. Inverse metric symmetry, differentiability, and contractions
 
-On the regular domain of a coordinate metric, `ginvMatrix` agrees with `(gMatrix x)⁻¹`, `ginv` is
-symmetric in tensor index notation, inherits componentwise differentiability from `g` at interior
-points, and satisfies the Kronecker-delta contraction identities.
+On the regular domain of a coordinate metric, the inverse metric matrix equals the matrix inverse
+of the covariant metric, the inverse metric tensor is symmetric, its components inherit
+differentiability at interior points, and the Kronecker-delta contraction identities hold.
 
 -/
 
@@ -306,19 +302,19 @@ lemma sum_ginv_mul_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : 
   rw [contr_ginv_g_basis_repr, realLorentzTensor.unitTensor_repr_apply] at h
   simpa [gComp, ginvComp] using h
 
-/-- Matrix product `gMatrix x * ginvMatrix x = 1` on the regular domain. -/
+/-- Matrix product `gMatrix * ginvMatrix = 1` on the regular domain. -/
 lemma gMatrix_mul_ginvMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hx : x ∈ C.domain) : C.gMatrix x * C.ginvMatrix x = 1 := by
   ext μ ν
   simpa [gMatrix, ginvMatrix, Matrix.mul_apply, Matrix.one_apply] using C.sum_g_mul_ginv hx μ ν
 
-/-- On the regular domain, the inverse metric matrix equals `(gMatrix x)⁻¹`. -/
+/-- On the regular domain, the inverse metric matrix equals the matrix inverse of `gMatrix`. -/
 lemma ginvMatrix_eq_inv {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain) :
     C.ginvMatrix x = (C.gMatrix x)⁻¹ :=
   (Matrix.inv_eq_right_inv (C.gMatrix_mul_ginvMatrix hx)).symm
 
-/-- On the regular domain of a symmetric coordinate metric, the inverse metric components are also
-symmetric: `g^{μν}(x) = g^{νμ}(x)`. -/
+/-- On the regular domain of a symmetric coordinate metric, the inverse metric components are
+symmetric: `g^{μν} = g^{νμ}`. -/
 lemma ginvComp_symm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain)
     (μ ν : Fin 1 ⊕ Fin d) : C.ginvComp x μ ν = C.ginvComp x ν μ := by
   have ht : Matrix.transpose (C.gMatrix x) = C.gMatrix x := by
@@ -336,8 +332,7 @@ lemma ginvComp_symm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x
       _ = C.ginvMatrix x := by rw [htrans, Matrix.one_mul]
   exact congrFun (congrFun hsq ν) μ
 
-/-- On the regular domain of a symmetric coordinate metric, the inverse metric tensor is symmetric
-in tensor index notation: `{C.ginv x | μ ν = C.ginv x | ν μ}ᵀ`. -/
+/-- Symmetry of the inverse metric tensor on the regular domain: `g^{μν} = g^{νμ}`. -/
 lemma ginv_symm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain) :
     {C.ginv x | μ ν = C.ginv x | ν μ}ᵀ := by
   apply (Tensor.basis _).repr.injective

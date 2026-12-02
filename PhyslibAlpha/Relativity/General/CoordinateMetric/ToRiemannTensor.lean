@@ -12,39 +12,37 @@ public import PhyslibAlpha.Relativity.General.Riemann.Basic
 
 # Covariant Riemann tensor of a coordinate metric
 
-Constructing a `RiemannTensor d` from the covariant Riemann curvature of a spacetime coordinate
-metric.
+The covariant curvature of a regular `C²` coordinate metric satisfies all algebraic symmetries of
+the Riemann tensor and vanishes for constant and Minkowski metrics.
 
 ## i. Overview
 
 Lowering the first index of a coordinate metric's Riemann tensor produces the covariant `(0, 4)`
-real Lorentz tensor `C.covariantRiemann x : ℝT[d, .down, .down, .down, .down]` satisfying
-last-pair antisymmetry and the first Bianchi identity. When pair symmetry and the first Bianchi
-identity are known at a spacetime point, `CoordinateMetric.toRiemannTensor` packages the covariant
-curvature there into a `RiemannTensor d`. For a `C²` metric in the interior of its regular domain,
-`CoordinateMetric.toRiemannTensorOfC2` establishes pair symmetry automatically, and for any locally
-constant metric—including `CoordinateMetric.const` and `CoordinateMetric.minkowski`—both
-constructions reduce to `RiemannTensor.flat d`.
+curvature tensor `R_{ρσμν}`, which automatically satisfies last-pair antisymmetry and the first
+(algebraic) Bianchi identity. For any `C²` metric in the interior of its regular domain, Schwarz
+symmetry of mixed second derivatives establishes pair-exchange symmetry as well, so the covariant
+curvature forms a full `RiemannTensor`. For any locally constant metric—including constant metrics
+and flat `(1 + d)`-dimensional Minkowski spacetime—the Riemann curvature reduces identically to
+`RiemannTensor.flat`.
 
 ## ii. Key results
 
 - `CoordinateMetric.toRiemannTensor`, `CoordinateMetric.toRiemannTensor_tensor` : covariant
-  `RiemannTensor d` given verified pair symmetry and first Bianchi identity in index notation.
+  Riemann tensor of a coordinate metric given pair symmetry and the first Bianchi identity.
 - `CoordinateMetric.toRiemannTensorOfC2`, `CoordinateMetric.toRiemannTensorOfC2_tensor`,
-  `CoordinateMetric.toRiemannTensorOfC2_eq_flat_of_const` : covariant `RiemannTensor d` of a `C²`
-  coordinate metric in the interior of its regular domain and its flattening for locally constant
-  metrics.
+  `CoordinateMetric.toRiemannTensorOfC2_eq_flat_of_const` : covariant Riemann tensor of a regular
+  `C²` coordinate metric and its reduction to flat spacetime for locally constant metrics.
 - `CoordinateMetric.toRiemannTensorOfLocallyConst`,
   `CoordinateMetric.toRiemannTensorOfLocallyConst_tensor`,
-  `CoordinateMetric.toRiemannTensorOfLocallyConst_eq_flat` : identification of the covariant
-  curvature of a locally constant metric with `RiemannTensor.flat d`.
+  `CoordinateMetric.toRiemannTensorOfLocallyConst_eq_flat` : vanishing Riemann curvature of any
+  locally constant metric.
 - `CoordinateMetric.const_toRiemannTensorOfLocallyConst_eq_flat`,
   `CoordinateMetric.minkowski_toRiemannTensorOfC2_eq_flat` : vanishing curvature of constant and
   Minkowski metrics on `SpaceTime d`.
 
 ## iii. Table of contents
 
-- A. Covariant Riemann tensor constructors from a coordinate metric
+- A. Covariant Riemann tensor of a coordinate metric
   - A.1. Constant and Minkowski spacetime examples
 
 ## iv. References
@@ -68,16 +66,16 @@ namespace CoordinateMetric
 
 /-!
 
-## A. Covariant Riemann tensor constructors from a coordinate metric
+## A. Covariant Riemann tensor of a coordinate metric
 
-The constructors below assemble the covariant curvature tensor `C.covariantRiemann x` into a
-`RiemannTensor d` either from explicit index-notation symmetry proofs, from `C²` regularity in the
-interior of the regular domain, or from local constancy of the metric.
+The covariant curvature `R_{ρσμν}` of a coordinate metric forms a `RiemannTensor` whenever pair
+symmetry and the first Bianchi identity hold—in particular for any `C²` metric in the interior of
+its regular domain, or any locally constant metric.
 
 -/
 
-/-- Covariant `RiemannTensor` formed from the covariant coordinate curvature at a spacetime point
-when pair symmetry and the first Bianchi identity are verified directly. -/
+/-- Covariant `RiemannTensor` of a coordinate metric at a spacetime point when pair symmetry and
+the first Bianchi identity hold. -/
 noncomputable def toRiemannTensor {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (hpair : {C.covariantRiemann x | ρ σ μ ν = C.covariantRiemann x | μ ν ρ σ}ᵀ)
     (hbianchi : {C.covariantRiemann x | ρ σ μ ν + C.covariantRiemann x | ρ μ ν σ +
@@ -87,7 +85,7 @@ noncomputable def toRiemannTensor {d : ℕ} (C : CoordinateMetric d) (x : SpaceT
   pair_symm := hpair
   first_bianchi := hbianchi
 
-/-- The underlying tensor of `toRiemannTensor` agrees with `C.covariantRiemann x`. -/
+/-- The underlying tensor of `toRiemannTensor` equals the covariant coordinate curvature. -/
 @[simp]
 lemma toRiemannTensor_tensor {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (hpair : {C.covariantRiemann x | ρ σ μ ν = C.covariantRiemann x | μ ν ρ σ}ᵀ)
@@ -96,8 +94,8 @@ lemma toRiemannTensor_tensor {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d
     (C.toRiemannTensor x hpair hbianchi).tensor = C.covariantRiemann x :=
   rfl
 
-/-- Covariant `RiemannTensor` constructed from a `C²` coordinate metric in the interior of its
-regular domain, deriving pair symmetry from Schwarz mixed-derivative symmetry. -/
+/-- Covariant `RiemannTensor` of a `C²` coordinate metric in the interior of its regular domain,
+with pair symmetry established from Schwarz mixed-derivative symmetry. -/
 noncomputable def toRiemannTensorOfC2 {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -106,7 +104,7 @@ noncomputable def toRiemannTensorOfC2 {d : ℕ} (C : CoordinateMetric d) {x : Sp
     (C.covariantRiemann_pair_symm hdom hgC2)
     (C.covariantRiemann_first_bianchi x)
 
-/-- The underlying tensor of `toRiemannTensorOfC2` agrees with `C.covariantRiemann x`. -/
+/-- The underlying tensor of `toRiemannTensorOfC2` equals the covariant coordinate curvature. -/
 @[simp]
 lemma toRiemannTensorOfC2_tensor {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hdom : C.domain ∈ nhds x)
@@ -114,8 +112,8 @@ lemma toRiemannTensorOfC2_tensor {d : ℕ} (C : CoordinateMetric d) {x : SpaceTi
     (C.toRiemannTensorOfC2 hdom hgC2).tensor = C.covariantRiemann x :=
   rfl
 
-/-- The covariant Riemann tensor of a locally constant `C²` metric agrees with
-`RiemannTensor.flat d`. -/
+/-- The covariant Riemann tensor of a locally constant `C²` metric reduces to
+`RiemannTensor.flat`. -/
 lemma toRiemannTensorOfC2_eq_flat_of_const {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x)
@@ -124,24 +122,23 @@ lemma toRiemannTensorOfC2_eq_flat_of_const {d : ℕ} (C : CoordinateMetric d) {x
   ext
   rw [toRiemannTensorOfC2_tensor, RiemannTensor.flat_tensor, C.covariantRiemann_const x hg]
 
-/-- Covariant `RiemannTensor` of a locally constant metric, whose vanishing curvature tensor
-agrees with `RiemannTensor.flat d`. -/
+/-- Covariant `RiemannTensor` of a locally constant metric, whose vanishing curvature agrees with
+`RiemannTensor.flat`. -/
 noncomputable def toRiemannTensorOfLocallyConst {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) : RiemannTensor d :=
   C.toRiemannTensor x
     (by simp [C.covariantRiemann_const x hg])
     (by simp [C.covariantRiemann_const x hg])
 
-/-- The underlying tensor of `toRiemannTensorOfLocallyConst` agrees with
-`C.covariantRiemann x`. -/
+/-- The underlying tensor of `toRiemannTensorOfLocallyConst` equals the covariant coordinate
+curvature. -/
 @[simp]
 lemma toRiemannTensorOfLocallyConst_tensor {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) :
     (C.toRiemannTensorOfLocallyConst x hg).tensor = C.covariantRiemann x :=
   rfl
 
-/-- The covariant Riemann tensor of a locally constant metric agrees with
-`RiemannTensor.flat d`. -/
+/-- The covariant Riemann tensor of a locally constant metric reduces to `RiemannTensor.flat`. -/
 lemma toRiemannTensorOfLocallyConst_eq_flat {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) :
     C.toRiemannTensorOfLocallyConst x hg = RiemannTensor.flat d := by
@@ -153,8 +150,8 @@ lemma toRiemannTensorOfLocallyConst_eq_flat {d : ℕ} (C : CoordinateMetric d) (
 
 ### A.1. Constant and Minkowski spacetime examples
 
-Applying both covariant tensor constructors to constant metrics and the `(1 + d)`-dimensional
-Minkowski spacetime metric yields `RiemannTensor.flat d`.
+Constant symmetric invertible metrics and the `(1 + d)`-dimensional Minkowski spacetime metric
+both have identically flat covariant Riemann curvature.
 
 -/
 
