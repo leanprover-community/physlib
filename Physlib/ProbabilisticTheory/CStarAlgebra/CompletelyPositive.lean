@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.CStarAlgebra.CompletelyPositiveMap
+public import Physlib.Mathematics.ForMathlib.CStarAlgebra.CommutativeCompletelyPositive
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
 
 /-!
@@ -31,6 +32,8 @@ operators positive for every `k`.
   completely positive channels.
 - `Channel.completelyPositive` : the completely positive channels of a C⋆-algebra form a monoid
   under composition.
+- `Channel.isCompletelyPositive_of_commCStarAlgebra` : every channel into a commutative
+  C⋆-algebra is completely positive.
 
 ## iii. Table of contents
 
@@ -38,8 +41,11 @@ operators positive for every `k`.
 - B. Star homomorphisms
 - C. Composition
 - D. The Kadison–Schwarz inequality
+- E. Channels into commutative C⋆-algebras are completely positive
 
 ## iv. References
+
+* None.
 
 -/
 
@@ -132,5 +138,14 @@ lemma IsCompletelyPositive.kadison_schwarz {Φ : Channel (ofCStarAlgebra 𝒜) (
     (hΦ : Φ.IsCompletelyPositive) (a : 𝒜) :
     star (Φ.extend a) * Φ.extend a ≤ Φ.extend (star a * a) :=
   hΦ.toCompletelyPositiveMap.star_apply_mul_apply_le Φ.extend_one a
+
+/-! ## E. Channels into commutative C⋆-algebras are completely positive -/
+
+variable {𝒟 : Type*} [CommCStarAlgebra 𝒟] [PartialOrder 𝒟] [StarOrderedRing 𝒟]
+
+/-- Every channel into a commutative C⋆-algebra is completely positive. -/
+lemma isCompletelyPositive_of_commCStarAlgebra (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒟)) :
+    Φ.IsCompletelyPositive :=
+  Φ.extend.toCompletelyPositiveMap.map_cstarMatrix_nonneg'
 
 end Channel
