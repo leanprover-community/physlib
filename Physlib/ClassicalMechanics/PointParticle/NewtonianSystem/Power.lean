@@ -12,20 +12,22 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Power in a Newtonian system
 
-The total power delivered to the particles is the time derivative of the system's kinetic energy.
+Total power, work, and the work–energy theorem for a Newtonian particle system.
 
 ## i. Overview
 
 The power delivered to a particle is the inner product of its velocity with the net force
 acting on it. Newton's second law identifies this power with the rate of change of the
-particle's kinetic energy. Summing over particles gives the total power. When the total power
-is interval integrable, its integral gives the change in total kinetic energy.
+particle's kinetic energy. Summing over particles gives the total power. Its integral over
+an oriented time interval defines the work done on the system. When the total power is
+interval integrable, this work equals the change in total kinetic energy.
 
 ## ii. Key results
 
 - `totalPower` sums the powers delivered to the particles.
+- `work` integrates the total power over an oriented time interval.
 - `hasDerivAt_kineticEnergy_totalPower` gives the instantaneous work–energy relation.
-- `kineticEnergy_sub_eq_integral_totalPower` integrates the total power over a time interval.
+- `kineticEnergy_sub_eq_work` equates the change in total kinetic energy to the work done.
 
 ## iii. Table of contents
 
@@ -33,7 +35,7 @@ is interval integrable, its integral gives the change in total kinetic energy.
 
 ## iv. References
 
-* None.
+* [ref: goldstein_classicalmechanics], Chapter 1.
 -/
 
 @[expose] public noncomputable section
@@ -61,6 +63,9 @@ lemma totalPower_eq_sum (t : ℝ) :
       ∑ p : system.Particle,
         ⟪p.velocity t, netForce p system.internalForces system.externalForces t⟫_ℝ := rfl
 
+/-- The work done on the system by all forces over the oriented time interval from `a` to `b`. -/
+def work (a b : ℝ) : ℝ := ∫ t in a..b, system.totalPower t
+
 /-- The time derivative of total kinetic energy is the total power delivered to the system. -/
 lemma hasDerivAt_kineticEnergy_totalPower (t : ℝ) :
     HasDerivAt system.kineticEnergy (system.totalPower t) t := by
@@ -80,5 +85,10 @@ lemma kineticEnergy_sub_eq_integral_totalPower (a b : ℝ)
     system.kineticEnergy b - system.kineticEnergy a = ∫ t in a..b, system.totalPower t :=
   (intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun t _ => system.hasDerivAt_kineticEnergy_totalPower t) h).symm
+
+/-- The work–energy theorem for the work done on the particle system from `a` to `b`. -/
+lemma kineticEnergy_sub_eq_work (a b : ℝ) (h : IntervalIntegrable system.totalPower volume a b) :
+    system.kineticEnergy b - system.kineticEnergy a = system.work a b :=
+  system.kineticEnergy_sub_eq_integral_totalPower a b h
 
 end ClassicalMechanics.PointParticle.NewtonianSystem

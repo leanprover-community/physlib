@@ -51,8 +51,9 @@ I″ = 4 T + 2 W in arbitrary spatial dimension. [12]
 ### Work and kinetic energy
 
 The rate of change of total kinetic energy is the sum over particles of their net force dotted
-with their velocity. When that total power is integrable over a time interval, its integral
-equals the change in total kinetic energy over the interval {1}. [13][14]
+with their velocity. The work done on the system is the integral of this total power over an
+oriented time interval. When the total power is interval integrable, the work equals the change
+in total kinetic energy {1}. [13][14]
 
 ### An isolated binary star
 
@@ -91,7 +92,8 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
     `Particle.kineticEnergy`, `kineticEnergy`, `Particle.hasDerivAt_kineticEnergy`,
     `kineticEnergy_eq_centerOfMass_add_relative`
 14. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Power.lean —
-    `totalPower`, `hasDerivAt_kineticEnergy_totalPower`, `kineticEnergy_sub_eq_integral_totalPower`
+    `totalPower`, `work`, `hasDerivAt_kineticEnergy_totalPower`,
+    `kineticEnergy_sub_eq_integral_totalPower`, `kineticEnergy_sub_eq_work`
 
 ## References
 
