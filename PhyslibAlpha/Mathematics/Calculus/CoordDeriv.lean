@@ -65,9 +65,7 @@ derivatives and Schwarz symmetry.
 
 @[expose] public section
 
-namespace GeneralRelativity
-
-namespace CoordinateCurvature
+namespace GeneralRelativity.CoordinateCurvature
 
 /-!
 
@@ -281,6 +279,4 @@ lemma slice_differentiableAt {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x : Fin n 
     DifferentiableAt ℝ (fun s => f (Function.update x μ s)) (x μ) :=
   (hasDerivAt_update_slice μ hf).differentiableAt
 
-end CoordinateCurvature
-
-end GeneralRelativity
+end GeneralRelativity.CoordinateCurvature

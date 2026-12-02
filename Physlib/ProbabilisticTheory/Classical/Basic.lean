@@ -7,6 +7,7 @@ module
 
 public import Physlib.Mathematics.ForMathlib.LpStarOrder
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Basic
+public import Physlib.ProbabilisticTheory.Effect.Basic
 
 /-!
 # Classical probabilistic theories
@@ -28,6 +29,10 @@ systems.
 - `ProbabilisticTheory.classical` : the classical theory of a closed algebra of bounded functions.
 - `ProbabilisticTheory.Classical.instFunLike` : the value of an observable in a configuration.
 - `ProbabilisticTheory.Classical.le_def` : observables are ordered by their values.
+- `ProbabilisticTheory.Classical.mem_effect_iff` : effects are observables with values between `0`
+  and `1`.
+- `ProbabilisticTheory.Classical.isLUB_range_of_apply` : the pointwise supremum of a family of
+  observables is their least upper bound.
 
 ## iii. Table of contents
 
@@ -40,6 +45,7 @@ systems.
 
 @[expose] public section
 
+open Set
 open scoped ENNReal ComplexOrder
 
 namespace ProbabilisticTheory
@@ -86,33 +92,44 @@ lemma ofReal_apply (f : Observables (classical S)) (x : X) :
     (f x : ℂ) = ((toSelfAdjoint f).1 : lp (fun _ : X ↦ ℂ) ∞) x :=
   Complex.conj_eq_iff_re.mp (congrFun (congrArg (⇑) (congrArg Subtype.val (toSelfAdjoint f).2)) x)
 
-@[simp] lemma zero_apply (x : X) : (0 : Observables (classical S)) x = 0 := rfl
+instance : IsZeroApply (Observables (classical S)) where
 
-@[simp] lemma one_apply (x : X) : (1 : Observables (classical S)) x = 1 := rfl
+instance : IsOneApply (Observables (classical S)) where
 
-@[simp] lemma add_apply (f g : Observables (classical S)) (x : X) : (f + g) x = f x + g x := rfl
+instance : IsAddApply (Observables (classical S)) where
 
-@[simp] lemma sub_apply (f g : Observables (classical S)) (x : X) : (f - g) x = f x - g x := rfl
+instance : IsSubApply (Observables (classical S)) where
 
-@[simp] lemma smul_apply (c : ℝ) (f : Observables (classical S)) (x : X) :
-    (c • f) x = c * f x :=
-  Complex.re_ofReal_mul _ _
+instance : IsNegApply (Observables (classical S)) where
 
-/-- The product of two observables multiplies their values. -/
-@[simp] lemma mul_apply (f g : Observables (classical S)) (x : X) : (f * g) x = f x * g x :=
-  Complex.ofReal_injective <| by
+instance : IsSMulApply ℝ (Observables (classical S)) where
+  smul_apply _ _ _ := Complex.re_ofReal_mul _ _
+
+instance : IsMulApply (Observables (classical S)) where
+  mul_apply f g x := Complex.ofReal_injective <| by
     rw [Complex.ofReal_mul, ofReal_apply, ofReal_apply, ofReal_apply]; rfl
 
-@[simp] lemma pow_apply (f : Observables (classical S)) (n : ℕ) (x : X) :
-    (f ^ n) x = f x ^ n := by
-  induction n <;> simp [pow_succ, *]
+instance : IsPowApply ℕ (Observables (classical S)) where
+  pow_apply f n x := by induction n <;> simp [pow_succ, *]
 
 /-- Observables are ordered by their values. -/
 lemma le_def {f g : Observables (classical S)} : f ≤ g ↔ ∀ x, f x ≤ g x :=
   forall_congr' fun x ↦ by rw [← Complex.real_le_real, ofReal_apply, ofReal_apply]; rfl
 
+/-- The effects of a classical theory are the observables with values between `0` and `1`. -/
+lemma mem_effect_iff {f : Observables (classical S)} :
+    f ∈ Effect (classical S) ↔ ∀ x, f x ∈ Icc 0 1 := by
+  simp [Effect, le_def, forall_and]
+
 /-- The square of an observable is positive. -/
 lemma sq_nonneg' (f : Observables (classical S)) : 0 ≤ f ^ 2 :=
   le_def.mpr fun x ↦ by simpa using sq_nonneg (f x)
+
+/-- The pointwise supremum of a family of observables is their least upper bound. -/
+lemma isLUB_range_of_apply {ι : Type*} {f : ι → Observables (classical S)}
+    {g : Observables (classical S)}
+    (h : ∀ x, IsLUB (range (f · x)) (g x)) : IsLUB (range f) g :=
+  ⟨forall_mem_range.mpr fun i ↦ le_def.mpr fun x ↦ (h x).1 ⟨i, rfl⟩,
+    fun _ hu ↦ le_def.mpr fun x ↦ (h x).2 (forall_mem_range.mpr fun i ↦ le_def.mp (hu ⟨i, rfl⟩) x)⟩
 
 end ProbabilisticTheory.Classical

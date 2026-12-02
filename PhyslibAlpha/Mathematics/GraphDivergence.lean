@@ -11,6 +11,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
 
 /-!
+
 # The divergence of a link field on a finite graph
 
 The discrete divergence of a field on the links of a finite graph, and the summation by parts
@@ -23,8 +24,9 @@ thought of as the tail and head of each link; a link field is a function `E → 
 function `V → ℝ`. The divergence at a site is the sum of the incoming links minus the sum of the
 outgoing links. Summation by parts says that pairing a difference of a site field along the links
 with a link field equals pairing the site field with the divergence of the link field. This is the
-algebraic ingredient of every discrete variational derivation on a graph; the AQUAL discrete action
-is the first application.
+algebraic ingredient of every discrete variational derivation on a graph. The graph action that
+motivates it is a discretization of the AQUAL Lagrangian, whose continuum form and field equation
+are given in [ref: Bekenstein2004], §II.1, Eqs. (2)–(3).
 
 ## ii. Key results
 
@@ -37,7 +39,9 @@ is the first application.
 
 ## iv. References
 
-* None.
+* J. D. Bekenstein, *Relativistic Gravitation Theory for the Modified Newtonian Dynamics
+  Paradigm* (2004), §II.1, Eqs. (2)–(3): the continuum AQUAL Lagrangian and field equation whose
+  discretization on a graph motivates the graph action. [ref: Bekenstein2004]
 
 -/
 

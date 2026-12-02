@@ -13,10 +13,11 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 
 /-!
+
 # The symmetric second difference
 
 The symmetric second difference of a real profile, and its Taylor limits: at a fixed centre for
-`C^2` profiles, and along any family of centres tending to the limit point.
+`C^2` profiles, and along refinements whose sampled sites move.
 
 ## i. Overview
 
@@ -24,9 +25,9 @@ The symmetric second difference `(φ (x + h) - 2 φ x + φ (x - h)) / h^2` is th
 difference approximation of the second derivative. For a `C^2` profile it tends to the second
 derivative at the centre as the step tends to zero, and the same limit holds along any family of
 centres tending to the centre with steps tending to zero, with no relation between the rate of the
-centre and the spacing. The general statement takes an arbitrary centre family `xk` tending to `x`;
-the proof applies the Lagrange remainder form of Taylor's theorem at each moving centre and uses
-continuity of the second derivative. The fixed-centre statement is the constant-centre case.
+centre and the spacing. The general statement takes an arbitrary centre family `xk` tending to `x`,
+and the proof applies the Lagrange remainder form of Taylor's theorem at each moving centre and
+uses continuity of the second derivative. The fixed-centre statement is the constant-centre case.
 
 These statements are pure analysis; the sampled residual of the AQUAL discrete action is the
 application that motivates them.
@@ -45,11 +46,15 @@ application that motivates them.
 
 ## iv. References
 
-* None.
+* J. D. Bekenstein, *Relativistic Gravitation Theory for the Modified Newtonian Dynamics
+  Paradigm* (2004), §II.1, Eqs. (2)–(3), for the continuum AQUAL Lagrangian and field equation.
+  (https://arxiv.org/html/astro-ph/0403694#S2.SS1) [ref: Bekenstein2004]
 
 -/
 
 @[expose] public section
+
+namespace GeneralRelativity
 
 /-! ## A. The symmetric second difference -/
 
@@ -181,3 +186,5 @@ lemma secondDifference_tendsto (φ : ℝ → ℝ) (hφ : ContDiff ℝ 2 φ) (x :
       (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds (deriv (deriv φ) x)) :=
   secondDifference_tendsto_of_tendsto_site φ hφ (fun _ => x) id Filter.tendsto_id
     tendsto_const_nhds
+
+end GeneralRelativity

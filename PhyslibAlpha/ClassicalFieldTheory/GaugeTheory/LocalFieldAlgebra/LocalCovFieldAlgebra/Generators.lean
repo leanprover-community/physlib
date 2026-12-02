@@ -543,7 +543,7 @@ lemma repJet_mem_span_weightedMonomials (U : G.gaugeJetGroup) {A : Finset FieldK
 
 /-- The ordinary gauge group preserves the span of the products of any given kinds and
   weight. -/
-lemma repValue_mem_span_weightedMonomials (g : G.group) {A : Finset FieldKind} {w : ℕ}
+lemma repValue_mem_span_weightedMonomials (g : G.toSubgroup) {A : Finset FieldKind} {w : ℕ}
     {x : T.LocalCovFieldAlgebra} (hx : x ∈ Submodule.span ℂ (T.weightedMonomials A w)) :
     LocalCovFieldAlgebra.repValue T g x ∈ Submodule.span ℂ (T.weightedMonomials A w) :=
   repJet_mem_span_weightedMonomials (G.gaugeJetOfConstant g) hx

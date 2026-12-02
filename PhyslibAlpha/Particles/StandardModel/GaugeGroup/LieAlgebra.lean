@@ -211,7 +211,7 @@ lemma derivMat_su2Fund_gaugeAlgebraEquiv (c : GaugeAlgebra) :
 /-- The hypercharge of the exponential of `t` times the image of `c` is `exp (t i c₁)`, so the
   derivative of the hypercharge at `gaugeAlgebraEquiv c` is `i c₁`. -/
 lemma hypercharge_exp_gaugeAlgebraEquiv (c : GaugeAlgebra) (t : ℝ)
-    (g : globalGaugeGroup.group)
+    (g : globalGaugeGroup.toSubgroup)
     (hg : ((g : GL (Fin 3 ⊕ (Fin 2 ⊕ Fin 1)) ℂ) : 𝕄) =
       NormedSpace.exp (t • ((gaugeAlgebraEquiv c : globalGaugeGroup.lieSubalgebra) : 𝕄))) :
     ((hypercharge g : ℂˣ) : ℂ) = Complex.exp (t * (Complex.I * c.toU1Value)) := by

@@ -140,7 +140,7 @@ lemma isExtrema_iff_tensors {𝓕 : FreeSpace}
     have h1 : ((Tensorial.toTensor (M := Lorentz.Vector d)).symm
         (permT id (IsReindexing.auto) {((1/ 𝓕.μ₀ : ℝ) • derivOfTensor A.toFieldStrength x | κ κ ν')
          + - (J x | ν')}ᵀ)) = 0 := by
-      funext ν
+      ext ν
       have h2 : gradLagrangian 𝓕 A J x ν = 0 := by simp [h]
       rw [gradLagrangian_eq_tensor A hA J hJ] at h2
       simp only [one_div, map_smul, map_neg, map_add,
@@ -158,7 +158,7 @@ lemma isExtrema_iff_tensors {𝓕 : FreeSpace}
   · intro h
     simp only [IsExtrema]
     funext x
-    funext ν
+    ext ν
     rw [gradLagrangian_eq_tensor A hA J hJ, h]
     simp only [map_zero, Lorentz.Vector.zero_apply, mul_zero, Pi.zero_apply]
 
