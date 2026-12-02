@@ -191,6 +191,7 @@ public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Unitary
 public import Physlib.Mathematics.ForMathlib.OrthogonalMatrix
 public import Physlib.Mathematics.ForMathlib.PerfectPairing
 public import Physlib.Mathematics.ForMathlib.PosSemidef
+public import Physlib.Mathematics.ForMathlib.Probability.Kernel.Deterministic
 public import Physlib.Mathematics.ForMathlib.Representation
 public import Physlib.Mathematics.ForMathlib.SchurTriangulation
 public import Physlib.Mathematics.ForMathlib.SesquilinearForm

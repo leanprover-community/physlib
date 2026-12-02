@@ -75,7 +75,7 @@ lemma ofDistribution_apply (f : Observables (measurable X)) :
 /-- The average of the indicator of an event is the probability of the event. -/
 lemma ofDistribution_indicator (s : Event X) :
     ofDistribution μ (indicator s) = μ.real s := by
-  rw [ofDistribution_apply, coe_indicator, integral_indicator_one s.2]
+  rw [ofDistribution_apply, coe_effect, coe_indicator, integral_indicator_one s.2]
 
 /-- A distribution concentrated at one configuration gives the Dirac state there. -/
 lemma ofDistribution_dirac (x : X) :
@@ -127,7 +127,7 @@ lemma apply_approx_eq {φ ψ : State (measurable X)}
       y • (indicator ⟨g ⁻¹' {y}, g.measurableSet_preimage _⟩ : Observables (measurable X)) := by
     apply DFunLike.ext
     intro x
-    simp only [sum_apply, smul_apply, coe_indicator]
+    simp only [sum_apply, smul_apply, coe_effect, coe_indicator]
     exact (g.sum_range_mul_indicator x).symm
   simp [hg, h]
 

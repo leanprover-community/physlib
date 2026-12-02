@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.Mathematics.ForMathlib.Probability.Kernel.Deterministic
 public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Mathlib.Probability.Kernel.MeasurableIntegral
@@ -34,12 +35,18 @@ kernel.
 - `ProbabilisticTheory.Classical.isExtreme_iff_preservesSharp` : a normal classical channel is
   extreme exactly when it preserves sharp effects.
 
+- `ProbabilisticTheory.Classical.isExtreme_iff_isDeterministic` : an extreme normal channel has
+  a deterministic kernel and conversely.
+- `ProbabilisticTheory.Classical.measurableMapEquiv` : on a standard Borel space the extreme normal
+  channels are the measurable maps.
+
 ## iii. Table of contents
 
 - A. Channels of Markov kernels
 - B. Markov kernels of normal channels
 - C. Normal channels are Markov kernels
 - D. Extreme channels preserve sharp effects
+- E. Measurable maps
 
 ## iv. References
 
@@ -142,8 +149,8 @@ lemma ofKernel_toKernel : ofKernel (toKernel K hK) = K := by
 lemma toKernel_ofKernel :
     toKernel (ofKernel κ) (isNormal_ofKernel κ) = κ := by
   ext x s hs
-  rw [toKernel_apply _ _ ⟨s, hs⟩, ofKernel_apply, coe_indicator, integral_indicator_one hs,
-    ofReal_measureReal]
+  rw [toKernel_apply _ _ ⟨s, hs⟩, ofKernel_apply, coe_effect, coe_indicator,
+    integral_indicator_one hs, ofReal_measureReal]
 
 /-- The normal channels between two classical systems are the Markov kernels between their
 configuration spaces. -/
@@ -200,5 +207,41 @@ lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} 
     DFunLike.congr_fun (ext_of_isNormal (isNormal_dirac_comap Ψ hΨ y)
       (isNormal_dirac_comap Φ hΦ y) fun s =>
         DFunLike.congr_fun (apply_eq_of_mix_eq ht0 ht1 hm (h _ (isSharp_indicator s))) y) f
+
+/-! ## E. Measurable maps -/
+
+/-- A normal classical channel is extreme exactly when its Markov kernel is deterministic. -/
+lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
+    (hΦ : Φ.IsNormal) : Φ.IsExtreme ↔ IsDeterministic (toKernel Φ hΦ) := by
+  rw [isExtreme_iff_preservesSharp hΦ, Kernel.isDeterministic_iff_isZeroOneMeasure]
+  constructor
+  · intro h y
+    refine ⟨?_⟩
+    intro s hs
+    have hy : Φ (indicator ⟨s, hs⟩) y = 0 ∨ Φ (indicator ⟨s, hs⟩) y = 1 :=
+      apply_eq_zero_or_one_of_isSharp (h _ (isSharp_indicator ⟨s, hs⟩)) y
+    rw [toKernel_apply _ _ ⟨s, hs⟩]
+    rcases hy with hy | hy <;> simp [hy]
+  · intro h e he
+    obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
+    obtain rfl : indicator s = e := congrArg Subtype.val hs
+    have hp : IsIdempotentElem (Φ (indicator s)) := by
+      apply DFunLike.ext
+      intro y
+      have hy : (toKernel Φ hΦ y).real s = Φ (indicator s) y :=
+        measureReal_distribution _ (isNormal_dirac_comap Φ hΦ y) s
+      rcases (h y).zero_one₀ s.2 with h0 | h1 <;> simp [← hy, measureReal_def, *]
+    exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hp.eq, (Φ.mapEffect _).1.2⟩
+
+variable [StandardBorelSpace X]
+
+/-- On a standard Borel space the extreme normal classical channels are the measurable maps
+between configurations. -/
+noncomputable def measurableMapEquiv :
+    {Φ : Channel (measurable X) (measurable Y) // Φ.IsNormal ∧ Φ.IsExtreme} ≃
+      {g : Y → X // Measurable g} :=
+  ((Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
+    ((kernelEquiv.subtypeEquiv fun Φ ↦ isExtreme_iff_isDeterministic Φ.2).trans
+      (Equiv.subtypeSubtypeEquivSubtypeInter _ _))).trans Kernel.deterministicEquiv.symm
 
 end ProbabilisticTheory.Classical
