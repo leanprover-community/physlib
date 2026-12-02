@@ -6,7 +6,7 @@ Authors: Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
-public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.SpecialUnitary
+public import Physlib.Mathematics.Groups.SpecialUnitary.Exponential
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 /-!
 # The global gauge group SU(n)

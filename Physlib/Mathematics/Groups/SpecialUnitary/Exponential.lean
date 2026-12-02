@@ -69,12 +69,13 @@ open scoped Matrix.Norms.Operator
 ## B. The matrix exponential
 -/
 
+-- Allow instance search to match the definitionally equal matrix topologies.
+set_option backward.isDefEq.respectTransparency false in
 /-- The exponential of a trace-zero skew-Hermitian matrix belongs to the special unitary group. -/
 lemma exp_mem {A : Mat[ι]} (hA : A ∈ modelSubmodule ι) :
     NormedSpace.exp A ∈ Matrix.specialUnitaryGroup ι ℂ := by
   rw [Matrix.mem_specialUnitaryGroup_iff]
-  refine ⟨@NormedSpace.exp_mem_unitary_of_mem_skewAdjoint (Mat[ι]) _ _ _ _
-    ⟨continuous_id.matrix_conjTranspose⟩ A hA.1, ?_⟩
+  refine ⟨NormedSpace.exp_mem_unitary_of_mem_skewAdjoint (x := A) hA.1, ?_⟩
   rw [Matrix.det_exp_of_fintype, (mem_modelSubmodule_iff.mp hA).2, NormedSpace.exp_zero]
 
 /-- Matrix exponentiation of traceless skew-Hermitian matrices into the special unitary group. -/

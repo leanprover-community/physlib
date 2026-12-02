@@ -236,6 +236,8 @@ lemma det_exp_of_fintype {𝕂 ι : Type*} [RCLike 𝕂] [IsAlgClosed 𝕂]
     (NormedSpace.exp A).det = NormedSpace.exp A.trace := by
   let e := Fintype.equivFin ι
   let base := LinearOrder.lift' e e.injective
+  -- Keep the caller's DecidableEq so the matrix algebra and exponential
+  -- use the same instances as the statement.
   let order : LinearOrder ι :=
     { base with
       toDecidableEq := inferInstance
