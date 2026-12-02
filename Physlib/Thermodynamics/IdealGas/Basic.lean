@@ -94,7 +94,7 @@ theorem adiabatic_relation_UaUbVaVb
     If S(Ua,Va,N) = S(Ub,Vb,N) with N fixed,
     then Ua^c * Va = Ub^c * Vb, that is `U ^ c * V` is constant along an adiabat.
 -/
-lemma adiabatic_relation_UaVa_eq_UbVb
+lemma adiabatic_relation_Ua_mul_Va_eq_Ub_mul_Vb
     {s0 U0 V0 N0 c R : ℝ}
     {Ua Ub Va Vb N : ℝ}
     (hUa : 0 < Ua) (hUb : 0 < Ub)
@@ -107,7 +107,6 @@ lemma adiabatic_relation_UaVa_eq_UbVb
       entropy c R s0 U0 V0 N0 Ub Vb N) :
     Ua ^ c * Va = Ub ^ c * Vb := by
   have h := adiabatic_relation_UaUbVaVb hUa hUb hVa hVb hN hU0 hV0 hR hS
-  -- Split the powers of the quotient, then clear the positive denominators.
   change (Ua / Ub) ^ c * (Va / Vb) = 1 at h
   rw [Real.div_rpow hUa.le hUb.le] at h
   have hUbc : 0 < Ub ^ c := Real.rpow_pos_of_pos hUb c
