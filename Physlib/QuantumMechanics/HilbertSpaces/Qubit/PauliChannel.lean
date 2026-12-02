@@ -11,8 +11,8 @@ public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Pauli
 
 # Qubit Pauli channels
 
-Qubit Pauli maps on `𝓑(Qubit)`, their Fujiwara–Algoet complete positivity characterization, and
-the induced `QuantumChannel Qubit Qubit` channels.
+The Fujiwara–Algoet tetrahedron, qubit Pauli maps on `𝓑(Qubit)`, their complete positivity
+characterization, and the induced `QuantumChannel Qubit Qubit` channels.
 
 ## i. Overview
 
@@ -20,43 +20,51 @@ Bounded linear operators on the single-qubit Hilbert space `Qubit` form the C⋆
 which is star-algebra isomorphic to `Matrix (Fin 2) (Fin 2) ℂ` via `FiniteHilbertSpace.toOperator`
 and to `CStarMatrix (Fin 2) (Fin 2) ℂ` via `FiniteHilbertSpace.cstarToOperator`.
 
-The file is organized around three definitions:
+The file is organized around four definitions:
 
-1. `QuantumMechanics.Qubit.pauliConj`: conjugation by a Pauli gate `Qubit.pauli μ` (`μ : Fin 4`)
-   as a unital star-algebra automorphism of `𝓑(Qubit)`, which is therefore completely positive and
+1. `QuantumMechanics.Qubit.IsFujiwaraAlgoetTetrahedron`: the predicate on three real parameters
+   `(lx, ly, lz)` cutting out the closed tetrahedron `0 ≤ 1 + lx + ly + lz`,
+   `0 ≤ 1 + lx - ly - lz`, `0 ≤ 1 - lx + ly - lz`, `0 ≤ 1 - lx - ly + lz`. It contains the
+   identity vertex `(1, 1, 1)`, the depolarizing segment `[-1/3, 1]`, is contained in `[-1, 1]³`,
+   is convex, and is closed under componentwise multiplication.
+2. `QuantumMechanics.Qubit.pauliConj`: conjugation by a Pauli gate `Qubit.pauli μ` (`μ : Fin 4`)
+   as a unital star-algebra automorphism of `𝓑(Qubit)`, which is completely positive and
    trace-preserving.
-2. `QuantumMechanics.Qubit.pauliMap`: the unital, trace-preserving qubit Pauli map on `𝓑(Qubit)`,
-   defined as an affine combination of the four Pauli conjugations with real weights
-   `(1 + lx + ly + lz) / 4`, `(1 + lx - ly - lz) / 4`, `(1 - lx + ly - lz) / 4`, and
-   `(1 - lx - ly + lz) / 4`, scaling `pauli 1`, `pauli 2`, and `pauli 3` by `lx`, `ly`, and `lz`.
-   Its complete positivity is characterized by the Fujiwara–Algoet theorem
-   (`pauliMap_isCompletelyPositive_iff`): sufficiency follows from complete positivity of the four
-   Pauli conjugations, and necessity follows by evaluating `pauliMap` on the canonical positive
-   Choi input `cstarMatrix_toOperator_single_nonneg`, transporting to `CStarMatrix` along
+3. `QuantumMechanics.Qubit.pauliMap`: the unital, trace-preserving qubit Pauli map on `𝓑(Qubit)`,
+   defined as an affine combination of the four Pauli conjugations scaling `pauli 1`, `pauli 2`,
+   and `pauli 3` by `lx`, `ly`, and `lz`. It is completely positive if and only if
+   `IsFujiwaraAlgoetTetrahedron lx ly lz` (`pauliMap_isCompletelyPositive_iff`): sufficiency
+   follows from complete positivity of the four Pauli conjugations, and necessity follows by
+   evaluating `pauliMap` on the canonical positive Choi input
+   `cstarMatrix_toOperator_single_nonneg`, transporting to `CStarMatrix` along
    `cstarToOperator.symm`, and conjugating by four Bell witnesses.
-3. `QuantumMechanics.Qubit.pauliChannel`: the bundled `QuantumChannel Qubit Qubit` built via
+4. `QuantumMechanics.Qubit.pauliChannel`: the bundled `QuantumChannel Qubit Qubit` built via
    `Channel.completelyPositiveEquiv.symm`, whose composition multiplies the three Pauli eigenvalues
    componentwise.
 
 ## ii. Key results
 
+- `QuantumMechanics.Qubit.IsFujiwaraAlgoetTetrahedron` : the Fujiwara–Algoet tetrahedron
+  predicate, with closure under multiplication (`IsFujiwaraAlgoetTetrahedron.mul`) and convex
+  combinations (`IsFujiwaraAlgoetTetrahedron.convex`).
 - `QuantumMechanics.Qubit.pauliConj` : conjugation by a Pauli gate as a unital `ℂ`-star-algebra
   homomorphism on `𝓑(Qubit)`.
 - `QuantumMechanics.Qubit.pauliMap` : the unital trace-preserving qubit Pauli map on `𝓑(Qubit)`.
 - `QuantumMechanics.Qubit.pauliMap_trace` : every qubit Pauli map preserves `LinearMap.trace`.
 - `QuantumMechanics.Qubit.pauliMap_comp` : composition multiplies Pauli eigenvalues componentwise.
-- `QuantumMechanics.Qubit.pauliMap_isCompletelyPositive_iff` : the Fujiwara–Algoet theorem
-  characterizing complete positivity of a qubit Pauli map on `𝓑(Qubit)`.
+- `QuantumMechanics.Qubit.pauliMap_isCompletelyPositive_iff` : the Fujiwara–Algoet complete
+  positivity characterization of qubit Pauli maps on `𝓑(Qubit)`.
 - `QuantumMechanics.Qubit.pauliChannel` : the bundled `QuantumChannel Qubit Qubit`, with identity
   `pauliChannel_id` and composition `pauliChannel_comp`.
 
 ## iii. Table of contents
 
-- A. Pauli conjugations
-- B. Qubit Pauli maps
-  - B.1. Matrix entries and algebraic properties
-  - B.2. Complete positivity
-- C. Qubit Pauli quantum channels
+- A. The Fujiwara–Algoet tetrahedron
+- B. Pauli conjugations
+- C. Qubit Pauli maps
+  - C.1. Matrix entries and algebraic properties
+  - C.2. Complete positivity
+- D. Qubit Pauli quantum channels
 
 ## iv. References
 
@@ -78,7 +86,76 @@ noncomputable section
 
 /-!
 
-## A. Pauli conjugations
+## A. The Fujiwara–Algoet tetrahedron
+
+-/
+
+/-- The Fujiwara–Algoet tetrahedron condition on the three real Pauli eigenvalues of a qubit
+Pauli map. -/
+def IsFujiwaraAlgoetTetrahedron (lx ly lz : ℝ) : Prop :=
+  0 ≤ 1 + lx + ly + lz ∧ 0 ≤ 1 + lx - ly - lz ∧
+  0 ≤ 1 - lx + ly - lz ∧ 0 ≤ 1 - lx - ly + lz
+
+namespace IsFujiwaraAlgoetTetrahedron
+
+/-- The identity Pauli parameters `(1, 1, 1)` lie in the Fujiwara–Algoet tetrahedron. -/
+lemma one : IsFujiwaraAlgoetTetrahedron 1 1 1 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- The completely depolarizing parameters `(0, 0, 0)` lie in the Fujiwara–Algoet tetrahedron. -/
+lemma zero : IsFujiwaraAlgoetTetrahedron 0 0 0 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- Isotropic depolarizing parameters `(p, p, p)` lie in the Fujiwara–Algoet tetrahedron whenever
+`-1 / 3 ≤ p ≤ 1`. -/
+lemma depolarizing {p : ℝ} (hlo : -(1 / 3 : ℝ) ≤ p) (hhi : p ≤ 1) :
+    IsFujiwaraAlgoetTetrahedron p p p := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+
+/-- Every parameter triple in the Fujiwara–Algoet tetrahedron lies in the closed unit cube
+`[-1, 1]³`. -/
+lemma abs_le_one {lx ly lz : ℝ} (h : IsFujiwaraAlgoetTetrahedron lx ly lz) :
+    |lx| ≤ 1 ∧ |ly| ≤ 1 ∧ |lz| ≤ 1 := by
+  rcases h with ⟨h₀, h₁, h₂, h₃⟩
+  refine ⟨abs_le.mpr ⟨by linarith, by linarith⟩, abs_le.mpr ⟨by linarith, by linarith⟩,
+    abs_le.mpr ⟨by linarith, by linarith⟩⟩
+
+/-- The Fujiwara–Algoet tetrahedron is closed under componentwise multiplication. -/
+lemma mul {lx₁ ly₁ lz₁ lx₂ ly₂ lz₂ : ℝ}
+    (h₁ : IsFujiwaraAlgoetTetrahedron lx₁ ly₁ lz₁)
+    (h₂ : IsFujiwaraAlgoetTetrahedron lx₂ ly₂ lz₂) :
+    IsFujiwaraAlgoetTetrahedron (lx₁ * lx₂) (ly₁ * ly₂) (lz₁ * lz₂) := by
+  rcases h₁ with ⟨a₀, a₁, a₂, a₃⟩
+  rcases h₂ with ⟨b₀, b₁, b₂, b₃⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · nlinarith [mul_nonneg a₀ b₀, mul_nonneg a₁ b₁, mul_nonneg a₂ b₂, mul_nonneg a₃ b₃]
+  · nlinarith [mul_nonneg a₀ b₁, mul_nonneg a₁ b₀, mul_nonneg a₂ b₃, mul_nonneg a₃ b₂]
+  · nlinarith [mul_nonneg a₀ b₂, mul_nonneg a₁ b₃, mul_nonneg a₂ b₀, mul_nonneg a₃ b₁]
+  · nlinarith [mul_nonneg a₀ b₃, mul_nonneg a₁ b₂, mul_nonneg a₂ b₁, mul_nonneg a₃ b₀]
+
+/-- The Fujiwara–Algoet tetrahedron is convex. -/
+lemma convex {lx₁ ly₁ lz₁ lx₂ ly₂ lz₂ t : ℝ}
+    (h₁ : IsFujiwaraAlgoetTetrahedron lx₁ ly₁ lz₁)
+    (h₂ : IsFujiwaraAlgoetTetrahedron lx₂ ly₂ lz₂)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    IsFujiwaraAlgoetTetrahedron
+      ((1 - t) * lx₁ + t * lx₂)
+      ((1 - t) * ly₁ + t * ly₂)
+      ((1 - t) * lz₁ + t * lz₂) := by
+  rcases h₁ with ⟨a₀, a₁, a₂, a₃⟩
+  rcases h₂ with ⟨b₀, b₁, b₂, b₃⟩
+  have h1t : 0 ≤ 1 - t := sub_nonneg.mpr ht1
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · nlinarith [mul_nonneg h1t a₀, mul_nonneg ht0 b₀]
+  · nlinarith [mul_nonneg h1t a₁, mul_nonneg ht0 b₁]
+  · nlinarith [mul_nonneg h1t a₂, mul_nonneg ht0 b₂]
+  · nlinarith [mul_nonneg h1t a₃, mul_nonneg ht0 b₃]
+
+end IsFujiwaraAlgoetTetrahedron
+
+/-!
+
+## B. Pauli conjugations
 
 -/
 
@@ -141,9 +218,9 @@ lemma pauliConj_trace (μ : Fin 4) (A : 𝓑(Qubit)) :
 
 /-!
 
-## B. Qubit Pauli maps
+## C. Qubit Pauli maps
 
-### B.1. Matrix entries and algebraic properties
+### C.1. Matrix entries and algebraic properties
 
 -/
 
@@ -340,7 +417,7 @@ lemma pauliMap_comp (lx₁ ly₁ lz₁ lx₂ ly₂ lz₂ : ℝ) :
 
 /-!
 
-### B.2. Complete positivity
+### C.2. Complete positivity
 
 -/
 
@@ -357,79 +434,54 @@ lemma map_pauliMap_eq_sum {k : ℕ} (lx ly lz : ℝ)
   intro i j
   simp only [CStarMatrix.map_apply, CStarMatrix.add_apply, CStarMatrix.smul_apply, pauliMap_apply]
 
-/-- If the Choi matrix of a qubit Pauli map is positive, each of its four Fujiwara–Algoet
-parameters is nonnegative. -/
-lemma pauliMap_tetrahedron_of_choi_nonneg (lx ly lz : ℝ)
+/-- If the Choi matrix of a qubit Pauli map is positive, then its three Pauli eigenvalues lie in
+the Fujiwara–Algoet tetrahedron. -/
+lemma pauliMap_isFujiwaraAlgoetTetrahedron_of_choi_nonneg (lx ly lz : ℝ)
     (hChoi : 0 ≤ (CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 2 =>
-      toOperator (Matrix.single i j (1 : ℂ)))).map (pauliMap lx ly lz))
-    (k : Fin 4) :
-    0 ≤ ![1 + lx + ly + lz, 1 + lx - ly - lz, 1 - lx + ly - lz, 1 - lx - ly + lz] k := by
-  let c : ℝ := ![1 + lx + ly + lz, 1 + lx - ly - lz, 1 - lx + ly - lz, 1 - lx - ly + lz] k
+      toOperator (Matrix.single i j (1 : ℂ)))).map (pauliMap lx ly lz)) :
+    IsFujiwaraAlgoetTetrahedron lx ly lz := by
   have hChoiMat : 0 ≤ ((CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 2 =>
       toOperator (Matrix.single i j (1 : ℂ)))).map (pauliMap lx ly lz)).map
         cstarToOperator.symm :=
     CompletelyPositiveMapClass.map_cstarMatrix_nonneg' cstarToOperator.symm 2 _ hChoi
-  let e00 : CStarMatrix (Fin 2) (Fin 2) ℂ := CStarMatrix.ofMatrix (Matrix.single 0 0 1)
-  let e10 : CStarMatrix (Fin 2) (Fin 2) ℂ := CStarMatrix.ofMatrix (Matrix.single 1 0 1)
-  let W : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
-    CStarMatrix.ofMatrix <| Matrix.of fun i j =>
-      if j ≠ 0 then 0 else ![![e00, e10], ![e10, e00], ![e10, -e00], ![e00, -e10]] k i
-  let P : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
-    CStarMatrix.ofMatrix (Matrix.single 0 0 e00)
-  have hconj : 0 ≤ c • P := by
-    have hstep := star_left_conjugate_nonneg hChoiMat W
-    have heval : star W *
+  have hkey (k : Fin 4) :
+      0 ≤ ![1 + lx + ly + lz, 1 + lx - ly - lz, 1 - lx + ly - lz, 1 - lx - ly + lz] k := by
+    let e00 : CStarMatrix (Fin 2) (Fin 2) ℂ := CStarMatrix.ofMatrix (Matrix.single 0 0 1)
+    let e10 : CStarMatrix (Fin 2) (Fin 2) ℂ := CStarMatrix.ofMatrix (Matrix.single 1 0 1)
+    let W : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) :=
+      CStarMatrix.ofMatrix <| Matrix.of fun i j =>
+        if j ≠ 0 then 0 else ![![e00, e10], ![e10, e00], ![e10, -e00], ![e00, -e10]] k i
+    have hdiag : (0 : ℂ) ≤ (star W *
         (((CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 2 =>
           toOperator (Matrix.single i j (1 : ℂ)))).map (pauliMap lx ly lz)).map
-            cstarToOperator.symm) * W = c • P := by
-      clear hChoi hChoiMat hstep
-      apply CStarMatrix.ext
-      intro i j
-      fin_cases i <;> fin_cases j
-      · apply CStarMatrix.ext
-        intro a b
-        simp only [P, e00, CStarMatrix.mul_apply, CStarMatrix.add_apply, CStarMatrix.star_apply,
-          CStarMatrix.map_apply, CStarMatrix.smul_apply, CStarMatrix.ofMatrix_apply,
-          Matrix.of_apply, Fin.sum_univ_two, cstarToOperator_symm_apply,
-          toOperator_symm_pauliMap_single]
-        fin_cases a <;> fin_cases b <;> fin_cases k <;>
-          simp [c, W, e00, e10, Matrix.single, Complex.real_smul] <;> ring
-      · simp [W, P, CStarMatrix.mul_apply, Matrix.single]
-      · simp [W, P, CStarMatrix.mul_apply, CStarMatrix.star_apply, Matrix.single]
-      · simp [W, P, CStarMatrix.mul_apply, Matrix.single]
-    rwa [heval] at hstep
-  have hP : 0 ≤ P := by
-    have hsq : star P * P = P := by
-      apply CStarMatrix.ext
-      intro i j
-      apply CStarMatrix.ext
-      intro a b
-      fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-        simp [P, e00, CStarMatrix.mul_apply, CStarMatrix.star_apply, Matrix.single]
-    rw [← hsq]
-    exact star_mul_self_nonneg P
-  by_contra hlt
-  push Not at hlt
-  have hneg : 0 ≤ (-c) • P := smul_nonneg (neg_nonneg.mpr hlt.le) hP
-  rw [neg_smul, Left.nonneg_neg_iff] at hneg
-  rcases smul_eq_zero.mp (le_antisymm hneg hconj) with hc0 | hP0
-  · linarith
-  · have h00 := congrArg (fun M : CStarMatrix (Fin 2) (Fin 2) (CStarMatrix (Fin 2) (Fin 2) ℂ) =>
-      M 0 0 0 0) hP0
-    simp [P, e00, Matrix.single] at h00
+            cstarToOperator.symm) * W) 0 0 0 0 :=
+      CStarMatrix.nonneg_apply_self
+        (CStarMatrix.nonneg_apply_self (star_left_conjugate_nonneg hChoiMat W) 0) 0
+    have heval : (star W *
+        (((CStarMatrix.ofMatrix (Matrix.of fun i j : Fin 2 =>
+          toOperator (Matrix.single i j (1 : ℂ)))).map (pauliMap lx ly lz)).map
+            cstarToOperator.symm) * W) 0 0 0 0 =
+        ((![1 + lx + ly + lz, 1 + lx - ly - lz, 1 - lx + ly - lz,
+          1 - lx - ly + lz] k : ℝ) : ℂ) := by
+      clear hChoi hChoiMat hdiag
+      simp only [CStarMatrix.mul_apply, CStarMatrix.add_apply, CStarMatrix.star_apply,
+        CStarMatrix.map_apply, CStarMatrix.ofMatrix_apply, Matrix.of_apply,
+        Fin.sum_univ_two, cstarToOperator_symm_apply, toOperator_symm_pauliMap_single]
+      fin_cases k <;> simp [W, e00, e10, Matrix.single] <;> ring
+    rw [heval] at hdiag
+    exact Complex.zero_le_real.mp hdiag
+  exact ⟨hkey 0, hkey 1, hkey 2, hkey 3⟩
 
-/-- The Fujiwara–Algoet theorem: a qubit Pauli map is completely positive on `𝓑(Qubit)` if and
-only if its three real Pauli eigenvalues satisfy the four tetrahedron inequalities. -/
-theorem pauliMap_isCompletelyPositive_iff (lx ly lz : ℝ) :
+/-- A qubit Pauli map is completely positive on `𝓑(Qubit)` if and only if its three real Pauli
+eigenvalues satisfy `IsFujiwaraAlgoetTetrahedron`. -/
+lemma pauliMap_isCompletelyPositive_iff (lx ly lz : ℝ) :
     (∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) 𝓑(Qubit)),
       0 ≤ M → 0 ≤ M.map (pauliMap lx ly lz)) ↔
-      0 ≤ 1 + lx + ly + lz ∧ 0 ≤ 1 + lx - ly - lz ∧
-      0 ≤ 1 - lx + ly - lz ∧ 0 ≤ 1 - lx - ly + lz := by
+      IsFujiwaraAlgoetTetrahedron lx ly lz := by
   constructor
   · intro hCP
-    have hChoi := hCP 2 _ (cstarMatrix_toOperator_single_nonneg (d := Fin 2))
-    have hkey := pauliMap_tetrahedron_of_choi_nonneg lx ly lz hChoi
-    exact ⟨hkey 0, hkey 1, hkey 2, hkey 3⟩
+    exact pauliMap_isFujiwaraAlgoetTetrahedron_of_choi_nonneg lx ly lz
+      (hCP 2 _ (cstarMatrix_toOperator_single_nonneg (d := Fin 2)))
   · rintro ⟨h₀, h₁, h₂, h₃⟩ k M hM
     rw [map_pauliMap_eq_sum]
     have hterm (c : ℝ) (hc0 : 0 ≤ c) (μ : Fin 4) :
@@ -442,64 +494,38 @@ theorem pauliMap_isCompletelyPositive_iff (lx ly lz : ℝ) :
         (hterm _ (by linarith) 2))
       (hterm _ (by linarith) 3)
 
-/-- The Fujiwara–Algoet tetrahedron of valid qubit Pauli map parameters is closed under
-componentwise multiplication. -/
-lemma pauli_tetrahedron_mul {lx₁ ly₁ lz₁ lx₂ ly₂ lz₂ : ℝ}
-    (h₁₀ : 0 ≤ 1 + lx₁ + ly₁ + lz₁) (h₁₁ : 0 ≤ 1 + lx₁ - ly₁ - lz₁)
-    (h₁₂ : 0 ≤ 1 - lx₁ + ly₁ - lz₁) (h₁₃ : 0 ≤ 1 - lx₁ - ly₁ + lz₁)
-    (h₂₀ : 0 ≤ 1 + lx₂ + ly₂ + lz₂) (h₂₁ : 0 ≤ 1 + lx₂ - ly₂ - lz₂)
-    (h₂₂ : 0 ≤ 1 - lx₂ + ly₂ - lz₂) (h₂₃ : 0 ≤ 1 - lx₂ - ly₂ + lz₂) :
-    0 ≤ 1 + lx₁ * lx₂ + ly₁ * ly₂ + lz₁ * lz₂ ∧
-    0 ≤ 1 + lx₁ * lx₂ - ly₁ * ly₂ - lz₁ * lz₂ ∧
-    0 ≤ 1 - lx₁ * lx₂ + ly₁ * ly₂ - lz₁ * lz₂ ∧
-    0 ≤ 1 - lx₁ * lx₂ - ly₁ * ly₂ + lz₁ * lz₂ := by
-  rw [← pauliMap_isCompletelyPositive_iff]
-  intro k M hM
-  have h1 := (pauliMap_isCompletelyPositive_iff lx₁ ly₁ lz₁).mpr ⟨h₁₀, h₁₁, h₁₂, h₁₃⟩
-  have h2 := (pauliMap_isCompletelyPositive_iff lx₂ ly₂ lz₂).mpr ⟨h₂₀, h₂₁, h₂₂, h₂₃⟩
-  have hcomp : M.map (pauliMap (lx₁ * lx₂) (ly₁ * ly₂) (lz₁ * lz₂)) =
-      (M.map (pauliMap lx₂ ly₂ lz₂)).map (pauliMap lx₁ ly₁ lz₁) := by
-    apply CStarMatrix.ext
-    intro i j
-    simp only [CStarMatrix.map_apply, ← pauliMap_comp, LinearMap.comp_apply]
-  rw [hcomp]
-  exact h1 k _ (h2 k M hM)
-
 /-!
 
-## C. Qubit Pauli quantum channels
+## D. Qubit Pauli quantum channels
 
 -/
 
 /-- The qubit Pauli channel bundled as a `QuantumChannel Qubit Qubit`. -/
-def pauliChannel (lx ly lz : ℝ)
-    (h₀ : 0 ≤ 1 + lx + ly + lz) (h₁ : 0 ≤ 1 + lx - ly - lz)
-    (h₂ : 0 ≤ 1 - lx + ly - lz) (h₃ : 0 ≤ 1 - lx - ly + lz) :
+def pauliChannel (lx ly lz : ℝ) (h : IsFujiwaraAlgoetTetrahedron lx ly lz) :
     QuantumChannel Qubit Qubit :=
   Channel.completelyPositiveEquiv.symm
     ⟨{ toLinearMap := pauliMap lx ly lz
        map_cstarMatrix_nonneg' :=
-         (pauliMap_isCompletelyPositive_iff lx ly lz).mpr ⟨h₀, h₁, h₂, h₃⟩ },
+         (pauliMap_isCompletelyPositive_iff lx ly lz).mpr h },
       pauliMap_one lx ly lz⟩
 
 /-- Extending a qubit Pauli quantum channel back to all bounded operators on `Qubit` recovers its
 Pauli map. -/
 @[simp]
-lemma pauliChannel_extend_apply (lx ly lz : ℝ)
-    (h₀ : 0 ≤ 1 + lx + ly + lz) (h₁ : 0 ≤ 1 + lx - ly - lz)
-    (h₂ : 0 ≤ 1 - lx + ly - lz) (h₃ : 0 ≤ 1 - lx - ly + lz) (A : 𝓑(Qubit)) :
-    (pauliChannel lx ly lz h₀ h₁ h₂ h₃).1.extend A = pauliMap lx ly lz A := by
+lemma pauliChannel_extend_apply (lx ly lz : ℝ) (h : IsFujiwaraAlgoetTetrahedron lx ly lz)
+    (A : 𝓑(Qubit)) :
+    (pauliChannel lx ly lz h).1.extend A = pauliMap lx ly lz A := by
   have heq := congrArg Subtype.val
     (Channel.completelyPositiveEquiv.apply_symm_apply
       ⟨{ toLinearMap := pauliMap lx ly lz
          map_cstarMatrix_nonneg' :=
-           (pauliMap_isCompletelyPositive_iff lx ly lz).mpr ⟨h₀, h₁, h₂, h₃⟩ },
+           (pauliMap_isCompletelyPositive_iff lx ly lz).mpr h },
         pauliMap_one lx ly lz⟩)
   exact DFunLike.congr_fun heq A
 
 /-- The qubit Pauli channel with parameters `(1, 1, 1)` is the identity channel on `Qubit`. -/
 lemma pauliChannel_id :
-    (pauliChannel 1 1 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 =
+    (pauliChannel 1 1 1 IsFujiwaraAlgoetTetrahedron.one).1 =
       Channel.id (quantum Qubit) := by
   apply Channel.ext
   intro A
@@ -509,17 +535,10 @@ lemma pauliChannel_id :
 
 /-- Composing two qubit Pauli quantum channels multiplies their Pauli parameters componentwise. -/
 lemma pauliChannel_comp {lx₁ ly₁ lz₁ lx₂ ly₂ lz₂ : ℝ}
-    (h₁₀ : 0 ≤ 1 + lx₁ + ly₁ + lz₁) (h₁₁ : 0 ≤ 1 + lx₁ - ly₁ - lz₁)
-    (h₁₂ : 0 ≤ 1 - lx₁ + ly₁ - lz₁) (h₁₃ : 0 ≤ 1 - lx₁ - ly₁ + lz₁)
-    (h₂₀ : 0 ≤ 1 + lx₂ + ly₂ + lz₂) (h₂₁ : 0 ≤ 1 + lx₂ - ly₂ - lz₂)
-    (h₂₂ : 0 ≤ 1 - lx₂ + ly₂ - lz₂) (h₂₃ : 0 ≤ 1 - lx₂ - ly₂ + lz₂) :
-    (pauliChannel lx₁ ly₁ lz₁ h₁₀ h₁₁ h₁₂ h₁₃).1.comp
-        (pauliChannel lx₂ ly₂ lz₂ h₂₀ h₂₁ h₂₂ h₂₃).1 =
-      (pauliChannel (lx₁ * lx₂) (ly₁ * ly₂) (lz₁ * lz₂)
-        (pauli_tetrahedron_mul h₁₀ h₁₁ h₁₂ h₁₃ h₂₀ h₂₁ h₂₂ h₂₃).1
-        (pauli_tetrahedron_mul h₁₀ h₁₁ h₁₂ h₁₃ h₂₀ h₂₁ h₂₂ h₂₃).2.1
-        (pauli_tetrahedron_mul h₁₀ h₁₁ h₁₂ h₁₃ h₂₀ h₂₁ h₂₂ h₂₃).2.2.1
-        (pauli_tetrahedron_mul h₁₀ h₁₁ h₁₂ h₁₃ h₂₀ h₂₁ h₂₂ h₂₃).2.2.2).1 := by
+    (h₁ : IsFujiwaraAlgoetTetrahedron lx₁ ly₁ lz₁)
+    (h₂ : IsFujiwaraAlgoetTetrahedron lx₂ ly₂ lz₂) :
+    (pauliChannel lx₁ ly₁ lz₁ h₁).1.comp (pauliChannel lx₂ ly₂ lz₂ h₂).1 =
+      (pauliChannel (lx₁ * lx₂) (ly₁ * ly₂) (lz₁ * lz₂) (h₁.mul h₂)).1 := by
   apply Channel.ext
   intro A
   apply Subtype.ext
