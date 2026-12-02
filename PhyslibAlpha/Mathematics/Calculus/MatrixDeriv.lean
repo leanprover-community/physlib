@@ -59,8 +59,9 @@ cofactor adjugates, and nonsingular inverses from entrywise differentiability.
 
 /-- If every entry of a matrix-valued map `M` is differentiable at `x`, then `fun y => (M y).det`
 is differentiable at `x`. -/
-lemma matrix_det {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ}
-    {M : E → Matrix (Fin n) (Fin n) ℝ} {x : E}
+lemma matrix_det {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : E → Matrix ι ι ℝ} {x : E}
     (hM : ∀ a b, DifferentiableAt ℝ (fun y => M y a b) x) :
     DifferentiableAt ℝ (fun y => (M y).det) x := by
   simp_rw [Matrix.det_apply']
@@ -70,9 +71,10 @@ lemma matrix_det {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ
 
 /-- If every entry of a matrix-valued map `M` is differentiable at `x`, then every entry of its
 adjugate `fun y => (M y).adjugate a b` is differentiable at `x`. -/
-lemma matrix_adjugate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ}
-    {M : E → Matrix (Fin n) (Fin n) ℝ} {x : E}
-    (hM : ∀ a b, DifferentiableAt ℝ (fun y => M y a b) x) (a b : Fin n) :
+lemma matrix_adjugate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : E → Matrix ι ι ℝ} {x : E}
+    (hM : ∀ a b, DifferentiableAt ℝ (fun y => M y a b) x) (a b : ι) :
     DifferentiableAt ℝ (fun y => (M y).adjugate a b) x := by
   simp_rw [Matrix.adjugate_apply]
   refine matrix_det fun r c => ?_
@@ -85,10 +87,11 @@ lemma matrix_adjugate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n 
 
 /-- If every entry of a matrix-valued map `M` is differentiable at `x` and `(M x).det ≠ 0`, then
 every entry of its inverse `fun y => (M y)⁻¹ a b` is differentiable at `x`. -/
-lemma matrix_inv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ}
-    {M : E → Matrix (Fin n) (Fin n) ℝ} {x : E}
+lemma matrix_inv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : E → Matrix ι ι ℝ} {x : E}
     (hM : ∀ a b, DifferentiableAt ℝ (fun y => M y a b) x)
-    (hdet_ne : (M x).det ≠ 0) (a b : Fin n) :
+    (hdet_ne : (M x).det ≠ 0) (a b : ι) :
     DifferentiableAt ℝ (fun y => (M y)⁻¹ a b) x := by
   simp_rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv]
   exact ((matrix_det hM).inv hdet_ne).mul (matrix_adjugate hM a b)
