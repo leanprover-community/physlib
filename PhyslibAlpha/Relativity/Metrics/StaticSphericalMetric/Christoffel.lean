@@ -70,6 +70,9 @@ coordinate Christoffel symbols with the closed-form table `S.christoffel` and id
 
 @[expose] public section
 
+-- The namespace deliberately mirrors the structure name (`StaticSphericalMetric`).
+set_option linter.dupNamespace false
+
 open GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann
     GeneralRelativity.Tensors.Ricci GeneralRelativity.CoordinateCurvature
 

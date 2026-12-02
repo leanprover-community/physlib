@@ -52,7 +52,7 @@ open GeneralRelativity.Metrics
 
 namespace GeneralRelativity.Linearized
 
-open CoordinateCurvature
+open _root_.GeneralRelativity.CoordinateCurvature
 
 /-!
 

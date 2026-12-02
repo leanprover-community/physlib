@@ -48,7 +48,7 @@ open GeneralRelativity.Tensors.Einstein GeneralRelativity.Metrics
 
 namespace GeneralRelativity.Bianchi
 
-open CoordinateCurvature Topology Filter
+open _root_.GeneralRelativity.CoordinateCurvature Topology Filter
 
 /-! ## A. The identities on a chart spacetime -/
 

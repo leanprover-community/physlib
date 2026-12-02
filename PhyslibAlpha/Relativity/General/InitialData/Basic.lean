@@ -63,6 +63,9 @@ nor axiomatised here.
 
 @[expose] public section
 
+-- The namespace deliberately mirrors the structure name (`InitialData`).
+set_option linter.dupNamespace false
+
 open GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors GeneralRelativity.Tensors.Riemann
     GeneralRelativity.Metrics
 

@@ -111,9 +111,7 @@ private lemma differentiableAt_christoffel_r (K : KerrSpacetime) (x : Fin 4 → 
     simp only [christoffel, Function.update_self,
       Function.update_of_ne (by decide : (2 : Fin 4) ≠ 1)] <;>
     norm_num
-  all_goals first
-    | exact differentiableAt_const 0
-    | fun_prop (disch := positivity)
+  all_goals fun_prop (disch := positivity)
 
 private lemma differentiableAt_christoffel_theta (K : KerrSpacetime) (x : Fin 4 → ℝ)
     (_hsig : K.sigma (x 1) (x 2) ≠ 0) (_hdel : K.delta (x 1) ≠ 0) (_hs : Real.sin (x 2) ≠ 0)
@@ -125,9 +123,7 @@ private lemma differentiableAt_christoffel_theta (K : KerrSpacetime) (x : Fin 4 
     simp only [christoffel, Function.update_self,
       Function.update_of_ne (by decide : (1 : Fin 4) ≠ 2)] <;>
     norm_num
-  all_goals first
-    | exact differentiableAt_const 0
-    | fun_prop (disch := positivity)
+  all_goals fun_prop (disch := positivity)
 
 /-- Radial partial derivative of the radial trace `∂_r (K.christoffelTrace · 1)`. -/
 lemma christoffelTraceDeriv_rr (K : KerrSpacetime) (x : Fin 4 → ℝ)

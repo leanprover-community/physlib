@@ -199,7 +199,7 @@ private lemma flrwTetradFrame_weitzenbockTorsion_eq_k0 (a : ℝ → ℝ) (x : Fi
   rw [Tetrad.weitzenbockTorsion_eq]
   simp only [flrwTetradFrame, hdiag, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
     ↓reduceIte, flrwTetrad_coordDeriv_eq]
-  fin_cases i <;> fin_cases j <;> simp [div_eq_inv_mul]
+  fin_cases i <;> fin_cases j <;> simp
 
 private lemma flrwTetradFrame_weitzenbockTorsion_eq_k1 (a : ℝ → ℝ) (x : Fin 4 → ℝ)
     (ha : a (x 0) ≠ 0) (i j : Fin 4) :

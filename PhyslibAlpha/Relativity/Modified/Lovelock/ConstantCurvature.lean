@@ -41,6 +41,10 @@ dimensions while the Lanczos variation is non-zero in five.
   Sec. 2-3 (https://arxiv.org/pdf/1302.2151#page=4). [ref: PadmanabhanKothawala2013]
 -/
 
+-- The `simp` calls below rewrite inside `constantCurvature` component sums; the simplifier
+-- reports several `ite` lemmas there as unused, but dropping them leaves the goals unsolved.
+set_option linter.unusedSimpArgs false
+
 @[expose] public section
 
 open GeneralRelativity.Tensors

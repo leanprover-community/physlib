@@ -87,7 +87,7 @@ def anisotropicSliceData : InitialData where
 lemma anisotropicSliceData_hamiltonianConstraint :
     anisotropicSliceData.hamiltonianConstraint = 2 := by
   simp [InitialData.hamiltonianConstraint, anisotropicSliceData, euclideanMetric3,
-    anisotropicExtrinsicCurvature, ricciScalar, metricTrace, Fin.sum_univ_three]
+    anisotropicExtrinsicCurvature, metricTrace, Fin.sum_univ_three]
   norm_num
 
 /-- Non-vanishing Hamiltonian constraint (`H = 2 ≠ 0`), showing that the ADM vacuum constraints

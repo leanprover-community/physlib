@@ -58,6 +58,9 @@ yielding both pointwise `MetricTensor 4` instances and a `CoordinateMetric 4`.
 
 @[expose] public section
 
+-- The namespace deliberately mirrors the structure name (`StaticSphericalMetric`).
+set_option linter.dupNamespace false
+
 open GeneralRelativity.Tensors
 
 namespace GeneralRelativity.Metrics.StaticSphericalMetric

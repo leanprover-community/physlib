@@ -318,7 +318,7 @@ lemma ricciTensorOf_metric (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (fun μ a b c => hcoord μ a b c)
     (fun μ a b c => CoordinateCurvature.coordDeriv_efGamma_eq M x hr hsin μ a b c)
   fin_cases σ <;> fin_cases ν <;>
-    simp [ricciTensor, hdata, Fin.sum_univ_four, hr, hsin]
+    simp [ricciTensor, hdata, Fin.sum_univ_four]
   all_goals simp [efGamma, efGammaDeriv]
   all_goals try field_simp [hr, hsin]
   all_goals try ring_nf

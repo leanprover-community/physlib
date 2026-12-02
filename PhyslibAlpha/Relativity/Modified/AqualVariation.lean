@@ -492,7 +492,7 @@ lemma quadraticProfile_second_deriv (G ρ : ℝ) (x : ℝ) :
   have h1 : deriv (fun z : ℝ => 2 * Real.pi * G * ρ * z ^ 2)
       = fun y : ℝ => 4 * Real.pi * G * ρ * y := by
     funext y
-    simp <;> ring
+    simp; ring
   rw [h1]
   simp
 

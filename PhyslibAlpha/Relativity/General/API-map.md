@@ -47,7 +47,7 @@ A chart-level interface packages the domain, metric field, connection, causal cl
 chart isometries, together with partial-chart smoothness and overlap certificates [86]. In
 arbitrary dimension and arbitrary coordinates the layered identities are proved as well: metric
 compatibility, the Riemann symmetries, the general second Bianchi identity, and the contracted
-Bianchi identity with the conservation of the Einstein tensor [92].
+Bianchi identity with the conservation of the Einstein tensor [92][110][111].
 Coordinate-free covariant differentiation on general smooth manifolds is a planned extension. [TODO]
 
 ### Geodesics, ADM 3+1 decomposition, linearized gravity, and physical constants
@@ -66,7 +66,9 @@ reduced wave equation in three space dimensions [96], the one- and three-dimensi
 energy [97] and the three-dimensional energy with its conservation [98], and the uniqueness
 of one- and three-dimensional wave solutions [99][100]. The initial-data interface assembles
 these into Sobolev data and well-posedness statements [101][102], and the Schwarzschild manifold
-chart carries the corresponding initial data [103]. Around the
+chart carries the corresponding initial data [103]. The wave-gauge reduction [104], conformal
+decomposition [105], reduced Cauchy problem [106], maximal development [107], gauge recovery [108]
+and explicit developments [109] complete the initial-value layer. Around the
 Minkowski background g = η + h, first-order perturbation theory packages symmetric metric
 perturbations `MetricPerturbation` [22], defines the Minkowski trace `perturbationTrace` and
 trace-reversed perturbation h̄_{ij} = h_{ij} - ½ η_{ij} h [23], and defines the Minkowski
@@ -219,7 +221,7 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
 8. PhyslibAlpha/Relativity/Metrics/MetricTrace.lean — `metricTrace`, `metricTrace_diag`,
    `sum_ginv_mul_g`, `metricTrace_mul_g`
 9. PhyslibAlpha/Relativity/Tensors/Ricci/RicciScalar.lean — `ricciScalar`,
-   `ricciScalarOfRiemannTensor`, `ricciScalar_eq_metricTrace`, `ricciScalar_flat`,
+   `ricciScalarOfRiemannTensor`, `ricciScalarOfRiemannTensor_eq_metricTrace`, `ricciScalarOfRiemannTensor_flat`,
    `ricciScalar_const`
 10. PhyslibAlpha/Mathematics/Calculus/CoordDeriv.lean — `coordDeriv`, `coordDeriv_of_hasDerivAt`,
     `coordDeriv_const_slice`, `coordDeriv_const`, `coordDeriv_congr`, `coordDeriv_congr_nhds`,
@@ -237,7 +239,7 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     constant-metric vanishing lemmas; the chart-level `CoordinateMetric` operators are in
     `CoordinateMetric.lean`.
 14. PhyslibAlpha/Relativity/Tensors/Einstein/EinsteinTensor.lean — `einstein`, `einstein_symm`,
-    `einstein_flat`, `metricTrace_einstein`, `ricciScalar_eq_zero_of_einstein_eq_zero`,
+    `einstein_flat`, `metricTrace_einstein`, `ricciScalarOfRiemannTensor_eq_zero_of_einstein_eq_zero`,
     `vacuum_iff_ricci_flat`, `einsteinSpace_iff`
 15. PhyslibAlpha/Relativity/Tensors/Einstein/EinsteinTensorConservation.lean — `CurvatureDerivatives`,
     `CurvatureDerivatives.einsteinDeriv`, `inertialDivergence`, `inertialDivergence_combination`,
@@ -582,12 +584,6 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `Bianchi.riemann_bianchi`, `Bianchi.riemann_lower_bianchi`,
     `Bianchi.riemann_lower_pair_symm`, `Bianchi.second_bianchi`,
     `Bianchi.coordDeriv_ginv`, `Bianchi.sum_covDerivRiemann_second_bianchi`,
-    `Bianchi.sum_ginv_covDerivRiemann_ricci`, `Bianchi.sum_ginv_covDerivRiemann_scalar`,
-    `Bianchi.sum_ginv_riemann_ricci`, `Bianchi.sum_ginv_covDerivRiemann_ricci_div`
-95a. PhyslibAlpha/Relativity/General/Bianchi/Contracted.lean — `Bianchi.differentiableAt_riemann`,
-    `Bianchi.contracted_bianchi`, `Bianchi.covDiv_einstein_eq_zero`
-95b. PhyslibAlpha/Relativity/General/Bianchi/Chart.lean — `Bianchi.chartSpacetime_second_bianchi`,
-    `Bianchi.chartSpacetime_covDiv_einstein_eq_zero`
 93. PhyslibAlpha/Cosmology/FLRW/Perturbation.lean — `Cosmology.FLRW.ScalarPerturbation`,
     `Cosmology.FLRW.perturbationMetric`, `Cosmology.FLRW.bardeenPhi`,
     `Cosmology.FLRW.bardeenPsi`, `Cosmology.FLRW.bardeenPhi_invariant`,
@@ -648,6 +644,13 @@ the Nordtvedt Strong Equivalence Principle violation parameter η_N [77]{5}{6}.
     `flrw_constraint_propagates`, `flrw_full_einstein_of_reduced`, `flrw_gaugeRecovery`
 109. PhyslibAlpha/Relativity/General/InitialData/ExplicitDevelopments.lean —
     `explicitSolutionObligations`, `explicitSolutions_certificate`
+
+110. PhyslibAlpha/Relativity/General/Bianchi/Contracted.lean — `Bianchi.differentiableAt_riemann`,
+    `Bianchi.contracted_bianchi`, `Bianchi.covDiv_einstein_eq_zero`,
+    `Bianchi.sum_ginv_covDerivRiemann_ricci`, `Bianchi.sum_ginv_covDerivRiemann_scalar`,
+    `Bianchi.sum_ginv_riemann_ricci`, `Bianchi.sum_ginv_covDerivRiemann_ricci_div`
+111. PhyslibAlpha/Relativity/General/Bianchi/Chart.lean — `Bianchi.chartSpacetime_second_bianchi`,
+    `Bianchi.chartSpacetime_covDiv_einstein_eq_zero`
 
 ## References
 
