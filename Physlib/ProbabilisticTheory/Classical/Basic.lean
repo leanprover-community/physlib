@@ -31,6 +31,7 @@ systems.
 - `ProbabilisticTheory.Classical.le_def` : observables are ordered by their values.
 - `ProbabilisticTheory.Classical.mem_effect_iff` : effects are observables with values between `0`
   and `1`.
+- `ProbabilisticTheory.Classical.instFunLikeEffect` : the value of an effect in a configuration.
 - `ProbabilisticTheory.Classical.isLUB_range_of_apply` : the pointwise supremum of a family of
   observables is their least upper bound.
 
@@ -86,6 +87,13 @@ noncomputable instance instFunLike : FunLike (Observables (classical S)) X ℝ w
       have re (f : Observables (classical S)) := Complex.conj_eq_iff_re.mp
         (congrFun (congrArg (⇑) (congrArg Subtype.val (toSelfAdjoint f).2)) x)
       rw [← re f, ← re g]; exact congrArg Complex.ofReal (congrFun h x)
+
+/-- The value of an effect in a configuration. -/
+noncomputable instance instFunLikeEffect : FunLike (Effect (classical S)) X ℝ where
+  coe e := (e : Observables (classical S))
+  coe_injective _ _ h := Subtype.ext (DFunLike.coe_injective h)
+
+@[simp] lemma coe_effect (e : Effect (classical S)) : ⇑(e : Observables (classical S)) = e := rfl
 
 /-- The function of an observable takes real values. -/
 lemma ofReal_apply (f : Observables (classical S)) (x : X) :
