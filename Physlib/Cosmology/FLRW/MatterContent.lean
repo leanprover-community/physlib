@@ -77,6 +77,13 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
 - C. The cosmological constant as a fluid
 - D. Remaining TODO items
 
+## iv. References
+
+* D. Tong, Cosmology, Cambridge Part II lecture notes (2019), Section 1.2.1 (perfect fluids: the
+  energy density and the pressure are two quantities, related by the equation of state
+  `P = P(ρ)`, with `P = w ρ` as in (1.35)),
+  https://davidtong.org/pdfs/teaching/cosmology/cosmo.pdf [ref: tong_cosmology]
+
 -/
 
 @[expose] public section
