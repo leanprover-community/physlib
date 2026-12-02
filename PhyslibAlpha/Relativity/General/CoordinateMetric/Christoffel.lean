@@ -31,20 +31,14 @@ establish first-pair antisymmetry of the covariant Riemann curvature tensor.
 
 - `CoordinateMetric.christoffel` : Levi-Civita Christoffel symbols `Γ^k_{ij}` of a coordinate
   metric on `SpaceTime d`.
-- `CoordinateMetric.christoffel_formula` : explicit coordinate-derivative expression.
 - `CoordinateMetric.christoffel_symm` : torsion-free symmetry `Γ^k_{ij} = Γ^k_{ji}`.
-- `CoordinateMetric.christoffel_diag` : reduction of the sum to a single term for diagonal inverse
-  metrics.
+- `CoordinateMetric.metric_compatibility` : metric compatibility `∇_l g_{kj} = 0` on the regular
+  domain.
+- `CoordinateMetric.christoffel_const` : vanishing symbols at a locally constant metric point.
 - `CoordinateMetric.christoffel_differentiableAt` : differentiability of `Γ^k_{ij}` for a `C²`
   metric in the interior of its regular domain.
-- `CoordinateMetric.christoffel_congr_nhds` : local dependence on a neighborhood of the metric.
-- `CoordinateMetric.christoffel_const`, `CoordinateMetric.christoffel_eventuallyEq_zero_of_const` :
-  vanishing symbols at and near a locally constant metric point.
-- `CoordinateMetric.metric_compatibility`, `CoordinateMetric.metric_compatibility_nhds` : metric
-  compatibility `∇_l g_{kj} = 0` on the regular domain.
-- `CoordinateMetric.deriv_christoffel_mul_g`, `CoordinateMetric.deriv_deriv_g` : second
-  spacetime partial derivatives of a regular `C²` metric expanded in terms of Christoffel
-  derivatives and quadratic connection products.
+- `CoordinateMetric.deriv_deriv_g` : second spacetime partial derivatives of a regular `C²` metric
+  in terms of Christoffel derivatives and quadratic connection products.
 
 ## iii. Table of contents
 

@@ -18,10 +18,11 @@ covariant symmetry relations from metric regularity.
 
 ## i. Overview
 
-Lowering the first index of the mixed coordinate curvature tensor `R^α_{σμν}` against the
-covariant metric `g_{ρα}` yields the all-covariant `(0, 4)` curvature tensor
-`R_{ρσμν} = g_{ρα} R^α_{σμν}`. This tensor automatically inherits antisymmetry in the last index
-pair and the first (algebraic) Bianchi identity. For a `C²` metric evaluated in the interior of
+Curvature is most useful with all four indices down: the metric lowers the mixed components
+`R^α_{σμν}` to the covariant `R_{ρσμν} = g_{ρα} R^α_{σμν}`, the form that enters geodesic
+deviation, gravitational wave equations and the algebraic classification of spacetimes. The
+covariant tensor automatically inherits antisymmetry in the last index pair and the first
+(algebraic) Bianchi identity. For a `C²` metric evaluated in the interior of
 the regular domain, Schwarz mixed-derivative symmetry of `∂_μ ∂_ν g_{ασ}` yields first-pair
 antisymmetry `R_{ρσμν} = -R_{σρμν}`, and the cyclic Bianchi identity then implies pair-exchange
 symmetry `R_{ρσμν} = R_{μνρσ}`. For a locally constant metric, the covariant curvature tensor

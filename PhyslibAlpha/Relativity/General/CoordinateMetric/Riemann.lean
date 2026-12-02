@@ -27,16 +27,12 @@ and for a locally constant metric the curvature vanishes identically.
 
 ## ii. Key results
 
-- `CoordinateMetric.riemannComp` : mixed-index curvature components `R^ρ_{σμν}` on `SpaceTime d`.
 - `CoordinateMetric.riemann` : mixed-index `(1, 3)` Riemann curvature tensor of a coordinate
-  metric.
-- `CoordinateMetric.riemann_basis_repr_apply` : standard-basis components of `riemann`.
-- `CoordinateMetric.riemann_eq_riemannOfConnection` : identification with `riemannOfConnection`.
+  metric, with components `R^ρ_{σμν}`.
+- `CoordinateMetric.riemann_eq_riemannOfConnection` : identification with `riemannOfConnection`
+  when the connection data agree locally.
 - `CoordinateMetric.riemann_skew_last` : antisymmetry in the last two curvature indices.
 - `CoordinateMetric.riemann_first_bianchi` : first (algebraic) Bianchi identity.
-- `CoordinateMetric.riemannComp_eq_riemannOfConnectionComp_of_eq`,
-  `CoordinateMetric.riemannComp_eq_riemannOfConnectionComp_of_eventuallyEq` : agreement with
-  closed-form connection expressions.
 - `CoordinateMetric.riemann_const` : vanishing curvature tensor for a locally constant metric.
 
 ## iii. Table of contents

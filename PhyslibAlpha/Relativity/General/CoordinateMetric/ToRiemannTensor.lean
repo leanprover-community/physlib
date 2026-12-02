@@ -19,9 +19,10 @@ the Riemann tensor and vanishes for constant and Minkowski metrics. This file si
 
 ## i. Overview
 
-Lowering the first index of a coordinate metric's Riemann tensor produces the covariant `(0, 4)`
-curvature tensor `R_{ρσμν}`, which automatically satisfies last-pair antisymmetry and the first
-(algebraic) Bianchi identity. For any `C²` metric in the interior of its regular domain, Schwarz
+The covariant curvature of a `C²` metric satisfies the algebraic symmetries expected of a Riemann
+tensor, so it can be handed to the abstract API as a `RiemannTensor`: lowering the first index
+gives `R_{ρσμν}`, which automatically has last-pair antisymmetry and the first (algebraic) Bianchi
+identity. For any `C²` metric in the interior of its regular domain, Schwarz
 symmetry of mixed second derivatives establishes pair-exchange symmetry as well, so the covariant
 curvature forms a full `RiemannTensor`. For any locally constant metric—including constant metrics
 and flat `(1 + d)`-dimensional Minkowski spacetime—the Riemann curvature reduces identically to
