@@ -42,6 +42,8 @@ end atoms move one way and the centre the other.
 ## iv. References
 
 * Landau and Lifshitz, Mechanics, page 72, Section 24, Problem 1. [ref: landau_mechanics]
+* Goldstein, Poole and Safko, Classical Mechanics, 3rd edition, Section 6.4 (Free Vibrations of a
+  Linear Triatomic Molecule). [ref: goldstein_classicalmechanics]
 
 -/
 
