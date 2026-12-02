@@ -48,7 +48,7 @@ lemma cond_eq_of_isPure (h : (ofDistribution μ).IsPure) {s : Set X} (hs : Measu
     (h0 : μ s ≠ 0) (h1 : μ sᶜ ≠ 0) : μ[|s] = μ := by
   have := cond_isProbabilityMeasure h0
   have := cond_isProbabilityMeasure h1
-  have hmix : State.mix (ofDistribution μ[|s]) (ofDistribution μ[|sᶜ])
+  have hmix : Channel.mix (ofDistribution μ[|s]) (ofDistribution μ[|sᶜ])
       ⟨μ.real s, measureReal_nonneg, measureReal_le_one⟩ = ofDistribution μ := by
     ext f
     change μ.real s * ∫ x, f x ∂μ[|s] + (1 - μ.real s) * ∫ x, f x ∂μ[|sᶜ] = ∫ x, f x ∂μ
@@ -57,9 +57,9 @@ lemma cond_eq_of_isPure (h : (ofDistribution μ).IsPure) {s : Set X} (hs : Measu
     rw [mul_inv_cancel_left₀ ((measureReal_ne_zero_iff).mpr h0),
       mul_inv_cancel_left₀ ((measureReal_ne_zero_iff).mpr h1),
       integral_add_compl hs (integrable f _)]
-  exact ofDistribution_injective _ (State.isPure_iff_forall_mix_eq.mp h _ _ _
+  exact ofDistribution_injective _ (Channel.isExtreme_iff_forall_mix_eq.mp h _ _ _
     (ENNReal.toReal_pos h0 (measure_ne_top _ _)) (show μ.real s < 1 from sub_pos.mp <|
-      probReal_compl_eq_one_sub hs (μ := μ) ▸ ENNReal.toReal_pos h1 (measure_ne_top _ _)) hmix).1
+      probReal_compl_eq_one_sub hs (μ := μ) ▸ ENNReal.toReal_pos h1 (measure_ne_top _ _)) hmix)
 
 /-- The distribution of a pure state only takes the values `0` and `1`. -/
 lemma isZeroOneMeasure_of_isPure (h : (ofDistribution μ).IsPure) : IsZeroOneMeasure μ where

@@ -8,7 +8,7 @@ module
 public import Physlib.ProbabilisticTheory.Classical.Effect
 public import Physlib.Meta.TODO.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
-public import Physlib.ProbabilisticTheory.State.Convex
+public import Physlib.ProbabilisticTheory.State.Basic
 
 /-!
 # Dirac states
@@ -97,10 +97,15 @@ lemma eq_dirac_iff {ω : State (classical S)} {x : X} :
 
 /-- A classical system in a definite configuration is in a pure state. -/
 lemma isPure_dirac (x : X) : (dirac S x).IsPure := by
-  refine State.isPure_iff_forall_mix_eq.mpr fun φ ψ t ht0 ht1 hmix ↦ ?_
-  have h f := State.apply_eq_zero_of_mix_eq ht0 ht1 hmix
-    (sq_nonneg' _) (eq_dirac_iff.mp rfl f)
-  exact ⟨eq_dirac_iff.mpr (h · |>.1), eq_dirac_iff.mpr (h · |>.2)⟩
+  rw [State.IsPure, Channel.isExtreme_iff_forall_mix_eq]
+  intro φ ψ t ht _ hmix
+  apply eq_dirac_iff.mpr
+  intro f
+  have h : dirac S x ((f - f x • 1) ^ 2) = 0 := eq_dirac_iff.mp rfl f
+  rw [← hmix, Channel.mix_apply, add_eq_zero_iff_of_nonneg
+    (smul_nonneg t.2.1 (map_nonneg φ (sq_nonneg' _)))
+    (smul_nonneg (sub_nonneg.mpr t.2.2) (map_nonneg ψ (sq_nonneg' _)))] at h
+  exact (smul_eq_zero.mp h.1).resolve_left (unitInterval.coe_ne_zero.mpr ht.ne')
 
 /-! ## D. Dirac states of the measurable theory -/
 
