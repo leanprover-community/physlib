@@ -6,9 +6,8 @@ Authors: Andrea Pari
 module
 
 public import Physlib.Relativity.Tensors.ComponentIdx.Insert
-public import Physlib.Relativity.Tensors.ComponentIdx.Pair
 public import Physlib.Relativity.Tensors.Contraction.Basis
-public import Physlib.Relativity.Tensors.Contraction.Products
+public import Physlib.Relativity.Tensors.Constructors
 /-!
 
 # Cross contraction at named slots
@@ -46,6 +45,8 @@ The complementary convention keeps the replacement index in place. Contracting s
     contraction-dual bases, the δ collapsing the two sums into one.
 - `TensorSpecies.Tensor.crossToEnd_pair_basis_repr` : the component formula at rank two on each
     factor.
+- `TensorSpecies.Tensor.toMatrix_crossToEnd_pair` : the same as a matrix equation, cross
+    contraction being the product of the component matrices.
 - `TensorSpecies.Tensor.crossToEnd_equivariant` : the contraction commutes with the `G`-action.
 - `TensorSpecies.Tensor.crossToEnd_assoc_rankTwo` : rebracket the chain
     `A —(iA·0)— B —(last·0)— C` at rank-two `B` and `C`, up to `permT id`. Not full associativity.
@@ -253,6 +254,16 @@ lemma crossToEnd_pair_basis_repr [HasContrDualBases S] {c0 c1 c2 c3 : C} (h : S.
   refine Finset.sum_congr rfl fun x _ => ?_
   congr 1 <;> apply congrArg <;> funext i <;> fin_cases i <;> rfl
 
+/-- Cross contraction of two rank-two tensors is the product of their component matrices, the
+  middle labels matched by `HasContrDualBases.dualIdxEquiv`. -/
+lemma toMatrix_crossToEnd_pair [HasContrDualBases S] {c0 c1 c2 c3 : C} (h : S.τ c1 = c2)
+    (t1 : S.Tensor ![c0, c1]) (t2 : S.Tensor ![c2, c3]) :
+    toMatrix (crossToEnd (Fin.last 1) (0 : Fin 2) h t1 t2) =
+      toMatrix t1 * (toMatrix t2).submatrix
+        (fun x : basisIdx (![c0, c1] 1) => HasContrDualBases.dualIdxEquiv h x) id := by
+  ext y0 y3
+  exact (crossToEnd_pair_basis_repr h t1 t2 y0 y3).trans rfl
+
 /-- Cross contraction is `G`-equivariant, each of `prodT`, `contrT` and `permT` being so. -/
 @[simp]
 lemma crossToEnd_equivariant {nA nB : ℕ} {cA : Fin (nA + 1) → C} {cB : Fin (nB + 1) → C}
@@ -373,9 +384,9 @@ lemma crossToEnd_assoc_rankTwo {nA : ℕ}
       -- The `funPredPredAbove` layers are nested, so they must be peeled one at a time; one
       -- combined `simp` set thrashes `whnf` instead.
       iterate 3
-        try simp only [Function.comp_apply, id_eq]
+        simp only [Function.comp_apply, id_eq]
         try simp only [Fin.funPredPredAbove]
-        try simp only [Fin.succSuccAbove_predPredAbove]
+        simp only [Fin.succSuccAbove_predPredAbove]
       apply Fin.ext
       -- Pinning a block injection to a literal slot `⟨v, _⟩` is stated at `Fin` level, not at
       -- `.val` level, so that a rewrite replaces the composite before `Fin.succSuccAbove_val`

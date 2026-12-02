@@ -224,7 +224,7 @@ lemma component_update_smul {n : ℕ} [inst : DecidableEq (Fin n)]
 /-- The multilinear map taking pure tensors `p` to a map `ComponentIdx c → k` which when
   evaluated returns the components of `p`. -/
 noncomputable def componentMap {n : ℕ} (c : Fin n → C) :
-    MultilinearMap k (fun i => V (c i)) (ComponentIdx (S := S) c → k) where
+    MultilinearMap (RingHom.id k) (fun i => V (c i)) (ComponentIdx (S := S) c → k) where
   toFun p := fun b => component p b
   map_update_add' p i x y := by
     ext b
@@ -300,7 +300,12 @@ lemma ofComponents_componentMap {n : ℕ} (c : Fin n → C) (t : S.Tensor c) :
   induction t using induction_on_pure with
   | h p =>
     simp only [componentMap_pure, Pure.componentMap_apply]
-    simp_rw [Pure.component_eq, Pure.toTensor, ← MultilinearMap.map_smul_univ, Pure.basisVector]
+    have hsmul (a : Fin n → k) (q : Pure S c) :
+        (∏ i, a i) • (PiTensorProduct.tprod k) q =
+          (PiTensorProduct.tprod k) (fun i => a i • q i) := by
+      simpa only [RingHom.id_apply] using
+        ((PiTensorProduct.tprod k).map_smul_univ a q).symm
+    simp_rw [Pure.component_eq, Pure.toTensor, hsmul, Pure.basisVector]
     trans (PiTensorProduct.tprod k) fun i =>
       ∑ x, ((b (c i)).repr (p i)) x • (b (c i)) x
     · exact (MultilinearMap.map_sum _ fun i j => ((b (c i)).repr (p i)) j • (b (c i)) j).symm
@@ -617,6 +622,17 @@ lemma permT_basis_repr_symm_apply {n m : ℕ} {c : Fin n → C} {c1 : Fin m → 
   | hzero => simp
   | hsmul r t h => simp [h]
   | hadd t1 t2 h1 h2 => simp [h1, h2]
+
+/-- A reindexing whose slot map is pointwise the identity only transports the labels. -/
+lemma permT_basis_repr_of_id {n : ℕ} {c c1 : Fin n → C} {σ : Fin n → Fin n}
+    (hσ : ∀ i, σ i = i) (h : IsReindexing c c1 σ) (t : S.Tensor c)
+    (φ : ComponentIdx (S := S) c1) :
+    (basis c1).repr (permT σ h t) φ =
+    (basis c).repr t (fun i => basisIdxCongr (by rw [← h.2 i, hσ]) (φ i)) := by
+  rw [permT_basis_repr_symm_apply]
+  congr 1
+  funext i
+  exact basisIdxCongr_heq_arg _ _ (by rw [h.inv_eq_self_of_pointwise_eq hσ])
 
 lemma permT_basis {n m : ℕ} {c : Fin n → C} {c1 : Fin m → C}
     {σ : Fin m → Fin n} (h : IsReindexing c c1 σ)

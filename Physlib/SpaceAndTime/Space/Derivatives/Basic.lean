@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
+Authors: Robert Forrest, Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
 -/
 module
 
@@ -23,6 +23,8 @@ in the standard directions.
 
 - `deriv` : The derivative of a function on space in a given direction.
 - `distDeriv` : The derivative of a distribution on space in a given direction.
+- `schwartzMap_fderivCLM_comm` : Mixed coordinate derivatives of a real-valued Schwartz map
+  on `Space d` commute as Schwartz maps.
 
 ## iii. Table of contents
 
@@ -496,12 +498,20 @@ lemma schwartMap_fderiv_comm {d}
   change ∂[μ] (∂[ν] ⇑η) x = ∂[ν] (∂[μ] ⇑η) x
   exact congrFun (deriv_commute _ (η.smooth 2)) x
 
+/-- The two mixed coordinate derivatives of a real-valued Schwartz map agree as Schwartz maps. -/
+lemma schwartzMap_fderivCLM_comm {d} (μ ν : Fin d) (η : 𝓢(Space d, ℝ)) :
+    SchwartzMap.evalCLM ℝ (Space d) ℝ (basis μ) (fderivCLM ℝ (Space d) ℝ
+      (SchwartzMap.evalCLM ℝ (Space d) ℝ (basis ν) (fderivCLM ℝ (Space d) ℝ η))) =
+    SchwartzMap.evalCLM ℝ (Space d) ℝ (basis ν) (fderivCLM ℝ (Space d) ℝ
+      (SchwartzMap.evalCLM ℝ (Space d) ℝ (basis μ) (fderivCLM ℝ (Space d) ℝ η))) :=
+  SchwartzMap.ext fun x => schwartMap_fderiv_comm μ ν x η
+
 lemma distDeriv_commute {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     (μ ν : Fin d) (f : (Space d) →d[ℝ] M) :
     (∂ᵈ[ν] (∂ᵈ[μ] f)) = (∂ᵈ[μ] (∂ᵈ[ν] f)) := by
   ext η
   simp [distDeriv, Distribution.fderivD]
   congr 1
-  exact SchwartzMap.ext fun x => schwartMap_fderiv_comm μ ν x η
+  exact schwartzMap_fderivCLM_comm μ ν η
 
 end Space

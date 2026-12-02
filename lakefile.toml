@@ -11,23 +11,28 @@ defaultTargets = ["Physlib", "QuantumInfo"]
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Physlib"
-moreLeanArgs = ["-Dwarn.sorry=false", "-Dweak.says.verify=true"]
+moreLeanArgs = ["-Dweak.says.verify=true"]
 
 [[lean_lib]]
 name = "PhyslibAlpha"
-moreLeanArgs = ["-Dwarn.sorry=false", "-Dweak.says.verify=true"]
+moreLeanArgs = ["-Dweak.says.verify=true", "-Dweak.linter.style.multiGoal=true"]
 
 [[lean_lib]]
 name = "QuantumInfo"
-moreLeanArgs = ["-Dwarn.sorry=false", "-Dweak.says.verify=true"]
+moreLeanArgs = ["-Dweak.says.verify=true"]
 
 [[lean_exe]]
 name = "get_cache"
 srcDir = "scripts/dev"
+
+[[lean_exe]]
+name = "migrate"
+srcDir = "scripts/dev"
+supportInterpreter = true
 
 [[lean_exe]]
 name = "check_file_imports"
@@ -36,6 +41,10 @@ srcDir = "scripts/lint/required"
 [[lean_exe]]
 name = "autolabel"
 srcDir = "scripts/github"
+
+[[lean_exe]]
+name = "pr_summary"
+srcDir = "scripts/alpha/github"
 
 [[lean_exe]]
 name = "windows_test"
@@ -61,7 +70,7 @@ srcDir = "scripts/lint/required"
 supportInterpreter = true
 
 [[lean_exe]]
-name = "sorry_lint"
+name = "pseudo_lint"
 srcDir = "scripts/lint/required"
 supportInterpreter = true
 
@@ -123,6 +132,10 @@ name = "module_doc_lint"
 srcDir = "scripts/lint/required"
 
 [[lean_exe]]
+name = "api_map_lint"
+srcDir = "scripts/alpha/lint/required"
+
+[[lean_exe]]
 name = "stats"
 srcDir = "scripts/website"
 supportInterpreter = true
@@ -130,7 +143,7 @@ supportInterpreter = true
 [[lean_exe]]
 name = "api_map_index"
 root = "APIMapIndex"
-srcDir = "scripts/website"
+srcDir = "scripts/alpha/website"
 
 [[lean_exe]]
 name = "local_stats"
@@ -160,11 +173,6 @@ srcDir = "scripts/lint/required"
 [[lean_exe]]
 name = "find_TODOs"
 srcDir = "scripts/dev"
-
-[[lean_exe]]
-name = "notes"
-srcDir = "scripts/website"
-supportInterpreter = true
 
 [[lean_exe]]
 name = "mathlib_textLint_on_physlib"
