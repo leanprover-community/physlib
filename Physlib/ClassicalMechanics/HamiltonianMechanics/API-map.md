@@ -97,7 +97,7 @@ domain gives central-force Liouville integrability. [TODO]
 
 A point particle of positive mass m in a Euclidean configuration space with a smooth potential V
 has Lagrangian L(q, v) = m ‖v‖²/2 − V(q) and Hamiltonian H(p, q) = ‖p‖²/(2m) + V(q), linked by
-the momentum p = m v. [TODO]
+the momentum p = m v. [23]
 
 ## Lean References
 
@@ -146,6 +146,9 @@ the momentum p = m v. [TODO]
     `poissonBracket_momentum_momentum`
 22. Physlib/ClassicalMechanics/HarmonicOscillator/Basic.lean —
     `HarmonicOscillator.toHamiltonianSystem`
+23. Physlib/ClassicalMechanics/PointParticle/Potential.lean — `ParticleInPotential.lagrangian`,
+    `ParticleInPotential.hamiltonian`, `ParticleInPotential.gradient_lagrangian_velocity`,
+    `ParticleInPotential.hamiltonian_eq_legendre`
 
 ## References
 
