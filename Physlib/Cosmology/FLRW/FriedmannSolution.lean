@@ -135,7 +135,7 @@ lemma deriv_deriv_scaleFactor_pos_iff_lambda (h : U.FriedmannSolution F Λ G c) 
 lemma decelerationParameter_eq_sum {n : ℕ} {Fi : Fin n → CosmicFluid} {w : Fin n → ℝ}
     (h : U.FriedmannSolution F 0 G c) (hG : G ≠ 0) (hρ : ∀ s, F.ρ s = ∑ i, (Fi i).ρ s)
     (hp : ∀ s, F.p s = ∑ i, (Fi i).p s)
-    (hw : ∀ i, EquationOfState (fun _ => w i) (Fi i).ρ (Fi i).p c)
+    (hw : ∀ i, (Fi i).EquationOfState (fun _ => w i) c)
     {t : Time} (ht : t ∈ U.I) (hH : hubbleConstant U.a t ≠ 0) :
     decelerationParameter U.a t
       = 1 / 2 * ∑ i, U.densityParameter (Fi i) G t * (1 + 3 * w i) := by
@@ -173,8 +173,8 @@ lemma decelerationParameter_eq_sum {n : ℕ} {Fi : Fin n → CosmicFluid} {w : F
   `q = ½ (Ω_m + 2 Ω_r - 2 Ω_Λ)` at the times of the interval of the model (the ΛCDM case). -/
 lemma decelerationParameter_lambdaCDM {Fm Fr : CosmicFluid} (h : U.FriedmannSolution F Λ G c)
     (hρ : ∀ s, F.ρ s = Fm.ρ s + Fr.ρ s) (hp : ∀ s, F.p s = Fm.p s + Fr.p s)
-    (hm : EquationOfState (fun _ => 0) Fm.ρ Fm.p c)
-    (hr : EquationOfState (fun _ => 1 / 3) Fr.ρ Fr.p c)
+    (hm : Fm.EquationOfState (fun _ => 0) c)
+    (hr : Fr.EquationOfState (fun _ => 1 / 3) c)
     {t : Time} (ht : t ∈ U.I) :
     decelerationParameter U.a t = 1 / 2 * (U.densityParameter Fm G t
       + 2 * U.densityParameter Fr G t - 2 * U.lambdaDensityParameter Λ c t) := by
