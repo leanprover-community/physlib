@@ -28,7 +28,8 @@ Hilbert space. The Hilbert space can have any dimension.
 
 ## iv. References
 
-* None.
+* Reed and Simon, Methods of Modern Mathematical Physics, Vol. I: Functional Analysis, Section
+  VI.6. [ref: Reed1972]
 
 -/
 
