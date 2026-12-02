@@ -10,48 +10,86 @@ public import Mathlib.Basic.Real.Basic
 /-!
 # Thermodynamic equilibrium states
 
-State coordinates, equilibrium states, and states of composite systems.
+Equilibrium states of simple systems represented by thermodynamic coordinates.
 
 ## i. Overview
 
-The equilibrium state of a simple macroscopic system is specified by its
-internal energy `U`, volume `V`, and mole numbers `N` of its `r` chemical
-components. A composite system consists of two or more simple systems, called
-subsystems.
+Macroscopic systems often retain a memory of their recent history. For example, a fluid
+continues to swirl after stirring stops. Eventually, however, the currents die away and
+the fluid loses this memory, settling into a time-independent state, that is, an
+equilibrium state. Equilibrium thermodynamics describes such states.
 
-In this file, `StateCoordinates r` represents the tuple of coordinates
-`(U, V, N)` of a simple macroscopic system with `r` chemical components in
-equilibrium. Here, `U` and `V` are real numbers, and `N : Fin r → ℝ` assigns a
-mole number to each chemical component. `EquilibriumState D` represents an
-equilibrium state of a simple system specified by the coordinates `(U, V, N)` in
-the domain `D`. This domain specifies the values that these coordinates can
-take. `CompositeState D` represents the equilibrium states of the subsystems in a
-composite system, where each subsystem `i` has an equilibrium state whose
-coordinates belong to the domain `D i`.
+When we probe these equilibrium states macroscopically, we observe only those properties
+that survive averaging over many atomic periods and interatomic distances. The internal
+energy `U` survives this averaging because the energy of an isolated system remains
+constant even as its microscopic motions change. The volume `V` survives this averaging
+because an overall expansion or contraction remains observable on macroscopic scales.
+The mole numbers specify the system’s chemical composition, with `N i` giving the total
+amount of component `i` regardless of how its molecules are distributed within the system.
+
+Together, these quantities specify the equilibrium state of a simple macroscopic system
+and thus serve as its thermodynamic coordinates. This file focuses on simple systems whose
+mechanical and electrical properties can be described without additional state variables such
+as elastic strain or an electric dipole moment. We represent the equilibrium state of such a
+system by a tuple `(U, V, N)` of type `EquilibriumState r`, where `U` and `V` are real numbers
+and `N : Fin r → ℝ` assigns a mole number to each of the `r` chemical components.
+A value `c : ThermodynamicCoordinate r` selects one of these coordinates,
+and `state.coordinate c` gives its value in `state`.
+
+In later files, the admissible domain for a given model is represented as the set of states
+of type `EquilibriumState r` that satisfy the model’s physical restrictions. The two examples
+below show how to define an admissible domain for an ideal gas and one for a van der Waals gas,
+each of type `Set (EquilibriumState 1)`.
+
+For a one-component ideal gas, an admissible domain (here of type
+`Set (EquilibriumState 1)`) is the set of states with positive internal energy,
+volume, and mole number.
+
+```lean
+example : Set (EquilibriumState 1) :=
+  {state | 0 < state.U ∧ 0 < state.V ∧ 0 < state.N 0}
+```
+
+For a one-component van der Waals gas with model parameters `a` and `b`, the
+admissible domain used in the entropy formula (here of type `Set (EquilibriumState 1)`)
+is the set of states with positive mole number, volume per mole `v` satisfying
+`0 < v` and `0 < v - b`, and internal energy per mole `u` satisfying `0 < u + a / v`.
+
+```lean
+example (a b : ℝ) : Set (EquilibriumState 1) :=
+  {state |
+    let n := state.N 0
+    let v := state.V / n
+    let u := state.U / n
+    0 < n ∧ 0 < v ∧ 0 < v - b ∧ 0 < u + a / v}
+```
+
+When `b > 0`, any `state` with `0 < state.U`, `0 < state.N 0`, and `v = b` belongs
+to the ideal-gas domain above, but the van der Waals domain excludes it because
+it requires `v > b`.
 
 ## ii. Key results
 
-The file introduces three definitions:
-
-* `StateCoordinates`: the coordinates `(U, V, N)`.
-* `EquilibriumState`: an equilibrium state whose coordinates belong to an
-  admissible domain.
-* `CompositeState`: the equilibrium states of the subsystems in a composite
-  system, with a domain for each subsystem.
+* `EquilibriumState r` is the type `ℝ × ℝ × (Fin r → ℝ)` of tuples `(U, V, N)` representing
+  equilibrium states of a simple system with `r` chemical components.
+* `EquilibriumState.U` and `EquilibriumState.V` return the internal energy and volume of a
+  state. `EquilibriumState.N` returns the function assigning a mole number to each component,
+  so `state.N j` is the mole number of component `j`.
+* `ThermodynamicCoordinate r` has constructors `.energy`, `.volume`, and
+  `.moles i`. The accessor `EquilibriumState.coordinate` gives the value
+  of the selected coordinate in a state and is written `state.coordinate c`.
 
 ## iii. Table of contents
 
-- A. State coordinates
-- B. Equilibrium states
-- C. Composite states
+- A. Equilibrium states
 
 ## iv. References
 
 Herbert B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
-2nd edition, John Wiley & Sons, 1985. [ref: callen1985]
+2nd edition, John Wiley & Sons, 1985.
 
-* Section 1.5, p. 13: equilibrium states
-* Section 1.9, p. 26: composite systems.
+* Section 1.5, p. 13: specification of equilibrium states by internal energy,
+  volume, and component mole numbers. [ref: callen1985]
 -/
 
 @[expose] public section
@@ -59,41 +97,47 @@ Herbert B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 namespace Thermodynamics
 
 /-!
-## A. State coordinates
+## A. Equilibrium states
 -/
 
-/-- State coordinates `(U, V, N)` for a simple system with `r` chemical components.
-Internal energy, volume, and the mole numbers `N i` are represented by real numbers. -/
-abbrev StateCoordinates (r : ℕ) : Type :=
+/-- An equilibrium state of a simple system with `r` chemical components is represented
+by a tuple `(U, V, N)` of thermodynamic coordinates, where `U` is the internal energy,
+`V` is the volume, and `N i` is the mole number of component `i`. In later files, each
+model specifies its admissible domain as a set of these tuples. -/
+abbrev EquilibriumState (r : ℕ) : Type :=
   ℝ × ℝ × (Fin r → ℝ)
 
-/-!
-## B. Equilibrium states
--/
+namespace EquilibriumState
 
-/-- An equilibrium state specified by coordinates `(U, V, N)` in the admissible domain `D`.
-Physical restrictions on the coordinates, such as positive volume, can be imposed through `D`. -/
-@[ext]
-structure EquilibriumState {r : ℕ}
-    (D : Set (StateCoordinates r)) where
-  /-- Internal energy. -/
-  U : ℝ
-  /-- Volume. -/
-  V : ℝ
-  /-- Mole numbers of the chemical components. -/
-  N : Fin r → ℝ
-  /-- The coordinates belong to the admissible domain. -/
-  mem_domain : (U, V, N) ∈ D
+/-- `state.U` is the internal energy of the equilibrium state `state`. -/
+abbrev U {r : ℕ} (state : EquilibriumState r) : ℝ :=
+  state.1
 
-/-!
-## C. Composite states
--/
+/-- `state.V` is the volume of the equilibrium state `state`. -/
+abbrev V {r : ℕ} (state : EquilibriumState r) : ℝ :=
+  state.2.1
 
-/-- A configuration of `n` subsystems, each internally in equilibrium and belonging to its
-own admissible domain `D i`. The subsystems share the component index type `Fin r`.
-Mutual equilibrium between subsystems is not required. -/
-abbrev CompositeState {r n : ℕ}
-    (D : Fin n → Set (StateCoordinates r)) : Type :=
-  (i : Fin n) → EquilibriumState (D i)
+/-- `state.N i` is the mole number of chemical component `i` in the equilibrium state `state`. -/
+abbrev N {r : ℕ} (state : EquilibriumState r) : Fin r → ℝ :=
+  state.2.2
+
+end EquilibriumState
+
+/-- A value `c : ThermodynamicCoordinate r` selects a coordinate of an
+equilibrium state of a simple system with `r` chemical components. -/
+inductive ThermodynamicCoordinate (r : ℕ) : Type where
+  /-- `.energy` selects the internal energy `U`. -/
+  | energy
+  /-- `.volume` selects the volume `V`. -/
+  | volume
+  /-- `.moles i` selects the mole number `N i` of chemical component `i`. -/
+  | moles (i : Fin r)
+
+/-- `state.coordinate c` gives the value of the selected coordinate `c`
+in the equilibrium state `state`. -/
+def EquilibriumState.coordinate {r : ℕ} (state : EquilibriumState r) : ThermodynamicCoordinate r → ℝ
+  | .energy => state.U
+  | .volume => state.V
+  | .moles i => state.N i
 
 end Thermodynamics
