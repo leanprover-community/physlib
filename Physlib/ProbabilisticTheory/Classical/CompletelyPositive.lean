@@ -9,26 +9,25 @@ public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
 
 /-!
-# Channels into classical systems are completely positive
+# Complete positivity of classical channels
 
-A channel into a classical system stays a channel when the source is coupled to an ancilla.
+A channel with a classical source or target is completely positive.
 
 ## i. Overview
 
-Complete positivity is the requirement that a channel acting on part of a larger system still
-sends states to states. For a channel into a classical system it is automatic. The observables of
-a classical system commute, and every positive map into a commutative C⋆-algebra is completely
-positive. This covers channels from a quantum system into a classical system, such as measurements,
-and channels between classical systems.
+The observables of a classical system commute. Positivity on individual observables then
+implies positivity at every matrix size for channels with a classical source or target.
 
 ## ii. Key results
 
 - `ProbabilisticTheory.Classical.isCompletelyPositive` : every channel into a classical system is
   completely positive.
+- `ProbabilisticTheory.Classical.isCompletelyPositive_source` : every channel from a classical
+  system is completely positive.
 
 ## iii. Table of contents
 
-- A. Channels into classical systems
+- A. Channels with a classical source or target
 
 ## iv. References
 
@@ -46,11 +45,16 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing
   {X : Type*} {S : StarSubalgebra ℂ (lp (fun _ : X ↦ ℂ) ∞)}
   [IsClosed (S : Set (lp (fun _ : X ↦ ℂ) ∞))]
 
-/-! ## A. Channels into classical systems -/
+/-! ## A. Channels with a classical source or target -/
 
 /-- Every channel into a classical system is completely positive. -/
 lemma isCompletelyPositive (Φ : Channel (ofCStarAlgebra 𝒜) (classical S)) :
     Channel.IsCompletelyPositive Φ :=
   Channel.isCompletelyPositive_of_commCStarAlgebra Φ
+
+/-- Every channel from a classical system is completely positive. -/
+lemma isCompletelyPositive_source (Φ : Channel (classical S) (ofCStarAlgebra 𝒜)) :
+    Channel.IsCompletelyPositive Φ :=
+  Channel.isCompletelyPositive_of_commutative_source Φ
 
 end ProbabilisticTheory.Classical

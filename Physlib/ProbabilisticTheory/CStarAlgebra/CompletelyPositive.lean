@@ -35,6 +35,8 @@ operators positive for every `k`.
   under composition.
 - `Channel.isCompletelyPositive_of_commCStarAlgebra` : every channel into a commutative
   C⋆-algebra is completely positive.
+- `Channel.isCompletelyPositive_of_commutative_source` : every channel from a commutative
+  C⋆-algebra is completely positive.
 
 ## iii. Table of contents
 
@@ -42,7 +44,7 @@ operators positive for every `k`.
 - B. Star homomorphisms
 - C. Composition
 - D. The Kadison–Schwarz inequality
-- E. Channels into commutative C⋆-algebras are completely positive
+- E. Channels with a commutative source or target
 
 ## iv. References
 
@@ -57,9 +59,10 @@ open scoped CStarAlgebra
 
 namespace Channel
 
-variable {𝒜 ℬ 𝒞 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing 𝒜]
+variable {𝒜 ℬ 𝒞 𝒟 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing 𝒜]
   [CStarAlgebra ℬ] [PartialOrder ℬ] [StarOrderedRing ℬ]
   [CStarAlgebra 𝒞] [PartialOrder 𝒞] [StarOrderedRing 𝒞]
+  [CommCStarAlgebra 𝒟] [PartialOrder 𝒟] [StarOrderedRing 𝒟]
 
 /-! ## A. Completely positive channels -/
 
@@ -133,13 +136,16 @@ lemma IsCompletelyPositive.kadison_schwarz {Φ : Channel (ofCStarAlgebra 𝒜) (
     star (Φ.extend a) * Φ.extend a ≤ Φ.extend (star a * a) :=
   hΦ.toCompletelyPositiveMap.star_apply_mul_apply_le Φ.extend_one a
 
-/-! ## E. Channels into commutative C⋆-algebras are completely positive -/
-
-variable {𝒟 : Type*} [CommCStarAlgebra 𝒟] [PartialOrder 𝒟] [StarOrderedRing 𝒟]
+/-! ## E. Channels with a commutative source or target -/
 
 /-- Every channel into a commutative C⋆-algebra is completely positive. -/
 lemma isCompletelyPositive_of_commCStarAlgebra (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒟)) :
     Φ.IsCompletelyPositive :=
   Φ.extend.toCompletelyPositiveMap.map_cstarMatrix_nonneg'
+
+/-- Every channel from a commutative C⋆-algebra is completely positive. -/
+lemma isCompletelyPositive_of_commutative_source
+    (Φ : Channel (ofCStarAlgebra 𝒟) (ofCStarAlgebra 𝒜)) : Φ.IsCompletelyPositive :=
+  fun _ _ hM ↦ CStarMatrix.map_nonneg_of_commCStarAlgebra Φ.extend hM
 
 end Channel
