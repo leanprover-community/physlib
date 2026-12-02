@@ -13,7 +13,9 @@ public import PhyslibAlpha.Relativity.General.Riemann.Basic
 # Covariant Riemann tensor of a coordinate metric
 
 The covariant curvature of a regular `C²` coordinate metric satisfies all algebraic symmetries of
-the Riemann tensor and vanishes for constant and Minkowski metrics.
+the Riemann tensor and vanishes for constant and Minkowski metrics. This file sits in the
+`CoordinateMetric` hierarchy: it packages the coordinate curvature as a `RiemannTensor` from
+`General/Riemann/Basic.lean`, and does not extend the abstract Riemann API itself.
 
 ## i. Overview
 

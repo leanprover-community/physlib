@@ -16,7 +16,8 @@ Mixed-index `(1, 3)` Riemann curvature tensor of a spacetime coordinate metric f
 
 ## i. Overview
 
-Using the commutator convention `[∇_μ, ∇_ν] V^ρ = R^ρ_{σμν} V^σ`, the coordinate Riemann
+The Riemann tensor measures tidal deviation: nearby geodesics separate according to
+`[∇_μ, ∇_ν] V^ρ = R^ρ_{σμν} V^σ`. In that commutator convention, the coordinate Riemann
 curvature tensor of a metric field on `SpaceTime d` has mixed `(1, 3)` components
 `R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
 Antisymmetry in the last pair and the algebraic first Bianchi identity follow directly from the
