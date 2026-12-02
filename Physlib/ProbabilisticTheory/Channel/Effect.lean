@@ -1,0 +1,71 @@
+/-
+Copyright (c) 2026 Tom Ole Diem. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tom Ole Diem
+-/
+module
+
+public import Physlib.ProbabilisticTheory.Channel.Convex
+public import Physlib.ProbabilisticTheory.Effect.Sharp
+
+/-!
+# Effects under channels
+
+A channel sends effects to effects and may preserve sharp effects.
+
+## i. Overview
+
+A channel `Φ` sends an effect `e` to the effect `Φ e`: testing `Φ e` means testing `e` after the
+channel. A channel preserves sharp effects when it sends every sharp effect to a sharp effect.
+
+A sharp effect is no genuine mixture of other effects. So if a genuine mixture of two channels
+sends `e` to a sharp effect then both channels send `e` to that same effect.
+
+## ii. Key results
+
+- `Channel.mapEffect` : the effect a channel assigns to an effect.
+- `Channel.PreservesSharp` : a channel preserving sharp effects.
+- `Channel.apply_eq_of_mix_eq` : the components of a genuine mixture agree with it where it gives a
+  sharp effect.
+
+## iii. Table of contents
+
+- A. Effects under channels
+
+## iv. References
+
+* None.
+
+-/
+
+@[expose] public section
+
+open ProbabilisticTheory Effect
+
+namespace Channel
+
+variable {P Q : ProbabilisticTheory}
+
+/-! ## A. Effects under channels -/
+
+/-- The effect `Φ e` of a channel `Φ` and an effect `e`. -/
+def mapEffect (Φ : Channel P Q) (e : P.Effect) : Q.Effect :=
+  ⟨Φ e, map_nonneg Φ e.2.1, by simpa only [map_one] using OrderHomClass.mono Φ e.2.2⟩
+
+@[simp]
+lemma coe_mapEffect (Φ : Channel P Q) (e : P.Effect) : (Φ.mapEffect e : Q.Observables) = Φ e :=
+  rfl
+
+/-- A channel preserves sharp effects when it sends every sharp effect to a sharp effect. -/
+def PreservesSharp (Φ : Channel P Q) : Prop :=
+  ∀ e : P.Effect, IsSharp e → IsSharp (Φ.mapEffect e)
+
+/-- If a genuine mixture of two channels sends `e` to a sharp effect then its first component
+sends `e` to the same effect. -/
+lemma apply_eq_of_mix_eq {Φ Ψ Χ : Channel P Q} {t : unitInterval} (ht0 : 0 < t) (ht1 : t < 1)
+    (h : mix Ψ Χ t = Φ) {e : P.Effect} (he : IsSharp (Φ.mapEffect e)) :
+    Ψ (e : P.Observables) = Φ e :=
+  (mem_extremePoints_iff_left.mp he).2 _ (Ψ.mapEffect e).2 _ (Χ.mapEffect e).2
+    ⟨t, 1 - t, ht0, sub_pos.mpr ht1, add_sub_cancel _ _, DFunLike.congr_fun h (e : P.Observables)⟩
+
+end Channel
