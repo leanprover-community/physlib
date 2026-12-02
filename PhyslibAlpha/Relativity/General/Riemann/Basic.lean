@@ -91,6 +91,10 @@ structure RiemannTensor (d : ℕ := 3) where
   /-- First (algebraic) Bianchi identity: `R_{ρσμν} + R_{ρμνσ} + R_{ρνσμ} = 0`. -/
   first_bianchi : {tensor | ρ σ μ ν + tensor | ρ μ ν σ + tensor | ρ ν σ μ}ᵀ = 0
 
+-- The generated injectivity and `sizeOf` lemmas simplify through the tensor-valued field, where
+-- `simp` exhausts its recursion budget; they are not useful rewrite rules in this form.
+attribute [nolint simpNF] RiemannTensor.mk.injEq RiemannTensor.mk.sizeOf_spec
+
 namespace RiemannTensor
 
 /-- Covariant component `R_{ρσμν}` in the standard basis. -/
