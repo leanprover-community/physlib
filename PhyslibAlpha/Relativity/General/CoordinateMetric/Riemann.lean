@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
-public import PhyslibAlpha.Relativity.General.RiemannOfConnection
+public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 
 /-!
 
