@@ -17,20 +17,21 @@ Constructing a `RiemannTensor` from the covariant Riemann curvature of a coordin
 ## i. Overview
 
 Lowering the first index of a coordinate metric's Riemann tensor produces covariant components
-`R_{ρσμν}` satisfying last-pair antisymmetry and the first Bianchi identity.
-`CoordinateMetric.toRiemannTensor` packages any coordinate point where pair symmetry and the first
-Bianchi identity hold directly into a `RiemannTensor`. For a `C²` metric in the interior of its
-regular domain, `CoordinateMetric.toRiemannTensorOfC2` supplies both pair symmetry and the first
-Bianchi identity automatically. For locally constant metrics—including `CoordinateMetric.const` and
-`CoordinateMetric.minkowski`—`CoordinateMetric.toRiemannTensorOfLocallyConst` coincides with
-`RiemannTensor.flat`.
+`R_{ρσμν}` satisfying last-pair antisymmetry and the first Bianchi identity. When pair symmetry
+and the first Bianchi identity are known at a coordinate point, `CoordinateMetric.toRiemannTensor`
+packages the covariant curvature there into a `RiemannTensor`. For a `C²` metric in the interior of
+its regular domain, `CoordinateMetric.toRiemannTensorOfC2` establishes pair symmetry automatically,
+and for any locally constant metric—including `CoordinateMetric.const` and
+`CoordinateMetric.minkowski`—both constructions reduce to `RiemannTensor.flat`.
 
 ## ii. Key results
 
 - `CoordinateMetric.toRiemannTensor`, `CoordinateMetric.toRiemannTensor_comp` : covariant
   `RiemannTensor` given verified pair symmetry and first Bianchi identity.
-- `CoordinateMetric.toRiemannTensorOfC2`, `CoordinateMetric.toRiemannTensorOfC2_comp` : covariant
-  `RiemannTensor` of a `C²` coordinate metric in the interior of its regular domain.
+- `CoordinateMetric.toRiemannTensorOfC2`, `CoordinateMetric.toRiemannTensorOfC2_comp`,
+  `CoordinateMetric.toRiemannTensorOfC2_eq_flat_of_const` : covariant `RiemannTensor` of a `C²`
+  coordinate metric in the interior of its regular domain and its flattening for locally constant
+  metrics.
 - `CoordinateMetric.toRiemannTensorOfLocallyConst`,
   `CoordinateMetric.toRiemannTensorOfLocallyConst_comp`,
   `CoordinateMetric.toRiemannTensorOfLocallyConst_eq_flat` : identification of the covariant
@@ -52,7 +53,7 @@ Bianchi identity automatically. For locally constant metrics—including `Coordi
 * B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity* (1983), Ch. 3,
   Curvature. [ref: oneill_1983_semi_riemannian]
 * S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 3, The Riemann Tensor
-  (https://arxiv.org/pdf/gr-qc/9712019#page=72). [ref: Carroll1997]
+  (https://arxiv.org/pdf/gr-qc/9712019#page=85). [ref: Carroll1997]
 -/
 
 @[expose] public section
@@ -65,16 +66,14 @@ namespace CoordinateMetric
 
 ## A. Covariant Riemann tensor constructors from a coordinate metric
 
-When pair symmetry and the first Bianchi identity are established directly without regularity or
-regular-domain assumptions, `toRiemannTensor` packages the covariant coordinate curvature into a
-`RiemannTensor`. A `C²` metric evaluated in the interior of its regular domain satisfies both
-symmetries automatically, yielding `toRiemannTensorOfC2`.
+The constructors below assemble the covariant curvature components `C.covariantRiemann` into a
+`RiemannTensor` either from explicit symmetry proofs, from `C²` regularity in the interior of the
+regular domain, or from local constancy of the metric.
 
 -/
 
 /-- Covariant `RiemannTensor` formed from the covariant coordinate curvature at a point when pair
-symmetry and the first Bianchi identity are known directly without `C²` regularity or regular-domain
-assumptions. -/
+symmetry and the first Bianchi identity are verified directly. -/
 noncomputable def toRiemannTensor {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (hpair : ∀ i j k l, C.covariantRiemann x i j k l = C.covariantRiemann x k l i j)
     (hbianchi : ∀ i j k l, C.covariantRiemann x i j k l + C.covariantRiemann x i k l j +
@@ -84,8 +83,7 @@ noncomputable def toRiemannTensor {n : ℕ} (C : CoordinateMetric n) (x : Fin n 
   pair_symm := hpair
   first_bianchi := hbianchi
 
-/-- The `(i, j, k, l)` component of `toRiemannTensor` equals the covariant coordinate curvature
-`C.covariantRiemann x i j k l`. -/
+/-- The components of `toRiemannTensor` agree with the covariant coordinate curvature. -/
 @[simp]
 lemma toRiemannTensor_comp {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (hpair : ∀ i j k l, C.covariantRiemann x i j k l = C.covariantRiemann x k l i j)
@@ -105,8 +103,7 @@ noncomputable def toRiemannTensorOfC2 {n : ℕ} (C : CoordinateMetric n) {x : Fi
     (C.covariantRiemann_pair_symm hdom hgC2)
     (C.covariantRiemann_first_bianchi x)
 
-/-- The `(i, j, k, l)` component of `toRiemannTensorOfC2` equals the covariant coordinate
-curvature `C.covariantRiemann x i j k l`. -/
+/-- The components of `toRiemannTensorOfC2` agree with the covariant coordinate curvature. -/
 @[simp]
 lemma toRiemannTensorOfC2_comp {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
     (hdom : C.domain ∈ nhds x)
@@ -115,17 +112,26 @@ lemma toRiemannTensorOfC2_comp {n : ℕ} (C : CoordinateMetric n) {x : Fin n →
     (C.toRiemannTensorOfC2 hdom hgC2).comp i j k l = C.covariantRiemann x i j k l :=
   rfl
 
-/-- Covariant `RiemannTensor` of a locally constant metric. Its vanishing curvature satisfies the
-covariant Riemann symmetries without `C²` or regular-domain assumptions and agrees with
+/-- The covariant Riemann tensor of a locally constant `C²` metric agrees with
 `RiemannTensor.flat`. -/
+lemma toRiemannTensorOfC2_eq_flat_of_const {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
+    (hdom : C.domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.g y i j) x)
+    (hg : ∀ᶠ y in nhds x, C.g y = C.g x) :
+    C.toRiemannTensorOfC2 hdom hgC2 = RiemannTensor.flat n := by
+  ext i j k l
+  rw [toRiemannTensorOfC2_comp, RiemannTensor.flat_comp, C.covariantRiemann_const x hg]
+
+/-- Covariant `RiemannTensor` of a locally constant metric, whose vanishing curvature components
+agree with `RiemannTensor.flat`. -/
 noncomputable def toRiemannTensorOfLocallyConst {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) : RiemannTensor n :=
   C.toRiemannTensor x
     (fun i j k l => by simp [C.covariantRiemann_const x hg])
     (fun i j k l => by simp [C.covariantRiemann_const x hg])
 
-/-- The `(i, j, k, l)` component of `toRiemannTensorOfLocallyConst` equals the covariant
-coordinate curvature `C.covariantRiemann x i j k l`. -/
+/-- The components of `toRiemannTensorOfLocallyConst` agree with the covariant coordinate
+curvature. -/
 @[simp]
 lemma toRiemannTensorOfLocallyConst_comp {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) (i j k l : Fin n) :
@@ -161,10 +167,10 @@ lemma const_toRiemannTensorOfLocallyConst_eq_flat {n : ℕ}
 lemma minkowski_toRiemannTensorOfC2_eq_flat (d : ℕ) (x : Fin (d + 1) → ℝ) :
     (minkowski d).toRiemannTensorOfC2 (Filter.univ_mem : (minkowski d).domain ∈ nhds x)
         (fun _ _ => contDiffAt_const) =
-      RiemannTensor.flat (d + 1) := by
-  ext i j k l
-  rw [RiemannTensor.flat_comp]
-  exact (minkowski d).covariantRiemann_const x (Filter.Eventually.of_forall fun _ => rfl) i j k l
+      RiemannTensor.flat (d + 1) :=
+  toRiemannTensorOfC2_eq_flat_of_const (minkowski d)
+    (Filter.univ_mem : (minkowski d).domain ∈ nhds x)
+    (fun _ _ => contDiffAt_const) (Filter.Eventually.of_forall fun _ => rfl)
 
 end CoordinateMetric
 

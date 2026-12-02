@@ -276,6 +276,7 @@ public import PhyslibAlpha.Mathematics.Analysis.RealBounds
 public import PhyslibAlpha.Mathematics.Analysis.SecondDifference
 public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import PhyslibAlpha.Mathematics.Calculus.IteratedFDerivBounds
+public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
 public import PhyslibAlpha.Mathematics.Calculus.ParametricIntegral
 public import PhyslibAlpha.Mathematics.Calculus.SmoothDistance
 public import PhyslibAlpha.Mathematics.Calculus.SymmetricInterval

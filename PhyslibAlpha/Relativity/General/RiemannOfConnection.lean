@@ -46,7 +46,7 @@ connection with coefficients `Γ^ρ_{νσ}` and partial derivatives `∂_μ Γ^�
 * B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity* (1983), Ch. 3,
   Curvature. [ref: oneill_1983_semi_riemannian]
 * S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 3, The Riemann Tensor
-  (https://arxiv.org/pdf/gr-qc/9712019#page=72). [ref: Carroll1997]
+  (https://arxiv.org/pdf/gr-qc/9712019#page=82). [ref: Carroll1997]
 -/
 
 @[expose] public section
@@ -66,49 +66,49 @@ to a metric.
 /-- The mixed-index Riemann curvature tensor of an arbitrary linear connection `Γ^ρ_{νσ}` with
 coordinate partial derivatives `∂_α Γ^ρ_{νσ}`:
 `R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`.
-Unlike `CoordinateMetric.riemann`, this unbundled form evaluates curvature directly from supplied
-affine connection coefficients and precomputed analytic derivatives without differentiating a
+Unlike `CoordinateMetric.riemann`, this metric-free expression evaluates curvature directly from
+explicit connection coefficients and precomputed analytic derivatives without differentiating a
 metric. -/
 noncomputable def riemannOfConnection {n : ℕ}
-    (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
-    (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
-    (x : Fin n → ℝ) (ρ σ μ ν : Fin n) : ℝ :=
-  dG μ x ρ ν σ - dG ν x ρ μ σ
-    + ∑ l, (G x ρ μ l * G x l ν σ - G x ρ ν l * G x l μ σ)
+    (Γ : Fin n → Fin n → Fin n → ℝ)
+    (dΓ : Fin n → Fin n → Fin n → Fin n → ℝ)
+    (ρ σ μ ν : Fin n) : ℝ :=
+  dΓ μ ρ ν σ - dΓ ν ρ μ σ
+    + ∑ l, (Γ ρ μ l * Γ l ν σ - Γ ρ ν l * Γ l μ σ)
 
 /-- Explicit component formula for `riemannOfConnection`. -/
 lemma riemannOfConnection_formula {n : ℕ}
-    (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
-    (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
-    (x : Fin n → ℝ) (ρ σ μ ν : Fin n) :
-    riemannOfConnection G dG x ρ σ μ ν =
-      dG μ x ρ ν σ - dG ν x ρ μ σ
-        + ∑ l, (G x ρ μ l * G x l ν σ - G x ρ ν l * G x l μ σ) :=
+    (Γ : Fin n → Fin n → Fin n → ℝ)
+    (dΓ : Fin n → Fin n → Fin n → Fin n → ℝ)
+    (ρ σ μ ν : Fin n) :
+    riemannOfConnection Γ dΓ ρ σ μ ν =
+      dΓ μ ρ ν σ - dΓ ν ρ μ σ
+        + ∑ l, (Γ ρ μ l * Γ l ν σ - Γ ρ ν l * Γ l μ σ) :=
   rfl
 
-/-- `riemannOfConnection` depends only on the connection coefficients at the evaluation point and
-the two partial derivatives `∂_μ Γ^ρ_{νσ}` and `∂_ν Γ^ρ_{μσ}` there. -/
+/-- `riemannOfConnection` depends only on the connection coefficients and the two partial
+derivatives `∂_μ Γ^ρ_{νσ}` and `∂_ν Γ^ρ_{μσ}`. -/
 lemma riemannOfConnection_congr {n : ℕ}
-    {G G' : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ}
-    {dG dG' : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ}
-    (x : Fin n → ℝ) (ρ σ μ ν : Fin n)
-    (hG : ∀ a b c, G x a b c = G' x a b c)
-    (hd1 : dG μ x ρ ν σ = dG' μ x ρ ν σ) (hd2 : dG ν x ρ μ σ = dG' ν x ρ μ σ) :
-    riemannOfConnection G dG x ρ σ μ ν = riemannOfConnection G' dG' x ρ σ μ ν := by
+    {Γ Γ' : Fin n → Fin n → Fin n → ℝ}
+    {dΓ dΓ' : Fin n → Fin n → Fin n → Fin n → ℝ}
+    (ρ σ μ ν : Fin n)
+    (hΓ : ∀ a b c, Γ a b c = Γ' a b c)
+    (hd1 : dΓ μ ρ ν σ = dΓ' μ ρ ν σ) (hd2 : dΓ ν ρ μ σ = dΓ' ν ρ μ σ) :
+    riemannOfConnection Γ dΓ ρ σ μ ν = riemannOfConnection Γ' dΓ' ρ σ μ ν := by
   rw [riemannOfConnection_formula, riemannOfConnection_formula, hd1, hd2]
   congr 1
   refine Finset.sum_congr rfl fun l _ => ?_
-  rw [hG ρ μ l, hG l ν σ, hG ρ ν l, hG l μ σ]
+  rw [hΓ ρ μ l, hΓ l ν σ, hΓ ρ ν l, hΓ l μ σ]
 
 /-- Antisymmetry of `riemannOfConnection` in its last two curvature indices:
 `R^ρ_{σμν} = -R^ρ_{σνμ}`. -/
 lemma riemannOfConnection_skew_last {n : ℕ}
-    (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
-    (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
-    (x : Fin n → ℝ) (ρ σ μ ν : Fin n) :
-    riemannOfConnection G dG x ρ σ μ ν = -riemannOfConnection G dG x ρ σ ν μ := by
-  have hsum : (∑ l, (G x ρ μ l * G x l ν σ - G x ρ ν l * G x l μ σ)) =
-      -(∑ l, (G x ρ ν l * G x l μ σ - G x ρ μ l * G x l ν σ)) := by
+    (Γ : Fin n → Fin n → Fin n → ℝ)
+    (dΓ : Fin n → Fin n → Fin n → Fin n → ℝ)
+    (ρ σ μ ν : Fin n) :
+    riemannOfConnection Γ dΓ ρ σ μ ν = -riemannOfConnection Γ dΓ ρ σ ν μ := by
+  have hsum : (∑ l, (Γ ρ μ l * Γ l ν σ - Γ ρ ν l * Γ l μ σ)) =
+      -(∑ l, (Γ ρ ν l * Γ l μ σ - Γ ρ μ l * Γ l ν σ)) := by
     rw [← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl fun l _ => by ring
   rw [riemannOfConnection_formula, riemannOfConnection_formula, hsum]
@@ -116,32 +116,32 @@ lemma riemannOfConnection_skew_last {n : ℕ}
 
 /-- First (algebraic) Bianchi identity `R^ρ_{σμν} + R^ρ_{μνσ} + R^ρ_{νσμ} = 0` for any
 torsion-free connection whose coefficients and partial derivatives are symmetric in their lower two
-indices at the evaluation point. -/
+indices. -/
 lemma riemannOfConnection_first_bianchi {n : ℕ}
-    (G : (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
-    (dG : Fin n → (Fin n → ℝ) → Fin n → Fin n → Fin n → ℝ)
-    (x : Fin n → ℝ) (ρ σ μ ν : Fin n)
-    (hG : ∀ k i j, G x k i j = G x k j i)
-    (hdG : ∀ a k i j, dG a x k i j = dG a x k j i) :
-    riemannOfConnection G dG x ρ σ μ ν + riemannOfConnection G dG x ρ μ ν σ +
-      riemannOfConnection G dG x ρ ν σ μ = 0 := by
+    (Γ : Fin n → Fin n → Fin n → ℝ)
+    (dΓ : Fin n → Fin n → Fin n → Fin n → ℝ)
+    (ρ σ μ ν : Fin n)
+    (hΓ : ∀ k i j, Γ k i j = Γ k j i)
+    (hdΓ : ∀ a k i j, dΓ a k i j = dΓ a k j i) :
+    riemannOfConnection Γ dΓ ρ σ μ ν + riemannOfConnection Γ dΓ ρ μ ν σ +
+      riemannOfConnection Γ dΓ ρ ν σ μ = 0 := by
   rw [riemannOfConnection_formula, riemannOfConnection_formula, riemannOfConnection_formula]
-  rw [hdG ν ρ μ σ, hdG σ ρ ν μ, hdG μ ρ σ ν]
+  rw [hdΓ ν ρ μ σ, hdΓ σ ρ ν μ, hdΓ μ ρ σ ν]
   have hsum :
-      (∑ l, (G x ρ μ l * G x l ν σ - G x ρ ν l * G x l μ σ)) +
-      (∑ l, (G x ρ ν l * G x l σ μ - G x ρ σ l * G x l ν μ)) +
-      (∑ l, (G x ρ σ l * G x l μ ν - G x ρ μ l * G x l σ ν)) = 0 := by
+      (∑ l, (Γ ρ μ l * Γ l ν σ - Γ ρ ν l * Γ l μ σ)) +
+      (∑ l, (Γ ρ ν l * Γ l σ μ - Γ ρ σ l * Γ l ν μ)) +
+      (∑ l, (Γ ρ σ l * Γ l μ ν - Γ ρ μ l * Γ l σ ν)) = 0 := by
     simp_rw [← Finset.sum_add_distrib]
     refine Finset.sum_eq_zero fun l _ => ?_
-    rw [hG l ν σ, hG l μ σ, hG l ν μ]
+    rw [hΓ l ν σ, hΓ l μ σ, hΓ l ν μ]
     ring
   linarith [hsum]
 
 /-- Vanishing curvature when both the connection coefficients and their partial derivatives
 vanish. -/
 @[simp]
-lemma riemannOfConnection_zero {n : ℕ} (x : Fin n → ℝ) (ρ σ μ ν : Fin n) :
-    riemannOfConnection (fun _ _ _ _ => 0) (fun _ _ _ _ _ => 0) x ρ σ μ ν = 0 := by
+lemma riemannOfConnection_zero {n : ℕ} (ρ σ μ ν : Fin n) :
+    riemannOfConnection (fun _ _ _ => 0) (fun _ _ _ _ => 0) ρ σ μ ν = 0 := by
   rw [riemannOfConnection_formula]
   simp
 

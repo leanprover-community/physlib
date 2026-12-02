@@ -17,18 +17,19 @@ Covariant Riemann curvature tensor with its algebraic symmetries and flat-space 
 
 ## i. Overview
 
-In `n` dimensions (with no metric signature fixed at this algebraic level), the covariant Riemann
-tensor `R_{ijkl}` satisfies three defining symmetries: antisymmetry in the last pair, pair
-symmetry `R_{ijkl} = R_{klij}`, and the first (algebraic) Bianchi identity. Antisymmetry in the
-first pair (`RiemannTensor.skew_first`) follows from pair symmetry and last-pair antisymmetry, while
+The Riemann curvature tensor measures spacetime curvature and geodesic (tidal) deviation; in flat
+spacetime (`RiemannTensor.flat`), all curvature components vanish identically. In `n` dimensions
+(with no metric signature fixed at this level), its all-covariant `(0, 4)` form `R_{ijkl}`
+satisfies three defining algebraic symmetries: antisymmetry in the last pair, pair symmetry
+`R_{ijkl} = R_{klij}`, and the first (algebraic) Bianchi identity. Antisymmetry in the first pair
+(`RiemannTensor.skew_first`) follows from pair symmetry and last-pair antisymmetry, while
 `RiemannTensor.pair_symm_of_skew` and `RiemannTensor.ofSkew` derive pair symmetry whenever both
-index-pair antisymmetries and the first Bianchi identity hold. The flat curvature tensor
-(`RiemannTensor.flat`) provides the zero-curvature model.
+index-pair antisymmetries and the first Bianchi identity hold.
 
 ## ii. Key results
 
-- `RiemannTensor` : covariant Riemann tensor carrying antisymmetry in the last pair, pair
-  symmetry, and the first Bianchi identity.
+- `RiemannTensor` : all-covariant `(0, 4)` Riemann tensor carrying antisymmetry in the last pair,
+  pair symmetry, and the first Bianchi identity.
 - `RiemannTensor.pair_symm_of_skew` : pair-exchange symmetry derived from first-pair antisymmetry,
   last-pair antisymmetry, and the first Bianchi identity.
 - `RiemannTensor.ofSkew` : constructor deriving pair symmetry from antisymmetry in both pairs and
@@ -53,7 +54,7 @@ index-pair antisymmetries and the first Bianchi identity hold. The flat curvatur
 * B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity* (1983), Ch. 3,
   Curvature. [ref: oneill_1983_semi_riemannian]
 * S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 3, The Riemann Tensor
-  (https://arxiv.org/pdf/gr-qc/9712019#page=72). [ref: Carroll1997]
+  (https://arxiv.org/pdf/gr-qc/9712019#page=85). [ref: Carroll1997]
 -/
 
 @[expose] public section
@@ -71,7 +72,10 @@ implies pair-exchange symmetry (`RiemannTensor.ofSkew`).
 
 -/
 
-/-- Covariant components of the Riemann tensor in `n` dimensions with its algebraic symmetries. -/
+/-- All-covariant `(0, 4)` components of the Riemann curvature tensor in `n` dimensions. This
+type represents the lowered covariant form `R_{ijkl}` (rather than the mixed `(1, 3)` tensor), so
+last-pair antisymmetry, pair-exchange symmetry, and the first Bianchi identity are stated directly
+on its components. -/
 structure RiemannTensor (n : ℕ) where
   /-- Covariant component function `R_{ijkl}` in `n` dimensions. -/
   comp : Fin n → Fin n → Fin n → Fin n → ℝ

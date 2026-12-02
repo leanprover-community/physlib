@@ -34,8 +34,6 @@ For a locally constant metric, all covariant components vanish.
 - `CoordinateMetric.covariantRiemann_first_bianchi` : first (algebraic) Bianchi identity.
 - `CoordinateMetric.covariantRiemann_const` : vanishing covariant components for a locally constant
   metric.
-- `CoordinateMetric.coordDeriv_coordDeriv_g` : second coordinate partial derivatives of a regular
-  `C²` metric expanded in terms of Christoffel derivatives and quadratic connection products.
 - `CoordinateMetric.covariantRiemann_add_swap_eq_comm` : relation between `R_{ασμν} + R_{σαμν}`
   and the commutator of second coordinate partial derivatives of `g_{ασ}`.
 - `CoordinateMetric.covariantRiemann_skew_first`, `CoordinateMetric.covariantRiemann_pair_symm` :
@@ -54,7 +52,7 @@ For a locally constant metric, all covariant components vanish.
 * B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity* (1983), Ch. 3,
   Curvature. [ref: oneill_1983_semi_riemannian]
 * S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 3, The Riemann Tensor
-  (https://arxiv.org/pdf/gr-qc/9712019#page=72). [ref: Carroll1997]
+  (https://arxiv.org/pdf/gr-qc/9712019#page=85). [ref: Carroll1997]
 -/
 
 @[expose] public section
@@ -126,57 +124,6 @@ antisymmetry and pair-exchange symmetry follows from the algebraic first Bianchi
 
 -/
 
-/-- Second coordinate partial derivative of a regular `C²` metric expanded via metric
-compatibility in terms of Christoffel derivatives and quadratic Christoffel products. -/
-lemma coordDeriv_coordDeriv_g {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
-    (hdom : C.domain ∈ nhds x)
-    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.g y i j) x)
-    (α σ p q : Fin n) :
-    coordDeriv p (coordDeriv q (fun z => C.g z α σ)) x =
-      (∑ β, coordDeriv p (fun y => C.christoffel y β q α) x * C.g x β σ)
-        + (∑ β, coordDeriv p (fun y => C.christoffel y β q σ) x * C.g x α β)
-        + (∑ β, ∑ γ, C.christoffel x β q α * C.christoffel x γ p β * C.g x γ σ)
-        + (∑ β, ∑ γ, C.christoffel x β q α * C.christoffel x γ p σ * C.g x β γ)
-        + (∑ β, ∑ γ, C.christoffel x β q σ * C.christoffel x γ p α * C.g x γ β)
-        + (∑ β, ∑ γ, C.christoffel x β q σ * C.christoffel x γ p β * C.g x α γ) := by
-  have hgD : ∀ i j, DifferentiableAt ℝ (fun y => C.g y i j) x :=
-    fun i j => (hgC2 i j).differentiableAt two_ne_zero
-  have hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => C.christoffel y k i j) x :=
-    C.christoffel_differentiableAt hdom hgC2
-  rw [coordDeriv_congr_nhds p x (C.metric_compatibility_nhds hdom α σ q)]
-  have h1 : DifferentiableAt ℝ (fun y => ∑ β, C.christoffel y β q α * C.g y β σ) x :=
-    DifferentiableAt.fun_sum fun β _ => (hΓD β q α).mul (hgD β σ)
-  have h2 : DifferentiableAt ℝ (fun y => ∑ β, C.christoffel y β q σ * C.g y α β) x :=
-    DifferentiableAt.fun_sum fun β _ => (hΓD β q σ).mul (hgD α β)
-  rw [coordDeriv_add p x (slice_differentiableAt p h1) (slice_differentiableAt p h2),
-    coordDeriv_sum p (fun β y => C.christoffel y β q α * C.g y β σ) x
-      (fun β => slice_differentiableAt p ((hΓD β q α).fun_mul (hgD β σ))),
-    coordDeriv_sum p (fun β y => C.christoffel y β q σ * C.g y α β) x
-      (fun β => slice_differentiableAt p ((hΓD β q σ).fun_mul (hgD α β)))]
-  have hm : ∀ (β a b c : Fin n),
-      coordDeriv p (fun y => C.christoffel y β q a * C.g y b c) x =
-        coordDeriv p (fun y => C.christoffel y β q a) x * C.g x b c +
-          C.christoffel x β q a * ((∑ γ, C.christoffel x γ p b * C.g x γ c) +
-            ∑ γ, C.christoffel x γ p c * C.g x b γ) := fun β a b c => by
-    rw [coordDeriv_mul p x (slice_differentiableAt p (hΓD β q a))
-      (slice_differentiableAt p (hgD b c)), C.metric_compatibility (mem_of_mem_nhds hdom) p b c]
-  simp_rw [hm, mul_add, Finset.mul_sum, Finset.sum_add_distrib, mul_assoc]
-  ring
-
-private lemma sum_weighted_swap {n : ℕ} (w : Fin n → ℝ) (A B : Fin n → Fin n → ℝ) :
-    (∑ β, ∑ γ, A β γ * B γ β * w γ) = ∑ β, w β * ∑ γ, B β γ * A γ β := by
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun β _ => ?_
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun γ _ => by ring
-
-private lemma sum_metric_cross_swap {n : ℕ} (C : CoordinateMetric n) (x : Fin n → ℝ)
-    (A B : Fin n → ℝ) :
-    (∑ β, ∑ γ, A β * B γ * C.g x β γ) = ∑ β, ∑ γ, B β * A γ * C.g x γ β := by
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by
-    rw [C.symm x γ β]; ring
-
 /-- The symmetric sum `R_{ασμν} + R_{σαμν}` equals the commutator
 `∂_μ ∂_ν g_{ασ} - ∂_ν ∂_μ g_{ασ}` of second coordinate partial derivatives of the metric. -/
 lemma covariantRiemann_add_swap_eq_comm {n : ℕ} (C : CoordinateMetric n) {x : Fin n → ℝ}
@@ -186,19 +133,30 @@ lemma covariantRiemann_add_swap_eq_comm {n : ℕ} (C : CoordinateMetric n) {x : 
     C.covariantRiemann x α σ μ ν + C.covariantRiemann x σ α μ ν =
       coordDeriv μ (coordDeriv ν (fun z => C.g z α σ)) x -
         coordDeriv ν (coordDeriv μ (fun z => C.g z α σ)) x := by
+  have sum_swap : ∀ (w : Fin n → ℝ) (A B : Fin n → Fin n → ℝ),
+      (∑ β, ∑ γ, A β γ * B γ β * w γ) = ∑ β, w β * ∑ γ, B β γ * A γ β := fun w A B => by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun β _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun γ _ => by ring
+  have sum_cross : ∀ (A B : Fin n → ℝ),
+      (∑ β, ∑ γ, A β * B γ * C.g x β γ) = ∑ β, ∑ γ, B β * A γ * C.g x γ β := fun A B => by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by
+      rw [C.symm x γ β]; ring
   rw [coordDeriv_coordDeriv_g C hdom hgC2 α σ μ ν,
     coordDeriv_coordDeriv_g C hdom hgC2 α σ ν μ,
-    sum_metric_cross_swap C x (fun β => C.christoffel x β ν α) (fun γ => C.christoffel x γ μ σ),
-    sum_metric_cross_swap C x (fun β => C.christoffel x β μ α) (fun γ => C.christoffel x γ ν σ)]
+    sum_cross (fun β => C.christoffel x β ν α) (fun γ => C.christoffel x γ μ σ),
+    sum_cross (fun β => C.christoffel x β μ α) (fun γ => C.christoffel x γ ν σ)]
   have hs_sym : ∀ γ, C.g x γ σ = C.g x σ γ := fun γ => C.symm x γ σ
   simp_rw [hs_sym]
-  rw [sum_weighted_swap (fun β => C.g x σ β) (fun β γ => C.christoffel x β ν α)
+  rw [sum_swap (fun β => C.g x σ β) (fun β γ => C.christoffel x β ν α)
     (fun γ β => C.christoffel x γ μ β),
-    sum_weighted_swap (fun β => C.g x σ β) (fun β γ => C.christoffel x β μ α)
+    sum_swap (fun β => C.g x σ β) (fun β γ => C.christoffel x β μ α)
     (fun γ β => C.christoffel x γ ν β),
-    sum_weighted_swap (fun β => C.g x α β) (fun β γ => C.christoffel x β ν σ)
+    sum_swap (fun β => C.g x α β) (fun β γ => C.christoffel x β ν σ)
     (fun γ β => C.christoffel x γ μ β),
-    sum_weighted_swap (fun β => C.g x α β) (fun β γ => C.christoffel x β μ σ)
+    sum_swap (fun β => C.g x α β) (fun β γ => C.christoffel x β μ σ)
     (fun γ β => C.christoffel x γ ν β)]
   rw [covariantRiemann_formula, covariantRiemann_formula]
   simp_rw [C.riemann_formula, Finset.sum_sub_distrib, mul_add, mul_sub,
