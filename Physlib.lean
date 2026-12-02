@@ -54,6 +54,7 @@ public import Physlib.ClassicalMechanics.PointParticle.Basic
 public import Physlib.ClassicalMechanics.PointParticle.ConfigurationSpace
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Basic
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
+public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEnergy
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.MomentOfInertia
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Virial
 public import Physlib.ClassicalMechanics.RigidBody.AngularMomentum
@@ -151,6 +152,7 @@ public import Physlib.FluidDynamics.ThermodynamicCauchyFlow.Basic
 public import Physlib.FluidDynamics.ThermodynamicCauchyFlow.Bernoulli
 public import Physlib.FluidDynamics.ThermodynamicCauchyFlow.Isentropic
 public import Physlib.LatticeQFT.Basic
+public import Physlib.Mathematics.CStarAlgebra.CompletelyPositiveMap
 public import Physlib.Mathematics.Calculus.AdjFDeriv
 public import Physlib.Mathematics.Calculus.Divergence
 public import Physlib.Mathematics.Calculus.Gradient
@@ -163,7 +165,6 @@ public import Physlib.Mathematics.Distribution.PowMul
 public import Physlib.Mathematics.Distribution.TemperedDistribution
 public import Physlib.Mathematics.ForMathlib.Analytic
 public import Physlib.Mathematics.ForMathlib.ComplexLinear
-public import Physlib.Mathematics.ForMathlib.Contraction
 public import Physlib.Mathematics.ForMathlib.Cutoff
 public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
 public import Physlib.Mathematics.ForMathlib.Distribution
@@ -184,9 +185,12 @@ public import Physlib.Mathematics.ForMathlib.LpStarOrder
 public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Basic
 public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Unitary
 public import Physlib.Mathematics.ForMathlib.OrthogonalMatrix
+public import Physlib.Mathematics.ForMathlib.PerfectPairing
 public import Physlib.Mathematics.ForMathlib.PosSemidef
+public import Physlib.Mathematics.ForMathlib.Representation
 public import Physlib.Mathematics.ForMathlib.SchurTriangulation
 public import Physlib.Mathematics.ForMathlib.SesquilinearForm
+public import Physlib.Mathematics.ForMathlib.SimpleFunc
 public import Physlib.Mathematics.ForMathlib.TestFunction
 public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
@@ -214,6 +218,7 @@ public import Physlib.Mathematics.SpecialFunctions.EllipticIntegral
 public import Physlib.Mathematics.SpecialFunctions.PhysHermite
 public import Physlib.Mathematics.Tensors.Color
 public import Physlib.Mathematics.Tensors.Species
+public import Physlib.Mathematics.Tensors.Tensor
 public import Physlib.Mathematics.VariationalCalculus.Basic
 public import Physlib.Mathematics.VariationalCalculus.HasVarAdjDeriv
 public import Physlib.Mathematics.VariationalCalculus.HasVarAdjoint
@@ -323,6 +328,7 @@ public import Physlib.ProbabilisticTheory.CStarAlgebra.Commutator
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Moment
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Traciality
@@ -336,6 +342,7 @@ public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Physlib.ProbabilisticTheory.Classical.Dirac
 public import Physlib.ProbabilisticTheory.Classical.Effect
 public import Physlib.ProbabilisticTheory.Classical.Measurable
+public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Physlib.ProbabilisticTheory.Effect.Basic
 public import Physlib.ProbabilisticTheory.Effect.Complement
 public import Physlib.ProbabilisticTheory.Effect.Convex
@@ -463,6 +470,7 @@ public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Hadamard
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Pauli
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Phase
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.PauliChannel
+public import Physlib.QuantumMechanics.HilbertSpaces.Reversible
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.DirichletSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Fourier
