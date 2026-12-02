@@ -31,17 +31,11 @@ vanishes identically.
 
 - `CoordinateMetric.covariantRiemann` : covariant `(0, 4)` coordinate Riemann tensor obtained by
   contracting `g_{ρα}` with `R^α_{σμν}`.
-- `CoordinateMetric.covariantRiemannComp` : standard-basis covariant components `R_{ρσμν}`.
-- `CoordinateMetric.covariantRiemann_basis_repr_apply` : contraction formula for the standard-basis
-  components of `covariantRiemann`.
-- `CoordinateMetric.covariantRiemann_skew_last` : antisymmetry in the last index pair.
+- `CoordinateMetric.covariantRiemann_skew_first`, `CoordinateMetric.covariantRiemann_pair_symm` :
+  first-pair antisymmetry and pair-exchange symmetry for regular `C²` metrics.
 - `CoordinateMetric.covariantRiemann_first_bianchi` : first (algebraic) Bianchi identity.
 - `CoordinateMetric.covariantRiemann_const` : vanishing covariant curvature tensor for a locally
   constant metric.
-- `CoordinateMetric.covariantRiemannComp_add_swap_eq_comm` : relation between
-  `R_{ασμν} + R_{σαμν}` and the commutator of second partial derivatives of `g_{ασ}`.
-- `CoordinateMetric.covariantRiemann_skew_first`, `CoordinateMetric.covariantRiemann_pair_symm` :
-  first-pair antisymmetry and pair-exchange symmetry for regular `C²` metrics.
 
 ## iii. Table of contents
 
@@ -179,6 +173,24 @@ antisymmetry and pair-exchange symmetry follows from the algebraic first Bianchi
 
 -/
 
+/-- Swap the order of a double finite sum after moving the weight `w` to the outer sum. -/
+private lemma sum_swap {d : ℕ} (w : (Fin 1 ⊕ Fin d) → ℝ)
+    (A B : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) :
+    (∑ β, ∑ γ, A β γ * B γ β * w γ) = ∑ β, w β * ∑ γ, B β γ * A γ β := by
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun β _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun γ _ => by ring
+
+/-- Swap the order of a double finite sum whose weight is a symmetric metric component. -/
+private lemma sum_cross {d : ℕ} {C : CoordinateMetric d} {x : SpaceTime d}
+    (A B : (Fin 1 ⊕ Fin d) → ℝ) :
+    (∑ β, ∑ γ, A β * B γ * C.gComp x β γ) =
+      ∑ β, ∑ γ, B β * A γ * C.gComp x γ β := by
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by
+    rw [C.gComp_symm x γ β]; ring
+
 /-- The symmetric sum `R_{ασμν} + R_{σαμν}` equals the commutator
 `∂_μ ∂_ν g_{ασ} - ∂_ν ∂_μ g_{ασ}` of second spacetime partial derivatives of the metric. -/
 lemma covariantRiemannComp_add_swap_eq_comm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
@@ -188,18 +200,6 @@ lemma covariantRiemannComp_add_swap_eq_comm {d : ℕ} (C : CoordinateMetric d) {
     C.covariantRiemannComp x α σ μ ν + C.covariantRiemannComp x σ α μ ν =
       ∂_ μ (∂_ ν (fun z => C.gComp z α σ)) x -
         ∂_ ν (∂_ μ (fun z => C.gComp z α σ)) x := by
-  have sum_swap : ∀ (w : (Fin 1 ⊕ Fin d) → ℝ)
-      (A B : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ),
-      (∑ β, ∑ γ, A β γ * B γ β * w γ) = ∑ β, w β * ∑ γ, B β γ * A γ β := fun w A B => by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun β _ => ?_
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun γ _ => by ring
-  have sum_cross : ∀ (A B : (Fin 1 ⊕ Fin d) → ℝ),
-      (∑ β, ∑ γ, A β * B γ * C.gComp x β γ) = ∑ β, ∑ γ, B β * A γ * C.gComp x γ β := fun A B => by
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by
-      rw [C.gComp_symm x γ β]; ring
   rw [C.deriv_deriv_g hdom hgC2 α σ μ ν,
     C.deriv_deriv_g hdom hgC2 α σ ν μ,
     sum_cross (fun β => C.christoffel x β ν α) (fun γ => C.christoffel x γ μ σ),

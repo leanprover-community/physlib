@@ -160,7 +160,6 @@ lemma gComp_symm {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) (μ ν : F
     ext i; fin_cases i <;> rfl
   simpa [gComp, hp] using h
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Componentwise expansion of the left contraction `g_{μρ} g^{ρν}`. -/
 lemma contr_g_ginv_basis_repr {d : ℕ} (G : ℝT[d, .down, .down]) (Ginv : ℝT[d, .up, .up])
     {h : IsReindexing (Fin.append ![Color.down, Color.down] ![Color.up, Color.up] ∘
@@ -176,7 +175,6 @@ lemma contr_g_ginv_basis_repr {d : ℕ} (G : ℝT[d, .down, .down]) (Ginv : ℝT
   · congr 1; ext i; fin_cases i <;> rfl
   · congr 1; ext i; fin_cases i <;> rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Componentwise expansion of the right contraction `g^{μρ} g_{ρν}`. -/
 lemma contr_ginv_g_basis_repr {d : ℕ} (G : ℝT[d, .down, .down]) (Ginv : ℝT[d, .up, .up])
     {h : IsReindexing (Fin.append ![Color.up, Color.up] ![Color.down, Color.down] ∘
@@ -203,7 +201,6 @@ left-inverse contraction `g_{μρ} g^{ρν} = δ_μ^ν`; constant metrics and th
 
 -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Construct a coordinate metric from the covariant metric, its inverse, symmetry, and the
 left-inverse contraction `g_{μρ} g^{ρν} = δ_μ^ν` on `domain`, which also determines the
 right-inverse contraction `g^{μρ} g_{ρν} = δ^μ_ν`. -/
@@ -246,7 +243,6 @@ noncomputable def const {d : ℕ} (G : ℝT[d, .down, .down]) (Ginv : ℝT[d, .u
       unitTensor (S := realLorentzTensor d) .up) : CoordinateMetric d :=
   ofInvLeft (fun _ => G) (fun _ => Ginv) Set.univ (fun _ => hsymm) (fun _ _ => hinv)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The `(1 + d)`-dimensional flat Minkowski spacetime metric field built directly from
 `realLorentzTensor.coMetric d` (`η' d`) and `realLorentzTensor.contrMetric d` (`η d`) on
 `SpaceTime d` with global regular domain `Set.univ`. -/
@@ -278,7 +274,6 @@ differentiability at interior points, and the Kronecker-delta contraction identi
 
 -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Componentwise metric-inverse contraction on the regular domain:
 `∑ ρ, g_{μρ} g^{ρν} = δ_μ^ν`. -/
 lemma sum_g_mul_ginv {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain)
@@ -290,7 +285,6 @@ lemma sum_g_mul_ginv {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : 
   rw [contr_g_ginv_basis_repr, realLorentzTensor.unitTensor_repr_apply] at h
   simpa [gComp, ginvComp] using h
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Componentwise inverse-metric contraction on the regular domain:
 `∑ ρ, g^{μρ} g_{ρν} = δ^μ_ν`. -/
 lemma sum_ginv_mul_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain)
