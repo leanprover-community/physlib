@@ -7,6 +7,7 @@ module
 
 public import Physlib.QuantumMechanics.Operators.SelfAdjoint
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.Symmetric
+public import Physlib.QuantumMechanics.Operators.UnitaryConj
 /-!
 
 # Spectral theory for self-adjoint operators
