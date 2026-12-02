@@ -27,10 +27,11 @@ the continuity equation is derived from them; accordingly, the proposition
 `FLRW.FriedmannSolution` consists of the two Friedmann equations, and the continuity equation is
 the lemma `FLRW.FriedmannSolution.continuityEquation`. For a barotropic equation of state
 `p = w ρ c²` with constant `w`, the continuity equation gives the density scaling law
-`ρ ∝ a^(-3(1+w))`, specialised to dust, radiation and vacuum energy; `CosmicFluid.EquationOfState` lets the
-equation-of-state parameter `w` depend on time, as in models of dynamical dark energy, with constant
-`w` as its barotropic case; and the cosmological constant is equivalent to a `w = -1` fluid of
-density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid stress-energy tensor is still a TODO item.
+`ρ ∝ a^(-3(1+w))`, specialised to dust, radiation and vacuum energy;
+`CosmicFluid.EquationOfState` lets the equation-of-state parameter `w` depend on time, as in
+models of dynamical dark energy, with constant `w` as its barotropic case; and the cosmological
+constant is equivalent to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid
+stress-energy tensor is still a TODO item.
 
 Time derivatives of curves `Time → ℝ` are computed through the bridge
 `Time.hasDerivAt_mk_of_differentiableAt` to Mathlib's `HasDerivAt` on `ℝ`.
