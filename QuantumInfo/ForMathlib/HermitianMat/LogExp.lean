@@ -103,13 +103,15 @@ end exp
 def log (A : HermitianMat d 𝕜) : HermitianMat d 𝕜 :=
   A.cfc Real.log
 
+/-- Primed because `Commute.log_left` refers to `NormedSpace.log` instead of `HermitianMat.log`. -/
 @[aesop unsafe apply 50% (rule_sets := [Commutes])]
-lemma _root_.Commute.log_left (hAB : Commute A.mat B.mat) :
+lemma _root_.Commute.log_left' (hAB : Commute A.mat B.mat) :
     Commute (A.log).mat B.mat := by
   rw [log]; commutes
 
+/-- Primed because `Commute.log_right` refers to `NormedSpace.log` instead of `HermitianMat.log`. -/
 @[aesop unsafe apply 50% (rule_sets := [Commutes])]
-lemma _root_.Commute.log_right (hAB : Commute A.mat B.mat) :
+lemma _root_.Commute.log_right' (hAB : Commute A.mat B.mat) :
     Commute A.mat (B.log).mat := by
   rw [log]; commutes
 
@@ -129,7 +131,7 @@ lemma log_smul_of_pos (A : HermitianMat d 𝕜) (hx : x ≠ 0) :
     (x • A).log = Real.log x • A.supportProj + A.log := by
   ext1
   convert! A.H.log_smul_of_ne_zero hx
-  simp [cfc, log, supportProj_eq_cfc]
+  simp [log, supportProj_eq_cfc]
 
 lemma log_smul {A : HermitianMat d 𝕜} {x : ℝ} (hx : x ≠ 0) [NonSingular A] :
     (x • A).log = Real.log x • 1 + A.log := by
