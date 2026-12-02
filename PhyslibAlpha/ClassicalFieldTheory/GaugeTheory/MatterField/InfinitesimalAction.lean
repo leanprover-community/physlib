@@ -699,7 +699,7 @@ lemma repCoeff_zero_of_eval_eq_one {W : G.gaugeJetGroup} (hW : G.evalGaugeJet W 
 
 /-- The gauge and Lorentz representations of a matter field commute. -/
 def GaugeLorentzCommute : Prop :=
-  ∀ (g : G.group) (Λ : SL(2,ℂ)) (v : M.V),
+  ∀ (g : G.toSubgroup) (Λ : SL(2,ℂ)) (v : M.V),
     (M.rep g : M.V →L[ℂ] M.V) (M.repLorentz Λ v) = M.repLorentz Λ ((M.rep g : M.V →L[ℂ] M.V) v)
 
 /-- The internal gauge symmetry of the matter field commutes with its Lorentz symmetry, that

@@ -203,6 +203,15 @@ lemma repr_grad_inner_eq {d} (f : Space d → ℝ) (x y : Space d) :
     ⟪(Space.basis).repr x, ∇ f y⟫_ℝ = fderiv ℝ f y x :=
   (real_inner_comm (∇ f y) ((Space.basis).repr x)).trans (grad_inner_repr_eq f y x)
 
+lemma inner_grad_grad {d} (f g : Space d → ℝ) (x : Space d) :
+    ⟪∇ f x, ∇ g x⟫_ℝ = ∑ i, ∂[i] f x * ∂[i] g x := by
+  simp [grad_inner_eq, grad_apply, mul_comm]
+
+lemma norm_grad_sq {d} (f : Space d → ℝ) (x : Space d) :
+    ‖∇ f x‖ ^ 2 = ∑ i, ∂[i] f x ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, inner_grad_grad]
+  simp [sq]
+
 /-!
 
 ### A.9. Gradient is equal to `gradient` from Mathlib

@@ -38,8 +38,8 @@ lemma toVector_apply {d : ℕ} (Λ : LorentzGroup d)
   simp [toVector, smul_eq_sum]
 
 lemma toVector_eq_fun {d : ℕ} (Λ : LorentzGroup d) :
-    toVector Λ = (fun i => Λ.1 i (Sum.inl 0)) := by
-  funext i
+    toVector Λ = ⟨fun i => Λ.1 i (Sum.inl 0)⟩ := by
+  ext i
   simp
 
 @[fun_prop]
@@ -74,7 +74,7 @@ lemma toVector_eq_basis_iff_timeComponent_eq_one {d : ℕ} (Λ : LorentzGroup d)
     rw [← toVector_timeComponent Λ, h]
     simp
   · intro h
-    funext i
+    ext i
     have h1 := toVector_minkowskiProduct_self Λ
     rw [minkowskiProduct_self_eq_timeComponent_spatialPart] at h1
     simp [h] at h1

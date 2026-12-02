@@ -79,12 +79,12 @@ def SU (n : ℕ) : GlobalGaugeGroup (Fin n) :=
 
 /-- An invertible matrix lies in `SU(n)` exactly when it is unitary of determinant one. -/
 lemma mem_SU_iff {n : ℕ} {g : GeneralLinearGroup (Fin n) ℂ} :
-    g ∈ (SU n).group ↔ (g : Matrix (Fin n) (Fin n) ℂ) ∈ specialUnitaryGroup (Fin n) ℂ :=
+    g ∈ (SU n).toSubgroup ↔ (g : Matrix (Fin n) (Fin n) ℂ) ∈ specialUnitaryGroup (Fin n) ℂ :=
   mem_ofSubmonoid_iff_of_star_mem inf_le_left fun A hA =>
     (star (⟨A, hA⟩ : specialUnitaryGroup (Fin n) ℂ)).2
 
 /-- The special unitary matrices are the elements of the global gauge group `SU(n)`. -/
-noncomputable def SU.groupEquiv (n : ℕ) : specialUnitaryGroup (Fin n) ℂ ≃* (SU n).group where
+noncomputable def SU.groupEquiv (n : ℕ) : specialUnitaryGroup (Fin n) ℂ ≃* (SU n).toSubgroup where
   toFun g := ⟨⟨g.1, star g.1, mem_unitaryGroup_iff.mp (mem_specialUnitaryGroup_iff.mp g.2).1,
       mem_unitaryGroup_iff'.mp (mem_specialUnitaryGroup_iff.mp g.2).1⟩, mem_SU_iff.2 g.2⟩
   invFun g := ⟨g.1.1, mem_SU_iff.1 g.2⟩
@@ -94,7 +94,7 @@ noncomputable def SU.groupEquiv (n : ℕ) : specialUnitaryGroup (Fin n) ℂ ≃*
 
 @[simp]
 lemma SU.groupEquiv_val {n : ℕ} (g : specialUnitaryGroup (Fin n) ℂ) :
-    (((SU.groupEquiv n g : (SU n).group) : GeneralLinearGroup (Fin n) ℂ) :
+    (((SU.groupEquiv n g : (SU n).toSubgroup) : GeneralLinearGroup (Fin n) ℂ) :
       Matrix (Fin n) (Fin n) ℂ) = g := rfl
 
 /-!

@@ -99,7 +99,7 @@ lemma tensorEquiv_symm_tmul (s : Fermion.RightHandedWeyl) (w : Fin 1 → ℂ) :
 
 /-- The representation of the global gauge group on the internal index of the charged-lepton
   singlet, the trivial representation twisted by the power `-6` of the hypercharge. -/
-noncomputable def gaugeRep : globalGaugeGroup.group →ₜ* (Matrix (Fin 1) (Fin 1) ℂ)ˣ :=
+noncomputable def gaugeRep : globalGaugeGroup.toSubgroup →ₜ* (Matrix (Fin 1) (Fin 1) ℂ)ˣ :=
   MatrixRep.charge (-6) hypercharge MatrixRep.trivial
 
 /-- The charged-lepton singlet `(1, 1)_{-6}` as a matter field of the Standard Model global

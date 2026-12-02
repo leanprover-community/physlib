@@ -184,9 +184,7 @@ for every finite family of observables, `|det Ω| ≤ det Σ`. -/
 lemma robertson_det [Fintype ι] [DecidableEq ι] (a : ι → selfAdjoint A) :
     |(ω.bracketMatrix a).det| ≤ (ω.covarianceMatrix a).det := by
   have hG := posSemidef_gram ℂ fun j => ω.fluctuationVector (a j)
-  exact abs_det_le_det_of_posSemidef
-    (by rw [← transpose_gram_fluctuation]; exact hG.transpose)
-    (by rw [← gram_fluctuation]; exact hG)
+  exact abs_det_le_det_of_posSemidef (by rw [← gram_fluctuation]; exact hG)
 
 /-! ## D. Symmetric states -/
 
