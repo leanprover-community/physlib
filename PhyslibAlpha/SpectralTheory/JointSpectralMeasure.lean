@@ -186,27 +186,22 @@ lemma commute_boundedTransformParts (hN : ∀ i, (T i).IsNormal)
     · subst j
       exact ⟨Commute.refl _, (hN i).isStarNormal_boundedTransform.star_comm_self.symm⟩
     · exact hC hij
-  have hc (i j : ι) :
-      Commute (boundedTransform (T i)) (boundedTransform (T j)) ∧
-      Commute (boundedTransform (T i)) (star (boundedTransform (T j))) ∧
-      Commute (star (boundedTransform (T i))) (boundedTransform (T j)) ∧
-      Commute (star (boundedTransform (T i))) (star (boundedTransform (T j))) :=
-    ⟨(h i j).1, (h i j).2, commute_star_comm.mpr (h i j).2, commute_star_star.mpr (h i j).1⟩
-  rcases k with i | i <;> rcases l with j | j <;> obtain ⟨h₁, h₂, h₃, h₄⟩ := hc i j
-  · simpa only [boundedTransformParts, Sum.elim_inl, realPart_apply_coe] using
-      (((h₁.add_right h₂).add_left (h₃.add_right h₄)).smul_left ((2 : ℝ)⁻¹)
-        |>.smul_right ((2 : ℝ)⁻¹))
-  · simpa only [boundedTransformParts, Sum.elim_inl, Sum.elim_inr, realPart_apply_coe,
-      imaginaryPart_apply_coe] using
-      (((h₁.sub_right h₂).add_left (h₃.sub_right h₄)).smul_left ((2 : ℝ)⁻¹)
-        |>.smul_right ((2 : ℝ)⁻¹) |>.smul_right (-Complex.I))
-  · simpa only [boundedTransformParts, Sum.elim_inl, Sum.elim_inr, realPart_apply_coe,
-      imaginaryPart_apply_coe] using
-      (((h₁.add_right h₂).sub_left (h₃.add_right h₄)).smul_left ((2 : ℝ)⁻¹)
-        |>.smul_left (-Complex.I) |>.smul_right ((2 : ℝ)⁻¹))
-  · simpa only [boundedTransformParts, Sum.elim_inr, imaginaryPart_apply_coe] using
-      (((h₁.sub_right h₂).sub_left (h₃.sub_right h₄)).smul_left ((2 : ℝ)⁻¹)
-        |>.smul_left (-Complex.I) |>.smul_right ((2 : ℝ)⁻¹) |>.smul_right (-Complex.I))
+  have hc (i j : ι) (f g : ℂ → ℂ) :
+      Commute (cfc f (boundedTransform (T i))) (cfc g (boundedTransform (T j))) :=
+    (((h i j).1.cfc (commute_star_comm.mpr (h i j).2) f).symm.cfc
+      (((h i j).2.cfc (commute_star_star.mpr (h i j).1) f).symm) g).symm
+  rcases k with i | i <;> rcases l with j | j <;>
+    simp only [boundedTransformParts, Sum.elim_inl, Sum.elim_inr]
+  · simpa only [cfc_re_id _ (hN _).isStarNormal_boundedTransform] using
+      hc i j (Complex.re · : ℂ → ℂ) (Complex.re · : ℂ → ℂ)
+  · simpa only [cfc_re_id _ (hN _).isStarNormal_boundedTransform,
+      cfc_im_id _ (hN _).isStarNormal_boundedTransform] using
+      hc i j (Complex.re · : ℂ → ℂ) (Complex.im · : ℂ → ℂ)
+  · simpa only [cfc_re_id _ (hN _).isStarNormal_boundedTransform,
+      cfc_im_id _ (hN _).isStarNormal_boundedTransform] using
+      hc i j (Complex.im · : ℂ → ℂ) (Complex.re · : ℂ → ℂ)
+  · simpa only [cfc_im_id _ (hN _).isStarNormal_boundedTransform] using
+      hc i j (Complex.im · : ℂ → ℂ) (Complex.im · : ℂ → ℂ)
 
 /-- The joint resolution of the real and imaginary parts of the bounded transforms. -/
 noncomputable def boundedTransformPartsResolution (hN : ∀ i, (T i).IsNormal)
