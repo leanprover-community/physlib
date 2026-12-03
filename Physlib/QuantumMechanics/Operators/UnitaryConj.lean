@@ -52,8 +52,8 @@ variable {u A}
 -/
 
 /-- Membership in the conjugated domain: `x ∈ D(u A u⁻¹) ↔ u⁻¹ x ∈ D(A)`. -/
-lemma mem_unitaryConj_domain_iff {x : H'} :
-    x ∈ (unitaryConj u A).domain ↔ u.symm x ∈ A.domain := Iff.rfl
+lemma mem_unitaryConj_domain_iff {x : H'} : x ∈ (unitaryConj u A).domain ↔ u.symm x ∈ A.domain :=
+  Iff.rfl
 
 variable (u) in
 /-- `u` maps `D(A)` into `D(u A u⁻¹)`. -/
@@ -107,11 +107,8 @@ lemma unitaryConj_sub_smul_surjective {z : ℂ} (h : Function.Surjective (A - z 
     Function.Surjective (u.unitaryConj A - z • 1).toFun := by
   intro φ
   obtain ⟨ξ, hξ⟩ := h (u.symm φ)
-  obtain ⟨w, hw⟩ : ∃ w : A.domain, A w - z • (w : H) = u.symm φ :=
-    ⟨⟨(ξ : H), (Submodule.mem_inf.mp ξ.2).1⟩, hξ⟩
-  refine ⟨⟨u (w : H), Submodule.mem_inf.mpr
-    ⟨u.map_mem_unitaryConj_domain w, Submodule.mem_top⟩⟩, ?_⟩
-  show u.unitaryConj A ⟨u (w : H), u.map_mem_unitaryConj_domain w⟩ - z • (u (w : H)) = φ
-  rw [u.unitaryConj_apply_map, ← _root_.map_smul u, ← _root_.map_sub, hw, u.apply_symm_apply]
+  obtain ⟨w, hw⟩ : ∃ w : A.domain, A w - z • w = u.symm φ := ⟨⟨ξ, (Submodule.mem_inf.mp ξ.2).1⟩, hξ⟩
+  use ⟨u w, Submodule.mem_inf.mpr ⟨u.map_mem_unitaryConj_domain w, Submodule.mem_top⟩⟩
+  simp_all [sub_apply, u.unitaryConj_apply_map, sub_eq_iff_eq_add]
 
 end LinearPMap
