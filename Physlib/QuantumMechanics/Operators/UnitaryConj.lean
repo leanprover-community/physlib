@@ -13,7 +13,7 @@ public import Physlib.QuantumMechanics.Operators.Basic
 ## i. Overview
 
 This module defines the conjugation of partially-defined operators by a unitary operator
-(*i.e.* lineary isometry equivalence).
+(*i.e.* linear isometry equivalence).
 
 ## ii. Key results
 
