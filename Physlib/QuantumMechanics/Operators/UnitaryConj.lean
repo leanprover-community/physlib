@@ -128,8 +128,8 @@ lemma symm_unitaryConj_apply_unitaryConj : u.symm.unitaryConj (u.unitaryConj A) 
   simp [unitaryConj_apply_unitaryConj]
 
 @[simp]
-lemma unitaryConj_apply_symm_unitaryConj (u' : H' ≃ₗᵢ[ℂ] H) :
-    u'.unitaryConj (u'.symm.unitaryConj A) = A := by
+lemma unitaryConj_apply_symm_unitaryConj (A' : H' →ₗ.[ℂ] H') :
+    u.unitaryConj (u.symm.unitaryConj A') = A' := by
   simp [unitaryConj_apply_unitaryConj]
 
 @[simp]
