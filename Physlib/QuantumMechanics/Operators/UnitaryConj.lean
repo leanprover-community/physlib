@@ -29,7 +29,8 @@ This module defines the conjugation of partially-defined operators by a unitary 
 - A. Definition of unitary conjugation
   - A.1. Domain
   - A.2. Linear map
-- B. Miscellanea
+- B. Basic properties
+- C. Miscellanea
 
 ## iv. References
 
@@ -93,10 +94,28 @@ lemma unitaryConj_apply_map' (y : A.domain) :
     u.unitaryConj A ⟨u y, u.map_mem_unitaryConj_domain y⟩ = u (A y) := by
   simp only [unitaryConj_apply_map, u.symm_apply_apply]
 
+/-!
+## B. Basic properties
+-/
+
+variable (u A)
+
+@[simp]
+lemma refl_unitaryConj : (refl ℂ H).unitaryConj = id := rfl
+
+@[simp]
+lemma neg_unitaryConj : (neg _ : H ≃ₗᵢ[ℂ] H).unitaryConj = id := by
+  funext A
+  rw [id_eq]
+  refine LinearPMap.dExt ?_ fun x y h ↦ ?_
+  · ext; simp
+  · simp only [unitaryConj_apply_map, h, symm_neg, coe_neg, ← Submodule.coe_neg,
+      ← LinearPMap.map_neg, neg_neg y]
+
 end LinearIsometryEquiv
 
 /-!
-## B. Miscellanea
+## D. Miscellanea
 -/
 
 namespace LinearPMap
