@@ -17,12 +17,20 @@ This module defines the conjugation of partially-defined operators by a unitary 
 
 ## ii. Key results
 
+Definitions
 - `unitaryConj u` : For `u : H ≃ₗᵢ[ℂ] H'`, the map from `H →ₗ.[ℂ] H` to `H' →ₗ.[ℂ] H'` which sends
   `A` to the conjugated operator "`u A u⁻¹`".
+- `unitaryConjAddHom u` : `unitaryConj u` bundled as an additive monoid homomorphism.
+- `unitaryConjMulHom u` : `unitaryConj u` bundled as a multiplicative monoid homomorphism.
+
+Results
+- `unitaryConj_comp_unitaryConj` / `unitaryConj_map_unitaryConj` :
+  The identity `v (u A u⁻¹) v⁻¹ = (v u) A (v u)⁻¹`.
+- `unitaryConj_map_mul` : The identity `(A * B) u⁻¹ = (u A u⁻¹) * (u B u⁻¹)`.
 - `IsFormalAdjoint.unitaryConj` : Conjugation by `u` preserves formal adjoints.
 - `HasDenseDomain.unitaryConj` : Conjugation by `u` preserves dense domains.
 - `unitaryConj_sub_smul_surjective` : For a partially-defined operator `A`,
-  if `A - z • 1` is surjective then so too is `u.unitaryConj A - z • 1`.
+  if `A - z • 1` is surjective then so too is `(u A u⁻¹) - z • 1`.
 
 ## iii. Table of contents
 
@@ -118,6 +126,7 @@ lemma unitaryConj_comp_unitaryConj
     u'.unitaryConj ∘ u.unitaryConj = (u.trans u').unitaryConj :=
   rfl
 
+/-- The identity `u' (u A u⁻¹) u'⁻¹ = (u' u) A (u' u)⁻¹`. -/
 lemma unitaryConj_map_unitaryConj
     {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H''] (u' : H' ≃ₗᵢ[ℂ] H'') :
     u'.unitaryConj (u.unitaryConj A) = (u.trans u').unitaryConj A :=
@@ -150,21 +159,26 @@ lemma unitaryConj_map_add : u.unitaryConj (A + B) = u.unitaryConj A + u.unitaryC
 lemma unitaryConj_map_sub : u.unitaryConj (A - B) = u.unitaryConj A - u.unitaryConj B := by
   ext <;> simp [LinearPMap.sub_domain, LinearPMap.sub_apply, u.unitaryConj_map_apply]
 
+/-- The identity `u (A * B) u⁻¹ = (u A u⁻¹) * (u B u⁻¹)`. -/
 lemma unitaryConj_map_mul : u.unitaryConj (A * B) = u.unitaryConj A * u.unitaryConj B := by
   ext <;> simp [LinearPMap.mul_def, LinearPMap.compRestricted_domain, u.unitaryConj_map_apply]
 
 /-!
 ## C. As monoid homomorphisms
+
+`u.unitaryConj` is both an additive and multiplicative homomorphism.
+It cannot be upgraded to a ring homomorphism because `H →ₗ.[ℂ] H` is not a `Module`
+(*e.g.* because `0 * A ≤ 0`, not `0 * A = 0`: in general the domains do not match).
 -/
 
-/-- `u.unitaryConj` as an additive monoid homomorphism. -/
+/-- `u.unitaryConj` bundled as an additive monoid homomorphism. -/
 @[simps]
 def unitaryConjAddHom : (H →ₗ.[ℂ] H) →+ H' →ₗ.[ℂ] H' where
   toFun := u.unitaryConj
   map_zero' := u.unitaryConj_map_zero
   map_add' _ _ := u.unitaryConj_map_add _ _
 
-/-- `u.unitaryConj` as a multiplicative monoid homomorphism. -/
+/-- `u.unitaryConj` bundled as a multiplicative monoid homomorphism. -/
 @[simps]
 def unitaryConjMulHom : (H →ₗ.[ℂ] H) →* H' →ₗ.[ℂ] H' where
   toFun := u.unitaryConj
