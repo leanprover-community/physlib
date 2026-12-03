@@ -131,6 +131,27 @@ lemma unitaryConj_apply_symm_unitaryConj (u' : H' ≃ₗᵢ[ℂ] H) :
     u'.unitaryConj (u'.symm.unitaryConj A) = A := by
   simp [unitaryConj_apply_unitaryConj]
 
+@[simp]
+lemma unitaryConj_apply_zero : u.unitaryConj 0 = 0 := by ext <;> simp [unitaryConj_apply_map]
+
+@[simp]
+lemma unitaryConj_apply_one : u.unitaryConj 1 = 1 := by ext <;> simp [unitaryConj_apply_map]
+
+lemma unitaryConj_apply_neg : u.unitaryConj (-A) = -u.unitaryConj A := by
+  ext <;> simp [u.unitaryConj_apply_map]
+
+lemma unitaryConj_apply_smul (c : ℂ) : u.unitaryConj (c • A) = c • u.unitaryConj A := by
+  ext <;> simp [u.unitaryConj_apply_map]
+
+lemma unitaryConj_apply_add : u.unitaryConj (A + B) = u.unitaryConj A + u.unitaryConj B := by
+  ext <;> simp [LinearPMap.add_domain, LinearPMap.add_apply, u.unitaryConj_apply_map]
+
+lemma unitaryConj_apply_sub : u.unitaryConj (A - B) = u.unitaryConj A - u.unitaryConj B := by
+  ext <;> simp [LinearPMap.sub_domain, LinearPMap.sub_apply, u.unitaryConj_apply_map]
+
+lemma unitaryConj_apply_mul : u.unitaryConj (A * B) = u.unitaryConj A * u.unitaryConj B := by
+  ext <;> simp [LinearPMap.mul_def, LinearPMap.compRestricted_domain, u.unitaryConj_apply_map]
+
 end LinearIsometryEquiv
 
 /-!
