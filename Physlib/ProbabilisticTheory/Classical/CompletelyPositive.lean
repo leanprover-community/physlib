@@ -15,14 +15,15 @@ A channel with a classical source or target is completely positive.
 
 ## i. Overview
 
-The observables of a classical system commute. Positivity on individual observables then
-implies positivity at every matrix size for channels with a classical source or target.
+The observables of a classical system form a commutative C⋆-algebra. A positive map into or out of
+a commutative C⋆-algebra is completely positive. So every channel into or out of a classical system
+is completely positive.
 
 ## ii. Key results
 
-- `ProbabilisticTheory.Classical.isCompletelyPositive` : every channel into a classical system is
-  completely positive.
-- `ProbabilisticTheory.Classical.isCompletelyPositive_source` : every channel from a classical
+- `ProbabilisticTheory.Classical.isCompletelyPositive_of_target` : every channel into a classical
+  system is completely positive.
+- `ProbabilisticTheory.Classical.isCompletelyPositive_of_source` : every channel out of a classical
   system is completely positive.
 
 ## iii. Table of contents
@@ -48,12 +49,12 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing
 /-! ## A. Channels with a classical source or target -/
 
 /-- Every channel into a classical system is completely positive. -/
-lemma isCompletelyPositive (Φ : Channel (ofCStarAlgebra 𝒜) (classical S)) :
+lemma isCompletelyPositive_of_target (Φ : Channel (ofCStarAlgebra 𝒜) (classical S)) :
     Channel.IsCompletelyPositive Φ :=
-  Channel.isCompletelyPositive_of_commCStarAlgebra Φ
+  Channel.isCompletelyPositive_of_commutative_target Φ
 
-/-- Every channel from a classical system is completely positive. -/
-lemma isCompletelyPositive_source (Φ : Channel (classical S) (ofCStarAlgebra 𝒜)) :
+/-- Every channel out of a classical system is completely positive. -/
+lemma isCompletelyPositive_of_source (Φ : Channel (classical S) (ofCStarAlgebra 𝒜)) :
     Channel.IsCompletelyPositive Φ :=
   Channel.isCompletelyPositive_of_commutative_source Φ
 
