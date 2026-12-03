@@ -39,7 +39,7 @@ This module defines the conjugation of partially-defined operators by a unitary 
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
-  (u : H ≃ₗᵢ[ℂ] H') (A : H →ₗ.[ℂ] H)
+  (u : H ≃ₗᵢ[ℂ] H') (A B : H →ₗ.[ℂ] H)
 
 namespace LinearIsometryEquiv
 
@@ -60,38 +60,38 @@ def unitaryConj : H' →ₗ.[ℂ] H' where
 -/
 
 /-- The domain of `u A u⁻¹` is the pull-back of `D(A)` by `u⁻¹`. -/
-lemma unitaryConj_domain_eq : (u.unitaryConj A).domain = A.domain.comap u.symm.toLinearMap := rfl
+lemma unitaryConj_domain : (u.unitaryConj A).domain = A.domain.comap u.symm.toLinearMap := rfl
 
 /-- The domain of `u A u⁻¹` is the push-forward of `D(A)` by `u`. -/
-lemma unitaryConj_domain_eq' : (u.unitaryConj A).domain = A.domain.map u.toLinearMap := by
+lemma unitaryConj_domain' : (u.unitaryConj A).domain = A.domain.map u.toLinearMap := by
   ext
-  simp [unitaryConj_domain_eq]
+  simp [unitaryConj_domain]
 
 variable {u A}
 
 /-- Membership in the conjugated domain: `x ∈ D(u A u⁻¹) ↔ u⁻¹ x ∈ D(A)`. -/
 @[simp]
-lemma mem_unitaryConj_domain_iff {x : H'} : x ∈ (unitaryConj u A).domain ↔ u.symm x ∈ A.domain :=
+lemma mem_unitaryConj_domain_iff {x : H'} : x ∈ (u.unitaryConj A).domain ↔ u.symm x ∈ A.domain :=
   Iff.rfl
 
 variable (u) in
 /-- `u` maps `D(A)` into `D(u A u⁻¹)`. -/
-lemma map_mem_unitaryConj_domain (y : A.domain) : u y ∈ (unitaryConj u A).domain := by simp
+lemma map_mem_unitaryConj_domain (y : A.domain) : u y ∈ (u.unitaryConj A).domain := by simp
 
 /-!
 ### A.2. Linear map
 -/
 
 /-- The defining formula `(u A u⁻¹) x = u (A (u⁻¹ x))`. -/
-lemma unitaryConj_apply (x : (u.unitaryConj A).domain) :
+lemma unitaryConj_apply_map (x : (u.unitaryConj A).domain) :
     u.unitaryConj A x = u (A ⟨u.symm x, mem_unitaryConj_domain_iff.mp x.2⟩) := rfl
 
 variable (u) in
 /-- The action on the image domain: `(u A u⁻¹)(u y) = u (A y)` for `y ∈ D(A)`. -/
 @[simp]
-lemma unitaryConj_apply_map (y : A.domain) :
+lemma unitaryConj_apply_map' (y : A.domain) :
     u.unitaryConj A ⟨u y, u.map_mem_unitaryConj_domain y⟩ = u (A y) := by
-  simp only [unitaryConj_apply, u.symm_apply_apply]
+  simp only [unitaryConj_apply_map, u.symm_apply_apply]
 
 end LinearIsometryEquiv
 
@@ -101,12 +101,12 @@ end LinearIsometryEquiv
 
 namespace LinearPMap
 
-variable {A}
+variable {A B}
 
 open scoped InnerProductSpace in
 /-- Unitary conjugation preserves formal adjointness. If `A` is a formal adjoint of `B`, then
 `u A u⁻¹` is a formal adjoint of `u B u⁻¹`. Unitary conjugation preserves symmetry when `A = B`. -/
-lemma IsFormalAdjoint.unitaryConj {B : H →ₗ.[ℂ] H} (h : A.IsFormalAdjoint B) :
+lemma IsFormalAdjoint.unitaryConj (h : A.IsFormalAdjoint B) :
     (u.unitaryConj A).IsFormalAdjoint (u.unitaryConj B) := by
   intro x y
   let x' : A.domain := ⟨u.symm x, u.mem_unitaryConj_domain_iff.mp x.2⟩
