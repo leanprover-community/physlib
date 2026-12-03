@@ -20,8 +20,8 @@ An import class of operators in NRQM are those which are both densely defined an
 which we refer to as _unbounded_. When `H = H'` operators may also be symmetric, self-adjoint or
 essentially self-adjoint (closure is self-adjoint).
 
-In this module we collect results on how the properties `HasDenseDomain`
-interact with the basic algebraic operations, closure, adjoints, unitary conjugation and each other.
+In this module we collect results on how the property `HasDenseDomain`, basic algebraic operations,
+closure, and adjoints interact.
 
 **Notes**
 
@@ -37,12 +37,6 @@ Definitions
 Results
 - `adjoint_add_le_add_adjoint` : The inequality `U₁† + U₂† ≤ (U₁ + U₂)†` when `U₁ + U₂` has
     dense domain.
-- `unitaryConj` : The conjugation `u A u⁻¹ : H' →ₗ.[ℂ] H'` of `A` by a unitary `u`, with domain
-    `u (A.domain)`.
-- `IsFormalAdjoint.unitaryConj` : Unitary conjugation preserves formal-adjoint pairs.
-- `HasDenseDomain.unitaryConj_dense_domain` : If `A` has dense domain, then so does `u A u⁻¹`.
-- `unitaryConj_sub_smul_surjective` : If `A - z` is surjective for a scalar `z : ℂ`,
-    then so is `u A u⁻¹ - z`.
 - `adjoint_compRestricted_le_compRestricted_adjoint` : The inequality `U† ∘ᵣ V† ≤ (V ∘ᵣ U)†`
     when `V` and `V ∘ᵣ U` have dense domain.
 
