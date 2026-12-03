@@ -5,7 +5,6 @@ Authors: Adam Bornemann, Gregory J. Loges
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.SelfAdjoint
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.Symmetric
 public import Physlib.QuantumMechanics.Operators.UnitaryConj
 /-!
