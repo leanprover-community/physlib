@@ -16,6 +16,11 @@ public import Physlib.QuantumMechanics.Operators.Basic
 
 ## iii. Table of contents
 
+- A. Definition of unitary conjugation
+  - A.1. Domain
+  - A.2. Linear map
+- B. Miscellanea
+
 ## iv. References
 
 -/
@@ -28,6 +33,10 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 namespace LinearIsometryEquiv
 
+/-!
+## A. Definition of unitary conjugation
+-/
+
 /-- The conjugation `u A u⁻¹` of a partially-defined operator `A : H →ₗ.[ℂ] H` by a unitary
 `u : H ≃ₗᵢ[ℂ] H'`, with domain `u (A.domain) = u⁻¹ ⁻¹' (A.domain)` and action
 `y ↦ u (A (u⁻¹ y))`. Since `u` and `u⁻¹` are `ℂ`-linear, the result is again `ℂ`-linear. -/
@@ -38,18 +47,26 @@ def unitaryConj : H' →ₗ.[ℂ] H' where
 
 variable {u A}
 
+/-!
+### A.1. Domain
+-/
+
 /-- Membership in the conjugated domain: `x ∈ D(u A u⁻¹) ↔ u⁻¹ x ∈ D(A)`. -/
 lemma mem_unitaryConj_domain_iff {x : H'} :
     x ∈ (unitaryConj u A).domain ↔ u.symm x ∈ A.domain := Iff.rfl
-
-/-- The defining formula `(u A u⁻¹) x = u (A (u⁻¹ x))`. -/
-lemma unitaryConj_apply (x : (u.unitaryConj A).domain) :
-    u.unitaryConj A x = u (A ⟨u.symm x, mem_unitaryConj_domain_iff.mp x.2⟩) := rfl
 
 variable (u) in
 /-- `u` maps `D(A)` into `D(u A u⁻¹)`. -/
 lemma map_mem_unitaryConj_domain (y : A.domain) : u (y : H) ∈ (unitaryConj u A).domain := by
   simpa only [mem_unitaryConj_domain_iff, u.symm_apply_apply] using y.2
+
+/-!
+### A.2. Linear map
+-/
+
+/-- The defining formula `(u A u⁻¹) x = u (A (u⁻¹ x))`. -/
+lemma unitaryConj_apply (x : (u.unitaryConj A).domain) :
+    u.unitaryConj A x = u (A ⟨u.symm x, mem_unitaryConj_domain_iff.mp x.2⟩) := rfl
 
 variable (u) in
 /-- The action on the image domain: `(u A u⁻¹)(u y) = u (A y)` for `y ∈ D(A)`. -/
@@ -58,6 +75,10 @@ lemma unitaryConj_apply_map (y : A.domain) :
   simp only [unitaryConj_apply, u.symm_apply_apply]
 
 end LinearIsometryEquiv
+
+/-!
+## B. Miscellanea
+-/
 
 namespace LinearPMap
 
