@@ -16,7 +16,8 @@ In a countably separated space countably many measurable sets tell all points ap
 ## i. Overview
 
 Points of a countably separated space are measurable. A nonzero measure that only takes the values
-`0` and `1` is then a Dirac measure. Mathlib proves the second statement for standard Borel spaces.
+`0` and `1` is then a Dirac measure. Mathlib proves the second statement only for standard Borel
+spaces. Every standard Borel space is countably separated, so the statement here is more general.
 
 ## ii. Key results
 
