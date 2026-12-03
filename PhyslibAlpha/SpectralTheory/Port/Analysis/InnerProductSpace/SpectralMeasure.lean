@@ -88,6 +88,32 @@ theorem integral_spectralMeasure (x : H) (f : C_c(X, ℝ)) :
     ∫ t, f t ∂(Φ.spectralMeasure x) = RCLike.re (inner ℂ x (Φ (continuousMapEquiv.symm f) x)) :=
   RealRMK.integral_rieszMeasure _ f
 
+/-- The integral of a continuous symbol is the diagonal coefficient of its represented operator. -/
+lemma integral_spectralMeasure_continuous (x : H) (f : C(X, ℝ)) :
+    ∫ t, f t ∂(Φ.spectralMeasure x) = RCLike.re (inner ℂ x (Φ f x)) := by
+  have h := Φ.integral_spectralMeasure x (continuousMapEquiv f)
+  rw [Equiv.symm_apply_apply] at h
+  exact h
+
+
 variable {Y : Type*} [MetricSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+
+/-- Pulling a representation back along a continuous map pushes its scalar measures forward. -/
+lemma spectralMeasure_map (f : C(X, Y)) (x : H) :
+    (Φ.spectralMeasure x).map f =
+      (Φ.comp (ContinuousMap.compStarAlgHom' ℝ ℝ f)).spectralMeasure x := by
+  apply Measure.ext_of_integral_eq_on_compactlySupported
+  intro g
+  let k : C(Y, ℝ) := continuousMapEquiv.symm g
+  change (∫ t, k t ∂(Φ.spectralMeasure x).map f) =
+    ∫ t, k t ∂(Φ.comp (ContinuousMap.compStarAlgHom' ℝ ℝ f)).spectralMeasure x
+  calc
+    _ = ∫ t, (k.comp f) t ∂Φ.spectralMeasure x :=
+      integral_map (f := k) f.continuous.measurable.aemeasurable
+        k.continuous.measurable.aestronglyMeasurable
+    _ = _ := by
+      rw [Φ.integral_spectralMeasure_continuous x (k.comp f), integral_spectralMeasure_continuous]
+      rfl
+
 
 end StarAlgHom

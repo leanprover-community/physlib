@@ -204,95 +204,19 @@ theorem variation_toComplexMeasure_self_eq_spectralMeasure (x : H) :
   rw [ResolutionOfIdentity.toComplexMeasure_self_variation_apply _ x s hs,
     resolutionOfIdentity_apply Φ hs, ← real_spectralMeasure_eq_norm_sq Φ hs, ofReal_measureReal]
 
-/-! ## Composition with a Borel symbol -/
-
-section Composition
-
-variable {f : X → ℝ} (hf : Measurable f) (hmem : ∀ t, f t ∈ spectrum ℝ (Φ.borelExtension f))
-
-include hf hmem in
-theorem measurable_comp_symbol (g : spectrum ℝ (Φ.borelExtension f) → ℝ)
-    (hg : Measurable g) : Measurable fun t => g ⟨f t, hmem t⟩ :=
-  hg.comp hf.subtype_mk
-
-include hmem in
-omit hf in
-theorem bddAbove_comp_symbol (g : C(spectrum ℝ (Φ.borelExtension f), ℝ)) :
-    ∃ c, ∀ t, |g ⟨f t, hmem t⟩| ≤ c :=
-  ⟨‖g‖, fun t => by simpa [Real.norm_eq_abs] using g.norm_coe_le_norm ⟨f t, hmem t⟩⟩
-
-/-- `g ↦ Φ~(g ∘ f)` is a ⋆-representation of `C(Sp Φ~(f))`.  Multiplicativity is
-`borelExtension_mul`; there is nothing to check about closure, because the Borel calculus is
-already a homomorphism on the bounded Borel functions and `g ∘ f` is one of them. -/
-noncomputable def compHom :
-    C(spectrum ℝ (Φ.borelExtension f), ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H) where
-  toFun g := Φ.borelExtension fun t => g ⟨f t, hmem t⟩
-  map_one' := borelExtension_one Φ
-  map_mul' g₁ g₂ := borelExtension_mul Φ
-    (measurable_comp_symbol Φ hf hmem _ (map_continuous g₁).measurable)
-    (bddAbove_comp_symbol Φ hmem g₁)
-    (measurable_comp_symbol Φ hf hmem _ (map_continuous g₂).measurable)
-    (bddAbove_comp_symbol Φ hmem g₂)
-  map_zero' := by
-    change Φ.borelExtension (fun _ : X => (0 : ℝ)) = 0
-    exact borelExtension_eq_of_forall_inner_eq Φ measurable_const ⟨0, by simp⟩ fun x => by simp
-  map_add' g₁ g₂ := borelExtension_add Φ
-    (measurable_comp_symbol Φ hf hmem _ (map_continuous g₁).measurable)
-    (measurable_comp_symbol Φ hf hmem _ (map_continuous g₂).measurable)
-    (bddAbove_comp_symbol Φ hmem g₁) (bddAbove_comp_symbol Φ hmem g₂)
-  commutes' r := by
-    have : (fun _ : X => r) = r • (fun _ : X => (1 : ℝ)) := by funext _; simp
-    change Φ.borelExtension (fun _ : X => r) = _
-    rw [this, borelExtension_smul Φ measurable_const ⟨1, by simp⟩, borelExtension_one]
-    simp [Algebra.algebraMap_eq_smul_one]
-  map_star' g := by
-    show Φ.borelExtension _ = star (Φ.borelExtension _)
-    rw [(isSelfAdjoint_borelExtension Φ _).star_eq]
-    rfl
-
-include hf hmem in
-theorem continuous_compHom : Continuous (compHom Φ hf hmem) := by
-  rcases subsingleton_or_nontrivial H with hH | hH
-  · exact continuous_of_const fun _ _ => Subsingleton.elim _ _
-  · refine AddMonoidHomClass.continuous_of_bound (compHom Φ hf hmem) 1 fun g => ?_
-    have hb : ∀ t, |g ⟨f t, hmem t⟩| ≤ ‖g‖ := fun t => by
-      simpa [Real.norm_eq_abs] using g.norm_coe_le_norm ⟨f t, hmem t⟩
-    rw [one_mul]
-    exact norm_borelExtension_le Φ
-      (measurable_comp_symbol Φ hf hmem _ (map_continuous g).measurable) hb
-
-include hf hmem in
-/-- The continuous calculus of `Φ~(f)` is `g ↦ Φ~(g ∘ f)`, for a bounded Borel symbol `f`
-taking values in the spectrum.  By `cfcHom_eq_of_continuous_of_map_id`: `compHom` is a continuous
-⋆-representation sending the identity to `Φ~(f)` and the continuous calculus is the only one. -/
-theorem cfcHom_borelExtension_eq_compHom :
-    cfcHom (isSelfAdjoint_borelExtension Φ f) = compHom Φ hf hmem :=
-  cfcHom_eq_of_continuous_of_map_id _ _ (continuous_compHom Φ hf hmem) rfl
-
-include hf hmem in
-/-- The composition law for the Borel calculus, with a Borel inner symbol: for bounded Borel
-`f` taking values in the spectrum of `A = Φ~(f)` and bounded Borel `g` on that spectrum,
-
-  `A~(g) = Φ~(g ∘ f)`.
-
-The agreement on continuous `g` is discharged rather than assumed: `compHom` *is* the continuous
-calculus of `A`, by `cfcHom_borelExtension_eq_compHom`.  The Borel case is then the instance of
-`borelExtension_comp_of_agree_on_continuous` at the subtype inclusion of the spectrum, so the
-monotone-class argument is needed only at the outer symbol and `f` may be Borel, not merely
-continuous. -/
-theorem borelExtension_comp_of_measurable
-    {g : spectrum ℝ (Φ.borelExtension f) → ℝ} (hg : Measurable g) (hgc : ∃ c, ∀ t, |g t| ≤ c) :
-    (cfcHom (isSelfAdjoint_borelExtension Φ f)).borelExtension g
-      = Φ.borelExtension fun t => g ⟨f t, hmem t⟩ :=
-  borelExtension_comp_of_agree_on_continuous Φ _
-    (f := fun t => (⟨f t, hmem t⟩ : spectrum ℝ (Φ.borelExtension f))) hf.subtype_mk
-    (fun k => by rw [cfcHom_borelExtension_eq_compHom Φ hf hmem]; rfl) hg hgc
-
-end Composition
+/-- The resolution of a representation pulled back along a continuous map is its pushforward. -/
+lemma resolutionOfIdentity_map {Y : Type*} [MetricSpace Y] [CompactSpace Y]
+    [MeasurableSpace Y] [BorelSpace Y] (f : C(X, Y)) :
+    (Φ.resolutionOfIdentity.map f f.continuous.measurable) =
+      (Φ.comp (ContinuousMap.compStarAlgHom' ℝ ℝ f)).resolutionOfIdentity := by
+  apply ResolutionOfIdentity.ext_of_scalarMeasure
+  intro x
+  rw [ResolutionOfIdentity.scalarMeasure_map, ResolutionOfIdentity.scalarMeasure,
+    variation_toComplexMeasure_self_eq_spectralMeasure, ResolutionOfIdentity.scalarMeasure,
+    variation_toComplexMeasure_self_eq_spectralMeasure]
+  exact Φ.spectralMeasure_map f x
 
 end StarAlgHom
-
-/-! ## The self-adjoint case: the two constructions coincide -/
 
 namespace ContinuousLinearMap
 
@@ -300,8 +224,6 @@ open StarAlgHom CompactlySupported CompactlySupportedContinuousMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {a : H →L[ℂ] H}
-
-/-! ## The composition law -/
 
 /-! ## The normal case: the joint spectral measure -/
 

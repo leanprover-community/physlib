@@ -8,6 +8,7 @@ module
 
 public import PhyslibAlpha.SpectralTheory.Port.Algebra.Star.StarProjection
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.MeasureTheory.Measure.Complex
 public import Mathlib.MeasureTheory.VectorMeasure.Integral
 public import PhyslibAlpha.SpectralTheory.Port.MeasureTheory.VectorMeasure.PointwiseConvergence
@@ -276,5 +277,65 @@ theorem ResolutionOfIdentity.toComplexMeasure_self_variation_apply
       (μ := μ) (fun t ht ↦ (hnorm t).le.trans (hν t ht).ge)) s
   · rw [← hnorm s]
     exact VectorMeasure.eNorm_measure_le_variation μ s
+
+namespace ResolutionOfIdentity
+
+/-- Two resolutions of the identity that agree on measurable sets are equal. -/
+theorem ext {E F : ResolutionOfIdentity α H} (h : ∀ s, MeasurableSet s → E s = F s) : E = F := by
+  rcases E with ⟨E, hE₁, hE₂⟩
+  rcases F with ⟨F, hF₁, hF₂⟩
+  congr 1
+  refine VectorMeasure.ext fun s hs => (ContinuousLinearMap.toUniformConvergenceCLM _ _ {s | Set.Finite s}).symm.injective ?_
+  exact h s hs
+
+theorem map_map {β γ : Type*} [MeasurableSpace β] [MeasurableSpace γ] (E : ResolutionOfIdentity α H)
+    {f : α → β} (hf : Measurable f) {g : β → γ} (hg : Measurable g) :
+    (E.map f hf).map g hg = E.map (g ∘ f) (hg.comp hf) :=
+  ext fun s hs => by rw [map_apply _ _ _ s hs, map_apply _ _ _ _ (hg hs), map_apply _ _ _ s hs]; rfl
+
+/-- The scalar spectral measure of a vector for a resolution of the identity. -/
+noncomputable def scalarMeasure (E : ResolutionOfIdentity α H) (x : H) : Measure α :=
+  VectorMeasure.variation (E.toComplexMeasure x x)
+
+lemma scalarMeasure_apply (E : ResolutionOfIdentity α H) (x : H)
+    {s : Set α} (hs : MeasurableSet s) :
+    E.scalarMeasure x s = ENNReal.ofReal (‖E s x‖ ^ 2) :=
+  E.toComplexMeasure_self_variation_apply x s hs
+
+lemma scalarMeasure_map (E : ResolutionOfIdentity α H) {β : Type*} [MeasurableSpace β] {f : α → β}
+    (hf : Measurable f) (x : H) :
+    (E.map f hf).scalarMeasure x = (E.scalarMeasure x).map f := by
+  ext s hs
+  rw [scalarMeasure_apply _ _ hs, Measure.map_apply hf hs,
+    scalarMeasure_apply _ _ (hf hs), map_apply E f hf s hs]
+
+/-- The scalar measures of all vectors determine the orthogonal projections. -/
+lemma ext_of_scalarMeasure {E F : ResolutionOfIdentity α H}
+    (h : ∀ x, E.scalarMeasure x = F.scalarMeasure x) : E = F := by
+  apply ResolutionOfIdentity.ext
+  intro s hs
+  have he (P : ResolutionOfIdentity α H) (x : H) :
+      inner ℂ (P s x) x = (‖P s x‖ ^ 2 : ℝ) := by
+    calc
+      inner ℂ (P s x) x = inner ℂ x (P s x) := by
+        simpa only [(P.selfAdjoint s hs).star_eq] using
+          (ContinuousLinearMap.star_inner_right (P s) x x).symm
+      _ = inner ℂ (P s x) (P s x) := P.inner_apply_eq_inner_apply_apply s hs x x
+      _ = _ := by
+        apply Complex.ext
+        · exact inner_self_eq_norm_sq (𝕜 := ℂ) _
+        · exact inner_self_im (𝕜 := ℂ) _
+  have hop : (E s).toLinearMap = (F s).toLinearMap := by
+    apply (ext_inner_map _ _).mp
+    intro x
+    have hm := congrArg (· s) (h x)
+    rw [scalarMeasure_apply _ _ hs, scalarMeasure_apply _ _ hs] at hm
+    have hn := congrArg ENNReal.toReal hm
+    rw [ENNReal.toReal_ofReal (sq_nonneg _), ENNReal.toReal_ofReal (sq_nonneg _)] at hn
+    change inner ℂ (E s x) x = inner ℂ (F s x) x
+    rw [he E x, he F x, hn]
+  exact ContinuousLinearMap.ext (LinearMap.congr_fun hop)
+
+end ResolutionOfIdentity
 
 end MeasureTheory

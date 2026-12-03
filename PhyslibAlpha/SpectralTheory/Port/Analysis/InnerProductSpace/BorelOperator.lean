@@ -585,44 +585,6 @@ theorem spectralMeasure_borelExtension_apply {g : X → ℝ} (hg : Measurable g)
   classical
   simp [Set.indicator_apply]
 
-/-- Uniqueness of the Borel calculus.  A map agreeing with `Φ` on the continuous functions,
-real-linear on the bounded Borel functions and sequentially normal — bounded pointwise
-convergence of symbols giving weak-operator convergence — is `Φ.borelExtension`.
-
-This is what makes `borelExtension` a calculus rather than a map: it is pinned by structure
-alone, with no reference to the scalar spectral measures it was built from.  It is the Borel
-analogue of `ContinuousMap.UniqueHom`, with sequential normality in place of norm continuity and
-`Measurable.induction_bounded` in place of Stone–Weierstrass.  It says nothing about a calculus
-built by another route until that one is shown sequentially normal. -/
-theorem eq_borelExtension_of_sequentiallyNormal {Ψ : (X → ℝ) → (H →L[ℂ] H)}
-    (hcont : ∀ f : C(X, ℝ), Ψ f = Φ f)
-    (hadd : ∀ f g : X → ℝ, Measurable f → Measurable g → (∃ c, ∀ t, |f t| ≤ c) →
-      (∃ c, ∀ t, |g t| ≤ c) → Ψ (f + g) = Ψ f + Ψ g)
-    (hsmul : ∀ (f : X → ℝ) (r : ℝ), Measurable f → (∃ c, ∀ t, |f t| ≤ c) → Ψ (r • f) = r • Ψ f)
-    (hlim : ∀ (f : ℕ → X → ℝ) (g : X → ℝ) (c : ℝ), (∀ n, Measurable (f n)) →
-      (∀ n t, |f n t| ≤ c) → (∀ t, Tendsto (fun n => f n t) atTop (𝓝 (g t))) →
-      ∀ x y : H, Tendsto (fun n => inner ℂ (Ψ (f n) x) y) atTop (𝓝 (inner ℂ (Ψ g x) y)))
-    {f : X → ℝ} (hf : Measurable f) (hc : ∃ c, ∀ t, |f t| ≤ c) :
-    Ψ f = Φ.borelExtension f := by
-  obtain ⟨c, hc⟩ := hc
-  have hs : ∀ (S : H →L[ℂ] H) (r : ℝ) (x y : H),
-      inner ℂ ((r • S) x) y = r • inner ℂ (S x) y := fun S r x y => by
-    rw [_root_.smul_apply, RCLike.real_smul_eq_coe_smul (K := ℂ), inner_smul_left,
-      RCLike.conj_ofReal]
-    rfl
-  refine ContinuousLinearMap.ext fun x => ext_inner_right ℂ fun y => ?_
-  refine eq_of_sequentiallyNormal (φ := fun f => inner ℂ (Ψ f x) y)
-    (ψ := fun f => inner ℂ (Φ.borelExtension f x) y)
-    (fun f => congrArg (fun S : H →L[ℂ] H => inner ℂ (S x) y)
-      ((hcont f.toContinuousMap).trans (borelExtension_coe Φ f.toContinuousMap).symm))
-    (fun f g hfm hgm hfb hgb => by rw [hadd f g hfm hgm hfb hgb]; simp [inner_add_left])
-    (fun f g hfm hgm hfb hgb => by
-      rw [borelExtension_add Φ hfm hgm hfb hgb]; simp [inner_add_left])
-    (fun f r hfm hfb => by rw [hsmul f r hfm hfb, hs])
-    (fun f r hfm hfb => by rw [borelExtension_smul Φ hfm hfb r, hs])
-    (fun f g c hfm hfb hg => hlim f g c hfm hfb hg x y)
-    (fun f g c hfm hfb hg => tendsto_inner_borelExtension Φ hfm hfb hg x y) hf hc
-
 /-- `Φ~(0) = 0`. -/
 theorem borelExtension_zero : borelExtension Φ (0 : X → ℝ) = 0 := by
   rw [show (0 : X → ℝ) = ⇑(0 : C(X, ℝ)) from rfl, borelExtension_coe,
@@ -678,42 +640,5 @@ theorem borelExtension_indicator_mul_of_disjoint {s t : Set (X)}
     borelExtension Φ (s.indicator 1) * borelExtension Φ (t.indicator 1) = 0 := by
   rw [← borelExtension_indicator_inter Φ hs ht, Set.disjoint_iff_inter_eq_empty.mp hd,
     borelExtension_indicator_empty]
-
-section ChangeOfMeasure
-
-variable {Y : Type*} [MetricSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-
-/-- The Borel calculus is natural along a measurable map.
-
-If a representation `Ψ` of `C(Y, ℝ)` agrees with the precomposition of `Φ` by a measurable
-`f : X → Y` on every *continuous* function, then their Borel extensions agree on every bounded
-*Borel* function.
-
-This is the change of measure principle for the calculus at
-[Rudin's generality][rudin1991functional]: `f` is an arbitrary measurable map, not an embedding,
-and nothing is assumed about injectivity or about `Y` beyond a Borel structure.
-`borelExtension_comp` is the special case where `Ψ` is built as the precomposition
-`Φ.comp (e.compStarAlgHom' ℝ ℝ)` of a *continuous* `e`; it keeps its own, more elementary proof
-through the scalar spectral measures, which also yields `spectralMeasure_comp`.
-
-The uniqueness is applied at each matrix coefficient, so what has to converge is `⟪· x, y⟫` and
-not the operators: bounded pointwise convergence of symbols gives the strong operator topology,
-not the norm. -/
-theorem borelExtension_comp_of_agree_on_continuous (Ψ : C(Y, ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H))
-    {f : X → Y} (hf : Measurable f)
-    (hcont : ∀ h : C(Y, ℝ), Ψ h = Φ.borelExtension fun t => h (f t))
-    {g : Y → ℝ} (hg : Measurable g) (hgc : ∃ c, ∀ y, |g y| ≤ c) :
-    Ψ.borelExtension g = Φ.borelExtension fun t => g (f t) := by
-  refine (eq_borelExtension_of_sequentiallyNormal Ψ
-    (Ψ := fun k => Φ.borelExtension fun t => k (f t)) (fun k => (hcont k).symm)
-    (fun k₁ k₂ h₁ h₂ b₁ b₂ => ?_) (fun k r hk hb => ?_)
-    (fun k g' c hkm hkb hlim x y => ?_) hg hgc).symm
-  · exact borelExtension_add Φ (h₁.comp hf) (h₂.comp hf)
-      (b₁.imp fun _ hb t => hb _) (b₂.imp fun _ hb t => hb _)
-  · exact borelExtension_smul Φ (hk.comp hf) (hb.imp fun _ hb t => hb _) r
-  · exact tendsto_inner_borelExtension Φ (fun n => (hkm n).comp hf)
-      (fun n t => hkb n _) (fun t => hlim _) x y
-
-end ChangeOfMeasure
 
 end StarAlgHom
