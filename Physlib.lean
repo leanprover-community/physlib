@@ -514,6 +514,7 @@ public import Physlib.QuantumMechanics.Operators.StateObservables.Variance
 public import Physlib.QuantumMechanics.Operators.Symmetric
 public import Physlib.QuantumMechanics.Operators.Unbounded
 public import Physlib.QuantumMechanics.Operators.Uncertainty
+public import Physlib.QuantumMechanics.Operators.UnitaryConj
 public import Physlib.QuantumMechanics.PlanckConstant
 public import Physlib.QuantumMechanics.PoschlTeller.Basic
 public import Physlib.QuantumMechanics.PoschlTeller.Scattering

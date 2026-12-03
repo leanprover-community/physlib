@@ -5,8 +5,8 @@ Authors: Adam Bornemann, Gregory J. Loges
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.SelfAdjoint
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.Symmetric
+public import Physlib.QuantumMechanics.Operators.UnitaryConj
 /-!
 
 # Spectral theory for self-adjoint operators
@@ -118,15 +118,15 @@ variable {H H' : Type*}
 /-- Unitary conjugation preserves self-adjointness: if `A` is a self-adjoint operator on `H` and
 `u : H ≃ₗᵢ[ℂ] H'` is unitary, then `u A u⁻¹` is self-adjoint on `H'`. Symmetry, dense domain, and
 the two deficiency surjectivities of `A` all transfer through `u`. -/
-lemma unitaryConj_isSelfAdjoint (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) :
-    IsSelfAdjoint (A.unitaryConj u) := by
-  have hrange {z : ℂ} (hz : z.im ≠ 0) : (A.unitaryConj u - z • 1).toFun.range = ⊤ :=
+lemma unitaryConj_isSelfAdjoint {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) (u : H ≃ₗᵢ[ℂ] H') :
+    IsSelfAdjoint (u.unitaryConj A) := by
+  have hrange {z : ℂ} (hz : z.im ≠ 0) : (u.unitaryConj A - z • 1).toFun.range = ⊤ :=
     LinearMap.range_eq_top.mpr
-      (unitaryConj_sub_smul_surjective (IsSelfAdjoint.sub_smul_surjective hA hz))
-  refine IsSymmetric.isSelfAdjoint_of_range_eq_top
-    (IsFormalAdjoint.unitaryConj (IsSelfAdjoint.isSymmetric hA))
-    (HasDenseDomain.unitaryConj_dense_domain (IsSelfAdjoint.dense_domain hA)) ?_ ?_
-  · have hI : A.unitaryConj u + I • 1 = A.unitaryConj u - (-I) • 1 :=
+      (unitaryConj_sub_smul_surjective u (IsSelfAdjoint.sub_smul_surjective hA hz))
+  apply IsSymmetric.isSelfAdjoint_of_range_eq_top
+  · exact IsFormalAdjoint.unitaryConj u (IsSelfAdjoint.isSymmetric hA)
+  · exact HasDenseDomain.unitaryConj u (IsSelfAdjoint.dense_domain hA)
+  · have hI : u.unitaryConj A + I • 1 = u.unitaryConj A - (-I) • 1 :=
       LinearPMap.ext rfl fun x hf hg => by simp [sub_apply, add_apply, smul_apply, sub_neg_eq_add]
     rw [hI]
     exact hrange (by norm_num)
