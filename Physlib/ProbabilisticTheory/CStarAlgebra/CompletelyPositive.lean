@@ -33,9 +33,9 @@ operators positive for every `k`.
   completely positive channels.
 - `Channel.completelyPositive` : the completely positive channels of a C⋆-algebra form a monoid
   under composition.
-- `Channel.isCompletelyPositive_of_commCStarAlgebra` : every channel into a commutative
+- `Channel.isCompletelyPositive_of_commutative_target` : every channel into a commutative
   C⋆-algebra is completely positive.
-- `Channel.isCompletelyPositive_of_commutative_source` : every channel from a commutative
+- `Channel.isCompletelyPositive_of_commutative_source` : every channel out of a commutative
   C⋆-algebra is completely positive.
 
 ## iii. Table of contents
@@ -139,13 +139,13 @@ lemma IsCompletelyPositive.kadison_schwarz {Φ : Channel (ofCStarAlgebra 𝒜) (
 /-! ## E. Channels with a commutative source or target -/
 
 /-- Every channel into a commutative C⋆-algebra is completely positive. -/
-lemma isCompletelyPositive_of_commCStarAlgebra (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒟)) :
-    Φ.IsCompletelyPositive :=
-  Φ.extend.toCompletelyPositiveMap.map_cstarMatrix_nonneg'
+lemma isCompletelyPositive_of_commutative_target
+    (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒟)) : Φ.IsCompletelyPositive :=
+  fun _ _ hM ↦ CStarMatrix.map_nonneg_of_commutative_target Φ.extend hM
 
-/-- Every channel from a commutative C⋆-algebra is completely positive. -/
+/-- Every channel out of a commutative C⋆-algebra is completely positive. -/
 lemma isCompletelyPositive_of_commutative_source
     (Φ : Channel (ofCStarAlgebra 𝒟) (ofCStarAlgebra 𝒜)) : Φ.IsCompletelyPositive :=
-  fun _ _ hM ↦ CStarMatrix.map_nonneg_of_commCStarAlgebra Φ.extend hM
+  fun _ _ hM ↦ CStarMatrix.map_nonneg_of_commutative_source Φ.extend hM
 
 end Channel
