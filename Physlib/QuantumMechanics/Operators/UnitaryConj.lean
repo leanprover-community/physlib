@@ -30,7 +30,8 @@ This module defines the conjugation of partially-defined operators by a unitary 
   - A.1. Domain
   - A.2. Linear map
 - B. Basic properties
-- C. Miscellanea
+- C. As monoid homomorphisms
+- D. Miscellanea
 
 ## iv. References
 
@@ -151,6 +152,24 @@ lemma unitaryConj_apply_sub : u.unitaryConj (A - B) = u.unitaryConj A - u.unitar
 
 lemma unitaryConj_apply_mul : u.unitaryConj (A * B) = u.unitaryConj A * u.unitaryConj B := by
   ext <;> simp [LinearPMap.mul_def, LinearPMap.compRestricted_domain, u.unitaryConj_apply_map]
+
+/-!
+## C. As monoid homomorphisms
+-/
+
+/-- `u.unitaryConj` as an additive monoid homomorphism. -/
+@[simps]
+def unitaryConjAddHom : (H →ₗ.[ℂ] H) →+ H' →ₗ.[ℂ] H' where
+  toFun := u.unitaryConj
+  map_zero' := u.unitaryConj_apply_zero
+  map_add' _ _ := u.unitaryConj_apply_add _ _
+
+/-- `u.unitaryConj` as a multiplicative monoid homomorphism. -/
+@[simps]
+def unitaryConjMulHom : (H →ₗ.[ℂ] H) →* H' →ₗ.[ℂ] H' where
+  toFun := u.unitaryConj
+  map_mul' _ _ := u.unitaryConj_apply_mul _ _
+  map_one' := u.unitaryConj_apply_one
 
 end LinearIsometryEquiv
 
