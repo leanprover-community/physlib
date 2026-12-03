@@ -34,7 +34,8 @@ basis.
 - A. Trace-class operators
 - B. The diagonal sum does not depend on the basis
 - C. Products with bounded operators and adjoints
-- D. Constructing trace-class operators
+- D. The diagonal of a trace-class operator
+- E. Constructing trace-class operators
 
 ## iv. References
 
@@ -119,7 +120,15 @@ namespace IsTraceClass
 
 variable {S T : H →L[ℂ] H}
 
-/-! ## D. Constructing trace-class operators -/
+/-! ## D. The diagonal of a trace-class operator -/
+
+/-- The diagonal of a trace-class operator is summable in every Hilbert basis. -/
+lemma summable_inner (hT : T.IsTraceClass) (b : HilbertBasis ι ℂ H) :
+    Summable fun i ↦ ⟪b i, T (b i)⟫_ℂ := by
+  obtain ⟨_, _, h⟩ := hT
+  exact (h.hasSum_inner b).summable
+
+/-! ## E. Constructing trace-class operators -/
 
 /-- A sum `∑ |xₖ⟩⟨yₖ|` with finite `∑ ‖xₖ‖²` and `∑ ‖yₖ‖²` is trace class, even if there are
 uncountably many `k`. Only countably many `xₖ` are nonzero. -/

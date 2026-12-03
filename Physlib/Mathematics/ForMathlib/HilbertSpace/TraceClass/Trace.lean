@@ -43,17 +43,9 @@ open scoped InnerProductSpace
 
 namespace ContinuousLinearMap.TraceClass
 
-variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-! ## A. The trace -/
-
-/-- The diagonal of a trace-class operator is summable in every Hilbert basis. -/
-lemma summable_inner (T : TraceClass H) (b : HilbertBasis ι ℂ H) :
-    Summable fun i ↦ ⟪b i, toOperator T (b i)⟫_ℂ := by
-  obtain ⟨_, _, h⟩ := T.isTraceClass
-  exact (h.hasSum_inner b).summable
-
-variable [CompleteSpace H]
 
 /-- The trace of a trace-class operator. -/
 noncomputable def trace : TraceClass H →ₗ[ℂ] ℂ :=
@@ -61,9 +53,9 @@ noncomputable def trace : TraceClass H →ₗ[ℂ] ℂ :=
   { toFun T := ∑' i, ⟪b i, toOperator T (b i)⟫_ℂ
     map_add' S T := by
       simpa [inner_add_right] using
-        (S.summable_inner b).tsum_add (T.summable_inner b)
+        (S.isTraceClass.summable_inner b).tsum_add (T.isTraceClass.summable_inner b)
     map_smul' z T := by
-      simpa [inner_smul_right] using (T.summable_inner b).tsum_mul_left z }
+      simpa [inner_smul_right] using (T.isTraceClass.summable_inner b).tsum_mul_left z }
 
 /-- The trace of a sum of rank-one operators `|xₙ⟩⟨yₙ|` is the sum of `⟪yₙ, xₙ⟫`. -/
 lemma trace_eq_tsum {x y : ℕ → H} {T : TraceClass H} (h : HasRankOneSum x y (toOperator T)) :
