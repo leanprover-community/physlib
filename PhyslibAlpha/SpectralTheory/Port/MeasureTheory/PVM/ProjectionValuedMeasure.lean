@@ -293,16 +293,18 @@ theorem map_map {β γ : Type*} [MeasurableSpace β] [MeasurableSpace γ] (E : R
     (E.map f hf).map g hg = E.map (g ∘ f) (hg.comp hf) :=
   ext fun s hs => by rw [map_apply _ _ _ s hs, map_apply _ _ _ _ (hg hs), map_apply _ _ _ s hs]; rfl
 
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+
 /-- The scalar spectral measure of a vector for a resolution of the identity. -/
-noncomputable def scalarMeasure (E : ResolutionOfIdentity α H) (x : H) : Measure α :=
+noncomputable def scalarMeasure (E : ResolutionOfIdentity X H) (x : H) : Measure X :=
   VectorMeasure.variation (E.toComplexMeasure x x)
 
-lemma scalarMeasure_apply (E : ResolutionOfIdentity α H) (x : H)
-    {s : Set α} (hs : MeasurableSet s) :
+lemma scalarMeasure_apply (E : ResolutionOfIdentity X H) (x : H)
+    {s : Set X} (hs : MeasurableSet s) :
     E.scalarMeasure x s = ENNReal.ofReal (‖E s x‖ ^ 2) :=
   E.toComplexMeasure_self_variation_apply x s hs
 
-lemma scalarMeasure_map (E : ResolutionOfIdentity α H) {β : Type*} [MeasurableSpace β] {f : α → β}
+lemma scalarMeasure_map (E : ResolutionOfIdentity X H) {f : X → Y}
     (hf : Measurable f) (x : H) :
     (E.map f hf).scalarMeasure x = (E.scalarMeasure x).map f := by
   ext s hs
@@ -310,11 +312,11 @@ lemma scalarMeasure_map (E : ResolutionOfIdentity α H) {β : Type*} [Measurable
     scalarMeasure_apply _ _ (hf hs), map_apply E f hf s hs]
 
 /-- The scalar measures of all vectors determine the orthogonal projections. -/
-lemma ext_of_scalarMeasure {E F : ResolutionOfIdentity α H}
+lemma ext_of_scalarMeasure {E F : ResolutionOfIdentity X H}
     (h : ∀ x, E.scalarMeasure x = F.scalarMeasure x) : E = F := by
   apply ResolutionOfIdentity.ext
   intro s hs
-  have he (P : ResolutionOfIdentity α H) (x : H) :
+  have he (P : ResolutionOfIdentity X H) (x : H) :
       inner ℂ (P s x) x = (‖P s x‖ ^ 2 : ℝ) := by
     calc
       inner ℂ (P s x) x = inner ℂ x (P s x) := by
