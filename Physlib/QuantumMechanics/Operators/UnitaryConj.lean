@@ -112,6 +112,25 @@ lemma neg_unitaryConj : (neg _ : H ≃ₗᵢ[ℂ] H).unitaryConj = id := by
   · simp only [unitaryConj_apply_map, h, symm_neg, coe_neg, ← Submodule.coe_neg,
       ← LinearPMap.map_neg, neg_neg y]
 
+lemma unitaryConj_comp_unitaryConj
+    {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H''] (u' : H' ≃ₗᵢ[ℂ] H'') :
+    u'.unitaryConj ∘ u.unitaryConj = (u.trans u').unitaryConj :=
+  rfl
+
+lemma unitaryConj_apply_unitaryConj
+    {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H''] (u' : H' ≃ₗᵢ[ℂ] H'') :
+    u'.unitaryConj (u.unitaryConj A) = (u.trans u').unitaryConj A :=
+  rfl
+
+@[simp]
+lemma symm_unitaryConj_apply_unitaryConj : u.symm.unitaryConj (u.unitaryConj A) = A := by
+  simp [unitaryConj_apply_unitaryConj]
+
+@[simp]
+lemma unitaryConj_apply_symm_unitaryConj (u' : H' ≃ₗᵢ[ℂ] H) :
+    u'.unitaryConj (u'.symm.unitaryConj A) = A := by
+  simp [unitaryConj_apply_unitaryConj]
+
 end LinearIsometryEquiv
 
 /-!
