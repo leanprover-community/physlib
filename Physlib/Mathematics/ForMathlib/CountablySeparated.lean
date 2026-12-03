@@ -9,23 +9,26 @@ public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
-# Zero-one measures on countably separated spaces
+# Countably separated measurable spaces
 
-A nonzero measure that only takes the values `0` and `1` is a Dirac measure as soon as countably
-many measurable sets separate the points.
+In a countably separated space countably many measurable sets tell all points apart.
 
 ## i. Overview
 
-Mathlib proves this for standard Borel spaces. Only countable separation is needed.
+Points of a countably separated space are measurable. A nonzero measure that only takes the values
+`0` and `1` is then a Dirac measure. Mathlib proves the second statement for standard Borel spaces.
 
 ## ii. Key results
 
+- `MeasurableSpace.instMeasurableSingletonClassOfCountablySeparated` : points of a countably
+  separated space are measurable.
 - `MeasureTheory.IsZeroOneMeasure.exists_eq_dirac_of_countablySeparated` : on a countably separated
   space a nonzero zero-one measure is a Dirac measure.
 
 ## iii. Table of contents
 
-- A. Zero-one measures are Dirac measures
+- A. Measurable points
+- B. Zero-one measures are Dirac measures
 
 ## iv. References
 
@@ -37,16 +40,23 @@ Mathlib proves this for standard Borel spaces. Only countable separation is need
 
 open MeasurableSpace Set
 
+variable {α : Type*} [MeasurableSpace α] [CountablySeparated α]
+
+/-! ## A. Measurable points -/
+
+/-- Points of a countably separated space are measurable. -/
+instance MeasurableSpace.instMeasurableSingletonClassOfCountablySeparated :
+    MeasurableSingletonClass α :=
+  measurableSingletonClass_of_countablySeparated
+
+/-! ## B. Zero-one measures are Dirac measures -/
+
 namespace MeasureTheory.IsZeroOneMeasure
 
-variable {α : Type*} [MeasurableSpace α] [CountablySeparated α] {μ : Measure α} [IsZeroOneMeasure μ]
-  [NeZero μ]
-
-/-! ## A. Zero-one measures are Dirac measures -/
+variable {μ : Measure α} [IsZeroOneMeasure μ] [NeZero μ]
 
 /-- On a countably separated space a nonzero zero-one measure is a Dirac measure. -/
 lemma exists_eq_dirac_of_countablySeparated : ∃ x, μ = Measure.dirac x := by
-  have := measurableSingletonClass_of_countablySeparated (α := α)
   obtain ⟨f, hf, hinj⟩ := measurable_injection_nat_bool_of_countablySeparated α
   have : IsZeroOneMeasure (μ.map f) := ⟨fun s hs ↦ Measure.map_apply hf hs ▸ μ.zero_one _⟩
   have : NeZero (μ.map f) := ⟨by simpa [Measure.map_eq_zero_iff hf.aemeasurable] using NeZero.ne μ⟩

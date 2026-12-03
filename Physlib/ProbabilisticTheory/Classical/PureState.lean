@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Classical.NormalState
-public import Physlib.Mathematics.ForMathlib.ZeroOneMeasure
+public import Physlib.Mathematics.ForMathlib.CountablySeparated
 
 /-!
 # Classical states decompose uniquely into pure states
@@ -103,10 +103,8 @@ noncomputable def configurationEquiv :
     X ≃ᵐ {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure} where
   toFun x := ⟨dirac _ x, isNormal_dirac x, isPure_dirac x⟩
   invFun ω := (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose
-  left_inv x := by
-    have := MeasurableSpace.measurableSingletonClass_of_countablySeparated (α := X)
-    exact (dirac_injective
-      (exists_eq_dirac_of_isPure (isNormal_dirac x) (isPure_dirac x)).choose_spec).symm
+  left_inv x := (dirac_injective
+    (exists_eq_dirac_of_isPure (isNormal_dirac x) (isPure_dirac x)).choose_spec).symm
   right_inv ω := Subtype.ext (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose_spec.symm
   measurable_toFun := (measurable_state_iff.mpr measurable_coe).subtype_mk
   measurable_invFun := by
