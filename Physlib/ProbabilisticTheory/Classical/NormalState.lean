@@ -51,7 +51,7 @@ namespace ProbabilisticTheory.Classical
 
 open MeasureTheory
 
-variable {X : Type*} [MeasurableSpace X]
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
 /-! ## A. States form a measurable space -/
 
@@ -62,7 +62,7 @@ noncomputable instance : MeasurableSpace (State (measurable X)) :=
 
 /-- A family of states is measurable exactly when every expectation value depends measurably on
 the parameter. -/
-lemma measurable_state_iff {Y : Type*} [MeasurableSpace Y] {g : Y → State (measurable X)} :
+lemma measurable_state_iff {g : Y → State (measurable X)} :
     Measurable g ↔ ∀ f : Observables (measurable X), Measurable fun y ↦ g y f :=
   measurable_comap_iff.trans measurable_pi_iff
 
