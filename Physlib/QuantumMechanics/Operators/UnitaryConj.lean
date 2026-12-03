@@ -55,20 +55,28 @@ def unitaryConj : H' →ₗ.[ℂ] H' where
   toFun := u.toLinearMap ∘ₗ A.toFun ∘ₗ
     (u.symm ∘ₗ (A.domain.comap u.symm.toLinearMap).subtype).codRestrict A.domain Subtype.mem
 
-variable {u A}
-
 /-!
 ### A.1. Domain
 -/
 
+/-- The domain of `u A u⁻¹` is the pull-back of `D(A)` by `u⁻¹`. -/
+lemma unitaryConj_domain_eq : (u.unitaryConj A).domain = A.domain.comap u.symm.toLinearMap := rfl
+
+/-- The domain of `u A u⁻¹` is the push-forward of `D(A)` by `u`. -/
+lemma unitaryConj_domain_eq' : (u.unitaryConj A).domain = A.domain.map u.toLinearMap := by
+  ext
+  simp [unitaryConj_domain_eq]
+
+variable {u A}
+
 /-- Membership in the conjugated domain: `x ∈ D(u A u⁻¹) ↔ u⁻¹ x ∈ D(A)`. -/
+@[simp]
 lemma mem_unitaryConj_domain_iff {x : H'} : x ∈ (unitaryConj u A).domain ↔ u.symm x ∈ A.domain :=
   Iff.rfl
 
 variable (u) in
 /-- `u` maps `D(A)` into `D(u A u⁻¹)`. -/
-lemma map_mem_unitaryConj_domain (y : A.domain) : u (y : H) ∈ (unitaryConj u A).domain := by
-  simpa only [mem_unitaryConj_domain_iff, u.symm_apply_apply] using y.2
+lemma map_mem_unitaryConj_domain (y : A.domain) : u y ∈ (unitaryConj u A).domain := by simp
 
 /-!
 ### A.2. Linear map
@@ -80,6 +88,7 @@ lemma unitaryConj_apply (x : (u.unitaryConj A).domain) :
 
 variable (u) in
 /-- The action on the image domain: `(u A u⁻¹)(u y) = u (A y)` for `y ∈ D(A)`. -/
+@[simp]
 lemma unitaryConj_apply_map (y : A.domain) :
     u.unitaryConj A ⟨u y, u.map_mem_unitaryConj_domain y⟩ = u (A y) := by
   simp only [unitaryConj_apply, u.symm_apply_apply]
