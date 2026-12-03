@@ -5,14 +5,16 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PhyslibAlpha.SpectralTheory.ContinuousSpectralCalculus
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.BoundedTransformRange
+public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.SpectralResolution
 
 /-!
 # The spectral theorem for unbounded normal operators
 
-The inverse bounded transform recovers a normal operator as an unbounded spectral
-multiplier. Its second moment characterizes the domain and its first moment gives
-the quadratic form.
+The inverse bounded transform gives the moments of a normal operator. Continuous
+regularization gives the domain from the second moment. The graph identity gives
+the quadratic form from the first moment.
 
 ## References
 
@@ -31,15 +33,6 @@ open scoped ENNReal LinearPMap
 namespace LinearPMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-omit [CompleteSpace H] in
-/-- For `0 ≤ r` with `r² < 1`: `1 / √(1 + (r/√(1-r²))²) = √(1 - r²)`. -/
-theorem inv_sqrt_one_add_sq_div_sqrt {r : ℝ} (hr : r ^ 2 < 1) :
-    1 / Real.sqrt (1 + (r / Real.sqrt (1 - r ^ 2)) ^ 2) = Real.sqrt (1 - r ^ 2) := by
-  have hpos : 0 < 1 - r ^ 2 := by linarith
-  have hsq : Real.sqrt (1 - r ^ 2) ^ 2 = 1 - r ^ 2 := Real.sq_sqrt hpos.le
-  rw [div_pow, hsq, show (1 : ℝ) + r ^ 2 / (1 - r ^ 2) = 1 / (1 - r ^ 2) by field_simp; ring,
-    Real.sqrt_div' _ hpos.le, Real.sqrt_one, one_div_one_div]
 
 /-- The inverse bounded transform on the open unit disk with its total division extension. -/
 noncomputable def betaInv (z : ℂ) : ℂ :=
@@ -64,82 +57,31 @@ theorem norm_betaInvC {Z : H →L[ℂ] H} (z : _root_.spectrum ℂ Z) :
   unfold betaInvC betaInv
   rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
 
-omit [CompleteSpace H] in
-theorem re_betaInvC {Z : H →L[ℂ] H} (z : _root_.spectrum ℂ Z) :
-    (betaInvC z).re = (z : ℂ).re / Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2) := by
-  unfold betaInvC betaInv; rw [Complex.div_ofReal_re]
-
-omit [CompleteSpace H] in
-theorem im_betaInvC {Z : H →L[ℂ] H} (z : _root_.spectrum ℂ Z) :
-    (betaInvC z).im = (z : ℂ).im / Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2) := by
-  unfold betaInvC betaInv; rw [Complex.div_ofReal_im]
-
 variable {T : H →ₗ.[ℂ] H}
 
 /-- `(1 + T†T)⁻¹ = Φ(1 - |z|²)` in the real calculus of the bornification. -/
 theorem vonNeumannResolvent_eq_realCfcHom (hN : IsNormal T) :
     vonNeumannResolvent T = realCfcHom (hN.isStarNormal_boundedTransform)
       ⟨fun z => 1 - ‖(z : ℂ)‖ ^ 2, by fun_prop⟩ := by
-  set Z := boundedTransform T with hZdef
-  have hZ := hN.isStarNormal_boundedTransform
-  set Φ : C(_root_.spectrum ℂ Z, ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H) := ContinuousLinearMap.realCfcHom hZ with hΦ
-  set fre : C(_root_.spectrum ℂ Z, ℝ) :=
-    ⟨(_root_.spectrum ℂ Z).domRestrict Complex.re,
-      Complex.continuous_re.continuousOn.domRestrict⟩
-    with hfre
-  set fim : C(_root_.spectrum ℂ Z, ℝ) :=
-    ⟨(_root_.spectrum ℂ Z).domRestrict Complex.im,
-      Complex.continuous_im.continuousOn.domRestrict⟩
-    with hfim
-  -- (1) `Z = Φ re + i Φ im`, (2) `Z† Z = Φ |z|²`, (3) `B = Φ (c * c)`, hence `√B = Φ c`
-  have h1 : Φ fre + Complex.I • Φ fim = Z :=
-    ContinuousLinearMap.realCfcHom_re_add_I_smul_im hZ
-  have hcomm : Φ fre * Φ fim = Φ fim * Φ fre := by rw [← map_mul, mul_comm, map_mul]
-  have hAsa := Φ.isSelfAdjoint_apply fre
-  have hCsa := Φ.isSelfAdjoint_apply fim
-  have h2 : ContinuousLinearMap.adjoint Z * Z = Φ (fre * fre + fim * fim) := by
-    have hadj : ContinuousLinearMap.adjoint Z = Φ fre - Complex.I • Φ fim := by
-      calc ContinuousLinearMap.adjoint Z
-          = ContinuousLinearMap.adjoint (Φ fre + Complex.I • Φ fim) := by rw [h1]
-        _ = _ := by
-          rw [← ContinuousLinearMap.star_eq_adjoint, star_add, star_smul, hAsa.star_eq,
-            hCsa.star_eq, Complex.star_def, Complex.conj_I, neg_smul, sub_eq_add_neg]
-    have hZZ : ContinuousLinearMap.adjoint Z * Z
-        = (Φ fre - Complex.I • Φ fim) * (Φ fre + Complex.I • Φ fim) := by
-      calc ContinuousLinearMap.adjoint Z * Z = (Φ fre - Complex.I • Φ fim) * Z := by rw [hadj]
-        _ = _ := by rw [h1]
-    rw [hZZ, _root_.map_add Φ, _root_.map_mul Φ, _root_.map_mul Φ]
-    -- `(A - iC)(A + iC) = A² + C²` with `AC = CA`
-    simp only [Algebra.smul_def]
-    set A := Φ fre; set C := Φ fim; set i := algebraMap ℂ (H →L[ℂ] H) Complex.I with hi
-    have hi2 : i * i = -1 := by
-      rw [hi, ← _root_.map_mul, Complex.I_mul_I, _root_.map_neg, _root_.map_one]
-    have hiA : i * A = A * i := Algebra.commutes _ _
-    have hiC : i * C = C * i := Algebra.commutes _ _
-    calc (A - i * C) * (A + i * C)
-        = A * A + (A * i) * C - (i * C) * A - (i * C) * (i * C) := by noncomm_ring
-      _ = A * A + (i * A) * C - (i * C) * A - ((i * i) * (C * C)) := by
-          rw [hiA]
-          congr 1
-          calc (i * C) * (i * C) = i * (C * i) * C := by noncomm_ring
-            _ = i * (i * C) * C := by rw [hiC]
-            _ = (i * i) * (C * C) := by noncomm_ring
-      _ = A * A + C * C := by
-          rw [hi2, mul_assoc i A C, hcomm, ← mul_assoc i C A, neg_one_mul, sub_neg_eq_add]
-          abel
-  have hnsq : (fun z : _root_.spectrum ℂ Z => ‖(z : ℂ)‖ ^ 2) = ⇑(fre * fre + fim * fim) := by
-    funext z
-    simp only [ContinuousMap.add_apply, ContinuousMap.mul_apply, hfre, hfim,
-      ContinuousMap.coe_mk, Set.domRestrict_apply, Complex.sq_norm, Complex.normSq_apply]
-  have hB : vonNeumannResolvent T = 1 - Φ (fre * fre + fim * fim) := by
-    have := boundedTransform_adjoint_comp T hN.isClosed hN.dense_domain
-    rw [h2] at this
-    rw [this]; abel
-  rw [hB, ← _root_.map_one Φ, ← _root_.map_sub Φ]
-  congr 1
-  ext z
-  simp only [ContinuousMap.sub_apply, ContinuousMap.one_apply, ContinuousMap.coe_mk]
-  rw [congrFun hnsq z]
+  let Z := boundedTransform T
+  let Ψ : C(_root_.spectrum ℂ Z, ℂ) →⋆ₐ[ℂ] (H →L[ℂ] H) :=
+    cfcHom hN.isStarNormal_boundedTransform
+  let e := (ContinuousMap.id ℂ).restrict (_root_.spectrum ℂ Z)
+  let q : C(_root_.spectrum ℂ Z, ℝ) :=
+    ⟨fun z ↦ 1 - ‖(z : ℂ)‖ ^ 2, by fun_prop⟩
+  let complexify := ContinuousMap.compStarAlgHom (_root_.spectrum ℂ Z)
+    (StarAlgHom.ofId ℝ ℂ) Complex.continuous_ofReal
+  have hq : complexify q = 1 - star e * e := by
+    apply ContinuousMap.ext
+    intro z
+    change ((1 - ‖(z : ℂ)‖ ^ 2 : ℝ) : ℂ) = 1 - (starRingEnd ℂ) (z : ℂ) * (z : ℂ)
+    rw [Complex.conj_mul', Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_pow]
+  have hid : Ψ e = Z := cfcHom_id hN.isStarNormal_boundedTransform
+  change vonNeumannResolvent T = Ψ (complexify q)
+  rw [hq, _root_.map_sub Ψ, _root_.map_one Ψ, _root_.map_mul Ψ, map_star Ψ e, hid,
+    ContinuousLinearMap.star_eq_adjoint,
+    boundedTransform_adjoint_comp T hN.isClosed hN.dense_domain]
+  abel
 
 /-- The unit circle is null for the calculus of the bornification: `Φ~(1_{|z|=1}) = 0`,
 since `B · Φ~(1_{|z|=1}) = Φ((1 - |z|²) 1_{|z|=1}) = 0` and `B` is injective. -/
@@ -171,145 +113,176 @@ theorem borelExtension_indicator_unit_circle (hN : IsNormal T) :
   rw [_root_.zero_apply] at this
   exact vonNeumannResolvent_injective T hN.isClosed hN.dense_domain (by rw [this]; simp)
 
-/-- The spectral theorem for unbounded normal operators: a closed densely defined normal
-operator `T` is the complex unbounded
-extension of `β⁻¹ : z ↦ z / √(1 - |z|²)` in the real calculus `Φ = realCfcHom hZ` of its
-bornification `Z = T (1 + T†T)^{-1/2}`:
+/-- The continuous symbol of the positive graph factor of the bounded transform. -/
+noncomputable def boundedTransformWeight (T : H →ₗ.[ℂ] H) :
+    C(_root_.spectrum ℂ (boundedTransform T), ℝ) :=
+  ⟨fun z ↦ Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2), by fun_prop⟩
 
-  `T = Φ.complexExtension β⁻¹`.
-
-Both sides have domain `range √B` (`range_vonNeumannResolventSqrt` and `D_{|β⁻¹|}` is the
-range of `Φ~(√(1 - |z|²)) = √B`) and on `√B y` both give `Z y = Φ(re) y + i Φ(im) y`. -/
-theorem eq_complexExtension_betaInvC (hN : IsNormal T) :
-    (realCfcHom (hN.isStarNormal_boundedTransform)).complexExtension betaInvC
-      = T := by
-  rcases subsingleton_or_nontrivial H with hH | hH
-  · exact LinearPMap.ext (Subsingleton.elim _ _) fun _ _ _ => Subsingleton.elim _ _
-  set Z := boundedTransform T with hZdef
-  have hZ := hN.isStarNormal_boundedTransform
-  set Φ : C(_root_.spectrum ℂ Z, ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H) := ContinuousLinearMap.realCfcHom hZ with hΦ
-  -- the continuous functions `re`, `im`, `|z|²`, `√(1 - |z|²)`
-  set fre : C(_root_.spectrum ℂ Z, ℝ) :=
-    ⟨(_root_.spectrum ℂ Z).domRestrict Complex.re,
-      Complex.continuous_re.continuousOn.domRestrict⟩
-    with hfre
-  set fim : C(_root_.spectrum ℂ Z, ℝ) :=
-    ⟨(_root_.spectrum ℂ Z).domRestrict Complex.im,
-      Complex.continuous_im.continuousOn.domRestrict⟩
-    with hfim
-  set c : C(_root_.spectrum ℂ Z, ℝ) := ⟨fun z => Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2), by fun_prop⟩ with hc
-  have hZ1 : ∀ z : _root_.spectrum ℂ Z, ‖(z : ℂ)‖ ≤ 1 := fun z =>
-    (spectrum.norm_le_norm_of_mem z.2).trans
+lemma norm_le_one_of_mem_spectrum_boundedTransform (hN : IsNormal T)
+    (z : _root_.spectrum ℂ (boundedTransform T)) : ‖(z : ℂ)‖ ≤ 1 := by
+  rcases subsingleton_or_nontrivial H with h | h
+  · have : IsEmpty (_root_.spectrum ℂ (boundedTransform T)) := by
+      rw [spectrum.of_subsingleton]
+      infer_instance
+    exact isEmptyElim z
+  · exact (spectrum.norm_le_norm_of_mem z.2).trans
       (norm_boundedTransform_le_one T hN.isClosed hN.dense_domain)
-  have h1 : Φ fre + Complex.I • Φ fim = Z :=
-    ContinuousLinearMap.realCfcHom_re_add_I_smul_im hZ
-  -- (3) `B = Φ (c * c)`, `√B = Φ c`
-  have h3 : vonNeumannResolvent T = Φ (c * c) := by
-    rw [vonNeumannResolvent_eq_realCfcHom hN]
-    congr 1
-    ext z
-    simp only [ContinuousMap.mul_apply, ContinuousMap.coe_mk, hc]
-    rw [← sq, Real.sq_sqrt (by nlinarith [hZ1 z, norm_nonneg (z : ℂ)])]
-  -- (4) `√B = Φ c`
-  have hc0 : (0 : C(_root_.spectrum ℂ Z, ℝ)) ≤ c := ContinuousMap.le_def.mpr fun z => by
-    simp only [hc, ContinuousMap.coe_mk, ContinuousMap.zero_apply]
-    exact Real.sqrt_nonneg _
-  have h4 : vonNeumannResolventSqrt T = Φ c := by
-    unfold vonNeumannResolventSqrt
-    rw [h3, _root_.map_mul Φ]
-    exact CFC.sqrt_mul_self (Φ c) (Φ.apply_nonneg hc0)
-  -- (5) the unit circle is `Φ`-null
-  have hEN : borelExtension Φ ({z : _root_.spectrum ℂ Z | ‖(z : ℂ)‖ = 1}.indicator 1) = 0 :=
-    borelExtension_indicator_unit_circle hN
-  set N : Set (_root_.spectrum ℂ Z) := {z | ‖(z : ℂ)‖ = 1} with hNcirc
-  have hNm : MeasurableSet N := measurableSet_eq_fun measurable_subtype_coe.norm measurable_const
-  have hoff : ∀ z : _root_.spectrum ℂ Z, z ∉ N → ‖(z : ℂ)‖ ^ 2 < 1 := fun z hz => by
-    have : ‖(z : ℂ)‖ < 1 := lt_of_le_of_ne (hZ1 z) hz
-    nlinarith [norm_nonneg (z : ℂ)]
-  have hspos : ∀ z : _root_.spectrum ℂ Z, z ∉ N → Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2) ≠ 0 := fun z hz =>
-    (Real.sqrt_pos.mpr (by linarith [hoff z hz])).ne'
-  -- (6) `D_{|β⁻¹|} = range Φ c = range √B = D(T)`
-  set h : _root_.spectrum ℂ Z → ℝ := fun z => ‖(z : ℂ)‖ / Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2) with hh
-  have hhm : Measurable h := measurable_subtype_coe.norm.div
-    (measurable_const.sub (measurable_subtype_coe.norm.pow_const 2)).sqrt
-  have hCh : borelExtension Φ (fun z => 1 / Real.sqrt (1 + h z ^ 2)) = Φ c := by
-    rw [borelExtension_congr_of_eqOn Φ (measurable_inv_sqrt_one_add_sq hhm)
-      ⟨1, abs_inv_sqrt_one_add_sq_le _⟩ c.continuous.measurable (exists_abs_le_of_continuous c)
-      hNm hEN (fun z hz => inv_sqrt_one_add_sq_div_sqrt (hoff z hz)), borelExtension_coe]
-  have hrange : LinearMap.range (Φ c : H →ₗ[ℂ] H) = unboundedDomain Φ h := by
-    rw [← hCh]; exact range_borelExtension_inv_sqrt Φ hhm
-  have hdom : (Φ.complexExtension betaInvC).domain = T.domain := by
-    rw [← range_vonNeumannResolventSqrt hN.isClosed hN.dense_domain, h4, hrange]
-    ext x
-    rw [mem_complexExtension_domain_iff Φ measurable_betaInvC, mem_unboundedDomain_iff Φ hhm]
-    simp only [norm_betaInvC, hh]
-  -- (7) the values agree
-  refine LinearPMap.ext hdom fun x hfx hgx => ?_
-  have hx : x ∈ LinearMap.range (Φ c : H →ₗ[ℂ] H) := by
-    rw [hrange, mem_unboundedDomain_iff Φ hhm]
-    have := hfx
-    rw [mem_complexExtension_domain_iff Φ measurable_betaInvC] at this
-    simpa only [norm_betaInvC, hh] using this
-  obtain ⟨a, ha⟩ := hx
-  have ha' : borelExtension Φ (⇑c) a = x := by rw [borelExtension_coe]; exact ha
-  have hpart : ∀ (g : C(_root_.spectrum ℂ Z, ℝ)) (g' : _root_.spectrum ℂ Z → ℝ)
-      (hg' : Measurable g')
-      (hgg' : ∀ z, g' z = g z / Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2)) (hg1 : ∀ z, |g z| ≤ 1)
-      (hmem : x ∈ unboundedDomain Φ g'),
-      unboundedExtension Φ g' ⟨x, hmem⟩ = Φ g a := by
-    intro g g' hg' hgg' hg1 hmem
-    have hbound : ∀ z, |g' z * c z| ≤ 1 := fun z => by
-      rw [hgg']
-      by_cases hs : Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2) = 0
-      · simp [hc, hs]
-      · have : c z = Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2) := rfl
-        rw [this, div_mul_cancel₀ _ hs]; exact hg1 z
-    have hmem' : borelExtension Φ (⇑c) a ∈ unboundedDomain Φ g' := by rw [ha']; exact hmem
-    rw [show (⟨x, hmem⟩ : (unboundedExtension Φ g').domain) = ⟨_, hmem'⟩ from
-        Subtype.ext ha'.symm,
-      unboundedExtension_apply_borelExtension Φ hg' c.continuous.measurable
-        (exists_abs_le_of_continuous c) hbound a hmem',
-      borelExtension_congr_of_eqOn Φ
-        (by exact hg'.mul c.continuous.measurable : Measurable (g' * ⇑c)) ⟨1, hbound⟩
-        g.continuous.measurable (exists_abs_le_of_continuous g) hNm hEN
-        (fun z hz => by
-          simp only [Pi.mul_apply, hgg', hc, ContinuousMap.coe_mk]
-          exact div_mul_cancel₀ _ (hspos z hz)),
-      borelExtension_coe]
-  have hre : ∀ z : _root_.spectrum ℂ Z, |fre z| ≤ 1 := fun z =>
-    (Complex.abs_re_le_norm _).trans (hZ1 z)
-  have him : ∀ z : _root_.spectrum ℂ Z, |fim z| ≤ 1 := fun z =>
-    (Complex.abs_im_le_norm _).trans (hZ1 z)
-  rw [Φ.complexExtension_apply]
-  change unboundedExtension Φ (fun t => (betaInvC t).re) ⟨x, mem_unboundedDomain_re Φ hfx⟩
-    + Complex.I • unboundedExtension Φ (fun t => (betaInvC t).im)
-      ⟨x, mem_unboundedDomain_im Φ hfx⟩ = _
-  rw [hpart fre (fun z => (betaInvC z).re) (Complex.measurable_re.comp measurable_betaInvC)
-    re_betaInvC hre, hpart fim (fun z => (betaInvC z).im)
-    (Complex.measurable_im.comp measurable_betaInvC) im_betaInvC him,
-    ← _root_.smul_apply, ← _root_.add_apply, h1,
-    boundedTransform_apply T hN.isClosed hN.dense_domain a]
-  congr 1
-  refine Subtype.ext ?_
-  change vonNeumannResolventSqrt T a = x
-  rw [h4, ← ha]; rfl
 
-/-- The domain of a normal operator is `{x | ∫ |β⁻¹|² dμ_x < ∞}` for the scalar spectral
-measures of its bornification. -/
+lemma boundedTransformWeight_sq (hN : IsNormal T)
+    (z : _root_.spectrum ℂ (boundedTransform T)) :
+    boundedTransformWeight T z ^ 2 = 1 - ‖(z : ℂ)‖ ^ 2 := by
+  have hz := norm_le_one_of_mem_spectrum_boundedTransform hN z
+  exact Real.sq_sqrt (by nlinarith [norm_nonneg (z : ℂ)])
+
+lemma vonNeumannResolventSqrt_eq_realCfcHom (hN : IsNormal T) :
+    vonNeumannResolventSqrt T =
+      realCfcHom hN.isStarNormal_boundedTransform (boundedTransformWeight T) := by
+  unfold vonNeumannResolventSqrt
+  refine CFC.sqrt_unique ?_ (StarAlgHom.apply_nonneg _ (fun z ↦ Real.sqrt_nonneg _))
+  rw [← map_mul, vonNeumannResolvent_eq_realCfcHom hN]
+  congr 1
+  ext z
+  exact (pow_two (boundedTransformWeight T z)).symm.trans (boundedTransformWeight_sq hN z)
+
+lemma boundedTransformWeight_pos_ae (hN : IsNormal T) (x : H) :
+    ∀ᵐ z ∂(realCfcHom hN.isStarNormal_boundedTransform).spectralMeasure x,
+      0 < boundedTransformWeight T z := by
+  let Z := boundedTransform T
+  let Φ := realCfcHom hN.isStarNormal_boundedTransform
+  let N : Set (_root_.spectrum ℂ Z) := {z | ‖(z : ℂ)‖ = 1}
+  have hNm : MeasurableSet N := measurableSet_eq_fun measurable_subtype_coe.norm measurable_const
+  have hzero : Φ.spectralMeasure x N = 0 := by
+    rw [← ofReal_measureReal, real_spectralMeasure_eq_norm_sq Φ hNm,
+      show Φ.borelExtension (N.indicator 1) = 0 from borelExtension_indicator_unit_circle hN]
+    simp
+  have hn : ∀ᵐ z ∂Φ.spectralMeasure x, z ∉ N := ae_iff.mpr (by simpa using hzero)
+  filter_upwards [hn] with z hz
+  have hzle := norm_le_one_of_mem_spectrum_boundedTransform hN z
+  have hzlt : ‖(z : ℂ)‖ < 1 := lt_of_le_of_ne hzle hz
+  exact Real.sqrt_pos.mpr (by nlinarith [norm_nonneg (z : ℂ)])
+
+lemma inv_sq_boundedTransformWeight (hN : IsNormal T)
+    {z : _root_.spectrum ℂ (boundedTransform T)} (hz : 0 < boundedTransformWeight T z) :
+    (boundedTransformWeight T z)⁻¹ ^ 2 = 1 + ‖betaInvC z‖ ^ 2 := by
+  rw [norm_betaInvC, div_pow, inv_pow, ← one_div]
+  change 1 / boundedTransformWeight T z ^ 2 =
+    1 + ‖(z : ℂ)‖ ^ 2 / boundedTransformWeight T z ^ 2
+  field_simp [hz.ne']
+  nlinarith [boundedTransformWeight_sq hN z]
+
+/-- The second moment of the inverse symbol is finite exactly on the operator domain. -/
 theorem mem_domain_iff_lintegral_of_isNormal (hN : IsNormal T) {x : H} :
     x ∈ T.domain ↔ ∫⁻ z, ENNReal.ofReal (‖betaInvC z‖ ^ 2)
-      ∂((realCfcHom (hN.isStarNormal_boundedTransform)).spectralMeasure x)
-        < ⊤ := by
-  rw [← mem_complexExtension_domain_iff _ measurable_betaInvC,
-    eq_complexExtension_betaInvC hN]
+      ∂((realCfcHom (hN.isStarNormal_boundedTransform)).spectralMeasure x) < ⊤ := by
+  let Φ := realCfcHom hN.isStarNormal_boundedTransform
+  let c := boundedTransformWeight T
+  have hrange : LinearMap.range (Φ c).toLinearMap = T.domain := by
+    rw [← vonNeumannResolventSqrt_eq_realCfcHom hN]
+    exact range_vonNeumannResolventSqrt hN.isClosed hN.dense_domain
+  constructor
+  · intro hx
+    rw [← hrange] at hx
+    obtain ⟨y, rfl⟩ := hx
+    change (∫⁻ z, ENNReal.ofReal (‖betaInvC z‖ ^ 2) ∂Φ.spectralMeasure (Φ c y)) < ⊤
+    rw [Φ.spectralMeasure_continuous_apply y c, lintegral_withDensity_eq_lintegral_mul _
+      (c.continuous.measurable.pow_const 2).ennreal_ofReal
+      (measurable_betaInvC.norm.pow_const 2).ennreal_ofReal]
+    refine lt_of_le_of_lt (lintegral_mono_ae ?_) (b := ∫⁻ _, 1 ∂Φ.spectralMeasure y) ?_
+    · filter_upwards [boundedTransformWeight_pos_ae hN y] with z hz
+      have hzle := norm_le_one_of_mem_spectrum_boundedTransform hN z
+      change ENNReal.ofReal (c z ^ 2) * ENNReal.ofReal (‖betaInvC z‖ ^ 2) ≤ 1
+      rw [← ENNReal.ofReal_mul (sq_nonneg _), norm_betaInvC, div_pow]
+      change ENNReal.ofReal (c z ^ 2 * (‖(z : ℂ)‖ ^ 2 / c z ^ 2)) ≤ 1
+      rw [mul_div_cancel₀ _ (pow_ne_zero 2 hz.ne'), ← ENNReal.ofReal_one]
+      exact ENNReal.ofReal_le_ofReal (by nlinarith [norm_nonneg (z : ℂ)])
+    · simp
+  · intro h
+    rw [← hrange]
+    refine Φ.mem_range_apply_of_integrable_inv_sq x c (boundedTransformWeight_pos_ae hN x) ?_
+    apply (lintegral_ofReal_ne_top_iff_integrable (f := fun z ↦ (c z)⁻¹ ^ 2)
+      (by fun_prop)
+      (Eventually.of_forall fun _ ↦ sq_nonneg _)).mp
+    have hsum : (∫⁻ z, ENNReal.ofReal ((c z)⁻¹ ^ 2) ∂Φ.spectralMeasure x) =
+        ∫⁻ z, (1 + ENNReal.ofReal (‖betaInvC z‖ ^ 2)) ∂Φ.spectralMeasure x := by
+      apply lintegral_congr_ae
+      filter_upwards [boundedTransformWeight_pos_ae hN x] with z hz
+      change ENNReal.ofReal ((boundedTransformWeight T z)⁻¹ ^ 2) = _
+      rw [inv_sq_boundedTransformWeight hN hz, ENNReal.ofReal_add zero_le_one (sq_nonneg _),
+        ENNReal.ofReal_one]
+    rw [hsum, lintegral_add_left measurable_const, lintegral_one]
+    exact (ENNReal.add_lt_top.mpr ⟨measure_lt_top _ _, h⟩).ne
 
-end LinearPMap
+/-- The diagonal coefficient on the graph of the bounded transform is a weighted
+continuous spectral integral. -/
+lemma inner_graph_eq_integral (hN : IsNormal T) (y : H) :
+    inner ℂ
+        (realCfcHom hN.isStarNormal_boundedTransform (boundedTransformWeight T) y)
+        (boundedTransform T y) =
+      ∫ z : _root_.spectrum ℂ (boundedTransform T),
+        (boundedTransformWeight T z : ℂ) * (z : ℂ)
+        ∂(realCfcHom hN.isStarNormal_boundedTransform).spectralMeasure y := by
+  let Z := boundedTransform T
+  let Φ := realCfcHom hN.isStarNormal_boundedTransform
+  let c := boundedTransformWeight T
+  let r : C(_root_.spectrum ℂ Z, ℝ) :=
+    ⟨Complex.re ∘ Subtype.val, Complex.continuous_re.comp continuous_subtype_val⟩
+  let s : C(_root_.spectrum ℂ Z, ℝ) :=
+    ⟨Complex.im ∘ Subtype.val, Complex.continuous_im.comp continuous_subtype_val⟩
+  let μ := Φ.spectralMeasure y
+  have hZ : Φ r + Complex.I • Φ s = Z := realCfcHom_re_add_I_smul_im _
+  have hcoeff (f : C(_root_.spectrum ℂ Z, ℝ)) :
+      inner ℂ (Φ c y) (Φ f y) = ((∫ z, (c * f) z ∂μ : ℝ) : ℂ) := by
+    calc
+      _ = inner ℂ y (Φ c (Φ f y)) :=
+        (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp (Φ.isSelfAdjoint_apply c)) y (Φ f y)
+      _ = inner ℂ y (Φ (c * f) y) := by rw [map_mul]; rfl
+      _ = _ := Φ.inner_apply_continuous y (c * f)
+  have hcpx (f : C(_root_.spectrum ℂ Z, ℝ)) :
+      Integrable (fun z ↦ ((c * f) z : ℂ)) μ :=
+    (Complex.continuous_ofReal.comp (c * f).continuous).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  change inner ℂ (Φ c y) (Z y) = _
+  rw [← hZ, _root_.add_apply, _root_.smul_apply, inner_add_right, inner_smul_right, hcoeff r, hcoeff s,
+    ← integral_complex_ofReal, ← integral_complex_ofReal, ← integral_const_mul,
+    ← integral_add (hcpx r) ((hcpx s).const_mul _)]
+  apply integral_congr_ae
+  refine Eventually.of_forall fun z ↦ ?_
+  change ((c z * r z : ℝ) : ℂ) + Complex.I * ((c z * s z : ℝ) : ℂ) =
+    (c z : ℂ) * (z : ℂ)
+  rw [Complex.ofReal_mul, Complex.ofReal_mul, ← mul_assoc, mul_comm Complex.I (c z : ℂ),
+    mul_assoc, ← mul_add, mul_comm Complex.I]
+  exact congrArg ((c z : ℂ) * ·) (Complex.re_add_im (z : ℂ))
+
+/-- The quadratic form equals the first moment of the inverse symbol. -/
+lemma inner_self_apply_eq_integral_betaInv (hN : IsNormal T) (x : T.domain) :
+    inner ℂ (x : H) (T x) =
+      ∫ z, betaInvC z ∂(realCfcHom hN.isStarNormal_boundedTransform).spectralMeasure x := by
+  let Φ := realCfcHom hN.isStarNormal_boundedTransform
+  let c := boundedTransformWeight T
+  have hx : (x : H) ∈ LinearMap.range (vonNeumannResolventSqrt T).toLinearMap := by
+    rw [range_vonNeumannResolventSqrt hN.isClosed hN.dense_domain]
+    exact x.2
+  obtain ⟨y, hy⟩ := hx
+  have hy' : Φ c y = (x : H) := by
+    rw [← vonNeumannResolventSqrt_eq_realCfcHom hN]
+    exact hy
+  have hTx : T x = boundedTransform T y := by
+    rw [boundedTransform_apply T hN.isClosed hN.dense_domain]
+    exact congrArg T (Subtype.ext hy.symm)
+  rw [hTx]
+  change inner ℂ (x : H) (boundedTransform T y) = ∫ z, betaInvC z ∂Φ.spectralMeasure (x : H)
+  rw [← hy', inner_graph_eq_integral hN y, Φ.spectralMeasure_continuous_apply y c,
+    integral_withDensity_eq_integral_toReal_smul (c.continuous.measurable.pow_const 2).ennreal_ofReal
+      (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+  apply integral_congr_ae
+  filter_upwards [boundedTransformWeight_pos_ae hN y] with z hz
+  rw [ENNReal.toReal_ofReal (sq_nonneg _), Complex.real_smul, Complex.ofReal_pow]
+  change (c z : ℂ) * (z : ℂ) = (c z : ℂ) ^ 2 * ((z : ℂ) / (c z : ℂ))
+  field_simp [Complex.ofReal_ne_zero.mpr hz.ne']
+
 
 /-! ## The scalar spectral measure on `ℂ` -/
 
-namespace LinearPMap
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (T : H →ₗ.[ℂ] H)
 
 open Classical in
@@ -340,13 +313,8 @@ theorem mem_domain_iff_lintegral_spectralMeasureC {x : H} :
 /-- `⟪x, T x⟫ = ∫ z dμ^T_x` for `x ∈ D(T)`. -/
 theorem inner_self_apply_eq_integral_spectralMeasureC (x : T.domain) :
     inner ℂ (x : H) (T x) = ∫ z, z ∂spectralMeasureC T x := by
-  have h := eq_complexExtension_betaInvC hN
-  set Φ := realCfcHom (hN.isStarNormal_boundedTransform) with hΦ
-  have hx : (x : H) ∈ (Φ.complexExtension betaInvC).domain := by rw [h]; exact x.2
-  have hTx : T x = Φ.complexExtension betaInvC ⟨x, hx⟩ := by
-    rw [apply_congr h.symm x.2]
-  rw [spectralMeasureC_def hN, integral_map (f := fun z : ℂ => z)
-    measurable_betaInvC.aemeasurable measurable_id.aestronglyMeasurable, hTx]
-  exact inner_self_complexExtension_apply Φ measurable_betaInvC ⟨x, hx⟩
+  rw [spectralMeasureC_def hN, integral_map (f := fun z : ℂ ↦ z)
+    measurable_betaInvC.aemeasurable measurable_id.aestronglyMeasurable]
+  exact inner_self_apply_eq_integral_betaInv hN x
 
 end LinearPMap

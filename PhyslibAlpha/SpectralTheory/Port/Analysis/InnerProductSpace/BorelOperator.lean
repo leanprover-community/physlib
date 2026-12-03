@@ -520,95 +520,9 @@ theorem real_spectralMeasure_eq_norm_sq {s : Set X} (hs : MeasurableSet s) (x : 
   classical
   simp [Set.indicator_apply]
 
-/-- Change of vector: the scalar spectral measure of `Φ~(g) x` is `g² · μ_x`. -/
-theorem spectralMeasure_borelExtension_apply {g : X → ℝ} (hg : Measurable g) {c : ℝ}
-    (hc : ∀ t, |g t| ≤ c) (x : H) :
-    spectralMeasure Φ (borelExtension Φ g x)
-      = (spectralMeasure Φ x).withDensity (fun t => ENNReal.ofReal (g t ^ 2)) := by
-  ext s hs
-  rw [withDensity_apply _ hs]
-  have hind : Measurable (s.indicator (1 : X → ℝ)) := measurable_one.indicator hs
-  have hsym : ∀ y z, inner ℂ (borelExtension Φ g y) z = inner ℂ y (borelExtension Φ g z) :=
-    isSelfAdjoint_iff_isSymmetric.mp (isSelfAdjoint_borelExtension Φ g)
-  -- `μ_{g x}.real s = ⟪Φ~(1_s) Φ~(g) x, Φ~(g) x⟫ = ⟪Φ~(g · 1_s · g) x, x⟫ = ∫ 1_s g² dμ_x`
-  have h1 : ((spectralMeasure Φ (borelExtension Φ g x)).real s : ℂ)
-      = inner ℂ (borelExtension Φ (s.indicator 1) (borelExtension Φ g x))
-          (borelExtension Φ g x) := by
-    rw [inner_borelExtension_apply_self Φ hind ⟨1, Set.abs_indicator_one_le s⟩,
-      integral_indicator_one hs]
-  have h2 : inner ℂ (borelExtension Φ (s.indicator 1) (borelExtension Φ g x)) (borelExtension Φ g x)
-      = inner ℂ ((borelExtension Φ g
-          * (borelExtension Φ (s.indicator 1) * borelExtension Φ g)) x) x := by
-    rw [← hsym]
-    rfl
-  have hbg : ∃ c, ∀ t, |g t| ≤ c := ⟨c, hc⟩
-  have hb1 : ∃ c, ∀ t, |s.indicator (1 : X → ℝ) t| ≤ c := ⟨1, Set.abs_indicator_one_le s⟩
-  have hmul : Measurable (s.indicator (1 : X → ℝ) * g) := hind.mul hg
-  have hbmul : ∃ c, ∀ t, |(s.indicator (1 : X → ℝ) * g) t| ≤ c :=
-    ⟨1 * c, fun t => by
-      rw [Pi.mul_apply, abs_mul]
-      exact mul_le_mul (Set.abs_indicator_one_le s t) (hc t) (abs_nonneg _) zero_le_one⟩
-  have h3 : borelExtension Φ g * (borelExtension Φ (s.indicator 1) * borelExtension Φ g)
-      = borelExtension Φ (fun t => s.indicator (1 : X → ℝ) t * g t ^ 2) := by
-    have hfun : (fun t => s.indicator (1 : X → ℝ) t * g t ^ 2) = g * (s.indicator 1 * g) := by
-      funext t
-      simp only [Pi.mul_apply]
-      ring
-    rw [hfun, borelExtension_mul Φ hg hbg hmul hbmul, borelExtension_mul Φ hind hb1 hg hbg]
-  have hint : Integrable (fun t => s.indicator (1 : X → ℝ) t * g t ^ 2) (spectralMeasure Φ x) :=
-    Integrable.of_bound ((hind.fun_mul (hg.pow_const 2)).aestronglyMeasurable) (1 * c ^ 2)
-      (Eventually.of_forall fun t => by
-        rw [Real.norm_eq_abs, abs_mul, abs_pow]
-        exact mul_le_mul (Set.abs_indicator_one_le s t) (pow_le_pow_left₀ (abs_nonneg _) (hc t) 2)
-          (by positivity) zero_le_one)
-  have h4 : ((spectralMeasure Φ (borelExtension Φ g x)).real s : ℂ)
-      = ((∫ t, s.indicator (1 : X → ℝ) t * g t ^ 2 ∂spectralMeasure Φ x : ℝ) : ℂ) := by
-    rw [h1, h2, h3, inner_borelExtension_apply_self Φ (hind.fun_mul (hg.pow_const 2))
-      ⟨1 * c ^ 2, fun t => by
-        rw [abs_mul, abs_pow]
-        exact mul_le_mul (Set.abs_indicator_one_le s t) (pow_le_pow_left₀ (abs_nonneg _) (hc t) 2)
-          (by positivity) zero_le_one⟩]
-  have h5 := Complex.ofReal_injective h4
-  -- pass to `ℝ≥0∞`
-  have hsq : Integrable (fun t => g t ^ 2) (spectralMeasure Φ x) :=
-    Integrable.of_bound ((hg.pow_const 2).aestronglyMeasurable) (c ^ 2)
-      (Eventually.of_forall fun t => by
-        rw [Real.norm_eq_abs, abs_pow]
-        exact pow_le_pow_left₀ (abs_nonneg _) (hc t) 2)
-  rw [← ofReal_measureReal, h5,
-    ← ofReal_integral_eq_lintegral_ofReal hsq.integrableOn
-      (Eventually.of_forall fun t => sq_nonneg _)]
-  congr 1
-  rw [← integral_indicator hs]
-  congr 1
-  funext t
-  classical
-  simp [Set.indicator_apply]
-
-/-- `Φ~(0) = 0`. -/
 theorem borelExtension_zero : borelExtension Φ (0 : X → ℝ) = 0 := by
   rw [show (0 : X → ℝ) = ⇑(0 : C(X, ℝ)) from rfl, borelExtension_coe,
     map_zero]
-
-/-- Null-set congruence: two bounded Borel functions agreeing off a set `N` with `Φ~(1_N) = 0`
-have the same Borel operator. -/
-theorem borelExtension_congr_of_eqOn {f g : X → ℝ} (hf : Measurable f)
-    (hfc : ∃ c, ∀ t, |f t| ≤ c) (hg : Measurable g) (hgc : ∃ c, ∀ t, |g t| ≤ c)
-    {N : Set X} (hN : MeasurableSet N) (hEN : borelExtension Φ (N.indicator 1) = 0)
-    (h : ∀ t ∉ N, f t = g t) : borelExtension Φ f = borelExtension Φ g := by
-  obtain ⟨cf, hcf⟩ := hfc
-  obtain ⟨cg, hcg⟩ := hgc
-  rw [← sub_eq_zero, ← borelExtension_sub Φ hf ⟨cf, hcf⟩ hg ⟨cg, hcg⟩]
-  have hfun : f - g = (f - g) * N.indicator 1 := by
-    funext t
-    classical
-    by_cases ht : t ∈ N
-    · simp [Set.indicator_of_mem ht]
-    · simp [Set.indicator_of_notMem ht, h t ht]
-  have hsub : Measurable (f - g) := hf.sub hg
-  rw [hfun, borelExtension_mul Φ hsub ⟨cf + cg, fun t => by
-      rw [Pi.sub_apply]; exact (abs_sub _ _).trans (add_le_add (hcf t) (hcg t))⟩
-    (measurable_one.indicator hN) ⟨1, Set.abs_indicator_one_le N⟩, hEN, mul_zero]
 
 theorem borelExtension_indicator_empty :
     borelExtension Φ ((∅ : Set (X)).indicator 1) = 0 := by

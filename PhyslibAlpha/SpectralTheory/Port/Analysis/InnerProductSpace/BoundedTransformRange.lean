@@ -5,8 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.UnboundedExtension
-public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.SpectralResolution
+public import Mathlib.Analysis.Normed.Module.HahnBanach
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.BoundedTransform
 
 /-!
@@ -26,8 +25,39 @@ Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/
 
 @[expose] public section
 
-open Filter Topology MeasureTheory ContinuousLinearMap StarAlgHom
-open scoped ENNReal LinearPMap
+open ContinuousLinearMap
+open scoped LinearPMap
+
+namespace ContinuousLinearMap
+
+variable {𝕜 : Type*} [RCLike 𝕜] {E F : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
+variable [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F]
+
+/-- A bound on the pairing by the image norm realizes the vector in the adjoint range. -/
+lemma mem_range_adjoint_of_norm_inner_le (A : E →L[𝕜] F) (hA : Function.Injective A)
+    {x : E} {M : ℝ} (h : ∀ y, ‖inner 𝕜 x y‖ ≤ M * ‖A y‖) :
+    x ∈ LinearMap.range A.adjoint.toLinearMap := by
+  let e := LinearEquiv.ofInjective A.toLinearMap hA
+  let f := (innerSL 𝕜 x).toLinearMap.comp e.symm.toLinearMap
+  have hf (w : LinearMap.range A.toLinearMap) : ‖f w‖ ≤ M * ‖w‖ := by
+    obtain ⟨y, rfl⟩ := e.surjective w
+    change ‖inner 𝕜 x (e.symm (e y))‖ ≤ M * ‖e y‖
+    rw [e.symm_apply_apply]
+    exact h y
+  let g := f.mkContinuous M hf
+  obtain ⟨G, hG, _⟩ := exists_extension_norm_eq _ g
+  refine ⟨(InnerProductSpace.toDual 𝕜 F).symm G, ?_⟩
+  apply ext_inner_right 𝕜
+  intro y
+  rw [coe_coe, adjoint_inner_left, InnerProductSpace.toDual_symm_apply]
+  calc
+    G (A y) = g (e y) := hG (e y)
+    _ = inner 𝕜 x y := by
+      change inner 𝕜 x (e.symm (e y)) = _
+      rw [e.symm_apply_apply]
+
+end ContinuousLinearMap
 
 namespace LinearPMap
 
@@ -96,129 +126,22 @@ theorem norm_inner_le_of_mem_domain (hclosed : T.IsClosed) (hdense : Dense (T.do
           - ‖(x : H)‖ * ‖T ⟨vonNeumannResolvent T y, hz⟩‖)]
     _ = _ := by rw [h2, Real.sqrt_sq (norm_nonneg _)]
 
-/-- The range of `√B = (1 + T†T)^{-1/2}` is the domain of `T`, for any closed densely
-defined `T`.  The inclusion `⊆` is
-`vonNeumannResolventSqrt_mem_domain_all`.  For `⊇`: in the calculus `Φ` of `B` on
-`_root_.spectrum ℝ B ⊆ [0, 1]`, the range of `√B = Φ~(√b)` is `{x | ∫ (1-b)/b dμ_x < ∞}`
-(`range_borelExtension_inv_sqrt` with `f = √((1-b)/b)`, off the null set `{b = 0}`) and for
-`x ∈ D(T)` the graph inequality `|⟪x, z⟫| ≤ ‖(x, Tx)‖ ‖√B z‖` bounds that integral by
-`‖x‖² + ‖Tx‖²` (`lintegral_sq_le_of_norm_inner_le`). -/
+/-- The range of the square root of the von Neumann resolvent is the operator domain. -/
 theorem range_vonNeumannResolventSqrt (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H)) :
     LinearMap.range (vonNeumannResolventSqrt T : H →ₗ[ℂ] H) = T.domain := by
-  have hB := isSelfAdjoint_vonNeumannResolvent T hclosed hdense
-  set Φ : C(_root_.spectrum ℝ (vonNeumannResolvent T), ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H) := cfcHom hB with hΦ
-  have hB0 : (0 : H →L[ℂ] H) ≤ vonNeumannResolvent T := by
-    rw [ContinuousLinearMap.le_def, sub_zero]
-    exact isPositive_vonNeumannResolvent T hclosed hdense
-  have hB1 : vonNeumannResolvent T ≤ 1 := by
-    have h := boundedTransform_adjoint_comp T hclosed hdense
-    have h0 : (0 : H →L[ℂ] H) ≤ 1 - vonNeumannResolvent T := by
-      rw [← h, ← ContinuousLinearMap.star_eq_adjoint]
-      exact star_mul_self_nonneg _
-    exact sub_nonneg.mp h0
-  have hspec0 : ∀ b : _root_.spectrum ℝ (vonNeumannResolvent T), 0 ≤ (b : ℝ) :=
-    fun b => spectrum_nonneg_of_nonneg hB0 b.2
-  have hspec1 : ∀ b : _root_.spectrum ℝ (vonNeumannResolvent T), (b : ℝ) ≤ 1 := fun b =>
-    (le_algebraMap_iff_spectrum_le hB).mp (by simpa using hB1) _ b.2
-  -- the coordinate and its square root in the calculus
-  have hid : borelExtension Φ (fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => (b : ℝ))
-      = vonNeumannResolvent T := by
-    have hc : Continuous (fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => (b : ℝ)) :=
-      continuous_subtype_val
-    have hcfc : cfcHom hB ⟨fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => (b : ℝ), hc⟩
-        = cfc (id : ℝ → ℝ) (vonNeumannResolvent T) := by
-      rw [cfc_apply (f := (id : ℝ → ℝ)) (a := vonNeumannResolvent T) (ha := hB)
-        (hf := continuousOn_id)]
-      rfl
-    rw [show (fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => (b : ℝ))
-        = ⇑(⟨_, hc⟩ : C(_, ℝ)) from rfl, borelExtension_coe, hΦ, hcfc,
-      cfc_id ℝ (vonNeumannResolvent T)]
-  have hsqrt : borelExtension Φ (fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => Real.sqrt b)
-      = vonNeumannResolventSqrt T := by
-    have hc : Continuous (fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => Real.sqrt b) :=
-      continuous_subtype_val.sqrt
-    have hcfc : cfcHom hB ⟨fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => Real.sqrt b, hc⟩
-        = cfc Real.sqrt (vonNeumannResolvent T) := by
-      rw [cfc_apply (f := Real.sqrt) (a := vonNeumannResolvent T) (ha := hB)
-        (hf := Real.continuous_sqrt.continuousOn)]
-      rfl
-    rw [show (fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => Real.sqrt b)
-        = ⇑(⟨_, hc⟩ : C(_, ℝ)) from rfl, borelExtension_coe, hΦ, hcfc]
-    unfold vonNeumannResolventSqrt
-    rw [CFC.sqrt_eq_real_sqrt _ hB0, cfcₙ_eq_cfc]
-  -- the null set `{b = 0}`
-  set N : Set (_root_.spectrum ℝ (vonNeumannResolvent T)) := {b | (b : ℝ) = 0} with hN
-  have hNm : MeasurableSet N := measurableSet_eq_fun measurable_subtype_coe measurable_const
-  have hEN : borelExtension Φ (N.indicator 1) = 0 := by
-    have hzero :
-        ((fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => (b : ℝ)) * N.indicator 1) = 0 := by
-      funext b
-      classical
-      by_cases hb : b ∈ N
-      · have hb' : (b : ℝ) = 0 := hb
-        simp [Set.indicator_of_mem hb, hb']
-      · simp [Set.indicator_of_notMem hb]
-    have hprod : vonNeumannResolvent T * borelExtension Φ (N.indicator 1) = 0 := by
-      calc vonNeumannResolvent T * borelExtension Φ (N.indicator 1)
-          = borelExtension Φ (fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => (b : ℝ))
-            * borelExtension Φ (N.indicator 1) := by rw [hid]
-        _ = borelExtension Φ ((fun b : _root_.spectrum ℝ (vonNeumannResolvent T) => (b : ℝ))
-            * N.indicator 1) :=
-            (borelExtension_mul Φ measurable_subtype_coe
-              ⟨1, fun b => by rw [abs_of_nonneg (hspec0 b)]; exact hspec1 b⟩
-              (measurable_one.indicator hNm) ⟨1, Set.abs_indicator_one_le N⟩).symm
-        _ = 0 := by rw [hzero, borelExtension_zero]
-    ext x
-    have := congrArg (fun S : H →L[ℂ] H => S x) hprod
-    change vonNeumannResolvent T (borelExtension Φ (N.indicator 1) x) = (0 : H →L[ℂ] H) x at this
-    rw [_root_.zero_apply] at this
-    exact vonNeumannResolvent_injective T hclosed hdense (by rw [this]; simp)
-  -- `f = √((1-b)/b)`: its transform datum `C_f` is `√b` off `N`
-  set f : _root_.spectrum ℝ (vonNeumannResolvent T) → ℝ := fun b => Real.sqrt ((1 - b) / b) with hf
-  have hfm : Measurable f :=
-    ((measurable_const.sub measurable_subtype_coe).div measurable_subtype_coe).sqrt
-  have hCf : borelExtension Φ (fun b => 1 / Real.sqrt (1 + f b ^ 2))
-      = vonNeumannResolventSqrt T := by
-    rw [← hsqrt]
-    refine borelExtension_congr_of_eqOn Φ (measurable_inv_sqrt_one_add_sq hfm)
-      ⟨1, abs_inv_sqrt_one_add_sq_le f⟩ measurable_subtype_coe.sqrt
-      ⟨1, fun b => by
-        rw [abs_of_nonneg (Real.sqrt_nonneg _)]
-        exact Real.sqrt_le_one.mpr (hspec1 b)⟩ hNm hEN fun b hb => ?_
-    have hb0 : (0 : ℝ) < b := lt_of_le_of_ne (hspec0 b) (Ne.symm hb)
-    have h1b : (0 : ℝ) ≤ 1 - b := by linarith [hspec1 b]
-    simp only [hf]
-    rw [Real.sq_sqrt (div_nonneg h1b hb0.le),
-      show (1 : ℝ) + (1 - b) / b = 1 / b by field_simp; ring,
-      Real.sqrt_div' _ hb0.le, Real.sqrt_one, one_div_one_div]
-  have hrange := range_borelExtension_inv_sqrt Φ hfm
-  rw [hCf] at hrange
-  rw [hrange]
-  ext x
-  constructor
-  · intro hx
-    rw [← hrange] at hx
-    obtain ⟨y, rfl⟩ := hx
+  let C := vonNeumannResolventSqrt T
+  have hC : Function.Injective C := by
+    intro x y heq
+    apply vonNeumannResolvent_injective T hclosed hdense
+    rw [← vonNeumannResolventSqrt_mul_self T hclosed hdense]
+    exact congrArg C heq
+  apply le_antisymm
+  · rintro _ ⟨y, rfl⟩
     exact (vonNeumannResolventSqrt_mem_domain_all T hclosed hdense y).choose
-  · intro hx
-    rw [mem_unboundedDomain_iff Φ hfm]
-    have hg0 : ∀ b : _root_.spectrum ℝ (vonNeumannResolvent T), 0 ≤ Real.sqrt (b : ℝ) :=
-      fun b => Real.sqrt_nonneg _
-    have hg1 : ∀ b : _root_.spectrum ℝ (vonNeumannResolvent T), Real.sqrt (b : ℝ) ≤ 1 :=
-      fun b => Real.sqrt_le_one.mpr (hspec1 b)
-    have hgk : ∀ b : _root_.spectrum ℝ (vonNeumannResolvent T), Real.sqrt (b : ℝ) * f b ≤ 1 := by
-      intro b
-      simp only [hf]
-      rw [← Real.sqrt_mul (hspec0 b)]
-      refine Real.sqrt_le_one.mpr ?_
-      rcases eq_or_lt_of_le (hspec0 b) with hb | hb
-      · rw [← hb]; simp
-      · rw [mul_div_cancel₀ _ hb.ne']; linarith [hspec1 b]
-    have hM : 0 ≤ Real.sqrt (‖x‖ ^ 2 + ‖T ⟨x, hx⟩‖ ^ 2) := Real.sqrt_nonneg _
-    have hbound := lintegral_sq_le_of_norm_inner_le Φ measurable_subtype_coe.sqrt hg0 hg1 hfm
-      (fun b => Real.sqrt_nonneg _) hgk hM (x := x) (fun z => by
-        rw [hsqrt]
-        exact norm_inner_le_of_mem_domain hclosed hdense ⟨x, hx⟩ z)
-    exact lt_of_le_of_lt hbound ENNReal.ofReal_lt_top
+  · intro x hx
+    have hr := C.mem_range_adjoint_of_norm_inner_le hC
+      (norm_inner_le_of_mem_domain hclosed hdense ⟨x, hx⟩)
+    rwa [← ContinuousLinearMap.star_eq_adjoint, (isSelfAdjoint_vonNeumannResolventSqrt T).star_eq]
+      at hr
 
 end LinearPMap

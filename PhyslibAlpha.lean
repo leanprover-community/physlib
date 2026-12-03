@@ -762,6 +762,7 @@ public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingSurjecti
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Basic
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Continuous
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Extension
+public import PhyslibAlpha.SpectralTheory.ContinuousSpectralCalculus
 public import PhyslibAlpha.SpectralTheory.JointSpectralMeasure
 public import PhyslibAlpha.SpectralTheory.Port.Algebra.Star.StarProjection
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -774,7 +775,6 @@ public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.JointS
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.SpectralMeasure
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.SpectralResolution
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.SpectralTheoremNormal
-public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.UnboundedExtension
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.VonNeumannResolvent
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.WeakOperatorLimit
 public import PhyslibAlpha.SpectralTheory.Port.MeasureTheory.Function.BoundedInduction
