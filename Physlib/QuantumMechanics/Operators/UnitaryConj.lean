@@ -118,8 +118,8 @@ lemma neg_unitaryConj : (neg _ : H ≃ₗᵢ[ℂ] H).unitaryConj = id := by
   rw [id_eq]
   refine LinearPMap.dExt ?_ fun x y h ↦ ?_
   · ext; simp
-  · simp only [unitaryConj_map_apply, h, symm_neg, coe_neg, ← Submodule.coe_neg,
-      ← LinearPMap.map_neg, neg_neg y]
+  · simp_rw [unitaryConj_map_apply, symm_neg, coe_neg, h, ← LinearPMap.map_neg]
+    exact congrArg A (neg_neg y)
 
 lemma unitaryConj_comp_unitaryConj
     {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H''] (u' : H' ≃ₗᵢ[ℂ] H'') :
