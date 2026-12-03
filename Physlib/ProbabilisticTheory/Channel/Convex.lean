@@ -21,18 +21,27 @@ positivity and the certain outcome. Channels therefore form a convex set inside 
 linear maps between their observable spaces. States inherit this construction as channels
 into ℝ.
 
+A channel is extreme when it is no genuine mixture of two other channels. It cannot be built by
+tossing a coin between two different devices, so it adds no randomness of its own.
+
 ## ii. Key results
 
 - `Channel.mix` : choose between two channels with a specified probability.
 - `Channel.channelSpace_convex` : channels form a convex set of linear maps.
 - `Channel.mem_openSegment_iff_exists_mix` : genuine mixtures describe open segments.
+- `Channel.IsExtreme` : extreme channels are extreme points of the channel space.
+- `Channel.isExtreme_iff_forall_mix_eq` : a channel is extreme exactly when every genuine
+  mixture giving it is trivial.
 
 ## iii. Table of contents
 
 - A. Mixing channels
 - B. The convex channel space
+- C. Extreme channels
 
 ## iv. References
+
+* None.
 
 -/
 
@@ -88,5 +97,19 @@ lemma mem_openSegment_iff_exists_mix (Φ Ψ Χ : Channel P Q) :
   simp only [Set.mem_image, Set.mem_Ioo, Subtype.exists,
     ← toLinearMap_injective.eq_iff, toLinearMap_mix, add_comm]
   aesop (add safe forward le_of_lt)
+
+/-! ## C. Extreme channels -/
+
+/-- A channel is extreme when it is an extreme point of the channel space. -/
+def IsExtreme (Φ : Channel P Q) : Prop := Φ.toLinearMap ∈ channelSpace.extremePoints ℝ
+
+/-- A channel `Φ` is extreme exactly when every genuine mixture of `Ψ` and `Χ` giving `Φ` has
+`Ψ = Φ`. -/
+lemma isExtreme_iff_forall_mix_eq {Φ : Channel P Q} :
+    Φ.IsExtreme ↔ ∀ Ψ Χ t, 0 < t → t < 1 → mix Ψ Χ t = Φ → Ψ = Φ := by
+  simp only [IsExtreme, mem_extremePoints_iff_left, channelSpace, Set.forall_mem_range,
+    Function.comp_apply, toLinearMap_injective.eq_iff, mem_openSegment_iff_exists_mix,
+    forall_exists_index, and_imp]
+  exact and_iff_right ⟨Φ, rfl⟩
 
 end Channel

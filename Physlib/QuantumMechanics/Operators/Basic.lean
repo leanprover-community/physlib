@@ -20,9 +20,8 @@ An import class of operators in NRQM are those which are both densely defined an
 which we refer to as _unbounded_. When `H = H'` operators may also be symmetric, self-adjoint or
 essentially self-adjoint (closure is self-adjoint).
 
-In this module we collect results on how the properties `HasDenseDomain` and `IsUnbounded`
-interact with the basic algebraic
-operations, closure, adjoints, unitary conjugation and each other.
+In this module we collect results on how the property `HasDenseDomain`, basic algebraic operations,
+closure, and adjoints interact.
 
 **Notes**
 
@@ -30,34 +29,16 @@ operations, closure, adjoints, unitary conjugation and each other.
     have a name of the form `[…]Operator` and notation should use calligraphic capital letters,
     e.g. `mulOperator f` (`𝓜 f`) for the multiplication operator associated with the function `f`.
 
-- Implementation : Although operators encountered in quantum mechanics are almost always unbounded,
-    we opt to implement unbounded operators via the property `IsUnbounded` on `LinearPMap` rather
-    than as a structure `UnboundedOperator` extending `LinearPMap`. The basic reason for this
-    is that addition/subtraction and composition of unbounded operators in general does not result
-    in another unbounded operator. This means, for example, that any attempt to define addition of
-    `UnboundedOperator`s would inevitably require introducing junk values that spoil associativity.
-
 ## ii. Key results
 
 Definitions
 - `HasDenseDomain` : An operator `U : H →ₗ.[ℂ] H'` has dense domain if `U.domain` is dense in `H`.
-- `IsUnbounded` : An operator is unbounded if it is both densely defined and closable.
 
 Results
 - `adjoint_add_le_add_adjoint` : The inequality `U₁† + U₂† ≤ (U₁ + U₂)†` when `U₁ + U₂` has
     dense domain.
-- `unitaryConj` : The conjugation `u A u⁻¹ : H' →ₗ.[ℂ] H'` of `A` by a unitary `u`, with domain
-    `u (A.domain)`.
-- `IsFormalAdjoint.unitaryConj` : Unitary conjugation preserves formal-adjoint pairs.
-- `HasDenseDomain.unitaryConj_dense_domain` : If `A` has dense domain, then so does `u A u⁻¹`.
-- `unitaryConj_sub_smul_surjective` : If `A - z` is surjective for a scalar `z : ℂ`,
-    then so is `u A u⁻¹ - z`.
 - `adjoint_compRestricted_le_compRestricted_adjoint` : The inequality `U† ∘ᵣ V† ≤ (V ∘ᵣ U)†`
     when `V` and `V ∘ᵣ U` have dense domain.
-- `IsUnbounded.adjoint` : The adjoint of an unbounded operator is also unbounded.
-- `IsUnbounded.adjoint_closure_eq_adjoint` : An unbounded operator and its closure have
-    the same adjoint.
-- `IsUnbounded.adjoint_adjoint_eq_closure` : An unbounded operator `U` satisfies `U†† = U.closure`.
 
 ## iii. Table of contents
 
@@ -67,10 +48,7 @@ Results
   - B.2. Closability
   - B.3. Adjoints
   - B.4. Continuity / boundedness
-  - B.5. Unitary conjugation
-- C. Classes of operators
-  - C.1. Unbounded operators
-- D. Polarization identities
+- C. Polarization identities
 
 ## iv. References
 
@@ -112,11 +90,6 @@ def HasDenseDomain (U : H →ₗ.[ℂ] H') : Prop := Dense (U.domain : Set H)
 
 lemma hasDenseDomain_def : U.HasDenseDomain ↔ Dense (U.domain : Set H) := Iff.rfl
 
-/-- A LinearPMap is an unbounded operator iff it has dense domain and is closable. -/
-def IsUnbounded (U : H →ₗ.[ℂ] H') : Prop := U.HasDenseDomain ∧ U.IsClosable
-
-lemma isUnbounded_def : U.IsUnbounded ↔ U.HasDenseDomain ∧ U.IsClosable := Iff.rfl
-
 lemma isStarNormal_def [CompleteSpace H] : IsStarNormal T ↔ T† * T = T * T† := isStarNormal_iff _
 
 /-!
@@ -126,10 +99,6 @@ lemma isStarNormal_def [CompleteSpace H] : IsStarNormal T ↔ T† * T = T * T�
 /-!
 ### B.1. Dense domain
 -/
-
-lemma HasDenseDomain.isUnbounded_iff_isClosable (h : U.HasDenseDomain) :
-    U.IsUnbounded ↔ U.IsClosable :=
-  and_iff_right h
 
 lemma HasDenseDomain.closure (h : U.HasDenseDomain) : U.closure.HasDenseDomain :=
   h.mono U.le_closure.1
@@ -566,145 +535,7 @@ lemma HasDenseDomain.adjoint_sub_continuous [CompleteSpace H]
   exact h₁.adjoint_add_continuous (continuous_neg_iff.mpr h₂) h
 
 /-!
-### B.5. Unitary conjugation
--/
-
-variable (u : H ≃ₗᵢ[ℂ] H') (A : H →ₗ.[ℂ] H)
-
-/-- The conjugation `u A u⁻¹` of a partially-defined operator `A : H →ₗ.[ℂ] H` by a unitary
-`u : H ≃ₗᵢ[ℂ] H'`, with domain `u (A.domain) = u⁻¹ ⁻¹' (A.domain)` and action
-`y ↦ u (A (u⁻¹ y))`. Since `u` and `u⁻¹` are `ℂ`-linear, the result is again `ℂ`-linear. -/
-def unitaryConj : H' →ₗ.[ℂ] H' where
-  domain := A.domain.comap (u.symm.toLinearEquiv : H' →ₗ[ℂ] H)
-  toFun := u.toLinearEquiv.toLinearMap.comp <| A.toFun.comp
-    (((u.symm.toLinearEquiv : H' →ₗ[ℂ] H).comp
-      (A.domain.comap (u.symm.toLinearEquiv : H' →ₗ[ℂ] H)).subtype).codRestrict A.domain
-        fun x => x.2)
-
-/-- Membership in the conjugated domain: `x ∈ D(u A u⁻¹) ↔ u⁻¹ x ∈ D(A)`. -/
-lemma mem_unitaryConj_domain_iff {x : H'} :
-    x ∈ (unitaryConj u A).domain ↔ u.symm x ∈ A.domain := Iff.rfl
-
-/-- The defining formula `(u A u⁻¹) x = u (A (u⁻¹ x))`. -/
-lemma unitaryConj_apply (x : (unitaryConj u A).domain) :
-    unitaryConj u A x = u (A ⟨u.symm (x : H'), (mem_unitaryConj_domain_iff u A).mp x.2⟩) := rfl
-
-/-- `u` maps `D(A)` into `D(u A u⁻¹)`. -/
-lemma map_mem_unitaryConj_domain (y : A.domain) : u (y : H) ∈ (unitaryConj u A).domain := by
-  simpa only [mem_unitaryConj_domain_iff, u.symm_apply_apply] using y.2
-
-/-- The action on the image domain: `(u A u⁻¹)(u y) = u (A y)` for `y ∈ D(A)`. -/
-lemma unitaryConj_apply_map (y : A.domain) :
-    unitaryConj u A ⟨u (y : H), map_mem_unitaryConj_domain u A y⟩ = u (A y) := by
-  simp only [unitaryConj_apply, u.symm_apply_apply]
-
-variable {u A}
-
-open scoped InnerProductSpace in
-/-- Unitary conjugation preserves formal adjointness. If `A` is a formal adjoint of `B`, then
-`u A u⁻¹` is a formal adjoint of `u B u⁻¹`. Unitary conjugation preserves symmetry when `A = B`. -/
-lemma IsFormalAdjoint.unitaryConj {B : H →ₗ.[ℂ] H} (h : A.IsFormalAdjoint B) :
-    (unitaryConj u A).IsFormalAdjoint (unitaryConj u B) := by
-  intro x y
-  let x' : A.domain := ⟨u.symm (x : H'), (mem_unitaryConj_domain_iff u A).mp x.2⟩
-  let y' : B.domain := ⟨u.symm (y : H'), (mem_unitaryConj_domain_iff u B).mp y.2⟩
-  calc ⟪LinearPMap.unitaryConj u A x, (y : H')⟫_ℂ
-      = ⟪A x', (y' : H)⟫_ℂ := u.inner_map_eq_flip _ _
-    _ = ⟪(x' : H), B y'⟫_ℂ := h x' y'
-    _ = ⟪(x : H'), LinearPMap.unitaryConj u B y⟫_ℂ := u.symm.inner_map_eq_flip _ _
-
-/-- If `A` has dense domain, then so does `u A u⁻¹`: the domain `u⁻¹ ⁻¹' (A.domain)` is the
-preimage of a dense set under a homeomorphism. -/
-lemma HasDenseDomain.unitaryConj_dense_domain (hdense : A.HasDenseDomain) :
-    (unitaryConj u A).HasDenseDomain := hdense.preimage u.symm.toHomeomorph.isOpenMap
-
-/-- If `A - z` is surjective for a scalar `z : ℂ`, then so is `u A u⁻¹ - z`. -/
-lemma unitaryConj_sub_smul_surjective {z : ℂ} (h : Function.Surjective (A - z • 1).toFun) :
-    Function.Surjective (unitaryConj u A - z • 1).toFun := by
-  intro φ
-  obtain ⟨ξ, hξ⟩ := h (u.symm φ)
-  obtain ⟨w, hw⟩ : ∃ w : A.domain, A w - z • (w : H) = u.symm φ :=
-    ⟨⟨(ξ : H), (Submodule.mem_inf.mp ξ.2).1⟩, hξ⟩
-  refine ⟨⟨u (w : H), Submodule.mem_inf.mpr
-    ⟨map_mem_unitaryConj_domain u A w, Submodule.mem_top⟩⟩, ?_⟩
-  show unitaryConj u A ⟨u (w : H), map_mem_unitaryConj_domain u A w⟩ - z • (u (w : H)) = φ
-  rw [unitaryConj_apply_map, ← _root_.map_smul u, ← _root_.map_sub, hw, u.apply_symm_apply]
-
-/-!
-## C. Classes of operators
--/
-
-/-!
-### C.1. Unbounded operators
--/
-
-lemma IsUnbounded.hasDenseDomain (h : U.IsUnbounded) : U.HasDenseDomain := h.1
-
-lemma IsUnbounded.isClosable (h : U.IsUnbounded) : U.IsClosable := h.2
-
-lemma IsUnbounded.adjoint [CompleteSpace H] [CompleteSpace H'] (h : U.IsUnbounded) :
-    U†.IsUnbounded := by
-  refine ⟨?_, (adjoint_isClosed h.1).isClosable⟩
-  by_contra h_adj
-  obtain ⟨y, hy⟩ := not_forall.mp h_adj
-  have h_ne_bot : U†.domainᗮ = ⊥ → False := by
-    rw [← orthogonal_eq_top_iff, orthogonal_orthogonal_eq_closure]
-    exact fun a ↦ ne_of_mem_of_not_mem' mem_top hy a.symm
-  obtain ⟨x, hx, hx'⟩ := exists_mem_ne_zero_of_ne_bot h_ne_bot
-  apply hx'
-  refine graph_fst_eq_zero_snd U.closure ?_ rfl
-  rw [← IsClosable.graph_closure_eq_closure_graph h.2,
-    mem_submodule_closure_iff_mem_submoduleToLp_closure, ← orthogonal_orthogonal_eq_closure,
-    ← mem_submodule_adjoint_adjoint_iff_mem_submoduleToLp_orthogonal_orthogonal,
-    ← adjoint_graph_eq_graph_adjoint h.1, mem_submodule_adjoint_iff_mem_submoduleToLp_orthogonal]
-  rintro ⟨y, Uy⟩ hy
-  simp only [neg_zero, WithLp.prod_inner_apply, inner_zero_right, add_zero]
-  exact hx y (mem_domain_of_mem_graph hy)
-
-lemma IsUnbounded.closure (h : U.IsUnbounded) : U.closure.IsUnbounded :=
-  ⟨h.1.closure, h.2.closureIsClosable⟩
-
-@[simp]
-lemma IsUnbounded.adjoint_closure_eq_adjoint [CompleteSpace H] (h : U.IsUnbounded) :
-    U.closure† = U† := by
-  refine eq_of_eq_graph ?_
-  ext
-  rw [adjoint_graph_eq_graph_adjoint h.1, adjoint_graph_eq_graph_adjoint h.1.closure,
-    ← IsClosable.graph_closure_eq_closure_graph h.2,
-    mem_submodule_closure_adjoint_iff_mem_submoduleToLp_closure_orthogonal, orthogonal_closure,
-    mem_submodule_adjoint_iff_mem_submoduleToLp_orthogonal]
-
-@[simp]
-lemma IsUnbounded.adjoint_adjoint_eq_closure [CompleteSpace H] [CompleteSpace H']
-    (h : U.IsUnbounded) :
-    U†† = U.closure := by
-  refine eq_of_eq_graph ?_
-  ext
-  rw [adjoint_graph_eq_graph_adjoint h.adjoint.1, adjoint_graph_eq_graph_adjoint h.1,
-    ← IsClosable.graph_closure_eq_closure_graph h.2,
-    mem_submodule_adjoint_adjoint_iff_mem_submoduleToLp_orthogonal_orthogonal,
-    orthogonal_orthogonal_eq_closure, mem_submodule_closure_iff_mem_submoduleToLp_closure]
-
-lemma IsUnbounded.le_adjoint_adjoint [CompleteSpace H] [CompleteSpace H'] (h : U.IsUnbounded) :
-    U ≤ U†† :=
-  h.adjoint_adjoint_eq_closure ▸ U.le_closure
-
-lemma IsUnbounded.isClosed_iff [CompleteSpace H] [CompleteSpace H'] (h : U.IsUnbounded) :
-    U.IsClosed ↔ U†† = U :=
-  h.adjoint_adjoint_eq_closure ▸ h.2.isClosed_iff
-
-/-- `U†.rangeᗮ = U.closure.ker` -/
-lemma IsUnbounded.orthogonal_adjoint_range [CompleteSpace H] [CompleteSpace H']
-    (h : U.IsUnbounded) : U†.toFun.rangeᗮ = U.closure.toFun.ker.map U.closure.domain.subtype :=
-  h.adjoint_adjoint_eq_closure ▸ h.adjoint.hasDenseDomain.orthogonal_range
-
-/-- `U.closure.kerᗮ = U†.range` -/
-lemma IsUnbounded.orthogonal_closure_ker [CompleteSpace H] [CompleteSpace H'] (h : U.IsUnbounded) :
-    (U.closure.toFun.ker.map U.closure.domain.subtype)ᗮ = U†.toFun.range.closure :=
-  h.adjoint_adjoint_eq_closure ▸ h.adjoint.hasDenseDomain.orthogonal_adjoint_ker
-
-/-!
-## D. Polarization identities
+## C. Polarization identities
 -/
 
 /-- The analogue of `inner_map_polarization` for LinearPMap. -/

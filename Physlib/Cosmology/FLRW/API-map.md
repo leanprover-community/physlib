@@ -149,11 +149,12 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 11. Physlib/Cosmology/FLRW/MatterContent.lean — `ContinuityEquation`,
    `deriv_firstOrderFriedmann`, `continuityEquation_of_friedmann`,
    `secondOrderFriedmann_of_continuityEquation`
-12. Physlib/Cosmology/FLRW/MatterContent.lean — `barotropicPressure`,
-   `deriv_of_continuityEquation_barotropic`, `density_scaling`, `continuityEquation_of_scaling`,
-   `density_scaling_dust`, `density_scaling_radiation`, `density_scaling_vacuum`
+12. Physlib/Cosmology/FLRW/MatterContent.lean — `CosmicFluid.EquationOfState`,
+   `deriv_of_continuityEquation_eos`, `deriv_of_continuityEquation_barotropic`, `density_scaling`,
+   `continuityEquation_of_scaling`, `density_scaling_dust`, `density_scaling_radiation`,
+   `density_scaling_vacuum`
 13. Physlib/Cosmology/FLRW/MatterContent.lean — `firstOrderFriedmann_iff_lambdaFluid`,
-   `secondOrderFriedmann_iff_lambdaFluid`, `cosmologicalConstantPressure_eq_barotropic`
+   `secondOrderFriedmann_iff_lambdaFluid`, `equationOfState_cosmologicalConstant`
 14. Physlib/Cosmology/FLRW/DensityParameters.lean — `FLRW.criticalDensity`,
    `FLRW.densityParameter`, `FLRW.curvatureDensityParameter`, `FLRW.lambdaDensityParameter`,
    `FLRW.lambdaDensityParameter_eq_densityParameter`, `FLRW.densityParameter_addCosmologicalConstant`

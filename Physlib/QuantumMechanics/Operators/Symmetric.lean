@@ -5,7 +5,7 @@ Authors: Adam Bornemann, Gregory J. Loges
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.Basic
+public import Physlib.QuantumMechanics.Operators.Unbounded
 /-!
 
 # Symmetric operators
@@ -101,6 +101,15 @@ include h
 /-- A densely-defined symmetric operator on a Hilbert space is closable. -/
 lemma isClosable [CompleteSpace H] (h' : T.HasDenseDomain) : T.IsClosable :=
   isClosable_iff_exists_closed_extension.mpr ⟨T†, adjoint_isClosed h', h.le_adjoint h'⟩
+
+/-- The closure of a densely-defined symmetric operator is closed. -/
+lemma closure_isClosed [CompleteSpace H] (h' : T.HasDenseDomain) : T.closure.IsClosed :=
+  (h.isClosable h').closure_isClosed
+
+/-- The inner product `⟪T x, x⟫` of a symmetric operator is real. -/
+@[simp]
+lemma im_inner_map_self_eq_zero (x : T.domain) : (⟪T x, x⟫_ℂ).im = 0 :=
+  conj_eq_iff_im.mp <| isSymmetric_iff_inner_map_self_real.mp h x
 
 /-- A symmetric operator on a Hilbert space is unbounded (densely defined and closed)
 *if and only if* it is densely defined. -/

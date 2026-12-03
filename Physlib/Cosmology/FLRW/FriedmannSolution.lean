@@ -134,13 +134,14 @@ lemma deriv_deriv_scaleFactor_pos_iff_lambda (h : U.FriedmannSolution F Λ G c) 
   `G ≠ 0`. -/
 lemma decelerationParameter_eq_sum {n : ℕ} {Fi : Fin n → CosmicFluid} {w : Fin n → ℝ}
     (h : U.FriedmannSolution F 0 G c) (hG : G ≠ 0) (hρ : ∀ s, F.ρ s = ∑ i, (Fi i).ρ s)
-    (hp : ∀ s, F.p s = ∑ i, (Fi i).p s) (hw : ∀ i, (Fi i).p = barotropicPressure (w i) (Fi i).ρ c)
+    (hp : ∀ s, F.p s = ∑ i, (Fi i).p s)
+    (hw : ∀ i, (Fi i).EquationOfState (fun _ => w i) c)
     {t : Time} (ht : t ∈ U.I) (hH : hubbleConstant U.a t ≠ 0) :
     decelerationParameter U.a t
       = 1 / 2 * ∑ i, U.densityParameter (Fi i) G t * (1 + 3 * w i) := by
   have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
   have hp' : ∀ s, F.p s = ∑ i, w i * (Fi i).ρ s * (c : ℝ) ^ 2 := fun s => by
-    simp only [hp s, hw, barotropicPressure]
+    simp only [hp s, hw _ s]
   have hF2 := h.secondOrder t ht
   have ha := U.a_ne_zero ht
   unfold SecondOrderFriedmann at hF2
@@ -172,14 +173,14 @@ lemma decelerationParameter_eq_sum {n : ℕ} {Fi : Fin n → CosmicFluid} {w : F
   `q = ½ (Ω_m + 2 Ω_r - 2 Ω_Λ)` at the times of the interval of the model (the ΛCDM case). -/
 lemma decelerationParameter_lambdaCDM {Fm Fr : CosmicFluid} (h : U.FriedmannSolution F Λ G c)
     (hρ : ∀ s, F.ρ s = Fm.ρ s + Fr.ρ s) (hp : ∀ s, F.p s = Fm.p s + Fr.p s)
-    (hm : Fm.p = barotropicPressure 0 Fm.ρ c) (hr : Fr.p = barotropicPressure (1 / 3) Fr.ρ c)
+    (hm : Fm.EquationOfState (fun _ => 0) c)
+    (hr : Fr.EquationOfState (fun _ => 1 / 3) c)
     {t : Time} (ht : t ∈ U.I) :
     decelerationParameter U.a t = 1 / 2 * (U.densityParameter Fm G t
       + 2 * U.densityParameter Fr G t - 2 * U.lambdaDensityParameter Λ c t) := by
   have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
   have hp' : ∀ s, F.p s = Fr.ρ s * (c : ℝ) ^ 2 / 3 := fun s => by
-    rw [hp s, hm, hr]
-    simp only [barotropicPressure]
+    rw [hp s, hm s, hr s]
     ring
   have hF2 := h.secondOrder t ht
   have ha := U.a_ne_zero ht

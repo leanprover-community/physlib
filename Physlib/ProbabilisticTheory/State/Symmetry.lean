@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.State.Convex
+public import Physlib.ProbabilisticTheory.State.Basic
 public import Physlib.ProbabilisticTheory.Channel.Covariant
 
 /-!
@@ -76,14 +76,12 @@ lemma IsInvariant.comap {ρ : G →* Reversible P P} {σ : G →* Reversible Q Q
 /-- Pullback along a reversible transformation maps pure states to pure states. -/
 lemma IsPure.comap {ω : Q.State} (h : ω.IsPure) (e : Reversible P Q) :
     (ω.comap e.toChannel).IsPure := by
-  rw [isPure_iff_forall_mix_eq]
-  intro φ ψ t ht0 ht1 hmix
-  have hω : mix (φ.comap e.symm.toChannel) (ψ.comap e.symm.toChannel) t = ω := by
+  rw [IsPure, Channel.isExtreme_iff_forall_mix_eq] at h ⊢
+  intro (φ : P.State) (ψ : P.State) t ht0 ht1 hmix
+  have hω : Channel.mix (φ.comap e.symm.toChannel) (ψ.comap e.symm.toChannel) t = ω := by
     ext y
     simpa using DFunLike.congr_fun hmix (e.symm y)
-  obtain ⟨hφ, hψ⟩ := isPure_iff_forall_mix_eq.mp h _ _ t ht0 ht1 hω
-  constructor <;> ext x
-  · simpa using DFunLike.congr_fun hφ (e x)
-  · simpa using DFunLike.congr_fun hψ (e x)
+  ext x
+  simpa using DFunLike.congr_fun (h _ _ t ht0 ht1 hω) (e x)
 
 end ProbabilisticTheory.State
