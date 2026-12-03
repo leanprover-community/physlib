@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Classical.NormalState
+public import Physlib.Mathematics.ForMathlib.ZeroOneMeasure
 
 /-!
 # Classical states decompose uniquely into pure states
@@ -14,10 +15,10 @@ Every normal classical state is a mixture of pure states in exactly one way.
 
 ## i. Overview
 
-A normal state is a probability distribution over configurations. On a standard Borel space the
-pure normal states are exactly the Dirac states `δₓ`, one for each configuration `x`. A normal
-state is therefore a probability distribution over pure states. Its expectation value of an
-observable is the average of the expectation values in these pure states.
+A normal state is a probability distribution over configurations. When countably many events tell
+the configurations apart the pure normal states are exactly the Dirac states `δₓ`, one for each
+configuration `x`. A normal state is therefore a probability distribution over pure states. Its
+expectation value of an observable is the average of the expectation values in these pure states.
 
 ## ii. Key results
 
@@ -25,8 +26,8 @@ observable is the average of the expectation values in these pure states.
   probability distribution on the pure normal states.
 - `ProbabilisticTheory.Classical.mixtureEquiv_apply` : the mixture of `ν` assigns each observable
   the average `∫ ω(f) dν(ω)` of its expectation values.
-- `ProbabilisticTheory.Classical.configurationEquiv` : on a standard Borel space the pure normal
-  states are the configurations, as measurable spaces.
+- `ProbabilisticTheory.Classical.configurationEquiv` : when countably many events tell the
+  configurations apart the pure normal states are the configurations, as measurable spaces.
 - `ProbabilisticTheory.Classical.isZeroOneMeasure_of_isPure` : the distribution of a pure normal
   state only takes the values `0` and `1`.
 
@@ -83,20 +84,23 @@ lemma isZeroOneMeasure_of_isPure (h : (ofDistribution μ).IsPure) : IsZeroOneMea
 
 /-! ## B. The pure normal states are the configurations -/
 
-variable [StandardBorelSpace X]
+variable [MeasurableSpace.CountablySeparated X]
 
-/-- On a standard Borel space every pure normal state is a Dirac state. -/
+attribute [local instance] MeasurableSpace.measurableSingletonClass_of_countablySeparated
+
+/-- When countably many events tell the configurations apart every pure normal state is a Dirac
+state. -/
 lemma exists_eq_dirac_of_isPure {ω : State (measurable X)} (hn : ω.IsNormal) (hp : ω.IsPure) :
     ∃ x, ω = dirac _ x := by
   have := isZeroOneMeasure_of_isPure _ (by rw [ofDistribution_distribution ω hn]; exact hp)
-  obtain ⟨x, hx⟩ := IsZeroOneMeasure.exists_eq_dirac (μ := distribution ω hn)
+  obtain ⟨x, hx⟩ := IsZeroOneMeasure.exists_eq_dirac_of_countablySeparated (μ := distribution ω hn)
   use x
   apply ext_of_isNormal hn (isNormal_dirac x)
   intro s
   rw [← measureReal_distribution ω hn s, hx, ← ofDistribution_indicator, ofDistribution_dirac]
 
-/-- On a standard Borel configuration space the configurations of a classical system are its
-pure normal states, as measurable spaces. -/
+/-- When countably many events tell the configurations apart the configurations of a classical
+system are its pure normal states, as measurable spaces. -/
 noncomputable def configurationEquiv :
     X ≃ᵐ {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure} where
   toFun x := ⟨dirac _ x, isNormal_dirac x, isPure_dirac x⟩
