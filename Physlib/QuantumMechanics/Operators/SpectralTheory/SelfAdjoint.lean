@@ -123,10 +123,10 @@ lemma unitaryConj_isSelfAdjoint {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) (u
     IsSelfAdjoint (u.unitaryConj A) := by
   have hrange {z : ℂ} (hz : z.im ≠ 0) : (u.unitaryConj A - z • 1).toFun.range = ⊤ :=
     LinearMap.range_eq_top.mpr
-      (unitaryConj_sub_smul_surjective (IsSelfAdjoint.sub_smul_surjective hA hz))
+      (unitaryConj_sub_smul_surjective u (IsSelfAdjoint.sub_smul_surjective hA hz))
   apply IsSymmetric.isSelfAdjoint_of_range_eq_top
-  · exact IsFormalAdjoint.unitaryConj (IsSelfAdjoint.isSymmetric hA)
-  · exact HasDenseDomain.unitaryConj_dense_domain (IsSelfAdjoint.dense_domain hA)
+  · exact IsFormalAdjoint.unitaryConj u (IsSelfAdjoint.isSymmetric hA)
+  · exact HasDenseDomain.unitaryConj u (IsSelfAdjoint.dense_domain hA)
   · have hI : u.unitaryConj A + I • 1 = u.unitaryConj A - (-I) • 1 :=
       LinearPMap.ext rfl fun x hf hg => by simp [sub_apply, add_apply, smul_apply, sub_neg_eq_add]
     rw [hI]
