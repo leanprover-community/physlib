@@ -41,6 +41,8 @@ operators positive for every `k`.
 
 ## iv. References
 
+* None.
+
 -/
 
 @[expose] public section
@@ -56,17 +58,25 @@ variable {𝒜 ℬ 𝒞 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOr
 
 /-! ## A. Completely positive channels -/
 
-/-- A channel is completely positive when its extension to all operators keeps positive `k × k`
-matrices of operators positive for every `k`. -/
+/-- A channel is completely positive when its extension to all operators is completely
+positive. -/
 def IsCompletelyPositive (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)) : Prop :=
-  ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) 𝒜), 0 ≤ M → 0 ≤ M.map Φ.extend
+  IsCompletelyPositiveMap Φ.extend
 
 /-- The completely positive map of all operators of a completely positive channel. -/
 noncomputable def IsCompletelyPositive.toCompletelyPositiveMap
     {Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)} (h : Φ.IsCompletelyPositive) :
     𝒜 →CP ℬ where
   toLinearMap := Φ.extend.toLinearMap
-  map_cstarMatrix_nonneg' := h
+  map_cstarMatrix_nonneg' := by
+    obtain ⟨f, hf⟩ := h
+    exact hf ▸ f.map_cstarMatrix_nonneg'
+
+/-- The channel of a unital completely positive map is completely positive. -/
+lemma isCompletelyPositive_ofComplex (f : 𝒜 →ₚ[ℂ] ℬ) (h : f 1 = 1)
+    (hf : IsCompletelyPositiveMap f) : (ofComplex f h).IsCompletelyPositive := by
+  rw [IsCompletelyPositive, extend_ofComplex]
+  exact hf
 
 /-- Completely positive channels are the same as unital completely positive maps of all
 operators. -/
@@ -76,9 +86,7 @@ noncomputable def completelyPositiveEquiv :
   toFun Φ := ⟨Φ.2.toCompletelyPositiveMap, Φ.1.extend_one⟩
   invFun f :=
     ⟨.ofComplex { toLinearMap := f.1.toLinearMap, monotone' := OrderHomClass.mono f.1 } f.2,
-      fun k M hM ↦ by
-        erw [extend_ofComplex]
-        exact f.1.map_cstarMatrix_nonneg' k M hM⟩
+      isCompletelyPositive_ofComplex _ f.2 ⟨f.1, rfl⟩⟩
   left_inv Φ := Subtype.ext (ofComplex_extend Φ.1)
   right_inv f := Subtype.ext <| DFunLike.ext _ _ fun A ↦
     DFunLike.congr_fun (extend_ofComplex _ f.2) A
@@ -100,10 +108,9 @@ lemma extend_ofStarAlgHom_apply (π : 𝒜 →⋆ₐ[ℂ] ℬ) (a : 𝒜) : (ofS
 
 /-- The channel of a unital star homomorphism is completely positive. -/
 lemma isCompletelyPositive_ofStarAlgHom (π : 𝒜 →⋆ₐ[ℂ] ℬ) :
-    (ofStarAlgHom π).IsCompletelyPositive := by
-  intro k M hM
-  erw [extend_ofComplex]
-  exact CompletelyPositiveMapClass.map_cstarMatrix_nonneg' π k M hM
+    (ofStarAlgHom π).IsCompletelyPositive :=
+  isCompletelyPositive_ofComplex _ (map_one π)
+    (CompletelyPositiveMapClass.isCompletelyPositiveMap π)
 
 /-! ## C. Composition -/
 
@@ -115,9 +122,8 @@ lemma isCompletelyPositive_id : (Channel.id (ofCStarAlgebra 𝒜)).IsCompletelyP
 lemma IsCompletelyPositive.comp {Ψ : Channel (ofCStarAlgebra ℬ) (ofCStarAlgebra 𝒞)}
     {Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)} (hΨ : Ψ.IsCompletelyPositive)
     (hΦ : Φ.IsCompletelyPositive) : (Ψ.comp Φ).IsCompletelyPositive := by
-  intro k M hM
-  rw [extend_comp]
-  exact hΨ k _ (hΦ k M hM)
+  rw [IsCompletelyPositive, extend_comp]
+  exact IsCompletelyPositiveMap.comp (g := Ψ.extend) (f := Φ.extend) hΨ hΦ
 
 /-- The completely positive channels of a C⋆-algebra form a monoid under composition. -/
 def completelyPositive : Submonoid (Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒜)) where
