@@ -12,7 +12,17 @@ public import Physlib.QuantumMechanics.Operators.Basic
 
 ## i. Overview
 
+This module defines the conjugation of partially-defined operators by a unitary operator
+(*i.e.* lineary isometry equivalence).
+
 ## ii. Key results
+
+- `unitaryConj u` : For `u : H ≃ₗᵢ[ℂ] H'`, the map from `H →ₗ.[ℂ] H` to `H' →ₗ.[ℂ] H'` which sends
+  `A` to the conjugated operator "`u A u⁻¹`".
+- `IsFormalAdjoint.unitaryConj` : Conjugation by `u` preserves formal adjoints.
+- `HasDenseDomain.unitaryConj` : Conjugation by `u` preserves dense domains.
+- `unitaryConj_sub_smul_surjective` : For a partially-defined operator `A`,
+  if `A - z • 1` is surjective then so too is `u.unitaryConj A - z • 1`.
 
 ## iii. Table of contents
 
@@ -37,9 +47,9 @@ namespace LinearIsometryEquiv
 ## A. Definition of unitary conjugation
 -/
 
-/-- The conjugation `u A u⁻¹` of a partially-defined operator `A : H →ₗ.[ℂ] H` by a unitary
-`u : H ≃ₗᵢ[ℂ] H'`, with domain `u (A.domain) = u⁻¹ ⁻¹' (A.domain)` and action
-`y ↦ u (A (u⁻¹ y))`. Since `u` and `u⁻¹` are `ℂ`-linear, the result is again `ℂ`-linear. -/
+/-- For a unitary operator `u : H ≃ₗᵢ[ℂ] H'`, the map which sends a partially-defined
+operator `A : H →ₗ.[ℂ] H` to the conjugated operator `u A u⁻¹ : H' →ₗ.[ℂ] H'`
+that has domain `u (A.domain) = u⁻¹ ⁻¹' (A.domain)` and acts as `y ↦ u (A (u⁻¹ y)) `. -/
 def unitaryConj : H' →ₗ.[ℂ] H' where
   domain := A.domain.comap u.symm.toLinearMap
   toFun := u.toLinearMap ∘ₗ A.toFun ∘ₗ
