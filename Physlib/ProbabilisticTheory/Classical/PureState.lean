@@ -86,8 +86,6 @@ lemma isZeroOneMeasure_of_isPure (h : (ofDistribution μ).IsPure) : IsZeroOneMea
 
 variable [MeasurableSpace.CountablySeparated X]
 
-attribute [local instance] MeasurableSpace.measurableSingletonClass_of_countablySeparated
-
 /-- When countably many events tell the configurations apart every pure normal state is a Dirac
 state. -/
 lemma exists_eq_dirac_of_isPure {ω : State (measurable X)} (hn : ω.IsNormal) (hp : ω.IsPure) :
@@ -105,8 +103,10 @@ noncomputable def configurationEquiv :
     X ≃ᵐ {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure} where
   toFun x := ⟨dirac _ x, isNormal_dirac x, isPure_dirac x⟩
   invFun ω := (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose
-  left_inv x := (dirac_injective
-    (exists_eq_dirac_of_isPure (isNormal_dirac x) (isPure_dirac x)).choose_spec).symm
+  left_inv x := by
+    have := MeasurableSpace.measurableSingletonClass_of_countablySeparated (α := X)
+    exact (dirac_injective
+      (exists_eq_dirac_of_isPure (isNormal_dirac x) (isPure_dirac x)).choose_spec).symm
   right_inv ω := Subtype.ext (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose_spec.symm
   measurable_toFun := (measurable_state_iff.mpr measurable_coe).subtype_mk
   measurable_invFun := by

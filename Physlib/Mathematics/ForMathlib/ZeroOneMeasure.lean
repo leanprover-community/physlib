@@ -16,9 +16,7 @@ many measurable sets separate the points.
 
 ## i. Overview
 
-Mathlib proves this for standard Borel spaces. Only countable separation is needed. A measurable
-injection into the standard Borel space `ℕ → Bool` pushes the measure to a Dirac measure there. Its
-point has a preimage of measure `1`, which is a single point.
+Mathlib proves this for standard Borel spaces. Only countable separation is needed.
 
 ## ii. Key results
 
