@@ -8,27 +8,13 @@ module
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.Basic
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
-public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 
 /-!
 # Induction on bounded Borel functions
 
-On a pseudo-metric space with its Borel σ-algebra, the bounded Borel functions are generated from
-the bounded continuous functions by real linear combinations and bounded pointwise limits:
-`Measurable.induction_bounded`.  This is the functional form of the monotone class theorem, in
-the shape used to extend constructions from continuous functions to Borel functions -- a Borel
-functional calculus from a continuous one, a measure from its values on continuous functions.
-
-Mathlib has the set-level π-λ theorem (`MeasurableSpace.induction_on_inter`), the approximation
-of bounded strongly measurable functions by bounded simple functions
-(`StronglyMeasurable.approxBounded`) and the simple-function induction (`SimpleFunc.induction`);
-this principle is their composite, with the open sets reached from continuous functions through
-`Metric.infDist`.
-
-## Main results
-
-* `Measurable.induction_bounded`, `eq_of_sequentiallyNormal`, `eq_of_agree_on_ofReal`
+Bounded measurable functions can be handled by induction using continuous
+functions, linear combinations and bounded pointwise limits.
 
 Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/MeasureTheory/Function/BoundedInduction.lean`, with the author's permission.
 -/
@@ -225,52 +211,5 @@ theorem eq_of_sequentiallyNormal {φ ψ : (X → ℝ) → A}
   · intro f g c hfm hfb hP hlim
     refine tendsto_nhds_unique (hφlim f g c hfm hfb hlim) ?_
     exact (hψlim f g c hfm hfb hlim).congr fun n => (hP n).symm
-
-
-omit [PseudoMetricSpace X] [BorelSpace X] in
-/-- The complex case reduces to the real one. Two maps that are additive and `ℂ`-homogeneous on
-bounded measurable functions and agree on every real-valued one agree everywhere, by
-`f = (re ∘ f) + I • (im ∘ f)`. -/
-theorem eq_of_agree_on_ofReal {A : Type*} [AddCommGroup A] [Module ℂ A]
-    {φ ψ : (X → ℂ) → A}
-    (hre : ∀ g : X → ℝ, Measurable g → (∃ c, ∀ x, |g x| ≤ c) →
-      φ (fun x => (g x : ℂ)) = ψ (fun x => (g x : ℂ)))
-    (hφadd : ∀ f g : X → ℂ, Measurable f → Measurable g → (∃ c, ∀ x, ‖f x‖ ≤ c) →
-      (∃ c, ∀ x, ‖g x‖ ≤ c) → φ (f + g) = φ f + φ g)
-    (hψadd : ∀ f g : X → ℂ, Measurable f → Measurable g → (∃ c, ∀ x, ‖f x‖ ≤ c) →
-      (∃ c, ∀ x, ‖g x‖ ≤ c) → ψ (f + g) = ψ f + ψ g)
-    (hφsmul : ∀ (f : X → ℂ) (z : ℂ), Measurable f → (∃ c, ∀ x, ‖f x‖ ≤ c) → φ (z • f) = z • φ f)
-    (hψsmul : ∀ (f : X → ℂ) (z : ℂ), Measurable f → (∃ c, ∀ x, ‖f x‖ ≤ c) → ψ (z • f) = z • ψ f)
-    {f : X → ℂ} (hf : Measurable f) {c : ℝ} (hc : ∀ x, ‖f x‖ ≤ c) :
-    φ f = ψ f := by
-  have hre_m : Measurable fun x => (f x).re := by fun_prop
-  have him_m : Measurable fun x => (f x).im := by fun_prop
-  have hre_b : ∃ c', ∀ x, |(f x).re| ≤ c' :=
-    ⟨c, fun x => (Complex.abs_re_le_norm (f x)).trans (hc x)⟩
-  have him_b : ∃ c', ∀ x, |(f x).im| ≤ c' :=
-    ⟨c, fun x => (Complex.abs_im_le_norm (f x)).trans (hc x)⟩
-  set u : X → ℂ := fun x => (((f x).re : ℝ) : ℂ) with hu
-  set v : X → ℂ := fun x => (((f x).im : ℝ) : ℂ) with hv
-  have hum : Measurable u := by rw [hu]; fun_prop
-  have hvm : Measurable v := by rw [hv]; fun_prop
-  have hub : ∃ c', ∀ x, ‖u x‖ ≤ c' := by
-    obtain ⟨c', hc'⟩ := hre_b
-    exact ⟨c', fun x => by simpa [hu] using hc' x⟩
-  have hvb : ∃ c', ∀ x, ‖v x‖ ≤ c' := by
-    obtain ⟨c', hc'⟩ := him_b
-    exact ⟨c', fun x => by simpa [hv] using hc' x⟩
-  have hIvm : Measurable (Complex.I • v) := hvm.const_smul _
-  have hIvb : ∃ c', ∀ x, ‖(Complex.I • v) x‖ ≤ c' := by
-    obtain ⟨c', hc'⟩ := hvb
-    exact ⟨c', fun x => by simpa [norm_smul] using hc' x⟩
-  have hdecomp : f = u + Complex.I • v := by
-    funext x
-    simp only [hu, hv, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    rw [mul_comm Complex.I]
-    exact (Complex.re_add_im (f x)).symm
-  rw [hdecomp, hφadd u (Complex.I • v) hum hIvm hub hIvb,
-    hψadd u (Complex.I • v) hum hIvm hub hIvb,
-    hφsmul v Complex.I hvm hvb, hψsmul v Complex.I hvm hvb,
-    hre (fun x => (f x).re) hre_m hre_b, hre (fun x => (f x).im) him_m him_b]
 
 end Uniqueness

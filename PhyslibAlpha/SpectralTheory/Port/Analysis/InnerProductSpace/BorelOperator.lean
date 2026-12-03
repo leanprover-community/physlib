@@ -14,34 +14,10 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # The bounded Borel functional calculus of a representation of `C(X)`
 
-For a unital ⋆-representation `Φ : C(X, ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H)` on a compact metric space and
-a bounded Borel function `f : X → ℝ`, `Φ.borelExtension f` is the unique self-adjoint operator
-with quadratic form `⟪Φ~(f) x, x⟫ = ∫ f dμ_x` against the scalar spectral measures
-([Rudin, *Functional Analysis*, 12.21–12.22][rudin1991functional]).  It is total (`0` off the
-bounded Borel functions), extends `Φ`, is a unital ⋆-homomorphism of the bounded Borel
-functions with `‖Φ~(f)‖ ≤ sup |f|` and is continuous from bounded pointwise convergence to the
-weak operator topology.  Indicators give orthogonal projections.
-
-## Implementation notes
-
-The operator is produced by a monotone-class argument (`Measurable.induction_bounded`), so no
-complex measures or vector-valued integration are involved.
-
-## Main declarations
-
-* `StarAlgHom.borelExtension`
-* `StarAlgHom.inner_borelExtension_apply_self`, `StarAlgHom.borelExtension_coe`,
-  `StarAlgHom.norm_borelExtension_le`, `StarAlgHom.tendsto_inner_borelExtension`
-* `StarAlgHom.borelExtension_mul`, `StarAlgHom.isStarProjection_borelExtension_indicator`
-* `StarAlgHom.borelExtension_congr_of_eqOn`, `StarAlgHom.borelExtension_indicator_eq_zero_iff`,
-  `StarAlgHom.borelExtension_congr_ae`: the calculus sees only the a.e. class of its symbol
-* `StarAlgHom.ae_eq_of_borelExtension_eq`: and it is faithful on those classes
-* `StarAlgHom.norm_borelExtension_le_of_ae`: an a.e. bound on the symbol bounds the operator
-* `StarAlgHom.le_norm_borelExtension_of_indicator_ne_zero`: and a non-null level set bounds it
-  from below — together, the operator norm is the `Φ`-essential supremum of the symbol
-* `StarAlgHom.eq_borelExtension_of_sequentiallyNormal` (uniqueness),
-  `StarAlgHom.borelExtension_comp` (change of measure)
-* `StarAlgHom.norm_sq_borelExtension_apply`, `StarAlgHom.spectralMeasure_borelExtension_apply`
+Extend a representation of continuous real functions to bounded Borel functions.
+The vector-state integrals determine the extension by polarization. Bounded
+convergence and multiplicativity give the operations needed for spectral projections
+and truncations.
 
 ## References
 
@@ -234,12 +210,6 @@ operator whose quadratic form is `∫ f dμ_x` for every `x`, for `f` bounded Bo
 noncomputable def borelExtension (f : X → ℝ) : H →L[ℂ] H :=
   if h : Measurable f ∧ ∃ c, ∀ t, |f t| ≤ c then
     (hasBorelOperator_of_measurable Φ h.1 h.2.choose_spec).choose else 0
-
-theorem borelExtension_of_not_measurable {f : X → ℝ} (h : ¬ Measurable f) :
-    borelExtension Φ f = 0 := dite_eq_right fun hc => h hc.1
-
-theorem borelExtension_of_not_bounded {f : X → ℝ} (h : ¬ ∃ c, ∀ t, |f t| ≤ c) :
-    borelExtension Φ f = 0 := dite_eq_right fun hc => h hc.2
 
 theorem isSelfAdjoint_borelExtension (f : X → ℝ) :
     IsSelfAdjoint (borelExtension Φ f) := by
@@ -483,13 +453,6 @@ theorem borelExtension_mul {f g : X → ℝ}
     fun x => ?_
   rw [inner_borelExtension_mul_borelExtension_apply_self Φ hf hcf hg hcg x]
 
-/-- Borel operators of the same self-adjoint operator commute. -/
-theorem commute_borelExtension {f g : X → ℝ}
-    (hf : Measurable f) (hfc : ∃ c, ∀ t, |f t| ≤ c) (hg : Measurable g)
-    (hgc : ∃ c, ∀ t, |g t| ≤ c) : Commute (borelExtension Φ f) (borelExtension Φ g) := by
-  change _ = _
-  rw [← borelExtension_mul Φ hf hfc hg hgc, ← borelExtension_mul Φ hg hgc hf hfc, mul_comm]
-
 /-- The Borel operator of the constant function `1` is the identity. -/
 theorem borelExtension_one : borelExtension Φ (fun _ => (1 : ℝ)) = 1 := by
   rw [show (fun _ : X => (1 : ℝ)) = ⇑(1 : C(X, ℝ)) from rfl,
@@ -513,7 +476,6 @@ theorem isStarProjection_borelExtension_indicator {s : Set X}
     classical
     simp [Set.indicator_apply]
   isSelfAdjoint := isSelfAdjoint_borelExtension Φ _
-
 
 theorem borelExtension_neg {f : X → ℝ} (hf : Measurable f) (hc : ∃ c, ∀ t, |f t| ≤ c) :
     borelExtension Φ (-f) = -borelExtension Φ f := by
@@ -686,7 +648,6 @@ theorem borelExtension_congr_of_eqOn {f g : X → ℝ} (hf : Measurable f)
       rw [Pi.sub_apply]; exact (abs_sub _ _).trans (add_le_add (hcf t) (hcg t))⟩
     (measurable_one.indicator hN) ⟨1, Set.abs_indicator_one_le N⟩, hEN, mul_zero]
 
-
 theorem borelExtension_indicator_empty :
     borelExtension Φ ((∅ : Set (X)).indicator 1) = 0 := by
   rw [Set.indicator_empty]
@@ -718,170 +679,9 @@ theorem borelExtension_indicator_mul_of_disjoint {s t : Set (X)}
   rw [← borelExtension_indicator_inter Φ hs ht, Set.disjoint_iff_inter_eq_empty.mp hd,
     borelExtension_indicator_empty]
 
-/-- A Borel set is `Φ`-null exactly when it is null for every scalar spectral measure. -/
-theorem borelExtension_indicator_eq_zero_iff {N : Set X} (hN : MeasurableSet N) :
-    borelExtension Φ (N.indicator 1) = 0 ↔ ∀ x : H, spectralMeasure Φ x N = 0 := by
-  have key : ∀ x : H, (spectralMeasure Φ x).real N = ‖borelExtension Φ (N.indicator 1) x‖ ^ 2 :=
-    fun x => real_spectralMeasure_eq_norm_sq Φ hN x
-  constructor
-  · intro h x
-    have hx := key x
-    rw [h] at hx
-    simpa [measureReal_def, ENNReal.toReal_eq_zero_iff, measure_ne_top] using hx
-  · intro h
-    ext x
-    have hx := key x
-    rw [measureReal_def, h x] at hx
-    simpa [pow_eq_zero_iff, norm_eq_zero] using hx.symm
-
-/-- The Borel calculus sees only the a.e. class of its symbol.  Two bounded Borel functions
-agreeing almost everywhere for every scalar spectral measure have the same operator.
-
-This is what would make the calculus a homomorphism out of `L^∞` of the spectral measure class
-rather than out of the bounded Borel functions: the quotient it factors through is the one whose
-null sets are the `Φ`-null sets and `borelExtension_indicator_eq_zero_iff` identifies those. -/
-theorem borelExtension_congr_ae {f g : X → ℝ} (hf : Measurable f) (hfc : ∃ c, ∀ t, |f t| ≤ c)
-    (hg : Measurable g) (hgc : ∃ c, ∀ t, |g t| ≤ c)
-    (h : ∀ x : H, f =ᵐ[spectralMeasure Φ x] g) :
-    borelExtension Φ f = borelExtension Φ g := by
-  have hN : MeasurableSet {t | f t ≠ g t} := (measurableSet_eq_fun hf hg).compl
-  refine borelExtension_congr_of_eqOn Φ hf hfc hg hgc hN ?_ fun t ht => not_not.mp ht
-  exact (borelExtension_indicator_eq_zero_iff Φ hN).2 fun x => h x
-
-/-- The calculus is faithful on a.e. classes: `Φ~(f) = 0` forces `f = 0` almost everywhere for
-every scalar spectral measure.
-
-With `borelExtension_congr_ae` this says the induced map on `L^∞` of the spectral measure class is
-*injective*, which is the property LeanOA's projected `BorelFunctionalCalculus` asks of its
-`φ` as `IsClosedEmbedding`.  It is `‖Φ~(f) x‖² = ∫ f² dμ_x` read backwards: a vanishing operator
-makes every one of those integrals vanish and a nonnegative integrand with zero integral is
-null. -/
-theorem ae_eq_zero_of_borelExtension_eq_zero {f : X → ℝ} (hf : Measurable f)
-    (hc : ∃ c, ∀ t, |f t| ≤ c) (h : borelExtension Φ f = 0) (x : H) :
-    f =ᵐ[spectralMeasure Φ x] 0 := by
-  obtain ⟨c, hc⟩ := hc
-  have hsq : ∫ t, f t ^ 2 ∂spectralMeasure Φ x = 0 := by
-    rw [← norm_sq_borelExtension_apply Φ hf hc x, h]
-    simp
-  have hint : Integrable (fun t => f t ^ 2) (spectralMeasure Φ x) :=
-    Integrable.of_bound ((hf.pow_const 2).aestronglyMeasurable) (c ^ 2)
-      (Eventually.of_forall fun t => by
-        rw [Real.norm_eq_abs, abs_pow]
-        exact pow_le_pow_left₀ (abs_nonneg _) (hc t) 2)
-  have := (integral_eq_zero_iff_of_nonneg (fun t => sq_nonneg (f t)) hint).1 hsq
-  filter_upwards [this] with t ht
-  simpa [pow_eq_zero_iff] using ht
-
-/-- Faithfulness, as an injectivity statement.  Two bounded Borel symbols with the same operator
-agree almost everywhere for every scalar spectral measure — the converse of
-`borelExtension_congr_ae`, so the two together say the induced map on `L^∞` is injective. -/
-theorem ae_eq_of_borelExtension_eq {f g : X → ℝ} (hf : Measurable f) (hfc : ∃ c, ∀ t, |f t| ≤ c)
-    (hg : Measurable g) (hgc : ∃ c, ∀ t, |g t| ≤ c) (h : borelExtension Φ f = borelExtension Φ g)
-    (x : H) : f =ᵐ[spectralMeasure Φ x] g := by
-  have hsub : borelExtension Φ (f - g) = 0 := by
-    rw [borelExtension_sub Φ hf hfc hg hgc, h, sub_self]
-  have := ae_eq_zero_of_borelExtension_eq_zero Φ (hf.sub hg)
-    (hfc.elim fun cf hcf => hgc.elim fun cg hcg =>
-      ⟨cf + cg, fun t => (abs_sub _ _).trans (add_le_add (hcf t) (hcg t))⟩) hsub x
-  filter_upwards [this] with t ht
-  simpa [sub_eq_zero] using ht
-
-/-- An a.e. bound on the symbol bounds the operator.  The sharpening of
-`norm_borelExtension_le` from a pointwise bound to a `Φ`-a.e. one, which is the form the norm takes
-on `L^∞`: truncating the symbol on the `Φ`-null set where it exceeds `c` changes nothing, by
-`borelExtension_congr_ae`. -/
-theorem norm_borelExtension_le_of_ae [Nontrivial H] {f : X → ℝ} (hf : Measurable f) {c : ℝ}
-    (hc0 : 0 ≤ c) (h : ∀ x : H, ∀ᵐ t ∂spectralMeasure Φ x, |f t| ≤ c) :
-    ‖borelExtension Φ f‖ ≤ c := by
-  classical
-  by_cases hfc : ∃ c', ∀ t, |f t| ≤ c'
-  swap
-  · simpa [borelExtension_of_not_bounded Φ hfc] using hc0
-  have habs : Measurable fun t => |f t| := by fun_prop
-  have hN : MeasurableSet {t | c < |f t|} := measurableSet_lt measurable_const habs
-  set g : X → ℝ := fun t => if c < |f t| then 0 else f t with hgdef
-  have hgm : Measurable g := Measurable.ite hN measurable_const hf
-  have hgb : ∀ t, |g t| ≤ c := fun t => by
-    by_cases ht : c < |f t|
-    · simpa [hgdef, ht] using hc0
-    · simpa [hgdef, ht] using not_lt.mp ht
-  have hfg : borelExtension Φ f = borelExtension Φ g :=
-    borelExtension_congr_ae Φ hf hfc hgm ⟨c, hgb⟩ fun x => by
-      filter_upwards [h x] with t ht
-      simp [hgdef, not_lt.mpr ht]
-  rw [hfg]
-  exact norm_borelExtension_le Φ hgm hgb
-
-
-/-- A non-null level set bounds the operator from below.  If `{|f| ≥ c}` is not `Φ`-null then
-`c ≤ ‖Φ~(f)‖`.
-
-With `norm_borelExtension_le_of_ae` this is the isometry: the operator norm is the `Φ`-essential
-supremum of the symbol, from above and below.  The vector is produced by the spectral projection of
-the level set — its spectral measure is the original one restricted there, where `f² ≥ c²`. -/
-theorem le_norm_borelExtension_of_indicator_ne_zero {f : X → ℝ} (hf : Measurable f)
-    (hfc : ∃ c', ∀ t, |f t| ≤ c') {c : ℝ} (hc0 : 0 ≤ c)
-    (hN : borelExtension Φ ({t | c ≤ |f t|}.indicator 1) ≠ 0) :
-    c ≤ ‖borelExtension Φ f‖ := by
-  classical
-  obtain ⟨c', hc'⟩ := hfc
-  set N : Set X := {t | c ≤ |f t|} with hNdef
-  have habs : Measurable fun t => |f t| := by fun_prop
-  have hNm : MeasurableSet N := measurableSet_le measurable_const habs
-  have hind : Measurable (N.indicator (1 : X → ℝ)) := measurable_one.indicator hNm
-  obtain ⟨x, hx⟩ : ∃ x, borelExtension Φ (N.indicator 1) x ≠ 0 := by
-    by_contra hcon
-    exact hN (by ext x; simpa using not_not.mp (not_exists.mp hcon x))
-  set y : H := borelExtension Φ (N.indicator 1) x with hy
-  -- the spectral measure of `y` lives on `N`
-  have hμy : spectralMeasure Φ y
-      = (spectralMeasure Φ x).withDensity fun t => ENNReal.ofReal (N.indicator (1 : X → ℝ) t ^ 2) :=
-    spectralMeasure_borelExtension_apply Φ hind (Set.abs_indicator_one_le N) x
-  have hae : ∀ᵐ t ∂spectralMeasure Φ y, c ^ 2 ≤ f t ^ 2 := by
-    rw [hμy, ae_withDensity_iff (by fun_prop)]
-    filter_upwards with t ht
-    by_cases htN : t ∈ N
-    · calc c ^ 2 ≤ |f t| ^ 2 := pow_le_pow_left₀ hc0 htN 2
-        _ = f t ^ 2 := sq_abs _
-    · simp [Set.indicator_of_notMem htN] at ht
-  -- `‖Ψ y‖² = ∫ f² dμ_y ≥ c² ‖y‖²`
-  have hsq : ‖borelExtension Φ f y‖ ^ 2 = ∫ t, f t ^ 2 ∂spectralMeasure Φ y :=
-    norm_sq_borelExtension_apply Φ hf hc' y
-  have hint : Integrable (fun t => f t ^ 2) (spectralMeasure Φ y) :=
-    Integrable.of_bound ((hf.pow_const 2).aestronglyMeasurable) (c' ^ 2)
-      (Eventually.of_forall fun t => by
-        rw [Real.norm_eq_abs, abs_pow]
-        exact pow_le_pow_left₀ (abs_nonneg _) (hc' t) 2)
-  have hlow : ‖y‖ ^ 2 * c ^ 2 ≤ ‖borelExtension Φ f y‖ ^ 2 := by
-    have h1 : ∫ _t, c ^ 2 ∂spectralMeasure Φ y ≤ ∫ t, f t ^ 2 ∂spectralMeasure Φ y :=
-      integral_mono_ae (integrable_const _) hint hae
-    rwa [integral_const, smul_eq_mul, real_spectralMeasure_univ, ← hsq] at h1
-  -- divide by `‖y‖ > 0`
-  have hy0 : 0 < ‖y‖ := norm_pos_iff.mpr hx
-  have h2 : ‖borelExtension Φ f y‖ ^ 2 ≤ (‖borelExtension Φ f‖ * ‖y‖) ^ 2 :=
-    pow_le_pow_left₀ (norm_nonneg _) (ContinuousLinearMap.le_opNorm _ y) 2
-  have h3 : c ^ 2 ≤ ‖borelExtension Φ f‖ ^ 2 := by
-    have h4 := hlow.trans h2
-    rw [mul_pow, mul_comm (‖borelExtension Φ f‖ ^ 2)] at h4
-    exact le_of_mul_le_mul_left h4 (by positivity)
-  nlinarith [h3, hc0, norm_nonneg (borelExtension Φ f)]
-
 section ChangeOfMeasure
 
 variable {Y : Type*} [MetricSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-
-/-- The change of measure principle
-([Rudin, *Functional Analysis*, 13.28][rudin1991functional]):
-the Borel calculus is natural in the space, so precomposing the representation with `e` is
-precomposing the symbol with `e`. -/
-theorem borelExtension_comp (e : C(X, Y)) {f : Y → ℝ} (hf : Measurable f)
-    (hc : ∃ c, ∀ t, |f t| ≤ c) :
-    (Φ.comp (e.compStarAlgHom' ℝ ℝ)).borelExtension f = Φ.borelExtension (f ∘ e) := by
-  refine borelExtension_eq_of_forall_inner_eq _ hf hc fun x => ?_
-  rw [inner_borelExtension_apply_self Φ (hf.comp e.continuous.measurable)
-    (hc.imp fun _ h => fun t => h (e t)), spectralMeasure_comp Φ e x,
-    integral_map e.continuous.measurable.aemeasurable hf.aestronglyMeasurable]
-  rfl
 
 /-- The Borel calculus is natural along a measurable map.
 

@@ -11,18 +11,8 @@ public import Mathlib.MeasureTheory.VectorMeasure.Basic
 /-!
 # Operator-valued measures for the topology of pointwise convergence
 
-An operator-valued measure is essentially never countably additive in the norm; the topology in
-which it is additive is the topology of pointwise convergence, `E →SLₚₜ[σ] F`.  Such a measure is
-therefore a `MeasureTheory.VectorMeasure` valued in that space, but it is always *presented*
-pointwise: what one can check is that `s ↦ P s x` is countably additive for each `x`.
-
-`MeasureTheory.VectorMeasure.ofPointwiseCLM` is the resulting constructor.  It is the form in which
-projection-valued measures arise -- from the spectral theorem, say -- so it is worth having once
-rather than at each construction.
-
-## Main definitions
-
-* `MeasureTheory.VectorMeasure.ofPointwiseCLM`
+Pointwise summation constructs vector measures with values in continuous linear
+maps endowed with the strong operator topology.
 
 Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/MeasureTheory/VectorMeasure/PointwiseConvergence.lean`, with the author's permission.
 -/
@@ -68,16 +58,5 @@ def ofPointwiseCLM (P : Set α → E →SL[σ] F) (h_empty : P ∅ = 0)
   not_measurable' _ hs := by rw [h_not_measurable hs]; rfl
   m_iUnion' := fun {f} hs hdisj =>
     PointwiseConvergenceCLM.hasSum_iff.mpr fun x => h_iUnion f hs hdisj x
-
-@[simp]
-theorem ofPointwiseCLM_apply {P : Set α → E →SL[σ] F} {h₁ h₂ h₃} (s : Set α) :
-    (ContinuousLinearMap.toUniformConvergenceCLM _ _ {s | Set.Finite s}).symm (ofPointwiseCLM P h₁ h₂ h₃ s) = P s :=
-  rfl
-
-/-- `ofPointwiseCLM_apply` for the raw field `measureOf'`, which structure updates expose. -/
-@[simp]
-theorem toCLM_ofPointwiseCLM_measureOf' {P : Set α → E →SL[σ] F} {h₁ h₂ h₃} (s : Set α) :
-    (ContinuousLinearMap.toUniformConvergenceCLM _ _ {s | Set.Finite s}).symm ((ofPointwiseCLM P h₁ h₂ h₃).measureOf' s) = P s :=
-  rfl
 
 end MeasureTheory.VectorMeasure

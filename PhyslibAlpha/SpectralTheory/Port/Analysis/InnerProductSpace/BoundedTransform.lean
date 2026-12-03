@@ -13,19 +13,9 @@ public import Mathlib.Analysis.InnerProductSpace.StarOrder
 /-!
 # The bornification `Z = T (1 + T†T)^{-1/2}`
 
-For a closed, densely defined operator `T` with von Neumann resolvent `B = (1 + T†T)⁻¹`, the
-continuous functional calculus gives the positive square root `√B = (1 + T†T)^{-1/2}` and
-`Z = T √B` extends to a contraction of `H` with `Z† Z = 1 - B`
-([Bourbaki, *Théories spectrales*, IV §5 no. 1, Prop. 1][bourbaki2023spectral];
-[Schmüdgen, *Unbounded Self-adjoint Operators*, §5.2][schmudgen2012unbounded]).  `Z` is normal
-when `T` is normal and self-adjoint when `T` is self-adjoint.
-
-## Main declarations
-
-* `LinearPMap.vonNeumannResolventSqrt`, `LinearPMap.boundedTransform`
-* `LinearPMap.boundedTransform_apply`, `LinearPMap.norm_boundedTransform_le_one`,
-  `LinearPMap.boundedTransform_adjoint_comp`
-* `LinearPMap.IsNormal.isStarNormal_boundedTransform`
+The bounded transform of a closed densely defined operator is a contraction. Its
+products with its adjoint are expressed by the two von Neumann resolvents. Their
+equality for normal operators gives normality of the transform.
 
 ## References
 
@@ -67,21 +57,6 @@ theorem vonNeumannResolventSqrt_mul_self (T : H →ₗ.[ℂ] H) (hclosed : T.IsC
   CFC.sqrt_mul_sqrt_self _
     (ContinuousLinearMap.nonneg_iff_isPositive.mpr
       (isPositive_vonNeumannResolvent T hclosed hdense))
-
-/-- `‖(1 + T†T)^{-1/2}‖ ≤ 1`, by the C*-identity `‖√B‖² = ‖√B · √B‖ = ‖B‖ ≤ 1`. -/
-theorem norm_vonNeumannResolventSqrt_le_one (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
-    (hdense : Dense (T.domain : Set H)) :
-    ‖vonNeumannResolventSqrt T‖ ≤ 1 := by
-  have hsa := isSelfAdjoint_vonNeumannResolventSqrt T
-  have key : ‖vonNeumannResolventSqrt T‖ * ‖vonNeumannResolventSqrt T‖
-      = ‖vonNeumannResolvent T‖ := by
-    have h1 : ‖star (vonNeumannResolventSqrt T) * vonNeumannResolventSqrt T‖
-        = ‖vonNeumannResolventSqrt T‖ * ‖vonNeumannResolventSqrt T‖ :=
-      CStarRing.norm_star_mul_self
-    rw [hsa.star_eq, vonNeumannResolventSqrt_mul_self T hclosed hdense] at h1
-    exact h1.symm
-  have hB : ‖vonNeumannResolvent T‖ ≤ 1 := norm_vonNeumannResolvent_le_one T hclosed
-  nlinarith [key, hB, norm_nonneg (vonNeumannResolventSqrt T)]
 
 /-! ## The bounded transform `Z = T (1 + T†T)^{-1/2}` (contraction estimate)
 
@@ -203,13 +178,6 @@ def firstBoundedTransform (T : H →ₗ.[ℂ] H) : H →L[ℂ] H :=
       = T ⟨vonNeumannResolvent T h,
           (vonNeumannResolvent_spec T hclosed hdense h).choose⟩ := by
   rw [firstBoundedTransform, dite_eq_left ⟨hclosed, hdense⟩]; rfl
-
-/-- `‖T (1 + T†T)⁻¹‖ ≤ 1`. -/
-theorem norm_firstBoundedTransform_le_one (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
-    (hdense : Dense (T.domain : Set H)) :
-    ‖firstBoundedTransform T‖ ≤ 1 := by
-  rw [firstBoundedTransform, dite_eq_left ⟨hclosed, hdense⟩]
-  exact LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 /-! ## The bounded transform `Z = T (1 + T†T)^{-1/2}` as a genuine operator
 
@@ -406,24 +374,6 @@ theorem boundedTransform_adjoint_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClo
   -- ⟪R x, T† y⟫ = ⟪x, R (T† y)⟫
   exact hRsa.isSymmetric x (T† y)
 
-/-- `1 - Z* Z = (1 + T†T)⁻¹` — the resolvent `B`. -/
-theorem one_sub_adjoint_comp (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
-    (hdense : Dense (T.domain : Set H)) :
-    1 - ContinuousLinearMap.adjoint (boundedTransform T)
-        * boundedTransform T
-      = vonNeumannResolvent T := by
-  rw [boundedTransform_adjoint_comp T hclosed hdense]; abel
-
-/-- Normality criterion, standing half. `1 - Z* Z` is injective (it equals the
-injective resolvent `B = (1 + T†T)⁻¹`).  Together with `‖Z‖ ≤ 1`, the only remaining condition for
-`T` to be normal is that `Z = T(1+T†T)^{-1/2}` itself be a normal bounded operator. -/
-theorem injective_one_sub_adjoint_comp (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
-    (hdense : Dense (T.domain : Set H)) :
-    Function.Injective ⇑(1 - ContinuousLinearMap.adjoint (boundedTransform T)
-        * boundedTransform T) := by
-  rw [one_sub_adjoint_comp T hclosed hdense]
-  exact vonNeumannResolvent_injective T hclosed hdense
-
 /-- Resolvent intertwining `T (1+T†T)⁻¹ = (1+TT†)⁻¹ T` on `dom T`:
 `T (B ↑x) = B' (T x)` where `B = (1+T†T)⁻¹`, `B' = (1+TT†)⁻¹`. -/
 theorem firstBoundedTransform_intertwine {T : H →ₗ.[ℂ] H} (hdense : Dense (T.domain : Set H))
@@ -505,7 +455,6 @@ theorem boundedTransform_comp_adjoint {T : H →ₗ.[ℂ] H} (hdense : Dense (T.
     exact hkey ⟨h, hmem⟩
   exact DFunLike.coe_injective (Continuous.ext_on hdense'
     (Z * ContinuousLinearMap.adjoint Z).continuous (1 - B').continuous hEq)
-
 
 /-! ## Normal operators have normal bounded transforms -/
 

@@ -12,19 +12,8 @@ public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 /-!
 # Scalar spectral measures of a representation of `C(X)`
 
-For a unital ⋆-representation `Φ : C(X, ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H)` of the real continuous
-functions on a compact metric space and a vector `x`, the positive functional `f ↦ ⟪x, Φ f x⟫`
-is represented by a finite Borel measure `Φ.spectralMeasure x` on `X` (Riesz–Markov–Kakutani):
-
-  `∫ f dμ_x = ⟪x, Φ f x⟫` for continuous `f`.
-
-This is the scalar spectral measure of `x`.
-
-## Main declarations
-
-* `StarAlgHom.spectralFunctional`, `StarAlgHom.spectralMeasure`
-* `StarAlgHom.apply_nonneg`, `StarAlgHom.integral_spectralMeasure`
-* `StarAlgHom.spectralMeasure_comp`: the change of measure principle
+The positive functional obtained from a vector state of a representation has a
+scalar measure by the Riesz representation theorem.
 
 ## References
 
@@ -99,28 +88,6 @@ theorem integral_spectralMeasure (x : H) (f : C_c(X, ℝ)) :
     ∫ t, f t ∂(Φ.spectralMeasure x) = RCLike.re (inner ℂ x (Φ (continuousMapEquiv.symm f) x)) :=
   RealRMK.integral_rieszMeasure _ f
 
-/-- `integral_spectralMeasure` phrased on `C(X, ℝ)`, where the representation actually lives. -/
-theorem integral_spectralMeasure' (x : H) (f : C(X, ℝ)) :
-    ∫ t, f t ∂(Φ.spectralMeasure x) = RCLike.re (inner ℂ x (Φ f x)) := by
-  simpa using Φ.integral_spectralMeasure x (continuousMapEquiv f)
-
 variable {Y : Type*} [MetricSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-
-/-- The change of measure principle on scalar spectral measures: precomposing a representation
-with `e` pushes every scalar spectral measure forward along `e`.
-
-This is the scalar half of [W. Rudin, *Functional Analysis*, Thm. 13.28][rudin1991functional]
-(`E'(ω') = E(e⁻¹ ω')`); the other half — `∫ f dE' = ∫ f ∘ e dE` — is then `integral_map`. -/
-theorem spectralMeasure_comp (e : C(X, Y)) (x : H) :
-    (Φ.comp (e.compStarAlgHom' ℝ ℝ)).spectralMeasure x = (Φ.spectralMeasure x).map e := by
-  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f => ?_
-  have h₁ : ∫ y, f y ∂((Φ.comp (e.compStarAlgHom' ℝ ℝ)).spectralMeasure x)
-      = RCLike.re (inner ℂ x (Φ (f.toContinuousMap.comp e) x)) :=
-    integral_spectralMeasure' _ x f.toContinuousMap
-  have h₂ : ∫ y, f y ∂((Φ.spectralMeasure x).map e)
-      = RCLike.re (inner ℂ x (Φ (f.toContinuousMap.comp e) x)) := by
-    rw [integral_map e.continuous.measurable.aemeasurable f.continuous.aestronglyMeasurable]
-    exact integral_spectralMeasure' Φ x (f.toContinuousMap.comp e)
-  rw [h₁, h₂]
 
 end StarAlgHom

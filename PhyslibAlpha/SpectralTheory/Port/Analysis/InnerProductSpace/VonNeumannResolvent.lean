@@ -6,57 +6,20 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
-public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.LinearPMap
 public import Physlib.Mathematics.ForMathlib.LinearPMap
-public import Mathlib.Analysis.InnerProductSpace.ProdL2
-public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Von Neumann's theorem: the bounded positive resolvent `(1 + T†T)⁻¹`
 
-For a closed, densely defined operator `T : H →ₗ.[𝕜] H` on a real or complex Hilbert space,
-von Neumann's theorem produces the bounded operator `B = (1 + T†T)⁻¹`
-(`LinearPMap.vonNeumannResolvent`): it satisfies `T† (T (B h)) + B h = h` for every `h` and is
-self-adjoint, positive, injective, with `‖B‖ ≤ 1`.
-
-The composite `T†T` is `LinearPMap.adjointComp T = T† * T` in the monoid of partial linear
-maps; it is self-adjoint and `T` is normal (`LinearPMap.IsNormal`) when it is closed,
-densely defined and `T†T = TT†`.
-
-## Implementation notes
-
-`B` is read off the orthogonal projection onto the graph of `T` inside `WithLp 2 (H × H)`,
-using the decomposition `H × H = Γ(T) ⊕ J Γ(T†)` with `J (x, y) = (-y, x)`.
-
-## Main results
-
-* `LinearPMap.graphLp`, `LinearPMap.mem_graphLp`, `LinearPMap.isClosed_graphLp`,
-  `LinearPMap.hasOrthogonalProjection_graphLp`: the graph of `T` in `WithLp 2 (H × H)`
-* `LinearPMap.vonNeumannResolvent`, `LinearPMap.vonNeumannResolvent_spec`:
-  `B = (1 + T†T)⁻¹` and `T† (T (B h)) + B h = h`
-* `LinearPMap.norm_vonNeumannResolvent_le_one`, `LinearPMap.isPositive_vonNeumannResolvent`,
-  `LinearPMap.isSelfAdjoint_vonNeumannResolvent`, `LinearPMap.vonNeumannResolvent_isSymmetric`,
-  `LinearPMap.vonNeumannResolvent_injective`, `LinearPMap.vonNeumannResolvent_apply_norm_le`
-* `LinearPMap.exists_bounded_inverse_one_add_adjoint_comp`: von Neumann's theorem in
-  resolvent form
-* `LinearPMap.isSelfAdjoint_of_isFormalAdjoint_self_of_add_one_surjective`: a symmetric
-  operator with `1 + S` surjective is self-adjoint
-* `LinearPMap.adjointComp`, `LinearPMap.isSelfAdjoint_adjointComp`: `T†T` and its
-  self-adjointness
-* `LinearPMap.IsNormal`, `IsSelfAdjoint.isNormal`, `LinearPMap.IsNormal.vonNeumannResolvent_eq`
+The orthogonal projection onto the graph of a closed operator constructs the
+bounded inverse of `1 + T†T`. This resolvent controls the bounded transform.
 
 ## References
 
 * [N. Bourbaki, *Théories spectrales*, IV §4 no. 5 and §5 Def. 2][bourbaki2023spectral]
 * [K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*,
   §3.2 and §5.1][schmudgen2012unbounded]
-
-## Pin `v4.34.1`
-
-Its basic criterion `isSelfAdjoint_of_isFormalAdjoint_self_of_surjective` is not repeated here: the
-version in `PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.LinearPMap` drops the density
-hypothesis.
 
 Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/VonNeumannResolvent.lean`, with the author's permission.
 -/
@@ -114,9 +77,6 @@ def vonNeumannResolvent (T : H →ₗ.[𝕜] H) : H →L[𝕜] H :=
           ((WithLp.prodContinuousLinearEquiv 2 𝕜 H H).symm.toContinuousLinearMap.comp
             (ContinuousLinearMap.inl 𝕜 H H))))
   else 0
-
-theorem vonNeumannResolvent_of_not_isClosed {T : H →ₗ.[𝕜] H} (hT : ¬T.IsClosed) :
-    vonNeumannResolvent T = 0 := dite_eq_right hT
 
 theorem vonNeumannResolvent_apply (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed) (h : H) :
     vonNeumannResolvent T h =
@@ -254,12 +214,6 @@ theorem isSelfAdjoint_vonNeumannResolvent (T : H →ₗ.[𝕜] H) (hclosed : T.I
     IsSelfAdjoint (vonNeumannResolvent T) :=
   (isPositive_vonNeumannResolvent T hclosed hdense).isSelfAdjoint
 
-/-- The bounded resolvent is symmetric: `⟪B x, y⟫ = ⟪x, B y⟫`. -/
-theorem vonNeumannResolvent_isSymmetric (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
-    (hdense : Dense (T.domain : Set H)) :
-    (vonNeumannResolvent T).IsSymmetric :=
-  (isPositive_vonNeumannResolvent T hclosed hdense).isSymmetric
-
 /-- The bounded resolvent `B = (1 + T†T)⁻¹` is injective — so it is the genuine (two-sided)
 inverse of `1 + T†T`, the latter being surjective by `vonNeumannResolvent_spec`. If `B h = 0` then
 `T (B h) = 0`, `T† (T (B h)) = 0` and the defining relation forces `h = 0`. -/
@@ -320,31 +274,7 @@ theorem vonNeumannResolvent_apply_norm_le (T : H →ₗ.[𝕜] H) (hclosed : T.I
   change ‖T ⟨vonNeumannResolvent T h, hzx⟩‖ ≤ ‖h‖
   nlinarith [hsq, norm_nonneg (T ⟨vonNeumannResolvent T h, hzx⟩), norm_nonneg h]
 
-/-- Von Neumann's theorem (resolvent form). For a closed, densely-defined operator `T`, there is
-a bounded operator `B = (1 + T†T)⁻¹` with `‖B‖ ≤ 1` such that for every `h`, `B h ∈ dom T`,
-`T (B h) ∈ dom T†` and `T† (T (B h)) + B h = h`, i.e. `(1 + T†T) B = 1`. -/
-theorem exists_bounded_inverse_one_add_adjoint_comp
-    (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H)) :
-    ∃ B : H →L[𝕜] H, ‖B‖ ≤ 1 ∧ ∀ h : H, ∃ (hz : B h ∈ T.domain) (hTz : T ⟨B h, hz⟩ ∈ T†.domain),
-      (T† ⟨T ⟨B h, hz⟩, hTz⟩) + B h = h :=
-  ⟨vonNeumannResolvent T, norm_vonNeumannResolvent_le_one T hclosed,
-    vonNeumannResolvent_spec T hclosed hdense⟩
-
-/-! ## The von Neumann theorem proper: `T†T` is self-adjoint
-
-The bounded resolvent gives the surjectivity criterion for self-adjointness of `T†T`. -/
-
-/-- Self-adjointness criterion (real-shift / surjectivity form). A symmetric operator `S`
-for which `1 + S` is surjective is self-adjoint — the case `r = -1` of
-`isSelfAdjoint_of_isFormalAdjoint_self_of_surjective_ofReal`, the form that applies to
-`S = T†T`. -/
-theorem isSelfAdjoint_of_isFormalAdjoint_self_of_add_one_surjective
-    {S : H →ₗ.[𝕜] H} (hsym : S.IsFormalAdjoint S)
-    (hsurj : ∀ h : H, ∃ x : S.domain, (x : H) + S x = h) :
-    IsSelfAdjoint S := by
-  refine isSelfAdjoint_of_isFormalAdjoint_self_of_surjective_ofReal hsym (r := -1) fun h => ?_
-  obtain ⟨x, hx⟩ := hsurj h
-  exact ⟨x, by simpa [add_comm] using hx⟩
+/-! ## The adjoint composition -/
 
 /-- The operator `T†T`, the composite `T† ∘ᵣ T` of `T` with its adjoint (PhysLean's
 `LinearPMap.compRestricted`), on `{x ∈ dom T : T x ∈ dom T†}`. -/
@@ -358,84 +288,7 @@ theorem adjointComp_apply {T : H →ₗ.[𝕜] H} {x : H} (hx : x ∈ T.domain)
     (hTx : T ⟨x, hx⟩ ∈ T†.domain) (hmem : x ∈ (adjointComp T).domain) :
     (adjointComp T) ⟨x, hmem⟩ = T† ⟨T ⟨x, hx⟩, hTx⟩ := rfl
 
-/-- `T†T` is symmetric: `⟪T†T x, y⟫ = ⟪x, T†T y⟫`. -/
-theorem adjointComp_isFormalAdjoint_self {T : H →ₗ.[𝕜] H}
-    (hdense : Dense (T.domain : Set H)) :
-    (adjointComp T).IsFormalAdjoint (adjointComp T) := by
-  intro z w
-  obtain ⟨hzd, hzT⟩ := mem_adjointComp_domain.mp z.2
-  obtain ⟨hwd, hwT⟩ := mem_adjointComp_domain.mp w.2
-  have hfa := T.adjoint_isFormalAdjoint hdense
-  have hzval : (adjointComp T) z = T† ⟨T ⟨(↑z : H), hzd⟩, hzT⟩ := adjointComp_apply hzd hzT z.2
-  have hwval : (adjointComp T) w = T† ⟨T ⟨(↑w : H), hwd⟩, hwT⟩ := adjointComp_apply hwd hwT w.2
-  rw [hzval, hwval,
-    show (inner 𝕜 (T† ⟨T ⟨(↑z : H), hzd⟩, hzT⟩) (↑w : H) : 𝕜)
-        = inner 𝕜 (T ⟨(↑z : H), hzd⟩) (T ⟨(↑w : H), hwd⟩)
-      from hfa ⟨T ⟨(↑z : H), hzd⟩, hzT⟩ ⟨(↑w : H), hwd⟩,
-    ← inner_conj_symm (↑z : H) (T† ⟨T ⟨(↑w : H), hwd⟩, hwT⟩),
-    show (inner 𝕜 (T† ⟨T ⟨(↑w : H), hwd⟩, hwT⟩) (↑z : H) : 𝕜)
-        = inner 𝕜 (T ⟨(↑w : H), hwd⟩) (T ⟨(↑z : H), hzd⟩)
-      from hfa ⟨T ⟨(↑w : H), hwd⟩, hwT⟩ ⟨(↑z : H), hzd⟩,
-    inner_conj_symm]
-
-/-- `1 + T†T` is surjective: for every `h`, `B h ∈ dom(T†T)` and `B h + T†T (B h) = h`,
-where `B = (1 + T†T)⁻¹` is the von Neumann resolvent. -/
-theorem adjointComp_add_one_surjective (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
-    (hdense : Dense (T.domain : Set H)) :
-    ∀ h : H, ∃ z : (adjointComp T).domain, (↑z : H) + (adjointComp T) z = h := by
-  intro h
-  obtain ⟨hz, hTz, hrel⟩ := vonNeumannResolvent_spec T hclosed hdense h
-  have hmem : vonNeumannResolvent T h ∈ (adjointComp T).domain :=
-    mem_adjointComp_domain.mpr ⟨hz, hTz⟩
-  refine ⟨⟨vonNeumannResolvent T h, hmem⟩, ?_⟩
-  rw [adjointComp_apply hz hTz hmem]
-  change (vonNeumannResolvent T h : H)
-      + T† ⟨T ⟨vonNeumannResolvent T h, hz⟩, hTz⟩ = h
-  rw [add_comm]; exact hrel
-
-/-- `dom(T†T)` is dense: it contains `ran B` (`B = (1+T†T)⁻¹`) and `⟪x, x + T†T x⟫ =
-‖x‖² + ‖T x‖²` forces `(dom T†T)ᗮ = ⊥`. -/
-theorem dense_adjointComp_domain (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
-    (hdense : Dense (T.domain : Set H)) :
-    Dense ((adjointComp T).domain : Set H) := by
-  have horth : ((adjointComp T).domain)ᗮ = ⊥ := by
-    rw [Submodule.eq_bot_iff]
-    intro v hv
-    obtain ⟨z, hzeq⟩ := adjointComp_add_one_surjective T hclosed hdense v
-    obtain ⟨hzd, hzT⟩ := mem_adjointComp_domain.mp z.2
-    have hfa := T.adjoint_isFormalAdjoint hdense
-    have hzval : (adjointComp T) z = T† ⟨T ⟨(↑z : H), hzd⟩, hzT⟩ := adjointComp_apply hzd hzT z.2
-    have h0 : (inner 𝕜 (↑z : H) v : 𝕜) = 0 := (Submodule.mem_orthogonal _ _).mp hv (↑z) z.2
-    rw [← hzeq, inner_add_right, hzval,
-      show (inner 𝕜 (↑z : H) (T† ⟨T ⟨(↑z : H), hzd⟩, hzT⟩) : 𝕜)
-          = inner 𝕜 (T ⟨(↑z : H), hzd⟩) (T ⟨(↑z : H), hzd⟩)
-        from by rw [← inner_conj_symm, hfa ⟨T ⟨(↑z : H), hzd⟩, hzT⟩ ⟨(↑z : H), hzd⟩,
-          inner_conj_symm]] at h0
-    have hre : ‖(↑z : H)‖ ^ 2 + ‖T ⟨(↑z : H), hzd⟩‖ ^ 2 = 0 := by
-      have := congrArg RCLike.re h0
-      rwa [_root_.map_add, inner_self_eq_norm_sq, inner_self_eq_norm_sq, _root_.map_zero] at this
-    have hz0 : (↑z : H) = 0 := by
-      have hzn : ‖(↑z : H)‖ = 0 := by
-        nlinarith [sq_nonneg ‖(↑z : H)‖, sq_nonneg ‖T ⟨(↑z : H), hzd⟩‖]
-      exact norm_eq_zero.mp hzn
-    rw [← hzeq, show z = 0 from Subtype.ext hz0]
-    simp
-  have h1 : ((adjointComp T).domain)ᗮᗮ = ⊤ := by rw [horth]; exact Submodule.bot_orthogonal_eq_top
-  rw [Submodule.orthogonal_orthogonal_eq_closure] at h1
-  exact Submodule.dense_iff_topologicalClosure_eq_top.mpr h1
-
-/-- Von Neumann's theorem. For a closed, densely-defined operator `T`, the operator `T†T`
-(defined on `{x ∈ dom T : T x ∈ dom T†}`) is self-adjoint. -/
-theorem isSelfAdjoint_adjointComp (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
-    (hdense : Dense (T.domain : Set H)) :
-    IsSelfAdjoint (adjointComp T) :=
-  isSelfAdjoint_of_isFormalAdjoint_self_of_add_one_surjective
-    (adjointComp_isFormalAdjoint_self hdense)
-    (adjointComp_add_one_surjective T hclosed hdense)
-
-/-- `T†T` is a positive operator: its quadratic form is `⟪T†T x, x⟫ = ‖T x‖² ≥ 0`.  Together
-with self-adjointness this makes `1 + T†T ≥ 1`, so its bounded inverse `(1 + T†T)⁻¹` is positive and
-the square root `(1 + T†T)^{-1/2}` exists by the (unbounded) functional calculus. -/
+/-- The quadratic form of `T†T` is `⟪T†T x, x⟫ = ‖T x‖² ≥ 0`. -/
 theorem adjointComp_reApplyInnerSelf_nonneg {T : H →ₗ.[𝕜] H}
     (hdense : Dense (T.domain : Set H)) (z : (adjointComp T).domain) :
     0 ≤ RCLike.re (inner 𝕜 ((adjointComp T) z) (↑z : H) : 𝕜) := by
@@ -584,7 +437,6 @@ theorem add_one_adjointComp_injective {T : H →ₗ.[𝕜] H} (hdense : Dense (T
   rw [hw, Submodule.coe_sub, sub_eq_zero] at hw0
   exact hw0
 
-
 /-! ## Normality -/
 
 /-- Normality of an unbounded operator (operator-equality form).  `T` is normal when
@@ -602,41 +454,10 @@ structure IsNormal (T : H →ₗ.[𝕜] H) : Prop where
   /-- `T†T = TT†`. -/
   adjointComp_eq : adjointComp T = adjointComp T†
 
-/-- A self-adjoint operator is symmetric (a formal adjoint of itself). -/
-theorem _root_.IsSelfAdjoint.isFormalAdjoint_self {T : H →ₗ.[𝕜] H} (hT : IsSelfAdjoint T) :
-    T.IsFormalAdjoint T := by
-  have h := adjoint_isFormalAdjoint hT.dense_domain (T := T)
-  rwa [isSelfAdjoint_def.mp hT] at h
-
-/-- A self-adjoint operator is normal. -/
-theorem _root_.IsSelfAdjoint.isNormal {T : H →ₗ.[𝕜] H} (hT : IsSelfAdjoint T) : IsNormal T where
-  isClosed := hT.isClosed
-  dense_domain := hT.dense_domain
-  adjointComp_eq := by rw [LinearPMap.isSelfAdjoint_def.mp hT]
-
 omit [CompleteSpace H] in
 theorem apply_congr {T₁ T₂ : H →ₗ.[𝕜] H} (h : T₁ = T₂) {y : H} (hy : y ∈ T₁.domain) :
     T₁ ⟨y, hy⟩ = T₂ ⟨y, h ▸ hy⟩ := by
   subst h; rfl
-
-/-- `T†T = TT†` when `T† = S`, `S† = T` and the compositions `S T`, `T S` agree. -/
-theorem adjointComp_eq_of_adjoint_eq {T S : H →ₗ.[𝕜] H} (hTS : T† = S) (hST : S† = T)
-    (hdom : ∀ x, (∃ hx : x ∈ T.domain, T ⟨x, hx⟩ ∈ S.domain)
-      ↔ (∃ hx : x ∈ S.domain, S ⟨x, hx⟩ ∈ T.domain))
-    (hval : ∀ x (hx : x ∈ T.domain) (h1 : T ⟨x, hx⟩ ∈ S.domain) (hx' : x ∈ S.domain)
-      (h2 : S ⟨x, hx'⟩ ∈ T.domain), S ⟨_, h1⟩ = T ⟨_, h2⟩) :
-    adjointComp T = adjointComp T† := by
-  subst hTS
-  refine LinearPMap.ext ?_ ?_
-  · ext x
-    rw [mem_adjointComp_domain, mem_adjointComp_domain]
-    simp only [hST]
-    exact hdom x
-  · intro x hx hx'
-    obtain ⟨h1, h2⟩ := mem_adjointComp_domain.mp hx
-    obtain ⟨h1', h2'⟩ := mem_adjointComp_domain.mp hx'
-    rw [adjointComp_apply h1 h2, adjointComp_apply h1' h2', apply_congr hST]
-    exact hval x h1 h2 h1' _
 
 /-- For a normal operator (`T†T = TT†`, i.e. `adjointComp T = adjointComp T†`), the two
 resolvents coincide: `(1+T†T)⁻¹ = (1+TT†)⁻¹`.  (By uniqueness: both are right inverses of the same

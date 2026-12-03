@@ -6,22 +6,13 @@ Authors: Matteo Cipollina
 module
 
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.BoundedTransformRange
-public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.ComplexCalculus
+
 /-!
 # The spectral theorem for unbounded normal operators
 
-For a normal operator `T` (`LinearPMap.IsNormal`: closed, densely defined, `T†T = TT†`)
-with bornification
-`Z = T (1 + T†T)^{-1/2}` and real calculus `Φ = realCfcHom hZ` on `_root_.spectrum ℂ Z`,
-
-  `T = Φ.complexExtension β⁻¹`,  `β⁻¹(z) = z / √(1 - |z|²)`
-
-(`LinearPMap.eq_complexExtension_betaInvC`; [Bourbaki, *Théories spectrales*, IV §5 Def. 3
-and Cor. 1][bourbaki2023spectral]; [Schmüdgen, *Unbounded Self-adjoint Operators*,
-§5.2][schmudgen2012unbounded]).
-
-The scalar spectral measure of a vector is the pushforward of its bounded-transform spectral
-measure along the inverse transform. Its second moment characterizes the operator domain.
+The inverse bounded transform recovers a normal operator as an unbounded spectral
+multiplier. Its second moment characterizes the domain and its first moment gives
+the quadratic form.
 
 ## References
 
@@ -329,12 +320,6 @@ noncomputable def spectralMeasureC (x : H) : Measure ℂ :=
   if h : IsNormal T then
     ((realCfcHom h.isStarNormal_boundedTransform).spectralMeasure x).map betaInvC
   else 0
-
-instance (x : H) : IsFiniteMeasure (spectralMeasureC T x) := by
-  unfold spectralMeasureC
-  split_ifs
-  · infer_instance
-  · infer_instance
 
 variable {T}
 variable (hN : IsNormal T)

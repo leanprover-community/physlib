@@ -12,13 +12,8 @@ public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.Bounde
 /-!
 # `range (1 + T†T)^{-1/2} = D(T)`
 
-For a closed densely defined `T` with `B = (1 + T†T)⁻¹`, `range √B = D(T)`
-([Bourbaki, *Théories spectrales*, IV §5 no. 1, formula (1)][bourbaki2023spectral];
-[Schmüdgen, Lemma 5.8][schmudgen2012unbounded]).
-
-## Main results
-
-* `LinearPMap.norm_inner_le_of_mem_domain`, `LinearPMap.range_vonNeumannResolventSqrt`
+The positive square root of the von Neumann resolvent has range equal to the
+operator domain.
 
 ## References
 

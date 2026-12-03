@@ -10,24 +10,8 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 /-!
 # The two-sided norm-order bridge for self-adjoint elements
 
-Mathlib's `CStarAlgebra.norm_le_iff_le_algebraMap` characterises the norm of a *nonnegative*
-element by a one-sided order bound: `‖a‖ ≤ r ↔ a ≤ algebraMap ℝ A r`.  The self-adjoint
-analogue is the two-sided bound
-
-  `x ∈ Set.Icc (algebraMap ℝ A (-r)) (algebraMap ℝ A r) ↔ ‖x‖ ≤ r`,
-
-which is not in mathlib.  It is the estimate that converts an operator sandwich
-`-r • 1 ≤ x ≤ r • 1` into a norm bound and is the last step of every Riemann--Stieltjes
-reconstruction argument for the spectral theorem: the tagged sums approximate the operator in
-*order* and this lemma converts the order approximation into a *norm* approximation.
-
-It converts an operator sandwich into a norm bound, as needed at the end of a
-Riemann–Stieltjes reconstruction argument.
-
-## Main results
-
-* `IsSelfAdjoint.mem_Icc_algebraMap_iff_norm_le`: for self-adjoint `x` in a nontrivial unital
-  C⋆-algebra, `algebraMap ℝ A (-r) ≤ x ≤ algebraMap ℝ A r ↔ ‖x‖ ≤ r`.
+Order properties of the continuous functional calculus used for positive operator
+representations.
 
 Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean`, with the author's permission.
 -/

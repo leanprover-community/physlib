@@ -7,39 +7,13 @@ module
 
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.SpectralResolution
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.RealImaginaryPart
-public import Mathlib.Analysis.CStarAlgebra.GelfandDuality
 
 /-!
 # The joint spectral resolution of two commuting self-adjoint operators
 
-Two commuting bounded self-adjoint operators `a` and `b` on a complex Hilbert space have a joint
-spectral resolution: a resolution of the identity `E` on `ℝ × ℝ` with `E (S ×ˢ T) = E_a S * E_b T`,
-whose marginals are the spectral resolutions of `a` and `b`
-([Schmüdgen, *Unbounded Self-adjoint Operators*, Thm. 5.21][schmudgen2012unbounded];
-[Bourbaki, *Théories spectrales*, I §6][bourbaki2023spectral]).
-
-The construction is the classical one: `a + i b` is normal and `E` is its spectral resolution
-carried from the spectrum to `ℝ × ℝ` by `z ↦ (re z, im z)`. That the marginals are `E_a` and
-`E_b` is the composition law of the Borel calculus, `StarAlgHom.borelExtension_comp_of_measurable`,
-at the inner symbols `re` and `im`, whose continuous calculi are `a` and `b`.
-
-## Main declarations
-
-* `MeasureTheory.ResolutionOfIdentity.ext`: two resolutions of the identity agreeing on measurable
-  sets are equal.
-* `ContinuousLinearMap.realSpectralResolution`: the spectral resolution on `ℝ` of a bounded
-  self-adjoint operator.
-* `ContinuousLinearMap.isStarNormal_add_I_smul`: `a + i b` is normal.
-* `ContinuousLinearMap.jointSpectralResolution`: the joint spectral resolution.
-* `ContinuousLinearMap.jointSpectralResolution_map_fst`, `jointSpectralResolution_map_snd`: the
-  marginals are the spectral resolutions of `a` and `b`.
-* `ContinuousLinearMap.jointSpectralResolution_prod`: `E (S ×ˢ T) = E_a S * E_b T`.
-* `ContinuousLinearMap.jointSpectralResolutionPi`: the joint spectral resolution on `ι → ℝ` of a
-  finite commuting family `(aᵢ)` of bounded self-adjoint operators, the resolution of the identity
-  of their joint continuous calculus `familyRep` on the joint spectrum `jointSpectrum` (the values
-  `(χ(aᵢ))ᵢ` of the characters `χ` of the closed ⋆-subalgebra they generate, through the Gelfand
-  transform `gelfandStarTransform`); `jointSpectralResolutionPi_map_eval`: its marginals are the
-  spectral resolutions of the `aᵢ`.
+Commuting self-adjoint operators have a joint resolution. For a pair its spectral
+coordinates come from real and imaginary parts. For a family the coordinate
+functions come from the character space of its generated commutative C⋆-algebra.
 
 Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/JointSpectralResolution.lean`, with the author's permission.
 -/
@@ -207,15 +181,6 @@ theorem jointSpectralResolution_map_snd :
       ⟨1, Set.abs_indicator_one_le _⟩,
     StarAlgHom.resolutionOfIdentity_apply _ (measurable_reIm (measurable_snd hS))]
   congr 1
-
-/-- `E (S ×ˢ T) = E_a S * E_b T`. -/
-theorem jointSpectralResolution_prod {S T : Set ℝ} (hS : MeasurableSet S) (hT : MeasurableSet T) :
-    jointSpectralResolution ha hb hab (S ×ˢ T)
-      = realSpectralResolution ha S * realSpectralResolution hb T := by
-  rw [← jointSpectralResolution_map_fst ha hb hab, ← jointSpectralResolution_map_snd ha hb hab,
-    ResolutionOfIdentity.map_apply _ _ _ S hS, ResolutionOfIdentity.map_apply _ _ _ T hT,
-    ← ResolutionOfIdentity.inter _ (measurable_fst hS) (measurable_snd hT)]
-  rfl
 
 end Joint
 
