@@ -85,15 +85,15 @@ lemma map_mem_unitaryConj_domain (y : A.domain) : u y ∈ (u.unitaryConj A).doma
 -/
 
 /-- The defining formula `(u A u⁻¹) x = u (A (u⁻¹ x))`. -/
-lemma unitaryConj_apply_map (x : (u.unitaryConj A).domain) :
+lemma unitaryConj_map_apply (x : (u.unitaryConj A).domain) :
     u.unitaryConj A x = u (A ⟨u.symm x, mem_unitaryConj_domain_iff.mp x.2⟩) := rfl
 
 variable (u) in
 /-- The action on the image domain: `(u A u⁻¹)(u y) = u (A y)` for `y ∈ D(A)`. -/
 @[simp]
-lemma unitaryConj_apply_map' (y : A.domain) :
+lemma unitaryConj_map_apply' (y : A.domain) :
     u.unitaryConj A ⟨u y, u.map_mem_unitaryConj_domain y⟩ = u (A y) := by
-  simp only [unitaryConj_apply_map, u.symm_apply_apply]
+  simp only [unitaryConj_map_apply, u.symm_apply_apply]
 
 /-!
 ## B. Basic properties
@@ -110,7 +110,7 @@ lemma neg_unitaryConj : (neg _ : H ≃ₗᵢ[ℂ] H).unitaryConj = id := by
   rw [id_eq]
   refine LinearPMap.dExt ?_ fun x y h ↦ ?_
   · ext; simp
-  · simp only [unitaryConj_apply_map, h, symm_neg, coe_neg, ← Submodule.coe_neg,
+  · simp only [unitaryConj_map_apply, h, symm_neg, coe_neg, ← Submodule.coe_neg,
       ← LinearPMap.map_neg, neg_neg y]
 
 lemma unitaryConj_comp_unitaryConj
@@ -118,40 +118,40 @@ lemma unitaryConj_comp_unitaryConj
     u'.unitaryConj ∘ u.unitaryConj = (u.trans u').unitaryConj :=
   rfl
 
-lemma unitaryConj_apply_unitaryConj
+lemma unitaryConj_map_unitaryConj
     {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H''] (u' : H' ≃ₗᵢ[ℂ] H'') :
     u'.unitaryConj (u.unitaryConj A) = (u.trans u').unitaryConj A :=
   rfl
 
 @[simp]
-lemma symm_unitaryConj_apply_unitaryConj : u.symm.unitaryConj (u.unitaryConj A) = A := by
-  simp [unitaryConj_apply_unitaryConj]
+lemma symm_unitaryConj_map_unitaryConj : u.symm.unitaryConj (u.unitaryConj A) = A := by
+  simp [unitaryConj_map_unitaryConj]
 
 @[simp]
-lemma unitaryConj_apply_symm_unitaryConj (A' : H' →ₗ.[ℂ] H') :
+lemma unitaryConj_map_symm_unitaryConj (A' : H' →ₗ.[ℂ] H') :
     u.unitaryConj (u.symm.unitaryConj A') = A' := by
-  simp [unitaryConj_apply_unitaryConj]
+  simp [unitaryConj_map_unitaryConj]
 
 @[simp]
-lemma unitaryConj_apply_zero : u.unitaryConj 0 = 0 := by ext <;> simp [unitaryConj_apply_map]
+lemma unitaryConj_map_zero : u.unitaryConj 0 = 0 := by ext <;> simp [unitaryConj_map_apply]
 
 @[simp]
-lemma unitaryConj_apply_one : u.unitaryConj 1 = 1 := by ext <;> simp [unitaryConj_apply_map]
+lemma unitaryConj_map_one : u.unitaryConj 1 = 1 := by ext <;> simp [unitaryConj_map_apply]
 
-lemma unitaryConj_apply_neg : u.unitaryConj (-A) = -u.unitaryConj A := by
-  ext <;> simp [u.unitaryConj_apply_map]
+lemma unitaryConj_map_neg : u.unitaryConj (-A) = -u.unitaryConj A := by
+  ext <;> simp [u.unitaryConj_map_apply]
 
-lemma unitaryConj_apply_smul (c : ℂ) : u.unitaryConj (c • A) = c • u.unitaryConj A := by
-  ext <;> simp [u.unitaryConj_apply_map]
+lemma unitaryConj_map_smul (c : ℂ) : u.unitaryConj (c • A) = c • u.unitaryConj A := by
+  ext <;> simp [u.unitaryConj_map_apply]
 
-lemma unitaryConj_apply_add : u.unitaryConj (A + B) = u.unitaryConj A + u.unitaryConj B := by
-  ext <;> simp [LinearPMap.add_domain, LinearPMap.add_apply, u.unitaryConj_apply_map]
+lemma unitaryConj_map_add : u.unitaryConj (A + B) = u.unitaryConj A + u.unitaryConj B := by
+  ext <;> simp [LinearPMap.add_domain, LinearPMap.add_apply, u.unitaryConj_map_apply]
 
-lemma unitaryConj_apply_sub : u.unitaryConj (A - B) = u.unitaryConj A - u.unitaryConj B := by
-  ext <;> simp [LinearPMap.sub_domain, LinearPMap.sub_apply, u.unitaryConj_apply_map]
+lemma unitaryConj_map_sub : u.unitaryConj (A - B) = u.unitaryConj A - u.unitaryConj B := by
+  ext <;> simp [LinearPMap.sub_domain, LinearPMap.sub_apply, u.unitaryConj_map_apply]
 
-lemma unitaryConj_apply_mul : u.unitaryConj (A * B) = u.unitaryConj A * u.unitaryConj B := by
-  ext <;> simp [LinearPMap.mul_def, LinearPMap.compRestricted_domain, u.unitaryConj_apply_map]
+lemma unitaryConj_map_mul : u.unitaryConj (A * B) = u.unitaryConj A * u.unitaryConj B := by
+  ext <;> simp [LinearPMap.mul_def, LinearPMap.compRestricted_domain, u.unitaryConj_map_apply]
 
 /-!
 ## C. As monoid homomorphisms
@@ -161,15 +161,15 @@ lemma unitaryConj_apply_mul : u.unitaryConj (A * B) = u.unitaryConj A * u.unitar
 @[simps]
 def unitaryConjAddHom : (H →ₗ.[ℂ] H) →+ H' →ₗ.[ℂ] H' where
   toFun := u.unitaryConj
-  map_zero' := u.unitaryConj_apply_zero
-  map_add' _ _ := u.unitaryConj_apply_add _ _
+  map_zero' := u.unitaryConj_map_zero
+  map_add' _ _ := u.unitaryConj_map_add _ _
 
 /-- `u.unitaryConj` as a multiplicative monoid homomorphism. -/
 @[simps]
 def unitaryConjMulHom : (H →ₗ.[ℂ] H) →* H' →ₗ.[ℂ] H' where
   toFun := u.unitaryConj
-  map_mul' _ _ := u.unitaryConj_apply_mul _ _
-  map_one' := u.unitaryConj_apply_one
+  map_mul' _ _ := u.unitaryConj_map_mul _ _
+  map_one' := u.unitaryConj_map_one
 
 end LinearIsometryEquiv
 
@@ -206,6 +206,6 @@ lemma unitaryConj_sub_smul_surjective {z : ℂ} (h : Function.Surjective (A - z 
   obtain ⟨ξ, hξ⟩ := h (u.symm φ)
   obtain ⟨w, hw⟩ : ∃ w : A.domain, A w - z • w = u.symm φ := ⟨⟨ξ, (Submodule.mem_inf.mp ξ.2).1⟩, hξ⟩
   use ⟨u w, Submodule.mem_inf.mpr ⟨u.map_mem_unitaryConj_domain w, Submodule.mem_top⟩⟩
-  simp_all [sub_apply, u.unitaryConj_apply_map, sub_eq_iff_eq_add]
+  simp_all [sub_apply, u.unitaryConj_map_apply, sub_eq_iff_eq_add]
 
 end LinearPMap
