@@ -33,11 +33,9 @@ variable (u : H ≃ₗᵢ[ℂ] H') (A : H →ₗ.[ℂ] H)
 `u : H ≃ₗᵢ[ℂ] H'`, with domain `u (A.domain) = u⁻¹ ⁻¹' (A.domain)` and action
 `y ↦ u (A (u⁻¹ y))`. Since `u` and `u⁻¹` are `ℂ`-linear, the result is again `ℂ`-linear. -/
 def unitaryConj : H' →ₗ.[ℂ] H' where
-  domain := A.domain.comap (u.symm.toLinearEquiv : H' →ₗ[ℂ] H)
-  toFun := u.toLinearEquiv.toLinearMap.comp <| A.toFun.comp
-    (((u.symm.toLinearEquiv : H' →ₗ[ℂ] H).comp
-      (A.domain.comap (u.symm.toLinearEquiv : H' →ₗ[ℂ] H)).subtype).codRestrict A.domain
-        fun x => x.2)
+  domain := A.domain.comap u.symm.toLinearMap
+  toFun := u.toLinearMap ∘ₗ A.toFun ∘ₗ
+    (u.symm ∘ₗ (A.domain.comap u.symm.toLinearMap).subtype).codRestrict A.domain Subtype.mem
 
 /-- Membership in the conjugated domain: `x ∈ D(u A u⁻¹) ↔ u⁻¹ x ∈ D(A)`. -/
 lemma mem_unitaryConj_domain_iff {x : H'} :
