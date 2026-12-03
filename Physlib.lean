@@ -359,7 +359,6 @@ public import Physlib.ProbabilisticTheory.OrderUnit.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Cone
 public import Physlib.ProbabilisticTheory.OrderUnit.ConeExtension
 public import Physlib.ProbabilisticTheory.State.Basic
-public import Physlib.ProbabilisticTheory.State.Convex
 public import Physlib.ProbabilisticTheory.State.Discrimination
 public import Physlib.ProbabilisticTheory.State.Local
 public import Physlib.ProbabilisticTheory.State.Metric
@@ -503,6 +502,8 @@ public import Physlib.QuantumMechanics.Operators.SpaceD.Momentum
 public import Physlib.QuantumMechanics.Operators.SpaceD.Multiplication
 public import Physlib.QuantumMechanics.Operators.SpaceD.Position
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.Basic
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.EssentiallySelfAdjoint
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.KatoRellich
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.Multiplication
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.SelfAdjoint
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.SpectralMeasure
