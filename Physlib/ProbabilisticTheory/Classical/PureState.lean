@@ -14,11 +14,10 @@ Every normal classical state is a mixture of pure states in exactly one way.
 
 ## i. Overview
 
-On a finite configuration space the normal states form a simplex. Each is the convex sum
-`∑ₓ tₓ δₓ` of Dirac states for exactly one probability vector `t`. On a standard Borel
-configuration space a probability distribution `ν` on the pure normal states takes the place of
-the probability vector. Each normal state is the mixture `f ↦ ∫ ω(f) dν(ω)` for exactly one `ν`.
-The pure normal states are the Dirac states because conditioning cannot split a pure state.
+A normal classical state is a probability distribution of the configuration. On a standard Borel
+configuration space the pure normal states are the Dirac states `δₓ`. So a normal state is a
+probability distribution `ν` on the pure normal states. It assigns an observable `f` the average
+`∫ ω(f) dν(ω)` of its expectation values `ω(f)` in the pure states `ω`.
 
 ## ii. Key results
 
@@ -91,48 +90,39 @@ abbrev PureNormalState : Type _ := {ω : State (measurable X) // ω.IsNormal ∧
 variable [StandardBorelSpace X]
 
 /-- On a standard Borel space every pure normal state is a Dirac state. -/
-lemma PureNormalState.exists_dirac_eq (ω : PureNormalState X) :
-    ∃ x, dirac _ x = (ω : State (measurable X)) := by
-  have := isZeroOneMeasure_of_isPure _ (by rw [ofDistribution_distribution ω.1 ω.2.1]; exact ω.2.2)
-  obtain ⟨x, hx⟩ := IsZeroOneMeasure.exists_eq_dirac (μ := distribution ω.1 ω.2.1)
+lemma exists_eq_dirac_of_isPure {ω : State (measurable X)} (hn : ω.IsNormal) (hp : ω.IsPure) :
+    ∃ x, ω = dirac _ x := by
+  have := isZeroOneMeasure_of_isPure _ (by rw [ofDistribution_distribution ω hn]; exact hp)
+  obtain ⟨x, hx⟩ := IsZeroOneMeasure.exists_eq_dirac (μ := distribution ω hn)
   use x
-  apply ext_of_isNormal (isNormal_dirac x) ω.2.1
+  apply ext_of_isNormal hn (isNormal_dirac x)
   intro s
-  rw [← measureReal_distribution ω.1 ω.2.1 s, hx, ← ofDistribution_indicator,
-    ofDistribution_dirac]
-
-/-- The configuration in which a pure normal state is concentrated. -/
-noncomputable def PureNormalState.configuration (ω : PureNormalState X) : X :=
-  ω.exists_dirac_eq.choose
-
-/-- A pure normal state is the Dirac state of its configuration. -/
-lemma PureNormalState.dirac_configuration (ω : PureNormalState X) :
-    dirac _ ω.configuration = (ω : State (measurable X)) :=
-  ω.exists_dirac_eq.choose_spec
+  rw [← measureReal_distribution ω hn s, hx, ← ofDistribution_indicator, ofDistribution_dirac]
 
 /-- On a standard Borel configuration space the configurations of a classical system are its
 pure normal states, as measurable spaces. -/
 noncomputable def configurationEquiv : X ≃ᵐ PureNormalState X where
   toFun x := ⟨dirac _ x, isNormal_dirac x, isPure_dirac x⟩
-  invFun := PureNormalState.configuration
-  left_inv x :=
-    dirac_injective (PureNormalState.dirac_configuration ⟨_, isNormal_dirac x, isPure_dirac x⟩)
-  right_inv ω := Subtype.ext ω.dirac_configuration
+  invFun ω := (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose
+  left_inv x := (dirac_injective
+    (exists_eq_dirac_of_isPure (isNormal_dirac x) (isPure_dirac x)).choose_spec).symm
+  right_inv ω := Subtype.ext (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose_spec.symm
   measurable_toFun := (measurable_state_iff.mpr measurable_coe).subtype_mk
   measurable_invFun := by
     intro s hs
     convert (measurable_state_iff.mp measurable_id _).comp
       measurable_subtype_coe (measurableSet_singleton 1) using 1
     ext ω
-    change ω.configuration ∈ s ↔ (ω : State (measurable X)) (indicator ⟨s, hs⟩) ∈ ({1} : Set ℝ)
-    rw [← DFunLike.congr_fun ω.dirac_configuration, dirac_apply, coe_indicator,
-      Set.mem_singleton_iff, Set.indicator_eq_one_iff_mem]
+    change (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose ∈ s ↔
+      ω.1 (indicator ⟨s, hs⟩) ∈ ({1} : Set ℝ)
+    rw [DFunLike.congr_fun (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose_spec, dirac_apply,
+      coe_indicator, Set.mem_singleton_iff, Set.indicator_eq_one_iff_mem]
 
 /-- In the configuration of a pure normal state every observable takes its expectation value. -/
 @[simp]
 lemma apply_configurationEquiv_symm (ω : PureNormalState X) (f : Observables (measurable X)) :
-    f (configurationEquiv.symm ω) = (ω : State (measurable X)) f :=
-  DFunLike.congr_fun ω.dirac_configuration f
+    f (configurationEquiv.symm ω) = ω.1 f :=
+  (DFunLike.congr_fun (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose_spec f).symm
 
 /-! ## C. Every normal state is the mixture of exactly one distribution of pure states -/
 
@@ -154,8 +144,7 @@ noncomputable def mixtureEquiv :
 normal states. -/
 lemma mixtureEquiv_apply (ν : ProbabilityMeasure (PureNormalState X))
     (f : Observables (measurable X)) :
-    (mixtureEquiv ν : State (measurable X)) f =
-      ∫ ω : PureNormalState X, (ω : State (measurable X)) f ∂ν := by
+    (mixtureEquiv ν).1 f = ∫ ω : PureNormalState X, ω.1 f ∂ν := by
   change ∫ x, f x ∂(ν : Measure _).map configurationEquiv.symm = _
   simp [integral_map_equiv]
 
