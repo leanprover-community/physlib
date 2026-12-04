@@ -254,6 +254,14 @@ lemma mulOperator_apply_schwartzIncl {f : Space d → ℂ} (hf : f.HasTemperateG
     coeFn_toLp g 2 μ, coeFn_toLp (smulLeftCLM ℂ f g) 2 μ] with x h hg hw
   simpa [schwartzIncl, Pi.smul_apply, smulLeftCLM_apply_apply hf, hg, hw] using h
 
+/-- The restriction of `𝓜 μ f` to the invariant Schwartz submodule. -/
+def mulOperatorOnSchwartz {f : Space d → ℂ} (hf : f.HasTemperateGrowth)
+    (μ : Measure (Space d)) [μ.HasTemperateGrowth] :
+    SchwartzSubmodule d μ →ₗ[ℂ] SchwartzSubmodule d μ :=
+  let ι := Submodule.inclusion (mulOperator_domain_ge_of_hasTemperateGrowth hf μ)
+  ((𝓜 μ f).toFun.comp ι).codRestrict (SchwartzSubmodule d μ) fun ⟨_, g, rfl⟩ ↦
+    ⟨_, (mulOperator_apply_schwartzIncl hf μ g).symm⟩
+
 /-!
 ## C. Adjoint
 -/

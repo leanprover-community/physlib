@@ -79,16 +79,14 @@ lemma eq_of_eq_positionState {f g : 𝓢(Space d, ℂ)}
   representative is unique. -/
 lemma positionState_mulOperator (μ : Measure (Space d)) [μ.HasTemperateGrowth]
     [μ.IsOpenPosMeasure] (x : Space d) {f : Space d → ℂ} (hf : f.HasTemperateGrowth)
-    (ψ : 𝓢(Space d, ℂ)) :
-    positionState x ((schwartzEquiv μ).symm
-      ⟨𝓜 μ f ⟨schwartzIncl μ ψ, mulOperator_domain_ge_of_hasTemperateGrowth hf μ ⟨ψ, rfl⟩⟩,
-        ⟨_, (mulOperator_apply_schwartzIncl hf μ ψ).symm⟩⟩) = f x * positionState x ψ := by
-  calc
-    _ = positionState x (SchwartzMap.smulLeftCLM ℂ f ψ) := by
-      apply congrArg (positionState x)
-      apply (schwartzEquiv μ).symm_apply_eq.mpr
-      exact Subtype.ext (mulOperator_apply_schwartzIncl hf μ ψ)
-    _ = _ := by simp [SchwartzMap.smulLeftCLM_apply_apply hf]
+    (ψ : SchwartzSubmodule d μ) :
+    positionState x ((schwartzEquiv μ).symm (mulOperatorOnSchwartz hf μ ψ)) =
+      f x * positionState x ((schwartzEquiv μ).symm ψ) := by
+  obtain ⟨g, rfl⟩ := (schwartzEquiv μ).surjective ψ
+  have h : mulOperatorOnSchwartz hf μ (schwartzEquiv μ g) =
+      schwartzEquiv μ (SchwartzMap.smulLeftCLM ℂ f g) :=
+    Subtype.ext (mulOperator_apply_schwartzIncl hf μ g)
+  simp [h, SchwartzMap.smulLeftCLM_apply_apply hf]
 
 /-- The position state `positionState x` is a generalized eigenvector of `𝐱 i` with eigenvalue
 `xᵢ`, in the bra form `⟨x| 𝐱ᵢ = xᵢ ⟨x|` as functionals on Schwartz space. Since `𝐱 i` is
