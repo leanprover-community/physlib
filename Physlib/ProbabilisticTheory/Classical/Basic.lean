@@ -109,29 +109,18 @@ instance : IsMulApply (Observables (classical S)) where
   mul_apply f g x := Complex.ofReal_injective <| by
     rw [Complex.ofReal_mul, ofReal_apply, ofReal_apply, ofReal_apply]; rfl
 
-instance : IsPowApply ℕ (Observables (classical S)) where
-  pow_apply f n x := by induction n <;> simp [pow_succ, *]
-
 instance : IsScalarTower ℝ (Observables (classical S)) (Observables (classical S)) where
-  smul_assoc c f g := by
-    apply DFunLike.ext
-    intro x
-    simp [mul_assoc]
+  smul_assoc c f g := DFunLike.ext _ _ fun x ↦ by simp [mul_assoc]
 
 instance : SMulCommClass ℝ (Observables (classical S)) (Observables (classical S)) where
-  smul_comm c f g := by
-    apply DFunLike.ext
-    intro x
-    simp [mul_left_comm]
+  smul_comm c f g := DFunLike.ext _ _ fun x ↦ by simp [mul_left_comm]
+
+instance : IsPowApply ℕ (Observables (classical S)) where
+  pow_apply f n x := by induction n <;> simp [pow_succ, *]
 
 /-- Observables are ordered by their values. -/
 lemma le_def {f g : Observables (classical S)} : f ≤ g ↔ ∀ x, f x ≤ g x :=
   forall_congr' fun x ↦ by rw [← Complex.real_le_real, ofReal_apply, ofReal_apply]; rfl
-
-/-- The effects of a classical theory are the observables with values between `0` and `1`. -/
-lemma mem_effect_iff {f : Observables (classical S)} :
-    f ∈ Effect (classical S) ↔ ∀ x, f x ∈ Icc 0 1 := by
-  simp [Effect, le_def, forall_and]
 
 instance : ZeroLEOneClass (Observables (classical S)) where
   zero_le_one := by
@@ -146,6 +135,11 @@ instance : IsOrderedRing (Observables (classical S)) := by
   rw [le_def] at *
   intro x
   simpa using mul_nonneg (hf x) (hg x)
+
+/-- The effects of a classical theory are the observables with values between `0` and `1`. -/
+lemma mem_effect_iff {f : Observables (classical S)} :
+    f ∈ Effect (classical S) ↔ ∀ x, f x ∈ Icc 0 1 := by
+  simp [Effect, le_def, forall_and]
 
 /-- The square of an observable is positive. -/
 lemma sq_nonneg' (f : Observables (classical S)) : 0 ≤ f ^ 2 :=
