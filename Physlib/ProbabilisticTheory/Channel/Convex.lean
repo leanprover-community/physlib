@@ -23,8 +23,7 @@ linear maps between their observable spaces. States inherit this construction as
 into ℝ.
 
 A channel is extreme when it is no genuine mixture of two other channels. It cannot be built by
-tossing a coin between two different devices, so it adds no randomness of its own. If a genuine
-mixture gives a normal channel then its components are normal.
+tossing a coin between two different devices, so it adds no randomness of its own.
 
 ## ii. Key results
 
@@ -118,17 +117,14 @@ lemma isExtreme_iff_forall_mix_eq {Φ : Channel P Q} :
 lemma IsNormal.of_mix {Φ Ψ : Channel P Q} {t : unitInterval} (ht : 0 < t)
     (h : (Channel.mix Φ Ψ t).IsNormal) : Φ.IsNormal := by
   intro f a hf ha
-  constructor
+  refine ⟨?_, fun b hb => ?_⟩
   · rintro _ ⟨n, rfl⟩
     exact OrderHomClass.mono Φ (ha.1 ⟨n, rfl⟩)
-  · intro b hb
-    have hbound : (t : ℝ) • b + (1 - (t : ℝ)) • Ψ a ∈
-        upperBounds (Set.range (Channel.mix Φ Ψ t ∘ f)) := by
-      rintro _ ⟨n, rfl⟩
-      exact add_le_add (smul_le_smul_of_nonneg_left (hb ⟨n, rfl⟩) t.2.1)
-        (smul_le_smul_of_nonneg_left (OrderHomClass.mono Ψ (ha.1 ⟨n, rfl⟩))
-          (sub_nonneg.mpr t.2.2))
-    exact (smul_le_smul_iff_of_pos_left (show 0 < (t : ℝ) from ht)).mp
-      ((add_le_add_iff_right _).mp ((h f a hf ha).2 hbound))
+  apply (smul_le_smul_iff_of_pos_left (show 0 < (t : ℝ) from ht)).mp
+  apply (add_le_add_iff_right ((1 - (t : ℝ)) • Ψ a)).mp
+  apply (h f a hf ha).2
+  rintro _ ⟨n, rfl⟩
+  exact add_le_add (smul_le_smul_of_nonneg_left (hb ⟨n, rfl⟩) t.2.1)
+    (smul_le_smul_of_nonneg_left (OrderHomClass.mono Ψ (ha.1 ⟨n, rfl⟩)) (sub_nonneg.mpr t.2.2))
 
 end Channel
