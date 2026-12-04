@@ -61,10 +61,12 @@ the group `C(SpaceTime d, G.toSubgroup)` of continuous local gauge transformatio
 
 ## iv. References
 
-* D. Husemoller, *Fibre Bundles*, 3rd ed., Graduate Texts in Mathematics 20, Springer, 1994,
-  Chapter 4.
-* S. Kobayashi, K. Nomizu, *Foundations of Differential Geometry I*, Interscience, 1963,
-  Chapter I, §5.
+* D. Bleecker, *Gauge Theory and Variational Principles*, Addison-Wesley, 1981,
+  Chapter 3, §3.2.
+* M. J. D. Hamilton, *Mathematical Gauge Theory*, Universitext, Springer, 2017,
+  Chapter 5, §5.1.
+* M. Nakahara, *Geometry, Topology and Physics*, 2nd ed., Institute of Physics Publishing, 2003,
+  Chapter 9 and Chapter 10, §10.5.
 
 -/
 
