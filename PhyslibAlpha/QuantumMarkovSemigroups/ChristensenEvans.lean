@@ -1,0 +1,124 @@
+/-
+Copyright (c) 2026 Tom Ole Diem. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tom Ole Diem
+-/
+module
+
+public import PhyslibAlpha.QuantumMarkovSemigroups.UCPExponential
+
+/-!
+# Bounded Christensen–Evans generators
+
+## i. Overview
+
+A bounded Hamiltonian and a completely positive jump map give a generator on a unital
+C⋆-algebra. The two multiplication terms enforce unitality of the evolution.
+
+## ii. Key results
+
+* `ContinuousLinearMap.christensenEvansGenerator_apply` gives the Hamiltonian and jump formula.
+* `ContinuousLinearMap.ucp_semigroup_of_christensenEvans` exponentiates that formula.
+
+## iii. Table of contents
+
+- A. Christensen–Evans formula
+- B. Semigroup generation from the formula
+
+## iv. References
+
+E. Christensen and D. E. Evans, *Cohomology of operator algebras and quantum dynamical
+semigroups*, J. London Math. Soc. (2) 20 (1979), 358–368.
+-/
+
+@[expose] public section
+
+open NormedSpace
+open scoped CStarAlgebra
+
+namespace ContinuousLinearMap
+
+variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+
+/-! ## A. Christensen–Evans formula -/
+
+/-- The coefficient of left multiplication in the Christensen–Evans generator. -/
+noncomputable def christensenEvansCoefficient (H : selfAdjoint A) (J : A →L[ℂ] A) : A :=
+  Complex.I • (H : A) - (1 / 2 : ℝ) • J 1
+
+/-- A bounded Christensen–Evans generator with Hamiltonian `H` and jump map `J`. -/
+noncomputable def christensenEvansGenerator (H : selfAdjoint A) (J : A →L[ℂ] A) : A →L[ℂ] A :=
+  let K := christensenEvansCoefficient H J
+  J + mul ℂ A K + (mul ℂ A).flip (star K)
+
+omit [PartialOrder A] [StarOrderedRing A] in
+lemma christensenEvansGenerator_apply_of_coefficient (H : selfAdjoint A) (J : A →L[ℂ] A) (a : A) :
+    christensenEvansGenerator H J a =
+      J a + christensenEvansCoefficient H J * a + a * star (christensenEvansCoefficient H J) :=
+  rfl
+
+/-- The Christensen–Evans generator is the jump term plus the Hamiltonian commutator
+and the normalization anticommutator. -/
+lemma christensenEvansGenerator_apply (H : selfAdjoint A) {J : A →L[ℂ] A}
+    (hJ : J.IsCompletelyPositive) (a : A) :
+    christensenEvansGenerator H J a =
+      Complex.I • ((H : A) * a - a * (H : A)) + J a -
+        (1 / 2 : ℝ) • (J 1 * a + a * J 1) := by
+  have hJone : star (J 1) = J 1 := by
+    simpa using (map_star hJ.toCompletelyPositiveMap (1 : A)).symm
+  rw [christensenEvansGenerator_apply_of_coefficient, christensenEvansCoefficient]
+  simp only [star_sub, star_smul, H.prop.star_eq, hJone, star_trivial, Complex.star_def,
+    Complex.conj_I, neg_smul, mul_neg, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
+    smul_sub, smul_add]
+  abel
+
+/-! ## B. Semigroup generation from the formula -/
+
+omit [PartialOrder A] [StarOrderedRing A] in
+private lemma sum_sandwich_left_mul_eq_zero (n : ℕ) (a b : Fin n → A)
+    (h : (∑ i, a i * b i) = 0) (K : A) :
+    (∑ i, ∑ j, star (b i) * (K * (star (a i) * a j)) * b j) = 0 := by
+  simp only [mul_assoc, ← Finset.mul_sum, h, mul_zero, Finset.sum_const_zero]
+
+omit [PartialOrder A] [StarOrderedRing A] in
+private lemma sum_sandwich_right_mul_eq_zero (n : ℕ) (a b : Fin n → A)
+    (h : (∑ i, a i * b i) = 0) (K : A) :
+    (∑ i, ∑ j, star (b i) * (star (a i) * a j * K) * b j) = 0 := by
+  have hs : (∑ i, star (b i) * star (a i)) = 0 := by
+    simpa [star_sum, star_mul] using congrArg star h
+  rw [Finset.sum_comm]
+  simp only [← mul_assoc, ← Finset.sum_mul, hs, zero_mul, Finset.sum_const_zero]
+
+/-- Adding left and right multiplier terms to a completely positive map preserves
+conditional complete positivity. -/
+lemma IsCompletelyPositive.isConditionallyCompletelyPositive_add_mul {J : A →L[ℂ] A}
+    (hJ : J.IsCompletelyPositive) (K N : A) :
+    (J + mul ℂ A K + (mul ℂ A).flip N).IsConditionallyCompletelyPositive := by
+  intro n a b hab
+  simp only [add_apply, mul_apply', flip_apply, add_mul, mul_add, Finset.sum_add_distrib,
+    sum_sandwich_left_mul_eq_zero n a b hab K, sum_sandwich_right_mul_eq_zero n a b hab N,
+    add_zero]
+  exact hJ.sum_star_mul_apply_star_mul_nonneg n a b
+
+/-- A self-adjoint Hamiltonian and a completely positive jump map produce a
+norm-continuous semigroup of unital completely positive maps. -/
+lemma ucp_semigroup_of_christensenEvans (H : selfAdjoint A) {J : A →L[ℂ] A}
+    (hJ : J.IsCompletelyPositive) :
+    let L := christensenEvansGenerator H J
+    Continuous (fun t : ℝ => exp (t • L)) ∧
+      exp ((0 : ℝ) • L) = 1 ∧
+      (∀ s t : ℝ, exp ((s + t) • L) = exp (s • L) * exp (t • L)) ∧
+      (∀ t : ℝ, 0 ≤ t → exp (t • L) 1 = 1 ∧ (exp (t • L)).IsCompletelyPositive) := by
+  let L := christensenEvansGenerator H J
+  have hunit : L 1 = 0 := by
+    rw [christensenEvansGenerator_apply H hJ]
+    have hh : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num
+    simp only [mul_one, one_mul, sub_self, smul_zero, zero_add, smul_add, ← add_smul, hh, one_smul]
+  have hstar (a : A) : L (star a) = star (L a) := by
+    have hJstar : J (star a) = star (J a) := map_star hJ.toCompletelyPositiveMap a
+    simp only [L, christensenEvansGenerator_apply_of_coefficient, star_add, star_mul, star_star,
+      hJstar]
+    abel
+  exact ucp_semigroup_of_generator L hunit hstar (hJ.isConditionallyCompletelyPositive_add_mul _ _)
+
+end ContinuousLinearMap
