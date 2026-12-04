@@ -15,8 +15,7 @@ A channel sends effects to effects and may preserve sharp effects.
 
 ## i. Overview
 
-A channel `Φ` sends an effect `e` to the effect `Φ e`: testing `Φ e` means testing `e` after the
-channel. A channel preserves sharp effects when it sends every sharp effect to a sharp effect.
+A channel sends effects to effects. A sharp effect can become unsharp.
 
 A sharp effect is no genuine mixture of other effects. So if a genuine mixture of two channels
 sends `e` to a sharp effect then both channels send `e` to that same effect.
