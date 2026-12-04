@@ -17,13 +17,8 @@ Every bounded operator on a Hilbert space is the product of a contraction and it
 
 ## i. Overview
 
-Let `A` and `T` be bounded operators with `‖T x‖ = ‖A x‖` for every vector `x`. Then there is a
-contraction `V` that maps `A x` to `T x` for every `x`. Its adjoint maps `T x` back to `A x`.
-
-A bounded operator `T` and its absolute value `|T|` have the same norm on every vector. The
-contraction from `|T|` to `T` is the polar factor of `T`. It satisfies `V |T| = T` and
-`V⋆ T = |T|`.
-
+Operators with the same norm on each vector are related by a contraction. Applying this
+to `T` and `|T|` gives the polar factor `V` with `V |T| = T` and `V⋆ T = |T|`.
 The construction of the contraction is adapted from Tau Ceti.
 
 ## ii. Key results
@@ -40,8 +35,6 @@ The construction of the contraction is adapted from Tau Ceti.
 - B. The polar factor
 
 ## iv. References
-
-* None.
 
 -/
 

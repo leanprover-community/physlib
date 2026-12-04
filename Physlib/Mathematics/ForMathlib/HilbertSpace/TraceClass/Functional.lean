@@ -16,10 +16,8 @@ A trace-class operator `T` assigns the value `tr (A T)` to every bounded operato
 
 ## i. Overview
 
-A density operator `ρ` assigns the value `tr (A ρ)` to an observable `A`. In the same way every
-trace-class operator `T` defines the linear functional `A ↦ tr (A T)`. This functional determines
-`T`, since its value at `|x⟩⟨y|` is the matrix element `⟪y, T x⟫`. If `T` is positive, then its
-values at positive operators are nonnegative.
+The functional `A ↦ tr (A T)` determines `T` through its matrix elements.
+When `T` is positive the functional is positive, as needed for states of density operators.
 
 ## ii. Key results
 
@@ -37,8 +35,6 @@ values at positive operators are nonnegative.
 - D. Positive operators have positive functionals
 
 ## iv. References
-
-* None.
 
 -/
 

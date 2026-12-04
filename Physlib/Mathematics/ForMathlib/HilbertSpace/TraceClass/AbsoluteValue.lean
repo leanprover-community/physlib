@@ -33,8 +33,6 @@ exactly when the positive operator `|T|` is trace class.
 
 ## iv. References
 
-* None.
-
 -/
 
 @[expose] public section
