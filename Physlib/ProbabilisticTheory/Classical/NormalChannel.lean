@@ -9,8 +9,6 @@ public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Mathlib.Probability.Kernel.MeasurableIntegral
 
-import Mathlib.Algebra.Algebra.Bilinear
-
 /-!
 # Normal classical channels
 
@@ -167,34 +165,33 @@ A sharp classical effect is the indicator of an event.
 lemma preservesSharp_of_isExtreme {Φ : Channel (measurable X) (measurable Y)} (h : Φ.IsExtreme) :
     Φ.PreservesSharp := by
   intro e he
-  have hm := mix_reweight (LinearMap.mul ℝ (Observables (measurable X)))
-    (LinearMap.mul ℝ (Observables (measurable Y))) (fun _ _ => mul_nonneg)
-    (fun _ _ => mul_nonneg) mul_one mul_one one_mul one_mul Φ e
-  have hr := isExtreme_iff_forall_mix_eq.mp h _ _ _ (show (0 : ℝ) < 1 / 2 by norm_num)
-    (show (1 / 2 : ℝ) < 1 by norm_num) hm
+  let D := Φ.toLinearMap ∘ₗ LinearMap.mulLeft ℝ (e : Observables (measurable X)) -
+    LinearMap.mulLeft ℝ (Φ e) ∘ₗ Φ.toLinearMap
+  have hD (f : Observables (measurable X)) : D f = Φ (e * f) - Φ e * Φ f := rfl
+  have hzero := h.perturbation_eq_zero D (by simp [hD]) fun f hf => by
+    have hf' := map_nonneg Φ hf
+    simpa only [hD, zero_sub, sub_zero, coe_mapEffect] using
+      And.intro
+        (sub_le_sub (map_nonneg Φ (mul_nonneg e.2.1 hf))
+          (mul_le_of_le_one_left hf' (Φ.mapEffect e).2.2))
+        (sub_le_sub (OrderHomClass.mono Φ (mul_le_of_le_one_left hf e.2.2))
+          (mul_nonneg (map_nonneg Φ e.2.1) hf'))
   have he2 : IsIdempotentElem (e : Observables (measurable X)) :=
     Subtype.ext ((isSharp_iff_isStarProjection e).mp he).isIdempotentElem
-  have hΦ : IsIdempotentElem (Φ e) := by
-    have := DFunLike.congr_fun hr (e : Observables (measurable X))
-    change Φ ((e : Observables (measurable X)) * e) + Φ (complement e) * Φ e = Φ e at this
-    rwa [he2.eq, coe_complement, map_sub, map_one, add_eq_left, sub_mul, one_mul,
-      sub_eq_zero, eq_comm] at this
-  exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hΦ.eq, (Φ.mapEffect e).1.2⟩
+  have hΦ : Φ e = Φ e * Φ e := by
+    simpa only [hD, he2.eq, LinearMap.zero_apply, sub_eq_zero] using
+      LinearMap.congr_fun hzero (e : Observables (measurable X))
+  exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hΦ.symm, (Φ.mapEffect e).1.2⟩
 
 /-- A normal classical channel is extreme exactly when it preserves sharp effects. -/
 lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.IsNormal) :
     Φ.IsExtreme ↔ Φ.PreservesSharp := by
-  refine ⟨preservesSharp_of_isExtreme, ?_⟩
-  intro h
-  rw [isExtreme_iff_forall_mix_eq]
+  refine ⟨preservesSharp_of_isExtreme, fun h => isExtreme_iff_forall_mix_eq.mpr ?_⟩
   intro Ψ Χ t ht0 ht1 hm
   have hΨ : Ψ.IsNormal := IsNormal.of_mix ht0 (hm ▸ hΦ)
-  ext f
-  apply DFunLike.ext
-  intro y
-  have hy := ext_of_isNormal (isNormal_dirac_comap Ψ hΨ y) (isNormal_dirac_comap Φ hΦ y) ?_
-  · exact DFunLike.congr_fun hy f
-  · intro s
-    exact DFunLike.congr_fun (apply_eq_of_mix_eq ht0 ht1 hm (h _ (isSharp_indicator s))) y
+  exact Channel.ext fun f => DFunLike.ext _ _ fun y =>
+    DFunLike.congr_fun (ext_of_isNormal (isNormal_dirac_comap Ψ hΨ y)
+      (isNormal_dirac_comap Φ hΦ y) fun s =>
+        DFunLike.congr_fun (apply_eq_of_mix_eq ht0 ht1 hm (h _ (isSharp_indicator s))) y) f
 
 end ProbabilisticTheory.Classical

@@ -34,6 +34,9 @@ tossing a coin between two different devices, so it adds no randomness of its ow
 - `Channel.isExtreme_iff_forall_mix_eq` : a channel is extreme exactly when every genuine
   mixture giving it is trivial.
 
+- `Channel.IsExtreme.perturbation_eq_zero` : an extreme channel admits only a zero two-sided
+  perturbation.
+
 ## iii. Table of contents
 
 - A. Mixing channels
@@ -112,6 +115,25 @@ lemma isExtreme_iff_forall_mix_eq {Φ : Channel P Q} :
     Function.comp_apply, toLinearMap_injective.eq_iff, mem_openSegment_iff_exists_mix,
     forall_exists_index, and_imp]
   exact and_iff_right ⟨Φ, rfl⟩
+
+/-- A two-sided perturbation of an extreme channel that vanishes at the unit is zero.
+The bound on positive observables ensures both perturbed maps are positive. -/
+lemma IsExtreme.perturbation_eq_zero {Φ : Channel P Q} (h : Φ.IsExtreme)
+    (D : P.Observables →ₗ[ℝ] Q.Observables) (hD : D 1 = 0)
+    (hbound : ∀ a, 0 ≤ a → -Φ a ≤ D a ∧ D a ≤ Φ a) : D = 0 := by
+  let L := Channel.ofLinearMap (Φ.toLinearMap + D)
+    (fun a ha => neg_le_iff_add_nonneg'.mp (hbound a ha).1) (by simp [hD])
+  let R := Channel.ofLinearMap (Φ.toLinearMap - D)
+    (fun a ha => sub_nonneg.mpr (hbound a ha).2) (by simp [hD])
+  let t : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+  have hm : mix L R t = Φ := by
+    ext a
+    change (1 / 2 : ℝ) • (Φ a + D a) + (1 - 1 / 2 : ℝ) • (Φ a - D a) = Φ a
+    module
+  have hL := isExtreme_iff_forall_mix_eq.mp h L R t (by change (0 : ℝ) < 1 / 2; norm_num)
+    (by change (1 / 2 : ℝ) < 1; norm_num) hm
+  exact add_left_cancel (show Φ.toLinearMap + D = Φ.toLinearMap + 0 from
+    (congrArg (fun Ψ : Channel P Q => Ψ.toLinearMap) hL).trans (add_zero _).symm)
 
 /-- The first component of a genuine mixture giving a normal channel is normal. -/
 lemma IsNormal.of_mix {Φ Ψ : Channel P Q} {t : unitInterval} (ht : 0 < t)
