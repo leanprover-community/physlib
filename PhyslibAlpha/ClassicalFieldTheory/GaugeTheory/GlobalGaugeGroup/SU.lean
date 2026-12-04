@@ -6,7 +6,7 @@ Authors: Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
-public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
+public import Physlib.Mathematics.Groups.SpecialUnitary.Exponential
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 /-!
 # The global gauge group SU(n)
@@ -108,15 +108,11 @@ lemma SU.groupEquiv_val {n : ℕ} (g : specialUnitaryGroup (Fin n) ℂ) :
 lemma mem_lieAlgebra_SU {n : ℕ} {X : Matrix (Fin n) (Fin n) ℂ} (hX : star X = -X)
     (htr : X.trace = 0) : X ∈ (SU n).lieAlgebra := by
   intro t
-  have hY : star (t • X) = -(t • X) := by rw [star_smul, hX, star_trivial, smul_neg]
-  have hu : NormedSpace.exp (t • X) * star (NormedSpace.exp (t • X)) = 1 := by
-    rw [star_eq_conjTranspose, ← Matrix.exp_conjTranspose, ← star_eq_conjTranspose, hY,
-      ← Matrix.exp_add_of_commute _ _ (Commute.refl (t • X)).neg_right, add_neg_cancel,
-      NormedSpace.exp_zero]
-  have hdet : (NormedSpace.exp (t • X)).det = 1 := by
-    rw [Matrix.det_exp, trace_smul, htr, smul_zero, NormedSpace.exp_zero]
-  exact ⟨⟨(isUnit_exp (t • X)).unit, mem_SU_iff.2 (mem_specialUnitaryGroup_iff.2
-    ⟨mem_unitaryGroup_iff.2 hu, hdet⟩)⟩, rfl⟩
+  have hModel : X ∈ Matrix.specialUnitaryGroup.modelSubmodule (Fin n) :=
+    Matrix.specialUnitaryGroup.mem_modelSubmodule_iff.mpr ⟨hX, htr⟩
+  have hScaled := (Matrix.specialUnitaryGroup.modelSubmodule (Fin n)).smul_mem t hModel
+  refine ⟨SU.groupEquiv n (Matrix.specialUnitaryGroup.exp ⟨t • X, hScaled⟩), ?_⟩
+  simp only [SU.groupEquiv_val, Matrix.specialUnitaryGroup.coe_exp]
 
 /-- A generator of `SU(n)` is traceless. The determinant of `exp (t X)` is `exp (t tr X)`, and
   it is one for all real `t`, so the derivative `tr X` of this function at `t = 0` vanishes. -/
