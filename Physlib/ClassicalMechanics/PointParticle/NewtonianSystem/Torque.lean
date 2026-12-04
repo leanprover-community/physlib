@@ -50,16 +50,11 @@ variable (system : NewtonianSystem 3)
 ## A. External torque
 -/
 
-/-- Fixed geometric components for vectors in the system's inertial frame, using its
-displacement isometry at time zero. -/
-def spatialCoords : system.Vector ≃L[ℝ] (Fin 3 → ℝ) :=
-  (ReferenceFrame.Vector.dispIsometry (frame := system.frame) 0).toContinuousLinearEquiv.trans
-    (PiLp.continuousLinearEquiv 2 ℝ _)
-
 /-- The total external torque about the frame origin, counting every applied external force. -/
 def netExternalTorque (t : ℝ) : Fin 3 → ℝ :=
   (system.externalForces.map fun f =>
-    system.spatialCoords (f.target.1.pos t) ⨯₃ system.spatialCoords (f.value t)).sum
+    system.frame.spatialCoords 0 (f.target.1.pos t) ⨯₃
+      system.frame.spatialCoords 0 (f.value t)).sum
 
 /-- An empty collection of external forces has zero net external torque. -/
 lemma netExternalTorque_eq_zero_of_externalForces_eq_zero
@@ -73,9 +68,9 @@ lemma netExternalTorque_eq_zero_of_externalForces_eq_zero
 
 /-- A central internal force and its reverse have opposite torques about the frame origin. -/
 lemma InternalForce.torque_add_reverse_eq_zero (f : system.InternalForce) (hf : f.Central) (t : ℝ) :
-    (system.spatialCoords (f.target.pos t) ⨯₃ system.spatialCoords (f.value t)) +
-      (system.spatialCoords (f.reverse.target.pos t) ⨯₃
-        system.spatialCoords (f.reverse.value t)) = 0 := by
+    (system.frame.spatialCoords 0 (f.target.pos t) ⨯₃ system.frame.spatialCoords 0 (f.value t)) +
+      (system.frame.spatialCoords 0 (f.reverse.target.pos t) ⨯₃
+        system.frame.spatialCoords 0 (f.reverse.value t)) = 0 := by
   have htarget : f.reverse.target = f.source := rfl
   have hvalue : f.reverse.value t = -f.value t := rfl
   obtain ⟨k, hk⟩ := hf t
@@ -85,9 +80,10 @@ lemma InternalForce.torque_add_reverse_eq_zero (f : system.InternalForce) (hf : 
 /-- Central internal forces make no contribution to the total torque. -/
 lemma internalTorque_sum_zero (hcentral : ∀ f : system.InternalForce, f.Central) (t : ℝ) :
     (system.internalForces.map fun f =>
-      system.spatialCoords (f.target.1.pos t) ⨯₃ system.spatialCoords (f.value t)).sum = 0 := by
+      system.frame.spatialCoords 0 (f.target.1.pos t) ⨯₃
+      system.frame.spatialCoords 0 (f.value t)).sum = 0 := by
   let torque (f : system.frame.InternalForce system.Particle) :=
-    system.spatialCoords (f.target.1.pos t) ⨯₃ system.spatialCoords (f.value t)
+    system.frame.spatialCoords 0 (f.target.1.pos t) ⨯₃ system.frame.spatialCoords 0 (f.value t)
   have hreverse (f : system.frame.InternalForce system.Particle) (hf : f ∈ system.internalForces) :
       torque f.reverse = -torque f := by
     let F : system.InternalForce := ⟨f, ⟨0, Multiset.count_pos.mpr hf⟩⟩
@@ -111,13 +107,13 @@ lemma internalTorque_sum_zero (hcentral : ∀ f : system.InternalForce, f.Centra
 acts along the line joining its source and target. -/
 lemma sum_torque_eq_netExternalTorque
     (hcentral : ∀ f : system.InternalForce, f.Central) (t : ℝ) :
-    ∑ p : system.Particle, system.spatialCoords (p.pos t) ⨯₃
-      system.spatialCoords (netForce p system.internalForces system.externalForces t) =
+    ∑ p : system.Particle, system.frame.spatialCoords 0 (p.pos t) ⨯₃
+      system.frame.spatialCoords 0 (netForce p system.internalForces system.externalForces t) =
         system.netExternalTorque t := by
   let forces := system.internalForces.map ReferenceFrame.InternalForce.toForce +
     system.externalForces
   let torque (f : system.frame.Force system.Particle) :=
-    system.spatialCoords (f.target.1.pos t) ⨯₃ system.spatialCoords (f.value t)
+    system.frame.spatialCoords 0 (f.target.1.pos t) ⨯₃ system.frame.spatialCoords 0 (f.value t)
   calc
     _ = ∑ p : system.Particle, ∑ f : forces with f.1.target = p, torque f.1 := by
       apply Finset.sum_congr rfl

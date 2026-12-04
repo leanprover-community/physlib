@@ -54,13 +54,13 @@ variable (system : NewtonianSystem 3)
 /-- A particle's angular momentum about the frame origin in fixed geometric components. -/
 def Particle.angularMomentum {system : NewtonianSystem 3} (p : system.Particle) (t : ℝ) :
     Fin 3 → ℝ :=
-  system.spatialCoords (p.pos t) ⨯₃ system.spatialCoords (p.momentum t)
+  system.frame.spatialCoords 0 (p.pos t) ⨯₃ system.frame.spatialCoords 0 (p.momentum t)
 
 /-- Angular momentum is the cross product of position and momentum in fixed geometric
 components. -/
 lemma Particle.angularMomentum_eq {system : NewtonianSystem 3} (p : system.Particle) (t : ℝ) :
     p.angularMomentum t =
-      system.spatialCoords (p.pos t) ⨯₃ system.spatialCoords (p.momentum t) := rfl
+      system.frame.spatialCoords 0 (p.pos t) ⨯₃ system.frame.spatialCoords 0 (p.momentum t) := rfl
 
 /-- The sum of the particles' angular momenta about the frame origin. -/
 def angularMomentum (t : ℝ) : Fin 3 → ℝ :=
@@ -70,8 +70,9 @@ def angularMomentum (t : ℝ) : Fin 3 → ℝ :=
 lemma Particle.hasDerivAt_angularMomentum {system : NewtonianSystem 3}
     (p : system.Particle) (t : ℝ) :
     HasDerivAt p.angularMomentum
-      (system.spatialCoords (p.pos t) ⨯₃
-        system.spatialCoords (netForce p system.internalForces system.externalForces t)) t := by
+      (system.frame.spatialCoords 0 (p.pos t) ⨯₃
+        system.frame.spatialCoords 0
+          (netForce p system.internalForces system.externalForces t)) t := by
   have hp : HasDerivAt p.pos (p.velocity t) t :=
     (p.1.pos_twice_differentiable.1 t).hasDerivAt
   have hv : HasDerivAt p.velocity (p.acceleration t) t :=
@@ -85,8 +86,8 @@ lemma Particle.hasDerivAt_angularMomentum {system : NewtonianSystem 3}
   rw [hforce, show p.angularMomentum = _ from funext p.angularMomentum_eq]
   simpa only [hmom, Function.comp_apply, ContinuousLinearEquiv.coe_coe, map_smul, cross_self,
     smul_zero, zero_add] using
-    (system.spatialCoords.hasFDerivAt.comp_hasDerivAt t hp).crossProduct
-      (system.spatialCoords.hasFDerivAt.comp_hasDerivAt t hm)
+    ((system.frame.spatialCoords 0).hasFDerivAt.comp_hasDerivAt t hp).crossProduct
+      ((system.frame.spatialCoords 0).hasFDerivAt.comp_hasDerivAt t hm)
 
 /-!
 ## B. Angular-momentum balance and conservation
