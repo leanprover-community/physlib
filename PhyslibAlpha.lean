@@ -764,10 +764,13 @@ public import PhyslibAlpha.ProbabilisticTheory.Weight.Continuous
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Extension
 public import PhyslibAlpha.QuantumMarkovSemigroups.ChristensenEvans
 public import PhyslibAlpha.QuantumMarkovSemigroups.ExponentialSemigroup
+public import PhyslibAlpha.QuantumMarkovSemigroups.FiniteNoise
 public import PhyslibAlpha.QuantumMarkovSemigroups.Generator
 public import PhyslibAlpha.QuantumMarkovSemigroups.HilbertDecomposition
 public import PhyslibAlpha.QuantumMarkovSemigroups.HilbertKernel
 public import PhyslibAlpha.QuantumMarkovSemigroups.MatrixDissipation
+public import PhyslibAlpha.QuantumMarkovSemigroups.NormalGKSL
+public import PhyslibAlpha.QuantumMarkovSemigroups.NormalMaps
 public import PhyslibAlpha.QuantumMarkovSemigroups.PositiveExponential
 public import PhyslibAlpha.QuantumMarkovSemigroups.UCPExponential
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
