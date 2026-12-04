@@ -34,6 +34,8 @@ They form a norm-closed subalgebra for composition.
 
 ## iv. References
 
+* None.
+
 -/
 
 @[expose] public section
