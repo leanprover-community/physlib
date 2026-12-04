@@ -6,30 +6,40 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Classical.NormalState
+public import Physlib.Mathematics.ForMathlib.CountablySeparated
 
 /-!
-# Pure classical states
+# Classical states decompose uniquely into pure states
 
-The probability distributions of pure classical states.
+Every normal classical state is a mixture of pure states in exactly one way.
 
 ## i. Overview
 
-Pure classical states are the Dirac states, the distributions whose probability mass is
-concentrated at a single point.
+A normal state is a probability distribution over configurations. When countably many events tell
+configurations apart the configurations are exactly the pure normal states. So a normal state is a
+probability distribution over pure states. Its
+expectation value of an observable is the average of the expectation values in these pure states.
 
 ## ii. Key results
 
+- `ProbabilisticTheory.Classical.mixtureEquiv` : every normal state is the mixture of exactly one
+  probability distribution on the pure normal states.
+- `ProbabilisticTheory.Classical.mixtureEquiv_apply` : the mixture of `ν` assigns each observable
+  the average `∫ ω(f) dν(ω)` of its expectation values.
+- `ProbabilisticTheory.Classical.configurationEquiv` : when countably many events tell the
+  configurations apart the pure normal states are the configurations, as measurable spaces.
 - `ProbabilisticTheory.Classical.isZeroOneMeasure_of_isPure` : the distribution of a pure normal
   state only takes the values `0` and `1`.
-- `ProbabilisticTheory.Classical.configurationEquiv` : on a standard Borel space the configurations
-  are the pure normal states.
 
 ## iii. Table of contents
 
-- A. Conditioning
-- B. Configurations are the pure normal states
+- A. Conditioning cannot split a pure state
+- B. The pure normal states are the configurations
+- C. Every normal state is the mixture of exactly one distribution of pure states
 
 ## iv. References
+
+* None.
 
 -/
 
@@ -41,9 +51,10 @@ open MeasureTheory ProbabilityTheory
 
 variable {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
 
-/-! ## A. Conditioning -/
+/-! ## A. Conditioning cannot split a pure state -/
 
-/-- The conditioned distribution of a pure state equals the original distribution. -/
+/-- Conditioning the distribution of a pure state on an event of probability strictly between `0`
+and `1` does not change it. -/
 lemma cond_eq_of_isPure (h : (ofDistribution μ).IsPure) {s : Set X} (hs : MeasurableSet s)
     (h0 : μ s ≠ 0) (h1 : μ sᶜ ≠ 0) : μ[|s] = μ := by
   have := cond_isProbabilityMeasure h0
@@ -71,29 +82,72 @@ lemma isZeroOneMeasure_of_isPure (h : (ofDistribution μ).IsPure) : IsZeroOneMea
     have := congrArg (· s) (cond_eq_of_isPure μ h hs hne.1 h1)
     exact hne.2 (by simpa [cond_apply_self, hne.1] using this.symm)
 
-/-! ## B. Configurations are the pure normal states -/
+/-! ## B. The pure normal states are the configurations -/
 
-variable [StandardBorelSpace X]
+variable [MeasurableSpace.CountablySeparated X]
 
-/-- On a standard Borel space every pure normal state is a Dirac state. -/
-lemma exists_dirac_eq_of_isPure {ω : State (measurable X)}
-    (hω : ω.IsNormal) (h : ω.IsPure) : ∃ x, dirac _ x = ω := by
-  have := isZeroOneMeasure_of_isPure _ (by rwa [ofDistribution_distribution ω hω])
-  obtain ⟨x, hx⟩ := IsZeroOneMeasure.exists_eq_dirac (μ := distribution ω hω)
+/-- When countably many events tell the configurations apart every pure normal state is a Dirac
+state. -/
+lemma exists_eq_dirac_of_isPure {ω : State (measurable X)} (hn : ω.IsNormal) (hp : ω.IsPure) :
+    ∃ x, ω = dirac _ x := by
+  have := isZeroOneMeasure_of_isPure _ (by rw [ofDistribution_distribution ω hn]; exact hp)
+  obtain ⟨x, hx⟩ := IsZeroOneMeasure.exists_eq_dirac_of_countablySeparated (μ := distribution ω hn)
   use x
-  apply ext_of_isNormal (isNormal_dirac x) hω
+  apply ext_of_isNormal hn (isNormal_dirac x)
   intro s
-  rw [← measureReal_distribution ω hω s, hx, ← ofDistribution_indicator,
-    ofDistribution_dirac]
+  rw [← measureReal_distribution ω hn s, hx, ← ofDistribution_indicator, ofDistribution_dirac]
 
-/-- On a standard Borel configuration space the configurations of a classical system are its
-pure normal states. -/
+/-- When countably many events tell the configurations apart the configurations of a classical
+system are its pure normal states, as measurable spaces. -/
 noncomputable def configurationEquiv :
-    X ≃ {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure} where
+    X ≃ᵐ {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure} where
   toFun x := ⟨dirac _ x, isNormal_dirac x, isPure_dirac x⟩
-  invFun ω := (exists_dirac_eq_of_isPure ω.2.1 ω.2.2).choose
-  left_inv x :=
-    dirac_injective (exists_dirac_eq_of_isPure (isNormal_dirac x) (isPure_dirac x)).choose_spec
-  right_inv ω := Subtype.ext (exists_dirac_eq_of_isPure ω.2.1 ω.2.2).choose_spec
+  invFun ω := (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose
+  left_inv x := (dirac_injective
+    (exists_eq_dirac_of_isPure (isNormal_dirac x) (isPure_dirac x)).choose_spec).symm
+  right_inv ω := Subtype.ext (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose_spec.symm
+  measurable_toFun := (measurable_state_iff.mpr measurable_coe).subtype_mk
+  measurable_invFun := by
+    intro s hs
+    convert (measurable_state_iff.mp measurable_id _).comp
+      measurable_subtype_coe (measurableSet_singleton 1) using 1
+    ext ω
+    change (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose ∈ s ↔
+      ω.1 (indicator ⟨s, hs⟩) ∈ ({1} : Set ℝ)
+    rw [DFunLike.congr_fun (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose_spec, dirac_apply,
+      coe_indicator, Set.mem_singleton_iff, Set.indicator_eq_one_iff_mem]
+
+/-- In the configuration of a pure normal state every observable takes its expectation value. -/
+@[simp]
+lemma apply_configurationEquiv_symm (ω : {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure})
+    (f : Observables (measurable X)) :
+    f (configurationEquiv.symm ω) = ω.1 f :=
+  (DFunLike.congr_fun (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose_spec f).symm
+
+/-! ## C. Every normal state is the mixture of exactly one distribution of pure states -/
+
+/-- Every normal state decomposes uniquely into pure normal states. It is the mixture of exactly
+one probability distribution on the pure normal states. -/
+noncomputable def mixtureEquiv :
+    ProbabilityMeasure {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure} ≃
+      {ω : State (measurable X) // ω.IsNormal} where
+  toFun ν := distributionEquiv.symm (ν.map configurationEquiv.symm)
+  invFun ω := (distributionEquiv ω).map configurationEquiv
+  left_inv ν := by
+    apply ProbabilityMeasure.toMeasure_injective
+    simp
+  right_inv ω := by
+    rw [distributionEquiv.symm_apply_eq]
+    apply ProbabilityMeasure.toMeasure_injective
+    simp
+
+/-- The mixture of `ν` assigns each observable the average of its expectation values in the pure
+normal states. -/
+lemma mixtureEquiv_apply
+    (ν : ProbabilityMeasure {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure})
+    (f : Observables (measurable X)) :
+    (mixtureEquiv ν).1 f = ∫ ω : {ω : State (measurable X) // ω.IsNormal ∧ ω.IsPure}, ω.1 f ∂ν := by
+  change ∫ x, f x ∂(ν : Measure _).map configurationEquiv.symm = _
+  simp [integral_map_equiv]
 
 end ProbabilisticTheory.Classical
