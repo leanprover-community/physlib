@@ -46,7 +46,8 @@ variable {α : Type*} [MeasurableSpace α] [CountablySeparated α]
 /-! ## A. Measurable points -/
 
 /-- Points of a countably separated space are measurable. -/
-instance MeasurableSpace.instMeasurableSingletonClassOfCountablySeparated :
+-- Prefer direct instances such as the one for standard Borel spaces.
+instance (priority := 50) MeasurableSpace.instMeasurableSingletonClassOfCountablySeparated :
     MeasurableSingletonClass α :=
   measurableSingletonClass_of_countablySeparated
 
