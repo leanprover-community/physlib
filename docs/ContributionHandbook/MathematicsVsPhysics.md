@@ -47,7 +47,7 @@ A file should read like physics. Proofs of results may unfold down to the underl
 
 ## The ./Mathematics directory
 
-(excluding ./ForMathlib, which is discussed in the next [section](#check-mathlib-first))
+(excluding ./ForMathlib, which is discussed in the next [section](#formathlib-directory))
 
 The ./Mathematics directory is for areas of mathematics that are either used predominantly by physicists, or in which physicists have their own conventions and ways of working. Some mathematics in Mathlib is set up in a form that suits mathematicians but is not directly usable in physics, and cannot easily be adapted to it. This directory is where those results are developed again in the form a physicist would use. It is not a place for one-off lemmas that a single physics proof happened to need. Examples include variational calculus, explicit forms of groups, special functions etc.
 
