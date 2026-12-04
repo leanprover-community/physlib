@@ -134,9 +134,9 @@ Hall {1}. The uncertainty bounds go back to Robertson {9} and Schrödinger {10}.
    `IsEssentiallySelfAdjoint.isUnbounded`,
    `IsEssentiallySelfAdjoint.unique_self_adjoint_extension`,
    `IsSymmetric.isEssentiallySelfAdjoint_iff`
-9. Physlib/QuantumMechanics/Operators/Basic.lean — `unitaryConj`,
+9. Physlib/QuantumMechanics/Operators/UnitaryConj.lean — `unitaryConj`,
    `mem_unitaryConj_domain_iff`, `unitaryConj_apply`, `IsFormalAdjoint.unitaryConj`,
-   `HasDenseDomain.unitaryConj_dense_domain`, `unitaryConj_sub_smul_surjective`
+   `HasDenseDomain.unitaryConj`, `unitaryConj_sub_smul_surjective`
 10. Physlib/QuantumMechanics/Operators/SpaceD/Multiplication.lean — `mulOperator`, `notation 𝓜`,
    `mem_mulOperator_domain_iff`, `mulOperator_apply_ae`, `mulOperator_hasDenseDomain`
 11. Physlib/QuantumMechanics/Operators/SpaceD/Multiplication.lean — `mulOperator_domain_eq_top`,

@@ -23,11 +23,13 @@ Pullback along an intertwining channel preserves this invariance.
 - `ProbabilisticTheory.State.reversible_smul_apply` : evaluation after a reversible action.
 - `ProbabilisticTheory.State.IsInvariant` : states fixed by a group action.
 - `ProbabilisticTheory.State.IsInvariant.comap` : pullback preserves invariant states.
+- `ProbabilisticTheory.State.IsPure.comap` : reversible transformations preserve pure states.
 
 ## iii. Table of contents
 
 - A. Reversible action
 - B. Invariant states
+- C. Pure states
 
 ## iv. References
 
@@ -68,5 +70,18 @@ lemma IsInvariant.comap {ρ : G →* Reversible P P} {σ : G →* Reversible Q Q
   change ω (Φ ((ρ g).symm x)) = ω (Φ x)
   rw [h1]
   exact DFunLike.congr_fun (hω g) (Φ x)
+
+/-! ## C. Pure states -/
+
+/-- Pullback along a reversible transformation maps pure states to pure states. -/
+lemma IsPure.comap {ω : Q.State} (h : ω.IsPure) (e : Reversible P Q) :
+    (ω.comap e.toChannel).IsPure := by
+  rw [IsPure, Channel.isExtreme_iff_forall_mix_eq] at h ⊢
+  intro (φ : P.State) (ψ : P.State) t ht0 ht1 hmix
+  have hω : Channel.mix (φ.comap e.symm.toChannel) (ψ.comap e.symm.toChannel) t = ω := by
+    ext y
+    simpa using DFunLike.congr_fun hmix (e.symm y)
+  ext x
+  simpa using DFunLike.congr_fun (h _ _ t ht0 ht1 hω) (e x)
 
 end ProbabilisticTheory.State

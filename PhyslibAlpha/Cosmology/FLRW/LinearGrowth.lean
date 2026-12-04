@@ -7,6 +7,7 @@ module
 
 public import Physlib.Cosmology.FLRW.Solutions
 public import Physlib.Cosmology.FLRW.MatterContent
+public import Physlib.Cosmology.FLRW.DensityParameters
 /-!
 
 # Linear growth of matter perturbations
@@ -24,6 +25,10 @@ A power law `δ ∝ t^n` then solves the growth equation exactly when `n = 2/3` 
 first is the growing mode `δ ∝ a`, the second the decaying mode `δ ∝ t⁻¹`. So in a
 matter-dominated universe perturbations grow only as a power of the scale factor, not
 exponentially, and at late times only the growing mode survives.
+
+The growth rate `f = d ln δ / d ln a` turns the second-order growth equation into a first-order
+equation for `f`. It equals `1` for the Einstein-de Sitter growing mode, and in flat ΛCDM its
+equation is driven by the matter density parameter `Ω_m` alone.
 
 ## ii. Key results
 
@@ -44,6 +49,11 @@ exponentially, and at late times only the growing mode survives.
   matter density contrast as a function of `y = a / a_eq` has the growing mode `δ ∝ 1 + 3y/2`.
 - `growthEquation_iff_meszarosEquation`: the Mészáros equation is the linear growth equation
   written in the variable `y`.
+- `growthRate`, `growthRate_self`, `growthRate_equation`: the growth rate `f = d ln δ / d ln a`,
+  equal to `1` for `δ ∝ a`, obeys `ḟ / H + f² + (2 + Ḣ / H²) f = 4 π G ρ / H²`.
+- `growthRate_equation_densityParameter`: the same equation with right side `(3/2) Ω_m`.
+- `deriv_hubbleConstant_div_sq_lambdaCDM`, `growthRate_equation_lambdaCDM`: in flat ΛCDM,
+  `Ḣ / H² = -(3/2) Ω_m`, so `ḟ / H + f² + (2 - (3/2) Ω_m) f = (3/2) Ω_m`.
 
 ## iii. Table of contents
 
@@ -52,6 +62,7 @@ exponentially, and at late times only the growing mode survives.
 - C. Growth through matter-radiation equality: the Mészáros equation
 - D. The decaying mode with dust and a cosmological constant
 - E. The growing mode by reduction of order
+- F. The growth rate
 
 ## iv. References
 
@@ -273,6 +284,19 @@ lemma deriv_hubbleConstant_of_friedmannSolution {U : FLRW} {F : CosmicFluid} {Λ
   rw [e, h1, h2]
   ring
 
+/-- In a spatially flat FLRW model filled with dust and a cosmological constant that solves the
+  Friedmann equations, the Hubble parameter obeys `Ḣ / H² = -(3/2) Ω_m`, where `Ω_m` is the
+  density parameter of the dust. Since `Ḣ / H² = -(1 + q)`
+  (`decelerationParameter_eq_one_plus_hubbleConstant`), this is the deceleration parameter
+  `q = (3/2) Ω_m - 1`, as in `FriedmannSolution.decelerationParameter_lambdaCDM`. -/
+lemma deriv_hubbleConstant_div_sq_lambdaCDM {U : FLRW} {F : CosmicFluid} {Λ G : ℝ}
+    {c : SpeedOfLight} (h : U.FriedmannSolution F Λ G c) (hk : U.geometry.curvature = 0)
+    (hp : F.p = fun _ => 0) {t : Time} (ht : t ∈ U.I) (hH0 : hubbleConstant U.a t ≠ 0) :
+    ∂ₜ (hubbleConstant U.a) t / hubbleConstant U.a t ^ 2 = -(3 / 2 * U.densityParameter F G t) := by
+  rw [deriv_hubbleConstant_of_friedmannSolution h ht, hk, hp, densityParameter, criticalDensity]
+  field_simp
+  ring
+
 /-- In an FLRW model filled with dust that solves the Friedmann equations with a cosmological
   constant, the Hubble parameter `H` solves the linear growth equation for the density contrast.
   In an expanding universe with `k ≤ 0` it decreases, and in the matter era it is the decaying
@@ -401,5 +425,83 @@ lemma growthEquation_hubbleConstant_mul {U : FLRW} {F : CosmicFluid} {Λ G : ℝ
   exact growthEquation_reductionOfOrder hS (U.differentiableOn_a.mono hS_sub) (hdH.mono hS_sub)
     (hdH'.mono hS_sub) hu (fun s hs => U.a_ne_zero (hS_sub hs)) hH ht
     (growthEquation_hubbleConstant h hp hG hdρ (hS_sub ht))
+
+/-!
+
+## F. The growth rate
+
+The growth rate `f = d ln δ / d ln a` measures how fast perturbations grow per e-fold of
+expansion; it is the quantity that redshift-space distortion surveys measure. The growth
+equation, second order in `δ`, becomes a first-order equation for `f`.
+
+-/
+
+/-- The growth rate `f = d ln δ / d ln a = δ̇ / (H δ)` of the density contrast `δ`: the rate at
+  which perturbations grow per e-fold of expansion of the scale factor `a`. -/
+noncomputable def growthRate (a δ : Time → ℝ) (t : Time) : ℝ :=
+  ∂ₜ δ t / (hubbleConstant a t * δ t)
+
+/-- A density contrast growing in step with the scale factor, `δ ∝ a`, has growth rate `f = 1`.
+  This is the growing mode of the Einstein-de Sitter universe. -/
+lemma growthRate_self {a : Time → ℝ} {t : Time} (ha : a t ≠ 0) (ha_diff : ∂ₜ a t ≠ 0) :
+    growthRate a a t = 1 := by
+  rw [growthRate, hubbleConstant]
+  field_simp
+
+/-- The growth-rate equation: if the density contrast `δ` solves the linear growth equation,
+  its growth rate `f` obeys `ḟ / H + f² + (2 + Ḣ / H²) f = 4 π G ρ / H²`. Here `ḟ / H` is
+  `df / d ln a` and `2 + Ḣ / H² = 1 - q` for the deceleration parameter `q`; the right side is
+  `(3/2) Ω_m` (`growthRate_equation_densityParameter`). This holds at a time where `H` and `δ`
+  are nonzero and `δ`, `δ̇` and `H` are differentiable. -/
+lemma growthRate_equation {a δ ρ : Time → ℝ} {G : ℝ} {t : Time}
+    (hδ : DifferentiableAt ℝ δ t) (hδ' : DifferentiableAt ℝ (∂ₜ δ) t)
+    (hH : DifferentiableAt ℝ (hubbleConstant a) t) (hH0 : hubbleConstant a t ≠ 0)
+    (hδ0 : δ t ≠ 0) (h : GrowthEquation a δ ρ G t) :
+    ∂ₜ (growthRate a δ) t / hubbleConstant a t + growthRate a δ t ^ 2 +
+      (2 + ∂ₜ (hubbleConstant a) t / hubbleConstant a t ^ 2) * growthRate a δ t =
+      4 * π * G * ρ t / hubbleConstant a t ^ 2 := by
+  have hf : ∂ₜ (growthRate a δ) t = (∂ₜ (∂ₜ δ) t * (hubbleConstant a t * δ t) -
+      ∂ₜ δ t * (∂ₜ (hubbleConstant a) t * δ t + hubbleConstant a t * ∂ₜ δ t)) /
+      (hubbleConstant a t * δ t) ^ 2 :=
+    deriv_eq_of_hasDerivAt ((hasDerivAt_mk_of_differentiableAt hδ').div
+      ((hasDerivAt_mk_of_differentiableAt hH).mul (hasDerivAt_mk_of_differentiableAt hδ))
+      (mul_ne_zero hH0 hδ0))
+  rw [← sub_eq_zero, hf, growthRate]
+  rw [GrowthEquation, ← sub_eq_zero] at h
+  have key : ∀ x : ℝ, x = 0 → x / (hubbleConstant a t ^ 2 * δ t) = 0 := fun x hx => by simp [hx]
+  convert key _ h using 1
+  field_simp
+  ring
+
+/-- The growth-rate equation in terms of the matter density parameter: if the density contrast
+  `δ` of the matter `F` solves the linear growth equation, its growth rate obeys
+  `ḟ / H + f² + (2 + Ḣ / H²) f = (3/2) Ω_m`, where `Ω_m` is the density parameter of `F`. -/
+lemma growthRate_equation_densityParameter {U : FLRW} {F : CosmicFluid} {δ : Time → ℝ} {G : ℝ}
+    {t : Time} (hG : G ≠ 0)
+    (hδ : DifferentiableAt ℝ δ t) (hδ' : DifferentiableAt ℝ (∂ₜ δ) t)
+    (hH : DifferentiableAt ℝ (hubbleConstant U.a) t) (hH0 : hubbleConstant U.a t ≠ 0)
+    (hδ0 : δ t ≠ 0) (h : GrowthEquation U.a δ F.ρ G t) :
+    ∂ₜ (growthRate U.a δ) t / hubbleConstant U.a t + growthRate U.a δ t ^ 2 +
+      (2 + ∂ₜ (hubbleConstant U.a) t / hubbleConstant U.a t ^ 2) * growthRate U.a δ t =
+      3 / 2 * U.densityParameter F G t := by
+  rw [growthRate_equation hδ hδ' hH hH0 hδ0 h, densityParameter, criticalDensity]
+  field_simp
+  ring
+
+/-- The growth-rate equation of the ΛCDM model: in a spatially flat FLRW model filled with dust
+  and a cosmological constant, the growth rate `f` of a solution of the linear growth equation
+  obeys `ḟ / H + f² + (2 - (3/2) Ω_m) f = (3/2) Ω_m`. -/
+lemma growthRate_equation_lambdaCDM {U : FLRW} {F : CosmicFluid} {Λ G : ℝ} {c : SpeedOfLight}
+    {δ : Time → ℝ} (h : U.FriedmannSolution F Λ G c) (hk : U.geometry.curvature = 0)
+    (hp : F.p = fun _ => 0) (hG : G ≠ 0) {t : Time} (ht : t ∈ U.I)
+    (hδ : DifferentiableAt ℝ δ t) (hδ' : DifferentiableAt ℝ (∂ₜ δ) t)
+    (hH : DifferentiableAt ℝ (hubbleConstant U.a) t) (hH0 : hubbleConstant U.a t ≠ 0)
+    (hδ0 : δ t ≠ 0) (hg : GrowthEquation U.a δ F.ρ G t) :
+    ∂ₜ (growthRate U.a δ) t / hubbleConstant U.a t + growthRate U.a δ t ^ 2 +
+      (2 - 3 / 2 * U.densityParameter F G t) * growthRate U.a δ t =
+      3 / 2 * U.densityParameter F G t := by
+  have e := growthRate_equation_densityParameter hG hδ hδ' hH hH0 hδ0 hg
+  rw [deriv_hubbleConstant_div_sq_lambdaCDM h hk hp ht hH0] at e
+  linarith
 
 end Cosmology.FLRW.LinearGrowth
