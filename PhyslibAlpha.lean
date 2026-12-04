@@ -824,6 +824,7 @@ public import PhyslibAlpha.Relativity.Fermions.Weyl.Unit
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.CovariantRiemann
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.ToRiemannTensor
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
