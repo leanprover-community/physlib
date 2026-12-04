@@ -24,6 +24,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.Fermi
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.FermionModule
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.AdjointCoeff
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.GaugeJetGroup
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.GaugeTransformation
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
@@ -388,6 +389,7 @@ public import PhyslibAlpha.Mathematics.SpecialFunctions.Walsh
 public import PhyslibAlpha.Mathematics.SubalgebraRestriction
 public import PhyslibAlpha.Mathematics.Sublinear
 public import PhyslibAlpha.Mathematics.SymmetricAlgebra
+public import PhyslibAlpha.Mathematics.TauCeti.Algebra.Group.Action.TotalSpace
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Bochner.DiscreteGroup
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Bochner.LocallyCompactGroup
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.CStarAlgebra.CharacterSpaceMeasure
@@ -428,6 +430,8 @@ public import PhyslibAlpha.Mathematics.TauCeti.RepresentationTheory.Continuous.S
 public import PhyslibAlpha.Mathematics.TauCeti.RepresentationTheory.Continuous.Unitary.Basic
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.ContinuousMonoidHom.Polish
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.PontryaginDual
+public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Principal.Basic
+public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Pullback
 public import PhyslibAlpha.Mathematics.TensorProductComm
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.GeorgiGlashow.StandardModelHom
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.ChargeBalance
