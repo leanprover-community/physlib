@@ -11,6 +11,9 @@ public import PhyslibAlpha.QuantumMarkovSemigroups.PositiveExponential
 /-!
 # Bounded generators of UCP semigroups on C⋆-algebras
 
+A bounded map generates unital completely positive dynamics exactly when it is conditionally
+completely positive, preserves the adjoint and annihilates the unit.
+
 ## i. Overview
 
 On any unital C⋆-algebra a bounded map generates a norm-continuous semigroup of

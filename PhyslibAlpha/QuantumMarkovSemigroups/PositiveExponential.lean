@@ -14,6 +14,8 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 /-!
 # Positivity of the exponential of a dissipative map
 
+The exponential of a map with positive dissipative kernel is positive.
+
 ## i. Overview
 
 On a unital C⋆-algebra a bounded dissipative map preserving the involution and
@@ -30,6 +32,8 @@ annihilating the unit generates a positive unital evolution.
 - B. Positivity by continuous induction
 
 ## iv. References
+
+* None.
 
 -/
 

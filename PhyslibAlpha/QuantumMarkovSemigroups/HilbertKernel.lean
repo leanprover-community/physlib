@@ -14,11 +14,16 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 /-!
 # Operator-valued kernels of bounded generators
 
+Complete positivity on `B(H)` is tested by Gram sums of vectors.
+
 ## i. Overview
 
 For maps into the bounded operators on a Hilbert space, positivity of a Gram kernel
 can be expressed through scalar quadratic forms. Rank-one operators convert algebraic
 conditional complete positivity into the corresponding Hilbert-space condition.
+
+Adapted from `archive/unbounded-alpha-public/.../OperatorAlgebra/Dynamics/Stinespring/Converse.lean`
+at `6bdd7cb48`.
 
 ## ii. Key results
 

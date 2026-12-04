@@ -15,10 +15,16 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 /-!
 # Generators of completely positive semigroups
 
+The generator of a unital completely positive semigroup is conditionally completely positive.
+
 ## i. Overview
 
 Conditional complete positivity is the infinitesimal form of complete positivity
 for a semigroup on a unital C⋆-algebra.
+
+Adapted from `archive/unbounded-alpha-public/.../OperatorAlgebra/Dynamics/Semigroup.lean` and
+`archive/unbounded-alpha-public/.../OperatorAlgebra/Dynamics/ChristensenEvans/P2.lean` at
+`6bdd7cb48`.
 
 ## ii. Key results
 

@@ -15,6 +15,9 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.PosPart.Ba
 /-!
 # Dissipation at all matrix levels
 
+The dissipative kernel of a conditionally completely positive map stays positive at every matrix
+level.
+
 ## i. Overview
 
 Positivity of C⋆-algebra-valued matrices can be tested using columns over the same algebra.
@@ -32,6 +35,8 @@ This lets the positivity of a dissipative kernel control all matrix amplificatio
 - B. Matrix amplifications of the dissipation inequality
 
 ## iv. References
+
+* None.
 
 -/
 
@@ -137,8 +142,10 @@ lemma continuous_amplificationRingHom :
     Continuous (amplificationRingHom (A := A) (n := n)) := by
   let E : (n → n → A) ≃L[ℂ] CStarMatrix n n A := ofMatrixL
   let F : (A →L[ℂ] A) →ₗ[ℂ] (CStarMatrix n n A →L[ℂ] CStarMatrix n n A) :=
-    { amplificationRingHom.toAddMonoidHom with map_smul' := fun r L => by ext; simp
-        [amplificationRingHom] }
+    { amplificationRingHom.toAddMonoidHom with
+      map_smul' r L := by
+        ext
+        simp [amplificationRingHom] }
   have hbound (L : A →L[ℂ] A) : ‖F L‖ ≤ ‖E.toContinuousLinearMap‖ * ‖L‖ := by
     refine (F L).opNorm_le_bound (mul_nonneg (norm_nonneg _) (norm_nonneg _))
       fun X => ?_

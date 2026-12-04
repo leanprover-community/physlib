@@ -14,10 +14,16 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Norm-continuous semigroups in Banach algebras
 
+A norm-continuous semigroup in a Banach algebra is the exponential of its bounded derivative at
+zero.
+
 ## i. Overview
 
 A continuous semigroup in a real Banach algebra has a unique right derivative at zero,
 and this derivative determines the semigroup through the algebra exponential.
+
+Adapted from `archive/unbounded-alpha-public/.../OperatorAlgebra/Dynamics/Semigroup.lean` at
+`6bdd7cb48`.
 
 ## ii. Key results
 
@@ -136,11 +142,11 @@ lemma existsUnique_generator_of_continuous_semigroup (T : ℝ → A)
   · exact (hM.1.derivWithin (uniqueDiffWithinAt_Ici 0)).symm.trans
       (hL.derivWithin (uniqueDiffWithinAt_Ici 0))
   intro t ht
+  have hW0 (s : ℝ) (hs : s ∈ Ici 0) : fderivWithin ℝ W (Ici 0) s = 0 := by
+    rw [(hW s hs).hasFDerivWithinAt.fderivWithin (uniqueDiffOn_Ici _ s hs)]
+    simp
   have hconst := (convex_Ici (0 : ℝ)).is_const_of_fderivWithin_eq_zero
-    (fun s hs => (hW s hs).differentiableWithinAt)
-    (fun s hs => by
-      rw [(hW s hs).hasFDerivWithinAt.fderivWithin (uniqueDiffOn_Ici _ s hs)]
-      simp) ht (show (0 : ℝ) ∈ Ici 0 from le_rfl)
+    (fun s hs => (hW s hs).differentiableWithinAt) hW0 ht (show (0 : ℝ) ∈ Ici 0 from le_rfl)
   have hprod : exp (t • (-L)) * exp (t • L) = (1 : A) := by
     let +nondep : NormedAlgebra ℚ A := .restrictScalars ℚ ℝ A
     rw [smul_neg, ← exp_add_of_commute (Commute.refl (t • L)).neg_left, neg_add_cancel, exp_zero]
