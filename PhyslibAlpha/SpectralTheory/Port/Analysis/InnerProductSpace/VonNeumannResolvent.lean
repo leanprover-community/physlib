@@ -428,8 +428,8 @@ lemma adjoint_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H)
       exact ha1' ▸ a.2
     · obtain ⟨a, ha1, ha2⟩ := (T.mem_graph_iff).mp (hkey u)
       have ha2' : T†† u = T a := ha2.symm
-      have hav : a = v := Subtype.ext ((show (↑a : H) = ↑u from ha1).trans huv)
-      rw [ha2', hav]
+      have hEq : a = v := Subtype.ext ((show (↑a : H) = ↑u from ha1).trans huv)
+      rw [ha2', hEq]
   exact le_antisymm hle2 (le_adjoint_adjoint hdense hclosed)
 
 /-- `1 + T†T` is injective on `dom(T†T)`: if `↑z + (T†T) z = ↑z' + (T†T) z'` then `↑z = ↑z'`

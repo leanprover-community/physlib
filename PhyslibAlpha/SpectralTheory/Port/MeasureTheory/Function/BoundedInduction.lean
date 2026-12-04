@@ -195,7 +195,7 @@ and carry uniformly bounded pointwise-convergent sequences to convergent nets, a
 bounded measurable function.
 
 This is the Borel analogue of the Stone–Weierstrass uniqueness behind
-`ContinuousMap.UniqueHom`: there, two *norm-continuous* homs agreeing on the identity agree
+`ContinuousMap.UniqueHom`: there, two *norm-continuous* homomorphisms agreeing on the identity agree
 everywhere; here, continuity is replaced by sequential normality and Stone–Weierstrass by the
 monotone class principle `Measurable.induction_bounded`. It is what makes a Borel functional
 calculus a *calculus*: it is the ingredient a composition law `bfc (g ∘ f) a = bfc g (bfc f a)` is

@@ -165,10 +165,10 @@ lemma vonNeumannResolventSqrt_comm (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
 lemma vonNeumannResolvent_range_dense (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) :
     Dense (LinearMap.range (vonNeumannResolvent T : H →ₗ[ℂ] H) : Set H) := by
-  have hsa := isSelfAdjoint_vonNeumannResolvent T hclosed hdense
+  have hSelfAdjoint := isSelfAdjoint_vonNeumannResolvent T hclosed hdense
   have hadjB : ContinuousLinearMap.adjoint (vonNeumannResolvent T)
       = vonNeumannResolvent T :=
-    (ContinuousLinearMap.star_eq_adjoint _).symm.trans hsa.star_eq
+    (ContinuousLinearMap.star_eq_adjoint _).symm.trans hSelfAdjoint.star_eq
   have horth : (LinearMap.range (vonNeumannResolvent T : H →ₗ[ℂ] H))ᗮ = ⊥ := by
     rw [ContinuousLinearMap.orthogonal_range, hadjB,
       LinearMap.ker_eq_bot.mpr (vonNeumannResolvent_injective T hclosed hdense)]
