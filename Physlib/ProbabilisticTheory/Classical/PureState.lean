@@ -17,7 +17,8 @@ Every normal classical state is a mixture of pure states in exactly one way.
 
 A normal state is a probability distribution over configurations. When countably many events tell
 configurations apart the configurations are exactly the pure normal states. So a normal state is a
-probability distribution over pure states.
+probability distribution over pure states. Its
+expectation value of an observable is the average of the expectation values in these pure states.
 
 ## ii. Key results
 
