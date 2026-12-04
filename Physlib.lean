@@ -347,7 +347,6 @@ public import Physlib.ProbabilisticTheory.Channel.Reversible
 public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Physlib.ProbabilisticTheory.Classical.Dirac
 public import Physlib.ProbabilisticTheory.Classical.Effect
-public import Physlib.ProbabilisticTheory.Classical.ExtremeChannel
 public import Physlib.ProbabilisticTheory.Classical.Koopman
 public import Physlib.ProbabilisticTheory.Classical.Measurable
 public import Physlib.ProbabilisticTheory.Classical.NormalChannel

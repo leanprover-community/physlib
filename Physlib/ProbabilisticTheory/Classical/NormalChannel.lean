@@ -5,8 +5,11 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Mathlib.Probability.Kernel.MeasurableIntegral
+
+import Mathlib.Algebra.Algebra.Bilinear
 
 /-!
 # Normal classical channels
@@ -30,11 +33,15 @@ kernel.
 - `ProbabilisticTheory.Classical.toKernel` : the Markov kernel of a normal channel.
 - `ProbabilisticTheory.Classical.kernelEquiv` : normal channels are Markov kernels.
 
+- `ProbabilisticTheory.Classical.isExtreme_iff_preservesSharp` : a normal classical channel is
+  extreme exactly when it preserves sharp effects.
+
 ## iii. Table of contents
 
 - A. Channels of Markov kernels
 - B. Markov kernels of normal channels
 - C. Normal channels are Markov kernels
+- D. Extreme channels preserve sharp effects
 
 ## iv. References
 
@@ -46,7 +53,7 @@ kernel.
 
 namespace ProbabilisticTheory.Classical
 
-open MeasureTheory ProbabilityTheory
+open Channel MeasureTheory ProbabilityTheory ProbabilisticTheory.Effect
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
   (κ : Kernel Y X) [IsMarkovKernel κ]
@@ -148,5 +155,46 @@ noncomputable def kernelEquiv : {K : Channel (measurable X) (measurable Y) // K.
   invFun κ := have := κ.2; ⟨ofKernel κ.1, isNormal_ofKernel κ.1⟩
   left_inv K := Subtype.ext (ofKernel_toKernel K.1 K.2)
   right_inv κ := have := κ.2; Subtype.ext (toKernel_ofKernel κ.1)
+
+/-! ## D. Extreme channels preserve sharp effects
+
+A normal classical channel is extreme exactly when it preserves sharp effects.
+A sharp classical effect is the indicator of an event.
+
+-/
+
+/-- An extreme classical channel preserves sharp effects. -/
+lemma preservesSharp_of_isExtreme {Φ : Channel (measurable X) (measurable Y)} (h : Φ.IsExtreme) :
+    Φ.PreservesSharp := by
+  intro e he
+  have hm := mix_reweight (LinearMap.mul ℝ (Observables (measurable X)))
+    (LinearMap.mul ℝ (Observables (measurable Y))) (fun _ _ => mul_nonneg)
+    (fun _ _ => mul_nonneg) mul_one mul_one one_mul one_mul Φ e
+  have hr := isExtreme_iff_forall_mix_eq.mp h _ _ _ (show (0 : ℝ) < 1 / 2 by norm_num)
+    (show (1 / 2 : ℝ) < 1 by norm_num) hm
+  have he2 : IsIdempotentElem (e : Observables (measurable X)) :=
+    Subtype.ext ((isSharp_iff_isStarProjection e).mp he).isIdempotentElem
+  have hΦ : IsIdempotentElem (Φ e) := by
+    have := DFunLike.congr_fun hr (e : Observables (measurable X))
+    change Φ ((e : Observables (measurable X)) * e) + Φ (complement e) * Φ e = Φ e at this
+    rwa [he2.eq, coe_complement, map_sub, map_one, add_eq_left, sub_mul, one_mul,
+      sub_eq_zero, eq_comm] at this
+  exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hΦ.eq, (Φ.mapEffect e).1.2⟩
+
+/-- A normal classical channel is extreme exactly when it preserves sharp effects. -/
+lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.IsNormal) :
+    Φ.IsExtreme ↔ Φ.PreservesSharp := by
+  refine ⟨preservesSharp_of_isExtreme, ?_⟩
+  intro h
+  rw [isExtreme_iff_forall_mix_eq]
+  intro Ψ Χ t ht0 ht1 hm
+  have hΨ : Ψ.IsNormal := IsNormal.of_mix ht0 (hm ▸ hΦ)
+  ext f
+  apply DFunLike.ext
+  intro y
+  have hy := ext_of_isNormal (isNormal_dirac_comap Ψ hΨ y) (isNormal_dirac_comap Φ hΦ y) ?_
+  · exact DFunLike.congr_fun hy f
+  · intro s
+    exact DFunLike.congr_fun (apply_eq_of_mix_eq ht0 ht1 hm (h _ (isSharp_indicator s))) y
 
 end ProbabilisticTheory.Classical
