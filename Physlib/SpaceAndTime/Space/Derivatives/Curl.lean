@@ -12,7 +12,6 @@ public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Physlib.Mathematics.LeviCivita.Basic
 public import Physlib.Mathematics.Calculus.ParametricIntegration
 public import Mathlib.Tactic.Cases
-import Physlib.Mathematics.ForMathlib.Fin
 
 /-!
 
@@ -888,10 +887,13 @@ lemma distCurl_apply_two (f : Space →d[ℝ] (EuclideanSpace ℝ (Fin 3))) (η 
 lemma distDeriv_comm_of_distCurl_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3))
     (hf : distCurl f = 0) (η : 𝓢(Space, ℝ)) (i j : Fin 3) :
     distDeriv i f η j = distDeriv j f η i := by
-  refine Physlib.Fin.symmetric_of_cyclic (fun i j => distDeriv i f η j) (fun k => ?_) i j
-  apply sub_eq_zero.mp
-  change distCurl f η k = 0
-  simp [hf]
+  -- For distinct indices, the remaining coordinate is -(i + j) modulo three.
+  let k := -(i + j)
+  have pair : distDeriv (k + 2) f η (k + 1) = distDeriv (k + 1) f η (k + 2) := by
+    apply sub_eq_zero.mp
+    change distCurl f η k = 0
+    simp [hf]
+  fin_cases i <;> fin_cases j <;> first | rfl | exact pair | exact pair.symm
 
 /-!
 
