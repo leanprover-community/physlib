@@ -1,5 +1,7 @@
 /-
+Copyright (c) 2026 Physlib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tom Ole Diem
 -/
 module
 
@@ -24,13 +26,14 @@ the unbounded operators.
 * `LinearPMap.jointSpectralMeasure` constructs the joint projection-valued measure.
 * `LinearPMap.jointSpectralMeasure_map_eval` identifies each scalar marginal.
 * `LinearPMap.jointSpectralMeasure_diagonalizes` recovers the domain and quadratic form.
+* `LinearPMap.eq_spectralIntegral_jointSpectralMeasure` reconstructs each operator.
 * `LinearPMap.jointSpectralMeasure_unique` characterizes the resolution by these marginals.
 
 ## iii. Table of contents
 
-* A. Strong commutation
-* B. Scalar measures and uniqueness from marginals
-* C. Joint spectral measure
+- A. Strong commutation
+- B. Scalar measures and uniqueness from marginals
+- C. Joint spectral measure
 
 ## iv. References
 
@@ -122,17 +125,35 @@ noncomputable def jointSpectralMeasure (hN : ∀ i, (T i).IsNormal)
   (boundedJointSpectralMeasure hN hC).map (fun q i ↦ betaInv (q i))
     (Measurable.of_eval (fun i ↦ measurable_betaInv.comp (measurable_pi_apply i)))
 
+/-- Pushing the joint resolution along a coordinate gives that operator's resolution. -/
+lemma jointSpectralMeasure_resolution_map_eval (hN : ∀ i, (T i).IsNormal)
+    (hC : Pairwise (StronglyCommute on T)) (i : ι) :
+    (jointSpectralMeasure hN hC).map (eval i) (measurable_pi_apply i) =
+      normalSpectralResolution (hN i) := by
+  rw [jointSpectralMeasure, map_map]
+  change (boundedJointSpectralMeasure hN hC).map (betaInv ∘ eval i)
+    (measurable_betaInv.comp (measurable_pi_apply i)) = _
+  rw [← map_map _ (measurable_pi_apply i) measurable_betaInv,
+    boundedJointSpectralMeasure_map_eval, map_map]
+  rfl
+
 /-- The scalar marginal in a coordinate is the spectral measure of its normal operator. -/
 lemma jointSpectralMeasure_map_eval (hN : ∀ i, (T i).IsNormal)
     (hC : Pairwise (StronglyCommute on T)) (i : ι) (x : H) :
     ((jointSpectralMeasure hN hC).scalarMeasure x).map (eval i) = spectralMeasureC (T i) x := by
-  rw [← scalarMeasure_map _ (measurable_pi_apply i), jointSpectralMeasure, map_map]
-  change (((boundedJointSpectralMeasure hN hC).map (betaInv ∘ eval i)
-    (measurable_betaInv.comp (measurable_pi_apply i))).scalarMeasure x) = _
-  rw [← map_map _ (measurable_pi_apply i) measurable_betaInv,
-    boundedJointSpectralMeasure_map_eval, map_map, scalarMeasure_map, scalarMeasure,
-    StarAlgHom.variation_toComplexMeasure_self_eq_spectralMeasure, spectralMeasureC_def (hN i)]
-  rfl
+  rw [← scalarMeasure_map _ (measurable_pi_apply i), jointSpectralMeasure_resolution_map_eval,
+    normalSpectralResolution_scalarMeasure]
+
+/-- Each operator is the spectral integral of its coordinate against the joint resolution. -/
+lemma eq_spectralIntegral_jointSpectralMeasure (hN : ∀ i, (T i).IsNormal)
+    (hC : Pairwise (StronglyCommute on T)) (i : ι) :
+    T i = (jointSpectralMeasure hN hC).spectralIntegral (eval i) (measurable_pi_apply i) := by
+  calc
+    T i = (normalSpectralResolution (hN i)).spectralIntegral id measurable_id :=
+      eq_spectralIntegral_normalSpectralResolution (hN i)
+    _ = ((jointSpectralMeasure hN hC).map (eval i) (measurable_pi_apply i)).spectralIntegral
+        id measurable_id := by rw [jointSpectralMeasure_resolution_map_eval]
+    _ = _ := (jointSpectralMeasure hN hC).spectralIntegral_map (measurable_pi_apply i) measurable_id
 
 /-- Each coordinate of the joint measure gives the operator domain and quadratic form. -/
 lemma jointSpectralMeasure_diagonalizes (hN : ∀ i, (T i).IsNormal)
@@ -142,20 +163,10 @@ lemma jointSpectralMeasure_diagonalizes (hN : ∀ i, (T i).IsNormal)
     ∀ hx : x ∈ (T i).domain,
       inner ℂ x (T i ⟨x, hx⟩) =
         ∫ z, z i ∂((jointSpectralMeasure hN hC).scalarMeasure x) := by
-  have hm := jointSpectralMeasure_map_eval hN hC i x
-  constructor
-  · rw [← lintegral_map (measurable_norm.pow_const 2).ennreal_ofReal (measurable_pi_apply i),
-      hm]
-    exact mem_domain_iff_lintegral_spectralMeasureC (hN i)
-  · intro hx
-    calc
-      inner ℂ x (T i ⟨x, hx⟩) = ∫ z, z ∂spectralMeasureC (T i) x :=
-        inner_self_apply_eq_integral_spectralMeasureC (hN i) ⟨x, hx⟩
-      _ = ∫ z, z i ∂((jointSpectralMeasure hN hC).scalarMeasure x) := by
-        rw [← hm]
-        exact integral_map (φ := (eval i : (ι → ℂ) → ℂ)) (f := id)
-          (measurable_pi_apply i).aemeasurable
-          measurable_id.aestronglyMeasurable
+  rw [eq_spectralIntegral_jointSpectralMeasure hN hC i]
+  exact ⟨(jointSpectralMeasure hN hC).mem_spectralIntegral_domain_iff (measurable_pi_apply i) x,
+    fun hx ↦ (jointSpectralMeasure hN hC).spectralIntegral_inner_self (measurable_pi_apply i)
+      ⟨x, hx⟩⟩
 
 /-- The scalar spectral marginals determine the joint resolution of the identity. -/
 lemma jointSpectralMeasure_unique (hN : ∀ i, (T i).IsNormal)

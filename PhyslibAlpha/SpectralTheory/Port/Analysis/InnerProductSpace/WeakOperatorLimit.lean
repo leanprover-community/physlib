@@ -10,10 +10,27 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 /-!
 # Weak-operator limits of norm-bounded families
 
+Construct weak operator limits from diagonal coefficients.
+
+## i. Overview
+
 Limits of diagonal matrix coefficients determine a weak operator limit by
 polarization for uniformly bounded operators.
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/WeakOperatorLimit.lean`, with the author's permission.
+## ii. Key results
+
+- `ContinuousLinearMap.exists_tendsto_inner_of_norm_le` obtains a weak limit
+  from bounded diagonal data.
+
+## iii. Table of contents
+
+- A. Limits of matrix coefficients
+
+## iv. References
+
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/WeakOperatorLimit.lean`, with the author's
+permission.
 -/
 
 @[expose] public section
@@ -21,11 +38,8 @@ Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/
 open Filter Topology Set TopologicalSpace
 open scoped InnerProductSpace
 
-namespace InnerProductSpace
+/-! ## A. Limits of matrix coefficients -/
 
-variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
-
-end InnerProductSpace
 
 namespace ContinuousLinearMap
 
@@ -39,7 +53,7 @@ matrix coefficient `⟪T i x, y⟫` converges, then there is an operator `S` wit
 The limit coefficients form a bounded sesquilinear map and the native Riesz isometry
 `InnerProductSpace.toDual` turns it into the operator. The norm bound comes from
 `‖S x‖² = ⟪S x, S x⟫ ≤ C ‖x‖ ‖S x‖`. -/
-theorem exists_tendsto_inner_of_norm_le {E ι : Type*}
+lemma exists_tendsto_inner_of_norm_le {E ι : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {l : Filter ι} [l.NeBot]
     {T : ι → E →L[𝕜] H} {C : ℝ} (hC : ∀ᶠ i in l, ‖T i‖ ≤ C)
     (h : ∀ (x : E) (y : H), ∃ c : 𝕜, Tendsto (fun i => inner 𝕜 (T i x) y) l (𝓝 c)) :
@@ -88,7 +102,7 @@ theorem exists_tendsto_inner_of_norm_le {E ι : Type*}
     exact hc x y
 
 /-- A weak-operator limit of self-adjoint operators is self-adjoint. -/
-theorem isSelfAdjoint_of_tendsto_inner {ι : Type*} {l : Filter ι} [l.NeBot]
+lemma isSelfAdjoint_of_tendsto_inner {ι : Type*} {l : Filter ι} [l.NeBot]
     {T : ι → H →L[𝕜] H} (hT : ∀ i, IsSelfAdjoint (T i)) {S : H →L[𝕜] H}
     (h : ∀ x y, Tendsto (fun i => inner 𝕜 (T i x) y) l (𝓝 (inner 𝕜 (S x) y))) :
     IsSelfAdjoint S := by
@@ -106,7 +120,7 @@ theorem isSelfAdjoint_of_tendsto_inner {ι : Type*} {l : Filter ι} [l.NeBot]
 
 /-- Polarisation: over `ℂ`, convergence of the quadratic forms `⟪T i x, x⟫` for every `x`
 already gives convergence of all matrix coefficients, hence a weak-operator limit. -/
-theorem exists_tendsto_inner_of_norm_le_of_tendsto_inner_self {H : Type*} [NormedAddCommGroup H]
+lemma exists_tendsto_inner_of_norm_le_of_tendsto_inner_self {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {ι : Type*} {l : Filter ι} [l.NeBot]
     {T : ι → H →L[ℂ] H} {C : ℝ} (hC : ∀ᶠ i in l, ‖T i‖ ≤ C)
     (h : ∀ x : H, ∃ c : ℂ, Tendsto (fun i => inner ℂ (T i x) x) l (𝓝 c)) :
@@ -125,7 +139,3 @@ theorem exists_tendsto_inner_of_norm_le_of_tendsto_inner_self {H : Type*} [Norme
   exact ((((hc _).sub (hc _)).add ((hc _).const_mul _)).sub ((hc _).const_mul _)).div_const _
 
 end ContinuousLinearMap
-
-namespace Submodule
-
-end Submodule

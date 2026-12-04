@@ -12,20 +12,37 @@ public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 /-!
 # Scalar spectral measures of a representation of `C(X)`
 
+Represent vector-state functionals by scalar measures.
+
+## i. Overview
+
 The positive functional obtained from a vector state of a representation has a
 scalar measure by the Riesz representation theorem.
 
-## References
+## ii. Key results
+
+- `StarAlgHom.spectralMeasure` defines the scalar spectral measure of a vector.
+- `StarAlgHom.spectralMeasure_map` describes its behavior under pushforward.
+
+## iii. Table of contents
+
+- A. Vector-state spectral measures
+
+## iv. References
 
 * [N. Bourbaki, *Théories spectrales*, IV §5 Def. 4][bourbaki2023spectral]
 * [W. Rudin, *Functional Analysis*, 12.17 and 13.28][rudin1991functional]
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/SpectralMeasure.lean`, with the author's permission.
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/SpectralMeasure.lean`, with the author's
+permission.
 -/
 
 @[expose] public section
 
 open MeasureTheory CompactlySupported CompactlySupportedContinuousMap
+
+/-! ## A. Vector-state spectral measures -/
 
 namespace StarAlgHom
 
@@ -34,12 +51,12 @@ section Positivity
 variable {X : Type*} [TopologicalSpace X] {A : Type*} [Ring A] [StarRing A] [Algebra ℝ A]
 
 /-- Every value of a ⋆-homomorphism from `C(X, ℝ)` is self-adjoint. -/
-theorem isSelfAdjoint_apply (Φ : C(X, ℝ) →⋆ₐ[ℝ] A) (f : C(X, ℝ)) : IsSelfAdjoint (Φ f) := by
+lemma isSelfAdjoint_apply (Φ : C(X, ℝ) →⋆ₐ[ℝ] A) (f : C(X, ℝ)) : IsSelfAdjoint (Φ f) := by
   rw [IsSelfAdjoint, ← map_star, star_trivial]
 
 /-- A ⋆-homomorphism from `C(X, ℝ)` into a star-ordered ring is positive: `f = √f · √f`, so
 `Φ f = (Φ √f)⋆ (Φ √f)`. -/
-theorem apply_nonneg [PartialOrder A] [StarOrderedRing A] (Φ : C(X, ℝ) →⋆ₐ[ℝ] A) {f : C(X, ℝ)}
+lemma apply_nonneg [PartialOrder A] [StarOrderedRing A] (Φ : C(X, ℝ) →⋆ₐ[ℝ] A) {f : C(X, ℝ)}
     (hf : 0 ≤ f) : 0 ≤ Φ f := by
   let g : C(X, ℝ) := ⟨fun x => Real.sqrt (f x), f.continuous.sqrt⟩
   have hg : g * g = f := by
@@ -84,7 +101,7 @@ instance (x : H) : IsFiniteMeasure (Φ.spectralMeasure x) := by
 
 /-- The defining property: integrating a continuous function against the scalar spectral
 measure is applying the representation and pairing with `x`. -/
-theorem integral_spectralMeasure (x : H) (f : C_c(X, ℝ)) :
+lemma integral_spectralMeasure (x : H) (f : C_c(X, ℝ)) :
     ∫ t, f t ∂(Φ.spectralMeasure x) = RCLike.re (inner ℂ x (Φ (continuousMapEquiv.symm f) x)) :=
   RealRMK.integral_rieszMeasure _ f
 

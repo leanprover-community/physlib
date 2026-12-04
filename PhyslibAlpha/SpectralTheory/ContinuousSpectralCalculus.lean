@@ -1,5 +1,7 @@
 /-
+Copyright (c) 2026 Physlib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tom Ole Diem
 -/
 module
 
@@ -10,14 +12,36 @@ public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Continuous spectral calculus on vectors
 
+Apply continuous functional calculus to individual vectors.
+
+## i. Overview
+
 The scalar measures of a continuous representation give norm identities and strong convergence
 on individual vectors. Continuous regularization of a reciprocal then gives a range criterion.
+
+## ii. Key results
+
+- `norm_sq_apply_continuous` expresses the squared norm as a spectral integral.
+- `tendsto_apply_continuous_of_dominated` gives strong convergence on each vector.
+- `mem_range_apply_of_integrable_inv_sq` identifies vectors in the range by a square moment.
+
+## iii. Table of contents
+
+- A. Vector-state measures and norms
+- B. Dominated convergence on vectors
+- C. Range criterion from reciprocal integrability
+
+## iv. References
+
+* None
 -/
 
 @[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal
+
+/-! ## A. Vector-state measures and norms -/
 
 namespace StarAlgHom
 
@@ -66,9 +90,12 @@ lemma spectralMeasure_continuous_apply (x : H) (f : C(X, ℝ)) :
   change (∫ t, k t ∂Φ.spectralMeasure (Φ f x)) =
     ∫ t, k t ∂(Φ.spectralMeasure x).withDensity (fun t ↦ ENNReal.ofReal (f t ^ 2))
   rw [Φ.integral_spectralMeasure_continuous, ← Φ.integral_mul_sq_spectralMeasure,
-    integral_withDensity_eq_integral_toReal_smul (f.continuous.measurable.pow_const 2).ennreal_ofReal
+    integral_withDensity_eq_integral_toReal_smul
+      (f.continuous.measurable.pow_const 2).ennreal_ofReal
       (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top) (⇑k)]
   simp [ENNReal.toReal_ofReal (sq_nonneg _), mul_comm]
+
+/-! ## B. Dominated convergence on vectors -/
 
 /-- Uniform domination in scalar L² and pointwise convergence give Cauchy vectors. -/
 lemma cauchySeq_apply_continuous_of_dominated (x : H) (f : ℕ → C(X, ℝ)) (bound : X → ℝ)
@@ -97,7 +124,8 @@ lemma cauchySeq_apply_continuous_of_dominated (x : H) (f : ℕ → C(X, ℝ)) (b
       (by
         filter_upwards [hg] with t ht
         rw [← prod_atTop_atTop_eq]
-        simpa only [Function.comp_def, sub_self, zero_pow (by decide : (2 : ℕ) ≠ 0), Pi.zero_apply] using
+        simpa only [Function.comp_def, sub_self, zero_pow (by decide : (2 : ℕ) ≠ 0),
+          Pi.zero_apply] using
           (((ht.comp tendsto_fst).sub (ht.comp tendsto_snd)).pow 2))
     simpa using hc
   apply cauchySeq_iff_tendsto_dist_atTop_0.mpr
@@ -139,6 +167,8 @@ lemma tendsto_apply_continuous_of_dominated (x : H) (f : ℕ → C(X, ℝ)) (g :
   intro n
   change Real.sqrt (∫ t, (f n - g) t ^ 2 ∂Φ.spectralMeasure x) = _
   rw [← Φ.norm_sq_apply_continuous x (f n - g), Real.sqrt_sq (norm_nonneg _), map_sub, sub_apply]
+
+/-! ## C. Range criterion from reciprocal integrability -/
 
 /-- Square-integrability of the reciprocal allows a vector to be recovered from the range. -/
 lemma mem_range_apply_of_integrable_inv_sq (x : H) (c : C(X, ℝ))

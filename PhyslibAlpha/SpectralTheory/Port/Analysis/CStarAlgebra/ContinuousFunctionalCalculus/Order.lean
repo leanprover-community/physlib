@@ -10,20 +10,39 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 /-!
 # The two-sided norm-order bridge for self-adjoint elements
 
+Relate the norm and order bounds of a self-adjoint element.
+
+## i. Overview
+
 Order properties of the continuous functional calculus used for positive operator
 representations.
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean`, with the author's permission.
+## ii. Key results
+
+- `IsSelfAdjoint.mem_Icc_algebraMap_iff_norm_le` gives the norm bound
+  for a symmetric order interval.
+
+## iii. Table of contents
+
+- A. Symmetric order intervals
+
+## iv. References
+
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean`, with the
+author's permission.
 -/
 
 @[expose] public section
 
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
+/-! ## A. Symmetric order intervals -/
+
 /-- The two-sided norm-order bridge: a self-adjoint element has norm at most `r` exactly
 when it lies between `-r` and `r` (as multiples of the identity).  The self-adjoint companion
 of `CStarAlgebra.norm_le_iff_le_algebraMap`. -/
-theorem IsSelfAdjoint.mem_Icc_algebraMap_iff_norm_le [Nontrivial A] {x : A} {r : ℝ}
+lemma IsSelfAdjoint.mem_Icc_algebraMap_iff_norm_le [Nontrivial A] {x : A} {r : ℝ}
     (hx : IsSelfAdjoint x) :
     x ∈ Set.Icc (algebraMap ℝ A (-r)) (algebraMap ℝ A r) ↔ ‖x‖ ≤ r := by
   constructor

@@ -14,18 +14,36 @@ public import PhyslibAlpha.SpectralTheory.Port.MeasureTheory.PVM.ProjectionValue
 /-!
 # The projection-valued measure of a representation of `C(X)`
 
+Construct the spectral projections of a continuous representation.
+
+## i. Overview
+
 Borel indicator operators form a resolution of the identity. Its scalar measures
 agree with the vector-state measures of the representation. The Borel composition
 law identifies spectral marginals.
 
-## References
+## ii. Key results
+
+- `StarAlgHom.resolutionOfIdentity` assembles the Borel indicator operators.
+- `StarAlgHom.resolutionOfIdentity_map` describes the pushforward.
+- `ContinuousLinearMap.realCfcHom` supplies the representation for a normal operator.
+
+## iii. Table of contents
+
+- A. Borel indicator projections
+- B. Comparison with the vector-measure calculus
+- C. The normal case: the joint spectral measure
+
+## iv. References
 
 * [W. Rudin, *Functional Analysis*, 12.17–12.22][rudin1991functional]
 * [S. Sakai, *C⋆-algebras and W⋆-algebras*, 1.11][sakai1971cstar]
 * The `ResolutionOfIdentity` layer is adapted from the `SpectralThm` development of
   Oliver Butterley and Yoh Tanimoto.
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/SpectralResolution.lean`, with the author's permission.
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/SpectralResolution.lean`, with the author's
+permission.
 -/
 
 @[expose] public section
@@ -36,8 +54,10 @@ section General
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
 
+/-! ## A. Borel indicator projections -/
+
 /-- For a star projection `p`, `‖p x‖² = re ⟪p x, x⟫`. -/
-theorem IsStarProjection.norm_sq_apply_eq_re_inner {p : E →L[𝕜] E} (hp : IsStarProjection p)
+lemma IsStarProjection.norm_sq_apply_eq_re_inner {p : E →L[𝕜] E} (hp : IsStarProjection p)
     (x : E) : ‖p x‖ ^ 2 = RCLike.re (inner 𝕜 (p x) x) := by
   rw [← inner_self_eq_norm_sq (𝕜 := 𝕜)]
   congr 1
@@ -47,7 +67,7 @@ theorem IsStarProjection.norm_sq_apply_eq_re_inner {p : E →L[𝕜] E} (hp : Is
   rw [hp.isIdempotentElem.eq]
 
 /-- A star projection is a contraction. -/
-theorem IsStarProjection.norm_apply_le {p : E →L[𝕜] E} (hp : IsStarProjection p) (x : E) :
+lemma IsStarProjection.norm_apply_le {p : E →L[𝕜] E} (hp : IsStarProjection p) (x : E) :
     ‖p x‖ ≤ ‖x‖ := by
   rcases eq_or_ne ‖p x‖ 0 with h0 | h0
   · rw [h0]; exact norm_nonneg _
@@ -66,7 +86,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable (Φ : C(X, ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H))
 
 /-- Disjoint sets give orthogonal ranges. -/
-theorem inner_borelExtension_indicator_apply_eq_zero_of_disjoint
+lemma inner_borelExtension_indicator_apply_eq_zero_of_disjoint
     {s t : Set (X)} (hs : MeasurableSet s) (ht : MeasurableSet t) (hd : Disjoint s t)
     (u w : H) :
     inner ℂ (borelExtension Φ (s.indicator 1) u) (borelExtension Φ (t.indicator 1) w) = 0 := by
@@ -79,7 +99,7 @@ theorem inner_borelExtension_indicator_apply_eq_zero_of_disjoint
   simp
 
 /-- Finite disjoint unions: the operators add. -/
-theorem sum_borelExtension_indicator_apply (s : ℕ → Set (X))
+lemma sum_borelExtension_indicator_apply (s : ℕ → Set (X))
     (hs : ∀ n, MeasurableSet (s n)) (hd : Pairwise (Disjoint on s)) (x : H) (N : ℕ) :
     ∑ n ∈ Finset.range N, borelExtension Φ ((s n).indicator 1) x
       = borelExtension Φ ((⋃ n ∈ Finset.range N, s n).indicator 1) x := by
@@ -103,7 +123,7 @@ theorem sum_borelExtension_indicator_apply (s : ℕ → Set (X))
 and `∑ ‖E(s n) x‖² ≤ ‖x‖²` give summability (`OrthogonalFamily.summable_iff_norm_sq_summable`);
 the partial sums converge to `E(⋃ s n) x` because the remainders `E(⋃ s n \ ⋃_{n<N} s n) x`
 have squared norm `⟪E(D_N) x, x⟫ → 0` (`tendsto_inner_borelExtension`). -/
-theorem hasSum_borelExtension_indicator_apply (s : ℕ → Set (X))
+lemma hasSum_borelExtension_indicator_apply (s : ℕ → Set (X))
     (hs : ∀ n, MeasurableSet (s n)) (hd : Pairwise (Disjoint on s)) (x : H) :
     HasSum (fun n => borelExtension Φ ((s n).indicator 1) x)
       (borelExtension Φ ((⋃ n, s n).indicator 1) x) := by
@@ -189,15 +209,15 @@ noncomputable def resolutionOfIdentity : ResolutionOfIdentity X H :=
     (borelExtension_indicator_empty Φ) (borelExtension_indicator_univ Φ)
     (hasSum_borelExtension_indicator_apply Φ)
 
-theorem resolutionOfIdentity_apply {s : Set X}
+lemma resolutionOfIdentity_apply {s : Set X}
     (hs : MeasurableSet s) : resolutionOfIdentity Φ s = borelExtension Φ (s.indicator 1) :=
   ResolutionOfIdentity.ofMeasurable_apply hs
 
-/-! ## Comparison with the vector-measure calculus -/
+/-! ## B. Comparison with the vector-measure calculus -/
 
 /-- The variation of the diagonal complex measure of the resolution of the identity is the
 scalar spectral measure. -/
-theorem variation_toComplexMeasure_self_eq_spectralMeasure (x : H) :
+lemma variation_toComplexMeasure_self_eq_spectralMeasure (x : H) :
     VectorMeasure.variation ((resolutionOfIdentity Φ).toComplexMeasure x x)
       = spectralMeasure Φ x := by
   ext s hs
@@ -225,7 +245,7 @@ open StarAlgHom CompactlySupported CompactlySupportedContinuousMap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {a : H →L[ℂ] H}
 
-/-! ## The normal case: the joint spectral measure -/
+/-! ## C. The normal case: the joint spectral measure -/
 
 /-- The real-valued continuous functional calculus of a normal operator, as a ⋆-representation
 of `C(_root_.spectrum ℂ a, ℝ)`: mathlib's complex calculus `cfcHom ha` restricted to real-valued
@@ -236,7 +256,7 @@ noncomputable def realCfcHom (ha : IsStarNormal a) : C(_root_.spectrum ℂ a, �
       Complex.continuous_ofReal)
 
 /-- `realCfcHom` on the restriction of a global function is `cfc` of its complexification. -/
-theorem realCfcHom_eq_cfc (ha : IsStarNormal a) (g : ℂ → ℝ) (hg : Continuous g) :
+lemma realCfcHom_eq_cfc (ha : IsStarNormal a) (g : ℂ → ℝ) (hg : Continuous g) :
     realCfcHom ha ⟨(_root_.spectrum ℂ a).domRestrict g, hg.comp continuous_subtype_val⟩
       = cfc (fun z => (g z : ℂ)) a := by
   rw [cfc_apply (f := fun z => (g z : ℂ)) (a := a) (ha := ha)
@@ -245,7 +265,7 @@ theorem realCfcHom_eq_cfc (ha : IsStarNormal a) (g : ℂ → ℝ) (hg : Continuo
 
 /-- Reconstruction of a normal operator from its real and imaginary parts:
 `a = Φ(re) + i Φ(im)`. -/
-theorem realCfcHom_re_add_I_smul_im (ha : IsStarNormal a) :
+lemma realCfcHom_re_add_I_smul_im (ha : IsStarNormal a) :
     realCfcHom ha
         ⟨(_root_.spectrum ℂ a).domRestrict Complex.re,
           Complex.continuous_re.comp continuous_subtype_val⟩

@@ -13,23 +13,45 @@ public import Mathlib.Analysis.InnerProductSpace.StarOrder
 /-!
 # The bornification `Z = T (1 + T†T)^{-1/2}`
 
+Associate a bounded contraction to a closed densely defined operator.
+
+## i. Overview
+
 The bounded transform of a closed densely defined operator is a contraction. Its
 products with its adjoint are expressed by the two von Neumann resolvents. Their
 equality for normal operators gives normality of the transform.
 
-## References
+## ii. Key results
+
+- `LinearPMap.boundedTransform` defines the contraction.
+- `LinearPMap.boundedTransform_adjoint_comp` computes its adjoint product.
+- `LinearPMap.IsNormal.isStarNormal_boundedTransform` proves that normality is preserved.
+
+## iii. Table of contents
+
+- A. Square root of the positive resolvent
+- B. The bounded transform `Z = T (1 + T†T)^{-1/2}` (contraction estimate)
+- C. The bounded transform `Z = T (1 + T†T)^{-1/2}` as a genuine operator
+- D. The structural identity `Z* Z = 1 - (1 + T†T)⁻¹`
+- E. Normal operators have normal bounded transforms
+
+## iv. References
 
 * [N. Bourbaki, *Théories spectrales*, IV §5 no. 1 Prop. 1][bourbaki2023spectral]
 * [K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*,
   §5.2][schmudgen2012unbounded]
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/BoundedTransform.lean`, with the author's permission.
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/BoundedTransform.lean`, with the author's
+permission.
 -/
 
 open LinearPMap Filter Topology
 open scoped InnerProductSpace
 
 @[expose] public noncomputable section
+/-! ## A. Square root of the positive resolvent -/
+
 namespace LinearPMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -40,17 +62,17 @@ def vonNeumannResolventSqrt (T : H →ₗ.[ℂ] H) : H →L[ℂ] H :=
   CFC.sqrt (vonNeumannResolvent T)
 
 /-- `(1 + T†T)^{-1/2}` is positive. -/
-theorem vonNeumannResolventSqrt_nonneg (T : H →ₗ.[ℂ] H) :
+lemma vonNeumannResolventSqrt_nonneg (T : H →ₗ.[ℂ] H) :
     0 ≤ vonNeumannResolventSqrt T :=
   CFC.sqrt_nonneg _
 
 /-- `(1 + T†T)^{-1/2}` is self-adjoint. -/
-theorem isSelfAdjoint_vonNeumannResolventSqrt (T : H →ₗ.[ℂ] H) :
+lemma isSelfAdjoint_vonNeumannResolventSqrt (T : H →ₗ.[ℂ] H) :
     IsSelfAdjoint (vonNeumannResolventSqrt T) :=
   (vonNeumannResolventSqrt_nonneg T).isSelfAdjoint
 
 /-- The defining property: `√B · √B = (1 + T†T)⁻¹`. -/
-theorem vonNeumannResolventSqrt_mul_self (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolventSqrt_mul_self (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) :
     vonNeumannResolventSqrt T * vonNeumannResolventSqrt T
       = vonNeumannResolvent T :=
@@ -58,7 +80,7 @@ theorem vonNeumannResolventSqrt_mul_self (T : H →ₗ.[ℂ] H) (hclosed : T.IsC
     (ContinuousLinearMap.nonneg_iff_isPositive.mpr
       (isPositive_vonNeumannResolvent T hclosed hdense))
 
-/-! ## The bounded transform `Z = T (1 + T†T)^{-1/2}` (contraction estimate)
+/-! ## B. The bounded transform `Z = T (1 + T†T)^{-1/2}` (contraction estimate)
 
 The bounded transform `Z = T √B` of the spectral-theorem program is the contraction `‖Z‖ ≤ 1` with
 `Z = T (1 + T†T)^{-1/2}`.  Its analytic heart is the identity, on the dense subspace `range B`,
@@ -66,14 +88,14 @@ The bounded transform `Z = T √B` of the spectral-theorem program is the contra
 Extending `Z` to all of `H` requires the dense extension together with the closedness of `T`. -/
 
 /-- `B (√B g) = √B (B g) ∈ dom T` — `range B ⊆ dom(T†T) ⊆ dom T`. -/
-theorem vonNeumannResolvent_sqrt_mem_domain (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolvent_sqrt_mem_domain (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (g : H) :
     vonNeumannResolvent T (vonNeumannResolventSqrt T g) ∈ T.domain :=
   (vonNeumannResolvent_spec T hclosed hdense (vonNeumannResolventSqrt T g)).choose
 
 /-- Key contraction estimate of the bounded transform `Z = T (1 + T†T)^{-1/2}` on `range B`:
 `‖T (B √B g)‖² + ‖B √B g‖² = ‖B g‖²`. -/
-theorem vonNeumannResolvent_sqrt_norm_sq (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolvent_sqrt_norm_sq (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (g : H) :
     ‖T ⟨vonNeumannResolvent T (vonNeumannResolventSqrt T g),
         vonNeumannResolvent_sqrt_mem_domain T hclosed hdense g⟩‖ ^ 2
@@ -105,7 +127,7 @@ theorem vonNeumannResolvent_sqrt_norm_sq (T : H →ₗ.[ℂ] H) (hclosed : T.IsC
 
 /-- The bounded transform `Z = T (1 + T†T)^{-1/2}` is a contraction on `range B`:
 `‖T (B √B g)‖ ≤ ‖B g‖ ≤ ‖g‖`. -/
-theorem vonNeumannResolvent_sqrt_norm_le (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolvent_sqrt_norm_le (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (g : H) :
     ‖T ⟨vonNeumannResolvent T (vonNeumannResolventSqrt T g),
         vonNeumannResolvent_sqrt_mem_domain T hclosed hdense g⟩‖ ≤ ‖g‖ := by
@@ -122,7 +144,7 @@ theorem vonNeumannResolvent_sqrt_norm_le (T : H →ₗ.[ℂ] H) (hclosed : T.IsC
     norm_nonneg (vonNeumannResolvent T g), norm_nonneg g]
 
 /-- `√B` and `B` commute: `√B (B g) = B (√B g)` — from `√B · √B = B` and associativity alone. -/
-theorem vonNeumannResolventSqrt_comm (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolventSqrt_comm (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (g : H) :
     vonNeumannResolventSqrt T (vonNeumannResolvent T g)
       = vonNeumannResolvent T (vonNeumannResolventSqrt T g) := by
@@ -140,7 +162,7 @@ theorem vonNeumannResolventSqrt_comm (T : H →ₗ.[ℂ] H) (hclosed : T.IsClose
 
 /-- The range of `B = (1 + T†T)⁻¹` is dense — `B` is injective and self-adjoint, so
 `(range B)ᗮ = ker B = ⊥`.  (`range B = dom(T†T)`, the natural form domain.) -/
-theorem vonNeumannResolvent_range_dense (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolvent_range_dense (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) :
     Dense (LinearMap.range (vonNeumannResolvent T : H →ₗ[ℂ] H) : Set H) := by
   have hsa := isSelfAdjoint_vonNeumannResolvent T hclosed hdense
@@ -172,14 +194,14 @@ def firstBoundedTransform (T : H →ₗ.[ℂ] H) : H →L[ℂ] H :=
         (vonNeumannResolvent_spec T hclosed hdense h).choose)
   else 0
 
-@[simp] theorem firstBoundedTransform_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+@[simp] lemma firstBoundedTransform_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (h : H) :
     firstBoundedTransform T h
       = T ⟨vonNeumannResolvent T h,
           (vonNeumannResolvent_spec T hclosed hdense h).choose⟩ := by
   rw [firstBoundedTransform, dite_eq_left ⟨hclosed, hdense⟩]; rfl
 
-/-! ## The bounded transform `Z = T (1 + T†T)^{-1/2}` as a genuine operator
+/-! ## C. The bounded transform `Z = T (1 + T†T)^{-1/2}` as a genuine operator
 
 The contraction `Z = T √B` extends from the dense `range B` to all of `H` (every `√B h ∈ dom T`,
 by closedness of `T`), giving a bounded operator with `‖Z‖ ≤ 1`.  This is the bounded normal
@@ -192,20 +214,19 @@ def auxW (T : H →ₗ.[ℂ] H) : H →L[ℂ] H :=
   if h : T.IsClosed ∧ Dense (T.domain : Set H) then
     haveI hclosed := h.1; haveI hdense := h.2
     (T.toFun.comp
-    (((vonNeumannResolvent T).comp (vonNeumannResolventSqrt T)
-        : H →ₗ[ℂ] H).codRestrict T.domain
-      (fun g => vonNeumannResolvent_sqrt_mem_domain T hclosed hdense g))).mkContinuous 1
+      (((vonNeumannResolvent T).comp (vonNeumannResolventSqrt T) : H →ₗ[ℂ] H).codRestrict
+        T.domain (vonNeumannResolvent_sqrt_mem_domain T hclosed hdense))).mkContinuous 1
     (fun g => by rw [one_mul]; exact vonNeumannResolvent_sqrt_norm_le T hclosed hdense g)
   else 0
 
-theorem auxW_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H))
+lemma auxW_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H))
     (g : H) :
     auxW T g
       = T ⟨vonNeumannResolvent T (vonNeumannResolventSqrt T g),
           vonNeumannResolvent_sqrt_mem_domain T hclosed hdense g⟩ := by
   rw [auxW, dite_eq_left ⟨hclosed, hdense⟩]; rfl
 
-theorem auxW_norm_le (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H))
+lemma auxW_norm_le (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H))
     (g : H) :
     ‖auxW T g‖ ≤ ‖vonNeumannResolvent T g‖ := by
   rw [auxW_apply T hclosed hdense]
@@ -215,7 +236,7 @@ theorem auxW_norm_le (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed) (hdense : Den
     sq_nonneg ‖vonNeumannResolvent T (vonNeumannResolventSqrt T g)‖,
     norm_nonneg (vonNeumannResolvent T g)]
 
-theorem vonNeumannResolventSqrt_mem_domain_all (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolventSqrt_mem_domain_all (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (h : H) :
     ∃ (hh : vonNeumannResolventSqrt T h ∈ T.domain),
       ‖T ⟨vonNeumannResolventSqrt T h, hh⟩‖ ≤ ‖h‖ := by
@@ -283,26 +304,26 @@ def boundedTransform (T : H →ₗ.[ℂ] H) : H →L[ℂ] H :=
       exact (vonNeumannResolventSqrt_mem_domain_all T hclosed hdense h).choose_spec)
   else 0
 
-theorem boundedTransform_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma boundedTransform_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (h : H) :
     boundedTransform T h
       = T ⟨vonNeumannResolventSqrt T h,
           (vonNeumannResolventSqrt_mem_domain_all T hclosed hdense h).choose⟩ := by
   rw [boundedTransform, dite_eq_left ⟨hclosed, hdense⟩]; rfl
 
-theorem norm_boundedTransform_le_one (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma norm_boundedTransform_le_one (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) :
     ‖boundedTransform T‖ ≤ 1 := by
   rw [boundedTransform, dite_eq_left ⟨hclosed, hdense⟩]
   exact LinearMap.mkContinuous_norm_le _ zero_le_one _
 
-/-! ## The structural identity `Z* Z = 1 - (1 + T†T)⁻¹`
+/-! ## D. The structural identity `Z* Z = 1 - (1 + T†T)⁻¹`
 
 `‖Z h‖² + ‖√B h‖² = ‖h‖²` extends by continuity from `range B` to all `h`, giving `Z* Z = 1 - B`.
 This is the defining relation of the bounded transform and the key to inverting it
 (`T = Z (1 - Z* Z)^{-1/2}`). -/
 
-theorem boundedTransform_norm_sq_add (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma boundedTransform_norm_sq_add (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (h : H) :
     ‖boundedTransform T h‖ ^ 2
       + ‖vonNeumannResolventSqrt T h‖ ^ 2 = ‖h‖ ^ 2 := by
@@ -324,7 +345,7 @@ theorem boundedTransform_norm_sq_add (T : H →ₗ.[ℂ] H) (hclosed : T.IsClose
 
 /-- The defining identity of the bounded transform: `Z* Z = 1 - (1 + T†T)⁻¹`.  In particular `Z` is
 a contraction; for self-adjoint/normal `T` it is the key to recovering `T = Z (1 - Z*Z)^{-1/2}`. -/
-theorem boundedTransform_adjoint_comp (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma boundedTransform_adjoint_comp (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) :
     ContinuousLinearMap.adjoint (boundedTransform T)
         * boundedTransform T
@@ -352,7 +373,7 @@ theorem boundedTransform_adjoint_comp (T : H →ₗ.[ℂ] H) (hclosed : T.IsClos
   exact (inner_map_self_eq_zero _).mp (fun x => by rw [ContinuousLinearMap.coe_coe]; exact hkey x)
 
 /-- The adjoint of the bounded transform `Z = T √B` acts as `Z* y = √B (T† y)` on `dom T†`. -/
-theorem boundedTransform_adjoint_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
+lemma boundedTransform_adjoint_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (y : T†.domain) :
     ContinuousLinearMap.adjoint (boundedTransform T) (↑y)
       = vonNeumannResolventSqrt T (T† y) := by
@@ -376,7 +397,7 @@ theorem boundedTransform_adjoint_apply (T : H →ₗ.[ℂ] H) (hclosed : T.IsClo
 
 /-- Resolvent intertwining `T (1+T†T)⁻¹ = (1+TT†)⁻¹ T` on `dom T`:
 `T (B ↑x) = B' (T x)` where `B = (1+T†T)⁻¹`, `B' = (1+TT†)⁻¹`. -/
-theorem firstBoundedTransform_intertwine {T : H →ₗ.[ℂ] H} (hdense : Dense (T.domain : Set H))
+lemma firstBoundedTransform_intertwine {T : H →ₗ.[ℂ] H} (hdense : Dense (T.domain : Set H))
     (hclosed : T.IsClosed) (x : T.domain) :
     firstBoundedTransform T (↑x : H)
       = vonNeumannResolvent T† (T x) := by
@@ -414,7 +435,7 @@ theorem firstBoundedTransform_intertwine {T : H →ₗ.[ℂ] H} (hdense : Dense 
   exact hwv
 
 /-- `Z Z* = 1 - (1 + TT†)⁻¹` — the symmetric companion of `boundedTransform_adjoint_comp`. -/
-theorem boundedTransform_comp_adjoint {T : H →ₗ.[ℂ] H} (hdense : Dense (T.domain : Set H))
+lemma boundedTransform_comp_adjoint {T : H →ₗ.[ℂ] H} (hdense : Dense (T.domain : Set H))
     (hclosed : T.IsClosed) :
     boundedTransform T
         * ContinuousLinearMap.adjoint (boundedTransform T)
@@ -456,14 +477,14 @@ theorem boundedTransform_comp_adjoint {T : H →ₗ.[ℂ] H} (hdense : Dense (T.
   exact DFunLike.coe_injective (Continuous.ext_on hdense'
     (Z * ContinuousLinearMap.adjoint Z).continuous (1 - B').continuous hEq)
 
-/-! ## Normal operators have normal bounded transforms -/
+/-! ## E. Normal operators have normal bounded transforms -/
 
 /-- Normality of the bornification: a normal `T` has a *normal* bounded
 transform `Z = T (1 + T†T)^{-1/2}`.
 
 `Z*Z = 1 - (1+T†T)⁻¹` and `ZZ* = 1 - (1+TT†)⁻¹`; for normal `T` the two resolvents coincide
 (`IsNormal.vonNeumannResolvent_eq`), so `Z*Z = ZZ*`. -/
-theorem IsNormal.isStarNormal_boundedTransform {T : H →ₗ.[ℂ] H} (hN : IsNormal T) :
+lemma IsNormal.isStarNormal_boundedTransform {T : H →ₗ.[ℂ] H} (hN : IsNormal T) :
     IsStarNormal (boundedTransform T) := by
   refine ⟨?_⟩
   change star (boundedTransform T) * boundedTransform T

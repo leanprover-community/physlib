@@ -13,10 +13,27 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 /-!
 # Induction on bounded Borel functions
 
+Extend identities from continuous functions to bounded Borel functions.
+
+## i. Overview
+
 Bounded measurable functions can be handled by induction using continuous
 functions, linear combinations and bounded pointwise limits.
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/MeasureTheory/Function/BoundedInduction.lean`, with the author's permission.
+## ii. Key results
+
+- `Measurable.induction_bounded` is the bounded Borel induction principle.
+- `eq_of_sequentiallyNormal` gives uniqueness of a sequentially normal extension.
+
+## iii. Table of contents
+
+- A. Bounded Borel induction
+- B. Uniqueness of a sequentially normal extension
+
+## iv. References
+
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/MeasureTheory/Function/BoundedInduction.lean`, with the author's permission.
 -/
 
 @[expose] public section
@@ -25,6 +42,8 @@ open Filter Topology MeasureTheory
 open scoped BoundedContinuousFunction
 
 variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X] [BorelSpace X]
+
+/-! ## A. Bounded Borel induction -/
 
 /-- Induction principle for bounded Borel functions on a pseudo-metric space: a predicate
 holding for bounded continuous functions and closed under real linear combinations and under
@@ -36,7 +55,7 @@ simple functions and `StronglyMeasurable.approxBounded` to every bounded Borel f
 
 (`Min.min`/`Max.max` are written explicitly: inside a declaration named `Measurable.…` the bare
 names resolve to the lemmas `Measurable.min`/`Measurable.max`.) -/
-theorem Measurable.induction_bounded {P : (X → ℝ) → Prop}
+lemma Measurable.induction_bounded {P : (X → ℝ) → Prop}
     (h_cont : ∀ f : X →ᵇ ℝ, P f)
     (h_add : ∀ f g : X → ℝ, Measurable f → Measurable g → (∃ c, ∀ x, |f x| ≤ c) →
       (∃ c, ∀ x, |g x| ≤ c) → P f → P g → P (f + g))
@@ -162,7 +181,7 @@ theorem Measurable.induction_bounded {P : (X → ℝ) → Prop}
     (fun x => hsm.tendsto_approxBounded_of_norm_le
       (by rw [Real.norm_eq_abs]; exact (hc x).trans (le_max_left _ _)))).2.2
 
-/-! ### Uniqueness of a sequentially normal extension -/
+/-! ## B. Uniqueness of a sequentially normal extension -/
 
 section Uniqueness
 
@@ -187,7 +206,7 @@ separate argument and not a consequence of this theorem.
 Stated for real-valued functions, because that is the generality of
 `Measurable.induction_bounded`. The complex case reduces to it by
 `eq_of_agree_on_ofReal` below. -/
-theorem eq_of_sequentiallyNormal {φ ψ : (X → ℝ) → A}
+lemma eq_of_sequentiallyNormal {φ ψ : (X → ℝ) → A}
     (hcont : ∀ f : X →ᵇ ℝ, φ f = ψ f)
     (hφadd : ∀ f g : X → ℝ, Measurable f → Measurable g → (∃ c, ∀ x, |f x| ≤ c) →
       (∃ c, ∀ x, |g x| ≤ c) → φ (f + g) = φ f + φ g)

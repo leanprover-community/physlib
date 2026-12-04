@@ -11,22 +11,41 @@ public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.Bounde
 /-!
 # `range (1 + T†T)^{-1/2} = D(T)`
 
+Recover the domain of a closed operator from its resolvent.
+
+## i. Overview
+
 The positive square root of the von Neumann resolvent has range equal to the
 operator domain.
 
-## References
+## ii. Key results
+
+- `ContinuousLinearMap.mem_range_adjoint_of_norm_inner_le` gives a criterion
+  for the range of an adjoint.
+- `LinearPMap.range_vonNeumannResolventSqrt` identifies the range with the operator domain.
+
+## iii. Table of contents
+
+- A. Range criterion for adjoints
+- B. Range of the square root of the resolvent
+
+## iv. References
 
 * [N. Bourbaki, *Théories spectrales*, IV §5 no. 1 formula (1)][bourbaki2023spectral]
 * [K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*,
   Lemma 5.8][schmudgen2012unbounded]
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/BoundedTransformRange.lean`, with the author's permission.
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/BoundedTransformRange.lean`, with the author's
+permission.
 -/
 
 @[expose] public section
 
 open ContinuousLinearMap
 open scoped LinearPMap
+
+/-! ## A. Range criterion for adjoints -/
 
 namespace ContinuousLinearMap
 
@@ -59,13 +78,15 @@ lemma mem_range_adjoint_of_norm_inner_le (A : E →L[𝕜] F) (hA : Function.Inj
 
 end ContinuousLinearMap
 
+/-! ## B. Range of the square root of the resolvent -/
+
 namespace LinearPMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {T : H →ₗ.[ℂ] H}
 
 /-- `‖√B y‖² = re ⟪B y, y⟫`. -/
-theorem norm_sq_vonNeumannResolventSqrt (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H))
+lemma norm_sq_vonNeumannResolventSqrt (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H))
     (y : H) :
     ‖vonNeumannResolventSqrt T y‖ ^ 2 = RCLike.re (inner ℂ (vonNeumannResolvent T y) y) := by
   have hsym : ∀ a b, inner ℂ (vonNeumannResolventSqrt T a) b
@@ -81,7 +102,7 @@ theorem norm_sq_vonNeumannResolventSqrt (hclosed : T.IsClosed) (hdense : Dense (
 
 /-- The graph inequality: for `x ∈ D(T)`, `|⟪x, y⟫| ≤ √(‖x‖² + ‖T x‖²) · ‖√B y‖`.  Indeed
 `⟪x, y⟫ = ⟪T x, T(B y)⟫ + ⟪x, B y⟫` and `‖T(By)‖² + ‖By‖² = re ⟪B y, y⟫ = ‖√B y‖²`. -/
-theorem norm_inner_le_of_mem_domain (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H))
+lemma norm_inner_le_of_mem_domain (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H))
     (x : T.domain) (y : H) :
     ‖inner ℂ (x : H) y‖
       ≤ Real.sqrt (‖(x : H)‖ ^ 2 + ‖T x‖ ^ 2) * ‖vonNeumannResolventSqrt T y‖ := by
@@ -127,7 +148,7 @@ theorem norm_inner_le_of_mem_domain (hclosed : T.IsClosed) (hdense : Dense (T.do
     _ = _ := by rw [h2, Real.sqrt_sq (norm_nonneg _)]
 
 /-- The range of the square root of the von Neumann resolvent is the operator domain. -/
-theorem range_vonNeumannResolventSqrt (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H)) :
+lemma range_vonNeumannResolventSqrt (hclosed : T.IsClosed) (hdense : Dense (T.domain : Set H)) :
     LinearMap.range (vonNeumannResolventSqrt T : H →ₗ[ℂ] H) = T.domain := by
   let C := vonNeumannResolventSqrt T
   have hC : Function.Injective C := by

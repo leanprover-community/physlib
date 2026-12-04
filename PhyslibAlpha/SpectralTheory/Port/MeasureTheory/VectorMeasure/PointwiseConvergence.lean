@@ -11,15 +11,35 @@ public import Mathlib.MeasureTheory.VectorMeasure.Basic
 /-!
 # Operator-valued measures for the topology of pointwise convergence
 
+Use pointwise convergence to assemble operator-valued measures.
+
+## i. Overview
+
 Pointwise summation constructs vector measures with values in continuous linear
 maps endowed with the strong operator topology.
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/MeasureTheory/VectorMeasure/PointwiseConvergence.lean`, with the author's permission.
+## ii. Key results
+
+- `PointwiseConvergenceCLM.hasSum_iff` characterizes summation on each vector.
+- `VectorMeasure.ofPointwiseCLM` constructs the operator-valued measure.
+
+## iii. Table of contents
+
+- A. Pointwise summation
+- B. Constructing vector measures
+
+## iv. References
+
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/MeasureTheory/VectorMeasure/PointwiseConvergence.lean`, with the author's
+permission.
 -/
 
 @[expose] public section
 
 open Set Function
+
+/-! ## A. Pointwise summation -/
 
 namespace PointwiseConvergenceCLM
 
@@ -33,9 +53,12 @@ lemma hasSum_iff {f : ι → E →SLₚₜ[σ] F} {a : E →SLₚₜ[σ] F} :
   classical
   simpa only [HasSum, sum_apply] using
     (tendsto_iff_forall_tendsto
-      (a := fun s : Finset ι ↦ ∑ i ∈ s, f i) (a₀ := a) (p := (SummationFilter.unconditional ι).filter))
+      (a := fun s : Finset ι ↦ ∑ i ∈ s, f i) (a₀ := a)
+      (p := (SummationFilter.unconditional ι).filter))
 
 end PointwiseConvergenceCLM
+
+/-! ## B. Constructing vector measures -/
 
 namespace MeasureTheory.VectorMeasure
 

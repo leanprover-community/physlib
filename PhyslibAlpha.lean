@@ -780,6 +780,7 @@ public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.WeakOp
 public import PhyslibAlpha.SpectralTheory.Port.MeasureTheory.Function.BoundedInduction
 public import PhyslibAlpha.SpectralTheory.Port.MeasureTheory.PVM.ProjectionValuedMeasure
 public import PhyslibAlpha.SpectralTheory.Port.MeasureTheory.VectorMeasure.PointwiseConvergence
+public import PhyslibAlpha.SpectralTheory.SpectralIntegral
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ClebschGordanCircuit

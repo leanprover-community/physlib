@@ -8,27 +8,48 @@ module
 public import PhyslibAlpha.SpectralTheory.ContinuousSpectralCalculus
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.BoundedTransformRange
 public import PhyslibAlpha.SpectralTheory.Port.Analysis.InnerProductSpace.SpectralResolution
+public import PhyslibAlpha.SpectralTheory.SpectralIntegral
 
 /-!
 # The spectral theorem for unbounded normal operators
+
+Reconstruct a normal operator from its spectral resolution.
+
+## i. Overview
 
 The inverse bounded transform gives the moments of a normal operator. Continuous
 regularization gives the domain from the second moment. The graph identity gives
 the quadratic form from the first moment.
 
-## References
+## ii. Key results
+
+- `LinearPMap.normalSpectralResolution` constructs the projection-valued measure
+  on the complex plane.
+- `LinearPMap.mem_domain_iff_lintegral_spectralMeasureC` gives the square-moment domain.
+- `LinearPMap.eq_spectralIntegral_normalSpectralResolution` reconstructs the operator.
+
+## iii. Table of contents
+
+- A. The inverse bounded transform and operator domain
+- B. The scalar spectral measure on `ℂ`
+
+## iv. References
 
 * [N. Bourbaki, *Théories spectrales*, IV §5 nos. 2–4][bourbaki2023spectral]
 * [K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*,
   §5.2][schmudgen2012unbounded]
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/SpectralTheoremNormal.lean`, with the author's permission.
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/SpectralTheoremNormal.lean`, with the author's
+permission.
 -/
 
 @[expose] public section
 
 open Filter Topology MeasureTheory ContinuousLinearMap StarAlgHom Function
 open scoped ENNReal LinearPMap
+
+/-! ## A. The inverse bounded transform and operator domain -/
 
 namespace LinearPMap
 
@@ -48,11 +69,11 @@ noncomputable def betaInvC {Z : H →L[ℂ] H} (z : _root_.spectrum ℂ Z) : ℂ
   betaInv z
 
 omit [CompleteSpace H] in
-theorem measurable_betaInvC {Z : H →L[ℂ] H} : Measurable (betaInvC (Z := Z)) :=
+lemma measurable_betaInvC {Z : H →L[ℂ] H} : Measurable (betaInvC (Z := Z)) :=
   measurable_betaInv.comp measurable_subtype_coe
 
 omit [CompleteSpace H] in
-theorem norm_betaInvC {Z : H →L[ℂ] H} (z : _root_.spectrum ℂ Z) :
+lemma norm_betaInvC {Z : H →L[ℂ] H} (z : _root_.spectrum ℂ Z) :
     ‖betaInvC z‖ = ‖(z : ℂ)‖ / Real.sqrt (1 - ‖(z : ℂ)‖ ^ 2) := by
   unfold betaInvC betaInv
   rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
@@ -60,7 +81,7 @@ theorem norm_betaInvC {Z : H →L[ℂ] H} (z : _root_.spectrum ℂ Z) :
 variable {T : H →ₗ.[ℂ] H}
 
 /-- `(1 + T†T)⁻¹ = Φ(1 - |z|²)` in the real calculus of the bornification. -/
-theorem vonNeumannResolvent_eq_realCfcHom (hN : IsNormal T) :
+lemma vonNeumannResolvent_eq_realCfcHom (hN : IsNormal T) :
     vonNeumannResolvent T = realCfcHom (hN.isStarNormal_boundedTransform)
       ⟨fun z => 1 - ‖(z : ℂ)‖ ^ 2, by fun_prop⟩ := by
   let Z := boundedTransform T
@@ -85,7 +106,7 @@ theorem vonNeumannResolvent_eq_realCfcHom (hN : IsNormal T) :
 
 /-- The unit circle is null for the calculus of the bornification: `Φ~(1_{|z|=1}) = 0`,
 since `B · Φ~(1_{|z|=1}) = Φ((1 - |z|²) 1_{|z|=1}) = 0` and `B` is injective. -/
-theorem borelExtension_indicator_unit_circle (hN : IsNormal T) :
+lemma borelExtension_indicator_unit_circle (hN : IsNormal T) :
     (realCfcHom (hN.isStarNormal_boundedTransform)).borelExtension
       ({z : _root_.spectrum ℂ (boundedTransform T) | ‖(z : ℂ)‖ = 1}.indicator 1) = 0 := by
   set Z := boundedTransform T with hZdef
@@ -171,7 +192,7 @@ lemma inv_sq_boundedTransformWeight (hN : IsNormal T)
   nlinarith [boundedTransformWeight_sq hN z]
 
 /-- The second moment of the inverse symbol is finite exactly on the operator domain. -/
-theorem mem_domain_iff_lintegral_of_isNormal (hN : IsNormal T) {x : H} :
+lemma mem_domain_iff_lintegral_of_isNormal (hN : IsNormal T) {x : H} :
     x ∈ T.domain ↔ ∫⁻ z, ENNReal.ofReal (‖betaInvC z‖ ^ 2)
       ∂((realCfcHom (hN.isStarNormal_boundedTransform)).spectralMeasure x) < ⊤ := by
   let Φ := realCfcHom hN.isStarNormal_boundedTransform
@@ -242,8 +263,8 @@ lemma inner_graph_eq_integral (hN : IsNormal T) (y : H) :
     (Complex.continuous_ofReal.comp (c * f).continuous).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   change inner ℂ (Φ c y) (Z y) = _
-  rw [← hZ, _root_.add_apply, _root_.smul_apply, inner_add_right, inner_smul_right, hcoeff r, hcoeff s,
-    ← integral_complex_ofReal, ← integral_complex_ofReal, ← integral_const_mul,
+  rw [← hZ, _root_.add_apply, _root_.smul_apply, inner_add_right, inner_smul_right,
+    hcoeff r, hcoeff s, ← integral_complex_ofReal, ← integral_complex_ofReal, ← integral_const_mul,
     ← integral_add (hcpx r) ((hcpx s).const_mul _)]
   apply integral_congr_ae
   refine Eventually.of_forall fun z ↦ ?_
@@ -272,7 +293,8 @@ lemma inner_self_apply_eq_integral_betaInv (hN : IsNormal T) (x : T.domain) :
   rw [hTx]
   change inner ℂ (x : H) (boundedTransform T y) = ∫ z, betaInvC z ∂Φ.spectralMeasure (x : H)
   rw [← hy', inner_graph_eq_integral hN y, Φ.spectralMeasure_continuous_apply y c,
-    integral_withDensity_eq_integral_toReal_smul (c.continuous.measurable.pow_const 2).ennreal_ofReal
+    integral_withDensity_eq_integral_toReal_smul
+      (c.continuous.measurable.pow_const 2).ennreal_ofReal
       (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   apply integral_congr_ae
   filter_upwards [boundedTransformWeight_pos_ae hN y] with z hz
@@ -281,7 +303,12 @@ lemma inner_self_apply_eq_integral_betaInv (hN : IsNormal T) (x : T.domain) :
   field_simp [Complex.ofReal_ne_zero.mpr hz.ne']
 
 
-/-! ## The scalar spectral measure on `ℂ` -/
+/-! ## B. The scalar spectral measure on `ℂ` -/
+
+/-- The projection-valued spectral measure of a normal operator on the complex plane. -/
+noncomputable def normalSpectralResolution (hN : IsNormal T) : ResolutionOfIdentity ℂ H :=
+  (realCfcHom hN.isStarNormal_boundedTransform).resolutionOfIdentity.map
+    betaInvC measurable_betaInvC
 
 variable (T : H →ₗ.[ℂ] H)
 
@@ -290,31 +317,47 @@ open Classical in
 pushforward along `β⁻¹` of the scalar spectral measure of `x` for the calculus of the
 bornification.  Junk `0` unless `T` is normal. -/
 noncomputable def spectralMeasureC (x : H) : Measure ℂ :=
-  if h : IsNormal T then
-    ((realCfcHom h.isStarNormal_boundedTransform).spectralMeasure x).map betaInvC
-  else 0
+  if h : IsNormal T then (normalSpectralResolution h).scalarMeasure x else 0
 
 variable {T}
 variable (hN : IsNormal T)
 include hN
 
-theorem spectralMeasureC_def (x : H) :
-    spectralMeasureC T x = (StarAlgHom.spectralMeasure
-      (realCfcHom (hN.isStarNormal_boundedTransform)) x).map betaInvC := by
+/-- The vector-state measures of the normal resolution are the scalar spectral measures. -/
+lemma normalSpectralResolution_scalarMeasure (x : H) :
+    (normalSpectralResolution hN).scalarMeasure x = spectralMeasureC T x := by
   rw [spectralMeasureC, dite_eq_left hN]
 
+lemma spectralMeasureC_def (x : H) :
+    spectralMeasureC T x = (StarAlgHom.spectralMeasure
+      (realCfcHom (hN.isStarNormal_boundedTransform)) x).map betaInvC := by
+  rw [← normalSpectralResolution_scalarMeasure hN, normalSpectralResolution,
+    ResolutionOfIdentity.scalarMeasure_map, ResolutionOfIdentity.scalarMeasure,
+    variation_toComplexMeasure_self_eq_spectralMeasure]
+
 /-- `D(T) = {x | ∫ |z|² dμ^T_x < ∞}`. -/
-theorem mem_domain_iff_lintegral_spectralMeasureC {x : H} :
+lemma mem_domain_iff_lintegral_spectralMeasureC {x : H} :
     x ∈ T.domain ↔ ∫⁻ z, ENNReal.ofReal (‖z‖ ^ 2) ∂spectralMeasureC T x < ⊤ := by
   rw [spectralMeasureC_def hN,
     lintegral_map (measurable_norm.pow_const 2).ennreal_ofReal measurable_betaInvC,
     mem_domain_iff_lintegral_of_isNormal hN]
 
 /-- `⟪x, T x⟫ = ∫ z dμ^T_x` for `x ∈ D(T)`. -/
-theorem inner_self_apply_eq_integral_spectralMeasureC (x : T.domain) :
+lemma inner_self_apply_eq_integral_spectralMeasureC (x : T.domain) :
     inner ℂ (x : H) (T x) = ∫ z, z ∂spectralMeasureC T x := by
   rw [spectralMeasureC_def hN, integral_map (f := fun z : ℂ ↦ z)
     measurable_betaInvC.aemeasurable measurable_id.aestronglyMeasurable]
   exact inner_self_apply_eq_integral_betaInv hN x
+
+/-- A normal operator is the spectral integral of the identity on the complex plane. -/
+lemma eq_spectralIntegral_normalSpectralResolution :
+    T = (normalSpectralResolution hN).spectralIntegral id measurable_id := by
+  apply (normalSpectralResolution hN).eq_spectralIntegral measurable_id hN.dense_domain
+  · intro x
+    rw [normalSpectralResolution_scalarMeasure]
+    exact mem_domain_iff_lintegral_spectralMeasureC hN
+  · intro x
+    rw [normalSpectralResolution_scalarMeasure]
+    exact inner_self_apply_eq_integral_spectralMeasureC hN x
 
 end LinearPMap

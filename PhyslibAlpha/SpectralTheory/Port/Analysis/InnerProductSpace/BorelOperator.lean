@@ -14,17 +14,37 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # The bounded Borel functional calculus of a representation of `C(X)`
 
+Extend a continuous representation to bounded Borel functions.
+
+## i. Overview
+
 Extend a representation of continuous real functions to bounded Borel functions.
 The vector-state integrals determine the extension by polarization. Bounded
 convergence and multiplicativity give the operations needed for spectral projections
 and truncations.
 
-## References
+## ii. Key results
+
+- `StarAlgHom.borelExtension` integrates bounded real Borel functions as operators.
+- `StarAlgHom.borelExtension_mul` gives multiplicativity.
+- `StarAlgHom.norm_sq_borelExtension_apply` gives the squared norm on each vector.
+
+## iii. Table of contents
+
+- A. The scalar measures: total mass and the zero vector
+- B. Operators with prescribed quadratic form
+- C. The Borel functional calculus
+- D. Multiplicativity
+- E. The norm identity and change of vector
+
+## iv. References
 
 * [W. Rudin, *Functional Analysis*, 12.21–12.22 and 13.28][rudin1991functional]
 * [N. Bourbaki, *Théories spectrales*, IV §5 no. 3][bourbaki2023spectral]
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/BorelOperator.lean`, with the author's permission.
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/BorelOperator.lean`, with the author's
+permission.
 -/
 
 @[expose] public section
@@ -34,7 +54,7 @@ open ContinuousLinearMap
 open scoped BoundedContinuousFunction
 
 /-- Indicators are bounded by `1`. -/
-theorem Set.abs_indicator_one_le {α : Type*} (s : Set α) (t : α) :
+lemma Set.abs_indicator_one_le {α : Type*} (s : Set α) (t : α) :
     |s.indicator (1 : α → ℝ) t| ≤ 1 := by
   classical
   rw [Set.indicator_apply]; split_ifs <;> simp
@@ -45,10 +65,10 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [Borel
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (Φ : C(X, ℝ) →⋆ₐ[ℝ] (H →L[ℂ] H))
 
-/-! ## The scalar measures: total mass and the zero vector -/
+/-! ## A. The scalar measures: total mass and the zero vector -/
 
 /-- The total mass of the scalar spectral measure is `‖x‖²`. -/
-theorem real_spectralMeasure_univ (x : H) :
+lemma real_spectralMeasure_univ (x : H) :
     (spectralMeasure Φ x).real Set.univ = ‖x‖ ^ 2 := by
   have h := integral_spectralMeasure Φ x (continuousMapEquiv (1 : C(X, ℝ)))
   simp only [Equiv.symm_apply_apply, map_one] at h
@@ -57,20 +77,20 @@ theorem real_spectralMeasure_univ (x : H) :
   rwa [integral_const, smul_eq_mul, mul_one] at h
 
 /-- The scalar spectral measure of the zero vector is zero. -/
-theorem spectralMeasure_zero : spectralMeasure Φ (0 : H) = 0 := by
+lemma spectralMeasure_zero : spectralMeasure Φ (0 : H) = 0 := by
   have h := real_spectralMeasure_univ Φ (0 : H)
   rw [norm_zero, zero_pow two_ne_zero, measureReal_eq_zero_iff] at h
   exact Measure.measure_univ_eq_zero.mp h
 
 omit [CompleteSpace H] in
 /-- The quadratic form of a real multiple of the identity. -/
-theorem _root_.ContinuousLinearMap.re_inner_smul_one_apply_self (c : ℝ) (x : H) :
+lemma _root_.ContinuousLinearMap.re_inner_smul_one_apply_self (c : ℝ) (x : H) :
     RCLike.re (inner ℂ ((c • (1 : H →L[ℂ] H)) x) x) = c * ‖x‖ ^ 2 := by
   rw [_root_.smul_apply, one_apply_eq_self, ← inner_self_eq_norm_sq (𝕜 := ℂ) x,
     RCLike.real_smul_eq_coe_smul (K := ℂ), inner_smul_left, RCLike.conj_ofReal,
     RCLike.re_ofReal_mul]
 
-/-! ## Operators with prescribed quadratic form -/
+/-! ## B. Operators with prescribed quadratic form -/
 
 /-- `f` *has a Borel operator* if some self-adjoint `T` has quadratic form `⟪T x, x⟫ = ∫ f dμ_x`
 for every `x`. -/
@@ -80,7 +100,7 @@ def HasBorelOperator (f : X → ℝ) : Prop :=
 
 /-- An operator is determined by its quadratic form; two operators representing the same
 function coincide. -/
-theorem eq_of_forall_inner_eq_integral {f : X → ℝ}
+lemma eq_of_forall_inner_eq_integral {f : X → ℝ}
     {T S : H →L[ℂ] H}
     (hT : ∀ x, inner ℂ (T x) x = ((∫ t, f t ∂spectralMeasure Φ x : ℝ) : ℂ))
     (hS : ∀ x, inner ℂ (S x) x = ((∫ t, f t ∂spectralMeasure Φ x : ℝ) : ℂ)) : T = S := by
@@ -91,7 +111,7 @@ theorem eq_of_forall_inner_eq_integral {f : X → ℝ}
 
 /-- The operator of a bounded function is bounded by the bound: its quadratic form is
 `∫ f dμ_x`, of size at most `c ‖x‖²`, so `-c • 1 ≤ T ≤ c • 1`. -/
-theorem norm_le_of_inner_eq_integral [Nontrivial H]
+lemma norm_le_of_inner_eq_integral [Nontrivial H]
     {f : X → ℝ} {T : H →L[ℂ] H} (hT : IsSelfAdjoint T)
     (hf : ∀ x, inner ℂ (T x) x = ((∫ t, f t ∂spectralMeasure Φ x : ℝ) : ℂ))
     {c : ℝ} (hc : ∀ t, |f t| ≤ c) : ‖T‖ ≤ c := by
@@ -121,7 +141,7 @@ theorem norm_le_of_inner_eq_integral [Nontrivial H]
 
 /-- The quadratic form of the continuous functional calculus is the integral against the scalar
 spectral measure. -/
-theorem inner_apply_apply_self (f : C(X, ℝ)) (x : H) :
+lemma inner_apply_apply_self (f : C(X, ℝ)) (x : H) :
     inner ℂ (Φ f x) x = ((∫ t, f t ∂spectralMeasure Φ x : ℝ) : ℂ) := by
   have hsym := isSelfAdjoint_iff_isSymmetric.mp (Φ.isSelfAdjoint_apply f)
   have h2 : ∀ y z, inner ℂ (Φ f y) z = inner ℂ y (Φ f z) := hsym
@@ -134,13 +154,13 @@ theorem inner_apply_apply_self (f : C(X, ℝ)) (x : H) :
   rw [h2 x x, ← hreal, h3]
 
 /-- Continuous functions have Borel operators: the continuous functional calculus. -/
-theorem hasBorelOperator_of_continuous (f : C(X, ℝ)) :
+lemma hasBorelOperator_of_continuous (f : C(X, ℝ)) :
     HasBorelOperator Φ f :=
   ⟨Φ f, Φ.isSelfAdjoint_apply f, inner_apply_apply_self Φ f⟩
 
 /-- A bounded pointwise limit of bounded Borel functions with Borel operators has a Borel
 operator: the operators have a weak-operator limit. -/
-theorem hasBorelOperator_of_tendsto
+lemma hasBorelOperator_of_tendsto
     {f : ℕ → X → ℝ} {g : X → ℝ} {c : ℝ} (hfm : ∀ n, Measurable (f n))
     (hc : ∀ n t, |f n t| ≤ c) (hf : ∀ n, HasBorelOperator Φ (f n))
     (hlim : ∀ t, Tendsto (fun n => f n t) atTop (𝓝 (g t))) : HasBorelOperator Φ g := by
@@ -164,7 +184,7 @@ theorem hasBorelOperator_of_tendsto
   exact ⟨S, isSelfAdjoint_of_tendsto_inner hT hS, fun x => tendsto_nhds_unique (hS x x) (hquad x)⟩
 
 /-- Sums of bounded Borel functions with Borel operators have Borel operators. -/
-theorem HasBorelOperator.add {f g : X → ℝ}
+lemma HasBorelOperator.add {f g : X → ℝ}
     (hfm : Measurable f) (hgm : Measurable g) (hfc : ∃ c, ∀ t, |f t| ≤ c)
     (hgc : ∃ c, ∀ t, |g t| ≤ c) (hf : HasBorelOperator Φ f) (hg : HasBorelOperator Φ g) :
     HasBorelOperator Φ (f + g) := by
@@ -183,7 +203,7 @@ theorem HasBorelOperator.add {f g : X → ℝ}
     Complex.ofReal_add]
 
 /-- Real multiples of functions with Borel operators have Borel operators. -/
-theorem HasBorelOperator.smul {f : X → ℝ}
+lemma HasBorelOperator.smul {f : X → ℝ}
     (hf : HasBorelOperator Φ f) (r : ℝ) : HasBorelOperator Φ (r • f) := by
   obtain ⟨T, hT, hTf⟩ := hf
   refine ⟨r • T, (IsSelfAdjoint.all r).smul hT, fun x => ?_⟩
@@ -193,7 +213,7 @@ theorem HasBorelOperator.smul {f : X → ℝ}
   rfl
 
 /-- Every bounded Borel function has a Borel operator. -/
-theorem hasBorelOperator_of_measurable {f : X → ℝ}
+lemma hasBorelOperator_of_measurable {f : X → ℝ}
     (hf : Measurable f) {c : ℝ} (hc : ∀ t, |f t| ≤ c) : HasBorelOperator Φ f :=
   hf.induction_bounded (P := HasBorelOperator Φ)
     (fun f => hasBorelOperator_of_continuous Φ f.toContinuousMap)
@@ -201,7 +221,7 @@ theorem hasBorelOperator_of_measurable {f : X → ℝ}
     (fun _ r _ _ hf => hf.smul Φ r)
     (fun _ _ _ hfm hc hf hlim => hasBorelOperator_of_tendsto Φ hfm hc hf hlim) hc
 
-/-! ## The Borel functional calculus -/
+/-! ## C. The Borel functional calculus -/
 
 open Classical in
 /-- The Borel functional calculus of a self-adjoint operator: the unique self-adjoint
@@ -211,7 +231,7 @@ noncomputable def borelExtension (f : X → ℝ) : H →L[ℂ] H :=
   if h : Measurable f ∧ ∃ c, ∀ t, |f t| ≤ c then
     (hasBorelOperator_of_measurable Φ h.1 h.2.choose_spec).choose else 0
 
-theorem isSelfAdjoint_borelExtension (f : X → ℝ) :
+lemma isSelfAdjoint_borelExtension (f : X → ℝ) :
     IsSelfAdjoint (borelExtension Φ f) := by
   unfold borelExtension
   split_ifs with h
@@ -219,7 +239,7 @@ theorem isSelfAdjoint_borelExtension (f : X → ℝ) :
   · exact IsSelfAdjoint.zero _
 
 /-- The defining property of the Borel calculus. -/
-theorem inner_borelExtension_apply_self {f : X → ℝ}
+lemma inner_borelExtension_apply_self {f : X → ℝ}
     (hf : Measurable f) (hc : ∃ c, ∀ t, |f t| ≤ c) (x : H) :
     inner ℂ (borelExtension Φ f x) x = ((∫ t, f t ∂spectralMeasure Φ x : ℝ) : ℂ) := by
   unfold borelExtension
@@ -227,14 +247,14 @@ theorem inner_borelExtension_apply_self {f : X → ℝ}
   exact (hasBorelOperator_of_measurable Φ hf (Exists.choose_spec hc)).choose_spec.2 x
 
 /-- The Borel calculus is characterised by its quadratic form. -/
-theorem borelExtension_eq_of_forall_inner_eq {f : X → ℝ}
+lemma borelExtension_eq_of_forall_inner_eq {f : X → ℝ}
     (hf : Measurable f) (hc : ∃ c, ∀ t, |f t| ≤ c) {T : H →L[ℂ] H}
     (hT : ∀ x, inner ℂ (T x) x = ((∫ t, f t ∂spectralMeasure Φ x : ℝ) : ℂ)) :
     borelExtension Φ f = T :=
   eq_of_forall_inner_eq_integral Φ (inner_borelExtension_apply_self Φ hf hc) hT
 
 /-- On continuous functions the Borel calculus is the continuous functional calculus. -/
-theorem borelExtension_coe (f : C(X, ℝ)) :
+lemma borelExtension_coe (f : C(X, ℝ)) :
     borelExtension Φ f = Φ f := by
   obtain ⟨c, hc⟩ := (isCompact_univ.image_of_continuousOn
     f.continuous.continuousOn).isBounded.exists_norm_le
@@ -242,12 +262,12 @@ theorem borelExtension_coe (f : C(X, ℝ)) :
     ⟨c, fun t => by simpa [Real.norm_eq_abs] using hc (f t) ⟨t, Set.mem_univ _, rfl⟩⟩
     (inner_apply_apply_self Φ f)
 
-theorem norm_borelExtension_le [Nontrivial H] {f : X → ℝ}
+lemma norm_borelExtension_le [Nontrivial H] {f : X → ℝ}
     (hf : Measurable f) {c : ℝ} (hc : ∀ t, |f t| ≤ c) : ‖borelExtension Φ f‖ ≤ c :=
   norm_le_of_inner_eq_integral Φ (isSelfAdjoint_borelExtension Φ f)
     (inner_borelExtension_apply_self Φ hf ⟨c, hc⟩) hc
 
-theorem borelExtension_add {f g : X → ℝ}
+lemma borelExtension_add {f g : X → ℝ}
     (hfm : Measurable f) (hgm : Measurable g) (hfc : ∃ c, ∀ t, |f t| ≤ c)
     (hgc : ∃ c, ∀ t, |g t| ≤ c) :
     borelExtension Φ (f + g) = borelExtension Φ f + borelExtension Φ g := by
@@ -264,7 +284,7 @@ theorem borelExtension_add {f g : X → ℝ}
       (Eventually.of_forall fun t => by rw [Real.norm_eq_abs]; exact hcg t)),
     Complex.ofReal_add]
 
-theorem borelExtension_smul {f : X → ℝ} (hf : Measurable f)
+lemma borelExtension_smul {f : X → ℝ} (hf : Measurable f)
     (hc : ∃ c, ∀ t, |f t| ≤ c) (r : ℝ) : borelExtension Φ (r • f) = r • borelExtension Φ f := by
   obtain ⟨c, hc⟩ := hc
   refine borelExtension_eq_of_forall_inner_eq Φ (hf.const_smul r)
@@ -278,7 +298,7 @@ theorem borelExtension_smul {f : X → ℝ} (hf : Measurable f)
 
 /-- Weak-operator continuity of the Borel calculus: a bounded pointwise limit of bounded
 Borel functions gives a weak-operator limit of the operators. -/
-theorem tendsto_inner_borelExtension {f : ℕ → X → ℝ}
+lemma tendsto_inner_borelExtension {f : ℕ → X → ℝ}
     {g : X → ℝ} {c : ℝ} (hfm : ∀ n, Measurable (f n)) (hc : ∀ n t, |f n t| ≤ c)
     (hlim : ∀ t, Tendsto (fun n => f n t) atTop (𝓝 (g t))) (x y : H) :
     Tendsto (fun n => inner ℂ (borelExtension Φ (f n) x) y) atTop
@@ -307,10 +327,10 @@ theorem tendsto_inner_borelExtension {f : ℕ → X → ℝ}
   rw [hSg]
   exact hS x y
 
-/-! ## Multiplicativity -/
+/-! ## D. Multiplicativity -/
 
 /-- Bounded measurable functions are integrable against the (finite) scalar spectral measures. -/
-theorem integrable_spectralMeasure_of_bound {f : X → ℝ}
+lemma integrable_spectralMeasure_of_bound {f : X → ℝ}
     (hf : Measurable f) {c : ℝ} (hc : ∀ t, |f t| ≤ c) (x : H) :
     Integrable f (spectralMeasure Φ x) :=
   Integrable.of_bound hf.aestronglyMeasurable c
@@ -318,14 +338,14 @@ theorem integrable_spectralMeasure_of_bound {f : X → ℝ}
 
 omit [MeasurableSpace X] [BorelSpace X] in
 /-- Continuous functions on a compact space are bounded. -/
-theorem exists_abs_le_of_continuous (g : C(X, ℝ)) : ∃ c, ∀ t, |g t| ≤ c :=
+lemma exists_abs_le_of_continuous (g : C(X, ℝ)) : ∃ c, ∀ t, |g t| ≤ c :=
   ⟨‖BoundedContinuousFunction.mkOfCompact g‖, fun t => by
     simpa [Real.norm_eq_abs] using (BoundedContinuousFunction.mkOfCompact g).norm_coe_le_norm t⟩
 
 /-- First pass: for bounded Borel `f` and continuous `g`,
 `⟪(borelExtension f * cfcHom g) x, x⟫ = ∫ f g dμ_x`.  Linear in `borelExtension f`, so it passes to
 weak-operator limits. -/
-theorem inner_borelExtension_mul_apply_apply_self {f : X → ℝ}
+lemma inner_borelExtension_mul_apply_apply_self {f : X → ℝ}
     (hf : Measurable f) {c : ℝ} (hc : ∀ t, |f t| ≤ c) (g : C(X, ℝ)) (x : H) :
     inner ℂ ((borelExtension Φ f * Φ g) x) x
       = ((∫ t, f t * g t ∂spectralMeasure Φ x : ℝ) : ℂ) := by
@@ -383,7 +403,7 @@ theorem inner_borelExtension_mul_apply_apply_self {f : X → ℝ}
 `⟪(borelExtension f * borelExtension g) x, x⟫ = ∫ f g dμ_x`.  After moving the self-adjoint
 `borelExtension f` across the inner product the expression is linear in `borelExtension g`, so it
 passes to weak-operator limits. -/
-theorem inner_borelExtension_mul_borelExtension_apply_self {f g : X → ℝ}
+lemma inner_borelExtension_mul_borelExtension_apply_self {f g : X → ℝ}
     (hf : Measurable f) {cf : ℝ} (hcf : ∀ t, |f t| ≤ cf) (hg : Measurable g) {cg : ℝ}
     (hcg : ∀ t, |g t| ≤ cg) (x : H) :
     inner ℂ ((borelExtension Φ f * borelExtension Φ g) x) x
@@ -441,7 +461,7 @@ theorem inner_borelExtension_mul_borelExtension_apply_self {f g : X → ℝ}
     exact tendsto_nhds_unique h1 h2
 
 /-- The Borel calculus is multiplicative. -/
-theorem borelExtension_mul {f g : X → ℝ}
+lemma borelExtension_mul {f g : X → ℝ}
     (hf : Measurable f) (hfc : ∃ c, ∀ t, |f t| ≤ c) (hg : Measurable g)
     (hgc : ∃ c, ∀ t, |g t| ≤ c) :
     borelExtension Φ (f * g) = borelExtension Φ f * borelExtension Φ g := by
@@ -454,13 +474,13 @@ theorem borelExtension_mul {f g : X → ℝ}
   rw [inner_borelExtension_mul_borelExtension_apply_self Φ hf hcf hg hcg x]
 
 /-- The Borel operator of the constant function `1` is the identity. -/
-theorem borelExtension_one : borelExtension Φ (fun _ => (1 : ℝ)) = 1 := by
+lemma borelExtension_one : borelExtension Φ (fun _ => (1 : ℝ)) = 1 := by
   rw [show (fun _ : X => (1 : ℝ)) = ⇑(1 : C(X, ℝ)) from rfl,
     borelExtension_coe, map_one]
 
 /-- The Borel operators of indicators are projections: `E(s) := borelExtension (1_s)` is a star
 projection for every Borel set `s`. -/
-theorem isStarProjection_borelExtension_indicator {s : Set X}
+lemma isStarProjection_borelExtension_indicator {s : Set X}
     (hs : MeasurableSet s) : IsStarProjection (borelExtension Φ (s.indicator 1)) where
   isIdempotentElem := by
     have hm : Measurable (s.indicator (1 : X → ℝ)) :=
@@ -477,21 +497,21 @@ theorem isStarProjection_borelExtension_indicator {s : Set X}
     simp [Set.indicator_apply]
   isSelfAdjoint := isSelfAdjoint_borelExtension Φ _
 
-theorem borelExtension_neg {f : X → ℝ} (hf : Measurable f) (hc : ∃ c, ∀ t, |f t| ≤ c) :
+lemma borelExtension_neg {f : X → ℝ} (hf : Measurable f) (hc : ∃ c, ∀ t, |f t| ≤ c) :
     borelExtension Φ (-f) = -borelExtension Φ f := by
   rw [← neg_one_smul ℝ f, borelExtension_smul Φ hf hc, neg_one_smul]
 
-theorem borelExtension_sub {f g : X → ℝ} (hf : Measurable f) (hfc : ∃ c, ∀ t, |f t| ≤ c)
+lemma borelExtension_sub {f g : X → ℝ} (hf : Measurable f) (hfc : ∃ c, ∀ t, |f t| ≤ c)
     (hg : Measurable g) (hgc : ∃ c, ∀ t, |g t| ≤ c) :
     borelExtension Φ (f - g) = borelExtension Φ f - borelExtension Φ g := by
   rw [sub_eq_add_neg, borelExtension_add Φ hf (by exact hg.neg : Measurable (-g)) hfc (by
     obtain ⟨c, hc⟩ := hgc; exact ⟨c, fun t => by rw [Pi.neg_apply, abs_neg]; exact hc t⟩),
     borelExtension_neg Φ hg hgc, sub_eq_add_neg]
 
-/-! ## The norm identity and change of vector -/
+/-! ## E. The norm identity and change of vector -/
 
 /-- The norm identity: `‖Φ~(f) x‖² = ∫ f² dμ_x`. -/
-theorem norm_sq_borelExtension_apply {f : X → ℝ} (hf : Measurable f) {c : ℝ}
+lemma norm_sq_borelExtension_apply {f : X → ℝ} (hf : Measurable f) {c : ℝ}
     (hc : ∀ t, |f t| ≤ c) (x : H) :
     ‖borelExtension Φ f x‖ ^ 2 = ∫ t, f t ^ 2 ∂spectralMeasure Φ x := by
   have hsym : ∀ y z, inner ℂ (borelExtension Φ f y) z = inner ℂ y (borelExtension Φ f z) :=
@@ -511,7 +531,7 @@ theorem norm_sq_borelExtension_apply {f : X → ℝ} (hf : Measurable f) {c : �
   ring
 
 /-- The scalar spectral measure of a Borel set is the squared norm of the projection of `x`. -/
-theorem real_spectralMeasure_eq_norm_sq {s : Set X} (hs : MeasurableSet s) (x : H) :
+lemma real_spectralMeasure_eq_norm_sq {s : Set X} (hs : MeasurableSet s) (x : H) :
     (spectralMeasure Φ x).real s = ‖borelExtension Φ (s.indicator 1) x‖ ^ 2 := by
   rw [norm_sq_borelExtension_apply Φ (measurable_one.indicator hs) (Set.abs_indicator_one_le s),
     ← integral_indicator_one hs]
@@ -520,20 +540,20 @@ theorem real_spectralMeasure_eq_norm_sq {s : Set X} (hs : MeasurableSet s) (x : 
   classical
   simp [Set.indicator_apply]
 
-theorem borelExtension_zero : borelExtension Φ (0 : X → ℝ) = 0 := by
+lemma borelExtension_zero : borelExtension Φ (0 : X → ℝ) = 0 := by
   rw [show (0 : X → ℝ) = ⇑(0 : C(X, ℝ)) from rfl, borelExtension_coe,
     map_zero]
 
-theorem borelExtension_indicator_empty :
+lemma borelExtension_indicator_empty :
     borelExtension Φ ((∅ : Set (X)).indicator 1) = 0 := by
   rw [Set.indicator_empty]
   exact borelExtension_zero Φ
 
-theorem borelExtension_indicator_univ :
+lemma borelExtension_indicator_univ :
     borelExtension Φ ((Set.univ : Set (X)).indicator 1) = 1 := by
   rw [Set.indicator_univ]; exact borelExtension_one Φ
 
-theorem borelExtension_indicator_inter {s t : Set (X)}
+lemma borelExtension_indicator_inter {s t : Set (X)}
     (hs : MeasurableSet s) (ht : MeasurableSet t) :
     borelExtension Φ ((s ∩ t).indicator 1)
       = borelExtension Φ (s.indicator 1) * borelExtension Φ (t.indicator 1) := by
@@ -541,7 +561,7 @@ theorem borelExtension_indicator_inter {s t : Set (X)}
   exact borelExtension_mul Φ (measurable_one.indicator hs) ⟨1, Set.abs_indicator_one_le s⟩
     (measurable_one.indicator ht) ⟨1, Set.abs_indicator_one_le t⟩
 
-theorem borelExtension_indicator_union_of_disjoint {s t : Set (X)}
+lemma borelExtension_indicator_union_of_disjoint {s t : Set (X)}
     (hs : MeasurableSet s) (ht : MeasurableSet t) (hd : Disjoint s t) :
     borelExtension Φ ((s ∪ t).indicator 1)
       = borelExtension Φ (s.indicator 1) + borelExtension Φ (t.indicator 1) := by
@@ -549,7 +569,7 @@ theorem borelExtension_indicator_union_of_disjoint {s t : Set (X)}
   exact borelExtension_add Φ (measurable_one.indicator hs) (measurable_one.indicator ht)
     ⟨1, Set.abs_indicator_one_le s⟩ ⟨1, Set.abs_indicator_one_le t⟩
 
-theorem borelExtension_indicator_mul_of_disjoint {s t : Set (X)}
+lemma borelExtension_indicator_mul_of_disjoint {s t : Set (X)}
     (hs : MeasurableSet s) (ht : MeasurableSet t) (hd : Disjoint s t) :
     borelExtension Φ (s.indicator 1) * borelExtension Φ (t.indicator 1) = 0 := by
   rw [← borelExtension_indicator_inter Φ hs ht, Set.disjoint_iff_inter_eq_empty.mp hd,

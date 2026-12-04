@@ -10,24 +10,43 @@ public import Physlib.Mathematics.ForMathlib.LinearPMap
 public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
-# Von Neumann's theorem: the bounded positive resolvent `(1 + T†T)⁻¹`
+# The von Neumann resolvent of a closed operator
+
+Construct the bounded positive resolvent of a closed operator.
+
+## i. Overview
 
 The orthogonal projection onto the graph of a closed operator constructs the
 bounded inverse of `1 + T†T`. This resolvent controls the bounded transform.
 
-## References
+## ii. Key results
+
+- `LinearPMap.vonNeumannResolvent` constructs the inverse of `1 + T†T`.
+- `LinearPMap.adjoint_adjoint` identifies a closed operator with its double adjoint.
+
+## iii. Table of contents
+
+- A. The positive resolvent from the graph projection
+- B. The adjoint composition
+- C. Normality
+
+## iv. References
 
 * [N. Bourbaki, *Théories spectrales*, IV §4 no. 5 and §5 Def. 2][bourbaki2023spectral]
 * [K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*,
   §3.2 and §5.1][schmudgen2012unbounded]
 
-Ported from or4nge19/lgt-ym at `0671122046fa`, `EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/VonNeumannResolvent.lean`, with the author's permission.
+Ported from or4nge19/lgt-ym at `0671122046fa`,
+`EuclideanQFT/ToMathlib/Analysis/InnerProductSpace/VonNeumannResolvent.lean`, with the author's
+permission.
 -/
 
 open LinearPMap Submodule
 open scoped InnerProductSpace
 
 @[expose] public noncomputable section
+/-! ## A. The positive resolvent from the graph projection -/
+
 namespace LinearPMap
 
 variable {𝕜 H : Type*} [RCLike 𝕜]
@@ -40,14 +59,14 @@ def graphLp (T : H →ₗ.[𝕜] H) : Submodule 𝕜 (WithLp 2 (H × H)) :=
   T.graph.map (WithLp.prodContinuousLinearEquiv 2 𝕜 H H).symm.toLinearMap
 
 omit [CompleteSpace H] in
-@[simp] theorem mem_graphLp {T : H →ₗ.[𝕜] H} (w : WithLp 2 (H × H)) :
+@[simp] lemma mem_graphLp {T : H →ₗ.[𝕜] H} (w : WithLp 2 (H × H)) :
     w ∈ graphLp T ↔ (WithLp.ofLp w) ∈ T.graph := by
   simp only [graphLp, Submodule.mem_map]
   exact ⟨by rintro ⟨v, hv, rfl⟩; simpa using hv, fun hw => ⟨WithLp.ofLp w, hw, by simp⟩⟩
 
 omit [CompleteSpace H] in
 /-- If `T` is closed then its transported graph is a closed subspace of `WithLp 2 (H × H)`. -/
-theorem isClosed_graphLp {T : H →ₗ.[𝕜] H} (hT : T.IsClosed) :
+lemma isClosed_graphLp {T : H →ₗ.[𝕜] H} (hT : T.IsClosed) :
     _root_.IsClosed (graphLp T : Set (WithLp 2 (H × H))) := by
   have hset : (graphLp T : Set (WithLp 2 (H × H)))
       = (WithLp.prodContinuousLinearEquiv 2 𝕜 H H).symm '' (T.graph : Set (H × H)) := by
@@ -56,7 +75,7 @@ theorem isClosed_graphLp {T : H →ₗ.[𝕜] H} (hT : T.IsClosed) :
   exact ((WithLp.prodContinuousLinearEquiv 2 𝕜 H H).symm.toHomeomorph.isClosed_image).mpr hT
 
 /-- The transported graph of a closed operator admits an orthogonal projection. -/
-theorem hasOrthogonalProjection_graphLp {T : H →ₗ.[𝕜] H} (hT : T.IsClosed) :
+lemma hasOrthogonalProjection_graphLp {T : H →ₗ.[𝕜] H} (hT : T.IsClosed) :
     (graphLp T).HasOrthogonalProjection := by
   have : CompleteSpace (graphLp T) := (isClosed_graphLp hT).completeSpace_coe
   infer_instance
@@ -78,7 +97,7 @@ def vonNeumannResolvent (T : H →ₗ.[𝕜] H) : H →L[𝕜] H :=
             (ContinuousLinearMap.inl 𝕜 H H))))
   else 0
 
-theorem vonNeumannResolvent_apply (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed) (h : H) :
+lemma vonNeumannResolvent_apply (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed) (h : H) :
     vonNeumannResolvent T h =
       letI := hasOrthogonalProjection_graphLp hclosed
       (WithLp.ofLp ((graphLp T).starProjection
@@ -88,7 +107,7 @@ theorem vonNeumannResolvent_apply (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
 /-- Von Neumann's theorem (resolvent form), per point. For closed densely-defined `T` and every
 `h`, the bounded resolvent `B := vonNeumannResolvent T` satisfies `B h ∈ dom T`,
 `T (B h) ∈ dom T†` and `T† (T (B h)) + B h = h`. -/
-theorem vonNeumannResolvent_spec (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolvent_spec (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (h : H) :
     ∃ (hz : vonNeumannResolvent T h ∈ T.domain)
       (hTz : T ⟨vonNeumannResolvent T h, hz⟩ ∈ T†.domain),
@@ -128,7 +147,7 @@ theorem vonNeumannResolvent_spec (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
 
 /-- `‖(1 + T†T)⁻¹‖ ≤ 1`: the first coordinate of an orthogonal projection of `(h, 0)` has norm
 `≤ ‖h‖`. -/
-theorem norm_vonNeumannResolvent_le_one (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed) :
+lemma norm_vonNeumannResolvent_le_one (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed) :
     ‖vonNeumannResolvent T‖ ≤ 1 := by
   have := hasOrthogonalProjection_graphLp hclosed
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one (fun h => ?_)
@@ -151,7 +170,7 @@ theorem norm_vonNeumannResolvent_le_one (T : H →ₗ.[𝕜] H) (hclosed : T.IsC
 /-- Polarisation of the resolvent. For every `x, y`, both `⟪B x, y⟫` and `⟪x, B y⟫` equal the
 Hermitian quantity `⟪T (B x), T (B y)⟫ + ⟪B x, B y⟫`.  This is the single algebraic fact behind the
 symmetry, self-adjointness, positivity and relative-boundedness of `B = (1 + T†T)⁻¹`. -/
-theorem vonNeumannResolvent_polarization (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolvent_polarization (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (x y : H) :
     ∃ (hzx : vonNeumannResolvent T x ∈ T.domain)
       (hzy : vonNeumannResolvent T y ∈ T.domain),
@@ -189,7 +208,7 @@ theorem vonNeumannResolvent_polarization (T : H →ₗ.[𝕜] H) (hclosed : T.Is
 /-- The bounded resolvent `(1 + T†T)⁻¹` is a positive operator: it is symmetric and
 `0 ≤ re ⟪B x, x⟫ = ‖T (B x)‖² + ‖B x‖²`.  This is the input to the continuous functional calculus
 that produces the bounded square root `(1 + T†T)^{-1/2}`. -/
-theorem isPositive_vonNeumannResolvent (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
+lemma isPositive_vonNeumannResolvent (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) :
     (vonNeumannResolvent T).IsPositive := by
   have key := vonNeumannResolvent_polarization T hclosed hdense
@@ -209,7 +228,7 @@ theorem isPositive_vonNeumannResolvent (T : H →ₗ.[𝕜] H) (hclosed : T.IsCl
     exact split _ _ inner_self_nonneg inner_self_nonneg
 
 /-- The bounded resolvent `(1 + T†T)⁻¹` is self-adjoint. -/
-theorem isSelfAdjoint_vonNeumannResolvent (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
+lemma isSelfAdjoint_vonNeumannResolvent (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) :
     IsSelfAdjoint (vonNeumannResolvent T) :=
   (isPositive_vonNeumannResolvent T hclosed hdense).isSelfAdjoint
@@ -217,7 +236,7 @@ theorem isSelfAdjoint_vonNeumannResolvent (T : H →ₗ.[𝕜] H) (hclosed : T.I
 /-- The bounded resolvent `B = (1 + T†T)⁻¹` is injective — so it is the genuine (two-sided)
 inverse of `1 + T†T`, the latter being surjective by `vonNeumannResolvent_spec`. If `B h = 0` then
 `T (B h) = 0`, `T† (T (B h)) = 0` and the defining relation forces `h = 0`. -/
-theorem vonNeumannResolvent_injective (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolvent_injective (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) :
     Function.Injective (vonNeumannResolvent T) := by
   refine (injective_iff_map_eq_zero _).mpr (fun h hh => ?_)
@@ -236,7 +255,7 @@ theorem vonNeumannResolvent_injective (T : H →ₗ.[𝕜] H) (hclosed : T.IsClo
 /-- `T` is relatively bounded by `1 + T†T`. For every `h`,
 `‖T (B h)‖ ≤ ‖h‖` where `B = (1 + T†T)⁻¹`.  Equivalently `T B = T (1 + T†T)⁻¹` extends to a
 contraction — half of the bounded transform `Z = T (1 + T†T)^{-1/2}` of the spectral program. -/
-theorem vonNeumannResolvent_apply_norm_le (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
+lemma vonNeumannResolvent_apply_norm_le (T : H →ₗ.[𝕜] H) (hclosed : T.IsClosed)
     (hdense : Dense (T.domain : Set H)) (h : H)
     (hz : vonNeumannResolvent T h ∈ T.domain) :
     ‖T ⟨vonNeumannResolvent T h, hz⟩‖ ≤ ‖h‖ := by
@@ -274,22 +293,22 @@ theorem vonNeumannResolvent_apply_norm_le (T : H →ₗ.[𝕜] H) (hclosed : T.I
   change ‖T ⟨vonNeumannResolvent T h, hzx⟩‖ ≤ ‖h‖
   nlinarith [hsq, norm_nonneg (T ⟨vonNeumannResolvent T h, hzx⟩), norm_nonneg h]
 
-/-! ## The adjoint composition -/
+/-! ## B. The adjoint composition -/
 
 /-- The operator `T†T`, the composite `T† ∘ᵣ T` of `T` with its adjoint (PhysLean's
 `LinearPMap.compRestricted`), on `{x ∈ dom T : T x ∈ dom T†}`. -/
 abbrev adjointComp (T : H →ₗ.[𝕜] H) : H →ₗ.[𝕜] H := T† * T
 
-theorem mem_adjointComp_domain {T : H →ₗ.[𝕜] H} {x : H} :
+lemma mem_adjointComp_domain {T : H →ₗ.[𝕜] H} {x : H} :
     x ∈ (adjointComp T).domain ↔ ∃ hx : x ∈ T.domain, T ⟨x, hx⟩ ∈ T†.domain :=
   mem_compRestricted_domain_iff
 
-theorem adjointComp_apply {T : H →ₗ.[𝕜] H} {x : H} (hx : x ∈ T.domain)
+lemma adjointComp_apply {T : H →ₗ.[𝕜] H} {x : H} (hx : x ∈ T.domain)
     (hTx : T ⟨x, hx⟩ ∈ T†.domain) (hmem : x ∈ (adjointComp T).domain) :
     (adjointComp T) ⟨x, hmem⟩ = T† ⟨T ⟨x, hx⟩, hTx⟩ := rfl
 
 /-- The quadratic form of `T†T` is `⟪T†T x, x⟫ = ‖T x‖² ≥ 0`. -/
-theorem adjointComp_reApplyInnerSelf_nonneg {T : H →ₗ.[𝕜] H}
+lemma adjointComp_reApplyInnerSelf_nonneg {T : H →ₗ.[𝕜] H}
     (hdense : Dense (T.domain : Set H)) (z : (adjointComp T).domain) :
     0 ≤ RCLike.re (inner 𝕜 ((adjointComp T) z) (↑z : H) : 𝕜) := by
   obtain ⟨hzd, hzT⟩ := mem_adjointComp_domain.mp z.2
@@ -301,7 +320,7 @@ theorem adjointComp_reApplyInnerSelf_nonneg {T : H →ₗ.[𝕜] H}
 /-- The adjoint of a closed operator is densely defined.  (A genuine general Mathlib gap:
 `Dense (T†.domain)` for closed `T`.)  Density of `T.domain` is not needed: mathlib's
 `adjointDomain` is a total construction and the graph argument never uses it. -/
-theorem dense_adjoint_domain {T : H →ₗ.[𝕜] H} (hclosed : T.IsClosed) :
+lemma dense_adjoint_domain {T : H →ₗ.[𝕜] H} (hclosed : T.IsClosed) :
     Dense (T†.domain : Set H) := by
   have := hasOrthogonalProjection_graphLp hclosed
   set cle := WithLp.prodContinuousLinearEquiv 2 𝕜 H H with hcle
@@ -344,13 +363,13 @@ theorem dense_adjoint_domain {T : H →ₗ.[𝕜] H} (hclosed : T.IsClosed) :
 
 /-- `T ≤ T††` for closed densely-defined `T`: the double adjoint extends `T` (uses
 `dense_adjoint_domain`, that `T†` is densely defined). -/
-theorem le_adjoint_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H))
+lemma le_adjoint_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H))
     (hclosed : T.IsClosed) :
     T ≤ T†† :=
   IsFormalAdjoint.le_adjoint (dense_adjoint_domain hclosed) (adjoint_isFormalAdjoint hdense)
 
 /-- For `w ⊥ graphLp T`, the second component `(ofLp w).2 ∈ dom T†` with `T†(…) = -(ofLp w).1`. -/
-theorem graphLp_orthogonal_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H))
+lemma graphLp_orthogonal_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H))
     {w : WithLp 2 (H × H)} (hw : w ∈ (graphLp T)ᗮ) :
     ∃ h2 : (WithLp.ofLp w).2 ∈ T†.domain,
       T† ⟨(WithLp.ofLp w).2, h2⟩ = -(WithLp.ofLp w).1 := by
@@ -373,7 +392,7 @@ theorem graphLp_orthogonal_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.do
   exact adjoint_apply_eq hdense _ hcond
 
 /-- `T†† = T` for closed densely-defined `T`. -/
-theorem adjoint_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H))
+lemma adjoint_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H))
     (hclosed : T.IsClosed) :
     T†† = T := by
   have := hasOrthogonalProjection_graphLp hclosed
@@ -415,7 +434,7 @@ theorem adjoint_adjoint {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set 
 
 /-- `1 + T†T` is injective on `dom(T†T)`: if `↑z + (T†T) z = ↑z' + (T†T) z'` then `↑z = ↑z'`
 (since `⟪(1+T†T)w, w⟫ = ‖w‖² + ‖T w‖² ≥ ‖w‖²`). -/
-theorem add_one_adjointComp_injective {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H))
+lemma add_one_adjointComp_injective {T : H →ₗ.[𝕜] H} (hdense : Dense (T.domain : Set H))
     {z z' : (adjointComp T).domain}
     (h : (↑z : H) + (adjointComp T) z = (↑z' : H) + (adjointComp T) z') :
     (↑z : H) = ↑z' := by
@@ -437,7 +456,7 @@ theorem add_one_adjointComp_injective {T : H →ₗ.[𝕜] H} (hdense : Dense (T
   rw [hw, Submodule.coe_sub, sub_eq_zero] at hw0
   exact hw0
 
-/-! ## Normality -/
+/-! ## C. Normality -/
 
 /-- Normality of an unbounded operator (operator-equality form).  `T` is normal when
 `T†T = TT†`, i.e. `adjointComp T = adjointComp T†`.  This is the standard definition; it is *not*
@@ -455,14 +474,14 @@ structure IsNormal (T : H →ₗ.[𝕜] H) : Prop where
   adjointComp_eq : adjointComp T = adjointComp T†
 
 omit [CompleteSpace H] in
-theorem apply_congr {T₁ T₂ : H →ₗ.[𝕜] H} (h : T₁ = T₂) {y : H} (hy : y ∈ T₁.domain) :
+lemma apply_congr {T₁ T₂ : H →ₗ.[𝕜] H} (h : T₁ = T₂) {y : H} (hy : y ∈ T₁.domain) :
     T₁ ⟨y, hy⟩ = T₂ ⟨y, h ▸ hy⟩ := by
   subst h; rfl
 
 /-- For a normal operator (`T†T = TT†`, i.e. `adjointComp T = adjointComp T†`), the two
 resolvents coincide: `(1+T†T)⁻¹ = (1+TT†)⁻¹`.  (By uniqueness: both are right inverses of the same
 `1 + T†T`, which is injective.) -/
-theorem vonNeumannResolvent_eq_of_adjointComp_eq {T : H →ₗ.[𝕜] H}
+lemma vonNeumannResolvent_eq_of_adjointComp_eq {T : H →ₗ.[𝕜] H}
     (hdense : Dense (T.domain : Set H))
     (hclosed : T.IsClosed) (hN : adjointComp T = adjointComp T†) :
     vonNeumannResolvent T = vonNeumannResolvent T† := by
@@ -486,8 +505,7 @@ theorem vonNeumannResolvent_eq_of_adjointComp_eq {T : H →ₗ.[𝕜] H}
     change vonNeumannResolvent T h
       + T† ⟨T ⟨vonNeumannResolvent T h, hz⟩, hTz⟩ = h
     rw [add_comm]; exact hrel
-  have hRHS : (↑(⟨vonNeumannResolvent T† h, hB'mem⟩
-        : (adjointComp T†).domain) : H)
+  have hRHS : ((⟨vonNeumannResolvent T† h, hB'mem⟩ : (adjointComp T†).domain) : H)
       + (adjointComp T†) ⟨vonNeumannResolvent T† h, hB'mem⟩ = h := by
     rw [adjointComp_apply hz' hTz' hB'mem]
     change vonNeumannResolvent T† h
@@ -496,7 +514,7 @@ theorem vonNeumannResolvent_eq_of_adjointComp_eq {T : H →ₗ.[𝕜] H}
   rw [hLHS, hRHS]
 
 /-- For a normal `T`, the two von Neumann resolvents coincide: `(1 + T†T)⁻¹ = (1 + TT†)⁻¹`. -/
-theorem IsNormal.vonNeumannResolvent_eq {T : H →ₗ.[𝕜] H} (hN : IsNormal T) :
+lemma IsNormal.vonNeumannResolvent_eq {T : H →ₗ.[𝕜] H} (hN : IsNormal T) :
     vonNeumannResolvent T = vonNeumannResolvent T† :=
   vonNeumannResolvent_eq_of_adjointComp_eq hN.dense_domain hN.isClosed hN.adjointComp_eq
 
