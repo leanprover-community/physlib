@@ -765,6 +765,7 @@ public import PhyslibAlpha.ProbabilisticTheory.Weight.Extension
 public import PhyslibAlpha.QuantumMarkovSemigroups.ChristensenEvans
 public import PhyslibAlpha.QuantumMarkovSemigroups.ExponentialSemigroup
 public import PhyslibAlpha.QuantumMarkovSemigroups.Generator
+public import PhyslibAlpha.QuantumMarkovSemigroups.HilbertDecomposition
 public import PhyslibAlpha.QuantumMarkovSemigroups.HilbertKernel
 public import PhyslibAlpha.QuantumMarkovSemigroups.MatrixDissipation
 public import PhyslibAlpha.QuantumMarkovSemigroups.PositiveExponential
