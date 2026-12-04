@@ -15,27 +15,19 @@ A normal classical channel is extreme exactly when it preserves sharp effects.
 
 ## i. Overview
 
-An extreme channel adds no randomness of its own. For a normal classical channel this means that
-it sends sharp effects to sharp effects.
-
-The channel `Φ` retried on an effect `e` runs `Φ` and tests `e` on the outcome. If the test fails
-it runs `Φ` again and keeps the new outcome. Retrying on `e` or on its complement with probability
-one half each gives back `Φ`. So if `Φ` is extreme then retrying `Φ` on `e` does not change it.
-For a sharp effect `e` this says that `Φ e` squares to itself, so `Φ e` is sharp.
-
-The components of a genuine mixture giving a channel which preserves sharp effects agree with it
-on every event. A normal channel is determined by its values on events, so a normal channel which
-preserves sharp effects is extreme.
+An extreme classical channel assigns probability zero or one to each event in each output
+configuration. For normal channels the converse holds. In any genuine mixture giving such a
+channel both components must agree on every event. Normality makes those values determine the
+channels.
 
 ## ii. Key results
 
-- `ProbabilisticTheory.Classical.retry` : run a classical channel again when an effect fails.
 - `ProbabilisticTheory.Classical.isExtreme_iff_preservesSharp` : a normal classical channel is
   extreme exactly when it preserves sharp effects.
 
 ## iii. Table of contents
 
-- A. Retrying a channel
+- A. Reweighting a channel by an effect
 - B. Extreme channels preserve sharp effects
 
 ## iv. References
@@ -52,11 +44,10 @@ namespace ProbabilisticTheory.Classical
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
-/-! ## A. Retrying a channel -/
+/-! ## A. Reweighting a channel by an effect -/
 
-/-- Run `Φ` and test `e` on the outcome. If the test fails run `Φ` again and keep the new outcome.
-This sends `f` to `Φ (e f) + Φ (1 - e) Φ f`. -/
-noncomputable def retry (Φ : Channel (measurable X) (measurable Y)) (e : Effect (measurable X)) :
+/-- Weight `Φ` by `e` and restore normalization with a multiple of `Φ`. -/
+noncomputable def reweight (Φ : Channel (measurable X) (measurable Y)) (e : Effect (measurable X)) :
     Channel (measurable X) (measurable Y) :=
   .ofLinearMap (Φ.toLinearMap ∘ₗ LinearMap.mulLeft ℝ (e : Observables (measurable X)) +
       LinearMap.mulLeft ℝ (Φ (complement e)) ∘ₗ Φ.toLinearMap)
@@ -67,16 +58,15 @@ noncomputable def retry (Φ : Channel (measurable X) (measurable Y)) (e : Effect
     (by simp)
 
 @[simp]
-lemma retry_apply (Φ : Channel (measurable X) (measurable Y)) (e : Effect (measurable X))
+lemma reweight_apply (Φ : Channel (measurable X) (measurable Y)) (e : Effect (measurable X))
     (f : Observables (measurable X)) :
-    retry Φ e f = Φ (e * f) + Φ (complement e) * Φ f := rfl
+    reweight Φ e f = Φ (e * f) + Φ (complement e) * Φ f := rfl
 
-/-- Retrying on an effect or on its complement with probability one half each gives back the
-channel. -/
-lemma mix_retry (Φ : Channel (measurable X) (measurable Y)) (e : Effect (measurable X)) :
-    mix (retry Φ e) (retry Φ (complement e)) ⟨1 / 2, by norm_num, by norm_num⟩ = Φ := by
+/-- Averaging the reweightings by an effect and its complement gives back the channel. -/
+lemma mix_reweight (Φ : Channel (measurable X) (measurable Y)) (e : Effect (measurable X)) :
+    mix (reweight Φ e) (reweight Φ (complement e)) ⟨1 / 2, by norm_num, by norm_num⟩ = Φ := by
   ext f
-  simp only [mix_apply, retry_apply, complement_complement, coe_complement, sub_mul, one_mul,
+  simp only [mix_apply, reweight_apply, complement_complement, coe_complement, sub_mul, one_mul,
     map_sub, map_one]
   module
 
@@ -87,12 +77,12 @@ lemma preservesSharp_of_isExtreme {Φ : Channel (measurable X) (measurable Y)} (
     Φ.PreservesSharp := by
   intro e he
   have hr := isExtreme_iff_forall_mix_eq.mp h _ _ _ (show (0 : ℝ) < 1 / 2 by norm_num)
-    (show (1 / 2 : ℝ) < 1 by norm_num) (mix_retry Φ e)
+    (show (1 / 2 : ℝ) < 1 by norm_num) (mix_reweight Φ e)
   have he2 : IsIdempotentElem (e : Observables (measurable X)) :=
     Subtype.ext ((isSharp_iff_isStarProjection e).mp he).isIdempotentElem
   have hΦ : IsIdempotentElem (Φ e) := by
     have := DFunLike.congr_fun hr (e : Observables (measurable X))
-    rwa [retry_apply, he2.eq, coe_complement, map_sub, map_one, add_eq_left, sub_mul, one_mul,
+    rwa [reweight_apply, he2.eq, coe_complement, map_sub, map_one, add_eq_left, sub_mul, one_mul,
       sub_eq_zero, eq_comm] at this
   exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hΦ.eq, (Φ.mapEffect e).1.2⟩
 
