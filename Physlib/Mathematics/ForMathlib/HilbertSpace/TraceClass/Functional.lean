@@ -16,7 +16,7 @@ A trace-class operator `T` assigns the value `tr (A T)` to every bounded operato
 
 ## i. Overview
 
-The functional `A ↦ tr (A T)` determines `T` through its matrix elements.
+Knowing a trace-class operator `T` is equivalent to knowing its functional `A ↦ tr (A T)`.
 When `T` is positive the functional is positive, as needed for states of density operators.
 
 ## ii. Key results

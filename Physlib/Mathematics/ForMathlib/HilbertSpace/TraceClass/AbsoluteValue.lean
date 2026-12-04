@@ -46,20 +46,18 @@ variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Comple
 
 /-! ## A. Positive operators -/
 
-/-- A diagonal entry of a positive operator is the squared norm of its square root. -/
-lemma _root_.ContinuousLinearMap.inner_apply_self_of_nonneg (hT : 0 ≤ T) (v : H) :
-    ⟪v, T v⟫_ℂ = ((‖CFC.sqrt T v‖ ^ 2 : ℝ) : ℂ) := by
-  have hS := (CFC.sqrt_nonneg T).isSelfAdjoint
-  conv_lhs => rw [← CFC.sqrt_mul_sqrt_self T hT]
-  rw [mul_apply_eq_comp, ← hS.isSymmetric.apply_clm]
-  exact_mod_cast inner_self_eq_norm_sq_to_K _
-
 /-- A positive operator is trace class exactly when its diagonal sum is finite. -/
 lemma iff_summable_of_nonneg (hT : 0 ≤ T) (b : HilbertBasis ι ℂ H) :
     T.IsTraceClass ↔ Summable fun i ↦ ⟪b i, T (b i)⟫_ℂ := by
   refine ⟨fun ⟨_, _, h⟩ ↦ (h.hasSum_inner b).summable, fun h ↦ ?_⟩
-  simp only [inner_apply_self_of_nonneg hT, Complex.summable_ofReal] at h
   have hS := (CFC.sqrt_nonneg T).isSelfAdjoint.adjoint_eq
+  have hdiag (v : H) : ⟪v, T v⟫_ℂ = Complex.ofReal (‖CFC.sqrt T v‖ ^ 2) := by
+    calc
+      _ = ⟪CFC.sqrt T v, CFC.sqrt T v⟫_ℂ := by
+        simpa only [hS, ← mul_apply_eq_comp, CFC.sqrt_mul_sqrt_self T hT] using
+          adjoint_inner_right (CFC.sqrt T) v (CFC.sqrt T v)
+      _ = _ := by exact_mod_cast inner_self_eq_norm_sq_to_K (𝕜 := ℂ) _
+  simp only [hdiag, Complex.summable_ofReal] at h
   rw [← CFC.sqrt_mul_sqrt_self T hT]
   exact mul b h (by rwa [hS])
 

@@ -20,7 +20,7 @@ The positive trace-class operators of trace one on the Hilbert space of a quantu
 A density operator of a quantum system is a positive trace-class operator of trace one on its
 Hilbert space. The Hilbert space can have any dimension.
 
-The state of a density operator `ρ` assigns the value `tr (A ρ)` to a bounded operator `A`.
+The state of a density operator `ρ` assigns the value `tr (ρ A)` to a bounded operator `A`.
 Different density operators give different states.
 
 ## ii. Key results
@@ -72,30 +72,33 @@ def ofHasSum {ρ : 𝓑(H)} (hρ : 0 ≤ ρ) (b : HilbertBasis ι ℂ H)
 
 /-! ## B. The state of a density operator -/
 
-/-- The state of a density operator `ρ` assigns the value `tr (A ρ)` to the operator `A`. -/
+/-- The state of a density operator `ρ` assigns the value `tr (ρ A)` to the operator `A`. -/
 noncomputable def toState (ρ : DensityOperator H) : (quantum H).State :=
   (State.complexEquiv 𝓑(H)).symm
     ⟨.mk₀ (TraceClass.traceFunctional ρ.1)
       fun _ hA ↦ TraceClass.trace_smul_nonneg hA ρ.2.1,
     (congrArg TraceClass.trace (one_smul 𝓑(H) ρ.1)).trans ρ.2.2⟩
 
-/-- The state of `ρ` sends `A` to `tr (A ρ)`. -/
+/-- The state of `ρ` sends `A` to `tr (ρ A)`. -/
 @[simp]
 lemma extend_toState (ρ : DensityOperator H) (A : 𝓑(H)) :
-    ρ.toState.extend A = (A • ρ.1).trace :=
-  DFunLike.congr_fun (congrArg Subtype.val ((State.complexEquiv 𝓑(H)).apply_symm_apply _)) A
+    ρ.toState.extend A = (ρ.val.mulRight A).trace := by
+  rw [TraceClass.trace_mulRight]
+  exact DFunLike.congr_fun
+    (congrArg Subtype.val ((State.complexEquiv 𝓑(H)).apply_symm_apply _)) A
 
-/-- The value of an observable in the state of `ρ` is `tr (A ρ)`. -/
+/-- The expectation of `A` in the state of `ρ` is the real part of `tr (ρ A)`. -/
 lemma toState_apply (ρ : DensityOperator H) (A : (quantum H).Observables) :
-    (ρ.toState A : ℂ) = ((A : 𝓑(H)) • ρ.1).trace := by
-  rw [← State.extend_apply, extend_toState]
+    ρ.toState A = (ρ.val.mulRight A).trace.re := by
+  simpa only [State.extend_apply, Complex.ofReal_re] using
+    congrArg Complex.re (extend_toState ρ A)
 
 /-- Different density operators give different states. -/
 lemma toState_injective : Function.Injective (toState (H := H)) := by
   intro ρ σ h
   refine Subtype.ext (TraceClass.traceFunctional_injective (LinearMap.ext fun A ↦ ?_))
-  rw [TraceClass.traceFunctional_apply, TraceClass.traceFunctional_apply, ← extend_toState,
-    ← extend_toState, h]
+  simpa only [extend_toState, TraceClass.trace_mulRight, TraceClass.traceFunctional_apply] using
+    congrArg (fun ω : (quantum H).State ↦ ω.extend A) h
 
 end DensityOperator
 

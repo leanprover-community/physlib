@@ -19,7 +19,6 @@ Every bounded operator on a Hilbert space is the product of a contraction and it
 
 Operators with the same norm on each vector are related by a contraction. Applying this
 to `T` and `|T|` gives the polar factor `V` with `V |T| = T` and `V⋆ T = |T|`.
-The construction of the contraction is adapted from Tau Ceti.
 
 ## ii. Key results
 
@@ -55,7 +54,6 @@ variable {𝕜 E F G H : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpac
 maps `T x` back to `A x`. -/
 lemma exists_contraction_of_norm_eq {T : E →L[𝕜] F} {A : E →L[𝕜] G} (h : ∀ x, ‖T x‖ = ‖A x‖) :
     ∃ V : G →L[𝕜] F, ‖V‖ ≤ 1 ∧ V ∘L A = T ∧ V.adjoint ∘L T = A := by
-  -- `V` projects onto the closed range of `A` and then extends the isometry `A x ↦ T x`.
   let K := A.range.topologicalClosure
   let i : E →ₗ[𝕜] K := A.toLinearMap.codRestrict K fun x ↦ A.range.le_topologicalClosure ⟨x, rfl⟩
   have hi : DenseRange i := by
