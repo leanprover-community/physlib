@@ -10,7 +10,7 @@ public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Principal.Basic
 /-!
-# Principal bundles and gauge transformations
+# Gauge transformations of principal bundles
 
 Gauge transformations of an arbitrary principal `G`-bundle for a global gauge group `G`, their
 identification with adjoint-equivariant maps to `G`, and specialization to the trivial bundle over
