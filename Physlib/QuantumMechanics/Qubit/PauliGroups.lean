@@ -13,7 +13,7 @@ public import Physlib.Relativity.PauliMatrices.Basic
 
 # Pauli groups
 
-The single-qubit Pauli group in its binary symplectic representation.
+The single- and n-qubit Pauli groups in their binary symplectic representation.
 
 ## i. Overview
 
@@ -27,6 +27,13 @@ Two single-qubit Pauli operators commute exactly when their symplectic product, 
 depend on the phases, is zero. This is recorded by `PauliGroup.symplecticSingle` and proved in
 `PauliGroup.single_commute_iff`.
 
+The n-qubit Pauli group consists of tensor products of single-qubit Pauli operators with a
+global phase. An n-qubit operator is recorded by a phase `p : ZMod 4` and two bitstrings
+`x z : Fin n → ZMod 2`. The pair `(x, z)` is a row of a Pauli tableau: `x k` records an `X` on
+qubit `k`, `z k` records a `Z`, and both together give `Y` up to phase. The operator itself is
+`PauliGroup.multi`, a matrix on the computational basis `Fin n → Fin 2`. The symplectic product
+of two such rows is `PauliGroup.symplectic`.
+
 ## ii. Key results
 
 - `PauliGroup.single` : the single-qubit Pauli operator `i^p X^x Z^z` for phase `p` and bits
@@ -34,11 +41,14 @@ depend on the phases, is zero. This is recorded by `PauliGroup.symplecticSingle`
 - `PauliGroup.symplecticSingle` : the symplectic product of two single-qubit Pauli operators.
 - `PauliGroup.single_commute_iff` : two single-qubit Pauli operators commute if and only if
   their symplectic product is zero.
+- `PauliGroup.multi` : the n-qubit Pauli operator `i^p ⊗ₖ (X^{xₖ} Z^{zₖ})`.
+- `PauliGroup.symplectic` : the symplectic product of two n-qubit Pauli labels.
 
 ## iii. Table of contents
 
 - A. The single-qubit Pauli operators
 - B. The symplectic product
+- C. The n-qubit Pauli operators
 
 ## iv. References
 
@@ -132,5 +142,38 @@ zero. -/
 lemma single_commute_iff (p q : ZMod 4) (x z x' z' : ZMod 2) :
     Commute (single p x z) (single q x' z') ↔ symplecticSingle x z x' z' = 0 := by
   rw [commute_single_iff, commute_pauli_iff]
+
+/-!
+
+## C. The n-qubit Pauli operators
+
+The computational basis of `n` qubits is `Fin n → Fin 2`: an element is a bitstring of length
+`n`, indexing the rows and columns of a `2^n × 2^n` matrix. This is not the Pauli label.
+
+A Pauli label, or a row of a Pauli tableau, is a pair of bitstrings `x z : Fin n → ZMod 2`.
+On qubit `k`, `x k = 1` records an `X` factor and `z k = 1` records a `Z` factor; both together
+give `Y` up to phase. A global phase `p : ZMod 4` contributes the factor `i^p`.
+
+-/
+
+variable {n : ℕ}
+
+/-- The n-fold Kronecker product of a family of square matrices, indexed by bitstrings.
+Entrywise, `(tensorAll A) i j = ∏ k, A k (i k) (j k)`. -/
+private def tensorAll (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+  fun i j => ∏ k, A k (i k) (j k)
+
+/-- The `n`-qubit Pauli operator `i^p ⊗ₖ (X^{xₖ} Z^{zₖ})`, acting on the computational basis
+`Fin n → Fin 2`. The bitstrings `x` and `z` are the Pauli labels, i.e. the tableau row:
+`x k = 1` puts an `X` on qubit `k`, `z k = 1` puts a `Z`, and both give `Y` up to phase. -/
+def multi (p : ZMod 4) (x z : Fin n → ZMod 2) :
+    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+  fun i j => Complex.I ^ p.val * ∏ k, (σ1 ^ (x k).val * σ3 ^ (z k).val) (i k) (j k)
+
+/-- The symplectic product of two `n`-qubit Pauli labels, the sum of the single-qubit
+symplectic products. It does not depend on the phases. -/
+def symplectic (x z x' z' : Fin n → ZMod 2) : ZMod 2 :=
+  ∑ k, symplecticSingle (x k) (z k) (x' k) (z' k)
 
 end PauliGroup
