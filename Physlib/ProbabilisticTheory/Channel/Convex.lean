@@ -79,6 +79,20 @@ lemma mix_symm (Φ Ψ : Channel P Q) (t : unitInterval) : mix Φ Ψ t = mix Ψ �
   ext A
   simp [mix_apply, add_comm]
 
+/-- The first component of a genuine mixture giving a normal channel is normal. -/
+lemma isNormal_of_mix {Φ Ψ : Channel P Q} {t : unitInterval} (ht : 0 < t)
+    (h : IsNormal (mix Φ Ψ t)) : IsNormal Φ := by
+  intro f a hf ha
+  refine ⟨?_, fun b hb => ?_⟩
+  · rintro _ ⟨n, rfl⟩
+    exact OrderHomClass.mono Φ (ha.1 ⟨n, rfl⟩)
+  apply (smul_le_smul_iff_of_pos_left (show 0 < (t : ℝ) from ht)).mp
+  apply (add_le_add_iff_right ((1 - (t : ℝ)) • Ψ a)).mp
+  apply (h f a hf ha).2
+  rintro _ ⟨n, rfl⟩
+  exact add_le_add (smul_le_smul_of_nonneg_left (hb ⟨n, rfl⟩) t.2.1)
+    (smul_le_smul_of_nonneg_left (OrderHomClass.mono Ψ (ha.1 ⟨n, rfl⟩)) (sub_nonneg.mpr t.2.2))
+
 /-! ## B. The convex channel space -/
 
 /-- Channels viewed as a subset of the real linear maps between observable spaces. -/
@@ -133,19 +147,5 @@ lemma perturbation_eq_zero_of_isExtreme {Φ : Channel P Q} (h : IsExtreme Φ)
     (by change (1 / 2 : ℝ) < 1; norm_num) hm
   exact add_left_cancel (show Φ.toLinearMap + D = Φ.toLinearMap + 0 from
     (congrArg (fun Ψ : Channel P Q => Ψ.toLinearMap) hL).trans (add_zero _).symm)
-
-/-- The first component of a genuine mixture giving a normal channel is normal. -/
-lemma isNormal_of_mix {Φ Ψ : Channel P Q} {t : unitInterval} (ht : 0 < t)
-    (h : IsNormal (mix Φ Ψ t)) : IsNormal Φ := by
-  intro f a hf ha
-  refine ⟨?_, fun b hb => ?_⟩
-  · rintro _ ⟨n, rfl⟩
-    exact OrderHomClass.mono Φ (ha.1 ⟨n, rfl⟩)
-  apply (smul_le_smul_iff_of_pos_left (show 0 < (t : ℝ) from ht)).mp
-  apply (add_le_add_iff_right ((1 - (t : ℝ)) • Ψ a)).mp
-  apply (h f a hf ha).2
-  rintro _ ⟨n, rfl⟩
-  exact add_le_add (smul_le_smul_of_nonneg_left (hb ⟨n, rfl⟩) t.2.1)
-    (smul_le_smul_of_nonneg_left (OrderHomClass.mono Ψ (ha.1 ⟨n, rfl⟩)) (sub_nonneg.mpr t.2.2))
 
 end Channel
