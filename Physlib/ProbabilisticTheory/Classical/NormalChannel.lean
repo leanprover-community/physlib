@@ -96,7 +96,7 @@ lemma ofKernel_apply (f : Observables (measurable X)) (x : Y) :
     ofKernel κ f x = ∫ y, f y ∂(κ x) := rfl
 
 /-- The channel of a Markov kernel is normal. -/
-lemma isNormal_ofKernel : (ofKernel κ).IsNormal := by
+lemma isNormal_ofKernel : IsNormal (ofKernel κ) := by
   intro f g hf hg
   apply isLUB_range_of_apply
   intro x
@@ -104,11 +104,11 @@ lemma isNormal_ofKernel : (ofKernel κ).IsNormal := by
 
 /-! ## B. Markov kernels of normal channels -/
 
-variable (K : Channel (measurable X) (measurable Y)) (hK : K.IsNormal)
+variable (K : Channel (measurable X) (measurable Y)) (hK : IsNormal K)
 
 include hK in
 /-- A normal channel turns each Dirac state into a normal state. -/
-lemma isNormal_dirac_comap (x : Y) : ((dirac _ x).comap K).IsNormal :=
+lemma isNormal_dirac_comap (x : Y) : IsNormal ((dirac _ x).comap K) :=
   hK.comp (isNormal_dirac x)
 
 /-- The Markov kernel of a normal channel `K` gives at `x` the probability distribution of the
@@ -147,7 +147,7 @@ lemma toKernel_ofKernel :
 
 /-- The normal channels between two classical systems are the Markov kernels between their
 configuration spaces. -/
-noncomputable def kernelEquiv : {K : Channel (measurable X) (measurable Y) // K.IsNormal} ≃
+noncomputable def kernelEquiv : {K : Channel (measurable X) (measurable Y) // IsNormal K} ≃
     {κ : Kernel Y X // IsMarkovKernel κ} where
   toFun K := ⟨toKernel K.1 K.2, inferInstance⟩
   invFun κ := have := κ.2; ⟨ofKernel κ.1, isNormal_ofKernel κ.1⟩
@@ -161,34 +161,41 @@ A sharp classical effect is the indicator of an event.
 
 -/
 
-/-- An extreme classical channel preserves sharp effects. -/
-lemma preservesSharp_of_isExtreme {Φ : Channel (measurable X) (measurable Y)} (h : Φ.IsExtreme) :
-    Φ.PreservesSharp := by
-  intro e he
+/-- An extreme classical channel is multiplicative when one factor is an effect. -/
+lemma map_effect_mul_of_isExtreme {Φ : Channel (measurable X) (measurable Y)} (h : IsExtreme Φ)
+    (e : Effect (measurable X)) (f : Observables (measurable X)) :
+    Φ (e * f) = Φ e * Φ f := by
   let D := Φ.toLinearMap ∘ₗ LinearMap.mulLeft ℝ (e : Observables (measurable X)) -
     LinearMap.mulLeft ℝ (Φ e) ∘ₗ Φ.toLinearMap
   have hD (f : Observables (measurable X)) : D f = Φ (e * f) - Φ e * Φ f := rfl
-  have hzero := h.perturbation_eq_zero D (by simp [hD]) fun f hf => by
-    have hf' := map_nonneg Φ hf
-    simpa only [hD, zero_sub, sub_zero, coe_mapEffect] using
-      And.intro
-        (sub_le_sub (map_nonneg Φ (mul_nonneg e.2.1 hf))
-          (mul_le_of_le_one_left hf' (Φ.mapEffect e).2.2))
-        (sub_le_sub (OrderHomClass.mono Φ (mul_le_of_le_one_left hf e.2.2))
-          (mul_nonneg (map_nonneg Φ e.2.1) hf'))
+  have hzero : D = 0 := by
+    refine perturbation_eq_zero_of_isExtreme h D (by simp [hD]) ?_ ?_
+    · intro f hf
+      rw [hD, ← add_sub_assoc]
+      exact sub_nonneg.mpr ((mul_le_of_le_one_left (map_nonneg Φ hf) (Φ.mapEffect e).2.2).trans
+        (le_add_of_nonneg_right (map_nonneg Φ (mul_nonneg e.2.1 hf))))
+    · intro f hf
+      rw [hD, sub_nonneg]
+      exact (sub_le_self _ (mul_nonneg (map_nonneg Φ e.2.1) (map_nonneg Φ hf))).trans
+        (OrderHomClass.mono Φ (mul_le_of_le_one_left hf e.2.2))
+  simpa only [hD, LinearMap.zero_apply, sub_eq_zero] using LinearMap.congr_fun hzero f
+
+/-- An extreme classical channel preserves sharp effects. -/
+lemma preservesSharp_of_isExtreme {Φ : Channel (measurable X) (measurable Y)} (h : IsExtreme Φ) :
+    PreservesSharp Φ := by
+  intro e he
   have he2 : IsIdempotentElem (e : Observables (measurable X)) :=
     Subtype.ext ((isSharp_iff_isStarProjection e).mp he).isIdempotentElem
   have hΦ : Φ e = Φ e * Φ e := by
-    simpa only [hD, he2.eq, LinearMap.zero_apply, sub_eq_zero] using
-      LinearMap.congr_fun hzero (e : Observables (measurable X))
+    simpa only [he2.eq] using map_effect_mul_of_isExtreme h e (e : Observables (measurable X))
   exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hΦ.symm, (Φ.mapEffect e).1.2⟩
 
 /-- A normal classical channel is extreme exactly when it preserves sharp effects. -/
-lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.IsNormal) :
-    Φ.IsExtreme ↔ Φ.PreservesSharp := by
+lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} (hΦ : IsNormal Φ) :
+    IsExtreme Φ ↔ PreservesSharp Φ := by
   refine ⟨preservesSharp_of_isExtreme, fun h => isExtreme_iff_forall_mix_eq.mpr ?_⟩
   intro Ψ Χ t ht0 ht1 hm
-  have hΨ : Ψ.IsNormal := IsNormal.of_mix ht0 (hm ▸ hΦ)
+  have hΨ : IsNormal Ψ := isNormal_of_mix ht0 (hm ▸ hΦ)
   exact Channel.ext fun f => DFunLike.ext _ _ fun y =>
     DFunLike.congr_fun (ext_of_isNormal (isNormal_dirac_comap Ψ hΨ y)
       (isNormal_dirac_comap Φ hΦ y) fun s =>
