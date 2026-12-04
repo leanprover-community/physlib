@@ -341,6 +341,7 @@ public import Physlib.ProbabilisticTheory.CStarAlgebra.Uncertainty
 public import Physlib.ProbabilisticTheory.Channel.Basic
 public import Physlib.ProbabilisticTheory.Channel.Convex
 public import Physlib.ProbabilisticTheory.Channel.Covariant
+public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.Channel.Reversible
 public import Physlib.ProbabilisticTheory.Classical.Basic

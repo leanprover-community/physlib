@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
 public import Physlib.ProbabilisticTheory.Classical.Measurable
 public import Mathlib.Order.Filter.IndicatorFunction
 
@@ -17,13 +18,14 @@ The indicator of an event is the effect with value `1` on the event and `0` outs
 
 The effects of a classical theory are the observables with values between `0` and `1`. Each event
 gives such an effect, its indicator. For a sequence of disjoint events the partial sums of the
-indicators increase to the indicator of the union.
+indicators increase to the indicator of the union. Every indicator is a sharp effect.
 
 ## ii. Key results
 
 - `ProbabilisticTheory.Classical.indicator` : the indicator effect of an event.
 - `ProbabilisticTheory.Classical.isLUB_sum_indicator` : the partial sums of the indicators of
   disjoint events increase to the indicator of their union.
+- `ProbabilisticTheory.Classical.isSharp_indicator` : the indicator of an event is sharp.
 
 ## iii. Table of contents
 
@@ -35,7 +37,7 @@ indicators increase to the indicator of the union.
 
 @[expose] public section
 
-open Set Function
+open Set Function ProbabilisticTheory.Effect
 
 namespace ProbabilisticTheory.Classical
 
@@ -81,5 +83,13 @@ lemma isLUB_sum_indicator {s : ℕ → Event X} (hd : Pairwise (Disjoint on fun 
   simpa only [sum_apply, Function.comp_def] using isLUB_of_tendsto_atTop
     ((Finset.sum_mono_set_of_nonneg fun n ↦ (mem_effect_iff.mp (indicator (s n)).2 x).1).comp
       Finset.range_mono) (hasSum_indicator hd x).tendsto_sum_nat
+
+/-- The indicator of an event is sharp. -/
+lemma isSharp_indicator (s : Event X) : IsSharp (indicator s) := by
+  have h : IsIdempotentElem (indicator s : Observables (measurable X)) := by
+    apply DFunLike.ext
+    intro x
+    by_cases hx : x ∈ (s : Set X) <;> simp [hx]
+  exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val h.eq, (indicator s).1.2⟩
 
 end ProbabilisticTheory.Classical
