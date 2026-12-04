@@ -213,7 +213,7 @@ lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} 
 
 /-- A normal classical channel is extreme exactly when its Markov kernel is deterministic. -/
 lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
-    (hΦ : Φ.IsNormal) : Φ.IsExtreme ↔ IsDeterministic (toKernel Φ hΦ) := by
+    (hΦ : IsNormal Φ) : IsExtreme Φ ↔ IsDeterministic (toKernel Φ hΦ) := by
   rw [isExtreme_iff_preservesSharp hΦ, Kernel.isDeterministic_iff_isZeroOneMeasure]
   constructor
   · intro h y
@@ -239,7 +239,7 @@ variable [StandardBorelSpace X]
 /-- On a standard Borel space the extreme normal classical channels are the measurable maps
 between configurations. -/
 noncomputable def measurableMapEquiv :
-    {Φ : Channel (measurable X) (measurable Y) // Φ.IsNormal ∧ Φ.IsExtreme} ≃
+    {Φ : Channel (measurable X) (measurable Y) // IsNormal Φ ∧ IsExtreme Φ} ≃
       {g : Y → X // Measurable g} :=
   ((Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
     ((kernelEquiv.subtypeEquiv fun Φ ↦ isExtreme_iff_isDeterministic Φ.2).trans
