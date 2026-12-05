@@ -16,9 +16,7 @@ Completely positive linear maps between C⋆-algebras.
 
 ## i. Overview
 
-The order on `CStarMatrix` supplies the positive cones for testing complete positivity
-of linear maps between C⋆-algebras. A completely positive linear map between C⋆-algebras
-can be bundled as a Mathlib `A →CP B`.
+Mathlib bundles completely positive linear maps as `A →CP B`.
 
 Unital completely positive maps satisfy the Kadison–Schwarz inequality `f a⋆ f a ≤ f (a⋆ a)`.
 A positive map is multiplicative if equality holds for every `a`.
@@ -46,34 +44,30 @@ A positive map is multiplicative if equality holds for every `a`.
 
 open scoped CStarAlgebra
 
+variable {A₀ B₀ A B : Type*}
+  [NonUnitalCStarAlgebra A₀] [PartialOrder A₀] [StarOrderedRing A₀]
+  [NonUnitalCStarAlgebra B₀] [PartialOrder B₀] [StarOrderedRing B₀]
+  [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+  [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {n : Type*} [Fintype n]
+
 /-! ## A. Completely positive maps -/
 
-section CompletelyPositive
-
-variable {A B : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-  [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-
 /-- Complete positivity for the canonical matrix order of C⋆-algebras. -/
-abbrev LinearMap.IsCompletelyPositive (f : A →ₗ[ℂ] B) : Prop :=
+abbrev LinearMap.IsCompletelyPositive (f : A₀ →ₗ[ℂ] B₀) : Prop :=
   f.IsCompletelyPositiveFor
     (fun _ ↦ {M | 0 ≤ CStarMatrix.ofMatrix M})
     (fun _ ↦ {M | 0 ≤ CStarMatrix.ofMatrix M})
 
 /-- Bundle a completely positive linear map as a Mathlib completely positive map. -/
-def LinearMap.IsCompletelyPositive.toCompletelyPositiveMap {f : A →ₗ[ℂ] B}
-    (hf : f.IsCompletelyPositive) : A →CP B where
+def LinearMap.IsCompletelyPositive.toCompletelyPositiveMap {f : A₀ →ₗ[ℂ] B₀}
+    (hf : f.IsCompletelyPositive) : A₀ →CP B₀ where
   toLinearMap := f
   map_cstarMatrix_nonneg' := hf
 
 /-- The underlying linear map of a completely positive map is completely positive. -/
-lemma CompletelyPositiveMap.isCompletelyPositive (f : A →CP B) :
+lemma CompletelyPositiveMap.isCompletelyPositive (f : A₀ →CP B₀) :
     f.toLinearMap.IsCompletelyPositive :=
   f.map_cstarMatrix_nonneg'
-
-end CompletelyPositive
-
-variable {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-  [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {n : Type*} [Fintype n]
 
 /-! ## B. Diagonal entries of positive matrices -/
 
