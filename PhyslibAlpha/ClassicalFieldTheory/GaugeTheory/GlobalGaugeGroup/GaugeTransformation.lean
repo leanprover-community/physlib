@@ -35,8 +35,8 @@ acting by homeomorphisms on the total space.
 Minkowski spacetime `SpaceTime d` is contractible, so every principal `G`-bundle over it is
 isomorphic to the canonical trivial bundle `G.TrivialBundle d := Bundle.Trivial (SpaceTime d)
 G.toSubgroup` (which is principal by `TauCeti.PrincipalBundle.trivial`). On `G.TrivialBundle d`,
-`GlobalGaugeGroup.GaugeTransform.trivialEquiv` identifies the group of gauge transformations with
-the group `C(SpaceTime d, G.toSubgroup)` of continuous local gauge transformations. Those
+`GlobalGaugeGroup.GaugeTransform.trivialEquiv` identifies gauge transformations with continuous
+maps `U : C(SpaceTime d, G.toSubgroup)` under pointwise multiplication. Those
 differentiable as maps into matrices form a subgroup,
 `GlobalGaugeGroup.differentiableLocalGaugeTransforms`. For these, the right logarithmic
 derivative `(∂_v U) U⁻¹`, the term by which `U` shifts a gauge field, takes values in the Lie
