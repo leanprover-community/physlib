@@ -7,34 +7,26 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
-public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.CompletelyPositive
 
 /-!
-# Completely positive maps
+# The Kadison–Schwarz inequality
 
-Completely positive linear maps between C⋆-algebras.
+Unital completely positive maps satisfy `f a⋆ f a ≤ f (a⋆ a)`.
 
 ## i. Overview
 
-Mathlib bundles completely positive linear maps as `A →CP B`.
-
-Unital completely positive maps satisfy the Kadison–Schwarz inequality `f a⋆ f a ≤ f (a⋆ a)`.
 A positive map is multiplicative if equality holds for every `a`.
 
 ## ii. Key results
 
-- `LinearMap.IsCompletelyPositive` : complete positivity for the C⋆-algebra matrix order.
-- `LinearMap.IsCompletelyPositive.toCompletelyPositiveMap` : bundle a completely positive linear
-  map as a Mathlib completely positive map.
 - `CompletelyPositiveMap.star_apply_mul_apply_le` : the Kadison–Schwarz inequality.
 - `PositiveLinearMap.apply_mul_of_apply_star_mul_self` : multiplicativity from equality.
 
 ## iii. Table of contents
 
-- A. Completely positive maps
-- B. Diagonal entries of positive matrices
-- C. The Kadison–Schwarz inequality
-- D. Multiplicativity
+- A. Diagonal entries of positive matrices
+- B. The Kadison–Schwarz inequality
+- C. Multiplicativity
 
 ## iv. References
 
@@ -44,32 +36,10 @@ A positive map is multiplicative if equality holds for every `a`.
 
 open scoped CStarAlgebra
 
-variable {A₀ B₀ A B : Type*}
-  [NonUnitalCStarAlgebra A₀] [PartialOrder A₀] [StarOrderedRing A₀]
-  [NonUnitalCStarAlgebra B₀] [PartialOrder B₀] [StarOrderedRing B₀]
-  [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+variable {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {n : Type*} [Fintype n]
 
-/-! ## A. Completely positive maps -/
-
-/-- Complete positivity for the canonical matrix order of C⋆-algebras. -/
-abbrev LinearMap.IsCompletelyPositive (f : A₀ →ₗ[ℂ] B₀) : Prop :=
-  f.IsCompletelyPositiveFor
-    (fun _ ↦ {M | 0 ≤ CStarMatrix.ofMatrix M})
-    (fun _ ↦ {M | 0 ≤ CStarMatrix.ofMatrix M})
-
-/-- Bundle a completely positive linear map as a Mathlib completely positive map. -/
-def LinearMap.IsCompletelyPositive.toCompletelyPositiveMap {f : A₀ →ₗ[ℂ] B₀}
-    (hf : f.IsCompletelyPositive) : A₀ →CP B₀ where
-  toLinearMap := f
-  map_cstarMatrix_nonneg' := hf
-
-/-- The underlying linear map of a completely positive map is completely positive. -/
-lemma CompletelyPositiveMap.isCompletelyPositive (f : A₀ →CP B₀) :
-    f.toLinearMap.IsCompletelyPositive :=
-  f.map_cstarMatrix_nonneg'
-
-/-! ## B. Diagonal entries of positive matrices -/
+/-! ## A. Diagonal entries of positive matrices -/
 
 /-- The diagonal entries of a positive matrix over a C⋆-algebra are positive. -/
 lemma CStarMatrix.nonneg_apply_self {M : CStarMatrix n n B} (hM : 0 ≤ M) (i : n) :
@@ -82,7 +52,7 @@ lemma CStarMatrix.nonneg_apply_self {M : CStarMatrix n n B} (hM : 0 ≤ M) (i : 
   | zero => exact le_rfl
   | add M N _ _ hM hN => exact add_nonneg hM hN
 
-/-! ## C. The Kadison–Schwarz inequality -/
+/-! ## B. The Kadison–Schwarz inequality -/
 
 /-- The Kadison–Schwarz inequality `f a⋆ f a ≤ f (a⋆ a)` for a unital completely positive map. -/
 lemma CompletelyPositiveMap.star_apply_mul_apply_le (f : A →CP B) (hf : f 1 = 1) (a : A) :
@@ -94,7 +64,7 @@ lemma CompletelyPositiveMap.star_apply_mul_apply_le (f : A →CP B) (hf : f 1 = 
   simpa [CStarMatrix.mul_apply, CStarMatrix.star_apply, CStarMatrix.map_apply, Fin.sum_univ_two,
     hf, map_star] using h
 
-/-! ## D. Multiplicativity -/
+/-! ## C. Multiplicativity -/
 
 /-- A positive linear map with `f (a⋆ a) = f a⋆ f a` for every `a` is multiplicative. -/
 lemma PositiveLinearMap.apply_mul_of_apply_star_mul_self (f : A →ₚ[ℂ] B)

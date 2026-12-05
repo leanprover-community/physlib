@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.CStarAlgebra.CompletelyPositiveMap
+public import Physlib.Mathematics.ForMathlib.CompletelyPositiveMap
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
 
 /-!
@@ -79,8 +80,8 @@ noncomputable def completelyPositiveEquiv :
       {f : 𝒜 →CP ℬ // f 1 = 1} where
   toFun Φ := ⟨Φ.2.toCompletelyPositiveMap, Φ.1.extend_one⟩
   invFun f :=
-    ⟨.ofComplex { toLinearMap := f.1.toLinearMap, monotone' := OrderHomClass.mono f.1 } f.2,
-      isCompletelyPositive_ofComplex _ f.2 f.1.isCompletelyPositive⟩
+    ⟨ofComplex (PositiveLinearMap.ofClass f.1) f.2,
+      isCompletelyPositive_ofComplex _ f.2 f.1.map_cstarMatrix_nonneg'⟩
   left_inv Φ := Subtype.ext (ofComplex_extend Φ.1)
   right_inv f := Subtype.ext <| DFunLike.ext _ _ fun A ↦
     DFunLike.congr_fun (extend_ofComplex _ f.2) A
@@ -89,7 +90,7 @@ noncomputable def completelyPositiveEquiv :
 
 /-- The channel of a unital star homomorphism `π` applies `π` to every observable. -/
 noncomputable def ofStarAlgHom (π : 𝒜 →⋆ₐ[ℂ] ℬ) : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ) :=
-  .ofComplex { toLinearMap := π.toLinearMap, monotone' := OrderHomClass.mono π } (map_one π)
+  ofComplex (PositiveLinearMap.ofClass π) (map_one π)
 
 @[simp]
 lemma coe_ofStarAlgHom_apply (π : 𝒜 →⋆ₐ[ℂ] ℬ) (A : selfAdjoint 𝒜) :
@@ -117,7 +118,7 @@ lemma IsCompletelyPositive.comp {Ψ : Channel (ofCStarAlgebra ℬ) (ofCStarAlgeb
     {Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)} (hΨ : Ψ.IsCompletelyPositive)
     (hΦ : Φ.IsCompletelyPositive) : (Ψ.comp Φ).IsCompletelyPositive := by
   rw [IsCompletelyPositive, extend_comp]
-  exact LinearMap.IsCompletelyPositiveFor.comp hΨ hΦ
+  exact LinearMap.IsCompletelyPositive.comp hΨ hΦ
 
 /-- The completely positive channels of a C⋆-algebra form a monoid under composition. -/
 def completelyPositive : Submonoid (Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒜)) where
