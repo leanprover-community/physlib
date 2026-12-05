@@ -28,15 +28,23 @@ The one-parameter subgroups of the generators are in
 and the adjoint action of `G` on `𝔤` is in
 `PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint`.
 
+The Lie algebra is also where the derivatives of maps into `G` live. For a map `U` into `G`,
+differentiable as a map into matrices, the right logarithmic derivative `(∂_v U) U⁻¹` lies in
+`𝔤`, since it is the velocity of a curve through the identity in `G`. This is the term by which
+a local gauge transformation shifts a gauge field.
+
 ## ii. Key results
 
 - `GlobalGaugeGroup.lieAlgebra` : the Lie algebra of a global gauge group.
 - `GlobalGaugeGroup.lieSubalgebra` : the Lie algebra as a Lie subalgebra of matrices.
+- `GlobalGaugeGroup.fderiv_mul_inv_mem_lieAlgebra` : the right logarithmic derivative of a map
+  into the group lies in the Lie algebra.
 
 ## iii. Table of contents
 
 - A. The Lie algebra
 - B. The Lie algebra as a Lie subalgebra
+- C. Derivatives of maps into the group
 
 ## iv. References
 
@@ -94,5 +102,33 @@ noncomputable instance : LieAlgebra ℝ G.lieSubalgebra := inferInstance
 
 /-- The Lie algebra is finite-dimensional, as a subspace of the matrices. -/
 instance : Module.Finite ℝ G.lieSubalgebra := inferInstance
+
+/-!
+
+## C. Derivatives of maps into the group
+
+-/
+
+/-- For a map `U` from a real normed space into a global gauge group, differentiable at `x` as a
+  map into matrices, the right logarithmic derivative `(∂_v U)(x) U(x)⁻¹` lies in the Lie
+  algebra. It is the velocity at `s = 0` of the curve `s ↦ U(x + s v) U(x)⁻¹` in `G` through
+  the identity. -/
+lemma fderiv_mul_inv_mem_lieAlgebra {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → G.toSubgroup} {x : E}
+    (hU : DifferentiableAt ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) x) (v : E) :
+    fderiv ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) x v * (↑(U x).1⁻¹ : Matrix κ κ ℂ) ∈
+      G.lieAlgebra := by
+  set f : E → Matrix κ κ ℂ := fun y => ((U y).1 : Matrix κ κ ℂ)
+  set W : Matrix κ κ ℂ := ↑(U x).1⁻¹
+  refine mem_lieAlgebraOfIsClosed_of_hasDerivAt (γ := fun s : ℝ => f (x + s • v) * W)
+    (Filter.Eventually.of_forall fun s => ⟨U (x + s • v) * (U x)⁻¹, by simp [f, W]⟩)
+    (by simp [f, W]) ?_
+  let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
+  let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
+  have hline : HasDerivAt (fun s : ℝ => x + s • v) v 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
+  have hf : HasFDerivAt f (fderiv ℝ f x) (x + (0 : ℝ) • v) := by
+    simpa using hU.hasFDerivAt
+  exact (hf.comp_hasDerivAt (0 : ℝ) hline).mul_const W
 
 end GlobalGaugeGroup
