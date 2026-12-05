@@ -117,7 +117,7 @@ lemma IsCompletelyPositive.comp {Ψ : Channel (ofCStarAlgebra ℬ) (ofCStarAlgeb
     {Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)} (hΨ : Ψ.IsCompletelyPositive)
     (hΦ : Φ.IsCompletelyPositive) : (Ψ.comp Φ).IsCompletelyPositive := by
   rw [IsCompletelyPositive, extend_comp]
-  exact LinearMap.IsCompletelyPositive.comp hΨ hΦ
+  exact LinearMap.IsCompletelyPositiveFor.comp hΨ hΦ
 
 /-- The completely positive channels of a C⋆-algebra form a monoid under composition. -/
 def completelyPositive : Submonoid (Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒜)) where

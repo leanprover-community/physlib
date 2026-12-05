@@ -11,19 +11,21 @@ public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 /-!
 # Completely positive maps
 
-Linear maps between C⋆-algebras that keep positive matrices positive.
+Linear maps that preserve positivity at every matrix size.
 
 ## i. Overview
 
-A linear map is completely positive if applying it entry by entry preserves positive matrices
-of every size. A linear map with this property can be bundled as a Mathlib `A →CP B`.
+Complete positivity means preserving the specified positive cones at every matrix size.
+For C⋆-algebras these cones come from the order on `CStarMatrix`. A completely positive
+linear map between C⋆-algebras can be bundled as a Mathlib `A →CP B`.
 
 Unital completely positive maps satisfy the Kadison–Schwarz inequality `f a⋆ f a ≤ f (a⋆ a)`.
 A positive map is multiplicative if equality holds for every `a`.
 
 ## ii. Key results
 
-- `LinearMap.IsCompletelyPositive` : complete positivity of a linear map.
+- `LinearMap.IsCompletelyPositiveFor` : complete positivity for specified matrix cones.
+- `LinearMap.IsCompletelyPositive` : complete positivity for the C⋆-algebra matrix order.
 - `LinearMap.IsCompletelyPositive.toCompletelyPositiveMap` : bundle a completely positive linear
   map as a Mathlib completely positive map.
 - `CompletelyPositiveMap.star_apply_mul_apply_le` : the Kadison–Schwarz inequality.
@@ -46,15 +48,38 @@ open scoped CStarAlgebra
 
 /-! ## A. Completely positive maps -/
 
+namespace LinearMap
+
+variable {R A B C : Type*} [Semiring R]
+  [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B] [AddCommMonoid C] [Module R C]
+  {P : (k : ℕ) → Set (Matrix (Fin k) (Fin k) A)}
+  {Q : (k : ℕ) → Set (Matrix (Fin k) (Fin k) B)}
+  {S : (k : ℕ) → Set (Matrix (Fin k) (Fin k) C)}
+
+/-- Complete positivity of a linear map for the specified positive cones at each matrix size. -/
+def IsCompletelyPositiveFor (f : A →ₗ[R] B)
+    (P : (k : ℕ) → Set (Matrix (Fin k) (Fin k) A))
+    (Q : (k : ℕ) → Set (Matrix (Fin k) (Fin k) B)) : Prop :=
+  ∀ k (M : Matrix (Fin k) (Fin k) A), M ∈ P k → M.map f ∈ Q k
+
+/-- Composition preserves complete positivity for the specified matrix cones. -/
+lemma IsCompletelyPositiveFor.comp {g : B →ₗ[R] C} {f : A →ₗ[R] B}
+    (hg : g.IsCompletelyPositiveFor Q S) (hf : f.IsCompletelyPositiveFor P Q) :
+    (g.comp f).IsCompletelyPositiveFor P S :=
+  fun k M hM ↦ hg k _ (hf k M hM)
+
+end LinearMap
+
 section CompletelyPositive
 
-variable {A B C : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+variable {A B : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-  [NonUnitalCStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
 
-/-- A linear map is completely positive if its entrywise action preserves positive matrices. -/
-def LinearMap.IsCompletelyPositive (f : A →ₗ[ℂ] B) : Prop :=
-  ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) A), 0 ≤ M → 0 ≤ M.map f
+/-- Complete positivity for the canonical matrix order of C⋆-algebras. -/
+abbrev LinearMap.IsCompletelyPositive (f : A →ₗ[ℂ] B) : Prop :=
+  f.IsCompletelyPositiveFor
+    (fun _ ↦ {M | 0 ≤ CStarMatrix.ofMatrix M})
+    (fun _ ↦ {M | 0 ≤ CStarMatrix.ofMatrix M})
 
 /-- Bundle a completely positive linear map as a Mathlib completely positive map. -/
 def LinearMap.IsCompletelyPositive.toCompletelyPositiveMap {f : A →ₗ[ℂ] B}
@@ -66,11 +91,6 @@ def LinearMap.IsCompletelyPositive.toCompletelyPositiveMap {f : A →ₗ[ℂ] B}
 lemma CompletelyPositiveMap.isCompletelyPositive (f : A →CP B) :
     f.toLinearMap.IsCompletelyPositive :=
   f.map_cstarMatrix_nonneg'
-
-/-- The composite of two completely positive linear maps is completely positive. -/
-lemma LinearMap.IsCompletelyPositive.comp {g : B →ₗ[ℂ] C} {f : A →ₗ[ℂ] B}
-    (hg : g.IsCompletelyPositive) (hf : f.IsCompletelyPositive) : (g.comp f).IsCompletelyPositive :=
-  fun k M hM ↦ hg k _ (hf k M hM)
 
 end CompletelyPositive
 
