@@ -253,20 +253,10 @@ matrices agree. -/
 lemma reflectionMatrix_eq_of_zero_mem_segment {v w : EuclideanSpace ℝ n}
     (hv : v ≠ 0) (hw : w ≠ 0) (h : (0 : EuclideanSpace ℝ n) ∈ segment ℝ w v) :
     reflectionMatrix w = reflectionMatrix v := by
-  obtain ⟨a, b, -, -, hab, h0⟩ := h
-  have ha : a ≠ 0 := by
-    rintro rfl
-    simp only [zero_add] at hab
-    simp [hab, hv] at h0
-  have hb : b ≠ 0 := by
-    rintro rfl
-    simp only [add_zero] at hab
-    simp [hab, hw] at h0
-  have hwv : w = (-(b / a)) • v := by
-    have h1 : a • w = -(b • v) := eq_neg_of_add_eq_zero_left h0
-    calc w = a⁻¹ • a • w := by rw [smul_smul, inv_mul_cancel₀ ha, one_smul]
-      _ = (-(b / a)) • v := by rw [h1, smul_neg, smul_smul, neg_smul]; congr 2; field_simp
-  rw [hwv, reflectionMatrix_smul (neg_ne_zero.mpr (div_ne_zero hb ha))]
+  have h1 : SameRay ℝ (-w) v := by simpa using mem_segment_iff_sameRay.mp h
+  obtain ⟨a, b, ha, hb, hab⟩ := h1.exists_pos (neg_ne_zero.mpr hw) hv
+  rw [← reflectionMatrix_smul hb.ne' v, ← hab, smul_neg, ← neg_smul,
+    reflectionMatrix_smul (neg_ne_zero.mpr ha.ne')]
 
 /-- A product of two reflection matrices of non-zero vectors is joined to the identity within
 the special orthogonal group. -/
@@ -301,7 +291,7 @@ lemma joinedIn_one_reflectionMatrix_mul_reflectionMatrix {v w : EuclideanSpace �
 /-- A product of an even number of reflection matrices of non-zero vectors is joined to the
 identity within the special orthogonal group. For an odd number, the same holds after
 multiplying by one more such reflection matrix. -/
-lemma joinedIn_one_list_prod_reflectionMatrix (l : List (EuclideanSpace ℝ n))
+private lemma joinedIn_one_list_prod_reflectionMatrix (l : List (EuclideanSpace ℝ n))
     (hl : ∀ v ∈ l, v ≠ 0) :
     (Even l.length → JoinedIn (specialOrthogonalGroup n ℝ : Set (Matrix n n ℝ)) 1
       (l.map reflectionMatrix).prod) ∧

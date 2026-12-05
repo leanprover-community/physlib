@@ -61,7 +61,7 @@ namespace LorentzGroup
 instance restricted_pathConnectedSpace {d : ℕ} : PathConnectedSpace (restricted d) :=
   haveI : PathConnectedSpace (Lorentz.Velocity d) :=
     pathConnectedSpace_iff_univ.mpr Lorentz.Velocity.isPathConnected
-  toBoostRotation.symm.surjective.pathConnectedSpace toBoostRotation.symm.continuous
+  toBoostRotation.symm.pathConnectedSpace
 
 /-- The restricted Lorentz group is path connected, as a subset of the Lorentz group. -/
 lemma restricted_isPathConnected {d : ℕ} :
