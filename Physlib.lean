@@ -93,6 +93,7 @@ public import Physlib.Cosmology.FLRW.Distances
 public import Physlib.Cosmology.FLRW.EnergyConditions
 public import Physlib.Cosmology.FLRW.FriedmannSolution
 public import Physlib.Cosmology.FLRW.MatterContent
+public import Physlib.Cosmology.FLRW.Metric
 public import Physlib.Cosmology.FLRW.ReducedHubble
 public import Physlib.Cosmology.FLRW.Solutions
 public import Physlib.Cosmology.FLRW.SpecificCases.EinsteinDeSitter
@@ -198,6 +199,13 @@ public import Physlib.Mathematics.ForMathlib.SimpleFunc
 public import Physlib.Mathematics.ForMathlib.TestFunction
 public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
+public import Physlib.Mathematics.Geometry.Metric.Lorentzian.Defs
+public import Physlib.Mathematics.Geometry.Metric.PseudoRiemannian.Basic
+public import Physlib.Mathematics.Geometry.Metric.PseudoRiemannian.CovariantDerivative
+public import Physlib.Mathematics.Geometry.Metric.PseudoRiemannian.Defs
+public import Physlib.Mathematics.Geometry.Metric.PseudoRiemannian.LeviCivita
+public import Physlib.Mathematics.Geometry.Metric.Riemannian.Defs
+public import Physlib.Mathematics.Geometry.VectorBundle.HomInverse
 public import Physlib.Mathematics.Groups.SO3.Basic
 public import Physlib.Mathematics.Groups.SpecialUnitary.Exponential
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Adjoint
@@ -211,6 +219,8 @@ public import Physlib.Mathematics.InnerProductSpace.Adjoint
 public import Physlib.Mathematics.InnerProductSpace.Basic
 public import Physlib.Mathematics.InnerProductSpace.Calculus
 public import Physlib.Mathematics.InnerProductSpace.Gaussian
+public import Physlib.Mathematics.InnerProductSpace.PseudoInner
+public import Physlib.Mathematics.InnerProductSpace.PseudoInnerSignature
 public import Physlib.Mathematics.InnerProductSpace.Submodule
 public import Physlib.Mathematics.KroneckerDelta.Basic
 public import Physlib.Mathematics.KroneckerDelta.Contraction
@@ -634,6 +644,7 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Pre.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Pre.Contraction
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Pre.Modules
+public import Physlib.Relativity.Tensors.RealTensor.Vector.PseudoInner
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Representation
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Basic
