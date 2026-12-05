@@ -190,6 +190,7 @@ public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Basic
 public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Unitary
 public import Physlib.Mathematics.ForMathlib.OrthogonalMatrix
 public import Physlib.Mathematics.ForMathlib.PerfectPairing
+public import Physlib.Mathematics.ForMathlib.PiTensorProduct
 public import Physlib.Mathematics.ForMathlib.PosSemidef
 public import Physlib.Mathematics.ForMathlib.Representation
 public import Physlib.Mathematics.ForMathlib.SchurTriangulation
@@ -221,7 +222,9 @@ public import Physlib.Mathematics.Modules.CrossProductMatrix
 public import Physlib.Mathematics.Projection.Compress
 public import Physlib.Mathematics.SpecialFunctions.EllipticIntegral
 public import Physlib.Mathematics.SpecialFunctions.PhysHermite
+public import Physlib.Mathematics.Tensors.Basis
 public import Physlib.Mathematics.Tensors.Color
+public import Physlib.Mathematics.Tensors.PairedSpaces
 public import Physlib.Mathematics.Tensors.Species
 public import Physlib.Mathematics.Tensors.Tensor
 public import Physlib.Mathematics.VariationalCalculus.Basic
@@ -584,6 +587,7 @@ public import Physlib.Relativity.Tensors.ComplexTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.ComplexTensor.Metrics.Lemmas
 public import Physlib.Relativity.Tensors.ComplexTensor.Metrics.Pre
 public import Physlib.Relativity.Tensors.ComplexTensor.OfGaussianInt
+public import Physlib.Relativity.Tensors.ComplexTensor.Species
 public import Physlib.Relativity.Tensors.ComplexTensor.Units.Basic
 public import Physlib.Relativity.Tensors.ComplexTensor.Units.Pre
 public import Physlib.Relativity.Tensors.ComplexTensor.Units.Symm
@@ -626,6 +630,7 @@ public import Physlib.Relativity.Tensors.RealTensor.Matrix.Pre
 public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Metrics.Pre
 public import Physlib.Relativity.Tensors.RealTensor.Representation.Contraction
+public import Physlib.Relativity.Tensors.RealTensor.Species
 public import Physlib.Relativity.Tensors.RealTensor.ToComplex
 public import Physlib.Relativity.Tensors.RealTensor.Units.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Units.Pre
@@ -639,6 +644,7 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Deriv
 public import Physlib.Relativity.Tensors.Reindexing
+public import Physlib.Relativity.Tensors.SpeciesExamples
 public import Physlib.Relativity.Tensors.TensorSpecies.Basic
 public import Physlib.Relativity.Tensors.TensorSpecies.DualBasis
 public import Physlib.Relativity.Tensors.Tensorial

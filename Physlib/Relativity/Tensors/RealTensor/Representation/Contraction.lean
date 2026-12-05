@@ -98,6 +98,12 @@ lemma Vector.contract_basis_left (μ : Fin 1 ⊕ Fin d) (ψ : CoVector d) :
 lemma CoVector.contract_basis_left (μ : Fin 1 ⊕ Fin d) (φ : Vector d) :
     CoVector.contract (basis μ ⊗ₜ φ) = φ μ := by simp [CoVector.contract_tmul, basis_apply]
 
+/-- The bases `Vector.basis` and `CoVector.basis` are dual under the contraction,
+`e_μ · e^ν = δ_μ^ν`. -/
+lemma Vector.contract_basis (μ ν : Fin 1 ⊕ Fin d) :
+    Vector.contract (Vector.basis μ ⊗ₜ CoVector.basis ν) = if μ = ν then 1 else 0 := by
+  simp [Vector.contract_basis_left, CoVector.basis_apply, eq_comm]
+
 lemma Vector.contract_basis_right (φ : Vector d) (μ : Fin 1 ⊕ Fin d) :
     Vector.contract (φ ⊗ₜ CoVector.basis μ) = φ μ := by
   simp [Vector.contract_tmul, CoVector.basis_apply]
