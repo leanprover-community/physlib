@@ -17,19 +17,29 @@ This module defines the conjugation of partially-defined operators by a unitary 
 
 ## ii. Key results
 
+Definitions
 - `unitaryConj u` : For `u : H ≃ₗᵢ[ℂ] H'`, the map from `H →ₗ.[ℂ] H` to `H' →ₗ.[ℂ] H'` which sends
   `A` to the conjugated operator "`u A u⁻¹`".
+- `unitaryConjAddHom u` : `unitaryConj u` bundled as an additive monoid homomorphism.
+- `unitaryConjMulHom u` : `unitaryConj u` bundled as a multiplicative monoid homomorphism.
+
+Results
+- `unitaryConj_comp_unitaryConj` / `unitaryConj_map_unitaryConj` :
+  The identity `v (u A u⁻¹) v⁻¹ = (v u) A (v u)⁻¹`.
+- `unitaryConj_map_mul` : The identity `(A * B) u⁻¹ = (u A u⁻¹) * (u B u⁻¹)`.
 - `IsFormalAdjoint.unitaryConj` : Conjugation by `u` preserves formal adjoints.
 - `HasDenseDomain.unitaryConj` : Conjugation by `u` preserves dense domains.
 - `unitaryConj_sub_smul_surjective` : For a partially-defined operator `A`,
-  if `A - z • 1` is surjective then so too is `u.unitaryConj A - z • 1`.
+  if `A - z • 1` is surjective then so too is `(u A u⁻¹) - z • 1`.
 
 ## iii. Table of contents
 
 - A. Definition of unitary conjugation
   - A.1. Domain
   - A.2. Linear map
-- B. Miscellanea
+- B. Basic properties
+- C. As monoid homomorphisms
+- D. Miscellanea
 
 ## iv. References
 
@@ -39,7 +49,7 @@ This module defines the conjugation of partially-defined operators by a unitary 
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
-  (u : H ≃ₗᵢ[ℂ] H') (A : H →ₗ.[ℂ] H)
+  (u : H ≃ₗᵢ[ℂ] H') (A B : H →ₗ.[ℂ] H)
 
 namespace LinearIsometryEquiv
 
@@ -55,49 +65,140 @@ def unitaryConj : H' →ₗ.[ℂ] H' where
   toFun := u.toLinearMap ∘ₗ A.toFun ∘ₗ
     (u.symm ∘ₗ (A.domain.comap u.symm.toLinearMap).subtype).codRestrict A.domain Subtype.mem
 
-variable {u A}
-
 /-!
 ### A.1. Domain
 -/
 
+/-- The domain of `u A u⁻¹` is the pull-back of `D(A)` by `u⁻¹`. -/
+lemma unitaryConj_domain : (u.unitaryConj A).domain = A.domain.comap u.symm.toLinearMap := rfl
+
+/-- The domain of `u A u⁻¹` is the push-forward of `D(A)` by `u`. -/
+lemma unitaryConj_domain' : (u.unitaryConj A).domain = A.domain.map u.toLinearMap := by
+  ext
+  simp [unitaryConj_domain]
+
+variable {u A}
+
 /-- Membership in the conjugated domain: `x ∈ D(u A u⁻¹) ↔ u⁻¹ x ∈ D(A)`. -/
-lemma mem_unitaryConj_domain_iff {x : H'} : x ∈ (unitaryConj u A).domain ↔ u.symm x ∈ A.domain :=
+@[simp]
+lemma mem_unitaryConj_domain_iff {x : H'} : x ∈ (u.unitaryConj A).domain ↔ u.symm x ∈ A.domain :=
   Iff.rfl
 
 variable (u) in
 /-- `u` maps `D(A)` into `D(u A u⁻¹)`. -/
-lemma map_mem_unitaryConj_domain (y : A.domain) : u (y : H) ∈ (unitaryConj u A).domain := by
-  simpa only [mem_unitaryConj_domain_iff, u.symm_apply_apply] using y.2
+lemma map_mem_unitaryConj_domain (y : A.domain) : u y ∈ (u.unitaryConj A).domain := by simp
 
 /-!
 ### A.2. Linear map
 -/
 
 /-- The defining formula `(u A u⁻¹) x = u (A (u⁻¹ x))`. -/
-lemma unitaryConj_apply (x : (u.unitaryConj A).domain) :
+lemma unitaryConj_map_apply (x : (u.unitaryConj A).domain) :
     u.unitaryConj A x = u (A ⟨u.symm x, mem_unitaryConj_domain_iff.mp x.2⟩) := rfl
 
 variable (u) in
 /-- The action on the image domain: `(u A u⁻¹)(u y) = u (A y)` for `y ∈ D(A)`. -/
-lemma unitaryConj_apply_map (y : A.domain) :
+@[simp]
+lemma unitaryConj_map_apply' (y : A.domain) :
     u.unitaryConj A ⟨u y, u.map_mem_unitaryConj_domain y⟩ = u (A y) := by
-  simp only [unitaryConj_apply, u.symm_apply_apply]
+  simp only [unitaryConj_map_apply, u.symm_apply_apply]
+
+/-!
+## B. Basic properties
+-/
+
+variable (u A)
+
+@[simp]
+lemma refl_unitaryConj : (refl ℂ H).unitaryConj = id := rfl
+
+@[simp]
+lemma neg_unitaryConj : (neg _ : H ≃ₗᵢ[ℂ] H).unitaryConj = id := by
+  funext A
+  rw [id_eq]
+  refine LinearPMap.dExt ?_ fun x y h ↦ ?_
+  · ext; simp
+  · simp_rw [unitaryConj_map_apply, symm_neg, coe_neg, h, ← LinearPMap.map_neg]
+    exact congrArg A (neg_neg y)
+
+lemma unitaryConj_comp_unitaryConj
+    {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H''] (u' : H' ≃ₗᵢ[ℂ] H'') :
+    u'.unitaryConj ∘ u.unitaryConj = (u.trans u').unitaryConj :=
+  rfl
+
+/-- The identity `u' (u A u⁻¹) u'⁻¹ = (u' u) A (u' u)⁻¹`. -/
+lemma unitaryConj_map_unitaryConj
+    {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H''] (u' : H' ≃ₗᵢ[ℂ] H'') :
+    u'.unitaryConj (u.unitaryConj A) = (u.trans u').unitaryConj A :=
+  rfl
+
+@[simp]
+lemma symm_unitaryConj_map_unitaryConj : u.symm.unitaryConj (u.unitaryConj A) = A := by
+  simp [unitaryConj_map_unitaryConj]
+
+@[simp]
+lemma unitaryConj_map_symm_unitaryConj (A' : H' →ₗ.[ℂ] H') :
+    u.unitaryConj (u.symm.unitaryConj A') = A' := by
+  simp [unitaryConj_map_unitaryConj]
+
+@[simp]
+lemma unitaryConj_map_zero : u.unitaryConj 0 = 0 := by ext <;> simp [unitaryConj_map_apply]
+
+@[simp]
+lemma unitaryConj_map_one : u.unitaryConj 1 = 1 := by ext <;> simp [unitaryConj_map_apply]
+
+lemma unitaryConj_map_neg : u.unitaryConj (-A) = -u.unitaryConj A := by
+  ext <;> simp [u.unitaryConj_map_apply]
+
+lemma unitaryConj_map_smul (c : ℂ) : u.unitaryConj (c • A) = c • u.unitaryConj A := by
+  ext <;> simp [u.unitaryConj_map_apply]
+
+lemma unitaryConj_map_add : u.unitaryConj (A + B) = u.unitaryConj A + u.unitaryConj B := by
+  ext <;> simp [LinearPMap.add_domain, LinearPMap.add_apply, u.unitaryConj_map_apply]
+
+lemma unitaryConj_map_sub : u.unitaryConj (A - B) = u.unitaryConj A - u.unitaryConj B := by
+  ext <;> simp [LinearPMap.sub_domain, LinearPMap.sub_apply, u.unitaryConj_map_apply]
+
+/-- The identity `u (A * B) u⁻¹ = (u A u⁻¹) * (u B u⁻¹)`. -/
+lemma unitaryConj_map_mul : u.unitaryConj (A * B) = u.unitaryConj A * u.unitaryConj B := by
+  ext <;> simp [LinearPMap.mul_def, LinearPMap.compRestricted_domain, u.unitaryConj_map_apply]
+
+/-!
+## C. As monoid homomorphisms
+
+`u.unitaryConj` is both an additive and multiplicative homomorphism.
+It cannot be upgraded to a ring homomorphism because `H →ₗ.[ℂ] H` is not a `Module`
+(*e.g.* because `0 * A ≤ 0`, not `0 * A = 0`: in general the domains do not match).
+-/
+
+/-- `u.unitaryConj` bundled as an additive monoid homomorphism. -/
+@[simps]
+def unitaryConjAddHom : (H →ₗ.[ℂ] H) →+ H' →ₗ.[ℂ] H' where
+  toFun := u.unitaryConj
+  map_zero' := u.unitaryConj_map_zero
+  map_add' _ _ := u.unitaryConj_map_add _ _
+
+/-- `u.unitaryConj` bundled as a multiplicative monoid homomorphism. -/
+@[simps]
+def unitaryConjMulHom : (H →ₗ.[ℂ] H) →* H' →ₗ.[ℂ] H' where
+  toFun := u.unitaryConj
+  map_mul' _ _ := u.unitaryConj_map_mul _ _
+  map_one' := u.unitaryConj_map_one
 
 end LinearIsometryEquiv
 
 /-!
-## B. Miscellanea
+## D. Miscellanea
 -/
 
 namespace LinearPMap
 
-variable {A}
+variable {A B}
 
 open scoped InnerProductSpace in
 /-- Unitary conjugation preserves formal adjointness. If `A` is a formal adjoint of `B`, then
 `u A u⁻¹` is a formal adjoint of `u B u⁻¹`. Unitary conjugation preserves symmetry when `A = B`. -/
-lemma IsFormalAdjoint.unitaryConj {B : H →ₗ.[ℂ] H} (h : A.IsFormalAdjoint B) :
+lemma IsFormalAdjoint.unitaryConj (h : A.IsFormalAdjoint B) :
     (u.unitaryConj A).IsFormalAdjoint (u.unitaryConj B) := by
   intro x y
   let x' : A.domain := ⟨u.symm x, u.mem_unitaryConj_domain_iff.mp x.2⟩
@@ -119,6 +220,6 @@ lemma unitaryConj_sub_smul_surjective {z : ℂ} (h : Function.Surjective (A - z 
   obtain ⟨ξ, hξ⟩ := h (u.symm φ)
   obtain ⟨w, hw⟩ : ∃ w : A.domain, A w - z • w = u.symm φ := ⟨⟨ξ, (Submodule.mem_inf.mp ξ.2).1⟩, hξ⟩
   use ⟨u w, Submodule.mem_inf.mpr ⟨u.map_mem_unitaryConj_domain w, Submodule.mem_top⟩⟩
-  simp_all [sub_apply, u.unitaryConj_apply_map, sub_eq_iff_eq_add]
+  simp_all [sub_apply, u.unitaryConj_map_apply, sub_eq_iff_eq_add]
 
 end LinearPMap

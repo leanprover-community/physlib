@@ -268,7 +268,7 @@ lemma unitaryConj {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H'
       have h := (D.reconstruction x').2 (u.symm y)
       calc
         ⟪y, u.unitaryConj T x⟫_ℂ = ⟪u.symm y, T x'⟫_ℂ := by
-          rw [u.unitaryConj_apply]
+          rw [u.unitaryConj_map_apply]
           exact (u.symm.inner_map_eq_flip _ _).symm
         _ = μS.weakIntegral id (x' : H) (u.symm y) := h
         _ = (WOTSpectralMeasure.unitaryConjSpectralMeasure u μS).weakIntegral

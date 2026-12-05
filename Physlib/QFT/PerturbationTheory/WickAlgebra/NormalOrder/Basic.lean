@@ -179,7 +179,7 @@ lemma ι_normalOrderF_superCommuteF_eq_zero (c d : 𝓕.FieldOpFreeAlgebra) : ι
 
 /-!
 
-## Defining normal order for `FiedOpAlgebra`.
+## Defining normal order for `FieldOpFreeAlgebra`.
 
 -/
 
