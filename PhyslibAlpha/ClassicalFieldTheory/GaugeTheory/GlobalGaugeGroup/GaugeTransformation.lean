@@ -36,15 +36,12 @@ Minkowski spacetime `SpaceTime d` is contractible, so every principal `G`-bundle
 isomorphic to the canonical trivial bundle `G.TrivialBundle d := Bundle.Trivial (SpaceTime d)
 G.toSubgroup` (which is principal by `TauCeti.PrincipalBundle.trivial`). On `G.TrivialBundle d`,
 `GlobalGaugeGroup.GaugeTransform.trivialEquiv` identifies the group of gauge transformations with
-the group `C(SpaceTime d, G.toSubgroup)` of continuous local gauge transformations.
-
-A gauge field is shifted by a local gauge transformation `U` through its derivative, so this
-needs `U` to be differentiable. The local gauge transformations that are differentiable as maps
-into matrices form a subgroup `GlobalGaugeGroup.differentiableLocalGaugeTransforms`. For such a
-`U`, the right logarithmic derivative `v ↦ (∂_v U)(x) U(x)⁻¹` takes values in the Lie algebra
-(`GlobalGaugeGroup.rightLogDeriv`), and it obeys the cocycle law
-`∂(U V) (U V)⁻¹ = (∂U) U⁻¹ + U ((∂V) V⁻¹) U⁻¹`, which makes the shift of a gauge field
-compatible with composing gauge transformations.
+the group `C(SpaceTime d, G.toSubgroup)` of continuous local gauge transformations. Those
+differentiable as maps into matrices form a subgroup,
+`GlobalGaugeGroup.differentiableLocalGaugeTransforms`. For these, the right logarithmic
+derivative `(∂_v U) U⁻¹`, the term by which `U` shifts a gauge field, takes values in the Lie
+algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
+`∂(U V) (U V)⁻¹ = (∂U) U⁻¹ + U ((∂V) V⁻¹) U⁻¹`.
 
 ## ii. Key results
 

@@ -20,18 +20,16 @@ The exponential of a sum as a limit of products of exponentials.
 In a complete normed algebra over `ℝ` with `‖1‖ = 1`,
 `(exp (X / n) exp (Y / n)) ^ n → exp (X + Y)` as `n → ∞`. This is the Lie product formula,
 known in physics as the Trotter product formula. It is what makes the generators of the
-one-parameter subgroups of a closed group of matrices closed under addition.
+one-parameter subgroups of a closed group of matrices closed under addition. Likewise, for a
+curve `γ` with `γ 0 = 1` and derivative `X` at `0`, `γ (t / n) ^ n → exp (t X)`, which places
+the derivative of a curve in a closed group of matrices in its Lie algebra.
 
-Both it and its companion for curves follow from one limit. If `a n` agrees with
-`b = exp (Z / n)` up to an error small compared with `1 / n`, then `a n ^ n → exp Z`: for large
-`n` both have norm at most `M = exp ((‖Z‖ + 1) / n)`, so telescoping gives
-`‖a ^ n − b ^ n‖ ≤ n M ^ n ‖a − b‖`, with `M ^ n = exp (‖Z‖ + 1)` and `n ‖a − b‖ → 0`.
-
-For the Lie product formula, `a = exp (X / n) exp (Y / n)` and `Z = X + Y`: the two curves
-`t ↦ exp (t X) exp (t Y)` and `t ↦ exp (t (X + Y))` agree at `t = 0` together with their
-derivatives. For a curve `γ` with `γ 0 = 1` and derivative `X` at `0`, likewise
-`γ (t / n) ^ n → exp (t X)`. This is what places the derivative of a curve in a closed group of
-matrices in its Lie algebra.
+Both proofs compare a sequence `a` with `b = exp (Z / n)`, whose `n`-th power is `exp Z`. For
+large `n` both have norm at most `M = exp ((‖Z‖ + 1) / n)`, so telescoping gives
+`‖a ^ n − b ^ n‖ ≤ n M ^ n ‖a − b‖`, with `M ^ n = exp (‖Z‖ + 1)`. For
+`a = exp (X / n) exp (Y / n)` and `Z = X + Y`, the two curves `t ↦ exp (t X) exp (t Y)` and
+`t ↦ exp (t (X + Y))` agree at `t = 0` together with their derivatives, so `‖a − b‖` is small
+compared with `1 / n`, and `n ‖a − b‖ → 0`. The same holds for `a = γ (t / n)` and `Z = t X`.
 
 ## ii. Key results
 

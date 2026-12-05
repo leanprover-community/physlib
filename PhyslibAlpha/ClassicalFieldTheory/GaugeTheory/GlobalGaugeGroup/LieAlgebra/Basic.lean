@@ -21,17 +21,14 @@ is the real subspace of matrices `X` whose one-parameter subgroup `t ↦ exp (t 
 `G`, `Matrix.lieAlgebraOfIsClosed`. That this is a subspace closed under the commutator, and
 invariant under conjugation by `G`, is proved there. A finite group has zero Lie algebra. For
 a compact group inside the unitary group the generators `X` are anti-hermitian, and the
-hermitian generators of physics are `−i X`.
+hermitian generators of physics are `−i X`. For a map `U` into `G`, differentiable as a map into
+matrices, the right logarithmic derivative `(∂_v U) U⁻¹` lies in `𝔤`, since it is the velocity of
+a curve through the identity in `G`.
 
 The one-parameter subgroups of the generators are in
 `PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.OneParameter`,
 and the adjoint action of `G` on `𝔤` is in
 `PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint`.
-
-The Lie algebra is also where the derivatives of maps into `G` live. For a map `U` into `G`,
-differentiable as a map into matrices, the right logarithmic derivative `(∂_v U) U⁻¹` lies in
-`𝔤`, since it is the velocity of a curve through the identity in `G`. This is the term by which
-a local gauge transformation shifts a gauge field.
 
 ## ii. Key results
 

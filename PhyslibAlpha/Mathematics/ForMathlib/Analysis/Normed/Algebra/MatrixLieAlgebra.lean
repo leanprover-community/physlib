@@ -28,13 +28,9 @@ subspace `lieAlgebraOfIsClosed H hH`, its Lie algebra:
 
 The Lie algebra is invariant under conjugation by `H`, and it is closed under the
 commutator: it is a closed subspace containing the conjugates `exp (t X) Y exp (−t X)`, and
-so their derivative `X Y − Y X` at `t = 0`.
-
-The derivative `X` at `0` of a curve `γ` in `H` with `γ 0 = 1` lies in the Lie algebra. The
-powers `γ (t / n) ^ n` lie in `H` and converge to `exp (t X)`, and an invertible limit of
-elements of `H` lies in `H` because `H` is closed. So every velocity of a curve through the
-identity in `H` is a generator, which is how the Lie algebra enters the derivatives of maps
-into `H`.
+so their derivative `X Y − Y X` at `t = 0`. It also contains the derivative `X` at `0` of every
+curve `γ` in `H` with `γ 0 = 1`: the powers `γ (t / n) ^ n` lie in `H` and converge to
+`exp (t X)`, which lies in `H` because `H` is closed.
 
 ## ii. Key results
 
@@ -43,7 +39,6 @@ into `H`.
 - `Matrix.lieAlgebraOfIsClosed` : the Lie algebra of a closed group of matrices.
 - `Matrix.conj_mem_lieAlgebraOfIsClosed` : it is invariant under conjugation by the group.
 - `Matrix.commutator_mem_lieAlgebraOfIsClosed` : it is closed under the commutator.
-- `Matrix.mem_range_of_tendsto_of_isUnit` : an invertible limit of elements of the group lies in it.
 - `Matrix.mem_lieAlgebraOfIsClosed_of_hasDerivAt` : the derivative of a curve through the
   identity in the group lies in its Lie algebra.
 
@@ -224,8 +219,8 @@ lemma mem_range_of_tendsto_of_isUnit (hH : IsClosed (H : Set (GeneralLinearGroup
       exact hlim.congr' (ha.mono fun n hn => ((hv n hn).2).symm)
   exact ⟨⟨hA.unit, hH.mem_of_tendsto hu (ha.mono fun n hn => (hv n hn).1)⟩, IsUnit.unit_spec _⟩
 
-/-- The derivative at `0` of a curve of matrices lying near `0` in a closed group of matrices,
-  and passing through the identity at `0`, lies in the Lie algebra of the group. The powers
+/-- The derivative at `0` of a curve of matrices through the identity at `0`, which lies in a
+  closed group of matrices near `0`, lies in the Lie algebra of the group. The powers
   `γ (t / n) ^ n` lie in the group and converge to `exp (t X)`. -/
 lemma mem_lieAlgebraOfIsClosed_of_hasDerivAt {γ : ℝ → Matrix κ κ ℂ} {X : Matrix κ κ ℂ}
     (hγH : ∀ᶠ s in 𝓝 0, γ s ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ))
