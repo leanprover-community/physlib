@@ -34,7 +34,7 @@ lemma ι_superCommuteF_eq_zero_of_ι_left_zero (a b : 𝓕.FieldOpFreeAlgebra) (
 
 /-!
 
-## Defining normal order for `FiedOpAlgebra`.
+## Defining super commute for `FieldOpFreeAlgebra`.
 
 -/
 
