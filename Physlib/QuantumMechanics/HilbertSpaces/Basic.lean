@@ -99,8 +99,7 @@ noncomputable abbrev _root_.ProbabilisticTheory.quantum : ProbabilisticTheory :=
   ofCStarAlgebra 𝓑(H)
 
 /-- A quantum channel is a completely positive channel from `quantum H` to `quantum K`. -/
-abbrev QuantumChannel :=
-  {Φ : Channel (quantum H) (quantum K) // Φ.extend.toLinearMap.IsCompletelyPositive}
+abbrev QuantumChannel := {Φ : Channel (quantum H) (quantum K) // Φ.IsCompletelyPositive}
 
 /-- The quantum channels of a system form a monoid under composition. -/
 noncomputable instance : Monoid (QuantumChannel H H) :=

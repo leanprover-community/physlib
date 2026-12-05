@@ -61,22 +61,19 @@ lemma extend_leftInverse_apply (h : Ψ.comp Φ = id _) (a : 𝒜) :
 
 /-- The Kadison–Schwarz inequalities for a channel and its inverse give equality on `a⋆ a`. -/
 lemma extend_star_mul_self_of_inverse
-    (hΦ : Φ.extend.toLinearMap.IsCompletelyPositive)
-    (hΨ : Ψ.extend.toLinearMap.IsCompletelyPositive)
+    (hΦ : Φ.IsCompletelyPositive) (hΨ : Ψ.IsCompletelyPositive)
     (h₁ : Ψ.comp Φ = id _) (h₂ : Φ.comp Ψ = id _) (a : 𝒜) :
     Φ.extend (star a * a) = star (Φ.extend a) * Φ.extend a := by
   apply Function.LeftInverse.injective (extend_leftInverse_apply h₂)
   rw [extend_leftInverse_apply h₁]
   refine le_antisymm ?_ ?_
-  · simpa only [extend_leftInverse_apply h₁] using kadison_schwarz hΨ (Φ.extend a)
+  · simpa only [extend_leftInverse_apply h₁] using hΨ.kadison_schwarz (Φ.extend a)
   · simpa only [extend_leftInverse_apply h₁] using
-      OrderHomClass.mono Ψ.extend (kadison_schwarz hΦ a)
+      OrderHomClass.mono Ψ.extend (hΦ.kadison_schwarz a)
 
 /-- The ⋆-isomorphism of a completely positive channel with a completely positive inverse. -/
-noncomputable def starAlgEquivOfInverse
-    (hΦ : Φ.extend.toLinearMap.IsCompletelyPositive)
-    (hΨ : Ψ.extend.toLinearMap.IsCompletelyPositive)
-    (h₁ : Ψ.comp Φ = id _) (h₂ : Φ.comp Ψ = id _) :
+noncomputable def starAlgEquivOfInverse (hΦ : Φ.IsCompletelyPositive)
+    (hΨ : Ψ.IsCompletelyPositive) (h₁ : Ψ.comp Φ = id _) (h₂ : Φ.comp Ψ = id _) :
     𝒜 ≃⋆ₐ[ℂ] ℬ where
   toFun := Φ.extend
   invFun := Ψ.extend
@@ -90,9 +87,7 @@ noncomputable def starAlgEquivOfInverse
 
 /-- The ⋆-isomorphism of a channel with a completely positive inverse is its extension. -/
 @[simp]
-lemma starAlgEquivOfInverse_apply
-    (hΦ : Φ.extend.toLinearMap.IsCompletelyPositive)
-    (hΨ : Ψ.extend.toLinearMap.IsCompletelyPositive)
+lemma starAlgEquivOfInverse_apply (hΦ : Φ.IsCompletelyPositive) (hΨ : Ψ.IsCompletelyPositive)
     (h₁ : Ψ.comp Φ = id _) (h₂ : Φ.comp Ψ = id _) (a : 𝒜) :
     starAlgEquivOfInverse hΦ hΨ h₁ h₂ a = Φ.extend a := rfl
 
@@ -114,8 +109,7 @@ noncomputable def reversibleOfStarAlgEquiv (E : 𝒜 ≃⋆ₐ[ℂ] ℬ) :
 ⋆-isomorphisms. -/
 noncomputable def completelyPositiveReversibleEquiv :
     {e : Reversible (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ) //
-      e.toChannel.extend.toLinearMap.IsCompletelyPositive ∧
-      e.symm.toChannel.extend.toLinearMap.IsCompletelyPositive} ≃
+      e.toChannel.IsCompletelyPositive ∧ e.symm.toChannel.IsCompletelyPositive} ≃
       (𝒜 ≃⋆ₐ[ℂ] ℬ) where
   toFun e := starAlgEquivOfInverse e.2.1 e.2.2 (Channel.ext e.1.symm_apply_apply)
     (Channel.ext e.1.apply_symm_apply)
