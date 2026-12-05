@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.CStarAlgebra.CompletelyPositiveMap
+public import Physlib.Mathematics.ForMathlib.CStarAlgebra.CommutativeCompletelyPositive
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
 
 /-!
@@ -31,6 +32,10 @@ operators positive for every `k`.
   completely positive channels.
 - `Channel.completelyPositive` : the completely positive channels of a C⋆-algebra form a monoid
   under composition.
+- `Channel.isCompletelyPositive_of_commutative_target` : every channel into a commutative
+  C⋆-algebra is completely positive.
+- `Channel.isCompletelyPositive_of_commutative_source` : every channel out of a commutative
+  C⋆-algebra is completely positive.
 
 ## iii. Table of contents
 
@@ -38,8 +43,11 @@ operators positive for every `k`.
 - B. Star homomorphisms
 - C. Composition
 - D. The Kadison–Schwarz inequality
+- E. Channels with a commutative source or target
 
 ## iv. References
+
+* None.
 
 -/
 
@@ -50,9 +58,10 @@ open scoped CStarAlgebra
 
 namespace Channel
 
-variable {𝒜 ℬ 𝒞 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing 𝒜]
+variable {𝒜 ℬ 𝒞 𝒟 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing 𝒜]
   [CStarAlgebra ℬ] [PartialOrder ℬ] [StarOrderedRing ℬ]
   [CStarAlgebra 𝒞] [PartialOrder 𝒞] [StarOrderedRing 𝒞]
+  [CommCStarAlgebra 𝒟] [PartialOrder 𝒟] [StarOrderedRing 𝒟]
 
 /-! ## A. Completely positive channels -/
 
@@ -132,5 +141,17 @@ lemma IsCompletelyPositive.kadison_schwarz {Φ : Channel (ofCStarAlgebra 𝒜) (
     (hΦ : Φ.IsCompletelyPositive) (a : 𝒜) :
     star (Φ.extend a) * Φ.extend a ≤ Φ.extend (star a * a) :=
   hΦ.toCompletelyPositiveMap.star_apply_mul_apply_le Φ.extend_one a
+
+/-! ## E. Channels with a commutative source or target -/
+
+/-- Every channel into a commutative C⋆-algebra is completely positive. -/
+lemma isCompletelyPositive_of_commutative_target
+    (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒟)) : Φ.IsCompletelyPositive :=
+  fun _ _ hM ↦ CStarMatrix.map_nonneg_of_commutative_target Φ.extend hM
+
+/-- Every channel out of a commutative C⋆-algebra is completely positive. -/
+lemma isCompletelyPositive_of_commutative_source
+    (Φ : Channel (ofCStarAlgebra 𝒟) (ofCStarAlgebra 𝒜)) : Φ.IsCompletelyPositive :=
+  fun _ _ hM ↦ CStarMatrix.map_nonneg_of_commutative_source Φ.extend hM
 
 end Channel
