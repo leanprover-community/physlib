@@ -15,19 +15,17 @@ Linear maps between C⋆-algebras that keep positive matrices positive.
 
 ## i. Overview
 
-Mathlib bundles completely positive maps as `A →CP B`. A map is completely positive when it is
-such a bundled map. Linear maps, continuous linear maps and the extensions of channels are then
-completely positive through their underlying functions.
+A linear map is completely positive if applying it entry by entry preserves positive matrices
+of every size. A linear map with this property can be bundled as a Mathlib `A →CP B`.
 
 Unital completely positive maps satisfy the Kadison–Schwarz inequality `f a⋆ f a ≤ f (a⋆ a)`.
 A positive map is multiplicative if equality holds for every `a`.
 
 ## ii. Key results
 
-- `IsCompletelyPositiveMap` : a map is completely positive.
-- `CompletelyPositiveMapClass.isCompletelyPositiveMap` : star homomorphisms and completely
-  positive maps are completely positive.
-- `IsCompletelyPositiveMap.comp` : composites of completely positive maps are completely positive.
+- `LinearMap.IsCompletelyPositive` : complete positivity of a linear map.
+- `LinearMap.IsCompletelyPositive.toCompletelyPositiveMap` : bundle a completely positive linear
+  map as a Mathlib completely positive map.
 - `CompletelyPositiveMap.star_apply_mul_apply_le` : the Kadison–Schwarz inequality.
 - `PositiveLinearMap.apply_mul_of_apply_star_mul_self` : multiplicativity from equality.
 
@@ -40,42 +38,44 @@ A positive map is multiplicative if equality holds for every `a`.
 
 ## iv. References
 
-* None.
-
 -/
 
 @[expose] public section
 
 open scoped CStarAlgebra
 
-variable {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-  [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-  {C : Type*} [CStarAlgebra C] [PartialOrder C] [StarOrderedRing C] {n : Type*} [Fintype n]
-
 /-! ## A. Completely positive maps -/
 
-/-- A map between C⋆-algebras is completely positive when it is a completely positive map
-`A →CP B`. -/
-def IsCompletelyPositiveMap (f : A → B) : Prop := ∃ g : A →CP B, ⇑g = f
+section CompletelyPositive
 
-/-- Star homomorphisms and completely positive maps are completely positive. -/
-lemma CompletelyPositiveMapClass.isCompletelyPositiveMap {F : Type*} [FunLike F A B]
-    [LinearMapClass F ℂ A B] [CompletelyPositiveMapClass F A B] (f : F) :
-    IsCompletelyPositiveMap f :=
-  ⟨f, rfl⟩
+variable {A B C : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+  [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+  [NonUnitalCStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
 
-/-- The composite of two completely positive maps. -/
-noncomputable def CompletelyPositiveMap.comp (g : B →CP C) (f : A →CP B) : A →CP C where
-  toLinearMap := g.toLinearMap ∘ₗ f.toLinearMap
-  map_cstarMatrix_nonneg' k M hM :=
-    g.map_cstarMatrix_nonneg' k _ (f.map_cstarMatrix_nonneg' k M hM)
+/-- A linear map is completely positive if its entrywise action preserves positive matrices. -/
+def LinearMap.IsCompletelyPositive (f : A →ₗ[ℂ] B) : Prop :=
+  ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) A), 0 ≤ M → 0 ≤ M.map f
 
-/-- The composite of two completely positive maps is completely positive. -/
-lemma IsCompletelyPositiveMap.comp {g : B → C} {f : A → B} (hg : IsCompletelyPositiveMap g)
-    (hf : IsCompletelyPositiveMap f) : IsCompletelyPositiveMap (g ∘ f) := by
-  obtain ⟨g, rfl⟩ := hg
-  obtain ⟨f, rfl⟩ := hf
-  exact ⟨g.comp f, rfl⟩
+/-- Bundle a completely positive linear map as a Mathlib completely positive map. -/
+def LinearMap.IsCompletelyPositive.toCompletelyPositiveMap {f : A →ₗ[ℂ] B}
+    (hf : f.IsCompletelyPositive) : A →CP B where
+  toLinearMap := f
+  map_cstarMatrix_nonneg' := hf
+
+/-- The underlying linear map of a completely positive map is completely positive. -/
+lemma CompletelyPositiveMap.isCompletelyPositive (f : A →CP B) :
+    f.toLinearMap.IsCompletelyPositive :=
+  f.map_cstarMatrix_nonneg'
+
+/-- The composite of two completely positive linear maps is completely positive. -/
+lemma LinearMap.IsCompletelyPositive.comp {g : B →ₗ[ℂ] C} {f : A →ₗ[ℂ] B}
+    (hg : g.IsCompletelyPositive) (hf : f.IsCompletelyPositive) : (g.comp f).IsCompletelyPositive :=
+  fun k M hM ↦ hg k _ (hf k M hM)
+
+end CompletelyPositive
+
+variable {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+  [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] {n : Type*} [Fintype n]
 
 /-! ## B. Diagonal entries of positive matrices -/
 
