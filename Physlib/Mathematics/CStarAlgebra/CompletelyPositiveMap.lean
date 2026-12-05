@@ -7,24 +7,24 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.CompletelyPositive
 
 /-!
 # Completely positive maps
 
-Linear maps that preserve positivity at every matrix size.
+Completely positive linear maps between C⋆-algebras.
 
 ## i. Overview
 
-Complete positivity means preserving the specified positive cones at every matrix size.
-For C⋆-algebras these cones come from the order on `CStarMatrix`. A completely positive
-linear map between C⋆-algebras can be bundled as a Mathlib `A →CP B`.
+The order on `CStarMatrix` supplies the positive cones for testing complete positivity
+of linear maps between C⋆-algebras. A completely positive linear map between C⋆-algebras
+can be bundled as a Mathlib `A →CP B`.
 
 Unital completely positive maps satisfy the Kadison–Schwarz inequality `f a⋆ f a ≤ f (a⋆ a)`.
 A positive map is multiplicative if equality holds for every `a`.
 
 ## ii. Key results
 
-- `LinearMap.IsCompletelyPositiveFor` : complete positivity for specified matrix cones.
 - `LinearMap.IsCompletelyPositive` : complete positivity for the C⋆-algebra matrix order.
 - `LinearMap.IsCompletelyPositive.toCompletelyPositiveMap` : bundle a completely positive linear
   map as a Mathlib completely positive map.
@@ -47,28 +47,6 @@ A positive map is multiplicative if equality holds for every `a`.
 open scoped CStarAlgebra
 
 /-! ## A. Completely positive maps -/
-
-namespace LinearMap
-
-variable {R A B C : Type*} [Semiring R]
-  [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B] [AddCommMonoid C] [Module R C]
-  {P : (k : ℕ) → Set (Matrix (Fin k) (Fin k) A)}
-  {Q : (k : ℕ) → Set (Matrix (Fin k) (Fin k) B)}
-  {S : (k : ℕ) → Set (Matrix (Fin k) (Fin k) C)}
-
-/-- Complete positivity of a linear map for the specified positive cones at each matrix size. -/
-def IsCompletelyPositiveFor (f : A →ₗ[R] B)
-    (P : (k : ℕ) → Set (Matrix (Fin k) (Fin k) A))
-    (Q : (k : ℕ) → Set (Matrix (Fin k) (Fin k) B)) : Prop :=
-  ∀ k (M : Matrix (Fin k) (Fin k) A), M ∈ P k → M.map f ∈ Q k
-
-/-- Composition preserves complete positivity for the specified matrix cones. -/
-lemma IsCompletelyPositiveFor.comp {g : B →ₗ[R] C} {f : A →ₗ[R] B}
-    (hg : g.IsCompletelyPositiveFor Q S) (hf : f.IsCompletelyPositiveFor P Q) :
-    (g.comp f).IsCompletelyPositiveFor P S :=
-  fun k M hM ↦ hg k _ (hf k M hM)
-
-end LinearMap
 
 section CompletelyPositive
 
