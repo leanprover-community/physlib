@@ -130,7 +130,11 @@ public import Physlib.Electromagnetism.TemperedDistributional.MagneticField
 public import Physlib.Electromagnetism.TemperedDistributional.ScalarPotential
 public import Physlib.Electromagnetism.TemperedDistributional.VectorPotential
 public import Physlib.Electromagnetism.ThreeDimension.Basic
+public import Physlib.Electromagnetism.ThreeDimension.EnergyDensity
+public import Physlib.Electromagnetism.ThreeDimension.MagneticHelicityDensity
+public import Physlib.Electromagnetism.ThreeDimension.MagneticHelicityFlux
 public import Physlib.Electromagnetism.ThreeDimension.MaxwellEquations
+public import Physlib.Electromagnetism.ThreeDimension.PoyntingFlux
 public import Physlib.Electromagnetism.Vacuum.Constant
 public import Physlib.Electromagnetism.Vacuum.HarmonicWave
 public import Physlib.Electromagnetism.Vacuum.IsPlaneWave
