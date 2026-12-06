@@ -96,7 +96,7 @@ noncomputable def pureNormalEquiv : {ω : State (measurable Y) // ω.IsNormal �
 /-- The bijection of configurations of `T`: it moves the Dirac state at `y` to the Dirac state at
 `toEquiv T y`. -/
 noncomputable def toEquiv : Y ≃ X :=
-  configurationEquiv.trans ((pureNormalEquiv T).trans configurationEquiv.symm)
+  configurationEquiv.toEquiv.trans ((pureNormalEquiv T).trans configurationEquiv.symm.toEquiv)
 
 /-- `T` composes each observable with its bijection of configurations. -/
 lemma apply_eq_comp (f : Observables (measurable X)) : ⇑(T f) = f ∘ toEquiv T := by
