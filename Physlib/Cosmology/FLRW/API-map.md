@@ -87,7 +87,9 @@ For a solution of the Friedmann equations, the first-order equation is the closu
 The standard cosmological model has reduced Hubble function
 E(x)² = Ω_Λ + Ω_m x⁻³ + Ω_r x⁻⁴ + Ω_K x⁻², with H = H₀ E(a / a₀) for a solution of the Friedmann
 equations whose cosmic fluid is made of matter and radiation obeying their scaling laws between two
-times of its interval, and with radiation–matter and matter–Λ equality scale factors. [15] The age
+times of its interval, and with radiation–matter and matter–Λ equality scale factors. A further
+fluid, such as dark energy, whose density has diluted by a factor g between the two times adds
+the term Ω_x g to E(x)². [15] The age
 of the universe is t₀ = H₀⁻¹ ∫₀¹ dx / (x E(x)). [16]
 
 ### Energy conditions and acceleration
@@ -160,6 +162,7 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
    `FLRW.lambdaDensityParameter_eq_densityParameter`, `FLRW.densityParameter_addCosmologicalConstant`
 15. Physlib/Cosmology/FLRW/ReducedHubble.lean — `reducedHubble`,
    `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters`,
+   `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters_add`,
    `FLRW.FriedmannSolution.sq_hubbleConstant_eq_reducedHubble`,
    `FLRW.FriedmannSolution.hubbleConstant_eq_reducedHubble`,
    `equalityScaleFactorRadiationMatter`, `equalityScaleFactorMatterLambda`
