@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.ContinuousMap.Algebra
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Principal.Basic
 /-!
 # Gauge transformations of principal bundles
@@ -34,8 +35,13 @@ acting by homeomorphisms on the total space.
 Minkowski spacetime `SpaceTime d` is contractible, so every principal `G`-bundle over it is
 isomorphic to the canonical trivial bundle `G.TrivialBundle d := Bundle.Trivial (SpaceTime d)
 G.toSubgroup` (which is principal by `TauCeti.PrincipalBundle.trivial`). On `G.TrivialBundle d`,
-`GlobalGaugeGroup.GaugeTransform.trivialEquiv` identifies the group of gauge transformations with
-the group `C(SpaceTime d, G.toSubgroup)` of continuous local gauge transformations.
+`GlobalGaugeGroup.GaugeTransform.trivialEquiv` identifies gauge transformations with continuous
+maps `U : C(SpaceTime d, G.toSubgroup)` under pointwise multiplication. Those
+differentiable as maps into matrices form a subgroup,
+`GlobalGaugeGroup.differentiableLocalGaugeTransforms`. For these, the right logarithmic
+derivative `(∂_v U) U⁻¹`, the term by which `U` shifts a gauge field, takes values in the Lie
+algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
+`∂(U V) (U V)⁻¹ = (∂U) U⁻¹ + U ((∂V) V⁻¹) U⁻¹`.
 
 ## ii. Key results
 
@@ -51,6 +57,11 @@ the group `C(SpaceTime d, G.toSubgroup)` of continuous local gauge transformatio
 - `GlobalGaugeGroup.GaugeTransform.trivialEquiv` : the group isomorphism between gauge
   transformations of `G.TrivialBundle d` and continuous local gauge transformations
   `C(SpaceTime d, G.toSubgroup)`.
+- `GlobalGaugeGroup.differentiableLocalGaugeTransforms` : the subgroup of local gauge
+  transformations that are differentiable as maps into matrices.
+- `GlobalGaugeGroup.rightLogDeriv` : the right logarithmic derivative `(∂_v U) U⁻¹`, valued in
+  the Lie algebra.
+- `GlobalGaugeGroup.rightLogDeriv_mul` : its cocycle law.
 
 ## iii. Table of contents
 
@@ -58,6 +69,7 @@ the group `C(SpaceTime d, G.toSubgroup)` of continuous local gauge transformatio
 - B. Correspondence with adjoint-equivariant maps
 - C. The gauge group structure
 - D. The trivial principal bundle over spacetime
+- E. Differentiable local gauge transformations
 
 ## iv. References
 
@@ -370,5 +382,82 @@ lemma trivialEquiv_symm_apply (U : C(SpaceTime d, G.toSubgroup)) :
     trivialEquiv.symm U = ofContinuousMap U := rfl
 
 end GaugeTransform
+
+/-!
+
+## E. Differentiable local gauge transformations
+
+-/
+
+section Differentiable
+
+variable {G : GlobalGaugeGroup κ} {d : ℕ}
+
+variable (G d) in
+/-- The differentiable local gauge transformations: the continuous local gauge transformations
+  `U : C(SpaceTime d, G.toSubgroup)` which are differentiable as maps into matrices. They form a
+  subgroup, since products and inverses of differentiable maps into invertible matrices are
+  differentiable. -/
+def differentiableLocalGaugeTransforms : Subgroup C(SpaceTime d, G.toSubgroup) where
+  carrier := {U | Differentiable ℝ fun x => ((U x).1 : Matrix κ κ ℂ)}
+  mul_mem' {U V} hU hV := by
+    let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
+    let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
+    change Differentiable ℝ fun x => ((U x).1 : Matrix κ κ ℂ) * ((V x).1 : Matrix κ κ ℂ)
+    exact hU.mul hV
+  one_mem' := by
+    change Differentiable ℝ fun _ => (1 : Matrix κ κ ℂ)
+    exact differentiable_const 1
+  inv_mem' {U} hU := by
+    let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
+    let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
+    change Differentiable ℝ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ)
+    simp_rw [← Ring.inverse_unit]
+    exact hU.inverse fun x => (U x).1.isUnit
+
+/-- The right logarithmic derivative `v ↦ (∂_v U)(x) U(x)⁻¹` of a differentiable local gauge
+  transformation `U` at `x`, a linear map from spacetime directions into the Lie algebra. It is
+  the term by which `U` shifts a gauge field. -/
+noncomputable def rightLogDeriv (U : G.differentiableLocalGaugeTransforms d) (x : SpaceTime d) :
+    SpaceTime d →ₗ[ℝ] G.lieAlgebra where
+  toFun v := ⟨fderiv ℝ (fun y => ((U.1 y).1 : Matrix κ κ ℂ)) x v * (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ),
+    G.fderiv_mul_inv_mem_lieAlgebra (U.2 x) v⟩
+  map_add' v w := Subtype.ext <| by simp [add_mul]
+  map_smul' r v := Subtype.ext <| by simp
+
+@[simp]
+lemma rightLogDeriv_val (U : G.differentiableLocalGaugeTransforms d) (x v : SpaceTime d) :
+    (rightLogDeriv U x v : Matrix κ κ ℂ) =
+      fderiv ℝ (fun y => ((U.1 y).1 : Matrix κ κ ℂ)) x v * (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ) :=
+  rfl
+
+/-- The constant gauge transformation `1` has vanishing right logarithmic derivative. -/
+@[simp]
+lemma rightLogDeriv_one (x : SpaceTime d) :
+    rightLogDeriv (1 : G.differentiableLocalGaugeTransforms d) x = 0 := by
+  refine LinearMap.ext fun v => Subtype.ext ?_
+  change fderiv ℝ (fun _ => (1 : Matrix κ κ ℂ)) x v * _ = 0
+  simp
+
+/-- The cocycle law of the right logarithmic derivative,
+  `∂(U V) (U V)⁻¹ = (∂U) U⁻¹ + U ((∂V) V⁻¹) U⁻¹`. It makes the shift of a gauge field by a
+  gauge transformation compatible with composing gauge transformations. -/
+lemma rightLogDeriv_mul (U V : G.differentiableLocalGaugeTransforms d) (x v : SpaceTime d) :
+    rightLogDeriv (U * V) x v = rightLogDeriv U x v + G.adjoint (U.1 x) (rightLogDeriv V x v) := by
+  let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
+  let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
+  set a : SpaceTime d → Matrix κ κ ℂ := fun y => ((U.1 y).1 : Matrix κ κ ℂ)
+  set b : SpaceTime d → Matrix κ κ ℂ := fun y => ((V.1 y).1 : Matrix κ κ ℂ)
+  have hab : (fun y => (((U * V).1 y).1 : Matrix κ κ ℂ)) = fun y => a y * b y := rfl
+  have hd : fderiv ℝ (fun y => a y * b y) x v = a x * fderiv ℝ b x v + fderiv ℝ a x v * b x :=
+    (congrArg (fun L => L v) (fderiv_fun_mul' (a := a) (b := b) (U.2 x) (V.2 x))).trans rfl
+  apply Subtype.ext
+  simp only [rightLogDeriv_val, hab, hd, Submodule.coe_add, adjoint_val]
+  change (a x * fderiv ℝ b x v + fderiv ℝ a x v * b x) *
+      (↑((U.1 x).1 * (V.1 x).1)⁻¹ : Matrix κ κ ℂ) = _
+  simp only [a, b, mul_inv_rev, Units.val_mul, add_mul, mul_assoc, Units.mul_inv_cancel_left]
+  abel
+
+end Differentiable
 
 end GlobalGaugeGroup
