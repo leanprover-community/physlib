@@ -220,4 +220,11 @@ lemma norm_euclidean_if_orthonormal : frame.Orthonormal →
   intro h v
   simpa only [real_inner_self_eq_norm_sq, pow_two] using inner_euclidean_if_orthonormal h v v
 
-end ClassicalMechanics.ReferenceFrame.Vector
+end Vector
+
+/-- Geometric components of a frame vector in the standard spatial basis, at frame time `t`. -/
+def spatialCoords (t : ℝ) : frame.Vector ≃L[ℝ] (Fin d → ℝ) :=
+  (Vector.dispIsometry (frame := frame) t).toContinuousLinearEquiv.trans
+    (PiLp.continuousLinearEquiv 2 ℝ _)
+
+end ClassicalMechanics.ReferenceFrame

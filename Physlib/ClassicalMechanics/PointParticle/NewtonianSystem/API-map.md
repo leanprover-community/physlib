@@ -48,6 +48,15 @@ positions paired with the net forces on the particles. [11]
 The mass-weighted squared radius I(t) is the sum of mᵢ ‖rᵢ(t)‖². It satisfies I′ = 2 G and the Lagrange-Jacobi identity
 I″ = 4 T + 2 W in arbitrary spatial dimension. [12]
 
+### Angular momentum and torque
+
+In three spatial dimensions, angular momentum about the frame origin is the sum of each
+position crossed with its momentum. If internal forces act along the line joining their
+particles, their torques cancel in pairs by Newton's third law. The derivative of total
+angular momentum is then the net external torque. When that torque vanishes, total angular
+momentum is conserved. The vectors are expressed in fixed geometric coordinates obtained
+from the frame's displacement isometry. [14][15][16]
+
 ### An isolated binary star
 
 Consider two stars of masses m₀ and m₁ at positions x₀(t) and x₁(t), interacting only
@@ -83,6 +92,12 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
     `deriv_deriv_momentOfInertia`
 13. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/KineticEnergy.lean —
     `Particle.kineticEnergy`, `kineticEnergy`, `kineticEnergy_eq_centerOfMass_add_relative`
+14. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/AngularMomentum.lean —
+    `Particle.angularMomentum`, `angularMomentum`, `hasDerivAt_angularMomentum`,
+    `angularMomentum_eq_of_netExternalTorque_eq_zero`
+15. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Torque.lean —
+    `netExternalTorque`, `internalTorque_sum_zero`
+16. Physlib/SpaceAndTime/ReferenceFrame.lean — `ReferenceFrame.spatialCoords`
 
 ## References
 
