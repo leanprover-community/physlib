@@ -147,7 +147,7 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 7. Physlib/Cosmology/FLRW/Solutions.lean — `FLRW.milne`, `FLRW.friedmannSolution_milne`
 8. Physlib/Cosmology/FLRW/Basic.lean — `FirstOrderFriedmann`, `SecondOrderFriedmann`
 9. Physlib/Cosmology/FLRW/Basic.lean — `hubbleConstant`, `hubbleConstant_ne_zero`, `PresentTime`,
-   `presentHubbleParameter`, `presentHubbleParameter_eq`, `presentHubbleParameter_ne_zero`
+   `presentHubbleParameter`, `presentHubbleParameter_ne_zero`
 10. Physlib/Cosmology/FLRW/Basic.lean — `decelerationParameter`, `deriv_hubbleConstant`,
    `decelerationParameter_eq_one_plus_hubbleConstant`, `deriv_hubbleConstant_eq_neg_sq_mul`,
    `deriv_hubbleConstant_neg_iff`, `exists_deriv_hubbleConstant_neg_iff`

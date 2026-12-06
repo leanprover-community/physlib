@@ -369,15 +369,13 @@ lemma hubbleConstant_ne_zero {a : Time → ℝ} {t : Time}
 noncomputable def presentHubbleParameter (U : FLRW) (t₀ : PresentTime U) : ℝ :=
   hubbleConstant U.a t₀
 
-/-- The Hubble constant `H₀` is `(dₜ a) / a` evaluated at the present time `t₀`. -/
-lemma presentHubbleParameter_eq (U : FLRW) (t₀ : PresentTime U) :
-    presentHubbleParameter U t₀ = ∂ₜ U.a t₀ / U.a t₀ := rfl
-
 /-- The Hubble constant `H₀` is nonzero when the scale factor has nonzero derivative at the
   present time. -/
 lemma presentHubbleParameter_ne_zero (U : FLRW) (t₀ : PresentTime U) (hd : ∂ₜ U.a t₀ ≠ 0) :
     presentHubbleParameter U t₀ ≠ 0 :=
   hubbleConstant_ne_zero hd (U.a_pos t₀ t₀.mem).ne'
+
+TODO "Rename `hubbleConstant` (the time-dependent Hubble parameter `H(t)`) to `hubbleParameter`."
 
 TODO "Express the Hubble parameter as a function of the scale factor, `H(a)`, and of the
   redshift, `H(z)`, using `a = 1 / (1 + z)` with the normalization `a₀ = 1`; define the
