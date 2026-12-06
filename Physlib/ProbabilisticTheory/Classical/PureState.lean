@@ -15,6 +15,9 @@ Every normal classical state is a mixture of pure states in exactly one way.
 
 ## i. Overview
 
+Pure classical states are the Dirac states, the distributions whose probability mass is
+concentrated at a single point
+
 A normal state is a probability distribution over configurations. When countably many events tell
 configurations apart the configurations are exactly the pure normal states. So a normal state is a
 probability distribution over pure states. Its
