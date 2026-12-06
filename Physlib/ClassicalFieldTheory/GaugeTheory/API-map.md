@@ -12,7 +12,14 @@ is `SU(3) × SU(2) × U(1)`.
 
 ### Geometric formulation
 
-Geometrically a gauge theory is described in terms of a principal bundle with the gauge group as its fiber, and the gauge field is a connection on this principal bundle. [TODO]
+Geometrically a gauge theory is described in terms of a principal bundle with the gauge group as its fiber, and the gauge field is a connection on this principal bundle. [19] [20]
+On the trivial bundle over spacetime a connection is determined by its restriction to the
+identity section, the gauge potential A, a one-form on spacetime with values in the Lie algebra
+of the gauge group. [20] Transporting the connection by a smooth gauge transformation U and
+restricting it again gives the transformation law A ↦ Ad_U A − (∂U) U⁻¹, an action of the smooth
+gauge transformations on potentials. [21] For a unitary gauge group A is anti-Hermitian, so
+a = −i A is Hermitian. [22] In terms of a the law reads a ↦ U a U⁻¹ + i (∂U) U⁻¹, the convention
+of the local formulation below. [23]
 
 ### Local formulation
 
@@ -138,6 +145,13 @@ principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
 18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/SU.lean — `GlobalGaugeGroup.SU`,
    `GlobalGaugeGroup.mem_SU_iff`, `GlobalGaugeGroup.SU.star_mul_self_val`,
    `GlobalGaugeGroup.SU.groupEquiv`
+19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.TrivialBundle`
+20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection`,
+   `GlobalGaugeGroup.GaugePotential`, `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection.transform`,
+   `GlobalGaugeGroup.TrivialConnection.transform_form`, `GlobalGaugeGroup.GaugePotential.smul_form`
+22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
+23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
 
 ## References
 
