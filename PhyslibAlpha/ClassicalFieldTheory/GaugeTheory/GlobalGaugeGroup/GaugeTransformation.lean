@@ -62,6 +62,8 @@ algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
 - `GlobalGaugeGroup.rightLogDeriv` : the right logarithmic derivative `(∂_v U) U⁻¹`, valued in
   the Lie algebra.
 - `GlobalGaugeGroup.rightLogDeriv_mul` : its cocycle law.
+- `GlobalGaugeGroup.contDiff_rightLogDeriv` : for a smooth gauge transformation, the right
+  logarithmic derivative is smooth in the spacetime point and direction.
 
 ## iii. Table of contents
 
@@ -70,6 +72,7 @@ algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
 - C. The gauge group structure
 - D. The trivial principal bundle over spacetime
 - E. Differentiable local gauge transformations
+- F. Smooth local gauge transformations
 
 ## iv. References
 
@@ -459,5 +462,53 @@ lemma rightLogDeriv_mul (U V : G.differentiableLocalGaugeTransforms d) (x v : Sp
   abel
 
 end Differentiable
+
+/-!
+
+## F. Smooth local gauge transformations
+
+-/
+
+open scoped ContDiff Matrix.Norms.Operator
+
+variable {G : GlobalGaugeGroup κ} {d : ℕ}
+
+/-- Pointwise inversion of a smooth family of group elements is smooth as a matrix-valued map. -/
+lemma contDiff_val_inv {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {g : E → G.toSubgroup} (hg : ContDiff ℝ ∞ fun e => ((g e).1 : Matrix κ κ ℂ)) :
+    ContDiff ℝ ∞ fun e => (↑(g e).1⁻¹ : Matrix κ κ ℂ) := by
+  rw [contDiff_iff_contDiffAt]
+  intro e
+  simp_rw [← Ring.inverse_unit]
+  exact (contDiffAt_ringInverse ℝ (g e).1).comp e hg.contDiffAt
+
+variable (G d) in
+/-- Local gauge transformations that are smooth as matrix-valued functions on spacetime. -/
+def smoothLocalGaugeTransforms : Subgroup C(SpaceTime d, G.toSubgroup) where
+  carrier := {U | ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ)}
+  mul_mem' {U V} hU hV := by
+    change ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ) * ((V x).1 : Matrix κ κ ℂ)
+    exact hU.mul hV
+  one_mem' := by
+    change ContDiff ℝ ∞ fun _ => (1 : Matrix κ κ ℂ)
+    exact contDiff_const
+  inv_mem' {U} hU := contDiff_val_inv (g := U) hU
+
+variable (G d) in
+/-- The inclusion of smooth local gauge transformations into the differentiable subgroup. -/
+noncomputable def toDifferentiableLocalGaugeTransform :
+    G.smoothLocalGaugeTransforms d →* G.differentiableLocalGaugeTransforms d :=
+  Subgroup.inclusion fun {U} hU => by
+    change ContDiff ℝ ∞ (fun x => ((U x).1 : Matrix κ κ ℂ)) at hU
+    exact hU.differentiable (by simp)
+
+/-- For smooth `U`, the matrix `(∂_v U)(x) U(x)⁻¹` depends smoothly on `(x, v)`. -/
+lemma contDiff_rightLogDeriv (U : G.smoothLocalGaugeTransforms d) :
+    ContDiff ℝ ∞ fun p : SpaceTime d × SpaceTime d =>
+      (rightLogDeriv (G.toDifferentiableLocalGaugeTransform d U) p.1 p.2 : Matrix κ κ ℂ) := by
+  have hU : ContDiff ℝ ∞ fun x => ((U.1 x).1 : Matrix κ κ ℂ) := U.2
+  have hinv : ContDiff ℝ ∞ fun x => (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ) := U⁻¹.2
+  exact (((hU.fderiv_right (m := ∞) (by simp)).comp contDiff_fst).clm_apply contDiff_snd).mul
+    (hinv.comp contDiff_fst)
 
 end GlobalGaugeGroup
