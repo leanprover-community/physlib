@@ -26,9 +26,9 @@ For a static spherically symmetric metric the connection is the table `christoff
 `t`-derivatives vanish, while the `r`-derivatives are the ones computed in
 `StaticSpherical/ChristoffelDeriv.lean`.
 
-This module proves the two components that carry the second radial derivative of the metric
-function, `R^t_{rtr}` and `R^r_{ttr}`, and evaluates them in closed form in terms of `f`, `f'` and
-`f''`. Together with the angular components they determine the Ricci tensor of any metric of the
+This module proves the three components built from the radial connection derivatives,
+`R^t_{rtr}`, `R^r_{ttr}` and `R^r_{θθr}`, and evaluates them in closed form in terms of `f`, `f'`
+and `f''`. Together with the angular components they determine the Ricci tensor of any metric of the
 form `ds² = -f(r) dt² + f(r)⁻¹ dr² + r² dΩ²`, and hence the vacuum condition `f'' = 0`-type
 equations of Schwarzschild, Kottler and Reissner–Nordström spacetimes.
 
@@ -42,11 +42,13 @@ computed symbols are replaced by the table.
 
 - `StaticSphericalMetric.riemann_ttrtr` : `R^t_{rtr} = -f''/(2f)`.
 - `StaticSphericalMetric.riemann_rttr` : `R^r_{ttr} = -d(f f'/2)/dr + f'²/2`.
+- `StaticSphericalMetric.riemann_rthetathetar` : `R^r_{θθr} = r f'/2`.
 
 ## iii. Table of contents
 
 - A. The component `R^t_{rtr}`
 - B. The component `R^r_{ttr}`
+- C. The component `R^r_{θθr}`
 
 ## iv. References
 
@@ -139,6 +141,53 @@ lemma riemann_rttr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffelComp, Fintype.sum_sum_type]
   field_simp [hf0]
+  ring
+
+/-!
+
+## C. The component `R^r_{θθr}`
+
+With `ρ = r`, `σ = θ`, `μ = θ` and `ν = r`, the `θ`-derivative term vanishes and the remaining
+`r`-derivative of `Γ^r_{θθ} = -r f` together with the connection products give `r f'/2`.
+
+-/
+
+/-- `R^r_{θθr} = r f'/2` for a static spherically symmetric metric. -/
+lemma riemann_rthetathetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) (Sum.inr 0) =
+      radius x * deriv S.metricFn (radius x) / 2 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 1) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 1)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffelComp]
+  have h2 : ∂_ (Sum.inr 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) x =
+      deriv (fun s : ℝ => -(s * S.metricFn s)) (radius x) :=
+    deriv_christoffel_rthetatheta S x hx hcont hf
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffelComp, Fintype.sum_sum_type]
+  have hd' : deriv (fun i : ℝ => i * S.metricFn i) (radius x) =
+      S.metricFn (radius x) + radius x * deriv S.metricFn (radius x) := by
+    have h : HasDerivAt (fun i : ℝ => i * S.metricFn i)
+        (S.metricFn (radius x) + radius x * deriv S.metricFn (radius x)) (radius x) := by
+      convert (hasDerivAt_id (radius x)).mul hf.hasDerivAt using 1
+      · funext i
+        rfl
+      · have hid : ∀ a : ℝ, id a = a := fun a => rfl
+        simp only [hid]
+        ring
+    exact h.deriv
+  rw [hd']
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp only [↓reduceIte, Fin.isValue, Fin.succ_zero_eq_one, one_ne_zero, Fin.succ_one_eq_two,
+    Fin.reduceEq, add_zero, zero_add]
+  field_simp [hx.1, hf0]
   ring
 
 end StaticSphericalMetric
