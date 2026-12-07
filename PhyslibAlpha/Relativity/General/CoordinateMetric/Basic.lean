@@ -47,6 +47,8 @@ differentiability from `g`.
   interior points of the regular domain.
 - `CoordinateMetric.sum_g_mul_ginv`, `CoordinateMetric.sum_ginv_mul_g` : Kronecker-delta
   contraction identities on the regular domain.
+- `CoordinateMetric.sum_ginvComp_mul_gComp` : the trace of the metric,
+  `∑ μ ν, g^{μν} g_{μν} = 1 + d`.
 - `CoordinateMetric.transpose_ginvMatrix`, `CoordinateMetric.ginvMatrix_mul_gMatrix` : symmetry of
   the inverse metric matrix and both matrix inverse relations on the regular domain.
 - `CoordinateMetric.contract_ginvComp_gComp` : recovering a vector from its metric-lowered

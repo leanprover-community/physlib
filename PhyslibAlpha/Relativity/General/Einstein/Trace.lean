@@ -25,6 +25,8 @@ is `-1` and the trace is `-R`.
 
 - `CoordinateMetric.sum_ginvComp_mul_einsteinComp` : `∑ σ ν, g^{σν} G_{σν} = (1 - (1 + d)/2) R`.
 - `CoordinateMetric.sum_ginvComp_mul_einsteinComp_three` : in four dimensions the trace is `-R`.
+- `CoordinateMetric.sum_ginvComp_mul_einsteinComp_add` : the trace of `G_{σν} + Λ g_{σν}`, which
+  adds `Λ (1 + d)` to the trace above.
 
 ## iii. Table of contents
 
