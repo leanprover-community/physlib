@@ -15,22 +15,11 @@ An exponential chart near the identity and its analytic local inverse in matrix 
 
 ## i. Overview
 
-Small special unitary gauge transformations can be described exactly by traceless skew-Hermitian
-generators through `g = exp X`. For transformations that vary over spacetime, local inverse
-coordinates allow regularity questions to be studied using matrix calculus on the generators.
-This is a step towards the Lie group structures on the `SU(3)` and `SU(2)` factors of the
-unquotiented Standard Model gauge group `StandardModel.GaugeGroupI`.
-
-The global matrix exponential on traceless skew-Hermitian matrices is locally invertible
-at zero. The inverse function theorem first provides an inverse in the ambient matrix
-space. On a sufficiently small neighborhood, unitarity and the determinant formula force
-that inverse to be skew-Hermitian and traceless. This gives an open partial homeomorphism
-from the real model space to a neighborhood of the identity in the special unitary group.
-
-The inverse coordinates have an analytic extension to an ambient matrix neighborhood.
-This supports subsequent chart constructions and regularity arguments without imposing
-an atlas on the group here. The chosen extension has no logarithm interpretation away
-from its stated domain. All constructions allow arbitrary finite matrix indices.
+Local exponential coordinates describe small special unitary gauge transformations through
+traceless skew-Hermitian generators, as in the SU(3) and SU(2) gauge sectors of the Standard Model.
+This file constructs such a chart near the identity for arbitrary finite matrix indices.
+Its inverse coordinates have a real-analytic extension to an ambient matrix neighborhood,
+supporting matrix calculus for spacetime-dependent gauge transformations.
 
 ## ii. Key results
 
