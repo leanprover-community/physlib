@@ -16,13 +16,12 @@ The fully contracted square of the Riemann tensor.
 ## i. Overview
 
 Contracting `R_{ρσμν}` with its fully raised copy gives the Kretschmann scalar
-`K = R_{ρσμν} R^{ρσμν}`, the curvature invariant of the Riemann tensor. It is the Riemann analogue of
-the Ricci scalar of `Ricci/Scalar.lean`: a single scalar built from the curvature by contracting
+`K = R_{ρσμν} R^{ρσμν}`, the curvature invariant of the Riemann tensor. It is the Riemann analogue
+of the Ricci scalar of `Ricci/Scalar.lean`: a single scalar built from the curvature by contracting
 every index against the inverse metric, quadratic in the curvature rather than linear. Writing the
 raised copy as `g^{ρα} g^{σβ} g^{μγ} g^{νδ} R_{αβγδ}` keeps the definition at the level of the
 covariant curvature and the contravariant metric components, so no further curvature data is
-needed. In the locally vacuum case the invariant vanishes with the curvature, as it does for flat
-spacetime.
+needed. Flat spacetime has vanishing curvature and hence a vanishing Kretschmann scalar.
 
 ## ii. Key results
 

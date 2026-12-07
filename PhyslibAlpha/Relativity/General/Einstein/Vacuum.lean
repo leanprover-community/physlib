@@ -34,8 +34,7 @@ Einstein-space condition `Ric_{σν} = Λ g_{σν}`, with the scalar curvature t
 
 ## iii. Table of contents
 
-- A. The trace with a cosmological term
-- B. Four-dimensional vacuum and Einstein space
+- A. Four-dimensional vacuum and Einstein space
 
 ## iv. References
 
@@ -56,42 +55,11 @@ namespace CoordinateMetric
 
 /-!
 
-## A. The trace with a cosmological term
-
-Adding `Λ g_{σν}` to the Einstein components adds `Λ (1 + d)` to the trace, because the trace of
-the metric components is the spacetime dimension.
-
--/
-
-/-- The inverse-metric contraction of `G_{σν} + Λ g_{σν}`:
-`∑ σ ν, g^{σν} (G_{σν} + Λ g_{σν}) = (1 - (1 + d)/2) R + Λ (1 + d)`. -/
-lemma sum_ginvComp_mul_einsteinComp_add {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
-    (hdom : C.domain ∈ nhds x) (Λ : ℝ) :
-    (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-        C.ginvComp x σ ν * (C.einsteinComp x σ ν + Λ * C.gComp x σ ν)) =
-      (1 - ((d : ℝ) + 1) / 2) * C.ricciScalar x + Λ * ((d : ℝ) + 1) := by
-  have hsplit : (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-        C.ginvComp x σ ν * (C.einsteinComp x σ ν + Λ * C.gComp x σ ν)) =
-      (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-          C.ginvComp x σ ν * C.einsteinComp x σ ν)
-        + ∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-            C.ginvComp x σ ν * (Λ * C.gComp x σ ν) := by
-    simp only [mul_add, Finset.sum_add_distrib]
-  have hconst : (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-        C.ginvComp x σ ν * (Λ * C.gComp x σ ν)) =
-      Λ * (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-        C.ginvComp x σ ν * C.gComp x σ ν) := by
-    simp only [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => ?_
-    ring
-  rw [hsplit, hconst, C.sum_ginvComp_mul_einsteinComp hdom, C.sum_ginvComp_mul_gComp hdom]
-
-/-!
-
-## B. Four-dimensional vacuum and Einstein space
+## A. Four-dimensional vacuum and Einstein space
 
 With `d = 3` the trace of the Einstein tensor is `-R` and the trace of the metric is `4`, which
-turns the trace identity into the vacuum and Einstein-space equivalences.
+turns the trace identity of `Einstein/Trace.lean` into the vacuum and Einstein-space
+equivalences.
 
 -/
 
@@ -152,7 +120,7 @@ lemma einsteinComp_add_lambda_gComp_eq_zero_iff (C : CoordinateMetric 3) {x : Sp
         simp only [h, Finset.mul_sum]
         refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => ?_
         ring
-      rw [C.ricciScalar_def, hsum, C.sum_ginvComp_mul_gComp hdom]
+      rw [C.ricciScalar_def, hsum, C.sum_ginvComp_mul_gComp (mem_of_mem_nhds hdom)]
       norm_num
       ring
     intro σ ν

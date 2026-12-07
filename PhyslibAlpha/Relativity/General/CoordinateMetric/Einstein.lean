@@ -82,8 +82,9 @@ lemma einsteinComp_def {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (σ ν : Fin 1 ⊕ Fin d) :
     C.einsteinComp x σ ν = C.ricciComp x σ ν - (1 / 2) * C.ricciScalar x * C.gComp x σ ν := rfl
 
-/-- The Einstein components are the trace reversal `Ric_{σν} - (1/2) R g_{σν}}` of the packaged
-Riemann tensor, with the same inverse metric: `G_{σν} = ricciOfRiemannComp g^{·} R - (1/2) R g_{σν}`. -/
+/-- The Einstein components are the trace reversal `Ric_{σν} - (1/2) R g_{σν}` of the packaged
+Riemann tensor, with the same inverse metric:
+`G_{σν} = ricciOfRiemannComp g^{·} R - (1/2) R g_{σν}`. -/
 lemma einsteinComp_eq_einsteinOfRiemannComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) (σ ν : Fin 1 ⊕ Fin d) :

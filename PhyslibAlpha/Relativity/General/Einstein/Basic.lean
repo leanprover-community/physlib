@@ -15,15 +15,17 @@ All-covariant symmetric `(0, 2)` Einstein tensor and its components.
 
 ## i. Overview
 
-The Einstein tensor `G_{σν} = Ric_{σν} - (1/2) R g_{σν}` packages the trace-reversed Ricci tensor and
-is the curvature side of the Einstein field equations, its vanishing expressing the vacuum. It is
+The Einstein tensor `G_{σν} = Ric_{σν} - (1/2) R g_{σν}` packages the trace-reversed Ricci tensor
+and is the curvature side of the Einstein field equations, its vanishing expressing the vacuum. It
+is
 symmetric in its two indices, because the Ricci tensor and the metric both are, which is why it is
 represented here as an all-covariant `(0, 2)` real Lorentz tensor carrying the symmetry
 `G_{σν} = G_{νσ}` as a field, as `RicciTensor` and `RiemannTensor` do for their symmetries.
 
 ## ii. Key results
 
-- `EinsteinTensor` : all-covariant `(0, 2)` Einstein curvature tensor with an explicit symmetry field.
+- `EinsteinTensor` : all-covariant `(0, 2)` Einstein curvature tensor with an explicit symmetry
+  field.
 - `EinsteinTensor.comp` : standard-basis components `G_{σν}` indexed by `Fin 1 ⊕ Fin d`.
 - `EinsteinTensor.comp_symm` : symmetry of the components, `G_{σν} = G_{νσ}`.
 - `EinsteinTensor.flat` : the vanishing Einstein tensor of flat spacetime.

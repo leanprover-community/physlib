@@ -300,6 +300,31 @@ lemma sum_ginv_mul_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : 
   rw [contr_ginv_g_basis_repr, realLorentzTensor.unitTensor_repr_apply] at h
   simpa [gComp, ginvComp] using h
 
+/-- The inverse-metric contraction of the metric components is the spacetime dimension:
+`∑ μ ν, g^{μν} g_{μν} = 1 + d`, the trace of the metric. -/
+lemma sum_ginvComp_mul_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) :
+    (∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.ginvComp x μ ν * C.gComp x μ ν) = (d : ℝ) + 1 := by
+  have hdelta : ∀ μ : Fin 1 ⊕ Fin d,
+      (∑ ν : Fin 1 ⊕ Fin d, C.ginvComp x μ ν * C.gComp x μ ν) = 1 := by
+    intro μ
+    have hcongr : (∑ ν : Fin 1 ⊕ Fin d, C.ginvComp x μ ν * C.gComp x μ ν) =
+        ∑ ν : Fin 1 ⊕ Fin d, C.ginvComp x μ ν * C.gComp x ν μ := by
+      refine Finset.sum_congr rfl fun ν _ => ?_
+      rw [C.gComp_symm x μ ν]
+    rw [hcongr]
+    simpa using C.sum_ginv_mul_g hx μ μ
+  calc (∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.ginvComp x μ ν * C.gComp x μ ν)
+      = ∑ _μ : Fin 1 ⊕ Fin d, (1 : ℝ) := by
+        refine Finset.sum_congr rfl fun μ _ => hdelta μ
+    _ = (d : ℝ) + 1 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
+          Fintype.card_fin, nsmul_eq_mul, mul_one]
+        push_cast
+        ring
+
 /-- Matrix product `gMatrix * ginvMatrix = 1` on the regular domain. -/
 lemma gMatrix_mul_ginvMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hx : x ∈ C.domain) : C.gMatrix x * C.ginvMatrix x = 1 := by

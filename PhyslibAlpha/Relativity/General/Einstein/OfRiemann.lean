@@ -102,7 +102,8 @@ lemma einsteinTensorOfRiemannTensor_basis_repr {d : ℕ}
     (g ginv : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) (R : RiemannTensor d)
     (b : ComponentIdx (S := realLorentzTensor d) ![Color.down, Color.down]) :
     (Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down]).repr
-        (einsteinTensorOfRiemannTensor g ginv R) b = einsteinOfRiemannComp g ginv R (b 0) (b 1) := by
+        (einsteinTensorOfRiemannTensor g ginv R) b =
+      einsteinOfRiemannComp g ginv R (b 0) (b 1) := by
   rw [einsteinTensorOfRiemannTensor,
     (Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down]).repr_sum_self]
 
