@@ -35,9 +35,9 @@ the product rule `deriv_mul'`, and linearity `deriv_neg'`.
   additivity of `∂_μ` on real-valued functions.
 - `StaticSphericalMetric.radius_deriv`, `StaticSphericalMetric.polar_deriv` : derivatives of the
   radial and polar chart coordinates.
-- `StaticSphericalMetric.deriv_gComp_tt`, `_rr`, `_thetatheta`, `_phiphi` : the partial
-  derivatives of the diagonal components; the off-diagonal ones are identically zero by
-  `StaticSphericalMetric.gComp_off`, hence differentiate to zero.
+- `StaticSphericalMetric.deriv_gComp_tt`, `_rr`, `_thetatheta`, `_phiphi`, `_off` : the complete
+  partial-derivative table of the covariant metric components, with
+  `StaticSphericalMetric.deriv_gComp_phiphi_radial` and `_polar` the two cases of the `φφ` one.
 
 ## iii. Table of contents
 
@@ -185,6 +185,16 @@ diagonal components differentiate to the multiples of `δ_{μr}` and `δ_{μθ}`
 
 -/
 
+/-- Off-diagonal metric components are identically zero, so all their derivatives vanish. -/
+lemma deriv_gComp_off (S : StaticSphericalMetric) (x : SpaceTime 3)
+    {a b : Fin 1 ⊕ Fin 3} (h : a ≠ b) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y => S.gComp y a b) x = 0 := by
+  have hfun : (fun y : SpaceTime 3 => S.gComp y a b) = fun _ => 0 := by
+    funext y
+    exact gComp_off S y h
+  rw [hfun]
+  simp
+
 /-- The `tt` component `-f(r)` has radial derivative `-f'(r)`. -/
 lemma deriv_gComp_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (μ : Fin 1 ⊕ Fin 3) :
@@ -253,6 +263,26 @@ lemma deriv_gComp_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
   rw [deriv_mul' μ (fun y => radius y ^ 2) (fun y => Real.sin (polar y) ^ 2) x
     ((differentiable_radius x).pow 2) (differentiable_sin_polar_sq x)]
   rw [deriv_radius_sq, deriv_sin_sq]
+  ring
+
+/-- The radial derivative of `g_{φφ} = r² sin²θ` is `2r sin²θ`. -/
+lemma deriv_gComp_phiphi_radial (S : StaticSphericalMetric) (x : SpaceTime 3) :
+    ∂_ (Sum.inr 0) (fun y => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
+      2 * radius x * Real.sin (polar x) ^ 2 := by
+  rw [deriv_gComp_phiphi]
+  have h1 : (if (Sum.inr 0 : Fin 1 ⊕ Fin 3) = Sum.inr 0 then (1 : ℝ) else 0) = 1 := by simp
+  have h2 : (if (Sum.inr 0 : Fin 1 ⊕ Fin 3) = Sum.inr 1 then (1 : ℝ) else 0) = 0 := by simp
+  rw [h1, h2]
+  ring
+
+/-- The polar derivative of `g_{φφ} = r² sin²θ` is `2r² sin θ cos θ`. -/
+lemma deriv_gComp_phiphi_polar (S : StaticSphericalMetric) (x : SpaceTime 3) :
+    ∂_ (Sum.inr 1) (fun y => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
+      radius x ^ 2 * (2 * Real.sin (polar x) * Real.cos (polar x)) := by
+  rw [deriv_gComp_phiphi]
+  have h1 : (if (Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 0 then (1 : ℝ) else 0) = 0 := by simp
+  have h2 : (if (Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 1 then (1 : ℝ) else 0) = 1 := by simp
+  rw [h1, h2]
   ring
 
 end StaticSphericalMetric

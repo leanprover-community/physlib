@@ -842,6 +842,7 @@ public import PhyslibAlpha.Relativity.General.Riemann.Kretschmann
 public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.General.StaticSpherical.Basic
+public import PhyslibAlpha.Relativity.General.StaticSpherical.Christoffel
 public import PhyslibAlpha.Relativity.General.StaticSpherical.Derivatives
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Relativity.LorentzGroup.Basic
