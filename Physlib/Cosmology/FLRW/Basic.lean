@@ -381,8 +381,7 @@ lemma deriv_hubbleConstant {a : Time → ℝ} {t : Time}
   ring
 
 /-- The Hubble parameter is the rate of change of the logarithm of the scale factor,
-  `H = ∂ₜ (log a)`, at any time where `a` is differentiable and nonzero. Read along the time
-  chart, this is Mathlib's logarithmic derivative `logDeriv` of the scale factor. -/
+  `H = ∂ₜ (log a)`, at any time where `a` is differentiable and nonzero. -/
 lemma deriv_log_eq_hubbleConstant {a : Time → ℝ} {t : Time} (ha : DifferentiableAt ℝ a t)
     (haz : a t ≠ 0) : ∂ₜ (fun s => Real.log (a s)) t = hubbleConstant a t :=
   Time.deriv_eq_of_hasDerivAt (HasDerivAt.log (Time.hasDerivAt_mk_of_differentiableAt ha) haz)
