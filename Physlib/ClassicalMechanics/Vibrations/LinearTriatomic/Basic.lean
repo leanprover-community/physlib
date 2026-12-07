@@ -30,6 +30,7 @@ map `tangentCoord q` records the coordinate representative of a tangent vector a
 ## ii. Key results
 
 - `LinearTriatomic` : the masses and bond stiffness of the molecule.
+- `LinearTriatomic.Displacement` : the displacements of the three atoms, `EuclideanSpace ℝ (Fin 3)`.
 - `LinearTriatomic.ConfigurationSpace` : the configuration manifold `Q` of axial displacements,
   wrapping the chosen `EuclideanSpace ℝ (Fin 3)` coordinate.
 - `LinearTriatomic.ConfigurationSpace.valEquiv` : the coordinate equivalence identifying `Q` with
@@ -99,13 +100,18 @@ open scoped Manifold
 `EuclideanSpace ℝ (Fin 3)`: the displacements of the three atoms from equilibrium.
 -/
 
+/-- The displacements `(x₁, x₂, x₃)` of the three atoms from equilibrium along the axis of the
+molecule. Velocities, accelerations, momenta and forces of the three atoms take values in the
+same space. -/
+abbrev Displacement := EuclideanSpace ℝ (Fin 3)
+
 /-- The configuration space `Q` of the molecule for motion along its axis: the displacements
 `(x₁, x₂, x₃)` of the three atoms from equilibrium, with a single chosen global coordinate
 modeled by `EuclideanSpace ℝ (Fin 3)`. -/
 structure ConfigurationSpace where
   /-- The chosen global coordinate of the configuration, the displacements of the three atoms,
   valued in `EuclideanSpace ℝ (Fin 3)`. -/
-  val : EuclideanSpace ℝ (Fin 3)
+  val : Displacement
 
 namespace ConfigurationSpace
 

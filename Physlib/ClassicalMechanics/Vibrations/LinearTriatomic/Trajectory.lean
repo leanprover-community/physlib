@@ -70,7 +70,7 @@ namespace Trajectory
 
 /-- The coordinate curve of a trajectory: the displacements of the three atoms over time, read in
 the global Euclidean coordinate. -/
-def coord (γ : Trajectory) : Time → EuclideanSpace ℝ (Fin 3) :=
+def coord (γ : Trajectory) : Time → Displacement :=
   fun t => chartAt (EuclideanSpace ℝ (Fin 3)) (γ t) (γ t)
 
 /-- The coordinate curve at time `t` is the global coordinate of the configuration at time `t`. -/
@@ -162,7 +162,7 @@ The accelerations of the atoms are the second time derivative of the coordinate 
 
 /-- The accelerations `(ẍ₁, ẍ₂, ẍ₃)` of the three atoms along a trajectory: the second time
 derivative of its coordinate curve. -/
-noncomputable def acceleration (γ : Trajectory) : Time → EuclideanSpace ℝ (Fin 3) :=
+noncomputable def acceleration (γ : Trajectory) : Time → Displacement :=
   ∂ₜ (∂ₜ (coord γ))
 
 end Trajectory
