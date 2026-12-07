@@ -159,8 +159,7 @@ lemma gaugeAlgebraHom_surjective : Function.Surjective gaugeAlgebraHom := by
       (hA : A ∈ G.lieAlgebra) : star (-(Complex.I • A)) = -(Complex.I • A) ∧
         (-(Complex.I • A)).trace = 0 := by
     subst hG
-    have h := star_eq_neg_of_mem_lieAlgebra (G := SU n) (fun g hg =>
-      (mem_unitaryGroup_iff'.mp (mem_specialUnitaryGroup_iff.mp (mem_SU_iff.mp hg)).1)) hA
+    have h := star_eq_neg_of_mem_lieAlgebra (G := SU n) (fun _ hg => SU.star_mul_self_val hg) hA
     refine ⟨?_, ?_⟩
     · rw [star_neg, star_smul, h, Complex.star_def, Complex.conj_I]; simp
     · rw [Matrix.trace_neg, Matrix.trace_smul, trace_eq_zero_of_mem_lieAlgebra_SU hA]; simp
