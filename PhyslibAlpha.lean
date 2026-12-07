@@ -832,10 +832,12 @@ public import PhyslibAlpha.Relativity.General.CoordinateMetric.ToRiemannTensor
 public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
+public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
 public import PhyslibAlpha.Relativity.General.Riemann.Basic
+public import PhyslibAlpha.Relativity.General.Riemann.Kretschmann
 public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv

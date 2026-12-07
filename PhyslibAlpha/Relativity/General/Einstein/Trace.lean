@@ -56,15 +56,13 @@ The trace uses `ricciScalar` for the Ricci term and the metric-inverse contracti
 
 -/
 
-/-- The inverse-metric contraction of the Einstein components of a coordinate metric is
-`(1 - (1 + d)/2)` times its Ricci scalar: `∑ σ ν, g^{σν} G_{σν} = (1 - (1 + d)/2) R`. -/
-lemma sum_ginvComp_mul_einsteinComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+/-- The inverse-metric contraction of the metric components is the spacetime dimension:
+`∑ σ ν, g^{σν} g_{σν} = 1 + d`. -/
+lemma sum_ginvComp_mul_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hdom : C.domain ∈ nhds x) :
     (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-        C.ginvComp x σ ν * C.einsteinComp x σ ν) =
-      (1 - ((d : ℝ) + 1) / 2) * C.ricciScalar x := by
+        C.ginvComp x σ ν * C.gComp x σ ν) = (d : ℝ) + 1 := by
   have hx : x ∈ C.domain := mem_of_mem_nhds hdom
-  -- The metric term contracts to the spacetime dimension.
   have hdelta : ∀ σ : Fin 1 ⊕ Fin d,
       (∑ ν : Fin 1 ⊕ Fin d, C.ginvComp x σ ν * C.gComp x σ ν) = 1 := by
     intro σ
@@ -74,11 +72,23 @@ lemma sum_ginvComp_mul_einsteinComp {d : ℕ} (C : CoordinateMetric d) {x : Spac
       rw [C.gComp_symm x σ ν]
     rw [hcongr]
     simpa using C.sum_ginv_mul_g hx σ σ
-  have hcard : (∑ _ : Fin 1 ⊕ Fin d, (1 : ℝ)) = (d : ℝ) + 1 := by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
-      Fintype.card_fin, nsmul_eq_mul, mul_one]
-    push_cast
-    ring
+  calc (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.ginvComp x σ ν * C.gComp x σ ν)
+      = ∑ _σ : Fin 1 ⊕ Fin d, (1 : ℝ) := by
+        refine Finset.sum_congr rfl fun σ _ => hdelta σ
+    _ = (d : ℝ) + 1 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
+          Fintype.card_fin, nsmul_eq_mul, mul_one]
+        push_cast
+        ring
+
+/-- The inverse-metric contraction of the Einstein components of a coordinate metric is
+`(1 - (1 + d)/2)` times its Ricci scalar: `∑ σ ν, g^{σν} G_{σν} = (1 - (1 + d)/2) R`. -/
+lemma sum_ginvComp_mul_einsteinComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hdom : C.domain ∈ nhds x) :
+    (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.ginvComp x σ ν * C.einsteinComp x σ ν) =
+      (1 - ((d : ℝ) + 1) / 2) * C.ricciScalar x := by
   calc (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
         C.ginvComp x σ ν * C.einsteinComp x σ ν)
       = ∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
@@ -99,10 +109,7 @@ lemma sum_ginvComp_mul_einsteinComp {d : ℕ} (C : CoordinateMetric d) {x : Spac
         rw [← C.ricciScalar_def]
         simp only [Finset.mul_sum]
     _ = C.ricciScalar x - ((1 / 2) * C.ricciScalar x) * ((d : ℝ) + 1) := by
-        simp only [hdelta, Finset.sum_const, Finset.card_univ, Fintype.card_sum,
-          Fintype.card_fin, nsmul_eq_mul, mul_one]
-        push_cast
-        ring
+        rw [C.sum_ginvComp_mul_gComp hdom]
     _ = (1 - ((d : ℝ) + 1) / 2) * C.ricciScalar x := by ring
 
 /-- In four dimensions the inverse-metric contraction of the Einstein components is minus the
