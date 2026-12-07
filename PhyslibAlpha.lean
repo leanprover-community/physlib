@@ -845,6 +845,7 @@ public import PhyslibAlpha.Relativity.General.StaticSpherical.Basic
 public import PhyslibAlpha.Relativity.General.StaticSpherical.Christoffel
 public import PhyslibAlpha.Relativity.General.StaticSpherical.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.StaticSpherical.ChristoffelTable
+public import PhyslibAlpha.Relativity.General.StaticSpherical.Riemann
 public import PhyslibAlpha.Relativity.General.StaticSpherical.Derivatives
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Relativity.LorentzGroup.Basic
