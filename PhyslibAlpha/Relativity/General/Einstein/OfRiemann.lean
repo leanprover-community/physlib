@@ -19,9 +19,10 @@ Trace reversal of the Ricci tensor of a Riemann tensor and an inverse metric.
 
 The Einstein tensor is the trace-reversed Ricci tensor, `G_{σν} = Ric_{σν} - (1/2) R g_{σν}`, where
 `R = g^{kl} Ric_{kl}` is the Ricci scalar of `Ricci/Scalar.lean`. Written this way it needs only the
-Ricci components contracted from the covariant curvature and the two metric-index components, so no
-new curvature data enters. The trace reversal is symmetric because the Ricci tensor and the metric
-are, and it vanishes for the flat Riemann tensor, whose Ricci tensor and scalar both vanish.
+Ricci components contracted from the covariant curvature, together with the metric and its
+inverse, so no new curvature data enters. The trace reversal is symmetric because the Ricci tensor
+and the metric are, and it vanishes for the flat Riemann tensor, whose Ricci tensor and scalar both
+vanish.
 
 ## ii. Key results
 
@@ -43,8 +44,8 @@ are, and it vanishes for the flat Riemann tensor, whose Ricci tensor and scalar 
 * R. M. Wald, *General Relativity* (1984), Ch. 3, Sec. 3.2. [ref: wald_1984_general_relativity]
 * C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 13, Sec. 13.5.
   [ref: mtw_1973_gravitation]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 3, The Riemann Tensor
-  (https://arxiv.org/pdf/gr-qc/9712019#page=85). [ref: Carroll1997]
+* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 4, The Field Equations
+  (https://arxiv.org/pdf/gr-qc/9712019#page=110). [ref: Carroll1997]
 -/
 
 @[expose] public section
@@ -63,7 +64,7 @@ Einstein components are traces of that curvature minus half their own trace time
 -/
 
 /-- Einstein components `G_{σν} = ∑ k l, g^{kl} R_{kσlν} - (1/2) (∑ k l, g^{kl} Ric_{kl}) g_{σν}`
-from the covariant Riemann tensor and the two metric-index components. -/
+from the covariant Riemann tensor, the metric and its inverse. -/
 noncomputable def einsteinOfRiemannComp {d : ℕ}
     (g ginv : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) (R : RiemannTensor d)
     (σ ν : Fin 1 ⊕ Fin d) : ℝ :=

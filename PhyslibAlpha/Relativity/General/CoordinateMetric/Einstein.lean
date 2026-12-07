@@ -70,7 +70,7 @@ Every result below concerns this difference, so it needs no curvature data beyon
 
 -/
 
-/-- Mixed-index components of the Einstein tensor of a metric on `SpaceTime d`:
+/-- Covariant components of the Einstein tensor of a metric on `SpaceTime d`:
 `G_{σν} = Ric_{σν} - (1/2) R g_{σν}`, the trace reversal of the Ricci tensor. -/
 noncomputable def einsteinComp {d : ℕ} (C : CoordinateMetric d)
     (x : SpaceTime d) (σ ν : Fin 1 ⊕ Fin d) : ℝ :=

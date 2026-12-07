@@ -22,9 +22,10 @@ Kretschmann scalar `K = R_{ρσμν} R^{ρσμν}`, the curvature invariant that
 change of coordinates and that is used to detect curvature singularities. In coordinates the
 contraction is a sum over the inverse-metric components and the covariant curvature components, so
 it needs no derivatives beyond those already used for the Christoffel symbols. A metric that is
-constant in a neighbourhood of a point has vanishing Kretschmann scalar there. This file sits in the
-`CoordinateMetric` hierarchy, alongside `CoordinateMetric/RicciScalar.lean`, and states the invariant
-both through `covariantRiemannComp` and as the contraction of the packaged `RiemannTensor`.
+constant in a neighbourhood of a point has vanishing Kretschmann scalar there. This file sits in
+the `CoordinateMetric` hierarchy, alongside `CoordinateMetric/RicciScalar.lean`, and states the
+invariant both through `covariantRiemannComp` and as the contraction of the packaged
+`RiemannTensor`.
 
 ## ii. Key results
 
