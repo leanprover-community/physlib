@@ -21,7 +21,10 @@ of the Ricci scalar of `Ricci/Scalar.lean`: a single scalar built from the curva
 every index against the inverse metric, quadratic in the curvature rather than linear. Writing the
 raised copy as `g^{ρα} g^{σβ} g^{μγ} g^{νδ} R_{αβγδ}` keeps the definition at the level of the
 covariant curvature and the contravariant metric components, so no further curvature data is
-needed. Flat spacetime has vanishing curvature and hence a vanishing Kretschmann scalar.
+needed. Flat spacetime has vanishing curvature and hence a vanishing Kretschmann scalar. Being
+built only from the curvature, the invariant cannot be removed by a change of coordinates, which
+is why it is used to tell genuine curvature from a coordinate effect and to detect curvature
+singularities, where it diverges.
 
 ## ii. Key results
 
