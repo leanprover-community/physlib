@@ -10,6 +10,7 @@ underlying object Lean, and the reader, can see through. This page says which to
 3. [`def`: the default](#def)
 4. [`abbrev`: another name for the same thing](#abbrev)
 5. [What Lean does with each](#what-lean-does)
+6. [A collection of assumptions: `variable_alias` and `variable?`](#variable-alias)
 
 <a id="quick-guide"></a>
 
@@ -20,6 +21,8 @@ underlying object Lean, and the reader, can see through. This page says which to
 - A function, physical quantity or proposition about existing objects: `def`.
 - A type that is the same as an existing type but needs different instances: `def`.
 - A shorter name for something that should behave exactly like what it stands for: `abbrev`.
+- The same collection of instances assumed over and over, such as those making a type a Hilbert
+  space: a `variable_alias`, used with `variable?`.
 
 If in doubt, use `def`. It is easy to change a `def` into an `abbrev` later; going the other
 way can break proofs that relied on Lean seeing through the `abbrev`.
@@ -86,6 +89,22 @@ are `abbrev`s for the same reason.
 Do not use `abbrev` for a type that you intend to give its own instances or API; that is what
 a `def` or a `structure` is for.
 
+The same reasoning applies to the state space of a particular quantum system. In
+`Physlib/QuantumMechanics/HilbertSpaces/Qubit/Basic.lean`,
+
+```lean
+abbrev Qubit : Type := 𝓗[Fin 2]
+```
+
+names the Hilbert space of a qubit. Because it is an `abbrev`, the norm, inner product and
+completeness of `𝓗[Fin 2]` are found on `Qubit` directly, and so are the lemmas about `𝓗[Fin 2]`.
+Two systems that share a Hilbert space, such as a free particle and a hydrogen atom on the same
+`L²` space, cannot then carry different canonical Hamiltonians as instances on that type. If
+they need to, use a `def` type synonym for each, as in [the `def` section](#def).
+
+Keep such names few and shallow. Each extra name is one more step for a reader tracing what the
+underlying type actually is.
+
 <a id="what-lean-does"></a>
 
 ## 5. What Lean does with each
@@ -97,3 +116,45 @@ For `abbrev A := ℝ`, `def D := ℝ` and `structure S where val : ℝ`:
 | Instances of `ℝ` found, e.g. `Add` | yes | no | no |
 | Equal to `ℝ` by `rfl` | yes | yes | no, it is a new type |
 | `simp` sees through it | yes | no | not applicable |
+
+<a id="variable-alias"></a>
+
+## 6. A collection of assumptions: `variable_alias` and `variable?`
+
+Some collections of instances are assumed together again and again. A complex Hilbert space,
+for example, is a type `HS` with `[NormedAddCommGroup HS] [InnerProductSpace ℂ HS]
+[CompleteSpace HS]`. Bundling the type and its instances into one `structure` goes against the
+usual Lean convention that a type is given on its own and its properties are separate instances,
+and makes it harder for Lean to find those instances.
+
+Instead, name the collection with a `variable_alias`: a `structure` with no fields, marked
+`@[variable_alias]`. `QuantumHilbertSpace` in
+`Physlib/QuantumMechanics/HilbertSpaces/Basic.lean` is one:
+
+```lean
+@[variable_alias]
+structure QuantumHilbertSpace (HS : Type*) [NormedAddCommGroup HS] [InnerProductSpace ℂ HS]
+    [CompleteSpace HS]
+```
+
+It is used with `variable?` instead of `variable`. Writing
+
+```lean
+variable? (H : Type*) [QuantumHilbertSpace H]
+```
+
+makes Lean insert the three instances and offer a `Try this` suggestion that appends them after
+`=>`. Accept it, so the file records the expanded form, which Lean checks if the alias changes:
+
+```lean
+variable? (H : Type*) [QuantumHilbertSpace H] =>
+  (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+```
+
+Files in `Physlib/QuantumMechanics/HilbertSpaces/`, such as `Effect.lean`, use it. A reader
+sees the physical assumption, "`H` is the Hilbert space of a quantum system", and Lean sees
+ordinary instances. The type itself stays an explicit argument, so a definition about a general system
+takes it as `(H : Type*)` and a concrete system, such as `Qubit`, supplies its own type.
+
+The discussion that led to this design is in the Zulip thread
+[Quantum Hilbert space type](https://leanprover.zulipchat.com/#narrow/channel/479953-Physlib/topic/Quantum.20Hilbert.20space.20type).
