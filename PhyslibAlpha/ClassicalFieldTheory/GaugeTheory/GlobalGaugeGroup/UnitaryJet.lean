@@ -156,11 +156,6 @@ lemma star_eq_inv_gaugeJet (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ 
 
 -/
 
-/-- The elements of `SU(n)` are unitary, `g† g = 1`. -/
-lemma SU.star_mul_self_val {n : ℕ} {g : GeneralLinearGroup (Fin n) ℂ}
-    (hg : g ∈ (SU n).toSubgroup) : star (g : Matrix (Fin n) (Fin n) ℂ) * g = 1 :=
-  mem_unitaryGroup_iff'.1 (mem_specialUnitaryGroup_iff.1 (mem_SU_iff.1 hg)).1
-
 /-- A gauge jet of `SU(n)` is a unitary matrix of jets, `U† U = 1`. -/
 lemma SU.star_mul_self {n : ℕ} (U : (SU n).gaugeJetGroup) :
     star (U.1 : Matrix (Fin n) (Fin n) SpaceTimeAlgebra) * U.1 = 1 :=

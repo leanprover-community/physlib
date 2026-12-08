@@ -83,7 +83,8 @@ We define a global gauge group of a gauge theory as a closed group of invertible
 a matrix Lie group, whose elements are the global gauge transformations. [16] A group cut out of the
 matrices by closed conditions, such as unitarity or a fixed determinant, is built from the closed
 submonoid those conditions define. For unitary conditions an invertible matrix lies in the group
-exactly when it satisfies them. [17]
+exactly when it satisfies them. [17] SU(n) is such a group, the special unitary n × n matrices
+acting on the n components of a field in the fundamental representation. [18]
 
 #### The Standard Model gauge group
 
@@ -134,6 +135,9 @@ principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
 16. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean — `GlobalGaugeGroup`
 17. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean — `GlobalGaugeGroup.ofSubmonoid`,
    `GlobalGaugeGroup.mem_ofSubmonoid_iff`, `GlobalGaugeGroup.mem_ofSubmonoid_iff_of_star_mem`
+18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/SU.lean — `GlobalGaugeGroup.SU`,
+   `GlobalGaugeGroup.mem_SU_iff`, `GlobalGaugeGroup.SU.star_mul_self_val`,
+   `GlobalGaugeGroup.SU.groupEquiv`
 
 ## References
 
