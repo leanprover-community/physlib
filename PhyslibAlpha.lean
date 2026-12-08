@@ -835,6 +835,11 @@ public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
+public import PhyslibAlpha.Relativity.General.GeodesicSystem
+public import PhyslibAlpha.Relativity.General.Linearized.Basic
+public import PhyslibAlpha.Relativity.General.Linearized.LinearizedChristoffel
+public import PhyslibAlpha.Relativity.General.Linearized.LinearizedRiemann
+public import PhyslibAlpha.Relativity.General.Linearized.TraceReversed
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
 public import PhyslibAlpha.Relativity.General.Riemann.Basic
@@ -848,6 +853,11 @@ public import PhyslibAlpha.Relativity.LorentzGroup.FermionicParity
 public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.CentreEigenspace
 public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.Reynolds
 public import PhyslibAlpha.Relativity.LorentzMix
+public import PhyslibAlpha.Relativity.Metrics.Basic
+public import PhyslibAlpha.Relativity.Metrics.Christoffel
+public import PhyslibAlpha.Relativity.Metrics.CoordinateMetric
+public import PhyslibAlpha.Relativity.Metrics.MetricTrace
+public import PhyslibAlpha.Relativity.Metrics.Minkowski
 public import PhyslibAlpha.Relativity.MinkowskiMatrix
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
@@ -867,6 +877,7 @@ public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Tensorial
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import PhyslibAlpha.Relativity.Tensors.Tensor2
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Line
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Ring
