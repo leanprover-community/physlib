@@ -33,7 +33,6 @@ Knowing a trace-class operator `T` is equivalent to knowing its functional `A �
 @[expose] public section
 
 open InnerProductSpace
-open scoped InnerProductSpace
 
 namespace ContinuousLinearMap.TraceClass
 
@@ -49,14 +48,6 @@ noncomputable def traceFunctional (T : TraceClass H) : (H →L[ℂ] H) →ₗ[�
     traceFunctional T A = trace (A • T) := rfl
 
 /-! ## B. The functional determines the operator -/
-
-/-- The trace of `|x⟩⟨y| T` is the matrix element `⟪y, T x⟫`. -/
-lemma trace_rankOne_smul (T : TraceClass H) (x y : H) :
-    trace (rankOne ℂ x y • T) = ⟪y, toOperator T x⟫_ℂ := by
-  obtain ⟨u, v, h⟩ := T.isTraceClass
-  rw [trace_eq_tsum (T := rankOne ℂ x y • T) (h.mul_left _)]
-  simpa [inner_smul_right, mul_comm] using
-    (h.hasSum.mapL ((innerSL ℂ y).comp (apply ℂ H x))).tsum_eq
 
 /-- A trace-class operator is determined by its functional. -/
 lemma traceFunctional_injective : Function.Injective (traceFunctional (H := H)) := by

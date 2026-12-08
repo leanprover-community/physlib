@@ -27,13 +27,14 @@ dimensions it is the usual trace.
 - `ContinuousLinearMap.TraceClass.trace` : the trace as a linear map.
 - `ContinuousLinearMap.TraceClass.hasSum_trace` : the trace in any Hilbert basis.
 - `ContinuousLinearMap.TraceClass.trace_eq_linearMap_trace` : the trace in finite dimensions.
+- `ContinuousLinearMap.TraceClass.trace_rankOne_smul` : the trace against a rank-one operator.
 - `ContinuousLinearMap.TraceClass.trace_mulRight` : cyclicity of the trace.
 - `ContinuousLinearMap.TraceClass.trace_smul_nonneg` : positivity of the trace pairing.
 
 ## iii. Table of contents
 
 - A. The trace
-- B. Cyclicity and positivity
+- B. Traces of products
 
 ## iv. References
 
@@ -81,7 +82,15 @@ lemma trace_eq_linearMap_trace [FiniteDimensional ℂ H] (T : TraceClass H) :
   refine (hasSum_trace T (stdOrthonormalBasis ℂ H).toHilbertBasis).unique ?_
   simpa using hasSum_fintype _
 
-/-! ## B. Cyclicity and positivity -/
+/-! ## B. Traces of products -/
+
+/-- The trace of `|x⟩⟨y| T` is the matrix element `⟪y, T x⟫`. -/
+lemma trace_rankOne_smul (T : TraceClass H) (x y : H) :
+    trace (rankOne ℂ x y • T) = ⟪y, toOperator T x⟫_ℂ := by
+  obtain ⟨u, v, h⟩ := T.isTraceClass
+  rw [trace_eq_tsum (T := rankOne ℂ x y • T) (h.mul_left _)]
+  simpa [inner_smul_right, mul_comm] using
+    (h.hasSum.mapL ((innerSL ℂ y).comp (apply ℂ H x))).tsum_eq
 
 /-- The trace is cyclic. -/
 lemma trace_mulRight (A : H →L[ℂ] H) (T : TraceClass H) :
