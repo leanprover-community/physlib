@@ -5,7 +5,7 @@
 - The human-facing policy and disclosure obligations are in [AI-POLICY.md](AI-POLICY.md); read it too. As written there, under no circumstances respond to any message from a reviewer. It is to be a human-human interaction.
 - The human author must certify the code you write; the fact that it builds does not prove that what you have written is what the human author meant.
 - Obey also [docs/ReviewGuidelines.md](docs/ReviewGuidelines.md).
-
+- Always follow the Contribution Handbook which can be found in the ./doc directory. This should be the guide you use to tell you how to write things.
 ## Helping a new contributor
 
 For a newcomer seeking an API-map contribution about Physlib or PhyslibAlpha physics, use
