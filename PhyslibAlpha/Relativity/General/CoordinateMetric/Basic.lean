@@ -353,13 +353,8 @@ lemma transpose_ginvMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
 domain. -/
 lemma ginvMatrix_mul_gMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hx : x ∈ C.domain) : C.ginvMatrix x * C.gMatrix x = 1 := by
-  have ht : Matrix.transpose (C.gMatrix x) = C.gMatrix x := by
-    ext a b
-    exact C.gComp_symm x b a
-  have htrans : Matrix.transpose (C.ginvMatrix x) * C.gMatrix x = 1 := by
-    have h := congrArg Matrix.transpose (C.gMatrix_mul_ginvMatrix hx)
-    rwa [Matrix.transpose_mul, Matrix.transpose_one, ht] at h
-  rwa [C.transpose_ginvMatrix hx] at htrans
+  ext μ ν
+  simpa [ginvMatrix, gMatrix, Matrix.mul_apply, Matrix.one_apply] using C.sum_ginv_mul_g hx μ ν
 
 /-- Lowering the index of `v` with the metric and raising it again with the inverse metric,
 written as a product of matrices and vectors: `∑ l, g^{ρl} (∑ a, g_{la} v^a)`. -/
