@@ -72,6 +72,7 @@ for $(a,b) = (1,-1)$). If a common convention is missing it can be added below i
     - A.3.2. Partial derivatives
     - A.3.3. (Continuous) differentiability
   - A.4. Inversion
+  - A.5. Integration
 - B. Fourier instances
   - B.1. `(a, b) = (0, 1)` (default)
   - B.2. `(a, b) = (1, -1)`
@@ -430,7 +431,7 @@ private lemma fourierInv_comp_smul_id {c : ℝ} (hc : c ≠ 0) (f : ℝᵈ → E
   have := Measure.integral_comp_smul volume (fun w ↦ 𝐞 (inner ℝ (c • w) v) • f w) c⁻¹
   simp_all [fourierInv_eq, smul_smul, inner_smul_left, inner_smul_right]
 
-variable {b}
+variable {a b}
 
 /-- The Fourier inversion formula:
 `𝓕⁻ (𝓕 f) = f` for a suitably nice function `f : Space d → E`. -/
@@ -520,6 +521,36 @@ lemma fourierIntegral_fourierIntegralInv_eq [CompleteSpace E] {g : WaveVectorSpa
     _ = g := by ext; simp [smul_smul, inv_mul_cancel₀ hc]
 
 end Inversion
+
+/-!
+### A.5. Integration
+-/
+
+section Integration
+
+variable [CompleteSpace E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G]
+  (M : E →L⋆[ℂ] F →L[ℂ] G)
+
+lemma integral_sesq_fourierIntegral_left
+    {f : Space d → E} (hf : Integrable f) {g : WaveVectorSpace d → F} (hg : Integrable g) :
+    ∫ k, M (fourierIntegral a b f k) (g k)
+      = (2 * π) ^ (a * d) • ∫ x, M (f x) (fourierIntegralInv a b g x) := by
+  simp only [fourierIntegral_def, fourierIntegralInv_def, map_smul, Pi.smul_apply, ← coe_smul,
+    M.map_smulₛₗ, conj_ofReal, smul_apply, integral_smul]
+  rw [VectorFourier.integral_sesq_fourierIntegral_eq_neg_flip M continuous_fourierChar
+    (-(b.val / (2 * π)) • pairingCLM.flip).continuous₂ hf hg, smul_smul]
+  congr
+  · have h2π : 0 < 2 * π := by bound
+    simp only [div_eq_mul_inv, ← rpow_neg h2π.le, abs_nonneg, rpow_nonneg h2π.le, mul_rpow,
+      ← rpow_mul h2π.le, ← ofReal_mul, mul_left_comm ((2 * π) ^ (a * d)), ← rpow_add h2π]
+    congr
+    ring
+  · exact funext fun _ ↦ by congr; ext; simp
+
+
+end Integration
 
 end FourierIntegral
 
