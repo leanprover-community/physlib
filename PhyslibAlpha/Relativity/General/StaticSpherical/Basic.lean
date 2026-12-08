@@ -34,7 +34,8 @@ instances at particular `f`.
 - `StaticSphericalMetric.gComp`, `StaticSphericalMetric.ginvComp` : the covariant components
   `diag(-f, f⁻¹, r², r² sin²θ)` and contravariant components `diag(-f⁻¹, f, r⁻², r⁻² sin⁻²θ)`.
 - `StaticSphericalMetric.regular` : the chart `r ≠ 0`, `f(r) ≠ 0`, `sin θ ≠ 0` on which the metric
-  is nondegenerate.
+  is nondegenerate, and `StaticSphericalMetric.eventually_regular`, which shows that a regular
+  point has a regular neighbourhood.
 - `StaticSphericalMetric.gComp_symm`, `StaticSphericalMetric.sum_gComp_mul_ginvComp` : component
   symmetry and the Kronecker-delta contraction on the regular chart.
 - `StaticSphericalMetric.toCoordinateMetric` : the metric as a `CoordinateMetric 3` on `regular`,
@@ -116,6 +117,18 @@ noncomputable def ginvComp (S : StaticSphericalMetric) (x : SpaceTime 3)
 `sin θ ≠ 0`, where both the metric and its inverse are defined and nondegenerate. -/
 def regular (S : StaticSphericalMetric) : Set (SpaceTime 3) :=
   {x | radius x ≠ 0 ∧ S.metricFn (radius x) ≠ 0 ∧ Real.sin (polar x) ≠ 0}
+
+/-- The chart of regular points is open: regularity persists on a neighbourhood. -/
+lemma eventually_regular (S : StaticSphericalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radius x)) :
+    ∀ᶠ y in nhds x, y ∈ S.regular := by
+  have hr : ContinuousAt (fun y : SpaceTime 3 => radius y) x :=
+    (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).continuous.continuousAt
+  have hp : ContinuousAt (fun y : SpaceTime 3 => polar y) x :=
+    (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).continuous.continuousAt
+  filter_upwards [hr.eventually_ne hx.1, (hcont.comp hr).eventually_ne hx.2.1,
+    (Real.continuous_sin.continuousAt.comp hp).eventually_ne hx.2.2] with y h1 h2 h3
+  exact ⟨h1, h2, h3⟩
 
 @[simp]
 lemma gComp_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (i : Fin 1) :

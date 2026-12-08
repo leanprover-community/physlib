@@ -33,8 +33,7 @@ Curvature computations need the remaining fifty-five entries as well, because th
 connection products of the Riemann tensor as explicit zeros. Section B therefore records the whole
 table as a single closed-form function `christoffelComp`, and proves that the computed Christoffel
 symbols of `toCoordinateMetric` agree with it at every regular point where the radial metric
-function is differentiable; the neighbourhood form of that agreement is in
-`StaticSpherical/ChristoffelDeriv.lean`.
+function is differentiable, pointwise and on a neighbourhood.
 
 ## ii. Key results
 
@@ -48,8 +47,7 @@ function is differentiable; the neighbourhood form of that agreement is in
 - `StaticSphericalMetric.christoffel_phiphir`, `_phiphitheta` : the `Γ^φ_{rφ}` and `Γ^φ_{θφ}`.
 - `StaticSphericalMetric.christoffelComp` : the closed-form table of all sixty-four symbols.
 - `StaticSphericalMetric.christoffel_eq` : agreement of the computed symbols with the table at a
-  regular point, and `StaticSphericalMetric.eventual_christoffel_eq` the same on a neighbourhood
-  (`StaticSpherical/ChristoffelDeriv.lean`).
+  regular point, and `StaticSphericalMetric.eventual_christoffel_eq` the same on a neighbourhood.
 
 ## iii. Table of contents
 
@@ -285,6 +283,18 @@ lemma christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S
       true_and, false_and, or_false, or_true, and_false]
     field_simp [hx.1, hx.2.2, hf0]
     ring
+
+/-- Neighbourhood equality between the computed Christoffel symbols and the closed-form table,
+around any regular point at which the radial metric function is differentiable on a neighbourhood.
+-/
+lemma eventual_christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s) (k i j : Fin 1 ⊕ Fin 3) :
+    (fun y => S.toCoordinateMetric.christoffel y k i j)
+      =ᶠ[nhds x] fun y => S.christoffelComp y k i j := by
+  filter_upwards [eventually_regular S hx hcont,
+    (differentiable_radius x).continuousAt.tendsto.eventually hd] with y hy hydiff
+  exact christoffel_eq S y hy hydiff hy.2.1 k i j
 
 end StaticSphericalMetric
 

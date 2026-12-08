@@ -28,8 +28,6 @@ coordinates and uses the product rule.
 
 ## ii. Key results
 
-- `StaticSphericalMetric.eventually_regular` : regularity of the chart persists on a neighbourhood,
-  and `StaticSphericalMetric.eventual_christoffel_eq` the agreement of the whole table there.
 - `StaticSphericalMetric.eventual_christoffel_*` : each computed symbol agrees with its profile
   near a regular point.
 - `StaticSphericalMetric.deriv_comp_radius`, `_polar` : the chain rules `∂_μ (ψ ∘ r) = ψ' δ_{μr}`
@@ -40,8 +38,7 @@ coordinates and uses the product rule.
 
 ## iii. Table of contents
 
-- A. Regularity and the Christoffel table on a neighbourhood
-- B. Derivatives of the Christoffel symbols
+- A. Derivatives of the Christoffel symbols
 
 ## iv. References
 
@@ -65,42 +62,7 @@ namespace StaticSphericalMetric
 
 /-!
 
-## A. Regularity and the Christoffel table on a neighbourhood
-
-A regular point has a whole neighbourhood of regular points, because the three conditions defining
-`regular` are the nonvanishing of continuous functions. On that neighbourhood the computed symbols
-agree with the closed-form table of `StaticSpherical/Christoffel.lean`, which is what the derivative
-lemmas of section B differentiate.
-
--/
-
-/-- The chart of regular points is open: regularity persists on a neighbourhood. -/
-lemma eventually_regular (S : StaticSphericalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
-    (hcont : ContinuousAt S.metricFn (radius x)) :
-    ∀ᶠ y in nhds x, y ∈ S.regular := by
-  have hr : ContinuousAt (fun y : SpaceTime 3 => radius y) x :=
-    (differentiable_radius x).continuousAt
-  have hp : ContinuousAt (fun y : SpaceTime 3 => polar y) x :=
-    (differentiable_polar x).continuousAt
-  filter_upwards [hr.eventually_ne hx.1, (hcont.comp hr).eventually_ne hx.2.1,
-    (Real.continuous_sin.continuousAt.comp hp).eventually_ne hx.2.2] with y h1 h2 h3
-  exact ⟨h1, h2, h3⟩
-
-/-- Neighbourhood equality between the computed Christoffel symbols and the closed-form table,
-around any regular point at which the radial metric function is differentiable on a neighbourhood.
--/
-lemma eventual_christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s) (k i j : Fin 1 ⊕ Fin 3) :
-    (fun y => S.toCoordinateMetric.christoffel y k i j)
-      =ᶠ[nhds x] fun y => S.christoffelComp y k i j := by
-  filter_upwards [eventually_regular S hx hcont,
-    (differentiable_radius x).continuousAt.tendsto.eventually hd] with y hy hydiff
-  exact christoffel_eq S y hy hydiff hy.2.1 k i j
-
-/-!
-
-## B. Derivatives of the Christoffel symbols
+## A. Derivatives of the Christoffel symbols
 
 Each symbol is replaced by its closed-form profile on a neighbourhood, and the chain rule then
 gives the derivative in terms of `f`, `f'` and `f''` through the derivative of the profile.
