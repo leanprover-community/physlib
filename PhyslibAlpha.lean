@@ -839,7 +839,6 @@ public import PhyslibAlpha.Relativity.General.GeodesicSystem
 public import PhyslibAlpha.Relativity.General.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Linearized.LinearizedChristoffel
 public import PhyslibAlpha.Relativity.General.Linearized.LinearizedRiemann
-public import PhyslibAlpha.Relativity.General.Linearized.TraceReversed
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
 public import PhyslibAlpha.Relativity.General.Riemann.Basic
