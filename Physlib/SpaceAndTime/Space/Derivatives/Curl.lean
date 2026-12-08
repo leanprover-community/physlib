@@ -43,6 +43,8 @@ We also prove some basic vector-identities involving of the curl operator.
   vanishes at the spatial origin at each time.
 - `eq_of_grad_eq_time_dependent` : Spatial gradients and values at the origin determine a
   time-dependent scalar potential that is differentiable on each time slice.
+- `distDeriv_comm_of_distCurl_zero` : The component derivatives of a curl-free tempered field
+  are symmetric.
 - `distCurl_distGrad_eq_zero` : The curl of the gradient of a distribution is zero.
 - `distDiv_distCurl_eq_zero` : The divergence of the curl of a vector-valued tempered
   distribution is zero.
@@ -70,6 +72,7 @@ We also prove some basic vector-identities involving of the curl operator.
   - B.2. Basic equalities
   - B.3. The curl of a grad is zero
   - B.4. The div of a curl is zero
+  - B.5. Symmetry of derivatives of a curl-free field
 
 ## iv. References
 
@@ -930,5 +933,22 @@ lemma distDiv_distCurl_eq_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3)) 
   simp only [_root_.zero_apply, distDeriv_apply, fderivD_apply, PiLp.neg_apply,
     distCurl_coord_apply, Fin.reduceAdd, zero_add, schwartzMap_fderivCLM_comm]
   abel
+
+/-!
+
+### B.5. Symmetry of derivatives of a curl-free field
+
+-/
+
+/-- The coordinate derivatives of a curl-free tempered vector field are symmetric. -/
+lemma distDeriv_comm_of_distCurl_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3))
+    (hf : distCurl f = 0) (η : 𝓢(Space, ℝ)) (i j : Fin 3) :
+    distDeriv i f η j = distDeriv j f η i := by
+  let k := -(i + j)
+  have pair : distDeriv (k + 2) f η (k + 1) = distDeriv (k + 1) f η (k + 2) := by
+    apply sub_eq_zero.mp
+    change distCurl f η k = 0
+    simp [hf]
+  fin_cases i <;> fin_cases j <;> first | rfl | exact pair | exact pair.symm
 
 end Space
