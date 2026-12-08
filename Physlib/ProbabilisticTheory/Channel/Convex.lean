@@ -6,9 +6,9 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Channel.Basic
+public import Mathlib.Algebra.Order.Module.Field
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Topology.UnitInterval
-import Mathlib.Algebra.Order.Module.Field
 
 /-!
 # Convex spaces of channels
@@ -124,7 +124,7 @@ def IsExtreme (Φ : Channel P Q) : Prop := Φ.toLinearMap ∈ channelSpace.extre
 /-- A channel `Φ` is extreme exactly when every genuine mixture of `Ψ` and `Χ` giving `Φ` has
 `Ψ = Φ`. -/
 lemma isExtreme_iff_forall_mix_eq {Φ : Channel P Q} :
-    IsExtreme Φ ↔ ∀ Ψ Χ t, 0 < t → t < 1 → mix Ψ Χ t = Φ → Ψ = Φ := by
+    Φ.IsExtreme ↔ ∀ Ψ Χ t, 0 < t → t < 1 → mix Ψ Χ t = Φ → Ψ = Φ := by
   simp only [IsExtreme, mem_extremePoints_iff_left, channelSpace, Set.forall_mem_range,
     Function.comp_apply, toLinearMap_injective.eq_iff, mem_openSegment_iff_exists_mix,
     forall_exists_index, and_imp]

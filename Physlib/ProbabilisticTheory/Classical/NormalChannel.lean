@@ -195,10 +195,11 @@ lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} 
     IsExtreme Φ ↔ PreservesSharp Φ := by
   refine ⟨preservesSharp_of_isExtreme, fun h => isExtreme_iff_forall_mix_eq.mpr ?_⟩
   intro Ψ Χ t ht0 ht1 hm
-  have hΨ : IsNormal Ψ := isNormal_of_mix ht0 (hm ▸ hΦ)
+  subst Φ
+  have hΨ : IsNormal Ψ := isNormal_of_mix ht0 hΦ
   exact Channel.ext fun f => DFunLike.ext _ _ fun y =>
     DFunLike.congr_fun (ext_of_isNormal (isNormal_dirac_comap Ψ hΨ y)
-      (isNormal_dirac_comap Φ hΦ y) fun s =>
-        DFunLike.congr_fun (apply_eq_of_mix_eq ht0 ht1 hm (h _ (isSharp_indicator s))) y) f
+      (isNormal_dirac_comap _ hΦ y) fun s =>
+        DFunLike.congr_fun (apply_eq_of_mix ht0 ht1 (h _ (isSharp_indicator s))) y) f
 
 end ProbabilisticTheory.Classical

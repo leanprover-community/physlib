@@ -24,7 +24,7 @@ sends `e` to a sharp effect then both channels send `e` to that same effect.
 
 - `Channel.mapEffect` : the effect a channel assigns to an effect.
 - `Channel.PreservesSharp` : a channel preserving sharp effects.
-- `Channel.apply_eq_of_mix_eq` : the components of a genuine mixture agree with it where it gives a
+- `Channel.apply_eq_of_mix` : the components of a genuine mixture agree with it where it gives a
   sharp effect.
 
 ## iii. Table of contents
@@ -61,10 +61,10 @@ def PreservesSharp (Φ : Channel P Q) : Prop :=
 
 /-- If a genuine mixture of two channels sends `e` to a sharp effect then its first component
 sends `e` to the same effect. -/
-lemma apply_eq_of_mix_eq {Φ Ψ Χ : Channel P Q} {t : unitInterval} (ht0 : 0 < t) (ht1 : t < 1)
-    (h : mix Ψ Χ t = Φ) {e : P.Effect} (he : IsSharp (Φ.mapEffect e)) :
-    Ψ (e : P.Observables) = Φ e :=
+lemma apply_eq_of_mix {Ψ Χ : Channel P Q} {t : unitInterval} (ht0 : 0 < t) (ht1 : t < 1)
+    {e : P.Effect} (he : IsSharp ((mix Ψ Χ t).mapEffect e)) :
+    Ψ (e : P.Observables) = mix Ψ Χ t e :=
   (mem_extremePoints_iff_left.mp he).2 _ (Ψ.mapEffect e).2 _ (Χ.mapEffect e).2
-    ⟨t, 1 - t, ht0, sub_pos.mpr ht1, add_sub_cancel _ _, DFunLike.congr_fun h (e : P.Observables)⟩
+    ⟨t, 1 - t, ht0, sub_pos.mpr ht1, add_sub_cancel _ _, rfl⟩
 
 end Channel
