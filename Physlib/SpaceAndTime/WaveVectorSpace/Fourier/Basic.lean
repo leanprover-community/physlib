@@ -549,6 +549,33 @@ lemma integral_sesq_fourierIntegral_left
     ring
   · exact funext fun _ ↦ by congr; ext; simp
 
+lemma integral_sesq_fourierIntegral_right
+    {g : WaveVectorSpace d → E} (hg : Integrable g) {f : Space d → F} (hf : Integrable f) :
+    ∫ k, M (g k) (fourierIntegral a b f k)
+      = (2 * π) ^ (a * d) • ∫ x, M (fourierIntegralInv a b g x) (f x) := by
+  simp only [fourierIntegral_def, fourierIntegralInv_def, map_smul, Pi.smul_apply, ← coe_smul,
+    M.map_smulₛₗ, conj_ofReal, smul_apply, integral_smul]
+  rw [VectorFourier.integral_sesq_fourierIntegral_eq_neg_flip M continuous_fourierChar
+    ((b.val / (2 * π)) • pairingCLM).continuous₂ hg hf, smul_smul]
+  congr
+  · have h2π : 0 < 2 * π := by bound
+    simp only [div_eq_mul_inv, ← rpow_neg h2π.le, abs_nonneg, rpow_nonneg h2π.le, mul_rpow,
+      ← rpow_mul h2π.le, ← ofReal_mul, mul_left_comm ((2 * π) ^ (a * d)), ← rpow_add h2π]
+    congr
+    ring
+  · exact funext fun _ ↦ by congr; ext; simp
+
+lemma integral_sesq_fourierIntegralInv_right
+    {f : Space d → E} (hf : Integrable f) {g : WaveVectorSpace d → F} (hg : Integrable g) :
+    ∫ x, M (f x) (fourierIntegralInv a b g x)
+      = (2 * π) ^ (-a * d) • ∫ k, M (fourierIntegral a b f k) (g k) := by
+  simp [integral_sesq_fourierIntegral_left, hf, hg, smul_smul, ← rpow_add, show 0 < 2 * π by bound]
+
+lemma integral_sesq_fourierIntegralInv_left
+    {g : WaveVectorSpace d → E} (hg : Integrable g) {f : Space d → F} (hf : Integrable f) :
+    ∫ x, M (fourierIntegralInv a b g x) (f x)
+      = (2 * π) ^ (-a * d) • ∫ k, M (g k) (fourierIntegral a b f k) := by
+  simp [integral_sesq_fourierIntegral_right, hf, hg, smul_smul, ← rpow_add, show 0 < 2 * π by bound]
 
 end Integration
 
