@@ -263,11 +263,11 @@ where
 /-!
 ## B. Inverse coordinates and basic properties
 
-To differentiate generators through matrix entries, we extend the inverse coordinates to
-an open neighborhood of complex matrices. Near the identity, the matrix logarithm is real analytic,
-but outside SU it need not be traceless and skew-Hermitian, so we project onto that space.
-On the chart target this changes nothing and gives real analytic inverse coordinates.
-Elsewhere values may depend on the chosen projection, with no asserted logarithm interpretation.
+Independent variations of matrix entries can leave SU, so we extend inverse coordinates to complex
+matrices near the identity for differentiation. Their real analytic local logarithm need not be
+traceless and skew-Hermitian, so we project it onto that space. On the chart target the logarithm is
+already a generator, so projection leaves it unchanged. Outside that target, different projections
+may give different values, which need not exponentiate back to the input matrix.
 -/
 
 /-- An extension of the local inverse coordinates to complex matrices near the identity. -/
