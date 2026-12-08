@@ -34,7 +34,8 @@ basis of the tensor species, exactly as `CoordinateMetric.gComp` does for a metr
 - `MetricPerturbation.hComp_symm` : component symmetry `h_{μν}(x) = h_{νμ}(x)`.
 - `MetricPerturbation.IsC2At` : `C²` regularity of every component at a chart point, and
   `MetricPerturbation.IsC2At.eventually` the same on a neighbourhood.
-- `MetricPerturbation.add` : pointwise sum of two perturbations.
+- `MetricPerturbation.add`, `MetricPerturbation.add_hComp` : pointwise sum of two
+  perturbations, and its components.
 
 ## iii. Table of contents
 
@@ -129,6 +130,11 @@ def add (P Q : MetricPerturbation d) : MetricPerturbation d where
   symm x := by
     have h := congrArg₂ (· + ·) (P.symm x) (Q.symm x)
     simpa only [map_add] using h
+
+/-- The components of a pointwise sum are the sums of the components. -/
+lemma add_hComp (P Q : MetricPerturbation d) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    (P.add Q).hComp x μ ν = P.hComp x μ ν + Q.hComp x μ ν := by
+  simp [hComp, add]
 
 end MetricPerturbation
 
