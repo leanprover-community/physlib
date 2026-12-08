@@ -40,6 +40,12 @@ Usage (from CI, upserts the PR comment):
         --repo owner/name --pr 1234 --post
 
 The GitHub token is read from ``$GITHUB_TOKEN`` (override with ``--token-env``).
+
+Measuring compiles the pull request's Lean code, and compiling Lean can run
+arbitrary code. The workflow therefore measures in a job that holds no write
+token (``--measure --measure-out FILE``) and posts from a second job that never
+runs pull-request code (``--measurements FILE --post``). The second job treats
+the measurements as untrusted input: see ``load_measurements``.
 """
 
 from __future__ import annotations
@@ -59,6 +65,11 @@ from typing import Dict, List, Optional, Tuple
 # The hidden marker lets the workflow find the comment it previously posted so
 # it can edit it in place instead of piling up duplicates.
 COMMENT_MARKER = "<!-- check-golf-report -->"
+# Only a comment written by the Actions bot is ever edited, so a comment in
+# which somebody else quotes the marker is left alone.
+COMMENT_AUTHOR = "github-actions[bot]"
+# Never handed to the Lean compiler, which runs pull-request code.
+TOKEN_ENV_VARS = ("GITHUB_TOKEN", "GH_TOKEN")
 
 # Keywords that introduce a named declaration whose statement we want to track.
 DECL_KEYWORDS = (
@@ -557,6 +568,8 @@ def file_at(ref: str, path: str) -> Optional[str]:
 # --------------------------------------------------------------------------- #
 # Compile-cost measurement (heartbeats + time)
 # --------------------------------------------------------------------------- #
+# Upper bound on the size of a measurements file accepted from another job.
+MEASUREMENTS_MAX_CHARS = 1 << 20
 IMPORT_RE = re.compile(r"^\s*(?:public\s+|private\s+|meta\s+)*import\s")
 HEARTBEAT_RE = re.compile(r"[Uu]sed (?:approximately )?(\d+) heartbeats")
 
@@ -704,14 +717,18 @@ def _run_lean(source: str) -> Tuple[bool, int, float]:
 
     Heartbeats are deterministic; wall-clock time includes constant import
     loading, so only the base-vs-head *delta* is meaningful.
+
+    Elaborating Lean can run arbitrary code, so GitHub tokens are removed from
+    the environment of the compiler.
     """
     with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
         f.write(source)
         tmp = f.name
+    env = {k: v for k, v in os.environ.items() if k not in TOKEN_ENV_VARS}
     try:
         t0 = time.monotonic()
         p = subprocess.run(["lake", "env", "lean", tmp],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=env)
         ms = (time.monotonic() - t0) * 1000.0
     finally:
         os.unlink(tmp)
@@ -734,6 +751,59 @@ def measure_revision(ref: str, path: str) -> Tuple[Optional[int], Optional[float
     return hb, ms, ""
 
 
+def measured_paths(reports: List[FileReport]) -> List[str]:
+    """The files worth measuring: those with a proof or body change."""
+    return [r.path for r in reports
+            if r.proof_golfed or r.embedded_proof_changed or r.def_value_changed]
+
+
+def dump_measurements(measurements: List[Measurement]) -> str:
+    """Serialise measurements as one line of ASCII JSON, for ``load_measurements``."""
+    return json.dumps([[m.path, m.base_hb, m.head_hb, m.base_ms, m.head_ms]
+                       for m in measurements], separators=(",", ":"))
+
+
+def load_measurements(text: str,
+                      paths: List[str]) -> Optional[List[Measurement]]:
+    """Parse the output of ``dump_measurements``, or return None if malformed.
+
+    The text was written by a job which compiled pull-request code, so nothing
+    in it is trusted. Only numbers are taken from it: every path must be one of
+    ``paths``, which the caller works out for itself, and may appear once.
+    """
+    def number(x: object, kind: object, top: float) -> bool:
+        if x is None:
+            return True
+        if isinstance(x, bool) or not isinstance(x, kind):
+            return False
+        # False for NaN and for the infinities as well as for out-of-range.
+        return 0 <= x <= top
+
+    if len(text) > MEASUREMENTS_MAX_CHARS:
+        return None
+    try:
+        rows = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(rows, list):
+        return None
+    wanted = set(paths)
+    out: List[Measurement] = []
+    for row in rows:
+        if not (isinstance(row, list) and len(row) == 5):
+            return None
+        path, bhb, hhb, bms, hms = row
+        if not isinstance(path, str) or path not in wanted:
+            return None
+        wanted.discard(path)
+        if not (number(bhb, int, 1e15) and number(hhb, int, 1e15)
+                and number(bms, (int, float), 1e9)
+                and number(hms, (int, float), 1e9)):
+            return None
+        out.append(Measurement(path, bhb, hhb, bms, hms))
+    return out
+
+
 def measure_files(base: str, head: str, reports: List[FileReport],
                   limit: Optional[int] = None,
                   jobs: int = 1) -> List[Measurement]:
@@ -747,8 +817,7 @@ def measure_files(base: str, head: str, reports: List[FileReport],
     deterministic and unaffected; wall-clock times are measured under load,
     so only large time deltas remain meaningful.
     """
-    paths = [r.path for r in reports
-             if r.proof_golfed or r.embedded_proof_changed or r.def_value_changed]
+    paths = measured_paths(reports)
     if limit is not None:
         paths = paths[:limit]
 
@@ -777,8 +846,22 @@ def measure_files(base: str, head: str, reports: List[FileReport],
 # --------------------------------------------------------------------------- #
 # Report rendering
 # --------------------------------------------------------------------------- #
+def _code(text: str) -> str:
+    """``text`` as a Markdown code span, on one line.
+
+    Declaration names and file paths are text the author of the pull request
+    chose, and the report is posted under the bot's name. They are shown and
+    never rendered: a back-tick becomes ``'`` and a control character or line
+    separator a space, so that nothing in ``text`` ends the code span.
+    """
+    shown = "".join("'" if c == "`" else c if c.isprintable() else " "
+                    for c in text)
+    return "`{}`".format(shown) if shown.strip() else "(empty)"
+
+
 def _bullets(names: List[str], path: str) -> str:
-    return "\n".join("- `{}` — `{}`".format(n, path) for n in sorted(names))
+    return "\n".join("- {} — {}".format(_code(n), _code(path))
+                     for n in sorted(names))
 
 
 def _fmt_signed(n: int) -> str:
@@ -821,14 +904,17 @@ def _render_measurements(lines: List[str],
         lines.append("| File | Δ heartbeats | base → head |")
         lines.append("|---|---:|---|")
         for m in top:
-            lines.append("| `{}` | {} | {:,} → {:,} |".format(
-                m.path, _fmt_signed(m.dhb), m.base_hb, m.head_hb))
+            # A `|` ends a table cell even inside a code span, unless escaped.
+            lines.append("| {} | {} | {:,} → {:,} |".format(
+                _code(m.path).replace("|", "\\|"), _fmt_signed(m.dhb),
+                m.base_hb, m.head_hb))
         lines.append("\n</details>")
         lines.append("")
 
 
 def render_report(base: str, head: str, reports: List[FileReport],
-                  measurements: "Optional[List[Measurement]]" = None) -> str:
+                  measurements: "Optional[List[Measurement]]" = None,
+                  measure_note: str = "") -> str:
     stmt = [(r.path, n) for r in reports for n in r.statement_changed]
     golfed = [(r.path, n) for r in reports for n in r.proof_golfed]
     embedded = [(r.path, n) for r in reports for n in r.embedded_proof_changed]
@@ -886,7 +972,7 @@ def render_report(base: str, head: str, reports: List[FileReport],
         if note:
             lines.append(note + "\n")
         for path, name in sorted(items):
-            lines.append("- `{}` — `{}`".format(name, path))
+            lines.append("- {} — {}".format(_code(name), _code(path)))
         lines.append("\n</details>")
         lines.append("")
 
@@ -908,12 +994,17 @@ def render_report(base: str, head: str, reports: List[FileReport],
                      .format(len(crammed)))
         for path, name, count in sorted(crammed):
             suffix = "" if count == 1 else " (×{})".format(count)
-            lines.append("- `{}` — `{}`{}".format(name, path, suffix))
+            lines.append("- {} — {}{}".format(_code(name), _code(path), suffix))
         lines.append("\n</details>")
         lines.append("")
 
     if measurements is not None:
         _render_measurements(lines, measurements)
+    elif measure_note:
+        lines.append("### ⏱️ Compile cost (base → head)")
+        lines.append("")
+        lines.append("_{}_".format(measure_note))
+        lines.append("")
 
     lines.append(
         "<sub>Generated by <code>scripts/github/check_golf.py</code> · triggered by "
@@ -963,7 +1054,9 @@ def find_existing_comment(repo: str, pr: int, token: str) -> Optional[int]:
         if not batch:
             return None
         for comment in batch:
-            if COMMENT_MARKER in (comment.get("body") or ""):
+            author = (comment.get("user") or {}).get("login")
+            body = comment.get("body") or ""
+            if author == COMMENT_AUTHOR and body.startswith(COMMENT_MARKER):
                 return comment["id"]
         if len(batch) < 100:
             return None
@@ -1013,15 +1106,38 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="concurrent measurement compiles (default: nproc)")
     ap.add_argument("--measure-limit", type=int, default=None,
                     help="measure at most this many files (for a quick sample)")
+    ap.add_argument("--measure-out", metavar="FILE",
+                    help="with --measure, also write the measurements to FILE "
+                         "as JSON, for a later --measurements run")
+    ap.add_argument("--measurements", metavar="FILE",
+                    help="report the compile cost recorded in FILE by "
+                         "--measure-out instead of measuring; FILE is treated "
+                         "as untrusted input")
     args = ap.parse_args(argv)
+    if args.measure and args.measurements:
+        ap.error("--measure and --measurements are mutually exclusive")
+    if args.measure_out and not args.measure:
+        ap.error("--measure-out requires --measure")
 
     reports = build_reports(args.base, args.head)
     measurements = None
+    measure_note = ""
     if args.measure:
         measurements = measure_files(args.base, args.head, reports,
                                      args.measure_limit,
                                      args.measure_jobs)
-    body = render_report(args.base, args.head, reports, measurements)
+        if args.measure_out:
+            with open(args.measure_out, "w") as f:
+                f.write(dump_measurements(measurements))
+    elif args.measurements:
+        with open(args.measurements, errors="replace") as f:
+            text = f.read(MEASUREMENTS_MAX_CHARS + 1)
+        measurements = load_measurements(text, measured_paths(reports))
+        if measurements is None:
+            measure_note = ("The compile cost could not be measured; see the "
+                            "logs of the workflow run.")
+    body = render_report(args.base, args.head, reports, measurements,
+                         measure_note)
 
     if args.post:
         if not (args.repo and args.pr):
