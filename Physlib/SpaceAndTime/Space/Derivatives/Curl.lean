@@ -72,6 +72,7 @@ We also prove some basic vector-identities involving of the curl operator.
   - B.2. Basic equalities
   - B.3. The curl of a grad is zero
   - B.4. The div of a curl is zero
+  - B.5. Symmetry of derivatives of a curl-free field
 
 ## iv. References
 
@@ -886,18 +887,6 @@ lemma distCurl_apply_two (f : Space →d[ℝ] (EuclideanSpace ℝ (Fin 3))) (η 
     + f (SchwartzMap.evalCLM ℝ Space ℝ (basis 0) (fderivCLM ℝ Space ℝ η)) 1 := by
   simpa using distCurl_coord_apply (i := 2) f η
 
-/-- The coordinate derivatives of a curl-free tempered vector field are symmetric. -/
-lemma distDeriv_comm_of_distCurl_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3))
-    (hf : distCurl f = 0) (η : 𝓢(Space, ℝ)) (i j : Fin 3) :
-    distDeriv i f η j = distDeriv j f η i := by
-  -- For distinct indices, the remaining coordinate is -(i + j) modulo three.
-  let k := -(i + j)
-  have pair : distDeriv (k + 2) f η (k + 1) = distDeriv (k + 1) f η (k + 2) := by
-    apply sub_eq_zero.mp
-    change distCurl f η k = 0
-    simp [hf]
-  fin_cases i <;> fin_cases j <;> first | rfl | exact pair | exact pair.symm
-
 /-!
 
 ### B.2. Basic equalities
@@ -944,5 +933,22 @@ lemma distDiv_distCurl_eq_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3)) 
   simp only [_root_.zero_apply, distDeriv_apply, fderivD_apply, PiLp.neg_apply,
     distCurl_coord_apply, Fin.reduceAdd, zero_add, schwartzMap_fderivCLM_comm]
   abel
+
+/-!
+
+### B.5. Symmetry of derivatives of a curl-free field
+
+-/
+
+/-- The coordinate derivatives of a curl-free tempered vector field are symmetric. -/
+lemma distDeriv_comm_of_distCurl_zero (f : Space →d[ℝ] EuclideanSpace ℝ (Fin 3))
+    (hf : distCurl f = 0) (η : 𝓢(Space, ℝ)) (i j : Fin 3) :
+    distDeriv i f η j = distDeriv j f η i := by
+  let k := -(i + j)
+  have pair : distDeriv (k + 2) f η (k + 1) = distDeriv (k + 1) f η (k + 2) := by
+    apply sub_eq_zero.mp
+    change distCurl f η k = 0
+    simp [hf]
+  fin_cases i <;> fin_cases j <;> first | rfl | exact pair | exact pair.symm
 
 end Space
