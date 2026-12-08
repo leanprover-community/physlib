@@ -71,13 +71,6 @@ whole first-order dependence sits in the three partial derivatives of `h`.
 
 -/
 
-/-- The inverse background metric `η^{ρl}` is the same at every chart point, the Minkowski
-coordinate metric being constant. -/
-lemma minkowski_ginvComp_eq (x y : SpaceTime d) (ρ l : Fin 1 ⊕ Fin d) :
-    (CoordinateMetric.minkowski d).ginvComp y ρ l =
-      (CoordinateMetric.minkowski d).ginvComp x ρ l :=
-  rfl
-
 /-- The first-order Christoffel symbols
 `Γ^{(1)ρ}_{μν} = ½ η^{ρl} (∂_μ h_{νl} + ∂_ν h_{μl} - ∂_l h_{μν})` of the metric
 `η_{μν} + h_{μν}`. -/
@@ -116,7 +109,7 @@ lemma differentiableAt_linearizedChristoffel {P : MetricPerturbation d} {x : Spa
     intro l
     have hc : (fun y => (CoordinateMetric.minkowski d).ginvComp y ρ l) =
         fun _ => (CoordinateMetric.minkowski d).ginvComp x ρ l :=
-      funext fun y => minkowski_ginvComp_eq x y ρ l
+      funext fun y => CoordinateMetric.minkowski_ginvComp_eq x y ρ l
     rw [hc]
     exact differentiableAt_const _
   have hterm : ∀ l, DifferentiableAt ℝ

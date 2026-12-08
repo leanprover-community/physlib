@@ -270,6 +270,12 @@ noncomputable def minkowski (d : ℕ := 3) : CoordinateMetric d :=
       simpa [Matrix.mul_apply, Matrix.one_apply] using
         congrFun (congrFun (minkowskiMatrix.sq (d := d)) (b 0)) (b 1))
 
+/-- The inverse Minkowski metric has the same components at every chart point, `minkowski` being a
+constant field. -/
+lemma minkowski_ginvComp_eq {d : ℕ} (x y : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    (minkowski d).ginvComp y μ ν = (minkowski d).ginvComp x μ ν :=
+  rfl
+
 /-!
 
 ### A.3. Inverse metric symmetry, differentiability, and contractions

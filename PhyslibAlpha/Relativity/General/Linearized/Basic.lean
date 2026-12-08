@@ -59,15 +59,6 @@ open TensorSpecies Tensor realLorentzTensor
 
 namespace Linearized
 
-/-!
-
-## A. The perturbation field and its components
-
-The metric perturbation is the difference between the perturbed metric and the flat background, so
-it is a rank-`(0, 2)` tensor on the chart rather than a matrix of numbers.
-
--/
-
 /-- A small symmetric `(0, 2)` perturbation `h_{μν}(x)` of the flat metric `η_{μν}` on a
 coordinate chart. -/
 structure MetricPerturbation (d : ℕ := 3) where
@@ -79,6 +70,15 @@ structure MetricPerturbation (d : ℕ := 3) where
 namespace MetricPerturbation
 
 variable {d : ℕ}
+
+/-!
+
+## A. The perturbation field and its components
+
+The metric perturbation is the difference between the perturbed metric and the flat background, so
+it is a rank-`(0, 2)` tensor on the chart rather than a matrix of numbers.
+
+-/
 
 /-- Standard-basis component `h_{μν}(x)` of a metric perturbation. -/
 noncomputable def hComp (P : MetricPerturbation d) (x : SpaceTime d)
@@ -97,8 +97,6 @@ lemma hComp_symm (P : MetricPerturbation d) (x : SpaceTime d) (μ ν : Fin 1 ⊕
     ext i; fin_cases i <;> rfl
   simpa [hComp, hp] using h
 
-end MetricPerturbation
-
 /-!
 
 ## B. Regularity and addition
@@ -109,11 +107,7 @@ sum.
 
 -/
 
-namespace MetricPerturbation
-
-variable {d : ℕ}
-
-/-- Every component of a metric perturbation is `C²` at the chart point. -/
+/-- Every component of a metric perturbation is `C²` at the point `x`. -/
 def IsC2At (P : MetricPerturbation d) (x : SpaceTime d) : Prop :=
   ∀ μ ν, ContDiffAt ℝ 2 (fun z => P.hComp z μ ν) x
 
