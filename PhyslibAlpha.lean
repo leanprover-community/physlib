@@ -24,6 +24,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.Fermi
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.FermionModule
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.AdjointCoeff
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.GaugeJetGroup
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.GaugeTransformation
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
@@ -273,7 +274,10 @@ public import PhyslibAlpha.Mathematics.AlgebraRepresentation
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
 public import PhyslibAlpha.Mathematics.Analysis.RealBounds
+public import PhyslibAlpha.Mathematics.Analysis.SecondDifference
+public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import PhyslibAlpha.Mathematics.Calculus.IteratedFDerivBounds
+public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
 public import PhyslibAlpha.Mathematics.Calculus.ParametricIntegral
 public import PhyslibAlpha.Mathematics.Calculus.SmoothDistance
 public import PhyslibAlpha.Mathematics.Calculus.SymmetricInterval
@@ -311,10 +315,12 @@ public import PhyslibAlpha.Mathematics.Fourier.Inversion
 public import PhyslibAlpha.Mathematics.Fourier.LinearChange
 public import PhyslibAlpha.Mathematics.Fourier.Marginal
 public import PhyslibAlpha.Mathematics.Fourier.SchwartzDecay
+public import PhyslibAlpha.Mathematics.GeneralizedKronecker
 public import PhyslibAlpha.Mathematics.Geometry.Simplex
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Fourier
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Polar
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Profile
+public import PhyslibAlpha.Mathematics.GraphDivergence
 public import PhyslibAlpha.Mathematics.HomogeneousGenerators
 public import PhyslibAlpha.Mathematics.InvariantReduction
 public import PhyslibAlpha.Mathematics.LadderSystem.Basic
@@ -383,6 +389,7 @@ public import PhyslibAlpha.Mathematics.SpecialFunctions.Walsh
 public import PhyslibAlpha.Mathematics.SubalgebraRestriction
 public import PhyslibAlpha.Mathematics.Sublinear
 public import PhyslibAlpha.Mathematics.SymmetricAlgebra
+public import PhyslibAlpha.Mathematics.TauCeti.Algebra.Group.Action.TotalSpace
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Bochner.DiscreteGroup
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Bochner.LocallyCompactGroup
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.CStarAlgebra.CharacterSpaceMeasure
@@ -423,6 +430,8 @@ public import PhyslibAlpha.Mathematics.TauCeti.RepresentationTheory.Continuous.S
 public import PhyslibAlpha.Mathematics.TauCeti.RepresentationTheory.Continuous.Unitary.Basic
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.ContinuousMonoidHom.Polish
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.PontryaginDual
+public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Principal.Basic
+public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Pullback
 public import PhyslibAlpha.Mathematics.TensorProductComm
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.GeorgiGlashow.StandardModelHom
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.ChargeBalance
@@ -812,6 +821,18 @@ public import PhyslibAlpha.Relativity.Fermions.Weyl.Metric
 public import PhyslibAlpha.Relativity.Fermions.Weyl.MetricPairing
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Tensorial
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Unit
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.CovariantRiemann
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.ToRiemannTensor
+public import PhyslibAlpha.Relativity.General.Ricci.Basic
+public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
+public import PhyslibAlpha.Relativity.General.Ricci.Scalar
+public import PhyslibAlpha.Relativity.General.Riemann.Basic
+public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Relativity.LorentzGroup.Basic
@@ -838,6 +859,7 @@ public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.InvariantCoef
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Tensorial
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
+public import PhyslibAlpha.Relativity.Tensors.Reindexing
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Line
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Ring
@@ -845,6 +867,7 @@ public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.SolidCylinder
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.SolidSphere
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.SphericalCylinder
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.SphericalShell
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Fields
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Jacobi

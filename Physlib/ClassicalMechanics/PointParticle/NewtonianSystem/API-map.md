@@ -28,8 +28,11 @@ internal forces vanishes at each time {1}. [2][4]
 ### Total quantities and the center of mass
 
 Summing the particle masses gives the total mass M. Summing their momenta gives the total
-momentum P(t), and summing their individual kinetic energies gives the total kinetic energy.
-The net external force sums just the forces applied from outside the system. [5]
+momentum P(t). The net external force sums the forces applied from outside the system. [5]
+
+The total kinetic energy is the sum of the individual particle kinetic energies. It splits into
+the translational kinetic energy of the center of mass and the kinetic energy of the particles
+relative to it. [13]
 
 For positive M, the center of mass R(t) is the mass-weighted average of the particle positions
 and its velocity is R′(t) = P(t) / M. [6] If the collection of external forces is empty, the
@@ -44,6 +47,13 @@ positions paired with the net forces on the particles. [11]
 
 The mass-weighted squared radius I(t) is the sum of mᵢ ‖rᵢ(t)‖². It satisfies I′ = 2 G and the Lagrange-Jacobi identity
 I″ = 4 T + 2 W in arbitrary spatial dimension. [12]
+
+### Work and kinetic energy
+
+The rate of change of total kinetic energy is the sum over particles of their net force dotted
+with their velocity. The work done on the system is the integral of this total power over an
+oriented time interval. When the total power is interval integrable, the work equals the change
+in total kinetic energy {1}. [13][14]
 
 ### An isolated binary star
 
@@ -62,7 +72,7 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
 3. Physlib/ClassicalMechanics/Force.lean — `Force`, `InternalForce`, `netForce`
 4. Physlib/ClassicalMechanics/Force.lean — `InternalForce.reverse`
 5. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Basic.lean —
-   `mass`, `momentum`, `kineticEnergy`, `netExternalForce`
+   `mass`, `momentum`, `netExternalForce`
 6. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/CenterOfMass.lean —
    `centerOfMass`, `hasDerivAt_centerOfMass`
 7. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/CenterOfMass.lean —
@@ -78,6 +88,12 @@ satisfies the inverse-square equation r″(t) = −G M r(t) / ‖r(t)‖³ {1}. 
 12. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/MomentOfInertia.lean —
     `Particle.momentOfInertia`, `momentOfInertia`, `hasDerivAt_momentOfInertia`,
     `deriv_deriv_momentOfInertia`
+13. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/KineticEnergy.lean —
+    `Particle.kineticEnergy`, `kineticEnergy`, `Particle.hasDerivAt_kineticEnergy`,
+    `kineticEnergy_eq_centerOfMass_add_relative`
+14. Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Power.lean —
+    `totalPower`, `work`, `hasDerivAt_kineticEnergy_totalPower`,
+    `kineticEnergy_sub_eq_integral_totalPower`, `kineticEnergy_sub_eq_work`
 
 ## References
 

@@ -6,6 +6,7 @@ Authors: Qianli Ma
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Physlib.ClassicalMechanics.OrbitalMechanics.VisViva
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -13,7 +14,7 @@ import Mathlib.Tactic.Module
 
 /-!
 # The Newtonian two-body reduction
-The center of mass and relative displacement of two stars in an inertial frame.
+The center of mass, relative displacement and reflex motion of two stars in an inertial frame.
 
 ## i. Overview
 
@@ -25,6 +26,11 @@ each time of positive separation. The gravitational parameter is `G` times the s
 For positive `G` the relative acceleration points towards zero displacement.
 In two dimensions the signed specific angular momentum remains constant on collision-free
 intervals. The relative position then sweeps out equal signed areas in equal times.
+Take the first particle to be a star and the second a companion, such as a planet. The star then
+moves about the center of mass on a reflex orbit, a copy of the relative orbit reversed and scaled
+by the companion's share of the total mass. Divided by the distance from the observer to the
+center of mass, the size of this displacement is, for small angles, the angle it subtends. For a
+circular orbit it equals the astrometric signature that astrometric planet searches look for.
 
 ## ii. Key results
 
@@ -33,16 +39,29 @@ intervals. The relative position then sweeps out equal signed areas in equal tim
   and the displacement from the first particle to the second.
 - `hasDerivAt_deriv_relativePosition_of_gravity` gives the relative acceleration.
 - `binarySignedSweptArea_eq_of_eq_duration` gives Kepler's second law for a planar binary.
+- `reflexPosition_eq_neg_smul_relativePosition` gives the star's reflex displacement from the
+  relative displacement.
+- `norm_reflexPosition` gives the size of the reflex displacement.
+- `norm_reflexPosition_eq_reflexRadius` derives the reflex radius of `VisViva` from the center of
+  mass.
+- `angularReflexDisplacement_eq` gives the angle of the reflex displacement in terms of the masses,
+  the separation and the distance.
 
 ## iii. Table of contents
 
 - A. The center of mass of a binary
 - B. Relative motion under gravity
 - C. Kepler's second law
+- D. Astrometric reflex motion
 
 ## iv. References
 
 * [ref: goldstein_classicalmechanics], Chapter 3.
+* Perryman, The Exoplanet Handbook, 2nd ed., chapter 3 (Astrometry).
+  [ref: perryman_exoplanet_handbook]
+* Perryman, Hartman, Bakos & Lindegren, Astrometric exoplanet detection with Gaia, ApJ 797, 14
+  (2014), section 2.2, equations 5 and 6 (https://arxiv.org/pdf/1411.1173#page=4), and section 2.3,
+  footnote 2 (https://arxiv.org/pdf/1411.1173#page=5). [ref: perryman2014_astrometric_gaia]
 -/
 
 @[expose] public noncomputable section
@@ -228,5 +247,70 @@ lemma binarySignedSweptArea_eq_of_eq_duration {a b u v u' v' : ℝ}
     system.binarySignedSweptArea_eq_of_gravity e G hi he hsep hu' hv', hduration]
 
 end Planar
+
+/-!
+## D. Astrometric reflex motion
+
+The first particle is the star and the second its companion. The results hold at each instant
+and use the full displacement. Projection onto the plane of the sky and the orbital elements are
+not modelled here.
+-/
+
+section Astrometry
+
+variable {d : ℕ} (system : NewtonianSystem d) (e : Fin 2 ≃ system.Particle)
+
+/-- The reflex displacement of the first particle, the star, from the center of mass of the
+binary. Astrometry measures the projection of this displacement on the plane of the sky. -/
+def reflexPosition (t : ℝ) : system.Vector := (e 0).pos t - system.centerOfMass t
+
+/-- The star's reflex displacement points opposite to the relative displacement, scaled by the
+companion's share of the total mass. -/
+lemma reflexPosition_eq_neg_smul_relativePosition (t : ℝ) :
+    system.reflexPosition e t = -(((e 1).mass.val / ((e 0).mass.val + (e 1).mass.val)) •
+      ((e 1).pos t - (e 0).pos t)) := by
+  have h := (system.positions_eq_centerOfMass_relativePosition e t).1
+  rw [reflexPosition]
+  conv_lhs => rw [h]
+  abel
+
+/-- The size of the star's reflex displacement is the separation times the companion's share of
+the total mass, `‖x⋆‖ = m₁ r / (m₀ + m₁)`, with `r` the star-companion separation at that instant.
+Perryman et al. (2014, equation 5 and footnote 2) give the same proportion for the semi-major axes,
+`a⋆ : aₚ : a_rel = m₁ : m₀ : (m₀ + m₁)`. -/
+lemma norm_reflexPosition (t : ℝ) :
+    ‖system.reflexPosition e t‖ =
+      (e 1).mass.val / ((e 0).mass.val + (e 1).mass.val) * ‖(e 1).pos t - (e 0).pos t‖ := by
+  rw [reflexPosition_eq_neg_smul_relativePosition, norm_neg, norm_smul, Real.norm_eq_abs,
+    abs_of_pos (div_pos (e 1).mass.property (add_pos (e 0).mass.property (e 1).mass.property))]
+
+/-- The reflex radius that `VisViva` takes as a definition follows from the two-body center of
+mass, when its central and orbiting masses are the star and its companion. -/
+lemma norm_reflexPosition_eq_reflexRadius (sys : VisViva) (hM : sys.M = (e 0).mass.val)
+    (hm : sys.m = (e 1).mass.val) (t : ℝ) :
+    ‖system.reflexPosition e t‖ = sys.reflexRadius { r := ‖(e 1).pos t - (e 0).pos t‖ } := by
+  rw [norm_reflexPosition, VisViva.reflexRadius, hM, hm]
+  ring
+
+/-- The angle of the star's reflex displacement seen from a distance `distance` to the center of
+mass, assumed positive, the size of the displacement divided by the distance. It is the angle in
+radians in the small-angle approximation `tan θ ≈ θ`, when the displacement is perpendicular to the
+line of sight. Displacement and distance are in the same unit. It changes along the orbit. For a
+circular orbit it is constant and equals the astrometric signature `α` of Perryman et al. (2014,
+equation 6). -/
+def angularReflexDisplacement (distance t : ℝ) : ℝ := ‖system.reflexPosition e t‖ / distance
+
+/-- The angle of the reflex displacement is `θ = m₁ r / ((m₀ + m₁) distance)`. At a fixed
+positive separation and a positive distance it grows with the companion's mass and falls with the
+star's mass and the distance. Perryman et al. (2014, equation 6) write the astrometric signature in
+arcseconds with lengths in au and distances in pc, since 1 au at 1 pc subtends 1 arcsec. -/
+lemma angularReflexDisplacement_eq (distance t : ℝ) :
+    system.angularReflexDisplacement e distance t =
+      (e 1).mass.val * ‖(e 1).pos t - (e 0).pos t‖ /
+        (((e 0).mass.val + (e 1).mass.val) * distance) := by
+  rw [angularReflexDisplacement, norm_reflexPosition, ← div_div]
+  ring
+
+end Astrometry
 
 end ClassicalMechanics.PointParticle.NewtonianSystem

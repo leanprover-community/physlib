@@ -87,7 +87,9 @@ For a solution of the Friedmann equations, the first-order equation is the closu
 The standard cosmological model has reduced Hubble function
 E(x)² = Ω_Λ + Ω_m x⁻³ + Ω_r x⁻⁴ + Ω_K x⁻², with H = H₀ E(a / a₀) for a solution of the Friedmann
 equations whose cosmic fluid is made of matter and radiation obeying their scaling laws between two
-times of its interval, and with radiation–matter and matter–Λ equality scale factors. [15] The age
+times of its interval, and with radiation–matter and matter–Λ equality scale factors. A further
+fluid, such as dark energy, whose density has diluted by a factor g between the two times adds
+the term Ω_x g to E(x)². [15] The age
 of the universe is t₀ = H₀⁻¹ ∫₀¹ dx / (x E(x)). [16]
 
 ### Energy conditions and acceleration
@@ -149,16 +151,18 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 11. Physlib/Cosmology/FLRW/MatterContent.lean — `ContinuityEquation`,
    `deriv_firstOrderFriedmann`, `continuityEquation_of_friedmann`,
    `secondOrderFriedmann_of_continuityEquation`
-12. Physlib/Cosmology/FLRW/MatterContent.lean — `barotropicPressure`,
-   `deriv_of_continuityEquation_barotropic`, `density_scaling`, `continuityEquation_of_scaling`,
-   `density_scaling_dust`, `density_scaling_radiation`, `density_scaling_vacuum`
+12. Physlib/Cosmology/FLRW/MatterContent.lean — `CosmicFluid.EquationOfState`,
+   `deriv_of_continuityEquation_eos`, `deriv_of_continuityEquation_barotropic`, `density_scaling`,
+   `continuityEquation_of_scaling`, `density_scaling_dust`, `density_scaling_radiation`,
+   `density_scaling_vacuum`
 13. Physlib/Cosmology/FLRW/MatterContent.lean — `firstOrderFriedmann_iff_lambdaFluid`,
-   `secondOrderFriedmann_iff_lambdaFluid`, `cosmologicalConstantPressure_eq_barotropic`
+   `secondOrderFriedmann_iff_lambdaFluid`, `equationOfState_cosmologicalConstant`
 14. Physlib/Cosmology/FLRW/DensityParameters.lean — `FLRW.criticalDensity`,
    `FLRW.densityParameter`, `FLRW.curvatureDensityParameter`, `FLRW.lambdaDensityParameter`,
    `FLRW.lambdaDensityParameter_eq_densityParameter`, `FLRW.densityParameter_addCosmologicalConstant`
 15. Physlib/Cosmology/FLRW/ReducedHubble.lean — `reducedHubble`,
    `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters`,
+   `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters_add`,
    `FLRW.FriedmannSolution.sq_hubbleConstant_eq_reducedHubble`,
    `FLRW.FriedmannSolution.hubbleConstant_eq_reducedHubble`,
    `equalityScaleFactorRadiationMatter`, `equalityScaleFactorMatterLambda`

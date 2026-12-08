@@ -5,7 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
+public import Physlib.Mathematics.CStarAlgebra.CompletelyPositiveMap
+public import Physlib.Mathematics.ForMathlib.CompletelyPositiveMap
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
 
 /-!
@@ -27,6 +28,8 @@ operators positive for every `k`.
   completely positive maps of all operators.
 - `Channel.isCompletelyPositive_ofStarAlgHom` : a unital star homomorphism is a completely
   positive channel.
+- `Channel.IsCompletelyPositive.kadison_schwarz` : the Kadison–Schwarz inequality for
+  completely positive channels.
 - `Channel.completelyPositive` : the completely positive channels of a C⋆-algebra form a monoid
   under composition.
 
@@ -35,6 +38,7 @@ operators positive for every `k`.
 - A. Completely positive channels
 - B. Star homomorphisms
 - C. Composition
+- D. The Kadison–Schwarz inequality
 
 ## iv. References
 
@@ -53,17 +57,14 @@ variable {𝒜 ℬ 𝒞 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOr
 
 /-! ## A. Completely positive channels -/
 
-/-- A channel is completely positive when its extension to all operators keeps positive `k × k`
-matrices of operators positive for every `k`. -/
-def IsCompletelyPositive (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)) : Prop :=
-  ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) 𝒜), 0 ≤ M → 0 ≤ M.map Φ.extend
+/-- Complete positivity of the complex extension of a channel. -/
+abbrev IsCompletelyPositive (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)) : Prop :=
+  Φ.extend.toLinearMap.IsCompletelyPositive
 
-/-- The completely positive map of all operators of a completely positive channel. -/
-noncomputable def IsCompletelyPositive.toCompletelyPositiveMap
-    {Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)} (h : Φ.IsCompletelyPositive) :
-    𝒜 →CP ℬ where
-  toLinearMap := Φ.extend.toLinearMap
-  map_cstarMatrix_nonneg' := h
+/-- The restriction of a unital completely positive map to observables is completely positive. -/
+lemma isCompletelyPositive_ofComplex (f : 𝒜 →ₚ[ℂ] ℬ) (h : f 1 = 1)
+    (hf : f.toLinearMap.IsCompletelyPositive) : (ofComplex f h).IsCompletelyPositive := by
+  simpa only [IsCompletelyPositive, extend_ofComplex] using hf
 
 /-- Completely positive channels are the same as unital completely positive maps of all
 operators. -/
@@ -72,10 +73,8 @@ noncomputable def completelyPositiveEquiv :
       {f : 𝒜 →CP ℬ // f 1 = 1} where
   toFun Φ := ⟨Φ.2.toCompletelyPositiveMap, Φ.1.extend_one⟩
   invFun f :=
-    ⟨.ofComplex { toLinearMap := f.1.toLinearMap, monotone' := OrderHomClass.mono f.1 } f.2,
-      fun k M hM ↦ by
-        erw [extend_ofComplex]
-        exact f.1.map_cstarMatrix_nonneg' k M hM⟩
+    ⟨ofComplex (PositiveLinearMap.ofClass f.1) f.2,
+      isCompletelyPositive_ofComplex _ f.2 f.1.map_cstarMatrix_nonneg'⟩
   left_inv Φ := Subtype.ext (ofComplex_extend Φ.1)
   right_inv f := Subtype.ext <| DFunLike.ext _ _ fun A ↦
     DFunLike.congr_fun (extend_ofComplex _ f.2) A
@@ -84,18 +83,22 @@ noncomputable def completelyPositiveEquiv :
 
 /-- The channel of a unital star homomorphism `π` applies `π` to every observable. -/
 noncomputable def ofStarAlgHom (π : 𝒜 →⋆ₐ[ℂ] ℬ) : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ) :=
-  .ofComplex { toLinearMap := π.toLinearMap, monotone' := OrderHomClass.mono π } (map_one π)
+  ofComplex (PositiveLinearMap.ofClass π) (map_one π)
 
 @[simp]
 lemma coe_ofStarAlgHom_apply (π : 𝒜 →⋆ₐ[ℂ] ℬ) (A : selfAdjoint 𝒜) :
     (ofStarAlgHom π A : ℬ) = π A := rfl
 
+/-- The channel of a star homomorphism extends back to the star homomorphism. -/
+@[simp]
+lemma extend_ofStarAlgHom_apply (π : 𝒜 →⋆ₐ[ℂ] ℬ) (a : 𝒜) : (ofStarAlgHom π).extend a = π a :=
+  DFunLike.congr_fun (extend_ofComplex _ (map_one π)) a
+
 /-- The channel of a unital star homomorphism is completely positive. -/
 lemma isCompletelyPositive_ofStarAlgHom (π : 𝒜 →⋆ₐ[ℂ] ℬ) :
-    (ofStarAlgHom π).IsCompletelyPositive := by
-  intro k M hM
-  erw [extend_ofComplex]
-  exact CompletelyPositiveMapClass.map_cstarMatrix_nonneg' π k M hM
+    (ofStarAlgHom π).IsCompletelyPositive :=
+  isCompletelyPositive_ofComplex _ (map_one π)
+    (CompletelyPositiveMapClass.map_cstarMatrix_nonneg' π)
 
 /-! ## C. Composition -/
 
@@ -107,14 +110,21 @@ lemma isCompletelyPositive_id : (Channel.id (ofCStarAlgebra 𝒜)).IsCompletelyP
 lemma IsCompletelyPositive.comp {Ψ : Channel (ofCStarAlgebra ℬ) (ofCStarAlgebra 𝒞)}
     {Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)} (hΨ : Ψ.IsCompletelyPositive)
     (hΦ : Φ.IsCompletelyPositive) : (Ψ.comp Φ).IsCompletelyPositive := by
-  intro k M hM
-  rw [extend_comp]
-  exact hΨ k _ (hΦ k M hM)
+  rw [IsCompletelyPositive, extend_comp]
+  exact LinearMap.IsCompletelyPositive.comp hΨ hΦ
 
 /-- The completely positive channels of a C⋆-algebra form a monoid under composition. -/
 def completelyPositive : Submonoid (Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒜)) where
   carrier := {Φ | Φ.IsCompletelyPositive}
   mul_mem' := IsCompletelyPositive.comp
   one_mem' := isCompletelyPositive_id
+
+/-! ## D. The Kadison–Schwarz inequality -/
+
+/-- A completely positive channel satisfies the Kadison–Schwarz inequality on all operators. -/
+lemma IsCompletelyPositive.kadison_schwarz {Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)}
+    (hΦ : Φ.IsCompletelyPositive) (a : 𝒜) :
+    star (Φ.extend a) * Φ.extend a ≤ Φ.extend (star a * a) :=
+  hΦ.toCompletelyPositiveMap.star_apply_mul_apply_le Φ.extend_one a
 
 end Channel

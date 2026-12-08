@@ -5,7 +5,7 @@ Authors: Qianli Ma
 -/
 module
 
-public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Basic
+public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEnergy
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.Ring
 
