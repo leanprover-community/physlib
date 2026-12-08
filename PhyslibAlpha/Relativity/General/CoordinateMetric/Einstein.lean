@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Kevin Rajan, Alex Vergara Gil
 -/
 module
 
@@ -39,6 +39,8 @@ an `EinsteinTensor`, the symmetric all-covariant form used across the library.
   tensor read through `einsteinTensorOfRiemann` and its underlying tensor.
 - `CoordinateMetric.einsteinComp_const` : vanishing Einstein components for a locally constant
   metric.
+- `CoordinateMetric.einsteinComp_null_contraction` : for a `g`-null vector `k`, the Einstein
+  quadratic form agrees with the Ricci quadratic form, `G(k,k) = Ric(k,k)`.
 
 ## iii. Table of contents
 
@@ -142,6 +144,45 @@ lemma einsteinComp_const {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) (σ ν : Fin 1 ⊕ Fin d) :
     C.einsteinComp x σ ν = 0 := by
   simp [einsteinComp_def, C.ricciComp_const x hg, C.ricciScalar_const x hg]
+
+/-- Null contraction of the Einstein tensor: for a `g`-null vector `k` (i.e.
+`∑ σ ν, g_{σν} k^σ k^ν = 0`), the Einstein quadratic form agrees with the Ricci quadratic
+form, `∑ σ ν, k^σ k^ν G_{σν} = ∑ σ ν, k^σ k^ν Ric_{σν}`. This is the coordinate form of
+`G(k,k) = Ric(k,k)` used to pass from the weak energy condition to null convergence. -/
+lemma einsteinComp_null_contraction {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
+    (k : Fin 1 ⊕ Fin d → ℝ)
+    (hnull : (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.gComp x σ ν * k σ * k ν) = 0) :
+    (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        k σ * k ν * C.einsteinComp x σ ν) =
+      (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        k σ * k ν * C.ricciComp x σ ν) := by
+  have hstep : ∀ σ ν : Fin 1 ⊕ Fin d,
+      k σ * k ν * C.einsteinComp x σ ν =
+        k σ * k ν * C.ricciComp x σ ν -
+          (1 / 2) * C.ricciScalar x * (C.gComp x σ ν * k σ * k ν) := by
+    intro σ ν
+    rw [C.einsteinComp_def]
+    ring
+  calc (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        k σ * k ν * C.einsteinComp x σ ν)
+      = ∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          (k σ * k ν * C.ricciComp x σ ν -
+            (1 / 2) * C.ricciScalar x * (C.gComp x σ ν * k σ * k ν)) := by
+        refine Finset.sum_congr rfl fun σ _ =>
+          Finset.sum_congr rfl fun ν _ => hstep σ ν
+    _ = (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          k σ * k ν * C.ricciComp x σ ν) -
+        (1 / 2) * C.ricciScalar x *
+          (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+            C.gComp x σ ν * k σ * k ν) := by
+        simp only [Finset.sum_sub_distrib, Finset.mul_sum]
+    _ = (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          k σ * k ν * C.ricciComp x σ ν) -
+        (1 / 2) * C.ricciScalar x * 0 := by
+        rw [hnull]
+    _ = (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          k σ * k ν * C.ricciComp x σ ν) := by ring
 
 end CoordinateMetric
 
