@@ -12,28 +12,28 @@ is `SU(3) × SU(2) × U(1)`.
 
 ### Geometric formulation
 
-Geometrically a gauge theory is described in terms of a principal bundle with the gauge group as
-its fiber [19] A gauge transformation is a continuous, fiber-preserving map of the bundle that
-commutes with the right action of the gauge group. [20] This map is
-adjoint-equivariant, and every continuous adjoint-equivariant map arises from a gauge
-transformation. [21] Gauge transformations form a group, acting by homeomorphisms of the
-bundle. [22] The gauge field is a connection on the principal bundle. [TODO]
+Geometrically, a gauge theory is described in terms of a principal bundle with the gauge group G
+as its fiber, whose gauge transformations are the continuous, fiber-preserving maps of the bundle
+that commute with the right action of G. [19] Gauge transformations correspond one-to-one to
+continuous adjoint-equivariant maps from the bundle to G. [20] Gauge transformations form a group,
+acting by homeomorphisms of the bundle. [21] The gauge field is a connection on the principal
+bundle. [TODO]
 
 Over spacetime we work with the trivial bundle, the product of spacetime with the gauge group,
-which is a principal bundle. [23] Since spacetime is contractible, every principal bundle
+which is a principal bundle. [22] Since spacetime is contractible, every principal bundle
 over it is isomorphic to the trivial one. [TODO] On the trivial bundle a connection is determined
 by its restriction to the identity section, the gauge potential A, a one-form on spacetime with
-values in the Lie algebra of the gauge group. [24] The gauge transformations of the trivial
+values in the Lie algebra of the gauge group. [23] The gauge transformations of the trivial
 bundle are exactly the continuous maps from spacetime to the gauge group, multiplied
-pointwise. [25] For such a map U that is differentiable as a matrix-valued function, the right
+pointwise. [24] For such a map U that is differentiable as a matrix-valued function, the right
 logarithmic derivative (∂U) U⁻¹ takes values in the Lie algebra and satisfies the cocycle law
 ∂(UV) (UV)⁻¹ = (∂U) U⁻¹ + Ad_U ((∂V) V⁻¹), the geometric counterpart of the cocycle law of local
-gauge data below. [26] For smooth U it depends smoothly on the spacetime point and the
-direction. [27] Transporting the connection by a smooth gauge transformation U and restricting it
+gauge data below. [25] For smooth U it depends smoothly on the spacetime point and the
+direction. [26] Transporting the connection by a smooth gauge transformation U and restricting it
 again gives the transformation law A ↦ Ad_U A − (∂U) U⁻¹, an action of the smooth gauge
-transformations on potentials. [28] For a unitary gauge group A is anti-Hermitian, so a = −i A is
-Hermitian. [29] In terms of a the law reads a ↦ U a U⁻¹ + i (∂U) U⁻¹, the convention of the local
-formulation below. [30]
+transformations on potentials. [27] For a unitary gauge group A is anti-Hermitian, so a = −i A is
+Hermitian. [28] In terms of a the law reads a ↦ U a U⁻¹ + i (∂U) U⁻¹, the convention of the local
+formulation below. [29]
 
 ### Local formulation
 
@@ -119,8 +119,8 @@ field takes values in the Lie algebra of that group. [TODO] Matter fields carry 
 derivative with a definite transformation law. [TODO] The gauge field has a Yang–Mills
 curvature. [TODO] That curvature transforms covariantly under gauge transformations. [TODO]
 The Yang–Mills action yields the Yang–Mills field equations. [TODO] A gauge field determines
-parallel transport along paths and holonomy around loops. [TODO] Gauge fields are connections on
-principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
+parallel transport along paths and holonomy around loops. [TODO] Progress on this API is tracked
+in a GitHub issue {5}.
 
 ## Lean References
 
@@ -159,31 +159,28 @@ principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
 18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/SU.lean — `GlobalGaugeGroup.SU`,
    `GlobalGaugeGroup.mem_SU_iff`, `GlobalGaugeGroup.SU.star_mul_self_val`,
    `GlobalGaugeGroup.SU.groupEquiv`
-19. PhyslibAlpha/Mathematics/TauCeti/Topology/FiberBundle/Principal/Basic.lean — `TauCeti.PrincipalBundle`,
-   `TauCeti.PrincipalBundle.smul_eq_smul_iff`, `TauCeti.PrincipalBundle.isPretransitive`,
-   `TauCeti.PrincipalBundle.trivial`
-20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform`
-21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.toEquivariantMap`,
+19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform`
+20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.toEquivariantMap`,
    `GlobalGaugeGroup.GaugeTransform.toEquivariantMap_op_smul`,
    `GlobalGaugeGroup.GaugeTransform.ofEquivariantMap`,
    `GlobalGaugeGroup.GaugeTransform.ofEquivariantMap_toEquivariantMap`,
    `GlobalGaugeGroup.GaugeTransform.toEquivariantMap_ofEquivariantMap`
-22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.instGroup`,
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.instGroup`,
    `GlobalGaugeGroup.GaugeTransform.toHomeomorph`
-23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.TrivialBundle`
-24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection`,
+22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.TrivialBundle`
+23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection`,
    `GlobalGaugeGroup.GaugePotential`, `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
-25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`,
+24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`,
    `GlobalGaugeGroup.GaugeTransform.trivialEquiv`
-26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.differentiableLocalGaugeTransforms`,
+25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.differentiableLocalGaugeTransforms`,
    `GlobalGaugeGroup.rightLogDeriv`, `GlobalGaugeGroup.rightLogDeriv_one`,
    `GlobalGaugeGroup.rightLogDeriv_mul`
-27. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.smoothLocalGaugeTransforms`,
+26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.smoothLocalGaugeTransforms`,
    `GlobalGaugeGroup.contDiff_rightLogDeriv`
-28. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection.transform`,
+27. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection.transform`,
    `GlobalGaugeGroup.TrivialConnection.transform_form`, `GlobalGaugeGroup.GaugePotential.smul_form`
-29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
-30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
+28. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
+29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
 
 ## References
 
