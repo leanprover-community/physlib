@@ -577,6 +577,32 @@ lemma integral_sesq_fourierIntegralInv_left
       = (2 * π) ^ (-a * d) • ∫ k, M (g k) (fourierIntegral a b f k) := by
   simp [integral_sesq_fourierIntegral_right, hf, hg, smul_smul, ← rpow_add, show 0 < 2 * π by bound]
 
+open scoped InnerProductSpace
+
+lemma integral_norm_sq_fourierIntegral {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] {f : Space d → E} (h : Continuous f) (hf : Integrable f)
+    (hf' : Integrable (fun x ↦ ‖f x‖ ^ 2)) (h𝓕f : Integrable (fourierIntegral a b f))
+    (h𝓕f' : Integrable (fun k ↦ ‖fourierIntegral a b f k‖ ^ 2)) :
+    ∫ k, ‖fourierIntegral a b f k‖ ^ 2 = (2 * π) ^ (a * d) * ∫ x, ‖f x‖ ^ 2 := by
+  have h₁ : Integrable (fun x ↦ ⟪f x, f x⟫_ℂ) := by simpa using hf'.ofReal (𝕜 := ℂ)
+  have h₂ : Integrable (fun k ↦ ⟪fourierIntegral a b f k, fourierIntegral a b f k⟫_ℂ) := by
+    simpa using h𝓕f'.ofReal (𝕜 := ℂ)
+  simp_rw [@norm_sq_eq_re_inner ℂ, integral_re h₁, integral_re h₂, ← innerSL_apply_apply,
+    integral_sesq_fourierIntegral_left a b (innerSL ℂ) hf h𝓕f]
+  simp [fourierIntegralInv_fourierIntegral_eq h hf h𝓕f]
+
+lemma integral_norm_sq_fourierIntegralInv {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] {g : WaveVectorSpace d → E} (h : Continuous g) (hg : Integrable g)
+    (hg' : Integrable (fun k ↦ ‖g k‖ ^ 2)) (h𝓕g : Integrable (fourierIntegralInv a b g))
+    (h𝓕g' : Integrable (fun x ↦ ‖fourierIntegralInv a b g x‖ ^ 2)) :
+    ∫ x, ‖fourierIntegralInv a b g x‖ ^ 2 = (2 * π) ^ (-a * d) * ∫ k, ‖g k‖ ^ 2 := by
+  have h₁ : Integrable (fun k ↦ ⟪g k, g k⟫_ℂ) := by simpa using hg'.ofReal (𝕜 := ℂ)
+  have h₂ : Integrable (fun x ↦ ⟪fourierIntegralInv a b g x, fourierIntegralInv a b g x⟫_ℂ) := by
+    simpa using h𝓕g'.ofReal (𝕜 := ℂ)
+  simp_rw [@norm_sq_eq_re_inner ℂ, integral_re h₁, integral_re h₂, ← innerSL_apply_apply,
+    integral_sesq_fourierIntegralInv_left a b (innerSL ℂ) hg h𝓕g]
+  simp [fourierIntegral_fourierIntegralInv_eq h hg h𝓕g]
+
 end Integration
 
 end FourierIntegral
