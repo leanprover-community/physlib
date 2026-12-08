@@ -29,6 +29,13 @@ the component derivatives of `StaticSpherical/Derivatives.lean` this gives
 connection is symmetric in its lower indices, these nine determine the symbols with the lower
 indices interchanged.
 
+Curvature computations need the remaining fifty-five entries as well, because they enter the
+connection products of the Riemann tensor as explicit zeros. Section B therefore records the whole
+table as a single closed-form function `christoffelComp`, and proves that the computed Christoffel
+symbols of `toCoordinateMetric` agree with it at every regular point where the radial metric
+function is differentiable; the neighbourhood form of that agreement is in
+`StaticSpherical/ChristoffelDeriv.lean`.
+
 ## ii. Key results
 
 - `StaticSphericalMetric.deriv_inv_metricFn` : the derivative of `f(r)⁻¹` is `-f'/f²`.
@@ -39,10 +46,15 @@ indices interchanged.
 - `StaticSphericalMetric.christoffel_thetathetar`, `_thetaphiphi` : the `Γ^θ_{rθ}` and
   `Γ^θ_{φφ}`.
 - `StaticSphericalMetric.christoffel_phiphir`, `_phiphitheta` : the `Γ^φ_{rφ}` and `Γ^φ_{θφ}`.
+- `StaticSphericalMetric.christoffelComp` : the closed-form table of all sixty-four symbols.
+- `StaticSphericalMetric.christoffel_eq` : agreement of the computed symbols with the table at a
+  regular point, and `StaticSphericalMetric.eventual_christoffel_eq` the same on a neighbourhood
+  (`StaticSpherical/ChristoffelDeriv.lean`).
 
 ## iii. Table of contents
 
 - A. The nine nonvanishing symbols
+- B. The complete Christoffel table
 
 ## iv. References
 
@@ -213,6 +225,66 @@ lemma christoffel_phiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx 
     | rw [deriv_gComp_off S x (a := Sum.inr 1) (b := Sum.inr 2) (by decide)]
   field_simp [hx.1, hx.2.2]
   ring
+
+/-!
+
+## B. The complete Christoffel table
+
+The nine symbols of section A together with the fifty-five vanishing entries, as a single
+closed-form function. The entries are read off the diagonal formula of section A, and the
+agreement proof clears the denominators with `r ≠ 0`, `f(r) ≠ 0` and `sin θ ≠ 0` from the
+regularity hypothesis.
+
+-/
+
+/-- Closed-form table of all sixty-four Christoffel symbols of a static spherically symmetric metric
+`ds² = -f(r) dt² + f(r)⁻¹ dr² + r² dΩ²`. -/
+noncomputable def christoffelComp (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (k i j : Fin 1 ⊕ Fin 3) : ℝ :=
+  if k = Sum.inl 0 then
+    (if (i = Sum.inl 0 ∧ j = Sum.inr 0) ∨ (i = Sum.inr 0 ∧ j = Sum.inl 0) then
+      deriv S.metricFn (radius x) / (2 * S.metricFn (radius x)) else 0)
+  else if k = Sum.inr 0 then
+    (if i = Sum.inl 0 ∧ j = Sum.inl 0 then S.metricFn (radius x) * deriv S.metricFn (radius x) / 2
+     else if i = Sum.inr 0 ∧ j = Sum.inr 0 then
+       -(deriv S.metricFn (radius x)) / (2 * S.metricFn (radius x))
+     else if i = Sum.inr 1 ∧ j = Sum.inr 1 then -(radius x * S.metricFn (radius x))
+     else if i = Sum.inr 2 ∧ j = Sum.inr 2 then
+       -(radius x * S.metricFn (radius x) * Real.sin (polar x) ^ 2)
+     else 0)
+  else if k = Sum.inr 1 then
+    (if (i = Sum.inr 0 ∧ j = Sum.inr 1) ∨ (i = Sum.inr 1 ∧ j = Sum.inr 0) then 1 / radius x
+     else if i = Sum.inr 2 ∧ j = Sum.inr 2 then -(Real.sin (polar x) * Real.cos (polar x))
+     else 0)
+  else
+    (if (i = Sum.inr 0 ∧ j = Sum.inr 2) ∨ (i = Sum.inr 2 ∧ j = Sum.inr 0) then 1 / radius x
+     else if (i = Sum.inr 1 ∧ j = Sum.inr 2) ∨ (i = Sum.inr 2 ∧ j = Sum.inr 1) then
+       Real.cos (polar x) / Real.sin (polar x)
+     else 0)
+
+/-- Every coordinate Christoffel symbol of the static spherical metric agrees with the closed-form
+table at a regular point where the radial metric function is differentiable. -/
+lemma christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (k i j : Fin 1 ⊕ Fin 3) :
+    S.toCoordinateMetric.christoffel x k i j = S.christoffelComp x k i j := by
+  rw [CoordinateMetric.christoffel_diag _ x k i j fun l hl => by
+    rw [toCoordinateMetric_ginvComp]
+    exact ginvComp_off S x (Ne.symm hl)]
+  fin_cases k <;> fin_cases i <;> fin_cases j
+  all_goals
+    simp only [christoffelComp, toCoordinateMetric_gComp, toCoordinateMetric_ginvComp,
+      gComp, spatialDiag,
+      deriv_neg_metricFn_radius S x hf, deriv_inv_metricFn_radius S x hf hf0,
+      deriv_radius_sq, deriv_radius_sq_sin_sq,
+      ginvComp_tt, ginvComp_rr, ginvComp_thetatheta, ginvComp_phiphi,
+      reduceIte, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+      Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl,
+      deriv_inv_metricFn S hf hf0, SpaceTime.deriv_const_at, Sum.elim_inl, Sum.elim_inr,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+      true_and, false_and, or_false, or_true, and_false]
+    field_simp [hx.1, hx.2.2, hf0]
+    ring
 
 end StaticSphericalMetric
 

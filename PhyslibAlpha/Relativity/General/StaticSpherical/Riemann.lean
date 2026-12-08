@@ -5,7 +5,8 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.StaticSpherical.ChristoffelTable
+public import PhyslibAlpha.Relativity.General.StaticSpherical.Christoffel
+public import PhyslibAlpha.Relativity.General.StaticSpherical.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
