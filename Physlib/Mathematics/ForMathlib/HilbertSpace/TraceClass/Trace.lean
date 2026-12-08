@@ -5,6 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Mathlib.LinearAlgebra.Trace
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
 import Mathlib.Analysis.InnerProductSpace.Trace
@@ -25,10 +27,13 @@ dimensions it is the usual trace.
 - `ContinuousLinearMap.TraceClass.trace` : the trace as a linear map.
 - `ContinuousLinearMap.TraceClass.hasSum_trace` : the trace in any Hilbert basis.
 - `ContinuousLinearMap.TraceClass.trace_eq_linearMap_trace` : the trace in finite dimensions.
+- `ContinuousLinearMap.TraceClass.trace_mulRight` : cyclicity of the trace.
+- `ContinuousLinearMap.TraceClass.trace_smul_nonneg` : positivity of the trace pairing.
 
 ## iii. Table of contents
 
 - A. The trace
+- B. Cyclicity and positivity
 
 ## iv. References
 
@@ -39,7 +44,7 @@ dimensions it is the usual trace.
 @[expose] public section
 
 open InnerProductSpace
-open scoped InnerProductSpace
+open scoped ComplexOrder InnerProductSpace
 
 namespace ContinuousLinearMap.TraceClass
 
@@ -75,5 +80,30 @@ lemma trace_eq_linearMap_trace [FiniteDimensional ℂ H] (T : TraceClass H) :
   rw [LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℂ H)]
   refine (hasSum_trace T (stdOrthonormalBasis ℂ H).toHilbertBasis).unique ?_
   simpa using hasSum_fintype _
+
+/-! ## B. Cyclicity and positivity -/
+
+/-- The trace is cyclic. -/
+lemma trace_mulRight (A : H →L[ℂ] H) (T : TraceClass H) :
+    trace (mulRight A T) = trace (A • T) := by
+  obtain ⟨x, y, h⟩ := T.isTraceClass
+  rw [trace_eq_tsum (T := mulRight A T) (h.mul_right A), trace_eq_tsum (T := A • T) (h.mul_left A)]
+  simp [adjoint_inner_left]
+
+/-- The trace of a positive operator is nonnegative. -/
+lemma trace_nonneg {T : TraceClass H} (hT : 0 ≤ toOperator T) : 0 ≤ trace T := by
+  obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H
+  exact (hasSum_trace T b).nonneg fun i => (nonneg_iff_isPositive.mp hT).inner_nonneg_right (b i)
+
+/-- The trace of `A T` is the trace of `√A T √A` for a positive operator `A`. -/
+lemma trace_smul_eq_sqrt {A : H →L[ℂ] H} (hA : 0 ≤ A) (T : TraceClass H) :
+    trace (A • T) = trace (mulRight (CFC.sqrt A) (CFC.sqrt A • T)) := by
+  rw [trace_mulRight, smul_smul, CFC.sqrt_mul_sqrt_self A hA]
+
+/-- The trace of a product of two positive operators is nonnegative. -/
+lemma trace_smul_nonneg {A : H →L[ℂ] H} (hA : 0 ≤ A) {T : TraceClass H}
+    (hT : 0 ≤ toOperator T) : 0 ≤ trace (A • T) := by
+  rw [trace_smul_eq_sqrt hA]
+  exact trace_nonneg ((CFC.sqrt_nonneg A).isSelfAdjoint.conjugate_nonneg hT)
 
 end ContinuousLinearMap.TraceClass

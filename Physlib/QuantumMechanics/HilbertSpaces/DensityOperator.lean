@@ -26,7 +26,7 @@ Different density operators give different states.
 ## ii. Key results
 
 - `QuantumMechanics.DensityOperator` : the density operators.
-- `QuantumMechanics.DensityOperator.ofHasSum` : a positive operator whose diagonal entries sum to
+- `QuantumMechanics.DensityOperator.ofOperator` : a positive operator whose diagonal entries sum to
   one is a density operator.
 - `QuantumMechanics.DensityOperator.toState` : the state of a density operator.
 - `QuantumMechanics.DensityOperator.toState_injective` : different density operators give
@@ -65,7 +65,7 @@ namespace DensityOperator
 
 /-- A positive operator is a density operator if its diagonal entries in a Hilbert basis sum to
 one. -/
-def ofHasSum {ρ : 𝓑(H)} (hρ : 0 ≤ ρ) (b : HilbertBasis ι ℂ H)
+def ofOperator {ρ : 𝓑(H)} (hρ : 0 ≤ ρ) (b : HilbertBasis ι ℂ H)
     (h : HasSum (fun i ↦ ⟪b i, ρ (b i)⟫_ℂ) 1) : DensityOperator H :=
   ⟨.ofOperator ρ ((IsTraceClass.iff_summable_of_nonneg hρ b).mpr h.summable), hρ,
     (TraceClass.hasSum_trace _ b).unique h⟩
