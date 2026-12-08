@@ -20,7 +20,8 @@ picks the PR up.
 The whole state of a claim lives in that one status comment, in a hidden marker
 holding a JSON record.  The comment is edited in place rather than reposted, so a
 PR accumulates at most one of them however often the claim is extended, and there
-is nothing to keep in sync anywhere else.
+is nothing to keep in sync anywhere else.  Only a comment which the Actions bot
+wrote, and which opens with the marker, is read as a status comment.
 
 Sample usage, from the workflows in .github/workflows/review_claim*.yml:
 
@@ -48,6 +49,11 @@ CLAIM_LABEL = 'review-claimed'
 MARKER_PREFIX = '<!-- review-claim '
 MARKER_SUFFIX = ' -->'
 CLAIM_FIELDS = ('state', 'claimant', 'claimed_at', 'until')
+CLAIM_STATES = ('active', 'released', 'completed', 'expired')
+# The author of every comment these workflows leave.
+BOT_LOGIN = 'github-actions[bot]'
+# A GitHub login, with the underscore of an enterprise-managed one.
+LOGIN = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,38}')
 REMINDER_MARKER = '<!-- review-claim-reminder:{until}:{hours}h -->'
 
 # A review claim is a short promise, so the windows are much tighter than the
@@ -91,6 +97,30 @@ def to_iso(when):
 def parse_iso(text):
     """Parse an ISO 8601 timestamp, tolerating the trailing `Z` GitHub sends."""
     return datetime.fromisoformat(text.replace('Z', '+00:00'))
+
+
+def is_timestamp(text):
+    """Whether `text` is an ISO 8601 timestamp which says what its timezone is."""
+    try:
+        return parse_iso(text).tzinfo is not None
+    except ValueError:
+        return False
+
+
+def as_code(text, limit):
+    """
+    `text` as a Markdown code span of at most `limit` characters, on one line.
+
+    For text somebody else chose -- a PR title, the argument of a command -- so
+    that it is shown and never rendered: no formatting, no link and no mention
+    in it takes effect, on GitHub or on Zulip.
+    """
+    shown = ''.join(character if character.isprintable() and character != '`' else ' '
+                    for character in text)
+    shown = ' '.join(shown.split())
+    if len(shown) > limit:
+        shown = shown[:limit].rstrip() + '…'
+    return f'`{shown}`' if shown else '(empty)'
 
 
 def format_utc(when):
@@ -138,7 +168,7 @@ def parse_window(argument, at):
         match = re.fullmatch(r'(\d+)\s*(hour|hours|day|days|week|weeks)', trimmed)
         if not match:
             raise ClaimError(
-                f'I could not read `{trimmed}` as a window. Use `claim`, '
+                f'I could not read {as_code(trimmed, 40)} as a window. Use `claim`, '
                 '`claim 5 days` (or hours/weeks), or `claim 2026-08-01`.')
         until = at + int(match.group(1)) * UNITS[match.group(2)]
 
@@ -174,14 +204,16 @@ def read_claim(body):
     """
     The claim record carried by a comment body, or None if there is none.
 
-    A marker that is unreadable or missing a field is treated as no claim at all,
-    rather than trusted and crashed on: anyone can paste one of these into a
-    comment, and the expiry run then clears the stale label as it would for any
-    other PR labelled without a live claim.
+    The body must open with the marker.  A marker that is unreadable, or whose
+    record is not one `render_status` could have written -- a known state, a
+    GitHub login, two timestamps with a timezone -- is treated as no claim at
+    all, and the expiry run then clears the label as it would for any other PR
+    labelled without a live claim.  Everything read out of a record can therefore
+    be parsed, compared and shown without further checks.
     """
-    if not body or MARKER_PREFIX not in body:
+    if not body or not body.startswith(MARKER_PREFIX):
         return None
-    start = body.index(MARKER_PREFIX) + len(MARKER_PREFIX)
+    start = len(MARKER_PREFIX)
     end = body.find(MARKER_SUFFIX, start)
     if end == -1:
         return None
@@ -192,13 +224,30 @@ def read_claim(body):
     if not isinstance(record, dict) or not all(
             isinstance(record.get(field), str) for field in CLAIM_FIELDS):
         return None
+    if (record['state'] not in CLAIM_STATES
+            or not LOGIN.fullmatch(record['claimant'])
+            or not is_timestamp(record['claimed_at'])
+            or not is_timestamp(record['until'])):
+        return None
     return record
+
+
+def by_bot(comment, prefix):
+    """
+    Whether `comment` is one of the bot's own which opens with `prefix`.
+
+    The claim state is whatever these comments say, so who wrote one matters:
+    anyone can write a marker into a comment of their own, and other workflows
+    quote text of the pull request in comments the bot leaves.
+    """
+    author = (comment.get('user') or {}).get('login')
+    return author == BOT_LOGIN and (comment.get('body') or '').startswith(prefix)
 
 
 def pick_status_comment(comments):
     """The status comment among an already-fetched list, or None if there is none."""
     for comment in reversed(comments):
-        if MARKER_PREFIX in (comment.get('body') or ''):
+        if by_bot(comment, MARKER_PREFIX):
             return comment
     return None
 
@@ -345,11 +394,15 @@ def has_reviewed_since(github, number, claimant, since):
     Has the claimant looked at the PR since claiming it?  A submitted review or an
     inline review comment both count; a plain issue comment deliberately does not.
     """
+    def by_claimant(item):
+        # The author of a review is null once their account is deleted.
+        return (item.get('user') or {}).get('login') == claimant
+
     for review in github.paginate(f'/pulls/{number}/reviews'):
-        if review['user']['login'] == claimant and parse_iso(review['submitted_at']) >= since:
+        if by_claimant(review) and parse_iso(review['submitted_at']) >= since:
             return True
     for comment in github.paginate(f'/pulls/{number}/comments'):
-        if comment['user']['login'] == claimant and parse_iso(comment['created_at']) >= since:
+        if by_claimant(comment) and parse_iso(comment['created_at']) >= since:
             return True
     return False
 
@@ -516,6 +569,93 @@ def handle_review(github, event):
     write_status(github, number, dict(current, state='completed'), status_comment)
 
 
+def expire_claim(github, issue, at):
+    """Remind about, complete or release the claim on one labelled PR, as of `at`."""
+    number = issue['number']
+
+    # One fetch serves both the claim record and the reminder markers.
+    comments = github.paginate(f'/issues/{number}/comments')
+    status_comment = pick_status_comment(comments)
+    claim = read_claim(status_comment.get('body') if status_comment else None)
+    if not claim or claim['state'] != 'active':
+        warn(f'#{number}: labelled {CLAIM_LABEL} with no active claim; clearing the label.')
+        release_claim(github, number)
+        return
+
+    claimant = claim['claimant']
+    claimed_at = parse_iso(claim['claimed_at'])
+    until = parse_iso(claim['until'])
+    hours_left = (until - at).total_seconds() / 3600
+
+    if has_reviewed_since(github, number, claimant, claimed_at):
+        print(f'#{number}: {claimant} has reviewed; completing the claim.')
+        # The label goes, but the assignee stays: they did the work.
+        release_claim(github, number)
+        write_status(github, number, dict(claim, state='completed'), status_comment)
+        return
+
+    if issue['state'] == 'closed':
+        print(f'#{number}: closed without a review from {claimant}; clearing the label.')
+        release_claim(github, number)
+        return
+
+    if at < until:
+        # Smallest reminder that is both due and shorter than the window: if a
+        # scheduled run is skipped and we come back with 20h left, that sends
+        # the 24h reminder rather than a stale 48h one.
+        due = next((hours for hours in REMINDERS_HOURS
+                    if timedelta(hours=hours) < until - claimed_at and hours_left <= hours),
+                   None)
+        if due is None:
+            print(f'#{number}: {claimant} has {hours_left:.1f}h left, no reminder due.')
+            return
+        # Keyed to the deadline, so the hourly runs in between do not repeat a
+        # reminder and an extension earns a fresh set.
+        marker = REMINDER_MARKER.format(until=claim['until'], hours=due)
+        if any(by_bot(comment, marker) for comment in comments):
+            print(f'#{number}: {due}h reminder for {claimant} already posted.')
+            return
+
+        print(f'#{number}: posting the {due}h reminder for {claimant}.')
+        github.post(f'/issues/{number}/comments', {'body': '\n'.join([
+            marker,
+            f'@{claimant} about {due} hours are left on your review claim for this PR, '
+            f'which runs out at {format_utc(until)}.',
+            '',
+            'Reviewing it before then completes the claim. Comment `claim` to give yourself',
+            'more time, or `disclaim` to hand it back to the review queue.',
+        ])})
+        return
+
+    print(f'#{number}: claim by {claimant} ran out without a review.')
+
+    release_claim(github, number, claimant)
+    write_status(github, number, dict(claim, state='expired'), status_comment)
+    # The status comment is edited rather than reposted, which notifies nobody,
+    # so the release itself gets its own @-mention.
+    github.post(f'/issues/{number}/comments', {'body': '\n'.join([
+        f'@{claimant} your review claim on this PR ran out at {format_utc(until)} '
+        'without a review, so I have removed you as a reviewer and assignee.',
+        '',
+        'This PR is back in the general review queue. Comment `claim` if you would still',
+        'like to take it.',
+    ])})
+
+    # Zulip only hears about the failures: a claim that was honoured is not
+    # news, and the point of announcing this one is that the PR now needs
+    # somebody else.  GitHub logins are not Zulip names, so the claimant is
+    # named rather than @-mentioned.
+    repo_name = github.repo.split('/')[-1]
+    notify_zulip('\n'.join([
+        f'**Review claim expired** on [{repo_name}#{number}]({issue["html_url"]}): '
+        f'{as_code(issue.get("title") or "", 200)}',
+        '',
+        f'`{claimant}` claimed this review until {format_utc(until)}, but no review '
+        'arrived, so they have been removed as a reviewer and the PR is back in the',
+        'review queue. It is open for anyone to `claim`.',
+    ]))
+
+
 def expire(github):
     """
     Remind about, complete and release claims on every PR carrying the label.
@@ -523,98 +663,25 @@ def expire(github):
     Reviews on fork PRs arrive with a read-only token, so the `review` handler cannot
     complete those claims; this hourly run does it instead.  Closed PRs are included
     so that a claim on a PR closed before the next run does not keep its label.
+
+    Each PR is handled on its own: one which cannot be handled is warned about and
+    skipped, and the rest are still seen to.  Returns the numbers of those skipped.
     """
     issues = (list(github.paginate(f'/issues?state=open&labels={CLAIM_LABEL}'))
               + list(github.paginate(f'/issues?state=closed&labels={CLAIM_LABEL}')))
     at = now()
 
+    skipped = []
     for issue in issues:
         # The issues endpoint returns issues and PRs alike; we only want PRs.
         if 'pull_request' not in issue:
             continue
-        number = issue['number']
-
-        # One fetch serves both the claim record and the reminder markers.
-        comments = github.paginate(f'/issues/{number}/comments')
-        status_comment = pick_status_comment(comments)
-        claim = read_claim(status_comment.get('body') if status_comment else None)
-        if not claim or claim['state'] != 'active':
-            warn(f'#{number}: labelled {CLAIM_LABEL} with no active claim; clearing the label.')
-            release_claim(github, number)
-            continue
-
-        claimant = claim['claimant']
-        claimed_at = parse_iso(claim['claimed_at'])
-        until = parse_iso(claim['until'])
-        hours_left = (until - at).total_seconds() / 3600
-
-        if has_reviewed_since(github, number, claimant, claimed_at):
-            print(f'#{number}: {claimant} has reviewed; completing the claim.')
-            # The label goes, but the assignee stays: they did the work.
-            release_claim(github, number)
-            write_status(github, number, dict(claim, state='completed'), status_comment)
-            continue
-
-        if issue['state'] == 'closed':
-            print(f'#{number}: closed without a review from {claimant}; clearing the label.')
-            release_claim(github, number)
-            continue
-
-        if at < until:
-            # Smallest reminder that is both due and shorter than the window: if a
-            # scheduled run is skipped and we come back with 20h left, that sends
-            # the 24h reminder rather than a stale 48h one.
-            due = next((hours for hours in REMINDERS_HOURS
-                        if timedelta(hours=hours) < until - claimed_at and hours_left <= hours),
-                       None)
-            if due is None:
-                print(f'#{number}: {claimant} has {hours_left:.1f}h left, no reminder due.')
-                continue
-            # Keyed to the deadline, so the hourly runs in between do not repeat a
-            # reminder and an extension earns a fresh set.
-            marker = REMINDER_MARKER.format(until=claim['until'], hours=due)
-            if any(marker in (comment.get('body') or '') for comment in comments):
-                print(f'#{number}: {due}h reminder for {claimant} already posted.')
-                continue
-
-            print(f'#{number}: posting the {due}h reminder for {claimant}.')
-            github.post(f'/issues/{number}/comments', {'body': '\n'.join([
-                marker,
-                f'@{claimant} about {due} hours are left on your review claim for this PR, '
-                f'which runs out at {format_utc(until)}.',
-                '',
-                'Reviewing it before then completes the claim. Comment `claim` to give yourself',
-                'more time, or `disclaim` to hand it back to the review queue.',
-            ])})
-            continue
-
-        print(f'#{number}: claim by {claimant} ran out without a review.')
-
-        release_claim(github, number, claimant)
-        write_status(github, number, dict(claim, state='expired'), status_comment)
-        # The status comment is edited rather than reposted, which notifies nobody,
-        # so the release itself gets its own @-mention.
-        github.post(f'/issues/{number}/comments', {'body': '\n'.join([
-            f'@{claimant} your review claim on this PR ran out at {format_utc(until)} '
-            'without a review, so I have removed you as a reviewer and assignee.',
-            '',
-            'This PR is back in the general review queue. Comment `claim` if you would still',
-            'like to take it.',
-        ])})
-
-        # Zulip only hears about the failures: a claim that was honoured is not
-        # news, and the point of announcing this one is that the PR now needs
-        # somebody else.  GitHub logins are not Zulip names, so the claimant is
-        # named rather than @-mentioned.
-        repo_name = github.repo.split('/')[-1]
-        notify_zulip('\n'.join([
-            f'**Review claim expired** on [{repo_name}#{number}]({issue["html_url"]}): '
-            f'{issue["title"]}',
-            '',
-            f'`{claimant}` claimed this review until {format_utc(until)}, but no review '
-            'arrived, so they have been removed as a reviewer and the PR is back in the',
-            'review queue. It is open for anyone to `claim`.',
-        ]))
+        try:
+            expire_claim(github, issue, at)
+        except (urllib.error.URLError, ValueError, TypeError, KeyError) as error:
+            warn(f'#{issue["number"]}: skipped, {type(error).__name__}: {error}')
+            skipped.append(issue['number'])
+    return skipped
 
 
 def main(argv):
@@ -624,8 +691,8 @@ def main(argv):
 
     github = GitHub(os.environ['GITHUB_TOKEN'], os.environ['GITHUB_REPOSITORY'])
     if argv[1] == 'expire':
-        expire(github)
-        return 0
+        # Fail the run if a PR was skipped, so that it is noticed.
+        return 1 if expire(github) else 0
 
     with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as handle:
         event = json.load(handle)
