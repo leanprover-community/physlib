@@ -22,16 +22,14 @@ The Levi-Civita connection of the static spherically symmetric metric is diagona
 `Γ^k_{ij}` is nonzero only when the two lower indices agree with the metric's nonzero entries, and
 `CoordinateMetric.christoffel_diag` reduces each symbol to
 `(1/2) g^{kk} (∂_i g_{jk} + ∂_j g_{ik} - ∂_k g_{ij})` because the inverse metric is diagonal. With
-the component derivatives of `StaticSpherical/Derivatives.lean` this gives
-`Γ^t_{tr} = f'/(2f)`, `Γ^r_{tt} = f f'/2`, `Γ^r_{rr} = -f'/(2f)`, `Γ^r_{θθ} = -r f`,
-`Γ^r_{φφ} = -r f sin²θ`, `Γ^θ_{rθ} = Γ^φ_{rφ} = 1/r`, `Γ^θ_{φφ} = -sin θ cos θ` and
-`Γ^φ_{θφ} = cos θ / sin θ`, all on the regular chart `r ≠ 0`, `f ≠ 0`, `sin θ ≠ 0`. Since the
-connection is symmetric in its lower indices, these nine determine the symbols with the lower
-indices interchanged.
+the component derivatives of `StaticSpherical/Derivatives.lean` this gives the nine nonvanishing
+symbols of section A, each with its closed form in its docstring, on the regular chart `r ≠ 0`,
+`f ≠ 0`, `sin θ ≠ 0`. Since the connection is symmetric in its lower indices, these nine determine
+the symbols with the lower indices interchanged.
 
 Curvature computations need the remaining fifty-five entries as well, because they enter the
 connection products of the Riemann tensor as explicit zeros. Section B therefore records the whole
-table as a single closed-form function `christoffelComp`, and proves that the computed Christoffel
+table as a single closed-form function `christoffel`, and proves that the computed Christoffel
 symbols of `toCoordinateMetric` agree with it at every regular point where the radial metric
 function is differentiable, pointwise and on a neighbourhood.
 
@@ -45,7 +43,7 @@ function is differentiable, pointwise and on a neighbourhood.
 - `StaticSphericalMetric.christoffel_thetathetar`, `_thetaphiphi` : the `Γ^θ_{rθ}` and
   `Γ^θ_{φφ}`.
 - `StaticSphericalMetric.christoffel_phiphir`, `_phiphitheta` : the `Γ^φ_{rφ}` and `Γ^φ_{θφ}`.
-- `StaticSphericalMetric.christoffelComp` : the closed-form table of all sixty-four symbols.
+- `StaticSphericalMetric.christoffel` : the closed-form table of all sixty-four symbols.
 - `StaticSphericalMetric.christoffel_eq` : agreement of the computed symbols with the table at a
   regular point, and `StaticSphericalMetric.eventual_christoffel_eq` the same on a neighbourhood.
 
@@ -237,7 +235,7 @@ regularity hypothesis.
 
 /-- Closed-form table of all sixty-four Christoffel symbols of a static spherically symmetric metric
 `ds² = -f(r) dt² + f(r)⁻¹ dr² + r² dΩ²`. -/
-noncomputable def christoffelComp (S : StaticSphericalMetric) (x : SpaceTime 3)
+noncomputable def christoffel (S : StaticSphericalMetric) (x : SpaceTime 3)
     (k i j : Fin 1 ⊕ Fin 3) : ℝ :=
   if k = Sum.inl 0 then
     (if (i = Sum.inl 0 ∧ j = Sum.inr 0) ∨ (i = Sum.inr 0 ∧ j = Sum.inl 0) then
@@ -265,13 +263,13 @@ table at a regular point where the radial metric function is differentiable. -/
 lemma christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (k i j : Fin 1 ⊕ Fin 3) :
-    S.toCoordinateMetric.christoffel x k i j = S.christoffelComp x k i j := by
+    S.toCoordinateMetric.christoffel x k i j = S.christoffel x k i j := by
   rw [CoordinateMetric.christoffel_diag _ x k i j fun l hl => by
     rw [toCoordinateMetric_ginvComp]
     exact ginvComp_off S x (Ne.symm hl)]
   fin_cases k <;> fin_cases i <;> fin_cases j
   all_goals
-    simp only [christoffelComp, toCoordinateMetric_gComp, toCoordinateMetric_ginvComp,
+    simp only [christoffel, toCoordinateMetric_gComp, toCoordinateMetric_ginvComp,
       gComp, spatialDiag,
       deriv_neg_metricFn_radius S x hf, deriv_inv_metricFn_radius S x hf hf0,
       deriv_radius_sq, deriv_radius_sq_sin_sq,
@@ -291,7 +289,7 @@ lemma eventual_christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s) (k i j : Fin 1 ⊕ Fin 3) :
     (fun y => S.toCoordinateMetric.christoffel y k i j)
-      =ᶠ[nhds x] fun y => S.christoffelComp y k i j := by
+      =ᶠ[nhds x] fun y => S.christoffel y k i j := by
   filter_upwards [eventually_regular S hx hcont,
     (differentiable_radius x).continuousAt.tendsto.eventually hd] with y hy hydiff
   exact christoffel_eq S y hy hydiff hy.2.1 k i j

@@ -21,12 +21,12 @@ A static spherically symmetric spacetime in coordinates `(t, r, θ, φ)` is dete
 radial metric function `f(r) = S.metricFn r`, with line element
 `ds² = -f(r) dt² + f(r)⁻¹ dr² + r² dθ² + r² sin²θ dφ²`, so the two radial components satisfy
 `g_tt g_rr = -1`. The metric is nondegenerate away from the origin `r = 0`, the horizons where
-`f(r) = 0`, and the polar axis where `sin θ = 0`; that open chart is `S.regular`, and on it the
-inverse metric is `diag(-f⁻¹, f, r⁻², r⁻² sin⁻²θ)`. Writing both as component functions of the
-chart, `S.toCoordinateMetric` packages them with `CoordinateMetric.ofComponents`, so every
+`f(r) = 0`, and the polar axis where `sin θ = 0`; that open chart is `S.regular`.
+
+On that chart `S.toCoordinateMetric` packages the components as a `CoordinateMetric 3`, so every
 curvature operator of `CoordinateMetric/{Christoffel,Riemann,Ricci,Einstein}.lean` applies to this
-family, and the Schwarzschild, Schwarzschild–de Sitter and Reissner–Nordström metrics are its
-instances at particular `f`.
+family. The Schwarzschild, Schwarzschild–de Sitter and Reissner–Nordström metrics are its instances
+at particular `f`.
 
 ## ii. Key results
 
