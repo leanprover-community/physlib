@@ -112,13 +112,10 @@ lemma deriv_comp_coord {d : ℕ} (φ : ℝ → ℝ) (φ' : ℝ) (ν : Fin 1 ⊕ 
       = ContinuousLinearMap.toSpanSingleton ℝ φ' ∘SL Lorentz.Vector.coordCLM ν := by
     simpa [Function.comp_def] using h.fderiv
   rw [SpaceTime.deriv_eq, hfderiv]
-  change ContinuousLinearMap.toSpanSingleton ℝ φ' ((Lorentz.Vector.coordCLM ν)
-    (Lorentz.Vector.basis μ)) = φ' * (if μ = ν then 1 else 0)
   have hb : (Lorentz.Vector.coordCLM ν) (Lorentz.Vector.basis μ) =
       if μ = ν then (1 : ℝ) else 0 := by
     rw [Lorentz.Vector.coordCLM_apply, Lorentz.Vector.basis_apply]
-  rw [hb, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul]
-  exact mul_comm _ _
+  simp [hb]
 
 /-- A coordinate function differentiates to the Kronecker delta in its own slot. -/
 lemma deriv_apply_self {d : ℕ} (ν μ : Fin 1 ⊕ Fin d) (x : SpaceTime d) :
