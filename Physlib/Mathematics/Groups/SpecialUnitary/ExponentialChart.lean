@@ -11,15 +11,14 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 /-!
 # Local exponential coordinates of the special unitary group
 
-An exponential chart near the identity and its analytic local inverse in matrix coordinates.
+An exponential chart near the identity with real analytic inverse coordinates.
 
 ## i. Overview
 
-Local exponential coordinates describe small special unitary gauge transformations through
-traceless skew-Hermitian generators, as in the SU(3) and SU(2) gauge sectors of the Standard Model.
-This file constructs such a chart near the identity for arbitrary finite matrix indices.
-Its inverse coordinates have a real-analytic extension to an ambient matrix neighborhood,
-supporting matrix calculus for spacetime-dependent gauge transformations.
+Exponential coordinates describe gauge transformations close to the identity by parameters in a
+linear space of generators. Varying the parameters keeps the transformation special unitary, so
+variations and spacetime derivatives can be studied without separately imposing the group
+constraints. The SU(3) and SU(2) transformations of the Standard Model can be treated this way.
 
 ## ii. Key results
 
@@ -28,10 +27,10 @@ supporting matrix calculus for spacetime-dependent gauge transformations.
   contains zero.
 * `Matrix.specialUnitaryGroup.one_mem_expOpenPartialHomeomorph_target`: its target
   contains the identity.
-* `Matrix.specialUnitaryGroup.expOpenPartialHomeomorph_symm_apply`: the inverse chart
-  is given by ambient logarithmic coordinates.
-* `Matrix.specialUnitaryGroup.matrixLogCoordinates`: an analytic ambient extension of the inverse
-  on the chart target.
+* `Matrix.specialUnitaryGroup.expOpenPartialHomeomorph_symm_apply`: the formula for the inverse
+  chart using `matrixLogCoordinates`.
+* `Matrix.specialUnitaryGroup.matrixLogCoordinates`: extended inverse coordinates, real analytic
+  at matrices in the chart target.
 
 ## iii. Table of contents
 
@@ -61,9 +60,13 @@ open scoped Matrix.Norms.Operator
 
 /-!
 ## A. The exponential chart
+
+For a spacetime-dependent `g(x)` in the chart target near the identity, `g(x) = exp X(x)`
+determines the unique traceless skew-Hermitian generator `X(x)` in the chart source near zero.
+In the Hermitian convention, `X(x) = i H(x)` with `H(x)` traceless and Hermitian.
 -/
 
-/-- The local inverse function theorem applied to matrix exponentiation at zero. -/
+/-- Exponentiation on all complex matrices, with a local inverse near the identity. -/
 private def matrixExpHomeomorph (ι : Type*) [Fintype ι] [DecidableEq ι] :
     OpenPartialHomeomorph (Mat[ι]) (Mat[ι]) := by
   let L := ContinuousLinearEquiv.refl ℝ (Mat[ι])
@@ -71,30 +74,31 @@ private def matrixExpHomeomorph (ι : Type*) [Fintype ι] [DecidableEq ι] :
     hasStrictFDerivAt_exp_zero
   exact h.toOpenPartialHomeomorph _
 
-/-- The set of matrices where the chosen local inverse of the exponential is analytic. -/
+/-- The matrices where the chosen local inverse of the exponential is real analytic. -/
 private def matrixLogDomain (ι : Type*) [Fintype ι] [DecidableEq ι] : Set (Mat[ι]) :=
   { A | ContDiffAt ℝ ω ((matrixExpHomeomorph ι).symm : Mat[ι] → Mat[ι]) A }
 
-/-- An open neighborhood of zero on which conjugate transpose and negation stay in
-the domain of injectivity. The trace bound selects the zero branch of the scalar logarithm. -/
+/-- For matrices `X` near zero, unitarity of `exp X` gives `exp (Xᴴ) = exp (-X)`,
+so local injectivity forces `Xᴴ = -X`. Determinant one and `|Im (trace X)| < π`
+then force `trace X = 0`. -/
 private def matrixExpSource (ι : Type*) [Fintype ι] [DecidableEq ι] : Set (Mat[ι]) :=
   (matrixExpHomeomorph ι).source ∩ ((fun A : Mat[ι] => Aᴴ) ⁻¹' (matrixExpHomeomorph ι).source ∩
     ((fun A : Mat[ι] => -A) ⁻¹' (matrixExpHomeomorph ι).source ∩
       ({A : Mat[ι] | |A.trace.im| < Real.pi} ∩ (matrixExpHomeomorph ι) ⁻¹' matrixLogDomain ι)))
 
-/-- A continuous linear projection onto the real model subspace. -/
+/-- A continuous projection onto traceless skew-Hermitian matrices, linear over the reals. -/
 private def modelProjection (ι : Type*) [Fintype ι] :
     Mat[ι] →L[ℝ] modelSubmodule ι :=
   let h := Submodule.exists_isCompl (modelSubmodule ι)
   ((modelSubmodule ι).projectionOnto h.choose h.choose_spec).toContinuousLinearMap
 
-/-- The ambient inverse-coordinate function used to construct the exponential chart. -/
+/-- Generator coordinates obtained by projecting the chosen local matrix logarithm. -/
 private def localMatrixLogCoordinates (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Mat[ι] → modelSubmodule ι :=
   fun A => modelProjection ι ((matrixExpHomeomorph ι).symm A)
 
-/-- Matrix exponentiation as an open partial homeomorphism near the identity of the special
-unitary group. -/
+/-- The exponential chart from traceless skew-Hermitian generators near zero to special unitary
+matrices near the identity. -/
 def expOpenPartialHomeomorph (ι : Type*) [Fintype ι] [DecidableEq ι] :
     OpenPartialHomeomorph (modelSubmodule ι) (SU[ι]) where
   toFun := exp
@@ -144,10 +148,7 @@ where
     rw [isOpen_iff_mem_nhds]
     intro y hy
     have h : ContDiffAt ℝ ω ((matrixExpHomeomorph ι).symm : Mat[ι] → Mat[ι]) y := hy
-    obtain ⟨s, hs, hd⟩ := h.contDiffOn le_rfl (fun _ => rfl)
-    obtain ⟨t, hts, ht, hyt⟩ := mem_nhds_iff.mp hs
-    exact mem_of_superset (ht.mem_nhds hyt) fun z hz =>
-      hd.contDiffAt (mem_of_superset (ht.mem_nhds hz) hts)
+    exact h.eventually (by simp)
 
   isOpen_matrixExpSource :
       IsOpen (matrixExpSource ι) := by
@@ -166,8 +167,8 @@ where
     simp [matrixExpSource, matrixExpHomeomorph_apply, zero_mem_matrixExpHomeomorph_source,
       matrixLogDomain, contDiffAt_matrixExpHomeomorph_symm_one, Real.pi_pos]
 
-  /-- On the chosen local branch, the special unitary equations characterize
-  traceless skew-Hermitian exponents. -/
+  /-- For an exponent near zero, its exponential is special unitary exactly when the exponent is
+  traceless and skew-Hermitian. -/
   exp_mem_iff_of_mem_matrixExpSource
       {A : Mat[ι]} (hA : A ∈ matrixExpSource ι) :
       NormedSpace.exp A ∈ Matrix.specialUnitaryGroup ι ℂ ↔ A ∈ modelSubmodule ι :=
@@ -261,11 +262,15 @@ where
 
 /-!
 ## B. Inverse coordinates and basic properties
+
+To differentiate generators through matrix entries, we extend the inverse coordinates to
+an open neighborhood of complex matrices. Near the identity, the matrix logarithm is real analytic,
+but outside SU it need not be traceless and skew-Hermitian, so we project onto that space.
+On the chart target this changes nothing and gives real analytic inverse coordinates.
+Elsewhere values may depend on the chosen projection, with no asserted logarithm interpretation.
 -/
 
-/-- An ambient extension of the local logarithmic coordinates. On the target of
-`expOpenPartialHomeomorph` it is the inverse chart. Its values outside that neighborhood
-have no asserted logarithm interpretation. -/
+/-- An extension of the local inverse coordinates to complex matrices near the identity. -/
 def matrixLogCoordinates (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Mat[ι] → modelSubmodule ι :=
   localMatrixLogCoordinates ι
@@ -305,13 +310,13 @@ lemma expOpenPartialHomeomorph_zero (ι : Type*) [Fintype ι] [DecidableEq ι] :
     (zero_mem_expOpenPartialHomeomorph_source ι)
   simpa only [expOpenPartialHomeomorph_zero] using h
 
-/-- The inverse chart is the ambient logarithmic coordinate map on the underlying matrix. -/
+/-- The inverse chart applies `matrixLogCoordinates` to the special unitary matrix. -/
 lemma expOpenPartialHomeomorph_symm_apply (U : SU[ι]) :
     (expOpenPartialHomeomorph ι).symm U = matrixLogCoordinates ι U.val := by
   unfold expOpenPartialHomeomorph
   rfl
 
-/-- Ambient logarithmic coordinates are real analytic at each matrix in the chart target. -/
+/-- The extended inverse coordinates are real analytic at each matrix in the chart target. -/
 lemma contDiffAt_matrixLogCoordinates_of_mem_expOpenPartialHomeomorph_target {U : SU[ι]}
     (hU : U ∈ (expOpenPartialHomeomorph ι).target) :
     ContDiffAt ℝ ω (matrixLogCoordinates ι) U.val := by
