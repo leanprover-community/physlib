@@ -24,12 +24,12 @@ norm.
 - `ContinuousLinearMap.traceClassIdeal` : the left ideal of trace-class operators.
 - `ContinuousLinearMap.TraceClass` : the space of trace-class operators.
 - `ContinuousLinearMap.TraceClass.toOperator` : the inclusion into the bounded operators.
-- `ContinuousLinearMap.TraceClass.mulRight` : right multiplication by a bounded operator.
 
 ## iii. Table of contents
 
 - A. The left ideal
 - B. The space of trace-class operators
+- C. Right multiplication
 
 ## iv. References
 
@@ -41,7 +41,7 @@ norm.
 
 namespace ContinuousLinearMap
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-! ## A. The left ideal -/
 
@@ -84,6 +84,10 @@ def ofOperator (T : H →L[ℂ] H) (hT : T.IsTraceClass) : TraceClass H :=
 
 @[simp] lemma toOperator_ofOperator (T : H →L[ℂ] H) (hT : T.IsTraceClass) :
     toOperator (ofOperator T hT) = T := rfl
+
+/-! ## C. Right multiplication -/
+
+variable [CompleteSpace H]
 
 /-- Multiplication by a bounded operator on the right. -/
 def mulRight (A : H →L[ℂ] H) (T : TraceClass H) : TraceClass H :=
