@@ -14,26 +14,18 @@ is `SU(3) × SU(2) × U(1)`.
 
 Geometrically, a gauge theory is described in terms of a principal bundle with the gauge group G
 as its fiber, whose gauge transformations are the continuous, fiber-preserving maps of the bundle
-that commute with the right action of G. [19] Gauge transformations correspond one-to-one to
-continuous adjoint-equivariant maps from the bundle to G. [20] Gauge transformations form a group,
-acting by homeomorphisms of the bundle. [21] The gauge field is a connection on the principal
-bundle. [TODO]
+that commute with the right action of G. [19] Gauge transformations form a group. [20] The gauge
+field is a connection on the principal bundle. [TODO]
 
-Over spacetime we work with the trivial bundle, the product of spacetime with the gauge group,
-which is a principal bundle. [22] Since spacetime is contractible, every principal bundle
-over it is isomorphic to the trivial one. [TODO] On the trivial bundle a connection is determined
-by its restriction to the identity section, the gauge potential A, a one-form on spacetime with
-values in the Lie algebra of the gauge group. [23] The gauge transformations of the trivial
-bundle are exactly the continuous maps from spacetime to the gauge group, multiplied
-pointwise. [24] For such a map U that is differentiable as a matrix-valued function, the right
-logarithmic derivative (∂U) U⁻¹ takes values in the Lie algebra and satisfies the cocycle law
-∂(UV) (UV)⁻¹ = (∂U) U⁻¹ + Ad_U ((∂V) V⁻¹), the geometric counterpart of the cocycle law of local
-gauge data below. [25] For smooth U it depends smoothly on the spacetime point and the
-direction. [26] Transporting the connection by a smooth gauge transformation U and restricting it
-again gives the transformation law A ↦ Ad_U A − (∂U) U⁻¹, an action of the smooth gauge
-transformations on potentials. [27] For a unitary gauge group A is anti-Hermitian, so a = −i A is
-Hermitian. [28] In terms of a the law reads a ↦ U a U⁻¹ + i (∂U) U⁻¹, the convention of the local
-formulation below. [29]
+Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
+group. [21] On the trivial bundle a connection is determined by its restriction to the identity
+section, the gauge potential A, a one-form on spacetime with values in the Lie algebra of the
+gauge group. [22] The gauge transformations of the trivial bundle are exactly the continuous maps
+from spacetime to the gauge group. [23] Transporting the connection by a smooth gauge
+transformation U and restricting it again gives the transformation law A ↦ Ad_U A − (∂U) U⁻¹, an
+action of the smooth gauge transformations on potentials. [24] For a unitary gauge group A is
+anti-Hermitian, so a = −i A is Hermitian. [25] In terms of a the law reads
+a ↦ U a U⁻¹ + i (∂U) U⁻¹, the convention of the local formulation below. [26]
 
 ### Local formulation
 
@@ -160,27 +152,16 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.mem_SU_iff`, `GlobalGaugeGroup.SU.star_mul_self_val`,
    `GlobalGaugeGroup.SU.groupEquiv`
 19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform`
-20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.toEquivariantMap`,
-   `GlobalGaugeGroup.GaugeTransform.toEquivariantMap_op_smul`,
-   `GlobalGaugeGroup.GaugeTransform.ofEquivariantMap`,
-   `GlobalGaugeGroup.GaugeTransform.ofEquivariantMap_toEquivariantMap`,
-   `GlobalGaugeGroup.GaugeTransform.toEquivariantMap_ofEquivariantMap`
-21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.instGroup`,
-   `GlobalGaugeGroup.GaugeTransform.toHomeomorph`
-22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.TrivialBundle`
-23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection`,
+20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.instGroup`
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.TrivialBundle`
+22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection`,
    `GlobalGaugeGroup.GaugePotential`, `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
-24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`,
+23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`,
    `GlobalGaugeGroup.GaugeTransform.trivialEquiv`
-25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.differentiableLocalGaugeTransforms`,
-   `GlobalGaugeGroup.rightLogDeriv`, `GlobalGaugeGroup.rightLogDeriv_one`,
-   `GlobalGaugeGroup.rightLogDeriv_mul`
-26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.smoothLocalGaugeTransforms`,
-   `GlobalGaugeGroup.contDiff_rightLogDeriv`
-27. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection.transform`,
+24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection.transform`,
    `GlobalGaugeGroup.TrivialConnection.transform_form`, `GlobalGaugeGroup.GaugePotential.smul_form`
-28. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
-29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
+25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
+26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
 
 ## References
 
