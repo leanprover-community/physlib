@@ -25,6 +25,7 @@ so it is the indicator of the event on which it is `1`.
 
 ## ii. Key results
 
+- `ProbabilisticTheory.Classical.instFunLikeEffect` : the value of an effect in a configuration.
 - `ProbabilisticTheory.Classical.indicator` : the indicator effect of an event.
 - `ProbabilisticTheory.Classical.isLUB_sum_indicator` : the partial sums of the indicators of
   disjoint events increase to the indicator of their union.
@@ -32,8 +33,9 @@ so it is the indicator of the event on which it is `1`.
 
 ## iii. Table of contents
 
-- A. Indicators of events
-- B. Sharp effects are events
+- A. Values of effects
+- B. Indicators of events
+- C. Sharp effects are events
 
 ## iv. References
 
@@ -45,9 +47,22 @@ open Set Function ProbabilisticTheory.Effect
 
 namespace ProbabilisticTheory.Classical
 
-variable {X : Type*} [MeasurableSpace X]
+open scoped ENNReal
 
-/-! ## A. Indicators of events -/
+variable {X : Type*} [MeasurableSpace X] {S : StarSubalgebra ℂ (lp (fun _ : X ↦ ℂ) ∞)}
+  [IsClosed (S : Set (lp (fun _ : X ↦ ℂ) ∞))]
+
+/-! ## A. Values of effects -/
+
+/-- The value of an effect in a configuration. -/
+noncomputable instance instFunLikeEffect : FunLike (Effect (classical S)) X ℝ where
+  coe e := (e : Observables (classical S))
+  coe_injective _ _ h := Subtype.ext (DFunLike.coe_injective h)
+
+omit [MeasurableSpace X] in
+@[simp] lemma coe_effect (e : Effect (classical S)) : ⇑(e : Observables (classical S)) = e := rfl
+
+/-! ## B. Indicators of events -/
 
 /-- The indicator effect of an event `s`, with value `1` in `s` and `0` outside. -/
 noncomputable def indicator (s : Event X) : Effect (measurable X) :=
@@ -74,10 +89,11 @@ noncomputable def indicator (s : Event X) : Effect (measurable X) :=
 of their union. -/
 lemma hasSum_indicator {ι : Type*} [Countable ι] {s : ι → Event X}
     (hd : Pairwise (Disjoint on fun i ↦ (s i : Set X))) (x : X) :
-    HasSum (fun i ↦ indicator (s i) x) (indicator (Event.iUnion s) x) := by
-  simpa only [coe_indicator_effect, Event.coe_iUnion, HasSum, SummationFilter.unconditional_filter,
+    HasSum (fun i ↦ (indicator (s i) : Observables (measurable X)) x)
+      ((indicator (Event.iUnion s) : Observables (measurable X)) x) := by
+  simpa only [coe_indicator, Event.coe_iUnion, HasSum, SummationFilter.unconditional_filter,
     ← Finset.indicator_biUnion_apply _ _ (hd.set_pairwise _)] using
-    (tendsto_indicator_biUnion_finset _ (1 : X → ℝ) x).mono_right (pure_le_nhds _)
+    (tendsto_indicator_biUnion_finset _ 1 x).mono_right (pure_le_nhds _)
 
 /-- The partial sums of the indicators of disjoint events increase to the indicator of their
 union. -/
@@ -86,7 +102,7 @@ lemma isLUB_sum_indicator {s : ℕ → Event X} (hd : Pairwise (Disjoint on fun 
       (indicator (Event.iUnion s) : Observables (measurable X)) := by
   apply isLUB_range_of_apply
   intro x
-  simpa only [sum_apply, coe_effect, Function.comp_def] using isLUB_of_tendsto_atTop
+  simpa only [sum_apply, Function.comp_def] using isLUB_of_tendsto_atTop
     ((Finset.sum_mono_set_of_nonneg fun n ↦ (mem_effect_iff.mp (indicator (s n)).2 x).1).comp
       Finset.range_mono) (hasSum_indicator hd x).tendsto_sum_nat
 
@@ -108,7 +124,7 @@ lemma isSharp_indicator (s : Event X) : IsSharp (indicator s) := by
     by_cases hx : x ∈ (s : Set X) <;> simp [hx]
   exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val h.eq, (indicator s).1.2⟩
 
-/-! ## B. Sharp effects are events -/
+/-! ## C. Sharp effects are events -/
 
 /-- A sharp effect only takes the values `0` and `1`. -/
 lemma apply_eq_zero_or_one_of_isSharp {e : Effect (measurable X)} (he : IsSharp e) (x : X) :

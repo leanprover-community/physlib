@@ -28,9 +28,9 @@ kernel.
 
 A channel is extreme when it cannot be written as a nontrivial mixture of distinct channels.
 For a normal channel this is equivalent to assigning every event probability zero or one in each
-starting configuration. When the destination is standard Borel the resulting kernel concentrates
-at one destination configuration for each starting configuration. The channel acts on
-observables by pullback along the measurable map of configurations.
+starting configuration. If countably many events distinguish destination configurations the
+kernel concentrates at one destination configuration for each starting configuration. The
+channel acts on observables by pullback along the measurable map of configurations.
 
 ## ii. Key results
 
@@ -41,8 +41,8 @@ observables by pullback along the measurable map of configurations.
   extreme exactly when it preserves sharp effects.
 - `ProbabilisticTheory.Classical.isExtreme_iff_isDeterministic` : an extreme normal channel has
   a deterministic kernel and conversely.
-- `ProbabilisticTheory.Classical.measurableMapEquiv` : extreme normal channels with a
-  standard Borel destination correspond to measurable maps of configurations.
+- `ProbabilisticTheory.Classical.measurableMapEquiv` : extreme normal channels correspond to
+  measurable maps when the kernel's destination is countably separated.
 
 ## iii. Table of contents
 
@@ -238,9 +238,9 @@ lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
       rcases (h y).zero_one₀ s.2 with h0 | h1 <;> simp [← hy, measureReal_def, *]
     exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hp.eq, (Φ.mapEffect _).1.2⟩
 
-/-- On a standard Borel space the extreme normal classical channels are the measurable maps
-between configurations. -/
-noncomputable def measurableMapEquiv [StandardBorelSpace X] :
+/-- If countably many destination events distinguish configurations then the extreme normal
+classical channels are the measurable maps between configurations. -/
+noncomputable def measurableMapEquiv [MeasurableSpace.CountablySeparated X] :
     {Φ : Channel (measurable X) (measurable Y) // Φ.IsNormal ∧ Φ.IsExtreme} ≃
       {g : Y → X // Measurable g} :=
   ((Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
