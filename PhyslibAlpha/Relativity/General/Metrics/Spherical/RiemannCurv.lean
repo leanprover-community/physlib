@@ -36,9 +36,9 @@ Kottler and Reissner–Nordström spacetimes.
 
 The proof rewrites the two derivative terms: the `t`-derivative of a table entry vanishes
 (`SpaceTime.deriv_congr_nhds` with `eventual_christoffel_eq` followed by `simp`), and the
-`r`-derivative is the profile derivative of `Metrics/Spherical/ChristoffelDeriv.lean`, differentiated
-once more with `HasDerivAt.div`. The contraction is expanded with `Fintype.sum_sum_type` after the
-computed symbols are replaced by the table.
+`r`-derivative is the profile derivative of `Metrics/Spherical/ChristoffelDeriv.lean`,
+differentiated once more with `HasDerivAt.div`. The contraction is expanded with
+`Fintype.sum_sum_type` after the computed symbols are replaced by the table.
 
 ## ii. Key results
 
