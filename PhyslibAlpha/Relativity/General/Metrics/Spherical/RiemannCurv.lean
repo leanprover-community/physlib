@@ -5,9 +5,9 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.StaticSpherical.Christoffel
-public import PhyslibAlpha.Relativity.General.StaticSpherical.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -25,7 +25,7 @@ The coordinate Riemann tensor is
 component combines two derivatives of the connection with a contraction of connection products.
 For a static spherically symmetric metric the connection is the table `christoffel` and its
 `t`-derivatives vanish, while the `r`-derivatives are the ones computed in
-`StaticSpherical/ChristoffelDeriv.lean`.
+`Metrics/Spherical/ChristoffelDeriv.lean`.
 
 This module proves seven of the independent components of the coordinate Riemann tensor of such a
 metric, `R^t_{rtr}`, `R^r_{ttr}`, `R^r_{θθr}`, `R^r_{φφr}`, `R^θ_{tθt}`, `R^φ_{tφt}` and
@@ -36,7 +36,7 @@ Kottler and Reissner–Nordström spacetimes.
 
 The proof rewrites the two derivative terms: the `t`-derivative of a table entry vanishes
 (`SpaceTime.deriv_congr_nhds` with `eventual_christoffel_eq` followed by `simp`), and the
-`r`-derivative is the profile derivative of `StaticSpherical/ChristoffelDeriv.lean`, differentiated
+`r`-derivative is the profile derivative of `Metrics/Spherical/ChristoffelDeriv.lean`, differentiated
 once more with `HasDerivAt.div`. The contraction is expanded with `Fintype.sum_sum_type` after the
 computed symbols are replaced by the table.
 
@@ -76,7 +76,7 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace StaticSpherical
+namespace Metrics.Spherical
 
 namespace StaticSphericalMetric
 
@@ -369,6 +369,6 @@ lemma riemann_thetaphiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx
 
 end StaticSphericalMetric
 
-end StaticSpherical
+end Metrics.Spherical
 
 end GeneralRelativity

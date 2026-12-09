@@ -64,7 +64,7 @@ namespace GeneralRelativity
 
 open SpaceTime
 
-namespace StaticSpherical
+namespace Metrics.Spherical
 
 /-!
 
@@ -259,6 +259,6 @@ lemma toCoordinateMetric_ginvComp (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 end StaticSphericalMetric
 
-end StaticSpherical
+end Metrics.Spherical
 
 end GeneralRelativity

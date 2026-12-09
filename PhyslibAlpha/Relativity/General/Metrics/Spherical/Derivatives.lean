@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.StaticSpherical.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.Ring
 
@@ -63,7 +63,7 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace StaticSpherical
+namespace Metrics.Spherical
 
 namespace StaticSphericalMetric
 
@@ -277,6 +277,6 @@ lemma deriv_gComp_phiphi_polar (S : StaticSphericalMetric) (x : SpaceTime 3) :
 
 end StaticSphericalMetric
 
-end StaticSpherical
+end Metrics.Spherical
 
 end GeneralRelativity

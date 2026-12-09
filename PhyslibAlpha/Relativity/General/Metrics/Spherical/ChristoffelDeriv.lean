@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.StaticSpherical.Christoffel
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.FieldSimp
 
@@ -19,7 +19,7 @@ The partial derivatives `∂_r Γ^k_{ij}` and `∂_θ Γ^k_{ij}` that the Rieman
 
 The Riemann tensor of a coordinate metric is built from the Christoffel symbols and their
 coordinate derivatives, so the curvature of a static spherically symmetric spacetime needs
-`∂_μ Γ^k_{ij}`. Each symbol of `StaticSpherical/Christoffel.lean` is a function of the radial
+`∂_μ Γ^k_{ij}`. Each symbol of `Metrics/Spherical/Christoffel.lean` is a function of the radial
 coordinate, or of the polar angle alone, and this module differentiates them: on a neighbourhood of
 a regular point the computed Christoffel symbols agree with their closed-form values
 (`eventual_christoffel_*`), and the chain rules `deriv_comp_radius` and `deriv_comp_polar` turn the
@@ -56,7 +56,7 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace StaticSpherical
+namespace Metrics.Spherical
 
 namespace StaticSphericalMetric
 
@@ -288,6 +288,6 @@ lemma deriv_christoffel_rphiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 end StaticSphericalMetric
 
-end StaticSpherical
+end Metrics.Spherical
 
 end GeneralRelativity
