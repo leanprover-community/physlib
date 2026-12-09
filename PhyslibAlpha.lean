@@ -881,6 +881,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.TraceReversed
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
