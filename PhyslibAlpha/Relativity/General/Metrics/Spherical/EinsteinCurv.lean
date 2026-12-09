@@ -33,7 +33,8 @@ the Schwarzschild, Kottler and Reissner–Nordström metrics, so the components 
 those spacetimes are checked against.
 
 The twelve off-diagonal components vanish, since the metric has no cross term and the Ricci tensor
-has none either, so the field equations are four equations in all. The two above are the only
+has none either, so the field equations are four equations in all; `einsteinComp_eq_zero_of_ne`
+records them as one result. The two above are the only
 independent ones: `einstein_eq_zero_of_vacuum` records that they make every diagonal component
 vanish at once.
 
@@ -45,8 +46,7 @@ vanish at once.
 - `Metrics.Spherical.einstein_phiphi` : `G_{φφ} = r (r f'' + 2 f') sin²θ / 2`.
 - `Metrics.Spherical.einstein_tt_eq_zero_iff` : `G_{tt} = 0 ↔ r f' + f = 1`.
 - `Metrics.Spherical.einstein_thetatheta_eq_zero_iff` : `G_{θθ} = 0 ↔ r f'' + 2 f' = 0`.
-- `Metrics.Spherical.einstein_tr_eq_zero` : `G_{σν} = 0` for `σ ≠ ν`, with one lemma per ordered
-  pair.
+- `Metrics.Spherical.einsteinComp_eq_zero_of_ne` : `G_{σν} = 0` for `σ ≠ ν`.
 - `Metrics.Spherical.einstein_eq_zero_of_vacuum` : the two vacuum equations make `G_{σσ} = 0`.
 - `Metrics.Spherical.ricciScalar_eq_zero_of_vacuum` : the two vacuum equations force `R = 0`.
 
@@ -156,171 +156,24 @@ lemma einstein_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ 
 
 ## B. The off-diagonal components
 
-For `σ ≠ ν` the metric has no cross term, so `G_{σν} = Ric_{σν}` aside from a vanishing term, and
-  the Ricci component of the chart vanishes
-already.
+For `σ ≠ ν` the metric has no cross term, so the trace reversal term of `G_{σν}` carries the metric
+component itself and vanishes, leaving the Ricci component, which vanishes by
+`Metrics.Spherical.ricciComp_eq_zero_of_ne`.
 
 -/
 
-/-- The t-r component, `G_{tr} = 0`: the Ricci component `ricci_tr_eq_zero` vanishes and the metric
-has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_tr_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+/-- Every off-diagonal Einstein component vanishes, `G_{σν} = 0` for distinct `σ` and `ν`: the
+trace reversal term carries the vanishing metric component, so only the Ricci component is left. -/
+lemma einsteinComp_eq_zero_of_ne (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inl 0) (Sum.inr 0) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_tr_eq_zero S x hx hcont
-    hd hf hf0
-    hf']
-  simp [gComp_off]
-
-/-- The t-θ component, `G_{tθ} = 0`: the Ricci component `ricci_ttheta_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_ttheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inl 0) (Sum.inr 1) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_ttheta_eq_zero S x hx
-    hcont hd hf
-    hf0]
-  simp [gComp_off]
-
-/-- The t-φ component, `G_{tφ} = 0`: the Ricci component `ricci_tphi_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_tphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inl 0) (Sum.inr 2) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_tphi_eq_zero S x hx hcont
-    hd hf
-    hf0]
-  simp [gComp_off]
-
-/-- The r-t component, `G_{rt} = 0`: the Ricci component `ricci_rt_eq_zero` vanishes and the metric
-has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_rt_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 0) (Sum.inl 0) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_rt_eq_zero S x hx hcont
-    hd hf hf0
-    hf']
-  simp [gComp_off]
-
-/-- The r-θ component, `G_{rθ} = 0`: the Ricci component `ricci_rtheta_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_rtheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 0) (Sum.inr 1) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_rtheta_eq_zero S x hx
-    hcont hd hf
-    hf0 hf']
-  simp [gComp_off]
-
-/-- The r-φ component, `G_{rφ} = 0`: the Ricci component `ricci_rphi_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_rphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 0) (Sum.inr 2) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_rphi_eq_zero S x hx hcont
-    hd hf hf0
-    hf']
-  simp [gComp_off]
-
-/-- The θ-t component, `G_{θt} = 0`: the Ricci component `ricci_thetat_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_thetat_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 1) (Sum.inl 0) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_thetat_eq_zero S x hx
-    hcont hd hf
-    hf0]
-  simp [gComp_off]
-
-/-- The θ-r component, `G_{θr} = 0`: the Ricci component `ricci_thetar_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_thetar_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 1) (Sum.inr 0) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_thetar_eq_zero S x hx
-    hcont hd hf
-    hf0]
-  simp [gComp_off]
-
-/-- The θ-φ component, `G_{θφ} = 0`: the Ricci component `ricci_thetaphi_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_thetaphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 1) (Sum.inr 2) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_thetaphi_eq_zero S x hx
-    hcont hd hf
-    hf0]
-  simp [gComp_off]
-
-/-- The φ-t component, `G_{φt} = 0`: the Ricci component `ricci_phit_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_phit_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 2) (Sum.inl 0) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_phit_eq_zero S x hx hcont
-    hd hf
-    hf0]
-  simp [gComp_off]
-
-/-- The φ-r component, `G_{φr} = 0`: the Ricci component `ricci_phir_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_phir_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 2) (Sum.inr 0) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_phir_eq_zero S x hx hcont
-    hd hf
-    hf0]
-  simp [gComp_off]
-
-/-- The φ-θ component, `G_{φθ} = 0`: the Ricci component `ricci_phitheta_eq_zero` vanishes and the
-metric has
-no cross term, so the trace reversal adds nothing. -/
-lemma einstein_phitheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    (toCoordinateMetric S).einsteinComp x (Sum.inr 2) (Sum.inr 1) = 0 := by
-  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp, ricci_phitheta_eq_zero S x hx
-    hcont hd hf
-    hf0]
-  simp [gComp_off]
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x))
+    {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν) :
+    (toCoordinateMetric S).einsteinComp x σ ν = 0 := by
+  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp,
+    ricciComp_eq_zero_of_ne S x hx hcont hd hf hf0 hf' hσν]
+  simp [gComp_off, hσν]
 
 /-!
 

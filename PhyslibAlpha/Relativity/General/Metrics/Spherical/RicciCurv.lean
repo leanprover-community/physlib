@@ -48,8 +48,7 @@ reduces to an identity in `f`, `f'`, `f''`, `r` and `sin θ` that `field_simp` a
 - `Metrics.Spherical.ricci_rr` : `Ric_{rr} = -(r f'' + 2 f') / (2 r f)`.
 - `Metrics.Spherical.ricci_thetatheta` : `Ric_{θθ} = 1 - f - r f'`.
 - `Metrics.Spherical.ricci_phiphi` : `Ric_{φφ} = (1 - f - r f') sin²θ`.
-- `Metrics.Spherical.ricci_tr_eq_zero` : `Ric_{σν} = 0` for `σ ≠ ν`, with one lemma per ordered
-  pair.
+- `Metrics.Spherical.ricciComp_eq_zero_of_ne` : `Ric_{σν} = 0` for `σ ≠ ν`.
 - `Metrics.Spherical.ricciScalar_eq` : `R = (-r² f'' - 4 r f' - 2 f + 2) / r²`.
 
 ## iii. Table of contents
@@ -362,11 +361,12 @@ trace is constant in the direction of the partial derivative that hits it: a sym
 radial profile is differentiated in time or in an angle, and one with a polar profile in the
 radius. The surviving products are indexed by two different directions, so they vanish too.
 
+`ricciComp_eq_zero_of_ne` is the public statement. Its twelve ordered pairs are proved as
+file-local lemmas, one per pair, so that each case stays short and readable.
+
 -/
 
-/-- The t-r component, `Ric_{tr} = 0`: the trace reaches only `Γ^t_{rt}`, and the partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_tr_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_tr_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -391,9 +391,8 @@ lemma ricci_tr_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The t-θ component, `Ric_{tθ} = 0`. Every symbol the trace reaches vanishes, since the
-chart is diagonal. -/
-lemma ricci_ttheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_ttheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular
+  S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -417,9 +416,7 @@ lemma ricci_ttheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The t-φ component, `Ric_{tφ} = 0`. Every symbol the trace reaches vanishes, since the
-chart is diagonal. -/
-lemma ricci_tphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_tphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -443,10 +440,7 @@ lemma ricci_tphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x �
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The r-t component, `Ric_{rt} = 0`: the trace reaches only `Γ^t_{tr}`, `Γ^r_{rr}`, `Γ^θ_{θr}`,
-`Γ^φ_{φr}`, and the partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_rt_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_rt_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -470,10 +464,8 @@ lemma ricci_rt_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The r-θ component, `Ric_{rθ} = 0`: the trace reaches only `Γ^t_{tr}`, `Γ^r_{rr}`, `Γ^θ_{θr}`,
-`Γ^φ_{φr}`, and the partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_rtheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_rtheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular
+  S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -497,10 +489,7 @@ lemma ricci_rtheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The r-φ component, `Ric_{rφ} = 0`: the trace reaches only `Γ^t_{tr}`, `Γ^r_{rr}`, `Γ^θ_{θr}`,
-`Γ^φ_{φr}`, and the partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_rphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_rphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -524,9 +513,8 @@ lemma ricci_rphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x �
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The θ-t component, `Ric_{θt} = 0`: the trace reaches only `Γ^φ_{φθ}`, and the partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_thetat_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_thetat_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular
+  S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -550,10 +538,8 @@ lemma ricci_thetat_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The θ-r component, `Ric_{θr} = 0`: the trace reaches only `Γ^θ_{rθ}`, `Γ^φ_{φθ}`, and the
-partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_thetar_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_thetar_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular
+  S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -578,9 +564,8 @@ lemma ricci_thetar_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x
   simp [christoffel]
   ring
 
-/-- The θ-φ component, `Ric_{θφ} = 0`: the trace reaches only `Γ^φ_{φθ}`, and the partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_thetaphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_thetaphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
+  regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -604,9 +589,7 @@ lemma ricci_thetaphi_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx :
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The φ-t component, `Ric_{φt} = 0`. Every symbol the trace reaches vanishes, since the
-chart is diagonal. -/
-lemma ricci_phit_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_phit_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -630,9 +613,7 @@ lemma ricci_phit_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x �
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The φ-r component, `Ric_{φr} = 0`: the trace reaches only `Γ^φ_{rφ}`, and the partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_phir_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_phir_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -656,9 +637,8 @@ lemma ricci_phir_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x �
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
 
-/-- The φ-θ component, `Ric_{φθ} = 0`: the trace reaches only `Γ^φ_{θφ}`, and the partial derivative
-that hits it is taken along the direction in which that symbol is constant. -/
-lemma ricci_phitheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+private lemma ricci_phitheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
+  regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -681,6 +661,34 @@ lemma ricci_phitheta_eq_zero (S : StaticSphericalMetric) (x : SpaceTime 3) (hx :
       intro y; simp [christoffel])]
   simp only [christoffel_eq S x hx hf hf0]
   simp [christoffel]
+
+/-- Every off-diagonal Ricci component vanishes: `Ric_{σν} = 0` for distinct indices `σ` and `ν`.
+The chart is diagonal, so each symbol the trace reaches is either identically zero or constant in
+the direction its partial derivative uses. -/
+lemma ricciComp_eq_zero_of_ne (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x))
+    {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν) :
+    (toCoordinateMetric S).ricciComp x σ ν = 0 := by
+  fin_cases σ <;> fin_cases ν
+  · exact False.elim (absurd rfl hσν)
+  · exact ricci_tr_eq_zero S x hx hcont hd hf hf0 hf'
+  · exact ricci_ttheta_eq_zero S x hx hcont hd hf hf0
+  · exact ricci_tphi_eq_zero S x hx hcont hd hf hf0
+  · exact ricci_rt_eq_zero S x hx hcont hd hf hf0 hf'
+  · exact False.elim (absurd rfl hσν)
+  · exact ricci_rtheta_eq_zero S x hx hcont hd hf hf0 hf'
+  · exact ricci_rphi_eq_zero S x hx hcont hd hf hf0 hf'
+  · exact ricci_thetat_eq_zero S x hx hcont hd hf hf0
+  · exact ricci_thetar_eq_zero S x hx hcont hd hf hf0
+  · exact False.elim (absurd rfl hσν)
+  · exact ricci_thetaphi_eq_zero S x hx hcont hd hf hf0
+  · exact ricci_phit_eq_zero S x hx hcont hd hf hf0
+  · exact ricci_phir_eq_zero S x hx hcont hd hf hf0
+  · exact ricci_phitheta_eq_zero S x hx hcont hd hf hf0
+  · exact False.elim (absurd rfl hσν)
 
 /-!
 
