@@ -5,7 +5,7 @@ Authors: Robert Sneiderman
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.SpecialOrthogonalConnected
+public import Physlib.Mathematics.ForMathlib.SpecialOrthogonal
 public import Physlib.Relativity.LorentzGroup.Restricted.FromBoostRotation
 /-!
 
@@ -69,7 +69,7 @@ lemma restricted_isPathConnected {d : ℕ} :
   isPathConnected_iff_pathConnectedSpace.mpr restricted_pathConnectedSpace
 
 /-- The restricted Lorentz group is connected. -/
-theorem restricted_isConnected {d : ℕ} :
+lemma restricted_isConnected {d : ℕ} :
     IsConnected (restricted d : Set (LorentzGroup d)) :=
   restricted_isPathConnected.isConnected
 
