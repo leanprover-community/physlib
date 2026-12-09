@@ -41,6 +41,9 @@ differentiability from `g`.
   contraction.
 - `CoordinateMetric.const`, `CoordinateMetric.minkowski` : constant metric fields and the
   `(1 + d)`-dimensional flat Minkowski metric built from `η' d` and `η d`.
+- `CoordinateMetric.ofComponents` : a coordinate metric from component functions `g_{μν}` and
+  `g^{μν}`, with `CoordinateMetric.covTensorOfComp`, `CoordinateMetric.contraTensorOfComp` and
+  their standard-basis evaluation lemmas.
 - `CoordinateMetric.ginv_symm`, `CoordinateMetric.ginvComp_symm` : symmetry of the inverse metric
   on the regular domain.
 - `CoordinateMetric.ginvComp_differentiableAt` : differentiability of inverse metric components at
@@ -60,6 +63,7 @@ differentiability from `g`.
   - A.1. Metric components and matrix representation
   - A.2. Constant and Minkowski metrics
   - A.3. Inverse metric symmetry, differentiability, and contractions
+  - A.4. Metrics from component functions
 
 ## iv. References
 
@@ -411,6 +415,111 @@ lemma ginvComp_differentiableAt {d : ℕ} (C : CoordinateMetric d) {x : SpaceTim
   have heq : (fun y => C.ginvComp y a b) =ᶠ[nhds x] fun y => (C.gMatrix y)⁻¹ a b :=
     Filter.Eventually.mono hdom fun y hy => congrFun (congrFun (C.ginvMatrix_eq_inv hy) a) b
   exact DifferentiableAt.congr_of_eventuallyEq (DifferentiableAt.matrix_inv hgD hdet_ne a b) heq
+
+/-!
+
+### A.4. Metrics from component functions
+
+Physical metrics are usually given by their components in a coordinate chart. The constructors below
+turn component functions into the tensor fields of a `CoordinateMetric`, so a solution such as the
+static spherically symmetric metric is specified by `g_{μν}(x)` and `g^{μν}(x)` alone, and its
+chart, symmetry and inverse data follow from the component identities.
+
+-/
+
+/-- The covariant `(0, 2)` tensor with the standard-basis components `f`. -/
+noncomputable def covTensorOfComp {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) :
+    ℝT[d, .down, .down] :=
+  ∑ b : ComponentIdx (S := realLorentzTensor d) ![Color.down, Color.down],
+    f (b 0) (b 1) • Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down] b
+
+/-- The standard-basis components of `covTensorOfComp f` are `f`. -/
+@[simp]
+lemma covTensorOfComp_basis_repr {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
+    (b : ComponentIdx (S := realLorentzTensor d) ![Color.down, Color.down]) :
+    (Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down]).repr
+        (covTensorOfComp f) b = f (b 0) (b 1) := by
+  rw [covTensorOfComp,
+    (Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down]).repr_sum_self]
+
+/-- The contravariant `(2, 0)` tensor with the standard-basis components `f`. -/
+noncomputable def contraTensorOfComp {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) :
+    ℝT[d, .up, .up] :=
+  ∑ b : ComponentIdx (S := realLorentzTensor d) ![Color.up, Color.up],
+    f (b 0) (b 1) • Tensor.basis (S := realLorentzTensor d) ![Color.up, Color.up] b
+
+/-- The standard-basis components of `contraTensorOfComp f` are `f`. -/
+@[simp]
+lemma contraTensorOfComp_basis_repr {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
+    (b : ComponentIdx (S := realLorentzTensor d) ![Color.up, Color.up]) :
+    (Tensor.basis (S := realLorentzTensor d) ![Color.up, Color.up]).repr
+        (contraTensorOfComp f) b = f (b 0) (b 1) := by
+  rw [contraTensorOfComp,
+    (Tensor.basis (S := realLorentzTensor d) ![Color.up, Color.up]).repr_sum_self]
+
+/-- Component-symmetric data give a symmetric covariant tensor: `f_{μν} = f_{νμ}` implies
+`{covTensorOfComp f | μ ν = covTensorOfComp f | ν μ}ᵀ`. -/
+lemma covTensorOfComp_symm {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
+    (hf : ∀ μ ν, f μ ν = f ν μ) :
+    {covTensorOfComp f | μ ν = covTensorOfComp f | ν μ}ᵀ := by
+  apply (Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down]).repr.injective
+  ext b
+  simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
+    covTensorOfComp_basis_repr]
+  exact hf (b 0) (b 1)
+
+/-- A coordinate metric on a chart `domain` from its component functions: symmetry of the covariant
+components and the Kronecker-delta contraction `∑ ρ, g_{μρ} g^{ρν} = δ_μ^ν` on `domain`, which
+also gives the right-inverse contraction and hence invertibility of the metric there. -/
+noncomputable def ofComponents {d : ℕ}
+    (g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) (domain : Set (SpaceTime d))
+    (hg : ∀ x μ ν, g x μ ν = g x ν μ)
+    (hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0) :
+    CoordinateMetric d :=
+  ofInvLeft (fun x => covTensorOfComp (g x)) (fun x => contraTensorOfComp (ginv x)) domain
+    (fun x => covTensorOfComp_symm (g x) (hg x))
+    (fun x hx => by
+      apply (Tensor.basis _).repr.injective
+      ext b
+      rw [contr_g_ginv_basis_repr]
+      simp only [covTensorOfComp_basis_repr, contraTensorOfComp_basis_repr,
+        realLorentzTensor.unitTensor_repr_apply]
+      exact hinv x hx (b 0) (b 1))
+
+/-- The metric field of `ofComponents` has the prescribed covariant components. -/
+@[simp]
+lemma ofComponents_g {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ}
+    {domain : Set (SpaceTime d)} {hg : ∀ x μ ν, g x μ ν = g x ν μ}
+    {hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0} (x : SpaceTime d) :
+    (ofComponents g ginv domain hg hinv).g x = covTensorOfComp (g x) := rfl
+
+/-- The inverse metric field of `ofComponents` has the prescribed contravariant components. -/
+@[simp]
+lemma ofComponents_ginv {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ}
+    {domain : Set (SpaceTime d)} {hg : ∀ x μ ν, g x μ ν = g x ν μ}
+    {hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0} (x : SpaceTime d) :
+    (ofComponents g ginv domain hg hinv).ginv x = contraTensorOfComp (ginv x) := rfl
+
+/-- The covariant components of `ofComponents` are the prescribed `g_{μν}`. -/
+@[simp]
+lemma ofComponents_gComp {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ}
+    {domain : Set (SpaceTime d)} {hg : ∀ x μ ν, g x μ ν = g x ν μ}
+    {hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0} (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    (ofComponents g ginv domain hg hinv).gComp x μ ν = g x μ ν := by
+  simp [gComp]
+
+/-- The contravariant components of `ofComponents` are the prescribed `g^{μν}`. -/
+@[simp]
+lemma ofComponents_ginvComp {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ}
+    {domain : Set (SpaceTime d)} {hg : ∀ x μ ν, g x μ ν = g x ν μ}
+    {hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0} (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    (ofComponents g ginv domain hg hinv).ginvComp x μ ν = ginv x μ ν := by
+  simp [ginvComp]
 
 end CoordinateMetric
 

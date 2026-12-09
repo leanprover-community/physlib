@@ -37,6 +37,16 @@ Lorentz group consists of the transformations that are both proper and orthochro
 orthochronous Lorentz transformations are characterized topologically within the Lorentz group.
 [TODO]
 
+### Unitary representations
+
+In four spacetime dimensions the restricted Lorentz group has no finite-dimensional unitary
+representation other than the trivial one. [11] More generally, every homomorphism from it to a
+compact Hausdorff group is trivial, whether or not it is continuous, which makes it a minimally
+almost periodic group in the sense of von Neumann and Wigner {6}. [12] A homomorphism from the
+full Lorentz group to a compact Hausdorff group is trivial on the restricted Lorentz group. [13]
+The same holds for the restricted Lorentz group in any spacetime dimension of at least three.
+[TODO]
+
 ## Lean References
 
 1. Physlib/Relativity/LorentzGroup/Basic.lean — `LorentzGroup`
@@ -53,6 +63,11 @@ orthochronous Lorentz transformations are characterized topologically within the
 9. Physlib/Relativity/LorentzGroup/Restricted/Basic.lean — `restricted`
 10. Physlib/Relativity/LorentzGroup/Restricted/FromBoostRotation.lean — `exists_boost_mul_rotation`,
    `toBoostRotation`
+11. Physlib/Relativity/LorentzGroup/Restricted/UnitaryRepresentation.lean —
+   `restricted_monoidHom_unitaryGroup_eq_one`
+12. Physlib/Relativity/LorentzGroup/Restricted/UnitaryRepresentation.lean —
+   `restricted_monoidHom_eq_one`
+13. Physlib/Relativity/LorentzGroup/Restricted/UnitaryRepresentation.lean — `restricted_le_ker`
 
 ## References
 
@@ -62,3 +77,5 @@ orthochronous Lorentz transformations are characterized topologically within the
 4. Dirac Fermions API map — Physlib/Relativity/Fermions/Dirac/API-map.md
 5. A. Jaffe, *Lorentz Transformations, Rotations, and Boosts*,
    https://cdn.ku.edu.tr/cdn/files/amostafazadeh/phys517_518/phys517_2016f/Handouts/A_Jaffi_Lorentz_Group.pdf
+6. J. von Neumann and E. P. Wigner, *Minimally almost periodic groups*, Annals of Mathematics 41
+   (1940), 746–750.
