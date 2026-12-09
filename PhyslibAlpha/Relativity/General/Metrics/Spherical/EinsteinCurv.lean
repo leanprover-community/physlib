@@ -34,12 +34,12 @@ those spacetimes are checked against.
 
 ## ii. Key results
 
-- `StaticSphericalMetric.einstein_tt` : `G_{tt} = f (1 - f - r f') / r²`.
-- `StaticSphericalMetric.einstein_rr` : `G_{rr} = (r f' + f - 1) / (r² f)`.
-- `StaticSphericalMetric.einstein_thetatheta` : `G_{θθ} = r (r f'' + 2 f') / 2`.
-- `StaticSphericalMetric.einstein_phiphi` : `G_{φφ} = r (r f'' + 2 f') sin²θ / 2`.
-- `StaticSphericalMetric.einstein_tt_eq_zero_iff` : `G_{tt} = 0 ↔ r f' + f = 1`.
-- `StaticSphericalMetric.einstein_thetatheta_eq_zero_iff` : `G_{θθ} = 0 ↔ r f'' + 2 f' = 0`.
+- `Metrics.Spherical.einstein_tt` : `G_{tt} = f (1 - f - r f') / r²`.
+- `Metrics.Spherical.einstein_rr` : `G_{rr} = (r f' + f - 1) / (r² f)`.
+- `Metrics.Spherical.einstein_thetatheta` : `G_{θθ} = r (r f'' + 2 f') / 2`.
+- `Metrics.Spherical.einstein_phiphi` : `G_{φφ} = r (r f'' + 2 f') sin²θ / 2`.
+- `Metrics.Spherical.einstein_tt_eq_zero_iff` : `G_{tt} = 0 ↔ r f' + f = 1`.
+- `Metrics.Spherical.einstein_thetatheta_eq_zero_iff` : `G_{θθ} = 0 ↔ r f'' + 2 f' = 0`.
 
 ## iii. Table of contents
 
@@ -64,8 +64,6 @@ open scoped SpaceTime
 
 namespace Metrics.Spherical
 
-namespace StaticSphericalMetric
-
 /-!
 
 ## A. The diagonal components
@@ -77,12 +75,12 @@ to an identity in `f`, `f'`, `f''`, `r` and `sin θ`.
 -/
 
 /-- `G_{tt} = f (1 - f - r f') / r²` for a static spherically symmetric metric. -/
-lemma einstein_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    S.toCoordinateMetric.einsteinComp x (Sum.inl 0) (Sum.inl 0) =
+    (toCoordinateMetric S).einsteinComp x (Sum.inl 0) (Sum.inl 0) =
       S.metricFn (radius x) *
           (1 - S.metricFn (radius x) - radius x * deriv S.metricFn (radius x)) /
         (radius x) ^ 2 := by
@@ -93,12 +91,12 @@ lemma einstein_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   ring
 
 /-- `G_{rr} = (r f' + f - 1) / (r² f)` for a static spherically symmetric metric. -/
-lemma einstein_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    S.toCoordinateMetric.einsteinComp x (Sum.inr 0) (Sum.inr 0) =
+    (toCoordinateMetric S).einsteinComp x (Sum.inr 0) (Sum.inr 0) =
       (radius x * deriv S.metricFn (radius x) + S.metricFn (radius x) - 1) /
         ((radius x) ^ 2 * S.metricFn (radius x)) := by
   rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp,
@@ -108,12 +106,12 @@ lemma einstein_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   ring
 
 /-- `G_{θθ} = r (r f'' + 2 f') / 2` for a static spherically symmetric metric. -/
-lemma einstein_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    S.toCoordinateMetric.einsteinComp x (Sum.inr 1) (Sum.inr 1) =
+    (toCoordinateMetric S).einsteinComp x (Sum.inr 1) (Sum.inr 1) =
       radius x * (radius x * deriv (deriv S.metricFn) (radius x) +
           2 * deriv S.metricFn (radius x)) /
         2 := by
@@ -124,12 +122,12 @@ lemma einstein_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x 
   ring
 
 /-- `G_{φφ} = r (r f'' + 2 f') sin²θ / 2` for a static spherically symmetric metric. -/
-lemma einstein_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    S.toCoordinateMetric.einsteinComp x (Sum.inr 2) (Sum.inr 2) =
+    (toCoordinateMetric S).einsteinComp x (Sum.inr 2) (Sum.inr 2) =
       radius x * (radius x * deriv (deriv S.metricFn) (radius x) +
           2 * deriv S.metricFn (radius x)) *
           Real.sin (polar x) ^ 2 /
@@ -151,12 +149,12 @@ first-order equation `r f' + f = 1`; the polar component is its derivative, `r f
 
 /-- The time component vanishes exactly when `r f' + f = 1`, the first-order vacuum equation of the
 static spherically symmetric ansatz. -/
-lemma einstein_tt_eq_zero_iff (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_tt_eq_zero_iff (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    S.toCoordinateMetric.einsteinComp x (Sum.inl 0) (Sum.inl 0) = 0 ↔
+    (toCoordinateMetric S).einsteinComp x (Sum.inl 0) (Sum.inl 0) = 0 ↔
       radius x * deriv S.metricFn (radius x) + S.metricFn (radius x) = 1 := by
   rw [einstein_tt S x hx hcont hd hf hf0 hf']
   constructor
@@ -172,11 +170,11 @@ lemma einstein_tt_eq_zero_iff (S : StaticSphericalMetric) (x : SpaceTime 3) (hx 
 
 /-- The polar component vanishes exactly when `r f'' + 2 f' = 0`. -/
 lemma einstein_thetatheta_eq_zero_iff (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    S.toCoordinateMetric.einsteinComp x (Sum.inr 1) (Sum.inr 1) = 0 ↔
+    (toCoordinateMetric S).einsteinComp x (Sum.inr 1) (Sum.inr 1) = 0 ↔
       radius x * deriv (deriv S.metricFn) (radius x) + 2 * deriv S.metricFn (radius x) = 0 := by
   rw [einstein_thetatheta S x hx hcont hd hf hf0 hf']
   constructor
@@ -189,8 +187,6 @@ lemma einstein_thetatheta_eq_zero_iff (S : StaticSphericalMetric) (x : SpaceTime
   · intro h
     rw [h]
     simp
-
-end StaticSphericalMetric
 
 end Metrics.Spherical
 

@@ -35,14 +35,14 @@ the radial metric function is differentiable, pointwise and on a neighbourhood.
 
 ## ii. Key results
 
-- `StaticSphericalMetric.deriv_inv_metricFn` : the derivative of `f(r)⁻¹` is `-f'/f²`.
-- `StaticSphericalMetric.christoffel_ttr`, `_rtt`, `_rrr` : the radial symbols `Γ^t_{tr}`,
+- `Metrics.Spherical.deriv_inv_metricFn` : the derivative of `f(r)⁻¹` is `-f'/f²`.
+- `Metrics.Spherical.christoffel_ttr`, `_rtt`, `_rrr` : the radial symbols `Γ^t_{tr}`,
   `Γ^r_{tt}` and `Γ^r_{rr}`.
-- `StaticSphericalMetric.christoffel_rthetatheta`, `_rphiphi` : the angular `Γ^r_{θθ}` and
+- `Metrics.Spherical.christoffel_rthetatheta`, `_rphiphi` : the angular `Γ^r_{θθ}` and
   `Γ^r_{φφ}`.
-- `StaticSphericalMetric.christoffel_thetathetar`, `_thetaphiphi` : the `Γ^θ_{rθ}` and
+- `Metrics.Spherical.christoffel_thetathetar`, `_thetaphiphi` : the `Γ^θ_{rθ}` and
   `Γ^θ_{φφ}`.
-- `StaticSphericalMetric.christoffel_phiphir`, `_phiphitheta` : the `Γ^φ_{rφ}` and `Γ^φ_{θφ}`.
+- `Metrics.Spherical.christoffel_phiphir`, `_phiphitheta` : the `Γ^φ_{rφ}` and `Γ^φ_{θφ}`.
 
 ## iii. Table of contents
 
@@ -66,8 +66,6 @@ open scoped SpaceTime
 
 namespace Metrics.Spherical
 
-namespace StaticSphericalMetric
-
 /-!
 
 ## A. The nine nonvanishing symbols
@@ -85,9 +83,9 @@ lemma deriv_inv_metricFn (S : StaticSphericalMetric) {x : SpaceTime 3}
   (hf.hasDerivAt.inv hf0).deriv
 
 /-- `Γ^t_{tr} = f'/(2f)`. -/
-lemma christoffel_ttr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma christoffel_ttr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) :
-    S.toCoordinateMetric.christoffel x (Sum.inl 0) (Sum.inl 0) (Sum.inr 0) =
+    (toCoordinateMetric S).christoffel x (Sum.inl 0) (Sum.inl 0) (Sum.inr 0) =
       deriv S.metricFn (radius x) / (2 * S.metricFn (radius x)) := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inl 0) (Sum.inl 0) (Sum.inr 0) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -102,9 +100,9 @@ lemma christoffel_ttr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ 
   ring
 
 /-- `Γ^r_{tt} = f f'/2`. -/
-lemma christoffel_rtt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma christoffel_rtt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) :
-    S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inl 0) (Sum.inl 0) =
+    (toCoordinateMetric S).christoffel x (Sum.inr 0) (Sum.inl 0) (Sum.inl 0) =
       S.metricFn (radius x) * deriv S.metricFn (radius x) / 2 := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inr 0) (Sum.inl 0) (Sum.inl 0) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -118,9 +116,9 @@ lemma christoffel_rtt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ 
   ring
 
 /-- `Γ^r_{rr} = -f'/(2f)`. -/
-lemma christoffel_rrr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma christoffel_rrr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) :
-    S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0) =
+    (toCoordinateMetric S).christoffel x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0) =
       -(deriv S.metricFn (radius x)) / (2 * S.metricFn (radius x)) := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -134,8 +132,8 @@ lemma christoffel_rrr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ 
   ring
 
 /-- `Γ^r_{θθ} = -r f`. -/
-lemma christoffel_rthetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
-    S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) =
+lemma christoffel_rthetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S) :
+    (toCoordinateMetric S).christoffel x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) =
       -(radius x * S.metricFn (radius x)) := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -150,7 +148,7 @@ lemma christoffel_rthetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx 
 
 /-- `Γ^r_{φφ} = -r f sin²θ`. -/
 lemma christoffel_rphiphi (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) =
+    (toCoordinateMetric S).christoffel x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) =
       -(radius x * S.metricFn (radius x) * Real.sin (polar x) ^ 2) := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -162,8 +160,8 @@ lemma christoffel_rphiphi (S : StaticSphericalMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^θ_{rθ} = 1/r`. -/
-lemma christoffel_thetathetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
-    S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
+lemma christoffel_thetathetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S) :
+    (toCoordinateMetric S).christoffel x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       1 / radius x := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -177,8 +175,8 @@ lemma christoffel_thetathetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx 
   ring
 
 /-- `Γ^θ_{φφ} = -sin θ cos θ`. -/
-lemma christoffel_thetaphiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
-    S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) =
+lemma christoffel_thetaphiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S) :
+    (toCoordinateMetric S).christoffel x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) =
       -(Real.sin (polar x) * Real.cos (polar x)) := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -191,8 +189,8 @@ lemma christoffel_thetaphiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx 
   ring
 
 /-- `Γ^φ_{rφ} = 1/r`. -/
-lemma christoffel_phiphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
-    S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
+lemma christoffel_phiphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S) :
+    (toCoordinateMetric S).christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       1 / radius x := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -205,8 +203,8 @@ lemma christoffel_phiphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x 
   ring
 
 /-- `Γ^φ_{θφ} = cos θ / sin θ`. -/
-lemma christoffel_phiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
-    S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
+lemma christoffel_phiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S) :
+    (toCoordinateMetric S).christoffel x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       Real.cos (polar x) / Real.sin (polar x) := by
   rw [CoordinateMetric.christoffel_diag _ x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) fun l hl => by
     rw [toCoordinateMetric_ginvComp]
@@ -217,8 +215,6 @@ lemma christoffel_phiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx 
     | rw [deriv_gComp_off S x (a := Sum.inr 1) (b := Sum.inr 2) (by decide)]
   field_simp [hx.1, hx.2.2]
   ring
-
-end StaticSphericalMetric
 
 end Metrics.Spherical
 
