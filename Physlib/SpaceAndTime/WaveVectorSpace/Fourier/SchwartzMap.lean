@@ -30,6 +30,8 @@ with `fourierIntegral` and `fourierIntegralInv`.
 - `fourierSchwartzEquiv` : The Fourier transform and its inverse between the Schwartz spaces
   `𝓢(Space d, E)` and `𝓢(WaveVectorSpace d, E)` bundled as a continuous linear equivalence
   when `E` is a complete space.
+- `norm_fourierSchwartz_toL2_eq`/`norm_fourierSchwartzInv_toL2_eq` : Parseval's identity
+  for `fourierSchwartz` and `fourierSchwartzInv`, expressed in terms of the L2 norm.
 
 ## iii. Table of contents
 
@@ -140,16 +142,20 @@ lemma smooth_fourierIntegralInv_coe_of_schwartzMap (n : ℕ∞) :
     ContDiff ℝ n (fourierIntegralInv a b g) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).smooth n
 
+@[fun_prop]
 lemma integrable_fourierIntegral_coe_of_schwartzMap : Integrable (fourierIntegral a b f) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).integrable
 
+@[fun_prop]
 lemma integrable_fourierIntegralInv_coe_of_schwartzMap : Integrable (fourierIntegralInv a b g) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).integrable
 
+@[fun_prop]
 lemma integrable_pow_mul_fourierIntegral_coe_of_schwartzMap (n : ℕ) :
     Integrable (fun k ↦ ‖k‖ ^ n * ‖fourierIntegral a b f k‖) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).integrable_pow_mul _ n
 
+@[fun_prop]
 lemma integrable_pow_mul_fourierIntegralInv_coe_of_schwartzMap (n : ℕ) :
     Integrable (fun x ↦ ‖x‖ ^ n * ‖fourierIntegralInv a b g x‖) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).integrable_pow_mul _ n
