@@ -184,9 +184,8 @@ lemma momentumSqOperator_domain_eq : momentumSqOperator.domain = SchwartzSubmodu
 lemma integral_mul_momentumCLM {g : Space d → ℂ} (hg : g.HasTemperateGrowth)
     (ψ : 𝓢(Space d, ℂ)) :
     ∫ x, g x * 𝐩 i ψ x = I * ℏ * ∫ x, ∂[i] g x * ψ x := by
-  have hibp := integral_mul_deriv_schwartzMap i hg ψ
   simp only [momentumCLM_apply]
-  simp_rw [mul_left_comm (g _), integral_const_mul, hibp]
+  simp_rw [mul_left_comm (g _), integral_const_mul, integral_mul_deriv_schwartzMap i hg]
   ring
 
 end

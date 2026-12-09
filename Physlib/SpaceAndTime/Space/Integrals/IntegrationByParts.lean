@@ -22,6 +22,7 @@ at infinity.
 ## ii. Key results
 
 - `integral_mul_deriv_schwartzMap` : `∫ g ∂ᵢψ = -∫ (∂ᵢ g) ψ`.
+- `integrable_norm_sq_deriv_schwartzMap` : `‖∂ᵢψ‖²` is integrable.
 
 ## iii. Table of contents
 
@@ -58,5 +59,11 @@ lemma integral_mul_deriv_schwartzMap {d : ℕ} (i : Fin d) {g : Space d → ℂ}
     (hg.integrable_mul_schwartzMap ψ)
     (fun x _ => ((hg.1.differentiable (by simp)) x).hasFDerivAt.hasLineDerivAt (basis i))
     (fun x _ => ψ.differentiableAt.hasFDerivAt.hasLineDerivAt (basis i))
+
+/-- The square of the norm of a space derivative of a Schwartz map is integrable. -/
+lemma integrable_norm_sq_deriv_schwartzMap {d : ℕ} (i : Fin d) (ψ : SchwartzMap (Space d) ℂ) :
+    Integrable (fun x => ‖∂[i] ψ x‖ ^ 2) :=
+  ((SchwartzMap.evalCLM ℝ (Space d) ℂ (basis i) (SchwartzMap.fderivCLM ℝ (Space d) ℂ ψ)).memLp
+    ((2 : ℕ) : ENNReal) volume).integrable_norm_pow two_ne_zero
 
 end Space

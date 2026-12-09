@@ -91,12 +91,11 @@ lemma normRegularizedPow_neg_two (d : ℕ) (ε : ℝ) :
   simp only [normRegularizedPow]
   rw [show (-2 : ℝ) / 2 = -1 by norm_num, Real.rpow_neg_one]
 
-/-- For `ε ≠ 0` the function `(‖x‖ ^ 2 + ε ^ 2)⁻¹` has temperate growth. -/
+/-- The function `(‖x‖ ^ 2 + ε ^ 2)⁻¹` has temperate growth. -/
 @[fun_prop]
-lemma inv_norm_sq_add_sq_hasTemperateGrowth {d : ℕ} {ε : ℝ} (hε : ε ≠ 0) :
-    (fun x : Space d => (‖x‖ ^ 2 + ε ^ 2)⁻¹).HasTemperateGrowth := by
-  have h := normRegularizedPow_hasTemperateGrowth d (Units.mk0 ε hε) (-2)
-  rwa [Units.val_mk0, normRegularizedPow_neg_two] at h
+lemma inv_norm_sq_add_sq_hasTemperateGrowth {d : ℕ} (ε : ℝˣ) :
+    (fun x : Space d => (‖x‖ ^ 2 + (ε : ℝ) ^ 2)⁻¹).HasTemperateGrowth := by
+  simpa [normRegularizedPow_neg_two] using normRegularizedPow_hasTemperateGrowth d ε (-2)
 
 /-- The derivative of the regularized norm power in the direction of the basis vector `i`. -/
 lemma deriv_normRegularizedPow (d : ℕ) (ε : ℝˣ) (s : ℝ) (i : Fin d) (x : Space d) :

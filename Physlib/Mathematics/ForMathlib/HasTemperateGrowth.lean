@@ -63,6 +63,7 @@ lemma integrable_mul_schwartzMap {E : Type*} [NormedAddCommGroup E] [NormedSpace
   simpa using h
 
 /-- The complex conjugate of a function of temperate growth has temperate growth. -/
+@[fun_prop]
 lemma conj {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {g : E → ℂ}
     (hg : HasTemperateGrowth g) : HasTemperateGrowth (fun x => (starRingEnd ℂ) (g x)) :=
   (Complex.conjCLE : ℂ →L[ℝ] ℂ).hasTemperateGrowth.comp hg
