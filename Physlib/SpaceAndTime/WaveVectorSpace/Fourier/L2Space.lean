@@ -13,9 +13,26 @@ public import Physlib.SpaceAndTime.WaveVectorSpace.Fourier.SchwartzMap
 
 ## i. Overview
 
+In this module are defined two versions of the Fourier transform between the $L^2$ spaces
+`Space d →₂[volume] E` and `WaveVectorSpace d →₂[volume] E`. The first is as a continuous linear
+equivalence `fourierL2` (depending on two parameters `a : ℝ` and `b : ℝˣ`) obtained
+by extending the Fourier transform between the corresponding Schwartz spaces along `toLpCLM`.
+For `a = 0` this is upgraded to the linear isometry equivalence `fourierL2ₗᵢ`, depending only
+on the parameter `b : ℝˣ`.
+
 ## ii. Key results
 
+- `fourierL2` : The Fourier transform between $L^2$ spaces as a continuous linear equivalence,
+  depending on two parameters `a : ℝ` and `b : ℝˣ`.
+- `norm_fourierL2_map`/`norm_fourierL2_symm_map` : The norms of an $L^2$ function and its
+  (inverse) Fourier transform are equal up to a multiplicative constant depending on `a`.
+- `fourierL2ₗᵢ` : The Fourier transform between $L^2$ spaces as a linear isometry equivalence,
+  depending on the parameter `b : ℝˣ`.
+
 ## iii. Table of contents
+
+- A. As a continuous linear equivalence
+- B. As a linear isometry equivalence
 
 ## iv. References
 
@@ -39,6 +56,7 @@ variable (a : ℝ) (b : ℝˣ)
 ## A. As a continuous linear equivalence
 -/
 
+/-- The Fourier transform between L2 spaces as a continuous linear equivalence. -/
 def fourierL2 : (Space d →₂[volume] E) ≃L[ℂ] WaveVectorSpace d →₂[volume] E :=
   (fourierSchwartzEquiv (d := d) a b ℂ (E := E)).extend
     (toLpCLM ℂ (E := Space d) E 2 volume).toLinearMap
@@ -62,6 +80,7 @@ lemma fourierL2_symm_toL2_eq (g : 𝓢(WaveVectorSpace d, E)) :
 ## B. As a linear isometry equivalence
 -/
 
+/-- The Fourier transform between L2 spaces as a linear isometry equivalence. -/
 def fourierL2ₗᵢ : (Space d →₂[volume] E) ≃ₗᵢ[ℂ] WaveVectorSpace d →₂[volume] E :=
   (fourierSchwartzEquiv (d := d) 0 b ℂ (E := E)).extendOfIsometry
     (toLpCLM ℂ (E := Space d) E 2 volume).toLinearMap
