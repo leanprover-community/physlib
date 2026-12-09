@@ -869,6 +869,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Ricci
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
