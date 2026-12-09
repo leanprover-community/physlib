@@ -38,6 +38,7 @@ with `fourierIntegral` and `fourierIntegralInv`.
   - A.2. Basic properties
   - A.3. Inversion
   - A.4. As a continuous linear equivalence
+- B. Integration
 
 ## iv. References
 
@@ -192,6 +193,32 @@ lemma fourierSchwartzEquiv_symm_apply :
     (fourierSchwartzEquiv a b 𝕜).symm g = fourierSchwartzInv a b 𝕜 g := rfl
 
 end CLE
+
+open scoped InnerProductSpace
+
+variable
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+  (f₁ f₂ : 𝓢(Space d, F)) (g₁ g₂ : 𝓢(WaveVectorSpace d, F))
+
+/-!
+## B. Integration
+-/
+
+@[simp]
+lemma integral_inner_fourierSchwartz_fourierSchwartz :
+    ∫ k, ⟪fourierSchwartz a b ℂ f₁ k, fourierSchwartz a b ℂ f₂ k⟫_ℂ
+      = (2 * π) ^ (a * d) • ∫ x, ⟪f₁ x, f₂ x⟫_ℂ := by
+  simp only [fourierSchwartz_apply, integrable_fourierIntegral_coe_of_schwartzMap a b ℂ,
+    integral_inner_fourierIntegral_left, fourierIntegralInv_fourierIntegral_eq,
+    f₁.integrable, f₂.continuous, f₂.integrable]
+
+@[simp]
+lemma integral_inner_fourierSchwartzInv_fourierSchwartzInv :
+    ∫ x, ⟪fourierSchwartzInv a b ℂ g₁ x, fourierSchwartzInv a b ℂ g₂ x⟫_ℂ
+      = (2 * π) ^ (-a * d) • ∫ k, ⟪g₁ k, g₂ k⟫_ℂ := by
+  simp only [fourierSchwartzInv_apply, integrable_fourierIntegralInv_coe_of_schwartzMap a b ℂ,
+    integral_inner_fourierIntegralInv_left, fourierIntegral_fourierIntegralInv_eq,
+    g₁.integrable, g₂.continuous, g₂.integrable]
 
 end Schwartz
 
