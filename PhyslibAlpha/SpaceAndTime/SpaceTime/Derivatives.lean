@@ -33,6 +33,9 @@ derivatives of `C²` fields, and local Schwarz symmetry `∂_ μ (∂_ ν f) = �
   `SpaceTime.deriv`.
 - `SpaceTime.deriv_comp_coord`, `SpaceTime.deriv_apply_self` : the chain rule along a single
   coordinate, and the Kronecker delta of a coordinate function.
+- `SpaceTime.deriv_comp_coord_pair` : the two-coordinate chain rule.
+- `SpaceTime.deriv_sub_at`, `SpaceTime.deriv_const_mul_at` : the pointwise difference rule and
+  scaling by a constant.
 - `SpaceTime.deriv_differentiableAt` : differentiability of `∂_ μ f` for a locally `C²` field.
 - `SpaceTime.deriv_comm_at` : local Schwarz symmetry of mixed second partial derivatives.
 
@@ -123,6 +126,84 @@ lemma deriv_apply_self {d : ℕ} (ν μ : Fin 1 ⊕ Fin d) (x : SpaceTime d) :
   have h := deriv_comp_coord (fun s : ℝ => s) 1 ν x (hasDerivAt_id (x ν)) μ
   simpa using h
 
+/-- Two-coordinate chain rule: a scalar field that depends on two chart coordinates has partial
+derivative the sum of its two one-variable partial derivatives, each supported on the direction of
+the coordinate it differentiates. -/
+lemma deriv_comp_coord_pair {d : ℕ} (F : ℝ → ℝ → ℝ) (ν ν' : Fin 1 ⊕ Fin d) (x : SpaceTime d)
+    (hνν' : ν ≠ ν')
+    (hf : DifferentiableAt ℝ (fun y : SpaceTime d => F (y ν) (y ν')) x)
+    (μ : Fin 1 ⊕ Fin d) :
+    ∂_ μ (fun y : SpaceTime d => F (y ν) (y ν')) x =
+      (if μ = ν then _root_.deriv (fun s : ℝ => F s (x ν')) (x ν) else 0) +
+        (if μ = ν' then _root_.deriv (fun t : ℝ => F (x ν) t) (x ν') else 0) := by
+  have hcoord : ∀ t : ℝ, (x + t • Lorentz.Vector.basis μ) ν =
+      x ν + t * (if μ = ν then 1 else 0) := by
+    intro t
+    simp [Lorentz.Vector.basis_apply]
+  have hcoord' : ∀ t : ℝ, (x + t • Lorentz.Vector.basis μ) ν' =
+      x ν' + t * (if μ = ν' then 1 else 0) := by
+    intro t
+    simp [Lorentz.Vector.basis_apply]
+  have hline : fderiv ℝ (fun y : SpaceTime d => F (y ν) (y ν')) x
+        (Lorentz.Vector.basis μ) =
+      _root_.deriv (fun t : ℝ =>
+        F (x ν + if μ = ν then t else 0) (x ν' + if μ = ν' then t else 0)) 0 := by
+    have hpathD : HasDerivAt (fun t : ℝ => x + t • Lorentz.Vector.basis μ)
+        (Lorentz.Vector.basis μ) 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (Lorentz.Vector.basis μ)).const_add x
+    have hfx : HasFDerivAt (fun y : SpaceTime d => F (y ν) (y ν'))
+        (fderiv ℝ (fun y : SpaceTime d => F (y ν) (y ν')) x)
+        (x + (0 : ℝ) • Lorentz.Vector.basis μ) := by
+      simpa using hf.hasFDerivAt
+    have hline_deriv := (hfx.comp_hasDerivAt 0 hpathD).deriv
+    have hfun : ((fun y : SpaceTime d => F (y ν) (y ν')) ∘
+        fun t : ℝ => x + t • Lorentz.Vector.basis μ) =
+        fun t : ℝ => F (x ν + if μ = ν then t else 0) (x ν' + if μ = ν' then t else 0) := by
+      funext t
+      simp [hcoord t, hcoord']
+    rw [hfun] at hline_deriv
+    exact hline_deriv.symm
+  rw [SpaceTime.deriv_eq, hline]
+  by_cases h1 : μ = ν
+  · have h2 : ¬ (μ = ν') := fun h => hνν' (h1.symm.trans h)
+    rw [ite_eq_left h1, ite_eq_right h2, add_zero]
+    have hfun : (fun t : ℝ =>
+        F (x ν + if μ = ν then t else 0) (x ν' + if μ = ν' then t else 0)) =
+        fun t : ℝ => F (x ν + t) (x ν') := by
+      funext t
+      simp [h1, hνν']
+    rw [hfun]
+    have hshift : (fun t : ℝ => F (x ν + t) (x ν')) =
+        fun t : ℝ => F (t + x ν) (x ν') := by
+      funext t
+      rw [add_comm]
+    rw [hshift]
+    simpa using _root_.deriv_comp_add_const (f := fun y : ℝ => F y (x ν'))
+      (a := x ν) (x := (0 : ℝ))
+  · by_cases h2 : μ = ν'
+    · rw [ite_eq_right h1, ite_eq_left h2, zero_add]
+      have hfun : (fun t : ℝ =>
+          F (x ν + if μ = ν then t else 0) (x ν' + if μ = ν' then t else 0)) =
+          fun t : ℝ => F (x ν) (x ν' + t) := by
+        funext t
+        simp [h2, Ne.symm hνν']
+      rw [hfun]
+      have hshift : (fun t : ℝ => F (x ν) (x ν' + t)) =
+          fun t : ℝ => F (x ν) (t + x ν') := by
+        funext t
+        rw [add_comm]
+      rw [hshift]
+      simpa using _root_.deriv_comp_add_const (f := fun y : ℝ => F (x ν) y)
+        (a := x ν') (x := (0 : ℝ))
+    · rw [ite_eq_right h1, ite_eq_right h2, add_zero]
+      have hfun : (fun t : ℝ =>
+          F (x ν + if μ = ν then t else 0) (x ν' + if μ = ν' then t else 0)) =
+          fun _ : ℝ => F (x ν) (x ν') := by
+        funext t
+        simp [h1, h2]
+      rw [hfun]
+      simp
+
 /-- A scalar field that is `C²` at a spacetime point has differentiable first partial derivatives
 there. -/
 lemma deriv_differentiableAt {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ}
@@ -147,4 +228,22 @@ lemma deriv_comm_at {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ
     ContinuousLinearMap.comp_apply, zero_apply, map_zero, zero_add]
   exact (hf.isSymmSndFDerivAt (by norm_num)).eq _ _
 
+/-- Pointwise difference rule for `SpaceTime.deriv` on differentiable scalar fields. -/
+lemma deriv_sub_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
+    ∂_ μ (fun y => f y - g y) x = ∂_ μ f x - ∂_ μ g x := by
+  have h : (fun y => f y - g y) = fun y => f y + -g y := by
+    funext y
+    ring
+  rw [h, deriv_add_at (μ := μ) (f := f) (g := fun y => -g y) hf hg.neg, SpaceTime.deriv_neg_at]
+  ring
+
+/-- Pointwise scaling by a constant of the spacetime partial derivative of a differentiable
+scalar field. -/
+lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTime d → ℝ}
+    {x : SpaceTime d} (hf : DifferentiableAt ℝ f x) :
+    ∂_ μ (fun y => c * f y) x = c * ∂_ μ f x := by
+  have h := deriv_mul_at μ (f := fun _ : SpaceTime d => c) (g := f)
+    (differentiableAt_const c) hf
+  simpa only [deriv_const_at, zero_mul, zero_add] using h
 end SpaceTime
