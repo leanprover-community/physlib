@@ -18,7 +18,7 @@ The indicator of an event is the effect with value `1` on the event and `0` outs
 
 The effects of a classical theory are the observables with values between `0` and `1`. Each event
 gives such an effect, its indicator. For a sequence of disjoint events the partial sums of the
-indicators increase to the indicator of the union.
+indicators increase to the indicator of the union. Every indicator is a sharp effect.
 
 The sharp effects are exactly the indicators. A sharp effect only takes the values `0` and `1`,
 so it is the indicator of the event on which it is `1`.
@@ -56,7 +56,11 @@ noncomputable def indicator (s : Event X) : Effect (measurable X) :=
   ⟨ofFun _ (measurable_one.indicator s.2) ⟨1, fun x ↦ abs_le.mpr ⟨by linarith [(h x).1], (h x).2⟩⟩,
     mem_effect_iff.mpr h⟩
 
-@[simp] lemma coe_indicator (s : Event X) : ⇑(indicator s) = (s : Set X).indicator 1 := rfl
+@[simp] lemma coe_indicator (s : Event X) :
+    ⇑(indicator s : Observables (measurable X)) = (s : Set X).indicator 1 := rfl
+
+@[simp] lemma coe_indicator_effect (s : Event X) :
+    ⇑(indicator s) = (s : Set X).indicator 1 := rfl
 
 /-- The impossible event has the impossible effect. -/
 @[simp] lemma indicator_empty : indicator (∅ : Event X) = 0 :=
@@ -71,7 +75,7 @@ of their union. -/
 lemma hasSum_indicator {ι : Type*} [Countable ι] {s : ι → Event X}
     (hd : Pairwise (Disjoint on fun i ↦ (s i : Set X))) (x : X) :
     HasSum (fun i ↦ indicator (s i) x) (indicator (Event.iUnion s) x) := by
-  simpa only [coe_indicator, Event.coe_iUnion, HasSum, SummationFilter.unconditional_filter,
+  simpa only [coe_indicator_effect, Event.coe_iUnion, HasSum, SummationFilter.unconditional_filter,
     ← Finset.indicator_biUnion_apply _ _ (hd.set_pairwise _)] using
     (tendsto_indicator_biUnion_finset _ (1 : X → ℝ) x).mono_right (pure_le_nhds _)
 

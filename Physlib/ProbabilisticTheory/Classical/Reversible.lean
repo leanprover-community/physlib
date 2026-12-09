@@ -110,7 +110,7 @@ lemma measurable_toEquiv : Measurable (toEquiv T) := by
   rw [← measurable_indicator_const_iff (1 : ℝ)]
   convert measurable_coe (T (indicator ⟨s, hs⟩))
   ext y
-  simp only [apply_eq_comp, Function.comp_apply]
+  simp only [apply_eq_comp, coe_indicator, Function.comp_apply]
   exact Set.indicator_comp_right (g := (1 : X → ℝ)) _
 
 /-- The measurable bijection of configurations of a reversible transformation. Its inverse is the

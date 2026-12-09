@@ -26,19 +26,23 @@ A Markov kernel gives the normal channel that turns an observable `f` into its e
 `x ↦ ∫ f d(κ x)` after the change. Every normal channel arises this way from a unique Markov
 kernel.
 
+A channel is extreme when it cannot be written as a nontrivial mixture of distinct channels.
+For a normal channel this is equivalent to assigning every event probability zero or one in each
+starting configuration. When the destination is standard Borel the resulting kernel concentrates
+at one destination configuration for each starting configuration. The channel acts on
+observables by pullback along the measurable map of configurations.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.Classical.ofKernel` : the channel of a Markov kernel.
 - `ProbabilisticTheory.Classical.toKernel` : the Markov kernel of a normal channel.
 - `ProbabilisticTheory.Classical.kernelEquiv` : normal channels are Markov kernels.
-
 - `ProbabilisticTheory.Classical.isExtreme_iff_preservesSharp` : a normal classical channel is
   extreme exactly when it preserves sharp effects.
-
 - `ProbabilisticTheory.Classical.isExtreme_iff_isDeterministic` : an extreme normal channel has
   a deterministic kernel and conversely.
-- `ProbabilisticTheory.Classical.measurableMapEquiv` : on a standard Borel space the extreme normal
-  channels are the measurable maps.
+- `ProbabilisticTheory.Classical.measurableMapEquiv` : extreme normal channels with a
+  standard Borel destination correspond to measurable maps of configurations.
 
 ## iii. Table of contents
 
@@ -149,8 +153,8 @@ lemma ofKernel_toKernel : ofKernel (toKernel K hK) = K := by
 lemma toKernel_ofKernel :
     toKernel (ofKernel κ) (isNormal_ofKernel κ) = κ := by
   ext x s hs
-  rw [toKernel_apply _ _ ⟨s, hs⟩, ofKernel_apply, coe_effect, coe_indicator,
-    integral_indicator_one hs, ofReal_measureReal]
+  rw [toKernel_apply _ _ ⟨s, hs⟩, ofKernel_apply, coe_indicator, integral_indicator_one hs,
+    ofReal_measureReal]
 
 /-- The normal channels between two classical systems are the Markov kernels between their
 configuration spaces. -/
@@ -213,7 +217,7 @@ lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} 
 
 /-- A normal classical channel is extreme exactly when its Markov kernel is deterministic. -/
 lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
-    (hΦ : IsNormal Φ) : IsExtreme Φ ↔ IsDeterministic (toKernel Φ hΦ) := by
+    (hΦ : Φ.IsNormal) : Φ.IsExtreme ↔ IsDeterministic (toKernel Φ hΦ) := by
   rw [isExtreme_iff_preservesSharp hΦ, Kernel.isDeterministic_iff_isZeroOneMeasure]
   constructor
   · intro h y
@@ -234,12 +238,10 @@ lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
       rcases (h y).zero_one₀ s.2 with h0 | h1 <;> simp [← hy, measureReal_def, *]
     exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hp.eq, (Φ.mapEffect _).1.2⟩
 
-variable [StandardBorelSpace X]
-
 /-- On a standard Borel space the extreme normal classical channels are the measurable maps
 between configurations. -/
-noncomputable def measurableMapEquiv :
-    {Φ : Channel (measurable X) (measurable Y) // IsNormal Φ ∧ IsExtreme Φ} ≃
+noncomputable def measurableMapEquiv [StandardBorelSpace X] :
+    {Φ : Channel (measurable X) (measurable Y) // Φ.IsNormal ∧ Φ.IsExtreme} ≃
       {g : Y → X // Measurable g} :=
   ((Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
     ((kernelEquiv.subtypeEquiv fun Φ ↦ isExtreme_iff_isDeterministic Φ.2).trans

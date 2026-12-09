@@ -120,8 +120,7 @@ lemma dirac_injective [MeasurableSingletonClass X] :
     Function.Injective (dirac _ : X → State (measurable X)) := by
   intro x y h
   have := DFunLike.congr_fun h (indicator ⟨{y}, .singleton y⟩ : Observables (measurable X))
-  rw [dirac_apply, dirac_apply, coe_effect, coe_indicator,
-    Set.indicator_of_mem (Set.mem_singleton y)] at this
+  rw [dirac_apply, dirac_apply, coe_indicator, Set.indicator_of_mem (Set.mem_singleton y)] at this
   by_contra hxy
   rw [Set.indicator_of_notMem (mt Set.mem_singleton_iff.mp hxy)] at this
   exact zero_ne_one this
