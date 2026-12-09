@@ -1,0 +1,261 @@
+/-
+Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+
+module
+
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Tables
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.ChristoffelDeriv
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
+
+/-!
+
+# Riemann components of the static hyperboloidal metric
+
+The Riemann components of `g = -f(μ) dt² + f(μ)⁻¹ dμ² + a²(cosh²μ - sin²ν) dν² +
+a² cosh²μ sin²ν dφ²` that carry exactly one time index, in closed form.
+
+## i. Overview
+
+The hyperboloidal chart shares its time and radial slots with every static diagonal metric, so the
+components `R^t_{μtμ}` and `R^μ_{tμt}` take the profile alone: they are `-f''/(2f)` and `f f''/2`.
+The two angular directions see the static part of the connection only, `Γ^μ_{tt} = f f'/2`, and the
+hyperboloidal scales `A² = a²(cosh²μ - sin²ν)` and `B² = a² cosh²μ sin²ν`.
+
+Each component is computed from `CoordinateMetric.riemannComp_formula`. The two derivative terms are
+either zero-valued table entries, whose derivatives vanish by `SpaceTime.deriv_congr_nhds` together
+with `eventual_christoffel_eq`, or derivatives of the profile, which are the lemmas of
+`Hyperbolic/ChristoffelDeriv.lean`. The remaining contraction is expanded with
+`Fintype.sum_sum_type` and closed by `field_simp` and `ring`.
+
+The sign against the spheroidal chart is the one carried by `A²`: here `cosh²μ - sin²ν` replaces
+`sinh²μ + sin²ν`, so `Γ^ν_{νμ}` is positive where the spheroidal `Γ^η_{ηξ}` is negative.
+
+## ii. Key results
+
+- `HyperbolicMetric.riemann_ttrtr` and `riemann_rtrt` : `R^t_{μtμ} = -f''/(2f)` and
+  `R^μ_{tμt} = f f''/2`.
+- `HyperbolicMetric.riemann_thetathetat` and `riemann_tthetattheta` : the `ν` pair,
+  `a² f f' cosh μ sinh μ/(2A²)` and `-a² f' cosh μ sinh μ/2`.
+- `HyperbolicMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
+  `a² f f' cosh μ sinh μ sin²ν/(2B²)` and `-a² f' cosh μ sinh μ sin²ν/2`.
+
+## iii. Table of contents
+
+- A. The components `R^t_{μtμ}` and `R^μ_{tμt}`
+- B. The components `R^t_{νtν}` and `R^ν_{tνt}`
+- C. The components `R^t_{φtφ}` and `R^φ_{tφt}`
+
+## iv. References
+
+* R. M. Wald, *General Relativity* (1984), Ch. 3 (Sec. 3.2) and Ch. 6 (Sec. 6.1).
+  [ref: wald_1984_general_relativity]
+* P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
+-/
+
+@[expose] public section
+
+namespace GeneralRelativity
+
+open TensorSpecies Tensor realLorentzTensor
+open scoped SpaceTime
+
+namespace Metrics.Hyperbolic
+
+namespace HyperbolicMetric
+
+/-- The profile is eventually differentiable around a regular point whenever it is differentiable at
+the radial coordinate there. -/
+lemma eventual_metricFn_diff (S : HyperbolicMetric) {x : SpaceTime 3}
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s) :
+    ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y) := by
+  have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
+    (differentiableAt_radialCoord x).continuousAt
+  exact hR.tendsto.eventually hd
+
+/-- The profile is eventually nonzero around a regular point, as it is continuous and nonzero
+there. -/
+lemma eventually_metricFn_ne (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x)) :
+    ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0 :=
+  (hcont.comp (differentiableAt_radialCoord x).continuousAt).eventually_ne hx.1
+
+/-!
+
+## A. The components `R^t_{μtμ}` and `R^μ_{tμt}`
+
+With `ρ = t`, `σ = μ`, `μ = t` and `ν = μ`, the only derivative term is the radial derivative of
+`Γ^t_{tμ}`, and for `R^μ_{tμt}` that of `Γ^μ_{tt}`; the connection products supply `-f'²/2`.
+
+-/
+
+/-- `R^t_{μtμ} = -f''/(2f)` for the static hyperboloidal metric. -/
+lemma riemann_ttrtr (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) =
+      -(deriv (deriv S.metricFn) (radialCoord x)) / (2 * S.metricFn (radialCoord x)) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  have h2 : ∂_ (Sum.inr 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)) x =
+      (deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
+          deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
+        (2 * S.metricFn (radialCoord x)) ^ 2 :=
+    deriv_christoffel_ttr S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+      (eventually_metricFn_ne S hx hcont)
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]; field_simp [a_ne_zero S hx, hx.1]; ring
+
+/-- `R^μ_{tμt} = f f''/2` for the static hyperboloidal metric. -/
+lemma riemann_rtrt (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) =
+      S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x) / 2 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
+      (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
+        S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 :=
+    deriv_christoffel_rtt S x 0 hf hf' (eventual_metricFn_diff S hd)
+  have h2 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]; field_simp [a_ne_zero S hx, hx.1]; ring
+
+/-!
+
+## B. The components `R^t_{νtν}` and `R^ν_{tνt}`
+
+With `ρ = ν`, `σ = t`, `μ = ν` and `ν = t`, both derivative terms vanish and the only surviving
+product is `Γ^ν_{νμ} Γ^μ_{tt}`.
+
+-/
+
+/-- `R^ν_{tνt} = a² f f' cosh μ sinh μ/(2A²)` for the static hyperboloidal metric. -/
+lemma riemann_thetathetat (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) =
+      S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
+          Real.cosh (radialCoord x) * Real.sinh (radialCoord x) / (2 * S.scale x) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 1) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  have h2 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]; field_simp [a_ne_zero S hx, hx.1, hx.2.1,
+    cosh_sq_sub_sin_sq_ne_zero S hx]
+
+/-- `R^t_{νtν} = -a² f' cosh μ sinh μ/2` for the static hyperboloidal metric. -/
+lemma riemann_tthetattheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 1) =
+      -(S.a ^ 2 * deriv S.metricFn (radialCoord x) * Real.cosh (radialCoord x) *
+        Real.sinh (radialCoord x) / 2) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 1) (Sum.inr 1)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  have h2 : ∂_ (Sum.inr 1) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 1)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]; field_simp [a_ne_zero S hx, hx.1, hx.2.1]
+
+/-!
+
+## C. The components `R^t_{φtφ}` and `R^φ_{tφt}`
+
+With `ρ = φ`, `σ = t`, `μ = φ` and `ν = t`, both derivative terms vanish and the only surviving
+product is `Γ^φ_{φμ} Γ^μ_{tt}`, which carries the axial scale `B²`.
+
+-/
+
+/-- `R^φ_{tφt} = a² f f' cosh μ sinh μ sin²ν/(2B²)` for the static hyperboloidal metric. -/
+lemma riemann_phiphit (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 2) (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) =
+      S.a ^ 2 * S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
+          Real.cosh (radialCoord x) * Real.sinh (radialCoord x) *
+          Real.sin (polarAngle x) ^ 2 / (2 * S.axialScale x) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  have h2 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inl 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel, axialScale]; field_simp [a_ne_zero S hx, hx.1, hx.2.1, hx.2.2,
+    cosh_ne_zero S hx, sin_ne_zero S hx]
+
+/-- `R^t_{φtφ} = -a² f' cosh μ sinh μ sin²ν/2` for the static hyperboloidal metric. -/
+lemma riemann_tphitphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) (Sum.inr 2) =
+      -(S.a ^ 2 * deriv S.metricFn (radialCoord x) * Real.cosh (radialCoord x) *
+        Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2 / 2) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inl 0) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 2) (Sum.inr 2)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  have h2 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 2)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, h2]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]; field_simp [a_ne_zero S hx, hx.1, hx.2.1]
+
+end HyperbolicMetric
+
+end Metrics.Hyperbolic
+
+end GeneralRelativity
