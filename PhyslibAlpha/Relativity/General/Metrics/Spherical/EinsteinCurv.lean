@@ -1,0 +1,197 @@
+/-
+Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+module
+
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
+public import PhyslibAlpha.Relativity.General.Metrics.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+
+/-!
+
+# Einstein tensor of the static spherical metric
+
+The Einstein tensor `G_{σν} = Ric_{σν} - (1/2) R g_{σν}` of `ds² = -f(r) dt² + f(r)⁻¹ dr² + r² dΩ²`
+and the vacuum equations it satisfies.
+
+## i. Overview
+
+The Einstein tensor is the trace reversal of the Ricci tensor, so for the static spherical metric it
+is built from the four diagonal Ricci components of `Metrics/Spherical/RicciCurv.lean` and the Ricci
+scalar. Its four diagonal components separate into two kinds: `G_{tt}` and `G_{rr}` depend on `f`
+and `f'` alone, while `G_{θθ}` and `G_{φφ}` carry the second derivative of `f`.
+
+The two kinds are the two vacuum equations. `G_{tt} = 0` is `1 - f - r f' = 0`, whose solutions are
+`f = 1 - 2M/r`; `G_{θθ} = 0` is `r f'' + 2 f' = 0`, which is the derivative of the first equation
+along the same solution. The radial component carries neither, since it vanishes whenever `G_{tt}`
+does, and the azimuthal component repeats `G_{θθ}` up to `sin²θ`. These are the equations solved by
+the Schwarzschild, Kottler and Reissner–Nordström metrics, so the components below are the ones
+those spacetimes are checked against.
+
+## ii. Key results
+
+- `StaticSphericalMetric.einstein_tt` : `G_{tt} = f (1 - f - r f') / r²`.
+- `StaticSphericalMetric.einstein_rr` : `G_{rr} = (r f' + f - 1) / (r² f)`.
+- `StaticSphericalMetric.einstein_thetatheta` : `G_{θθ} = r (r f'' + 2 f') / 2`.
+- `StaticSphericalMetric.einstein_phiphi` : `G_{φφ} = r (r f'' + 2 f') sin²θ / 2`.
+- `StaticSphericalMetric.einstein_tt_eq_zero_iff` : `G_{tt} = 0 ↔ r f' + f = 1`.
+- `StaticSphericalMetric.einstein_thetatheta_eq_zero_iff` : `G_{θθ} = 0 ↔ r f'' + 2 f' = 0`.
+
+## iii. Table of contents
+
+- A. The diagonal components
+- B. The vacuum equations
+
+## iv. References
+
+* R. M. Wald, *General Relativity* (1984), Ch. 6 (Sec. 6.1). [ref: wald_1984_general_relativity]
+* C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 23 (Sec. 23.2).
+  [ref: mtw_1973_gravitation]
+* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 4
+  (https://arxiv.org/pdf/gr-qc/9712019#page=110). [ref: Carroll1997]
+-/
+
+@[expose] public section
+
+namespace GeneralRelativity
+
+open SpaceTime TensorSpecies Tensor realLorentzTensor
+open scoped SpaceTime
+
+namespace Metrics.Spherical
+
+namespace StaticSphericalMetric
+
+/-!
+
+## A. The diagonal components
+
+Each component is `Ric_{σσ} - (1/2) R g_{σσ}`, so the proofs substitute the Ricci component of
+`Metrics/Spherical/RicciCurv.lean`, the Ricci scalar and the metric component, and reduce the result
+to an identity in `f`, `f'`, `f''`, `r` and `sin θ`.
+
+-/
+
+/-- `G_{tt} = f (1 - f - r f') / r²` for a static spherically symmetric metric. -/
+lemma einstein_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    S.toCoordinateMetric.einsteinComp x (Sum.inl 0) (Sum.inl 0) =
+      S.metricFn (radius x) *
+          (1 - S.metricFn (radius x) - radius x * deriv S.metricFn (radius x)) /
+        (radius x) ^ 2 := by
+  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp,
+    ricciScalar_eq S x hx hcont hd hf hf0 hf', ricci_tt S x hx hcont hd hf hf0 hf']
+  simp only [gComp_tt]
+  field_simp [hx.1, hf0]
+  ring
+
+/-- `G_{rr} = (r f' + f - 1) / (r² f)` for a static spherically symmetric metric. -/
+lemma einstein_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    S.toCoordinateMetric.einsteinComp x (Sum.inr 0) (Sum.inr 0) =
+      (radius x * deriv S.metricFn (radius x) + S.metricFn (radius x) - 1) /
+        ((radius x) ^ 2 * S.metricFn (radius x)) := by
+  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp,
+    ricciScalar_eq S x hx hcont hd hf hf0 hf', ricci_rr S x hx hcont hd hf hf0 hf']
+  simp only [gComp_rr]
+  field_simp [hx.1, hf0]
+  ring
+
+/-- `G_{θθ} = r (r f'' + 2 f') / 2` for a static spherically symmetric metric. -/
+lemma einstein_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    S.toCoordinateMetric.einsteinComp x (Sum.inr 1) (Sum.inr 1) =
+      radius x * (radius x * deriv (deriv S.metricFn) (radius x) +
+          2 * deriv S.metricFn (radius x)) /
+        2 := by
+  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp,
+    ricciScalar_eq S x hx hcont hd hf hf0 hf', ricci_thetatheta S x hx hcont hd hf hf0]
+  simp only [gComp_thetatheta]
+  field_simp [hx.1, hf0]
+  ring
+
+/-- `G_{φφ} = r (r f'' + 2 f') sin²θ / 2` for a static spherically symmetric metric. -/
+lemma einstein_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    S.toCoordinateMetric.einsteinComp x (Sum.inr 2) (Sum.inr 2) =
+      radius x * (radius x * deriv (deriv S.metricFn) (radius x) +
+          2 * deriv S.metricFn (radius x)) *
+          Real.sin (polar x) ^ 2 /
+        2 := by
+  rw [CoordinateMetric.einsteinComp_def, toCoordinateMetric_gComp,
+    ricciScalar_eq S x hx hcont hd hf hf0 hf', ricci_phiphi S x hx hcont hd hf hf0]
+  simp only [gComp_phiphi]
+  field_simp [hx.1, hx.2.2, hf0]
+  ring
+
+/-!
+
+## B. The vacuum equations
+
+The two kinds of component give the two vacuum equations of the ansatz. The time component is the
+first-order equation `r f' + f = 1`; the polar component is its derivative, `r f'' + 2 f' = 0`.
+
+-/
+
+/-- The time component vanishes exactly when `r f' + f = 1`, the first-order vacuum equation of the
+static spherically symmetric ansatz. -/
+lemma einstein_tt_eq_zero_iff (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    S.toCoordinateMetric.einsteinComp x (Sum.inl 0) (Sum.inl 0) = 0 ↔
+      radius x * deriv S.metricFn (radius x) + S.metricFn (radius x) = 1 := by
+  rw [einstein_tt S x hx hcont hd hf hf0 hf']
+  constructor
+  · intro h
+    rcases div_eq_zero_iff.mp h with h1 | h1
+    · rcases mul_eq_zero.mp h1 with h2 | h2
+      · exact absurd h2 hf0
+      · linarith
+    · exact absurd h1 (pow_ne_zero 2 hx.1)
+  · intro h
+    rw [show 1 - S.metricFn (radius x) - radius x * deriv S.metricFn (radius x) = 0 by linarith]
+    simp
+
+/-- The polar component vanishes exactly when `r f'' + 2 f' = 0`. -/
+lemma einstein_thetatheta_eq_zero_iff (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    S.toCoordinateMetric.einsteinComp x (Sum.inr 1) (Sum.inr 1) = 0 ↔
+      radius x * deriv (deriv S.metricFn) (radius x) + 2 * deriv S.metricFn (radius x) = 0 := by
+  rw [einstein_thetatheta S x hx hcont hd hf hf0 hf']
+  constructor
+  · intro h
+    rcases mul_eq_zero.mp h with h1 | h1
+    · rcases mul_eq_zero.mp h1 with h2 | h2
+      · exact absurd h2 hx.1
+      · linarith
+    · exact absurd h1 (by norm_num)
+  · intro h
+    rw [h]
+    simp
+
+end StaticSphericalMetric
+
+end Metrics.Spherical
+
+end GeneralRelativity
