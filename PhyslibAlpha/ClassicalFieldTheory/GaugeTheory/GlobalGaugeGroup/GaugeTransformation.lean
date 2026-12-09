@@ -62,6 +62,8 @@ algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
 - `GlobalGaugeGroup.rightLogDeriv` : the right logarithmic derivative `(∂_v U) U⁻¹`, valued in
   the Lie algebra.
 - `GlobalGaugeGroup.rightLogDeriv_mul` : its cocycle law.
+- `GlobalGaugeGroup.smoothLocalGaugeTransforms` : the subgroup of local gauge transformations
+  that are smooth as maps into matrices.
 - `GlobalGaugeGroup.contDiff_rightLogDeriv` : for a smooth gauge transformation, the right
   logarithmic derivative is smooth in the spacetime point and direction.
 

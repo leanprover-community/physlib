@@ -146,21 +146,15 @@ lemma GaugePotential.connection_form (A : G.GaugePotential d) (x : SpaceTime d)
 @[simp]
 lemma GaugePotential.potential_connection (A : G.GaugePotential d) :
     A.connection.potential = A := by
-  apply GaugePotential.ext
-  funext x
-  apply LinearMap.ext
-  intro v
+  ext x v : 3
   simp
 
 /-- A connection is reconstructed from its restriction to the identity section. -/
 @[simp]
 lemma TrivialConnection.connection_potential (c : G.TrivialConnection d) :
-    c.potential.connection = c := by
-  apply TrivialConnection.ext
-  funext ⟨x, g⟩
-  apply LinearMap.ext
-  rintro ⟨v, X⟩
-  exact (c.form_eq x g v X).symm
+    c.potential.connection = c :=
+  TrivialConnection.ext <| funext fun ⟨x, g⟩ => LinearMap.ext fun ⟨v, X⟩ =>
+    (c.form_eq x g v X).symm
 
 /-- Smooth connections on the trivial bundle correspond to smooth spacetime potentials. -/
 noncomputable def TrivialConnection.potentialEquiv :
@@ -201,9 +195,9 @@ noncomputable instance : SMul (G.smoothLocalGaugeTransforms d) (G.TrivialConnect
           (GaugeTransform.ofContinuousMap (U⁻¹).1).map_op_smul, ← c.equivariant, mul_inv_rev,
           adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
       smooth := fun x v g X hx hv hg hX => by
-        have hi : ContDiff ℝ ∞ fun x => ((U⁻¹.1 x).1 : Matrix κ κ ℂ) := U⁻¹.2
+        have hi : ContDiff ℝ ∞ fun x => (((U⁻¹).1 x).1 : Matrix κ κ ℂ) := U⁻¹.2
         have hR := (contDiff_rightLogDeriv U).comp (hx.prodMk hv)
-        exact c.smooth x v (fun e => U⁻¹.1 (x e) * g e)
+        exact c.smooth x v (fun e => (U⁻¹).1 (x e) * g e)
           (fun e => X e - G.adjoint (g e)⁻¹ (R[U] (x e) (v e))) hx hv ((hi.comp hx).mul hg)
           (hX.sub (((contDiff_val_inv hg).mul hR).mul hg)) }
 
@@ -265,16 +259,10 @@ lemma GaugePotential.isHermitian_neg_I_smul_form
 
 noncomputable instance : MulAction (G.smoothLocalGaugeTransforms d) (G.GaugePotential d) where
   one_smul A := by
-    apply GaugePotential.ext
-    funext x
-    apply LinearMap.ext
-    intro v
+    ext x v : 3
     simp [GaugePotential.smul_form]
   mul_smul U V A := by
-    apply GaugePotential.ext
-    funext x
-    apply LinearMap.ext
-    intro v
+    ext x v : 3
     simp only [GaugePotential.smul_form, map_mul, rightLogDeriv_mul, Subgroup.coe_mul,
       ContinuousMap.mul_apply, adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
     abel
