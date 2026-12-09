@@ -39,6 +39,7 @@ with `fourierIntegral` and `fourierIntegralInv`.
   - A.3. Inversion
   - A.4. As a continuous linear equivalence
 - B. Integration
+- C. ToL2
 
 ## iv. References
 
@@ -219,6 +220,34 @@ lemma integral_inner_fourierSchwartzInv_fourierSchwartzInv :
   simp only [fourierSchwartzInv_apply, integrable_fourierIntegralInv_coe_of_schwartzMap a b ℂ,
     integral_inner_fourierIntegralInv_left, fourierIntegral_fourierIntegralInv_eq,
     g₁.integrable, g₂.continuous, g₂.integrable]
+
+/-!
+## C. ToL2
+-/
+
+lemma inner_fourierSchwartz_toL2_eq :
+    ⟪(fourierSchwartz a b ℂ f₁).toLp 2, (fourierSchwartz a b ℂ f₂).toLp 2⟫_ℂ
+      = (2 * π) ^ (a * d) • ⟪f₁.toLp 2, f₂.toLp 2⟫_ℂ := by
+  simp
+
+lemma inner_fourierSchwartzInv_toL2_eq :
+    ⟪(fourierSchwartzInv a b ℂ g₁).toLp 2, (fourierSchwartzInv a b ℂ g₂).toLp 2⟫_ℂ
+      = (2 * π) ^ (-a * d) • ⟪g₁.toLp 2, g₂.toLp 2⟫_ℂ := by
+  simp
+
+@[simp]
+lemma norm_fourierSchwartz_toL2_eq :
+    ‖(fourierSchwartz a b ℂ f₁).toLp 2‖ = (2 * π) ^ (a * d / 2) * ‖f₁.toLp 2‖ := by
+  apply (sq_eq_sq₀ (norm_nonneg _) (by bound)).mp
+  simp_rw [mul_pow, @norm_sq_eq_re_inner ℂ, inner_fourierSchwartz_toL2_eq]
+  simp [← Real.rpow_mul_natCast, Real.two_pi_pos.le]
+
+@[simp]
+lemma norm_fourierSchwartzInv_toL2_eq :
+    ‖(fourierSchwartzInv a b ℂ g₁).toLp 2‖ = (2 * π) ^ (-a * d / 2) * ‖g₁.toLp 2‖ := by
+  apply (sq_eq_sq₀ (norm_nonneg _) (by bound)).mp
+  simp_rw [mul_pow, @norm_sq_eq_re_inner ℂ, inner_fourierSchwartzInv_toL2_eq]
+  simp [← Real.rpow_mul_natCast, Real.two_pi_pos.le]
 
 end Schwartz
 
