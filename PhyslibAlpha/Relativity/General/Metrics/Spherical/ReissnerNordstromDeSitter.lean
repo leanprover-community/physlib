@@ -26,13 +26,16 @@ all slices of the same function
 
 with `M` the mass, `Q` the charge and `Λ` the cosmological constant. This file states that profile
 once and records the slices: setting `Q = 0` gives Schwarzschild–de Sitter, setting `Λ = 0` gives
-Reissner–Nordström, and setting both gives Schwarzschild. Stating them as slices keeps one derivative
-computation and one set of off-diagonal statements rather than three, and makes the sign conventions
-comparable at a glance.
+Reissner–Nordström, and setting both gives Schwarzschild. Stating them as slices keeps one
+derivative computation and one set of off-diagonal statements rather than three, and makes the sign
+conventions comparable at a glance.
 
 Section B records the derivative `f' = 2M/r² - 2Q²/r³ - 2Λr/3` and the differentiability of `f` and
 of `f'` away from `r = 0`. Section C applies the off-diagonal vanishing of the chart, and Section D
-records a regular point for nonpositive `Λ`, where the profile stays positive.
+records a regular point for nonpositive `Λ`, where the profile stays positive. Section E checks the
+field equations: the mixed components are `G^t_t = G^r_r = -(Λ + Q²/r⁴)` and
+`G^θ_θ = G^φ_φ = -Λ + Q²/r⁴`, a cosmological constant together with the stress-energy of a radial
+electric field, so at `Q = 0` every component reduces to `G + Λg = 0`.
 
 ## ii. Key results
 
@@ -46,6 +49,13 @@ records a regular point for nonpositive `Λ`, where the profile stays positive.
   Schwarzschild.
 - `Metrics.Spherical.reissnerNordstromDeSitter_deriv` : `f' = 2M/r² - 2Q²/r³ - 2Λr/3`.
 - `Metrics.Spherical.reissnerNordstromDeSitter_einsteinComp_eq_zero` : `G_{σν} = 0` for `σ ≠ ν`.
+- `Metrics.Spherical.reissnerNordstromDeSitter_deriv_deriv` : `f'' = -4M/r³ + 6Q²/r⁴ - 2Λ/3`.
+- `Metrics.Spherical.reissnerNordstromDeSitter_einstein_tt`, `_rr` :
+  `G = -(Λ + Q²/r⁴) g` in the `t` and `r` components.
+- `Metrics.Spherical.reissnerNordstromDeSitter_einstein_thetatheta`, `_phiphi` :
+  `G = (-Λ + Q²/r⁴) g` in the two angular components; at `Q = 0` all four are `G + Λg = 0`.
+- `Metrics.Spherical.reissnerNordstromDeSitter_einstein_mixed_*` : the same in mixed components,
+  `G^t_t = G^r_r = -(Λ + Q²/r⁴)` and `G^θ_θ = G^φ_φ = -Λ + Q²/r⁴`.
 
 ## iii. Table of contents
 
@@ -53,6 +63,7 @@ records a regular point for nonpositive `Λ`, where the profile stays positive.
 - B. Derivatives of the radial metric function
 - C. The off-diagonal components
 - D. A regular point
+- E. The field equations: a cosmological constant and a radial electric field
 
 ## iv. References
 
@@ -192,6 +203,29 @@ lemma reissnerNordstromDeSitter_eventually_differentiableAt (M Q Λ : ℝ) {r : 
   filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
   exact reissnerNordstromDeSitter_differentiableAt M Q Λ hs
 
+/-- The second derivative of the charged de Sitter profile is
+`f'' = -4M/r³ + 6Q²/r⁴ - 2Λ/3` away from `r = 0`. -/
+lemma reissnerNordstromDeSitter_deriv_deriv (M Q Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    deriv (deriv (reissnerNordstromDeSitter M Q Λ).metricFn) r =
+      -4 * M / r ^ 3 + 6 * Q ^ 2 / r ^ 4 - 2 * Λ / 3 := by
+  have heq : deriv (reissnerNordstromDeSitter M Q Λ).metricFn =ᶠ[nhds r]
+      fun s => 2 * M * (s ^ 2)⁻¹ - 2 * Q ^ 2 * (s ^ 3)⁻¹ - 2 * Λ * s * 3⁻¹ := by
+    filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
+    rw [reissnerNordstromDeSitter_deriv M Q Λ hs, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv]
+  rw [heq.deriv_eq]
+  have h₁ : HasDerivAt (fun s : ℝ => 2 * M * (s ^ 2)⁻¹)
+      (2 * M * (-(2 * r) / (r ^ 2) ^ 2)) r := by
+    simpa using ((hasDerivAt_pow 2 r).inv (pow_ne_zero 2 hr)).const_mul (2 * M)
+  have h₂ : HasDerivAt (fun s : ℝ => 2 * Q ^ 2 * (s ^ 3)⁻¹)
+      (2 * Q ^ 2 * (-(3 * r ^ 2) / (r ^ 3) ^ 2)) r := by
+    simpa using ((hasDerivAt_pow 3 r).inv (pow_ne_zero 3 hr)).const_mul (2 * Q ^ 2)
+  have h₃ : HasDerivAt (fun s : ℝ => 2 * Λ * s * 3⁻¹) (2 * Λ * 1 * 3⁻¹) r :=
+    ((hasDerivAt_id r).const_mul (2 * Λ)).mul_const 3⁻¹
+  have h := (h₁.sub h₂).sub h₃
+  convert h.deriv using 1
+  field_simp
+  ring
+
 /-!
 
 ## C. The off-diagonal components
@@ -246,6 +280,144 @@ lemma reissnerNordstromDeSitter_pointAt_mem_regular (M Q Λ : ℝ) (hM : M ≠ 0
     ring
   rw [hhalf]
   linarith
+
+/-!
+
+## E. The field equations: a cosmological constant and a radial electric field
+
+The profile solves `G^t_t = G^r_r = -(Λ + Q²/r⁴)` and `G^θ_θ = G^φ_φ = -Λ + Q²/r⁴`: a
+cosmological constant together with the stress-energy of a radial electric field, whose mixed
+components are `(-Q²/r⁴, -Q²/r⁴, Q²/r⁴, Q²/r⁴)`. In lower indices the constant enters every
+component with the sign of `-Λ g` and the charge enters the two spatial angular components with the
+opposite sign to `g`, which is why the `t` and `r` components read `-(Λ + Q²/r⁴) g` and the angular
+ones read `(-Λ + Q²/r⁴) g`. Setting `Q = 0` leaves Einstein's equations with a cosmological
+constant alone.
+
+-/
+
+/-- `G_{tt} = -(Λ + Q²/r⁴) g_{tt}` for the charged de Sitter profile. -/
+lemma reissnerNordstromDeSitter_einstein_tt (M Q Λ : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
+    (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
+        (Sum.inl 0) (Sum.inl 0) =
+      -(Λ + Q ^ 2 / (radius x) ^ 4) *
+        gComp (reissnerNordstromDeSitter M Q Λ) x (Sum.inl 0) (Sum.inl 0) := by
+  have hr : radius x ≠ 0 := hx.1
+  have hf0 : (reissnerNordstromDeSitter M Q Λ).metricFn (radius x) ≠ 0 := hx.2.1
+  rw [einstein_tt _ x hx
+    (reissnerNordstromDeSitter_differentiableAt M Q Λ hr).continuousAt
+    (reissnerNordstromDeSitter_eventually_differentiableAt M Q Λ hr)
+    (reissnerNordstromDeSitter_differentiableAt M Q Λ hr) hf0
+    (reissnerNordstromDeSitter_deriv_differentiableAt M Q Λ hr),
+    gComp_tt, reissnerNordstromDeSitter_deriv M Q Λ hr]
+  simp only [reissnerNordstromDeSitter]
+  field_simp [hr]
+  ring
+
+/-- `G_{rr} = -(Λ + Q²/r⁴) g_{rr}` for the charged de Sitter profile. -/
+lemma reissnerNordstromDeSitter_einstein_rr (M Q Λ : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
+    (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
+        (Sum.inr 0) (Sum.inr 0) =
+      -(Λ + Q ^ 2 / (radius x) ^ 4) *
+        gComp (reissnerNordstromDeSitter M Q Λ) x (Sum.inr 0) (Sum.inr 0) := by
+  have hr : radius x ≠ 0 := hx.1
+  have hf0 : (reissnerNordstromDeSitter M Q Λ).metricFn (radius x) ≠ 0 := hx.2.1
+  rw [einstein_rr _ x hx
+    (reissnerNordstromDeSitter_differentiableAt M Q Λ hr).continuousAt
+    (reissnerNordstromDeSitter_eventually_differentiableAt M Q Λ hr)
+    (reissnerNordstromDeSitter_differentiableAt M Q Λ hr) hf0
+    (reissnerNordstromDeSitter_deriv_differentiableAt M Q Λ hr),
+    gComp_rr, reissnerNordstromDeSitter_deriv M Q Λ hr]
+  simp only [reissnerNordstromDeSitter]
+  field_simp [hr, hf0]
+  ring
+
+/-- `G_{θθ} = (-Λ + Q²/r⁴) g_{θθ}` for the charged de Sitter profile. -/
+lemma reissnerNordstromDeSitter_einstein_thetatheta (M Q Λ : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
+    (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
+        (Sum.inr 1) (Sum.inr 1) =
+      (-Λ + Q ^ 2 / (radius x) ^ 4) *
+        gComp (reissnerNordstromDeSitter M Q Λ) x (Sum.inr 1) (Sum.inr 1) := by
+  have hr : radius x ≠ 0 := hx.1
+  have hf0 : (reissnerNordstromDeSitter M Q Λ).metricFn (radius x) ≠ 0 := hx.2.1
+  rw [einstein_thetatheta _ x hx
+    (reissnerNordstromDeSitter_differentiableAt M Q Λ hr).continuousAt
+    (reissnerNordstromDeSitter_eventually_differentiableAt M Q Λ hr)
+    (reissnerNordstromDeSitter_differentiableAt M Q Λ hr) hf0
+    (reissnerNordstromDeSitter_deriv_differentiableAt M Q Λ hr),
+    gComp_thetatheta, reissnerNordstromDeSitter_deriv M Q Λ hr,
+    reissnerNordstromDeSitter_deriv_deriv M Q Λ hr]
+  field_simp [hr]
+  ring
+
+/-- `G_{φφ} = (-Λ + Q²/r⁴) g_{φφ}` for the charged de Sitter profile. -/
+lemma reissnerNordstromDeSitter_einstein_phiphi (M Q Λ : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
+    (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
+        (Sum.inr 2) (Sum.inr 2) =
+      (-Λ + Q ^ 2 / (radius x) ^ 4) *
+        gComp (reissnerNordstromDeSitter M Q Λ) x (Sum.inr 2) (Sum.inr 2) := by
+  have hr : radius x ≠ 0 := hx.1
+  have hf0 : (reissnerNordstromDeSitter M Q Λ).metricFn (radius x) ≠ 0 := hx.2.1
+  rw [einstein_phiphi _ x hx
+    (reissnerNordstromDeSitter_differentiableAt M Q Λ hr).continuousAt
+    (reissnerNordstromDeSitter_eventually_differentiableAt M Q Λ hr)
+    (reissnerNordstromDeSitter_differentiableAt M Q Λ hr) hf0
+    (reissnerNordstromDeSitter_deriv_differentiableAt M Q Λ hr),
+    gComp_phiphi, reissnerNordstromDeSitter_deriv M Q Λ hr,
+    reissnerNordstromDeSitter_deriv_deriv M Q Λ hr]
+  field_simp [hr, hx.2.2]
+  ring_nf
+
+/-- The mixed component `G^t_t = -(Λ + Q²/r⁴)`: the metric is diagonal, so raising the index
+multiplies by the single inverse-metric entry. -/
+lemma reissnerNordstromDeSitter_einstein_mixed_tt (M Q Λ : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
+    ginvComp (reissnerNordstromDeSitter M Q Λ) x (Sum.inl 0) (Sum.inl 0) *
+        (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
+          (Sum.inl 0) (Sum.inl 0) =
+      -(Λ + Q ^ 2 / (radius x) ^ 4) := by
+  have hf0 : (reissnerNordstromDeSitter M Q Λ).metricFn (radius x) ≠ 0 := hx.2.1
+  rw [ginvComp_tt, reissnerNordstromDeSitter_einstein_tt M Q Λ x hx, gComp_tt]
+  field_simp [hf0]
+
+/-- The mixed component `G^r_r = -(Λ + Q²/r⁴)`. -/
+lemma reissnerNordstromDeSitter_einstein_mixed_rr (M Q Λ : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
+    ginvComp (reissnerNordstromDeSitter M Q Λ) x (Sum.inr 0) (Sum.inr 0) *
+        (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
+          (Sum.inr 0) (Sum.inr 0) =
+      -(Λ + Q ^ 2 / (radius x) ^ 4) := by
+  have hr : radius x ≠ 0 := hx.1
+  have hf0 : (reissnerNordstromDeSitter M Q Λ).metricFn (radius x) ≠ 0 := hx.2.1
+  rw [ginvComp_rr, reissnerNordstromDeSitter_einstein_rr M Q Λ x hx, gComp_rr]
+  field_simp [hr, hf0]
+
+/-- The mixed component `G^θ_θ = -Λ + Q²/r⁴`. -/
+lemma reissnerNordstromDeSitter_einstein_mixed_thetatheta (M Q Λ : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
+    ginvComp (reissnerNordstromDeSitter M Q Λ) x (Sum.inr 1) (Sum.inr 1) *
+        (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
+          (Sum.inr 1) (Sum.inr 1) =
+      -Λ + Q ^ 2 / (radius x) ^ 4 := by
+  have hr : radius x ≠ 0 := hx.1
+  rw [ginvComp_thetatheta, reissnerNordstromDeSitter_einstein_thetatheta M Q Λ x hx,
+    gComp_thetatheta]
+  field_simp [hr]
+
+/-- The mixed component `G^φ_φ = -Λ + Q²/r⁴`. -/
+lemma reissnerNordstromDeSitter_einstein_mixed_phiphi (M Q Λ : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
+    ginvComp (reissnerNordstromDeSitter M Q Λ) x (Sum.inr 2) (Sum.inr 2) *
+        (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
+          (Sum.inr 2) (Sum.inr 2) =
+      -Λ + Q ^ 2 / (radius x) ^ 4 := by
+  have hr : radius x ≠ 0 := hx.1
+  have hsin : Real.sin (polar x) ≠ 0 := hx.2.2
+  rw [ginvComp_phiphi, reissnerNordstromDeSitter_einstein_phiphi M Q Λ x hx, gComp_phiphi]
+  field_simp [hr, hsin]
 
 end Metrics.Spherical
 
