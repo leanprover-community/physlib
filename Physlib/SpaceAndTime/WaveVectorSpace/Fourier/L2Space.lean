@@ -32,6 +32,7 @@ on the parameter `b : ℝˣ`.
 ## iii. Table of contents
 
 - A. As a continuous linear equivalence
+  - A.1. Norms
 - B. As a linear isometry equivalence
 
 ## iv. References
@@ -75,6 +76,26 @@ lemma fourierL2_toL2_eq (f : 𝓢(Space d, E)) :
 lemma fourierL2_symm_toL2_eq (g : 𝓢(WaveVectorSpace d, E)) :
     (fourierL2 a b).symm (g.toLp 2) = (fourierSchwartzInv a b ℂ g).toLp 2 :=
   LinearEquiv.extend_symm_eq _ _ _ _ _ _ _ _
+
+/-!
+### A.1. Norms
+-/
+
+@[simp]
+lemma norm_fourierL2_map (f : Space d →₂[volume] E) :
+    ‖fourierL2 a b f‖ = (2 * π) ^ (a * d / 2) * ‖f‖ := by
+  revert f
+  apply congrFun
+  apply (denseRange_toLpCLM (p := 2) ENNReal.ofNat_ne_top).equalizer (by fun_prop) (by fun_prop)
+  simp [Function.comp_def]
+
+@[simp]
+lemma norm_fourierL2_symm_map (g : WaveVectorSpace d →₂[volume] E) :
+    ‖(fourierL2 a b).symm g‖ = (2 * π) ^ (-a * d / 2) * ‖g‖ := by
+  revert g
+  apply congrFun
+  apply (denseRange_toLpCLM (p := 2) ENNReal.ofNat_ne_top).equalizer (by fun_prop) (by fun_prop)
+  simp [Function.comp_def]
 
 /-!
 ## B. As a linear isometry equivalence
