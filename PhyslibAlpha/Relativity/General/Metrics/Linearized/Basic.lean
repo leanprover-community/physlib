@@ -57,7 +57,7 @@ namespace GeneralRelativity
 
 open TensorSpecies Tensor realLorentzTensor
 
-namespace Linearized
+namespace Metrics.Linearized
 
 /-- A small symmetric `(0, 2)` perturbation `h_{μν}(x)` of the flat metric `η_{μν}` on a
 coordinate chart. -/
@@ -132,6 +132,6 @@ lemma add_hComp (P Q : MetricPerturbation d) (x : SpaceTime d) (μ ν : Fin 1 �
 
 end MetricPerturbation
 
-end Linearized
+end Metrics.Linearized
 
 end GeneralRelativity

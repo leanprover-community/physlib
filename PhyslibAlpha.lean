@@ -834,9 +834,9 @@ public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
-public import PhyslibAlpha.Relativity.General.Linearized.Basic
-public import PhyslibAlpha.Relativity.General.Linearized.Christoffel
-public import PhyslibAlpha.Relativity.General.Linearized.Riemann
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar

@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Linearized.Christoffel
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
 import Mathlib.Tactic.Ring
 
 /-!
@@ -52,7 +52,7 @@ namespace GeneralRelativity
 open TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Linearized
+namespace Metrics.Linearized
 
 variable {d : ℕ}
 
@@ -88,6 +88,6 @@ lemma linearizedRiemann_antisymm (P : MetricPerturbation d) (x : SpaceTime d)
   simp only [linearizedRiemann]
   ring
 
-end Linearized
+end Metrics.Linearized
 
 end GeneralRelativity

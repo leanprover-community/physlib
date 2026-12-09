@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Linearized.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.Ring
 
@@ -58,7 +58,7 @@ namespace GeneralRelativity
 open TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Linearized
+namespace Metrics.Linearized
 
 variable {d : ℕ}
 
@@ -124,6 +124,6 @@ lemma differentiableAt_linearizedChristoffel {P : MetricPerturbation d} {x : Spa
   have h := (DifferentiableAt.sum (u := Finset.univ) fun l _ => hterm l).const_mul (1 / 2)
   simpa only [Finset.sum_apply] using h
 
-end Linearized
+end Metrics.Linearized
 
 end GeneralRelativity
