@@ -5,59 +5,76 @@ Authors: Mirco Milletari
 -/
 module
 
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
+public import Physlib.QFT.PerturbationTheory.FieldStatistics.ExchangeSign
+public import Physlib.QuantumMechanics.Operators.OneDimension.Momentum
+public import Physlib.QuantumMechanics.PlanckConstant
+public import Physlib.Relativity.PauliMatrices.Basic
+public import Physlib.Relativity.SpeedOfLight
+public import Physlib.Units.WithDim.Basic
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 /-!
 
 # Twisted free Dirac fermion on a circle
 
-Casimir energy and spectral zeta function of a massless (1+1)-dimensional Dirac fermion on a
-spatial circle with twisted U(1) boundary conditions.
+Input data, U(1) boundary holonomy, single-particle massless Dirac Hamiltonian, and chiral
+eigenmode spectrum of a (1+1)-dimensional Dirac fermion on a spatial circle with twisted U(1)
+boundary conditions.
 
 ## i. Overview
 
 A massless complex Dirac fermion on a spatial circle of circumference `L` with twisted U(1)
-boundary condition `ψ(x + L) = -exp(2π i ν) ψ(x)` has chiral single-particle frequencies
-`ω_m = (2π / L)(m + 1/2 + ν)` for `m ∈ ℤ`, in natural units `ℏ = c = 1`. The case `ν = 0` is
-the antiperiodic Neveu-Schwarz sector, while `ν = 1/2` is the periodic Ramond sector.
+boundary condition `ψ(x + L) = -exp(2π i ν) ψ(x)` has a two-component chiral spinor
+wavefunction `ψ : ℝ → Fin 2 → ℂ`. Whereas `Fermion.Dirac` in `Physlib.Relativity.Fermions.Dirac`
+models four-component (3+1)-dimensional Dirac spinors under `SL(2, ℂ)`, a (1+1)-dimensional
+Dirac spinor has two chiral components on which the single-particle massless Dirac Hamiltonian
+acts as `H = c σ₃ p`, built from `SpeedOfLight`, the Pauli matrix `PauliMatrix.σ3`, and
+`QuantumMechanics.OneDimension.momentumOperator` (carrying `Constants.ℏ`).
 
-On the vacuum branch `|ν| < 1/2`, the positive particle and hole frequencies of one chiral
-component are `(2π / L)(n + 1/2 + ν)` and `(2π / L)(n + 1/2 - ν)` for `n ∈ ℕ`. Their spectral
-zeta function sums for `Re(s) > 1` to `(L / 2π)^s [ζ(s, 1/2 + ν) + ζ(s, 1/2 - ν)]`, where `ζ`
-is the Hurwitz zeta function. Analytic continuation to `s = -1` defines the zeta-regularized
-chiral Casimir energy `E_ch = -(1/2) Re ζ_ch(-1)`, and summing both chiralities gives the full
-Dirac Casimir energy `E_Dirac = 2 E_ch`.
+The boundary monodromy `exp(2π i ν)` defines an element of the global gauge group
+`GlobalGaugeGroup.U1`. Integer shifts `ν ↦ ν + m` (large U(1) gauge transformations, or spectral
+flow) leave this holonomy and the twisted boundary condition invariant. The case `ν = 0` is the
+antiperiodic Neveu-Schwarz sector (`ψ(x + L) = -ψ(x)`), while `ν = 1/2` is the periodic Ramond
+sector (`ψ(x + L) = ψ(x)`).
 
-For `|ν| ≤ 1/2`, this reproduces the standard central-charge `c = 1` CFT Casimir energy
-`E_Dirac(L, 0) = -π / (6 L)` in the Neveu-Schwarz sector, `E_Dirac(L, 1/2) = π / (3 L)` in the
-Ramond sector, and the twist-field energy shift `ΔE_Dirac(L, ν) = (2π / L) ν²` (giving the
-scaling dimension `Δ_ν = ν²` on a cylinder of circumference `L = 2π`).
+We prove that the chiral plane-wave spinors `chiralMode` with wavevectors
+`k_m = (2π / L)(m + 1/2 + ν)` (`m ∈ ℤ`) satisfy the twisted boundary condition and are exact
+eigenfunctions of the Dirac Hamiltonian with energies `± ℏ ω_m`, where
+`ω_m = (2π c / L)(m + 1/2 + ν)` and `ℏ ω_m = (h c / L)(m + 1/2 + ν)`. Relative to the filled
+Dirac sea on the open vacuum branch `|ν| < 1/2`, the positive particle and hole excitation
+frequencies are `(2π c / L)(n + 1/2 + ν)` and `(2π c / L)(n + 1/2 - ν)` (`n ∈ ℕ`). The
+fermionic exchange statistics are recorded via `FieldStatistic.fermionic`, and the frequency
+dispersion relation is verified to be dimensionally correct using `WithDim`.
 
 ## ii. Key results
 
-- `TwistedFermion` : input data `(L, ν)` for a massless (1+1)-dimensional Dirac fermion on a
-  circle of circumference `L` with twist parameter `ν`.
-- `TwistedFermion.hasSum_chiralSpectralZeta` : for `|ν| < 1/2` and `Re(s) > 1`, the mode
-  frequency sum `∑_n [(ω_n^p)^{-s} + (ω_n^h)^{-s}]` equals `chiralSpectralZeta`.
-- `TwistedFermion.chiralCasimirEnergy_eq`, `TwistedFermion.chiralCasimirEnergy_negTwist`,
-  `TwistedFermion.chiralCasimirEnergy_shiftTwist` : closed-form chiral Casimir energy on
-  `|ν| ≤ 1/2`, charge-conjugation symmetry `ν ↦ -ν`, and spectral-flow periodicity `ν ↦ ν + m`.
-- `TwistedFermion.diracCasimirEnergy_eq`, `TwistedFermion.diracCasimirEnergy_neveuSchwarz`,
-  `TwistedFermion.diracCasimirEnergy_ramond` : closed-form Dirac Casimir energy
-  `(2π / L)(-1/12 + ν²)`, with exact Neveu-Schwarz (`-π / (6 L)`) and Ramond (`π / (3 L)`)
-  special cases.
-- `TwistedFermion.casimirEnergyShift_eq`, `TwistedFermion.casimirEnergyShift_unitCircle` :
-  the energy shift relative to the Neveu-Schwarz vacuum equals `(2π / L) ν²`, and `ν²` at
-  `L = 2π`.
+- `TwistedFermion` : input data `(circumference, twist)` for a massless (1+1)-dimensional Dirac
+  fermion on a circle.
+- `TwistedFermion.statistic`, `TwistedFermion.statistic_exchangeSign` : fermionic statistics via
+  `FieldStatistic.fermionic`, giving exchange sign `-1`.
+- `TwistedFermion.holonomy`, `TwistedFermion.holonomy_shiftTwist` : the boundary holonomy in
+  `GlobalGaugeGroup.U1`, invariant under integer spectral-flow shifts.
+- `TwistedFermion.diracHamiltonian` : single-particle massless (1+1)-dimensional Dirac
+  Hamiltonian `c σ₃ p`.
+- `TwistedFermion.chiralMode_satisfiesTwistedBoundaryCondition` : every chiral plane-wave spinor
+  obeys the twisted boundary condition.
+- `TwistedFermion.diracHamiltonian_chiralMode_zero`,
+  `TwistedFermion.diracHamiltonian_chiralMode_one` : exact Dirac Hamiltonian eigenvalue equations
+  for both chiralities.
+- `TwistedFermion.particleFrequency`, `TwistedFermion.holeFrequency`,
+  `TwistedFermion.particleEnergy`, `TwistedFermion.holeEnergy` : positive particle and hole
+  excitations relative to the filled Dirac sea on `|ν| < 1/2`.
+- `TwistedFermion.modeFrequencyRelation_isDimensionallyCorrect` : dimensional correctness of the
+  mode frequency relation `ω = (2π q) c / L`.
 
 ## iii. Table of contents
 
 - A. The twisted fermion on a circle
-- B. Mode frequencies and the spectral zeta function
-- C. Chiral Casimir energy
-- D. Dirac Casimir energy
-- E. Twist-field Casimir energy shift
+- B. Fermionic statistics, U(1) holonomy, and twisted boundary conditions
+- C. The single-particle Dirac Hamiltonian and chiral eigenmodes
+- D. Particle and hole excitations on the vacuum branch
+- E. Dimensional correctness of the mode frequencies
 
 ## iv. References
 
@@ -72,414 +89,534 @@ namespace ConformalFieldTheory
 
 noncomputable section
 
-open Complex Real
+open Complex Real Constants PauliMatrix Dimension Matrix
+open QuantumMechanics.OneDimension
 
 /-!
 
 ## A. The twisted fermion on a circle
 
 We specify a massless (1+1)-dimensional Dirac fermion on a spatial circle by its positive
-circumference `L` and dimensionless U(1) boundary twist `ν`, corresponding to the boundary
-condition `ψ(x + L) = -exp(2π i ν) ψ(x)` in natural units `ℏ = c = 1`.
+circumference and dimensionless U(1) boundary twist parameter, corresponding to the boundary
+condition `ψ(x + L) = -exp(2π i ν) ψ(x)`.
 
 -/
 
-/-- A massless (1+1)-dimensional Dirac fermion on a spatial circle of positive circumference
-with twisted U(1) boundary condition `ψ(x + L) = -exp(2π i ν) ψ(x)` in natural units
-`ℏ = c = 1`. -/
+/-- A massless (1+1)-dimensional Dirac fermion on a spatial circle of positive circumference `L`
+with twisted U(1) boundary condition `ψ(x + L) = -exp(2π i ν) ψ(x)`. -/
 structure TwistedFermion where
-  /-- Circumference of the spatial circle. -/
-  L : ℝ
-  /-- Dimensionless U(1) boundary twist parameter (holonomy `exp(2π i ν)`). -/
-  ν : ℝ
+  /-- Circumference `L` of the spatial circle. -/
+  circumference : ℝ
+  /-- Dimensionless U(1) boundary twist parameter `ν`. -/
+  twist : ℝ
   /-- Positivity of the circle circumference. -/
-  L_pos : 0 < L
+  circumference_pos : 0 < circumference
 
 namespace TwistedFermion
 
 variable (F : TwistedFermion)
 
 @[simp]
-lemma L_ne_zero : F.L ≠ 0 := F.L_pos.ne'
+lemma circumference_ne_zero : F.circumference ≠ 0 := F.circumference_pos.ne'
 
 /-- The antiperiodic (Neveu-Schwarz) sector with zero boundary twist on a circle of given
 positive circumference. -/
-def neveuSchwarz (L : ℝ) (hL : 0 < L) : TwistedFermion where
-  L := L
-  ν := 0
-  L_pos := hL
+def neveuSchwarz (circumference : ℝ) (hL : 0 < circumference) : TwistedFermion where
+  circumference := circumference
+  twist := 0
+  circumference_pos := hL
 
 @[simp]
-lemma neveuSchwarz_L (L : ℝ) (hL : 0 < L) : (neveuSchwarz L hL).L = L := rfl
+lemma neveuSchwarz_circumference (circumference : ℝ) (hL : 0 < circumference) :
+    (neveuSchwarz circumference hL).circumference = circumference := rfl
 
 @[simp]
-lemma neveuSchwarz_ν (L : ℝ) (hL : 0 < L) : (neveuSchwarz L hL).ν = 0 := rfl
+lemma neveuSchwarz_twist (circumference : ℝ) (hL : 0 < circumference) :
+    (neveuSchwarz circumference hL).twist = 0 := rfl
 
-/-- The periodic (Ramond) sector with half-integer boundary twist (`ν = 1/2`) on a circle of
+/-- The periodic (Ramond) sector with half-integer boundary twist (`twist = 1/2`) on a circle of
 given positive circumference. -/
-def ramond (L : ℝ) (hL : 0 < L) : TwistedFermion where
-  L := L
-  ν := 1 / 2
-  L_pos := hL
+def ramond (circumference : ℝ) (hL : 0 < circumference) : TwistedFermion where
+  circumference := circumference
+  twist := 1 / 2
+  circumference_pos := hL
 
 @[simp]
-lemma ramond_L (L : ℝ) (hL : 0 < L) : (ramond L hL).L = L := rfl
+lemma ramond_circumference (circumference : ℝ) (hL : 0 < circumference) :
+    (ramond circumference hL).circumference = circumference := rfl
 
 @[simp]
-lemma ramond_ν (L : ℝ) (hL : 0 < L) : (ramond L hL).ν = 1 / 2 := rfl
+lemma ramond_twist (circumference : ℝ) (hL : 0 < circumference) :
+    (ramond circumference hL).twist = 1 / 2 := rfl
 
 /-- Charge conjugation of a twisted fermion, negating the boundary twist at fixed
 circumference. -/
-def negTwist : TwistedFermion where
-  L := F.L
-  ν := -F.ν
-  L_pos := F.L_pos
+def chargeConjugate : TwistedFermion where
+  circumference := F.circumference
+  twist := -F.twist
+  circumference_pos := F.circumference_pos
 
 @[simp]
-lemma negTwist_L : F.negTwist.L = F.L := rfl
+lemma chargeConjugate_circumference : F.chargeConjugate.circumference = F.circumference := rfl
 
 @[simp]
-lemma negTwist_ν : F.negTwist.ν = -F.ν := rfl
+lemma chargeConjugate_twist : F.chargeConjugate.twist = -F.twist := rfl
 
-/-- Large U(1) gauge transformation (spectral flow) shifting the boundary twist by an
-integer. -/
+/-- Large U(1) gauge transformation (spectral flow) shifting the boundary twist by an integer. -/
 def shiftTwist (m : ℤ) : TwistedFermion where
-  L := F.L
-  ν := F.ν + m
-  L_pos := F.L_pos
+  circumference := F.circumference
+  twist := F.twist + m
+  circumference_pos := F.circumference_pos
 
 @[simp]
-lemma shiftTwist_L (m : ℤ) : (F.shiftTwist m).L = F.L := rfl
+lemma shiftTwist_circumference (m : ℤ) : (F.shiftTwist m).circumference = F.circumference := rfl
 
 @[simp]
-lemma shiftTwist_ν (m : ℤ) : (F.shiftTwist m).ν = F.ν + m := rfl
+lemma shiftTwist_twist (m : ℤ) : (F.shiftTwist m).twist = F.twist + m := rfl
 
 /-- Rescaling the circle circumference by a positive scale factor at fixed boundary twist. -/
 def scaleCircumference (scale : ℝ) (hscale : 0 < scale) : TwistedFermion where
-  L := scale * F.L
-  ν := F.ν
-  L_pos := mul_pos hscale F.L_pos
+  circumference := scale * F.circumference
+  twist := F.twist
+  circumference_pos := mul_pos hscale F.circumference_pos
 
 @[simp]
-lemma scaleCircumference_L (scale : ℝ) (hscale : 0 < scale) :
-    (F.scaleCircumference scale hscale).L = scale * F.L := rfl
+lemma scaleCircumference_circumference (scale : ℝ) (hscale : 0 < scale) :
+    (F.scaleCircumference scale hscale).circumference = scale * F.circumference := rfl
 
 @[simp]
-lemma scaleCircumference_ν (scale : ℝ) (hscale : 0 < scale) :
-    (F.scaleCircumference scale hscale).ν = F.ν := rfl
+lemma scaleCircumference_twist (scale : ℝ) (hscale : 0 < scale) :
+    (F.scaleCircumference scale hscale).twist = F.twist := rfl
 
 /-!
 
-## B. Mode frequencies and the spectral zeta function
+## B. Fermionic statistics, U(1) holonomy, and twisted boundary conditions
 
-Because the untwisted reference sector (`ν = 0`) is antiperiodic (Neveu-Schwarz), the chiral
-single-particle spectrum on a circle of circumference `L` carries a half-integer shift:
-`ω_m = (2π / L)(m + 1/2 + ν)` for `m ∈ ℤ`. Relative to the filled Dirac sea on the open vacuum
-branch `|ν| < 1/2`, the positive-energy excitations split into particle modes (`m = n ≥ 0`,
-frequency `(2π / L)(n + 1/2 + ν)`) and hole modes (`m = -(n + 1) < 0`, frequency
-`(2π / L)(n + 1/2 - ν)`), carrying opposite signs of the boundary twist. Their spectral zeta
-function extends meromorphically via the Hurwitz zeta function.
+A twisted Dirac fermion obeys fermionic statistics (`FieldStatistic.fermionic`), which supplies
+the minus sign in its zero-point vacuum energy. Its boundary monodromy `exp(2π i ν)` is a phase
+in `GlobalGaugeGroup.U1`, invariant under integer spectral-flow shifts `ν ↦ ν + m`.
 
 -/
 
-/-- The positive particle mode frequency `(2π / L)(n + 1/2 + ν)` of a single chiral component at
-nonnegative mode index `n`. -/
-def particleFreq (n : ℕ) : ℝ :=
-  (2 * Real.pi / F.L) * (n + 1 / 2 + F.ν)
+/-- The field statistics of the twisted Dirac fermion. -/
+def statistic : FieldStatistic := FieldStatistic.fermionic
 
-/-- The positive hole mode frequency `(2π / L)(n + 1/2 - ν)` of a single chiral component at
-nonnegative mode index `n`. -/
-def holeFreq (n : ℕ) : ℝ :=
-  (2 * Real.pi / F.L) * (n + 1 / 2 - F.ν)
+/-- Exchanging two identical twisted Dirac fermion operators gives the fermionic sign `-1`. -/
+@[simp]
+lemma statistic_exchangeSign : FieldStatistic.exchangeSign statistic statistic = -1 :=
+  FieldStatistic.fermionic_exchangeSign_fermionic
 
-/-- On the open vacuum branch `|ν| < 1/2`, every particle mode frequency is strictly positive. -/
-lemma particleFreq_pos (hν : |F.ν| < 1 / 2) (n : ℕ) : 0 < F.particleFreq n := by
-  have h1 : 0 < 2 * Real.pi / F.L := div_pos (mul_pos zero_lt_two Real.pi_pos) F.L_pos
-  have h2 : 0 < (n : ℝ) + 1 / 2 + F.ν := by
+/-- The complex U(1) phase `exp(2π i ν)` entering the twisted boundary condition, as a unit
+complex number. -/
+def holonomyPhase : unitary ℂ :=
+  ⟨Complex.exp (2 * Real.pi * I * F.twist), by
+    rw [Unitary.mem_iff]
+    have hstar : star (Complex.exp (2 * Real.pi * I * F.twist)) =
+        Complex.exp (-(2 * Real.pi * I * F.twist)) := by
+      rw [RCLike.star_def, ← Complex.exp_conj]
+      congr 1
+      simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
+      ring
+    rw [hstar, ← Complex.exp_add, ← Complex.exp_add, neg_add_cancel, add_neg_cancel,
+      Complex.exp_zero]
+    exact ⟨rfl, rfl⟩⟩
+
+@[simp]
+lemma holonomyPhase_val :
+    (F.holonomyPhase : ℂ) = Complex.exp (2 * Real.pi * I * F.twist) := rfl
+
+/-- The Neveu-Schwarz sector has trivial U(1) holonomy phase `1`. -/
+@[simp]
+lemma holonomyPhase_neveuSchwarz (circumference : ℝ) (hL : 0 < circumference) :
+    (neveuSchwarz circumference hL).holonomyPhase = 1 := by
+  apply Subtype.ext
+  simp [holonomyPhase_val]
+
+/-- The Ramond sector has U(1) holonomy phase `-1`. -/
+lemma holonomyPhase_ramond (circumference : ℝ) (hL : 0 < circumference) :
+    ((ramond circumference hL).holonomyPhase : ℂ) = -1 := by
+  rw [holonomyPhase_val, ramond_twist]
+  have harg : (2 * (Real.pi : ℂ) * I * ((1 / 2 : ℝ) : ℂ)) = Real.pi * I := by
+    push_cast
+    ring
+  rw [harg, Complex.exp_pi_mul_I]
+
+/-- Charge conjugation inverts the U(1) holonomy phase. -/
+@[simp]
+lemma holonomyPhase_chargeConjugate : F.chargeConjugate.holonomyPhase = F.holonomyPhase⁻¹ := by
+  apply Subtype.ext
+  rw [holonomyPhase_val, chargeConjugate_twist]
+  have hinv : ((F.holonomyPhase⁻¹ : unitary ℂ) : ℂ) =
+      Complex.exp (-(2 * Real.pi * I * F.twist)) := by
+    have hval : ((F.holonomyPhase⁻¹ : unitary ℂ) : ℂ) = star (F.holonomyPhase : ℂ) := rfl
+    rw [hval, holonomyPhase_val, RCLike.star_def, ← Complex.exp_conj]
+    congr 1
+    simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
+    ring
+  rw [hinv]
+  congr 1
+  push_cast
+  ring
+
+/-- Shifting the boundary twist by an integer leaves the U(1) holonomy phase unchanged. -/
+@[simp]
+lemma holonomyPhase_shiftTwist (m : ℤ) : (F.shiftTwist m).holonomyPhase = F.holonomyPhase := by
+  apply Subtype.ext
+  rw [holonomyPhase_val, holonomyPhase_val, shiftTwist_twist]
+  have hsplit : 2 * (Real.pi : ℂ) * I * ((F.twist + (m : ℝ) : ℝ) : ℂ) =
+      2 * Real.pi * I * F.twist + (m : ℂ) * (2 * Real.pi * I) := by
+    push_cast
+    ring
+  rw [hsplit, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
+/-- The U(1) boundary holonomy as an element of `GlobalGaugeGroup.U1`. -/
+def holonomy : GlobalGaugeGroup.U1.toSubgroup :=
+  GlobalGaugeGroup.U1.groupEquiv F.holonomyPhase
+
+/-- The Neveu-Schwarz sector has identity holonomy in `GlobalGaugeGroup.U1`. -/
+@[simp]
+lemma holonomy_neveuSchwarz (circumference : ℝ) (hL : 0 < circumference) :
+    (neveuSchwarz circumference hL).holonomy = 1 := by
+  simp only [holonomy, holonomyPhase_neveuSchwarz, map_one]
+
+/-- Charge conjugation inverts the U(1) holonomy in `GlobalGaugeGroup.U1`. -/
+@[simp]
+lemma holonomy_chargeConjugate : F.chargeConjugate.holonomy = F.holonomy⁻¹ := by
+  simp only [holonomy, holonomyPhase_chargeConjugate, map_inv]
+
+/-- Large U(1) gauge transformations (integer twist shifts) preserve the boundary holonomy. -/
+@[simp]
+lemma holonomy_shiftTwist (m : ℤ) : (F.shiftTwist m).holonomy = F.holonomy := by
+  simp only [holonomy, holonomyPhase_shiftTwist]
+
+/-- A two-component Dirac spinor wavefunction on the real line satisfies the twisted U(1)
+boundary condition of the circle if translating by the circumference multiplies it by
+`-exp(2π i ν)`. -/
+def SatisfiesTwistedBoundaryCondition (ψ : ℝ → Fin 2 → ℂ) : Prop :=
+  ∀ x : ℝ, ψ (x + F.circumference) = (-(F.holonomyPhase : ℂ)) • ψ x
+
+/-- Shifting the boundary twist by an integer leaves the twisted boundary condition unchanged. -/
+lemma satisfiesTwistedBoundaryCondition_shiftTwist_iff (m : ℤ) (ψ : ℝ → Fin 2 → ℂ) :
+    (F.shiftTwist m).SatisfiesTwistedBoundaryCondition ψ ↔
+      F.SatisfiesTwistedBoundaryCondition ψ := by
+  simp only [SatisfiesTwistedBoundaryCondition, shiftTwist_circumference, holonomyPhase_shiftTwist]
+
+/-- In the Neveu-Schwarz sector, the twisted boundary condition is antiperiodicity
+`ψ(x + L) = -ψ(x)`. -/
+lemma satisfiesTwistedBoundaryCondition_neveuSchwarz_iff (circumference : ℝ)
+    (hL : 0 < circumference) (ψ : ℝ → Fin 2 → ℂ) :
+    (neveuSchwarz circumference hL).SatisfiesTwistedBoundaryCondition ψ ↔
+      ∀ x : ℝ, ψ (x + circumference) = -ψ x := by
+  simp only [SatisfiesTwistedBoundaryCondition, neveuSchwarz_circumference,
+    holonomyPhase_neveuSchwarz, OneMemClass.coe_one, neg_smul, one_smul]
+
+/-- In the Ramond sector, the twisted boundary condition is periodicity `ψ(x + L) = ψ(x)`. -/
+lemma satisfiesTwistedBoundaryCondition_ramond_iff (circumference : ℝ)
+    (hL : 0 < circumference) (ψ : ℝ → Fin 2 → ℂ) :
+    (ramond circumference hL).SatisfiesTwistedBoundaryCondition ψ ↔
+      ∀ x : ℝ, ψ (x + circumference) = ψ x := by
+  simp only [SatisfiesTwistedBoundaryCondition, ramond_circumference, holonomyPhase_ramond,
+    neg_neg, one_smul]
+
+/-!
+
+## C. The single-particle Dirac Hamiltonian and chiral eigenmodes
+
+The single-particle massless (1+1)-dimensional Dirac Hamiltonian is `H = c σ₃ p`, where `c` is
+the speed of light, `σ₃` is the third Pauli matrix (chirality operator), and `p = -i ℏ ∂_x` is
+the one-dimensional momentum operator. Its chiral plane-wave eigenmodes have wavevectors
+`k_m = (2π / L)(m + 1/2 + ν)` for `m ∈ ℤ`, with angular frequencies `ω_m = c k_m` and
+single-particle energies `± ℏ ω_m`.
+
+-/
+
+/-- The single-particle massless (1+1)-dimensional Dirac Hamiltonian `H = c σ₃ p`, acting on
+two-component chiral spinors via the third Pauli matrix `σ3` and the one-dimensional momentum
+operator `p = -i ℏ ∂_x`. -/
+def diracHamiltonian (c : SpeedOfLight) (ψ : ℝ → Fin 2 → ℂ) : ℝ → Fin 2 → ℂ :=
+  fun x => ((c : ℝ) : ℂ) • (σ3 *ᵥ fun s => momentumOperator (fun y => ψ y s) x)
+
+/-- The `m`-th quantized wavevector `(2π / L)(m + 1/2 + ν)` allowed by the twisted boundary
+condition on the circle. -/
+def modeWavevector (m : ℤ) : ℝ :=
+  (2 * Real.pi / F.circumference) * ((m : ℝ) + 1 / 2 + F.twist)
+
+/-- The `m`-th signed angular frequency `(2π c / L)(m + 1/2 + ν)` of a chiral mode propagating
+at the given speed of light. -/
+def modeFrequency (c : SpeedOfLight) (m : ℤ) : ℝ :=
+  (c : ℝ) * F.modeWavevector m
+
+lemma modeFrequency_eq (c : SpeedOfLight) (m : ℤ) :
+    F.modeFrequency c m =
+      (2 * Real.pi * (c : ℝ) / F.circumference) * ((m : ℝ) + 1 / 2 + F.twist) := by
+  rw [modeFrequency, modeWavevector]
+  ring
+
+/-- The fundamental energy quantum `h c / L = 2π ℏ c / L` of a massless particle on a circle of
+circumference `L`. -/
+def fundamentalEnergy (c : SpeedOfLight) : ℝ :=
+  (h : ℝ) * (c : ℝ) / F.circumference
+
+/-- The fundamental energy quantum is strictly positive. -/
+lemma fundamentalEnergy_pos (c : SpeedOfLight) : 0 < F.fundamentalEnergy c :=
+  div_pos (mul_pos h_pos c.val_pos) F.circumference_pos
+
+/-- The fundamental energy quantum is nonzero. -/
+@[simp]
+lemma fundamentalEnergy_ne_zero (c : SpeedOfLight) : F.fundamentalEnergy c ≠ 0 :=
+  (F.fundamentalEnergy_pos c).ne'
+
+/-- Expressed in terms of reduced Planck's constant `ℏ`, the fundamental energy quantum equals
+`2π ℏ c / L`. -/
+lemma fundamentalEnergy_eq_two_pi_hbar (c : SpeedOfLight) :
+    F.fundamentalEnergy c = 2 * Real.pi * (ℏ : ℝ) * (c : ℝ) / F.circumference := by
+  rw [fundamentalEnergy, h_eq_two_pi_hbar]
+
+/-- The `m`-th signed single-particle energy `ℏ ω_m` of a right-moving chiral mode. -/
+def modeEnergy (c : SpeedOfLight) (m : ℤ) : ℝ :=
+  (ℏ : ℝ) * F.modeFrequency c m
+
+/-- Expressed in terms of the fundamental energy quantum `h c / L`, the `m`-th chiral mode energy
+equals `(h c / L)(m + 1/2 + ν)`. -/
+lemma modeEnergy_eq_fundamentalEnergy_mul (c : SpeedOfLight) (m : ℤ) :
+    F.modeEnergy c m = F.fundamentalEnergy c * ((m : ℝ) + 1 / 2 + F.twist) := by
+  rw [modeEnergy, modeFrequency_eq, fundamentalEnergy_eq_two_pi_hbar]
+  ring
+
+/-- The chiral plane-wave spinor eigenmode of chirality index `s` (`0` for `σ₃ = +1`, `1` for
+`σ₃ = -1`) and integer mode number `m`. -/
+def chiralMode (s : Fin 2) (m : ℤ) : ℝ → Fin 2 → ℂ :=
+  fun x => Complex.exp (I * (F.modeWavevector m : ℂ) * (x : ℂ)) • Pi.single s (1 : ℂ)
+
+/-- Every chiral plane-wave spinor satisfies the twisted U(1) boundary condition on the circle. -/
+lemma chiralMode_satisfiesTwistedBoundaryCondition (s : Fin 2) (m : ℤ) :
+    F.SatisfiesTwistedBoundaryCondition (F.chiralMode s m) := by
+  intro x
+  simp only [chiralMode, holonomyPhase_val]
+  rw [smul_smul]
+  congr 1
+  have hshift : I * (F.modeWavevector m : ℂ) * ((x + F.circumference : ℝ) : ℂ) =
+      I * (F.modeWavevector m : ℂ) * (x : ℂ) +
+        (Real.pi * I + 2 * Real.pi * I * F.twist + (m : ℂ) * (2 * Real.pi * I)) := by
+    have hL : (F.circumference : ℂ) ≠ 0 := by exact_mod_cast F.circumference_ne_zero
+    rw [modeWavevector]
+    push_cast
+    field_simp [hL]
+    ring
+  rw [hshift, Complex.exp_add, Complex.exp_add, Complex.exp_add, Complex.exp_pi_mul_I,
+    Complex.exp_int_mul_two_pi_mul_I]
+  ring
+
+/-- Each chiral plane-wave spinor is an eigenfunction of the massless Dirac Hamiltonian, with
+eigenvalue `+ℏ ω_m` for the upper component (`σ₃ = +1`) and `-ℏ ω_m` for the lower component
+(`σ₃ = -1`). -/
+lemma diracHamiltonian_chiralMode (c : SpeedOfLight) (s : Fin 2) (m : ℤ) :
+    diracHamiltonian c (F.chiralMode s m) =
+      fun x => (if s = 0 then (F.modeEnergy c m : ℂ) else -(F.modeEnergy c m : ℂ)) •
+        F.chiralMode s m x := by
+  funext x
+  have hderiv : deriv (fun y : ℝ => Complex.exp (I * (F.modeWavevector m : ℂ) * (y : ℂ))) x =
+      (I * (F.modeWavevector m : ℂ)) *
+        Complex.exp (I * (F.modeWavevector m : ℂ) * (x : ℂ)) := by
+    have hinner : HasDerivAt (fun y : ℝ => I * (F.modeWavevector m : ℂ) * (y : ℂ))
+        (I * (F.modeWavevector m : ℂ)) x := by
+      simpa using (Complex.ofRealCLM.hasDerivAt (x := x)).const_mul (I * (F.modeWavevector m : ℂ))
+    simpa [mul_comm] using (hinner.cexp).deriv
+  have hmom_exp : momentumOperator
+      (fun y : ℝ => Complex.exp (I * (F.modeWavevector m : ℂ) * (y : ℂ))) x =
+      (ℏ : ℂ) * (F.modeWavevector m : ℂ) *
+        Complex.exp (I * (F.modeWavevector m : ℂ) * (x : ℂ)) := by
+    rw [momentumOperator, hderiv]
+    calc
+      -I * (ℏ : ℂ) * (I * (F.modeWavevector m : ℂ) *
+          Complex.exp (I * (F.modeWavevector m : ℂ) * (x : ℂ)))
+          = (-(I * I)) * (ℏ : ℂ) * (F.modeWavevector m : ℂ) *
+              Complex.exp (I * (F.modeWavevector m : ℂ) * (x : ℂ)) := by ring
+      _ = (ℏ : ℂ) * (F.modeWavevector m : ℂ) *
+            Complex.exp (I * (F.modeWavevector m : ℂ) * (x : ℂ)) := by
+            rw [Complex.I_mul_I]
+            ring
+  have hmom_zero : momentumOperator (fun _ : ℝ => (0 : ℂ)) x = 0 := by
+    rw [momentumOperator, deriv_const', mul_zero]
+  have h00 : σ3 0 0 = 1 := rfl
+  have h01 : σ3 0 1 = 0 := rfl
+  have h10 : σ3 1 0 = 0 := rfl
+  have h11 : σ3 1 1 = -1 := rfl
+  ext i
+  fin_cases s <;> fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue, diracHamiltonian, chiralMode, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
+      Pi.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0), mul_one, mul_zero, h00, h01, hmom_exp,
+      hmom_zero, one_mul, add_zero, ↓reduceIte, modeEnergy, modeFrequency, Complex.ofReal_mul]
+    ring
+  · simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, diracHamiltonian, chiralMode, Matrix.mulVec,
+      dotProduct, Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
+      Pi.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0), mul_one, mul_zero, h10, h11, hmom_zero,
+      zero_mul, add_zero, ↓reduceIte]
+  · simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, diracHamiltonian, chiralMode, Matrix.mulVec,
+      dotProduct, Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
+      Pi.single_eq_of_ne (by decide : (0 : Fin 2) ≠ 1), mul_one, mul_zero, h00, h01, hmom_zero,
+      zero_mul, add_zero, Fin.reduceEq, ↓reduceIte]
+  · simp only [Fin.mk_one, Fin.isValue, diracHamiltonian, chiralMode, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
+      Pi.single_eq_of_ne (by decide : (0 : Fin 2) ≠ 1), mul_one, mul_zero, h10, h11, hmom_exp,
+      hmom_zero, neg_mul, one_mul, zero_add, Fin.reduceEq, ↓reduceIte, modeEnergy,
+      modeFrequency, Complex.ofReal_mul]
+    ring
+
+/-- The upper-component chiral mode (`σ₃ = +1`) is an eigenfunction of the massless Dirac
+Hamiltonian with eigenvalue `+ℏ ω_m`. -/
+lemma diracHamiltonian_chiralMode_zero (c : SpeedOfLight) (m : ℤ) :
+    diracHamiltonian c (F.chiralMode 0 m) =
+      fun x => (F.modeEnergy c m : ℂ) • F.chiralMode 0 m x := by
+  simpa only [↓reduceIte] using F.diracHamiltonian_chiralMode c 0 m
+
+/-- The lower-component chiral mode (`σ₃ = -1`) is an eigenfunction of the massless Dirac
+Hamiltonian with eigenvalue `-ℏ ω_m`. -/
+lemma diracHamiltonian_chiralMode_one (c : SpeedOfLight) (m : ℤ) :
+    diracHamiltonian c (F.chiralMode 1 m) =
+      fun x => (-(F.modeEnergy c m : ℂ)) • F.chiralMode 1 m x := by
+  simpa only [Fin.reduceEq, ↓reduceIte] using F.diracHamiltonian_chiralMode c 1 m
+
+/-!
+
+## D. Particle and hole excitations on the vacuum branch
+
+Relative to the filled Dirac sea on the open vacuum branch `|ν| < 1/2`, the positive-energy
+excitations of the right-moving (`σ₃ = +1`) chirality split into particle modes (`m = n ≥ 0`,
+frequency `(2π c / L)(n + 1/2 + ν)`) and hole modes (`m = -(n + 1) < 0`, frequency
+`(2π c / L)(n + 1/2 - ν)`). For the left-moving (`σ₃ = -1`) chirality the Hamiltonian eigenvalue
+changes sign, exchanging particle and hole branches (`ν ↦ -ν`).
+
+-/
+
+/-- The positive particle excitation angular frequency `(2π c / L)(n + 1/2 + ν)` of the
+right-moving chirality at nonnegative mode index `n`. -/
+def particleFrequency (c : SpeedOfLight) (n : ℕ) : ℝ :=
+  F.modeFrequency c n
+
+/-- Closed form for the `n`-th particle excitation angular frequency. -/
+lemma particleFrequency_eq (c : SpeedOfLight) (n : ℕ) :
+    F.particleFrequency c n =
+      (2 * Real.pi * (c : ℝ) / F.circumference) * ((n : ℝ) + 1 / 2 + F.twist) := by
+  simp only [particleFrequency, modeFrequency_eq, Int.cast_natCast]
+
+/-- On the open vacuum branch `|ν| < 1/2`, every particle angular frequency is strictly
+positive. -/
+lemma particleFrequency_pos (c : SpeedOfLight) (hν : |F.twist| < 1 / 2) (n : ℕ) :
+    0 < F.particleFrequency c n := by
+  rw [particleFrequency_eq]
+  have hscale : 0 < 2 * Real.pi * (c : ℝ) / F.circumference :=
+    div_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) c.val_pos) F.circumference_pos
+  have hmode : 0 < (n : ℝ) + 1 / 2 + F.twist := by
     have hlo := (abs_lt.mp hν).1
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
-  exact mul_pos h1 h2
+  exact mul_pos hscale hmode
 
-/-- On the open vacuum branch `|ν| < 1/2`, every hole mode frequency is strictly positive. -/
-lemma holeFreq_pos (hν : |F.ν| < 1 / 2) (n : ℕ) : 0 < F.holeFreq n := by
-  have h1 : 0 < 2 * Real.pi / F.L := div_pos (mul_pos zero_lt_two Real.pi_pos) F.L_pos
-  have h2 : 0 < (n : ℝ) + 1 / 2 - F.ν := by
+/-- The positive hole excitation angular frequency `(2π c / L)(n + 1/2 - ν)` of the right-moving
+chirality at nonnegative mode index `n`, corresponding to removing a negative-energy Dirac-sea
+state with mode number `m = -(n + 1)`. -/
+def holeFrequency (c : SpeedOfLight) (n : ℕ) : ℝ :=
+  -F.modeFrequency c (-(n : ℤ) - 1)
+
+/-- Closed form for the `n`-th hole excitation angular frequency. -/
+lemma holeFrequency_eq (c : SpeedOfLight) (n : ℕ) :
+    F.holeFrequency c n =
+      (2 * Real.pi * (c : ℝ) / F.circumference) * ((n : ℝ) + 1 / 2 - F.twist) := by
+  rw [holeFrequency, modeFrequency_eq]
+  push_cast
+  ring
+
+/-- On the open vacuum branch `|ν| < 1/2`, every hole angular frequency is strictly positive. -/
+lemma holeFrequency_pos (c : SpeedOfLight) (hν : |F.twist| < 1 / 2) (n : ℕ) :
+    0 < F.holeFrequency c n := by
+  rw [holeFrequency_eq]
+  have hscale : 0 < 2 * Real.pi * (c : ℝ) / F.circumference :=
+    div_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) c.val_pos) F.circumference_pos
+  have hmode : 0 < (n : ℝ) + 1 / 2 - F.twist := by
     have hhi := (abs_lt.mp hν).2
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
-  exact mul_pos h1 h2
+  exact mul_pos hscale hmode
 
-/-- The analytically continued spectral zeta function of a single chiral component evaluated at
-complex spectral exponent `s`: `ζ_ch(s) = (L / 2π)^s [ζ(s, 1/2 + ν) + ζ(s, 1/2 - ν)]`. -/
-def chiralSpectralZeta (s : ℂ) : ℂ :=
-  ((F.L / (2 * Real.pi) : ℝ) : ℂ) ^ s *
-    (HurwitzZeta.hurwitzZeta ((1 / 2 + F.ν : ℝ) : UnitAddCircle) s +
-      HurwitzZeta.hurwitzZeta ((1 / 2 - F.ν : ℝ) : UnitAddCircle) s)
+/-- Charge conjugation exchanges particle and hole angular frequencies. -/
+lemma particleFrequency_chargeConjugate (c : SpeedOfLight) (n : ℕ) :
+    F.chargeConjugate.particleFrequency c n = F.holeFrequency c n := by
+  rw [particleFrequency_eq, holeFrequency_eq, chargeConjugate_circumference, chargeConjugate_twist]
+  ring
 
-/-- On the open vacuum branch `|ν| < 1/2` and in the convergence half-plane `Re(s) > 1`, the
-sum of inverse `s`-th powers of the particle and hole frequencies converges to the chiral
-spectral zeta function. -/
-lemma hasSum_chiralSpectralZeta (hν : |F.ν| < 1 / 2) {s : ℂ} (hs : 1 < s.re) :
-    HasSum (fun n : ℕ =>
-        ((F.particleFreq n : ℝ) : ℂ) ^ (-s) + ((F.holeFreq n : ℝ) : ℂ) ^ (-s))
-      (F.chiralSpectralZeta s) := by
-  have hmem_add : (1 / 2 + F.ν : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
-    have h := abs_lt.mp hν
-    constructor <;> linarith
-  have hmem_sub : (1 / 2 - F.ν : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
-    have h := abs_lt.mp hν
-    constructor <;> linarith
-  have hscale_pos : 0 < 2 * Real.pi / F.L := div_pos (mul_pos zero_lt_two Real.pi_pos) F.L_pos
-  have hscale_pow :
-      ((2 * Real.pi / F.L : ℝ) : ℂ) ^ (-s) = ((F.L / (2 * Real.pi) : ℝ) : ℂ) ^ s := by
-    have hinv : (2 * Real.pi / F.L : ℝ)⁻¹ = F.L / (2 * Real.pi) := inv_div _ _
-    have harg : (((2 * Real.pi / F.L : ℝ) : ℂ)).arg ≠ Real.pi := by
-      rw [Complex.arg_ofReal_of_nonneg hscale_pos.le]
-      exact Real.pi_pos.ne
-    rw [Complex.cpow_neg, ← Complex.inv_cpow _ _ harg, ← Complex.ofReal_inv, hinv]
-  have hterm : ∀ (n : ℕ) {q : ℝ}, 0 ≤ (n : ℝ) + q →
-      (((2 * Real.pi / F.L) * ((n : ℝ) + q) : ℝ) : ℂ) ^ (-s) =
-        ((F.L / (2 * Real.pi) : ℝ) : ℂ) ^ s * (1 / ((n : ℂ) + (q : ℂ)) ^ s) := by
-    intro n q hnq
-    rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg hscale_pos.le hnq, hscale_pow,
-      Complex.cpow_neg, ← one_div]
-    simp only [Complex.ofReal_add, Complex.ofReal_natCast]
-  have hsum_add := HurwitzZeta.hasSum_hurwitzZeta_of_one_lt_re hmem_add hs
-  have hsum_sub := HurwitzZeta.hasSum_hurwitzZeta_of_one_lt_re hmem_sub hs
-  have hsum := (hsum_add.add hsum_sub).mul_left (((F.L / (2 * Real.pi) : ℝ) : ℂ) ^ s)
-  refine hsum.congr_fun fun n => ?_
-  have hnp : 0 ≤ (n : ℝ) + (1 / 2 + F.ν) := by
-    have h := (abs_lt.mp hν).1
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    linarith
-  have hnh : 0 ≤ (n : ℝ) + (1 / 2 - F.ν) := by
-    have h := (abs_lt.mp hν).2
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    linarith
-  have hpf : ((F.particleFreq n : ℝ) : ℂ) ^ (-s) =
-      ((F.L / (2 * Real.pi) : ℝ) : ℂ) ^ s * (1 / ((n : ℂ) + (1 / 2 + F.ν : ℝ)) ^ s) := by
-    rw [particleFreq, add_assoc]
-    exact hterm n hnp
-  have hhf : ((F.holeFreq n : ℝ) : ℂ) ^ (-s) =
-      ((F.L / (2 * Real.pi) : ℝ) : ℂ) ^ s * (1 / ((n : ℂ) + (1 / 2 - F.ν : ℝ)) ^ s) := by
-    rw [holeFreq, add_sub_assoc]
-    exact hterm n hnh
-  rw [hpf, hhf, mul_add]
+/-- Charge conjugation exchanges hole and particle angular frequencies. -/
+lemma holeFrequency_chargeConjugate (c : SpeedOfLight) (n : ℕ) :
+    F.chargeConjugate.holeFrequency c n = F.particleFrequency c n := by
+  rw [holeFrequency_eq, particleFrequency_eq, chargeConjugate_circumference, chargeConjugate_twist]
+  ring
 
-/-- At spectral exponent `s = -1`, the prefactor of the chiral spectral zeta function simplifies
-to the fundamental circle frequency `2π / L`. -/
-lemma chiralSpectralZeta_neg_one :
-    F.chiralSpectralZeta (-1) =
-      ((2 * Real.pi / F.L : ℝ) : ℂ) *
-        (HurwitzZeta.hurwitzZeta ((1 / 2 + F.ν : ℝ) : UnitAddCircle) (-1) +
-          HurwitzZeta.hurwitzZeta ((1 / 2 - F.ν : ℝ) : UnitAddCircle) (-1)) := by
-  rw [chiralSpectralZeta, Complex.cpow_neg_one, ← Complex.ofReal_inv, inv_div]
+/-- The positive particle excitation energy `ℏ ω_n^p` at nonnegative mode index `n`. -/
+def particleEnergy (c : SpeedOfLight) (n : ℕ) : ℝ :=
+  (ℏ : ℝ) * F.particleFrequency c n
 
-/-- The chiral spectral zeta function is invariant under charge conjugation, which exchanges
-particle and hole sectors. -/
-lemma chiralSpectralZeta_negTwist (s : ℂ) :
-    F.negTwist.chiralSpectralZeta s = F.chiralSpectralZeta s := by
-  have h1 : (1 / 2 + -F.ν : ℝ) = 1 / 2 - F.ν := by ring
-  have h2 : (1 / 2 - -F.ν : ℝ) = 1 / 2 + F.ν := by ring
-  simp only [chiralSpectralZeta, negTwist_L, negTwist_ν, h1, h2, add_comm]
+lemma particleEnergy_eq_modeEnergy (c : SpeedOfLight) (n : ℕ) :
+    F.particleEnergy c n = F.modeEnergy c n := rfl
 
-/-- The chiral spectral zeta function is periodic under integer spectral-flow shifts of the
-boundary twist. -/
-lemma chiralSpectralZeta_shiftTwist (m : ℤ) (s : ℂ) :
-    (F.shiftTwist m).chiralSpectralZeta s = F.chiralSpectralZeta s := by
-  have hshift : ∀ (x : ℝ) (k : ℤ), ((x + k : ℝ) : UnitAddCircle) = (x : UnitAddCircle) := by
-    intro x k
-    have hmul : (k : ℝ) = k • (1 : ℝ) := by simp
-    rw [hmul, AddCircle.coe_add, AddCircle.coe_zsmul, AddCircle.coe_period, smul_zero, add_zero]
-  have h1 : ((1 / 2 + (F.ν + m) : ℝ) : UnitAddCircle) = ((1 / 2 + F.ν : ℝ) : UnitAddCircle) := by
-    rw [show (1 / 2 + (F.ν + (m : ℝ)) : ℝ) = (1 / 2 + F.ν) + (m : ℝ) by ring]
-    exact hshift (1 / 2 + F.ν) m
-  have h2 : ((1 / 2 - (F.ν + m) : ℝ) : UnitAddCircle) = ((1 / 2 - F.ν : ℝ) : UnitAddCircle) := by
-    rw [show (1 / 2 - (F.ν + (m : ℝ)) : ℝ) = (1 / 2 - F.ν) + ((-m : ℤ) : ℝ) by push_cast; ring]
-    exact hshift (1 / 2 - F.ν) (-m)
-  simp only [chiralSpectralZeta, shiftTwist_L, shiftTwist_ν, h1, h2]
+/-- Expressed in terms of the fundamental energy quantum `h c / L`, the `n`-th particle
+excitation energy is `(h c / L)(n + 1/2 + ν)`. -/
+lemma particleEnergy_eq_fundamentalEnergy_mul (c : SpeedOfLight) (n : ℕ) :
+    F.particleEnergy c n = F.fundamentalEnergy c * ((n : ℝ) + 1 / 2 + F.twist) := by
+  rw [particleEnergy, particleFrequency_eq, fundamentalEnergy_eq_two_pi_hbar]
+  ring
+
+/-- On the open vacuum branch `|ν| < 1/2`, every particle excitation energy is strictly
+positive. -/
+lemma particleEnergy_pos (c : SpeedOfLight) (hν : |F.twist| < 1 / 2) (n : ℕ) :
+    0 < F.particleEnergy c n :=
+  mul_pos ℏ_pos (F.particleFrequency_pos c hν n)
+
+/-- The positive hole excitation energy `ℏ ω_n^h` at nonnegative mode index `n`. -/
+def holeEnergy (c : SpeedOfLight) (n : ℕ) : ℝ :=
+  (ℏ : ℝ) * F.holeFrequency c n
+
+lemma holeEnergy_eq_neg_modeEnergy (c : SpeedOfLight) (n : ℕ) :
+    F.holeEnergy c n = -F.modeEnergy c (-(n : ℤ) - 1) := by
+  rw [holeEnergy, holeFrequency, modeEnergy, mul_neg]
+
+/-- Expressed in terms of the fundamental energy quantum `h c / L`, the `n`-th hole excitation
+energy is `(h c / L)(n + 1/2 - ν)`. -/
+lemma holeEnergy_eq_fundamentalEnergy_mul (c : SpeedOfLight) (n : ℕ) :
+    F.holeEnergy c n = F.fundamentalEnergy c * ((n : ℝ) + 1 / 2 - F.twist) := by
+  rw [holeEnergy, holeFrequency_eq, fundamentalEnergy_eq_two_pi_hbar]
+  ring
+
+/-- On the open vacuum branch `|ν| < 1/2`, every hole excitation energy is strictly positive. -/
+lemma holeEnergy_pos (c : SpeedOfLight) (hν : |F.twist| < 1 / 2) (n : ℕ) :
+    0 < F.holeEnergy c n :=
+  mul_pos ℏ_pos (F.holeFrequency_pos c hν n)
 
 /-!
 
-## C. Chiral Casimir energy
+## E. Dimensional correctness of the mode frequencies
 
-Evaluating the spectral zeta function at `s = -1` defines the symmetrically ordered Casimir
-ground-state energy `E_ch = -(1/2) Re ζ_ch(-1)` of one chiral component. It is invariant under
-charge conjugation (`ν ↦ -ν`) and integer spectral-flow shifts (`ν ↦ ν + m`), scales inversely
-with circumference, and evaluates in closed form on the vacuum branch `|ν| ≤ 1/2`.
-
--/
-
-/-- The Hurwitz-zeta regularized Casimir energy of one chiral component,
-`E_ch = -(1/2) Re ζ_ch(-1)`. -/
-def chiralCasimirEnergy : ℝ :=
-  -(1 / 2) * (F.chiralSpectralZeta (-1)).re
-
-/-- The chiral Casimir energy is invariant under charge conjugation. -/
-lemma chiralCasimirEnergy_negTwist :
-    F.negTwist.chiralCasimirEnergy = F.chiralCasimirEnergy := by
-  simp only [chiralCasimirEnergy, chiralSpectralZeta_negTwist]
-
-/-- The chiral Casimir energy is periodic under integer spectral-flow shifts of the twist. -/
-lemma chiralCasimirEnergy_shiftTwist (m : ℤ) :
-    (F.shiftTwist m).chiralCasimirEnergy = F.chiralCasimirEnergy := by
-  simp only [chiralCasimirEnergy, chiralSpectralZeta_shiftTwist]
-
-/-- Rescaling the circle circumference by a positive scale factor scales the chiral Casimir
-energy by the inverse of that factor. -/
-lemma chiralCasimirEnergy_scaleCircumference (scale : ℝ) (hscale : 0 < scale) :
-    (F.scaleCircumference scale hscale).chiralCasimirEnergy =
-      scale⁻¹ * F.chiralCasimirEnergy := by
-  simp only [chiralCasimirEnergy, chiralSpectralZeta_neg_one, scaleCircumference_L,
-    scaleCircumference_ν, Complex.re_ofReal_mul]
-  have hdiv : 2 * Real.pi / (scale * F.L) = scale⁻¹ * (2 * Real.pi / F.L) := by
-    have hs0 : scale ≠ 0 := hscale.ne'
-    have hL0 : F.L ≠ 0 := F.L_ne_zero
-    field_simp [hs0, hL0]
-  rw [hdiv]
-  ring
-
-/-- On the vacuum branch `|ν| ≤ 1/2`, the chiral Casimir energy evaluates to
-`(2π / L)(-1/24 + ν² / 2)`. -/
-lemma chiralCasimirEnergy_eq (hν : |F.ν| ≤ 1 / 2) :
-    F.chiralCasimirEnergy = (2 * Real.pi / F.L) * (-(1 / 24) + F.ν ^ 2 / 2) := by
-  have hb2 : Polynomial.bernoulli 2 =
-      Polynomial.X ^ 2 - Polynomial.X + Polynomial.C (1 / 6 : ℚ) := by
-    rw [Polynomial.bernoulli_def]
-    simp only [Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton, Nat.choose_self,
-      Nat.choose_one_right, Nat.choose_zero_right, Nat.cast_one, Nat.cast_ofNat,
-      ← Polynomial.C_mul_X_pow_eq_monomial, pow_zero, pow_one, mul_one]
-    norm_num
-    ring
-  have hbranch : ∀ x : ℝ, |x| ≤ 1 / 2 →
-      HurwitzZeta.hurwitzZeta ((1 / 2 + x : ℝ) : UnitAddCircle) (-1) =
-        ((1 / 24 - x ^ 2 / 2 : ℝ) : ℂ) := by
-    intro x hx
-    have hmem : (1 / 2 + x : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
-      have h := abs_le.mp hx
-      constructor <;> linarith
-    have h := HurwitzZeta.hurwitzZeta_neg_nat (k := 1) (by decide) hmem
-    simp only [Nat.cast_one] at h
-    rw [show (1 : ℕ) + 1 = 2 from rfl, hb2] at h
-    simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_pow,
-      Polynomial.map_X, Polynomial.map_C, Polynomial.eval_add, Polynomial.eval_sub,
-      Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C, map_div₀, map_one,
-      map_ofNat] at h
-    rw [h]
-    push_cast
-    ring
-  have hadd := hbranch F.ν hν
-  have hsub : HurwitzZeta.hurwitzZeta ((1 / 2 - F.ν : ℝ) : UnitAddCircle) (-1) =
-      ((1 / 24 - F.ν ^ 2 / 2 : ℝ) : ℂ) := by
-    have h := hbranch (-F.ν) (by rwa [abs_neg])
-    rw [show (1 / 2 + -F.ν : ℝ) = 1 / 2 - F.ν by ring, neg_sq] at h
-    exact h
-  rw [chiralCasimirEnergy, chiralSpectralZeta_neg_one, hadd, hsub, ← Complex.ofReal_add,
-    ← Complex.ofReal_mul, Complex.ofReal_re]
-  ring
-
-/-- In the Neveu-Schwarz (antiperiodic) sector, one chiral fermion has Casimir energy
-`-π / (12 L)`. -/
-lemma chiralCasimirEnergy_neveuSchwarz (L : ℝ) (hL : 0 < L) :
-    (neveuSchwarz L hL).chiralCasimirEnergy = -(Real.pi / (12 * L)) := by
-  have h0 : |(neveuSchwarz L hL).ν| ≤ 1 / 2 := by
-    simp only [neveuSchwarz_ν, abs_zero]
-    norm_num
-  rw [chiralCasimirEnergy_eq _ h0, neveuSchwarz_L, neveuSchwarz_ν]
-  ring
-
-/-- In the Ramond (periodic) sector, one chiral fermion has Casimir energy `π / (6 L)`. -/
-lemma chiralCasimirEnergy_ramond (L : ℝ) (hL : 0 < L) :
-    (ramond L hL).chiralCasimirEnergy = Real.pi / (6 * L) := by
-  have hhalf : |(ramond L hL).ν| ≤ 1 / 2 := by
-    simp only [ramond_ν]
-    norm_num
-  rw [chiralCasimirEnergy_eq _ hhalf, ramond_L, ramond_ν]
-  ring
-
-/-!
-
-## D. Dirac Casimir energy
-
-Combining left- and right-moving chiralities gives the Casimir ground-state energy
-`E_Dirac = 2 E_ch` of the full two-component massless Dirac fermion. It inherits charge-conjugation
-evenness, integer spectral-flow periodicity, and inverse-length scaling, and reproduces the
-central-charge `c = 1` Neveu-Schwarz (`-π / (6 L)`) and Ramond (`π / (3 L)`) Casimir energies.
+Using `WithDim`, we verify that the dispersion relation `ω = (2π q) c / L` connecting the speed
+of light `c` (dimension `L T⁻¹`), the circle circumference `L` (dimension `L`), and an angular
+frequency `ω` (dimension `T⁻¹`) is invariant under every change of units.
 
 -/
 
-/-- The Casimir ground-state energy of the full two-component massless Dirac fermion,
-combining both chiralities: `E_Dirac = 2 E_ch`. -/
-def diracCasimirEnergy : ℝ :=
-  2 * F.chiralCasimirEnergy
+/-- The dispersion relation `ω = (2π q) c / L` for a dimensionless shifted mode number `q`,
+stated on dimension-tagged speed, length, and inverse-time quantities. -/
+def ModeFrequencyRelation (q : ℝ) (c : WithDim (L𝓭 * T𝓭⁻¹) ℝ) (circumference : WithDim L𝓭 ℝ)
+    (frequency : WithDim T𝓭⁻¹ ℝ) : Prop :=
+  frequency = (2 * Real.pi * q) • WithDim.cast (c / circumference)
 
-/-- The full Dirac Casimir energy is invariant under charge conjugation. -/
-lemma diracCasimirEnergy_negTwist :
-    F.negTwist.diracCasimirEnergy = F.diracCasimirEnergy := by
-  simp only [diracCasimirEnergy, chiralCasimirEnergy_negTwist]
-
-/-- The Dirac Casimir energy is periodic under integer spectral-flow shifts of the twist. -/
-lemma diracCasimirEnergy_shiftTwist (m : ℤ) :
-    (F.shiftTwist m).diracCasimirEnergy = F.diracCasimirEnergy := by
-  simp only [diracCasimirEnergy, chiralCasimirEnergy_shiftTwist]
-
-/-- Rescaling the circle circumference by a positive scale factor scales the Dirac Casimir
-energy by the inverse of that factor. -/
-lemma diracCasimirEnergy_scaleCircumference (scale : ℝ) (hscale : 0 < scale) :
-    (F.scaleCircumference scale hscale).diracCasimirEnergy =
-      scale⁻¹ * F.diracCasimirEnergy := by
-  simp only [diracCasimirEnergy, chiralCasimirEnergy_scaleCircumference]
-  ring
-
-/-- On the vacuum branch `|ν| ≤ 1/2`, the full Dirac Casimir energy evaluates to
-`(2π / L)(-1/12 + ν²)`. -/
-lemma diracCasimirEnergy_eq (hν : |F.ν| ≤ 1 / 2) :
-    F.diracCasimirEnergy = (2 * Real.pi / F.L) * (-(1 / 12) + F.ν ^ 2) := by
-  rw [diracCasimirEnergy, chiralCasimirEnergy_eq F hν]
-  ring
-
-/-- In the Neveu-Schwarz (antiperiodic) sector, the massless Dirac fermion (`c = 1`) has
-Casimir energy `-π / (6 L)`. -/
-lemma diracCasimirEnergy_neveuSchwarz (L : ℝ) (hL : 0 < L) :
-    (neveuSchwarz L hL).diracCasimirEnergy = -(Real.pi / (6 * L)) := by
-  rw [diracCasimirEnergy, chiralCasimirEnergy_neveuSchwarz]
-  ring
-
-/-- In the Ramond (periodic) sector, the massless Dirac fermion has Casimir energy `π / (3 L)`. -/
-lemma diracCasimirEnergy_ramond (L : ℝ) (hL : 0 < L) :
-    (ramond L hL).diracCasimirEnergy = Real.pi / (3 * L) := by
-  rw [diracCasimirEnergy, chiralCasimirEnergy_ramond]
-  ring
-
-/-!
-
-## E. Twist-field Casimir energy shift
-
-Subtracting the untwisted Neveu-Schwarz Casimir energy isolates the energy cost of the boundary
-twist. By the state-operator correspondence on a cylinder of circumference `L = 2π`, this shift
-equals the scaling dimension `Δ_ν = ν²` of the U(1) twist field.
-
--/
-
-/-- The Dirac Casimir energy shift relative to the untwisted Neveu-Schwarz vacuum on the same
-circle. On a cylinder of circumference `L = 2π`, this equals the twist-field conformal
-dimension `Δ_ν`. -/
-def casimirEnergyShift : ℝ :=
-  F.diracCasimirEnergy - (neveuSchwarz F.L F.L_pos).diracCasimirEnergy
-
-/-- On the vacuum branch `|ν| ≤ 1/2`, the Dirac Casimir energy shift relative to the
-Neveu-Schwarz vacuum is `(2π / L) ν²`. -/
-lemma casimirEnergyShift_eq (hν : |F.ν| ≤ 1 / 2) :
-    F.casimirEnergyShift = (2 * Real.pi / F.L) * F.ν ^ 2 := by
-  rw [casimirEnergyShift, diracCasimirEnergy_eq F hν, diracCasimirEnergy_neveuSchwarz]
-  ring
-
-/-- On a radial cylinder of circumference `L = 2π`, the Casimir energy shift equals the
-twist-field scaling dimension `Δ_ν = ν²`. -/
-lemma casimirEnergyShift_unitCircle (hL : F.L = 2 * Real.pi) (hν : |F.ν| ≤ 1 / 2) :
-    F.casimirEnergyShift = F.ν ^ 2 := by
-  rw [casimirEnergyShift_eq F hν, hL, div_self (mul_ne_zero two_ne_zero Real.pi_ne_zero), one_mul]
+/-- The mode frequency dispersion relation `ω = (2π q) c / L` is dimensionally correct: it holds
+in one system of units if and only if it holds in every system of units. -/
+lemma modeFrequencyRelation_isDimensionallyCorrect (q : ℝ) :
+    IsDimensionallyCorrect (ModeFrequencyRelation q) := by
+  simp only [isDimensionallyCorrect_fun_iff, UnitDependent.scaleUnit_apply_fun,
+    UnitDependent.scaleUnit_apply_fun_left, funext_iff, ModeFrequencyRelation,
+    WithDim.div_scaleUnit, WithDim.cast_scaleUnit]
+  intro u1 u2 c L ω
+  rw [← LinearUnitDependent.scaleUnit_smul, UnitDependent.scaleUnit_injective]
 
 end TwistedFermion
 
