@@ -6,9 +6,9 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.CStarAlgebra.CompletelyPositiveMap
-public import Physlib.Mathematics.ForMathlib.CStarAlgebra.CommutativeCompletelyPositive
 public import Physlib.Mathematics.ForMathlib.CompletelyPositiveMap
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
+import Physlib.Mathematics.ForMathlib.CStarAlgebra.CommutativeCompletelyPositive
 
 /-!
 # Completely positive channels
@@ -141,11 +141,11 @@ lemma IsCompletelyPositive.kadison_schwarz {Φ : Channel (ofCStarAlgebra 𝒜) (
 /-- Every channel into a commutative C⋆-algebra is completely positive. -/
 lemma isCompletelyPositive_of_commutative_target
     (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒟)) : Φ.IsCompletelyPositive :=
-  fun _ _ hM ↦ CStarMatrix.map_nonneg_of_commutative_target Φ.extend hM
+  Φ.extend.isCompletelyPositive_of_commutative_target
 
 /-- Every channel out of a commutative C⋆-algebra is completely positive. -/
 lemma isCompletelyPositive_of_commutative_source
     (Φ : Channel (ofCStarAlgebra 𝒟) (ofCStarAlgebra 𝒜)) : Φ.IsCompletelyPositive :=
-  fun _ _ hM ↦ CStarMatrix.map_nonneg_of_commutative_source Φ.extend hM
+  Φ.extend.isCompletelyPositive_of_commutative_source
 
 end Channel

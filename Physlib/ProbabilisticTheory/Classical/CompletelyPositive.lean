@@ -5,8 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
+public import Physlib.ProbabilisticTheory.Classical.Basic
 
 /-!
 # Complete positivity of classical channels
@@ -50,12 +50,12 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing
 
 /-- Every channel into a classical system is completely positive. -/
 lemma isCompletelyPositive_of_target (Φ : Channel (ofCStarAlgebra 𝒜) (classical S)) :
-    Channel.IsCompletelyPositive Φ :=
-  Channel.isCompletelyPositive_of_commutative_target Φ
+    Φ.IsCompletelyPositive :=
+  Φ.isCompletelyPositive_of_commutative_target
 
 /-- Every channel out of a classical system is completely positive. -/
 lemma isCompletelyPositive_of_source (Φ : Channel (classical S) (ofCStarAlgebra 𝒜)) :
-    Channel.IsCompletelyPositive Φ :=
-  Channel.isCompletelyPositive_of_commutative_source Φ
+    Φ.IsCompletelyPositive :=
+  Φ.isCompletelyPositive_of_commutative_source
 
 end ProbabilisticTheory.Classical
