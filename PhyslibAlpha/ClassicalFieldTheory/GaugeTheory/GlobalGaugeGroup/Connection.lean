@@ -38,9 +38,9 @@ derivative; the unscaled `(dU) U⁻¹` is the quantity modeled on jets by
 
 - `GlobalGaugeGroup.TrivialConnection.potentialEquiv` : restriction to the identity section is
   an equivalence between smooth connections and smooth gauge potentials.
-- `GlobalGaugeGroup.TrivialConnection.transform_form` : the transformed connection is the inverse
+- `GlobalGaugeGroup.TrivialConnection.smul_form` : the gauge action on connections is the inverse
   pullback under the gauge transformation.
-- `GlobalGaugeGroup.TrivialConnection.potential_transform` : restriction to the identity section
+- `GlobalGaugeGroup.TrivialConnection.potential_smul` : restriction to the identity section
   intertwines the gauge actions on connections and potentials.
 - `GlobalGaugeGroup.GaugePotential.smul_form` : the resulting transformation law on potentials.
 - `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form` : the same law for the physics
@@ -188,60 +188,60 @@ local notation "R[" U "]" => rightLogDeriv (G.toDifferentiableLocalGaugeTransfor
   `U x * g` shows that this map sends the velocity `(v, X)` to
   `(v, X + Ad((U x * g)⁻¹) (R(U)(v)))`; at each bundle point the transformed form undoes this
   shift and evaluates the original connection at the preimage. -/
-noncomputable def TrivialConnection.transform (c : G.TrivialConnection d)
-    (U : G.smoothLocalGaugeTransforms d) : G.TrivialConnection d where
-  form z := (c.form (GaugeTransform.ofContinuousMap (U⁻¹).1 z)).comp
-    ((LinearMap.fst ℝ _ _).prod (LinearMap.snd ℝ _ _ -
-      ((G.adjointLinear z.snd⁻¹).comp (R[U] z.proj)).comp (LinearMap.fst ℝ _ _)))
-  vertical z X := by simp [c.vertical]
-  equivariant z h v X := by
-    simp only [LinearMap.comp_apply, LinearMap.prod_apply, Function.prod_apply, LinearMap.fst_apply,
-      LinearMap.snd_apply, LinearMap.sub_apply, adjointLinear_apply, TotalSpace.proj_smul,
-      TotalSpace.snd_smul, op_smul_eq_mul, (GaugeTransform.ofContinuousMap (U⁻¹).1).map_op_smul,
-      ← c.equivariant, mul_inv_rev, adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
-  smooth x v g X hx hv hg hX := by
-    have hi : ContDiff ℝ ∞ fun x => ((U⁻¹.1 x).1 : Matrix κ κ ℂ) := U⁻¹.2
-    have hR := (contDiff_rightLogDeriv U).comp (hx.prodMk hv)
-    exact c.smooth x v (fun e => U⁻¹.1 (x e) * g e)
-      (fun e => X e - G.adjoint (g e)⁻¹ (R[U] (x e) (v e))) hx hv ((hi.comp hx).mul hg)
-      (hX.sub (((contDiff_val_inv hg).mul hR).mul hg))
+noncomputable instance : SMul (G.smoothLocalGaugeTransforms d) (G.TrivialConnection d) where
+  smul U c :=
+    { form := fun z => (c.form (GaugeTransform.ofContinuousMap (U⁻¹).1 z)).comp
+        ((LinearMap.fst ℝ _ _).prod (LinearMap.snd ℝ _ _ -
+          ((G.adjointLinear z.snd⁻¹).comp (R[U] z.proj)).comp (LinearMap.fst ℝ _ _)))
+      vertical := fun z X => by simp [c.vertical]
+      equivariant := fun z h v X => by
+        simp only [LinearMap.comp_apply, LinearMap.prod_apply, Function.prod_apply,
+          LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.sub_apply, adjointLinear_apply,
+          TotalSpace.proj_smul, TotalSpace.snd_smul, op_smul_eq_mul,
+          (GaugeTransform.ofContinuousMap (U⁻¹).1).map_op_smul, ← c.equivariant, mul_inv_rev,
+          adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
+      smooth := fun x v g X hx hv hg hX => by
+        have hi : ContDiff ℝ ∞ fun x => ((U⁻¹.1 x).1 : Matrix κ κ ℂ) := U⁻¹.2
+        have hR := (contDiff_rightLogDeriv U).comp (hx.prodMk hv)
+        exact c.smooth x v (fun e => U⁻¹.1 (x e) * g e)
+          (fun e => X e - G.adjoint (g e)⁻¹ (R[U] (x e) (v e))) hx hv ((hi.comp hx).mul hg)
+          (hX.sub (((contDiff_val_inv hg).mul hR).mul hg)) }
 
 @[simp]
-lemma TrivialConnection.transform_form_apply (c : G.TrivialConnection d)
-    (U : G.smoothLocalGaugeTransforms d) (x : SpaceTime d) (g : G.toSubgroup)
+lemma TrivialConnection.smul_form_apply (U : G.smoothLocalGaugeTransforms d)
+    (c : G.TrivialConnection d) (x : SpaceTime d) (g : G.toSubgroup)
     (v : SpaceTime d) (X : G.lieAlgebra) :
-    (c.transform U).form ⟨x, g⟩ (v, X) =
+    (U • c).form ⟨x, g⟩ (v, X) =
       c.form ⟨x, (U.1 x)⁻¹ * g⟩ (v, X - G.adjoint g⁻¹ (R[U] x v)) := rfl
-
-/-- Restricting the transformed connection to the identity section gives the inhomogeneous gauge
-  transformation law. -/
-lemma TrivialConnection.potential_transform_form (c : G.TrivialConnection d)
-    (U : G.smoothLocalGaugeTransforms d) (x v : SpaceTime d) :
-    (c.transform U).potential.form x v = G.adjoint (U.1 x) (c.potential.form x v) -
-      R[U] x v := by
-  rw [TrivialConnection.potential_form, TrivialConnection.transform_form_apply]
-  simp only [mul_one, inv_one, adjoint_one, zero_sub]
-  simpa only [inv_inv, sub_eq_add_neg] using c.form_eq x (U.1 x)⁻¹ v (-R[U] x v)
 
 /-- Evaluating the transformed connection on the image velocity recovers the original form.
   This characterizes inverse pullback on the whole bundle, not only on the identity section. -/
-lemma TrivialConnection.transform_form (c : G.TrivialConnection d)
-    (U : G.smoothLocalGaugeTransforms d) (z : TotalSpace G.toSubgroup (G.TrivialBundle d))
+lemma TrivialConnection.smul_form (U : G.smoothLocalGaugeTransforms d)
+    (c : G.TrivialConnection d) (z : TotalSpace G.toSubgroup (G.TrivialBundle d))
     (v : SpaceTime d) (X : G.lieAlgebra) :
-    (c.transform U).form (GaugeTransform.ofContinuousMap U.1 z)
+    (U • c).form (GaugeTransform.ofContinuousMap U.1 z)
       (v, X + G.adjoint (U.1 z.proj * z.snd)⁻¹ (R[U] z.proj v)) = c.form z (v, X) := by
   obtain ⟨x, g⟩ := z
   simp
 
 noncomputable instance : SMul (G.smoothLocalGaugeTransforms d) (G.GaugePotential d) where
-  smul U A := (A.connection.transform U).potential
+  smul U A := (U • A.connection).potential
+
+/-- Restriction to the identity section is equivariant with respect to the gauge action. -/
+@[simp]
+lemma TrivialConnection.potential_smul (U : G.smoothLocalGaugeTransforms d)
+    (c : G.TrivialConnection d) :
+    (U • c).potential = U • c.potential :=
+  congrArg (fun c' => (U • c').potential) c.connection_potential.symm
 
 /-- In the canonical section a smooth gauge transformation acts by `Ad(U) A - (dU) U⁻¹`. -/
 lemma GaugePotential.smul_form (U : G.smoothLocalGaugeTransforms d) (A : G.GaugePotential d)
     (x v : SpaceTime d) :
     (U • A).form x v = G.adjoint (U.1 x) (A.form x v) - R[U] x v := by
-  have h := A.connection.potential_transform_form U x v
-  rwa [GaugePotential.potential_connection] at h
+  have h : (U • A).form x v = (U • A.connection).potential.form x v := rfl
+  rw [h, TrivialConnection.potential_form, TrivialConnection.smul_form_apply,
+    GaugePotential.connection_form]
+  simp [sub_eq_add_neg]
 
 /-- In the physics convention `a = −i A`, the additive shift is `+i (dU) U⁻¹`. The identity
   holds in the ambient matrices; `a` is Hermitian when the gauge group is unitary
@@ -279,38 +279,8 @@ noncomputable instance : MulAction (G.smoothLocalGaugeTransforms d) (G.GaugePote
       ContinuousMap.mul_apply, adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
     abel
 
-/-- Restriction to the identity section intertwines the gauge actions on connections and
-  potentials. -/
-@[simp]
-lemma TrivialConnection.potential_transform (c : G.TrivialConnection d)
-    (U : G.smoothLocalGaugeTransforms d) :
-    (c.transform U).potential = U • c.potential :=
-  congrArg (fun c' => (c'.transform U).potential) c.connection_potential.symm
-
-/-- Transforming a connection by the identity gauge transformation leaves it unchanged. -/
-@[simp]
-lemma TrivialConnection.transform_one (c : G.TrivialConnection d) :
-    c.transform 1 = c :=
-  TrivialConnection.potentialEquiv.injective <| by simp
-
-/-- Successive gauge transformations on a connection compose via group multiplication. -/
-lemma TrivialConnection.transform_mul (c : G.TrivialConnection d)
-    (U V : G.smoothLocalGaugeTransforms d) :
-    c.transform (U * V) = (c.transform V).transform U :=
-  TrivialConnection.potentialEquiv.injective <| by simp [mul_smul]
-
-noncomputable instance : SMul (G.smoothLocalGaugeTransforms d) (G.TrivialConnection d) where
-  smul U c := c.transform U
-
 noncomputable instance : MulAction (G.smoothLocalGaugeTransforms d) (G.TrivialConnection d) where
-  one_smul := TrivialConnection.transform_one
-  mul_smul U V c := TrivialConnection.transform_mul c U V
-
-/-- Restriction to the identity section is equivariant with respect to the gauge action. -/
-@[simp]
-lemma TrivialConnection.potential_smul (U : G.smoothLocalGaugeTransforms d)
-    (c : G.TrivialConnection d) :
-    (U • c).potential = U • c.potential :=
-  c.potential_transform U
+  one_smul c := TrivialConnection.potentialEquiv.injective <| by simp
+  mul_smul U V c := TrivialConnection.potentialEquiv.injective <| by simp [mul_smul]
 
 end GlobalGaugeGroup
