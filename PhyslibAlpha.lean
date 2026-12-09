@@ -850,6 +850,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.EinsteinCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild
