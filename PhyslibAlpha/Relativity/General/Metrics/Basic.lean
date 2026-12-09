@@ -5,31 +5,37 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
 
-# The profile of a static diagonal quadric chart
+# The common layer of the metric charts
 
-The profile combinations `f'/(2f)` and `f f'/2` that the time-time and radial connection symbols of
-every static diagonal quadric chart are built from, with their derivatives.
+The lemmas that two or more metric charts share, so that no chart folder repeats them.
 
 ## i. Overview
 
-Each quadric chart carries a static diagonal line element whose time-time and radial components are
-`-f(ξ)` and `f(ξ)⁻¹` for a single profile `f` of that chart's radial coordinate. Whatever the chart,
-the connection then carries `Γ^t_{tξ} = f'/(2f)`, `Γ^ξ_{tt} = f f'/2` and `Γ^ξ_{ξξ} = -f'/(2f)`, so
-the curvature components that differentiate those symbols need the derivatives of these profile
-combinations and nothing else. The symbols `Γ^t_{tξ}` and `Γ^ξ_{ξξ}` share a profile up to sign, so
-one lemma covers both, and `Γ^ξ_{tt}` takes the second.
+The charts of `Metrics/` are static diagonal line elements, so several of them share the same
+one-variable computations even when their coordinate scales differ. This module collects those
+computations once, for every chart that needs them: a lemma belongs here as soon as a second chart
+shares it, and a chart folder keeps only what is genuinely its own, such as the scales of its
+coordinates, the closed forms of its nonvanishing symbols, and the closed-form table with its case
+analysis over the index triple.
 
-Those derivatives are one-variable statements about `f`, independent of the chart that `f` belongs
-to, and they are recorded here once instead of in each chart folder. The chart folders keep what is
-genuinely theirs: the two scales, the closed forms of the nine nonvanishing symbols, and the
-closed-form table with its case analysis over the index triple.
+Two families live here. The first are the profile combinations of the time-time and radial
+components `-f(ξ)` and `f(ξ)⁻¹`, namely `f'/(2f)`, `-f'/(2f)` and `f f'/2`, with their derivatives:
+whatever the chart, the connection carries `Γ^t_{tξ} = f'/(2f)`, `Γ^ξ_{tt} = f f'/2` and
+`Γ^ξ_{ξξ} = -f'/(2f)`, and the symbols `Γ^t_{tξ}` and `Γ^ξ_{ξξ}` share a profile up to sign, so one
+lemma covers both.
+
+The second are the profiles of the angular scales. `-r f(r)` is the `Γ^r_{θθ}` of any chart whose
+polar scale is `r²`, and `-sin θ cos θ` and `cos θ / sin θ` are the `Γ^φ_{φθ}` of any chart whose
+azimuthal scale is `r² sin²θ`.
 
 ## ii. Key results
 
@@ -39,6 +45,10 @@ closed-form table with its case analysis over the index triple.
   profile of the symbol `Γ^ξ_{tt}`.
 - `GeneralRelativity.Metrics.deriv_neg_derivFn_div_two_mul` : the derivative of `-f'/(2f)`, the sign
   twin of the first profile, which the chart branches use for `Γ^ξ_{ξξ}`.
+- `GeneralRelativity.Metrics.deriv_neg_mul` : the derivative of `-r f(r)`, the polar profile of a
+  chart whose angular scale is `r²`.
+- `GeneralRelativity.Metrics.deriv_neg_sin_mul_cos`, `deriv_cos_div_sin` : the derivatives of the
+  polar profiles `-sin θ cos θ` and `cot θ` of a chart whose angular scale is `r² sin²θ`.
 
 ## iii. Table of contents
 
@@ -120,6 +130,30 @@ lemma deriv_metricFn_mul_derivFn_div_two (f : ℝ → ℝ) (s : ℝ)
     deriv (fun u : ℝ => f u * deriv f u / 2) s =
       (deriv f s * deriv f s + f s * deriv (deriv f) s) / 2 :=
   (hasDerivAt_metricFn_mul_derivFn_div_two f s hf hf').deriv
+
+/-- The derivative of the profile combination `-r f(r)`, carried by the symbol `Γ^r_{θθ}` of a
+static diagonal chart whose polar scale is `r²`. -/
+lemma deriv_neg_mul (f : ℝ → ℝ) (r : ℝ) (hf : DifferentiableAt ℝ f r) :
+    deriv (fun s : ℝ => -(s * f s)) r = -(f r + r * deriv f r) := by
+  simp only [deriv.fun_neg', differentiableAt_fun_id, hf, deriv_fun_mul, deriv_id'', one_mul,
+    neg_add_rev]
+
+/-- The derivative of the polar profile combination `-sin θ cos θ`, carried by the symbol
+`Γ^φ_{θφ}` of a static diagonal chart whose azimuthal scale is `r² sin²θ`. -/
+lemma deriv_neg_sin_mul_cos (θ : ℝ) :
+    deriv (fun s : ℝ => -(Real.sin s * Real.cos s)) θ = Real.sin θ ^ 2 - Real.cos θ ^ 2 := by
+  simp only [deriv.fun_neg', Real.differentiableAt_sin, Real.differentiableAt_cos,
+    deriv_fun_mul, Real.deriv_sin, Real.deriv_cos', mul_neg, neg_add_rev, neg_neg]
+  ring
+
+/-- The derivative of `cot θ`, carried by the symbols `Γ^φ_{φθ}` and `Γ^φ_{θφ}` of a static diagonal
+chart whose azimuthal scale is `r² sin²θ`. -/
+lemma deriv_cos_div_sin (θ : ℝ) (h : Real.sin θ ≠ 0) :
+    deriv (fun s : ℝ => Real.cos s / Real.sin s) θ = -((Real.sin θ ^ 2)⁻¹) := by
+  simp only [Real.differentiableAt_cos, Real.differentiableAt_sin, ne_eq, h, not_false_eq_true,
+    deriv_fun_div, Real.deriv_cos', neg_mul, Real.deriv_sin]
+  field_simp [h]
+  nlinarith [Real.sin_sq_add_cos_sq θ]
 
 end Metrics
 

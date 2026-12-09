@@ -70,27 +70,6 @@ open scoped SpaceTime
 
 namespace Metrics.Spherical
 
-/-- The derivative of the profile `-r f(r)`, carried by `Γ^θ_{θθ}` and `Γ^r_{φφ}`. -/
-lemma deriv_neg_mul (f : ℝ → ℝ) (r : ℝ) (hf : DifferentiableAt ℝ f r) :
-    deriv (fun s : ℝ => -(s * f s)) r = -(f r + r * deriv f r) := by
-  simp only [deriv.fun_neg', differentiableAt_fun_id, hf, deriv_fun_mul, deriv_id'', one_mul,
-    neg_add_rev]
-
-/-- The derivative of the polar profile `-sin θ cos θ`, carried by `Γ^φ_{θφ}`. -/
-lemma deriv_neg_sin_mul_cos (θ : ℝ) :
-    deriv (fun s : ℝ => -(Real.sin s * Real.cos s)) θ = Real.sin θ ^ 2 - Real.cos θ ^ 2 := by
-  simp only [deriv.fun_neg', Real.differentiableAt_sin, Real.differentiableAt_cos,
-    deriv_fun_mul, Real.deriv_sin, Real.deriv_cos', mul_neg, neg_add_rev, neg_neg]
-  ring
-
-/-- The derivative of `cot θ`, carried by `Γ^φ_{θφ}` and `Γ^φ_{φθ}`. -/
-lemma deriv_cos_div_sin (θ : ℝ) (h : Real.sin θ ≠ 0) :
-    deriv (fun s : ℝ => Real.cos s / Real.sin s) θ = -((Real.sin θ ^ 2)⁻¹) := by
-  simp only [Real.differentiableAt_cos, Real.differentiableAt_sin, ne_eq, h, not_false_eq_true,
-    deriv_fun_div, Real.deriv_cos', neg_mul, Real.deriv_sin]
-  field_simp [h]
-  nlinarith [Real.sin_sq_add_cos_sq θ]
-
 namespace StaticSphericalMetric
 
 /-!
@@ -240,10 +219,10 @@ lemma ricci_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   rw [deriv_christoffel_rthetatheta S x hx hcont hf,
-    deriv_neg_mul S.metricFn (radius x) hf,
+    Metrics.deriv_neg_mul S.metricFn (radius x) hf,
     deriv_christoffel_cot S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 1)
       (by intro y; simp [christoffel]),
-    deriv_cos_div_sin (polar x) hx.2.2]
+    Metrics.deriv_cos_div_sin (polar x) hx.2.2]
   simp only [christoffel_eq S x hx hf hf0]
   rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 1) (Sum.inr 1) (Sum.inl 0)
       (by intro y; simp [christoffel]),
@@ -272,9 +251,9 @@ lemma ricci_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   rw [deriv_christoffel_rphiphi S x hx hcont hf (Sum.inr 0),
-    deriv_neg_mul S.metricFn (radius x) hf,
+    Metrics.deriv_neg_mul S.metricFn (radius x) hf,
     deriv_christoffel_thetaphiphi S x hx hcont,
-    deriv_neg_sin_mul_cos (polar x)]
+    Metrics.deriv_neg_sin_mul_cos (polar x)]
   simp only [christoffel_eq S x hx hf hf0]
   rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 2) (Sum.inr 2) (Sum.inl 0)
       (by intro y; simp [christoffel]),
