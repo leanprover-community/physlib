@@ -40,6 +40,7 @@ those spacetimes are checked against.
 - `Metrics.Spherical.einstein_phiphi` : `G_{φφ} = r (r f'' + 2 f') sin²θ / 2`.
 - `Metrics.Spherical.einstein_tt_eq_zero_iff` : `G_{tt} = 0 ↔ r f' + f = 1`.
 - `Metrics.Spherical.einstein_thetatheta_eq_zero_iff` : `G_{θθ} = 0 ↔ r f'' + 2 f' = 0`.
+- `Metrics.Spherical.ricciScalar_eq_zero_of_vacuum` : the two vacuum equations force `R = 0`.
 
 ## iii. Table of contents
 
@@ -191,6 +192,27 @@ lemma einstein_thetatheta_eq_zero_iff (S : StaticSphericalMetric) (x : SpaceTime
   · intro h
     rw [h]
     simp
+
+/-- In vacuum the Ricci scalar vanishes: the two vacuum equations make
+`R = (-r² f'' - 4 r f' - 2 f + 2) / r² = -2 (r f' + f - 1) / r² - (r f'' + 2 f') / r`, whose two
+terms are zero. -/
+lemma ricciScalar_eq_zero_of_vacuum (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x))
+    (h1 : radius x * deriv S.metricFn (radius x) + S.metricFn (radius x) = 1)
+    (h2 : radius x * deriv (deriv S.metricFn) (radius x) + 2 * deriv S.metricFn (radius x) = 0) :
+    (toCoordinateMetric S).ricciScalar x = 0 := by
+  rw [ricciScalar_eq S x hx hcont hd hf hf0 hf']
+  have hn : -((radius x) ^ 2) * deriv (deriv S.metricFn) (radius x) -
+        4 * radius x * deriv S.metricFn (radius x) - 2 * S.metricFn (radius x) + 2 =
+      -(radius x) * (radius x * deriv (deriv S.metricFn) (radius x) +
+          2 * deriv S.metricFn (radius x)) -
+        2 * (radius x * deriv S.metricFn (radius x) + S.metricFn (radius x) - 1) := by
+    ring
+  rw [hn, h2, h1]
+  simp
 
 end Metrics.Spherical
 
