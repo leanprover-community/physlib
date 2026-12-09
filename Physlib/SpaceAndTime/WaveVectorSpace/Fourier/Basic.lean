@@ -611,8 +611,8 @@ lemma integral_norm_sq_fourierIntegral (h : Continuous f) (hf : Integrable f)
   have h₁ : Integrable (fun x ↦ ⟪f x, f x⟫_ℂ) := by simpa using hf'.ofReal (𝕜 := ℂ)
   have h₂ : Integrable (fun k ↦ ⟪fourierIntegral a b f k, fourierIntegral a b f k⟫_ℂ) := by
     simpa using h𝓕f'.ofReal (𝕜 := ℂ)
-  simp_rw [@norm_sq_eq_re_inner ℂ, integral_re h₁, integral_re h₂, ← innerSL_apply_apply,
-    integral_sesq_fourierIntegral_left a b (innerSL ℂ) hf h𝓕f]
+  simp_rw [@norm_sq_eq_re_inner ℂ, integral_re h₁, integral_re h₂,
+    integral_inner_fourierIntegral_left a b hf h𝓕f]
   simp [fourierIntegralInv_fourierIntegral_eq h hf h𝓕f]
 
 lemma integral_norm_sq_fourierIntegralInv (h : Continuous g) (hg : Integrable g)
@@ -622,8 +622,8 @@ lemma integral_norm_sq_fourierIntegralInv (h : Continuous g) (hg : Integrable g)
   have h₁ : Integrable (fun k ↦ ⟪g k, g k⟫_ℂ) := by simpa using hg'.ofReal (𝕜 := ℂ)
   have h₂ : Integrable (fun x ↦ ⟪fourierIntegralInv a b g x, fourierIntegralInv a b g x⟫_ℂ) := by
     simpa using h𝓕g'.ofReal (𝕜 := ℂ)
-  simp_rw [@norm_sq_eq_re_inner ℂ, integral_re h₁, integral_re h₂, ← innerSL_apply_apply,
-    integral_sesq_fourierIntegralInv_left a b (innerSL ℂ) hg h𝓕g]
+  simp_rw [@norm_sq_eq_re_inner ℂ, integral_re h₁, integral_re h₂,
+    integral_inner_fourierIntegralInv_left a b hg h𝓕g]
   simp [fourierIntegral_fourierIntegralInv_eq h hg h𝓕g]
 
 end InnerProductSpace
