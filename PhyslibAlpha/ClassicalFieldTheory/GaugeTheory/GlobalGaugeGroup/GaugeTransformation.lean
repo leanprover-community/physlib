@@ -474,7 +474,7 @@ open scoped ContDiff Matrix.Norms.Operator
 variable {G : GlobalGaugeGroup κ} {d : ℕ}
 
 /-- Pointwise inversion of a smooth family of group elements is smooth as a matrix-valued map. -/
-lemma contDiff_val_inv {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma contDiff_val_inv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {g : E → G.toSubgroup} (hg : ContDiff ℝ ∞ fun e => ((g e).1 : Matrix κ κ ℂ)) :
     ContDiff ℝ ∞ fun e => (↑(g e).1⁻¹ : Matrix κ κ ℂ) := by
   rw [contDiff_iff_contDiffAt]
@@ -487,10 +487,10 @@ variable (G d) in
 def smoothLocalGaugeTransforms : Subgroup C(SpaceTime d, G.toSubgroup) where
   carrier := {U | ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ)}
   mul_mem' {U V} hU hV := by
-    change ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ) * ((V x).1 : Matrix κ κ ℂ)
-    exact hU.mul hV
+    simp only [Set.mem_ofPred_eq, ContinuousMap.mul_apply]
+    exact ContDiff.mul hU hV
   one_mem' := by
-    change ContDiff ℝ ∞ fun _ => (1 : Matrix κ κ ℂ)
+    simp only [Set.mem_ofPred_eq, ContinuousMap.one_apply, OneMemClass.coe_one, Units.val_one]
     exact contDiff_const
   inv_mem' {U} hU := contDiff_val_inv (g := U) hU
 
@@ -498,9 +498,7 @@ variable (G d) in
 /-- The inclusion of smooth local gauge transformations into the differentiable subgroup. -/
 noncomputable def toDifferentiableLocalGaugeTransform :
     G.smoothLocalGaugeTransforms d →* G.differentiableLocalGaugeTransforms d :=
-  Subgroup.inclusion fun {U} hU => by
-    change ContDiff ℝ ∞ (fun x => ((U x).1 : Matrix κ κ ℂ)) at hU
-    exact hU.differentiable (by simp)
+  Subgroup.inclusion fun {_} hU => ContDiff.differentiable (n := ∞) hU (by simp)
 
 /-- For smooth `U`, the matrix `(∂_v U)(x) U(x)⁻¹` depends smoothly on `(x, v)`. -/
 lemma contDiff_rightLogDeriv (U : G.smoothLocalGaugeTransforms d) :

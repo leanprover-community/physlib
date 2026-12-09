@@ -26,8 +26,6 @@ For `U(1)` this makes every gauge jet the scalar matrix of a unitary jet.
 
 ## ii. Key results
 
-- `GlobalGaugeGroup.star_eq_neg_of_mem_lieAlgebra` : the generators of a unitary global gauge
-  group are anti-hermitian.
 - `GlobalGaugeGroup.star_mul_self_gaugeJet` : a gauge jet of a unitary global gauge group is
   unitary.
 - `GlobalGaugeGroup.SU.star_mul_self`, `GlobalGaugeGroup.SU.mul_star_self` : the gauge jets of
@@ -37,11 +35,10 @@ For `U(1)` this makes every gauge jet the scalar matrix of a unitary jet.
 
 ## iii. Table of contents
 
-- A. Generators of unitary groups are anti-hermitian
-- B. Lie algebra jets of unitary groups are anti-hermitian
-- C. Gauge jets of unitary groups are unitary
-- D. The gauge jets of SU(n)
-- E. The gauge jets of U(1)
+- A. Lie algebra jets of unitary groups are anti-hermitian
+- B. Gauge jets of unitary groups are unitary
+- C. The gauge jets of SU(n)
+- D. The gauge jets of U(1)
 
 ## iv. References
 
@@ -51,7 +48,7 @@ For `U(1)` this makes every gauge jet the scalar matrix of a unitary jet.
 
 @[expose] public section
 
-open Matrix MvPowerSeries SpaceTimeAlgebra NormedSpace
+open Matrix MvPowerSeries SpaceTimeAlgebra
 
 namespace GlobalGaugeGroup
 
@@ -59,36 +56,7 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
 
 /-!
 
-## A. Generators of unitary groups are anti-hermitian
-
--/
-
-/-- The generators of a global gauge group all of whose elements are unitary are
-  anti-hermitian. The conjugate transpose of `exp (t X)` is `exp (t X†)` and is the inverse
-  `exp (−t X)`, so the two one-parameter families have the same derivative at `t = 0`. -/
-lemma star_eq_neg_of_mem_lieAlgebra (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ ℂ) * g = 1)
-    {X : Matrix κ κ ℂ} (hX : X ∈ G.lieAlgebra) : star X = -X := by
-  let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
-  let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
-  have key : ∀ t : ℝ, exp (t • star X) = exp (t • -X) := fun t => by
-    obtain ⟨g, hg⟩ := hX t
-    have h1 : exp (t • star X) * exp (t • X) = 1 := by
-      have := hG g.1 g.2
-      rwa [show (g.1 : Matrix κ κ ℂ) = exp (t • X) from hg, star_eq_conjTranspose,
-        ← Matrix.exp_conjTranspose, ← star_eq_conjTranspose, star_smul, star_trivial] at this
-    have h2 : exp (t • X) * exp (t • -X) = 1 := by
-      rw [smul_neg, ← Matrix.exp_add_of_commute _ _ (Commute.refl (t • X)).neg_right,
-        add_neg_cancel, NormedSpace.exp_zero]
-    calc exp (t • star X) = exp (t • star X) * (exp (t • X) * exp (t • -X)) := by rw [h2, mul_one]
-      _ = exp (t • -X) := by rw [← mul_assoc, h1, one_mul]
-  have h1 := hasDerivAt_exp_smul_const (𝕂 := ℝ) (star X) 0
-  have h2 := hasDerivAt_exp_smul_const (𝕂 := ℝ) (-X) 0
-  have h1' := h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => (key t).symm)
-  simpa using h1'.unique h2
-
-/-!
-
-## B. Lie algebra jets of unitary groups are anti-hermitian
+## A. Lie algebra jets of unitary groups are anti-hermitian
 
 -/
 
@@ -110,7 +78,7 @@ lemma star_eq_neg_of_mem_jetLieAlgebra (hG : ∀ g ∈ G.toSubgroup, star (g : M
 
 /-!
 
-## C. Gauge jets of unitary groups are unitary
+## B. Gauge jets of unitary groups are unitary
 
 -/
 
@@ -152,7 +120,7 @@ lemma star_eq_inv_gaugeJet (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ 
 
 /-!
 
-## D. The gauge jets of SU(n)
+## C. The gauge jets of SU(n)
 
 -/
 
@@ -174,7 +142,7 @@ lemma SU.star_eq_inv {n : ℕ} (U : (SU n).gaugeJetGroup) :
 
 /-!
 
-## E. The gauge jets of U(1)
+## D. The gauge jets of U(1)
 
 -/
 
