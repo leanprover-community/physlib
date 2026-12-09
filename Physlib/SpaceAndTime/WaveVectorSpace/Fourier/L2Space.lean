@@ -35,6 +35,31 @@ open scoped Real
 variable (a : ℝ) (b : ℝˣ)
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
+/-!
+## A. As a continuous linear equivalence
+-/
+
+def fourierL2Equiv : (Space d →₂[volume] E) ≃L[ℂ] WaveVectorSpace d →₂[volume] E :=
+  (fourierSchwartzEquiv (d := d) a b ℂ (E := E)).extend
+    (toLpCLM ℂ (E := Space d) E 2 volume).toLinearMap
+    (toLpCLM ℂ (E := WaveVectorSpace d) E 2 volume).toLinearMap
+    (denseRange_toLpCLM ENNReal.ofNat_ne_top)
+    ⟨(2 * π) ^ (a * d / 2), by simp [fourierSchwartzEquiv_apply]⟩
+    (denseRange_toLpCLM ENNReal.ofNat_ne_top)
+    ⟨(2 * π) ^ (-a * d / 2), by simp [fourierSchwartzEquiv_symm_apply]⟩
+
+
+/-!
+## B. As a linear isometry equivalence
+-/
+
+def fourierL2ₗᵢ : (Space d →₂[volume] E) ≃ₗᵢ[ℂ] WaveVectorSpace d →₂[volume] E :=
+  (fourierSchwartzEquiv (d := d) 0 b ℂ (E := E)).extendOfIsometry
+    (toLpCLM ℂ (E := Space d) E 2 volume).toLinearMap
+    (toLpCLM ℂ (E := WaveVectorSpace d) E 2 volume).toLinearMap
+    (denseRange_toLpCLM ENNReal.ofNat_ne_top) (denseRange_toLpCLM ENNReal.ofNat_ne_top)
+    (by simp [fourierSchwartzEquiv_apply])
+
 end L2
 
 end WaveVectorSpace
