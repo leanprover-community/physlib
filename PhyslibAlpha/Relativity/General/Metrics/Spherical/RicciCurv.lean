@@ -102,6 +102,38 @@ lemma deriv_christoffel_of_zero (S : StaticSphericalMetric) (x : SpaceTime 3)
     exact h y
   rw [hc, SpaceTime.deriv_const_at]
 
+/-- The derivative of a symbol whose profile depends on the radius alone is `ψ'(r)` in the radial
+direction and vanishes in the other three, whichever index order the symbol is written in. -/
+lemma deriv_christoffel_comp_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (k i j : Fin 1 ⊕ Fin 3) (ψ : ℝ → ℝ)
+    (h : ∀ y : SpaceTime 3, christoffel S y k i j = ψ (radius y))
+    (hψ : DifferentiableAt ℝ ψ (radius x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x =
+      deriv ψ (radius x) * (if μ = Sum.inr 0 then 1 else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun y => ψ (radius y) := by
+    funext y
+    exact h y
+  rw [hc, deriv_comp_radius ψ x hψ μ]
+
+/-- The derivative of a symbol whose profile depends on the polar angle alone is `ψ'(θ)` in the
+polar direction and vanishes in the other three. -/
+lemma deriv_christoffel_comp_polar (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (k i j : Fin 1 ⊕ Fin 3) (ψ : ℝ → ℝ)
+    (h : ∀ y : SpaceTime 3, christoffel S y k i j = ψ (polar y))
+    (hψ : DifferentiableAt ℝ ψ (polar x)) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x =
+      deriv ψ (polar x) * (if μ = Sum.inr 1 then 1 else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun y => ψ (polar y) := by
+    funext y
+    exact h y
+  rw [hc, deriv_comp_polar ψ x hψ μ]
+
 /-- The radial derivative of a symbol whose profile is `1/r`, such as `Γ^θ_{rθ}` and `Γ^θ_{θr}`,
 in whichever order its lower indices are written. -/
 lemma deriv_christoffel_one_div_radius (S : StaticSphericalMetric) (x : SpaceTime 3)

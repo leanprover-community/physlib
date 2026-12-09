@@ -56,6 +56,9 @@ electric field, so at `Q = 0` every component reduces to `G + Λg = 0`.
   `G = (-Λ + Q²/r⁴) g` in the two angular components; at `Q = 0` all four are `G + Λg = 0`.
 - `Metrics.Spherical.reissnerNordstromDeSitter_einstein_mixed_*` : the same in mixed components,
   `G^t_t = G^r_r = -(Λ + Q²/r⁴)` and `G^θ_θ = G^φ_φ = -Λ + Q²/r⁴`.
+- `Metrics.Spherical.reissnerNordstromDeSitter_einstein_mixed_*_lambda_zero`, `_flat_uncharged` :
+  `G^t_t = -Q²/r⁴`, `G^θ_θ = Q²/r⁴` on the Reissner–Nordström slice and `0` on the Schwarzschild
+  one.
 
 ## iii. Table of contents
 
@@ -418,6 +421,50 @@ lemma reissnerNordstromDeSitter_einstein_mixed_phiphi (M Q Λ : ℝ) (x : SpaceT
   have hsin : Real.sin (polar x) ≠ 0 := hx.2.2
   rw [ginvComp_phiphi, reissnerNordstromDeSitter_einstein_phiphi M Q Λ x hx, gComp_phiphi]
   field_simp [hr, hsin]
+
+/- The slices of the mixed field equations: at `Λ = 0` the charge is the whole source, and at
+`Q = 0, Λ = 0` the Schwarzschild slice is vacuum. Only the `t` and `θ` components are stated, since
+`G^r_r = G^t_t` and `G^φ_φ = G^θ_θ` for this profile. -/
+
+/-- `G^t_t = -Q²/r⁴` on the Reissner–Nordström slice. -/
+lemma reissnerNordstromDeSitter_einstein_mixed_tt_lambda_zero (M Q : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q 0)) :
+    ginvComp (reissnerNordstromDeSitter M Q 0) x (Sum.inl 0) (Sum.inl 0) *
+        (toCoordinateMetric (reissnerNordstromDeSitter M Q 0)).einsteinComp x
+          (Sum.inl 0) (Sum.inl 0) =
+      -(Q ^ 2 / (radius x) ^ 4) := by
+  rw [reissnerNordstromDeSitter_einstein_mixed_tt M Q 0 x hx]
+  ring
+
+/-- `G^θ_θ = Q²/r⁴` on the Reissner–Nordström slice. -/
+lemma reissnerNordstromDeSitter_einstein_mixed_thetatheta_lambda_zero (M Q : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M Q 0)) :
+    ginvComp (reissnerNordstromDeSitter M Q 0) x (Sum.inr 1) (Sum.inr 1) *
+        (toCoordinateMetric (reissnerNordstromDeSitter M Q 0)).einsteinComp x
+          (Sum.inr 1) (Sum.inr 1) =
+      Q ^ 2 / (radius x) ^ 4 := by
+  rw [reissnerNordstromDeSitter_einstein_mixed_thetatheta M Q 0 x hx]
+  ring
+
+/-- `G^t_t = 0` on the Schwarzschild slice: the vacuum `t` component. -/
+lemma reissnerNordstromDeSitter_einstein_mixed_tt_flat_uncharged (M : ℝ) (x : SpaceTime 3)
+    (hx : x ∈ regular (reissnerNordstromDeSitter M 0 0)) :
+    ginvComp (reissnerNordstromDeSitter M 0 0) x (Sum.inl 0) (Sum.inl 0) *
+        (toCoordinateMetric (reissnerNordstromDeSitter M 0 0)).einsteinComp x
+          (Sum.inl 0) (Sum.inl 0) =
+      0 := by
+  rw [reissnerNordstromDeSitter_einstein_mixed_tt M 0 0 x hx]
+  norm_num
+
+/-- `G^θ_θ = 0` on the Schwarzschild slice: the vacuum angular component. -/
+lemma reissnerNordstromDeSitter_einstein_mixed_thetatheta_flat_uncharged (M : ℝ)
+    (x : SpaceTime 3) (hx : x ∈ regular (reissnerNordstromDeSitter M 0 0)) :
+    ginvComp (reissnerNordstromDeSitter M 0 0) x (Sum.inr 1) (Sum.inr 1) *
+        (toCoordinateMetric (reissnerNordstromDeSitter M 0 0)).einsteinComp x
+          (Sum.inr 1) (Sum.inr 1) =
+      0 := by
+  rw [reissnerNordstromDeSitter_einstein_mixed_thetatheta M 0 0 x hx]
+  norm_num
 
 end Metrics.Spherical
 
