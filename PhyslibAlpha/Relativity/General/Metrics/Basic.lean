@@ -27,11 +27,10 @@ shares it, and a chart folder keeps only what is genuinely its own, such as the 
 coordinates, the closed forms of its nonvanishing symbols, and the closed-form table with its case
 analysis over the index triple.
 
-Two families live here. The first are the profile combinations of the time-time and radial
-components `-f(ξ)` and `f(ξ)⁻¹`, namely `f'/(2f)`, `-f'/(2f)` and `f f'/2`, with their derivatives:
-whatever the chart, the connection carries `Γ^t_{tξ} = f'/(2f)`, `Γ^ξ_{tt} = f f'/2` and
-`Γ^ξ_{ξξ} = -f'/(2f)`, and the symbols `Γ^t_{tξ}` and `Γ^ξ_{ξξ}` share a profile up to sign, so one
-lemma covers both.
+Two families live here. The first are the profiles of the time-time and radial components `-f(ξ)`
+and `f(ξ)⁻¹`, namely `f'/(2f)`, `-f'/(2f)` and `f f'/2`, with their derivatives: whatever the chart,
+the connection carries `Γ^t_{tξ} = f'/(2f)`, `Γ^ξ_{tt} = f f'/2` and `Γ^ξ_{ξξ} = -f'/(2f)`, and the
+symbols `Γ^t_{tξ}` and `Γ^ξ_{ξξ}` share a profile up to sign, so one lemma covers both.
 
 The second are the profiles of the angular scales. `-r f(r)` is the `Γ^r_{θθ}` of any chart whose
 polar scale is `r²`, and `-sin θ cos θ` and `cos θ / sin θ` are the `Γ^φ_{φθ}` of any chart whose
@@ -45,9 +44,9 @@ azimuthal scale is `r² sin²θ`.
   profile of the symbol `Γ^ξ_{tt}`.
 - `GeneralRelativity.Metrics.deriv_neg_derivFn_div_two_mul` : the derivative of `-f'/(2f)`, the sign
   twin of the first profile, which the chart branches use for `Γ^ξ_{ξξ}`.
-- `GeneralRelativity.Metrics.deriv_neg_mul` : the derivative of `-r f(r)`, the polar profile of a
-  chart whose angular scale is `r²`.
-- `GeneralRelativity.Metrics.deriv_neg_sin_mul_cos`, `deriv_cos_div_sin` : the derivatives of the
+- `GeneralRelativity.Metrics.deriv_neg_mul_metricFn` : the derivative of the polar profile `-r f(r)`
+  of a chart whose angular scale is `r²`.
+- `GeneralRelativity.Metrics.deriv_neg_sin_mul_cos`, `deriv_cot` : the derivatives of the
   polar profiles `-sin θ cos θ` and `cot θ` of a chart whose angular scale is `r² sin²θ`.
 
 ## iii. Table of contents
@@ -57,7 +56,6 @@ azimuthal scale is `r² sin²θ`.
 ## iv. References
 
 * R. M. Wald, *General Relativity* (1984), Ch. 3 (Sec. 3.3). [ref: wald_1984_general_relativity]
-* P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
 -/
 
 @[expose] public section
@@ -133,7 +131,7 @@ lemma deriv_metricFn_mul_derivFn_div_two (f : ℝ → ℝ) (s : ℝ)
 
 /-- The derivative of the profile combination `-r f(r)`, carried by the symbol `Γ^r_{θθ}` of a
 static diagonal chart whose polar scale is `r²`. -/
-lemma deriv_neg_mul (f : ℝ → ℝ) (r : ℝ) (hf : DifferentiableAt ℝ f r) :
+lemma deriv_neg_mul_metricFn (f : ℝ → ℝ) (r : ℝ) (hf : DifferentiableAt ℝ f r) :
     deriv (fun s : ℝ => -(s * f s)) r = -(f r + r * deriv f r) := by
   simp only [deriv.fun_neg', differentiableAt_fun_id, hf, deriv_fun_mul, deriv_id'', one_mul,
     neg_add_rev]
@@ -148,7 +146,7 @@ lemma deriv_neg_sin_mul_cos (θ : ℝ) :
 
 /-- The derivative of `cot θ`, carried by the symbols `Γ^φ_{φθ}` and `Γ^φ_{θφ}` of a static diagonal
 chart whose azimuthal scale is `r² sin²θ`. -/
-lemma deriv_cos_div_sin (θ : ℝ) (h : Real.sin θ ≠ 0) :
+lemma deriv_cot (θ : ℝ) (h : Real.sin θ ≠ 0) :
     deriv (fun s : ℝ => Real.cos s / Real.sin s) θ = -((Real.sin θ ^ 2)⁻¹) := by
   simp only [Real.differentiableAt_cos, Real.differentiableAt_sin, ne_eq, h, not_false_eq_true,
     deriv_fun_div, Real.deriv_cos', neg_mul, Real.deriv_sin]

@@ -74,7 +74,8 @@ to an identity in `f`, `f'`, `f''`, `r` and `sin θ`.
 
 -/
 
-/-- `G_{tt} = f (1 - f - r f') / r²` for a static spherically symmetric metric. -/
+/-- The time-time component, `G_{tt} = f (1 - f - r f') / r²`. Setting it to zero is the first-order
+vacuum equation `r f' + f = 1`. -/
 lemma einstein_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
@@ -90,7 +91,8 @@ lemma einstein_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regu
   field_simp [hx.1, hf0]
   ring
 
-/-- `G_{rr} = (r f' + f - 1) / (r² f)` for a static spherically symmetric metric. -/
+/-- The radial component, `G_{rr} = (r f' + f - 1) / (r² f)`. It vanishes whenever the time-time
+component does, so it adds no equation of its own. -/
 lemma einstein_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
@@ -105,7 +107,8 @@ lemma einstein_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regu
   field_simp [hx.1, hf0]
   ring
 
-/-- `G_{θθ} = r (r f'' + 2 f') / 2` for a static spherically symmetric metric. -/
+/-- The polar component, `G_{θθ} = r (r f'' + 2 f') / 2`. Setting it to zero is the second vacuum
+equation `r f'' + 2 f' = 0`, the derivative of the first. -/
 lemma einstein_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
@@ -121,7 +124,8 @@ lemma einstein_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x 
   field_simp [hx.1, hf0]
   ring
 
-/-- `G_{φφ} = r (r f'' + 2 f') sin²θ / 2` for a static spherically symmetric metric. -/
+/-- The azimuthal component, `G_{φφ} = r (r f'' + 2 f') sin²θ / 2`: the polar component scaled by
+the azimuthal scale `sin²θ` of the chart. -/
 lemma einstein_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)

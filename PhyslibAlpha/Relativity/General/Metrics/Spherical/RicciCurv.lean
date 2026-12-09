@@ -142,7 +142,8 @@ close.
 
 -/
 
-/-- `Ric_{tt} = f (r f'' + 2 f') / (2 r)` for a static spherically symmetric metric. -/
+/-- The time-time component, `Ric_{tt} = f (r f'' + 2 f') / (2 r)`. It carries the second derivative
+of the metric function, and is the component the time-time field equation sets to zero. -/
 lemma ricci_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
@@ -175,7 +176,8 @@ lemma ricci_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular
   field_simp [hx.1, hf0]
   ring
 
-/-- `Ric_{rr} = -(r f'' + 2 f') / (2 r f)` for a static spherically symmetric metric. -/
+/-- The radial component, `Ric_{rr} = -(r f'' + 2 f') / (2 r f)`. It is `-1/f²` times the time-time
+component, the ratio fixed by `g_tt g_rr = -1`. -/
 lemma ricci_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
@@ -207,7 +209,8 @@ lemma ricci_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular
   field_simp [hx.1, hf0]
   ring
 
-/-- `Ric_{θθ} = 1 - f - r f'` for a static spherically symmetric metric. -/
+/-- The polar component, `Ric_{θθ} = 1 - f - r f'`. Unlike the time and radial components it
+involves no second derivative, which is why the vacuum equations fix `f` from `f'` alone. -/
 lemma ricci_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
@@ -217,10 +220,10 @@ lemma ricci_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   rw [deriv_christoffel_rthetatheta S x hx hcont hf,
-    Metrics.deriv_neg_mul S.metricFn (radius x) hf,
+    Metrics.deriv_neg_mul_metricFn S.metricFn (radius x) hf,
     deriv_christoffel_cot S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 1)
       (by intro y; simp [christoffel]),
-    Metrics.deriv_cos_div_sin (polar x) hx.2.2]
+    Metrics.deriv_cot (polar x) hx.2.2]
   simp only [christoffel_eq S x hx hf hf0]
   rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 1) (Sum.inr 1) (Sum.inl 0)
       (by intro y; simp [christoffel]),
@@ -238,7 +241,8 @@ lemma ricci_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
     linarith [Real.sin_sq_add_cos_sq (polar x)]]
   ring
 
-/-- `Ric_{φφ} = (1 - f - r f') sin²θ` for a static spherically symmetric metric. -/
+/-- The azimuthal component, `Ric_{φφ} = (1 - f - r f') sin²θ`: the polar component scaled by the
+azimuthal scale `sin²θ` of the chart. -/
 lemma ricci_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
@@ -249,7 +253,7 @@ lemma ricci_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ reg
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   rw [deriv_christoffel_rphiphi S x hx hcont hf (Sum.inr 0),
-    Metrics.deriv_neg_mul S.metricFn (radius x) hf,
+    Metrics.deriv_neg_mul_metricFn S.metricFn (radius x) hf,
     deriv_christoffel_thetaphiphi S x hx hcont,
     Metrics.deriv_neg_sin_mul_cos (polar x)]
   simp only [christoffel_eq S x hx hf hf0]
@@ -282,7 +286,7 @@ radius alone.
 
 -/
 
-/-- `R = (-r² f'' - 4 r f' - 2 f + 2) / r²` for a static spherically symmetric metric. -/
+/-- The Ricci scalar `R = (-r² f'' - 4 r f' - 2 f + 2) / r²`, the trace of the field equations. -/
 lemma ricciScalar_eq (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
