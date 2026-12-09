@@ -569,6 +569,7 @@ public import Physlib.Relativity.LorentzGroup.Orthochronous.Basic
 public import Physlib.Relativity.LorentzGroup.Proper
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
 public import Physlib.Relativity.LorentzGroup.Restricted.FromBoostRotation
+public import Physlib.Relativity.LorentzGroup.Restricted.UnitaryRepresentation
 public import Physlib.Relativity.LorentzGroup.Rotations
 public import Physlib.Relativity.LorentzGroup.ToVector
 public import Physlib.Relativity.MinkowskiMatrix
