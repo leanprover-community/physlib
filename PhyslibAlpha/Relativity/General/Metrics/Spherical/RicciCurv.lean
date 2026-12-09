@@ -33,6 +33,10 @@ Schwarzschild, Kottler and Reissner–Nordström spacetimes: `Ric_{tt}` and `Ric
 second derivative of `f`, while `Ric_{θθ}` and `Ric_{φφ}` depend on `f` and `f'` alone. Contracting
 them against the inverse metric gives the Ricci scalar, which is the trace of the field equations.
 
+The twelve remaining components vanish. The chart is diagonal, so every symbol that could reach the
+trace is differentiated in a direction in which it is constant, and the products that survive are
+indexed by two different directions.
+
 A trace differentiates every symbol, including the fifty-five that vanish, and it writes the lower
 indices in the order the trace produces. Section A therefore identifies a symbol by its profile
 alone, so that the components below name only the derivatives they use, and each component then
@@ -44,13 +48,15 @@ reduces to an identity in `f`, `f'`, `f''`, `r` and `sin θ` that `field_simp` a
 - `Metrics.Spherical.ricci_rr` : `Ric_{rr} = -(r f'' + 2 f') / (2 r f)`.
 - `Metrics.Spherical.ricci_thetatheta` : `Ric_{θθ} = 1 - f - r f'`.
 - `Metrics.Spherical.ricci_phiphi` : `Ric_{φφ} = (1 - f - r f') sin²θ`.
+- `Metrics.Spherical.ricci_tr` : `Ric_{σν} = 0` for `σ ≠ ν`, with one lemma per ordered pair.
 - `Metrics.Spherical.ricciScalar_eq` : `R = (-r² f'' - 4 r f' - 2 f + 2) / r²`.
 
 ## iii. Table of contents
 
 - A. Derivatives of a symbol identified by its profile
 - B. The diagonal components
-- C. The Ricci scalar
+- C. The off-diagonal components
+- D. The Ricci scalar
 
 ## iv. References
 
@@ -129,6 +135,77 @@ lemma deriv_christoffel_cot (S : StaticSphericalMetric) (x : SpaceTime 3)
   rw [hc, deriv_comp_polar (fun s : ℝ => Real.cos s / Real.sin s) x
     (Real.differentiableAt_cos.div Real.differentiableAt_sin hx.2.2) (Sum.inr 1)]
   simp
+
+/-- A symbol whose profile is `f'/(2f)` depends on the radius alone, so its derivative in the time,
+polar and azimuthal directions vanishes. -/
+lemma deriv_christoffel_ttr_ne_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x))
+    (k i j : Fin 1 ⊕ Fin 3)
+    (h : ∀ y : SpaceTime 3,
+      christoffel S y k i j = deriv S.metricFn (radius y) / (2 * S.metricFn (radius y)))
+    (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) :
+    ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x = 0 := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  have hc : (fun y : SpaceTime 3 => christoffel S y k i j) =
+      fun y => deriv S.metricFn (radius y) / (2 * S.metricFn (radius y)) := by
+    funext y
+    exact h y
+  rw [hc, deriv_comp_radius (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) x
+    (hf'.div (hf.const_mul 2) (mul_ne_zero two_ne_zero hf0)) μ]
+  simp [hμ]
+
+/-- A symbol whose profile is `1/r` depends on the radius alone, so its derivative in the time,
+  polar
+and azimuthal directions vanishes. -/
+lemma deriv_christoffel_one_div_radius_ne_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (k i j : Fin 1 ⊕ Fin 3) (h : ∀ y : SpaceTime 3, christoffel S y k i j = 1 / radius y)
+    (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) :
+    ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x = 0 := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun y => 1 / radius y := by
+    funext y
+    exact h y
+  rw [hc, deriv_comp_radius (fun s : ℝ => 1 / s) x
+    (differentiableAt_const 1 |>.div differentiableAt_id hx.1) μ]
+  simp [hμ]
+
+/-- A symbol whose profile is `cot θ` depends on the polar angle alone, so its derivative in the
+time, radial and azimuthal directions vanishes. -/
+lemma deriv_christoffel_cot_ne_polar (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (k i j : Fin 1 ⊕ Fin 3)
+    (h : ∀ y : SpaceTime 3, christoffel S y k i j = Real.cos (polar y) / Real.sin (polar y))
+    (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 1) :
+    ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x = 0 := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  have hc : (fun y : SpaceTime 3 => christoffel S y k i j) =
+      fun y => Real.cos (polar y) / Real.sin (polar y) := by
+    funext y
+    exact h y
+  rw [hc, deriv_comp_polar (fun s : ℝ => Real.cos s / Real.sin s) x
+    (Real.differentiableAt_cos.div Real.differentiableAt_sin hx.2.2) μ]
+  simp [hμ]
+
+/-- The radial symbol `Γ^r_{rr}` depends on the radius alone, so its derivative in the other three
+directions vanishes. -/
+lemma deriv_christoffel_rrr_ne_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x))
+    (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) :
+    ∂_ μ (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)) x =
+      0 := by
+  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_rrr S x hx hcont hd)]
+  rw [deriv_comp_radius (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) x
+    (hf'.neg.div (hf.const_mul 2) (mul_ne_zero two_ne_zero hf0)) μ]
+  simp [hμ]
 
 /-!
 
@@ -277,7 +354,332 @@ lemma ricci_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ reg
 
 /-!
 
-## C. The Ricci scalar
+## C. The off-diagonal components
+
+The chart is diagonal, so `Ric_{σν}` vanishes for `σ ≠ ν`. Every symbol that could reach the
+trace is constant in the direction of the partial derivative that hits it: a symbol with a
+radial profile is differentiated in time or in an angle, and one with a polar profile in the
+radius. The surviving products are indexed by two different directions, so they vanish too.
+
+-/
+
+/-- The t-r component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_tr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    (toCoordinateMetric S).ricciComp x (Sum.inl 0) (Sum.inr 0) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_ttr_ne_radius S x hx hcont hd hf hf0 hf' (Sum.inl 0) (Sum.inr 0) (Sum.inl 0)
+    (fun y => by simp [christoffel]) (Sum.inl 0) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inl 0) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 0) (Sum.inl 0) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inl 0) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 0) (Sum.inl 0) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inl 0) (Sum.inr 0) (by
+      intro y; simp [christoffel])]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The t-θ component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_ttheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).ricciComp x (Sum.inl 0) (Sum.inr 1) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inl 0) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inl 0) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 1) (Sum.inl 0) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inl 0) (Sum.inr 1) (by
+      intro y; simp [christoffel])]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The t-φ component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_tphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).ricciComp x (Sum.inl 0) (Sum.inr 2) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inl 0) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 2) (Sum.inl 0) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 2) (Sum.inl 0) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inl 0) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inl 0) (Sum.inr 2) (by
+      intro y; simp [christoffel])]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The r-t component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_rt (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 0) (Sum.inl 0) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_ttr_ne_radius S x hx hcont hd hf hf0 hf' (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)
+    (fun y => by simp [christoffel]) (Sum.inl 0) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_rrr_ne_radius S x hx hcont hd hf hf0 hf' (Sum.inl 0) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inl 0) (Sum.inr 0) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_one_div_radius_ne_radius S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 0)
+      (fun y => by simp [christoffel]) (Sum.inl 0) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inl 0) (Sum.inr 0) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_one_div_radius_ne_radius S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 0)
+      (fun y => by simp [christoffel]) (Sum.inl 0) (by simp)]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The r-θ component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_rtheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 0) (Sum.inr 1) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 1) (Sum.inr 0) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_ttr_ne_radius S x hx hcont hd hf hf0 hf' (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)
+      (fun y => by simp [christoffel]) (Sum.inr 1) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_rrr_ne_radius S x hx hcont hd hf hf0 hf' (Sum.inr 1) (by simp),
+    deriv_christoffel_one_div_radius_ne_radius S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 0)
+      (fun y => by simp [christoffel]) (Sum.inr 1) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 1) (Sum.inr 0) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_one_div_radius_ne_radius S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 0)
+      (fun y => by simp [christoffel]) (Sum.inr 1) (by simp)]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The r-φ component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_rphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 0) (Sum.inr 2) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 2) (Sum.inr 0) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_ttr_ne_radius S x hx hcont hd hf hf0 hf' (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)
+      (fun y => by simp [christoffel]) (Sum.inr 2) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_rrr_ne_radius S x hx hcont hd hf hf0 hf' (Sum.inr 2) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 2) (Sum.inr 0) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_one_div_radius_ne_radius S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 0)
+      (fun y => by simp [christoffel]) (Sum.inr 2) (by simp),
+    deriv_christoffel_one_div_radius_ne_radius S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 0)
+      (fun y => by simp [christoffel]) (Sum.inr 2) (by simp)]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The θ-t component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_thetat (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 1) (Sum.inl 0) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inl 0) (Sum.inr 1) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inr 1) (Sum.inl 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inl 0) (Sum.inr 1) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 1) (Sum.inl 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inl 0) (Sum.inr 1) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_cot_ne_polar S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 1) (fun y => by
+      simp [christoffel]) (Sum.inl 0) (by simp)]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The θ-r component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_thetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 1) (Sum.inr 0) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 0) (Sum.inr 1) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inr 1) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_one_div_radius_ne_radius S x hx hcont hd (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)
+      (fun y => by simp [christoffel]) (Sum.inr 1) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 1) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 0) (Sum.inr 1) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_cot_ne_polar S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 1) (fun y => by
+      simp [christoffel]) (Sum.inr 0) (by simp)]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+  ring
+
+/-- The θ-φ component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_thetaphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 1) (Sum.inr 2) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 2) (Sum.inr 1) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inr 1) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inr 1) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 1) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_cot_ne_polar S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 1) (fun y => by
+      simp [christoffel]) (Sum.inr 2) (by simp)]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The φ-t component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_phit (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 2) (Sum.inl 0) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inl 0) (Sum.inr 2) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inr 2) (Sum.inl 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inl 0) (Sum.inr 2) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 2) (Sum.inl 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inl 0) (Sum.inr 2) (Sum.inr 2) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 2) (Sum.inl 0) (by
+      intro y; simp [christoffel])]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The φ-r component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_phir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 2) (Sum.inr 0) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 0) (Sum.inr 2) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inr 2) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 2) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_one_div_radius_ne_radius S x hx hcont hd (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)
+      (fun y => by simp [christoffel]) (Sum.inr 2) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 2) (Sum.inr 0) (by
+      intro y; simp [christoffel])]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-- The φ-θ component. The chart is diagonal, so this component vanishes: each symbol
+that could contribute is constant in the direction its partial derivative uses. -/
+lemma ricci_phitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).ricciComp x (Sum.inr 2) (Sum.inr 1) = 0 := by
+  rw [CoordinateMetric.ricciComp_formula]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inr 1) (Sum.inr 2) (Sum.inl 0) (by
+    intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inl 0) (Sum.inl 0) (Sum.inr 2) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 1) (Sum.inr 2) (Sum.inr 0) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 0) (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 1) (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (by
+      intro y; simp [christoffel]),
+    deriv_christoffel_cot_ne_polar S x hx hcont hd (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) (fun y => by
+      simp [christoffel]) (Sum.inr 2) (by simp),
+    deriv_christoffel_of_zero S x hx hcont hd (Sum.inr 2) (Sum.inr 2) (Sum.inr 2) (Sum.inr 1) (by
+      intro y; simp [christoffel])]
+  simp only [christoffel_eq S x hx hf hf0]
+  simp [christoffel]
+
+/-!
+
+## D. The Ricci scalar
 
 Contracting the diagonal Ricci tensor against the diagonal inverse metric leaves the single sum
 `∑ σ, g^{σσ} Ric_{σσ}`, that is `-(1/f) Ric_{tt} + f Ric_{rr} + r⁻² Ric_{θθ} + r⁻² sin⁻²θ Ric_{φφ}`.
