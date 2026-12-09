@@ -166,6 +166,7 @@ public import Physlib.Mathematics.Calculus.Wirtinger.Hessian
 public import Physlib.Mathematics.Distribution.PowMul
 public import Physlib.Mathematics.Distribution.TemperedDistribution
 public import Physlib.Mathematics.ForMathlib.Analytic
+public import Physlib.Mathematics.ForMathlib.CompactGroupHom
 public import Physlib.Mathematics.ForMathlib.CompletelyPositiveMap
 public import Physlib.Mathematics.ForMathlib.ComplexLinear
 public import Physlib.Mathematics.ForMathlib.CountablySeparated
@@ -568,6 +569,7 @@ public import Physlib.Relativity.LorentzGroup.Orthochronous.Basic
 public import Physlib.Relativity.LorentzGroup.Proper
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
 public import Physlib.Relativity.LorentzGroup.Restricted.FromBoostRotation
+public import Physlib.Relativity.LorentzGroup.Restricted.UnitaryRepresentation
 public import Physlib.Relativity.LorentzGroup.Rotations
 public import Physlib.Relativity.LorentzGroup.ToVector
 public import Physlib.Relativity.MinkowskiMatrix
