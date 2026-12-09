@@ -101,6 +101,9 @@ jobs:
 
         api="https://api.github.com/repos/${{ github.repository }}/issues/${NUMBER}/labels"
 
+        # set when GitHub rejects a label change; the job fails after all labels are processed
+        failed=""
+
         for label in "${labelArray[@]}"; do
           printf $'\nProcessing label \'%s\'\n' "${label}"
           # extract the last line that is exactly the current label, optionally preceded by `-`
@@ -110,24 +113,38 @@ jobs:
             continue
           fi
           printf $'Found \'%s\'\n' "${inComment}"
-          # we use curl rather than octokit/request-action so that the job won't fail
-          # (and send an annoying email) if the labels don't exist
+          # we use curl rather than octokit/request-action so that removing a label
+          # the PR does not have (HTTP 404) is not treated as a failure
           if [ "${inComment:0:1}" == "-" ]; then
             printf $'Removing label \'%s\'\n' "${label}"
-            curl --silent --output /dev/null --write-out 'HTTP %{http_code}\n' \
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
               --request DELETE \
               --header 'Accept: application/vnd.github+json' \
               --header 'authorization: Bearer ${{ secrets.GITHUB_TOKEN }}' \
               --header 'X-GitHub-Api-Version: 2022-11-28' \
-              --url "${api}/${label}"
+              --url "${api}/${label}")" || true
+            printf 'HTTP %s\n' "${status}"
+            if [[ "${status}" != 2?? && "${status}" != 404 ]]; then
+              printf $'::error::removing label \'%s\' failed with HTTP %s\n' "${label}" "${status}"
+              failed=1
+            fi
           else
             printf $'Adding label \'%s\'\n' "${label}"
-            curl --silent --output /dev/null --write-out 'HTTP %{http_code}\n' \
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
               --request POST \
               --header 'Accept: application/vnd.github+json' \
               --header 'authorization: Bearer ${{ secrets.GITHUB_TOKEN }}' \
               --header 'X-GitHub-Api-Version: 2022-11-28' \
               --url "${api}" \
-              --data "$(printf '{"labels":["%s"]}' "${label}")"
+              --data "$(printf '{"labels":["%s"]}' "${label}")")" || true
+            printf 'HTTP %s\n' "${status}"
+            if [[ "${status}" != 2?? ]]; then
+              printf $'::error::adding label \'%s\' failed with HTTP %s\n' "${label}" "${status}"
+              failed=1
+            fi
           fi
         done
+
+        if [ -n "${failed}" ]; then
+          exit 1
+        fi
