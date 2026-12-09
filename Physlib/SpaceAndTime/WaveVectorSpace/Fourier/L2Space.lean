@@ -27,7 +27,7 @@ variable {d : ℕ}
 
 namespace WaveVectorSpace
 
-noncomputable section L2
+noncomputable section FourierL2
 
 open MeasureTheory SchwartzMap
 open scoped Real
@@ -39,7 +39,7 @@ variable (a : ℝ) (b : ℝˣ)
 ## A. As a continuous linear equivalence
 -/
 
-def fourierL2Equiv : (Space d →₂[volume] E) ≃L[ℂ] WaveVectorSpace d →₂[volume] E :=
+def fourierL2 : (Space d →₂[volume] E) ≃L[ℂ] WaveVectorSpace d →₂[volume] E :=
   (fourierSchwartzEquiv (d := d) a b ℂ (E := E)).extend
     (toLpCLM ℂ (E := Space d) E 2 volume).toLinearMap
     (toLpCLM ℂ (E := WaveVectorSpace d) E 2 volume).toLinearMap
@@ -49,13 +49,13 @@ def fourierL2Equiv : (Space d →₂[volume] E) ≃L[ℂ] WaveVectorSpace d →�
     ⟨(2 * π) ^ (-a * d / 2), by simp [fourierSchwartzEquiv_symm_apply]⟩
 
 @[simp]
-lemma fourierL2Equiv_toL2_eq (f : 𝓢(Space d, E)) :
-    fourierL2Equiv a b (f.toLp 2) = (fourierSchwartz a b ℂ f).toLp 2 :=
+lemma fourierL2_toL2_eq (f : 𝓢(Space d, E)) :
+    fourierL2 a b (f.toLp 2) = (fourierSchwartz a b ℂ f).toLp 2 :=
   LinearEquiv.extend_eq _ _ _ _ _ _ _ _
 
 @[simp]
-lemma fourierL2Equiv_symm_toL2_eq (g : 𝓢(WaveVectorSpace d, E)) :
-    (fourierL2Equiv a b).symm (g.toLp 2) = (fourierSchwartzInv a b ℂ g).toLp 2 :=
+lemma fourierL2_symm_toL2_eq (g : 𝓢(WaveVectorSpace d, E)) :
+    (fourierL2 a b).symm (g.toLp 2) = (fourierSchwartzInv a b ℂ g).toLp 2 :=
   LinearEquiv.extend_symm_eq _ _ _ _ _ _ _ _
 
 /-!
@@ -81,9 +81,9 @@ lemma fourierL2ₗᵢ_symm_toL2_eq (g : 𝓢(WaveVectorSpace d, E)):
 
 @[simp]
 lemma toContinuousLinearEquiv_fourierL2ₗᵢ :
-    (fourierL2ₗᵢ (d := d) b (E := E)).toContinuousLinearEquiv = fourierL2Equiv 0 b :=
+    (fourierL2ₗᵢ (d := d) b (E := E)).toContinuousLinearEquiv = fourierL2 0 b :=
   rfl
 
-end L2
+end FourierL2
 
 end WaveVectorSpace
