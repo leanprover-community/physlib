@@ -238,11 +238,11 @@ lemma adjointRep_gaugeAlgebraEquiv (g : GaugeGroupI) (a : GaugeAlgebra) :
   refine Subtype.ext ?_
   rw [globalGaugeGroup.adjointRep_val]
   have hinv := gaugeGroupEquiv_val g⁻¹
-  rw [map_inv] at hinv
+  rw [map_inv, InvMemClass.coe_inv] at hinv
   have h1 := gaugeGroupEquiv_val g
   simp only [gaugeAlgebraEquiv_coe, GaugeAlgebra.adjointMap_toSU3Matrix,
     GaugeAlgebra.adjointMap_toSU2Matrix, GaugeAlgebra.adjointMap_toU1Value]
-  erw [hinv, h1]
+  rw [hinv, h1]
   have e3 : ((g⁻¹.1 : Matrix.specialUnitaryGroup (Fin 3) ℂ) : Matrix (Fin 3) (Fin 3) ℂ) =
       star (g.1 : Matrix (Fin 3) (Fin 3) ℂ) := rfl
   have e2 : ((g⁻¹.2.1 : Matrix.specialUnitaryGroup (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) =
