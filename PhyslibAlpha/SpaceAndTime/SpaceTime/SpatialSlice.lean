@@ -7,6 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 
 /-!
 
@@ -19,16 +20,16 @@ on `Space 3` to its chart derivative `∂_` on spacetime.
 
 A static field on spacetime is a function of space alone, and its spatial derivatives are the
 spatial coordinates on a constant-time slice. This module records the map taking a point of space to
-the event at a fixed time and place, `spatialSliceEmbedding c t`, and proves that differentiating a
-field on spacetime along that slice is its chart derivative `∂_ (Sum.inr k)`, the chain rule
+the event at a fixed time and place, `spatialSliceEmbedding c t`, shows that it is its origin plus
+the linear part of the slice from `SpatialSliceLinearMap`, and proves that differentiating a field
+on spacetime along that slice is its chart derivative `∂_ (Sum.inr k)`, the chain rule
 `spaceDeriv_comp_spatialSliceEmbedding`. The slice map is used to compare the chart Laplacian with
 Physlib's `Space.laplacian`, and to state the weak-field limit in terms of fields on spacetime.
 
 ## ii. Key results
 
 - `spatialSliceEmbedding` : the event at time `t` at a point of space.
-- `spatialSliceLinearMap` : the linear part of the slice, with
-  `spatialSliceLinearMap_basis` identifying it on the spatial basis.
+- `spatialSliceEmbedding_eq_add` : the slice map is its origin plus the linear part of the slice.
 - `spatialSliceEmbedding_time_space` : the slice through the coordinates of an event is that
   event.
 - `spaceDeriv_comp_spatialSliceEmbedding` : the chain rule along a constant-time slice.
@@ -65,12 +66,6 @@ noncomputable def spatialSliceEmbedding (c : SpeedOfLight) (t : Time) :
     Space 3 → SpaceTime 3 :=
   fun s => (SpaceTime.toTimeAndSpace c).symm (t, s)
 
-/-- The linear part of the slice map: the displacement of the event from the origin `(t, 0)` of the
-slice. -/
-noncomputable def spatialSliceLinearMap (c : SpeedOfLight) : Space 3 →L[ℝ] SpaceTime 3 :=
-  (SpaceTime.toTimeAndSpace c).symm.toContinuousLinearMap ∘L
-    ContinuousLinearMap.inr ℝ Time (Space 3)
-
 /-- The slice map is its origin plus its linear part. -/
 lemma spatialSliceEmbedding_eq_add (c : SpeedOfLight) (t : Time) (s : Space 3) :
     spatialSliceEmbedding c t s =
@@ -88,14 +83,6 @@ lemma spatialSliceEmbedding_time_space (c : SpeedOfLight) (x : SpaceTime 3) :
     simp [SpaceTime.toTimeAndSpace]
   rw [spatialSliceEmbedding, hpair]
   exact (SpaceTime.toTimeAndSpace c).symm_apply_apply x
-
-/-- On the spatial basis, the linear part of the slice is the spatial basis of spacetime. -/
-lemma spatialSliceLinearMap_basis (c : SpeedOfLight) (k : Fin 3) :
-    spatialSliceLinearMap c (Space.basis k) = Lorentz.Vector.basis (Sum.inr k) := by
-  have h := congrArg (SpaceTime.toTimeAndSpace c).symm
-    (SpaceTime.toTimeAndSpace_basis_inr (c := c) k)
-  simpa [spatialSliceLinearMap, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
-    using h.symm
 
 /-- Differentiating a field on spacetime along a constant-time slice is its chart derivative in
 the corresponding spatial direction. -/
