@@ -14,8 +14,20 @@ is `SU(3) × SU(2) × U(1)`.
 
 ### Geometric formulation
 
-Geometrically a gauge theory is described in terms of a principal bundle with the gauge group as
-its fiber, and the gauge field is a connection on this principal bundle. [TODO]
+Geometrically, a gauge theory is described in terms of a principal bundle with the gauge group G
+as its fiber, whose gauge transformations are the continuous, fiber-preserving maps of the bundle
+that commute with the right action of G. [19] Gauge transformations form a group. [20] The gauge
+field is a connection on the principal bundle. [TODO]
+
+Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
+group. [21] On the trivial bundle a connection is determined by its restriction to the identity
+section, the gauge potential A, a one-form on spacetime with values in the Lie algebra of the
+gauge group. [22] The gauge transformations of the trivial bundle are exactly the continuous maps
+from spacetime to the gauge group. [23] Transporting the connection by a smooth gauge
+transformation U and restricting it again gives the transformation law A ↦ Ad_U A − (∂U) U⁻¹, an
+action of the smooth gauge transformations on potentials. [24] For a unitary gauge group A is
+anti-Hermitian, so a = −i A is Hermitian. [25] In terms of a the law reads
+a ↦ U a U⁻¹ + i (∂U) U⁻¹, the convention of the local formulation below. [26]
 
 ### Local formulation
 
@@ -80,8 +92,8 @@ field takes values in the Lie algebra of that group. [TODO] Matter fields carry 
 derivative with a definite transformation law. [TODO] The gauge field has a Yang–Mills
 curvature. [TODO] That curvature transforms covariantly under gauge transformations. [TODO]
 The Yang–Mills action yields the Yang–Mills field equations. [TODO] A gauge field determines
-parallel transport along paths and holonomy around loops. [TODO] Gauge fields are connections on
-principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
+parallel transport along paths and holonomy around loops. [TODO] Progress on this API is tracked
+in a GitHub issue {5}.
 
 ## Lean References
 
@@ -122,6 +134,17 @@ principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
    `GlobalGaugeGroup.SU.groupEquiv`
 18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Prod.lean — `GlobalGaugeGroup.prod`,
    `GlobalGaugeGroup.mem_prod_iff`, `GlobalGaugeGroup.prodGroupEquiv`
+19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform`
+20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.instGroup`
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.TrivialBundle`
+22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection`,
+   `GlobalGaugeGroup.GaugePotential`, `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
+23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean — `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`,
+   `GlobalGaugeGroup.GaugeTransform.trivialEquiv`
+24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.TrivialConnection.smul_form`,
+   `GlobalGaugeGroup.TrivialConnection.potential_smul`, `GlobalGaugeGroup.GaugePotential.smul_form`
+25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
+26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean — `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
 
 ## References
 

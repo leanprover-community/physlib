@@ -36,12 +36,15 @@ and the adjoint action of `G` on `𝔤` is in
 - `GlobalGaugeGroup.lieSubalgebra` : the Lie algebra as a Lie subalgebra of matrices.
 - `GlobalGaugeGroup.fderiv_mul_inv_mem_lieAlgebra` : the right logarithmic derivative of a map
   into the group lies in the Lie algebra.
+- `GlobalGaugeGroup.star_eq_neg_of_mem_lieAlgebra` : the generators of a unitary global gauge
+  group are anti-hermitian.
 
 ## iii. Table of contents
 
 - A. The Lie algebra
 - B. The Lie algebra as a Lie subalgebra
 - C. Derivatives of maps into the group
+- D. Generators of unitary groups
 
 ## iv. References
 
@@ -127,5 +130,34 @@ lemma fderiv_mul_inv_mem_lieAlgebra {E : Type*} [NormedAddCommGroup E] [NormedSp
   have hf : HasFDerivAt f (fderiv ℝ f x) (x + (0 : ℝ) • v) := by
     simpa using hU.hasFDerivAt
   exact (hf.comp_hasDerivAt (0 : ℝ) hline).mul_const W
+
+/-!
+
+## D. Generators of unitary groups
+
+-/
+
+/-- The generators of a global gauge group all of whose elements are unitary are
+  anti-hermitian. The conjugate transpose of `exp (t X)` is `exp (t X†)` and is the inverse
+  `exp (−t X)`, so the two one-parameter families have the same derivative at `t = 0`. -/
+lemma star_eq_neg_of_mem_lieAlgebra (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ ℂ) * g = 1)
+    {X : Matrix κ κ ℂ} (hX : X ∈ G.lieAlgebra) : star X = -X := by
+  let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
+  let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
+  have key : ∀ t : ℝ, exp (t • star X) = exp (t • -X) := fun t => by
+    obtain ⟨g, hg⟩ := hX t
+    have h1 : exp (t • star X) * exp (t • X) = 1 := by
+      have := hG g.1 g.2
+      rwa [show (g.1 : Matrix κ κ ℂ) = exp (t • X) from hg, star_eq_conjTranspose,
+        ← Matrix.exp_conjTranspose, ← star_eq_conjTranspose, star_smul, star_trivial] at this
+    have h2 : exp (t • X) * exp (t • -X) = 1 := by
+      rw [smul_neg, ← Matrix.exp_add_of_commute _ _ (Commute.refl (t • X)).neg_right,
+        add_neg_cancel, NormedSpace.exp_zero]
+    calc exp (t • star X) = exp (t • star X) * (exp (t • X) * exp (t • -X)) := by rw [h2, mul_one]
+      _ = exp (t • -X) := by rw [← mul_assoc, h1, one_mul]
+  have h1 := hasDerivAt_exp_smul_const (𝕂 := ℝ) (star X) 0
+  have h2 := hasDerivAt_exp_smul_const (𝕂 := ℝ) (-X) 0
+  have h1' := h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => (key t).symm)
+  simpa using h1'.unique h2
 
 end GlobalGaugeGroup
