@@ -6,40 +6,34 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.EinsteinCurv
-public import PhyslibAlpha.Relativity.General.Metrics.Linearized.LorenzGauge
 
 /-!
 
-# Linearized field equations
+# Linearity of the linearized curvature
 
-The linearized vacuum Einstein equations `G^{(1)}_{ij} = 0` and the linearity that lets weak-field
-solutions be superposed.
+The first-order Christoffel symbols, Riemann and Ricci tensors, Ricci scalar and Einstein tensor are
+linear in the metric perturbation.
 
 ## i. Overview
 
-The linearized field equations are the vanishing of the first-order Einstein tensor
-`G^{(1)}_{ij} = R^{(1)}_{ij} - ½ η_{ij} R^{(1)}` away from matter. Because every step from the
-perturbation to `G^{(1)}` is linear in the components of `h`, two perturbations that each solve the
-vacuum equations have a sum that also solves them. That superposition is what lets a gravitational
-wave be built from its two polarizations and what makes the weak-field potential of several sources
-the sum of the individual potentials. The module records the linearity from the Christoffel symbols
-up to the Einstein tensor and states the vacuum equations themselves; the Lorenz gauge condition of
-`LorenzGauge` is the gauge in which they become a wave equation.
+The linearized curvature is built from the components of the perturbation by first derivatives,
+sums weighted by the constant background metric and constant combinations of those sums, so all of
+it is linear in the perturbation. This module records additivity and homogeneity from the
+Christoffel symbols up to the Einstein tensor. What it is for is superposition: weak-field solutions
+add, so the field equations of a sum of sources are the sum of the field equations of the individual
+sources.
 
 ## ii. Key results
 
-- `linearizedEinsteinVacuum` : the linearized vacuum field equations `G^{(1)}_{ij} = 0`.
 - `linearizedChristoffel_add`, `linearizedRiemann_add`, `linearizedRicci_add`,
   `linearizedRicciScalar_add`, `linearizedEinstein_add` : additivity in the perturbation.
 - `linearizedChristoffel_scale`, `linearizedRiemann_scale`, `linearizedRicci_scale`,
-  `linearizedRicciScalar_scale`, `linearizedEinstein_scale` : homogeneity.
-- `linearizedEinsteinVacuum.add`, `linearizedEinsteinVacuum.scale` : the vacuum equations are
-  solved by sums and multiples of solutions, that is, weak-field solutions superpose.
+  `linearizedRicciScalar_scale`, `linearizedEinstein_scale` : homogeneity in the perturbation.
 
 ## iii. Table of contents
 
-- A. The linearized vacuum field equations
-- B. Linearity in the perturbation
+- A. Additivity in the perturbation
+- B. Homogeneity in the perturbation
 
 ## iv. References
 
@@ -63,26 +57,11 @@ variable {d : ℕ}
 
 /-!
 
-## A. The linearized vacuum field equations
+## A. Additivity in the perturbation
 
-Away from matter the exact Einstein tensor vanishes, so its first-order part must vanish as well:
-this is the linearized vacuum Einstein equation, one equation per pair of indices and chart point.
-
--/
-
-/-- The linearized vacuum field equations: the first-order Einstein tensor vanishes at every chart
-point and for every pair of indices. -/
-def linearizedEinsteinVacuum (P : MetricPerturbation d) : Prop :=
-  ∀ (x : SpaceTime d) (i j : Fin 1 ⊕ Fin d), linearizedEinstein P x i j = 0
-
-/-!
-
-## B. Linearity in the perturbation
-
-Every step from the perturbation to the Einstein tensor is a linear operation on the components of
-`h`: first derivatives, sums weighted by the constant background metric, and the trace-reversed
-combination. Additivity therefore propagates through the whole chain, so the field equations of a
-sum of perturbations are the sums of their field equations.
+Additivity propagates from the perturbation through the derivatives and the contractions with the
+constant background metric, so the field equations of a sum of perturbations are the sums of their
+field equations.
 
 -/
 
@@ -173,6 +152,15 @@ lemma linearizedEinstein_add {P Q : MetricPerturbation d} {x : SpaceTime d}
     linearizedRicci_add hP hQ i j, linearizedRicciScalar_add hP hQ]
   ring
 
+/-!
+
+## B. Homogeneity in the perturbation
+
+The same operations are homogeneous, so a multiple of a perturbation has the multiple of its
+curvature.
+
+-/
+
 /-- The first-order Christoffel symbols are homogeneous in the perturbation. -/
 lemma linearizedChristoffel_scale (c : ℝ) {P : MetricPerturbation d} {x : SpaceTime d}
     (hP : P.IsC2At x) (ρ μ ν : Fin 1 ⊕ Fin d) :
@@ -239,22 +227,6 @@ lemma linearizedEinstein_scale (c : ℝ) {P : MetricPerturbation d} {x : SpaceTi
   rw [linearizedEinstein, linearizedEinstein, linearizedRicci_scale c hP i j,
     linearizedRicciScalar_scale c hP]
   ring
-
-/-- Superposition of vacuum solutions: the sum of two twice differentiable perturbations that each
-solve the linearized vacuum equations solves them too. -/
-lemma linearizedEinsteinVacuum.add {P Q : MetricPerturbation d}
-    (hP : ∀ x, P.IsC2At x) (hQ : ∀ x, Q.IsC2At x)
-    (hvP : linearizedEinsteinVacuum P) (hvQ : linearizedEinsteinVacuum Q) :
-    linearizedEinsteinVacuum (P.add Q) := by
-  intro x i j
-  rw [linearizedEinstein_add (hP x) (hQ x) i j, hvP x i j, hvQ x i j, add_zero]
-
-/-- Rescaling a vacuum solution gives another vacuum solution. -/
-lemma linearizedEinsteinVacuum.scale (c : ℝ) {P : MetricPerturbation d}
-    (hP : ∀ x, P.IsC2At x) (hv : linearizedEinsteinVacuum P) :
-    linearizedEinsteinVacuum (MetricPerturbation.scale c P) := by
-  intro x i j
-  rw [linearizedEinstein_scale c (hP x) i j, hv x i j, mul_zero]
 
 end Metrics.Linearized
 

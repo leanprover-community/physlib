@@ -11,7 +11,7 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 
 /-!
 
-# Transverse-traceless gravitational waves
+# Plane gravitational waves
 
 A plane gravitational wave travelling along the `+z` axis, in the transverse-traceless gauge.
 
@@ -29,14 +29,14 @@ module packages the wave as a `PlaneWave` and records its components.
 - `PlaneWave` : the two polarization amplitudes and the profile of a plane wave.
 - `PlaneWave.perturbation` : the metric perturbation of the wave.
 - `PlaneWave.phase` : the wave phase `f(t - z)` at a point.
-- `PlaneWave.perturbation_hComp_plus`, `PlaneWave.perturbation_hComp_cross` : the excited
-  components.
+- `PlaneWave.perturbation_hComp_xx`, `PlaneWave.perturbation_hComp_yy`,
+  `PlaneWave.perturbation_hComp_xy`, `PlaneWave.perturbation_hComp_yx` : the excited components.
 - `PlaneWave.perturbation_hComp_of_propagation` : transversality, no component along `z`.
 - `PlaneWave.perturbation_hComp_add_trace` : tracelessness, `h_{xx} + h_{yy} = 0`.
 
 ## iii. Table of contents
 
-- A. Transverse-traceless plane waves
+- A. Plane gravitational waves
   - A.1. The wave, its profile and its perturbation
   - A.2. Components, transversality and tracelessness
 
@@ -60,7 +60,7 @@ namespace Metrics.Linearized
 
 /-!
 
-## A. Transverse-traceless plane waves
+## A. Plane gravitational waves
 
 A wave travelling along `z` with only the `xx`, `yy` (`+` polarization) and `xy` (`×`
 polarization) components excited is transverse, since no component along `z` is turned on, and

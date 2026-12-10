@@ -842,14 +842,15 @@ public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.EinsteinCurv
-public import PhyslibAlpha.Relativity.General.Metrics.Linearized.FieldEquations
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.EinsteinVacuum
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.GaugeTransform
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Linearity
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.LorenzGauge
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.NewtonianPerturbation
+public import PhyslibAlpha.Relativity.General.Metrics.Linearized.PlaneWave
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.TraceReversed
-public import PhyslibAlpha.Relativity.General.Metrics.Linearized.TransverseTracelessWave
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
