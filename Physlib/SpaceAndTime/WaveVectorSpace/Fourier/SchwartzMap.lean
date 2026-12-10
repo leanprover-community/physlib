@@ -30,6 +30,8 @@ with `fourierIntegral` and `fourierIntegralInv`.
 - `fourierSchwartzEquiv` : The Fourier transform and its inverse between the Schwartz spaces
   `𝓢(Space d, E)` and `𝓢(WaveVectorSpace d, E)` bundled as a continuous linear equivalence
   when `E` is a complete space.
+- `norm_fourierSchwartz_toL2_eq`/`norm_fourierSchwartzInv_toL2_eq` : Parseval's identity
+  for `fourierSchwartz` and `fourierSchwartzInv`, expressed in terms of the L2 norm.
 
 ## iii. Table of contents
 
@@ -38,6 +40,8 @@ with `fourierIntegral` and `fourierIntegralInv`.
   - A.2. Basic properties
   - A.3. Inversion
   - A.4. As a continuous linear equivalence
+- B. Integration
+- C. ToL2
 
 ## iv. References
 
@@ -138,16 +142,20 @@ lemma smooth_fourierIntegralInv_coe_of_schwartzMap (n : ℕ∞) :
     ContDiff ℝ n (fourierIntegralInv a b g) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).smooth n
 
+@[fun_prop]
 lemma integrable_fourierIntegral_coe_of_schwartzMap : Integrable (fourierIntegral a b f) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).integrable
 
+@[fun_prop]
 lemma integrable_fourierIntegralInv_coe_of_schwartzMap : Integrable (fourierIntegralInv a b g) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).integrable
 
+@[fun_prop]
 lemma integrable_pow_mul_fourierIntegral_coe_of_schwartzMap (n : ℕ) :
     Integrable (fun k ↦ ‖k‖ ^ n * ‖fourierIntegral a b f k‖) :=
   coe_fourierSchwartz a b 𝕜 f ▸ (fourierSchwartz a b 𝕜 f).integrable_pow_mul _ n
 
+@[fun_prop]
 lemma integrable_pow_mul_fourierIntegralInv_coe_of_schwartzMap (n : ℕ) :
     Integrable (fun x ↦ ‖x‖ ^ n * ‖fourierIntegralInv a b g x‖) :=
   coe_fourierSchwartzInv a b 𝕜 g ▸ (fourierSchwartzInv a b 𝕜 g).integrable_pow_mul _ n
@@ -192,6 +200,60 @@ lemma fourierSchwartzEquiv_symm_apply :
     (fourierSchwartzEquiv a b 𝕜).symm g = fourierSchwartzInv a b 𝕜 g := rfl
 
 end CLE
+
+open scoped InnerProductSpace
+
+variable
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+  (f₁ f₂ : 𝓢(Space d, F)) (g₁ g₂ : 𝓢(WaveVectorSpace d, F))
+
+/-!
+## B. Integration
+-/
+
+@[simp]
+lemma integral_inner_fourierSchwartz_fourierSchwartz :
+    ∫ k, ⟪fourierSchwartz a b ℂ f₁ k, fourierSchwartz a b ℂ f₂ k⟫_ℂ
+      = (2 * π) ^ (a * d) • ∫ x, ⟪f₁ x, f₂ x⟫_ℂ := by
+  simp only [fourierSchwartz_apply, integrable_fourierIntegral_coe_of_schwartzMap a b ℂ,
+    integral_inner_fourierIntegral_left, fourierIntegralInv_fourierIntegral_eq,
+    f₁.integrable, f₂.continuous, f₂.integrable]
+
+@[simp]
+lemma integral_inner_fourierSchwartzInv_fourierSchwartzInv :
+    ∫ x, ⟪fourierSchwartzInv a b ℂ g₁ x, fourierSchwartzInv a b ℂ g₂ x⟫_ℂ
+      = (2 * π) ^ (-a * d) • ∫ k, ⟪g₁ k, g₂ k⟫_ℂ := by
+  simp only [fourierSchwartzInv_apply, integrable_fourierIntegralInv_coe_of_schwartzMap a b ℂ,
+    integral_inner_fourierIntegralInv_left, fourierIntegral_fourierIntegralInv_eq,
+    g₁.integrable, g₂.continuous, g₂.integrable]
+
+/-!
+## C. ToL2
+-/
+
+lemma inner_fourierSchwartz_toL2_eq :
+    ⟪(fourierSchwartz a b ℂ f₁).toLp 2, (fourierSchwartz a b ℂ f₂).toLp 2⟫_ℂ
+      = (2 * π) ^ (a * d) • ⟪f₁.toLp 2, f₂.toLp 2⟫_ℂ := by
+  simp
+
+lemma inner_fourierSchwartzInv_toL2_eq :
+    ⟪(fourierSchwartzInv a b ℂ g₁).toLp 2, (fourierSchwartzInv a b ℂ g₂).toLp 2⟫_ℂ
+      = (2 * π) ^ (-a * d) • ⟪g₁.toLp 2, g₂.toLp 2⟫_ℂ := by
+  simp
+
+@[simp]
+lemma norm_fourierSchwartz_toL2_eq :
+    ‖(fourierSchwartz a b ℂ f₁).toLp 2‖ = (2 * π) ^ (a * d / 2) * ‖f₁.toLp 2‖ := by
+  apply (sq_eq_sq₀ (norm_nonneg _) (by bound)).mp
+  simp_rw [mul_pow, @norm_sq_eq_re_inner ℂ, inner_fourierSchwartz_toL2_eq]
+  simp [← Real.rpow_mul_natCast, Real.two_pi_pos.le]
+
+@[simp]
+lemma norm_fourierSchwartzInv_toL2_eq :
+    ‖(fourierSchwartzInv a b ℂ g₁).toLp 2‖ = (2 * π) ^ (-a * d / 2) * ‖g₁.toLp 2‖ := by
+  apply (sq_eq_sq₀ (norm_nonneg _) (by bound)).mp
+  simp_rw [mul_pow, @norm_sq_eq_re_inner ℂ, inner_fourierSchwartzInv_toL2_eq]
+  simp [← Real.rpow_mul_natCast, Real.two_pi_pos.le]
 
 end Schwartz
 
