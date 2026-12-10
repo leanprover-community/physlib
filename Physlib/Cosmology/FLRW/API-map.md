@@ -211,9 +211,9 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
    `FLRW.transverseComovingDistance_of_curvature_eq_zero`,
    `FLRW.transverseComovingDistance_of_curvature_neg`, `FLRW.particleHorizon`,
    `FLRW.eventHorizon`, `FLRW.particleHorizon_einsteinDeSitter`
-30. Physlib/Cosmology/FLRW/MatterContent.lean — `cplEoS`, `cplEoS_self`,
-   `equationOfState_cplEoS_zero_iff`, `cplAntiderivative`, `deriv_cplAntiderivative`,
-   `density_eq_cpl`
+30. Physlib/Cosmology/FLRW/MatterContent.lean — `cplEquationOfStateParameter`,
+   `cplEquationOfStateParameter_self`, `equationOfState_cplEquationOfStateParameter_zero_iff`,
+   `cplAntiderivative`, `deriv_cplAntiderivative`, `density_eq_of_cplEquationOfStateParameter`
 
 ## References
 

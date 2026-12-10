@@ -57,9 +57,10 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
   continuity equation at all times, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`;
   `continuityEquation_of_scaling`: the converse; `density_scaling_dust`,
   `density_scaling_radiation`, `density_scaling_vacuum`: `ρ ∝ a⁻³`, `ρ ∝ a⁻⁴`, `ρ` constant.
-- `cplEoS`: the Chevallier-Polarski-Linder equation of state `w = w₀ + wₐ (1 - a / a₀)`;
-  `density_eq_cpl`: its density `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w₀+wₐ)) exp(3 wₐ (a t - a t₀) / a₀)`;
-  `equationOfState_cplEoS_zero_iff`: with `wₐ = 0` it is the barotropic case.
+- `cplEquationOfStateParameter`: the Chevallier-Polarski-Linder equation of state
+  `w = w₀ + wₐ (1 - a / a₀)`; `density_eq_of_cplEquationOfStateParameter`: its density
+  `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w₀+wₐ)) exp(3 wₐ (a t - a t₀) / a₀)`;
+  `equationOfState_cplEquationOfStateParameter_zero_iff`: with `wₐ = 0` it is the barotropic case.
 - `firstOrderFriedmann_iff_lambdaFluid`, `secondOrderFriedmann_iff_lambdaFluid`: the Friedmann
   equations with `Λ` are the Friedmann equations without `Λ` for the fluid `ρ + ρ_Λ`, `p + p_Λ`,
   where `ρ_Λ = Λ c² / (8 π G)` and `p_Λ = - ρ_Λ c²` (`cosmologicalConstantDensity` and
@@ -392,20 +393,21 @@ equation of state, `w₀ = -1` being vacuum energy.
 
 /-- The Chevallier-Polarski-Linder (CPL) equation-of-state parameter `w = w₀ + wₐ (1 - a / a₀)`,
   linear in the scale factor `a`, with `a₀` a reference value of the scale factor. -/
-noncomputable def cplEoS (w₀ wₐ a₀ : ℝ) (a : Time → ℝ) : Time → ℝ :=
+noncomputable def cplEquationOfStateParameter (w₀ wₐ a₀ : ℝ) (a : Time → ℝ) : Time → ℝ :=
   fun t => w₀ + wₐ * (1 - a t / a₀)
 
 /-- At the reference time, when `a` equals the reference value `a₀ = a(t₀)`, the CPL
   equation-of-state parameter is `w₀`. -/
-lemma cplEoS_self {w₀ wₐ : ℝ} {a : Time → ℝ} {t₀ : Time} (ha : a t₀ ≠ 0) :
-    cplEoS w₀ wₐ (a t₀) a t₀ = w₀ := by
-  simp [cplEoS, div_self ha]
+lemma cplEquationOfStateParameter_self {w₀ wₐ : ℝ} {a : Time → ℝ} {t₀ : Time} (ha : a t₀ ≠ 0) :
+    cplEquationOfStateParameter w₀ wₐ (a t₀) a t₀ = w₀ := by
+  simp [cplEquationOfStateParameter, div_self ha]
 
 /-- With `wₐ = 0`, the CPL equation of state is the constant equation of state `w₀`. -/
-lemma equationOfState_cplEoS_zero_iff {F : CosmicFluid} {w₀ a₀ : ℝ} {a : Time → ℝ}
-    {c : SpeedOfLight} :
-    F.EquationOfState (cplEoS w₀ 0 a₀ a) c ↔ F.EquationOfState (fun _ => w₀) c := by
-  simp [CosmicFluid.EquationOfState, cplEoS]
+lemma equationOfState_cplEquationOfStateParameter_zero_iff {F : CosmicFluid} {w₀ a₀ : ℝ}
+    {a : Time → ℝ} {c : SpeedOfLight} :
+    F.EquationOfState (cplEquationOfStateParameter w₀ 0 a₀ a) c ↔
+      F.EquationOfState (fun _ => w₀) c := by
+  simp [CosmicFluid.EquationOfState, cplEquationOfStateParameter]
 
 /-- The function `(1 + w₀ + wₐ) log a - wₐ a / a₀`, an antiderivative of `(1 + w) H` for the CPL
   equation of state (`deriv_cplAntiderivative`). -/
@@ -416,11 +418,12 @@ noncomputable def cplAntiderivative (w₀ wₐ a₀ : ℝ) (a : Time → ℝ) : 
   equation-of-state parameter. -/
 lemma deriv_cplAntiderivative {a : Time → ℝ} {w₀ wₐ a₀ : ℝ} {t : Time}
     (ha : DifferentiableAt ℝ a t) (haz : a t ≠ 0) :
-    ∂ₜ (cplAntiderivative w₀ wₐ a₀ a) t = (1 + cplEoS w₀ wₐ a₀ a t) * hubbleConstant a t := by
+    ∂ₜ (cplAntiderivative w₀ wₐ a₀ a) t =
+      (1 + cplEquationOfStateParameter w₀ wₐ a₀ a t) * hubbleConstant a t := by
   have hA := hasDerivAt_mk_of_differentiableAt ha
   have hF := ((HasDerivAt.log hA haz).const_mul (1 + w₀ + wₐ)).sub
     ((hA.const_mul wₐ).div_const a₀)
-  rw [deriv_eq_of_hasDerivAt hF, cplEoS, hubbleConstant]
+  rw [deriv_eq_of_hasDerivAt hF, cplEquationOfStateParameter, hubbleConstant]
   field_simp
   ring
 
@@ -428,10 +431,11 @@ lemma deriv_cplAntiderivative {a : Time → ℝ} {w₀ wₐ a₀ : ℝ} {t : Tim
   continuity equation, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w₀+wₐ)) exp(3 wₐ (a t - a t₀) / a₀)`. The
   density dilutes as a power law with the early-time parameter `w₀ + wₐ`, corrected by the
   exponential factor as `w` evolves towards `w₀`. -/
-lemma density_eq_cpl {a : Time → ℝ} {F : CosmicFluid} {w₀ wₐ a₀ : ℝ} {c : SpeedOfLight}
-    {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S) (ha_diff : DifferentiableOn ℝ a S)
+lemma density_eq_of_cplEquationOfStateParameter {a : Time → ℝ} {F : CosmicFluid} {w₀ wₐ a₀ : ℝ}
+    {c : SpeedOfLight} {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S)
+    (ha_diff : DifferentiableOn ℝ a S)
     (hdρ : DifferentiableOn ℝ F.ρ S) (hapos : ∀ s ∈ S, 0 < a s)
-    (hp : F.EquationOfState (cplEoS w₀ wₐ a₀ a) c)
+    (hp : F.EquationOfState (cplEquationOfStateParameter w₀ wₐ a₀ a) c)
     (hC : ∀ s ∈ S, ContinuityEquation a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ S) (ht₀ : t₀ ∈ S) :
     F.ρ t = F.ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w₀ + wₐ))) *
       Real.exp (3 * wₐ * (a t - a t₀) / a₀) := by
