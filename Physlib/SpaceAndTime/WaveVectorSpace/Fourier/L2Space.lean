@@ -5,8 +5,8 @@ Authors: Gregory J. Loges
 -/
 module
 
-public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Physlib.SpaceAndTime.WaveVectorSpace.Fourier.SchwartzMap
+public import Physlib.Meta.Informal.SemiFormal
 /-!
 
 # Fourier transforms between `L²(Space d, E)` and `L²(WaveVectorSpace d, E)`
@@ -32,7 +32,8 @@ on the parameter `b : ℝˣ`.
 ## iii. Table of contents
 
 - A. As a continuous linear equivalence
-  - A.1. Norms
+  - A.1. a.e.-equality with Fourier integrals
+  - A.2. Norms
 - B. As a linear isometry equivalence
 
 ## iv. References
@@ -78,7 +79,20 @@ lemma fourierL2_symm_toL2_eq (g : 𝓢(WaveVectorSpace d, E)) :
   LinearEquiv.extend_symm_eq _ _ _ _ _ _ _ _
 
 /-!
-### A.1. Norms
+### A.1. a.e.-equality with Fourier integrals
+-/
+
+/-- The Fourier transform of an L2 function of `Space` a.e. agrees with its Fourier integral. -/
+semiformal_result "L2-ae-eq1" coe_fourierL2_ae_eq (f : Space d →₂[volume] E) :
+    fourierL2 a b f =ᵐ[volume] fourierIntegral a b f
+
+/-- The Fourier transform of an L2 function of `WaveVectorSpace`
+a.e. agrees with its inverse Fourier integral. -/
+semiformal_result "L2-ae-eq2" coe_fourierL2_symm_ae_eq (g : WaveVectorSpace d →₂[volume] E) :
+    (fourierL2 a b).symm g =ᵐ[volume] fourierIntegralInv a b g
+
+/-!
+### A.2. Norms
 -/
 
 @[simp]
