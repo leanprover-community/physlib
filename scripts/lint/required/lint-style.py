@@ -451,27 +451,26 @@ def lint(path, fix=False):
                     # add up to 200 lines of slack, so simple PRs don't trigger this right away
                     watermark = len(lines) // 100 * 100 + 200
                     output_message(path, 1, "ERR_NUM_LIN", f"{watermark} file contains {len(lines)} lines, try to split it up")
-            # `erw` is banned outside PhyslibAlpha (see the handbook, Proofs.md, "Avoid change and
-            # erw"). Files which used it when the check was added have an entry in
-            # style-exceptions.txt with their count. The count must match exactly, so that an
+            # `erw` is banned (see the handbook, Proofs.md, "Avoid change and erw"). Files which
+            # used it when the check was added have an entry in style-exceptions.txt with their
+            # count. The count must match exactly, so that an
             # entry is lowered whenever an `erw` is removed and the count can only go down.
-            if "PhyslibAlpha" not in path.parts:
-                erws = erw_lines(newlines)
-                ex = [e for e in exceptions if e[0] == ERR_ERW and e[1] == path.resolve()]
-                allowed = int(ex[0][2]) if ex else 0
-                if len(erws) > allowed:
-                    new_exceptions = True
-                    for line_nr in erws:
-                        output_message(path, line_nr, "ERR_ERW",
-                            f"{len(erws)} uses of `erw` (allowed: {allowed}). Restate the goal or "
-                            "the lemma so that `rw` applies")
-                elif len(erws) < allowed:
-                    new_exceptions = True
-                    fix_entry = (f"lower its ERR_ERW entry to {len(erws)}" if erws
-                                 else "remove its ERR_ERW entry")
-                    output_message(path, 1, "ERR_ERW",
-                        f"{len(erws)} uses of `erw` but {allowed} allowed. Please "
-                        f"{fix_entry} in scripts/lint/exemptions/style-exceptions.txt")
+            erws = erw_lines(newlines)
+            ex = [e for e in exceptions if e[0] == ERR_ERW and e[1] == path.resolve()]
+            allowed = int(ex[0][2]) if ex else 0
+            if len(erws) > allowed:
+                new_exceptions = True
+                for line_nr in erws:
+                    output_message(path, line_nr, "ERR_ERW",
+                        f"{len(erws)} uses of `erw` (allowed: {allowed}). Restate the goal or "
+                        "the lemma so that `rw` applies")
+            elif len(erws) < allowed:
+                new_exceptions = True
+                fix_entry = (f"lower its ERR_ERW entry to {len(erws)}" if erws
+                             else "remove its ERR_ERW entry")
+                output_message(path, 1, "ERR_ERW",
+                    f"{len(erws)} uses of `erw` but {allowed} allowed. Please "
+                    f"{fix_entry} in scripts/lint/exemptions/style-exceptions.txt")
             errs, newlines = regular_check(newlines, path)
             format_errors(errs)
             errs, newlines = banned_import_check(newlines, path)
