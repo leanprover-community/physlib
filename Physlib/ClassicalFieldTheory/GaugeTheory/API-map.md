@@ -38,13 +38,13 @@ add. [7] They commute with the action of the Lorentz group. [8]
 #### Global gauge groups
 
 We define a global gauge group of a gauge theory as a closed group of invertible complex matrices,
-a matrix Lie group, whose elements are the global gauge transformations. [14] A group cut out of the
+a matrix Lie group, whose elements are the global gauge transformations. [15] A group cut out of the
 matrices by closed conditions, such as unitarity or a fixed determinant, is built from the closed
 submonoid those conditions define. For unitary conditions an invertible matrix lies in the group
-exactly when it satisfies them. [15] SU(n) is such a group, the special unitary n × n matrices
-acting on the n components of a field in the fundamental representation. [16] The product of two
+exactly when it satisfies them. [16] SU(n) is such a group, the special unitary n × n matrices
+acting on the n components of a field in the fundamental representation. [17] The product of two
 global gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
-groups. [17]
+groups. [18]
 
 #### Gauge jets
 
@@ -58,9 +58,10 @@ G_J to G, and a global gauge transformation g ∈ G gives a constant jet whose v
 In the same way a Lie algebra jet has a value in 𝔤, and c ∈ 𝔤 gives a constant jet with value
 c. [12]
 
-When a gauge field transforms, the right Maurer–Cartan form (∂_μ U) U⁻¹ supplies the inhomogeneous
-term. Its cocycle law describes how that term combines under successive gauge
-transformations. [13]
+When a gauge field transforms, the right Maurer–Cartan form ω_μ = (∂_μ U) U⁻¹ supplies the
+inhomogeneous term. Its cocycle law describes how that term combines under successive gauge
+transformations. [13] It also satisfies the structure equation ∂_μ ω_ν − ∂_ν ω_μ = [ω_μ, ω_ν],
+which says that a pure-gauge field has vanishing field strength. [14]
 
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
@@ -110,14 +111,16 @@ principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
    `GlobalGaugeGroup.evalLie_ofConstantLie`
 13. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetOperations.lean —
    `GlobalGaugeGroup.maurerCartan_cocycle`
-14. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean — `GlobalGaugeGroup`
-15. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean —
+14. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetOperations.lean —
+   `GlobalGaugeGroup.maurerCartan_structure`
+15. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean — `GlobalGaugeGroup`
+16. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Basic.lean —
    `GlobalGaugeGroup.ofSubmonoid`, `GlobalGaugeGroup.mem_ofSubmonoid_iff`,
    `GlobalGaugeGroup.mem_ofSubmonoid_iff_of_star_mem`
-16. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/SU.lean — `GlobalGaugeGroup.SU`,
+17. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/SU.lean — `GlobalGaugeGroup.SU`,
    `GlobalGaugeGroup.mem_SU_iff`, `GlobalGaugeGroup.SU.star_mul_self_val`,
    `GlobalGaugeGroup.SU.groupEquiv`
-17. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Prod.lean — `GlobalGaugeGroup.prod`,
+18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Prod.lean — `GlobalGaugeGroup.prod`,
    `GlobalGaugeGroup.mem_prod_iff`, `GlobalGaugeGroup.prodGroupEquiv`
 
 ## References
