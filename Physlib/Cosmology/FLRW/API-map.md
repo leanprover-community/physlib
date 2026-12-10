@@ -80,7 +80,7 @@ The Hubble parameter is the rate of change of the logarithm of the scale factor,
 H = ∂ₜ (log a). [10] In the Chevallier–Polarski–Linder parametrization of dynamical dark
 energy, w = w₀ + wₐ (1 − a / a₀), this gives the closed form
 ρ t = ρ t₀ (a t / a t₀)^(−3(1+w₀+wₐ)) exp(3 wₐ (a t − a t₀) / a₀), which reduces to the
-barotropic case when wₐ = 0. [30] (See Chevallier and Polarski {5} and Linder {6}.) The
+barotropic case when wₐ = 0. [31] (See Chevallier and Polarski {5} and Linder {6}.) The
 cosmological constant is itself a fluid, with density
 ρ_Λ = Λ c² / (8πG) and pressure p_Λ = −ρ_Λ c², and folding it into the cosmic fluid gives the
 fluid with density ρ + ρ_Λ and pressure p + p_Λ. [18] Each Friedmann equation with a cosmological
@@ -229,9 +229,9 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 30. Physlib/Cosmology/FLRW/Solutions.lean — `lambdaCDMScaleFactor`,
    `deriv_lambdaCDMScaleFactor`, `hubbleConstant_lambdaCDMScaleFactor`,
    `lambdaCDMScaleFactor_firstOrderFriedmann`
-31. Physlib/Cosmology/FLRW/MatterContent.lean — `cplEoS`, `cplEoS_self`,
-   `equationOfState_cplEoS_zero_iff`, `cplAntiderivative`, `deriv_cplAntiderivative`,
-   `density_eq_cpl`
+31. Physlib/Cosmology/FLRW/MatterContent.lean — `cplEquationOfStateParameter`,
+   `cplEquationOfStateParameter_self`, `equationOfState_cplEquationOfStateParameter_zero_iff`,
+   `cplAntiderivative`, `deriv_cplAntiderivative`, `density_eq_of_cplEquationOfStateParameter`
 
 ## References
 
