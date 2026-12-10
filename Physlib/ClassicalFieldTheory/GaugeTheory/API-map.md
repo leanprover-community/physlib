@@ -84,7 +84,9 @@ a matrix Lie group, whose elements are the global gauge transformations. [16] A 
 matrices by closed conditions, such as unitarity or a fixed determinant, is built from the closed
 submonoid those conditions define. For unitary conditions an invertible matrix lies in the group
 exactly when it satisfies them. [17] SU(n) is such a group, the special unitary n × n matrices
-acting on the n components of a field in the fundamental representation. [18]
+acting on the n components of a field in the fundamental representation. [18] The product of two
+global gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
+groups. [19]
 
 #### The Standard Model gauge group
 
@@ -138,6 +140,8 @@ principal bundles. [TODO] Progress on this API is tracked in a GitHub issue {5}.
 18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/SU.lean — `GlobalGaugeGroup.SU`,
    `GlobalGaugeGroup.mem_SU_iff`, `GlobalGaugeGroup.SU.star_mul_self_val`,
    `GlobalGaugeGroup.SU.groupEquiv`
+19. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Prod.lean — `GlobalGaugeGroup.prod`,
+   `GlobalGaugeGroup.mem_prod_iff`, `GlobalGaugeGroup.prodGroupEquiv`
 
 ## References
 
