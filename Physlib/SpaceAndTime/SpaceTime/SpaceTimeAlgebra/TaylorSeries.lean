@@ -184,13 +184,7 @@ lemma taylorSeries_mul (x₀ : SpaceTime) {f g : SpaceTime → ℂ} (hf : ContDi
     taylorSeries x₀ (fun x => f x * g x) = taylorSeries x₀ f * taylorSeries x₀ g := by
   refine ext_of_constantCoeff_iteratedPDeriv fun s => ?_
   rw [constantCoeff_iteratedPDeriv_taylorSeries, SpaceTime.iteratedDeriv_mul s hf hg,
-    constantCoeff_iteratedPDeriv_mul]
-  have hsum : ∀ (m : Multiset (SpaceTime → ℂ)), m.sum x₀ = (m.map fun h => h x₀).sum := by
-    intro m
-    induction m using Multiset.induction_on with
-    | empty => simp
-    | cons h t ih => simp [ih]
-  rw [hsum, Multiset.map_map]
+    constantCoeff_iteratedPDeriv_mul, Pi.multiset_sum_apply, Multiset.map_map]
   refine congrArg Multiset.sum (Multiset.map_congr rfl fun p _ => ?_)
   simp [constantCoeff_iteratedPDeriv_taylorSeries]
 

@@ -10,6 +10,7 @@ public import Physlib.Relativity.Tensors.RealTensor.CoVector.Tensorial
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
 public import Physlib.SpaceAndTime.Time.Derivatives
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 /-!
 
 # Derivatives on SpaceTime
@@ -500,27 +501,21 @@ lemma iteratedDeriv_mul {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸]
 
 ### A.10. Derivatives of maps into closed subspaces
 
-A derivative is a limit of difference quotients. If `f` takes values in a closed real subspace,
-so do its difference quotients, and hence so do all of its derivatives.
+If `f` takes values in a closed real subspace, so do its difference quotients and their limits.
+At points where `f` is not differentiable, its Fréchet derivative is zero, also in the subspace.
 
 -/
 
-/-- A derivative of a differentiable map valued in a closed real subspace remains in that
-  subspace. -/
+/-- Each spacetime derivative of a map valued in a closed real subspace remains in that subspace. -/
 lemma deriv_mem_of_isClosed {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
     {S : Submodule ℝ M} (hS : IsClosed (S : Set M)) (μ : Fin 1 ⊕ Fin d)
-    {f : SpaceTime d → M} (hf : Differentiable ℝ f) (hmem : ∀ x, f x ∈ S) (x : SpaceTime d) :
+    {f : SpaceTime d → M} (hmem : ∀ x, f x ∈ S) (x : SpaceTime d) :
     ∂_ μ f x ∈ S := by
-  have hline : HasDerivAt (fun t : ℝ => x + t • Lorentz.Vector.basis μ)
-      (Lorentz.Vector.basis μ) 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (Lorentz.Vector.basis μ)).const_add x
-  have hfx : HasFDerivAt f (fderiv ℝ f x) (x + (0 : ℝ) • Lorentz.Vector.basis μ) := by
-    simpa using (hf x).hasFDerivAt
-  have hd : HasDerivAt (fun t : ℝ => f (x + t • Lorentz.Vector.basis μ)) (∂_ μ f x) 0 :=
-    hfx.comp_hasDerivAt (0 : ℝ) hline
-  have htend := (hasDerivAt_iff_tendsto_slope_zero).1 hd
-  refine hS.mem_of_tendsto htend (Filter.Eventually.of_forall fun t => ?_)
-  simpa [zero_smul, add_zero] using S.smul_mem t⁻¹ (S.sub_mem (hmem _) (hmem x))
+  by_cases hf : DifferentiableAt ℝ f x
+  · apply hS.mem_of_tendsto
+      (hf.hasFDerivAt.hasLineDerivAt (Lorentz.Vector.basis μ)).tendsto_slope_zero
+    exact Filter.Eventually.of_forall fun t => S.smul_mem t⁻¹ (S.sub_mem (hmem _) (hmem x))
+  · simp [deriv_eq, fderiv_zero_of_not_differentiableAt hf]
 
 /-- All iterated derivatives of a smooth map valued in a closed real subspace remain in that
   subspace. -/
@@ -532,8 +527,7 @@ lemma iteratedDeriv_mem_of_isClosed {M : Type} [NormedAddCommGroup M] [NormedSpa
   | empty => simpa using hmem x
   | cons μ t ih =>
     rw [iteratedDeriv_cons μ t hf]
-    exact ih (contDiff_deriv μ f (by simpa using hf))
-      (fun y => deriv_mem_of_isClosed hS μ (hf.differentiable (by simp)) hmem y)
+    exact ih (contDiff_deriv μ f (by simpa using hf)) (deriv_mem_of_isClosed hS μ hmem)
 
 /-!
 
