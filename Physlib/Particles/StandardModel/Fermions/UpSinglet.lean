@@ -5,8 +5,8 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Particles.StandardModel.Basic
-public import Physlib.Relativity.Tensors.ComplexTensor.Basic
+public import Physlib.Particles.StandardModel.GaugeGroup.Basic
+public import Physlib.Relativity.Fermions.Weyl.RightHanded
 /-!
 # Up-type singlets
 
@@ -53,7 +53,7 @@ The AddCommGroup and module instances are inherited from the underlying tensor p
 
 instance : AddCommGroup UpSinglet := Equiv.addCommGroup valEquiv
 
-instance : Module ℂ UpSinglet := Equiv.module ℂ valEquiv
+instance : Module ℂ UpSinglet := AddEquiv.module ℂ { valEquiv with map_add' _ _ := rfl }
 
 /-- The linear equivalence between `UpSinglet` and its underlying tensor product space. -/
 def valLinEquiv : UpSinglet ≃ₗ[ℂ]
@@ -184,8 +184,9 @@ lemma mem_repGaugeGroupI_ker_iff_eq {g : GaugeGroupI} :
 
 lemma gaugeGroup_subgroup_ℤ₆_le_ker_repGaugeGroupI :
     GaugeGroupQuot.subgroup .ℤ₆ ≤ repGaugeGroupI.ker := by
-  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, SetLike.le_def, MonoidHom.mem_range,
-    gaugeGroupℤ₆Hom_apply, Subtype.exists, mem_repGaugeGroupI_ker_iff_eq, forall_exists_index]
+  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, IsConcreteLE.le_iff,
+    MonoidHom.mem_range, gaugeGroupℤ₆Hom_apply, Subtype.exists, mem_repGaugeGroupI_ker_iff_eq,
+    forall_exists_index]
   rintro g x hx ⟨rfl⟩
   use  (x ^ 2)
   simp only [gaugeGroupℤ₆OfRoot_toSU3, gaugeGroupℤ₆SU3OfRoot_eq_mul_id, gaugeGroupℤ₆OfRoot_toU1,

@@ -34,6 +34,7 @@ electromagnetic action.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -69,10 +70,10 @@ set_option linter.unusedVariables false
 noncomputable def constantEB {d : ℕ} (c : SpeedOfLight)
     (E₀ : EuclideanSpace ℝ (Fin d)) (B₀ : Fin d × Fin d → ℝ)
     (B₀_antisymm : ∀ i j, B₀ (i, j) = - B₀ (j, i)) : ElectromagneticPotential d where
-  val := fun x μ =>
+  val := fun x => ⟨fun μ =>
   match μ with
   | Sum.inl _ => - (1/c) * ⟪E₀, Space.basis.repr x.space⟫_ℝ
-  | Sum.inr i => (1/2) * ∑ j, B₀ (i, j) * x.space j
+  | Sum.inr i => (1/2) * ∑ j, B₀ (i, j) * x.space j⟩
 
 /-!
 
@@ -198,9 +199,10 @@ lemma constantEB_electricField {c : SpeedOfLight}
   funext t x
   rw [electricField_eq]
   simp [constantEB_scalarPotential]
-  erw [Space.grad_neg]
+  rw[Space.fun_grad_neg]
+  simp only
   conv_lhs =>
-    enter [1, 1,1, x]
+    enter [1, 1, 1, x]
     rw [real_inner_comm, Space.basis_repr_inner_eq, real_inner_comm]
   rw [Space.grad_inner_right]
   simp

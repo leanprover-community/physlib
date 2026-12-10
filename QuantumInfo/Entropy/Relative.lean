@@ -9,7 +9,7 @@ public import QuantumInfo.Entropy.SSA
 public import QuantumInfo.Entropy.VonNeumann
 public import QuantumInfo.ForMathlib.HermitianMat.BlockDiag
 public import QuantumInfo.ForMathlib.HermitianMat.Unitary
-public import Physlib.Meta.Sorry
+public import QuantumInfo.ForMathlib.Minimax
 
 @[expose] public section
 
@@ -36,7 +36,7 @@ it for this one quantity, then it follows for other quantities (like the relativ
 -/
 
 --Note: without the assumption `h`, we could still get nonnegativity, just not strict positivity.
-private theorem sandwiched_trace_pos (h : σ.M.ker ≤ ρ.M.ker) :
+private lemma sandwiched_trace_pos (h : σ.M.ker ≤ ρ.M.ker) :
     0 < ((ρ.M.conj (σ.M ^ ((1 - α)/(2 * α)) ).mat) ^ α).trace := by
   apply HermitianMat.trace_pos
   apply HermitianMat.rpow_pos
@@ -196,17 +196,8 @@ lemma HermitianMat.trace_rpow_le_trace_of_le_one
 
 private lemma trace_conj_rpow_eq_inner (hα₀ : 0 < α) (hα : α < 1) :
     ((ρ.M ^ α).conj (σ.M ^ ((1 - α) / (2 * α) * α)).mat).trace = ⟪ρ.M ^ α, σ.M ^ (1 - α)⟫_ℝ := by
-  convert congr_arg _ ( HermitianMat.inner_eq_trace_rc _ _ ) using 2;
-  rotate_left;
-  rotate_left;
-  rotate_left;
-  exact d;
-  exact ℂ;
-  all_goals try infer_instance;
-  exact ρ ^ α;
-  exact σ ^ ( 1 - α );
-  rotate_right;
-  exact fun x => x.re;
+  convert congr_arg (fun x : ℂ => x.re)
+    (HermitianMat.inner_eq_trace_rc (ρ.M ^ α) (σ.M ^ (1 - α))) using 2;
   · unfold HermitianMat.conj;
     simp [ Matrix.trace, Matrix.mul_apply, inner]
     rw [ show ( 1 - α ) / ( 2 * α ) * α = ( 1 - α ) / 2 by rw [ div_mul_eq_mul_div, div_eq_iff ] <;> linarith ];
@@ -215,14 +206,13 @@ private lemma trace_conj_rpow_eq_inner (hα₀ : 0 < α) (hα : α < 1) :
       have h_trace : (σ.M ^ ((1 - α) / 2)).mat * (σ.M ^ ((1 - α) / 2)).mat = (σ.M ^ (1 - α)).mat := by
         have := σ.nonneg;
         rw [ ← HermitianMat.mat_rpow_add this ]
-        ring_nf
+        · ring_nf
         linarith;
       rw [ ← h_trace, Matrix.mul_assoc ];
       rw [ ← Matrix.trace_mul_comm ]
       simp [ Matrix.mul_assoc ]
     convert! congr_arg Complex.re h_trace using 1;
     simp [ Matrix.trace, Matrix.mul_apply ];
-  · exact HermitianMat.inner_eq_re_trace _ _
 
 private lemma inner_rpow_le_one (hα₀ : 0 < α) (hα : α < 1) :
     ⟪ρ.M ^ α, σ.M ^ (1 - α)⟫_ℝ ≤ 1 := by
@@ -235,7 +225,7 @@ private lemma inner_rpow_le_one (hα₀ : 0 < α) (hα : α < 1) :
     exact hα
   · simp
 
-private theorem sandwiched_trace_of_lt_1 (hα₀ : 0 < α) (hα : α < 1) :
+private lemma sandwiched_trace_of_lt_1 (hα₀ : 0 < α) (hα : α < 1) :
     ((ρ.M.conj (σ.M ^ ((1 - α)/(2 * α)) ).mat) ^ α).trace ≤ 1 := by
     have h1α : 0 < 1 - α := sub_pos.mpr hα
     -- Apply trace_rpow_conj_le with p = 2 and q = 2α/(1-α)
@@ -384,7 +374,7 @@ private lemma sandwiched_inner_eq_one (h : σ.M.ker ≤ ρ.M.ker) (t : ℝ) :
   · simp
   · have h_combine : (σ.M ^ (-2 * t)).mat * (σ.M ^ t).mat = (σ.M ^ (-t)).mat := by
       rw [show (-t : ℝ) = -2 * t + t by ring, HermitianMat.mat_rpow_add σ.nonneg]
-      contrapose! ht
+      contrapose ht
       linarith
     have h_support : (σ.M ^ t).mat * (σ.M ^ (-t)).mat = σ.M.supportProj.mat := by
       rw [← neg_ne_zero] at ht
@@ -394,7 +384,7 @@ private lemma sandwiched_inner_eq_one (h : σ.M.ker ≤ ρ.M.ker) (t : ℝ) :
     rw [Matrix.trace_mul_cycle, h_support, ← HermitianMat.inner_def]
     exact supportProj_inner_density h
 
-private theorem sandwiched_trace_of_gt_1 (h : σ.M.ker ≤ ρ.M.ker) (hα : α > 1) :
+private lemma sandwiched_trace_of_gt_1 (h : σ.M.ker ≤ ρ.M.ker) (hα : α > 1) :
     1 ≤ ((ρ.M.conj (σ.M ^ ((1 - α)/(2 * α)) ).mat) ^ α).trace := by
   -- Let t = (1 - α) / (2 * α), A = ρ.M.conj (σ.M ^ t) and B = σ.M ^ (-2 * t)
   set t : ℝ := (1 - α) / (2 * α)
@@ -430,7 +420,7 @@ private theorem sandwiched_trace_of_gt_1 (h : σ.M.ker ≤ ρ.M.ker) (hα : α >
   refine le_of_not_gt fun h => h_final.not_gt ?_
   simpa using Real.rpow_lt_one this h (by positivity)
 
-private theorem sandwichedRelRentropy_nonneg_α_lt_1 (h : σ.M.ker ≤ ρ.M.ker) (hα0 : 0 < α) (hα : α < 1) :
+private lemma sandwichedRelRentropy_nonneg_α_lt_1 (h : σ.M.ker ≤ ρ.M.ker) (hα0 : 0 < α) (hα : α < 1) :
     0 ≤ ((ρ.M.conj (σ.M ^ ((1 - α)/(2 * α)) ).mat) ^ α).trace.log / (α - 1) := by
   apply div_nonneg_of_nonpos
   · apply Real.log_nonpos
@@ -438,11 +428,10 @@ private theorem sandwichedRelRentropy_nonneg_α_lt_1 (h : σ.M.ker ≤ ρ.M.ker)
     · exact sandwiched_trace_of_lt_1 hα0 hα
   · linarith
 
-private theorem sandwichedRelRentropy_nonneg_α_gt_1 (h : σ.M.ker ≤ ρ.M.ker) (hα : α > 1) :
+private lemma sandwichedRelRentropy_nonneg_α_gt_1 (h : σ.M.ker ≤ ρ.M.ker) (hα : α > 1) :
     0 ≤ ((ρ.M.conj (σ.M ^ ((1 - α)/(2 * α)) ).mat) ^ α).trace.log / (α - 1) := by
   grw [← sandwiched_trace_of_gt_1 h hα]
-  positivity
-  positivity
+  repeat positivity
 
 private lemma sandwichedRelRentropy.trace_at_one (ρ σ : MState d) :
     ((ρ.M.conj (σ.M ^ ((1 - (1:ℝ)) / (2 * (1:ℝ)))).mat) ^ (1:ℝ)).trace = 1 := by
@@ -523,8 +512,8 @@ private lemma trace_conj_eq_inner_rpow {ρ σ : MState d} {t : ℝ} (ht : t ≠ 
   have h_inner : ⟪ρ.M, σ.M ^ (2 * t)⟫ = ((ρ.M.mat * (σ.M ^ (2 * t)).mat).trace).re := by
     exact rfl
   simp_all
-  convert congr_arg Complex.re h_cyclic using 1 ; simp [ HermitianMat.conj ] ; ring!;
-  rw [ Matrix.trace_mul_comm ]
+  · convert congr_arg Complex.re h_cyclic using 1 ; · simp [ HermitianMat.conj ] ; ring!;
+    rw [ Matrix.trace_mul_comm ]
 
 -- The weight of eigenvalue i in the inner product decomposition
 private def eigenWeight (ρ σ : MState d) (i : d) : ℝ :=
@@ -540,11 +529,11 @@ private lemma inner_cfc_eq_sum_eigenWeight (ρ σ : MState d) (f : ℝ → ℝ) 
     have h_cfc_def : (σ.M.cfc f).mat = ∑ i, (f (Matrix.IsHermitian.eigenvalues σ.M.H i)) • Matrix.of (fun x y => (σ.M.H.eigenvectorBasis i x) * (star (σ.M.H.eigenvectorBasis i y))) := by
       convert σ.M.cfc_toMat_eq_sum_smul_proj f using 1;
       ext i j; simp [ Matrix.single ] ; ring_nf
-      simp [ Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply ];
+      simp [ Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply ];
       refine' Finset.sum_congr rfl fun x _ => _ ; simp [ Finset.sum_ite, Finset.filter_eq, Finset.filter_and ] ; ring_nf
-      rw [ Finset.sum_eq_single x ] <;> aesop;
+      rw [Finset.sum_eq_single x] <;> simp_all [mul_assoc, eq_comm]
     simp [ h_cfc_def, Matrix.mulVec, dotProduct, Finset.mul_sum, mul_left_comm ];
-    simp [ Matrix.sum_apply, Matrix.mul_apply ];
+    simp [ Matrix.mul_apply ];
     rw [ Finset.sum_comm ] ; congr ; ext ; congr ; ext ; congr ; ext ; ring!;
   simp_all [ eigenWeight ];
   simp [ Matrix.dotProduct_mulVec ]
@@ -587,7 +576,7 @@ The derivative of u ↦ ⟪ρ, σ^u⟫ at u = 0 is ⟪ρ, σ.log⟫.
 private lemma hasDerivAt_inner_rpow_at_zero (h : σ.M.ker ≤ ρ.M.ker) :
     HasDerivAt (fun u : ℝ => ⟪ρ.M, σ.M ^ u⟫) ⟪ρ.M, σ.M.log⟫ 0 := by
   convert HasDerivAt.congr_of_eventuallyEq ?_ ?_;
-  exact fun u => ∑ i, ( σ.M.H.eigenvalues i ) ^ u * eigenWeight ρ σ i;
+  · exact fun u => ∑ i, ( σ.M.H.eigenvalues i ) ^ u * eigenWeight ρ σ i;
   · have h_deriv : ∀ i, HasDerivAt (fun u : ℝ => (σ.M.H.eigenvalues i) ^ u * eigenWeight ρ σ i) (Real.log (σ.M.H.eigenvalues i) * eigenWeight ρ σ i) 0 := by
       intro i
       rcases (σ.eigenvalue_nonneg i).lt_or_eq' with h_pos | h_zero
@@ -949,7 +938,7 @@ private lemma rpow_slope_tendsto_uniformly (K : ℝ) :
         convert! mul_le_mul_of_nonneg_left ( h_exp_ineq ( h * Real.log x ) ) ( inv_nonneg.mpr h_pos.le ) using 1 <;> norm_num [ Real.rpow_def_of_pos ( show 0 < x from lt_of_lt_of_le δ₁_pos hx.1 ), mul_comm ] ; ring_nf
         · rw [ ← abs_inv, ← abs_mul ] ; ring_nf;
           by_cases hh : h = 0 <;> aesop;
-        · simp [ sq, mul_assoc, mul_comm, mul_left_comm, h_pos.ne' ];
+        simp [ sq, mul_assoc, mul_comm, mul_left_comm, h_pos.ne' ];
       convert! mul_le_mul_of_nonneg_left h_mean_value ( show 0 ≤ x by linarith [ hx.1 ] ) using 1 <;> ring_nf
 
       rw [ show x ^ (1 + h) * h⁻¹ - x * h⁻¹ - x * Real.log x = x * ( -h⁻¹ + ( h⁻¹ * x ^ h - Real.log x ) ) by rw [ Real.rpow_add ( by linarith [ hx.1 ] ), Real.rpow_one ] ; ring ]
@@ -970,7 +959,7 @@ private lemma rpow_slope_tendsto_uniformly (K : ℝ) :
   refine' ⟨ Min.min ( 1 / 2 ) δ₂, lt_min ( by positivity ) δ₂_pos, fun h hh₁ hh₂ x hx => _ ⟩ ; cases lt_or_ge x δ₁ <;> simp_all [ abs_lt ];
   · cases lt_or_eq_of_le hx.1 <;> simp_all [ abs_of_nonneg ];
     · constructor <;> cases abs_cases ( Real.log x ) <;> nlinarith [ hδ₁ x hx.1 hx.2 ‹_› ‹_›, hδ₁ x hx.1 hx.2 ‹_› ‹_› |>.2 h hh₁ hh₂.1.1 hh₂.1.2 ];
-    · by_cases h : 1 + h = 0 <;> simp_all [ division_def ] ; linarith [ Real.log_le_sub_one_of_pos ( show 0 < ε by linarith ) ] ;
+    · by_cases h : 1 + h = 0 <;> simp_all [ division_def ] ; · linarith [ Real.log_le_sub_one_of_pos ( show 0 < ε by linarith ) ] ;
       norm_num [ ← ‹0 = x› ] at * ; aesop;
   · constructor <;> linarith [ hδ₂ x ‹_› hx.2 h hh₁ hh₂.2.1 hh₂.2.2 ]
 
@@ -1047,7 +1036,7 @@ private lemma cross_term_slope_tendsto_zero
         positivity);
         refine' ⟨ δ, hδ_pos, fun x hx hx' => _ ⟩;
         simp +zetaDelta at *;
-        rw [ if_neg hx ];
+        rw [ ite_eq_right hx ];
         rw [ ← Finset.sum_sub_distrib ];
         exact lt_of_le_of_lt ( Finset.abs_sum_le_sum_abs _ _ ) ( lt_of_le_of_lt ( Finset.sum_le_sum fun i _ => le_of_lt ( by simpa [ hx ] using hδ x hx hx' i ) ) ( by norm_num; nlinarith [ mul_div_cancel₀ ε ( by positivity : ( Fintype.card d + 1 : ℝ ) ≠ 0 ) ] ) );
       · rw [ Metric.tendsto_nhdsWithin_nhds ];
@@ -1124,7 +1113,7 @@ private lemma rpow_trace_cross_term_vanishes {ρ σ : MState d}
   convert! HasDerivAt.add ( HasDerivAt.sub h_cross_term.1 h_cross_term.2 ) ( hasDerivAt_const _ _ ) using 1
   ring
 
-private theorem sandwichedRelRentropy.hasDerivAt_trace_at_one {ρ σ : MState d}
+private lemma sandwichedRelRentropy.hasDerivAt_trace_at_one {ρ σ : MState d}
     (h : σ.M.ker ≤ ρ.M.ker) :
     HasDerivAt
       (fun α : ℝ => ((ρ.M.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ^ α).trace)
@@ -1161,7 +1150,7 @@ private theorem sandwichedRelRentropy.limit_at_one (ρ σ : MState d)
   · norm_num [ div_eq_inv_mul, slope_def_field ]
   · simp
 
-theorem inner_log_sub_log_nonneg (h : σ.M.ker ≤ ρ.M.ker) :
+lemma inner_log_sub_log_nonneg (h : σ.M.ker ≤ ρ.M.ker) :
     0 ≤ ⟪ρ.M, ρ.M.log - σ.M.log⟫ := by
   -- Take the limit α → 1+ of the sandwiched Renyi relative entropy,
   -- which converges to ⟪ρ.M, ρ.M.log - σ.M.log⟫ and is nonneg for all α > 1.
@@ -1177,7 +1166,7 @@ theorem inner_log_sub_log_nonneg (h : σ.M.ker ≤ ρ.M.ker) :
   filter_upwards [self_mem_nhdsWithin] with α hα
   exact sandwichedRelRentropy_nonneg_α_gt_1 h hα
 
-theorem sandwichedRelRentropy_nonneg {α : ℝ} (hα : 0 < α) (h : σ.M.ker ≤ ρ.M.ker) :
+lemma sandwichedRelRentropy_nonneg {α : ℝ} (hα : 0 < α) (h : σ.M.ker ≤ ρ.M.ker) :
     0 ≤ if α = 1 then ⟪ρ.M, ρ.M.log - σ.M.log⟫
       else ((ρ.M.conj (σ.M ^ ((1 - α)/(2 * α)) ).mat) ^ α).trace.log / (α - 1) := by
   split_ifs with h1
@@ -1264,7 +1253,7 @@ lemma ker_le_of_ker_kron_le_left (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MSta
           replace h_top := congr(WithLp.ofLp $h_top i)
           simp_all
           convert h_top using 1;
-          erw [ Matrix.toLpLin_apply ]
+          simp only [HermitianMat.lin, ContinuousLinearMap.coe_mk', Matrix.toLpLin_apply]
           simp_all only [DensityOp.mat_M, PiLp.ofLp_single, Matrix.mulVec_single,
             MulOpposite.op_one, Pi.smul_apply, Matrix.col_apply, one_smul]
         exact σ₂.pos.ne' h_contra;
@@ -1317,7 +1306,7 @@ lemma ker_le_of_ker_kron_le_left (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MSta
       simp [ Matrix.mulVec, dotProduct];
       simp [  Finset.sum_mul, mul_assoc, mul_comm];
       simp [ z, Finset.mul_sum, mul_assoc, mul_left_comm ];
-      erw [ Finset.sum_product ] ; simp
+      rw [ Fintype.sum_prod_type ] ; simp
       exact rfl;
     exact hz''.trans ( by exact congr(WithLp.ofLp $hz' ( a, b )) );
   ext a; specialize hz'' a; simp_all [ Matrix.mulVec, dotProduct ] ;
@@ -1346,7 +1335,7 @@ lemma ker_le_of_ker_kron_le_right (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MSt
           simp_all [ Submodule.eq_top_iff' ] ;
           convert! congr(WithLp.ofLp $(hρ_top ( EuclideanSpace.single j 1 ) ) i) using 1
           simp
-          erw [ Matrix.toLpLin_apply ]
+          simp only [HermitianMat.lin, ContinuousLinearMap.coe_mk', Matrix.toLpLin_apply]
           aesop
         exact ρ.pos.ne' h_contra;
       exact ⟨ h_ker_ne_top σ₁, h_ker_ne_top ρ₁ ⟩;
@@ -1464,7 +1453,7 @@ lemma continuousOn_rpow_uniform {K : Set ℝ} (hK : IsCompact K) :
   · have : |r - n| < δ := abs_lt.mpr ⟨by linarith, by linarith⟩
     simpa
 
-theorem sandwichedRelRentropy_additive_alpha_one_aux (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MState d₂)
+lemma sandwichedRelRentropy_additive_alpha_one_aux (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MState d₂)
   (h1 : σ₁.M.ker ≤ ρ₁.M.ker) (h2 : σ₂.M.ker ≤ ρ₂.M.ker) :
     ⟪(ρ₁ ⊗ᴹ ρ₂).M, (ρ₁ ⊗ᴹ ρ₂).M.log - (σ₁ ⊗ᴹ σ₂).M.log⟫ =
     ⟪ρ₁.M, ρ₁.M.log - σ₁.M.log⟫_ℝ + ⟪ρ₂.M, ρ₂.M.log - σ₂.M.log⟫ := by
@@ -1501,18 +1490,18 @@ private def coords (ρ : DensityOp E) : MState ι :=
   DensityOp.ofMat (ρ.M : HermitianMat ι ℂ) ρ.nonneg ρ.tr
 
 @[simp]
-private theorem coords_M (ρ : DensityOp E) :
+private lemma coords_M (ρ : DensityOp E) :
     ((coords (ι := ι) ρ).M : HermitianMat ι ℂ) = ρ.M :=
   DensityOp.M_ofMat _ _ _
 
-private theorem inner_op_log_sub_log (ρ σ : DensityOp E) :
+private lemma inner_op_log_sub_log (ρ σ : DensityOp E) :
     ⟪ρ.op, ρ.op.log - σ.op.log⟫ =
       ⟪(ρ.M : HermitianMat ι ℂ), (ρ.M : HermitianMat ι ℂ).log - (σ.M : HermitianMat ι ℂ).log⟫ := by
   rw [← HermitianOp.inner_toMat (ι := ι), HermitianOp.toMat_sub, HermitianOp.toMat_log,
     HermitianOp.toMat_log]
   rfl
 
-private theorem trace_conj_rpow (ρ σ : DensityOp E) (α β : ℝ) :
+private lemma trace_conj_rpow (ρ σ : DensityOp E) (α β : ℝ) :
     ((ρ.op.conj ((σ.op ^ β).op)) ^ α).trace =
       (((ρ.M : HermitianMat ι ℂ).conj ((σ.M : HermitianMat ι ℂ) ^ β).mat) ^ α).trace := by
   have h : StdBasis.toMat ℂ E ι ((σ.op ^ β).op) = ((σ.M : HermitianMat ι ℂ) ^ β).mat := by
@@ -1521,13 +1510,13 @@ private theorem trace_conj_rpow (ρ σ : DensityOp E) (α β : ℝ) :
   rw [← HermitianOp.trace_toMat (ι := ι), HermitianOp.toMat_rpow, HermitianOp.toMat_conj, h]
   rfl
 
-private theorem ker_op_le_ker_op {ρ σ : DensityOp E} :
+private lemma ker_op_le_ker_op {ρ σ : DensityOp E} :
     σ.op.ker ≤ ρ.op.ker ↔ (σ.M : HermitianMat ι ℂ).ker ≤ (ρ.M : HermitianMat ι ℂ).ker :=
   HermitianOp.ker_toMat_le_ker_toMat.symm
 
 /-- `sandwichedRelRentropy_nonneg`, transported to the density matrix of a state on an arbitrary
 finite-dimensional space. -/
-theorem sandwichedRelRentropy_nonneg_M {α : ℝ} (hα : 0 < α) {ρ σ : DensityOp E}
+lemma sandwichedRelRentropy_nonneg_M {α : ℝ} (hα : 0 < α) {ρ σ : DensityOp E}
     (h : (σ.M : HermitianMat ι ℂ).ker ≤ (ρ.M : HermitianMat ι ℂ).ker) :
     0 ≤ if α = 1 then
         ⟪(ρ.M : HermitianMat ι ℂ),
@@ -1540,7 +1529,7 @@ theorem sandwichedRelRentropy_nonneg_M {α : ℝ} (hα : 0 < α) {ρ σ : Densit
 
 end Bridge
 
-theorem sandwichedRelRentropy_op_nonneg {α : ℝ} (hα : 0 < α) {ρ σ : DensityOp E}
+lemma sandwichedRelRentropy_op_nonneg {α : ℝ} (hα : 0 < α) {ρ σ : DensityOp E}
     (h : σ.op.ker ≤ ρ.op.ker) :
     0 ≤ if α = 1 then ⟪ρ.op, ρ.op.log - σ.op.log⟫
       else ((ρ.op.conj ((σ.op ^ ((1 - α) / (2 * α))).op)) ^ α).trace.log / (α - 1) := by
@@ -1569,7 +1558,7 @@ def SandwichedRelRentropy (α : ℝ) (ρ σ : DensityOp E) : ENNReal :=
 notation "D̃_" α "(" ρ "‖" σ ")" => SandwichedRelRentropy α ρ σ
 
 /-- **Matrix analogue of `SandwichedRelRentropy`.** -/
-theorem sandwichedRelRentropy_eq_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
+lemma sandwichedRelRentropy_eq_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
     (α : ℝ) (ρ σ : DensityOp E) :
     D̃_ α(ρ‖σ) =
       open Classical in
@@ -1587,12 +1576,12 @@ theorem sandwichedRelRentropy_eq_matrix {ι : Type*} [Fintype ι] [DecidableEq �
   rw [SandwichedRelRentropy]
   by_cases hα : 0 < α
   swap
-  · rw [dif_neg hα, dif_neg hα]
-  rw [dif_pos hα, dif_pos hα]
+  · rw [dite_eq_right hα, dite_eq_right hα]
+  rw [dite_eq_left hα, dite_eq_left hα]
   by_cases h : σ.op.ker ≤ ρ.op.ker
   swap
-  · rw [dif_neg h, dif_neg (fun hc ↦ h (ker_op_le_ker_op (ι := ι) |>.2 hc))]
-  rw [dif_pos h, dif_pos (ker_op_le_ker_op (ι := ι) |>.1 h), ENNReal.coe_inj]
+  · rw [dite_eq_right h, dite_eq_right (fun hc ↦ h (ker_op_le_ker_op (ι := ι) |>.2 hc))]
+  rw [dite_eq_left h, dite_eq_left (ker_op_le_ker_op (ι := ι) |>.1 h), ENNReal.coe_inj]
   congr! 1
   split_ifs with h₁
   · exact inner_op_log_sub_log (ι := ι) ρ σ
@@ -1601,7 +1590,7 @@ theorem sandwichedRelRentropy_eq_matrix {ι : Type*} [Fintype ι] [DecidableEq �
 /-- The sandwiched Rényi relative entropy is unchanged by reading both states on another space
 whose preferred basis has the same index type. -/
 @[simp]
-theorem sandwichedRelRentropy_transport {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
+lemma sandwichedRelRentropy_transport {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [StdBasis ℂ F ι]
     (α : ℝ) (ρ σ : DensityOp E) :
     D̃_ α(ρ.transport F‖σ.transport F) = D̃_ α(ρ‖σ) := by
@@ -1614,12 +1603,12 @@ theorem sandwichedRelRentropy_transport {ι : Type*} [Fintype ι] [DecidableEq �
   rw [sandwichedRelRentropy_eq_matrix (ι := ι), sandwichedRelRentropy_eq_matrix (ι := ι)]
   by_cases hα : 0 < α
   swap
-  · rw [dif_neg hα, dif_neg hα]
-  rw [dif_pos hα, dif_pos hα]
+  · rw [dite_eq_right hα, dite_eq_right hα]
+  rw [dite_eq_left hα, dite_eq_left hα]
   by_cases h : (σ.M : HermitianMat ι ℂ).ker ≤ (ρ.M : HermitianMat ι ℂ).ker
   swap
-  · rw [dif_neg h, dif_neg fun hc ↦ h (hker.mp hc)]
-  rw [dif_pos h, dif_pos (hker.mpr h), ENNReal.coe_inj]
+  · rw [dite_eq_right h, dite_eq_right fun hc ↦ h (hker.mp hc)]
+  rw [dite_eq_left h, dite_eq_left (hker.mpr h), ENNReal.coe_inj]
   refine NNReal.coe_injective ?_
   simp only [hρ, hσ]
 
@@ -1634,7 +1623,7 @@ notation "𝐃(" ρ "‖" σ ")" => qRelativeEnt ρ σ
 /-- The quantum relative entropy is unchanged by reading both states on another space whose
 preferred basis has the same index type. -/
 @[simp]
-theorem qRelativeEnt_transport {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
+lemma qRelativeEnt_transport {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [StdBasis ℂ F ι]
     (ρ σ : DensityOp E) : 𝐃(ρ.transport F‖σ.transport F) = 𝐃(ρ‖σ) :=
   sandwichedRelRentropy_transport 1 ρ σ
@@ -1643,7 +1632,7 @@ end Operator
 
 /-- `sandwichedRelRentropy_eq_matrix` for a state on `EuclideanSpace ℂ d`, whose preferred basis is
 the standard one, so that the index type is determined by the state. -/
-theorem MState.sandwichedRelRentropy_eq_matrix (α : ℝ) (ρ σ : MState d) :
+lemma MState.sandwichedRelRentropy_eq_matrix (α : ℝ) (ρ σ : MState d) :
     D̃_ α(ρ‖σ) =
       open Classical in
       if hα : 0 < α then
@@ -1692,7 +1681,7 @@ lemma sandwiched_term_product (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MState 
 /-
 The Sandwiched Renyi Relative entropy is additive for alpha != 1.
 -/
-theorem sandwichedRelRentropy_additive_alpha_ne_one {α : ℝ} (hα : α ≠ 1) (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MState d₂) :
+lemma sandwichedRelRentropy_additive_alpha_ne_one {α : ℝ} (hα : α ≠ 1) (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MState d₂) :
     D̃_ α(ρ₁ ⊗ᴹ ρ₂‖σ₁ ⊗ᴹ σ₂) = D̃_ α(ρ₁‖σ₁) + D̃_ α(ρ₂‖σ₂) := by
   by_cases hα0 : 0 < α; swap
   · simp [MState.sandwichedRelRentropy_eq_matrix, hα0]
@@ -1732,7 +1721,7 @@ theorem qRelativeEnt_additive (ρ₁ σ₁ : MState d₁) (ρ₂ σ₂ : MState 
   exact sandwichedRelRentropy_additive_alpha_one ρ₁ σ₁ ρ₂ σ₂
 
 @[simp]
-theorem sandwichedRelRentropy_relabel (ρ σ : MState d) (e : d₂ ≃ d) :
+lemma sandwichedRelRentropy_relabel (ρ σ : MState d) (e : d₂ ≃ d) :
     D̃_ α(ρ.relabel e‖σ.relabel e) = D̃_ α(ρ‖σ) := by
   simp only [MState.sandwichedRelRentropy_eq_matrix]
   rw! [MState.relabel_M, MState.relabel_M, HermitianMat.ker_reindex_le_iff]
@@ -1740,7 +1729,7 @@ theorem sandwichedRelRentropy_relabel (ρ σ : MState d) (e : d₂ ≃ d) :
   simp [HermitianMat.conj_submatrix]
 
 @[simp]
-theorem sandwichedRelRentropy_self (hα : 0 < α) (ρ : MState d) :
+lemma sandwichedRelRentropy_self (hα : 0 < α) (ρ : MState d) :
   --Technically this holds for all α except for `-1` and `0`. But those are stupid.
   --TODO: Maybe SandwichedRelRentropy should actually be defined differently for α = 0?
     D̃_ α(ρ‖ρ) = 0 := by
@@ -1770,15 +1759,15 @@ theorem sandwichedRelRentropy_self (hα : 0 < α) (ρ : MState d) :
   simp
 
 /-- The Sandwiched Renyi Relative entropy is infinite exactly when the support condition fails. -/
-theorem sandwichedRelRentropy_eq_top (hα : 0 < α) {ρ σ : MState d} (h : ¬ σ.M.ker ≤ ρ.M.ker) :
+lemma sandwichedRelRentropy_eq_top (hα : 0 < α) {ρ σ : MState d} (h : ¬ σ.M.ker ≤ ρ.M.ker) :
     D̃_ α(ρ‖σ) = ⊤ := by
-  rw [MState.sandwichedRelRentropy_eq_matrix, dif_pos hα, dif_neg h]
+  rw [MState.sandwichedRelRentropy_eq_matrix, dite_eq_left hα, dite_eq_right h]
 
-theorem qRelativeEnt_eq_top {ρ σ : MState d} (h : ¬ σ.M.ker ≤ ρ.M.ker) : 𝐃(ρ‖σ) = ⊤ :=
+lemma qRelativeEnt_eq_top {ρ σ : MState d} (h : ¬ σ.M.ker ≤ ρ.M.ker) : 𝐃(ρ‖σ) = ⊤ :=
   sandwichedRelRentropy_eq_top zero_lt_one h
 
 @[aesop (rule_sets := [finiteness]) unsafe apply]
-theorem sandwichedRelEntropy_ne_top {ρ σ : MState d} [σ.M.NonSingular] : D̃_ α(ρ‖σ) ≠ ⊤ := by
+lemma sandwichedRelEntropy_ne_top {ρ σ : MState d} [σ.M.NonSingular] : D̃_ α(ρ‖σ) ≠ ⊤ := by
   by_cases 0 < α
   · simp [MState.sandwichedRelRentropy_eq_matrix, HermitianMat.nonSingular_ker_bot, *]
   · simp [MState.sandwichedRelRentropy_eq_matrix, *]
@@ -1807,11 +1796,11 @@ lemma maps_to_Iio_of_Ioi_1 : Set.MapsTo (fun α : ℝ => (1 - α) / (2 * α)) (S
 
 --PR'ed: #35494
 @[simp]
-theorem frontier_singleton {X : Type*} [TopologicalSpace X] [T1Space X] [PerfectSpace X]
+lemma frontier_singleton {X : Type*} [TopologicalSpace X] [T1Space X] [PerfectSpace X]
     (p : X) : frontier {p} = {p} := by
   simp [frontier]
 
-private theorem sandwichedRelRentropy.continuousOn_Ioi_1_aux (ρ σ : MState d) :
+private lemma sandwichedRelRentropy.continuousOn_Ioi_1_aux (ρ σ : MState d) :
     ContinuousOn (fun (α : ℝ) ↦ ((HermitianMat.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ρ.M ^ α)) (Set.Ioi 1) := by
   have h_cont : ContinuousOn (fun α : ℝ => (HermitianMat.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ρ.M) (Set.Ioi 1) := by
     have h_cont : ContinuousOn (fun α : ℝ => (σ.M ^ ((1 - α) / (2 * α))).mat) (Set.Ioi 1) := by
@@ -1829,7 +1818,7 @@ private theorem sandwichedRelRentropy.continuousOn_Ioi_1_aux (ρ σ : MState d) 
   · exact continuousOn_id;
   · exact fun x hx => zero_lt_one.trans hx;
 
-private theorem sandwichedRelRentropy.continuousOn_Ioi_1 (ρ σ : MState d) :
+private lemma sandwichedRelRentropy.continuousOn_Ioi_1 (ρ σ : MState d) :
     ContinuousOn (fun α => D̃_ α(ρ‖σ)) (Set.Ioi 1) := by
   simp only [MState.sandwichedRelRentropy_eq_matrix]
   split_ifs with hρ
@@ -1850,7 +1839,7 @@ private theorem sandwichedRelRentropy.continuousOn_Ioi_1 (ρ σ : MState d) :
       dsimp only
       have hα₀ : 0 < α := by linarith
       have hα₁ : α ≠ 1 := by linarith
-      simp only [dif_pos hα₀, if_neg hα₁, ENNReal.ofReal]
+      simp only [dite_eq_left hα₀, ite_eq_right hα₁, ENNReal.ofReal]
       rw [Real.toNNReal_of_nonneg]
       rfl
   · rw [continuousOn_congr (f := fun α ↦ ⊤)]
@@ -1858,7 +1847,7 @@ private theorem sandwichedRelRentropy.continuousOn_Ioi_1 (ρ σ : MState d) :
     · clear ρ σ hρ;
       grind only [→ Set.EqOn.eq_of_mem, = Set.mem_Ioi, Set.EqOn, cases Or]
 
-private theorem sandwichedRelRentropy.continuousOn_Ioo_0_1_aux (ρ σ : MState d) :
+private lemma sandwichedRelRentropy.continuousOn_Ioo_0_1_aux (ρ σ : MState d) :
     ContinuousOn (fun (α : ℝ) ↦ ((HermitianMat.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ρ.M ^ α)) (Set.Ioo 0 1) := by
   have h_cont : ContinuousOn (fun α : ℝ => (HermitianMat.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ρ.M) (Set.Ioo 0 1) := by
     have h_cont : ContinuousOn (fun α : ℝ => (σ.M ^ ((1 - α) / (2 * α))).mat) (Set.Ioo 0 1) := by
@@ -1909,8 +1898,8 @@ private theorem sandwichedRelRentropy.continuousOn_Ioo_0_1 (ρ σ : MState d) :
 private theorem sandwichedRelRentropy.continuousAt_1 (ρ σ : MState d) :
     ContinuousWithinAt (fun α => D̃_ α(ρ‖σ)) (Set.Ioi 0) 1 := by
   by_cases h : σ.M.ker ≤ ρ.M.ker
-  · simp only [ContinuousWithinAt, MState.sandwichedRelRentropy_eq_matrix, dif_pos h, zero_lt_one,
-      if_true]
+  · simp only [ContinuousWithinAt, MState.sandwichedRelRentropy_eq_matrix, dite_eq_left h,
+      zero_lt_one, ite_true]
     -- Use the fact that the limit of the real-valued function is the inner product.
     have h_real_limit : Filter.Tendsto (fun α : ℝ => if α = 1 then ⟪ρ.M, ρ.M.log - σ.M.log⟫ else Real.log ((HermitianMat.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ρ.M ^ α).trace / (α - 1)) (nhdsWithin 1 (Set.Ioi 0)) (nhds ⟪ρ.M, ρ.M.log - σ.M.log⟫) := by
       have h_real_limit : Filter.Tendsto (fun α : ℝ => Real.log ((HermitianMat.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ρ.M ^ α).trace / (α - 1)) (nhdsWithin 1 (Set.Ioi 0 \ {1})) (nhds ⟪ρ.M, ρ.M.log - σ.M.log⟫) := by
@@ -1932,10 +1921,10 @@ private theorem sandwichedRelRentropy.continuousAt_1 (ρ σ : MState d) :
       exact Real.toNNReal_of_nonneg _
   · apply tendsto_const_nhds.congr'
     filter_upwards [self_mem_nhdsWithin] with α hα
-    simp only [MState.sandwichedRelRentropy_eq_matrix, Set.mem_Ioi.mp hα, zero_lt_one, dif_neg h]
+    simp only [MState.sandwichedRelRentropy_eq_matrix, Set.mem_Ioi.mp hα, zero_lt_one, dite_eq_right h]
 
 @[fun_prop]
-theorem sandwichedRelRentropy.continuousOn (ρ σ : MState d) :
+lemma sandwichedRelRentropy.continuousOn (ρ σ : MState d) :
     ContinuousOn (fun α => D̃_ α(ρ‖σ)) (Set.Ioi 0) := by
   --If this turns out too hard, we just need `ContinousAt f 1`.
   --If that's still too hard, we really _just_ need that `(𝓝[>] 1).Tendsto f (𝓝 (f 1))`.
@@ -1954,7 +1943,7 @@ theorem qRelativeEnt_ker {ρ σ : MState d} (h : σ.M.ker ≤ ρ.M.ker) :
   rfl
 
 open Classical in
-theorem qRelativeEnt_eq_neg_Sᵥₙ_add (ρ σ : MState d) :
+lemma qRelativeEnt_eq_neg_Sᵥₙ_add (ρ σ : MState d) :
     (qRelativeEnt ρ σ).toEReal = -(Sᵥₙ ρ : EReal) +
       if σ.M.ker ≤ ρ.M.ker then (-⟪ρ.M, σ.M.log⟫ : EReal) else (⊤ : EReal) := by
   by_cases h : σ.M.ker ≤ ρ.M.ker
@@ -1969,7 +1958,7 @@ theorem qRelativeEnt_relabel (ρ σ : MState d) (e : d₂ ≃ d) :
   simp [qRelativeEnt]
 
 @[simp]
-theorem sandwichedRelRentropy_of_unique [Unique d] (ρ σ : MState d) :
+lemma sandwichedRelRentropy_of_unique [Unique d] (ρ σ : MState d) :
     D̃_α(ρ‖σ) = 0 := by
   rcases Subsingleton.allEq ρ default
   rcases Subsingleton.allEq σ default
@@ -1978,11 +1967,11 @@ theorem sandwichedRelRentropy_of_unique [Unique d] (ρ σ : MState d) :
   rfl
 
 @[simp]
-theorem qRelEntropy_of_unique [Unique d] (ρ σ : MState d) :
+lemma qRelEntropy_of_unique [Unique d] (ρ σ : MState d) :
     𝐃(ρ‖σ) = 0 := by
   exact sandwichedRelRentropy_of_unique ρ σ
 
-theorem sandwichedRelRentropy_heq_congr
+lemma sandwichedRelRentropy_heq_congr
       {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
       {ρ₁ σ₁ : MState d₁} {ρ₂ σ₂ : MState d₂} (hd : d₁ = d₂) (hρ : ρ₁ ≍ ρ₂) (hσ : σ₁ ≍ σ₂) :
     D̃_ α(ρ₁‖σ₁) = D̃_ α(ρ₂‖σ₂) := by
@@ -1995,7 +1984,7 @@ theorem sandwichedRelRentropy_heq_congr
   obtain ⟨_, rfl⟩ := hσ
   simp [← MState.relabel_cast _ hd]
 
-theorem sandwichedRelRentropy_congr {α : ℝ}
+lemma sandwichedRelRentropy_congr {α : ℝ}
       {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
       {ρ₁ σ₁ : MState d₁} {ρ₂ σ₂ : MState d₂} (hd : d₁ = d₂)
         (hρ : ρ₁ = ρ₂.relabel (Equiv.cast hd)) (hσ : σ₁ = σ₂.relabel (Equiv.cast hd)) :
@@ -2003,7 +1992,7 @@ theorem sandwichedRelRentropy_congr {α : ℝ}
   subst ρ₁ σ₁
   simp
 
-theorem qRelEntropy_heq_congr {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
+lemma qRelEntropy_heq_congr {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
       {ρ₁ σ₁ : MState d₁} {ρ₂ σ₂ : MState d₂} (hd : d₁ = d₂) (hρ : ρ₁ ≍ ρ₂) (hσ : σ₁ ≍ σ₂) :
     𝐃(ρ₁‖σ₁) = 𝐃(ρ₂‖σ₂) := by
   exact sandwichedRelRentropy_heq_congr hd hρ hσ
@@ -2131,7 +2120,7 @@ private lemma eigenWeight_eq_zero_iff (ρ x : MState d) (i : d) :
     have h_zero : ρ.M.mat.mulVec (x.M.H.eigenvectorBasis i : d → ℂ) = 0 := by
       exact congr(WithLp.ofLp $h)
     convert congr_arg ( fun v => star ( x.M.H.eigenvectorBasis i : d → ℂ ) ⬝ᵥ v ) h_zero using 1
-    simp [ Matrix.dotProduct_mulVec]
+    · simp [ Matrix.dotProduct_mulVec]
     ring_nf
     simp [ dotProduct ]
   exact congr_arg Complex.re h_zero
@@ -2200,7 +2189,7 @@ private lemma inner_cfc_approxLog_tendsto_bot (ρ x : MState d) (hx : ¬(x.M.ker
 end lowerSemicontinuous_2
 
 open Classical in
-theorem qRelativeEnt_lowerSemicontinuous_2 (ρ x : MState d) (hx : ¬(x.M.ker ≤ ρ.M.ker)) (y : ENNReal) (hy : y < ⊤) :
+lemma qRelativeEnt_lowerSemicontinuous_2 (ρ x : MState d) (hx : ¬(x.M.ker ≤ ρ.M.ker)) (y : ENNReal) (hy : y < ⊤) :
     ∀ᶠ (x' : MState d) in nhds x,
       y < (if x'.M.ker ≤ ρ.M.ker then ⟪ρ.M, ρ.M.log - x'.M.log⟫ else ⊤ : EReal) := by
   -- Since $y < \top$, we can choose a neighborhood around $x$ where the inner product is less than $y$.
@@ -2241,8 +2230,8 @@ latter here). Will need the fact that all the cfc / eigenvalue stuff is continuo
 carefully handling what happens with the kernel subspace, which will make this a pain.
 -/
 @[fun_prop]
-theorem qRelativeEnt.lowerSemicontinuous (ρ : MState d) : LowerSemicontinuous fun σ => 𝐃(ρ‖σ) := by
-  simp_rw [qRelativeEnt, MState.sandwichedRelRentropy_eq_matrix, if_true, lowerSemicontinuous_iff]
+lemma qRelativeEnt.lowerSemicontinuous (ρ : MState d) : LowerSemicontinuous fun σ => 𝐃(ρ‖σ) := by
+  simp_rw [qRelativeEnt, MState.sandwichedRelRentropy_eq_matrix, ite_true, lowerSemicontinuous_iff]
   simp only [zero_lt_one, ↓reduceDIte]
   intro x
   by_cases hx : x.M.ker ≤ ρ.M.ker
@@ -2272,11 +2261,11 @@ theorem qRelativeEnt.lowerSemicontinuous (ρ : MState d) : LowerSemicontinuous f
     · exact hy
 
 @[simp]
-theorem qRelEntropy_self (ρ : MState d) : 𝐃(ρ‖ρ) = 0 := by
+lemma qRelEntropy_self (ρ : MState d) : 𝐃(ρ‖ρ) = 0 := by
   simp [qRelativeEnt]
 
 @[aesop (rule_sets := [finiteness]) unsafe apply]
-theorem qRelativeEnt_ne_top {ρ σ : MState d} [σ.M.NonSingular] : 𝐃(ρ‖σ) ≠ ⊤ := by
+lemma qRelativeEnt_ne_top {ρ σ : MState d} [σ.M.NonSingular] : 𝐃(ρ‖σ) ≠ ⊤ := by
   rw [qRelativeEnt]
   finiteness
 
@@ -2497,7 +2486,7 @@ private lemma HermitianMat.inner_log_sub_le_log_alpha (ρ : MState d) {σ₁ σ�
     rw [HermitianMat.inner_supportProj_of_ker_le hker₁, ρ.tr]
   simp_all [← add_assoc, inner_add_right, inner_smul_right]
 
-theorem qRelEntropy_le_add_of_le_smul (ρ : MState d) {σ₁ σ₂ : MState d} (hσ : σ₂.M ≤ α • σ₁.M) :
+lemma qRelEntropy_le_add_of_le_smul (ρ : MState d) {σ₁ σ₂ : MState d} (hσ : σ₂.M ≤ α • σ₁.M) :
     𝐃(ρ‖σ₁) ≤ 𝐃(ρ‖σ₂) + ENNReal.ofReal (Real.log α)
     := by
   -- Consider two cases: when the kernel of σ₂ is contained in the kernel of ρ and when it is not.
@@ -2528,7 +2517,7 @@ theorem qRelEntropy_le_add_of_le_smul (ρ : MState d) {σ₁ σ₂ : MState d} (
       exact hker₁ (hker_le.trans hker)
   · simp [hker, MState.sandwichedRelRentropy_eq_matrix, qRelativeEnt]
 
-theorem qRelativeEnt_op_le {ρ σ : MState d} (h : ρ.M ≤ α • σ.M) :
+lemma qRelativeEnt_op_le {ρ σ : MState d} (h : ρ.M ≤ α • σ.M) :
     𝐃(ρ‖σ) ≤ .ofReal (Real.log α) := by
   simpa using qRelEntropy_le_add_of_le_smul ρ h
 
@@ -2543,7 +2532,7 @@ exactly the convex combination `p 𝐃(ρ₁‖σ₁) + (1-p) 𝐃(ρ₂‖σ₂
 block-diagonal states decomposes blockwise. -/
 
 open scoped Topology in
-private theorem tendsto_mul_const_nhdsGT {c : ℝ} (hc : 0 < c) :
+private lemma tendsto_mul_const_nhdsGT {c : ℝ} (hc : 0 < c) :
     Filter.Tendsto (fun ε : ℝ ↦ ε * c) (𝓝[>] 0) (𝓝[>] 0) := by
   refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
   · have h : Filter.Tendsto (fun ε : ℝ ↦ ε * c) (𝓝 0) (𝓝 (0 * c)) :=
@@ -2555,7 +2544,7 @@ private theorem tendsto_mul_const_nhdsGT {c : ℝ} (hc : 0 < c) :
 
 open scoped Topology in
 /-- Monotonicity of the quantum relative entropy under the partial trace. -/
-theorem qRelativeEnt_traceRight_le (ρ σ : MState (dA × dB)) :
+lemma qRelativeEnt_traceRight_le (ρ σ : MState (dA × dB)) :
     𝐃(ρ.traceRight‖σ.traceRight) ≤ 𝐃(ρ‖σ) := by
   by_cases hker : σ.M.ker ≤ ρ.M.ker
   swap
@@ -2586,22 +2575,22 @@ theorem qRelativeEnt_traceRight_le (ρ σ : MState (dA × dB)) :
   linarith
 
 /-- The inner product of two block-diagonal matrices is the sum of the blockwise inner products. -/
-theorem HermitianMat.inner_sum_kron_basisProj {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma HermitianMat.inner_sum_kron_basisProj {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A B : ι → HermitianMat d ℂ) :
     ⟪∑ i, A i ⊗ₖ HermitianMat.basisProj ℂ i, ∑ j, B j ⊗ₖ HermitianMat.basisProj ℂ j⟫
       = ∑ i, ⟪A i, B i⟫ := by
   rw [sum_inner]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [inner_sum, Finset.sum_eq_single i]
-  · rw [HermitianMat.inner_kron, HermitianMat.inner_basisProj, if_pos rfl, mul_one]
+  · rw [HermitianMat.inner_kron, HermitianMat.inner_basisProj, ite_eq_left rfl, mul_one]
   · intro j _ hj
-    rw [HermitianMat.inner_kron, HermitianMat.inner_basisProj, if_neg (Ne.symm hj), mul_zero]
+    rw [HermitianMat.inner_kron, HermitianMat.inner_basisProj, ite_eq_right (Ne.symm hj), mul_zero]
   · intro h
     exact absurd (Finset.mem_univ i) h
 
 /-- The relative entropy inner product of two block-diagonal states decomposes as the
 weighted sum of the blockwise relative entropies. -/
-theorem inner_blocks_log_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma inner_blocks_log_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ι → ℝ) (hc : ∀ i, c i ≠ 0) (A B : ι → HermitianMat d ℂ) (hA : ∀ i, (A i).trace = 1)
     (hker : ∀ i, (B i).ker ≤ (A i).ker) :
     ⟪∑ i, (c i • A i) ⊗ₖ HermitianMat.basisProj ℂ i,
@@ -2619,7 +2608,7 @@ theorem inner_blocks_log_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
     HermitianMat.inner_sub_left, hA i]
   ring
 
-private theorem qRelativeEnt_ne_top_of_ker {ρ σ : MState d} (h : σ.M.ker ≤ ρ.M.ker) :
+private lemma qRelativeEnt_ne_top_of_ker {ρ σ : MState d} (h : σ.M.ker ≤ ρ.M.ker) :
     𝐃(ρ‖σ) ≠ ⊤ := by
   intro htop
   have h2 := qRelativeEnt_ker h

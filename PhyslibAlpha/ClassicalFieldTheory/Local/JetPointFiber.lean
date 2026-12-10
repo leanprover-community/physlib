@@ -9,6 +9,8 @@ public import PhyslibAlpha.ClassicalFieldTheory.Local.JetPoint
 /-!
 # Fiber directions on jet points
 
+Affine fiber-direction structure on coordinate-level jet points.
+
 ## i. Overview
 
 This module adds the affine fiber-direction structure on coordinate-level jet points.
@@ -34,6 +36,7 @@ At this stage, it introduces:
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section

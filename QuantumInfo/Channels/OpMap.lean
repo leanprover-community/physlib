@@ -71,30 +71,30 @@ section Closure
 
 variable {Φ : OpMap E F} {Ψ : OpMap F G}
 
-theorem isTracePreserving_id : IsTracePreserving (LinearMap.id : OpMap E E) :=
+lemma isTracePreserving_id : IsTracePreserving (LinearMap.id : OpMap E E) :=
   fun _ ↦ rfl
 
-theorem IsTracePreserving.comp (hΦ : Φ.IsTracePreserving) (hΨ : Ψ.IsTracePreserving) :
+lemma IsTracePreserving.comp (hΦ : Φ.IsTracePreserving) (hΨ : Ψ.IsTracePreserving) :
     IsTracePreserving (Ψ ∘ₗ Φ) :=
   fun A ↦ (hΨ (Φ A)).trans (hΦ A)
 
-theorem unital_id : Unital (LinearMap.id : OpMap E E) :=
+lemma unital_id : Unital (LinearMap.id : OpMap E E) :=
   rfl
 
-theorem Unital.comp (hΦ : Φ.Unital) (hΨ : Ψ.Unital) : Unital (Ψ ∘ₗ Φ) := by
+lemma Unital.comp (hΦ : Φ.Unital) (hΨ : Ψ.Unital) : Unital (Ψ ∘ₗ Φ) := by
   rw [Unital, LinearMap.comp_apply, hΦ, hΨ]
 
-theorem isHermitianPreserving_id : IsHermitianPreserving (LinearMap.id : OpMap E E) :=
+lemma isHermitianPreserving_id : IsHermitianPreserving (LinearMap.id : OpMap E E) :=
   fun _ h ↦ h
 
-theorem IsHermitianPreserving.comp (hΦ : Φ.IsHermitianPreserving)
+lemma IsHermitianPreserving.comp (hΦ : Φ.IsHermitianPreserving)
     (hΨ : Ψ.IsHermitianPreserving) : IsHermitianPreserving (Ψ ∘ₗ Φ) :=
   fun _ h ↦ hΨ (hΦ h)
 
-theorem isPositive_id : IsPositive (LinearMap.id : OpMap E E) :=
+lemma isPositive_id : IsPositive (LinearMap.id : OpMap E E) :=
   fun _ h ↦ h
 
-theorem IsPositive.comp (hΦ : Φ.IsPositive) (hΨ : Ψ.IsPositive) : IsPositive (Ψ ∘ₗ Φ) :=
+lemma IsPositive.comp (hΦ : Φ.IsPositive) (hΨ : Ψ.IsPositive) : IsPositive (Ψ ∘ₗ Φ) :=
   fun _ h ↦ hΨ (hΦ h)
 
 end Closure
@@ -116,29 +116,29 @@ def toMatOf (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F) (�
     MatrixMap ι κ ℂ :=
   matEquivOf bE bF Φ
 
-theorem toMatOf_apply (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F) (Φ : OpMap E F)
+lemma toMatOf_apply (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F) (Φ : OpMap E F)
     (M : Matrix ι ι ℂ) :
     toMatOf bE bF Φ M = StdBasis.toMatOf bF (Φ ((StdBasis.toMatOf bE).symm M)) :=
   rfl
 
 @[simp]
-theorem toMatOf_apply_toMatOf (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
+lemma toMatOf_apply_toMatOf (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
     (Φ : OpMap E F) (A : E →L[ℂ] E) :
     toMatOf bE bF Φ (StdBasis.toMatOf bE A) = StdBasis.toMatOf bF (Φ A) := by
   rw [toMatOf_apply, StarAlgEquiv.symm_apply_apply]
 
-theorem toMatOf_injective (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F) :
+lemma toMatOf_injective (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F) :
     Function.Injective (toMatOf bE bF) :=
   (matEquivOf bE bF).injective
 
 @[simp]
-theorem toMatOf_id (bE : OrthonormalBasis ι ℂ E) :
+lemma toMatOf_id (bE : OrthonormalBasis ι ℂ E) :
     toMatOf bE bE (LinearMap.id : OpMap E E) = MatrixMap.id ι ℂ := by
   refine LinearMap.ext fun M ↦ ?_
   rw [toMatOf_apply]
   simp [MatrixMap.id]
 
-theorem toMatOf_comp (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
+lemma toMatOf_comp (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
     (bG : OrthonormalBasis ν ℂ G) (Φ : OpMap E F) (Ψ : OpMap F G) :
     toMatOf bE bG (Ψ ∘ₗ Φ) = toMatOf bF bG Ψ ∘ₗ toMatOf bE bF Φ := by
   refine LinearMap.ext fun M ↦ ?_
@@ -148,7 +148,7 @@ theorem toMatOf_comp (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ 
 
 /-- Changing the orthonormal bases conjugates the matrix representation of an operator map by a
 unitary on either side. -/
-theorem toMatOf_congr (bE bE' : OrthonormalBasis ι ℂ E) (bF bF' : OrthonormalBasis κ ℂ F)
+lemma toMatOf_congr (bE bE' : OrthonormalBasis ι ℂ E) (bF bF' : OrthonormalBasis κ ℂ F)
     (Φ : OpMap E F) :
     toMatOf bE' bF' Φ =
       MatrixMap.conj (star (StdBasis.changeOfBasis bF bF') : Matrix κ κ ℂ) ∘ₗ
@@ -163,7 +163,7 @@ theorem toMatOf_congr (bE bE' : OrthonormalBasis ι ℂ E) (bF bF' : Orthonormal
   simp [Matrix.star_eq_conjTranspose]
 
 /-- Relabelling the index types of the bases relabels the matrix representation. -/
-theorem toMatOf_reindex (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
+lemma toMatOf_reindex (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
     (e : ι ≃ ι') (f : κ ≃ κ') (Φ : OpMap E F) :
     toMatOf (bE.reindex e) (bF.reindex f) Φ =
       MatrixMap.submatrix ℂ f.symm ∘ₗ toMatOf bE bF Φ ∘ₗ MatrixMap.submatrix ℂ e := by
@@ -182,7 +182,7 @@ variable [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 variable (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
 
 @[simp]
-theorem isTracePreserving_toMatOf_iff [FiniteDimensional ℂ E] [FiniteDimensional ℂ F]
+lemma isTracePreserving_toMatOf_iff [FiniteDimensional ℂ E] [FiniteDimensional ℂ F]
     (Φ : OpMap E F) : (toMatOf bE bF Φ).IsTracePreserving ↔ Φ.IsTracePreserving := by
   constructor
   · intro h A
@@ -193,13 +193,13 @@ theorem isTracePreserving_toMatOf_iff [FiniteDimensional ℂ E] [FiniteDimension
       StarAlgEquiv.apply_symm_apply]
 
 @[simp]
-theorem unital_toMatOf_iff (Φ : OpMap E F) : (toMatOf bE bF Φ).Unital ↔ Φ.Unital := by
+lemma unital_toMatOf_iff (Φ : OpMap E F) : (toMatOf bE bF Φ).Unital ↔ Φ.Unital := by
   rw [MatrixMap.Unital, Unital, toMatOf_apply]
   rw [show (1 : Matrix ι ι ℂ) = StdBasis.toMatOf bE 1 by simp, StarAlgEquiv.symm_apply_apply]
   simp
 
 @[simp]
-theorem isHermitianPreserving_toMatOf_iff (Φ : OpMap E F) :
+lemma isHermitianPreserving_toMatOf_iff (Φ : OpMap E F) :
     (toMatOf bE bF Φ).IsHermitianPreserving ↔ Φ.IsHermitianPreserving := by
   constructor
   · intro h A hA
@@ -210,7 +210,7 @@ theorem isHermitianPreserving_toMatOf_iff (Φ : OpMap E F) :
     exact h ((StdBasis.isHermitian_toMatOf_iff bE _).mp (by rwa [StarAlgEquiv.apply_symm_apply]))
 
 @[simp]
-theorem isPositive_toMatOf_iff (Φ : OpMap E F) :
+lemma isPositive_toMatOf_iff (Φ : OpMap E F) :
     (toMatOf bE bF Φ).IsPositive ↔ Φ.IsPositive := by
   constructor
   · intro h A hA
@@ -235,7 +235,7 @@ def IsCompletelyPositiveOf (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBas
     (Φ : OpMap E F) : Prop :=
   (toMatOf bE bF Φ).IsCompletelyPositive
 
-theorem IsCompletelyPositiveOf.reindex {bE : OrthonormalBasis ι ℂ E}
+lemma IsCompletelyPositiveOf.reindex {bE : OrthonormalBasis ι ℂ E}
     {bF : OrthonormalBasis κ ℂ F} {Φ : OpMap E F} (h : IsCompletelyPositiveOf bE bF Φ)
     (e : ι ≃ ι') (f : κ ≃ κ') : IsCompletelyPositiveOf (bE.reindex e) (bF.reindex f) Φ := by
   rw [IsCompletelyPositiveOf, toMatOf_reindex]
@@ -243,7 +243,7 @@ theorem IsCompletelyPositiveOf.reindex {bE : OrthonormalBasis ι ℂ E}
     (MatrixMap.IsCompletelyPositive.submatrix _)
 
 /-- Complete positivity is unchanged by relabelling the index types of the bases. -/
-theorem isCompletelyPositiveOf_reindex (bE : OrthonormalBasis ι ℂ E)
+lemma isCompletelyPositiveOf_reindex (bE : OrthonormalBasis ι ℂ E)
     (bF : OrthonormalBasis κ ℂ F) (e : ι ≃ ι') (f : κ ≃ κ') (Φ : OpMap E F) :
     IsCompletelyPositiveOf (bE.reindex e) (bF.reindex f) Φ ↔ IsCompletelyPositiveOf bE bF Φ := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.reindex e f⟩
@@ -252,7 +252,7 @@ theorem isCompletelyPositiveOf_reindex (bE : OrthonormalBasis ι ℂ E)
 
 /-- **Complete positivity does not depend on the choice of orthonormal bases**, not even on the
 types indexing them. -/
-theorem isCompletelyPositiveOf_congr (bE : OrthonormalBasis ι ℂ E) (bE' : OrthonormalBasis ι' ℂ E)
+lemma isCompletelyPositiveOf_congr (bE : OrthonormalBasis ι ℂ E) (bE' : OrthonormalBasis ι' ℂ E)
     (bF : OrthonormalBasis κ ℂ F) (bF' : OrthonormalBasis κ' ℂ F) (Φ : OpMap E F) :
     IsCompletelyPositiveOf bE' bF' Φ ↔ IsCompletelyPositiveOf bE bF Φ := by
   have hE : Fintype.card ι = Fintype.card ι' := by
@@ -281,38 +281,38 @@ def IsCompletelyPositive (Φ : OpMap E F) : Prop :=
   IsCompletelyPositiveOf (stdOrthonormalBasis ℂ E) (stdOrthonormalBasis ℂ F) Φ
 
 /-- Complete positivity may be checked in any pair of orthonormal bases. -/
-theorem isCompletelyPositive_iff_of (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
+lemma isCompletelyPositive_iff_of (bE : OrthonormalBasis ι ℂ E) (bF : OrthonormalBasis κ ℂ F)
     (Φ : OpMap E F) : Φ.IsCompletelyPositive ↔ IsCompletelyPositiveOf bE bF Φ :=
   isCompletelyPositiveOf_congr bE (stdOrthonormalBasis ℂ E) bF (stdOrthonormalBasis ℂ F) Φ
 
 @[simp]
-theorem isCompletelyPositive_toMatOf_iff (bE : OrthonormalBasis ι ℂ E)
+lemma isCompletelyPositive_toMatOf_iff (bE : OrthonormalBasis ι ℂ E)
     (bF : OrthonormalBasis κ ℂ F) (Φ : OpMap E F) :
     (toMatOf bE bF Φ).IsCompletelyPositive ↔ Φ.IsCompletelyPositive :=
   (isCompletelyPositive_iff_of bE bF Φ).symm
 
-theorem IsCompletelyPositive.isPositive {Φ : OpMap E F} (h : Φ.IsCompletelyPositive) :
+lemma IsCompletelyPositive.isPositive {Φ : OpMap E F} (h : Φ.IsCompletelyPositive) :
     Φ.IsPositive :=
   (isPositive_toMatOf_iff (stdOrthonormalBasis ℂ E) (stdOrthonormalBasis ℂ F) Φ).mp
     (MatrixMap.IsCompletelyPositive.IsPositive h)
 
-theorem IsPositive.isHermitianPreserving {Φ : OpMap E F} (h : Φ.IsPositive) :
+lemma IsPositive.isHermitianPreserving {Φ : OpMap E F} (h : Φ.IsPositive) :
     Φ.IsHermitianPreserving :=
   (isHermitianPreserving_toMatOf_iff (stdOrthonormalBasis ℂ E) (stdOrthonormalBasis ℂ F) Φ).mp
     ((isPositive_toMatOf_iff _ _ Φ).mpr h).IsHermitianPreserving
 
-theorem IsCompletelyPositive.isHermitianPreserving {Φ : OpMap E F} (h : Φ.IsCompletelyPositive) :
+lemma IsCompletelyPositive.isHermitianPreserving {Φ : OpMap E F} (h : Φ.IsCompletelyPositive) :
     Φ.IsHermitianPreserving :=
   h.isPositive.isHermitianPreserving
 
-theorem IsCompletelyPositive.comp {Φ : OpMap E F} {Ψ : OpMap F G} (hΦ : Φ.IsCompletelyPositive)
+lemma IsCompletelyPositive.comp {Φ : OpMap E F} {Ψ : OpMap F G} (hΦ : Φ.IsCompletelyPositive)
     (hΨ : Ψ.IsCompletelyPositive) : IsCompletelyPositive (Ψ ∘ₗ Φ) := by
   rw [isCompletelyPositive_iff_of (stdOrthonormalBasis ℂ E) (stdOrthonormalBasis ℂ G),
     IsCompletelyPositiveOf, toMatOf_comp _ (stdOrthonormalBasis ℂ F)]
   exact MatrixMap.IsCompletelyPositive.comp
     ((isCompletelyPositive_iff_of _ _ Φ).mp hΦ) ((isCompletelyPositive_iff_of _ _ Ψ).mp hΨ)
 
-theorem isCompletelyPositive_id : IsCompletelyPositive (LinearMap.id : OpMap E E) := by
+lemma isCompletelyPositive_id : IsCompletelyPositive (LinearMap.id : OpMap E E) := by
   show IsCompletelyPositiveOf (stdOrthonormalBasis ℂ E) (stdOrthonormalBasis ℂ E) _
   rw [IsCompletelyPositiveOf, toMatOf_id]
   exact MatrixMap.IsCompletelyPositive.id (A := Fin (Module.finrank ℂ E)) (R := ℂ)
@@ -341,58 +341,58 @@ def ofMat (M : MatrixMap ι κ ℂ) : OpMap E F :=
   (matEquiv E F ι κ).symm M
 
 @[simp]
-theorem toMat_ofMat (M : MatrixMap ι κ ℂ) : toMat (ofMat E F M) = M :=
+lemma toMat_ofMat (M : MatrixMap ι κ ℂ) : toMat (ofMat E F M) = M :=
   (matEquiv E F ι κ).apply_symm_apply M
 
 @[simp]
-theorem ofMat_toMat (Φ : OpMap E F) : ofMat E F (toMat (ι := ι) (κ := κ) Φ) = Φ :=
+lemma ofMat_toMat (Φ : OpMap E F) : ofMat E F (toMat (ι := ι) (κ := κ) Φ) = Φ :=
   (matEquiv E F ι κ).symm_apply_apply Φ
 
-theorem toMat_eq_toMatOf (Φ : OpMap E F) :
+lemma toMat_eq_toMatOf (Φ : OpMap E F) :
     toMat (ι := ι) (κ := κ) Φ = toMatOf stdBasis stdBasis Φ :=
   rfl
 
-theorem toMat_apply (Φ : OpMap E F) (M : Matrix ι ι ℂ) :
+lemma toMat_apply (Φ : OpMap E F) (M : Matrix ι ι ℂ) :
     toMat (κ := κ) Φ M = StdBasis.toMat ℂ F κ (Φ ((StdBasis.toMat ℂ E ι).symm M)) :=
   rfl
 
 @[simp]
-theorem toMat_apply_toMat (Φ : OpMap E F) (A : E →L[ℂ] E) :
+lemma toMat_apply_toMat (Φ : OpMap E F) (A : E →L[ℂ] E) :
     toMat (ι := ι) (κ := κ) Φ (StdBasis.toMat ℂ E ι A) = StdBasis.toMat ℂ F κ (Φ A) :=
   toMatOf_apply_toMatOf _ _ Φ A
 
-theorem toMat_injective : Function.Injective (toMat (E := E) (F := F) (ι := ι) (κ := κ)) :=
+lemma toMat_injective : Function.Injective (toMat (E := E) (F := F) (ι := ι) (κ := κ)) :=
   (matEquiv E F ι κ).injective
 
 @[simp]
-theorem toMat_id : toMat (ι := ι) (κ := ι) (LinearMap.id : OpMap E E) = MatrixMap.id ι ℂ :=
+lemma toMat_id : toMat (ι := ι) (κ := ι) (LinearMap.id : OpMap E E) = MatrixMap.id ι ℂ :=
   toMatOf_id _
 
-theorem toMat_comp (Φ : OpMap E F) (Ψ : OpMap F G) :
+lemma toMat_comp (Φ : OpMap E F) (Ψ : OpMap F G) :
     toMat (ι := ι) (κ := ν) (Ψ ∘ₗ Φ) = toMat (ι := κ) (κ := ν) Ψ ∘ₗ toMat (ι := ι) (κ := κ) Φ :=
   toMatOf_comp _ _ _ Φ Ψ
 
 @[simp]
-theorem isTracePreserving_toMat_iff (Φ : OpMap E F) :
+lemma isTracePreserving_toMat_iff (Φ : OpMap E F) :
     (toMat (ι := ι) (κ := κ) Φ).IsTracePreserving ↔ Φ.IsTracePreserving :=
   isTracePreserving_toMatOf_iff _ _ Φ
 
 @[simp]
-theorem unital_toMat_iff (Φ : OpMap E F) : (toMat (ι := ι) (κ := κ) Φ).Unital ↔ Φ.Unital :=
+lemma unital_toMat_iff (Φ : OpMap E F) : (toMat (ι := ι) (κ := κ) Φ).Unital ↔ Φ.Unital :=
   unital_toMatOf_iff _ _ Φ
 
 @[simp]
-theorem isHermitianPreserving_toMat_iff (Φ : OpMap E F) :
+lemma isHermitianPreserving_toMat_iff (Φ : OpMap E F) :
     (toMat (ι := ι) (κ := κ) Φ).IsHermitianPreserving ↔ Φ.IsHermitianPreserving :=
   isHermitianPreserving_toMatOf_iff _ _ Φ
 
 @[simp]
-theorem isPositive_toMat_iff (Φ : OpMap E F) :
+lemma isPositive_toMat_iff (Φ : OpMap E F) :
     (toMat (ι := ι) (κ := κ) Φ).IsPositive ↔ Φ.IsPositive :=
   isPositive_toMatOf_iff _ _ Φ
 
 @[simp]
-theorem isCompletelyPositive_toMat_iff (Φ : OpMap E F) :
+lemma isCompletelyPositive_toMat_iff (Φ : OpMap E F) :
     (toMat (ι := ι) (κ := κ) Φ).IsCompletelyPositive ↔ Φ.IsCompletelyPositive :=
   isCompletelyPositive_toMatOf_iff _ _ Φ
 

@@ -5,15 +5,10 @@ Authors: Kei Tsukamoto, Kento Mori, Hayata Yamasaki
 -/
 module
 
-public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.LownerHeinzTheorem
 public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.GeneralizedPerspectiveFunction
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Trace
-public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 @[expose] public section
 
@@ -390,12 +385,12 @@ omit [CompleteSpace ℋ] in
 
 lemma leftMulHS_nonneg {A : L ℋ} (hA0 : 0 ≤ A) :
     0 ≤ leftMulHS (ℋ := ℋ) A := by
-  have hApos : A.IsPositive := (ContinuousLinearMap.nonneg_iff_isPositive A).1 hA0
+  have hApos : A.IsPositive := ContinuousLinearMap.nonneg_iff_isPositive.1 hA0
   have hA_sa : IsSelfAdjoint A := hApos.isSelfAdjoint
   have hleft_sa : IsSelfAdjoint (leftMulHS (ℋ := ℋ) A) := by
     change star (leftMulHS (ℋ := ℋ) A) = leftMulHS (ℋ := ℋ) A
     simp [hA_sa.star_eq, leftMulHS_star (ℋ := ℋ) A]
-  refine (ContinuousLinearMap.nonneg_iff_isPositive _).2 ?_
+  refine ContinuousLinearMap.nonneg_iff_isPositive.2 ?_
   rw [ContinuousLinearMap.isPositive_iff_complex]
   intro X
   constructor
@@ -518,7 +513,7 @@ noncomputable def rightMulHSStarAlgHom : (L ℋ)ᵐᵒᵖ →⋆ₐ[ℝ] L (HSOp
     intro A
     simp [rightMulHS_star (ℋ := ℋ) (MulOpposite.unop A)]
 
-@[simp] theorem rightMulHSStarAlgHom_apply (A : (L ℋ)ᵐᵒᵖ) :
+@[simp] lemma rightMulHSStarAlgHom_apply (A : (L ℋ)ᵐᵒᵖ) :
     rightMulHSStarAlgHom (ℋ := ℋ) A = rightMulHS (ℋ := ℋ) (MulOpposite.unop A) :=
   rfl
 

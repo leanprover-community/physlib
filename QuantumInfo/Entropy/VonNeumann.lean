@@ -5,13 +5,9 @@ Authors: Alex Meiburg
 -/
 module
 
-public import QuantumInfo.States.Pure.Braket
-public import QuantumInfo.Channels.Bundled
 public import QuantumInfo.Channels.CPTP
-public import QuantumInfo.Channels.Dual
-public import QuantumInfo.Channels.MatrixMap
-public import QuantumInfo.Channels.Unbundled
 public import QuantumInfo.ClassicalInfo.Entropy
+public import Mathlib.Data.Multiset.Functor
 
 /-!
 Quantum notions of information and entropy.
@@ -94,7 +90,7 @@ theorem Sᵥₙ_eq_trace_cfc_negMulLog (ρ : DensityOp E) :
 
 /-- **Matrix analogue of `Sᵥₙ`**, phrased with the continuous functional calculus on the raw
 density matrix rather than on a `HermitianMat`. -/
-theorem Sᵥₙ_eq_re_trace_matrix_cfc (ρ : DensityOp E) :
+lemma Sᵥₙ_eq_re_trace_matrix_cfc (ρ : DensityOp E) :
     Sᵥₙ ρ = (cfc Real.negMulLog (ρ.m : Matrix ι ι ℂ)).trace.re := by
   rw [Sᵥₙ_eq_trace_cfc_negMulLog (ι := ι), HermitianMat.trace, HermitianMat.mat_cfc,
     IsMaximalSelfAdjoint.RCLike_selfadjMap, RCLike.re_to_complex, DensityOp.mat_M]
@@ -102,7 +98,7 @@ theorem Sᵥₙ_eq_re_trace_matrix_cfc (ρ : DensityOp E) :
 /-- The von Neumann entropy is unchanged by reading a state on a different space with the same
 preferred index type. -/
 @[simp]
-theorem Sᵥₙ_transport {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [StdBasis ℂ F ι]
+lemma Sᵥₙ_transport {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [StdBasis ℂ F ι]
     (ρ : DensityOp E) : Sᵥₙ (ρ.transport F) = Sᵥₙ ρ := by
   rw [Sᵥₙ_eq_trace_cfc_negMulLog (ι := ι), Sᵥₙ_eq_trace_cfc_negMulLog (ι := ι),
     DensityOp.M_transport]
@@ -110,7 +106,7 @@ theorem Sᵥₙ_transport {F : Type*} [NormedAddCommGroup F] [InnerProductSpace 
 end operator
 
 /-- The von Neumann entropy is the Shannon entropy of the spectrum. -/
-theorem Sᵥₙ_eq_Hₛ_spectrum (ρ : MState d) : Sᵥₙ ρ = Hₛ ρ.spectrum := by
+lemma Sᵥₙ_eq_Hₛ_spectrum (ρ : MState d) : Sᵥₙ ρ = Hₛ ρ.spectrum := by
   rw [Sᵥₙ_eq_trace_cfc_negMulLog (ι := d), ← HermitianMat.sum_eigenvalues_eq_trace, Hₛ]
   obtain ⟨e, he⟩ := ρ.M.cfc_eigenvalues (f := Real.negMulLog)
   refine Finset.sum_equiv e (by simp) fun i _ ↦ ?_
@@ -181,21 +177,21 @@ variable [StdBasis ℂ E dA] [StdBasis ℂ F dB] [StdBasis ℂ G dC]
 
 /-- **Matrix analogue of `DensityOp.qConditionalEnt`.** -/
 @[simp]
-theorem qConditionalEnt_transport (ρ : MState (dA × dB)) :
+lemma qConditionalEnt_transport (ρ : MState (dA × dB)) :
     (ρ.transport (E ⊗[ℂ] F)).qConditionalEnt = qConditionalEnt ρ := by
   rw [DensityOp.qConditionalEnt, qConditionalEnt, MState.traceLeft_transport, Sᵥₙ_transport,
     Sᵥₙ_transport]
 
 /-- **Matrix analogue of `DensityOp.qMutualInfo`.** -/
 @[simp]
-theorem qMutualInfo_transport (ρ : MState (dA × dB)) :
+lemma qMutualInfo_transport (ρ : MState (dA × dB)) :
     (ρ.transport (E ⊗[ℂ] F)).qMutualInfo = qMutualInfo ρ := by
   rw [DensityOp.qMutualInfo, qMutualInfo, MState.traceLeft_transport, MState.traceRight_transport,
     Sᵥₙ_transport, Sᵥₙ_transport, Sᵥₙ_transport]
 
 /-- **Matrix analogue of `DensityOp.qcmi`.** -/
 @[simp]
-theorem qcmi_transport (ρ : MState (dA × dB × dC)) :
+lemma qcmi_transport (ρ : MState (dA × dB × dC)) :
     (ρ.transport (E ⊗[ℂ] (F ⊗[ℂ] G))).qcmi = qcmi ρ := by
   rw [DensityOp.qcmi, qcmi, ← MState.assoc'_transport, MState.traceRight_transport,
     qConditionalEnt_transport, qConditionalEnt_transport]
@@ -218,8 +214,7 @@ theorem Sᵥₙ_of_pure_zero (ψ : Ket d) : Sᵥₙ (MState.pure ψ) = 0 := by
   obtain ⟨i, hi⟩ := MState.spectrum_pure_eq_constant ψ
   rw [Sᵥₙ_eq_Hₛ_spectrum, hi, Hₛ_constant_eq_zero]
 
-set_option backward.isDefEq.respectTransparency false in
-theorem Sᵥₙ_eq_neg_trace_log (ρ : MState d) : Sᵥₙ ρ = -⟪ρ.M.log, ρ.M⟫ := by
+lemma Sᵥₙ_eq_neg_trace_log (ρ : MState d) : Sᵥₙ ρ = -⟪ρ.M.log, ρ.M⟫ := by
   open HermitianMat in
   rw [log, inner_eq_re_trace]
   nth_rw 2 [← cfc_id ρ.M]
@@ -228,10 +223,13 @@ theorem Sᵥₙ_eq_neg_trace_log (ρ : MState d) : Sᵥₙ ρ = -⟪ρ.M.log, ρ
   rw [← trace_eq_re_trace, ← sum_eigenvalues_eq_trace]
   obtain ⟨e, he⟩ := ρ.M.cfc_eigenvalues (Real.log * id)
   apply Finset.sum_equiv e.symm (by simp)
-  simp [MState.spectrum, ProbDistribution.mk', he, mul_comm]
+  simp only [MState.spectrum, ProbDistribution.mk']
+  intro i
+  rw [he]
+  simp [mul_comm]
 
 @[simp]
-theorem Sᵥₙ_unit_zero [Unique d] (ρ : MState d) : Sᵥₙ ρ = 0 := by
+lemma Sᵥₙ_unit_zero [Unique d] (ρ : MState d) : Sᵥₙ ρ = 0 := by
   refine le_antisymm ?_ (Sᵥₙ_nonneg ρ)
   simpa using Sᵥₙ_le_log_d ρ
 
@@ -261,13 +259,13 @@ theorem Sᵥₙ_of_assoc'_eq (ρ : MState (d₁ × (d₂ × d₃))) : Sᵥₙ ρ
   rw [← Sᵥₙ_of_assoc_eq, ρ.assoc_assoc']
 
 @[fun_prop]
-theorem selfAdjointMap_Continuous {𝕜 : Type*} [RCLike 𝕜] :
+lemma selfAdjointMap_Continuous {𝕜 : Type*} [RCLike 𝕜] :
     Continuous (IsMaximalSelfAdjoint.selfadjMap : 𝕜 →+ ℝ) := by
   rw [IsMaximalSelfAdjoint.RCLike_selfadjMap]
   fun_prop
 
 @[fun_prop]
-theorem Sᵥₙ_continuous : Continuous (Sᵥₙ (E := EuclideanSpace ℂ d)) := by
+lemma Sᵥₙ_continuous : Continuous (Sᵥₙ (E := EuclideanSpace ℂ d)) := by
   rw [funext (Sᵥₙ_eq_trace_cfc_negMulLog (ι := d))]
   fun_prop
 
@@ -371,7 +369,7 @@ to complex numbers.
 private lemma charpoly_roots_filter_ne_zero_eq_eigenvalues_filter_ne_zero {d : Type*} [Fintype d] [DecidableEq d] (A : Matrix d d ℂ) (hA : A.IsHermitian) :
     A.charpoly.roots.filter (· ≠ 0) = ((Finset.univ.val.map hA.eigenvalues).filter (· ≠ 0)).map RCLike.ofReal := by
   convert congr_arg _ ?_;
-  rw [ multiset_filter_map_ofReal_eq ];
+  · rw [ multiset_filter_map_ofReal_eq ];
   -- Since A is Hermitian, its characteristic polynomial is equal to the product of (X - eigenvalue) over all eigenvalues.
   have h_charpoly : A.charpoly = Multiset.prod (Multiset.map (fun i => Polynomial.X - Polynomial.C (RCLike.ofReal (hA.eigenvalues i))) (Finset.univ.val)) := by
     convert! Matrix.IsHermitian.charpoly_eq hA using 1;
@@ -397,7 +395,7 @@ private lemma Sᵥₙ_eq_of_charpoly_roots_eq (ρ₁ : MState d₁) (ρ₂ : MSt
   have h_spectrum_eq_aux : (Matrix.charpoly (ρ₁.M.1)).roots.filter (· ≠ 0) = (Multiset.map (fun i => ρ₁.spectrum.prob i) Finset.univ.val).filter (· ≠ 0) ∧ (Matrix.charpoly (ρ₂.M.1)).roots.filter (· ≠ 0) = (Multiset.map (fun i => ρ₂.spectrum.prob i) Finset.univ.val).filter (· ≠ 0) := by
     constructor;
     · convert charpoly_roots_filter_ne_zero_eq_eigenvalues_filter_ne_zero _ _;
-      any_goals exact ρ₁.M.isSelfAdjoint;
+      on_goal 2 => exact ρ₁.M.isSelfAdjoint;
       simp [ ProbDistribution.prob, MState.spectrum ];
       simp [ Multiset.filter_map, ProbDistribution.mk' ];
       simp [ Subtype.ext_iff ];

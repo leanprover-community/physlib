@@ -9,6 +9,8 @@ public import PhyslibAlpha.ClassicalFieldTheory.Local.FirstOrder
 /-!
 # Total divergences in local classical field theory
 
+Packaged total-divergence Lagrangians and the Euler-Lagrange-triviality property.
+
 ## i. Overview
 
 This module introduces the local coordinate API for total-divergence lagrangians.
@@ -42,9 +44,8 @@ symbolic calculus for coordinate derivatives of total derivatives.
 
 ## iv. References
 
-- J. Cortés and A. Haupt, *Lecture Notes on Mathematical Methods of Classical Physics*,
-  arXiv:1612.03100v2, Chapter 5.
-
+* J. Cortés and A. Haupt, Lecture Notes on Mathematical Methods of Classical Physics,
+  arXiv:1612.03100v2, Chapter 5. [ref: cortes_haupt_2016]
 -/
 
 @[expose] public section

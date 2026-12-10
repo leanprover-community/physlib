@@ -10,6 +10,8 @@ public import Mathlib.Analysis.Calculus.ParametricIntegral
 /-!
 # First variation density formulas
 
+Differentiation of the varied action density, pointwise and under the integral sign.
+
 ## i. Overview
 
 This module contains the pointwise and integral first-variation formulas before integration by
@@ -28,9 +30,8 @@ and the corresponding packaged hypotheses.
 
 ## iv. References
 
-- J. Cortés and A. Haupt, *Lecture Notes on Mathematical Methods of Classical Physics*,
-  Chapter 5, Theorem 5.2.
-
+* J. Cortés and A. Haupt, Lecture Notes on Mathematical Methods of Classical Physics, Chapter 5,
+  Theorem 5.2. [ref: cortes_haupt_2016]
 -/
 
 @[expose] public section

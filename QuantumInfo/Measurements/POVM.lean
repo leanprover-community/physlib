@@ -5,11 +5,7 @@ Authors: Alex Meiburg
 -/
 module
 
-public import QuantumInfo.Channels.Bundled
 public import QuantumInfo.Channels.CPTP
-public import QuantumInfo.Channels.Dual
-public import QuantumInfo.Channels.MatrixMap
-public import QuantumInfo.Channels.Unbundled
 
 /-! # Positive Operator-Valued Measures
 
@@ -60,7 +56,7 @@ def measurementMatrixMap (Λ : POVM X d) : MatrixMap d (d × X) ℂ :=
     map_smul' := by simp [Matrix.smul_kronecker]
   }
 
-theorem measurementMatrixMap_cp (Λ : POVM X d) :
+lemma measurementMatrixMap_cp (Λ : POVM X d) :
     MatrixMap.IsCompletelyPositive Λ.measurementMatrixMap := by
   rw [measurementMatrixMap]
   apply Finset.sum_induction
@@ -88,7 +84,7 @@ theorem measurementMatrixMap_cp (Λ : POVM X d) :
     · apply MatrixMap.kron_kronecker_const
       exact (Matrix.PosSemidef.stdBasisMatrix_iff_eq x x (zero_lt_one' ℂ)).2 rfl
 
-theorem measurementMatrixMap_TP (Λ : POVM X d) :
+lemma measurementMatrixMap_TP (Λ : POVM X d) :
     MatrixMap.IsTracePreserving Λ.measurementMatrixMap := by
   intro x
   rw [measurementMatrixMap, LinearMap.sum_apply, trace_sum]
@@ -110,12 +106,12 @@ def measurementMap (Λ : POVM X d) : CPTPMap d (d × X) :=
 
 /-- **Matrix analogue of the measurement channel**. -/
 @[simp]
-theorem measurementMap_map (Λ : POVM X d) :
+lemma measurementMap_map (Λ : POVM X d) :
     Λ.measurementMap.map = Λ.measurementMatrixMap :=
   CPTPOp.map_ofMat _ _ _
 
 open Kronecker in
-theorem measurementMap_apply_matrix (Λ : POVM X d) (m : Matrix d d ℂ) :
+lemma measurementMap_apply_matrix (Λ : POVM X d) (m : Matrix d d ℂ) :
   Λ.measurementMap.map m =  ∑ x : X,
     ((((Λ.mats x) ^ (1/2:ℝ)).mat * m * ((Λ.mats x)^(1/2:ℝ)).mat) ⊗ₖ Matrix.single x x 1) := by
   rw [measurementMap_map, measurementMatrixMap, LinearMap.sum_apply]
@@ -123,7 +119,7 @@ theorem measurementMap_apply_matrix (Λ : POVM X d) (m : Matrix d d ℂ) :
 
 set_option backward.isDefEq.respectTransparency false in
 open HermitianMat in
-theorem measurementMap_apply_hermitianMat (Λ : POVM X d) (m : HermitianMat d ℂ) :
+lemma measurementMap_apply_hermitianMat (Λ : POVM X d) (m : HermitianMat d ℂ) :
   Λ.measurementMap.toHPOp m = ∑ x : X,
     --TODO: Something like `HermitianMat.single` to make this better
     ((m.conj ((Λ.mats x)^(1/2:ℝ)).mat : HermitianMat d ℂ) ⊗ₖ HermitianMat.diagonal ℂ (fun y ↦ ite (x = y) 1 0)) := by
@@ -166,7 +162,7 @@ theorem traceLeft_measurementMap_eq_measure (Λ : POVM X d) (ρ : MState d) :
     change _ = Matrix.trace _
     rw [Matrix.trace_mul_cycle, HermitianMat.pow_half_mul (Λ.nonneg i)]
     exact HermitianMat.inner_eq_trace_rc _ _
-  · conv => enter [2, 2, x]; rw [if_neg (by grind)]
+  · conv => enter [2, 2, x]; rw [ite_eq_right (by grind)]
     simp
 
 /-- The action of measuring a state with the POVM `Λ`, discarding the resulting state, and keeping
@@ -175,7 +171,7 @@ the mixed state recording the outcome. This resulting state is purely diagonal, 
 noncomputable def measureDiscard (Λ : POVM X d) : CPTPMap d X :=
   CPTPOp.traceLeft ∘ₘ Λ.measurementMap
 
-theorem measureDiscard_apply (Λ : POVM X d) (ρ : MState d) :
+lemma measureDiscard_apply (Λ : POVM X d) (ρ : MState d) :
     Λ.measureDiscard ρ = MState.ofClassical (Λ.measure ρ) := by
   simp [measureDiscard, traceLeft_measurementMap_eq_measure]
 
@@ -184,7 +180,7 @@ keeping the disturbed state. -/
 noncomputable def measureForget (Λ : POVM X d) : CPTPMap d d :=
   CPTPOp.traceRight ∘ₘ Λ.measurementMap
 
-theorem measureForget_eq_kraus (Λ : POVM X d) :
+lemma measureForget_eq_kraus (Λ : POVM X d) :
     Λ.measureForget = CPTPOp.of_kraus_CPTPMap (fun i ↦ (Λ.mats i) ^ (1/2 : ℝ)) (by
       simpa [-one_div, fun x ↦ HermitianMat.pow_half_mul (Λ.nonneg x), HermitianMat.ext_iff]
         using Λ.normalized
@@ -197,7 +193,6 @@ theorem measureForget_eq_kraus (Λ : POVM X d) :
     CPTPOp.map_of_kraus_CPTPMap, measurementMap_apply_matrix]
   ext i j
   simp [Matrix.traceRight, MatrixMap.of_kraus]
-  simp_rw [Matrix.sum_apply]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [Finset.sum_eq_single x]
   · simp [Matrix.single]

@@ -5,8 +5,8 @@ Authors: Nathaneal Sajan
 -/
 module
 
-public import Physlib.Particles.StandardModel.Basic
-public import Physlib.Relativity.Tensors.ComplexTensor.Basic
+public import Physlib.Particles.StandardModel.GaugeGroup.Basic
+public import Physlib.Relativity.Fermions.Weyl.RightHanded
 /-!
 # Down-type singlets
 
@@ -83,7 +83,7 @@ def valEquiv : DownSinglet ≃ Fermion.RightHandedWeyl ⊗[ℂ] EuclideanSpace �
 
 instance : AddCommGroup DownSinglet := Equiv.addCommGroup valEquiv
 
-instance : Module ℂ DownSinglet := Equiv.module ℂ valEquiv
+instance : Module ℂ DownSinglet := AddEquiv.module ℂ { valEquiv with map_add' _ _ := rfl }
 
 /-- The linear identification with the underlying tensor product. -/
 def valLinEquiv : DownSinglet ≃ₗ[ℂ]
@@ -263,7 +263,7 @@ their product is one.
 /-- The central `ℤ₆` subgroup acts trivially on `(3, 1)_{-2}`. -/
 lemma gaugeGroup_subgroup_ℤ₆_le_ker_repGaugeGroupI :
     GaugeGroupQuot.subgroup .ℤ₆ ≤ repGaugeGroupI.ker := by
-  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, SetLike.le_def,
+  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, IsConcreteLE.le_iff,
     MonoidHom.mem_range, gaugeGroupℤ₆Hom_apply, Subtype.exists,
     mem_repGaugeGroupI_ker_iff_eq, forall_exists_index]
   rintro g x hx ⟨rfl⟩

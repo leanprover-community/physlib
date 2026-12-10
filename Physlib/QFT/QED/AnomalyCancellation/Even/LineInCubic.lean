@@ -18,9 +18,9 @@ if the line through that point and through the two different planes formed by th
 We show that for a solution all its permutations satisfy this property, then there exists
 a permutation for which it lies in the unshifted plane.
 
-The main reference for this file is:
+## References
 
-- https://arxiv.org/pdf/1912.04804.pdf
+* The main reference for this file is https://arxiv.org/pdf/1912.04804.pdf. [ref: arxiv_1912_04804]
 -/
 
 @[expose] public section
@@ -53,7 +53,11 @@ lemma lineInCubic_expand {S : (PureU1 (2 * n.succ)).LinSols} (h : LineInCubic S)
     (a • Unshifted.planeCharges g + b • Shifted.planeCharges f) = 0 at h1
   simp only [TriLinearSymm.toCubic_add, HomogeneousCubic.map_smul,
     accCubeTriLinSymm.map_smul₁, accCubeTriLinSymm.map_smul₂, accCubeTriLinSymm.map_smul₃] at h1
-  erw [Unshifted.planeCharges_accCube, Shifted.planeCharges_accCube] at h1
+  have hU : accCubeTriLinSymm.toCubic (Unshifted.planeCharges g) = 0 :=
+    Unshifted.planeCharges_accCube g
+  have hS : accCubeTriLinSymm.toCubic (Shifted.planeCharges f) = 0 :=
+    Shifted.planeCharges_accCube f
+  rw [hU, hS] at h1
   linear_combination h1
 
 /--
@@ -90,7 +94,7 @@ lemma lineInCubicPerm_permute {S : (PureU1 (2 * n.succ)).LinSols}
     LineInCubicPerm ((FamilyPermutations (2 * n.succ)).linSolRep M' S) := by
   intro M
   have h := hS (M * M')
-  erw [(FamilyPermutations (2 * n.succ)).linSolRep.map_mul M M'] at h
+  rw [(FamilyPermutations (2 * n.succ)).linSolRep.map_mul M M'] at h
   exact h
 
 set_option backward.isDefEq.respectTransparency false in
@@ -149,11 +153,11 @@ lemma lineInCubicPerm_constAbs {S : (PureU1 (2 * n.succ.succ)).Sols}
     (LIC : LineInCubicPerm S.1.1) : ConstAbs S.val :=
   linesInPlane_constAbs_AF S (lineInCubicPerm_last_perm LIC)
 
-theorem lineInCubicPerm_vectorLike {S : (PureU1 (2 * n.succ.succ)).Sols}
+lemma lineInCubicPerm_vectorLike {S : (PureU1 (2 * n.succ.succ)).Sols}
     (LIC : LineInCubicPerm S.1.1) : VectorLikeEven S.val :=
   ConstAbs.boundary_value_even S.1.1 (lineInCubicPerm_constAbs LIC)
 
-theorem lineInCubicPerm_in_plane (S : (PureU1 (2 * n.succ.succ)).Sols)
+lemma lineInCubicPerm_in_plane (S : (PureU1 (2 * n.succ.succ)).Sols)
     (LIC : LineInCubicPerm S.1.1) : ∃ (M : (FamilyPermutations (2 * n.succ.succ)).group),
     (FamilyPermutations (2 * n.succ.succ)).linSolRep M S.1.1
     ∈ Submodule.span ℚ (Set.range Unshifted.basis) :=

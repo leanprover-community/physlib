@@ -23,7 +23,7 @@ variable {d : Type*} [Fintype d] [DecidableEq d]
 
 /-- The trace norm of a Hermitian matrix is the sum of the traces of its positive and negative
 parts. -/
-theorem traceNorm_eq_trace_posPart_add_negPart (A : HermitianMat d ℂ) :
+lemma traceNorm_eq_trace_posPart_add_negPart (A : HermitianMat d ℂ) :
     A.mat.traceNorm = A⁺.trace + A⁻.trace := by
   rw [Matrix.traceNorm_Hermitian_eq_sum_abs_eigenvalues A.H, posPart_eq_cfc_max,
     negPart_eq_cfc_min, trace_cfc_eq, trace_cfc_eq, ← Finset.sum_add_distrib]

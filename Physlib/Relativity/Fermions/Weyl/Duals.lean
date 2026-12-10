@@ -9,6 +9,7 @@ public import Physlib.Relativity.Fermions.Weyl.LeftHanded
 public import Physlib.Relativity.Fermions.Weyl.RightHanded
 public import Physlib.Relativity.Fermions.Weyl.DualLeftHanded
 public import Physlib.Relativity.Fermions.Weyl.DualRightHanded
+public import Physlib.Relativity.SL2C.Basic
 /-!
 
 # Duals for fermions
@@ -130,19 +131,106 @@ lemma LeftHandedWeyl.dualEquiv_inv_hom_apply (ψ : DualLeftHandedWeyl) :
     LeftHandedWeyl.dualEquiv.symm ψ =
     LeftHandedWeyl.toFin2ℂEquiv.symm (!![0, -1; 1, 0] *ᵥ ψ.toFin2ℂ) := rfl
 
-/-- The linear equivalence between `rightHandedWeyl` and `DualRightHandedWeyl` given by multiplying
-an element of `rightHandedWeyl` by the matrix `εᵃ⁰ᵃ¹ = !![0, 1; -1, 0]]`.
--/
-informal_definition RightHandedWeyl.dualEquiv where
-  deps := [``RightHandedWeyl, ``DualRightHandedWeyl]
-  tag := "6VZR4"
+/-- The morphism between the representation `RightHandedWeyl.rep` and the representation
+  `DualRightHandedWeyl.rep` defined by multiplying an element of
+  `RightHandedWeyl` by the matrix `εᵃ⁰ᵃ¹ = !![0, 1; -1, 0]`. -/
+def RightHandedWeyl.dual : RightHandedWeyl.rep.IntertwiningMap DualRightHandedWeyl.rep where
+  toFun := fun ψ => DualRightHandedWeyl.toFin2ℂEquiv.symm (!![0, 1; -1, 0] *ᵥ ψ.toFin2ℂ)
+  map_add' := by
+    intro ψ ψ'
+    simp only [mulVec_add, LinearEquiv.map_add]
+  map_smul' := by
+    intro a ψ
+    simp only [mulVec_smul, LinearEquiv.map_smul]
+    rfl
+  isIntertwining' := by
+    intro M
+    refine LinearMap.ext (fun ψ => ?_)
+    change DualRightHandedWeyl.toFin2ℂEquiv.symm (!![0, 1; -1, 0] *ᵥ M.1.map star *ᵥ ψ.val) =
+      DualRightHandedWeyl.toFin2ℂEquiv.symm ((M.1⁻¹)ᴴ *ᵥ !![0, 1; -1, 0] *ᵥ ψ.val)
+    apply congrArg
+    rw [mulVec_mulVec, mulVec_mulVec, Lorentz.SL2C.inverse_coe, eta_fin_two M.1]
+    refine congrFun (congrArg _ ?_) _
+    rw [SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, eta_fin_two M.1]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply]
 
-/-- The linear equivalence `rightHandedWeylDualEquiv` is equivariant with respect to the action of
-`SL(2,C)` on `rightHandedWeyl` and `DualRightHandedWeyl`.
--/
-informal_lemma RightHandedWeyl.dualEquiv_equivariant where
-  deps := [``RightHandedWeyl.dualEquiv]
-  tag := "6VZSG"
+lemma RightHandedWeyl.dual_hom_apply (ψ : RightHandedWeyl) :
+    RightHandedWeyl.dual ψ =
+    DualRightHandedWeyl.toFin2ℂEquiv.symm (!![0, 1; -1, 0] *ᵥ ψ.toFin2ℂ) := rfl
+
+/-- The morphism from `DualRightHandedWeyl.rep` to
+  `RightHandedWeyl.rep` defined by multiplying an element of
+  `DualRightHandedWeyl` by the matrix `εₐ₁ₐ₂ = !![0, -1; 1, 0]`. -/
+def DualRightHandedWeyl.dual : DualRightHandedWeyl.rep.IntertwiningMap RightHandedWeyl.rep where
+  toFun := fun ψ =>
+      RightHandedWeyl.toFin2ℂEquiv.symm (!![0, -1; 1, 0] *ᵥ ψ.toFin2ℂ)
+  map_add' := by
+    intro ψ ψ'
+    simp only [mulVec_add, LinearEquiv.map_add]
+  map_smul' := by
+    intro a ψ
+    simp only [mulVec_smul, LinearEquiv.map_smul]
+    rfl
+  isIntertwining' := by
+    intro M
+    refine LinearMap.ext (fun ψ => ?_)
+    change RightHandedWeyl.toFin2ℂEquiv.symm (!![0, -1; 1, 0] *ᵥ (M.1⁻¹)ᴴ *ᵥ ψ.val) =
+      RightHandedWeyl.toFin2ℂEquiv.symm (M.1.map star *ᵥ !![0, -1; 1, 0] *ᵥ ψ.val)
+    apply congrArg
+    rw [mulVec_mulVec, mulVec_mulVec, Lorentz.SL2C.inverse_coe, eta_fin_two M.1]
+    refine congrFun (congrArg _ ?_) _
+    rw [SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, eta_fin_two M.1]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, conjTranspose_apply]
+
+lemma DualRightHandedWeyl.dual_hom_apply (ψ : DualRightHandedWeyl) :
+    DualRightHandedWeyl.dual ψ =
+    RightHandedWeyl.toFin2ℂEquiv.symm (!![0, -1; 1, 0] *ᵥ ψ.toFin2ℂ) := rfl
+
+/-- The equivalence between the representation `RightHandedWeyl.rep` and the representation
+  `DualRightHandedWeyl.rep` defined by multiplying an element of
+  `RightHandedWeyl` by the matrix `εᵃ⁰ᵃ¹ = !![0, 1; -1, 0]`. -/
+def RightHandedWeyl.dualEquiv : RightHandedWeyl.rep.Equiv DualRightHandedWeyl.rep := by
+  refine Representation.Equiv.mk' RightHandedWeyl.dual DualRightHandedWeyl.dual ?_ ?_
+  · intro x
+    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom,
+      Representation.IntertwiningMap.coe_toLinearMap]
+    rw [DualRightHandedWeyl.dual_hom_apply, RightHandedWeyl.dual_hom_apply,
+      DualRightHandedWeyl.toFin2ℂ, LinearEquiv.apply_symm_apply, mulVec_mulVec]
+    rw [show (!![0, -1; (1 : ℂ), 0] * !![0, 1; -1, 0]) = 1 by simpa using Eq.symm one_fin_two]
+    rw [one_mulVec]
+    rfl
+  · intro ψ
+    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom,
+      Representation.IntertwiningMap.coe_toLinearMap]
+    rw [DualRightHandedWeyl.dual_hom_apply, RightHandedWeyl.dual_hom_apply,
+      RightHandedWeyl.toFin2ℂ, LinearEquiv.apply_symm_apply, mulVec_mulVec]
+    rw [show (!![0, (1 : ℂ); -1, 0] * !![0, -1; 1, 0]) = 1 by simpa using Eq.symm one_fin_two]
+    rw [one_mulVec]
+    rfl
+
+/-- `RightHandedWeyl.dualEquiv` acting on an element `ψ : RightHandedWeyl` corresponds
+  to multiplying `ψ` by the matrix `!![0, 1; -1, 0]`. -/
+lemma RightHandedWeyl.dualEquiv_hom_hom_apply (ψ : RightHandedWeyl) :
+    RightHandedWeyl.dualEquiv ψ =
+    DualRightHandedWeyl.toFin2ℂEquiv.symm (!![0, 1; -1, 0] *ᵥ ψ.toFin2ℂ) := rfl
+
+/-- The inverse of `RightHandedWeyl.dualEquiv` acting on an element `ψ : DualRightHandedWeyl`
+  corresponds to multiplying `ψ` by the matrix `!![0, -1; 1, 0]`. -/
+lemma RightHandedWeyl.dualEquiv_inv_hom_apply (ψ : DualRightHandedWeyl) :
+    RightHandedWeyl.dualEquiv.symm ψ =
+    RightHandedWeyl.toFin2ℂEquiv.symm (!![0, -1; 1, 0] *ᵥ ψ.toFin2ℂ) := rfl
+
+/-- The linear equivalence `RightHandedWeyl.dualEquiv` is equivariant with respect to the action
+of `SL(2,ℂ)` on `RightHandedWeyl` and `DualRightHandedWeyl`: lowering the index of a
+right-handed Weyl fermion with `ε` commutes with Lorentz transformations. -/
+lemma RightHandedWeyl.dualEquiv_equivariant (M : SL(2,ℂ)) (ψ : RightHandedWeyl) :
+    RightHandedWeyl.dualEquiv (RightHandedWeyl.rep M ψ) =
+    DualRightHandedWeyl.rep M (RightHandedWeyl.dualEquiv ψ) :=
+  Representation.IntertwiningMap.isIntertwining _ _ RightHandedWeyl.dualEquiv.toIntertwiningMap M ψ
 
 end
 

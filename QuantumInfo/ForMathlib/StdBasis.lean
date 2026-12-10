@@ -82,15 +82,15 @@ variable {𝕜 E ι κ : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProdu
 variable [Fintype ι] [Fintype κ]
 
 @[simp]
-theorem reindex_reindex (b : OrthonormalBasis ι 𝕜 E) (e : ι ≃ κ) {ν : Type*} [Fintype ν]
+lemma reindex_reindex (b : OrthonormalBasis ι 𝕜 E) (e : ι ≃ κ) {ν : Type*} [Fintype ν]
     (f : κ ≃ ν) : (b.reindex e).reindex f = b.reindex (e.trans f) :=
   DFunLike.ext _ _ fun _ ↦ by simp
 
 @[simp]
-theorem reindex_refl (b : OrthonormalBasis ι 𝕜 E) : b.reindex (Equiv.refl ι) = b :=
+lemma reindex_refl (b : OrthonormalBasis ι 𝕜 E) : b.reindex (Equiv.refl ι) = b :=
   DFunLike.ext _ _ fun _ ↦ by simp
 
-theorem reindex_reindex_symm (b : OrthonormalBasis ι 𝕜 E) (e : ι ≃ κ) :
+lemma reindex_reindex_symm (b : OrthonormalBasis ι 𝕜 E) (e : ι ≃ κ) :
     (b.reindex e).reindex e.symm = b := by
   simp
 
@@ -118,13 +118,13 @@ instance (priority := 100) toFiniteDimensional [StdBasis 𝕜 E ι] : FiniteDime
 
 /-- A space with a preferred orthonormal basis is complete.
 
-Mathlib keeps `FiniteDimensional.complete` a theorem rather than an instance because the scalar
+Mathlib keeps `FiniteDimensional.completeSpace` a theorem rather than an instance because the scalar
 field cannot be recovered from the goal `CompleteSpace E`. Here it can: a `StdBasis 𝕜 E ι` instance
 pins down `𝕜`, so the search terminates. Having this available means the operator ⋆-algebra
 structure on `E →L[𝕜] E` -- adjoints, the continuous functional calculus, `StdBasis.toMat` -- is
 usable from a `StdBasis` instance alone, without carrying `[CompleteSpace E]` in every signature. -/
 instance (priority := 100) toCompleteSpace [StdBasis 𝕜 E ι] : CompleteSpace E :=
-  FiniteDimensional.complete 𝕜 E
+  FiniteDimensional.completeSpace 𝕜 E
 
 /-- A finite-dimensional complex normed space is complete.
 
@@ -135,14 +135,14 @@ use the operator ⋆-algebra on `E →L[ℂ] E`, and `[CompleteSpace E]` never h
 `CompleteSpace` is a `Prop`, so the extra route to it creates no diamond. -/
 instance (priority := 100) _root_.FiniteDimensional.toCompleteSpaceComplex {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] : CompleteSpace E :=
-  FiniteDimensional.complete ℂ E
+  FiniteDimensional.completeSpace ℂ E
 
 /-- A tensor product of finite-dimensional inner product spaces is complete. This is needed for the
 `StdBasis` instance on a tensor product to be usable, since the operator ⋆-algebra structure on
 `E ⊗[𝕜] F →L[𝕜] E ⊗[𝕜] F` requires completeness. -/
 instance _root_.TensorProduct.instCompleteSpaceOfFiniteDimensional
     [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F] : CompleteSpace (E ⊗[𝕜] F) :=
-  FiniteDimensional.complete 𝕜 _
+  FiniteDimensional.completeSpace 𝕜 _
 
 /-- The preferred basis of a tensor product is the tensor product of the preferred bases, indexed
 by the product of the index types. -/
@@ -151,12 +151,12 @@ noncomputable instance instTensorProduct [StdBasis 𝕜 E ι] [StdBasis 𝕜 F �
   stdBasis := (stdBasis (𝕜 := 𝕜) (E := E)).tensorProduct (stdBasis (𝕜 := 𝕜) (E := F))
 
 @[simp]
-theorem stdBasis_euclideanSpace (d : Type*) [Fintype d] :
+lemma stdBasis_euclideanSpace (d : Type*) [Fintype d] :
     stdBasis (𝕜 := 𝕜) (E := EuclideanSpace 𝕜 d) = EuclideanSpace.basisFun d 𝕜 :=
   rfl
 
 @[simp]
-theorem stdBasis_tensorProduct [StdBasis 𝕜 E ι] [StdBasis 𝕜 F κ] :
+lemma stdBasis_tensorProduct [StdBasis 𝕜 E ι] [StdBasis 𝕜 F κ] :
     stdBasis (𝕜 := 𝕜) (E := E ⊗[𝕜] F) =
       (stdBasis (𝕜 := 𝕜) (E := E)).tensorProduct (stdBasis (𝕜 := 𝕜) (E := F)) :=
   rfl
@@ -206,18 +206,18 @@ noncomputable def toMat (𝕜 E ι : Type*) [RCLike 𝕜] [NormedAddCommGroup E]
     (E →L[𝕜] E) ≃⋆ₐ[𝕜] Matrix ι ι 𝕜 :=
   toMatOf (stdBasis (𝕜 := 𝕜) (E := E))
 
-theorem toMat_def [StdBasis 𝕜 E ι] : toMat 𝕜 E ι = toMatOf (stdBasis (𝕜 := 𝕜) (E := E)) :=
+lemma toMat_def [StdBasis 𝕜 E ι] : toMat 𝕜 E ι = toMatOf (stdBasis (𝕜 := 𝕜) (E := E)) :=
   rfl
 
 /-- `StdBasis.toMat` for the basis provided by an explicitly given instance is `toMatOf` of that
 basis. This lets statements about a *change of instance* be reduced to statements about a change of
 orthonormal basis. -/
-theorem toMat_mk (b : OrthonormalBasis ι 𝕜 E) :
+lemma toMat_mk (b : OrthonormalBasis ι 𝕜 E) :
     @toMat 𝕜 E ι _ _ _ _ _ ⟨b⟩ = toMatOf b :=
   rfl
 
 @[simp]
-theorem toMatOf_apply (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) (i j : ι) :
+lemma toMatOf_apply (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) (i j : ι) :
     toMatOf b A i j = ⟪b i, A (b j)⟫_𝕜 := by
   show LinearMap.toMatrixOrthonormal (EuclideanSpace.basisFun ι 𝕜)
     ((b.repr.conjStarAlgEquiv A : EuclideanSpace 𝕜 ι →L[𝕜] EuclideanSpace 𝕜 ι) :
@@ -230,7 +230,7 @@ theorem toMatOf_apply (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) (i j
 variable [FiniteDimensional 𝕜 E]
 
 /-- `StdBasis.toMatOf` agrees with Mathlib's `LinearMap.toMatrixOrthonormal`. -/
-theorem toMatOf_eq_toMatrixOrthonormal (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
+lemma toMatOf_eq_toMatrixOrthonormal (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
     toMatOf b A = LinearMap.toMatrixOrthonormal b (A : E →ₗ[𝕜] E) := by
   ext i j
   rw [toMatOf_apply, LinearMap.toMatrixOrthonormal_apply_apply, ContinuousLinearMap.coe_coe]
@@ -239,18 +239,18 @@ theorem toMatOf_eq_toMatrixOrthonormal (b : OrthonormalBasis ι 𝕜 E) (A : E �
 it is Mathlib's `Matrix.toEuclideanCLM`. Existing matrix-level definitions are therefore literally
 the special case `E := EuclideanSpace 𝕜 d` of the abstract ones. -/
 @[simp]
-theorem toMat_euclideanSpace (d : Type*) [Fintype d] [DecidableEq d] :
+lemma toMat_euclideanSpace (d : Type*) [Fintype d] [DecidableEq d] :
     toMat 𝕜 (EuclideanSpace 𝕜 d) d = (Matrix.toEuclideanCLM (𝕜 := 𝕜) (n := d)).symm :=
   rfl
 
 @[simp]
-theorem toMatOf_reindex (b : OrthonormalBasis ι 𝕜 E) [Fintype κ] [DecidableEq κ] (e : ι ≃ κ)
+lemma toMatOf_reindex (b : OrthonormalBasis ι 𝕜 E) [Fintype κ] [DecidableEq κ] (e : ι ≃ κ)
     (A : E →L[𝕜] E) : toMatOf (b.reindex e) A = (toMatOf b A).reindex e e := by
   rw [toMatOf_eq_toMatrixOrthonormal, toMatOf_eq_toMatrixOrthonormal,
     LinearMap.toMatrixOrthonormal_reindex]
 
 @[simp]
-theorem toMatOf_symm_reindex (b : OrthonormalBasis ι 𝕜 E) [Fintype κ] [DecidableEq κ] (e : ι ≃ κ)
+lemma toMatOf_symm_reindex (b : OrthonormalBasis ι 𝕜 E) [Fintype κ] [DecidableEq κ] (e : ι ≃ κ)
     (M : Matrix κ κ 𝕜) : (toMatOf (b.reindex e)).symm M = (toMatOf b).symm (M.submatrix e e) := by
   apply EquivLike.injective (toMatOf (b.reindex e))
   rw [StarAlgEquiv.apply_symm_apply, toMatOf_reindex, StarAlgEquiv.apply_symm_apply]
@@ -269,7 +269,7 @@ noncomputable def toMatUnitary (U : unitary (E →L[𝕜] E)) : Matrix.unitaryGr
     ⟨by rw [← map_star, ← map_mul, U.2.1, map_one], by rw [← map_star, ← map_mul, U.2.2, map_one]⟩⟩
 
 @[simp]
-theorem toMatUnitary_coe (U : unitary (E →L[𝕜] E)) :
+lemma toMatUnitary_coe (U : unitary (E →L[𝕜] E)) :
     (toMatUnitary (ι := ι) U : Matrix ι ι 𝕜) = toMat 𝕜 E ι U.val :=
   rfl
 
@@ -279,17 +279,17 @@ noncomputable def unitaryOfMat (U : Matrix.unitaryGroup ι 𝕜) : unitary (E �
     ⟨by rw [← map_star, ← map_mul, U.2.1, map_one], by rw [← map_star, ← map_mul, U.2.2, map_one]⟩⟩
 
 @[simp]
-theorem unitaryOfMat_coe (U : Matrix.unitaryGroup ι 𝕜) :
+lemma unitaryOfMat_coe (U : Matrix.unitaryGroup ι 𝕜) :
     (unitaryOfMat (E := E) U : E →L[𝕜] E) = (toMat 𝕜 E ι).symm U.val :=
   rfl
 
 @[simp]
-theorem toMatUnitary_unitaryOfMat (U : Matrix.unitaryGroup ι 𝕜) :
+lemma toMatUnitary_unitaryOfMat (U : Matrix.unitaryGroup ι 𝕜) :
     toMatUnitary (E := E) (ι := ι) (unitaryOfMat U) = U :=
   Subtype.ext <| by simp
 
 @[simp]
-theorem unitaryOfMat_toMatUnitary (U : unitary (E →L[𝕜] E)) :
+lemma unitaryOfMat_toMatUnitary (U : unitary (E →L[𝕜] E)) :
     unitaryOfMat (toMatUnitary (ι := ι) U) = U :=
   Subtype.ext <| by simp
 
@@ -307,11 +307,11 @@ noncomputable def changeOfBasis (b b' : OrthonormalBasis ι 𝕜 E) : Matrix.uni
   ⟨b.toBasis.toMatrix b'.toBasis, b.toMatrix_orthonormalBasis_mem_unitary b'⟩
 
 @[simp]
-theorem changeOfBasis_coe (b b' : OrthonormalBasis ι 𝕜 E) :
+lemma changeOfBasis_coe (b b' : OrthonormalBasis ι 𝕜 E) :
     (changeOfBasis b b' : Matrix ι ι 𝕜) = b.toBasis.toMatrix b'.toBasis :=
   rfl
 
-theorem changeOfBasis_star (b b' : OrthonormalBasis ι 𝕜 E) :
+lemma changeOfBasis_star (b b' : OrthonormalBasis ι 𝕜 E) :
     (star (changeOfBasis b b') : Matrix ι ι 𝕜) = b'.toBasis.toMatrix b.toBasis := by
   have h₁ : b'.toBasis.toMatrix b.toBasis * b.toBasis.toMatrix b'.toBasis = 1 :=
     Module.Basis.toMatrix_mul_toMatrix_flip _ _
@@ -327,7 +327,7 @@ theorem changeOfBasis_star (b b' : OrthonormalBasis ι 𝕜 E) :
 variable [FiniteDimensional 𝕜 E] [CompleteSpace E]
 
 /-- Changing the orthonormal basis conjugates the matrix of an operator by a unitary. -/
-theorem toMatOf_conj (b b' : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
+lemma toMatOf_conj (b b' : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
     toMatOf b' A =
       (star (changeOfBasis b b') : Matrix ι ι 𝕜) * toMatOf b A *
         (changeOfBasis b b' : Matrix ι ι 𝕜) := by
@@ -337,7 +337,7 @@ theorem toMatOf_conj (b b' : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
 
 /-- The inverse form of `StdBasis.toMatOf_conj`: reading a matrix as an operator in a different
 orthonormal basis conjugates it by a unitary. -/
-theorem toMatOf_symm_conj (b b' : OrthonormalBasis ι 𝕜 E) (M : Matrix ι ι 𝕜) :
+lemma toMatOf_symm_conj (b b' : OrthonormalBasis ι 𝕜 E) (M : Matrix ι ι 𝕜) :
     (toMatOf b').symm M = (toMatOf b).symm ((changeOfBasis b b' : Matrix ι ι 𝕜) * M *
       (star (changeOfBasis b b') : Matrix ι ι 𝕜)) := by
   set C := changeOfBasis b b' with hC
@@ -356,7 +356,7 @@ the choice of orthonormal basis as soon as it is invariant under unitary conjuga
 This reduces "prove the matrix definition is basis-independent" to the single unitary-invariance
 fact that is usually already available (for instance `HermitianMat.eigenvalues_conj` or
 `HermitianMat.trace_conj_unitary`). -/
-theorem congr_of_unitaryInvariant {X : Type*} (f : Matrix ι ι 𝕜 → X)
+lemma congr_of_unitaryInvariant {X : Type*} (f : Matrix ι ι 𝕜 → X)
     (hf : ∀ (U : Matrix.unitaryGroup ι 𝕜) (M : Matrix ι ι 𝕜),
       f ((star U : Matrix ι ι 𝕜) * M * (U : Matrix ι ι 𝕜)) = f M)
     (b b' : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
@@ -365,7 +365,7 @@ theorem congr_of_unitaryInvariant {X : Type*} (f : Matrix ι ι 𝕜 → X)
 
 /-- The version of `StdBasis.congr_of_unitaryInvariant` for two `StdBasis` instances on the same
 type. -/
-theorem toMat_congr_of_unitaryInvariant {X : Type*} (f : Matrix ι ι 𝕜 → X)
+lemma toMat_congr_of_unitaryInvariant {X : Type*} (f : Matrix ι ι 𝕜 → X)
     (hf : ∀ (U : Matrix.unitaryGroup ι 𝕜) (M : Matrix ι ι 𝕜),
       f ((star U : Matrix ι ι 𝕜) * M * (U : Matrix ι ι 𝕜)) = f M)
     (inst inst' : StdBasis 𝕜 E ι) (A : E →L[𝕜] E) :
@@ -379,7 +379,7 @@ section Conjugation
 variable [CompleteSpace E] [CompleteSpace F]
 
 /-- Conjugating by a linear isometry equivalence preserves positivity of operators. -/
-theorem _root_.ContinuousLinearMap.IsPositive.conjStarAlgEquiv
+lemma _root_.ContinuousLinearMap.IsPositive.conjStarAlgEquiv
     (e : E ≃ₗᵢ[𝕜] F) {A : E →L[𝕜] E} (hA : A.IsPositive) :
     (e.conjStarAlgEquiv A).IsPositive := by
   refine ⟨fun x y ↦ ?_, fun x ↦ ?_⟩
@@ -396,7 +396,7 @@ theorem _root_.ContinuousLinearMap.IsPositive.conjStarAlgEquiv
     rwa [hx]
 
 /-- An operator is positive exactly when its conjugate by a linear isometry equivalence is. -/
-theorem _root_.ContinuousLinearMap.isPositive_conjStarAlgEquiv_iff
+lemma _root_.ContinuousLinearMap.isPositive_conjStarAlgEquiv_iff
     (e : E ≃ₗᵢ[𝕜] F) (A : E →L[𝕜] E) :
     (e.conjStarAlgEquiv A).IsPositive ↔ A.IsPositive := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.conjStarAlgEquiv e⟩
@@ -410,7 +410,7 @@ section Transfer
 variable [Fintype ι] [DecidableEq ι] [CompleteSpace E]
 
 /-- The matrix of an operator is positive semidefinite exactly when the operator is positive. -/
-theorem posSemidef_toMatOf_iff (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
+lemma posSemidef_toMatOf_iff (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
     (toMatOf b A).PosSemidef ↔ A.IsPositive := by
   rw [← Matrix.isPositive_toEuclideanLin_iff]
   have hcoe : (toMatOf b A).toEuclideanLin =
@@ -424,12 +424,12 @@ theorem posSemidef_toMatOf_iff (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜
 
 /-- The matrix of an operator is positive semidefinite exactly when the operator is nonnegative in
 the Loewner order. -/
-theorem posSemidef_toMatOf_iff_nonneg (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
+lemma posSemidef_toMatOf_iff_nonneg (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
     (toMatOf b A).PosSemidef ↔ 0 ≤ A :=
-  (posSemidef_toMatOf_iff b A).trans (ContinuousLinearMap.nonneg_iff_isPositive A).symm
+  (posSemidef_toMatOf_iff b A).trans ContinuousLinearMap.nonneg_iff_isPositive.symm
 
 /-- The matrix of an operator is Hermitian exactly when the operator is self-adjoint. -/
-theorem isHermitian_toMatOf_iff (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
+lemma isHermitian_toMatOf_iff (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
     (toMatOf b A).IsHermitian ↔ IsSelfAdjoint A := by
   have hst : toMatOf b (star A) = star (toMatOf b A) := (toMatOf b).map_star' A
   refine ⟨fun h ↦ EquivLike.injective (toMatOf b) ?_, fun h ↦ ?_⟩
@@ -441,7 +441,7 @@ theorem isHermitian_toMatOf_iff (b : OrthonormalBasis ι 𝕜 E) (A : E →L[�
 variable [FiniteDimensional 𝕜 E]
 
 /-- The matrix of an operator has the same trace as the operator. -/
-theorem trace_toMatOf (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
+lemma trace_toMatOf (b : OrthonormalBasis ι 𝕜 E) (A : E →L[𝕜] E) :
     (toMatOf b A).trace = LinearMap.trace 𝕜 E (A : E →ₗ[𝕜] E) := by
   rw [toMatOf_eq_toMatrixOrthonormal, LinearMap.trace_eq_matrix_trace 𝕜 b.toBasis]
   rfl
@@ -453,7 +453,7 @@ section Preferred
 variable [Fintype ι] [DecidableEq ι] [StdBasis 𝕜 E ι]
 
 @[simp]
-theorem toMat_apply (A : E →L[𝕜] E) (i j : ι) :
+lemma toMat_apply (A : E →L[𝕜] E) (i j : ι) :
     toMat 𝕜 E ι A i j = ⟪stdBasis (𝕜 := 𝕜) (E := E) i, A (stdBasis (𝕜 := 𝕜) (E := E) j)⟫_𝕜 :=
   toMatOf_apply _ A i j
 
@@ -464,35 +464,35 @@ noncomputable def toMatₗ : (E →L[𝕜] E) ≃ₗ[𝕜] Matrix ι ι 𝕜 :=
   (toMat 𝕜 E ι).toAlgEquiv.toLinearEquiv
 
 @[simp]
-theorem toMatₗ_apply (A : E →L[𝕜] E) : toMatₗ 𝕜 E ι A = toMat 𝕜 E ι A :=
+lemma toMatₗ_apply (A : E →L[𝕜] E) : toMatₗ 𝕜 E ι A = toMat 𝕜 E ι A :=
   rfl
 
 @[simp]
-theorem toMatₗ_symm_apply (M : Matrix ι ι 𝕜) : (toMatₗ 𝕜 E ι).symm M = (toMat 𝕜 E ι).symm M :=
+lemma toMatₗ_symm_apply (M : Matrix ι ι 𝕜) : (toMatₗ 𝕜 E ι).symm M = (toMat 𝕜 E ι).symm M :=
   rfl
 
-theorem toMat_eq_toMatrixOrthonormal (A : E →L[𝕜] E) :
+lemma toMat_eq_toMatrixOrthonormal (A : E →L[𝕜] E) :
     toMat 𝕜 E ι A = LinearMap.toMatrixOrthonormal (stdBasis (𝕜 := 𝕜) (E := E)) (A : E →ₗ[𝕜] E) :=
   toMatOf_eq_toMatrixOrthonormal _ A
 
 /-- The matrix of an operator in the preferred basis is positive semidefinite exactly when the
 operator is positive. -/
-theorem posSemidef_toMat_iff (A : E →L[𝕜] E) : (toMat 𝕜 E ι A).PosSemidef ↔ A.IsPositive :=
+lemma posSemidef_toMat_iff (A : E →L[𝕜] E) : (toMat 𝕜 E ι A).PosSemidef ↔ A.IsPositive :=
   posSemidef_toMatOf_iff _ A
 
 /-- The matrix of an operator in the preferred basis is positive semidefinite exactly when the
 operator is nonnegative in the Loewner order. -/
-theorem posSemidef_toMat_iff_nonneg (A : E →L[𝕜] E) : (toMat 𝕜 E ι A).PosSemidef ↔ 0 ≤ A :=
+lemma posSemidef_toMat_iff_nonneg (A : E →L[𝕜] E) : (toMat 𝕜 E ι A).PosSemidef ↔ 0 ≤ A :=
   posSemidef_toMatOf_iff_nonneg _ A
 
 /-- The matrix of an operator in the preferred basis is Hermitian exactly when the operator is
 self-adjoint. -/
-theorem isHermitian_toMat_iff (A : E →L[𝕜] E) : (toMat 𝕜 E ι A).IsHermitian ↔ IsSelfAdjoint A :=
+lemma isHermitian_toMat_iff (A : E →L[𝕜] E) : (toMat 𝕜 E ι A).IsHermitian ↔ IsSelfAdjoint A :=
   isHermitian_toMatOf_iff _ A
 
 /-- The matrix of an operator in the preferred basis has the same trace as the operator. -/
 @[simp]
-theorem trace_toMat (A : E →L[𝕜] E) :
+lemma trace_toMat (A : E →L[𝕜] E) :
     (toMat 𝕜 E ι A).trace = LinearMap.trace 𝕜 E (A : E →ₗ[𝕜] E) :=
   trace_toMatOf _ A
 
@@ -512,13 +512,13 @@ noncomputable def equiv : E ≃ₗᵢ[𝕜] F :=
   (stdBasis (𝕜 := 𝕜) (E := E)).repr.trans (stdBasis (𝕜 := 𝕜) (E := F)).repr.symm
 
 @[simp]
-theorem equiv_stdBasis (i : ι) :
+lemma equiv_stdBasis (i : ι) :
     equiv 𝕜 E F ι (stdBasis (𝕜 := 𝕜) (E := E) i) = stdBasis (𝕜 := 𝕜) (E := F) i := by
   rw [equiv, LinearIsometryEquiv.trans_apply, OrthonormalBasis.repr_self,
     OrthonormalBasis.repr_symm_single]
 
 @[simp]
-theorem equiv_symm_stdBasis (i : ι) :
+lemma equiv_symm_stdBasis (i : ι) :
     (equiv 𝕜 E F ι).symm (stdBasis (𝕜 := 𝕜) (E := F) i) = stdBasis (𝕜 := 𝕜) (E := E) i := by
   rw [← equiv_stdBasis (𝕜 := 𝕜) (E := E) (F := F) i, LinearIsometryEquiv.symm_apply_apply]
 
@@ -527,7 +527,7 @@ variable [CompleteSpace E] [CompleteSpace F]
 /-- Transporting an operator along `StdBasis.equiv` leaves its matrix unchanged: that is exactly
 what it means for `StdBasis.equiv` to identify the two preferred bases. -/
 @[simp]
-theorem toMat_conjStarAlgEquiv_equiv (A : E →L[𝕜] E) :
+lemma toMat_conjStarAlgEquiv_equiv (A : E →L[𝕜] E) :
     toMat 𝕜 F ι ((equiv 𝕜 E F ι).conjStarAlgEquiv A) = toMat 𝕜 E ι A := by
   ext i j
   rw [toMat_apply, toMat_apply, LinearIsometryEquiv.conjStarAlgEquiv_apply_apply,
@@ -545,7 +545,7 @@ variable [Fintype ι] [DecidableEq ι] [StdBasis 𝕜 E ι] [Fintype κ] [Decida
 
 `toMat_conjStarAlgEquiv_equiv` is the case `σ = Equiv.refl`; the case of interest with `σ ≠ refl`
 is an isometry that rearranges tensor factors, such as `TensorProduct.assocIsometry`. -/
-theorem toMat_conjStarAlgEquiv_of_stdBasis (e : E ≃ₗᵢ[𝕜] F) (σ : ι ≃ κ)
+lemma toMat_conjStarAlgEquiv_of_stdBasis (e : E ≃ₗᵢ[𝕜] F) (σ : ι ≃ κ)
     (he : ∀ i, e (stdBasis (𝕜 := 𝕜) (E := E) i) = stdBasis (𝕜 := 𝕜) (E := F) (σ i))
     (A : E →L[𝕜] E) :
     toMat 𝕜 F κ (e.conjStarAlgEquiv A) = (toMat 𝕜 E ι A).submatrix σ.symm σ.symm := by
@@ -570,7 +570,7 @@ variable [StdBasis 𝕜 E ι] [StdBasis 𝕜 F κ] [StdBasis 𝕜 G μ]
 /-- Reassociating a triple tensor product carries preferred basis vectors to preferred basis
 vectors, relabelling the index along `Equiv.prodAssoc`. -/
 @[simp]
-theorem assocIsometry_stdBasis (p : (ι × κ) × μ) :
+lemma assocIsometry_stdBasis (p : (ι × κ) × μ) :
     TensorProduct.assocIsometry 𝕜 E F G (stdBasis (𝕜 := 𝕜) (E := (E ⊗[𝕜] F) ⊗[𝕜] G) p) =
       stdBasis (𝕜 := 𝕜) (E := E ⊗[𝕜] (F ⊗[𝕜] G)) (Equiv.prodAssoc ι κ μ p) := by
   simp [OrthonormalBasis.tensorProduct_apply']
@@ -578,7 +578,7 @@ theorem assocIsometry_stdBasis (p : (ι × κ) × μ) :
 /-- Swapping the two factors of a tensor product carries preferred basis vectors to preferred
 basis vectors, relabelling the index along `Equiv.prodComm`. -/
 @[simp]
-theorem commIsometry_stdBasis (p : ι × κ) :
+lemma commIsometry_stdBasis (p : ι × κ) :
     TensorProduct.commIsometry 𝕜 E F (stdBasis (𝕜 := 𝕜) (E := E ⊗[𝕜] F) p) =
       stdBasis (𝕜 := 𝕜) (E := F ⊗[𝕜] E) (Equiv.prodComm ι κ p) := by
   simp [OrthonormalBasis.tensorProduct_apply']

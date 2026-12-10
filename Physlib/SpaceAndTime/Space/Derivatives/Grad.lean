@@ -53,6 +53,7 @@ of the input function with respect to each spatial coordinate.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -202,6 +203,15 @@ lemma repr_grad_inner_eq {d} (f : Space d → ℝ) (x y : Space d) :
     ⟪(Space.basis).repr x, ∇ f y⟫_ℝ = fderiv ℝ f y x :=
   (real_inner_comm (∇ f y) ((Space.basis).repr x)).trans (grad_inner_repr_eq f y x)
 
+lemma inner_grad_grad {d} (f g : Space d → ℝ) (x : Space d) :
+    ⟪∇ f x, ∇ g x⟫_ℝ = ∑ i, ∂[i] f x * ∂[i] g x := by
+  simp [grad_inner_eq, grad_apply, mul_comm]
+
+lemma norm_grad_sq {d} (f : Space d → ℝ) (x : Space d) :
+    ‖∇ f x‖ ^ 2 = ∑ i, ∂[i] f x ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, inner_grad_grad]
+  simp [sq]
+
 /-!
 
 ### A.9. Gradient is equal to `gradient` from Mathlib
@@ -330,13 +340,13 @@ lemma eq_integral_grad {f : Space → ℝ} (hf : ContDiff ℝ 1 f) :
       filter_upwards with p
       simp only [Set.indicator, zero_le_one, Set.uIoc_of_le, Set.mem_Ioc]
       split_ifs
-      rw [grad_smul_inner_space]
-      · exact h'
-      · grind
-      · grind
+      · rw [grad_smul_inner_space]
+        · exact h'
+        grind
+      grind
     _ = (f (1 • x) - f 0) + f 0 := by
       rw [intervalIntegral.integral_deriv_eq_sub (by fun_prop)]
-      simp only [one_smul, zero_smul, sub_add_cancel]
+      · simp only [one_smul, zero_smul, sub_add_cancel]
       · apply Continuous.intervalIntegrable
         fun_prop
   simp
@@ -420,13 +430,13 @@ lemma integrable_isDistBounded_inner_grad_schwartzMap_spherical {d : ℕ}
     change Integrable ((fun x => ⟪f x, Space.grad η x⟫_ℝ) ∘ Subtype.val)
       (.comap (Subtype.val (p := fun x => x ∈ ({0}ᶜ : Set _))) volume)
     rw [← MeasureTheory.integrableOn_iff_comap_subtypeVal]
-    exact (integrable_isDistBounded_inner_grad_schwartzMap hf η).integrableOn
+    · exact (integrable_isDistBounded_inner_grad_schwartzMap hf η).integrableOn
     simp
   have he := (MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd
     (volume (α := Space d)))
   rw [← he.integrable_comp_emb]
-  convert h1
-  simp only [Function.comp_apply, Homeomorph.symm_apply_apply]
+  · convert h1
+    simp only [Function.comp_apply, Homeomorph.symm_apply_apply]
   exact Homeomorph.measurableEmbedding (homeomorphUnitSphereProd (Space d))
 
 /-!

@@ -6,12 +6,13 @@ Authors: Joseph Tooby-Smith
 module
 
 public meta import Lean.Elab.Command
+import Lean.Parser.Basic
 
 /-!
 
 # Semiformal results
 
-Semiformal results sit in between informal and formal results. There type or proposition is
+Semiformal results sit in between informal and formal results. Their type or proposition is
 defined, by the proof or definition is not.
 
 ## Note

@@ -18,9 +18,9 @@ if the line through that point and through the two different planes formed by th
 We show that for a solution all its permutations satisfy this property,
 then the charge must be zero.
 
-The main reference for this file is:
+## References
 
-- https://arxiv.org/pdf/1912.04804.pdf
+* The main reference for this file is https://arxiv.org/pdf/1912.04804.pdf. [ref: arxiv_1912_04804]
 -/
 
 @[expose] public section
@@ -57,7 +57,11 @@ lemma lineInCubic_expand {S : (PureU1 (2 * n + 1)).LinSols} (h : LineInCubic S) 
     (a • Unshifted.planeCharges g + b • Shifted.planeCharges f) = 0 at h1
   simp only [TriLinearSymm.toCubic_add, HomogeneousCubic.map_smul,
     accCubeTriLinSymm.map_smul₁, accCubeTriLinSymm.map_smul₂, accCubeTriLinSymm.map_smul₃] at h1
-  erw [Unshifted.planeCharges_accCube, Shifted.planeCharges_accCube] at h1
+  have hU : accCubeTriLinSymm.toCubic (Unshifted.planeCharges g) = 0 :=
+    Unshifted.planeCharges_accCube g
+  have hS : accCubeTriLinSymm.toCubic (Shifted.planeCharges f) = 0 :=
+    Shifted.planeCharges_accCube f
+  rw [hU, hS] at h1
   linear_combination h1
 
 lemma line_in_cubic_P_P_P! {S : (PureU1 (2 * n + 1)).LinSols} (h : LineInCubic S) :
@@ -144,7 +148,7 @@ lemma lineInCubicPerm_constAbs {S : (PureU1 (2 * n.succ.succ + 1)).LinSols}
     (LIC : LineInCubicPerm S) : ConstAbs S.val :=
   linesInPlane_constAbs (lineInCubicPerm_last_perm LIC)
 
-theorem lineInCubicPerm_zero {S : (PureU1 (2 * n.succ.succ + 1)).LinSols}
+lemma lineInCubicPerm_zero {S : (PureU1 (2 * n.succ.succ + 1)).LinSols}
     (LIC : LineInCubicPerm S) : S = 0 :=
   ConstAbs.boundary_value_odd S (lineInCubicPerm_constAbs LIC)
 

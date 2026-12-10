@@ -5,7 +5,6 @@ Authors: Alex Meiburg
 -/
 module
 
-public import QuantumInfo.ForMathlib.Matrix
 public import QuantumInfo.ForMathlib.Majorization
 public import QuantumInfo.ForMathlib.HermitianMat.Unitary
 public import QuantumInfo.ForMathlib.Isometry
@@ -30,7 +29,7 @@ def traceNorm (A : Matrix m n R) : ℝ :=
   RCLike.re (CFC.sqrt (Aᴴ * A)).trace
 
 @[simp]
-theorem traceNorm_zero : traceNorm (0 : Matrix m n R) = 0 := by
+lemma traceNorm_zero : traceNorm (0 : Matrix m n R) = 0 := by
   simp [traceNorm]
 
 /-- The trace norm of the negative is equal to the trace norm. -/
@@ -76,7 +75,7 @@ theorem traceNorm_isometry_right [Fintype k] {A : Matrix n m R} {u : Matrix k m 
   rw [cfc_sqrt_isometry_conj hA hu₁, Matrix.trace_mul_comm, ← Matrix.mul_assoc]
   simp [show uᴴ * u = 1 by exact hu₁]
 
-private theorem traceNorm_isometry_conj {A : Matrix n n R} {u : Matrix m n R}
+private lemma traceNorm_isometry_conj {A : Matrix n n R} {u : Matrix m n R}
   (hu : u.Isometry) {v : Matrix m n R} (hv : v.Isometry) :
     traceNorm (u * A * vᴴ) = traceNorm A := by
     rw [traceNorm_isometry_right hv, traceNorm_isometry_left hu]
@@ -245,7 +244,7 @@ theorem traceNorm_conjTranspose (A : Matrix n n R) : Aᴴ.traceNorm = A.traceNor
 /-- The maximizing unitary of `traceNorm_eq_max_re_tr_U`, stated without reference to
 `Matrix.unitaryGroup` or to the identity matrix, so that it can be used in contexts carrying a
 different `DecidableEq` instance than the classical one in scope here. -/
-theorem exists_unitary_re_trace_eq_traceNorm (A : Matrix n n R) :
+lemma exists_unitary_re_trace_eq_traceNorm (A : Matrix n n R) :
     ∃ U : Matrix n n R, (∀ X : Matrix n n R, Uᴴ * (U * X) = X) ∧
       RCLike.re (U * A).trace = A.traceNorm := by
   obtain ⟨U, hU⟩ := (traceNorm_eq_max_re_tr_U A).left
@@ -287,7 +286,7 @@ theorem exists_svd_sqrt_eigenvalues (A : Matrix n n ℂ) :
     dsimp [u, s, Set.domRestrict]
     have hi' : hH.eigenvalues i.1 ≠ 0 := i.2
     have hj' : hH.eigenvalues j.1 ≠ 0 := j.2
-    simp only [hi', hj', not_false_eq_true, if_true]
+    simp only [hi', hj', not_false_eq_true, ite_true]
     rw [inner_smul_left, inner_smul_right, inner_A_mulVec_eq, hH.mulVec_eigenvectorBasis j.1]
     by_cases hij : i.1 = j.1
     · cases Subtype.ext hij
@@ -490,7 +489,7 @@ theorem traceNorm_add_le (A B : Matrix n n ℂ) : (A + B).traceNorm ≤ A.traceN
         (h₃ (a := RCLike.re ((Uab.1 * B).trace)) ⟨Uab, rfl⟩) (traceNorm A)
 
 /-- The trace norm of a difference is bounded by the sum of trace norms. -/
-theorem traceNorm_sub_le (A B : Matrix n n ℂ) : (A - B).traceNorm ≤ A.traceNorm + B.traceNorm := by
+lemma traceNorm_sub_le (A B : Matrix n n ℂ) : (A - B).traceNorm ≤ A.traceNorm + B.traceNorm := by
   rw [sub_eq_add_neg A B, ← traceNorm_neg B]
   exact traceNorm_add_le A (-B)
 
@@ -498,7 +497,7 @@ theorem traceNorm_sub_le (A B : Matrix n n ℂ) : (A - B).traceNorm ≤ A.traceN
 trace norm of `√(QᴴQ) √(PᴴP)`. Writing the polar decompositions `P = W₁ √(PᴴP)` and
 `Q = W₂ √(QᴴQ)` turns the left side into `Re Tr[(W₁ᴴW₂) √(QᴴQ) √(PᴴP)]`, and the right side is the
 largest such value by `traceNorm_eq_max_re_tr_U`. -/
-theorem re_trace_conjTranspose_mul_le_traceNorm (P Q : Matrix n n ℂ) :
+lemma re_trace_conjTranspose_mul_le_traceNorm (P Q : Matrix n n ℂ) :
     RCLike.re (Pᴴ * Q).trace ≤ (CFC.sqrt (Qᴴ * Q) * CFC.sqrt (Pᴴ * P)).traceNorm := by
   obtain ⟨W₁, hW₁, hP⟩ := P.exists_unitary_mul_sqrt_conjTranspose_mul_self
   obtain ⟨W₂, hW₂, hQ⟩ := Q.exists_unitary_mul_sqrt_conjTranspose_mul_self
@@ -517,7 +516,7 @@ theorem re_trace_conjTranspose_mul_le_traceNorm (P Q : Matrix n n ℂ) :
 
 /-- The rectangular version of `re_trace_conjTranspose_mul_le_traceNorm`, obtained by padding `P`
 and `Q` out to square matrices along an isometry `E`. -/
-theorem re_trace_conjTranspose_mul_le_traceNorm_of_isometry (P Q : Matrix m n ℂ)
+lemma re_trace_conjTranspose_mul_le_traceNorm_of_isometry (P Q : Matrix m n ℂ)
     {E : Matrix m n ℂ} (hE : E.Isometry) :
     RCLike.re (Pᴴ * Q).trace ≤ (CFC.sqrt (Qᴴ * Q) * CFC.sqrt (Pᴴ * P)).traceNorm := by
   have hE' : Eᴴ * E = 1 := hE
@@ -537,14 +536,14 @@ theorem re_trace_conjTranspose_mul_le_traceNorm_of_isometry (P Q : Matrix m n �
   exact h
 
 /-- An isometry `Matrix m n R` exists whenever `n` embeds into `m`. -/
-theorem exists_isometry_of_card_le (h : Fintype.card n ≤ Fintype.card m) :
+lemma exists_isometry_of_card_le (h : Fintype.card n ≤ Fintype.card m) :
     ∃ E : Matrix m n R, E.Isometry := by
   obtain ⟨f⟩ := Function.Embedding.nonempty_of_card_le h
   exact ⟨Matrix.submatrix 1 id f, Matrix.submatrix_one_isometry Function.bijective_id f.injective⟩
 
 /-- The rectangular version of `re_trace_conjTranspose_mul_le_traceNorm`, for matrices with at
 least as many rows as columns. -/
-theorem re_trace_conjTranspose_mul_le_traceNorm' (P Q : Matrix m n ℂ)
+lemma re_trace_conjTranspose_mul_le_traceNorm' (P Q : Matrix m n ℂ)
     (h : Fintype.card n ≤ Fintype.card m) :
     RCLike.re (Pᴴ * Q).trace ≤ (CFC.sqrt (Qᴴ * Q) * CFC.sqrt (Pᴴ * P)).traceNorm := by
   obtain ⟨E, hE⟩ := exists_isometry_of_card_le (R := ℂ) h

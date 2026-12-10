@@ -5,7 +5,6 @@ Authors: Gregory J. Loges
 -/
 module
 
-public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.SchwartzSubmodule
 /-!
@@ -49,6 +48,7 @@ their being dense in `SpaceDHilbertSpace 0 ≅ ℂ`).
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -176,9 +176,9 @@ private lemma enorm_bump_mul_le_enorm {𝕜 E : Type*} [RCLike 𝕜] [NormedAddC
     [NormedSpace ℝ E] [HasContDiffBump E] {c : E} (f : ContDiffBump c) (g : E → 𝕜) (x : E) :
     ‖f x * g x‖ₑ ≤ ‖g x‖ₑ := by
   nth_rw 2 [← one_mul (g x)]
-  simp_rw [enorm_mul]
+  simp_rw [eNorm_mul]
   refine mul_le_mul_left ?_ ‖g x‖ₑ
-  apply enorm_le_iff_norm_le.mpr
+  apply eNorm_le_iff_norm_le.mpr
   rw [norm_algebraMap', Real.norm_eq_abs, norm_one, ← abs_one]
   exact abs_le_abs_of_nonneg f.nonneg f.le_one
 
@@ -240,11 +240,12 @@ lemma dense_top (hμ : μ ≤ volume) [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCo
       -- Split `φₙ = σₙ + (φₙ - σₐ)` with `σₙ ≔ [bₙξ]` a sequence in `SpaceDHilbertSpace`
       let s (n : ℕ) : Space d → ℂ := fun x ↦ b n x * ξ x
       let σ (n : ℕ) : SpaceDHilbertSpace d μ := by
-        refine mk (f := s n) ⟨?_, ?_⟩
-        · exact (continuous_ofReal.comp (b n).continuous).aestronglyMeasurable.mul
-            ξ.val.aestronglyMeasurable
-        · refine lt_of_le_of_lt ?_ (memHS_coe ξ).2
-          exact eLpNorm_mono_enorm (enorm_bump_mul_le_enorm (b n) ξ)
+        refine mk (f := s n) ?_
+        refine lt_of_le_of_lt ?_ (memHS_coe ξ)
+        exact eLpNorm_mono_eNorm
+          ((continuous_ofReal.comp (b n).continuous).aestronglyMeasurable.mul
+            ξ.val.aestronglyMeasurable)
+          (enorm_bump_mul_le_enorm (b n) ξ)
       have hψ_ae (n : ℕ) : ψ n =ᵐ[μ] f n := (schwartzEquiv_symm_coe_ae ⟨ψ n, hψ n⟩).symm
       have hφ_ae (n : ℕ) : φ n =ᵐ[μ] g n := schwartzEquiv_coe_ae (g n)
       have hσ_ae (n : ℕ) : σ n =ᵐ[μ] s n := coeFn_mk _
@@ -260,8 +261,12 @@ lemma dense_top (hμ : μ ≤ volume) [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCo
         have hξB : Tendsto (fun n ↦ ∫⁻ x in B n, ‖ξ x‖ₑ ^ 2 ∂μ) atTop (nhds 0) := by
           refine tendsto_setLIntegral_zero ?_ ?_
           · refine lt_top_iff_ne_top.mp ?_
-            simpa [eLpNorm_one_eq_lintegral_enorm, Real.rpow_ofNat, enorm_pow, enorm_norm]
-              using L2.eLpNorm_rpow_two_norm_lt_top ξ
+            have h := L2.eLpNorm_rpow_two_norm_lt_top ξ
+            have hξ2 : AEStronglyMeasurable (fun x ↦ ‖(ξ : Space d → ℂ) x‖ ^ 2) μ :=
+              ξ.val.aestronglyMeasurable.norm.pow 2
+            simp only [Real.rpow_ofNat] at h
+            rw [eLpNorm_one_eq_lintegral_eNorm hξ2] at h
+            simpa [eNorm_pow, eNorm_norm] using h
           · have : NeZero d := ⟨hd.ne'⟩
             refine tendsto_const_nhds.squeeze ?_ zero_le (fun n ↦ hμ (B n))
             let C : ℝ := (ENNReal.ofReal (√Real.pi ^ d / Real.Gamma (d / 2 + 1))).toReal

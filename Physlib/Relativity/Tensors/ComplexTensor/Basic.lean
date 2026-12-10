@@ -90,14 +90,40 @@ abbrev repDim (c : Color) : ℕ :=
   | Color.up => 4
   | Color.down => 4
 
+/-- The type indexing the standard basis of each complex Lorentz vector space: `Fin 2` for the
+  Weyl colors and `Fin 1 ⊕ Fin 3` for the vector colors. -/
+abbrev basisIdx : Color → Type
+  | Color.upL => Fin 2
+  | Color.downL => Fin 2
+  | Color.upR => Fin 2
+  | Color.downR => Fin 2
+  | Color.up => Fin 1 ⊕ Fin 3
+  | Color.down => Fin 1 ⊕ Fin 3
+
+instance basisIdxFintype : ∀ c, Fintype (basisIdx c)
+  | Color.upL => inferInstance
+  | Color.downL => inferInstance
+  | Color.upR => inferInstance
+  | Color.downR => inferInstance
+  | Color.up => inferInstance
+  | Color.down => inferInstance
+
+instance basisIdxDecidableEq : ∀ c, DecidableEq (basisIdx c)
+  | Color.upL => inferInstance
+  | Color.downL => inferInstance
+  | Color.upR => inferInstance
+  | Color.downR => inferInstance
+  | Color.up => inferInstance
+  | Color.down => inferInstance
+
 /-- The modules associated with each of the different types of complex Lorentz vector space. -/
 abbrev modules : Color → Type
   | Color.upL => Fermion.LeftHandedWeyl
   | Color.downL => Fermion.DualLeftHandedWeyl
   | Color.upR => Fermion.RightHandedWeyl
   | Color.downR => Fermion.DualRightHandedWeyl
-  | Color.up => Lorentz.ContrℂModule
-  | Color.down => Lorentz.CoℂModule
+  | Color.up => Lorentz.ComplexVector
+  | Color.down => Lorentz.ComplexCoVector
 
 instance modulesAddCommGroup : ∀ c, AddCommGroup (modules c)
   | Color.upL => inferInstance
@@ -127,23 +153,23 @@ def complexLorentzTensor : TensorSpecies ℂ complexLorentzTensor.Color SL(2, �
       | Color.downL => Fermion.DualLeftHandedWeyl
       | Color.upR => Fermion.RightHandedWeyl
       | Color.downR => Fermion.DualRightHandedWeyl
-      | Color.up => Lorentz.ContrℂModule
-      | Color.down => Lorentz.CoℂModule)
-    (fun c => Fin (repDim c))
+      | Color.up => Lorentz.ComplexVector
+      | Color.down => Lorentz.ComplexCoVector)
+    basisIdx
     (fun c => match c with
       | Color.upL => Fermion.LeftHandedWeyl.rep
       | Color.downL => Fermion.DualLeftHandedWeyl.rep
       | Color.upR => Fermion.RightHandedWeyl.rep
       | Color.downR => Fermion.DualRightHandedWeyl.rep
-      | Color.up => Lorentz.ContrℂModule.SL2CRep
-      | Color.down => Lorentz.CoℂModule.SL2CRep)
+      | Color.up => Lorentz.ComplexVector.SL2CRep
+      | Color.down => Lorentz.ComplexCoVector.SL2CRep)
     (fun c => match c with
     | Color.upL => Fermion.LeftHandedWeyl.basis
     | Color.downL => Fermion.DualLeftHandedWeyl.basis
     | Color.upR => Fermion.RightHandedWeyl.basis
     | Color.downR => Fermion.DualRightHandedWeyl.basis
-    | Color.up => Lorentz.complexContrBasisFin4
-    | Color.down => Lorentz.complexCoBasisFin4) where
+    | Color.up => Lorentz.ComplexVector.basis
+    | Color.down => Lorentz.ComplexCoVector.basis) where
 
   τ := fun c =>
     match c with
@@ -163,81 +189,79 @@ def complexLorentzTensor : TensorSpecies ℂ complexLorentzTensor.Color SL(2, �
     | Color.down => rfl
   contr := fun c =>
     match c with
-    | Color.upL => Fermion.leftDualContraction
-    | Color.downL => Fermion.dualLeftContraction
-    | Color.upR => Fermion.rightDualContraction
-    | Color.downR => Fermion.dualRightContraction
-    | Color.up => Lorentz.contrCoContraction
-    | Color.down => Lorentz.coContrContraction
-  metric := fun c =>
-    match c with
-    | Color.upL => Fermion.leftMetric
-    | Color.downL => Fermion.dualLeftMetric
-    | Color.upR => Fermion.rightMetric
-    | Color.downR => Fermion.dualRightMetric
-    | Color.up => Lorentz.contrMetric
-    | Color.down => Lorentz.coMetric
+    | Color.upL => Fermion.LeftHandedWeyl.contr
+    | Color.downL => Fermion.DualLeftHandedWeyl.contr
+    | Color.upR => Fermion.RightHandedWeyl.contr
+    | Color.downR => Fermion.DualRightHandedWeyl.contr
+    | Color.up => Lorentz.ComplexVector.contr
+    | Color.down => Lorentz.ComplexCoVector.contr
   unit := fun c =>
     match c with
-    | Color.upL => Fermion.dualLeftLeftUnit
-    | Color.downL => Fermion.leftDualLeftUnit
-    | Color.upR => Fermion.dualRightRightUnit
-    | Color.downR => Fermion.rightDualRightUnit
-    | Color.up => Lorentz.coContrUnit
-    | Color.down => Lorentz.contrCoUnit
+    | Color.upL => Fermion.LeftHandedWeyl.unit
+    | Color.downL => Fermion.DualLeftHandedWeyl.unit
+    | Color.upR => Fermion.RightHandedWeyl.unit
+    | Color.downR => Fermion.DualRightHandedWeyl.unit
+    | Color.up => Lorentz.ComplexVector.unit
+    | Color.down => Lorentz.ComplexCoVector.unit
   contr_tmul_symm := fun c =>
     match c with
-    | Color.upL => Fermion.leftDualContraction_tmul_symm
-    | Color.downL => Fermion.dualLeftContraction_tmul_symm
-    | Color.upR => Fermion.rightDualContraction_tmul_symm
-    | Color.downR => Fermion.dualRightContraction_tmul_symm
-    | Color.up => Lorentz.contrCoContraction_tmul_symm
-    | Color.down => Lorentz.coContrContraction_tmul_symm
+    | Color.upL => Fermion.LeftHandedWeyl.contr_tmul_symm
+    | Color.downL => Fermion.DualLeftHandedWeyl.contr_tmul_symm
+    | Color.upR => Fermion.RightHandedWeyl.contr_tmul_symm
+    | Color.downR => Fermion.DualRightHandedWeyl.contr_tmul_symm
+    | Color.up => Lorentz.ComplexVector.contr_tmul_symm
+    | Color.down => Lorentz.ComplexCoVector.contr_tmul_symm
   contr_unit := fun c =>
     match c with
-    | Color.upL => Fermion.contr_dualLeftLeftUnit
-    | Color.downL => Fermion.contr_leftDualLeftUnit
-    | Color.upR => Fermion.contr_dualRightRightUnit
-    | Color.downR => Fermion.contr_rightDualRightUnit
-    | Color.up => Lorentz.contr_coContrUnit
-    | Color.down => Lorentz.contr_contrCoUnit
+    | Color.upL => Fermion.LeftHandedWeyl.contr_unit
+    | Color.downL => Fermion.DualLeftHandedWeyl.contr_unit
+    | Color.upR => Fermion.RightHandedWeyl.contr_unit
+    | Color.downR => Fermion.DualRightHandedWeyl.contr_unit
+    | Color.up => Lorentz.ComplexVector.contr_unit
+    | Color.down => Lorentz.ComplexCoVector.contr_unit
   unit_symm := fun c =>
     match c with
-    | Color.upL => Fermion.dualLeftLeftUnit_symm
-    | Color.downL => Fermion.leftDualLeftUnit_symm
-    | Color.upR => Fermion.dualRightRightUnit_symm
-    | Color.downR => Fermion.rightDualRightUnit_symm
-    | Color.up => Lorentz.coContrUnit_symm
-    | Color.down => Lorentz.contrCoUnit_symm
-  contr_metric := fun c =>
-    match c with
-    | Color.upL => by
-      simpa using Fermion.leftDualContraction_apply_metric
-    | Color.downL => by
-      simpa using Fermion.dualLeftContraction_apply_metric
-    | Color.upR => by
-      simpa using Fermion.rightDualContraction_apply_metric
-    | Color.downR => by
-      simpa using Fermion.dualRightContraction_apply_metric
-    | Color.up => by
-      simpa using Lorentz.contrCoContraction_apply_metric
-    | Color.down => by
-      simpa using Lorentz.coContrContraction_apply_metric
+    | Color.upL => Fermion.LeftHandedWeyl.unit_symm
+    | Color.downL => Fermion.DualLeftHandedWeyl.unit_symm
+    | Color.upR => Fermion.RightHandedWeyl.unit_symm
+    | Color.downR => Fermion.DualRightHandedWeyl.unit_symm
+    | Color.up => Lorentz.ComplexVector.unit_symm
+    | Color.down => Lorentz.ComplexCoVector.unit_symm
 
 namespace complexLorentzTensor
+
+/-- The metrics of the complex Lorentz tensors: `ε` on the four Weyl colors and `η` on the two
+  vector colors. -/
+instance instWithMetric : complexLorentzTensor.WithMetric where
+  metric := fun c =>
+    match c with
+    | Color.upL => Fermion.LeftHandedWeyl.metric
+    | Color.downL => Fermion.DualLeftHandedWeyl.metric
+    | Color.upR => Fermion.RightHandedWeyl.metric
+    | Color.downR => Fermion.DualRightHandedWeyl.metric
+    | Color.up => Lorentz.ComplexVector.metric
+    | Color.down => Lorentz.ComplexCoVector.metric
+  contr_metric := fun c =>
+    match c with
+    | Color.upL => Fermion.LeftHandedWeyl.contr_metric
+    | Color.downL => Fermion.DualLeftHandedWeyl.contr_metric
+    | Color.upR => Fermion.RightHandedWeyl.contr_metric
+    | Color.downR => Fermion.DualRightHandedWeyl.contr_metric
+    | Color.up => Lorentz.ComplexVector.contr_metric
+    | Color.down => Lorentz.ComplexCoVector.contr_metric
 
 /-- Complex Lorentz tensor. -/
 syntax (name := complexLorentzTensorSyntax) "ℂT[" term,* "]" : term
 
 /-- The basis associated with each of the different types of complex Lorentz vector space. -/
-abbrev basis (c : Color) : Module.Basis (Fin (repDim c)) ℂ (modules c) :=
+abbrev basis (c : Color) : Module.Basis (basisIdx c) ℂ (modules c) :=
   match c with
   | Color.upL => Fermion.LeftHandedWeyl.basis
   | Color.downL => Fermion.DualLeftHandedWeyl.basis
   | Color.upR => Fermion.RightHandedWeyl.basis
   | Color.downR => Fermion.DualRightHandedWeyl.basis
-  | Color.up => Lorentz.complexContrBasisFin4
-  | Color.down => Lorentz.complexCoBasisFin4
+  | Color.up => Lorentz.ComplexVector.basis
+  | Color.down => Lorentz.ComplexCoVector.basis
 
 /-- The reps associated with each of the different types of complex Lorentz vector space. -/
 abbrev rep (c : Color) : Representation ℂ SL(2, ℂ) (modules c) :=
@@ -246,8 +270,8 @@ abbrev rep (c : Color) : Representation ℂ SL(2, ℂ) (modules c) :=
   | Color.downL => Fermion.DualLeftHandedWeyl.rep
   | Color.upR => Fermion.RightHandedWeyl.rep
   | Color.downR => Fermion.DualRightHandedWeyl.rep
-  | Color.up => Lorentz.ContrℂModule.SL2CRep
-  | Color.down => Lorentz.CoℂModule.SL2CRep
+  | Color.up => Lorentz.ComplexVector.SL2CRep
+  | Color.down => Lorentz.ComplexCoVector.SL2CRep
 
 macro_rules
   | `(ℂT[$term:term, $terms:term,*]) =>
@@ -260,44 +284,110 @@ scoped[complexLorentzTensor] notation "ℂT(" c ")" => complexLorentzTensor.Tens
 
 open TensorSpecies Tensor
 
-lemma basisIdxCongr_eq_cast {c1 c2 : complexLorentzTensor.Color}
-    (h : c1 = c2) (i : Fin (repDim c1)) :
-    TensorSpecies.basisIdxCongr (basisIdx := fun c => Fin (repDim c)) h i =
-      Fin.cast (by simp [h]) i := by
-  subst h
-  rfl
-
 lemma repDim_tau {c : complexLorentzTensor.Color} :
     repDim (complexLorentzTensor.τ c) = repDim c := by
   cases c <;> rfl
 
+/-- A color and its dual carry the same basis index type. -/
+def basisIdxTauEquiv : (c : complexLorentzTensor.Color) →
+    basisIdx (complexLorentzTensor.τ c) ≃ basisIdx c
+  | Color.upL => Equiv.refl _
+  | Color.downL => Equiv.refl _
+  | Color.upR => Equiv.refl _
+  | Color.downR => Equiv.refl _
+  | Color.up => Equiv.refl _
+  | Color.down => Equiv.refl _
+
+/-- At every complex Lorentz color, the bases at the color and its dual are dual bases, with
+labels matched by the identity. -/
+lemma isContrDualMatching_basisIdxTauEquiv (c : complexLorentzTensor.Color) :
+    IsContrDualMatching complexLorentzTensor c (basisIdxTauEquiv c) := by
+  intro x₁ x₂
+  cases c
+  · exact (Fermion.LeftHandedWeyl.contr_basis x₁ x₂).trans (if_congr Fin.ext_iff.symm rfl rfl)
+  · exact (Fermion.DualLeftHandedWeyl.contr_basis x₁ x₂).trans (if_congr Fin.ext_iff.symm rfl rfl)
+  · exact (Fermion.RightHandedWeyl.contr_basis x₁ x₂).trans (if_congr Fin.ext_iff.symm rfl rfl)
+  · exact (Fermion.DualRightHandedWeyl.contr_basis x₁ x₂).trans
+      (if_congr Fin.ext_iff.symm rfl rfl)
+  · exact Lorentz.ComplexVector.contr_basis' x₁ x₂
+  · exact Lorentz.ComplexCoVector.contr_basis' x₁ x₂
+
+/-- Complex Lorentz tensors have dual bases under contraction, with the identity matching. -/
+instance : HasContrDualBases complexLorentzTensor where
+  exists_matching c := ⟨_, isContrDualMatching_basisIdxTauEquiv c⟩
+
+/-- The dual-label matching of complex Lorentz tensors is the identity. -/
+@[simp]
+lemma contrDualIdxEquiv_eq_basisIdxTauEquiv (c : complexLorentzTensor.Color) :
+    HasContrDualBases.contrDualIdxEquiv complexLorentzTensor c = basisIdxTauEquiv c :=
+  HasContrDualBases.contrDualIdxEquiv_eq_of_isContrDualMatching
+    (isContrDualMatching_basisIdxTauEquiv c)
+
 lemma contrPCoeff_basis {n : ℕ} {c : Fin n → complexLorentzTensor.Color} (i j : Fin n)
     (hij : i ≠ j ∧ (complexLorentzTensor.τ (c i) = c j))
     (b : ComponentIdx (S := complexLorentzTensor) c) :
-    Pure.contrPCoeff i j hij (Pure.basisVector c b) = if b i =
-      Fin.cast (by simp [← hij.2, repDim_tau]) (b j)
-    then 1 else 0 := by
-  simp only [Pure.contrPCoeff, Pure.basisVector]
-  generalize_proofs h1 h2
-  generalize b i = b1 at *
-  generalize b j = b2 at *
-  generalize c i = ci at *
-  generalize c j = cj at *
-  subst h2
-  cases ci
-  all_goals simp only [complexLorentzTensor]
-  · erw [Fermion.leftDualContraction_basis]
-    exact if_congr Fin.ext_iff.symm rfl rfl
-  · erw [Fermion.dualLeftContraction_basis]
-    exact if_congr Fin.ext_iff.symm rfl rfl
-  · erw [Fermion.rightDualContraction_basis]
-    exact if_congr Fin.ext_iff.symm rfl rfl
-  · erw [Fermion.dualRightContraction_basis]
-    exact if_congr Fin.ext_iff.symm rfl rfl
-  · erw [Lorentz.contrCoContraction_basis]
-    exact if_congr Fin.ext_iff.symm rfl rfl
-  · erw [Lorentz.coContrContraction_basis]
-    exact if_congr Fin.ext_iff.symm rfl rfl
+    Pure.contrPCoeff i j hij (Pure.basisVector c b) =
+      if b i = basisIdxTauEquiv (c i) (basisIdxCongr hij.2.symm (b j)) then 1 else 0 := by
+  rw [Pure.contrPCoeff_basisVector, contrDualIdxEquiv_eq_basisIdxTauEquiv]
+
+/-- Complex conjugation of colours: it swaps handedness and fixes the vector colours. -/
+def Color.bar : Color → Color
+  | Color.upL => Color.upR
+  | Color.downL => Color.downR
+  | Color.upR => Color.upL
+  | Color.downR => Color.downL
+  | Color.up => Color.up
+  | Color.down => Color.down
 
 end complexLorentzTensor
+
+open complexLorentzTensor in
+/-- The complex Lorentz tensors as a conjugation species: conjugation swaps left- and
+  right-handed Weyl colours and fixes the vector colours. -/
+def complexLorentzConjTensor : ConjTensorSpecies ℂ Color SL(2, ℂ) modules
+    basisIdx rep basis where
+  toTensorSpecies := complexLorentzTensor
+  bar := Color.bar
+  bar_involution c := by cases c <;> rfl
+  bar_tau c := by cases c <;> rfl
+  barIdx_eq c := by cases c <;> rfl
+  conj_basis_equivariant c g i j := by
+    cases c
+    · change Fermion.LeftHandedWeyl.basis.repr (Fermion.LeftHandedWeyl.rep g
+          (Fermion.LeftHandedWeyl.basis i)) j = star (Fermion.RightHandedWeyl.basis.repr
+          (Fermion.RightHandedWeyl.rep g (Fermion.RightHandedWeyl.basis i)) j)
+      rw [Fermion.LeftHandedWeyl.rep_apply_basis_repr,
+        Fermion.RightHandedWeyl.rep_apply_basis_repr, star_star]
+    · change Fermion.DualLeftHandedWeyl.basis.repr (Fermion.DualLeftHandedWeyl.rep g
+          (Fermion.DualLeftHandedWeyl.basis i)) j = star (Fermion.DualRightHandedWeyl.basis.repr
+          (Fermion.DualRightHandedWeyl.rep g (Fermion.DualRightHandedWeyl.basis i)) j)
+      rw [Fermion.DualLeftHandedWeyl.rep_apply_basis_repr,
+        Fermion.DualRightHandedWeyl.rep_apply_basis_repr, star_star]
+    · change Fermion.RightHandedWeyl.basis.repr (Fermion.RightHandedWeyl.rep g
+          (Fermion.RightHandedWeyl.basis i)) j = star (Fermion.LeftHandedWeyl.basis.repr
+          (Fermion.LeftHandedWeyl.rep g (Fermion.LeftHandedWeyl.basis i)) j)
+      rw [Fermion.LeftHandedWeyl.rep_apply_basis_repr,
+        Fermion.RightHandedWeyl.rep_apply_basis_repr]
+    · change Fermion.DualRightHandedWeyl.basis.repr (Fermion.DualRightHandedWeyl.rep g
+          (Fermion.DualRightHandedWeyl.basis i)) j = star (Fermion.DualLeftHandedWeyl.basis.repr
+          (Fermion.DualLeftHandedWeyl.rep g (Fermion.DualLeftHandedWeyl.basis i)) j)
+      rw [Fermion.DualLeftHandedWeyl.rep_apply_basis_repr,
+        Fermion.DualRightHandedWeyl.rep_apply_basis_repr]
+    · change Lorentz.ComplexVector.basis.repr (Lorentz.ComplexVector.SL2CRep g
+          (Lorentz.ComplexVector.basis i)) j = star (Lorentz.ComplexVector.basis.repr
+          (Lorentz.ComplexVector.SL2CRep g (Lorentz.ComplexVector.basis i)) j)
+      rw [← LinearMap.toMatrix_apply, Lorentz.ComplexVector.basis_ρ_apply,
+        LorentzGroup.star_toComplex_apply]
+    · change Lorentz.ComplexCoVector.basis.repr (Lorentz.ComplexCoVector.SL2CRep g
+          (Lorentz.ComplexCoVector.basis i)) j = star (Lorentz.ComplexCoVector.basis.repr
+          (Lorentz.ComplexCoVector.SL2CRep g (Lorentz.ComplexCoVector.basis i)) j)
+      rw [← LinearMap.toMatrix_apply, Lorentz.ComplexCoVector.basis_ρ_apply,
+        LorentzGroup.toComplex_inv, Matrix.transpose_apply, LorentzGroup.star_toComplex_apply]
+  conj_contrComm d x₁ x₂ := by
+    cases d <;>
+    · simp only [TensorSpecies.HasContrDualBases.contr_basis_eq_ite,
+        contrDualIdxEquiv_eq_basisIdxTauEquiv]
+      rw [apply_ite star]
+      exact if_congr Iff.rfl (by simp) (by simp)
+
 end

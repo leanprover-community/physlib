@@ -20,7 +20,7 @@ variable {k : Type} [RCLike k] {C : Type} {G : Type} [Group G]
     {V : C → Type} [∀ c, AddCommGroup (V c)] [∀ c, Module k (V c)]
     {basisIdx : C → Type} [∀ c, Fintype (basisIdx c)] [∀ c, DecidableEq (basisIdx c)]
     {rep : (c : C) → Representation k G (V c)} {b : (c : C) → Module.Basis (basisIdx c) k (V c)}
-    {S : TensorSpecies k C G V basisIdx rep b}
+    {S : TensorSpecies k C G V basisIdx rep b} [S.WithMetric]
 attribute [-simp] LinearEquiv.cast_apply
 
 open Tensor
@@ -28,6 +28,13 @@ open Tensor
 /-- The metric tensor associated with a color `c`. -/
 noncomputable def metricTensor (c : C) : S.Tensor ![c, c] :=
   fromConstPair (S.metric c)
+
+/-- A component of the metric tensor is the corresponding component of the metric intertwiner
+in the tensor-product basis. -/
+lemma metricTensor_basis_repr (c : C) (φ : ComponentIdx (S := S) ![c, c]) :
+    (Tensor.basis _).repr (metricTensor (S := S) c) φ =
+      (Module.Basis.tensorProduct (b c) (b c)).repr ((S.metric c) (1 : k)) (φ 0, φ 1) := by
+  rw [metricTensor, fromConstPair, fromPairT_basis_repr]
 
 lemma metricTensor_congr {c c1 : C} (h : c = c1) :
     S.metricTensor c = permT id (by simp [h]) (metricTensor c1) := by
@@ -70,7 +77,7 @@ lemma contrT_metricTensor_metricTensor {c : C} :
       (unitTensor (S := S) c) := by
   rw [metricTensor, metricTensor, fromConstPair, fromConstPair]
   rw [fromPairT_contr_fromPairT_eq_fromPairTContr]
-  erw [fromPairTContr_metric_metric_eq_permT_unit]
+  rw [fromPairTContr_metric_metric_eq_permT_unit]
   rw [permT_permT]
   rfl
 

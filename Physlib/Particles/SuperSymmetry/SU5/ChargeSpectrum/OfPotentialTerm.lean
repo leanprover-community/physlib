@@ -47,8 +47,7 @@ We will show that these two multisets have the same elements.
 
 ## iv. References
 
-There are no known references for this material.
-
+* None.
 -/
 
 @[expose] public section
@@ -365,9 +364,8 @@ lemma ofPotentialTerm'_subset_ofPotentialTerm [DecidableEq 𝓩]
     use q2, q3, q4
     simp [← q_sum]
     abel
-  all_goals
-    rw [← q_sum]
-    try abel
+  all_goals rw [← q_sum]
+  all_goals abel
 
 /-!
 

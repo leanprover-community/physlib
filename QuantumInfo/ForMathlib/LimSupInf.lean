@@ -6,17 +6,9 @@ Authors: Alex Meiburg
 module
 
 public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Analysis.Normed.Ring.Lemmas
-public import Mathlib.Data.Finset.Attr
-public import Mathlib.Data.Int.Star
+public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Tactic.Bound
-public import Mathlib.Tactic.Peel
-public import Mathlib.Tactic.Common
-public import Mathlib.Tactic.Continuity
-public import Mathlib.Tactic.Finiteness.Attr
-public import Mathlib.Tactic.SetLike
-public import Mathlib.Util.CompileInductive
 public import Mathlib.Topology.Instances.ENNReal.Lemmas
 public import Mathlib.Topology.Instances.Nat
 
@@ -186,7 +178,7 @@ lemma exists_liminf_zero_of_forall_liminf_le_with_UB (y : ℝ≥0) (f : ℝ≥0 
   · beta_reduce
     rwa [Filter.liminf_congr]
     have h := hg₁.eventually (gt_mem_nhds <| half_pos hz)
-    peel h with h
+    filter_upwards [h] with n h
     rw [min_eq_left h.le]
 
 /- (∀ x, x > 0 → liminf (n ↦ f x n) ≤ y) →
@@ -482,7 +474,7 @@ lemma exists_liminf_zero_of_forall_liminf_limsup_le_with_UB (y₁ y₂ : ℝ≥0
 --PULLOUT.
 --PR? This is "not specific to our repo", but might be a bit too specialized to be in Mathlib. Not sure.
 --Definitely would need to clean up the proof first
-theorem extracted_limsup_inequality (z : ℝ≥0∞) (hz : z ≠ ⊤) (y x : ℕ → ℝ≥0∞) (h_lem5 : ∀ (n : ℕ), x n ≤ y n + z)
+lemma extracted_limsup_inequality (z : ℝ≥0∞) (hz : z ≠ ⊤) (y x : ℕ → ℝ≥0∞) (h_lem5 : ∀ (n : ℕ), x n ≤ y n + z)
     : Filter.atTop.limsup (fun n ↦ x n / n) ≤ Filter.atTop.limsup (fun n ↦ y n / n) := by
   --Thanks Aristotle!
   simp only [Filter.limsup_eq, Filter.eventually_atTop, le_sInf_iff, Set.mem_ofPred_eq,

@@ -9,6 +9,8 @@ public import PhyslibAlpha.ClassicalFieldTheory.Local.TotalDivergence
 /-!
 # Lagrangian equivalence up to total divergences
 
+Lagrangians differing by a total divergence have the same Euler-Lagrange equations.
+
 ## i. Overview
 
 This module adds the local coordinate API for lagrangians that differ by a total divergence.
@@ -42,9 +44,8 @@ which facts are data and which facts are proved.
 
 ## iv. References
 
-- J. Cortés and A. Haupt, *Lecture Notes on Mathematical Methods of Classical Physics*,
-  arXiv:1612.03100v2, Chapter 5.
-
+* J. Cortés and A. Haupt, Lecture Notes on Mathematical Methods of Classical Physics,
+  arXiv:1612.03100v2, Chapter 5. [ref: cortes_haupt_2016]
 -/
 
 @[expose] public section

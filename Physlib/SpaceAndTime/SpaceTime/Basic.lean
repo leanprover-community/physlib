@@ -5,11 +5,11 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
+public import Physlib.Relativity.LorentzGroup.Rotations
 public import Physlib.Relativity.SpeedOfLight
-public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
+public import Physlib.SpaceAndTime.Space.EuclideanGroup.Action
 public import Physlib.SpaceAndTime.Space.Integrals.Basic
-public import Physlib.SpaceAndTime.Time.Basic
-public import Physlib.Meta.Informal.Basic
+public import Physlib.SpaceAndTime.Time.InnerProductSpace
 /-!
 # Spacetime
 
@@ -25,6 +25,8 @@ allowing it to be used in tensorial expressions.
 ## ii. Key results
 
 - `SpaceTime d` : The type corresponding to `d+1` dimensional spacetime.
+- `space_equivariant` : Spatial projection intertwines the Lorentz and Euclidean actions
+  of the same rotation about the coordinate origin.
 - `toTimeAndSpace` : A continuous linear equivalence between `SpaceTime d`
   and `Time × Space d`.
 
@@ -62,6 +64,7 @@ allowing it to be used in tensorial expressions.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -213,9 +216,9 @@ def space {d : ℕ} : SpaceTime d →L[ℝ] Space d where
 
 -/
 
-lemma space_toCoord_symm {d : ℕ} (f : Fin 1 ⊕ Fin d → ℝ) :
-    space f = fun i => f (Sum.inr i) := by
-  funext i
+lemma space_toCoord_symm {d : ℕ} (f : SpaceTime d) :
+    space f = ⟨fun i => f (Sum.inr i)⟩ := by
+  ext i
   simp [space]
 
 /-!
@@ -224,13 +227,19 @@ lemma space_toCoord_symm {d : ℕ} (f : Fin 1 ⊕ Fin d → ℝ) :
 
 -/
 
-open realLorentzTensor
-open Tensor
-
-/-- The function `space` is equivariant with respect to rotations. -/
-informal_lemma space_equivariant where
-  deps := [``space]
-  tag := "7MTYX"
+/-- Spatial projection intertwines a rotation's Lorentz action on spacetime with its
+Euclidean action on space, using the same special orthogonal matrix on both sides.
+These are rotations about the coordinate origin; no boosts or translations are included. -/
+lemma space_equivariant {d : ℕ}
+    (R : Matrix.specialOrthogonalGroup (Fin d) ℝ) (x : SpaceTime d) :
+    space ((LorentzGroup.ofSpecialOrthogonal R : LorentzGroup d) • x) =
+      EuclideanGroup.ofRotation R • space x := by
+  ext i
+  rw [Lorentz.Vector.smul_eq_mulVec, EuclideanGroup.smul_apply]
+  -- The Lorentz spatial block is R; the Euclidean action has zero translation.
+  change (Matrix.fromBlocks 1 0 0 R.val *ᵥ x) (Sum.inr i) =
+    (R.val *ᵥ (fun j => x (Sum.inr j) - 0)) i + 0
+  simp [Matrix.fromBlocks_mulVec, Function.comp_def]
 
 /-!
 
@@ -257,7 +266,7 @@ def time {d : ℕ} (c : SpeedOfLight := 1) : SpaceTime d →ₗ[ℝ] Time where
 -/
 
 @[simp]
-lemma time_val_toCoord_symm {d : ℕ} (c : SpeedOfLight) (f : Fin 1 ⊕ Fin d → ℝ) :
+lemma time_val_toCoord_symm {d : ℕ} (c : SpeedOfLight) (f : SpaceTime d) :
     (time c f).val = f (Sum.inl 0) / c := by
   simp [time, Lorentz.Vector.timeComponent]
 
@@ -272,13 +281,13 @@ lemma time_val_toCoord_symm {d : ℕ} (c : SpeedOfLight) (f : Fin 1 ⊕ Fin d �
 def toTimeAndSpace {d : ℕ} (c : SpeedOfLight := 1) : SpaceTime d ≃L[ℝ] Time × Space d :=
   LinearEquiv.toContinuousLinearEquiv {
     toFun x := (x.time c, x.space)
-    invFun tx := (fun i =>
+    invFun tx := ⟨fun i =>
       match i with
       | Sum.inl _ => c * tx.1.val
-      | Sum.inr i => tx.2 i)
+      | Sum.inr i => tx.2 i⟩
     left_inv x := by
       simp only [time, LinearMap.coe_mk, AddHom.coe_mk, space]
-      funext i
+      ext i
       match i with
       | Sum.inl 0 =>
         simp [Lorentz.Vector.timeComponent]
@@ -304,17 +313,16 @@ lemma toTimeAndSpace_symm_apply_time_space {d : ℕ} {c : SpeedOfLight} (x : Spa
     (toTimeAndSpace c).symm (x.time c, x.space) = x :=
   (toTimeAndSpace c).left_inv x
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma space_toTimeAndSpace_symm {d : ℕ} {c : SpeedOfLight} (t : Time) (s : Space d) :
     ((toTimeAndSpace c).symm (t, s)).space = s := by
   simp [space, toTimeAndSpace]
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma time_toTimeAndSpace_symm {d : ℕ} {c : SpeedOfLight} (t : Time) (s : Space d) :
     ((toTimeAndSpace c).symm (t, s)).time c = t := by
-  simp [time, toTimeAndSpace]
+  ext
+  simp [time, toTimeAndSpace, Lorentz.Vector.timeComponent]
 
 @[simp]
 lemma toTimeAndSpace_symm_apply_inl {d : ℕ} {c : SpeedOfLight} (t : Time) (s : Space d) :
@@ -366,7 +374,6 @@ lemma toTimeAndSpace_basis_inr {d : ℕ} {c : SpeedOfLight} (i : Fin d) :
 
 -/
 
-set_option backward.isDefEq.respectTransparency false in
 lemma toTimeAndSpace_basis_inl {d : ℕ} {c : SpeedOfLight} :
     toTimeAndSpace (d := d) c (Lorentz.Vector.basis (Sum.inl 0)) = (⟨1/c.val⟩, 0) := by
   refine Prod.ext ?_ ?_
@@ -419,35 +426,34 @@ lemma timeSpaceBasis_apply_inr {d : ℕ} (c : SpeedOfLight) (i : Fin d) :
 
 -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The equivalence on of `SpaceTime` taking `(1, 0, 0, ...)` to
 of `(c, 0, 0, ....)` and keeping all other components the same. -/
 def timeSpaceBasisEquiv {d : ℕ} (c : SpeedOfLight) :
     SpaceTime d ≃L[ℝ] SpaceTime d where
-  toFun x := fun μ =>
+  toFun x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => c.val * x (Sum.inl 0)
-    | Sum.inr i => x (Sum.inr i)
-  invFun x := fun μ =>
+    | Sum.inr i => x (Sum.inr i)⟩
+  invFun x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => (1 / c.val) * x (Sum.inl 0)
-    | Sum.inr i => x (Sum.inr i)
+    | Sum.inr i => x (Sum.inr i)⟩
   left_inv x := by
-    funext μ
+    ext μ
     match μ with
     | Sum.inl 0 =>
       field_simp
     | Sum.inr i =>
       rfl
   right_inv x := by
-    funext μ
+    ext μ
     match μ with
     | Sum.inl 0 =>
       field_simp
     | Sum.inr i =>
       rfl
   map_add' x y := by
-    funext μ
+    ext μ
     match μ with
     | Sum.inl 0 =>
       simp only [Fin.isValue, Lorentz.Vector.apply_add]
@@ -455,7 +461,7 @@ def timeSpaceBasisEquiv {d : ℕ} (c : SpeedOfLight) :
     | Sum.inr i =>
       simp
   map_smul' c x := by
-    funext μ
+    ext μ
     match μ with
     | Sum.inl 0 =>
       simp only [Fin.isValue, Lorentz.Vector.apply_smul, RingHom.id_apply]
@@ -490,7 +496,6 @@ def timeSpaceBasisEquiv {d : ℕ} (c : SpeedOfLight) :
 
 -/
 
-set_option backward.isDefEq.respectTransparency false in
 lemma det_timeSpaceBasisEquiv {d : ℕ} (c : SpeedOfLight) :
     (timeSpaceBasisEquiv (d := d) c).det = c.val := by
   rw [@LinearEquiv.coe_det]
@@ -510,7 +515,6 @@ lemma det_timeSpaceBasisEquiv {d : ℕ} (c : SpeedOfLight) :
 
 -/
 
-set_option backward.isDefEq.respectTransparency false in
 lemma timeSpaceBasis_eq_map_basis {d : ℕ} (c : SpeedOfLight) :
     timeSpaceBasis (d := d) c =
     Module.Basis.map (Lorentz.Vector.basis (d := d)) (timeSpaceBasisEquiv c).toLinearEquiv := by
@@ -518,11 +522,11 @@ lemma timeSpaceBasis_eq_map_basis {d : ℕ} (c : SpeedOfLight) :
   match μ with
   | Sum.inl 0 =>
     simp [timeSpaceBasisEquiv]
-    funext ν
+    ext ν
     rcases ν with _ | j <;> simp [Fin.fin_one_eq_zero]
   | Sum.inr i =>
     simp [timeSpaceBasisEquiv]
-    funext ν
+    ext ν
     rcases ν with _ | j <;> simp [Fin.fin_one_eq_zero]
 
 /-!

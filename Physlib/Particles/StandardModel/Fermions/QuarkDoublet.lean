@@ -5,11 +5,8 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Particles.StandardModel.Basic
+public import Physlib.Particles.StandardModel.GaugeGroup.Basic
 public import Physlib.Relativity.Fermions.Weyl.LeftHanded
-public import Physlib.Relativity.Fermions.Weyl.RightHanded
-public import Physlib.Relativity.Fermions.Weyl.DualLeftHanded
-public import Physlib.Relativity.Fermions.Weyl.DualRightHanded
 /-!
 # The type corresponding to quark doublets
 
@@ -26,10 +23,6 @@ representation of the Standard Model gauge group.
 namespace StandardModel
 
 open TensorProduct
-
-TODO "Add other fermions similar to this file with the names:
- - UpSinglet (3, 1)_{4} (right-handed)
- - LeptonSinglet (1, 1)_{-6} (right-handed)"
 
 /-- The vector space of a quark field in the Standard Model.
   These live in the (3, 2)_{1} representation of the gauge group. -/
@@ -61,7 +54,7 @@ The AddCommGroup and module instances are inherited from the underlying tensor p
 
 instance : AddCommGroup QuarkDoublet := Equiv.addCommGroup valEquiv
 
-instance : Module ℂ QuarkDoublet := Equiv.module ℂ valEquiv
+instance : Module ℂ QuarkDoublet := AddEquiv.module ℂ { valEquiv with map_add' _ _ := rfl }
 
 /-- The linear equivalence between `QuarkDoublet` and its underlying tensor product space. -/
 def valLinEquiv : QuarkDoublet ≃ₗ[ℂ]
@@ -212,7 +205,7 @@ lemma mem_repGaugeGroupI_ker_iff_eq {g : GaugeGroupI} :
 
 lemma gaugeGroup_subgroup_ℤ₆_le_ker_repGaugeGroupI :
     GaugeGroupQuot.subgroup .ℤ₆ ≤ repGaugeGroupI.ker := by
-  simp only [SetLike.le_def, mem_repGaugeGroupI_ker_iff_eq,
+  simp only [IsConcreteLE.le_iff, mem_repGaugeGroupI_ker_iff_eq,
     GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, MonoidHom.mem_range,
     gaugeGroupℤ₆Hom_apply, Subtype.exists, exists_and_left, forall_exists_index]
   rintro g x hx ⟨rfl⟩

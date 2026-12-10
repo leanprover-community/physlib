@@ -6,6 +6,7 @@ Authors: Adam Bornemann, Gregory J. Loges
 module
 
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.Symmetric
+public import Physlib.QuantumMechanics.Operators.UnitaryConj
 /-!
 
 # Spectral theory for self-adjoint operators
@@ -33,6 +34,7 @@ In this module we develop the spectral theory for self-adjoint operators.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -62,7 +64,7 @@ lemma resolventSet_eq_regularityDomain : ρ T = T.regularityDomain := by
     · exact (mem_regularityDomain_iff.mp <| (isSymmetric hT).mem_regularityDomain_of_im_ne_zero
         (by simp_all [Complex.conj_eq_iff_im])).1
   have h_orthog := (isUnbounded hT).orthogonal_adjoint_sub_ker hz
-  rw [isSelfAdjoint_def.mp hT, (isClosed hT).closure_eq, h_ker'] at h_orthog
+  rw [isSelfAdjoint_def.mp hT, hT.isClosed.closure_eq, h_ker'] at h_orthog
   simp [← h_orthog]
 
 /-- Every non-real `z` lies in the resolvent set of a self-adjoint operator. -/
@@ -79,10 +81,10 @@ lemma sub_smul_surjective {z : ℂ} (hz : z.im ≠ 0) : Function.Surjective (T -
   (and it is a necessary condition by definition of `ρ`). -/
 lemma mem_resolventSet_of_range_eq_top {z : ℂ} (h : (T - z • 1).toFun.range = ⊤) : z ∈ ρ T := by
   by_cases hz_im : z.im = 0
-  · rw [(isClosed hT).resolventSet_eq]
+  · rw [hT.isClosed.resolventSet_eq]
     refine ⟨?_, h⟩
     have h_orthog := (isUnbounded hT).orthogonal_closure_sub_range z
-    rwa [isSelfAdjoint_def.mp hT, (isClosed hT).closure_eq, conj_eq_iff_im.mpr hz_im, h,
+    rwa [isSelfAdjoint_def.mp hT, hT.isClosed.closure_eq, conj_eq_iff_im.mpr hz_im, h,
       Submodule.top_orthogonal_eq_bot, Eq.comm, ← LinearMap.le_ker_iff_map, Submodule.ker_subtype,
       le_bot_iff] at h_orthog
   · exact mem_resolventSet_of_im_ne_zero hT hz_im
@@ -116,15 +118,15 @@ variable {H H' : Type*}
 /-- Unitary conjugation preserves self-adjointness: if `A` is a self-adjoint operator on `H` and
 `u : H ≃ₗᵢ[ℂ] H'` is unitary, then `u A u⁻¹` is self-adjoint on `H'`. Symmetry, dense domain, and
 the two deficiency surjectivities of `A` all transfer through `u`. -/
-lemma unitaryConj_isSelfAdjoint (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) :
-    IsSelfAdjoint (A.unitaryConj u) := by
-  have hrange {z : ℂ} (hz : z.im ≠ 0) : (A.unitaryConj u - z • 1).toFun.range = ⊤ :=
+lemma unitaryConj_isSelfAdjoint {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) (u : H ≃ₗᵢ[ℂ] H') :
+    IsSelfAdjoint (u.unitaryConj A) := by
+  have hrange {z : ℂ} (hz : z.im ≠ 0) : (u.unitaryConj A - z • 1).toFun.range = ⊤ :=
     LinearMap.range_eq_top.mpr
-      (unitaryConj_sub_smul_surjective (IsSelfAdjoint.sub_smul_surjective hA hz))
-  refine IsSymmetric.isSelfAdjoint_of_range_eq_top
-    (IsFormalAdjoint.unitaryConj (IsSelfAdjoint.isSymmetric hA))
-    (HasDenseDomain.unitaryConj_dense_domain (IsSelfAdjoint.dense_domain hA)) ?_ ?_
-  · have hI : A.unitaryConj u + I • 1 = A.unitaryConj u - (-I) • 1 :=
+      (unitaryConj_sub_smul_surjective u (IsSelfAdjoint.sub_smul_surjective hA hz))
+  apply IsSymmetric.isSelfAdjoint_of_range_eq_top
+  · exact IsFormalAdjoint.unitaryConj u (IsSelfAdjoint.isSymmetric hA)
+  · exact HasDenseDomain.unitaryConj u (IsSelfAdjoint.dense_domain hA)
+  · have hI : u.unitaryConj A + I • 1 = u.unitaryConj A - (-I) • 1 :=
       LinearPMap.ext rfl fun x hf hg => by simp [sub_apply, add_apply, smul_apply, sub_neg_eq_add]
     rw [hI]
     exact hrange (by norm_num)

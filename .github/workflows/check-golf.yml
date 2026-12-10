@@ -5,8 +5,24 @@
 # comment, edited in place on subsequent runs.
 #
 # The check runs on `issue_comment`, so it uses the workflow file from the
-# default branch. Measuring compile cost needs oleans, so this workflow builds
-# the head revision before measuring.
+# default branch, and its token is the base repository's even when the pull
+# request comes from a fork. Measuring the compile cost means compiling the
+# pull request, and compiling Lean can run arbitrary code (the Lake
+# configuration, `lake exe cache`, macros and tactics are all code). The work
+# is therefore split into three jobs, so that code of the pull request never
+# runs where there is something to steal:
+#
+# - `setup`   holds a write token, but checks nothing out. It checks that the
+#             commenter has write access, and fixes the two revisions to compare.
+# - `measure` builds and compiles the pull request. Its token is read-only, and
+#             it is given no secrets.
+# - `report`  holds a write token. It reads the pull request as text through
+#             `git diff` and `git show`, never checking it out or building it,
+#             and treats the numbers handed over by `measure` as untrusted input.
+#
+# Only somebody with write access can start it, because `measure` still spends
+# runner time on code nobody has reviewed. Read the pull request before asking
+# for a check.
 
 name: Check golf
 
@@ -14,50 +30,102 @@ on:
   issue_comment:
     types: [created]
 
-# Only the permissions needed to read the repo and upsert a PR comment.
-permissions:
-  contents: read
-  pull-requests: write
+# No permissions by default: each job asks for only what it needs.
+permissions: {}
 
 jobs:
-  check-golf:
-    name: Verify only proofs changed
+  setup:
+    name: Authorise and resolve revisions
     # Run only for `/check-golf` comments posted on a pull request.
     if: >-
       github.event.issue.pull_request &&
       contains(github.event.comment.body, '/check-golf')
     runs-on: ubuntu-latest
+    # Writes only the reaction on the comment. Nothing is checked out here.
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      allowed: ${{ steps.auth.outputs.allowed }}
+      base: ${{ steps.refs.outputs.base }}
+      head: ${{ steps.refs.outputs.head }}
     steps:
-      - name: Acknowledge the command
+      # The permission is asked of the API rather than inferred from
+      # `author_association`, so that the answer is the access the commenter
+      # actually has to this repository. A failed call counts as a no.
+      - name: Check that the commenter has write access
+        id: auth
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENTER: ${{ github.event.comment.user.login }}
           COMMENT_ID: ${{ github.event.comment.id }}
         run: |
+          permission=$(gh api \
+            "repos/${GITHUB_REPOSITORY}/collaborators/${COMMENTER}/permission" \
+            --jq .permission || true)
+          case "${permission}" in
+            admin|write) allowed=true; reaction=eyes ;;
+            *) allowed=false; reaction=-1 ;;
+          esac
+          printf 'Permission of the commenter: %s\n' "${permission:-unknown}"
+          echo "allowed=${allowed}" >> "${GITHUB_OUTPUT}"
+          # Eyes to acknowledge the command, thumbs down to decline it.
           gh api --method POST \
-            "repos/${{ github.repository }}/issues/comments/${COMMENT_ID}/reactions" \
-            -f content=eyes || true
+            "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}/reactions" \
+            -f content="${reaction}" || true
 
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
+      # Resolved once, here, so that `measure` and `report` look at the same
+      # two commits even if the pull request is pushed to in the meantime.
       - name: Resolve base and head revisions
         id: refs
+        if: steps.auth.outputs.allowed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.issue.number }}
         run: |
-          base_branch=$(gh pr view "$PR" --json baseRefName -q .baseRefName)
-          head_sha=$(gh pr view "$PR" --json headRefOid -q .headRefOid)
-          git fetch --no-tags origin "$base_branch"
-          git fetch --no-tags origin "pull/$PR/head:check-golf-head"
-          merge_base=$(git merge-base "origin/$base_branch" "$head_sha")
-          echo "base=$merge_base" >> "$GITHUB_OUTPUT"
-          echo "head=$head_sha" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          sha='^[0-9a-f]{40}$'
+          base_branch=$(gh pr view "${PR}" --repo "${GITHUB_REPOSITORY}" \
+            --json baseRefName --jq .baseRefName)
+          head=$(gh pr view "${PR}" --repo "${GITHUB_REPOSITORY}" \
+            --json headRefOid --jq .headRefOid)
+          # The branch name goes in as a query parameter, so `gh` encodes it.
+          tip=$(gh api --method GET "repos/${GITHUB_REPOSITORY}/commits" \
+            -f sha="${base_branch}" -f per_page=1 --jq '.[0].sha')
+          [[ "${head}" =~ ${sha} && "${tip}" =~ ${sha} ]]
+          base=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${tip}...${head}" \
+            --jq .merge_base_commit.sha)
+          [[ "${base}" =~ ${sha} ]]
+          echo "base=${base}" >> "${GITHUB_OUTPUT}"
+          echo "head=${head}" >> "${GITHUB_OUTPUT}"
 
+  measure:
+    name: Measure compile cost (runs pull-request code)
+    needs: setup
+    if: needs.setup.outputs.allowed == 'true'
+    runs-on: ubuntu-latest
+    # Read-only: this is the job which runs code of the pull request. No step
+    # below is given a token or a secret, and none may be added.
+    permissions:
+      contents: read
+    env:
+      LAKE_CACHE_DIR: .lake/cache
+      BASE: ${{ needs.setup.outputs.base }}
+      HEAD: ${{ needs.setup.outputs.head }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    outputs:
+      measurements: ${{ steps.measure.outputs.measurements }}
+    steps:
+      # Full history: the merge base is needed to diff against, and Lake looks
+      # back through the commits to find one with a cache.
       - name: Check out the head revision (to build it)
-        run: git checkout --detach "${{ steps.refs.outputs.head }}"
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ needs.setup.outputs.head }}
+          fetch-depth: 0
+          # Untrusted (potentially fork) checkout: don't leave the token where
+          # the build can read it.
+          persist-credentials: false
 
       - name: Install elan
         run: |
@@ -65,51 +133,116 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- --default-toolchain none -y
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      # Reuse this repo's compiled oleans across check-golf runs. The key is
-      # per-head so every run saves a fresh entry; restore-keys fall back to
-      # the most recent build with the same toolchain/deps, making rebuilds
-      # incremental (typically seconds-to-minutes instead of a full build).
-      - name: Restore Lake build cache
-        uses: actions/cache@v4
-        with:
-          path: .lake/build
-          key: check-golf-lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ steps.refs.outputs.head }}
-          restore-keys: |
-            check-golf-lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Mathlib build cache
+        run: lake exe cache get
+
+      # The oleans of Physlib and PhyslibAlpha come from the public bucket which
+      # `publish-cache.yml` fills from `master`, exactly as in `build.yml`, so
+      # that only what the pull request changed is compiled.
+      - name: Physlib's build cache
+        env:
+          LAKE_CONFIG: ${{ github.workspace }}/lake-cache.toml
+        run: |
+          lake cache get --scope="physlib-master/$(tr '/:' '--' < lean-toolchain | tr -d '[:space:]')/physlib" \
+            || echo "no existing cache to restore -- building from scratch"
+
+      - name: PhyslibAlpha's build cache
+        env:
+          LAKE_CONFIG: ${{ github.workspace }}/lake-cache.toml
+        run: |
+          # Remove Physlib's revisions first, since the revisions path is shared
+          rm -rf "$LAKE_CACHE_DIR/revisions/Physlib"
+          lake cache get --scope="physlib-master/$(tr '/:' '--' < lean-toolchain | tr -d '[:space:]')/alpha" \
+            || echo "no existing cache to restore -- building from scratch"
 
       # Measurement only needs the *measured files'* imports built, not the
       # whole library: build just the changed modules (their dependency cones
-      # come from the mathlib cache plus the restored build cache above).
+      # come from the caches above).
       - name: Build the changed modules
         run: |
-          lake exe cache get
-          mods=$(git diff --name-only --diff-filter=d \
-              "${{ steps.refs.outputs.base }}" "${{ steps.refs.outputs.head }}" -- '*.lean' \
-            | grep -vE '^(scripts|docs)/' \
-            | sed -e 's/\.lean$//' -e 's#/#.#g')
-          if [ -n "$mods" ]; then
-            # shellcheck disable=SC2086
-            lake build $mods
+          set -euo pipefail
+          # File names come from the pull request, so only ones which are
+          # plainly module names are passed on, each as a single argument.
+          module='^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*$'
+          mods=()
+          while IFS= read -r -d '' file; do
+            case "${file}" in scripts/*|docs/*) continue ;; esac
+            mod="${file%.lean}"
+            mod="${mod//\//.}"
+            if [[ "${mod}" =~ ${module} ]]; then
+              mods+=("${mod}")
+            else
+              printf 'Not building %q: not a plain module name.\n' "${file}"
+            fi
+          done < <(git diff -z --name-only --diff-filter=d "${BASE}" "${HEAD}" -- '*.lean')
+          if [ "${#mods[@]}" -gt 0 ]; then
+            lake build "${mods[@]}"
           fi
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
 
       # Run the checker from the default branch, not the PR head: the head may
       # predate flags this workflow passes (workflow file and script must not
-      # skew apart).
-      - name: Run check-golf (with compile-cost measurement) and upsert comment
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # skew apart). It only measures here; the verdict is `report`'s to give.
+      - name: Measure the compile cost
+        id: measure
         run: |
-          git show "origin/${{ github.event.repository.default_branch }}:scripts/check_golf.py" > /tmp/check_golf.py
-          python /tmp/check_golf.py \
-            --base "${{ steps.refs.outputs.base }}" \
-            --head "${{ steps.refs.outputs.head }}" \
-            --repo "${{ github.repository }}" \
-            --pr "${{ github.event.issue.number }}" \
+          set -euo pipefail
+          git show "origin/${DEFAULT_BRANCH}:scripts/github/check_golf.py" > "${RUNNER_TEMP}/check_golf.py"
+          out="${RUNNER_TEMP}/measurements.json"
+          python3 "${RUNNER_TEMP}/check_golf.py" \
+            --base "${BASE}" \
+            --head "${HEAD}" \
             --measure \
             --measure-jobs "$(nproc)" \
+            --measure-out "${out}"
+          # One line of ASCII JSON. `report` receives it in an environment
+          # variable, which cannot hold much more than this.
+          if [ "$(wc -c < "${out}")" -le 100000 ]; then
+            printf 'measurements=%s\n' "$(cat "${out}")" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::warning::Too many measurements to hand to the report job; the compile cost is left out."
+          fi
+
+  report:
+    name: Check statements and post the report
+    needs: [setup, measure]
+    # Also when `measure` failed: the statement check does not need a build,
+    # and is still worth posting.
+    if: >-
+      ${{ !cancelled() && needs.setup.result == 'success' &&
+      needs.setup.outputs.allowed == 'true' }}
+    runs-on: ubuntu-latest
+    # Writes the comment, and so runs no code of the pull request.
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      BASE: ${{ needs.setup.outputs.base }}
+      HEAD: ${{ needs.setup.outputs.head }}
+    steps:
+      # The default branch, for the checker. Never the pull request.
+      - name: Check out the default branch
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      # The two commits are fetched as objects for `git diff` and `git show` to
+      # read. Nothing of them reaches the working tree.
+      - name: Fetch the base and head revisions
+        run: git fetch --no-tags --depth=1 origin "${BASE}" "${HEAD}"
+
+      - name: Run check-golf and upsert comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.issue.number }}
+          # Passed through the environment, never into the script, so it is not
+          # run as shell. Empty if `measure` failed.
+          MEASUREMENTS: ${{ needs.measure.outputs.measurements }}
+        run: |
+          printf '%s' "${MEASUREMENTS}" > "${RUNNER_TEMP}/measurements.json"
+          python3 scripts/github/check_golf.py \
+            --base "${BASE}" \
+            --head "${HEAD}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pr "${PR}" \
+            --measurements "${RUNNER_TEMP}/measurements.json" \
             --post

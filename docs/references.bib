@@ -1,124 +1,1094 @@
-
 # To normalize:
 # bibtool --preserve.key.case=on --preserve.keys=on --pass.comments=on --print.use.tab=off -s -i docs/references.bib -o docs/references.bib
 
 # When possible, please use the reference obtained from InspireHep.
 
-# To link to an entry in `references.bib`, use the following formats:
-#   [Author, *Title* (optional location)][bibkey]
-@Article{         Allanach:2021yjy,
-  author        = "Allanach, B. C. and Madigan, Maeve and Tooby-Smith,
-                  Joseph",
-  title         = "{A nu supersymmetric anomaly-free atlas}",
-  eprint        = "2107.07926",
-  archiveprefix = "arXiv",
-  primaryclass  = "hep-ph",
-  doi           = "10.1007/JHEP02(2022)144",
-  journal       = "JHEP",
-  volume        = "02",
-  pages         = "144",
-  year          = "2022"
+# To cite an entry in `references.bib` from a module's docstring, append
+# "[ref: <bibkey>]" to the end of the bullet describing it, e.g.:
+#   * Landau & Lifshitz, Mechanics, 3rd ed., section 25. [ref: landau_mechanics]
+
+# Do not add Zulip links to the .bib file, keep them as plain URLs within the Lean files
+
+@book{glimm1987quantum,
+  author = {Glimm, James and Jaffe, Arthur},
+  title = {Quantum Physics: A Functional Integral Point of View},
+  edition = {2},
+  publisher = {Springer},
+  address = {New York},
+  year = {1987},
+  doi = {10.1007/978-1-4612-4728-9}
 }
 
-@Article{         Dreiner:2008tw,
-  author        = "Dreiner, Herbi K. and Haber, Howard E. and Martin, Stephen
-                  P.",
-  title         = "{Two-component spinor techniques and Feynman rules for
-                  quantum field theory and supersymmetry}",
-  eprint        = "0812.1594",
-  archiveprefix = "arXiv",
-  primaryclass  = "hep-ph",
-  reportnumber  = "BN-TH-2008-12, SCIPP-08-08, FERMILAB-PUB-09-855-T,
-                  BN-TH-2008-12 and SCIPP-08/08",
-  doi           = "10.1016/j.physrep.2010.05.002",
-  journal       = "Phys. Rept.",
-  volume        = "494",
-  pages         = "1--196",
-  year          = "2010"
+@misc{osforgff,
+  author = {Cherkis, Sergey A. and Douglas, Michael R. and Hoback, Sarah and
+            Mei, Anna and Nissim, Ron},
+  title = {{OSforGFF}: A Lean formalization of the Gaussian free field},
+  year = {2026},
+  howpublished = {\url{https://github.com/mrdouglasny/OSforGFF}},
+  note = {Definitions adapted from OSforGFF/OS/Axioms.lean and its spacetime
+          and Schwinger support modules, accessed 2026-11-14}
 }
 
-@Book{            hall2013quantum,
-  author        = "Hall, Brian C.",
-  title         = "{Quantum Theory for Mathematicians}",
-  publisher     = "Springer",
-  year          = "2013"
+
+@article{Allanach:2021yjy,
+  author        = {Allanach, B. C. and Madigan, Maeve and Tooby-Smith, Joseph},
+  title         = {A nu supersymmetric anomaly-free atlas},
+  volume        = {02},
+  eprint        = {2107.07926},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-ph},
+  doi           = {10.1007/JHEP02(2022)144},
+  journal       = {JHEP},
+  pages         = {144},
+  year          = {2022}
 }
 
-@Article{         robertson1929uncertainty,
-  author        = "Robertson, H. P.",
-  title         = "{The Uncertainty Principle}",
-  doi           = "10.1103/PhysRev.34.163",
-  journal       = "Phys. Rev.",
-  volume        = "34",
-  pages         = "163--164",
-  year          = "1929"
+@article{Dreiner:2008tw,
+  author        = {Dreiner, Herbi K. and Haber, Howard E. and Martin, Stephen P.},
+  title         = {Two-component spinor techniques and Feynman rules for quantum field theory and supersymmetry},
+  volume        = {494},
+  eprint        = {0812.1594},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-ph},
+  doi           = {10.1016/j.physrep.2010.05.002},
+  journal       = {Phys. Rept.},
+  pages         = {1-196},
+  year          = {2010}
 }
 
-@Article{         schrodinger1930heisenberg,
-  author        = "Schr{\"o}dinger, Erwin",
-  title         = "{Zum Heisenbergschen Unscharfeprinzip}",
-  journal       = "Sitzungsberichte der Preussischen Akademie der Wissenschaften,
-                  Physikalisch-mathematische Klasse",
-  pages         = "296--303",
-  year          = "1930"
+@article{Forgacs:2020sms,
+  author        = {Forg{\'a}cs, P{\'e}ter and Luk{\'a}cs, {\'A}rp{\'a}d},
+  title         = {Charge screening in the Abelian Higgs model},
+  volume        = {81},
+  number        = {3},
+  eprint        = {2011.01634},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  doi           = {10.1140/epjc/s10052-021-09022-x},
+  journal       = {Eur. Phys. J. C},
+  pages         = {243},
+  year          = {2021}
 }
 
-@Article{         Lohitsiri:2019fuu,
-  author        = "Lohitsiri, Nakarin and Tong, David",
-  title         = "{Hypercharge Quantisation and Fermat's Last Theorem}",
-  eprint        = "1907.00514",
-  archiveprefix = "arXiv",
-  primaryclass  = "hep-th",
-  doi           = "10.21468/SciPostPhys.8.1.009",
-  journal       = "SciPost Phys.",
-  volume        = "8",
-  number        = "1",
-  pages         = "009",
-  year          = "2020"
+@article{Lohitsiri:2019fuu,
+  author        = {Lohitsiri, Nakarin and Tong, David},
+  title         = {Hypercharge Quantisation and Fermat's Last Theorem},
+  volume        = {8},
+  number        = {1},
+  eprint        = {1907.00514},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  doi           = {10.21468/SciPostPhys.8.1.009},
+  journal       = {SciPost Phys.},
+  pages         = {009},
+  year          = {2020}
 }
 
-@Article{         ParticleDataGroup:2018ovx,
-  author        = "Tanabashi, M. and others",
-  collaboration = "Particle Data Group",
-  title         = "{Review of Particle Physics}",
-  doi           = "10.1103/PhysRevD.98.030001",
-  journal       = "Phys. Rev. D",
-  volume        = "98",
-  number        = "3",
-  pages         = "030001",
-  year          = "2018"
+@article{ParticleDataGroup:2018ovx,
+  author        = {Tanabashi, M. and others},
+  collaboration = {Particle Data Group},
+  title         = {Review of Particle Physics},
+  volume        = {98},
+  number        = {3},
+  doi           = {10.1103/PhysRevD.98.030001},
+  journal       = {Phys. Rev. D},
+  pages         = {030001},
+  year          = {2018}
 }
 
-@Article{         raynor2021graphical,
-  title         = {Graphical combinatorics and a distributive law for modular
-                  operads},
-  author        = {Raynor, Sophie},
-  journal       = {Advances in Mathematics},
-  volume        = {392},
-  pages         = {108011},
-  year          = {2021},
-  publisher     = {Elsevier}
-}
-
-@Book{        Reed1972,
+@book{Reed1972,
   author    = {Reed, Michael and Simon, Barry},
   title     = {Functional Analysis},
   series    = {Methods of Modern Mathematical Physics},
   volume    = {1},
-  year      = {1972},
+  doi       = {10.1016/B978-0-12-585001-8.X5001-6},
   publisher = {Academic Press},
-  isbn      = {978-0-12-585001-8},
-  doi       = {10.1016/B978-0-12-585001-8.X5001-6}
+  year      = {1972},
+  isbn      = {978-0-12-585001-8}
 }
 
-@Book{        Schmudgen2012,
-  author    = {Konrad Schm{\"u}dgen},
+@book{Schmudgen2012,
+  author    = {Schmudgen, Konrad},
   title     = {Unbounded Self-Adjoint Operators on Hilbert Space},
   series    = {Graduate Texts in Mathematics},
   volume    = {265},
-  year      = {2012},
+  doi       = {10.1007/978-94-007-4753-1},
   publisher = {Springer},
   address   = {Dordrecht},
-  isbn      = {978-94-007-4753-1},
-  doi       = {10.1007/978-94-007-4753-1}
+  year      = {2012},
+  isbn      = {978-94-007-4753-1}
+}
+
+@book{abramowitz_stegun_1964,
+  author    = {Abramowitz, Milton and Stegun, Irene A.},
+  title     = {Handbook of Mathematical Functions},
+  publisher = {National Bureau of Standards},
+  year      = {1964}
+}
+
+@article{alvarez_gaume_ginsparg_1985,
+  author  = {Alvarez-Gaume, L. and Ginsparg, P. H.},
+  title   = {The structure of gauge and gravitational anomalies},
+  doi     = {10.1016/0003-4916(85)90087-9},
+  journal = {Annals of Physics},
+  volume  = {161},
+  number  = {2},
+  pages   = {423-490},
+  year    = {1985}
+}
+
+@book{arnold_mechanics,
+  author    = {Arnold, V. I.},
+  title     = {Mathematical Methods of Classical Mechanics},
+  series    = {Graduate Texts in Mathematics},
+  volume    = {60},
+  edition   = {2nd},
+  publisher = {Springer},
+  year      = {1989}
+}
+
+@book{arnold_ode,
+  author    = {Arnold, V. I.},
+  title     = {Ordinary Differential Equations},
+  publisher = {MIT Press},
+  year      = {1973},
+  note      = {translated from the Russian by Richard A. Silverman; this
+               translation's Chapter 4, "Proofs of the Main Theorems," matches
+               the citing module's chapter title and content (Picard iteration)
+               -- confirmed against the table of contents, which distinguishes
+               it from the differently-organized Springer 1992 translation}
+}
+
+@article{arxiv_0912_0853,
+  author        = {Dudas, Emilian and Palti, Eran},
+  title         = {Froggatt-Nielsen models from E8 in F-theory GUTs},
+  eprint        = {0912.0853},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  doi           = {10.1007/JHEP01(2010)127},
+  journal       = {JHEP},
+  volume        = {01},
+  pages         = {127},
+  year          = {2010}
+}
+
+@article{arxiv_1401_5084,
+  author        = {Krippendorf, Sven and Mayorga Pena, Damian Kaloni and Oehlmann,
+                   Paul-Konstantin and Ruehle, Fabian},
+  title         = {Rational F-Theory GUTs without exotics},
+  eprint        = {1401.5084},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  doi           = {10.1007/JHEP07(2014)013},
+  journal       = {JHEP},
+  volume        = {07},
+  pages         = {013},
+  year          = {2014}
+}
+
+@article{arxiv_1507_05961,
+  author        = {Krippendorf, Sven and Schafer-Nameki, Sakura and Wong, Jin-Mann},
+  title         = {Froggatt-Nielsen meets Mordell-Weil: A Phenomenological Survey of Global
+                   F-theory GUTs with U(1)s},
+  eprint        = {1507.05961},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  year          = {2015}
+}
+
+@article{arxiv_1605_03237,
+  author        = {Draper, Patrick and Haber, Howard E. and Ruderman, Joshua T.},
+  title         = {Partially Natural Two Higgs Doublet Models},
+  eprint        = {1605.03237},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-ph},
+  doi           = {10.1007/JHEP06(2016)124},
+  journal       = {JHEP},
+  volume        = {06},
+  pages         = {124},
+  year          = {2016}
+}
+
+@misc{arxiv_1705_04663,
+  author        = {Mawhinney, Linda and Todorov, Ivan G.},
+  title         = {Inductive limits in the operator system and related categories},
+  eprint        = {1705.04663},
+  archiveprefix = {arXiv},
+  primaryclass  = {math.OA},
+  year          = {2017}
+}
+
+@article{arxiv_1912_04804,
+  author        = {Allanach, B. C. and Gripaios, Ben and Tooby-Smith, Joseph},
+  title         = {Geometric General Solution to the U(1) Anomaly Equations},
+  eprint        = {1912.04804},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  doi           = {10.1007/JHEP05(2020)065},
+  journal       = {JHEP},
+  volume        = {05},
+  pages         = {065},
+  year          = {2020}
+}
+
+@article{arxiv_2006_03588,
+  author        = {Allanach, B. C. and Gripaios, Ben and Tooby-Smith, Joseph},
+  title         = {Anomaly cancellation with an extra gauge boson},
+  eprint        = {2006.03588},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  doi           = {10.1103/PhysRevLett.125.161601},
+  journal       = {Phys. Rev. Lett.},
+  volume        = {125},
+  pages         = {161601},
+  year          = {2020}
+}
+
+@article{arxiv_2201_07245,
+  author        = {Davighi, Joe and Tooby-Smith, Joseph},
+  title         = {Electroweak flavour unification},
+  eprint        = {2201.07245},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-ph},
+  doi           = {10.1007/JHEP09(2022)193},
+  journal       = {JHEP},
+  volume        = {09},
+  pages         = {193},
+  year          = {2022}
+}
+
+@article{arxiv_2411_14941,
+  author        = {Erman, F. and Turgut, O. T.},
+  title         = {Completeness of Energy Eigenfunctions for the Reflectionless Potential in
+                   Quantum Mechanics},
+  eprint        = {2411.14941},
+  archiveprefix = {arXiv},
+  primaryclass  = {quant-ph},
+  doi           = {10.1119/5.0228452},
+  journal       = {American Journal of Physics},
+  volume        = {92},
+  pages         = {950-956},
+  year          = {2024}
+}
+
+@article{arxiv_hep_ph_0605184,
+  author        = {Maniatis, M. and von Manteuffel, A. and Nachtmann, O. and Nagel, F.},
+  title         = {Stability and Symmetry Breaking in the General Two-Higgs-Doublet Model},
+  eprint        = {hep-ph/0605184},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-ph},
+  doi           = {10.1140/epjc/s10052-006-0016-6},
+  journal       = {Eur. Phys. J. C},
+  volume        = {48},
+  pages         = {805-823},
+  year          = {2006},
+  note          = {one citing module notes that a step of this paper's argument is not valid}
+}
+
+@article{baez_guts_notes,
+  author        = {Baez, John C. and Huerta, John},
+  title         = {The Algebra of Grand Unified Theories},
+  eprint        = {0904.1556},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  journal       = {Bull. Amer. Math. Soc.},
+  volume        = {47},
+  pages         = {483-552},
+  year          = {2010},
+  url           = {https://math.ucr.edu/home/baez/guts.pdf}
+}
+
+@book{barenblatt_1996_scaling,
+  author    = {Barenblatt, G. I.},
+  title     = {Scaling, Self-similarity, and Intermediate Asymptotics},
+  publisher = {Cambridge University Press},
+  year      = {1996}
+}
+
+@article{bargmann1964,
+  author  = {Bargmann, V.},
+  title   = {Note on Wigner's theorem on symmetry operations},
+  doi     = {10.1063/1.1704188},
+  volume  = {5},
+  journal = {J. Math. Phys.},
+  pages   = {862-868},
+  year    = {1964}
+}
+
+@article{berry1984,
+  author  = {Berry, M. V.},
+  title   = {Quantal phase factors accompanying adiabatic changes},
+  doi     = {10.1098/rspa.1984.0023},
+  volume  = {392},
+  number  = {1802},
+  journal = {Proc. R. Soc. London A},
+  pages   = {45-57},
+  year    = {1984}
+}
+
+@article{bilal_2008_anomalies,
+  author        = {Bilal, A.},
+  title         = {Lectures on Anomalies},
+  eprint        = {0802.0634},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  year          = {2008}
+}
+
+@misc{bipm_si_brochure_2019,
+  title        = {International Bureau of Weights and Measures (BIPM), The International System of Units (SI Brochure)},
+  edition      = {9th},
+  year         = {2019},
+  howpublished = {},
+  url          = {https://www.bipm.org/documents/d/guest/si-brochure-9-en-pdf}
+}
+
+@article{caldirola_1941,
+  author  = {Caldirola, P.},
+  title   = {Forze non conservative nella meccanica quantistica},
+  volume  = {18},
+  journal = {Nuovo Cimento},
+  pages   = {393-400},
+  year    = {1941},
+  note    = {title translates to "Non-conservative forces in quantum mechanics"}
+}
+
+@misc{cobos_2015_lorentz_group,
+  author       = {Cobos, Guillem},
+  title        = {The Lorentz Group},
+  year         = {2015},
+  howpublished = {},
+  url          = {https://diposit.ub.edu/dspace/bitstream/2445/68763/2/memoria.pdf}
+}
+
+@article{doi_1063_1_3290740,
+  author  = {Hall, Richard L. and Saad, Nasser and Sen, K. D.},
+  title   = {Soft-core Coulomb potentials and Heun's differential equation},
+  doi     = {10.1063/1.3290740},
+  journal = {J. Math. Phys.},
+  volume  = {51},
+  pages   = {022107},
+  year    = {2010}
+}
+
+@article{doi_physreva_80_032507,
+  author  = {Hall, Richard L. and Saad, Nasser and Sen, K. D. and Ciftci, Hakan},
+  title   = {Energies and wave functions for a soft-core Coulomb potential},
+  doi     = {10.1103/PhysRevA.80.032507},
+  journal = {Phys. Rev. A},
+  volume  = {80},
+  pages   = {032507},
+  year    = {2009}
+}
+
+@article{eddington_1930,
+  author  = {Eddington, A. S.},
+  title   = {On the Instability of {E}instein's Spherical World},
+  journal = {Monthly Notices of the Royal Astronomical Society},
+  volume  = {90},
+  number  = {7},
+  pages   = {668--678},
+  year    = {1930},
+  doi     = {10.1093/mnras/90.7.668}
+}
+
+@article{fujiwara_algoet_1999,
+  author  = {Fujiwara, Akio and Algoet, Paul},
+  title   = {One-to-one parametrization of quantum channels},
+  doi     = {10.1103/PhysRevA.59.3290},
+  journal = {Phys. Rev. A},
+  volume  = {59},
+  pages   = {3290--3294},
+  year    = {1999}
+}
+
+@misc{github_leandojo_extractdata,
+  howpublished = {},
+  url          = {https://github.com/lean-dojo/LeanDojo/blob/main/src/lean_dojo/data_extraction/ExtractData.lean}
+}
+
+@misc{github_tryateachstep,
+  howpublished = {},
+  url          = {https://github.com/dwrensha/tryAtEachStep/blob/main/tryAtEachStep.lean}
+}
+
+@misc{goehmann_solid_state_2021,
+  author        = {Göhmann, Frank},
+  title         = {Introduction to Solid State Physics},
+  eprint        = {2101.01780},
+  archiveprefix = {arXiv},
+  primaryclass  = {cond-mat.str-el},
+  year          = {2021}
+}
+
+@book{goldstein_classicalmechanics,
+  author    = {Goldstein, Herbert and Poole, Charles P. and Safko, John L.},
+  title     = {Classical Mechanics},
+  edition   = {3rd},
+  publisher = {Addison-Wesley},
+  year      = {2002}
+}
+
+@book{hall2013quantum,
+  author    = {Hall, Brian C.},
+  title     = {Quantum Theory for Mathematicians},
+  publisher = {Springer},
+  year      = {2013}
+}
+
+@article{haukkanen_2019_formal_power_series,
+  author  = {Haukkanen, Pentti},
+  title   = {Formal power series in several variables},
+  doi     = {10.7546/nntdm.2019.25.4.44-57},
+  volume  = {25},
+  number  = {4},
+  journal = {Notes on Number Theory and Discrete Mathematics},
+  pages   = {44-57},
+  year    = {2019},
+  url     = {https://nntdm.net/volume-25-2019/number-4/44-57/}
+}
+
+@book{huygens_1673,
+  author = {Huygens, Christiaan},
+  title  = {Horologium Oscillatorium},
+  year   = {1673}
+}
+
+@misc{iau_2012_resolution_b2,
+  title        = {IAU 2012 Resolution B2 (the astronomical unit)},
+  howpublished = {},
+  url          = {https://iauarchive.eso.org/static/resolutions/IAU2012_English.pdf}
+}
+
+@misc{iau_2015_resolution_b2,
+  title        = {IAU 2015 Resolution B2 (the exact parsec convention)},
+  howpublished = {},
+  url          = {https://iauarchive.eso.org/static/resolutions/IAU2015_English.pdf}
+}
+
+@misc{iau_style_manual_units,
+  author       = {Wilkins, G. A.},
+  title        = {Recommendations concerning Units (SI Units)},
+  howpublished = {},
+  url          = {https://iauarchive.eso.org/publications/proceedings_rules/units/},
+  note         = {reprinted from the IAU Style Manual (1989); the Julian year
+                  convention used in the light-year is cited in the citing module}
+}
+
+@book{ioffe_1957,
+  author    = {Ioffe, A. F.},
+  title     = {Semiconductor Thermoelements and Thermoelectric Cooling},
+  publisher = {Infosearch},
+  year      = {1957}
+}
+
+@misc{iso_80000_1_2009,
+  title = {ISO/IEC 80000-1:2009, Quantities and units - Part 1: General}
+}
+
+@misc{jaffe_lorentz_notes,
+  author       = {Jaffe, Arthur},
+  title        = {Lorentz Transformations, Rotations, and Boosts},
+  howpublished = {},
+  url          = {https://cdn.ku.edu.tr/cdn/files/amostafazadeh/phys517_518/phys517_2016f/Handouts/A_Jaffi_Lorentz_Group.pdf},
+  note         = {course handout by Arthur Jaffe (Harvard); mirrored as course
+                  material at Koc University, which is the copy cited}
+}
+
+@misc{jcgm_200_2012,
+  title = {JCGM 200:2012, International vocabulary of metrology - Basic and general concepts and associated terms (VIM, 3rd edition)}
+}
+
+@article{kanai_1948,
+  author  = {Kanai, E.},
+  title   = {On the Quantization of the Dissipative Systems},
+  doi     = {10.1143/ptp/3.4.440},
+  volume  = {3},
+  number  = {4},
+  journal = {Progress of Theoretical Physics},
+  pages   = {440-442},
+  year    = {1948}
+}
+
+@book{kolar_michor_slovak_1993,
+  author    = {Kol{\'a}{\v{r}}, Ivan and Michor, Peter W. and Slov{\'a}k, Jan},
+  title     = {Natural Operations in Differential Geometry},
+  publisher = {Springer-Verlag},
+  year      = {1993},
+  url       = {https://www.mat.univie.ac.at/~michor/kmsbookh.pdf},
+  note      = {corrected electronic edition supplied by the second author}
+}
+
+@article{koor_et_al_2023_wirtinger,
+  author        = {Koor, B. and Qiu, Y. and Kwek, L. and Rebentrost, P.},
+  title         = {A short tutorial on Wirtinger Calculus with applications in quantum information},
+  eprint        = {2312.04858},
+  archiveprefix = {arXiv}
+}
+
+@article{kreutz_delgado_cr_calculus,
+  author        = {Kreutz-Delgado, K.},
+  title         = {The Complex Gradient Operator and the CR-Calculus},
+  eprint        = {0906.4835},
+  archiveprefix = {arXiv}
+}
+
+@book{landau_fluidmechanics,
+  author    = {Landau, L. D. and Lifshitz, E. M.},
+  title     = {Fluid Mechanics},
+  series    = {Course of Theoretical Physics},
+  volume    = {6},
+  edition   = {2nd},
+  publisher = {Pergamon Press},
+  year      = {1987}
+}
+
+@book{landau_mechanics,
+  author    = {Landau, L. D. and Lifshitz, E. M.},
+  title     = {Mechanics},
+  series    = {Course of Theoretical Physics},
+  volume    = {1},
+  edition   = {3rd},
+  publisher = {Butterworth-Heinemann},
+  year      = {1976}
+}
+
+@book{landau_statphys1,
+  author    = {Landau, L. D. and Lifshitz, E. M.},
+  title     = {Statistical Physics, Part 1},
+  series    = {Course of Theoretical Physics},
+  volume    = {5},
+  edition   = {3rd},
+  publisher = {Butterworth-Heinemann},
+  year      = {1980}
+}
+
+@article{lawrie_schafer_nameki_wong_2015,
+  author        = {Lawrie, Craig and Schafer-Nameki, Sakura and Wong, Jin-Mann},
+  title         = {F-theory and All Things Rational: Surveying U(1) Symmetries with Rational Sections},
+  eprint        = {1504.05593},
+  archiveprefix = {arXiv},
+  primaryclass  = {hep-th},
+  doi           = {10.1007/JHEP09(2015)144},
+  journal       = {JHEP},
+  volume        = {09},
+  pages         = {144},
+  year          = {2015},
+  note          = {page 6 is cited in the citing module}
+}
+
+@misc{mathworld_fourier_transform,
+  author       = {Weisstein, Eric W.},
+  title        = {{Fourier Transform}},
+  howpublished = {MathWorld---A Wolfram Resource},
+  url          = {https://mathworld.wolfram.com/FourierTransform.html}
+}
+
+@article{mdpi_khinchin_fourth_axiom,
+  author  = {Zhang, Zhiyi and Huang, Hongwei and Xu, Hao},
+  title   = {Khinchin's Fourth Axiom of Entropy Revisited},
+  doi     = {10.3390/stats6030049},
+  journal = {Stats},
+  volume  = {6},
+  number  = {3},
+  pages   = {763-772},
+  year    = {2023}
+}
+
+@book{michalek_sturmfels_2021,
+  author    = {Micha{\l}ek, Mateusz and Sturmfels, Bernd},
+  title     = {Invitation to Nonlinear Algebra},
+  series    = {Graduate Studies in Mathematics},
+  volume    = {211},
+  publisher = {American Mathematical Society},
+  year      = {2021}
+}
+
+@article{mortini_rupp_2022,
+  author  = {Mortini, R. and Rupp, R.},
+  title   = {The Clairaut-Schwarz Theorem for Mixed Wirtinger Derivatives},
+  doi     = {10.1007/s41980-021-00660-1},
+  volume  = {48},
+  number  = {5},
+  journal = {Bull. Iranian Math. Soc.},
+  pages   = {2643-2647},
+  year    = {2022}
+}
+
+@techreport{nasa_ntrs_20140002333,
+  author       = {Simpson, James C. and Lane, John E. and Immer, Christopher D. and
+                  Youngquist, Robert C.},
+  title        = {Simple Analytic Expressions for the Magnetic Field of a Circular
+                  Current Loop},
+  institution  = {NASA Kennedy Space Center},
+  number       = {NASA/TM-2013-217919},
+  year         = {2001},
+  howpublished = {},
+  url          = {https://ntrs.nasa.gov/api/citations/20140002333/downloads/20140002333.pdf}
+}
+
+@book{nash_1991_dtqft,
+  author    = {Nash, C.},
+  title     = {Differential topology and quantum field theory},
+  publisher = {Elsevier},
+  year      = {1991}
+}
+
+@book{nielsen_chuang_qci,
+  author    = {Nielsen, M. A. and Chuang, I. L.},
+  title     = {Quantum Computation and Quantum Information},
+  edition   = {10th Anniversary},
+  publisher = {Cambridge University Press},
+  year      = {2010}
+}
+
+@misc{nist_dlmf,
+  title        = {NIST Digital Library of Mathematical Functions},
+  howpublished = {},
+  url          = {https://dlmf.nist.gov/},
+  note         = {section 19.7(ii) is cited in the citing module}
+}
+
+@misc{nist_hb44_2023,
+  title = {NIST Handbook 44, Appendix C (international foot-based units and the international nautical mile)},
+  doi   = {10.6028/NIST.HB.44-2023}
+}
+
+@article{nominal_solar_mass_article,
+  author  = {Prsa, Andrej and others},
+  title   = {Nominal values for selected solar and planetary quantities: IAU 2015
+             Resolution B3},
+  doi     = {10.3847/0004-6256/152/2/41},
+  journal = {Astron. J.},
+  volume  = {152},
+  number  = {2},
+  pages   = {41},
+  year    = {2016}
+}
+
+@book{oneill_1983_semi_riemannian,
+  author    = {O'Neill, Barrett},
+  title     = {Semi-Riemannian Geometry With Applications to Relativity},
+  publisher = {Academic Press},
+  year      = {1983}
+}
+
+@article{pancharatnam1956,
+  author  = {Pancharatnam, S.},
+  title   = {Generalized theory of interference, and its applications},
+  doi     = {10.1007/bf03046050},
+  volume  = {44},
+  number  = {5},
+  journal = {Proc. Indian Acad. Sci. A},
+  pages   = {247-262},
+  year    = {1956}
+}
+
+@book{peskin_schroeder_qft,
+  author    = {Peskin, Michael E. and Schroeder, Daniel V.},
+  title     = {An Introduction to Quantum Field Theory},
+  publisher = {Westview Press},
+  year      = {1995}
+}
+
+@book{perryman_exoplanet_handbook,
+  author    = {Perryman, Michael},
+  title     = {The Exoplanet Handbook},
+  edition   = {2nd},
+  publisher = {Cambridge University Press},
+  year      = {2018}
+}
+
+@misc{qmul_emt10_notes,
+  title        = {MSci 4261 Electromagnetism: Lecture Notes X.10.1, The Energy-Momentum Tensor},
+  howpublished = {},
+  url          = {https://ph.qmul.ac.uk/sites/default/files/EMT10new.pdf},
+  note         = {Queen Mary University of London course notes}
+}
+
+@article{raynor2021graphical,
+  author    = {Raynor, Sophie},
+  title     = {Graphical combinatorics and a distributive law for modular operads},
+  volume    = {392},
+  journal   = {Advances in Mathematics},
+  pages     = {108011},
+  publisher = {Elsevier},
+  year      = {2021},
+  note      = {not currently cited by any module; kept for future use}
+}
+
+@article{robertson1929uncertainty,
+  author  = {Robertson, H. P.},
+  title   = {The Uncertainty Principle},
+  volume  = {34},
+  doi     = {10.1103/PhysRev.34.163},
+  journal = {Phys. Rev.},
+  pages   = {163-164},
+  year    = {1929}
+}
+
+@article{robertson1934indeterminacy,
+  author  = {Robertson, H. P.},
+  title   = {An Indeterminacy Relation for Several Observables and Its Classical Interpretation},
+  volume  = {46},
+  doi     = {10.1103/PhysRev.46.794},
+  journal = {Phys. Rev.},
+  pages   = {794-801},
+  year    = {1934}
+}
+
+@article{schrodinger1930heisenberg,
+  author  = {Schrodinger, Erwin},
+  title   = {Zum Heisenbergschen Unscharfeprinzip},
+  journal = {Sitzungsberichte der Preussischen Akademie der Wissenschaften, Physikalisch-mathematische Klasse},
+  pages   = {296-303},
+  year    = {1930}
+}
+
+@article{simon1994quantum,
+  author  = {Simon, R. and Mukunda, N. and Dutta, Biswadeb},
+  title   = {Quantum-noise matrix for multimode systems: U(n) invariance, squeezing, and normal forms},
+  volume  = {49},
+  doi     = {10.1103/PhysRevA.49.1567},
+  journal = {Phys. Rev. A},
+  pages   = {1567-1583},
+  year    = {1994}
+}
+
+@article{snyder_toberer_2008,
+  author  = {Snyder, G. J. and Toberer, E. S.},
+  title   = {Complex thermoelectric materials},
+  volume  = {7},
+  journal = {Nature Materials},
+  pages   = {105-114},
+  year    = {2008}
+}
+
+@misc{stackexchange_qc_12953,
+  title        = {Quantum Computing Stack Exchange answer 12953},
+  howpublished = {},
+  url          = {https://quantumcomputing.stackexchange.com/a/12953/10115}
+}
+
+@article{stone_1930,
+  author  = {Stone, M. H.},
+  title   = {Linear Transformations in Hilbert Space III. Operational Methods and Group Theory},
+  doi     = {10.1073/pnas.16.2.172},
+  volume  = {16},
+  journal = {Proc. Natl. Acad. Sci.},
+  pages   = {172-175},
+  year    = {1930},
+  note    = {the citing module originally gave "18 (1932)"; corrected against
+             the DOI record to volume 16, 1930}
+}
+
+@book{sussman_wisdom_sicm,
+  author    = {Sussman, Gerald Jay and Wisdom, Jack},
+  title     = {Structure and Interpretation of Classical Mechanics},
+  edition   = {1st},
+  publisher = {MIT Press},
+  year      = {2001},
+  url       = {https://groups.csail.mit.edu/mac/users/gjs/6946/sicm-html/book-Z-H-36.html#%_sec_3.1.2},
+  note      = {edition inferred from the free online HTML edition cited (matches the 1st ed.)}
+}
+
+@misc{terek_variational_manifolds,
+  author       = {Terek, Ivo},
+  title        = {Introductory Variational Calculus on Manifolds},
+  howpublished = {},
+  url          = {https://web.williams.edu/Mathematics/it3/texts/var_noether.pdf},
+  note         = {lecture notes; no publication year given in the document}
+}
+
+@misc{tomamichel_relative_entropy_masterclass,
+  title        = {Tomamichel, Quantum Relative Entropy - An Axiomatic Approach},
+  howpublished = {},
+  url          = {https://www.marcotom.info/files/entropy-masterclass2022.pdf}
+}
+
+@misc{tong_cosmology,
+  author       = {Tong, David},
+  title        = {Cosmology},
+  howpublished = {University of Cambridge Part II Mathematical Tripos lecture notes},
+  year         = {2019},
+  url          = {https://davidtong.org/pdfs/teaching/cosmology/cosmo.pdf}
+}
+
+@article{tong_line_operators_sm,
+  author        = {Tong, D.},
+  title         = {Line Operators in the Standard Model},
+  volume        = {07},
+  eprint        = {1705.01853},
+  archiveprefix = {arXiv},
+  journal       = {JHEP},
+  pages         = {104},
+  year          = {2017}
+}
+
+@misc{tong_statistical_physics,
+  author       = {Tong, David},
+  title        = {Lectures on Statistical Physics},
+  howpublished = {},
+  url          = {https://www.damtp.cam.ac.uk/user/tong/aqm/aqmtwo.pdf}
+}
+
+@misc{tong_statphys_notes_one,
+  author       = {Tong, David},
+  title        = {Cambridge Lecture Notes on Statistical Physics, part one},
+  howpublished = {},
+  url          = {https://www.damtp.cam.ac.uk/user/tong/statphys/one.pdf}
+}
+
+@misc{tong_statphys_notes_two,
+  author       = {Tong, David},
+  title        = {Cambridge Lecture Notes on Statistical Physics, part two},
+  howpublished = {},
+  url          = {https://www.damtp.cam.ac.uk/user/tong/statphys/two.pdf}
+}
+
+@article{tooby_smith_2024_index_notation,
+  author        = {Tooby-Smith, Joseph},
+  title         = {Formalization of physics index notation in Lean 4},
+  eprint        = {2411.07667},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.LO},
+  year          = {2024}
+}
+
+@misc{ucdavis_spinorfeynrules,
+  author       = {Terning, John},
+  title        = {Modern Supersymmetry: Slides -- Spinor Feynman Rules},
+  howpublished = {},
+  url          = {https://particle.physics.ucdavis.edu/modernsusy/slides/slideimages/spinorfeynrules.pdf},
+  note         = {companion teaching material to Terning, Modern Supersymmetry:
+                  Dynamics and Duality, Oxford University Press (2006); a
+                  different spinor index convention is used there than in Physlib}
+}
+
+@misc{ucsd_ph130a_node452,
+  author       = {Branson, James},
+  title        = {Quantum Physics (UCSD Physics 130) -- Course Notes},
+  howpublished = {},
+  url          = {https://quantummechanics.ucsd.edu/ph130a/130_notes/node452.html}
+}
+
+@article{von_neumann_wigner_1940,
+  author  = {von Neumann, J. and Wigner, E. P.},
+  title   = {Minimally almost periodic groups},
+  journal = {Annals of Mathematics},
+  volume  = {41},
+  pages   = {746--750},
+  year    = {1940},
+  doi     = {10.2307/1968853}
+}
+
+@misc{warwick_alpha_z_relative_entropies,
+  title        = {alpha-z Relative Entropies},
+  howpublished = {},
+  url          = {https://warwick.ac.uk/fac/sci/maths/research/events/2013-2014/statmech/su/Nilanjana-slides.pdf}
+}
+
+@misc{watrous_qit_notes_02,
+  title        = {Watrous, Max-relative entropy and conditional min-entropy},
+  howpublished = {},
+  url          = {https://cs.uwaterloo.ca/~watrous/QIT-notes/QIT-notes.02.pdf},
+  note         = {lecture notes}
+}
+
+@book{watrous_tqi_ch8,
+  author    = {Watrous, John},
+  title     = {The Theory of Quantum Information},
+  publisher = {Cambridge University Press},
+  year      = {2018},
+  isbn      = {978-1-107-18056-7},
+  url       = {https://cs.uwaterloo.ca/~watrous/TQI/TQI.8.pdf},
+  note      = {Chapter 8 is cited in the citing module; url is the author's own
+               freely available copy of that chapter}
+}
+
+@book{weinberg_qft1,
+  author    = {Weinberg, Steven},
+  title     = {The Quantum Theory of Fields, Volume 1: Foundations},
+  publisher = {Cambridge University Press},
+  year      = {1995}
+}
+
+@misc{wiki_classical_em_and_sr,
+  title        = {Classical electromagnetism and special relativity},
+  howpublished = {},
+  url          = {https://en.wikipedia.org/wiki/Classical_electromagnetism_and_special_relativity}
+}
+
+@misc{wiki_complex_differential_form,
+  title        = {Complex differential form (Dolbeault operators)},
+  howpublished = {},
+  url          = {https://en.wikipedia.org/wiki/Complex_differential_form}
+}
+
+@misc{wiki_em_field_gauge_freedom,
+  title        = {Mathematical descriptions of the electromagnetic field (gauge freedom)},
+  howpublished = {},
+  url          = {https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom}
+}
+
+@misc{wiki_levi_civita_symbol,
+  title        = {Levi-Civita symbol},
+  howpublished = {},
+  url          = {https://en.wikipedia.org/wiki/Levi-Civita_symbol}
+}
+
+@misc{wiki_lorentz_transformation,
+  title        = {Lorentz transformation},
+  howpublished = {},
+  url          = {https://en.wikipedia.org/wiki/Lorentz_transformation}
+}
+
+@misc{wiki_rigged_hilbert_space,
+  title        = {Rigged Hilbert space},
+  howpublished = {},
+  url          = {https://en.wikipedia.org/wiki/Rigged_Hilbert_space}
+}
+
+@article{chenciner_fejoz_2008,
+  author  = {Chenciner, Alain and Féjoz, Jacques},
+  title   = {The flow of the equal-mass spatial 3-body problem in the neighborhood of the equilateral relative equilibrium},
+  journal = {Discrete and Continuous Dynamical Systems Series B},
+  year    = {2008},
+  volume  = {10},
+  number  = {2--3},
+  pages   = {421--438},
+  doi     = {10.3934/dcdsb.2008.10.421}
+}
+
+@article{hohmann_prussing_1992,
+  author = {Prussing, John E.},
+  title = {Simple proof of the global optimality of the {Hohmann} transfer},
+  journal = {Journal of Guidance, Control, and Dynamics},
+  year = {1992},
+  volume = {15},
+  number = {4},
+  pages = {1037--1038},
+  doi = {10.2514/3.20941},
+  url = {https://ntrs.nasa.gov/citations/19920064136}
+}
+
+@misc{hohmann_jpl_orbital_mechanics,
+  author = {{Jet Propulsion Laboratory}},
+  title = {Fundamentals of Orbital Mechanics},
+  url = {https://spsweb.fltops.jpl.nasa.gov/portaldataops/mpg/MPG_Docs/MPG%20Book/Release/Chapter7-OrbitalMechanics.pdf}
+}
+
+@misc{hohmann_weber_bielliptic,
+  author = {Weber, Bryan},
+  title = {Bi-elliptic {Hohmann} Transfer},
+  howpublished = {Orbital Mechanics and Astrodynamics},
+  url = {https://orbital-mechanics.space/orbital-maneuvers/bielliptic-hohmann-transfer.html}
+}
+
+@misc{hohmann_nasa_rocket,
+  author = {{NASA Glenn Research Center}},
+  title = {Ideal Rocket Equation},
+  url = {https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ideal-rocket-equation/}
+}
+
+@book{wald_1984_general_relativity,
+  author    = {Wald, Robert M.},
+  title     = {General Relativity},
+  publisher = {University of Chicago Press},
+  year      = {1984}
+}
+
+@book{mtw_1973_gravitation,
+  author    = {Misner, Charles W. and Thorne, Kip S. and Wheeler, John Archibald},
+  title     = {Gravitation},
+  publisher = {W. H. Freeman},
+  year      = {1973}
+}
+
+@misc{Carroll1997,
+  author        = {Carroll, Sean M.},
+  title         = {Lecture Notes on General Relativity},
+  year          = {1997},
+  eprint        = {gr-qc/9712019},
+  archivePrefix = {arXiv},
+  primaryClass  = {gr-qc},
+  url           = {https://arxiv.org/abs/gr-qc/9712019}
+}
+
+@article{Lanczos1938,
+  author  = {Lanczos, Cornelius},
+  title   = {A Remarkable Property of the Riemann-Christoffel Tensor in Four Dimensions},
+  journal = {Annals of Mathematics},
+  volume  = {39},
+  number  = {4},
+  pages   = {842--850},
+  year    = {1938},
+  doi     = {10.2307/1968467}
+}
+
+@article{Lovelock1971,
+  author  = {Lovelock, David},
+  title   = {The Einstein Tensor and Its Generalizations},
+  journal = {Journal of Mathematical Physics},
+  volume  = {12},
+  number  = {3},
+  pages   = {498--501},
+  year    = {1971},
+  doi     = {10.1063/1.1665613}
+}
+
+@article{Lovelock1972,
+  author  = {Lovelock, David},
+  title   = {The Four-Dimensionality of Space and the Einstein Tensor},
+  journal = {Journal of Mathematical Physics},
+  volume  = {13},
+  pages   = {874--876},
+  year    = {1972},
+  doi     = {10.1063/1.1666069}
+}
+
+@article{PadmanabhanKothawala2013,
+  author        = {Padmanabhan, T. and Kothawala, D.},
+  title         = {Lanczos-Lovelock Models of Gravity},
+  journal       = {Physics Reports},
+  volume        = {531},
+  number        = {3},
+  pages         = {115--171},
+  year          = {2013},
+  doi           = {10.1016/j.physrep.2013.05.007},
+  eprint        = {1302.2151},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1302.2151}
+}
+
+@article{Kaluza1921,
+  author  = {Kaluza, Theodor},
+  title   = {Zum Unit{\"a}tsproblem der Physik},
+  journal = {Sitzungsberichte der Preu{\ss}ischen Akademie der Wissenschaften zu Berlin, Mathematisch-Physikalische Klasse},
+  pages   = {966--972},
+  year    = {1921}
+}
+
+@article{Klein1926,
+  author  = {Klein, Oskar},
+  title   = {Quantentheorie und f{\"u}nfdimensionale Relativit{\"a}tstheorie},
+  journal = {Zeitschrift f{\"u}r Physik},
+  volume  = {37},
+  pages   = {895--906},
+  year    = {1926},
+  doi     = {10.1007/BF01397481}
+}
+
+@article{Bekenstein2004,
+  author        = {Bekenstein, Jacob D.},
+  title         = {Relativistic Gravitation Theory for the Modified Newtonian Dynamics Paradigm},
+  journal       = {Physical Review D},
+  volume        = {70},
+  pages         = {083509},
+  year          = {2004},
+  doi           = {10.1103/PhysRevD.70.083509},
+  eprint        = {astro-ph/0403694},
+  archivePrefix = {arXiv},
+  primaryClass  = {astro-ph},
+  url           = {https://arxiv.org/abs/astro-ph/0403694}
 }

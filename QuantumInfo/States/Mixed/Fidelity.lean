@@ -41,7 +41,7 @@ def fidelity (ρ σ : DensityOp E) : ℝ :=
 variable (ρ σ : DensityOp E)
 
 /-- **Matrix analogue of `DensityOp.fidelity`.** -/
-theorem fidelity_eq_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] :
+lemma fidelity_eq_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] :
     fidelity ρ σ = ((σ.M : HermitianMat ι ℂ).conj (ρ.M : HermitianMat ι ℂ).sqrt.mat).sqrt.trace := by
   have h : StdBasis.toMat ℂ E ι ρ.op.sqrt.op = ((ρ.M : HermitianMat ι ℂ).sqrt).mat := by
     rw [← HermitianOp.toMat_mat (ι := ι), HermitianOp.toMat_sqrt]
@@ -50,10 +50,10 @@ theorem fidelity_eq_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis 
     HermitianOp.toMat_conj, h]
   rfl
 
-theorem fidelity_ge_zero : 0 ≤ fidelity ρ σ :=
+lemma fidelity_ge_zero : 0 ≤ fidelity ρ σ :=
   HermitianOp.trace_nonneg (HermitianOp.sqrt_nonneg _)
 
-theorem fidelity_le_one : fidelity ρ σ ≤ 1 := by
+lemma fidelity_le_one : fidelity ρ σ ≤ 1 := by
   let _ : StdBasis ℂ E (Fin (Module.finrank ℂ E)) := StdBasis.some ℂ E
   rw [fidelity_eq_matrix (ι := Fin (Module.finrank ℂ E))]
   refine (HermitianMat.trace_sqrt_conj_sqrt_le σ.nonneg ρ.nonneg).trans_eq ?_
@@ -97,7 +97,7 @@ theorem fidelity_symm : fidelity ρ σ = fidelity σ ρ := by
 
 /-- The fidelity of a pure state with any other state is the square root of the expectation value
 of the pure state's projector, `F(∣ψ⟩⟨ψ∣, σ) = √(⟨ψ∣σ∣ψ⟩)`. -/
-theorem fidelity_pure (ψ : Ket d) (σ : MState d) :
+lemma fidelity_pure (ψ : Ket d) (σ : MState d) :
     fidelity (MState.pure ψ) σ = Real.sqrt (σ.exp_val (MState.pure ψ).M) := by
   have hP : (MState.pure ψ).M.sqrt = (MState.pure ψ).M :=
     HermitianMat.sqrt_eq_self (MState.pure ψ).nonneg (by
@@ -118,7 +118,7 @@ open scoped MatrixOrder in
 omit [DecidableEq d] in
 /-- The Kraus form of the Cauchy-Schwarz bound `Matrix.re_trace_conjTranspose_mul_le_traceNorm'`,
 applied to the stacked matrices `(X K₁ᴴ, X K₂ᴴ, …)` and `(Y K₁ᴴ, Y K₂ᴴ, …)`. -/
-private theorem re_trace_kraus_le [DecidableEq d₂] {κ : Type*} [Fintype κ] (K : κ → Matrix d₂ d ℂ)
+private lemma re_trace_kraus_le [DecidableEq d₂] {κ : Type*} [Fintype κ] (K : κ → Matrix d₂ d ℂ)
     (hcard : Fintype.card d₂ ≤ Fintype.card (κ × d)) (X Y : Matrix d d ℂ) :
     RCLike.re (∑ i, K i * (Xᴴ * Y) * (K i)ᴴ).trace ≤
       (CFC.sqrt (∑ i, K i * (Yᴴ * Y) * (K i)ᴴ) *

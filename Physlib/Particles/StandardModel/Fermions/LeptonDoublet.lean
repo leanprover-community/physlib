@@ -5,8 +5,8 @@ Authors: Nathaneal Sajan
 -/
 module
 
-public import Physlib.Particles.StandardModel.Basic
-public import Physlib.Relativity.Tensors.ComplexTensor.Basic
+public import Physlib.Particles.StandardModel.GaugeGroup.Basic
+public import Physlib.Relativity.Fermions.Weyl.LeftHanded
 /-!
 # Lepton doublets
 
@@ -84,7 +84,7 @@ def valEquiv : LeptonDoublet ≃ Fermion.LeftHandedWeyl ⊗[ℂ] EuclideanSpace 
 
 instance : AddCommGroup LeptonDoublet := Equiv.addCommGroup valEquiv
 
-instance : Module ℂ LeptonDoublet := Equiv.module ℂ valEquiv
+instance : Module ℂ LeptonDoublet := AddEquiv.module ℂ { valEquiv with map_add' _ _ := rfl }
 
 /-- The linear identification with the underlying tensor product. -/
 def valLinEquiv : LeptonDoublet ≃ₗ[ℂ]
@@ -268,7 +268,7 @@ sixth power and therefore act trivially.
 /-- The central `ℤ₆` subgroup acts trivially on `(1, 2)_{-3}`. -/
 lemma gaugeGroup_subgroup_ℤ₆_le_ker_repGaugeGroupI :
     GaugeGroupQuot.subgroup .ℤ₆ ≤ repGaugeGroupI.ker := by
-  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, SetLike.le_def,
+  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, IsConcreteLE.le_iff,
     MonoidHom.mem_range, gaugeGroupℤ₆Hom_apply, Subtype.exists,
     mem_repGaugeGroupI_ker_iff_eq, forall_exists_index]
   rintro g x hx ⟨rfl⟩

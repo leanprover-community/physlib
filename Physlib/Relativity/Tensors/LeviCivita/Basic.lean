@@ -6,10 +6,7 @@ Authors: Robert Sneiderman
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Basic
-public import Physlib.Relativity.Tensors.UnitTensor
-public import Physlib.Meta.Sorry
 public import Physlib.Relativity.Tensors.OfInt
-public import Physlib.Mathematics.LeviCivita.Basic
 /-!
 
 # The Levi-Civita tensor as a real Lorentz tensor
@@ -41,6 +38,7 @@ components are carried by `TensorSpecies.Tensor.TensorInt.toTensor`.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -173,20 +171,5 @@ lemma leviCivita_antisymm_last : {ε4 | μ ν ρ σ = - (ε4 | μ ν σ ρ)}ᵀ 
   congr 1
   funext i
   fin_cases i <;> rfl
-
-open TensorSpecies Tensor
-
-@[sorryful]
-lemma leviCivita_contract_three : {ε4 | μ ν ρ σ ⊗ ε4 | τ(μ) τ(ν) τ(ρ) τ(τ) =
-    (-6) • unitTensor (S := realLorentzTensor) Color.down | σ τ }ᵀ := by
-  sorry
-
--- `checkType` linter: under the v4.32.0 toolchain, whnf on this tensor-notation
--- statement exceeds the linter's 200k-heartbeat budget (it did not on v4.31.0).
--- Statement unchanged; see the v4.32.0 bump commit message.
-@[sorryful, nolint checkType]
-lemma leviCivita_contract_self :
-    {ε4 | μ ν ρ σ ⊗ ε4 | τ(μ) τ(ν) τ(ρ) τ(σ)}ᵀ.toField = - 24 := by
-  sorry
 
 end realLorentzTensor

@@ -5,6 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
+public import Physlib.Relativity.Tensors.ComponentIdx.Pair
 public import Physlib.Relativity.Tensors.Contraction.Products
 /-!
 
@@ -19,7 +20,7 @@ open Module
 
 namespace TensorSpecies
 
-variable {k : Type} [RCLike k] {C : Type} {G : Type} [Group G]
+variable {k : Type} [CommRing k] {C : Type} {G : Type} [Group G]
     {V : C → Type} [∀ c, AddCommGroup (V c)] [∀ c, Module k (V c)]
     {basisIdx : C → Type} [∀ c, Fintype (basisIdx c)] [∀ c, DecidableEq (basisIdx c)]
     {rep : (c : C) → Representation k G (V c)} {b : (c : C) → Basis (basisIdx c) k (V c)}
@@ -142,8 +143,7 @@ lemma actionT_fromPairT {c1 c2 : C}
     (g : G) :
     g • fromPairT (S := S) x = fromPairT (TensorProduct.map (rep c1 g)
       (rep c2 g) x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [Nat.succ_eq_add_one, Nat.reduceAdd, map_tmul]
     rw [fromPairT_tmul, ← permT_equivariant, ← prodT_equivariant,
@@ -157,8 +157,7 @@ lemma fromPairT_map_right {c1 c2 c2' : C} (h :c2 = c2')
     fromPairT (TensorProduct.map LinearMap.id
       (LinearEquiv.cast (R := k) (M := V) h) x : _ ⊗[k] V c2') =
     permT id (by simp [h]) (fromPairT (S := S) x) := by
-  induction' x using TensorProduct.induction_on with x y  x1 x2 h1 h2
-  · simp
+  induction' x using TensorProduct.inductionOn with x y x1 x2 h1 h2
   · simp only [Nat.succ_eq_add_one, Nat.reduceAdd, map_tmul, LinearMap.id_coe, id_eq,
     LinearEquiv.coe_coe]
     rw [fromPairT_tmul, fromPairT_tmul]
@@ -175,8 +174,7 @@ lemma fromPairT_comm {c1 c2 : C}
     fromPairT (TensorProduct.comm k _ _ x) =
     permT ![1, 0] (And.intro (by decide) (fun i => by fin_cases i <;> simp))
     (fromPairT (S := S) x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [Nat.succ_eq_add_one, Nat.reduceAdd, comm_tmul, Fin.isValue]
     rw [fromPairT_tmul, fromPairT_tmul, prodT_swap]
@@ -263,8 +261,7 @@ lemma contrT_fromSingleT_fromPairT {c c2 : C}
     contrT 1 0 1 (by simp; rfl)
       (prodT (fromSingleT x) (fromPairT y)) =
     permT id (by simp; rfl) (fromSingleTContrFromPairT x y) := by
-  induction y using TensorProduct.induction_on with
-  | zero => simp only [fromSingleTContrFromPairT, map_zero, tmul_zero]
+  induction y using TensorProduct.inductionOn with
   | tmul y1 y2 => exact fromSingleT_contr_fromPairT_tmul x y1 y2
   | add a b ha hb =>
     simp only [fromSingleTContrFromPairT] at ha hb ⊢
@@ -314,11 +311,9 @@ lemma fromPairT_contr_fromPairT_eq_fromPairTContr (c c1 c2 : C)
     contrT 2 1 2 (by simp; rfl)
       (prodT (fromPairT x) (fromPairT y)) =
     permT id (by simp; exact ⟨rfl, rfl⟩) (fromPairTContr x y) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp only [fromPairTContr, map_zero, LinearMap.zero_apply, zero_tmul]
+  induction x using TensorProduct.inductionOn with
   | tmul x1 x2 =>
-    induction y using TensorProduct.induction_on with
-    | zero => simp only [fromPairTContr, map_zero, tmul_zero]
+    induction y using TensorProduct.inductionOn with
     | tmul y1 y2 =>
       simp only [Nat.reduceAdd, Nat.succ_eq_add_one, Fin.isValue]
       exact fromPairT_contr_fromPairT_eq_fromPairTContr_tmul c c1 c2 x1 x2 y1 y2
@@ -338,8 +333,7 @@ lemma fromPairT_basis_repr {c c1 : C}
     (φ : ComponentIdx ![c, c1]) :
     (basis ![c, c1]).repr (fromPairT (S := S) x) φ =
     (Basis.tensorProduct (b c) (b c1)).repr x (φ 0, φ 1) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Basis.tensorProduct_repr_tmul_apply,
       smul_eq_mul]
@@ -397,6 +391,94 @@ lemma actionT_fromConstPair {c1 c2 : C}
 
 /-!
 
+## fromMatrixT
+
+-/
+
+/-- Rank-two tensors and their component matrices, as a linear equivalence: `fromMatrixT c0 c1 M`
+  is the tensor with component matrix `M`. -/
+noncomputable def fromMatrixT (c0 c1 : C) :
+    Matrix (basisIdx c0) (basisIdx c1) k ≃ₗ[k] S.Tensor ![c0, c1] where
+  toFun M := fromPairT ((Basis.tensorProduct (b c0) (b c1)).equivFun.symm fun p => M p.1 p.2)
+  map_add' M N := by
+    rw [← map_add, ← map_add]
+    rfl
+  map_smul' r M := by
+    rw [RingHom.id_apply, ← map_smul, ← map_smul]
+    rfl
+  invFun t := Matrix.of fun x y => (basis ![c0, c1]).repr t (ComponentIdx.pair.symm (x, y))
+  left_inv M := by
+    ext x y
+    change (basis ![c0, c1]).repr (fromPairT _) (ComponentIdx.pair.symm (x, y)) = M x y
+    rw [fromPairT_basis_repr, ← Basis.equivFun_apply, LinearEquiv.apply_symm_apply]
+    rfl
+  right_inv t := by
+    refine (basis ![c0, c1]).repr.injective (Finsupp.ext fun φ => ?_)
+    change (basis ![c0, c1]).repr (fromPairT _) φ = _
+    rw [fromPairT_basis_repr, ← Basis.equivFun_apply, LinearEquiv.apply_symm_apply]
+    exact congrArg _ (ComponentIdx.pair.symm_apply_apply φ)
+
+lemma fromMatrixT_basis_repr (c0 c1 : C) (M : Matrix (basisIdx c0) (basisIdx c1) k)
+    (φ : ComponentIdx ![c0, c1]) :
+    (basis ![c0, c1]).repr (fromMatrixT (S := S) c0 c1 M) φ = M (φ 0) (φ 1) := by
+  change (basis ![c0, c1]).repr (fromPairT _) φ = _
+  rw [fromPairT_basis_repr, ← Basis.equivFun_apply, LinearEquiv.apply_symm_apply]
+
+/-- The component matrix of a rank-two tensor: the `(x, y)` entry is
+  `repr t (ComponentIdx.pair.symm (x, y))`. -/
+noncomputable def toMatrix {cs : Fin 2 → C} (t : S.Tensor cs) :
+    Matrix (basisIdx (cs 0)) (basisIdx (cs 1)) k :=
+  Matrix.of fun x y => (basis cs).repr t (ComponentIdx.pair.symm (x, y))
+
+@[simp]
+lemma toMatrix_apply {cs : Fin 2 → C} (t : S.Tensor cs)
+    (x : basisIdx (cs 0)) (y : basisIdx (cs 1)) :
+    toMatrix t x y = (basis cs).repr t (ComponentIdx.pair.symm (x, y)) := rfl
+
+/-- `toMatrix_apply` at a `cons` colour list `![c0, c1]`, where the labels are named by the
+  colours. -/
+@[simp]
+lemma toMatrix_apply_cons {c0 c1 : C} (t : S.Tensor ![c0, c1])
+    (x : basisIdx c0) (y : basisIdx c1) :
+    toMatrix t x y = (basis ![c0, c1]).repr t (ComponentIdx.pair.symm (x, y)) := rfl
+
+@[simp]
+lemma toMatrix_fromMatrixT (c0 c1 : C) (M : Matrix (basisIdx c0) (basisIdx c1) k) :
+    toMatrix (fromMatrixT (S := S) c0 c1 M) = M :=
+  (fromMatrixT c0 c1).symm_apply_apply M
+
+@[simp]
+lemma fromMatrixT_toMatrix {c0 c1 : C} (t : S.Tensor ![c0, c1]) :
+    fromMatrixT (S := S) c0 c1 (toMatrix t) = t :=
+  (fromMatrixT c0 c1).apply_symm_apply t
+
+/-- Rank-two tensors with equal component matrices are equal. -/
+lemma toMatrix_injective {cs : Fin 2 → C} :
+    Function.Injective (toMatrix (S := S) (cs := cs)) := by
+  intro t1 t2 h
+  apply (basis cs).repr.injective
+  ext φ
+  rw [show φ = ComponentIdx.pair.symm (φ 0, φ 1) from
+    (Equiv.symm_apply_apply ComponentIdx.pair φ).symm]
+  exact congrFun (congrFun h (φ 0)) (φ 1)
+
+/-- Swapping the two slots of a rank-two tensor transposes its component matrix. -/
+lemma toMatrix_permT_swap {c c1 : Fin 2 → C} (h0 : c 1 = c1 0) (h1 : c 0 = c1 1)
+    (t : S.Tensor c) :
+    toMatrix (permT ![1, 0] (IsReindexing.swap_of_eq h0 h1) t) =
+      (toMatrix t).transpose.submatrix (basisIdxCongr h0.symm) (basisIdxCongr h1.symm) := by
+  ext u v
+  rw [toMatrix_apply, permT_basis_repr_symm_apply]
+  simp only [Matrix.submatrix_apply, Matrix.transpose_apply, toMatrix_apply]
+  congr 1 with i
+  have hi := congr_arg_heq ((ComponentIdx.pair (S := S) (cs := c1)).symm (u, v))
+    ((IsReindexing.swap_of_eq h0 h1).apply_inv_apply _ (![1, 0] i))
+  fin_cases i
+  · exact basisIdxCongr_heq_arg _ h1.symm hi
+  · exact basisIdxCongr_heq_arg _ h0.symm hi
+
+/-!
+
 ## fromTripleT
 
 -/
@@ -431,11 +513,9 @@ lemma actionT_fromTripleT {c1 c2 c3 : C}
     (x : V c1 ⊗[k] (V c2 ⊗[k] V c3)) (g : G) :
     g • fromTripleT (S := S) x = fromTripleT (TensorProduct.map (rep c1 g)
       (TensorProduct.map (rep c2 g) (rep c3 g)) x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul x yz =>
-    induction yz using TensorProduct.induction_on with
-    | zero => simp
+    induction yz using TensorProduct.inductionOn with
     | tmul y z =>
       simp only [Nat.succ_eq_add_one, Nat.reduceAdd, map_tmul]
       rw [fromTripleT_tmul, fromTripleT_tmul]
@@ -451,11 +531,9 @@ lemma fromTripleT_basis_repr {c c1 c2 : C}
     (basis ![c, c1, c2]).repr (fromTripleT (S := S) x) φ =
     (Basis.tensorProduct (b c) (Basis.tensorProduct (b c1) (b c2))).repr x
     (φ 0, φ 1, φ 2) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul x yz =>
-    induction yz using TensorProduct.induction_on with
-    | zero => simp
+    induction yz using TensorProduct.inductionOn with
     | tmul y z =>
       simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue,
         Basis.tensorProduct_repr_tmul_apply, smul_eq_mul]

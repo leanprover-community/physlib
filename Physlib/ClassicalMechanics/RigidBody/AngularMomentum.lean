@@ -6,7 +6,7 @@ Authors: Giuseppe Sorge
 module
 
 public import Physlib.ClassicalMechanics.RigidBody.Basic
-public import Physlib.Mathematics.CrossProduct
+public import Physlib.Mathematics.Modules.CrossProduct
 /-!
 
 # Angular momentum of a rigid body
@@ -18,7 +18,8 @@ position `r` moves with velocity `ω × r`, so the body's angular momentum about
 `L = I ω`.
 
 ## References
-- Landau and Lifshitz, Mechanics, Section 32.
+
+* Landau and Lifshitz, Mechanics, Section 32. [ref: landau_mechanics]
 -/
 
 @[expose] public section

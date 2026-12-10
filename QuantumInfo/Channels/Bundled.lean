@@ -123,7 +123,7 @@ namespace HPOp
 variable {Λ₁ Λ₂ : HPOp E F}
 
 @[ext]
-theorem ext (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
+lemma ext (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
   rwa [HPOp.mk.injEq]
 
 /-- A Hermitian-preserving map acting on self-adjoint operators. This is the basis-free form of
@@ -132,7 +132,7 @@ def opApply (Λ : HPOp E F) (A : HermitianOp E) : HermitianOp F :=
   ⟨Λ.toLinearMap A.op, Λ.HP A.H⟩
 
 @[simp]
-theorem op_opApply (Λ : HPOp E F) (A : HermitianOp E) :
+lemma op_opApply (Λ : HPOp E F) (A : HermitianOp E) :
     (Λ.opApply A).op = Λ.toLinearMap A.op :=
   rfl
 
@@ -144,15 +144,15 @@ variable [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [Decidab
 def map (Λ : HPOp E F) : MatrixMap ι κ ℂ :=
   OpMap.toMat Λ.toLinearMap
 
-theorem map_eq (Λ : HPOp E F) : Λ.map (ι := ι) (κ := κ) = OpMap.toMat Λ.toLinearMap :=
+lemma map_eq (Λ : HPOp E F) : Λ.map (ι := ι) (κ := κ) = OpMap.toMat Λ.toLinearMap :=
   rfl
 
 /-- Two maps with the same matrix are equal. -/
-theorem ext_map (h : Λ₁.map (ι := ι) (κ := κ) = Λ₂.map) : Λ₁ = Λ₂ :=
+lemma ext_map (h : Λ₁.map (ι := ι) (κ := κ) = Λ₂.map) : Λ₁ = Λ₂ :=
   ext (OpMap.toMat_injective h)
 
 @[simp]
-theorem map_HP (Λ : HPOp E F) : (Λ.map (ι := ι) (κ := κ)).IsHermitianPreserving :=
+lemma map_HP (Λ : HPOp E F) : (Λ.map (ι := ι) (κ := κ)).IsHermitianPreserving :=
   (OpMap.isHermitianPreserving_toMat_iff _).mpr Λ.HP
 
 /-- The Hermitian-preserving map with a given Hermitian-preserving matrix. -/
@@ -161,7 +161,7 @@ def ofMat (M : MatrixMap ι κ ℂ) (hHP : M.IsHermitianPreserving) : HPOp E F w
   HP := (OpMap.isHermitianPreserving_toMat_iff (ι := ι) (κ := κ) _).mp (by simpa using hHP)
 
 @[simp]
-theorem map_ofMat (M : MatrixMap ι κ ℂ) (hHP : M.IsHermitianPreserving) :
+lemma map_ofMat (M : MatrixMap ι κ ℂ) (hHP : M.IsHermitianPreserving) :
     (ofMat (E := E) (F := F) M hHP).map = M :=
   OpMap.toMat_ofMat M
 
@@ -222,14 +222,14 @@ instance instFunLike : FunLike (HPOp E F) (HermitianMat ι ℂ) (HermitianMat κ
 /-- **Matrix analogue of applying a Hermitian-preserving map**: the underlying matrix of `Λ T` is
 the image of the underlying matrix of `T`. -/
 @[simp]
-theorem mat_apply (Λ : HPOp E F) (T : HermitianMat ι ℂ) :
+lemma mat_apply (Λ : HPOp E F) (T : HermitianMat ι ℂ) :
     (Λ T : HermitianMat κ ℂ).mat = Λ.map T.mat :=
   rfl
 
 /-- **Matrix analogue of `HPOp.opApply`**: the matrix of `Λ.opApply A` is the image of the matrix
 of `A`. Not a `simp` lemma: the index type of `E`'s preferred basis appears only on the
 right-hand side, so `simp` cannot infer it. -/
-theorem toMat_opApply (Λ : HPOp E F) (A : HermitianOp E) :
+lemma toMat_opApply (Λ : HPOp E F) (A : HermitianOp E) :
     ((Λ.opApply A).toMat : HermitianMat κ ℂ) = Λ (A.toMat : HermitianMat ι ℂ) := by
   refine HermitianMat.ext ?_
   rw [mat_apply, HermitianOp.toMat_mat, HermitianOp.toMat_mat, op_opApply, map_eq,
@@ -249,15 +249,15 @@ end HPOp
 namespace POp
 
 @[ext]
-theorem ext {Λ₁ Λ₂ : POp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
+lemma ext {Λ₁ Λ₂ : POp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
   rw [POp.mk.injEq]
   exact HPOp.ext h
 
-theorem injective_toHPOp : (POp.toHPOp (E := E) (F := F)).Injective :=
+lemma injective_toHPOp : (POp.toHPOp (E := E) (F := F)).Injective :=
   fun _ _ ↦ (mk.injEq _ _ _ _).mpr
 
 /-- A positive map sends nonnegative operators to nonnegative operators. -/
-theorem opApply_nonneg (Λ : POp E F) {A : HermitianOp E} (h : 0 ≤ A) : 0 ≤ Λ.toHPOp.opApply A :=
+lemma opApply_nonneg (Λ : POp E F) {A : HermitianOp E} (h : 0 ≤ A) : 0 ≤ Λ.toHPOp.opApply A :=
   Λ.pos h
 
 section StdBasis
@@ -266,7 +266,7 @@ variable [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [Decidab
 
 /-- **Matrix analogue of positivity**: the matrix map is positive. -/
 @[simp]
-theorem map_pos (Λ : POp E F) : (Λ.map (ι := ι) (κ := κ)).IsPositive :=
+lemma map_pos (Λ : POp E F) : (Λ.map (ι := ι) (κ := κ)).IsPositive :=
   (OpMap.isPositive_toMat_iff _).mpr Λ.pos
 
 /-- The positive map with a given positive matrix. -/
@@ -275,7 +275,7 @@ def ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) : POp E F where
   pos := (OpMap.isPositive_toMat_iff (ι := ι) (κ := κ) _).mp (by simpa using hpos)
 
 @[simp]
-theorem map_ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) :
+lemma map_ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) :
     (ofMat (E := E) (F := F) M hpos).map = M :=
   OpMap.toMat_ofMat M
 
@@ -287,7 +287,7 @@ instance instFunLike : FunLike (POp E F) (HermitianMat ι ℂ) (HermitianMat κ 
 /-- **Matrix analogue of applying a positive map**: the underlying matrix of `Λ T` is
 the image of the underlying matrix of `T`. -/
 @[simp]
-theorem mat_apply (Λ : POp E F) (T : HermitianMat ι ℂ) :
+lemma mat_apply (Λ : POp E F) (T : HermitianMat ι ℂ) :
     (Λ T : HermitianMat κ ℂ).mat = Λ.map T.mat :=
   rfl
 
@@ -318,7 +318,7 @@ end POp
 namespace CPOp
 
 @[ext]
-theorem ext {Λ₁ Λ₂ : CPOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
+lemma ext {Λ₁ Λ₂ : CPOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
   rw [CPOp.mk.injEq]
   exact POp.ext h
 
@@ -328,7 +328,7 @@ variable [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [Decidab
 
 /-- **Matrix analogue of complete positivity**: the matrix map is completely positive. -/
 @[simp]
-theorem map_cp (Λ : CPOp E F) : (Λ.map (ι := ι) (κ := κ)).IsCompletelyPositive :=
+lemma map_cp (Λ : CPOp E F) : (Λ.map (ι := ι) (κ := κ)).IsCompletelyPositive :=
   (OpMap.isCompletelyPositive_toMat_iff _).mpr Λ.cp
 
 /-- The completely positive map with a given completely positive matrix. -/
@@ -337,7 +337,7 @@ def ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive) : CPOp E F wh
   cp := (OpMap.isCompletelyPositive_toMat_iff (ι := ι) (κ := κ) _).mp (by simpa using hcp)
 
 @[simp]
-theorem map_ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive) :
+lemma map_ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive) :
     (ofMat (E := E) (F := F) M hcp).map = M :=
   OpMap.toMat_ofMat M
 
@@ -347,7 +347,7 @@ def of_kraus_CPMap {ν : Type*} [Fintype ν] (M : ν → Matrix κ ι ℂ) : CPO
 
 /-- **Matrix analogue of `CPOp.of_kraus_CPMap`**: its matrix is the Kraus-operator sum. -/
 @[simp]
-theorem map_of_kraus_CPMap {ν : Type*} [Fintype ν] (M : ν → Matrix κ ι ℂ) :
+lemma map_of_kraus_CPMap {ν : Type*} [Fintype ν] (M : ν → Matrix κ ι ℂ) :
     (of_kraus_CPMap (E := E) (F := F) M).map = MatrixMap.of_kraus M M :=
   map_ofMat _ _
 
@@ -361,15 +361,15 @@ end CPOp
 namespace PTPOp
 
 @[ext]
-theorem ext {Λ₁ Λ₂ : PTPOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
+lemma ext {Λ₁ Λ₂ : PTPOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
   rw [PTPOp.mk.injEq]
   exact POp.ext h
 
-theorem injective_toPOp : (PTPOp.toPOp (E := E) (F := F)).Injective :=
+lemma injective_toPOp : (PTPOp.toPOp (E := E) (F := F)).Injective :=
   fun _ _ ↦ (mk.injEq _ _ _ _).mpr
 
 /-- A trace-preserving map preserves the trace of a self-adjoint operator. -/
-theorem trace_opApply (Λ : PTPOp E F) (A : HermitianOp E) :
+lemma trace_opApply (Λ : PTPOp E F) (A : HermitianOp E) :
     (Λ.toHPOp.opApply A).trace = A.trace :=
   congrArg RCLike.re (Λ.TP A.op)
 
@@ -379,7 +379,7 @@ variable [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [Decidab
 
 /-- **Matrix analogue of trace preservation**: the matrix map is trace-preserving. -/
 @[simp]
-theorem map_TP (Λ : PTPOp E F) : (Λ.map (ι := ι) (κ := κ)).IsTracePreserving :=
+lemma map_TP (Λ : PTPOp E F) : (Λ.map (ι := ι) (κ := κ)).IsTracePreserving :=
   (OpMap.isTracePreserving_toMat_iff _).mpr Λ.TP
 
 /-- The positive trace-preserving map with a given positive, trace-preserving matrix. -/
@@ -389,7 +389,7 @@ def ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) (hTP : M.IsTracePreser
   TP := (OpMap.isTracePreserving_toMat_iff (ι := ι) (κ := κ) _).mp (by simpa using hTP)
 
 @[simp]
-theorem map_ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) (hTP : M.IsTracePreserving) :
+lemma map_ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) (hTP : M.IsTracePreserving) :
     (ofMat (E := E) (F := F) M hpos hTP).map = M :=
   OpMap.toMat_ofMat M
 
@@ -401,7 +401,7 @@ instance instFunLike : FunLike (PTPOp E F) (HermitianMat ι ℂ) (HermitianMat �
 /-- **Matrix analogue of applying a positive trace-preserving map**: the underlying matrix of `Λ T` is
 the image of the underlying matrix of `T`. -/
 @[simp]
-theorem mat_apply (Λ : PTPOp E F) (T : HermitianMat ι ℂ) :
+lemma mat_apply (Λ : PTPOp E F) (T : HermitianMat ι ℂ) :
     (Λ T : HermitianMat κ ℂ).mat = Λ.map T.mat :=
   rfl
 
@@ -435,14 +435,14 @@ def applyState (Λ : PTPOp E F) (ρ : DensityOp E) : DensityOp F where
   op_trace := (Λ.trace_opApply ρ.op).trans ρ.op_trace
 
 @[simp]
-theorem op_applyState (Λ : PTPOp E F) (ρ : DensityOp E) :
+lemma op_applyState (Λ : PTPOp E F) (ρ : DensityOp E) :
     (Λ.applyState ρ).op = Λ.toHPOp.opApply ρ.op :=
   rfl
 
 /-- **Matrix analogue of `PTPOp.applyState`**: the density matrix of `Λ.applyState ρ` is the image
 of the density matrix of `ρ`. Not a `simp` lemma, for the same reason as
 `HPOp.toMat_opApply`. -/
-theorem M_applyState [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [DecidableEq κ]
+lemma M_applyState [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [DecidableEq κ]
     [StdBasis ℂ F κ] (Λ : PTPOp E F) (ρ : DensityOp E) :
     ((Λ.applyState ρ).M : HermitianMat κ ℂ) = instFunLike.coe Λ (ρ.M : HermitianMat ι ℂ) :=
   HPOp.toMat_opApply Λ.toHPOp ρ.op
@@ -459,18 +459,18 @@ instance (priority := 1100) instMFunLike : FunLike (PTPOp E F) (DensityOp E) (De
     simpa using congrArg HermitianMat.mat h₂
 
 @[simp]
-theorem op_apply_MState (Λ : PTPOp E F) (ρ : DensityOp E) :
+lemma op_apply_MState (Λ : PTPOp E F) (ρ : DensityOp E) :
     (Λ ρ : DensityOp F).op = Λ.toHPOp.opApply ρ.op :=
   rfl
 
 /-- Two positive trace-preserving maps are equal exactly when they agree on every state. -/
-theorem funext_iff {Λ₁ Λ₂ : PTPOp E F} : Λ₁ = Λ₂ ↔ ∀ ρ : DensityOp E, Λ₁ ρ = Λ₂ ρ :=
+lemma funext_iff {Λ₁ Λ₂ : PTPOp E F} : Λ₁ = Λ₂ ↔ ∀ ρ : DensityOp E, Λ₁ ρ = Λ₂ ρ :=
   DFunLike.ext_iff
 
 /-- **Matrix analogue of applying a positive trace-preserving map to a state**: the density matrix
 of `Λ ρ` is the image of the density matrix of `ρ`. Not a `simp` lemma, for the same reason as
 `HPOp.toMat_opApply`. -/
-theorem M_apply_MState [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [DecidableEq κ]
+lemma M_apply_MState [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [DecidableEq κ]
     [StdBasis ℂ F κ] (Λ : PTPOp E F) (ρ : DensityOp E) :
     ((Λ ρ : DensityOp F).M : HermitianMat κ ℂ) =
       instFunLike.coe Λ (ρ.M : HermitianMat ι ℂ) :=
@@ -479,7 +479,7 @@ theorem M_apply_MState [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintyp
 --If we have a PTPMap, the input and output dimensions are always both nonempty (otherwise
 --we can't preserve trace) - or they're both empty. So `[Nonempty dIn]` will always suffice.
 -- This would be nice as an `instance` but that would leave `dIn` as a metavariable.
-theorem nonemptyOut {dIn dOut : Type*} [Fintype dIn] [DecidableEq dIn] [Fintype dOut]
+lemma nonemptyOut {dIn dOut : Type*} [Fintype dIn] [DecidableEq dIn] [Fintype dOut]
     [DecidableEq dOut] (Λ : PTPMap dIn dOut) [hIn : Nonempty dIn] : Nonempty dOut := by
   by_contra h
   simp only [not_nonempty_iff] at h
@@ -500,7 +500,7 @@ theorem ext {Λ₁ Λ₂ : CPTPOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMa
   rw [CPTPOp.mk.injEq]
   exact PTPOp.ext h
 
-theorem injective_toPTPOp : (CPTPOp.toPTPOp (E := E) (F := F)).Injective :=
+lemma injective_toPTPOp : (CPTPOp.toPTPOp (E := E) (F := F)).Injective :=
   fun _ _ ↦ (mk.injEq _ _ _ _).mpr
 
 /-- `CPTPOp`s are functions from states to states. -/
@@ -509,7 +509,7 @@ instance (priority := 1100) instMFunLike :
   coe := DFunLike.coe ∘ toPTPOp
   coe_injective := DFunLike.coe_injective.comp injective_toPTPOp
 
-theorem apply_eq_toPTPOp (Λ : CPTPOp E F) (ρ : DensityOp E) :
+lemma apply_eq_toPTPOp (Λ : CPTPOp E F) (ρ : DensityOp E) :
     (Λ ρ : DensityOp F) = Λ.toPTPOp ρ :=
   rfl
 
@@ -518,15 +518,15 @@ section StdBasis
 variable [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [DecidableEq κ] [StdBasis ℂ F κ]
 
 /-- Two maps with the same matrix are equal. -/
-theorem ext_map {Λ₁ Λ₂ : CPTPOp E F} (h : Λ₁.map (ι := ι) (κ := κ) = Λ₂.map) : Λ₁ = Λ₂ :=
+lemma ext_map {Λ₁ Λ₂ : CPTPOp E F} (h : Λ₁.map (ι := ι) (κ := κ) = Λ₂.map) : Λ₁ = Λ₂ :=
   ext (OpMap.toMat_injective h)
 
 /-- Two channels are equal exactly when they agree on every state. -/
-theorem funext_iff {Λ₁ Λ₂ : CPTPOp E F} : Λ₁ = Λ₂ ↔ ∀ ρ : DensityOp E, Λ₁ ρ = Λ₂ ρ :=
+lemma funext_iff {Λ₁ Λ₂ : CPTPOp E F} : Λ₁ = Λ₂ ↔ ∀ ρ : DensityOp E, Λ₁ ρ = Λ₂ ρ :=
   DFunLike.ext_iff
 
 @[simp]
-theorem IsTracePreserving (Λ : CPTPOp E F) : (Λ.map (ι := ι) (κ := κ)).IsTracePreserving :=
+lemma IsTracePreserving (Λ : CPTPOp E F) : (Λ.map (ι := ι) (κ := κ)).IsTracePreserving :=
   Λ.map_TP
 
 /-- The channel with a given completely positive, trace-preserving matrix. -/
@@ -537,7 +537,7 @@ def ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive) (hTP : M.IsTr
   TP := (OpMap.isTracePreserving_toMat_iff (ι := ι) (κ := κ) _).mp (by simpa using hTP)
 
 @[simp]
-theorem map_ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive)
+lemma map_ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive)
     (hTP : M.IsTracePreserving) : (ofMat (E := E) (F := F) M hcp hTP).map = M :=
   OpMap.toMat_ofMat M
 
@@ -550,13 +550,13 @@ def transport (Λ : CPTPOp E F) : CPTPMap ι κ :=
 
 /-- **Matrix analogue of `CPTPOp.transport`**: the matrix of the channel is unchanged. -/
 @[simp]
-theorem map_transport (Λ : CPTPOp E F) : (Λ.transport ι κ).map = Λ.map (ι := ι) (κ := κ) :=
+lemma map_transport (Λ : CPTPOp E F) : (Λ.transport ι κ).map = Λ.map (ι := ι) (κ := κ) :=
   map_ofMat _ _ _
 
 /-- Transporting a channel to the Euclidean spaces of its preferred bases commutes with
 transporting the states it acts on. -/
 @[simp]
-theorem transport_apply (Λ : CPTPOp E F) (ρ : MState ι) :
+lemma transport_apply (Λ : CPTPOp E F) (ρ : MState ι) :
     Λ.transport ι κ ρ = (Λ (ρ.transport E)).transport (EuclideanSpace ℂ κ) := by
   refine DensityOp.ext (ι := κ) ?_
   rw [DensityOp.M_transport, apply_eq_toPTPOp, apply_eq_toPTPOp, PTPOp.M_apply_MState,
@@ -572,7 +572,7 @@ def of_kraus_CPTPMap {ν : Type*} [Fintype ν] (M : ν → Matrix κ ι ℂ)
 
 /-- **Matrix analogue of `CPTPOp.of_kraus_CPTPMap`**: its matrix is the Kraus-operator sum. -/
 @[simp]
-theorem map_of_kraus_CPTPMap {ν : Type*} [Fintype ν] (M : ν → Matrix κ ι ℂ)
+lemma map_of_kraus_CPTPMap {ν : Type*} [Fintype ν] (M : ν → Matrix κ ι ℂ)
     (hTP : (∑ k, (M k).conjTranspose * (M k)) = 1) :
     (of_kraus_CPTPMap (E := E) (F := F) M hTP).map = MatrixMap.of_kraus M M :=
   map_ofMat _ _ _
@@ -584,11 +584,11 @@ end CPTPOp
 namespace PUOp
 
 @[ext]
-theorem ext {Λ₁ Λ₂ : PUOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
+lemma ext {Λ₁ Λ₂ : PUOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
   rw [PUOp.mk.injEq]
   exact POp.ext h
 
-theorem injective_toPOp : (PUOp.toPOp (E := E) (F := F)).Injective := by
+lemma injective_toPOp : (PUOp.toPOp (E := E) (F := F)).Injective := by
   intro _ _ _
   rwa [PUOp.mk.injEq]
 
@@ -598,7 +598,7 @@ variable [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [Decidab
 
 /-- **Matrix analogue of unitality**: the matrix map is unital. -/
 @[simp]
-theorem map_unital (Λ : PUOp E F) : (Λ.map (ι := ι) (κ := κ)).Unital :=
+lemma map_unital (Λ : PUOp E F) : (Λ.map (ι := ι) (κ := κ)).Unital :=
   (OpMap.unital_toMat_iff _).mpr Λ.unital
 
 /-- The positive unital map with a given positive, unital matrix. -/
@@ -608,7 +608,7 @@ def ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) (hu : M.Unital) : PUOp
   unital := (OpMap.unital_toMat_iff (ι := ι) (κ := κ) _).mp (by simpa using hu)
 
 @[simp]
-theorem map_ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) (hu : M.Unital) :
+lemma map_ofMat (M : MatrixMap ι κ ℂ) (hpos : M.IsPositive) (hu : M.Unital) :
     (ofMat (E := E) (F := F) M hpos hu).map = M :=
   OpMap.toMat_ofMat M
 
@@ -620,7 +620,7 @@ instance instFunLike : FunLike (PUOp E F) (HermitianMat ι ℂ) (HermitianMat κ
 /-- **Matrix analogue of applying a positive unital map**: the underlying matrix of `Λ T` is
 the image of the underlying matrix of `T`. -/
 @[simp]
-theorem mat_apply (Λ : PUOp E F) (T : HermitianMat ι ℂ) :
+lemma mat_apply (Λ : PUOp E F) (T : HermitianMat ι ℂ) :
     (Λ T : HermitianMat κ ℂ).mat = Λ.map T.mat :=
   rfl
 
@@ -654,11 +654,11 @@ end PUOp
 namespace CPUOp
 
 @[ext]
-theorem ext {Λ₁ Λ₂ : CPUOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
+lemma ext {Λ₁ Λ₂ : CPUOp E F} (h : Λ₁.toLinearMap = Λ₂.toLinearMap) : Λ₁ = Λ₂ := by
   rw [CPUOp.mk.injEq, CPOp.mk.injEq]
   exact POp.ext h
 
-theorem injective_toPOp : (CPOp.toPOp ∘ CPUOp.toCPOp (E := E) (F := F)).Injective := by
+lemma injective_toPOp : (CPOp.toPOp ∘ CPUOp.toCPOp (E := E) (F := F)).Injective := by
   intro _ _ _
   rwa [CPUOp.mk.injEq, CPOp.mk.injEq]
 
@@ -668,7 +668,7 @@ variable [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ] [Decidab
 
 /-- **Matrix analogue of unitality**: the matrix map is unital. -/
 @[simp]
-theorem map_unital (Λ : CPUOp E F) : (Λ.map (ι := ι) (κ := κ)).Unital :=
+lemma map_unital (Λ : CPUOp E F) : (Λ.map (ι := ι) (κ := κ)).Unital :=
   (OpMap.unital_toMat_iff _).mpr Λ.unital
 
 /-- The completely positive unital map with a given completely positive, unital matrix. -/
@@ -678,7 +678,7 @@ def ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive) (hu : M.Unita
   unital := (OpMap.unital_toMat_iff (ι := ι) (κ := κ) _).mp (by simpa using hu)
 
 @[simp]
-theorem map_ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive) (hu : M.Unital) :
+lemma map_ofMat (M : MatrixMap ι κ ℂ) (hcp : M.IsCompletelyPositive) (hu : M.Unital) :
     (ofMat (E := E) (F := F) M hcp hu).map = M :=
   OpMap.toMat_ofMat M
 
@@ -690,7 +690,7 @@ instance instFunLike : FunLike (CPUOp E F) (HermitianMat ι ℂ) (HermitianMat �
 /-- **Matrix analogue of applying a completely positive unital map**: the underlying matrix of `Λ T` is
 the image of the underlying matrix of `T`. -/
 @[simp]
-theorem mat_apply (Λ : CPUOp E F) (T : HermitianMat ι ℂ) :
+lemma mat_apply (Λ : CPUOp E F) (T : HermitianMat ι ℂ) :
     (Λ T : HermitianMat κ ℂ).mat = Λ.map T.mat :=
   rfl
 

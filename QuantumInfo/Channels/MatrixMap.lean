@@ -5,24 +5,7 @@ Authors: Alex Meiburg
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Matrix
-public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basis
-public import Mathlib.Data.Set.Card
-public import Mathlib.Algebra.Module.LinearMap.Basic
-public import QuantumInfo.ForMathlib.ContinuousLinearMap
-public import QuantumInfo.ForMathlib.ComplexLaplaceTransform
-public import QuantumInfo.ForMathlib.ContinuousSup
-public import QuantumInfo.ForMathlib.Filter
-public import QuantumInfo.ForMathlib.HermitianMat
-public import QuantumInfo.ForMathlib.Isometry
-public import QuantumInfo.ForMathlib.LinearEquiv
-public import QuantumInfo.ForMathlib.MatrixNorm.TraceNorm
-public import QuantumInfo.ForMathlib.Matrix
-public import QuantumInfo.ForMathlib.Minimax
-public import QuantumInfo.ForMathlib.Misc
-public import QuantumInfo.ForMathlib.Unitary
-public import QuantumInfo.States.Pure.Braket
 public import QuantumInfo.States.Mixed.MState
 
 /-! # Linear maps of matrices
@@ -144,13 +127,13 @@ def of_kraus (M N : κ → Matrix B A R) : MatrixMap A B R :=
 
 open scoped Matrix in
 omit [DecidableEq A] in
-theorem of_kraus_apply (M N : κ → Matrix B A R) (X : Matrix A A R) :
+lemma of_kraus_apply (M N : κ → Matrix B A R) (X : Matrix A A R) :
     of_kraus M N X = ∑ k : κ, M k * X * (N k)ᴴ := by
   simp [of_kraus]
 
 omit [DecidableEq A] in
 /-- Reindexing the Kraus operators along an equivalence does not change the map. -/
-theorem of_kraus_comp_equiv {κ' : Type*} [Fintype κ'] (e : κ' ≃ κ) (M N : κ → Matrix B A R) :
+lemma of_kraus_comp_equiv {κ' : Type*} [Fintype κ'] (e : κ' ≃ κ) (M N : κ → Matrix B A R) :
     of_kraus (M ∘ e) (N ∘ e) = of_kraus M N :=
   Fintype.sum_equiv e _ _ fun _ => rfl
 
@@ -160,7 +143,7 @@ section kraus_exists
 
 variable [CommSemiring R] [StarRing R] [Fintype B]
 
-theorem exists_kraus (Φ : MatrixMap A B R) :
+lemma exists_kraus (Φ : MatrixMap A B R) :
     ∃ r : ℕ, ∃ (M N : Fin r → Matrix B A R), Φ = of_kraus M N := by
   classical
   let K := ((B × A) × A) × B
@@ -207,11 +190,11 @@ def submatrix (f : B → A) : MatrixMap A B R where
   map_smul' := by simp [Matrix.submatrix_smul]
 
 @[simp]
-theorem submatrix_id : submatrix R _root_.id = id A R := by
+lemma submatrix_id : submatrix R _root_.id = id A R := by
   ext1; simp
 
 @[simp]
-theorem submatrix_comp (f : C → B) (g : B → A) :
+lemma submatrix_comp (f : C → B) (g : B → A) :
     submatrix R f ∘ₗ submatrix R g = submatrix R (g ∘ f) := by
   ext1; simp
 
@@ -265,25 +248,15 @@ theorem kron_def [CommSemiring R] (M₁ : MatrixMap A B R) (M₂ : MatrixMap C D
     Module.Basis.tensorProduct_apply, Module.Basis.map_apply, Module.Basis.coe_reindex, Function.comp_apply,
     Equiv.sigmaEquivProd_symm_apply, Pi.basis_apply, Pi.basisFun_apply, Matrix.coe_ofLinearEquiv, TensorProduct.map_tmul,
     Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.map_repr, LinearEquiv.trans_apply, Matrix.coe_ofLinearEquiv_symm,
-    Module.Basis.repr_reindex, Finsupp.mapDomain_equiv_apply, Pi.basis_repr, Pi.basisFun_repr, Matrix.of_symm_apply, smul_eq_mul,
-    Matrix.of_symm_single, Pi.single_apply, Matrix.smul_of, Matrix.sum_apply, Matrix.of_apply, Pi.smul_apply]
+    Module.Basis.repr_reindex, Finsupp.equivMapDomain_apply,
+    Pi.basis_repr, Pi.basisFun_repr, Matrix.of_symm_apply, smul_eq_mul,
+    Matrix.single_eq_of_single_single, Equiv.symm_apply_apply, Pi.single_apply,
+    Matrix.smul_of, Matrix.sum_apply,
+    Matrix.of_apply, Pi.smul_apply]
   rw [ Finset.sum_eq_single ( ( b₁, d₁ ), ( b₂, d₂ ) ) ]
   · rw [ Finset.sum_eq_single ( ( a₁, c₁ ), ( a₂, c₂ ) ) ]
     · simp only [↓reduceIte, Pi.single_eq_same, mul_one]
       rw [ mul_comm ]
-      congr! 2
-      · ext i j
-        by_cases hi : i = a₁
-        <;> by_cases hj : j = a₂
-        <;> simp only [hi, hj, Matrix.of_apply, ne_eq, not_false_eq_true, Pi.single_eq_of_ne,
-              Pi.single_eq_same, Pi.zero_apply, Matrix.single]
-        <;> grind only
-      · ext i j
-        by_cases hi : i = c₁
-        <;> by_cases hj : j = c₂
-        <;> simp only [hi, hj, Matrix.of_apply, ne_eq, not_false_eq_true, Pi.single_eq_of_ne,
-              Pi.single_eq_same, Pi.zero_apply, Matrix.single]
-        <;> grind only
     · intros
       split
       · grind [Prod.mk.injEq, Pi.single_eq_of_ne, mul_zero]
@@ -299,28 +272,28 @@ theorem kron_def [CommSemiring R] (M₁ : MatrixMap A B R) (M₂ : MatrixMap C D
 section kron_lemmas
 variable [CommSemiring R]
 
-theorem add_kron (ML₁ ML₂ : MatrixMap A B R) (MR : MatrixMap C D R) : (ML₁ + ML₂) ⊗ₖₘ MR = ML₁ ⊗ₖₘ MR + ML₂ ⊗ₖₘ MR := by
+lemma add_kron (ML₁ ML₂ : MatrixMap A B R) (MR : MatrixMap C D R) : (ML₁ + ML₂) ⊗ₖₘ MR = ML₁ ⊗ₖₘ MR + ML₂ ⊗ₖₘ MR := by
   simp [kron, TensorProduct.map_add_left, Matrix.submatrix_add]
 
-theorem kron_add (ML : MatrixMap A B R) (MR₁ MR₂ : MatrixMap C D R) : ML ⊗ₖₘ (MR₁ + MR₂) = ML ⊗ₖₘ MR₁ + ML ⊗ₖₘ  MR₂ := by
+lemma kron_add (ML : MatrixMap A B R) (MR₁ MR₂ : MatrixMap C D R) : ML ⊗ₖₘ (MR₁ + MR₂) = ML ⊗ₖₘ MR₁ + ML ⊗ₖₘ  MR₂ := by
   simp [kron, TensorProduct.map_add_right, Matrix.submatrix_add]
 
-theorem smul_kron (r : R) (ML : MatrixMap A B R) (MR : MatrixMap C D R) : (r • ML) ⊗ₖₘ MR = r • (ML ⊗ₖₘ MR) := by
+lemma smul_kron (r : R) (ML : MatrixMap A B R) (MR : MatrixMap C D R) : (r • ML) ⊗ₖₘ MR = r • (ML ⊗ₖₘ MR) := by
   simp [kron, TensorProduct.map_smul_left, Matrix.submatrix_smul]
 
-theorem kron_smul (r : R) (ML : MatrixMap A B R) (MR : MatrixMap C D R) : ML ⊗ₖₘ (r • MR) = r • (ML ⊗ₖₘ MR) := by
+lemma kron_smul (r : R) (ML : MatrixMap A B R) (MR : MatrixMap C D R) : ML ⊗ₖₘ (r • MR) = r • (ML ⊗ₖₘ MR) := by
   simp [kron, TensorProduct.map_smul_right, Matrix.submatrix_smul]
 
 @[simp]
-theorem zero_kron (MR : MatrixMap C D R) : (0 : MatrixMap A B R) ⊗ₖₘ MR = 0 := by
+lemma zero_kron (MR : MatrixMap C D R) : (0 : MatrixMap A B R) ⊗ₖₘ MR = 0 := by
   simp [kron]
 
 @[simp]
-theorem kron_zero (ML : MatrixMap A B R) : ML ⊗ₖₘ (0 : MatrixMap C D R) = 0 := by
+lemma kron_zero (ML : MatrixMap A B R) : ML ⊗ₖₘ (0 : MatrixMap C D R) = 0 := by
   simp [kron]
 
 variable [DecidableEq B] in
-theorem kron_id_id : (id A R ⊗ₖₘ id B R) = id (A × B) R := by
+lemma kron_id_id : (id A R ⊗ₖₘ id B R) = id (A × B) R := by
   simp [kron]
 
 variable {Dl₁ Dl₂ Dl₃ Dr₁ Dr₂ Dr₃ : Type*}
@@ -375,7 +348,7 @@ theorem kron_map_of_kron_state [CommRing R] (M₁ : MatrixMap A B R) (M₂ : Mat
       exact congr_arg _ (by ext; simp [Matrix.single])
     simp [h_expand, Matrix.sum_apply]
 
-theorem choi_matrix_state_rep {B : Type*} [Fintype B] [Nonempty A] (M : MatrixMap A B ℂ) :
+lemma choi_matrix_state_rep {B : Type*} [Fintype B] [Nonempty A] (M : MatrixMap A B ℂ) :
     M.choi_matrix = (↑(Fintype.card (α := A)) : ℂ) • (M ⊗ₖₘ (LinearMap.id : MatrixMap A A ℂ)) (MState.pure (Ket.MES A)).m := by
   ext i j
   simp [choi_matrix, kron_def M, Ket.MES, Ket.apply, Finset.mul_sum]
@@ -401,17 +374,17 @@ theorem choi_matrix_state_rep {B : Type*} [Fintype B] [Nonempty A] (M : MatrixMa
       simp [Finset.sum_ite]
     simp [Finset.sum_ite]
 
-theorem submatrix_kron_submatrix [CommSemiring R] (f : B → A) (g : D → C) :
+lemma submatrix_kron_submatrix [CommSemiring R] (f : B → A) (g : D → C) :
     submatrix R f ⊗ₖₘ submatrix R g = submatrix R (Prod.map f g) := by
   ext m i j
   rw [kron_def]
   simp [Prod.map, Matrix.single, ite_and]
 
-theorem submatrix_kron_id [CommSemiring R] (f : B → A) :
+lemma submatrix_kron_id [CommSemiring R] (f : B → A) :
     submatrix R f ⊗ₖₘ id C R = submatrix R (Prod.map f _root_.id) := by
   simp [← submatrix_kron_submatrix]
 
-theorem id_kron_submatrix [CommSemiring R] (f : B → A) :
+lemma id_kron_submatrix [CommSemiring R] (f : B → A) :
     id C R ⊗ₖₘ submatrix R f = submatrix R (Prod.map _root_.id f) := by
   simp [← submatrix_kron_submatrix]
 
@@ -436,7 +409,7 @@ noncomputable def piProd (Λi : ∀ i, MatrixMap (dI i) (dO i) R) : MatrixMap (�
         (_root_.Basis.piTensorProduct (fun i ↦ Matrix.stdBasis R (dO i) (dO i)))
         (PiTensorProduct.map Λi)))
 
-theorem choi_matrix_piProd (Λi : ∀ i, MatrixMap (dI i) (dO i) R) :
+lemma choi_matrix_piProd (Λi : ∀ i, MatrixMap (dI i) (dO i) R) :
     (MatrixMap.piProd Λi).choi_matrix =
       Matrix.reindex
         (Equiv.arrowProdEquivProdArrow ι dO dI)
@@ -460,7 +433,7 @@ theorem choi_matrix_piProd (Λi : ∀ i, MatrixMap (dI i) (dO i) R) :
 
 /-- The tensor product of identity maps is the identity map. -/
 @[simp]
-theorem piProd_id : piProd (fun i ↦ (id (dI i) R)) = id ((i : ι) → dI i) R := by
+lemma piProd_id : piProd (fun i ↦ (id (dI i) R)) = id ((i : ι) → dI i) R := by
   simp [piProd, id, PiTensorProduct.map_id, LinearMap.toMatrix_id_eq_basis_toMatrix,
     Module.Basis.toMatrix_self]
 
@@ -480,7 +453,7 @@ omit [∀i, DecidableEq (dO i)] in
 /-- **Matrix analogue of the Pi-type tensor product**: on matrix units, `MatrixMap.piProd` acts
 as the Kronecker product `Matrix.piProd` of the images of the individual factors. Since the matrix
 units span, this determines `piProd` completely. -/
-theorem piProd_single (Λi : ∀ i, MatrixMap (dI i) (dO i) R) (a b : ∀ i, dI i) :
+lemma piProd_single (Λi : ∀ i, MatrixMap (dI i) (dO i) R) (a b : ∀ i, dI i) :
     piProd Λi (Matrix.single a b 1) =
       Matrix.piProd (fun i ↦ Λi i (Matrix.single (a i) (b i) 1)) := by
   rw [show Matrix.single a b (1 : R) = Matrix.stdBasis R _ _ (a, b) from
@@ -499,7 +472,7 @@ omit [(i : ι) → DecidableEq (dO i)] in
 open scoped Matrix in
 /-- Kraus representations of the factors assemble into a Kraus representation of the
 `MatrixMap.piProd`, whose Kraus operators are the Kronecker products of the individual ones. -/
-theorem piProd_of_kraus [StarRing R] {κ : ι → Type*} [∀ i, Fintype (κ i)]
+lemma piProd_of_kraus [StarRing R] {κ : ι → Type*} [∀ i, Fintype (κ i)]
     (K : ∀ i, κ i → Matrix (dO i) (dI i) R) :
     piProd (fun i ↦ of_kraus (K i) (K i)) =
       of_kraus (fun k : ∀ i, κ i ↦ Matrix.piProd fun i ↦ K i (k i))

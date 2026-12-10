@@ -6,7 +6,6 @@ Authors: Alex Meiburg
 module
 
 public import QuantumInfo.Channels.Bundled
-public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-! # Duals of matrix map
 
@@ -45,7 +44,7 @@ def dual (M : MatrixMap dIn dOut R) : MatrixMap dOut dIn R where
     simp
 
 omit [Fintype dIn] in
-theorem dual_apply (M : MatrixMap dIn dOut R) (B : Matrix dOut dOut R) (i j : dIn) :
+lemma dual_apply (M : MatrixMap dIn dOut R) (B : Matrix dOut dOut R) (i j : dIn) :
     M.dual B i j = (M (Matrix.single j i 1) * B).trace := by
   rw [dual]
   rfl
@@ -72,7 +71,7 @@ omit [Fintype dIn] [Fintype dOut] [DecidableEq dIn] [DecidableEq dOut] in
 /-- A Hermitian-preserving map commutes with the conjugate transpose. This uses that the field is
 `ℂ`: over `ℝ` a map is constrained only on the symmetric matrices, and says nothing about how the
 antisymmetric part is transformed. -/
-theorem IsHermitianPreserving.conjTranspose_map (h : Mℂ.IsHermitianPreserving)
+lemma IsHermitianPreserving.conjTranspose_map (h : Mℂ.IsHermitianPreserving)
     (X : Matrix dIn dIn ℂ) : Mℂ Xᴴ = (Mℂ X)ᴴ := by
   set P : Matrix dIn dIn ℂ := (2 : ℂ)⁻¹ • (X + Xᴴ) with hP
   set Q : Matrix dIn dIn ℂ := (2 * Complex.I)⁻¹ • (X - Xᴴ) with hQ
@@ -114,7 +113,7 @@ theorem IsHermitianPreserving.dual (h : Mℂ.IsHermitianPreserving) :
 
 open MatrixOrder
 --TODO Cleanup, find home, abstract out to HermitianMats...?
-theorem _root_.Matrix.PosSemidef.trace_mul_nonneg {n : Type*} [Fintype n] [DecidableEq n]
+lemma _root_.Matrix.PosSemidef.trace_mul_nonneg {n : Type*} [Fintype n] [DecidableEq n]
     {A B : Matrix n n 𝕜} (hA : A.PosSemidef) (hB : B.PosSemidef) :
     0 ≤ (A * B).trace := by
   open scoped Matrix in
@@ -241,7 +240,7 @@ lemma dual_kron {A B C D : Type*} [Fintype A] [Fintype B] [Fintype C] [Fintype D
     obtain ⟨Y_sum, hY_sum⟩ : ∃ Y_sum : Finset (Matrix B B 𝕜 × Matrix D D 𝕜), Y = ∑ p ∈ Y_sum, (Matrix.kroneckerMap (fun a b => a * b) p.1 p.2) := by
       use Finset.image (fun p => (Matrix.of (fun i j => Y (i, p.1) (j, p.2)), Matrix.of (fun i j => if i = p.1 ∧ j = p.2 then 1 else 0))) (Finset.univ : Finset (D × D));
       ext ⟨i, j⟩ ⟨k, l⟩; simp [ Matrix.kroneckerMap ] ;
-      rw [ Finset.sum_image ] <;> simp [ Matrix.sum_apply ];
+      rw [ Finset.sum_image ] <;> simp;
       · rw [ Finset.sum_eq_single ( j, l ) ] <;> aesop;
       · intro p q h
         subst hX_sum
@@ -271,7 +270,7 @@ lemma dual_kron {A B C D : Type*} [Fintype A] [Fintype B] [Fintype C] [Fintype D
 
 --The dual of a CompletelyPositive map is always CP, more generally it's k-positive
 -- see Lemma 3.1 of https://www.math.uwaterloo.ca/~krdavids/Preprints/CDPRpositivereal.pdf
-theorem IsCompletelyPositive.dual (h : Mℂ.IsCompletelyPositive) :
+lemma IsCompletelyPositive.dual (h : Mℂ.IsCompletelyPositive) :
     Mℂ.dual.IsCompletelyPositive := by
   intro n
   have h_dual_pos : (MatrixMap.dual (Mℂ ⊗ₖₘ MatrixMap.id (Fin n) ℂ)).IsPositive := by
@@ -284,7 +283,7 @@ theorem IsCompletelyPositive.dual (h : Mℂ.IsCompletelyPositive) :
   rw [ h_dual_kron, dual_id ]
 
 @[simp]
-theorem dual_dual : M.dual.dual = M :=
+lemma dual_dual : M.dual.dual = M :=
   dual_unique M.dual M fun A B => by
     rw [Matrix.trace_mul_comm, ← Dual.trace_eq, Matrix.trace_mul_comm]
 
@@ -300,10 +299,10 @@ def dual (M : CPTPMap dIn dOut) : CPUMap dOut dIn :=
 
 /-- **Matrix analogue of the dual channel**: its matrix is the dual of the matrix. -/
 @[simp]
-theorem dual_map (M : CPTPMap dIn dOut) : M.dual.map = M.map.dual :=
+lemma dual_map (M : CPTPMap dIn dOut) : M.dual.map = M.map.dual :=
   CPUOp.map_ofMat _ _ _
 
-theorem dual_pos (M : CPTPMap dIn dOut) {T : HermitianMat dOut ℂ} (hT : 0 ≤ T) :
+lemma dual_pos (M : CPTPMap dIn dOut) {T : HermitianMat dOut ℂ} (hT : 0 ≤ T) :
     0 ≤ M.dual T := by
   exact M.dual.pos_Hermitian hT
 
@@ -370,7 +369,7 @@ def MatrixMap.ofHermitianMat (f : HermitianMat dIn ℂ →ₗ[ℝ] HermitianMat 
 
 omit [Fintype dIn] [Fintype dOut] in
 /-- The `ℂ`-linear extension of a map of Hermitian matrices is Hermitian-preserving. -/
-theorem MatrixMap.isHermitianPreserving_ofHermitianMat
+lemma MatrixMap.isHermitianPreserving_ofHermitianMat
     (f : HermitianMat dIn ℂ →ₗ[ℝ] HermitianMat dOut ℂ) :
     (MatrixMap.ofHermitianMat f).IsHermitianPreserving := fun _ h ↦ by
   apply Matrix.IsHermitian.add
@@ -383,17 +382,17 @@ def HPOp.ofHermitianMat (f : HermitianMat dIn ℂ →ₗ[ℝ] HermitianMat dOut 
 
 /-- **Matrix analogue of `HPOp.ofHermitianMat`**. -/
 @[simp]
-theorem HPOp.map_ofHermitianMat (f : HermitianMat dIn ℂ →ₗ[ℝ] HermitianMat dOut ℂ) :
+lemma HPOp.map_ofHermitianMat (f : HermitianMat dIn ℂ →ₗ[ℝ] HermitianMat dOut ℂ) :
     (HPOp.ofHermitianMat f).map = MatrixMap.ofHermitianMat f :=
   HPOp.map_ofMat _ _
 
 --PULLOUT
 @[simp]
-theorem HPOp.linearMap_ofHermitianMat (f : HermitianMat dIn ℂ →ₗ[ℝ] HermitianMat dOut ℂ) :
-    LinearMapClass.linearMap (HPOp.ofHermitianMat f) = f := by
+lemma HPOp.linearMap_ofHermitianMat (f : HermitianMat dIn ℂ →ₗ[ℝ] HermitianMat dOut ℂ) :
+    LinearMap.ofClass (HPOp.ofHermitianMat f) = f := by
   ext1 ⟨x, hx⟩
   ext1
-  simp only [LinearMap.coe_coe, HPOp.mat_apply, HPOp.map_ofHermitianMat,
+  simp only [LinearMap.coe_ofClass, HPOp.mat_apply, HPOp.map_ofHermitianMat,
     MatrixMap.ofHermitianMat, HermitianMat.mat_mk, LinearMap.coe_mk, AddHom.coe_mk]
   conv => enter [2, 1, 2, 1]; rw [← realPart_add_I_smul_imaginaryPart x]
   suffices imaginaryPart x = 0 by simp [this]
@@ -401,11 +400,11 @@ theorem HPOp.linearMap_ofHermitianMat (f : HermitianMat dIn ℂ →ₗ[ℝ] Herm
 
 --PULLOUT
 @[simp]
-theorem HPOp.ofHermitianMat_linearMap (f : HPMap dIn dOut) :
-    ofHermitianMat (LinearMapClass.linearMap f) = f := by
+lemma HPOp.ofHermitianMat_linearMap (f : HPMap dIn dOut) :
+    ofHermitianMat (LinearMap.ofClass f) = f := by
   apply HPOp.ext_map (ι := dIn) (κ := dOut)
   ext x i j
-  simp only [map_ofHermitianMat, MatrixMap.ofHermitianMat, instFunLike, LinearMap.coe_coe,
+  simp only [map_ofHermitianMat, MatrixMap.ofHermitianMat, instFunLike, LinearMap.coe_ofClass,
     HermitianMat.val_eq_coe, HermitianMat.mat_mk, LinearMap.coe_mk, AddHom.coe_mk,
     ← map_smul, ← map_add]
   simp only [map_add, map_smul, realPart, imaginaryPart, LinearMap.coe_comp, Function.comp_apply]
@@ -419,14 +418,14 @@ theorem HPOp.ofHermitianMat_linearMap (f : HPMap dIn dOut) :
 
 variable (f : HPMap dIn dOut) (A : HermitianMat dIn ℂ)
 
---Can define one for HPMap's that has 'easier' definitional properties, uses the inner product structure,
---doesn't go through Module.Basis the same way. Requires the equivalence between ℝ-linear maps of HermitianMats
---and ℂ-linear maps of matrices.
+--Can define one for HPMap's that has 'easier' definitional properties, uses the inner product
+--structure, doesn't go through Module.Basis the same way. Requires the equivalence between ℝ-linear
+--maps of HermitianMats and ℂ-linear maps of matrices.
 def HPOp.hermDual : HPMap dOut dIn :=
-  HPOp.ofHermitianMat (LinearMapClass.linearMap f).adjoint
+  HPOp.ofHermitianMat (LinearMap.ofClass f).adjoint
 
 @[simp]
-theorem HPOp.hermDual_hermDual : f.hermDual.hermDual = f := by
+lemma HPOp.hermDual_hermDual : f.hermDual.hermDual = f := by
   simp [hermDual]
 
 open RealInnerProductSpace
@@ -434,7 +433,7 @@ open RealInnerProductSpace
 /-- The defining property of a dual map: inner products are preserved on the opposite argument. -/
 theorem HPOp.inner_hermDual (B : HermitianMat dOut ℂ) :
     ⟪f A, B⟫ = ⟪A, f.hermDual B⟫ := by
-  change ⟪(LinearMapClass.linearMap f) A, B⟫ = ⟪A, (LinearMapClass.linearMap f.hermDual) B⟫
+  change ⟪(LinearMap.ofClass f) A, B⟫ = ⟪A, (LinearMap.ofClass f.hermDual) B⟫
   rw [hermDual, ← LinearMap.adjoint_inner_right, HPOp.linearMap_ofHermitianMat]
 
 /-- Version of `HPOp.inner_hermDual` that uses HermitiaMat.inner directly. TODO cleanup -/
@@ -483,7 +482,7 @@ def hermDual (M : PTPMap dIn dOut) : PUMap dOut dIn where
   pos := (OpMap.isPositive_toMat_iff (ι := dOut) (κ := dIn) _).mp M.map_pos.hermDual
   unital := (OpMap.unital_toMat_iff (ι := dOut) (κ := dIn) _).mp M.map_TP.hermDual
 
-theorem hermDual_pos (M : PTPMap dIn dOut) {T : HermitianMat dOut ℂ} (hT : 0 ≤ T) :
+lemma hermDual_pos (M : PTPMap dIn dOut) {T : HermitianMat dOut ℂ} (hT : 0 ≤ T) :
     0 ≤ M.hermDual T := by
   exact M.hermDual.pos_Hermitian hT
 

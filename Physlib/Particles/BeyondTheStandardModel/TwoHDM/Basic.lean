@@ -19,9 +19,8 @@ doublet.
 
 ## References
 
-- https://arxiv.org/abs/hep-ph/0605184
-- https://arxiv.org/abs/1605.03237
-
+* https://arxiv.org/abs/hep-ph/0605184. [ref: arxiv_hep_ph_0605184]
+* https://arxiv.org/abs/1605.03237. [ref: arxiv_1605_03237]
 -/
 
 @[expose] public section
@@ -74,6 +73,6 @@ noncomputable instance : MulAction StandardModel.GaugeGroupI TwoHiggsDoublet whe
   one_smul H := by
     ext <;> simp
   mul_smul g1 g2 H := by
-    ext <;> simp [Module.End.mul_apply]
+    ext <;> simp
 
 end TwoHiggsDoublet

@@ -5,9 +5,7 @@ Authors: Alex Meiburg
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import QuantumInfo.ForMathlib.HermitianMat.Unitary
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 @[expose] public section
 
@@ -24,14 +22,14 @@ variable [FiniteDimensional 𝕜 E]
 open Module.End
 
 @[simp]
-theorem unitary_star_apply_eq (U : unitary (E →ₗ[𝕜] E)) (v : E) :
+lemma unitary_star_apply_eq (U : unitary (E →ₗ[𝕜] E)) (v : E) :
     (star U.val) (U.val v) = v := by
-  rw [← mul_apply, (Unitary.mem_iff.mp U.prop).left, one_apply]
+  rw [← mul_apply_eq_comp, (Unitary.mem_iff.mp U.prop).left, one_apply_eq_self]
 
 @[simp]
-theorem unitary_apply_star_eq (U : unitary (E →ₗ[𝕜] E)) (v : E) :
+lemma unitary_apply_star_eq (U : unitary (E →ₗ[𝕜] E)) (v : E) :
     U.val ((star U.val) v) = v := by
-  rw [← mul_apply, (Unitary.mem_iff.mp U.prop).right, one_apply]
+  rw [← mul_apply_eq_comp, (Unitary.mem_iff.mp U.prop).right, one_apply_eq_self]
 
 /-- Conjugating a linear map by a unitary operator gives a map whose μ-eigenspace is
   isomorphic (same dimension) as those of the original linear map. -/
@@ -64,8 +62,8 @@ variable {T : E →ₗ[𝕜] E}
 theorem conj_unitary_IsSymmetric (U : unitary (E →ₗ[𝕜] E)) (hT : T.IsSymmetric) :
     (U.val * T * star U.val).IsSymmetric := by
   intro i j
-  rw [mul_assoc, mul_apply, ← LinearMap.adjoint_inner_right]
-  rw [mul_apply, mul_apply, mul_apply, ← LinearMap.adjoint_inner_left U.val]
+  rw [mul_assoc, mul_apply_eq_comp, ← LinearMap.adjoint_inner_right]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, ← LinearMap.adjoint_inner_left U.val]
   exact hT (star U.val <| i) (star U.val j)
 
 variable {n : ℕ} (hn : Module.finrank 𝕜 E = n)

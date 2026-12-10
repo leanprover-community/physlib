@@ -5,7 +5,7 @@ Authors: Matteo Cipollina, Krystian Nowakowski
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.Unbounded
+public import Physlib.QuantumMechanics.Operators.Symmetric
 /-!
 # Expectation values and centered vectors
 
@@ -24,8 +24,7 @@ defines the expectation value and the centered vector `Tψ - ⟨T⟩_ψ ψ`.
 
 ## References
 
-- [B. C. Hall, *Quantum Theory for Mathematicians*, Chapter 12][hall2013quantum].
-
+* B. C. Hall, Quantum Theory for Mathematicians, Chapter 12. [ref: hall2013quantum]
 -/
 
 @[expose] public section

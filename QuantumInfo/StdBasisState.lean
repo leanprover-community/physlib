@@ -52,7 +52,7 @@ def ofOp (b : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA : 0 ≤ A)
       exact (StdBasis.trace_toMatOf b A).trans htr)
 
 @[simp]
-theorem ofOp_m (b : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA : 0 ≤ A)
+lemma ofOp_m (b : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA : 0 ≤ A)
     (htr : LinearMap.trace ℂ E (A : E →ₗ[ℂ] E) = 1) :
     (ofOp b A hA htr).m = StdBasis.toMatOf b A := by
   rw [ofOp, DensityOp.m_ofMat, HermitianMat.mat_mk]
@@ -61,7 +61,7 @@ theorem ofOp_m (b : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA : 0 ≤ A)
 description of a state: the current matrix-level development is the special case
 `E := EuclideanSpace ℂ d` of the abstract one. -/
 @[simp]
-theorem ofOp_basisFun (A : EuclideanSpace ℂ d →L[ℂ] EuclideanSpace ℂ d) (hA : 0 ≤ A)
+lemma ofOp_basisFun (A : EuclideanSpace ℂ d →L[ℂ] EuclideanSpace ℂ d) (hA : 0 ≤ A)
     (htr : LinearMap.trace ℂ (EuclideanSpace ℂ d) (A : _ →ₗ[ℂ] _) = 1) :
     (ofOp (EuclideanSpace.basisFun d ℂ) A hA htr).m =
       (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := d)).symm A := by
@@ -70,12 +70,12 @@ theorem ofOp_basisFun (A : EuclideanSpace ℂ d →L[ℂ] EuclideanSpace ℂ d) 
 
 /-- Von Neumann entropy is unchanged by conjugating a state by a unitary. -/
 @[simp]
-theorem Sᵥₙ_uConj (ρ : MState d) (U : Matrix.unitaryGroup d ℂ) : Sᵥₙ (U ◃ ρ) = Sᵥₙ ρ := by
+lemma Sᵥₙ_uConj (ρ : MState d) (U : Matrix.unitaryGroup d ℂ) : Sᵥₙ (U ◃ ρ) = Sᵥₙ ρ := by
   rw [Sᵥₙ_eq_Hₛ_spectrum, Sᵥₙ_eq_Hₛ_spectrum, uConj_spectrum_eq]
 
 /-- Changing the orthonormal basis used to represent an operator conjugates the resulting state by
 the (unitary) change-of-basis matrix. -/
-theorem ofOp_eq_uConj (b b' : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA : 0 ≤ A)
+lemma ofOp_eq_uConj (b b' : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA : 0 ≤ A)
     (htr : LinearMap.trace ℂ E (A : E →ₗ[ℂ] E) = 1) :
     ofOp b' A hA htr = star (StdBasis.changeOfBasis b b') ◃ ofOp b A hA htr := by
   apply DensityOp.ext_m
@@ -86,19 +86,19 @@ theorem ofOp_eq_uConj (b b' : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA 
 
 This is the insensitivity lemma that licenses defining the entropy of an abstract density
 operator: the matrix-level `Sᵥₙ` descends through `MState.ofOp`. -/
-theorem Sᵥₙ_ofOp_congr (b b' : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA : 0 ≤ A)
+lemma Sᵥₙ_ofOp_congr (b b' : OrthonormalBasis d ℂ E) (A : E →L[ℂ] E) (hA : 0 ≤ A)
     (htr : LinearMap.trace ℂ E (A : E →ₗ[ℂ] E) = 1) :
     Sᵥₙ (ofOp b' A hA htr) = Sᵥₙ (ofOp b A hA htr) := by
   rw [ofOp_eq_uConj b b', Sᵥₙ_uConj]
 
 /-- The same insensitivity, phrased for two `StdBasis` instances on the same space. -/
-theorem Sᵥₙ_ofOp_congr_instances (inst inst' : StdBasis ℂ E d) (A : E →L[ℂ] E) (hA : 0 ≤ A)
+lemma Sᵥₙ_ofOp_congr_instances (inst inst' : StdBasis ℂ E d) (A : E →L[ℂ] E) (hA : 0 ≤ A)
     (htr : LinearMap.trace ℂ E (A : E →ₗ[ℂ] E) = 1) :
     Sᵥₙ (ofOp inst'.stdBasis A hA htr) = Sᵥₙ (ofOp inst.stdBasis A hA htr) :=
   Sᵥₙ_ofOp_congr _ _ A hA htr
 
 /-- Relabelling the index type of the orthonormal basis relabels the state. -/
-theorem ofOp_reindex (b : OrthonormalBasis d ℂ E) (e : d ≃ d₂) (A : E →L[ℂ] E) (hA : 0 ≤ A)
+lemma ofOp_reindex (b : OrthonormalBasis d ℂ E) (e : d ≃ d₂) (A : E →L[ℂ] E) (hA : 0 ≤ A)
     (htr : LinearMap.trace ℂ E (A : E →ₗ[ℂ] E) = 1) :
     ofOp (b.reindex e) A hA htr = (ofOp b A hA htr).relabel e.symm := by
   apply DensityOp.ext_m
@@ -106,7 +106,7 @@ theorem ofOp_reindex (b : OrthonormalBasis d ℂ E) (e : d ≃ d₂) (A : E →L
   rfl
 
 /-- Von Neumann entropy is also insensitive to the index type of the orthonormal basis. -/
-theorem Sᵥₙ_ofOp_reindex (b : OrthonormalBasis d ℂ E) (e : d ≃ d₂) (A : E →L[ℂ] E) (hA : 0 ≤ A)
+lemma Sᵥₙ_ofOp_reindex (b : OrthonormalBasis d ℂ E) (e : d ≃ d₂) (A : E →L[ℂ] E) (hA : 0 ≤ A)
     (htr : LinearMap.trace ℂ E (A : E →ₗ[ℂ] E) = 1) :
     Sᵥₙ (ofOp (b.reindex e) A hA htr) = Sᵥₙ (ofOp b A hA htr) := by
   rw [ofOp_reindex, Sᵥₙ_relabel]

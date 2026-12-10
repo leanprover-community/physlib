@@ -5,8 +5,9 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Units.WithDim.Speed
-public import Physlib.Units.FDeriv
+public import Physlib.Relativity.SpeedOfLight
+public import Physlib.Units.FDeriv  -- shake: keep (used in `example` only)
+public import Physlib.Units.WithDim.Speed  -- shake: keep (used in `example` only)
 /-!
 
 # Examples of units in Physlib
@@ -34,7 +35,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Changing that length to miles.
   400 meters is very almost a quarter of a mile. -/
 example : meters400 {SI with length := LengthUnit.miles} = ⟨1/4 - 73/50292⟩ := by
-  simp [meters400, toDimensionful_apply_apply, dimScale, LengthUnit.miles]
+  simp [meters400, dimScale, LengthUnit.miles]
   ext
   show (1609.344 : ℝ)⁻¹ * 400 = _
   norm_num
@@ -125,7 +126,6 @@ lemma energyMassWithDimNot_not_isDimensionallyCorrect :
 ## Cases with Dimensionful
 
 -/
-open DimSpeed
 
 /-- The equation `E = m c^2`, in this equation we `E` and `m` are implicitly in the
   units `u`, while the speed of light is explicitly written in those units. -/
@@ -143,17 +143,14 @@ def EnergyMass' (m : Dimensionful (WithDim M𝓭 ℝ))
 /-- The lemma that the proposition `EnergyMass` is dimensionally correct-/
 lemma energyMass_isDimensionallyCorrect :
     IsDimensionallyCorrect EnergyMass := by
-  /- Scale such that the unit u1 is taken to u2. -/
   intro u1 u2
-  /- Let `m` be the mass, `E` be the energy and `u` be the actual units we start with. -/
   funext m E u
-  unfold EnergyMass
-  simp only [eq_iff_iff, UnitDependent.scaleUnit_apply_fun_left,
-    UnitDependent.scaleUnit_apply_fun, Dimensionful.of_scaleUnit, dim_apply,
-    WithDim.scaleUnit_val, WithDim.smul_val, map_mul, mul_pow, NNReal.smul_def, smul_eq_mul,
-    NNReal.coe_mul]
-  ring_nf
-  simp [mul_assoc, mul_eq_mul_left_iff, dimScale_ne_zero]
+  change EnergyMassWithDim (scaleUnit u2 u1 m) (scaleUnit u2 u1 E)
+    (WithDim.ofPositiveRealUnit (speedOfLight (scaleUnit u2 u1 u))) =
+    EnergyMassWithDim m E (WithDim.ofPositiveRealUnit (speedOfLight u))
+  rw [WithDim.ofPositiveRealUnit_of_scaleUnit speedOfLight]
+  exact congrFun (congrFun (congrFun (energyMassWithDim_isDimensionallyCorrect u1 u2)
+    m) E) (WithDim.ofPositiveRealUnit (speedOfLight u))
 
 /-!
 
@@ -164,7 +161,7 @@ We now explore the consequences of `energyMass_isDimensionallyCorrect` and how w
 -/
 
 lemma example1_energyMass : EnergyMass ⟨2⟩ ⟨2 * 299792458 ^ 2⟩ SI := by
-  simp [EnergyMass, speedOfLight, toDimensionful_apply_apply, dimScale, SI]
+  simp [EnergyMass, speedOfLight_in_SI]
 
 /- The lemma `energyMass_isDimensionallyCorrect` allows us to scale the units
   of `example1_energyMass`, that is - we proved it in one set of units, but we get the result

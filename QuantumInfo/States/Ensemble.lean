@@ -6,7 +6,6 @@ Authors: Leonardo A Lessa
 module
 
 public import QuantumInfo.States.Mixed.MState
-public import Physlib.Meta.Sorry
 
 @[expose] public section
 
@@ -44,7 +43,7 @@ namespace Ensemble
 instance : Coe (PEnsemble d α) (MEnsemble d α) := ⟨toMEnsemble⟩
 
 @[simp]
-theorem toMEnsemble_mk : (toMEnsemble ⟨ps, distr⟩ : MEnsemble d α) = ⟨pure ∘ ps, distr⟩ :=
+lemma toMEnsemble_mk : (toMEnsemble ⟨ps, distr⟩ : MEnsemble d α) = ⟨pure ∘ ps, distr⟩ :=
   rfl
 
 /-- A mixed-state ensemble comes from a pure-state ensemble if and only if all states are pure. -/
@@ -67,11 +66,11 @@ ensembles that mixes into it. -/
 def mix (e : MEnsemble d α) : MState d := ProbDistribution.expect_val e
 
 @[simp]
-theorem mix_M (e : MEnsemble d α) : (mix e).M = ∑ i, (e.distr i : ℝ) • (e.states i).M :=
+lemma mix_M (e : MEnsemble d α) : (mix e).M = ∑ i, (e.distr i : ℝ) • (e.states i).M :=
   ProbDistribution.to_U_expect_val e
 
 @[simp]
-theorem mix_of (e : MEnsemble d α) : (mix e).m = ∑ i, (e.distr i : ℝ) • (e.states i).m := by
+lemma mix_of (e : MEnsemble d α) : (mix e).m = ∑ i, (e.distr i : ℝ) • (e.states i).m := by
   rw [← DensityOp.mat_M, mix_M]
   simp
 
@@ -125,7 +124,7 @@ theorem average_of_pure_ensemble {T : Type _} {U : Type*} [AddCommGroup U] [Modu
 variable {ψ : Ket d}
 
 @[simp]
-theorem distr_toMEnsemble (e : PEnsemble d α) : (toMEnsemble e).distr = e.distr := by
+lemma distr_toMEnsemble (e : PEnsemble d α) : (toMEnsemble e).distr = e.distr := by
   rfl
 
 /-
@@ -133,7 +132,7 @@ A pure-state ensemble mixes into a pure state if and only if
 the only states in the ensemble with nonzero probability are equal
 to the same Ket `ψ` up to a global phase.
 -/
-theorem mix_pEnsemble_pure_iff_pure {e : PEnsemble d α} :
+lemma mix_pEnsemble_pure_iff_pure {e : PEnsemble d α} :
     mix (toMEnsemble e) = MState.pure ψ ↔
     ∀ i : α, e.distr i ≠ 0 → MState.pure (e.states i) = MState.pure ψ := by
   refine ⟨fun h i hi ↦ ?_, fun h ↦ ?_⟩
@@ -178,7 +177,7 @@ theorem mix_pEnsemble_pure_average {e : PEnsemble d α} {T : Type _} {U : Type*}
     · rw [hfeq i hdi]
   rw [Finset.sum_congr rfl h2, ← Finset.sum_smul, ProbDistribution.normalized, one_smul]
 
-theorem sum_prob_mul_eq_one_iff {ι : Type*} [Fintype ι] (p : ι → ℝ) (x : ι → ℝ)
+lemma sum_prob_mul_eq_one_iff {ι : Type*} [Fintype ι] (p : ι → ℝ) (x : ι → ℝ)
     (hp : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1) (hx : ∀ i, x i ≤ 1) :
     (∑ i, p i * x i = 1) ↔ ∀ i, p i ≠ 0 → x i = 1 := by
   constructor
@@ -199,7 +198,7 @@ theorem sum_prob_mul_eq_one_iff {ι : Type*} [Fintype ι] (p : ι → ℝ) (x : 
     · simp [hi]
     · simp [a i hi]
 
-theorem MState.exp_val_pure_eq_one_iff {d : Type*} [Fintype d] [DecidableEq d]
+lemma MState.exp_val_pure_eq_one_iff {d : Type*} [Fintype d] [DecidableEq d]
     (ρ : MState d) (ψ : Ket d) :
     ρ.exp_val (pure ψ) = 1 ↔ ρ = pure ψ := by
   have hpure_inner_prob : ⟪MState.pure ψ, MState.pure ψ⟫_Prob = 1 :=
@@ -220,7 +219,7 @@ theorem MState.exp_val_pure_eq_one_iff {d : Type*} [Fintype d] [DecidableEq d]
       (by rw [hsq]; linarith) (ρ.M - (MState.pure ψ).M).inner_self_nonneg)))
   · rintro rfl; simpa [MState.exp_val] using hpure_inner
 
-theorem mix_mEnsemble_pure_iff_pure {e : MEnsemble d α} :
+lemma mix_mEnsemble_pure_iff_pure {e : MEnsemble d α} :
     mix e = pure ψ ↔ ∀ i : α, e.distr i ≠ 0 → e.states i = MState.pure ψ := by
   have h : (mix e).exp_val ↑(MState.pure ψ) = ∑ i, ↑(e.distr i) * (e.states i).exp_val ↑(MState.pure ψ) := by
     simp [MState.exp_val, HermitianMat.inner_def, Finset.sum_mul]
@@ -319,7 +318,7 @@ def spectral_ensemble (ρ : MState d) : PEnsemble d d where
   distr := ρ.spectrum
 
 --PULLOUT
-theorem spectral_decomposition_sum {d 𝕜 : Type*} [Fintype d] [DecidableEq d] [RCLike 𝕜]
+lemma spectral_decomposition_sum {d 𝕜 : Type*} [Fintype d] [DecidableEq d] [RCLike 𝕜]
     {A : Matrix d d 𝕜} (hA : A.IsHermitian) :
     A = ∑ i, (hA.eigenvalues i) • (Matrix.vecMulVec (hA.eigenvectorBasis i) (star (hA.eigenvectorBasis i))) := by
   nth_rw 1 [hA.spectral_theorem]
@@ -344,3 +343,78 @@ theorem spectral_ensemble_mix {ρ : MState d} : mix (↑(spectral_ensemble ρ) :
   simp [Matrix.vecMulVec_apply, Ket.apply, spectral_ensemble]
 
 end Ensemble
+
+section separable
+
+open Ensemble
+
+variable {d₁ d₂ : Type*} [Fintype d₁] [Fintype d₂] [DecidableEq d₁] [DecidableEq d₂]
+
+open scoped Kronecker in
+/-- Every separable bipartite mixed state is a mixture of finitely many
+pure product states. The ensemble is indexed by `Fin n` for some `n > 0`. -/
+lemma MState.IsSeparable.exists_pEnsemble_isProd {ρ : MState (d₁ × d₂)}
+    (hρ : ρ.IsSeparable) :
+    ∃ (n : ℕ) (e : PEnsemble (d₁ × d₂) (Fin n)), 0 < n ∧ mix (toMEnsemble e) = ρ ∧
+      ∀ i, (e.states i).IsProd := by
+  -- Obtain a convex decomposition into product mixed states.
+  obtain ⟨S, p, hdecomp⟩ := hρ
+  -- Spectrally decompose both factors of each product mixed state.
+  let eLeft (s : S) : PEnsemble d₁ d₁ := spectral_ensemble s.val.1
+  let eRight (s : S) : PEnsemble d₂ d₂ := spectral_ensemble s.val.2
+  -- Define the weights of the combined ensemble.
+  let jointWeight : S × d₁ × d₂ → ℝ
+    | ⟨s, a, b⟩ => (p s : ℝ) * ((eLeft s).distr a : ℝ) * ((eRight s).distr b : ℝ)
+  have hjointWeight_nonneg (x : S × d₁ × d₂) : 0 ≤ jointWeight x :=
+    mul_nonneg (mul_nonneg Prob.zero_le_coe Prob.zero_le_coe) Prob.zero_le_coe
+  have hjointWeight_sum : ∑ x, jointWeight x = 1 := by
+    simp only [jointWeight, Fintype.sum_prod_type, ← Finset.mul_sum, ProbDistribution.normalized,
+      mul_one]
+  -- Construct the ensemble of pure product states, indexed by the
+  -- decomposition term and one eigenvector from each factor.
+  let e : PEnsemble (d₁ × d₂) (S × d₁ × d₂) :=
+    ⟨fun ⟨s, a, b⟩ ↦ (eLeft s).states a ⊗ᵠ (eRight s).states b,
+      ProbDistribution.mk' jointWeight hjointWeight_nonneg hjointWeight_sum⟩
+  -- Express the factors as mixtures of pure states.
+  have hLeftDecomp (s : S) :
+      s.val.1.m = ∑ a, ((eLeft s).distr a : ℝ) • (pure ((eLeft s).states a)).m :=
+    (congrArg (fun σ : MState d₁ ↦ σ.m) (spectral_ensemble_mix (ρ := s.val.1))).symm.trans (mix_of _)
+  have hRightDecomp (s : S) :
+      s.val.2.m = ∑ b, ((eRight s).distr b : ℝ) • (pure ((eRight s).states b)).m :=
+    (congrArg (fun σ : MState d₂ ↦ σ.m) (spectral_ensemble_mix (ρ := s.val.2))).symm.trans (mix_of _)
+  -- Distribute the Kronecker product over finite sums.
+  have hkronecker_sum (A : d₁ → Matrix d₁ d₁ ℂ) (B : d₂ → Matrix d₂ d₂ ℂ) :
+      (∑ a, A a) ⊗ₖ (∑ b, B b) = ∑ a, ∑ b, A a ⊗ₖ B b := by
+    ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+    simp only [Matrix.kroneckerMap_apply, Matrix.sum_apply, Finset.sum_mul_sum]
+  -- Show that the combined ensemble mixes to the original state.
+  have hmix : mix (toMEnsemble e) = ρ := by
+    apply DensityOp.ext_m
+    -- Rewrite the separable decomposition in terms of ordinary matrices.
+    have hdecomp_mat : ρ.m = ∑ s : S, (p s : ℝ) • (s.val.1.m ⊗ₖ s.val.2.m) := by
+      simpa only [HermitianMat.mat_finset_sum, HermitianMat.mat_smul, HermitianMat.kronecker_mat,
+        DensityOp.mat_M] using congrArg HermitianMat.mat hdecomp
+    rw [hdecomp_mat, mix_of, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    -- Expand both factors into their spectral ensembles and distribute
+    -- the Kronecker product.
+    rw [Fintype.sum_prod_type, hLeftDecomp, hRightDecomp, hkronecker_sum, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun b _ ↦ ?_
+    -- Identify pure product density matrices and combine the scalar weights.
+    change (jointWeight (s, a, b) : ℝ) • (pure ((eLeft s).states a ⊗ᵠ (eRight s).states b)).m = _
+    simp only [jointWeight, pure_prod_pure, prod_m, Matrix.smul_kronecker, Matrix.kronecker_smul,
+      smul_smul]
+    congr 1
+    ring
+  -- The product index type is nonempty, so reindex by `Fin n` with `n > 0`.
+  have : Nonempty S := p.nonempty
+  have : Nonempty (d₁ × d₂) := ρ.nonempty
+  let σ := Fintype.equivFin (S × d₁ × d₂)
+  refine ⟨Fintype.card (S × d₁ × d₂), congrPEnsemble σ e, Fintype.card_pos, ?_, fun i ↦ ?_⟩
+  · rw [mix_congrPEnsemble_eq_mix]
+    exact hmix
+  · exact Ket.IsProd_prod _ _
+
+end separable

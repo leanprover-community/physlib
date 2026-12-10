@@ -79,22 +79,22 @@ def CPTP_of_choi_PSD_Tr {M : Matrix (dOut × dIn) (dOut × dIn) ℂ} (h₁ : M.P
       ((MatrixMap.map_choi_inv M).symm ▸ h₂))
 
 @[simp]
-theorem map_CPTP_of_choi_PSD_Tr {M : Matrix (dOut × dIn) (dOut × dIn) ℂ} {h₁} {h₂} :
+lemma map_CPTP_of_choi_PSD_Tr {M : Matrix (dOut × dIn) (dOut × dIn) ℂ} {h₁} {h₂} :
     (CPTP_of_choi_PSD_Tr (M := M) h₁ h₂).map = MatrixMap.of_choi_matrix M :=
   map_ofMat _ _ _
 
 @[simp]
-theorem choi_of_CPTP_of_choi (M : Matrix (dOut × dIn) (dOut × dIn) ℂ) {h₁} {h₂} :
+lemma choi_of_CPTP_of_choi (M : Matrix (dOut × dIn) (dOut × dIn) ℂ) {h₁} {h₂} :
     (CPTP_of_choi_PSD_Tr (M := M) h₁ h₂).choi = M := by
   simp only [choi, map_CPTP_of_choi_PSD_Tr]
   rw [MatrixMap.map_choi_inv]
 
-theorem mat_coe_eq_apply_mat (ρ : MState dIn) : (Λ ρ).m = Λ.map ρ.m :=
+lemma mat_coe_eq_apply_mat (ρ : MState dIn) : (Λ ρ).m = Λ.map ρ.m :=
   congrArg HermitianMat.mat (PTPOp.M_apply_MState Λ.toPTPOp ρ)
 
 omit [DecidableEq dIn] [DecidableEq dOut] in
 @[ext]
-theorem funext {Λ₁ Λ₂ : CPTPMap dIn dOut} (h : ∀ ρ, Λ₁ ρ = Λ₂ ρ) : Λ₁ = Λ₂ :=
+lemma funext {Λ₁ Λ₂ : CPTPMap dIn dOut} (h : ∀ ρ, Λ₁ ρ = Λ₂ ρ) : Λ₁ = Λ₂ :=
   DFunLike.ext _ _ h
 
 /-- The composition of CPTPMaps, as a CPTPOp. -/
@@ -108,7 +108,7 @@ infixl:75 "∘ₘ" => CPTPOp.compose
 /-- **Matrix analogue of composition**: the matrix of a composition is the composition of the
 matrices. -/
 @[simp]
-theorem compose_map (Λ₂ : CPTPMap dM dOut) (Λ₁ : CPTPMap dIn dM) :
+lemma compose_map (Λ₂ : CPTPMap dM dOut) (Λ₁ : CPTPMap dIn dM) :
     (Λ₂ ∘ₘ Λ₁).map = Λ₂.map ∘ₗ Λ₁.map :=
   OpMap.toMat_comp _ _
 
@@ -202,19 +202,19 @@ def ofEquiv (σ : dIn ≃ dOut) : CPTPMap dIn dOut :=
     (fun x ↦ by rw [MatrixMap.IsTracePreserving.submatrix])
 
 @[simp]
-theorem ofEquiv_map (σ : dIn ≃ dOut) :
+lemma ofEquiv_map (σ : dIn ≃ dOut) :
     (ofEquiv σ).map = MatrixMap.submatrix ℂ σ.symm :=
   map_ofMat _ _ _
 
 @[simp]
-theorem ofEquiv_apply (σ : dIn ≃ dOut) (ρ : MState dIn) :
+lemma ofEquiv_apply (σ : dIn ≃ dOut) (ρ : MState dIn) :
     ofEquiv σ ρ = ρ.relabel σ.symm := by
   apply DensityOp.ext_m
   rw [mat_coe_eq_apply_mat, ofEquiv_map, MState.relabel_m]
   rfl
 
 @[simp]
-theorem equiv_inverse (σ : dIn ≃ dOut)  : (ofEquiv σ) ∘ (ofEquiv σ.symm) = id (dIn := dOut) := by
+lemma equiv_inverse (σ : dIn ≃ dOut)  : (ofEquiv σ) ∘ (ofEquiv σ.symm) = id (dIn := dOut) := by
   ext1; simp
 
 variable {d₁ d₂ d₃ : Type*} [Fintype d₁] [Fintype d₂] [Fintype d₃]
@@ -236,15 +236,15 @@ def assoc' : CPTPMap (d₁ × d₂ × d₃) ((d₁ × d₂) × d₃) :=
   ofEquiv (Equiv.prodAssoc d₁ d₂ d₃).symm
 
 @[simp]
-theorem SWAP_eq_MState_SWAP (ρ : MState (d₁ × d₂)) : SWAP (d₁ := d₁) (d₂ := d₂) ρ = ρ.SWAP :=
+lemma SWAP_eq_MState_SWAP (ρ : MState (d₁ × d₂)) : SWAP (d₁ := d₁) (d₂ := d₂) ρ = ρ.SWAP :=
   ofEquiv_apply _ _
 
 @[simp]
-theorem assoc_eq_MState_assoc (ρ : MState ((d₁ × d₂) × d₃)) : assoc (d₁ := d₁) (d₂ := d₂) (d₃ := d₃) ρ = ρ.assoc :=
+lemma assoc_eq_MState_assoc (ρ : MState ((d₁ × d₂) × d₃)) : assoc (d₁ := d₁) (d₂ := d₂) (d₃ := d₃) ρ = ρ.assoc :=
   ofEquiv_apply _ _
 
 @[simp]
-theorem assoc'_eq_MState_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
+lemma assoc'_eq_MState_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
     assoc' (d₁ := d₁) (d₂ := d₂) (d₃ := d₃) ρ = ρ.assoc' := by
   apply DensityOp.ext_m
   rw [assoc', ofEquiv_apply]
@@ -252,7 +252,7 @@ theorem assoc'_eq_MState_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
   simp [MState.assoc', MState.assoc, MState.SWAP]
 
 @[simp]
-theorem assoc_assoc' : (assoc (d₁ := d₁) (d₂ := d₂) (d₃ := d₃)) ∘ₘ assoc' = id := by
+lemma assoc_assoc' : (assoc (d₁ := d₁) (d₂ := d₂) (d₃ := d₃)) ∘ₘ assoc' = id := by
   ext1 ρ
   simp
 
@@ -273,7 +273,7 @@ def traceLeftₘ (d : Type*) [Fintype d] [DecidableEq d] :
     intros; ext
     simp [Matrix.traceLeft, Finset.mul_sum]
 
-theorem traceLeftₘ_cp :
+lemma traceLeftₘ_cp :
     MatrixMap.IsCompletelyPositive (traceLeftₘ (d₁ := d₁) d₂) := by
   --(traceLeft ⊗ₖₘ I) = traceLeft ∘ₘ (ofEquiv prod_assoc)
   --Both go (A × B) × C → B × C
@@ -298,7 +298,7 @@ def traceLeft : CPTPMap (d₁ × d₂) d₂ :=
   ofMat (traceLeftₘ d₂) traceLeftₘ_cp (by intro; simp [traceLeftₘ])
 
 @[simp]
-theorem traceLeft_map : (traceLeft (d₁ := d₁) (d₂ := d₂)).map = traceLeftₘ d₂ :=
+lemma traceLeft_map : (traceLeft (d₁ := d₁) (d₂ := d₂)).map = traceLeftₘ d₂ :=
   map_ofMat _ _ _
 
 /-- Partial tracing out the right, as a CPTP map. -/
@@ -306,14 +306,14 @@ def traceRight : CPTPMap (d₁ × d₂) d₁ :=
   traceLeft ∘ₘ SWAP
 
 @[simp]
-theorem traceLeft_eq_MState_traceLeft (ρ : MState (d₁ × d₂)) :
+lemma traceLeft_eq_MState_traceLeft (ρ : MState (d₁ × d₂)) :
     traceLeft (d₁ := d₁) (d₂ := d₂) ρ = ρ.traceLeft := by
   apply DensityOp.ext_m
   rw [mat_coe_eq_apply_mat, traceLeft_map, MState.traceLeft_m]
   rfl
 
 @[simp]
-theorem traceRight_eq_MState_traceRight (ρ : MState (d₁ × d₂)) :
+lemma traceRight_eq_MState_traceRight (ρ : MState (d₁ × d₂)) :
     traceRight (d₁ := d₁) (d₂ := d₂) ρ = ρ.traceRight := by
   rw [traceRight, compose_eq, SWAP_eq_MState_SWAP, traceLeft_eq_MState_traceLeft,
     MState.traceLeft_SWAP]
@@ -333,7 +333,7 @@ def replacement [Nonempty dIn] (ρ : MState dOut) : CPTPMap dIn dOut :=
 
 /-- **Matrix analogue of the replacement channel**: it sends `M` to `M.trace • ρ`. -/
 @[simp]
-theorem replacement_map [Nonempty dIn] (ρ : MState dOut) (M : Matrix dIn dIn ℂ) :
+lemma replacement_map [Nonempty dIn] (ρ : MState dOut) (M : Matrix dIn dIn ℂ) :
     (replacement ρ).map M = M.trace • ρ.m := by
   simp only [replacement, compose_map, LinearMap.comp_apply, traceLeft_map, map_ofMat,
     traceLeftₘ, appendₘ, LinearMap.coe_mk, AddHom.coe_mk]
@@ -372,7 +372,7 @@ instance instUnique [Nonempty dIn] [Unique dOut] : Unique (CPTPMap dIn dOut) whe
   uniq := fun _ ↦ eq_if_output_unique _ _
 
 @[simp]
-theorem destroy_comp {dOut₂ : Type*} [Unique dOut₂] [DecidableEq dOut₂] [Nonempty dIn] [Nonempty dOut]
+lemma destroy_comp {dOut₂ : Type*} [Unique dOut₂] [DecidableEq dOut₂] [Nonempty dIn] [Nonempty dOut]
   (Λ : CPTPMap dIn dOut) :
     destroy (dOut := dOut₂) ∘ₘ Λ = destroy :=
   Unique.eq_default _
@@ -393,7 +393,7 @@ infixl:70 "⊗ᶜᵖ" => CPTPOp.prod
 /-- **Matrix analogue of the tensor product**: the matrix of a product is the Kronecker product
 of the matrices. -/
 @[simp]
-theorem prod_map (Λ₁ : CPTPMap dI₁ dO₁) (Λ₂ : CPTPMap dI₂ dO₂) :
+lemma prod_map (Λ₁ : CPTPMap dI₁ dO₁) (Λ₂ : CPTPMap dI₂ dO₂) :
     (Λ₁ ⊗ᶜᵖ Λ₂).map = Λ₁.map.kron Λ₂.map :=
   map_ofMat _ _ _
 
@@ -423,13 +423,13 @@ def piProd (Λi : (i:ι) → CPTPMap (dI i) (dO i)) : CPTPMap ((i:ι) → dI i) 
     (MatrixMap.IsTracePreserving.piProd (fun i ↦ (Λi i).map_TP))
 
 @[simp]
-theorem piProd_map (Λi : (i:ι) → CPTPMap (dI i) (dO i)) :
+lemma piProd_map (Λi : (i:ι) → CPTPMap (dI i) (dO i)) :
     (piProd Λi).map = MatrixMap.piProd (fun i ↦ (Λi i).map) :=
   map_ofMat _ _ _
 
 /-- A tensor product over a singleton index type is just the single factor, up to the relabelling
 that identifies a singleton-indexed Pi type with its unique component. -/
-theorem piProd_unique [Unique ι] (Λi : (i : ι) → CPTPMap (dI i) (dO i)) :
+lemma piProd_unique [Unique ι] (Λi : (i : ι) → CPTPMap (dI i) (dO i)) :
     piProd Λi = CPTPOp.ofEquiv (Equiv.piUnique dO).symm ∘ₘ
       (Λi default ∘ₘ CPTPOp.ofEquiv (Equiv.piUnique dI)) := by
   apply CPTPOp.ext_map
@@ -467,7 +467,7 @@ theorem piProd_comp
 
 /-- The tensor product of identity channels is the identity channel. -/
 @[simp]
-theorem piProd_id :
+lemma piProd_id :
     piProd (fun i ↦ (CPTPOp.id : CPTPMap (dI i) (dI i))) = CPTPOp.id := by
   apply CPTPOp.ext_map
   simp only [piProd_map, id_map]
@@ -487,7 +487,7 @@ def ofUnitary (U : 𝐔[dIn]) : CPTPMap dIn dIn :=
 
 /-- **Matrix analogue of a unitary channel**: its matrix is conjugation by `U`. -/
 @[simp]
-theorem ofUnitary_map (U : 𝐔[dIn]) :
+lemma ofUnitary_map (U : 𝐔[dIn]) :
     (ofUnitary U).map = MatrixMap.conj (U : Matrix dIn dIn ℂ) :=
   map_ofMat _ _ _
 
@@ -511,7 +511,7 @@ theorem IsUnitary_iff_uConj (Λ : CPTPMap dIn dIn) :
   · rintro ⟨U, hU⟩
     exact ⟨U, CPTPOp.funext fun ρ ↦ (hU ρ).trans (ofUnitary_eq_conj U ρ).symm⟩
 
-theorem IsUnitary_equiv (σ : dIn ≃ dIn) : IsUnitary (ofEquiv σ) := by
+lemma IsUnitary_equiv (σ : dIn ≃ dIn) : IsUnitary (ofEquiv σ) := by
   have h_unitary : ∃ U : Matrix dIn dIn ℂ, U * U.conjTranspose = 1 ∧ U.conjTranspose * U = 1 ∧ ∀ x : dIn, (∀ y : dIn, (U y x = 1) ↔ (y = σ x)) ∧ ∀ y : dIn, (U y x = 0) ↔ (y ≠ σ x) := by
     simp only [Matrix.conjTranspose, RCLike.star_def];
     refine' ⟨ fun y x => if y = σ x then 1 else 0, ?_, ?_, by simp⟩
@@ -706,7 +706,7 @@ def prepDefault : CPTPMap dIn (dIn × dOut × dOut) :=
 
 /-- **Matrix analogue of `CPTPOp.prepDefault`**: it takes the Kronecker product with `∣0⟩⟨0∣`. -/
 @[simp]
-theorem prepDefault_map (X : Matrix dIn dIn ℂ) :
+lemma prepDefault_map (X : Matrix dIn dIn ℂ) :
     (prepDefault (dIn := dIn) (dOut := dOut)).map X =
       Matrix.kroneckerMap (· * ·) X (Matrix.single default default 1) := by
   rw [prepDefault, compose_map, LinearMap.comp_apply, purify_prep_append_map,
@@ -744,13 +744,13 @@ private lemma purify_conj_entry (X : Matrix dIn dIn ℂ) (U : 𝐔[dIn × dOut �
     split_ifs with hl
     · simp only [Matrix.kroneckerMap_apply, Matrix.single_apply, hl, and_true, hd,
         mul_ite, mul_one, mul_zero, Fintype.sum_prod_type, Finset.sum_ite_eq,
-        Finset.mem_univ, if_true]
+        Finset.mem_univ, ite_true]
     · simp only [Matrix.kroneckerMap_apply, Matrix.single_apply, Ne.symm hl, and_false,
-        if_false, mul_zero, Finset.sum_const_zero]
+        ite_false, mul_zero, Finset.sum_const_zero]
   rw [Matrix.mul_apply]
   simp only [key]
   simp only [Matrix.conjTranspose_apply, RCLike.star_def, hd, Fintype.sum_prod_type,
-    ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true, Finset.sum_mul]
+    ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_mul]
   exact Finset.sum_comm
 
 private lemma purify_rhs_entry (X : Matrix dIn dIn ℂ) (d₁ d₂ : dOut)
@@ -775,7 +775,7 @@ private lemma purify_of_kraus_entry (K : (dOut × dIn) → Matrix dOut dIn ℂ) 
   refine Finset.sum_congr rfl fun _ _ ↦ ?_
   rw [Finset.sum_comm]
 
-theorem exists_purify (Λ : CPTPMap dIn dOut) :
+lemma exists_purify (Λ : CPTPMap dIn dOut) :
     ∃ (Λ' : CPTPMap (dIn × dOut × dOut) (dIn × dOut × dOut)),
       Λ'.IsUnitary ∧
       Λ = CPTPOp.traceLeft ∘ₘ CPTPOp.traceLeft ∘ₘ Λ' ∘ₘ prepDefault := by
@@ -810,7 +810,7 @@ theorem exists_purify (Λ : CPTPMap dIn dOut) :
 def purify (Λ : CPTPMap dIn dOut) : CPTPMap (dIn × dOut × dOut) (dIn × dOut × dOut) :=
   exists_purify Λ |>.choose
 
-theorem purify_IsUnitary (Λ : CPTPMap dIn dOut) : Λ.purify.IsUnitary :=
+lemma purify_IsUnitary (Λ : CPTPMap dIn dOut) : Λ.purify.IsUnitary :=
   exists_purify Λ |>.choose_spec.1
 
 /-- With a channel Λ : A → B, a valid purification (A×B×B)→(A×B×B) is such that:

@@ -6,7 +6,7 @@ Authors: Alex Meiburg
 module
 
 public import QuantumInfo.Channels.MatrixMap
-public import QuantumInfo.ForMathlib.MatrixNorm.TraceNorm
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-! # Properties of Matrix Maps
 
@@ -189,7 +189,7 @@ variable {M : MatrixMap A B R}
 omit [Fintype A] [Fintype B]
 
 @[simp]
-theorem map_1 (h : M.Unital) : M 1 = 1 :=
+lemma map_1 (h : M.Unital) : M 1 = 1 :=
   h
 
 /-- The identity `MatrixMap` is `Unital`. -/
@@ -241,7 +241,7 @@ namespace IsPositive
 variable [Fintype A] [Fintype B] [Fintype C]
 
 /- Every `MatrixMap` that `IsPositive` is also `IsHermitianPreserving`. -/
-theorem IsHermitianPreserving {M : MatrixMap A B R}
+lemma IsHermitianPreserving {M : MatrixMap A B R}
     (hM : IsPositive M) : IsHermitianPreserving M := by
   intro x hx
   let xH : HermitianMat _ _ := ⟨x, hx⟩
@@ -283,11 +283,11 @@ noncomputable def herm (hM : M.IsPositive) (X : HermitianMat A ℂ) : HermitianM
   ⟨M X.mat, hM.IsHermitianPreserving X.H⟩
 
 @[simp]
-theorem mat_herm (hM : M.IsPositive) (X : HermitianMat A ℂ) : (hM.herm X).mat = M X.mat :=
+lemma mat_herm (hM : M.IsPositive) (X : HermitianMat A ℂ) : (hM.herm X).mat = M X.mat :=
   rfl
 
 /-- A positive map is monotone for the Loewner order. -/
-theorem herm_mono (hM : M.IsPositive) {X Y : HermitianMat A ℂ} (h : X ≤ Y) :
+lemma herm_mono (hM : M.IsPositive) {X Y : HermitianMat A ℂ} (h : X ≤ Y) :
     hM.herm X ≤ hM.herm Y := by
   rw [HermitianMat.le_iff] at h ⊢
   have hsub : (hM.herm Y - hM.herm X).mat = M ((Y - X).mat) := by
@@ -297,7 +297,7 @@ theorem herm_mono (hM : M.IsPositive) {X Y : HermitianMat A ℂ} (h : X ≤ Y) :
 
 /-- On positive semidefinite inputs, a trace-preserving positive map preserves the trace norm,
 because the trace norm of a positive semidefinite matrix is its trace. -/
-theorem traceNorm_map_eq_trace (hM : M.IsPositive) (hTP : M.IsTracePreserving)
+lemma traceNorm_map_eq_trace (hM : M.IsPositive) (hTP : M.IsTracePreserving)
     {X : HermitianMat A ℂ} (hX : 0 ≤ X) : (M X.mat).traceNorm = X.trace := by
   have hpsd : (M X.mat).PosSemidef := hM (HermitianMat.zero_le_iff.mp hX)
   have h := hpsd.traceNorm_eq_trace
@@ -310,7 +310,7 @@ variable [DecidableEq A]
 
 The Jordan decomposition `X = X⁺ - X⁻` reduces this to the positive semidefinite case, where the
 trace norm is the trace and so is exactly preserved. -/
-theorem traceNorm_le (hM : M.IsPositive) (hTP : M.IsTracePreserving) (X : HermitianMat A ℂ) :
+lemma traceNorm_le (hM : M.IsPositive) (hTP : M.IsTracePreserving) (X : HermitianMat A ℂ) :
     (M X.mat).traceNorm ≤ X.mat.traceNorm :=
   calc (M X.mat).traceNorm = (M (X⁺).mat - M (X⁻).mat).traceNorm := by
         rw [← map_sub, ← HermitianMat.mat_sub, HermitianMat.posPart_add_negPart]
@@ -322,7 +322,7 @@ theorem traceNorm_le (hM : M.IsPositive) (hTP : M.IsTracePreserving) (X : Hermit
 
 variable [DecidableEq B]
 
-theorem herm_smul_one (hM : M.IsPositive) (hu : M.Unital) (c : ℝ) :
+lemma herm_smul_one (hM : M.IsPositive) (hu : M.Unital) (c : ℝ) :
     hM.herm (c • 1) = c • 1 := by
   apply HermitianMat.ext
   rw [mat_herm, HermitianMat.mat_smul, HermitianMat.mat_one, HermitianMat.mat_smul,
@@ -330,7 +330,7 @@ theorem herm_smul_one (hM : M.IsPositive) (hu : M.Unital) (c : ℝ) :
 
 /-- A positive unital map is a contraction in the operator norm, on Hermitian inputs: it maps the
 Loewner order interval `[-c, c]` into itself. -/
-theorem mem_Icc_smul_one_of_unital (hM : M.IsPositive) (hu : M.Unital) {X : HermitianMat A ℂ}
+lemma mem_Icc_smul_one_of_unital (hM : M.IsPositive) (hu : M.Unital) {X : HermitianMat A ℂ}
     {c : ℝ} (h₁ : -(c • 1) ≤ X) (h₂ : X ≤ c • 1) :
     -(c • 1) ≤ hM.herm X ∧ hM.herm X ≤ c • 1 := by
   have hneg : hM.herm ((-c) • 1) = -(c • 1) := by
@@ -376,7 +376,7 @@ theorem of_Fintype  {M : MatrixMap A B R} (h : IsCompletelyPositive M)
     exact h.submatrix _
 
 /- Every `MatrixMap` that `IsCompletelyPositive` also `IsPositiveMap`. -/
-theorem IsPositive {M : MatrixMap A B R}
+lemma IsPositive {M : MatrixMap A B R}
     (hM : IsCompletelyPositive M) : IsPositive M := by
   intro x hx
   let x' : Matrix (A × Fin 1) (A × Fin 1) R := x ⊗ₖ 1
@@ -477,7 +477,7 @@ theorem kron_kronecker_const {C : Matrix d d R} (h : C.PosSemidef) {h₁ h₂ : 
   convert h_kronecker_pos.submatrix (fun (⟨ ⟨ a, d' ⟩, n' ⟩ : (A × d) × Fin n) => ⟨ ⟨ a, n' ⟩, d' ⟩) using 1;
   ext ⟨⟨a, d⟩, n⟩ ⟨⟨a', d'⟩, n'⟩
   simp [Matrix.kroneckerMap_apply, Matrix.submatrix_apply]
-  erw [MatrixMap.kron_def]
+  rw [MatrixMap.kron_def]
   simp [Matrix.single, Matrix.kroneckerMap_apply]
   simp [Finset.sum_ite, Finset.filter_eq', Finset.filter_and]
   rw [ Finset.sum_eq_single a ]
@@ -497,13 +497,13 @@ theorem kron_kronecker_const {C : Matrix d d R} (h : C.PosSemidef) {h₁ h₂ : 
     simp_all only [RingHom.id_apply, Finset.mem_univ, not_true_eq_false]
 
 omit [Fintype B] in
-theorem choi_of_kraus (K : κ → Matrix B A 𝕜) :
+lemma choi_of_kraus (K : κ → Matrix B A 𝕜) :
     (MatrixMap.of_kraus K K).choi_matrix = ∑ k, Matrix.vecMulVec (fun (x : B × A) => K k x.1 x.2) (fun (x : B × A) => star (K k x.1 x.2)) := by
   -- By definition of Choi matrix, we can expand the left-hand side using the linearity of the map and the properties of the Choi matrix.
   ext ⟨b₁, a₁⟩ ⟨b₂, a₂⟩
   simp [MatrixMap.choi_matrix, MatrixMap.of_kraus];
   -- By definition of the sum, the entry (b₁, b₂) of the sum of the Choi matrices of each Kraus operator is the sum of the entries (b₁, b₂) of each individual Choi matrix.
-  simp [Matrix.sum_apply, Matrix.mul_apply, Matrix.single];
+  simp [Matrix.mul_apply, Matrix.single];
   -- Since the inner sum over `x_2` will only contribute when `x_2 = a₁` and `x_1 = a₂`, we can simplify the expression.
   have h_inner : ∀ x : κ, ∑ x_1 : A, (∑ x_2 : A, if a₁ = x_2 ∧ a₂ = x_1 then K x b₁ x_2 else 0) * (starRingEnd 𝕜) (K x b₂ x_1) = (K x b₁ a₁) * (starRingEnd 𝕜) (K x b₂ a₂) := by
     simp [ Finset.sum_ite, Finset.filter_eq, Finset.filter_and ];
@@ -518,17 +518,17 @@ def _root_.MatrixMap.conj (y : Matrix B A R) : MatrixMap A B R where
   map_smul' r x := by rw [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul]
 
 omit [DecidableEq A] in
-theorem conj_isPositive (M : Matrix B A 𝕜) : (conj M).IsPositive := by
+lemma conj_isPositive (M : Matrix B A 𝕜) : (conj M).IsPositive := by
   exact fun X hX => hX.mul_mul_conjTranspose_same M
 
 omit [DecidableEq A] in
-theorem IsPositive_sum {ι : Type*} [Fintype ι] (f : ι → MatrixMap A B ℂ) (h : ∀ i, (f i).IsPositive) :
+lemma IsPositive_sum {ι : Type*} [Fintype ι] (f : ι → MatrixMap A B ℂ) (h : ∀ i, (f i).IsPositive) :
     (∑ i, f i).IsPositive := by
   intro X hX;
   replace hX : ∀ i, ((f i) X).PosSemidef := fun i => h i hX;
   simp [Matrix.posSemidef_iff_dotProduct_mulVec, Matrix.IsHermitian] at hX ⊢
   simp [Matrix.conjTranspose_sum, Matrix.mulVec, dotProduct] at hX ⊢
-  simp [Matrix.sum_apply, Finset.mul_sum, Finset.sum_mul] at hX ⊢
+  simp [Finset.mul_sum, Finset.sum_mul] at hX ⊢
   constructor
   · simp [hX]
   field_simp
@@ -538,14 +538,14 @@ theorem IsPositive_sum {ι : Type*} [Fintype ι] (f : ι → MatrixMap A B ℂ) 
   exact Finset.sum_nonneg fun i _ => by simpa [ mul_assoc, mul_comm, mul_left_comm, Finset.mul_sum _ _ _, Finset.sum_mul ] using hX i |>.2 x;
 
 omit [DecidableEq A] in
-theorem of_kraus_isPositive (K : κ → Matrix B A ℂ) :
+lemma of_kraus_isPositive (K : κ → Matrix B A ℂ) :
     (of_kraus K K).IsPositive := by
   rw [of_kraus]
   apply IsPositive_sum
   intro k
   exact conj_isPositive (K k)
 
-theorem conj_kron (M : Matrix B A 𝕜) (N : Matrix D C 𝕜) [DecidableEq C] :
+lemma conj_kron (M : Matrix B A 𝕜) (N : Matrix D C 𝕜) [DecidableEq C] :
     conj M ⊗ₖₘ conj N = conj (M ⊗ₖ N) := by
   apply LinearMap.ext
   intro x
@@ -586,11 +586,11 @@ theorem conj_kron (M : Matrix B A 𝕜) (N : Matrix D C 𝕜) [DecidableEq C] :
   obtain ⟨ coeffs, rfl ⟩ := h_decomp x;
   exact Submodule.sum_mem _ fun a₁ _ => Submodule.sum_mem _ fun c₁ _ => Submodule.sum_mem _ fun a₂ _ => Submodule.sum_mem _ fun c₂ _ => Submodule.smul_mem _ _ ( Submodule.subset_span ⟨ ( Matrix.single a₁ a₂ 1, Matrix.single c₁ c₂ 1 ), rfl ⟩ )
 
-theorem congruence_one_eq_id : conj (1 : Matrix A A ℂ) = MatrixMap.id A ℂ := by
+lemma congruence_one_eq_id : conj (1 : Matrix A A ℂ) = MatrixMap.id A ℂ := by
   ext x
   simp [conj]
 
-theorem congruence_CP {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B] (M : Matrix B A 𝕜) : (conj M).IsCompletelyPositive := by
+lemma congruence_CP {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B] (M : Matrix B A 𝕜) : (conj M).IsCompletelyPositive := by
   intro n;
   -- The tensor product of congruence maps is a congruence map.
   have h_tensor_congruence : conj M ⊗ₖₘ LinearMap.id = conj (M ⊗ₖ (1 : Matrix (Fin n) (Fin n) 𝕜)) := by
@@ -599,17 +599,17 @@ theorem congruence_CP {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A] [Dec
     simp
   convert conj_isPositive ( M ⊗ₖ ( 1 : Matrix ( Fin n ) ( Fin n ) 𝕜 ) ) using 1
 
-theorem IsCompletelyPositive_sum {ι : Type*} [Fintype ι] (f : ι → MatrixMap A B ℂ) (h : ∀ i, (f i).IsCompletelyPositive) :
+lemma IsCompletelyPositive_sum {ι : Type*} [Fintype ι] (f : ι → MatrixMap A B ℂ) (h : ∀ i, (f i).IsCompletelyPositive) :
     (∑ i, f i).IsCompletelyPositive := by
       convert IsCompletelyPositive.finset_sum h using 1
 
 omit [Fintype B] [DecidableEq A] in
-theorem of_kraus_eq_sum_conj (K : κ → Matrix B A 𝕜) :
+lemma of_kraus_eq_sum_conj (K : κ → Matrix B A 𝕜) :
     of_kraus K K = ∑ k, conj (K k) := by
   ext
   simp [MatrixMap.of_kraus, conj]
 
-theorem of_kraus_CP (K : κ → Matrix B A 𝕜) : (of_kraus K K).IsCompletelyPositive := by
+lemma of_kraus_CP (K : κ → Matrix B A 𝕜) : (of_kraus K K).IsCompletelyPositive := by
   -- By definition of `MatrixMap.of_kraus`, we know that it is a sum of congruence maps.
   have h_sum_congruence : MatrixMap.of_kraus K K = ∑ k, conj (K k) := by
     -- By definition of `MatrixMap.of_kraus`, we know that it is equal to the sum of the congruence maps of each Kraus operator.
@@ -622,7 +622,7 @@ theorem of_kraus_CP (K : κ → Matrix B A 𝕜) : (of_kraus K K).IsCompletelyPo
   exact h_sum_congruence.symm ▸ IsCompletelyPositive.finset_sum h_congruence_CP
 
 set_option backward.isDefEq.respectTransparency false in
-theorem exists_kraus_of_choi_PSD
+lemma exists_kraus_of_choi_PSD
     (C : Matrix (B × A) (B × A) 𝕜) (hC : C.PosSemidef) :
     ∃ (K : (B × A) → Matrix B A 𝕜), C = (MatrixMap.of_kraus K K).choi_matrix := by
   classical
@@ -631,14 +631,14 @@ theorem exists_kraus_of_choi_PSD
   ext i j
   simp [choi_of_kraus, Matrix.mul_apply, Matrix.vecMulVec ]
   ring_nf
-  simp [ Matrix.sum_apply, Matrix.diagonal ];
+  simp [ Matrix.diagonal ];
   refine Finset.sum_congr rfl fun _ _ => ?_
   rw [ ← RCLike.ofReal_pow, Real.sq_sqrt ( hC.eigenvalues_nonneg _ ) ]
 
 /-
 The Choi matrix of M is the image of the unnormalized maximally entangled state projector under M ⊗ id.
 -/
-theorem choi_matrix_eq_map_proj (M : MatrixMap A B R) :
+lemma choi_matrix_eq_map_proj (M : MatrixMap A B R) :
     M.choi_matrix = (M ⊗ₖₘ MatrixMap.id A R) (Matrix.vecMulVec (fun (x : A × A) => if x.1 = x.2 then 1 else 0) (fun (x : A × A) => star (if x.1 = x.2 then 1 else 0))) := by
   have h_choi : ∀ (M : MatrixMap A B R), MatrixMap.kron M (MatrixMap.id A R) (Matrix.vecMulVec (fun (x : A × A) => if x.1 = x.2 then 1 else 0) (fun (x : A × A) => star (if x.1 = x.2 then 1 else 0))) = MatrixMap.choi_matrix M := by
     intro M
@@ -662,7 +662,7 @@ theorem choi_PSD_iff_CP_map (M : MatrixMap A B R) :
     exact of_kraus_CP K
 
 omit [Fintype B] [DecidableEq A] in
-theorem conj_eq_mulRightLinearMap_comp_mulRightLinearMap (y : Matrix B A R) :
+lemma conj_eq_mulRightLinearMap_comp_mulRightLinearMap (y : Matrix B A R) :
     conj y = mulRightLinearMap B R y.conjTranspose ∘ₗ mulLeftLinearMap A R y := by
   ext1; simp
 
@@ -719,7 +719,7 @@ theorem conj_isCompletelyPositive (M : Matrix B A R) : (conj M).IsCompletelyPosi
   ext
   simp +contextual only [Matrix.kroneckerMap_apply, Matrix.conjTranspose_apply, RCLike.star_def,
     Matrix.one_apply, apply_ite, mul_one, mul_zero, star_zero, ↓reduceIte, ite_eq_right_iff,
-    map_eq_zero, if_true_left]
+    map_eq_zero, ite_true_left]
   tauto
 
 /-- `MatrixMap.submatrix` is completely positive -/
@@ -761,7 +761,7 @@ The Choi matrix of M is the result of applying M \otimes I to the unnormalized m
 -/
 variable {A B R : Type*} [Fintype A] [Fintype B] [DecidableEq A] [RCLike R]
 
-theorem choi_eq_kron_id_apply_choi_id (M : MatrixMap A B R) :
+lemma choi_eq_kron_id_apply_choi_id (M : MatrixMap A B R) :
     M.choi_matrix = (M ⊗ₖₘ MatrixMap.id A R) ((MatrixMap.id A R).choi_matrix) := by
   ext ⟨j₁, a₁⟩ ⟨j₂, a₂⟩ : 2
   rw [ MatrixMap.kron_def ]
@@ -789,7 +789,7 @@ theorem choi_eq_kron_id_apply_choi_id (M : MatrixMap A B R) :
 /-
 The Choi matrix of the identity map is positive semidefinite.
 -/
-theorem choi_id_is_PSD {A R : Type*} [Fintype A] [DecidableEq A] [RCLike R] :
+lemma choi_id_is_PSD {A R : Type*} [Fintype A] [DecidableEq A] [RCLike R] :
     (MatrixMap.id A R).choi_matrix.PosSemidef := by
   -- Let $v$ be the vector with $v_{(a,b)} = \delta_{ab}$.
   set v : A × A → R := fun p => if p.1 = p.2 then 1 else 0;
@@ -810,12 +810,12 @@ theorem choi_id_is_PSD {A R : Type*} [Fintype A] [DecidableEq A] [RCLike R] :
 /-
 If a map is completely positive, its Choi matrix is positive semidefinite.
 -/
-theorem is_CP_implies_choi_PSD {A B R : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B] [RCLike R] (M : MatrixMap A B R) (hCP : M.IsCompletelyPositive) :
+lemma is_CP_implies_choi_PSD {A B R : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B] [RCLike R] (M : MatrixMap A B R) (hCP : M.IsCompletelyPositive) :
     M.choi_matrix.PosSemidef := by
   rw [choi_eq_kron_id_apply_choi_id]
   exact MatrixMap.IsCompletelyPositive.of_Fintype hCP A choi_id_is_PSD
 
-theorem IsCompletelyPositive.exists_kraus (Φ : MatrixMap A B R) (hCP : Φ.IsCompletelyPositive) :
+lemma IsCompletelyPositive.exists_kraus (Φ : MatrixMap A B R) (hCP : Φ.IsCompletelyPositive) :
     ∃ (M : (B × A) → Matrix B A R), Φ = of_kraus M M := by
   rw [choi_PSD_iff_CP_map] at hCP
   convert exists_kraus_of_choi_PSD Φ.choi_matrix hCP using 1;
@@ -825,7 +825,7 @@ theorem IsCompletelyPositive.exists_kraus (Φ : MatrixMap A B R) (hCP : Φ.IsCom
 
 open scoped MatrixOrder in
 /-- Kadison-Schwarz for completely positive subunital matrix maps. -/
-theorem cp_subunital_kadison_schwarz {M : MatrixMap A B ℂ} [DecidableEq B]
+lemma cp_subunital_kadison_schwarz {M : MatrixMap A B ℂ} [DecidableEq B]
     (hM : M.IsCompletelyPositive) (hM1 : M 1 ≤ (1 : Matrix B B ℂ))
     (X : Matrix A A ℂ) :
     (M X)ᴴ * M X ≤ M (Xᴴ * X) := by
@@ -874,7 +874,8 @@ theorem positive_subunital_norm_apply_le {M : MatrixMap A B ℂ} [DecidableEq B]
   let eB := Matrix.toEuclideanCLM (n := B) (𝕜 := ℂ)
   have hXle : X ≤ ‖X‖ • (1 : Matrix A A ℂ) := by
     refine (map_le_map_iff eA).mp ?_
-    have h := IsSelfAdjoint.le_algebraMap_norm_self (IsSelfAdjoint.of_nonneg (map_nonneg eA hX))
+    have h := IsSelfAdjoint.le_algebraMap_norm_self (eA X)
+      (IsSelfAdjoint.of_nonneg (map_nonneg eA hX))
     have hs : algebraMap ℝ (EuclideanSpace ℂ A →L[ℂ] EuclideanSpace ℂ A) ‖eA X‖ =
         eA (‖X‖ • (1 : Matrix A A ℂ)) := by
       rw [Algebra.algebraMap_eq_smul_one]
@@ -894,8 +895,8 @@ theorem positive_subunital_norm_apply_le {M : MatrixMap A B ℂ} [DecidableEq B]
     rcases subsingleton_or_nontrivial (Matrix B B ℂ) with h | h
     · simp [Subsingleton.elim (1 : Matrix B B ℂ) 0]
     · exact CStarRing.norm_one.le
-  refine (CStarAlgebra.norm_le_norm_of_nonneg_of_le (map_nonneg eB hMX_nn)
-    ((map_le_map_iff eB).mpr hMX_le)).trans ?_
+  refine (CStarAlgebra.norm_le_norm_of_le_of_nonneg ((map_le_map_iff eB).mpr hMX_le)
+    (map_nonneg eB hMX_nn)).trans ?_
   change ‖‖X‖ • (1 : Matrix B B ℂ)‖ ≤ ‖X‖
   rw [show (‖X‖ • (1 : Matrix B B ℂ)) = ((‖X‖ : ℂ) • (1 : Matrix B B ℂ)) by ext; simp, norm_smul]
   simpa using mul_le_mul_of_nonneg_left hone (norm_nonneg X)
@@ -909,9 +910,9 @@ theorem cp_subunital_opNorm_le_one {M : MatrixMap A B ℂ} [DecidableEq B]
   refine (sq_le_sq₀ (norm_nonneg (M X)) (norm_nonneg X)).mp ?_
   simp only [sq, ← CStarRing.norm_star_mul_self, Matrix.star_eq_conjTranspose]
   let e := Matrix.toEuclideanCLM (n := B) (𝕜 := ℂ)
-  exact (CStarAlgebra.norm_le_norm_of_nonneg_of_le
-      (map_nonneg e (star_mul_self_nonneg (M X)))
-      ((map_le_map_iff e).mpr (cp_subunital_kadison_schwarz hM hM1 X))).trans
+  exact (CStarAlgebra.norm_le_norm_of_le_of_nonneg
+      ((map_le_map_iff e).mpr (cp_subunital_kadison_schwarz hM hM1 X))
+      (map_nonneg e (star_mul_self_nonneg (M X)))).trans
     (positive_subunital_norm_apply_le hM.IsPositive hM1 (star_mul_self_nonneg X))
 
 /--

@@ -6,7 +6,7 @@ Authors: Alex Meiburg
 module
 
 public import QuantumInfo.ForMathlib.HermitianMat.Sqrt
-public import QuantumInfo.ForMathlib.HermitianMat.LiebConcavity
+public import QuantumInfo.ForMathlib.HermitianMat.Unitary
 
 @[expose] public section
 
@@ -66,7 +66,7 @@ theorem peierls_inequality (A : HermitianMat d ℂ) (g : ℝ → ℝ) (hg : Conv
     exact fun j => Matrix.unitaryGroup_row_norm (H A).eigenvectorUnitary j
   simp_all [trace_cfc_eq]
 
-theorem peierls_inequality_ici (A : HermitianMat d ℂ) (g : ℝ → ℝ) (hg : ConvexOn ℝ (Set.Ici 0) g)
+lemma peierls_inequality_ici (A : HermitianMat d ℂ) (g : ℝ → ℝ) (hg : ConvexOn ℝ (Set.Ici 0) g)
   (hA : 0 ≤ A) :
     ∑ i, g ((A.mat i i).re) ≤ (A.cfc g).trace := by
   -- By the properties of the trace and the convexity of $g$, we have:
@@ -143,7 +143,7 @@ theorem trace_function_convex_univ (g : ℝ → ℝ) (hg : ConvexOn ℝ Set.univ
         -- In the eigenbasis of `C`, the `i`-th diagonal entry is exactly the `i`-th eigenvalue.
         have h_diag : (C.conj (star C.H.eigenvectorUnitary.val)).mat i i =
             (C.H.eigenvalues i : ℂ) := by
-          rw [h_eig2, conj_one, mat_apply, diagonal_apply, if_pos rfl]
+          rw [h_eig2, conj_one, mat_apply, diagonal_apply, ite_eq_left rfl]
           rfl
         simpa using congr_arg Complex.re (h_diag.symm.trans h_add)
       rw [h_eigenvalue]
@@ -204,7 +204,7 @@ theorem trace_function_convex_ici {g : ℝ → ℝ} (hg : ConvexOn ℝ (Set.Ici 
         -- In the eigenbasis of `C`, the `i`-th diagonal entry is exactly the `i`-th eigenvalue.
         have h_diag : (C.conj (star C.H.eigenvectorUnitary.val)).mat i i =
             (C.H.eigenvalues i : ℂ) := by
-          rw [h_eig2, conj_one, mat_apply, diagonal_apply, if_pos rfl]
+          rw [h_eig2, conj_one, mat_apply, diagonal_apply, ite_eq_left rfl]
           rfl
         simpa using congr_arg Complex.re (h_diag.symm.trans h_eigenvalue)
       rw [h_eigenvalue]

@@ -6,19 +6,10 @@ Authors: Alex Meiburg
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Physlib.Meta.Informal.Basic
 
 public import QuantumInfo.Entropy.VonNeumann
-public import QuantumInfo.Entropy.SSA
-public import QuantumInfo.Entropy.Relative
-public import QuantumInfo.Entropy.DPI
-public import QuantumInfo.Channels.Bundled
-public import QuantumInfo.Channels.CPTP
-public import QuantumInfo.Channels.Dual
-public import QuantumInfo.Channels.MatrixMap
-public import QuantumInfo.Channels.Unbundled
 public import QuantumInfo.States.Mixed.Fidelity
-public import QuantumInfo.States.Mixed.TraceDistance
-public import Physlib.Meta.Sorry
 
 /-!
 # Quantum Capacity
@@ -95,8 +86,7 @@ And other important theorems like superdense coding, nonadditivity, superactivat
 
 ## iv. References
 
- * [Watrous's notes](https://cs.uwaterloo.ca/~watrous/TQI/TQI.8.pdf), Chapter 8 of
-   *The Theory of Quantum Information*.
+* Watrous's notes, Chapter 8 of The Theory of Quantum Information. [ref: watrous_tqi_ch8]
 -/
 
 @[expose] public section
@@ -231,7 +221,7 @@ theorem id_achievesRate_log_dim :
 `d₂` is nearly as large as `d₁`: each of the `card d₁` basis states `∣i⟩` must come back out of `D`
 with probability at least `(1-ε)²`, and these probabilities are the expectation values of a POVM
 whose total trace is only `card d₂`. -/
-theorem card_mul_le_card_of_εApproximates_id (E : CPTPMap d₁ d₂) (D : CPTPMap d₂ d₁) {ε : ℝ}
+lemma card_mul_le_card_of_εApproximates_id (E : CPTPMap d₁ d₂) (D : CPTPMap d₂ d₁) {ε : ℝ}
     (hε : ε ≤ 1) (h : (D.compose E).εApproximates CPTPOp.id ε) :
     (Fintype.card d₁ : ℝ) * (1 - ε)^2 ≤ Fintype.card d₂ := by
   have key : ∀ i : d₁, (1 - ε)^2 ≤ (D.dual (MState.pure (Ket.basis i)).M).trace := by
@@ -267,9 +257,10 @@ If `Λ` achieved a rate `R` above `L = log₂(D)`, then for every `ε` there wou
 `2^(Rn)` dimensions, `ε`-approximating the identity, that factors through the `Dⁿ`-dimensional
 input of `Λ⊗ⁿ`. By `card_mul_le_card_of_εApproximates_id` that forces `2^(Rn) (1-ε)² ≤ 2^(Ln)`,
 that is, `(1-ε)² ≤ 2^((L-R)n) ≤ 2^(L-R) < 1`, which fails once `ε` is small enough. -/
-theorem not_achievesRate_gt_log_dim_in (Λ : CPTPMap d₁ d₂) {R : ℝ} (hR : Real.logb 2 (Fintype.card d₁) < R) :
+lemma not_achievesRate_gt_log_dim_in (Λ : CPTPMap d₁ d₂) {R : ℝ}
+    (hR : Real.logb 2 (Fintype.card d₁) < R) :
     ¬Λ.AchievesRate R := by
-  intro hach
+  intro hachieves
   set L := Real.logb 2 (Fintype.card d₁) with hL
   have hL0 : 0 ≤ L := by
     rcases Nat.eq_zero_or_pos (Fintype.card d₁) with h | h
@@ -285,7 +276,8 @@ theorem not_achievesRate_gt_log_dim_in (Λ : CPTPMap d₁ d₂) {R : ℝ} (hR : 
     calc (2:ℝ) ^ (L - R) < 2 ^ (0:ℝ) :=
           (Real.rpow_lt_rpow_left_iff one_lt_two).mpr (by linarith)
       _ = 1 := Real.rpow_zero 2
-  obtain ⟨n, hn, dimB, B, ⟨E', D', hED⟩, hRate, hApprox⟩ := hach ((1 - t)/2) (by linarith)
+  obtain ⟨n, hn, dimB, B, ⟨E', D', hED⟩, hRate, hApprox⟩ :=
+    hachieves ((1 - t)/2) (by linarith)
   have hnR : (0:ℝ) < n := by exact_mod_cast hn
   have hRn : 0 < R * n := mul_pos hR0 hnR
   -- Regroup the emulation `B = D' ∘ Λ⊗ⁿ ∘ E'` as a factorization through `Fin n → d₁`.
@@ -327,20 +319,25 @@ theorem not_achievesRate_gt_log_dim_in (Λ : CPTPMap d₁ d₂) {R : ℝ} (hR : 
   nlinarith [mul_pos (sub_pos.mpr ht1) (show (0:ℝ) < 1 + 3*t by linarith)]
 
 /-- A channel cannot achieve a rate greater than log2(D), where D is the output dimension. -/
-@[sorryful]
-theorem not_achievesRate_gt_log_dim_out (Λ : CPTPMap d₁ d₂) {R : ℝ}
+lemma not_achievesRate_gt_log_dim_out (Λ : CPTPMap d₁ d₂) {R : ℝ}
     (hR : Real.logb 2 (Fintype.card d₂) < R) : ¬Λ.AchievesRate R := by
   intro h;
-  -- We show that the identity channel on the output space `d₂` emulates `Λ`. Since capacity is monotonic under emulation, `Q(Λ) ≤ Q(id_{d₂})`.
+  -- We show that the identity channel on the output space `d₂` emulates `Λ`. Since capacity is
+  -- monotonic under emulation, `Q(Λ) ≤ Q(id_{d₂})`.
   have h_emulate : (CPTPOp.id (dIn := d₂)).Emulates Λ := by
     exact ⟨Λ, CPTPOp.id, by simp⟩
-  -- If `Λ` achieves rate `R`, then `id_{d₂}` achieves rate `R`. This follows because if `Λ^{\otimes n}` emulates `B`, and `id^{\otimes n}` emulates `Λ^{\otimes n}` (by functoriality of tensor product), then `id^{\otimes n}` emulates `B`.
+  -- If `Λ` achieves rate `R`, then `id_{d₂}` achieves rate `R`. This follows because if
+  -- `Λ^{\otimes n}` emulates `B`, and `id^{\otimes n}` emulates `Λ^{\otimes n}` (by functoriality
+  -- of tensor product), then `id^{\otimes n}` emulates `B`.
   have h_id_achieves : (CPTPOp.id (dIn := d₂)).AchievesRate R := by
     intro ε hε_pos
     obtain ⟨n, hn, dimB, B, hB_emulate, hB_rate, hB_approx⟩ := h ε hε_pos
     have h_id_emulate : (CPTPOp.piProd (fun (_ : Fin n) => CPTPOp.id (dIn := d₂))).Emulates B := by
-      -- Since `id_{d₂}` emulates `Λ`, we can use the fact that the tensor product of emulations is an emulation.
-      have h_tensor_emulate : ∀ (n : ℕ), (CPTPOp.piProd (fun (_ : Fin n) => CPTPOp.id (dIn := d₂))).Emulates (CPTPOp.piProd (fun (_ : Fin n) => Λ)) := by
+      -- Since `id_{d₂}` emulates `Λ`, we can use the fact that the tensor product of emulations
+      -- is an emulation.
+      have h_tensor_emulate : ∀ (n : ℕ),
+          (CPTPOp.piProd (fun (_ : Fin n) => CPTPOp.id (dIn := d₂))).Emulates
+            (CPTPOp.piProd (fun (_ : Fin n) => Λ)) := by
         intro n
         obtain ⟨E, D, hD⟩ := h_emulate
         use CPTPOp.piProd (fun (_ : Fin n) => E), CPTPOp.piProd (fun (_ : Fin n) => D);
@@ -351,8 +348,7 @@ theorem not_achievesRate_gt_log_dim_out (Λ : CPTPMap d₁ d₂) {R : ℝ}
   exact not_lt_of_ge ( le_of_not_gt fun h' => not_achievesRate_gt_log_dim_in _ h' h_id_achieves ) h
 
 /-- The achievable rates are a bounded set. -/
-@[sorryful]
-theorem bddAbove_achievesRate (Λ : CPTPMap d₁ d₂) : BddAbove {R | Λ.AchievesRate R} := by
+lemma bddAbove_achievesRate (Λ : CPTPMap d₁ d₂) : BddAbove {R | Λ.AchievesRate R} := by
   use Real.logb 2 (Fintype.card d₁)
   intro R h
   contrapose h
@@ -373,8 +369,7 @@ theorem zero_le_quantumCapacity [Nonempty d₁] (Λ : CPTPMap d₁ d₂) : 0 ≤
   le_csSup (bddAbove_achievesRate Λ) (achievesRate_0 Λ)
 
 /-- Quantum channel capacity is at most log2(D), where D is the input dimension. -/
-@[sorryful]
-theorem quantumCapacity_ge_log_dim_in (Λ : CPTPMap d₁ d₂) :
+lemma quantumCapacity_ge_log_dim_in (Λ : CPTPMap d₁ d₂) :
     Λ.quantumCapacity ≤ Real.logb 2 (Fintype.card d₁) :=
   Real.sSup_le (by
     intro R h
@@ -389,16 +384,22 @@ theorem quantumCapacity_ge_log_dim_in (Λ : CPTPMap d₁ d₂) :
 single-copy coherent information. The "coherent information" is used in literature to refer to
 both a function of state and a channel (`coherentInfo`), or a function of just a channel. In
 the latter case, the state is implicitly maximized over. Here we use the former definition and
-state that the lower bound is true for all states. -/
-@[sorryful]
-theorem coherentInfo_le_quantumCapacity (Λ : CPTPMap d₁ d₂) (ρ : MState d₁) :
-    coherentInfo ρ Λ ≤ Λ.quantumCapacity := by
-  sorry
+state that the lower bound is true for all states.
 
-/-- The quantum capacity is the limit of the coherent information of n-copy uses of the channel. -/
-@[sorryful]
-theorem quantumCapacity_eq_piProd_coherentInfo (Λ : CPTPMap d₁ d₂) : Λ.quantumCapacity =
-    sSup { r : ℝ | ∃ n ρ, r = coherentInfo ρ (CPTPOp.piProd (fun (_ : Fin n) ↦ Λ))} := by
-  sorry
+Formal statement: (Λ : CPTPMap d₁ d₂) (ρ : MState d₁) :
+    coherentInfo ρ Λ ≤ Λ.quantumCapacity
+-/
+informal_lemma coherentInfo_le_quantumCapacity where
+  deps := [``quantumCapacity, ``coherentInfo]
+  tag := "QI-cap-LSD"
+
+/-- The quantum capacity is the limit of the coherent information of n-copy uses of the channel.
+
+  Formal statement: (Λ : CPTPMap d₁ d₂) : Λ.quantumCapacity =
+      sSup { r : ℝ | ∃ n ρ, r = coherentInfo ρ (CPTPOp.piProd (fun (_ : Fin n) ↦ Λ))}
+  -/
+informal_lemma quantumCapacity_eq_piProd_coherentInfo where
+  deps := [``quantumCapacity, ``coherentInfo, ``CPTPOp.piProd]
+  tag := "QI-cap-nCopy"
 
 end capacity

@@ -278,7 +278,7 @@ lemma orthogonal_exp_of_mem_orthogonal (f : ℝ → ℂ) (hf : MemHS f)
       (f y * Real.exp (- y^2 / (2 * Q.ξ^2))))) := by
     simp_rw [← Finset.sum_mul]
     apply Filter.Tendsto.mul_const
-    simp only [Complex.exp, Complex.exp']
+    simp only [Complex.exp_def, Complex.exp']
     exact CauSeq.tendsto_limit (Complex.exp' (Complex.I * c * y))
   /- End of rewriting the integrand as a limit. -/
   /- Rewriting the integral as a limit using dominated_convergence -/
@@ -406,8 +406,8 @@ lemma zero_of_orthogonal_mk (f : ℝ → ℂ) (hf : MemHS f)
     exact HilbertSpace.mul_gaussian_mem_Lp_one f hf (1/ (2 * Q.ξ^2)) 0 (by simp)
   have h1 : eLpNorm (fun x => f x * Real.exp (- x^2 / (2 * Q.ξ^2))) 2 volume = 0 := by
     rw [← plancherel_theorem]
-    rw [Q.fourierIntegral_zero_of_mem_orthogonal f hf hOrth]
-    simp only [eLpNorm_zero]
+    · rw [Q.fourierIntegral_zero_of_mem_orthogonal f hf hOrth]
+      simp only [eLpNorm_zero]
     · exact memLp_one_iff_integrable.mp hInt
     · /- f x * Real.exp (- x^2 / (2 * ξ^2)) is square-integrable -/
       rw [hf']
@@ -416,15 +416,11 @@ lemma zero_of_orthogonal_mk (f : ℝ → ℂ) (hf : MemHS f)
   refine (norm_eq_zero_iff (by simp)).mp ?_
   simp only [Norm.norm, eLpNorm_mk]
   have h2 : eLpNorm f 2 volume = 0 := by
-    rw [MeasureTheory.eLpNorm_eq_zero_iff] at h1 ⊢
+    rw [MeasureTheory.eLpNorm_eq_zero_iff (by simp)] at h1 ⊢
     rw [Filter.eventuallyEq_iff_all_subsets] at h1 ⊢
     simp only [ofReal_exp, ofReal_div, ofReal_neg, ofReal_mul, ofReal_pow, ofReal_ofNat,
       Pi.zero_apply, _root_.mul_eq_zero, Complex.exp_ne_zero, or_false] at h1
     exact h1
-    exact aeStronglyMeasurable_of_memHS hf
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true]
-    · exact hInt.aestronglyMeasurable
-    · simp
   rw [h2]
   simp
 

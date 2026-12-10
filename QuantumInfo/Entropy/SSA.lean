@@ -6,7 +6,6 @@ Authors: Alex Meiburg
 module
 
 public import QuantumInfo.Entropy.VonNeumann
-public import QuantumInfo.ForMathlib.HermitianMat.Sqrt
 
 /-!
 Quantities of quantum _relative entropy_, namely the (standard) quantum relative
@@ -41,7 +40,7 @@ noncomputable def Matrix.opNorm (A : Matrix m n 𝕜) : ℝ :=
 /-
 An isometry preserves the Euclidean norm.
 -/
-theorem Matrix.isometry_preserves_norm (A : Matrix n m 𝕜) (hA : A.Isometry) (x : EuclideanSpace 𝕜 m) :
+lemma Matrix.isometry_preserves_norm (A : Matrix n m 𝕜) (hA : A.Isometry) (x : EuclideanSpace 𝕜 m) :
     ‖Matrix.toEuclideanLin A x‖ = ‖x‖ := by
   rw [ ← sq_eq_sq₀ ( by positivity ) ( by positivity ), Matrix.Isometry ] at *;
   simp [ EuclideanSpace.norm_eq]
@@ -60,7 +59,7 @@ theorem Matrix.isometry_preserves_norm (A : Matrix n m 𝕜) (hA : A.Isometry) (
 /-
 The operator norm of an isometry is 1 (assuming the domain is non-empty).
 -/
-theorem Matrix.opNorm_isometry [Nonempty m] (A : Matrix n m 𝕜) (hA : A.Isometry) : Matrix.opNorm A = 1 := by
+lemma Matrix.opNorm_isometry [Nonempty m] (A : Matrix n m 𝕜) (hA : A.Isometry) : Matrix.opNorm A = 1 := by
   have h_opNorm : ∀ x : EuclideanSpace 𝕜 m, ‖Matrix.toEuclideanLin A x‖ = ‖x‖ := by
     convert Matrix.isometry_preserves_norm A hA;
   refine' le_antisymm ( csInf_le _ _ ) ( le_csInf _ _ );
@@ -76,7 +75,7 @@ variable (d₁ d₂) in
 def map_to_tensor_MES : Matrix ((d₁ × d₂) × d₂) d₁ ℂ :=
   Matrix.of fun ((i, j), k) l => if i = l ∧ j = k then 1 else 0
 
-theorem map_to_tensor_MES_prop (A : Matrix (d₁ × d₂) (d₁ × d₂) ℂ) :
+lemma map_to_tensor_MES_prop (A : Matrix (d₁ × d₂) (d₁ × d₂) ℂ) :
     (map_to_tensor_MES d₁ d₂).conjTranspose * (Matrix.kronecker A (1 : Matrix d₂ d₂ ℂ)) * (map_to_tensor_MES d₁ d₂) =
     A.traceRight := by
   ext i j; simp [map_to_tensor_MES, Matrix.mul_apply]
@@ -252,7 +251,7 @@ theorem Matrix.opNorm_mul_le {l m n 𝕜 : Type*} [Fintype l] [Fintype m] [Finty
   exact ContinuousLinearMap.opNorm_comp_le (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin A))
     (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin B))
 
-theorem Matrix.opNorm_reindex_proven {l m n p : Type*} [Fintype l] [Fintype m] [Fintype n] [Fintype p]
+lemma Matrix.opNorm_reindex_proven {l m n p : Type*} [Fintype l] [Fintype m] [Fintype n] [Fintype p]
     [DecidableEq l] [DecidableEq m] [DecidableEq n] [DecidableEq p]
     (e : m ≃ l) (f : n ≃ p) (A : Matrix m n 𝕜) :
     Matrix.opNorm (A.reindex e f) = Matrix.opNorm A := by
@@ -298,7 +297,7 @@ theorem Matrix.opNorm_conjTranspose_eq_opNorm {m n : Type*} [Fintype m] [Fintype
   rw [toEuclideanLin_conjTranspose_eq_adjoint]
   rfl
 
-theorem isometry_mul_conjTranspose_le_one {m n : Type*} [Fintype m] [Fintype n]
+lemma isometry_mul_conjTranspose_le_one {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n]
     (V : Matrix m n ℂ) (hV : V.conjTranspose * V = 1) :
     V * V.conjTranspose ≤ 1 := by
@@ -315,7 +314,7 @@ theorem isometry_mul_conjTranspose_le_one {m n : Type*} [Fintype m] [Fintype n]
 If `A†A = I` and `B†B = I` (both isometries into the same space), then `||(A†B)|| ≤ 1`,
   equivalently `(A†B)†(A†B) ≤ I`.
 -/
-theorem conjTranspose_isometry_mul_isometry_le_one {m n k : Type*}
+lemma conjTranspose_isometry_mul_isometry_le_one {m n k : Type*}
     [Fintype m] [Fintype n] [Fintype k] [DecidableEq m] [DecidableEq n] [DecidableEq k]
     (A : Matrix k m ℂ) (B : Matrix k n ℂ)
     (hA : A.conjTranspose * A = 1) (hB : B.conjTranspose * B = 1) :
@@ -334,13 +333,13 @@ theorem conjTranspose_isometry_mul_isometry_le_one {m n k : Type*}
 /-! ### Helper lemmas for operator_ineq_SSA -/
 
 /- Reindexing preserves the HermitianMat ordering. -/
-theorem HermitianMat.reindex_le_reindex_iff {d d₂ : Type*} [Fintype d] [DecidableEq d]
+lemma HermitianMat.reindex_le_reindex_iff {d d₂ : Type*} [Fintype d] [DecidableEq d]
     [Fintype d₂] [DecidableEq d₂] (e : d ≃ d₂) (A B : HermitianMat d ℂ) :
     A.reindex e ≤ B.reindex e ↔ A ≤ B := by
   constructor <;> intro h <;> rw [HermitianMat.le_iff] at * <;> aesop;
 
 /- Inverse of a Kronecker product of HermitianMat. -/
-theorem HermitianMat.inv_kronecker {m n : Type*} [Fintype m] [DecidableEq m]
+lemma HermitianMat.inv_kronecker {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] [Nonempty m] [Nonempty n]
     (A : HermitianMat m ℂ) (B : HermitianMat n ℂ)
     [A.NonSingular] [B.NonSingular] :
@@ -355,14 +354,14 @@ theorem HermitianMat.inv_kronecker {m n : Type*} [Fintype m] [DecidableEq m]
   refine' Subtype.ext ( Matrix.inv_eq_right_inv h_inv )
 
 /- Inverse of a reindexed HermitianMat. -/
-theorem HermitianMat.inv_reindex {d d₂ : Type*} [Fintype d] [DecidableEq d]
+lemma HermitianMat.inv_reindex {d d₂ : Type*} [Fintype d] [DecidableEq d]
     [Fintype d₂] [DecidableEq d₂] (A : HermitianMat d ℂ) (e : d ≃ d₂) :
     (A.reindex e)⁻¹ = A⁻¹.reindex e := by
   ext1
   simp
 
 /- Kronecker of PosDef matrices is PosDef. -/
-theorem HermitianMat.PosDef_kronecker {m n : Type*} [Fintype m] [DecidableEq m]
+lemma HermitianMat.PosDef_kronecker {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n]
     (A : HermitianMat m ℂ) (B : HermitianMat n ℂ)
     (hA : A.mat.PosDef) (hB : B.mat.PosDef) :
@@ -370,7 +369,7 @@ theorem HermitianMat.PosDef_kronecker {m n : Type*} [Fintype m] [DecidableEq m]
   exact Matrix.PosDef.kron hA hB
 
 /- Reindex of PosDef is PosDef. -/
-theorem HermitianMat.PosDef_reindex {d d₂ : Type*} [Fintype d] [DecidableEq d]
+lemma HermitianMat.PosDef_reindex {d d₂ : Type*} [Fintype d] [DecidableEq d]
     [Fintype d₂] [DecidableEq d₂] (A : HermitianMat d ℂ) (e : d ≃ d₂)
     (hA : A.mat.PosDef) :
     (A.reindex e).mat.PosDef := by
@@ -1038,6 +1037,8 @@ lemma MState.assoc'_continuous :
   -- The reindex function is continuous because it is a composition of continuous functions (permutations).
   have h_reindex_cont : Continuous (fun ρ : HermitianMat (d₁ × d₂ × d₃) ℂ => ρ.reindex (Equiv.prodAssoc d₁ d₂ d₃).symm) := by
     apply continuous_induced_rng.mpr;
+    change Continuous (fun ρ : HermitianMat (d₁ × d₂ × d₃) ℂ =>
+      ρ.mat.reindex (Equiv.prodAssoc d₁ d₂ d₃).symm (Equiv.prodAssoc d₁ d₂ d₃).symm)
     fun_prop (disch := norm_num);
   rw [continuous_induced_rng]
   have h : (DensityOp.M ∘ (MState.assoc' : MState (d₁ × d₂ × d₃) → MState ((d₁ × d₂) × d₃)))
@@ -1103,8 +1104,8 @@ private lemma BCR_traceLeft_eq_purify_traceLeft (ρ : MState (dA × dB × dC)) :
     (ρBCR ρ).traceLeft =
     ((MState.pure ρ.purify).relabel (perm_AB_CR' dA dB dC).symm).traceLeft := by
   ext ⟨c, r⟩ ⟨c', r'⟩
-  simp [ρBCR, MState.traceLeft_M, MState.relabel_M, HermitianMat.traceLeft_apply,
-    HermitianMat.reindex_apply, perm_A_BCR', perm_AB_CR', Fintype.sum_prod_type]
+  simp [ρBCR, MState.traceLeft_M, HermitianMat.traceLeft_apply,
+    perm_A_BCR', perm_AB_CR', Fintype.sum_prod_type]
   exact Finset.sum_comm
 
 /- The traceRight of the AB|CR-relabeled purification has same entropy as ρ.assoc'.traceRight. -/
@@ -1119,7 +1120,7 @@ private lemma purify_AB_traceRight_eq (ρ : MState (dA × dB × dC)) :
   have h_traceRight : ((MState.pure ρ.purify).relabel (perm_AB_CR' dA dB dC).symm).traceRight
       = ρ.assoc'.traceRight := by
     ext ⟨a, b⟩ ⟨a', b'⟩
-    simp [MState.traceRight_M, MState.relabel_M, MState.assoc'_M, HermitianMat.traceRight_apply,
+    simp [MState.traceRight_M, MState.assoc'_M, HermitianMat.traceRight_apply,
       HermitianMat.reindex_apply, perm_AB_CR', Fintype.sum_prod_type, Matrix.vecMulVec_apply,
       Bra.eq_conj]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
@@ -1156,6 +1157,7 @@ private lemma S_B_of_BCR_eq (ρ : MState (dA × dB × dC)) :
   · grind
   · grind
 
+attribute [-simp] MState.relabel_pure in
 private lemma S_R_of_BCR_eq (ρ : MState (dA × dB × dC)) :
     Sᵥₙ (ρBCR ρ).traceLeft.traceLeft = Sᵥₙ ρ := by
   have h_trace : (ρBCR ρ).traceLeft.traceLeft = (MState.pure ρ.purify).traceLeft := by
@@ -1311,7 +1313,7 @@ partial trace. -/
 
 /-- Strong subadditivity, paired against a positive definite `τ` on the first two factors, in
 the special case that the underlying state is positive definite. -/
-theorem inner_log_le_pd [Nonempty d₁] [Nonempty d₂] [Nonempty d₃]
+lemma inner_log_le_pd [Nonempty d₁] [Nonempty d₂] [Nonempty d₃]
     (ρ : MState (d₁ × d₂ × d₃)) (hρ : ρ.M.mat.PosDef)
     {τ : HermitianMat (d₁ × d₂) ℂ} (hτ : τ.mat.PosDef) :
     -⟪τ.traceRight.log, ρ.traceRight.M⟫ - Sᵥₙ ρ.traceLeft ≤
@@ -1335,7 +1337,7 @@ theorem inner_log_le_pd [Nonempty d₁] [Nonempty d₂] [Nonempty d₃]
   linarith
 
 /-- Strong subadditivity, paired against a positive definite `τ` on the first two factors. -/
-theorem inner_log_le (ρ : MState (d₁ × d₂ × d₃))
+lemma inner_log_le (ρ : MState (d₁ × d₂ × d₃))
     {τ : HermitianMat (d₁ × d₂) ℂ} (hτ : τ.mat.PosDef) :
     -⟪τ.traceRight.log, ρ.traceRight.M⟫ - Sᵥₙ ρ.traceLeft ≤
     -⟪τ.log, ρ.assoc'.traceRight.M⟫ - Sᵥₙ ρ.traceLeft.traceLeft := by
@@ -1355,7 +1357,7 @@ theorem inner_log_le (ρ : MState (d₁ × d₂ × d₃))
 /-- A monotonicity inequality for the partial trace: for any positive definite `τ`, the
 quantity `⟪ρ, log τ⟫ + Sᵥₙ ρ` does not decrease under taking the marginal. This is the
 operator form of the data processing inequality for the partial trace. -/
-theorem inner_log_traceRight_le (ρ : MState (dA × dB)) {τ : HermitianMat (dA × dB) ℂ}
+lemma inner_log_traceRight_le (ρ : MState (dA × dB)) {τ : HermitianMat (dA × dB) ℂ}
     (hτ : τ.mat.PosDef) :
     ⟪ρ.M, τ.log⟫ + Sᵥₙ ρ ≤ ⟪ρ.traceRight.M, τ.traceRight.log⟫ + Sᵥₙ ρ.traceRight := by
   obtain ⟨_, _⟩ := nonempty_prod.mp ρ.nonempty
@@ -1397,7 +1399,7 @@ variable [NormedAddCommGroup G] [InnerProductSpace ℂ G] [FiniteDimensional ℂ
 namespace DensityOp
 
 /-- Strong subadditivity on a tripartite system. -/
-theorem Sᵥₙ_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
+lemma Sᵥₙ_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
     Sᵥₙ ρ + Sᵥₙ ρ.traceLeft.traceRight ≤
       Sᵥₙ ((ρ.congr (TensorProduct.assocIsometry ℂ E F G).symm).traceRight) + Sᵥₙ ρ.traceLeft := by
   let := StdBasis.some ℂ E
@@ -1411,7 +1413,7 @@ theorem Sᵥₙ_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))
   linarith
 
 /-- "Ordinary" subadditivity of von Neumann entropy. -/
-theorem Sᵥₙ_subadditivity (ρ : DensityOp (E ⊗[ℂ] F)) :
+lemma Sᵥₙ_subadditivity (ρ : DensityOp (E ⊗[ℂ] F)) :
     Sᵥₙ ρ ≤ Sᵥₙ ρ.traceRight + Sᵥₙ ρ.traceLeft := by
   let := StdBasis.some ℂ E
   let := StdBasis.some ℂ F
@@ -1421,7 +1423,7 @@ theorem Sᵥₙ_subadditivity (ρ : DensityOp (E ⊗[ℂ] F)) :
   exact _root_.Sᵥₙ_subadditivity μ
 
 /-- Araki-Lieb triangle inequality on von Neumann entropy. -/
-theorem Sᵥₙ_triangle_subaddivity (ρ : DensityOp (E ⊗[ℂ] F)) :
+lemma Sᵥₙ_triangle_subaddivity (ρ : DensityOp (E ⊗[ℂ] F)) :
     |Sᵥₙ ρ.traceRight - Sᵥₙ ρ.traceLeft| ≤ Sᵥₙ ρ := by
   let := StdBasis.some ℂ E
   let := StdBasis.some ℂ F
@@ -1431,7 +1433,7 @@ theorem Sᵥₙ_triangle_subaddivity (ρ : DensityOp (E ⊗[ℂ] F)) :
   exact _root_.Sᵥₙ_triangle_subaddivity μ
 
 /-- Weak monotonicity of quantum conditional entropy: `S(E|F) + S(E|G) ≥ 0`. -/
-theorem Sᵥₙ_weak_monotonicity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
+lemma Sᵥₙ_weak_monotonicity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
     0 ≤ ((ρ.congr (TensorProduct.assocIsometry ℂ E F G).symm).traceRight).qConditionalEnt +
       ((((ρ.congr (TensorProduct.commIsometry ℂ E (F ⊗[ℂ] G))).congr
         (TensorProduct.assocIsometry ℂ F G E)).traceLeft).congr
@@ -1449,7 +1451,7 @@ theorem Sᵥₙ_weak_monotonicity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
 
 /-- Strong subadditivity, stated in terms of conditional entropies:
 `S(E|FG) ≤ S(E|F)`. -/
-theorem qConditionalEnt_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
+lemma qConditionalEnt_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
     ρ.qConditionalEnt ≤
       ((ρ.congr (TensorProduct.assocIsometry ℂ E F G).symm).traceRight).qConditionalEnt := by
   let := StdBasis.some ℂ E
@@ -1462,7 +1464,7 @@ theorem qConditionalEnt_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[
 
 /-- Strong subadditivity, stated in terms of quantum mutual information:
 `I(E:FG) ≥ I(E:F)`. -/
-theorem qMutualInfo_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
+lemma qMutualInfo_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
     ((ρ.congr (TensorProduct.assocIsometry ℂ E F G).symm).traceRight).qMutualInfo ≤
       ρ.qMutualInfo := by
   let := StdBasis.some ℂ E
@@ -1474,7 +1476,7 @@ theorem qMutualInfo_strong_subadditivity (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ]
   exact _root_.qMutualInfo_strong_subadditivity μ
 
 /-- The quantum conditional mutual information is nonnegative. -/
-theorem qcmi_nonneg (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) : 0 ≤ ρ.qcmi := by
+lemma qcmi_nonneg (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) : 0 ≤ ρ.qcmi := by
   let := StdBasis.some ℂ E
   let := StdBasis.some ℂ F
   let := StdBasis.some ℂ G
@@ -1483,7 +1485,7 @@ theorem qcmi_nonneg (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) : 0 ≤ ρ.qcmi
   exact _root_.qcmi_nonneg μ
 
 /-- The quantum conditional mutual information `I(E;G|F)` is at most `2 log (dim E)`. -/
-theorem qcmi_le_2_log_dim (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
+lemma qcmi_le_2_log_dim (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
     ρ.qcmi ≤ 2 * Real.log (Module.finrank ℂ E) := by
   let := StdBasis.some ℂ E
   let := StdBasis.some ℂ F
@@ -1493,7 +1495,7 @@ theorem qcmi_le_2_log_dim (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
   simpa using _root_.qcmi_le_2_log_dim μ
 
 /-- The quantum conditional mutual information `I(E;G|F)` is at most `2 log (dim G)`. -/
-theorem qcmi_le_2_log_dim' (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
+lemma qcmi_le_2_log_dim' (ρ : DensityOp (E ⊗[ℂ] (F ⊗[ℂ] G))) :
     ρ.qcmi ≤ 2 * Real.log (Module.finrank ℂ G) := by
   let := StdBasis.some ℂ E
   let := StdBasis.some ℂ F

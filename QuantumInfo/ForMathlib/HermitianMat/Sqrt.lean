@@ -23,24 +23,24 @@ namespace HermitianMat
 noncomputable def sqrt (A : HermitianMat d 𝕜) : HermitianMat d 𝕜 :=
   A.cfc Real.sqrt
 
-theorem sqrt_sq_eq_proj (A : HermitianMat d 𝕜) :
+lemma sqrt_sq_eq_proj (A : HermitianMat d 𝕜) :
     A.sqrt.mat * A.sqrt.mat = A⁺ := by
   rw [sqrt, ← mat_cfc_mul, ← HermitianMat.ext_iff, posPart_eq_cfc_ite]
   congr! 2 with x
   grind [Pi.mul_apply, Real.mul_self_sqrt, Real.sqrt_eq_zero']
 
-theorem sqrt_sq (hA : 0 ≤ A) :
+lemma sqrt_sq (hA : 0 ≤ A) :
     A.sqrt.mat * A.sqrt.mat = A := by
   rw [sqrt_sq_eq_proj, posPart_eq_self hA]
 
 @[aesop unsafe apply 50% (rule_sets := [Commutes])]
-theorem commute_sqrt_left (hAB : Commute A.mat B.mat) :
+lemma commute_sqrt_left (hAB : Commute A.mat B.mat) :
     Commute A.sqrt.mat B.mat := by
   rw [sqrt]
   commutes
 
 @[aesop unsafe apply 50% (rule_sets := [Commutes])]
-theorem commute_sqrt_right (hAB : Commute A.mat B.mat) :
+lemma commute_sqrt_right (hAB : Commute A.mat B.mat) :
     Commute A.mat B.sqrt.mat := by
   commutes
 
@@ -59,27 +59,27 @@ lemma sqrt_inv_mul_self_mul_sqrt_inv_eq_one {A : HermitianMat d 𝕜} (hA : A.ma
   apply Matrix.mul_nonsing_inv
   exact isUnit_iff_ne_zero.mpr hA.det_pos.ne'
 
-theorem sqrt_nonneg (A : HermitianMat d 𝕜) : 0 ≤ A.sqrt := by
+lemma sqrt_nonneg (A : HermitianMat d 𝕜) : 0 ≤ A.sqrt := by
   rw [sqrt, cfc_nonneg_iff]
   intro; positivity
 
 /-- On nonnegative matrices, `HermitianMat.sqrt` is the C⋆-algebra square root `CFC.sqrt` of the
 underlying matrix. -/
-theorem mat_sqrt (hA : 0 ≤ A) : A.sqrt.mat = CFC.sqrt A.mat :=
+lemma mat_sqrt (hA : 0 ≤ A) : A.sqrt.mat = CFC.sqrt A.mat :=
   (CFC.sqrt_unique (b := A.sqrt.mat) (sqrt_sq hA)
     (Matrix.nonneg_iff_posSemidef.mpr (zero_le_iff.mp A.sqrt_nonneg))).symm
 
-theorem trace_sqrt (hA : 0 ≤ A) : A.sqrt.trace = RCLike.re (CFC.sqrt A.mat).trace := by
+lemma trace_sqrt (hA : 0 ≤ A) : A.sqrt.trace = RCLike.re (CFC.sqrt A.mat).trace := by
   rw [trace_eq_re_trace, mat_sqrt hA]
 
 /-- A nonnegative idempotent, that is, an orthogonal projector, is its own square root. -/
-theorem sqrt_eq_self (hA : 0 ≤ A) (h : A.mat * A.mat = A.mat) : A.sqrt = A := by
+lemma sqrt_eq_self (hA : 0 ≤ A) (h : A.mat * A.mat = A.mat) : A.sqrt = A := by
   ext1
   rw [mat_sqrt hA]
   exact CFC.sqrt_unique h (Matrix.nonneg_iff_posSemidef.mpr (zero_le_iff.mp hA))
 
 /-- Scaling a nonnegative matrix by `c ≥ 0` scales its square root by `√c`. -/
-theorem sqrt_smul (hA : 0 ≤ A) {c : ℝ} (hc : 0 ≤ c) : (c • A).sqrt = Real.sqrt c • A.sqrt := by
+lemma sqrt_smul (hA : 0 ≤ A) {c : ℝ} (hc : 0 ≤ c) : (c • A).sqrt = Real.sqrt c • A.sqrt := by
   have h₁ : (0 : HermitianMat d 𝕜) ≤ c • A := smul_nonneg hc hA
   have h₂ : (0 : HermitianMat d 𝕜) ≤ Real.sqrt c • A.sqrt :=
     smul_nonneg (Real.sqrt_nonneg c) (sqrt_nonneg A)
@@ -88,11 +88,11 @@ theorem sqrt_smul (hA : 0 ≤ A) {c : ℝ} (hc : 0 ≤ c) : (c • A).sqrt = Rea
   refine CFC.sqrt_unique ?_ (Matrix.nonneg_iff_posSemidef.mpr (zero_le_iff.mp h₂))
   rw [mat_smul, mat_smul, smul_mul_smul_comm, sqrt_sq hA, Real.mul_self_sqrt hc]
 
-theorem sqrt_pos (h : 0 < A) : 0 < A.sqrt := by
+lemma sqrt_pos (h : 0 < A) : 0 < A.sqrt := by
   rw [sqrt]
   apply cfc_pos_of_pos h (by intros; positivity) (by simp)
 
-theorem sqrt_posDef {A : HermitianMat d 𝕜} (hA : A.mat.PosDef) :
+lemma sqrt_posDef {A : HermitianMat d 𝕜} (hA : A.mat.PosDef) :
     A.sqrt.mat.PosDef := by
   rw [sqrt, cfc_posDef]
   simp [hA.eigenvalues_pos]
@@ -115,7 +115,7 @@ meta def evalHermitianMatSqrt : PositivityExt where eval {_u _α} _zα _pα? e :
 open RealInnerProductSpace in
 /-- If a positive semidefinite matrix `A` has zero inner product with an idempotent `X`, then
 their product vanishes. -/
-theorem mul_eq_zero_of_inner_eq_zero {A X : HermitianMat d 𝕜} (hA : 0 ≤ A)
+lemma mul_eq_zero_of_inner_eq_zero {A X : HermitianMat d 𝕜} (hA : 0 ≤ A)
     (hX : X.mat * X.mat = X.mat) (h : ⟪A, X⟫ = 0) : A.mat * X.mat = 0 := by
   have hY : A.sqrt.mat * X.mat = 0 := by
     apply Matrix.eq_zero_of_re_trace_conjTranspose_mul_self_eq_zero
@@ -130,7 +130,7 @@ theorem mul_eq_zero_of_inner_eq_zero {A X : HermitianMat d 𝕜} (hA : 0 ≤ A)
 section traceNorm
 
 /-- Whenever `A` is a Gram matrix `XᴴX`, the trace of `√A` is the trace norm of `X`. -/
-theorem trace_sqrt_eq_traceNorm {X : Matrix d d 𝕜} (hAX : A.mat = Xᴴ * X) :
+lemma trace_sqrt_eq_traceNorm {X : Matrix d d 𝕜} (hAX : A.mat = Xᴴ * X) :
     A.sqrt.trace = X.traceNorm := by
   have h0 : 0 ≤ A := by
     rw [zero_le_iff, hAX]
@@ -140,7 +140,7 @@ theorem trace_sqrt_eq_traceNorm {X : Matrix d d 𝕜} (hAX : A.mat = Xᴴ * X) :
 
 /-- The Gram matrix `XᴴX` written in terms of the square roots of `A` and `B`, where
 `X = √A √B`: this is the matrix whose square root's trace is the fidelity of `A` and `B`. -/
-private theorem conj_sqrt_eq_gram (hA : 0 ≤ A) :
+private lemma conj_sqrt_eq_gram (hA : 0 ≤ A) :
     (A.conj B.sqrt.mat).mat = (A.sqrt.mat * B.sqrt.mat)ᴴ * (A.sqrt.mat * B.sqrt.mat) := by
   rw [conj_apply_mat, B.sqrt.conjTranspose_mat, Matrix.conjTranspose_mul,
     A.sqrt.conjTranspose_mat, B.sqrt.conjTranspose_mat, ← sqrt_sq hA]
@@ -148,13 +148,13 @@ private theorem conj_sqrt_eq_gram (hA : 0 ≤ A) :
 
 /-- The trace of `√(√B A √B)`, that is, the fidelity of `A` and `B`, is the trace norm of
 `√A √B`. -/
-theorem trace_sqrt_conj_sqrt_eq_traceNorm (hA : 0 ≤ A) :
+lemma trace_sqrt_conj_sqrt_eq_traceNorm (hA : 0 ≤ A) :
     (A.conj B.sqrt.mat).sqrt.trace = (A.sqrt.mat * B.sqrt.mat).traceNorm :=
   trace_sqrt_eq_traceNorm (conj_sqrt_eq_gram hA)
 
 /-- The **fidelity is symmetric**: the trace of `√(√B A √B)` is unchanged when `A` and `B` are
 swapped, because the two matrices are `XᴴX` and `XXᴴ` for `X = √A √B`. -/
-theorem trace_sqrt_conj_sqrt_comm (hA : 0 ≤ A) (hB : 0 ≤ B) :
+lemma trace_sqrt_conj_sqrt_comm (hA : 0 ≤ A) (hB : 0 ≤ B) :
     (A.conj B.sqrt.mat).sqrt.trace = (B.conj A.sqrt.mat).sqrt.trace := by
   have h2 : (B.conj A.sqrt.mat).mat
       = ((A.sqrt.mat * B.sqrt.mat)ᴴ)ᴴ * (A.sqrt.mat * B.sqrt.mat)ᴴ := by
@@ -166,7 +166,7 @@ theorem trace_sqrt_conj_sqrt_comm (hA : 0 ≤ A) (hB : 0 ≤ B) :
 
 /-- The **fidelity is at most one** for states: the trace of `√(√B A √B)` is bounded by
 `√(Tr A) * √(Tr B)`, which is Cauchy–Schwarz applied to the Hilbert–Schmidt inner product. -/
-theorem trace_sqrt_conj_sqrt_le (hA : 0 ≤ A) (hB : 0 ≤ B) :
+lemma trace_sqrt_conj_sqrt_le (hA : 0 ≤ A) (hB : 0 ≤ B) :
     (A.conj B.sqrt.mat).sqrt.trace ≤ Real.sqrt A.trace * Real.sqrt B.trace := by
   rw [trace_sqrt_eq_traceNorm (conj_sqrt_eq_gram hA)]
   obtain ⟨U, hU1, hU⟩ :=
@@ -192,7 +192,7 @@ theorem trace_sqrt_conj_sqrt_le (hA : 0 ≤ A) (hB : 0 ≤ B) :
 /-- The **fidelity is one only for equal states**: if the trace of `√(√B A √B)` attains the bound
 of `trace_sqrt_conj_sqrt_le` for unit-trace `A` and `B`, then `A = B`. This is the equality case of
 Cauchy–Schwarz. -/
-theorem eq_of_trace_sqrt_conj_sqrt_eq_one (hA : 0 ≤ A) (hB : 0 ≤ B) (hA1 : A.trace = 1)
+lemma eq_of_trace_sqrt_conj_sqrt_eq_one (hA : 0 ≤ A) (hB : 0 ≤ B) (hA1 : A.trace = 1)
     (hB1 : B.trace = 1) (h : (A.conj B.sqrt.mat).sqrt.trace = 1) : A = B := by
   rw [trace_sqrt_eq_traceNorm (conj_sqrt_eq_gram hA)] at h
   obtain ⟨U, hU1, hU⟩ :=

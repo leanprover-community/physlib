@@ -5,7 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Electromagnetism.Distributional.Dynamics.IsExtrema
+public import Physlib.Electromagnetism.TemperedDistributional.Dynamics.IsExtrema
 public import Physlib.SpaceAndTime.Space.Norm.Basic
 public import Physlib.SpaceAndTime.Space.ConstantSliceDist
 /-!
@@ -37,6 +37,7 @@ carrying a steady current along the x-axis.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -45,8 +46,9 @@ namespace Electromagnetism
 open Physlib
 open Distribution SchwartzMap
 open Space MeasureTheory
+open SpaceTime
 
-namespace DistElectromagneticPotential
+namespace TempDistElectromagneticPotential
 
 /-!
 
@@ -61,8 +63,8 @@ $$J(t, x, y, z) = (0, I δ((y, z)), 0, 0).$$
 /-- The current density associated with an infinite wire carrying a current `I`
   along the `x`-axis. -/
 noncomputable def wireCurrentDensity (c : SpeedOfLight) :
-    ℝ →ₗ[ℝ] DistLorentzCurrentDensity 3 where
-  toFun I := (SpaceTime.distTimeSlice c).symm <|
+    ℝ →ₗ[ℝ] TempDistLorentzCurrentDensity 3 where
+  toFun I := (timeSliceOfTempDist c).symm <|
     constantTime <|
     constantSliceDist 0
     (I • diracDelta' ℝ 0 (Lorentz.Vector.basis (Sum.inr 0)))
@@ -73,7 +75,7 @@ noncomputable def wireCurrentDensity (c : SpeedOfLight) :
 lemma wireCurrentDensity_chargeDesnity (c : SpeedOfLight) (I : ℝ) :
     (wireCurrentDensity c I).chargeDensity c = 0 := by
   ext η
-  simp [DistLorentzCurrentDensity.chargeDensity, wireCurrentDensity, constantTime_apply,
+  simp [TempDistLorentzCurrentDensity.chargeDensity, wireCurrentDensity, constantTime_apply,
   constantSliceDist_apply]
 
 lemma wireCurrentDensity_currentDensity_fst (c : SpeedOfLight) (I : ℝ)
@@ -82,21 +84,21 @@ lemma wireCurrentDensity_currentDensity_fst (c : SpeedOfLight) (I : ℝ)
     (constantTime <|
     constantSliceDist 0 <|
     I • diracDelta ℝ 0) η := by
-  simp [wireCurrentDensity, DistLorentzCurrentDensity.currentDensity,
+  simp [wireCurrentDensity, TempDistLorentzCurrentDensity.currentDensity,
     constantTime_apply, constantSliceDist_apply, diracDelta'_apply]
 
 @[simp]
 lemma wireCurrentDensity_currentDensity_snd (c : SpeedOfLight) (I : ℝ)
     (ε : 𝓢(Time × Space 3, ℝ)) :
     (wireCurrentDensity c I).currentDensity c ε 1 = 0 := by
-  simp [wireCurrentDensity, DistLorentzCurrentDensity.currentDensity,
+  simp [wireCurrentDensity, TempDistLorentzCurrentDensity.currentDensity,
     constantTime_apply, constantSliceDist_apply]
 
 @[simp]
 lemma wireCurrentDensity_currentDensity_thrd (c : SpeedOfLight) (I : ℝ)
     (ε : 𝓢(Time × Space 3, ℝ)) :
     (wireCurrentDensity c I).currentDensity c ε 2 = 0 := by
-  simp [wireCurrentDensity, DistLorentzCurrentDensity.currentDensity,
+  simp [wireCurrentDensity, TempDistLorentzCurrentDensity.currentDensity,
     constantTime_apply, constantSliceDist_apply, diracDelta'_apply]
 
 /-!
@@ -111,8 +113,8 @@ $$A(t, x, y, z) = \left(0, -\frac{μ_0 I}{2\pi} \log (\sqrt{y^2 + z^2}), 0, 0\ri
 
 /-- The electromagnetic potential of an infinite wire along the x-axis carrying a current `I`. -/
 noncomputable def infiniteWire (𝓕 : FreeSpace) (I : ℝ) :
-    DistElectromagneticPotential 3 :=
-  (SpaceTime.distTimeSlice 𝓕.c).symm <|
+    TempDistElectromagneticPotential 3 :=
+  (timeSliceOfTempDist 𝓕.c).symm <|
   constantTime <|
   constantSliceDist 0
   ((- I * 𝓕.μ₀ / (2 * Real.pi)) • distOfFunction (fun (x : Space 2) =>
@@ -248,7 +250,7 @@ lemma infiniteWire_isExterma {𝓕 : FreeSpace} {I : ℝ} :
       simp [distDiv_apply_eq_sum_distDeriv]
       rw [add_comm]
       congr 1 <;>
-        simp [distDeriv_apply, fderivD_apply, distGrad_apply]
+        simp [Space.distDeriv_apply, fderivD_apply, distGrad_apply]
     rw [distGrad_distOfFunction_log_norm]
     simpa using distDiv_inv_pow_eq_dim (d := 2)
   all_goals
@@ -260,5 +262,5 @@ lemma infiniteWire_isExterma {𝓕 : FreeSpace} {I : ℝ} :
     rw [distSpaceDeriv_commute]
     simp [distSpaceDeriv_apply']
 
-end DistElectromagneticPotential
+end TempDistElectromagneticPotential
 end Electromagnetism

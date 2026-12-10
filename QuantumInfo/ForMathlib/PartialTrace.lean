@@ -67,11 +67,11 @@ noncomputable def tmulRightL (y : F) : E →L[𝕜] E ⊗[𝕜] F :=
   ((TensorProduct.mk 𝕜 E F).flip y).mkContinuous ‖y‖ fun x ↦ le_of_eq (by simp [mul_comm])
 
 @[simp]
-theorem tmulLeftL_apply (x : E) (y : F) : tmulLeftL 𝕜 x y = x ⊗ₜ[𝕜] y :=
+lemma tmulLeftL_apply (x : E) (y : F) : tmulLeftL 𝕜 x y = x ⊗ₜ[𝕜] y :=
   rfl
 
 @[simp]
-theorem tmulRightL_apply (x : E) (y : F) : tmulRightL 𝕜 y x = x ⊗ₜ[𝕜] y :=
+lemma tmulRightL_apply (x : E) (y : F) : tmulRightL 𝕜 y x = x ⊗ₜ[𝕜] y :=
   rfl
 
 end TensorProduct
@@ -89,12 +89,11 @@ section BasisIndependence
 
 /-- The matrix elements of `A` summed over an orthonormal basis of the left factor do not depend
 on the choice of that basis. This is what makes `ContinuousLinearMap.traceLeft` well defined. -/
-private theorem sum_inner_tmulLeft_congr (b : OrthonormalBasis ι 𝕜 E)
+private lemma sum_inner_tmulLeft_congr (b : OrthonormalBasis ι 𝕜 E)
     (c : OrthonormalBasis κ 𝕜 E) (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F) (y y' : F) :
     ∑ i, ⟪b i ⊗ₜ[𝕜] y, A (b i ⊗ₜ[𝕜] y')⟫_𝕜 = ∑ j, ⟪c j ⊗ₜ[𝕜] y, A (c j ⊗ₜ[𝕜] y')⟫_𝕜 := by
   obtain ⟨t, rfl⟩ := (homTensorHomEquiv 𝕜 E F E F).surjective A
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul f g =>
     simp only [homTensorHomEquiv_apply, homTensorHomMap_apply, map_tmul, inner_tmul]
     rw [← Finset.sum_mul, ← Finset.sum_mul, ← LinearMap.trace_eq_sum_inner f b,
@@ -103,12 +102,11 @@ private theorem sum_inner_tmulLeft_congr (b : OrthonormalBasis ι 𝕜 E)
     simp only [map_add, LinearMap.add_apply, inner_add_right, Finset.sum_add_distrib, h₁, h₂]
 
 /-- The mirror image of `sum_inner_tmulLeft_congr`, for the right factor. -/
-private theorem sum_inner_tmulRight_congr (b : OrthonormalBasis ι 𝕜 F)
+private lemma sum_inner_tmulRight_congr (b : OrthonormalBasis ι 𝕜 F)
     (c : OrthonormalBasis κ 𝕜 F) (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F) (x x' : E) :
     ∑ i, ⟪x ⊗ₜ[𝕜] b i, A (x' ⊗ₜ[𝕜] b i)⟫_𝕜 = ∑ j, ⟪x ⊗ₜ[𝕜] c j, A (x' ⊗ₜ[𝕜] c j)⟫_𝕜 := by
   obtain ⟨t, rfl⟩ := (homTensorHomEquiv 𝕜 E F E F).surjective A
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul f g =>
     simp only [homTensorHomEquiv_apply, homTensorHomMap_apply, map_tmul, inner_tmul]
     rw [← Finset.mul_sum, ← Finset.mul_sum, ← LinearMap.trace_eq_sum_inner g b,
@@ -123,7 +121,7 @@ section Ext
 variable {G : Type*} [NormedAddCommGroup G] [InnerProductSpace 𝕜 G]
 
 /-- Two operators that have the same inner products against all pairs of vectors are equal. -/
-private theorem ext_of_inner {S T : G →L[𝕜] G} (h : ∀ y y', ⟪y, S y'⟫_𝕜 = ⟪y, T y'⟫_𝕜) : S = T :=
+private lemma ext_of_inner {S T : G →L[𝕜] G} (h : ∀ y y', ⟪y, S y'⟫_𝕜 = ⟪y, T y'⟫_𝕜) : S = T :=
   ContinuousLinearMap.ext fun y' ↦ ext_inner_left 𝕜 fun y ↦ h y y'
 
 end Ext
@@ -141,41 +139,41 @@ variable (A B : (E ⊗[𝕜] F) →L[𝕜] E ⊗[𝕜] F)
 
 /-- The defining property of the partial trace over the left factor, for an arbitrary orthonormal
 basis of the factor being traced out. -/
-theorem inner_traceLeft (b : OrthonormalBasis ι 𝕜 E) (y y' : F) :
+lemma inner_traceLeft (b : OrthonormalBasis ι 𝕜 E) (y y' : F) :
     ⟪y, A.traceLeft y'⟫_𝕜 = ∑ i, ⟪b i ⊗ₜ[𝕜] y, A (b i ⊗ₜ[𝕜] y')⟫_𝕜 := by
   rw [traceLeft, _root_.sum_apply, inner_sum]
   simp only [ContinuousLinearMap.comp_apply, adjoint_inner_right, tmulLeftL_apply]
   exact sum_inner_tmulLeft_congr _ b (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F) y y'
 
 @[simp]
-theorem traceLeft_zero : traceLeft (0 : (E ⊗[𝕜] F) →L[𝕜] E ⊗[𝕜] F) = 0 :=
+lemma traceLeft_zero : traceLeft (0 : (E ⊗[𝕜] F) →L[𝕜] E ⊗[𝕜] F) = 0 :=
   ext_of_inner fun y y' ↦ by
     rw [inner_traceLeft _ (stdOrthonormalBasis 𝕜 E)]; simp
 
 @[simp]
-theorem traceLeft_add : (A + B).traceLeft = A.traceLeft + B.traceLeft :=
+lemma traceLeft_add : (A + B).traceLeft = A.traceLeft + B.traceLeft :=
   ext_of_inner fun y y' ↦ by
     simp only [inner_traceLeft _ (stdOrthonormalBasis 𝕜 E), _root_.add_apply,
       inner_add_right, Finset.sum_add_distrib]
 
 @[simp]
-theorem traceLeft_smul (r : 𝕜) : (r • A).traceLeft = r • A.traceLeft :=
+lemma traceLeft_smul (r : 𝕜) : (r • A).traceLeft = r • A.traceLeft :=
   ext_of_inner fun y y' ↦ by
     simp only [inner_traceLeft _ (stdOrthonormalBasis 𝕜 E), _root_.smul_apply,
       inner_smul_right, Finset.mul_sum]
 
 @[simp]
-theorem traceLeft_neg : (-A).traceLeft = -A.traceLeft :=
+lemma traceLeft_neg : (-A).traceLeft = -A.traceLeft :=
   ext_of_inner fun y y' ↦ by
     simp only [inner_traceLeft _ (stdOrthonormalBasis 𝕜 E), _root_.neg_apply,
       inner_neg_right, Finset.sum_neg_distrib]
 
 @[simp]
-theorem traceLeft_sub : (A - B).traceLeft = A.traceLeft - B.traceLeft := by
+lemma traceLeft_sub : (A - B).traceLeft = A.traceLeft - B.traceLeft := by
   rw [sub_eq_add_neg, traceLeft_add, traceLeft_neg, ← sub_eq_add_neg]
 
 /-- The partial trace over the left factor preserves symmetry. -/
-theorem IsSymmetric.traceLeft (hA : (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F).IsSymmetric) :
+lemma IsSymmetric.traceLeft (hA : (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F).IsSymmetric) :
     (A.traceLeft : F →ₗ[𝕜] F).IsSymmetric := by
   intro y y'
   rw [ContinuousLinearMap.coe_coe, ← inner_conj_symm (A.traceLeft y) y',
@@ -184,7 +182,7 @@ theorem IsSymmetric.traceLeft (hA : (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜
   exact Finset.sum_congr rfl fun i _ ↦ by rw [inner_conj_symm]; exact hA _ _
 
 /-- The partial trace over the left factor preserves positivity. -/
-theorem IsPositive.traceLeft (hA : A.IsPositive) : A.traceLeft.IsPositive := by
+lemma IsPositive.traceLeft (hA : A.IsPositive) : A.traceLeft.IsPositive := by
   refine ⟨IsSymmetric.traceLeft A hA.1, fun y ↦ ?_⟩
   rw [ContinuousLinearMap.reApplyInnerSelf, ← RCLike.conj_re (⟪A.traceLeft y, y⟫_𝕜),
     inner_conj_symm, inner_traceLeft _ (stdOrthonormalBasis 𝕜 E), map_sum]
@@ -194,7 +192,7 @@ theorem IsPositive.traceLeft (hA : A.IsPositive) : A.traceLeft.IsPositive := by
 
 /-- The partial trace over the left factor preserves the trace. -/
 @[simp]
-theorem trace_traceLeft :
+lemma trace_traceLeft :
     LinearMap.trace 𝕜 F (A.traceLeft : F →ₗ[𝕜] F) =
       LinearMap.trace 𝕜 (E ⊗[𝕜] F) (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F) := by
   classical
@@ -220,41 +218,41 @@ variable (A B : (E ⊗[𝕜] F) →L[𝕜] E ⊗[𝕜] F)
 
 /-- The defining property of the partial trace over the right factor, for an arbitrary orthonormal
 basis of the factor being traced out. -/
-theorem inner_traceRight (b : OrthonormalBasis ι 𝕜 F) (x x' : E) :
+lemma inner_traceRight (b : OrthonormalBasis ι 𝕜 F) (x x' : E) :
     ⟪x, A.traceRight x'⟫_𝕜 = ∑ i, ⟪x ⊗ₜ[𝕜] b i, A (x' ⊗ₜ[𝕜] b i)⟫_𝕜 := by
   rw [traceRight, _root_.sum_apply, inner_sum]
   simp only [ContinuousLinearMap.comp_apply, adjoint_inner_right, tmulRightL_apply]
   exact sum_inner_tmulRight_congr _ b (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F) x x'
 
 @[simp]
-theorem traceRight_zero : traceRight (0 : (E ⊗[𝕜] F) →L[𝕜] E ⊗[𝕜] F) = 0 :=
+lemma traceRight_zero : traceRight (0 : (E ⊗[𝕜] F) →L[𝕜] E ⊗[𝕜] F) = 0 :=
   ext_of_inner fun x x' ↦ by
     rw [inner_traceRight _ (stdOrthonormalBasis 𝕜 F)]; simp
 
 @[simp]
-theorem traceRight_add : (A + B).traceRight = A.traceRight + B.traceRight :=
+lemma traceRight_add : (A + B).traceRight = A.traceRight + B.traceRight :=
   ext_of_inner fun x x' ↦ by
     simp only [inner_traceRight _ (stdOrthonormalBasis 𝕜 F), _root_.add_apply,
       inner_add_right, Finset.sum_add_distrib]
 
 @[simp]
-theorem traceRight_smul (r : 𝕜) : (r • A).traceRight = r • A.traceRight :=
+lemma traceRight_smul (r : 𝕜) : (r • A).traceRight = r • A.traceRight :=
   ext_of_inner fun x x' ↦ by
     simp only [inner_traceRight _ (stdOrthonormalBasis 𝕜 F), _root_.smul_apply,
       inner_smul_right, Finset.mul_sum]
 
 @[simp]
-theorem traceRight_neg : (-A).traceRight = -A.traceRight :=
+lemma traceRight_neg : (-A).traceRight = -A.traceRight :=
   ext_of_inner fun x x' ↦ by
     simp only [inner_traceRight _ (stdOrthonormalBasis 𝕜 F), _root_.neg_apply,
       inner_neg_right, Finset.sum_neg_distrib]
 
 @[simp]
-theorem traceRight_sub : (A - B).traceRight = A.traceRight - B.traceRight := by
+lemma traceRight_sub : (A - B).traceRight = A.traceRight - B.traceRight := by
   rw [sub_eq_add_neg, traceRight_add, traceRight_neg, ← sub_eq_add_neg]
 
 /-- The partial trace over the right factor preserves symmetry. -/
-theorem IsSymmetric.traceRight (hA : (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F).IsSymmetric) :
+lemma IsSymmetric.traceRight (hA : (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F).IsSymmetric) :
     (A.traceRight : E →ₗ[𝕜] E).IsSymmetric := by
   intro x x'
   rw [ContinuousLinearMap.coe_coe, ← inner_conj_symm (A.traceRight x) x',
@@ -263,7 +261,7 @@ theorem IsSymmetric.traceRight (hA : (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[�
   exact Finset.sum_congr rfl fun i _ ↦ by rw [inner_conj_symm]; exact hA _ _
 
 /-- The partial trace over the right factor preserves positivity. -/
-theorem IsPositive.traceRight (hA : A.IsPositive) : A.traceRight.IsPositive := by
+lemma IsPositive.traceRight (hA : A.IsPositive) : A.traceRight.IsPositive := by
   refine ⟨IsSymmetric.traceRight A hA.1, fun x ↦ ?_⟩
   rw [ContinuousLinearMap.reApplyInnerSelf, ← RCLike.conj_re (⟪A.traceRight x, x⟫_𝕜),
     inner_conj_symm, inner_traceRight _ (stdOrthonormalBasis 𝕜 F), map_sum]
@@ -273,7 +271,7 @@ theorem IsPositive.traceRight (hA : A.IsPositive) : A.traceRight.IsPositive := b
 
 /-- The partial trace over the right factor preserves the trace. -/
 @[simp]
-theorem trace_traceRight :
+lemma trace_traceRight :
     LinearMap.trace 𝕜 E (A.traceRight : E →ₗ[𝕜] E) =
       LinearMap.trace 𝕜 (E ⊗[𝕜] F) (A : (E ⊗[𝕜] F) →ₗ[𝕜] E ⊗[𝕜] F) := by
   classical
@@ -305,40 +303,40 @@ noncomputable def traceLeft (A : HermitianOp (E ⊗[ℂ] F)) : HermitianOp F :=
       (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 A.H))⟩
 
 @[simp]
-theorem op_traceLeft (A : HermitianOp (E ⊗[ℂ] F)) : A.traceLeft.op = A.op.traceLeft :=
+lemma op_traceLeft (A : HermitianOp (E ⊗[ℂ] F)) : A.traceLeft.op = A.op.traceLeft :=
   rfl
 
 variable (A B : HermitianOp (E ⊗[ℂ] F))
 
-@[simp] theorem traceLeft_zero : (0 : HermitianOp (E ⊗[ℂ] F)).traceLeft = 0 :=
+@[simp] lemma traceLeft_zero : (0 : HermitianOp (E ⊗[ℂ] F)).traceLeft = 0 :=
   HermitianOp.ext <| by simp
 
-@[simp] theorem traceLeft_add : (A + B).traceLeft = A.traceLeft + B.traceLeft :=
+@[simp] lemma traceLeft_add : (A + B).traceLeft = A.traceLeft + B.traceLeft :=
   HermitianOp.ext <| by simp
 
-@[simp] theorem traceLeft_neg : (-A).traceLeft = -A.traceLeft :=
+@[simp] lemma traceLeft_neg : (-A).traceLeft = -A.traceLeft :=
   HermitianOp.ext <| by simp
 
-@[simp] theorem traceLeft_sub : (A - B).traceLeft = A.traceLeft - B.traceLeft :=
+@[simp] lemma traceLeft_sub : (A - B).traceLeft = A.traceLeft - B.traceLeft :=
   HermitianOp.ext <| by simp
 
-@[simp] theorem traceLeft_smul (r : ℝ) : (r • A).traceLeft = r • A.traceLeft :=
+@[simp] lemma traceLeft_smul (r : ℝ) : (r • A).traceLeft = r • A.traceLeft :=
   HermitianOp.ext <| by
     show ((r : ℂ) • A.op).traceLeft = (r : ℂ) • A.op.traceLeft
     exact ContinuousLinearMap.traceLeft_smul A.op r
 
 /-- The partial trace over the left factor preserves nonnegativity. -/
-theorem traceLeft_nonneg (h : 0 ≤ A) : 0 ≤ A.traceLeft :=
+lemma traceLeft_nonneg (h : 0 ≤ A) : 0 ≤ A.traceLeft :=
   zero_le_iff.2 (ContinuousLinearMap.IsPositive.traceLeft A.op (zero_le_iff.1 h))
 
 @[simp]
-theorem trace_traceLeft : A.traceLeft.trace = A.trace := by
+lemma trace_traceLeft : A.traceLeft.trace = A.trace := by
   rw [trace, trace, op_traceLeft, ContinuousLinearMap.trace_traceLeft]
 
 /-- **Matrix analogue of `HermitianOp.traceLeft`.** In the preferred basis, the partial trace over
 the left factor is `HermitianMat.traceLeft`. -/
 @[simp]
-theorem toMat_traceLeft [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
+lemma toMat_traceLeft [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
     [Fintype κ] [DecidableEq κ] [StdBasis ℂ F κ] :
     toMat (ι := κ) A.traceLeft = (toMat (ι := ι × κ) A).traceLeft := by
   apply HermitianMat.ext
@@ -360,40 +358,40 @@ noncomputable def traceRight (A : HermitianOp (E ⊗[ℂ] F)) : HermitianOp E :=
       (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 A.H))⟩
 
 @[simp]
-theorem op_traceRight (A : HermitianOp (E ⊗[ℂ] F)) : A.traceRight.op = A.op.traceRight :=
+lemma op_traceRight (A : HermitianOp (E ⊗[ℂ] F)) : A.traceRight.op = A.op.traceRight :=
   rfl
 
 variable (A B : HermitianOp (E ⊗[ℂ] F))
 
-@[simp] theorem traceRight_zero : (0 : HermitianOp (E ⊗[ℂ] F)).traceRight = 0 :=
+@[simp] lemma traceRight_zero : (0 : HermitianOp (E ⊗[ℂ] F)).traceRight = 0 :=
   HermitianOp.ext <| by simp
 
-@[simp] theorem traceRight_add : (A + B).traceRight = A.traceRight + B.traceRight :=
+@[simp] lemma traceRight_add : (A + B).traceRight = A.traceRight + B.traceRight :=
   HermitianOp.ext <| by simp
 
-@[simp] theorem traceRight_neg : (-A).traceRight = -A.traceRight :=
+@[simp] lemma traceRight_neg : (-A).traceRight = -A.traceRight :=
   HermitianOp.ext <| by simp
 
-@[simp] theorem traceRight_sub : (A - B).traceRight = A.traceRight - B.traceRight :=
+@[simp] lemma traceRight_sub : (A - B).traceRight = A.traceRight - B.traceRight :=
   HermitianOp.ext <| by simp
 
-@[simp] theorem traceRight_smul (r : ℝ) : (r • A).traceRight = r • A.traceRight :=
+@[simp] lemma traceRight_smul (r : ℝ) : (r • A).traceRight = r • A.traceRight :=
   HermitianOp.ext <| by
     show ((r : ℂ) • A.op).traceRight = (r : ℂ) • A.op.traceRight
     exact ContinuousLinearMap.traceRight_smul A.op r
 
 /-- The partial trace over the right factor preserves nonnegativity. -/
-theorem traceRight_nonneg (h : 0 ≤ A) : 0 ≤ A.traceRight :=
+lemma traceRight_nonneg (h : 0 ≤ A) : 0 ≤ A.traceRight :=
   zero_le_iff.2 (ContinuousLinearMap.IsPositive.traceRight A.op (zero_le_iff.1 h))
 
 @[simp]
-theorem trace_traceRight : A.traceRight.trace = A.trace := by
+lemma trace_traceRight : A.traceRight.trace = A.trace := by
   rw [trace, trace, op_traceRight, ContinuousLinearMap.trace_traceRight]
 
 /-- **Matrix analogue of `HermitianOp.traceRight`.** In the preferred basis, the partial trace over
 the right factor is `HermitianMat.traceRight`. -/
 @[simp]
-theorem toMat_traceRight [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
+lemma toMat_traceRight [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
     [Fintype κ] [DecidableEq κ] [StdBasis ℂ F κ] :
     toMat (ι := ι) A.traceRight = (toMat (ι := ι × κ) A).traceRight := by
   apply HermitianMat.ext

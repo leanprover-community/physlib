@@ -12,18 +12,6 @@ public import QuantumInfo.Channels.Dual
 public import QuantumInfo.Channels.MatrixMap
 public import QuantumInfo.Channels.Unbundled
 
-public import QuantumInfo.ForMathlib.ContinuousLinearMap
-public import QuantumInfo.ForMathlib.ComplexLaplaceTransform
-public import QuantumInfo.ForMathlib.ContinuousSup
-public import QuantumInfo.ForMathlib.Filter
-public import QuantumInfo.ForMathlib.HermitianMat
-public import QuantumInfo.ForMathlib.Isometry
-public import QuantumInfo.ForMathlib.LinearEquiv
-public import QuantumInfo.ForMathlib.MatrixNorm.TraceNorm
-public import QuantumInfo.ForMathlib.Matrix
-public import QuantumInfo.ForMathlib.Minimax
-public import QuantumInfo.ForMathlib.Misc
-public import QuantumInfo.ForMathlib.Unitary
 
 @[expose] public section
 
@@ -51,19 +39,19 @@ variable (ρ σ : DensityOp E)
 
 /-- **Matrix analogue of `TrDistance`**: half the trace norm of the difference of the density
 matrices in the preferred basis. -/
-theorem eq_matrix_traceNorm {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] :
+lemma eq_matrix_traceNorm {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] :
     TrDistance ρ σ = (1/2 : ℝ) * Matrix.traceNorm (ρ.m - σ.m : Matrix ι ι ℂ) := by
   rw [TrDistance, HermitianOp.traceNorm_toMat (ι := ι), HermitianOp.toMat_sub]
   rfl
 
-theorem ge_zero : 0 ≤ TrDistance ρ σ :=
+lemma ge_zero : 0 ≤ TrDistance ρ σ :=
   mul_nonneg (by norm_num) (HermitianOp.traceNorm_nonneg _)
 
 /-- A density operator has unit trace norm. -/
-theorem traceNorm_op (ρ : DensityOp E) : ρ.op.traceNorm = 1 := by
+lemma traceNorm_op (ρ : DensityOp E) : ρ.op.traceNorm = 1 := by
   rw [HermitianOp.traceNorm_of_nonneg ρ.op_nonneg, ρ.op_trace]
 
-theorem le_one : TrDistance ρ σ ≤ 1 := by
+lemma le_one : TrDistance ρ σ ≤ 1 := by
   have h := HermitianOp.traceNorm_sub_le ρ.op σ.op
   rw [traceNorm_op, traceNorm_op] at h
   rw [TrDistance]
@@ -86,7 +74,7 @@ theorem eq_abs_eigenvalues (ρ σ : MState d) : TrDistance ρ σ = (1/2 : ℝ) *
 
 /-- The data processing inequality for the trace distance, once preferred bases have been chosen on
 both sides. `TrDistance.DPI_PTP` is the statement itself, which needs no basis. -/
-private theorem DPI_PTP_of_stdBasis {F ι κ : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
+private lemma DPI_PTP_of_stdBasis {F ι κ : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
     [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F] [Fintype κ]
     [DecidableEq κ] [StdBasis ℂ F κ] (ρ σ : DensityOp E) (Λ : PTPOp E F) :
     TrDistance (Λ ρ) (Λ σ) ≤ TrDistance ρ σ := by
@@ -99,7 +87,7 @@ private theorem DPI_PTP_of_stdBasis {F ι κ : Type*} [Fintype ι] [DecidableEq 
 
 /-- **Data processing inequality for the trace distance**: a positive trace-preserving map never
 increases the trace distance between two states. Complete positivity is not needed. -/
-theorem DPI_PTP {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+lemma DPI_PTP {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
     (ρ σ : DensityOp E) (Λ : PTPOp E F) : TrDistance (Λ ρ) (Λ σ) ≤ TrDistance ρ σ :=
   let _ := StdBasis.some ℂ E
   let _ := StdBasis.some ℂ F
@@ -107,7 +95,7 @@ theorem DPI_PTP {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [Fi
 
 /-- **Data processing inequality for the trace distance**: a quantum channel never increases the
 trace distance between two states. -/
-theorem DPI {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+lemma DPI {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
     (ρ σ : DensityOp E) (Φ : CPTPOp E F) : TrDistance (Φ ρ) (Φ σ) ≤ TrDistance ρ σ :=
   DPI_PTP ρ σ Φ.toPTPOp
 

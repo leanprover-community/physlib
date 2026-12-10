@@ -9,10 +9,37 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
 /-!
 
-# Lorentz Vectors
+# Lorentz vectors
 
-In this module we define Lorentz vectors as real Lorentz tensors with a single up index.
-We create an API around Lorentz vectors to make working with them as easy as possible.
+The real Lorentz vectors `v^μ` in `1 + d` dimensions, as a structure around their components.
+
+## i. Overview
+
+`Lorentz.Vector d` is a one-field structure around the components `Fin 1 ⊕ Fin d → ℝ` of a vector
+with an upper index, so that a vector is not a covector (`Lorentz.CoVector d`). It is a real vector
+space, a normed space and an inner product space through its components (A). Its standard basis
+is labelled by `Fin 1 ⊕ Fin d` (B). The spatial part and the time component are continuous linear
+maps (C, D). The vector space is a smooth manifold (E). The inner product is the Euclidean one of
+the components, not the Minkowski product (F).
+
+## ii. Key results
+
+- `Lorentz.Vector` : a real Lorentz vector, a structure around its components.
+- `Lorentz.Vector.basis` : the standard basis.
+- `Lorentz.Vector.spatialPart`, `Lorentz.Vector.timeComponent` : the spatial and time components.
+
+## iii. Table of contents
+
+- A. The vector space
+- B. The basis
+- C. The spatial part
+- D. The temporal component
+- E. Smoothness
+- F. The Euclidean inner product
+
+## iv. References
+
+There are no known references for the material in this module.
 
 -/
 
@@ -28,37 +55,59 @@ noncomputable section
 
 namespace Lorentz
 
+/-!
+
+## A. The vector space
+
+-/
+
 /-- Real contravariant Lorentz vector. -/
-def Vector (d : ℕ := 3) := Fin 1 ⊕ Fin d → ℝ
+structure Vector (d : ℕ := 3) where
+  /-- The components of the vector. -/
+  val : Fin 1 ⊕ Fin d → ℝ
 
 namespace Vector
 
-instance {d} : AddCommMonoid (Vector d) :=
-  inferInstanceAs (AddCommMonoid (Fin 1 ⊕ Fin d → ℝ))
+instance {d} : CoeFun (Vector d) (fun _ => Fin 1 ⊕ Fin d → ℝ) where
+  coe := val
 
-instance {d} : Module ℝ (Vector d) :=
-  inferInstanceAs (Module ℝ (Fin 1 ⊕ Fin d → ℝ))
+@[ext]
+lemma eq_of_apply_eq {d : ℕ} {v w : Vector d} (h : ∀ i, v i = w i) : v = w := by
+  cases v; cases w; congr; exact funext h
 
-instance {d} : AddCommGroup (Vector d) :=
-  inferInstanceAs (AddCommGroup (Fin 1 ⊕ Fin d → ℝ))
+/-- The equivalence between `Vector d` and its components `Fin 1 ⊕ Fin d → ℝ`. -/
+def valEquiv (d : ℕ) : Vector d ≃ (Fin 1 ⊕ Fin d → ℝ) where
+  toFun := val
+  invFun := mk
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+instance {d} : AddCommGroup (Vector d) := (valEquiv d).addCommGroup
+
+instance {d} : Module ℝ (Vector d) := AddEquiv.module ℝ { valEquiv d with map_add' _ _ := rfl }
+
+/-- The linear equivalence between `Vector d` and its components `Fin 1 ⊕ Fin d → ℝ`. -/
+def valLinearEquiv (d : ℕ) : Vector d ≃ₗ[ℝ] (Fin 1 ⊕ Fin d → ℝ) :=
+  AddEquiv.linearEquiv ℝ { valEquiv d with map_add' _ _ := rfl }
+
+@[simp]
+lemma valLinearEquiv_apply {d : ℕ} (v : Vector d) : valLinearEquiv d v = v.val := rfl
+
+@[simp]
+lemma valLinearEquiv_symm_apply {d : ℕ} (f : Fin 1 ⊕ Fin d → ℝ) :
+    (valLinearEquiv d).symm f = ⟨f⟩ := rfl
 
 instance {d} : FiniteDimensional ℝ (Vector d) :=
-  inferInstanceAs (FiniteDimensional ℝ (Fin 1 ⊕ Fin d → ℝ))
+  (valLinearEquiv d).symm.finiteDimensional
 
 /-- The equivalence between `Vector d` and `EuclideanSpace ℝ (Fin 1 ⊕ Fin d)`. -/
 def equivEuclid (d : ℕ) :
     Vector d ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 1 ⊕ Fin d) :=
-  (WithLp.linearEquiv _ _ _).symm
+  (valLinearEquiv d).trans (WithLp.linearEquiv _ _ _).symm
 
 @[simp]
 lemma equivEuclid_apply (d : ℕ) (v : Vector d) (i : Fin 1 ⊕ Fin d) :
     equivEuclid d v i = v i := rfl
-
-@[ext]
-lemma eq_of_apply_eq {d : ℕ} {v w : Vector d} (h : ∀ i, v i = w i) : v = w := by
-  apply (equivEuclid d).injective
-  ext i
-  simpa using h i
 
 instance (d : ℕ) : Norm (Vector d) where
   norm := fun v => ‖equivEuclid d v‖
@@ -116,11 +165,13 @@ instance innerProductSpace (d : ℕ) : InnerProductSpace ℝ (Vector d) where
     simp only [inner_eq_equivEuclid, map_smul]
     exact InnerProductSpace.smul_left (equivEuclid d x) (equivEuclid d y) r
 
+/-- The inner product on `Vector d` as a sum over components. -/
+lemma inner_eq_sum {d : ℕ} (v w : Vector d) : ⟪v, w⟫_ℝ = ∑ μ, v μ * w μ := by
+  rw [inner_eq_equivEuclid, PiLp.inner_apply]
+  simp [mul_comm]
+
 /-- The instance of a `ChartedSpace` on `Vector d`. -/
 instance : ChartedSpace (Vector d) (Vector d) := chartedSpaceSelf (Vector d)
-
-instance {d} : CoeFun (Vector d) (fun _ => Fin 1 ⊕ Fin d → ℝ) where
-  coe := fun v => v
 
 lemma ext_of_apply {d} {v w : Vector d} (h : ∀ i, v i = w i) : v = w := by
   apply (equivEuclid d).injective
@@ -202,7 +253,7 @@ def euclidCLE (d : ℕ) : Vector d ≃L[ℝ] EuclideanSpace ℝ (Fin 1 ⊕ Fin d
 /-- The continuous linear equivalence between `Vector d` and the corresponding `Pi` type. -/
 def equivPi (d : ℕ) :
     Vector d ≃L[ℝ] Π (_ : Fin 1 ⊕ Fin d), ℝ :=
-  LinearEquiv.toContinuousLinearEquiv (LinearEquiv.refl _ _)
+  LinearEquiv.toContinuousLinearEquiv (valLinearEquiv d)
 
 @[simp]
 lemma equivPi_apply {d : ℕ} (v : Vector d) (i : Fin 1 ⊕ Fin d) :
@@ -266,26 +317,22 @@ lemma fderiv_coord {d : ℕ} (μ : Fin 1 ⊕ Fin d) (x : Vector d) :
 
 /-!
 
-## Basis
+## B. The basis
 
 -/
 
 /-- The basis on `Vector d` indexed by `Fin 1 ⊕ Fin d`. -/
 def basis {d : ℕ} : Basis (Fin 1 ⊕ Fin d) ℝ (Vector d) :=
-  Pi.basisFun ℝ _
+  (Pi.basisFun ℝ _).map (valLinearEquiv d).symm
 
 @[simp]
 lemma basis_apply {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) :
     basis μ ν = if μ = ν then 1 else 0 := by
-  simp [basis]
-  erw [Pi.basisFun_apply, Pi.single_apply]
-  congr 1
-  exact Lean.Grind.eq_congr' rfl rfl
+  simp [basis, Pi.single_apply, eq_comm]
 
 lemma basis_repr_apply {d : ℕ} (p : Vector d) (μ : Fin 1 ⊕ Fin d) :
     basis.repr p μ = p μ := by
   simp [basis]
-  erw [Pi.basisFun_repr]
 
 lemma map_apply_eq_basis_mulVec {d : ℕ} (f : Vector d →ₗ[ℝ] Vector d) (p : Vector d) :
     (f p) = (LinearMap.toMatrix basis basis) f *ᵥ p := by
@@ -315,7 +362,7 @@ lemma sum_inl_inr_basis_eq_zero_iff {d : ℕ} (f₀ : ℝ) (f : Fin d → ℝ) :
 
 /-!
 
-## C. The Spatial part
+## C. The spatial part
 
 -/
 
@@ -364,7 +411,7 @@ lemma spatialCLM_basis_sum_inr {d : ℕ} (i : Fin d) :
 
 /-!
 
-## The Temporal component
+## D. The temporal component
 
 -/
 
@@ -416,7 +463,7 @@ def ofSpatialComponent {d : ℕ} : EuclideanSpace ℝ (Fin d) →L[ℝ] Vector d
 
 /-!
 
-## Smoothness
+## E. Smoothness
 
 -/
 
@@ -426,24 +473,34 @@ def asSmoothManifold (d : ℕ) : ModelWithCorners ℝ (Vector d) (Vector d) := �
 
 /-!
 
-## Properties of the inner product (note not the Minkowski product)
+## F. The Euclidean inner product
 
 -/
 open InnerProductSpace
 
-set_option backward.isDefEq.respectTransparency false in
 lemma basis_inner {d : ℕ} (μ : Fin 1 ⊕ Fin d) (p : Lorentz.Vector d) :
     ⟪Lorentz.Vector.basis μ, p⟫_ℝ = p μ := by
-  simp [inner_eq_equivEuclid]
-  rw [PiLp.inner_apply]
-  simp [-Fintype.sum_sum_type]
+  simp [inner_eq_sum]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma inner_basis {d : ℕ} (p : Lorentz.Vector d) (μ : Fin 1 ⊕ Fin d) :
     ⟪p, Lorentz.Vector.basis μ⟫_ℝ = p μ := by
-  simp [inner_eq_equivEuclid]
-  rw [PiLp.inner_apply]
-  simp [-Fintype.sum_sum_type]
+  simp [inner_eq_sum]
+
+/-- A vector with zero time component and zero spatial part is zero. -/
+lemma eq_zero_of_timeComponent_of_spatialPart {d : ℕ} {u : Vector d} (h0 : u.timeComponent = 0)
+    (hs : u.spatialPart = 0) : u = 0 := by
+  refine ext_of_apply fun i => ?_
+  rcases i with i | i
+  · fin_cases i
+    exact h0
+  · have := congrArg (fun x : EuclideanSpace ℝ (Fin d) => x i) hs
+    simpa [spatialPart_apply_eq_toCoord] using this
+
+/-- The spatial components of a vector whose spatial part has zero norm vanish. -/
+lemma apply_inr_eq_zero_of_norm_spatialPart {d : ℕ} {u : Vector d} (h : ‖u.spatialPart‖ = 0)
+    (i : Fin d) : u (Sum.inr i) = 0 := by
+  have := congrArg (fun x : EuclideanSpace ℝ (Fin d) => x i) (norm_eq_zero.mp h)
+  simpa [spatialPart_apply_eq_toCoord] using this
 
 end Vector
 

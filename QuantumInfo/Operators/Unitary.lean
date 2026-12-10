@@ -34,13 +34,13 @@ def uConj (ρ : DensityOp E) (U : unitary (E →L[ℂ] E)) : DensityOp E where
   op_trace := by rw [HermitianOp.trace_conj_unitary, ρ.op_trace]
 
 @[simp]
-theorem uConj_op (ρ : DensityOp E) (U : unitary (E →L[ℂ] E)) :
+lemma uConj_op (ρ : DensityOp E) (U : unitary (E →L[ℂ] E)) :
     (ρ.uConj U).op = ρ.op.conj U.val :=
   rfl
 
 /-- **Matrix analogue of `DensityOp.uConj`.** -/
 @[simp]
-theorem uConj_M {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] (ρ : DensityOp E)
+lemma uConj_M {ι : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] (ρ : DensityOp E)
     (U : unitary (E →L[ℂ] E)) :
     ((ρ.uConj U).M : HermitianMat ι ℂ) = (ρ.M : HermitianMat ι ℂ).conj
       (StdBasis.toMatUnitary (ι := ι) U).val :=
@@ -65,11 +65,11 @@ conjugation-like operation. -/
 scoped[MState] notation:80 U:80 " ◃ " ρ:81 => MState.uConj ρ U
 
 @[simp]
-theorem uConj_M (ρ : MState d) (U : 𝐔[d]) : (U ◃ ρ).M = ρ.M.conj U.val := by
+lemma uConj_M (ρ : MState d) (U : 𝐔[d]) : (U ◃ ρ).M = ρ.M.conj U.val := by
   rw [uConj, DensityOp.uConj_M, StdBasis.toMatUnitary_unitaryOfMat]
 
 @[simp]
-theorem uConj_m (ρ : MState d) (U : 𝐔[d]) :
+lemma uConj_m (ρ : MState d) (U : 𝐔[d]) :
     (U ◃ ρ).m = U.val * ρ.m * U.val.conjTranspose := by
   rw [← DensityOp.mat_M, uConj_M, HermitianMat.conj_apply_mat, DensityOp.mat_M]
 
@@ -84,7 +84,7 @@ theorem uConj_spectrum_eq (ρ : MState d) (U : 𝐔[d]) :
   simp [spectrum]
 
 @[simp]
-theorem inner_uConj (ρ σ : MState d) (U : 𝐔[d]) : ⟪U ◃ ρ, U ◃ σ⟫_Prob = ⟪ρ, σ⟫_Prob := by
+lemma inner_uConj (ρ σ : MState d) (U : 𝐔[d]) : ⟪U ◃ ρ, U ◃ σ⟫_Prob = ⟪ρ, σ⟫_Prob := by
   simp [inner_def]
 
 /-- The **No-cloning theorem**, saying that if states `ψ` and `φ` can both be perfectly cloned

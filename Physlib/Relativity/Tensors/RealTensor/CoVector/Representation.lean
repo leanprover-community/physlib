@@ -46,7 +46,7 @@ def rep {d : ℕ} : Representation ℝ (LorentzGroup d) (CoVector d) where
 -/
 
 lemma rep_apply_eq_mulVec (d : ℕ) (Λ : LorentzGroup d) (v : CoVector d) :
-    rep Λ v = (LorentzGroup.transpose Λ⁻¹) *ᵥ v := by rfl
+    (rep Λ v).val = (LorentzGroup.transpose Λ⁻¹) *ᵥ v.val := by rfl
 
 lemma rep_apply_eq_sum (d : ℕ) (Λ : LorentzGroup d) (v : CoVector d) (k : Fin 1 ⊕ Fin d) :
     rep Λ v k = ∑ j, (Λ⁻¹).1 j k • v j := rfl
@@ -66,17 +66,11 @@ lemma rep_toMatrix (d : ℕ) (Λ : LorentzGroup d) :
   rw [← LorentzGroup.coe_inv]
   exact (LinearEquiv.eq_symm_apply (LinearMap.toMatrix basis basis)).mp rfl
 
-lemma rep_injective (d : ℕ) (Λ : LorentzGroup d) : Function.Injective (rep Λ) := by
-  intro v1 v2 h
-  rw [rep_apply_eq_mulVec, rep_apply_eq_mulVec] at h
-  exact Matrix.mulVec_injective_of_isUnit (isUnit_of_invertible _) h
+lemma rep_injective (d : ℕ) (Λ : LorentzGroup d) : Function.Injective (rep Λ) :=
+  fun _ _ h => by simpa using congrArg (rep Λ⁻¹) h
 
-set_option backward.isDefEq.respectTransparency false in
-lemma rep_surjective (d : ℕ) (Λ : LorentzGroup d) : Function.Surjective (rep Λ) := by
-  intro v
-  use (LorentzGroup.transpose Λ) *ᵥ v
-  rw [rep_apply_eq_mulVec]
-  simp [← LorentzGroup.transpose_inv, LorentzGroup.coe_inv]
+lemma rep_surjective (d : ℕ) (Λ : LorentzGroup d) : Function.Surjective (rep Λ) :=
+  fun v => ⟨rep Λ⁻¹ v, by simp⟩
 
 lemma rep_bijective (d : ℕ) (Λ : LorentzGroup d) : Function.Bijective (rep Λ) :=
   ⟨rep_injective d Λ, rep_surjective d Λ⟩

@@ -23,7 +23,6 @@ public import QuantumInfo.ForMathlib.Unitary
 public import QuantumInfo.ClassicalInfo.Distribution
 public import QuantumInfo.States.Pure.Braket
 
-public import Mathlib.Logic.Equiv.Basic
 
 /-!
 Finite dimensional quantum mixed states, ρ.
@@ -98,15 +97,15 @@ variable [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
   ρ.op.toMat
 
 @[simp]
-theorem toMat_op (ρ : DensityOp E) : ρ.op.toMat = (M ρ : HermitianMat ι ℂ) :=
+lemma toMat_op (ρ : DensityOp E) : ρ.op.toMat = (M ρ : HermitianMat ι ℂ) :=
   rfl
 
-theorem nonneg (ρ : DensityOp E) : 0 ≤ (M ρ : HermitianMat ι ℂ) := by
+lemma nonneg (ρ : DensityOp E) : 0 ≤ (M ρ : HermitianMat ι ℂ) := by
   rw [M, ← HermitianOp.toMat_zero (E := E) (ι := ι), HermitianOp.toMat_le_toMat]
   exact ρ.op_nonneg
 
 @[simp]
-theorem tr (ρ : DensityOp E) : (M ρ : HermitianMat ι ℂ).trace = 1 := by
+lemma tr (ρ : DensityOp E) : (M ρ : HermitianMat ι ℂ).trace = 1 := by
   rw [M, HermitianOp.trace_toMat]
   exact ρ.op_trace
 
@@ -121,20 +120,20 @@ def ofMat (A : HermitianMat ι ℂ) (h₁ : 0 ≤ A) (h₂ : A.trace = 1) : Dens
     simpa using h₂
 
 @[simp]
-theorem M_ofMat (A : HermitianMat ι ℂ) (h₁ : 0 ≤ A) (h₂ : A.trace = 1) :
+lemma M_ofMat (A : HermitianMat ι ℂ) (h₁ : 0 ≤ A) (h₂ : A.trace = 1) :
     (M (ofMat (E := E) A h₁ h₂) : HermitianMat ι ℂ) = A := by
   simp [M, ofMat]
 
 /-- Two states with the same density operator are equal. -/
-theorem ext_op {ρ σ : DensityOp E} (h : ρ.op = σ.op) : ρ = σ := by
+lemma ext_op {ρ σ : DensityOp E} (h : ρ.op = σ.op) : ρ = σ := by
   cases ρ; cases σ; simp_all
 
 /-- Two states with the same density matrix are equal. -/
-@[ext] theorem ext {ρ σ : DensityOp E} (h : (M ρ : HermitianMat ι ℂ) = M σ) : ρ = σ :=
+@[ext] lemma ext {ρ σ : DensityOp E} (h : (M ρ : HermitianMat ι ℂ) = M σ) : ρ = σ :=
   ext_op (HermitianOp.toMat_injective (ι := ι) h)
 
 @[simp]
-theorem ofMat_M (ρ : DensityOp E) :
+lemma ofMat_M (ρ : DensityOp E) :
     ofMat (M ρ : HermitianMat ι ℂ) ρ.nonneg ρ.tr = ρ :=
   DensityOp.ext (by simp)
 
@@ -142,21 +141,21 @@ theorem ofMat_M (ρ : DensityOp E) :
 def m (ρ : DensityOp E) : Matrix ι ι ℂ := (M ρ : HermitianMat ι ℂ).mat
 
 @[simp]
-theorem mat_M (ρ : DensityOp E) : (M ρ : HermitianMat ι ℂ).mat = m ρ := by
+lemma mat_M (ρ : DensityOp E) : (M ρ : HermitianMat ι ℂ).mat = m ρ := by
   rfl
 
 @[simp]
-theorem m_ofMat (A : HermitianMat ι ℂ) (h₁ : 0 ≤ A) (h₂ : A.trace = 1) :
+lemma m_ofMat (A : HermitianMat ι ℂ) (h₁ : 0 ≤ A) (h₂ : A.trace = 1) :
     (m (ofMat (E := E) A h₁ h₂) : Matrix ι ι ℂ) = A.mat := by
   rw [← mat_M, M_ofMat]
 
-theorem pos (ρ : DensityOp E) : 0 < (M ρ : HermitianMat ι ℂ) := by
+lemma pos (ρ : DensityOp E) : 0 < (M ρ : HermitianMat ι ℂ) := by
   refine (nonneg ρ).lt_of_ne' fun h ↦ ?_
   have h₁ : (M ρ : HermitianMat ι ℂ).trace = 1 := tr ρ
   rw [h] at h₁
   simp at h₁
 
-theorem psd (ρ : DensityOp E) : (m ρ : Matrix ι ι ℂ).PosSemidef :=
+lemma psd (ρ : DensityOp E) : (m ρ : Matrix ι ι ℂ).PosSemidef :=
   HermitianMat.zero_le_iff.mp ρ.nonneg
 
 /-- Every mixed state is Hermitian. -/
@@ -164,33 +163,33 @@ theorem Hermitian (ρ : DensityOp E) : (m ρ : Matrix ι ι ℂ).IsHermitian :=
   (M ρ : HermitianMat ι ℂ).H
 
 @[simp]
-theorem tr' (ρ : DensityOp E) : (m ρ : Matrix ι ι ℂ).trace = 1 := by
+lemma tr' (ρ : DensityOp E) : (m ρ : Matrix ι ι ℂ).trace = 1 := by
   rw [← mat_M, ← HermitianMat.trace_eq_trace_rc, ρ.tr]
   simp
 
-theorem ext_m {ρ₁ ρ₂ : DensityOp E} (h : (m ρ₁ : Matrix ι ι ℂ) = m ρ₂) : ρ₁ = ρ₂ :=
+lemma ext_m {ρ₁ ρ₂ : DensityOp E} (h : (m ρ₁ : Matrix ι ι ℂ) = m ρ₂) : ρ₁ = ρ₂ :=
   DensityOp.ext (HermitianMat.ext h)
 
 /-- The map from mixed states to their matrices is injective -/
 theorem m_inj : Function.Injective (m (E := E) (ι := ι)) :=
   fun _ _ h ↦ ext_m h
 
-theorem M_Injective : Function.Injective (M (E := E) (ι := ι)) :=
+lemma M_Injective : Function.Injective (M (E := E) (ι := ι)) :=
   fun _ _ h ↦ DensityOp.ext h
 
 -- Could have used properties of ρ.spectrum
-theorem eigenvalue_nonneg (ρ : DensityOp E) : ∀ i, 0 ≤ (ρ.Hermitian (ι := ι)).eigenvalues i := by
+lemma eigenvalue_nonneg (ρ : DensityOp E) : ∀ i, 0 ≤ (ρ.Hermitian (ι := ι)).eigenvalues i := by
   rw [← Matrix.PosSemidef.nonneg_iff_eigenvalue_nonneg (ρ.Hermitian (ι := ι))]
   exact ρ.nonneg
 
 -- Could have used properties of ρ.spectrum
-theorem eigenvalue_le_one (ρ : DensityOp E) : ∀ i, (ρ.Hermitian (ι := ι)).eigenvalues i ≤ 1 := by
+lemma eigenvalue_le_one (ρ : DensityOp E) : ∀ i, (ρ.Hermitian (ι := ι)).eigenvalues i ≤ 1 := by
   intro i
   have h := Finset.single_le_sum (f := (M ρ : HermitianMat ι ℂ).H.eigenvalues)
     (fun y _ ↦ (ρ.psd (ι := ι)).eigenvalues_nonneg y) (Finset.mem_univ i)
   rwa [(M ρ : HermitianMat ι ℂ).sum_eigenvalues_eq_trace, ρ.tr] at h
 
-theorem le_one (ρ : DensityOp E) : (M ρ : HermitianMat ι ℂ) ≤ 1 := by
+lemma le_one (ρ : DensityOp E) : (M ρ : HermitianMat ι ℂ) ≤ 1 := by
   open MatrixOrder in
   suffices h : (m ρ : Matrix ι ι ℂ) ≤ (1 : ℝ) • 1 by
     rw [one_smul] at h
@@ -223,12 +222,12 @@ def traceLeft (ρ : DensityOp (E ⊗[ℂ] F)) : DensityOp F where
   op_trace := by rw [HermitianOp.trace_traceLeft, ρ.op_trace]
 
 @[simp]
-theorem op_traceLeft (ρ : DensityOp (E ⊗[ℂ] F)) : ρ.traceLeft.op = ρ.op.traceLeft :=
+lemma op_traceLeft (ρ : DensityOp (E ⊗[ℂ] F)) : ρ.traceLeft.op = ρ.op.traceLeft :=
   rfl
 
 /-- **Matrix analogue of `DensityOp.traceLeft`.** -/
 @[simp]
-theorem traceLeft_M [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
+lemma traceLeft_M [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
     [Fintype κ] [DecidableEq κ] [StdBasis ℂ F κ] (ρ : DensityOp (E ⊗[ℂ] F)) :
     (M ρ.traceLeft : HermitianMat κ ℂ) = (M ρ : HermitianMat (ι × κ) ℂ).traceLeft := by
   rw [M, M, op_traceLeft, HermitianOp.toMat_traceLeft (ι := ι)]
@@ -244,12 +243,12 @@ def traceRight (ρ : DensityOp (E ⊗[ℂ] F)) : DensityOp E where
   op_trace := by rw [HermitianOp.trace_traceRight, ρ.op_trace]
 
 @[simp]
-theorem op_traceRight (ρ : DensityOp (E ⊗[ℂ] F)) : ρ.traceRight.op = ρ.op.traceRight :=
+lemma op_traceRight (ρ : DensityOp (E ⊗[ℂ] F)) : ρ.traceRight.op = ρ.op.traceRight :=
   rfl
 
 /-- **Matrix analogue of `DensityOp.traceRight`.** -/
 @[simp]
-theorem traceRight_M [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
+lemma traceRight_M [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι]
     [Fintype κ] [DecidableEq κ] [StdBasis ℂ F κ] (ρ : DensityOp (E ⊗[ℂ] F)) :
     (M ρ.traceRight : HermitianMat ι ℂ) = (M ρ : HermitianMat (ι × κ) ℂ).traceRight := by
   rw [M, M, op_traceRight, HermitianOp.toMat_traceRight (κ := κ)]
@@ -278,30 +277,30 @@ def congr (ρ : DensityOp E) (e : E ≃ₗᵢ[ℂ] F) : DensityOp F where
   op_trace := by rw [HermitianOp.trace_congr, ρ.op_trace]
 
 @[simp]
-theorem op_congr (ρ : DensityOp E) (e : E ≃ₗᵢ[ℂ] F) : (ρ.congr e).op = ρ.op.congr e :=
+lemma op_congr (ρ : DensityOp E) (e : E ≃ₗᵢ[ℂ] F) : (ρ.congr e).op = ρ.op.congr e :=
   rfl
 
 @[simp]
-theorem congr_congr_symm (ρ : DensityOp E) (e : E ≃ₗᵢ[ℂ] F) : (ρ.congr e).congr e.symm = ρ := by
+lemma congr_congr_symm (ρ : DensityOp E) (e : E ≃ₗᵢ[ℂ] F) : (ρ.congr e).congr e.symm = ρ := by
   refine ext_op (HermitianOp.ext ?_)
   rw [op_congr, op_congr, HermitianOp.op_congr, HermitianOp.op_congr,
     ← LinearIsometryEquiv.symm_conjStarAlgEquiv, StarAlgEquiv.symm_apply_apply]
 
 @[simp]
-theorem congr_symm_congr (ρ : DensityOp F) (e : E ≃ₗᵢ[ℂ] F) : (ρ.congr e.symm).congr e = ρ := by
+lemma congr_symm_congr (ρ : DensityOp F) (e : E ≃ₗᵢ[ℂ] F) : (ρ.congr e.symm).congr e = ρ := by
   simpa using congr_congr_symm ρ e.symm
 
 /-- **Matrix analogue of `DensityOp.congr`** along `StdBasis.equiv`: the density matrix is
 unchanged. -/
 @[simp]
-theorem M_congr [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [StdBasis ℂ F ι] (ρ : DensityOp E) :
+lemma M_congr [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [StdBasis ℂ F ι] (ρ : DensityOp E) :
     (M (ρ.congr (StdBasis.equiv ℂ E F ι)) : HermitianMat ι ℂ) = (M ρ : HermitianMat ι ℂ) := by
   rw [M, M, op_congr, HermitianOp.toMat_congr_equiv]
 
 /-- **Matrix analogue of `DensityOp.congr`** along an isometry that carries the preferred basis of
 `E` to that of `F` up to a relabelling `σ` of the index: the density matrix is relabelled along
 `σ`. -/
-theorem M_congr_of_stdBasis {κ : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ]
+lemma M_congr_of_stdBasis {κ : Type*} [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [Fintype κ]
     [DecidableEq κ] [StdBasis ℂ F κ] (ρ : DensityOp E) (e : E ≃ₗᵢ[ℂ] F) (σ : ι ≃ κ)
     (he : ∀ i, e (stdBasis (𝕜 := ℂ) (E := E) i) = stdBasis (𝕜 := ℂ) (E := F) (σ i)) :
     (M (ρ.congr e) : HermitianMat κ ℂ) = (M ρ : HermitianMat ι ℂ).reindex σ := by
@@ -316,24 +315,24 @@ noncomputable def transport [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [S
 
 /-- **Matrix analogue of `DensityOp.transport`**: the density matrix is unchanged. -/
 @[simp]
-theorem M_transport [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [StdBasis ℂ F ι]
+lemma M_transport [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [StdBasis ℂ F ι]
     (ρ : DensityOp E) : (M (ρ.transport F) : HermitianMat ι ℂ) = (M ρ : HermitianMat ι ℂ) :=
   M_congr ρ
 
 @[simp]
-theorem transport_self [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] (ρ : DensityOp E) :
+lemma transport_self [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] (ρ : DensityOp E) :
     ρ.transport E = ρ :=
   DensityOp.ext (M_transport ρ)
 
 @[simp]
-theorem transport_transport [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [StdBasis ℂ F ι]
+lemma transport_transport [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] [StdBasis ℂ F ι]
     (ρ : DensityOp E) : (ρ.transport F).transport E = ρ :=
   DensityOp.ext (by rw [M_transport, M_transport])
 
 /-- Every state is the transport of a state on the Euclidean space with the same index type. Used
 to reduce a basis-free statement to its index-level counterpart: `obtain ⟨μ, rfl⟩ :=
 ρ.exists_transport_eq` replaces `ρ` by `μ.transport _` throughout. -/
-theorem exists_transport_eq [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] (ρ : DensityOp E) :
+lemma exists_transport_eq [Fintype ι] [DecidableEq ι] [StdBasis ℂ E ι] (ρ : DensityOp E) :
     ∃ μ : MState ι, μ.transport E = ρ :=
   ⟨ρ.transport _, transport_transport ρ⟩
 
@@ -382,7 +381,7 @@ instance instMixable : Mixable (HermitianMat d ℂ) (MState d) where
 
 /-- Mixing states mixes their density matrices. -/
 @[simp]
-theorem mix_M (p : Prob) (ρ σ : MState d) :
+lemma mix_M (p : Prob) (ρ σ : MState d) :
     (p [ρ ↔ σ]).M = (p : ℝ) • ρ.M + (1 - (p : ℝ)) • σ.M := by
   have h : Mixable.to_U (p [ρ ↔ σ] : MState d)
       = (p : ℝ) • Mixable.to_U ρ + ((1 - p : Prob) : ℝ) • Mixable.to_U σ :=
@@ -391,14 +390,14 @@ theorem mix_M (p : Prob) (ρ σ : MState d) :
   simpa [hU] using h
 
 @[simp]
-theorem mix_m (p : Prob) (ρ σ : MState d) :
+lemma mix_m (p : Prob) (ρ σ : MState d) :
     (p [ρ ↔ σ]).m = (p : ℝ) • ρ.m + (1 - (p : ℝ)) • σ.m := by
   rw [← mat_M, mix_M]
   simp
 
 --An MState is a witness that d is nonempty.
 include ρ in
-theorem nonempty : Nonempty d := by
+lemma nonempty : Nonempty d := by
   by_contra h
   simpa [HermitianMat.trace_eq_re_trace, not_nonempty_iff.mp h] using ρ.tr
 
@@ -411,12 +410,12 @@ scoped instance : Inner Prob (MState d) where
     inner_ge_zero ρ.nonneg σ.nonneg,
     (inner_le_mul_trace ρ.nonneg σ.nonneg).trans (by simp)⟩
 
-theorem inner_def : ⟪ρ, σ⟫_Prob = ⟨⟪ρ.M, σ.M⟫,
+lemma inner_def : ⟪ρ, σ⟫_Prob = ⟨⟪ρ.M, σ.M⟫,
     inner_ge_zero ρ.nonneg σ.nonneg,
     (inner_le_mul_trace ρ.nonneg σ.nonneg).trans (by simp)⟩ := by
   rfl
 
-theorem val_inner : (⟪ρ, σ⟫_Prob : ℝ) = ⟪ρ.M, σ.M⟫ := by
+lemma val_inner : (⟪ρ, σ⟫_Prob : ℝ) = ⟪ρ.M, σ.M⟫ := by
   rfl
 
 section exp_val
@@ -429,29 +428,29 @@ def exp_val_ℂ (T : Matrix d d ℂ) : ℂ :=
 def exp_val (T : HermitianMat d ℂ) : ℝ :=
   ⟪ρ.M, T⟫
 
-theorem exp_val_nonneg {T : HermitianMat d ℂ} (h : 0 ≤ T) : 0 ≤ ρ.exp_val T :=
+lemma exp_val_nonneg {T : HermitianMat d ℂ} (h : 0 ≤ T) : 0 ≤ ρ.exp_val T :=
   inner_ge_zero ρ.nonneg h
 
 --TODO: Positivity extension for `MState.exp_val`. (Use the `inner` extension that we need
 -- to write first.)
 
 @[simp]
-theorem exp_val_zero : ρ.exp_val 0 = 0 := by
+lemma exp_val_zero : ρ.exp_val 0 = 0 := by
   simp [MState.exp_val]
 
 @[simp]
-theorem exp_val_one : ρ.exp_val 1 = 1 := by
+lemma exp_val_one : ρ.exp_val 1 = 1 := by
   simp [MState.exp_val]
 
-theorem exp_val_le_one {T : HermitianMat d ℂ} (h : T ≤ 1) : ρ.exp_val T ≤ 1 := by
+lemma exp_val_le_one {T : HermitianMat d ℂ} (h : T ≤ 1) : ρ.exp_val T ≤ 1 := by
   have hmono := inner_mono ρ.nonneg h
   rwa [inner_one ρ.M, ρ.tr] at hmono
 
-theorem exp_val_prob {T : HermitianMat d ℂ} (h : 0 ≤ T ∧ T ≤ 1) :
-    0 ≤ ρ.exp_val T ∧ ρ.exp_val T ≤ 1 :=
+lemma exp_val_prob {T : HermitianMat d ℂ} (h : 0 ≤ T ∧ T ≤ 1) :
+    ρ.exp_val T ∈ unitInterval :=
   ⟨ρ.exp_val_nonneg h.1, ρ.exp_val_le_one h.2⟩
 
-theorem exp_val_sub (A B : HermitianMat d ℂ) :
+lemma exp_val_sub (A B : HermitianMat d ℂ) :
     ρ.exp_val (A - B) = ρ.exp_val A - ρ.exp_val B := by
   simp [exp_val, inner_sub_right]
 
@@ -469,17 +468,17 @@ theorem exp_val_eq_one_iff {A : HermitianMat d ℂ} (hA₂ : A ≤ 1) :
   rw [exp_val_sub, exp_val_one]
   rw [sub_eq_zero, eq_comm]
 
-theorem exp_val_add (A B : HermitianMat d ℂ) :
+lemma exp_val_add (A B : HermitianMat d ℂ) :
     ρ.exp_val (A + B) = ρ.exp_val A + ρ.exp_val B := by
   simp [exp_val, inner_add_right]
 
 @[simp]
-theorem exp_val_smul (r : ℝ) (A : HermitianMat d ℂ) :
+lemma exp_val_smul (r : ℝ) (A : HermitianMat d ℂ) :
     ρ.exp_val (r • A) = r * ρ.exp_val A := by
   simp [MState.exp_val]
 
 @[gcongr]
-theorem exp_val_le_exp_val (ρ : MState d) {A B : HermitianMat d ℂ} (h : A ≤ B) :
+lemma exp_val_le_exp_val (ρ : MState d) {A B : HermitianMat d ℂ} (h : A ≤ B) :
     ρ.exp_val A ≤ ρ.exp_val B := by
   simp only [MState.exp_val]
   refine inner_mono ρ.nonneg h
@@ -503,12 +502,12 @@ def pure (ψ : Ket d) : MState d :=
       simpa using ψ.normalized)
 
 @[simp]
-theorem pure_M (ψ : Ket d) :
+lemma pure_M (ψ : Ket d) :
     (pure ψ).M = ⟨Matrix.vecMulVec ψ (ψ : Bra d), (Matrix.PosSemidef.outer_self_conj ψ).1⟩ := by
   rw [pure, M_ofMat]
 
 /-- The overlap of two pure states is the squared magnitude of their bracket. -/
-theorem pure_inner : ⟪pure ψ, pure φ⟫_Prob = ‖Braket.dot ψ φ‖^2 := by
+lemma pure_inner : ⟪pure ψ, pure φ⟫_Prob = ‖Braket.dot ψ φ‖^2 := by
   simp [MState.inner_def, HermitianMat.inner_def, pure_M, Matrix.vecMulVec_mul_vecMulVec,
     Braket.dot_eq_dotProduct, Matrix.trace_smul]
   rw [show ((ψ : d → ℂ) ⬝ᵥ ((φ : Bra d) : d → ℂ)) =
@@ -522,21 +521,21 @@ theorem pure_inner : ⟪pure ψ, pure φ⟫_Prob = ‖Braket.dot ψ φ‖^2 := b
     Complex.normSq_eq_norm_sq (((ψ : Bra d) : d → ℂ) ⬝ᵥ (φ : d → ℂ))
 
 @[simp]
-theorem pure_apply {i j : d} : (pure ψ).m i j = (ψ i) * conj (ψ j) := by
+lemma pure_apply {i j : d} : (pure ψ).m i j = (ψ i) * conj (ψ j) := by
   rw [← mat_M, pure_M, mat_mk]
   simp [Matrix.vecMulVec_apply, Bra.eq_conj]
 
 @[simp]
-theorem pure_M_apply {i j : d} : (pure ψ).M i j = (ψ i) * conj (ψ j) := by
+lemma pure_M_apply {i j : d} : (pure ψ).M i j = (ψ i) * conj (ψ j) := by
   rw [← mat_apply, mat_M, pure_apply]
 
-theorem pure_mul_self : (pure ψ).m * (pure ψ).m = (pure ψ : Matrix d d ℂ) := by
+lemma pure_mul_self : (pure ψ).m * (pure ψ).m = (pure ψ : Matrix d d ℂ) := by
   rw [show ((pure ψ : Matrix d d ℂ)) = (pure ψ).m from rfl, ← mat_M, pure_M]
   simp [Matrix.vecMulVec_mul_vecMulVec, ← Braket.dot_eq_dotProduct]
 
 /-- Sandwiching a state between two copies of the projector `∣ψ⟩⟨ψ∣` gives that projector back,
 scaled by the expectation value `⟨ψ∣σ∣ψ⟩`. -/
-theorem conj_pure : σ.M.conj (pure ψ).M.mat = (σ.exp_val (pure ψ).M) • (pure ψ).M := by
+lemma conj_pure : σ.M.conj (pure ψ).M.mat = (σ.exp_val (pure ψ).M) • (pure ψ).M := by
   set u : d → ℂ := fun i ↦ ψ i with hu
   set v : d → ℂ := fun i ↦ conj (ψ i) with hv
   have hmat : (pure ψ).m = Matrix.vecMulVec u v := by
@@ -555,7 +554,7 @@ theorem conj_pure : σ.M.conj (pure ψ).M.mat = (σ.exp_val (pure ψ).M) • (pu
   simp [Complex.real_smul]
 
 /-- The projectors onto the standard basis states sum to the identity. -/
-theorem sum_pure_basis : ∑ i : d, (pure (Ket.basis i)).M = 1 := by
+lemma sum_pure_basis : ∑ i : d, (pure (Ket.basis i)).M = 1 := by
   ext1
   rw [show (∑ i : d, (pure (Ket.basis i)).M).mat = ∑ i : d, ((pure (Ket.basis i)).M).mat from
     map_sum (HermitianMat.matₗ (R := ℝ)) _ _]
@@ -681,7 +680,7 @@ theorem pure_of_constant_spectrum (h : ∃ i, ρ.spectrum = ProbDistribution.con
   have hsum : ∀ x ∈ Finset.univ, x ∉ ({i} : Finset d) → (ρ.M.H.eigenvectorBasis x j) * (↑(if x = i then 1 else 0) : ℝ) * (starRingEnd ℂ) (ρ.Hermitian.eigenvectorBasis x k) = 0 := by
     intros x hx hxnoti
     rw [Finset.mem_singleton] at hxnoti
-    rw [if_neg hxnoti, Complex.ofReal_zero]
+    rw [ite_eq_right hxnoti, Complex.ofReal_zero]
     ring
   simp_rw [←Finset.sum_subset (Finset.subset_univ {i}) hsum, Finset.sum_singleton, reduceIte, Complex.ofReal_one, mul_one]
   rfl
@@ -692,7 +691,7 @@ theorem pure_iff_constant_spectrum : (∃ ψ, ρ = pure ψ) ↔
   ⟨fun h ↦ h.rec fun ψ h₂ ↦ h₂ ▸ spectrum_pure_eq_constant ψ,
   pure_of_constant_spectrum ρ⟩
 
-theorem pure_iff_purity_one : (∃ ψ, ρ = pure ψ) ↔ ρ.purity = 1 := by
+lemma pure_iff_purity_one : (∃ ψ, ρ = pure ψ) ↔ ρ.purity = 1 := by
   --purity = exp(-Collision entropy)
   --purity eq 1 iff collision entropy is zero
   --entropy is zero iff distribution is constant
@@ -767,7 +766,7 @@ theorem pure_iff_purity_one : (∃ ψ, ρ = pure ψ) ↔ ρ.purity = 1 := by
 --TODO: Would be better if there was an `MState.eigenstate` or similar (maybe extending
 -- a similar thing for `HermitianMat`) and then this could be an equality with that, as
 -- an explicit formula, instead of this `Exists`.
-theorem spectralDecomposition (ρ : MState d) :
+lemma spectralDecomposition (ρ : MState d) :
     ∃ (ψs : d → Ket d), ρ.M = ∑ i, (ρ.spectrum i : ℝ) • (MState.pure (ψs i)).M := by
   use (fun i ↦ ⟨(ρ.M.H.eigenvectorUnitary · i), Matrix.unitaryGroup_row_norm _ i⟩)
   ext i j
@@ -795,17 +794,17 @@ def prod (ρ₁ : MState d₁) (ρ₂ : MState d₂) : MState (d₁ × d₂) :=
     (by simp)
 
 @[simp]
-theorem prod_M (ρ₁ : MState d₁) (ρ₂ : MState d₂) : (prod ρ₁ ρ₂).M = ρ₁.M ⊗ₖ ρ₂.M := by
+lemma prod_M (ρ₁ : MState d₁) (ρ₂ : MState d₂) : (prod ρ₁ ρ₂).M = ρ₁.M ⊗ₖ ρ₂.M := by
   rw [prod, M_ofMat]
 
 @[simp]
-theorem prod_m (ρ₁ : MState d₁) (ρ₂ : MState d₂) :
+lemma prod_m (ρ₁ : MState d₁) (ρ₂ : MState d₂) :
     (prod ρ₁ ρ₂).m = Matrix.kroneckerMap (· * ·) ρ₁.m ρ₂.m := by
   rw [← mat_M, prod_M, kronecker_mat, mat_M, mat_M]
 
 infixl:100 " ⊗ᴹ " => MState.prod
 
-theorem prod_inner_prod (ξ1 ψ1 : MState d₁) (ξ2 ψ2 : MState d₂) :
+lemma prod_inner_prod (ξ1 ψ1 : MState d₁) (ξ2 ψ2 : MState d₂) :
     ⟪ξ1 ⊗ᴹ ξ2, ψ1 ⊗ᴹ ψ2⟫_Prob = ⟪ξ1, ψ1⟫_Prob * ⟪ξ2, ψ2⟫_Prob := by
   ext1
   simp only [inner_def, Prob.coe_mul, ← Complex.ofReal_inj]
@@ -830,11 +829,11 @@ def ofClassical (dist : ProbDistribution d) : MState d :=
     (by simp [trace_diagonal])
 
 @[simp]
-theorem coe_ofClassical (dist : ProbDistribution d) :
+lemma coe_ofClassical (dist : ProbDistribution d) :
     (ofClassical dist).M = diagonal ℂ (dist ·) := by
   rw [ofClassical, M_ofMat]
 
-theorem ofClassical_pow (dist : ProbDistribution d) (p : ℝ) :
+lemma ofClassical_pow (dist : ProbDistribution d) (p : ℝ) :
     (ofClassical dist).M ^ p = diagonal ℂ (fun i ↦ (dist i) ^ p) := by
   rw [coe_ofClassical, diagonal_pow]
 
@@ -866,7 +865,7 @@ instance instInhabited [Nonempty d] : Inhabited (MState d) where
 lemma default_eq [Nonempty d] : (default : MState d) = uniform := rfl
 
 @[simp]
-theorem M_default [Unique d] : (default : MState d).M = 1 := by
+lemma M_default [Unique d] : (default : MState d).M = 1 := by
   show (uniform : MState d).M = 1
   rw [uniform, coe_ofClassical]
   ext1
@@ -880,11 +879,11 @@ def traceLeft (ρ : MState (d₁ × d₂)) : MState d₂ :=
   DensityOp.ofMat ρ.M.traceLeft (zero_le_iff.mpr ρ.psd.traceLeft) (by simp [trace])
 
 @[simp]
-theorem traceLeft_M (ρ : MState (d₁ × d₂)) : (traceLeft ρ).M = ρ.M.traceLeft := by
+lemma traceLeft_M (ρ : MState (d₁ × d₂)) : (traceLeft ρ).M = ρ.M.traceLeft := by
   rw [traceLeft, M_ofMat]
 
 @[simp]
-theorem traceLeft_m (ρ : MState (d₁ × d₂)) : (traceLeft ρ).m = ρ.m.traceLeft := by
+lemma traceLeft_m (ρ : MState (d₁ × d₂)) : (traceLeft ρ).m = ρ.m.traceLeft := by
   rw [← mat_M, traceLeft_M, traceLeft_mat, mat_M]
 
 /-- Partial tracing out the right half of a system. -/
@@ -892,11 +891,11 @@ def traceRight (ρ : MState (d₁ × d₂)) : MState d₁ :=
   DensityOp.ofMat ρ.M.traceRight (zero_le_iff.mpr ρ.psd.traceRight) (by simp [trace])
 
 @[simp]
-theorem traceRight_M (ρ : MState (d₁ × d₂)) : (traceRight ρ).M = ρ.M.traceRight := by
+lemma traceRight_M (ρ : MState (d₁ × d₂)) : (traceRight ρ).M = ρ.M.traceRight := by
   rw [traceRight, M_ofMat]
 
 @[simp]
-theorem traceRight_m (ρ : MState (d₁ × d₂)) : (traceRight ρ).m = ρ.m.traceRight := by
+lemma traceRight_m (ρ : MState (d₁ × d₂)) : (traceRight ρ).m = ρ.m.traceRight := by
   rw [← mat_M, traceRight_M, traceRight_mat, mat_M]
 
 section Tensor
@@ -914,7 +913,7 @@ noncomputable def toTensor (ρ : MState (d₁ × d₂)) :
   ρ.transport _
 
 @[simp]
-theorem M_toTensor (ρ : MState (d₁ × d₂)) : (M ρ.toTensor : HermitianMat (d₁ × d₂) ℂ) = ρ.M :=
+lemma M_toTensor (ρ : MState (d₁ × d₂)) : (M ρ.toTensor : HermitianMat (d₁ × d₂) ℂ) = ρ.M :=
   DensityOp.M_transport ρ
 
 section Factors
@@ -925,14 +924,14 @@ variable [NormedAddCommGroup F] [InnerProductSpace ℂ F] [StdBasis ℂ F d₂]
 
 /-- The index-level partial trace is the operator-level one, read through `DensityOp.transport`. -/
 @[simp]
-theorem traceLeft_transport (ρ : MState (d₁ × d₂)) :
+lemma traceLeft_transport (ρ : MState (d₁ × d₂)) :
     (ρ.transport (E ⊗[ℂ] F)).traceLeft = ρ.traceLeft.transport F := by
   ext1
   rw [DensityOp.traceLeft_M (ι := d₁), DensityOp.M_transport, DensityOp.M_transport, traceLeft_M]
 
 /-- The index-level partial trace is the operator-level one, read through `DensityOp.transport`. -/
 @[simp]
-theorem traceRight_transport (ρ : MState (d₁ × d₂)) :
+lemma traceRight_transport (ρ : MState (d₁ × d₂)) :
     (ρ.transport (E ⊗[ℂ] F)).traceRight = ρ.traceRight.transport E := by
   ext1
   rw [DensityOp.traceRight_M (κ := d₂), DensityOp.M_transport, DensityOp.M_transport, traceRight_M]
@@ -941,12 +940,12 @@ end Factors
 
 /-- The index-level partial trace is the operator-level one, read through `MState.toTensor`. -/
 @[simp]
-theorem traceLeft_toTensor (ρ : MState (d₁ × d₂)) : ρ.toTensor.traceLeft = ρ.traceLeft := by
+lemma traceLeft_toTensor (ρ : MState (d₁ × d₂)) : ρ.toTensor.traceLeft = ρ.traceLeft := by
   rw [toTensor, traceLeft_transport, DensityOp.transport_self]
 
 /-- The index-level partial trace is the operator-level one, read through `MState.toTensor`. -/
 @[simp]
-theorem traceRight_toTensor (ρ : MState (d₁ × d₂)) : ρ.toTensor.traceRight = ρ.traceRight := by
+lemma traceRight_toTensor (ρ : MState (d₁ × d₂)) : ρ.toTensor.traceRight = ρ.traceRight := by
   rw [toTensor, traceRight_transport, DensityOp.transport_self]
 
 end Tensor
@@ -993,7 +992,7 @@ theorem spectrum_prod (ρ₁ : MState d₁) (ρ₂ : MState d₂) : ∃(σ : d�
           have h_unitary : Matrix.kroneckerMap (fun x y => x * y) U_A U_B * Matrix.kroneckerMap (fun x y => x * y) (Star.star U_A) (Star.star U_B) = Matrix.kroneckerMap (fun x y => x * y) (U_A * Star.star U_A) (U_B * Star.star U_B) := by
             ext ⟨ i, j ⟩ ⟨ k, l ⟩ ; simp [ Matrix.mul_apply, Matrix.kroneckerMap_apply ]
             ring_nf
-            erw [ Finset.sum_product ]
+            rw [ Fintype.sum_prod_type ]
             simp [ mul_assoc, mul_comm, mul_left_comm, Finset.mul_sum]
             exact Finset.sum_comm.trans ( Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring );
           simp_all only [zero_mul, implies_true, mul_zero, mul_one, Matrix.kroneckerMap_one_one]
@@ -1004,13 +1003,13 @@ theorem spectrum_prod (ρ₁ : MState d₁) (ρ₂ : MState d₂) : ∃(σ : d�
         · ext i j; simp [ Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply ] ;
     obtain ⟨ U, hU₁, hU₂ ⟩ := h_unitary;
     apply Matrix.IsHermitian.eigenvalues_eq_of_unitary_similarity_diagonal;
-    exact hU₁;
+    · exact hU₁;
     convert hU₂ using 1;
     norm_num +zetaDelta at *;
   obtain ⟨ i, j, h ⟩ := h σ; have := congr_fun hσ ( i, j ) ; simp_all [ MState.spectrum ] ;
   exact h ( by exact Subtype.ext this )
 
-theorem sInf_spectrum_prod (ρ : MState d) (σ : MState d₂) :
+lemma sInf_spectrum_prod (ρ : MState d) (σ : MState d₂) :
     sInf (_root_.spectrum ℝ (ρ ⊗ᴹ σ).m) = sInf (_root_.spectrum ℝ ρ.m) * sInf (_root_.spectrum ℝ σ.m) := by
   rcases isEmpty_or_nonempty d with _ | _; · simp
   rcases isEmpty_or_nonempty d₂ with _ | _; · simp
@@ -1039,7 +1038,7 @@ theorem IsSeparable_prod (ρ₁ : MState d₁) (ρ₂ : MState d₂) : IsSeparab
   use { only }, ProbDistribution.constant ⟨only, Finset.mem_singleton_self only⟩
   simp [prod, Unique.eq_default, only]
 
-theorem eq_of_sum_eq_pure {d : Type*} [Fintype d] [DecidableEq d]
+lemma eq_of_sum_eq_pure {d : Type*} [Fintype d] [DecidableEq d]
     {ι : Type*} {s : Finset ι} {p : ι → ℝ} {ρs : ι → MState d}
     {ρ : MState d} (h_pure : ρ.purity = 1) (h_sum : ρ.M = ∑ i ∈ s, p i • (ρs i).M)
     (hp_nonneg : ∀ i ∈ s, 0 ≤ p i) (hp_sum : ∑ i ∈ s, p i = 1) (i : ι) (hi : i ∈ s) (hpi : 0 < p i) :
@@ -1092,11 +1091,11 @@ theorem eq_of_sum_eq_pure {d : Type*} [Fintype d] [DecidableEq d]
     exact eq_of_sub_eq_zero h_zero;
   exact DensityOp.ext h_eq.symm
 
-theorem purity_prod {d₁ d₂ : Type*} [Fintype d₁] [Fintype d₂] [DecidableEq d₁] [DecidableEq d₂]
+lemma purity_prod {d₁ d₂ : Type*} [Fintype d₁] [Fintype d₂] [DecidableEq d₁] [DecidableEq d₂]
     (ρ₁ : MState d₁) (ρ₂ : MState d₂) : (ρ₁ ⊗ᴹ ρ₂).purity = ρ₁.purity * ρ₂.purity := by
   exact prod_inner_prod ρ₁ ρ₁ ρ₂ ρ₂
 
-theorem pure_eq_pure_iff {d : Type*} [Fintype d] [DecidableEq d] (ψ φ : Ket d) :
+lemma pure_eq_pure_iff {d : Type*} [Fintype d] [DecidableEq d] (ψ φ : Ket d) :
     pure ψ = pure φ ↔ ∃ z : ℂ, ‖z‖ = 1 ∧ ψ.vec = z • φ.vec := by
   refine' ⟨ fun h => _, fun h => _ ⟩;
   · -- By definition of pure state, we have that ψ.vec * conj ψ.vec = φ.vec * conj φ.vec.
@@ -1117,7 +1116,7 @@ theorem pure_eq_pure_iff {d : Type*} [Fintype d] [DecidableEq d] (ψ φ : Ket d)
     simp_all
     -- Since $\overline{z} \cdot \overline{\varphi_k} \neq 0$, we can divide both sides of the equation by $\overline{z} \cdot \overline{\varphi_k}$.
     have h_div : ψ.vec i * starRingEnd ℂ z = φ.vec i := by
-      exact mul_left_cancel₀ ( show starRingEnd ℂ ( φ.vec k ) ≠ 0 from by simpa [ Complex.ext_iff ] using hk ) ( by linear_combination' h_eq );
+      exact mul_left_cancel₀ ( show starRingEnd ℂ ( φ.vec k ) ≠ 0 from by simpa [ Complex.ext_iff ] using hk ) ( by linear_combination h_eq );
     rw [ ← h_div, mul_left_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq ] ; aesop;
   · cases h
     rename_i h
@@ -1139,17 +1138,17 @@ def pureQ {d : Type*} [Fintype d] [DecidableEq d] : KetUpToPhase d → MState d 
   @Quotient.lift _ _ Ket.PhaseEquiv MState.pure (fun a b h => (PhaseEquiv_iff_pure_eq a b).mp h)
 
 @[simp]
-theorem pureQ_mk {d : Type*} [Fintype d] [DecidableEq d] (ψ : Ket d) :
+lemma pureQ_mk {d : Type*} [Fintype d] [DecidableEq d] (ψ : Ket d) :
     pureQ (Quotient.mk Ket.PhaseEquiv ψ) = MState.pure ψ := rfl
 
-theorem pureQ_injective {d : Type*} [Fintype d] [DecidableEq d] : Function.Injective (pureQ (d := d)) := by
+lemma pureQ_injective {d : Type*} [Fintype d] [DecidableEq d] : Function.Injective (pureQ (d := d)) := by
   intro a b h
   induction a using Quotient.ind
   induction b using Quotient.ind
   simp [pureQ] at h
   exact Quotient.sound ((PhaseEquiv_iff_pure_eq _ _).mpr h)
 
-theorem pure_separable_imp_IsProd {d₁ d₂ : Type*} [Fintype d₁] [Fintype d₂] [DecidableEq d₁] [DecidableEq d₂]
+lemma pure_separable_imp_IsProd {d₁ d₂ : Type*} [Fintype d₁] [Fintype d₂] [DecidableEq d₁] [DecidableEq d₂]
     (ψ : Ket (d₁ × d₂)) (h : IsSeparable (pure ψ)) : ψ.IsProd := by
   obtain ⟨ ρLRs, ps, hps ⟩ := h;
   -- Since `pure ψ` is pure (`purity = 1`), by `MState.eq_of_sum_eq_pure`, for any `k` with `p_k > 0`, we have `pure ψ = ρL_k ⊗ᴹ ρR_k`.
@@ -1161,9 +1160,9 @@ theorem pure_separable_imp_IsProd {d₁ d₂ : Type*} [Fintype d₁] [Fintype d�
     refine' ⟨ k, hk, _ ⟩;
     convert MState.eq_of_sum_eq_pure h_pure _ _ _ k _ _;
     rotate_left;
-    exact Finset.univ;
-    use fun x => ( ps x : ℝ );
-    use fun x => MState.prod x.val.1 x.val.2;
+    · exact Finset.univ;
+    · use fun x => ( ps x : ℝ );
+    · use fun x => MState.prod x.val.1 x.val.2;
     all_goals norm_cast;
     · simpa using hps
     · exact fun i a => unitInterval.nonneg (ps i);
@@ -1265,7 +1264,7 @@ theorem pure_iff_rank_eq_one {d : Type*} [Fintype d] [DecidableEq d] (ρ : MStat
           obtain ⟨i, hi⟩ : ∃ i : d, h_herm.eigenvalues i ≠ 0 := by
             exact not_forall.mp fun h => by simp [ h ] at h_diag;
           rw [ ← Finset.add_sum_erase _ _ ( Finset.mem_univ i ) ] at h_diag;
-          exact ⟨ i, hi, fun j hj => Classical.not_not.1 fun hj' => absurd h_diag ( by rw [ if_neg hi ] ; exact ne_of_gt ( lt_add_of_pos_right _ ( lt_of_lt_of_le ( by simp [ hj' ] ) ( Finset.single_le_sum ( fun x _ => by positivity ) ( Finset.mem_erase.2 ⟨ hj, Finset.mem_univ j ⟩ ) ) ) ) ) ⟩;
+          exact ⟨ i, hi, fun j hj => Classical.not_not.1 fun hj' => absurd h_diag ( by rw [ ite_eq_right hi ] ; exact ne_of_gt ( lt_add_of_pos_right _ ( lt_of_lt_of_le ( by simp [ hj' ] ) ( Finset.single_le_sum ( fun x _ => by positivity ) ( Finset.mem_erase.2 ⟨ hj, Finset.mem_univ j ⟩ ) ) ) ) ) ⟩;
         -- Since the diagonal matrix in the spectral theorem has exactly one non-zero entry, we can write ρ.m as |ψ⟩⟨ψ| for some ket ψ.
         use fun j => (h_herm.eigenvectorUnitary : Matrix d d ℂ) j i * Real.sqrt (h_herm.eigenvalues i);
         convert this using 1
@@ -1313,10 +1312,6 @@ theorem Ket.IsProd_iff_rank_eq_one {d₁ d₂ : Type*} [Fintype d₁] [Fintype d
     · convert ‹Module.finrank ℂ ( LinearMap.range ( Matrix.mulVecLin ( Matrix.of fun i j => ξ i * ψ' j ) ) ) = 1› using 3 ; aesop;
       · aesop;
       · ext; simp [hξψ'];
-      · have hof : (Matrix.of fun i j => ψ (i, j)) = (Matrix.of fun i j => ξ i * ψ' j) := by
-          ext i j
-          simp [hξψ']
-        rw [hof]
     · have := ψ.exists_ne_zero
       simp_all only [ne_eq, mul_eq_zero, not_or, Prod.exists, exists_and_left, exists_and_right]
       obtain ⟨left, right⟩ := this
@@ -1420,39 +1415,42 @@ def relabel (ρ : MState d₁) (e : d₂ ≃ d₁) : MState d₂ :=
   DensityOp.ofMat (ρ.M.reindex e.symm) (by simp [zero_le_iff, ρ.psd]) (by simp [trace])
 
 @[simp]
-theorem relabel_M (ρ : MState d₁) (e : d₂ ≃ d₁) : (ρ.relabel e).M = ρ.M.reindex e.symm := by
+lemma relabel_M (ρ : MState d₁) (e : d₂ ≃ d₁) : (ρ.relabel e).M = ρ.M.reindex e.symm := by
   rw [relabel, M_ofMat]
 
 @[simp]
-theorem relabel_m (ρ : MState d₁) (e : d₂ ≃ d₁) :
+lemma relabel_m (ρ : MState d₁) (e : d₂ ≃ d₁) :
     (ρ.relabel e).m = ρ.m.submatrix e e := by
   rw [← mat_M, relabel_M]
   rfl
 
 @[simp]
-theorem relabel_refl {d : Type*} [Fintype d] [DecidableEq d] (ρ : MState d) :
+lemma relabel_refl {d : Type*} [Fintype d] [DecidableEq d] (ρ : MState d) :
     ρ.relabel (Equiv.refl d) = ρ := by
   ext
   simp
 
-/-- Relabeling a pure state by a bijection yields another pure state. -/
-theorem relabel_pure_exists (ψ : Ket d₁) (e : d₂ ≃ d₁) :
-    ∃ ψ' : Ket d₂, (pure ψ).relabel e = pure ψ' := by
-  have hnorm : ∑ i, ‖ψ (e i)‖ ^ 2 = 1 := by
-    rw [← ψ.normalized', Fintype.sum_equiv e]
-    congr!
-  refine ⟨⟨fun i => ψ (e i), hnorm⟩, ?_⟩
+/-- Relabeling the pure state associated to a ket gives the pure state associated to the
+relabeled ket. -/
+@[simp]
+lemma relabel_pure (ψ : Ket d₁) (e : d₂ ≃ d₁) :
+    (pure ψ).relabel e = pure (ψ.relabel e) := by
   ext i j
-  simp [reindex_apply, Ket.apply, Matrix.vecMulVec_apply, Bra.eq_conj]
+  simp [reindex_apply, Matrix.vecMulVec_apply, Bra.eq_conj]
+
+/-- Relabeling a pure state along an equivalence of basis index types yields another pure state. -/
+theorem relabel_pure_exists (ψ : Ket d₁) (e : d₂ ≃ d₁) :
+    ∃ ψ' : Ket d₂, (pure ψ).relabel e = pure ψ' :=
+  ⟨ψ.relabel e, relabel_pure ψ e⟩
 
 @[simp]
-theorem relabel_relabel {d d₂ d₃ : Type*}
+lemma relabel_relabel {d d₂ d₃ : Type*}
     [Fintype d] [DecidableEq d] [Fintype d₂] [DecidableEq d₂] [Fintype d₃] [DecidableEq d₃]
     (ρ : MState d) (e : d₂ ≃ d) (e₂ : d₃ ≃ d₂) : (ρ.relabel e).relabel e₂ = ρ.relabel (e₂.trans e) := by
   ext
   simp [reindex_apply]
 
-theorem eq_relabel_iff {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
+lemma eq_relabel_iff {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
     (ρ : MState d₁) (σ : MState d₂) (h : d₁ ≃ d₂) :
     ρ = σ.relabel h ↔ ρ.relabel h.symm = σ := by
   constructor
@@ -1461,13 +1459,13 @@ theorem eq_relabel_iff {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁] [F
   · rintro rfl
     simp
 
-theorem relabel_comp {d₁ d₂ d₃ : Type*} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
+lemma relabel_comp {d₁ d₂ d₃ : Type*} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
       [Fintype d₃] [DecidableEq d₃] (ρ : MState d₁) (e : d₂ ≃ d₁) (f : d₃ ≃ d₂) :
     (ρ.relabel e).relabel f = ρ.relabel (f.trans e) := by
   ext
   simp [reindex_apply]
 
-theorem relabel_cast {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁]
+lemma relabel_cast {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁]
     [Fintype d₂] [DecidableEq d₂]
        (ρ : MState d₁) (e : d₂ = d₁) :
     ρ.relabel (Equiv.cast e) = cast (by have := e.symm; congr <;> (apply Subsingleton.helim; congr)) ρ := by
@@ -1479,7 +1477,7 @@ theorem relabel_cast {d₁ d₂ : Type u} [Fintype d₁] [DecidableEq d₁]
   apply cast_heq
 
 @[simp]
-theorem spectrum_relabel {ρ : MState d} (e : d₂ ≃ d) :
+lemma spectrum_relabel {ρ : MState d} (e : d₂ ≃ d) :
     _root_.spectrum ℝ (ρ.relabel e).m = _root_.spectrum ℝ ρ.m := by
   ext1 v
   rw [spectrum.mem_iff] --TODO make a plain `Matrix` version of this
@@ -1504,11 +1502,11 @@ def SWAP (ρ : MState (d₁ × d₂)) : MState (d₂ × d₁) :=
   ρ.relabel (Equiv.prodComm d₁ d₂).symm
 
 @[simp]
-theorem SWAP_M (ρ : MState (d₁ × d₂)) : ρ.SWAP.M = ρ.M.reindex (Equiv.prodComm d₁ d₂) := by
+lemma SWAP_M (ρ : MState (d₁ × d₂)) : ρ.SWAP.M = ρ.M.reindex (Equiv.prodComm d₁ d₂) := by
   rw [SWAP, relabel_M, Equiv.symm_symm]
 
 @[simp]
-theorem SWAP_m (ρ : MState (d₁ × d₂)) : ρ.SWAP.m =
+lemma SWAP_m (ρ : MState (d₁ × d₂)) : ρ.SWAP.m =
     ρ.m.submatrix (Equiv.prodComm d₁ d₂).symm (Equiv.prodComm d₁ d₂).symm := by
   rw [SWAP, relabel_m]
 
@@ -1539,11 +1537,11 @@ lemma multiset_spectrum_relabel_eq {d₁ d₂ : Type*} [Fintype d₁] [Decidable
   · rw [ Multiset.count_map, Multiset.count_map ];
     simp [ Subtype.ext_iff ];
     congr! 2;
-  · erw [ Multiset.count_map, Multiset.count_map ];
+  · rw [ Multiset.count_map, Multiset.count_map ];
     congr! 2;
     exact beq_eq_beq.mp rfl
 
-theorem spectrum_SWAP (ρ : MState (d₁ × d₂)) : ∃ e, ρ.SWAP.spectrum.relabel e = ρ.spectrum := by
+lemma spectrum_SWAP (ρ : MState (d₁ × d₂)) : ∃ e, ρ.SWAP.spectrum.relabel e = ρ.spectrum := by
   -- Apply the lemma exists_equiv_of_multiset_map_eq with the appropriate parameters.
   obtain ⟨w, h⟩ := exists_equiv_of_multiset_map_eq (fun p => ρ.spectrum p) (fun p => ρ.SWAP.spectrum p)
     (ρ.multiset_spectrum_relabel_eq (Equiv.prodComm _ _).symm ▸ rfl)
@@ -1553,17 +1551,17 @@ theorem spectrum_SWAP (ρ : MState (d₁ × d₂)) : ∃ e, ρ.SWAP.spectrum.rel
   rfl
 
 @[simp]
-theorem SWAP_SWAP (ρ : MState (d₁ × d₂)) : ρ.SWAP.SWAP = ρ := by
+lemma SWAP_SWAP (ρ : MState (d₁ × d₂)) : ρ.SWAP.SWAP = ρ := by
   ext
-  simp [SWAP, reindex_apply]
+  simp [SWAP]
 
 @[simp]
-theorem traceLeft_SWAP (ρ : MState (d₁ × d₂)) : ρ.SWAP.traceLeft = ρ.traceRight := by
+lemma traceLeft_SWAP (ρ : MState (d₁ × d₂)) : ρ.SWAP.traceLeft = ρ.traceRight := by
   ext
   simp [SWAP, reindex_apply, traceLeft_apply, traceRight_apply]
 
 @[simp]
-theorem traceRight_SWAP (ρ : MState (d₁ × d₂)) : ρ.SWAP.traceRight = ρ.traceLeft := by
+lemma traceRight_SWAP (ρ : MState (d₁ × d₂)) : ρ.SWAP.traceRight = ρ.traceLeft := by
   ext
   simp [SWAP, reindex_apply, traceLeft_apply, traceRight_apply]
 
@@ -1577,80 +1575,80 @@ def assoc' (ρ : MState (d₁ × d₂ × d₃)) : MState ((d₁ × d₂) × d₃
 
 /-- `MState.assoc'` is the relabelling along `Equiv.prodAssoc`; the chain of swaps and associators
 in its definition composes to that single permutation. -/
-theorem assoc'_eq_relabel (ρ : MState (d₁ × d₂ × d₃)) :
+lemma assoc'_eq_relabel (ρ : MState (d₁ × d₂ × d₃)) :
     ρ.assoc' = ρ.relabel (Equiv.prodAssoc d₁ d₂ d₃) := by
   apply DensityOp.ext_m
   ext ⟨⟨i, j⟩, k⟩ ⟨⟨i', j'⟩, k'⟩
   simp [assoc', assoc, SWAP]
 
 @[simp]
-theorem assoc_M (ρ : MState ((d₁ × d₂) × d₃)) :
+lemma assoc_M (ρ : MState ((d₁ × d₂) × d₃)) :
     ρ.assoc.M = ρ.M.reindex (Equiv.prodAssoc d₁ d₂ d₃) := by
   rw [assoc, relabel_M, Equiv.symm_symm]
 
 @[simp]
-theorem assoc_m (ρ : MState ((d₁ × d₂) × d₃)) : ρ.assoc.m =
+lemma assoc_m (ρ : MState ((d₁ × d₂) × d₃)) : ρ.assoc.m =
     ρ.m.submatrix (Equiv.prodAssoc d₁ d₂ d₃).symm (Equiv.prodAssoc d₁ d₂ d₃).symm := by
   rw [assoc, relabel_m]
 
 @[simp]
-theorem assoc'_M (ρ : MState (d₁ × d₂ × d₃)) :
+lemma assoc'_M (ρ : MState (d₁ × d₂ × d₃)) :
     ρ.assoc'.M = ρ.M.reindex (Equiv.prodAssoc d₁ d₂ d₃).symm := by
   rw [assoc'_eq_relabel, relabel_M]
 
 @[simp]
-theorem assoc'_m (ρ : MState (d₁ × d₂ × d₃)) :
+lemma assoc'_m (ρ : MState (d₁ × d₂ × d₃)) :
     ρ.assoc'.m = ρ.m.submatrix (Equiv.prodAssoc d₁ d₂ d₃) (Equiv.prodAssoc d₁ d₂ d₃) := by
   rw [assoc'_eq_relabel, relabel_m]
 
 @[simp]
-theorem assoc_assoc' (ρ : MState (d₁ × d₂ × d₃)) : ρ.assoc'.assoc = ρ := by
+lemma assoc_assoc' (ρ : MState (d₁ × d₂ × d₃)) : ρ.assoc'.assoc = ρ := by
   ext
   simp [assoc, assoc', SWAP, reindex_apply]
 
 @[simp]
-theorem assoc'_assoc (ρ : MState ((d₁ × d₂) × d₃)) : ρ.assoc.assoc' = ρ := by
+lemma assoc'_assoc (ρ : MState ((d₁ × d₂) × d₃)) : ρ.assoc.assoc' = ρ := by
   ext
   simp [assoc, assoc', SWAP, reindex_apply]
 
 @[simp]
-theorem traceLeft_right_assoc (ρ : MState ((d₁ × d₂) × d₃)) :
+lemma traceLeft_right_assoc (ρ : MState ((d₁ × d₂) × d₃)) :
     ρ.assoc.traceLeft.traceRight = ρ.traceRight.traceLeft := by
   ext
   simpa [assoc, reindex_apply, traceLeft_apply, traceRight_apply]
     using Finset.sum_comm
 
 @[simp]
-theorem traceRight_left_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
+lemma traceRight_left_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
     ρ.assoc'.traceRight.traceLeft = ρ.traceLeft.traceRight := by
   rw [← ρ.assoc'.traceLeft_right_assoc, assoc_assoc']
 
 @[simp]
-theorem traceRight_assoc (ρ : MState ((d₁ × d₂) × d₃)) :
+lemma traceRight_assoc (ρ : MState ((d₁ × d₂) × d₃)) :
     ρ.assoc.traceRight = ρ.traceRight.traceRight := by
   ext
   simp [assoc, reindex_apply, traceRight_apply, Fintype.sum_prod_type]
 
 @[simp]
-theorem traceLeft_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
+lemma traceLeft_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
     ρ.assoc'.traceLeft = ρ.traceLeft.traceLeft := by
   ext
   simp [assoc', traceLeft_apply]
 
 @[simp]
-theorem traceLeft_left_assoc (ρ : MState ((d₁ × d₂) × d₃)) :
+lemma traceLeft_left_assoc (ρ : MState ((d₁ × d₂) × d₃)) :
     ρ.assoc.traceLeft.traceLeft = ρ.traceLeft := by
   simp [← traceLeft_assoc']
 
 @[simp]
-theorem traceRight_right_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
+lemma traceRight_right_assoc' (ρ : MState (d₁ × d₂ × d₃)) :
     ρ.assoc'.traceRight.traceRight = ρ.traceRight := by
   simp [assoc']
 
 /-- **Matrix analogue of unit trace**: a density matrix, being PSD with trace one, has trace
 norm one. -/
 @[simp]
-theorem traceNorm_eq_one (ρ : MState d) : ρ.m.traceNorm = 1 :=
+lemma traceNorm_eq_one (ρ : MState d) : ρ.m.traceNorm = 1 :=
   have := calc (ρ.m.traceNorm : ℂ)
     _ = ρ.m.trace := ρ.psd.traceNorm_eq_trace
     _ = 1 := ρ.tr'
@@ -1671,7 +1669,7 @@ variable [NormedAddCommGroup F] [InnerProductSpace ℂ F] [StdBasis ℂ F d₂]
 variable [NormedAddCommGroup G] [InnerProductSpace ℂ G] [StdBasis ℂ G d₃]
 
 /-- Swapping the two halves of a bipartite state is `TensorProduct.commIsometry`. -/
-theorem SWAP_transport (ρ : MState (d₁ × d₂)) :
+lemma SWAP_transport (ρ : MState (d₁ × d₂)) :
     ρ.SWAP.transport (F ⊗[ℂ] E) = (ρ.transport (E ⊗[ℂ] F)).congr (TensorProduct.commIsometry ℂ E F)
     := by
   ext1
@@ -1679,7 +1677,7 @@ theorem SWAP_transport (ρ : MState (d₁ × d₂)) :
     DensityOp.M_transport, DensityOp.M_transport, SWAP_M]
 
 /-- Reassociating a tripartite state is `TensorProduct.assocIsometry`. -/
-theorem assoc_transport (ρ : MState ((d₁ × d₂) × d₃)) :
+lemma assoc_transport (ρ : MState ((d₁ × d₂) × d₃)) :
     ρ.assoc.transport (E ⊗[ℂ] (F ⊗[ℂ] G)) =
       (ρ.transport ((E ⊗[ℂ] F) ⊗[ℂ] G)).congr (TensorProduct.assocIsometry ℂ E F G) := by
   ext1
@@ -1687,7 +1685,7 @@ theorem assoc_transport (ρ : MState ((d₁ × d₂) × d₃)) :
     StdBasis.assocIsometry_stdBasis, DensityOp.M_transport, DensityOp.M_transport, assoc_M]
 
 /-- Reassociating a tripartite state the other way is `TensorProduct.assocIsometry.symm`. -/
-theorem assoc'_transport (ρ : MState (d₁ × d₂ × d₃)) :
+lemma assoc'_transport (ρ : MState (d₁ × d₂ × d₃)) :
     ρ.assoc'.transport ((E ⊗[ℂ] F) ⊗[ℂ] G) =
       (ρ.transport (E ⊗[ℂ] (F ⊗[ℂ] G))).congr (TensorProduct.assocIsometry ℂ E F G).symm := by
   have h := assoc_transport (E := E) (F := F) (G := G) ρ.assoc'
@@ -1698,17 +1696,17 @@ end TensorRearrange
 
 --TODO: This naming is very inconsistent. Should be better about "prod" vs "kron"
 
-theorem relabel_kron (ρ : MState d₁) (σ : MState d₂) (e : d₃ ≃ d₁) :
+lemma relabel_kron (ρ : MState d₁) (σ : MState d₂) (e : d₃ ≃ d₁) :
     ((ρ.relabel e) ⊗ᴹ σ) = (ρ ⊗ᴹ σ).relabel (e.prodCongr (Equiv.refl d₂)) := by
   ext i j
   simp [reindex_apply, kronecker_apply]
 
-theorem kron_relabel (ρ : MState d₁) (σ : MState d₂) (e : d₃ ≃ d₂) :
+lemma kron_relabel (ρ : MState d₁) (σ : MState d₂) (e : d₃ ≃ d₂) :
     (ρ ⊗ᴹ σ.relabel e) = (ρ ⊗ᴹ σ).relabel ((Equiv.refl d₁).prodCongr e) := by
   ext i j
   simp [reindex_apply, kronecker_apply]
 
-theorem prod_assoc (ρ : MState d₁) (σ : MState d₂) (τ : MState d₃) :
+lemma prod_assoc (ρ : MState d₁) (σ : MState d₂) (τ : MState d₃) :
     (ρ ⊗ᴹ (σ ⊗ᴹ τ)) = (ρ ⊗ᴹ σ ⊗ᴹ τ).relabel (Equiv.prodAssoc d₁ d₂ d₃).symm := by
   ext : 2
   simp [-Matrix.kronecker_assoc']
@@ -1747,7 +1745,7 @@ instance : CompactSpace (MState d) := by
 noncomputable instance : MetricSpace (MState d) :=
   MetricSpace.induced DensityOp.M DensityOp.M_Injective inferInstance
 
-theorem dist_eq (x y : MState d) : dist x y = dist x.M y.M := by
+lemma dist_eq (x y : MState d) : dist x y = dist x.M y.M := by
   rfl
 
 instance : BoundedSpace (MState d) where
@@ -1755,15 +1753,15 @@ instance : BoundedSpace (MState d) where
     CompactSpace.isCompact_univ.isBounded
 
 @[fun_prop]
-theorem Continuous_HermitianMat : Continuous (DensityOp.M : MState d → HermitianMat d ℂ) :=
+lemma Continuous_HermitianMat : Continuous (DensityOp.M : MState d → HermitianMat d ℂ) :=
   continuous_iff_le_induced.mpr fun _ => id
 
 @[fun_prop]
-theorem Continuous_Matrix : Continuous (DensityOp.m : MState d → Matrix d d ℂ) := by
+lemma Continuous_Matrix : Continuous (DensityOp.m : MState d → Matrix d d ℂ) := by
   unfold DensityOp.m
   fun_prop
 
-theorem image_M_isBounded (S : Set (MState d)) : Bornology.IsBounded (DensityOp.M '' S) := by
+lemma image_M_isBounded (S : Set (MState d)) : Bornology.IsBounded (DensityOp.M '' S) := by
   rw [← Bornology.isBounded_induced]
   exact Bornology.IsBounded.all S
 
@@ -1783,10 +1781,40 @@ def piProd (ρi : (i:ι) → MState (dI i)) : MState ((i:ι) → dI i) :=
     (by simp [trace, Matrix.trace_piProd])
 
 @[simp]
-theorem piProd_M (ρi : (i:ι) → MState (dI i)) :
+lemma piProd_M (ρi : (i:ι) → MState (dI i)) :
     (piProd ρi).M =
       ⟨Matrix.piProd (fun i ↦ (ρi i).m), Matrix.IsHermitian.piProd (fun i ↦ (ρi i).Hermitian)⟩ := by
   rw [piProd, M_ofMat]
+
+/-- The pure state of `Ket.piProd ψ` is `MState.piProd` of the pure states `pure (ψ i)`,
+generalizing `MState.pure_prod_pure`. -/
+lemma pure_piProd (ψ : (i : ι) → Ket (dI i)) :
+    pure (Ket.piProd ψ) = piProd (fun i ↦ pure (ψ i)) := by
+  ext : 3
+  simp [piProd, Matrix.piProd, -mat_apply, Finset.prod_mul_distrib, Matrix.vecMulVec_apply,
+    Bra.eq_conj, map_prod]
+
+/-- With at least one party, a ket satisfies `Ket.IsPiProd` if and only if its associated
+pure state `MState.pure ψ` is an `MState.piProd` of pure states. -/
+lemma isPiProd_iff_exists_pure_eq_piProd [Nonempty ι] (ψ : Ket ((i : ι) → dI i)) :
+    ψ.IsPiProd ↔ ∃ φ : (i : ι) → Ket (dI i), pure ψ = piProd (fun i ↦ pure (φ i)) := by
+  constructor
+  · rintro ⟨φ, rfl⟩
+    exact ⟨φ, pure_piProd φ⟩
+  · rintro ⟨φ, h⟩
+    rw [← pure_piProd φ, ← PhaseEquiv_iff_pure_eq] at h
+    exact (Ket.isPiProd_piProd φ).of_phaseEquiv h
+
+/-- A ket up to global phase is a product state if and only if its density matrix is an
+`MState.piProd` of pure states. This also holds when `ι` is empty. -/
+lemma isPiProd_iff_exists_pureQ_eq_piProd (q : KetUpToPhase ((i : ι) → dI i)) :
+    q.IsPiProd ↔ ∃ φ : (i : ι) → Ket (dI i), pureQ q = piProd (fun i ↦ pure (φ i)) := by
+  constructor
+  · rintro ⟨φ, rfl⟩
+    exact ⟨φ, pure_piProd φ⟩
+  · rintro ⟨φ, h⟩
+    refine ⟨φ, pureQ_injective ?_⟩
+    exact h.trans (pure_piProd φ).symm
 
 /-- The n-copy "power" of a mixed state, with the standard basis indexed by pi types. -/
 def npow (ρ : MState d) (n : ℕ) : MState (Fin n → d) :=
@@ -1799,12 +1827,12 @@ end finprod
 
 section posdef
 
-theorem PosDef.kron {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
+lemma PosDef.kron {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
     {σ₁ : MState d₁} {σ₂ : MState d₂} (hσ₁ : σ₁.m.PosDef) (hσ₂ : σ₂.m.PosDef) : (σ₁ ⊗ᴹ σ₂).m.PosDef := by
   rw [prod_m]
   exact hσ₁.kron hσ₂
 
-theorem PosDef.relabel {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
+lemma PosDef.relabel {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
     {ρ : MState d₁} (hρ : ρ.m.PosDef) (e : d₂ ≃ d₁) : (ρ.relabel e).m.PosDef := by
   simpa [relabel_m] using Matrix.PosDef.reindex hρ e.symm
 
@@ -1830,12 +1858,12 @@ theorem PosDef_mix_of_ne_one {d : Type*} [Fintype d] [DecidableEq d] {σ₁ σ�
     sub_pos.mpr <| Prob.coe_le_one.lt_of_ne fun h ↦ hp (Prob.ext (by simpa using h))
   exact (hσ₂.smul hp').posSemidef_add (σ₁.psd.rsmul Prob.zero_le_coe)
 
-theorem uniform_posDef {d : Type*} [Nonempty d] [Fintype d] [DecidableEq d] :
+lemma uniform_posDef {d : Type*} [Nonempty d] [Fintype d] [DecidableEq d] :
     (uniform (d := d)).m.PosDef := by
   simp [uniform, ofClassical, m, HermitianMat.diagonal]
   exact Fintype.card_pos
 
-theorem posDef_of_unique {d : Type*} [Fintype d] [DecidableEq d] (ρ : MState d) [Unique d] : ρ.m.PosDef := by
+lemma posDef_of_unique {d : Type*} [Fintype d] [DecidableEq d] (ρ : MState d) [Unique d] : ρ.m.PosDef := by
   rw [Subsingleton.allEq ρ uniform]
   exact uniform_posDef
 

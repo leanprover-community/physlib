@@ -47,6 +47,7 @@ lines and planes, rather then points.
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
@@ -170,7 +171,6 @@ lemma schwartzMap_integrable_slice_symm {d : ℕ} (i : Fin d.succ) (η : 𝓢(Sp
   · fun_prop
   · simp
 
-set_option maxSynthPendingDepth 10000 in
 lemma schwartzMap_fderiv_integrable_slice_symm {d : ℕ} (η : 𝓢(Space d.succ, ℝ)) (x : Space d)
     (i : Fin d.succ) :
     Integrable (fun r => fderiv ℝ (fun x => η (((slice i).symm (r, x)))) x) volume := by
@@ -274,7 +274,7 @@ lemma schwartzMap_slice_integral_hasFDerivAt {d : ℕ} (η : 𝓢(Space d.succ, 
     (bound := fun t => (k * ‖(slice i).symm.toContinuousLinearMap.comp
           (ContinuousLinearMap.prod (0 : Space d →L[ℝ] ℝ) (ContinuousLinearMap.id ℝ (Space d)))‖)
           * ‖(1 + ‖t‖) ^ (rt)‖⁻¹)
-  · exact Filter.univ_mem' (hF (F x₀ 0))
+  · exact Filter.Eventually.of_forall (hF (F x₀ 0))
   · filter_upwards with x
     fun_prop
   · simpa [F] using schwartzMap_integrable_slice_symm i η x₀
@@ -420,7 +420,7 @@ lemma schwartzMap_slice_integral_iteratedFDeriv_apply {d : ℕ} (n : ℕ) (η : 
             (fun j => (slice i).symm (0, Fin.tail y j)))) x) (y 0) := by
           congr
           funext x
-          erw [SchwartzMap.iteratedLineDerivOp_eq_iteratedFDeriv]
+          exact SchwartzMap.iteratedLineDerivOp_eq_iteratedFDeriv
     rw [iteratedFDeriv_succ_apply_left]
     simp only [Nat.succ_eq_add_one]
     rw [← fderiv_continuousMultilinear_apply_const_apply, ← fderiv_fun_slice_symm_right_apply]

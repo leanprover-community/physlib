@@ -1,40 +1,422 @@
 /-
 Copyright (c) 2026 Jinzheng Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Jinzheng Li
+Authors: Philippe Kevorkian, Jinzheng Li
 -/
 module
 
-public import Physlib.Meta.TODO.Basic
+public import Physlib.Cosmology.FLRW.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 
 # Matter content of FLRW cosmology
 
-Placeholder file collecting TODO items for the matter content of a
-Friedmann-Lemaître-Robertson-Walker universe: the perfect-fluid stress-energy
-tensor, the equation of state, the continuity equation, and the resulting
-density scaling for the standard components (dust, radiation, vacuum energy).
-This file contains only TODO items; no definitions or lemmas are formalized yet.
+## i. Overview
+
+This file describes the matter content of a Friedmann-Lemaître-Robertson-Walker universe
+through the continuity equation `∂ₜ ρ + 3 H (ρ + p / c²) = 0` of the cosmic fluid and its
+relation to the two Friedmann equations of `Physlib.Cosmology.FLRW.Basic`: the continuity
+equation follows from the first-order equation (holding at all times near the instant
+considered) and the second-order equation, and conversely the second-order equation follows
+from the first-order equation and the continuity equation whenever `∂ₜ a ≠ 0`. The three
+equations are therefore not independent, but not symmetrically so: where `∂ₜ a = 0` the
+first-order and the continuity equations leave `p` unconstrained, while the second-order
+equation still fixes `ρ + 3 p / c²` (the Einstein static universe of
+`Physlib.Cosmology.FLRW.Solutions`). The two Friedmann equations are the primitive pair, and
+the continuity equation is derived from them; accordingly, the proposition
+`FLRW.FriedmannSolution` consists of the two Friedmann equations, and the continuity equation is
+the lemma `FLRW.FriedmannSolution.continuityEquation`. For a barotropic equation of state
+`p = w ρ c²` with constant `w`, the continuity equation gives the density scaling law
+`ρ ∝ a^(-3(1+w))`, specialised to dust, radiation and vacuum energy;
+`CosmicFluid.EquationOfState` lets the equation-of-state parameter `w` depend on time, as in
+models of dynamical dark energy, with constant `w` as its barotropic case; and the cosmological
+constant is equivalent to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid
+stress-energy tensor is still a TODO item.
+
+Time derivatives of curves `Time → ℝ` are computed through the bridge
+`Time.hasDerivAt_mk_of_differentiableAt` to Mathlib's `HasDerivAt` on `ℝ`.
+
+## ii. Key results
+
+- `ContinuityEquation`: the continuity equation at an instant `t`.
+- `deriv_firstOrderFriedmann`: the time derivative of the first-order Friedmann equation,
+  `2 H (a''/a - H²) = (8 π G / 3) ρ' + 2 k c² H / a²`.
+- `continuityEquation_of_friedmann`: the continuity equation follows from the two Friedmann
+  equations.
+- `secondOrderFriedmann_of_continuityEquation`: the second-order Friedmann equation follows
+  from the first-order equation and the continuity equation when `∂ₜ a ≠ 0`.
+- `FLRW.FriedmannSolution.continuityEquation`: the continuity equation holds on the interval of
+  an FLRW model whose cosmic fluid solves the Friedmann equations.
+- `CosmicFluid.EquationOfState`: the condition `p = w ρ c²` on the pressure of a cosmic fluid,
+  with an equation-of-state parameter `w` that may depend on time;
+  `deriv_of_continuityEquation_eos`: under its continuity equation,
+  `∂ₜ ρ = -3 (1 + w) H ρ`.
+- `density_scaling`: under the barotropic
+  continuity equation at all times, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`;
+  `continuityEquation_of_scaling`: the converse; `density_scaling_dust`,
+  `density_scaling_radiation`, `density_scaling_vacuum`: `ρ ∝ a⁻³`, `ρ ∝ a⁻⁴`, `ρ` constant.
+- `firstOrderFriedmann_iff_lambdaFluid`, `secondOrderFriedmann_iff_lambdaFluid`: the Friedmann
+  equations with `Λ` are the Friedmann equations without `Λ` for the fluid `ρ + ρ_Λ`, `p + p_Λ`,
+  where `ρ_Λ = Λ c² / (8 π G)` and `p_Λ = - ρ_Λ c²` (`cosmologicalConstantDensity` and
+  `cosmologicalConstantPressure`, defined in `Physlib.Cosmology.FLRW.Basic`);
+  `equationOfState_cosmologicalConstant`: `p_Λ` and `ρ_Λ` obey the `w = -1` equation of state.
+
+## iii. Table of contents
+
+- A. The continuity equation
+  - A.1. The definition
+  - A.2. The derivative of the first-order Friedmann equation
+  - A.3. Continuity from the Friedmann equations
+  - A.4. The second-order Friedmann equation from continuity
+  - A.5. The continuity equation of a solution of the Friedmann equations
+- B. The barotropic equation of state and the density scaling law
+  - B.1. The equation of state
+  - B.2. The density scaling law
+  - B.3. Dust, radiation and vacuum energy
+- C. The cosmological constant as a fluid
+- D. Remaining TODO items
+
+## iv. References
+
+* D. Tong, Cosmology, Cambridge Part II lecture notes (2019), Section 1.2.1 (perfect fluids: the
+  energy density and the pressure are two quantities, related by the equation of state
+  `P = P(ρ)`, with `P = w ρ` as in (1.35)),
+  https://davidtong.org/pdfs/teaching/cosmology/cosmo.pdf [ref: tong_cosmology]
 
 -/
 
 @[expose] public section
 
+namespace Cosmology.FLRW.FriedmannEquation
+
+open Real Time
+open scoped Topology
+
+/-!
+
+## A. The continuity equation
+
+-/
+
+/-!
+
+### A.1. The definition
+
+-/
+
+/-- The continuity equation of the cosmic fluid at the instant `t`:
+  `∂ₜ ρ + 3 H (ρ + p / c²) = 0`, with `H = hubbleConstant a`. -/
+def ContinuityEquation (a ρ p : Time → ℝ) (c : SpeedOfLight) (t : Time) : Prop :=
+  ∂ₜ ρ t + 3 * hubbleConstant a t * (ρ t + p t / (c : ℝ) ^ 2) = 0
+
+/-!
+
+### A.2. The derivative of the first-order Friedmann equation
+
+-/
+
+/-- Differentiating the first-order Friedmann equation, assumed at all times near `t`, at `t`:
+  `2 H (a''/a - H²) = (8 π G / 3) ρ' + 2 k c² H / a²`. -/
+lemma deriv_firstOrderFriedmann {a ρ : Time → ℝ} {k Λ G : ℝ} {c : SpeedOfLight} {t : Time}
+    (ha : a t ≠ 0) (hd1 : DifferentiableAt ℝ a t) (hd2 : DifferentiableAt ℝ (∂ₜ a) t)
+    (hdρ : DifferentiableAt ℝ ρ t) (hF1 : ∀ᶠ s in 𝓝 t, FirstOrderFriedmann a ρ k Λ G c s) :
+    2 * (∂ₜ a t / a t) * (∂ₜ (∂ₜ a) t / a t - (∂ₜ a t / a t) ^ 2)
+      = 8 * π * G / 3 * ∂ₜ ρ t + 2 * k * (c : ℝ) ^ 2 * (∂ₜ a t / a t) / (a t) ^ 2 := by
+  obtain ⟨τ⟩ := t
+  have hA := hasDerivAt_mk_of_differentiableAt hd1
+  have hA' := hasDerivAt_mk_of_differentiableAt hd2
+  have hR := hasDerivAt_mk_of_differentiableAt hdρ
+  have hL := (hA'.div hA ha).pow 2
+  have hRd := ((hR.const_mul (8 * π * G / 3)).sub
+    ((hasDerivAt_const τ (k * (c : ℝ) ^ 2)).div (hA.pow 2) (pow_ne_zero 2 ha))).add_const
+    (Λ * (c : ℝ) ^ 2 / 3)
+  have hF1' : ∀ᶠ σ in 𝓝 τ, FirstOrderFriedmann a ρ k Λ G c ⟨σ⟩ :=
+    (toRealCLE.symm.continuous.tendsto τ).eventually hF1
+  have hu := hL.unique (hRd.congr_of_eventuallyEq hF1')
+  simp only [Pi.pow_apply, Pi.div_apply, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, zero_mul,
+    zero_sub] at hu
+  field_simp at hu ⊢
+  linear_combination hu
+
+/-!
+
+### A.3. Continuity from the Friedmann equations
+
+-/
+
+/-- The continuity equation follows from the first-order Friedmann equation, assumed at all
+  times near `t`, and the second-order Friedmann equation at `t`; `a` must be twice
+  differentiable and `ρ` differentiable at `t`. -/
+lemma continuityEquation_of_friedmann {a ρ p : Time → ℝ} {k Λ G : ℝ} {c : SpeedOfLight}
+    {t : Time} (hG : G ≠ 0) (ha : a t ≠ 0) (hd1 : DifferentiableAt ℝ a t)
+    (hd2 : DifferentiableAt ℝ (∂ₜ a) t)
+    (hdρ : DifferentiableAt ℝ ρ t) (hF1 : ∀ᶠ s in 𝓝 t, FirstOrderFriedmann a ρ k Λ G c s)
+    (hF2 : SecondOrderFriedmann a ρ p Λ G c t) :
+    ContinuityEquation a ρ p c t := by
+  have hd := deriv_firstOrderFriedmann ha hd1 hd2 hdρ hF1
+  have h1 := hF1.self_of_nhds
+  unfold FirstOrderFriedmann at h1
+  unfold SecondOrderFriedmann at hF2
+  unfold ContinuityEquation hubbleConstant
+  have hG3 : 8 * π * G / 3 ≠ 0 := by positivity
+  apply mul_left_cancel₀ hG3
+  linear_combination -hd + 2 * (∂ₜ a t / a t) * hF2 - 2 * (∂ₜ a t / a t) * h1
+
+/-!
+
+### A.4. The second-order Friedmann equation from continuity
+
+-/
+
+/-- The second-order Friedmann equation at `t` follows from the first-order Friedmann
+  equation, assumed at all times near `t`, and the continuity equation at `t`, provided
+  `∂ₜ a t ≠ 0`. Together with `continuityEquation_of_friedmann`, the three equations are not
+  independent. -/
+lemma secondOrderFriedmann_of_continuityEquation {a ρ p : Time → ℝ} {k Λ G : ℝ}
+    {c : SpeedOfLight} {t : Time} (ha : a t ≠ 0) (ha' : ∂ₜ a t ≠ 0) (hd1 : DifferentiableAt ℝ a t)
+    (hd2 : DifferentiableAt ℝ (∂ₜ a) t) (hdρ : DifferentiableAt ℝ ρ t)
+    (hF1 : ∀ᶠ s in 𝓝 t, FirstOrderFriedmann a ρ k Λ G c s)
+    (hC : ContinuityEquation a ρ p c t) :
+    SecondOrderFriedmann a ρ p Λ G c t := by
+  have hd := deriv_firstOrderFriedmann ha hd1 hd2 hdρ hF1
+  have h1 := hF1.self_of_nhds
+  unfold FirstOrderFriedmann at h1
+  unfold ContinuityEquation hubbleConstant at hC
+  unfold SecondOrderFriedmann
+  have hH : 2 * (∂ₜ a t / a t) ≠ 0 := by
+    have : ∂ₜ a t / a t ≠ 0 := div_ne_zero ha' ha
+    positivity
+  apply mul_left_cancel₀ hH
+  linear_combination hd + 8 * π * G / 3 * hC + 2 * (∂ₜ a t / a t) * h1
+
+/-!
+
+### A.5. The continuity equation of a solution of the Friedmann equations
+
+-/
+
+/-- If the FLRW model `U` filled with the cosmic fluid `F` solves the Friedmann equations, the
+  continuity equation holds at every time of the interval `U.I` at which the energy density is
+  differentiable: it is obtained from the two Friedmann equations through
+  `continuityEquation_of_friedmann`. -/
+lemma _root_.Cosmology.FLRW.FriedmannSolution.continuityEquation {U : FLRW} {F : CosmicFluid}
+    {Λ G : ℝ} {c : SpeedOfLight} (h : U.FriedmannSolution F Λ G c) (hG : G ≠ 0) {t : Time}
+    (ht : t ∈ U.I) (hdρ : DifferentiableAt ℝ F.ρ t) :
+    ContinuityEquation U.a F.ρ F.p c t :=
+  continuityEquation_of_friedmann hG (U.a_ne_zero ht) (U.differentiableAt_a ht)
+    (U.differentiableAt_deriv_a ht) hdρ
+    (Filter.eventually_of_mem (U.isOpen_I.mem_nhds ht) h.firstOrder) (h.secondOrder t ht)
+
+/-!
+
+## B. The barotropic equation of state and the density scaling law
+
+-/
+
+/-!
+
+### B.1. The equation of state
+
+-/
+
+/-- The pressure `F.p` and the density `F.ρ` of the cosmic fluid `F` obey the equation of state
+  `p = w ρ c²` at all times, with equation-of-state parameter `w`, which may depend on time. The
+  pressure of a cosmic fluid is any function of time and this is a condition on it, so `w` is the
+  ratio `p / (ρ c²)` wherever `ρ ≠ 0`. A
+  constant `w`, written `fun _ => w`, is a barotropic equation of state: dust (`w = 0`), radiation
+  (`w = 1/3`) and vacuum energy (`w = -1`). Dark-energy models such as the
+  Chevallier-Polarski-Linder parametrization let `w` evolve with the scale factor. -/
+def _root_.Cosmology.CosmicFluid.EquationOfState (F : CosmicFluid) (w : Time → ℝ)
+    (c : SpeedOfLight) : Prop :=
+  ∀ t, F.p t = w t * F.ρ t * (c : ℝ) ^ 2
+
+/-- Under the continuity equation with `p = w ρ c²`, `∂ₜ ρ = -3 (1 + w) H ρ`, with `w`
+  evaluated at the same time. -/
+lemma deriv_of_continuityEquation_eos {a w : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
+    {t : Time} (hp : F.EquationOfState w c) (hC : ContinuityEquation a F.ρ F.p c t) :
+    ∂ₜ F.ρ t = -3 * (1 + w t) * hubbleConstant a t * F.ρ t := by
+  have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
+  unfold ContinuityEquation at hC
+  rw [hp t] at hC
+  have h : w t * F.ρ t * (c : ℝ) ^ 2 / (c : ℝ) ^ 2 = w t * F.ρ t := by
+    field_simp
+  rw [h] at hC
+  linear_combination hC
+
+/-- Under the barotropic continuity equation, `∂ₜ ρ = -3 (1 + w) H ρ`. -/
+lemma deriv_of_continuityEquation_barotropic {a : Time → ℝ} {F : CosmicFluid} {w : ℝ}
+    {c : SpeedOfLight} {t : Time} (hp : F.EquationOfState (fun _ => w) c)
+    (hC : ContinuityEquation a F.ρ F.p c t) :
+    ∂ₜ F.ρ t = -3 * (1 + w) * hubbleConstant a t * F.ρ t :=
+  deriv_of_continuityEquation_eos hp hC
+
+/-!
+
+### B.2. The density scaling law
+
+-/
+
+/-- The density scaling law: under the barotropic continuity equation at all times, with `a`
+  and `ρ` differentiable and `a > 0`, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`. The proof shows that
+  `ρ a^(3(1+w))` has zero derivative along the time chart. -/
+lemma density_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ} {c : SpeedOfLight}
+    (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
+    (hp : F.EquationOfState (fun _ => w) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
+    (t t₀ : Time) :
+    F.ρ t = F.ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w))) := by
+  have hderiv : ∀ τ : ℝ, HasDerivAt (fun σ : ℝ => F.ρ ⟨σ⟩ * a ⟨σ⟩ ^ (3 * (1 + w))) 0 τ := by
+    intro τ
+    have hA := hasDerivAt_mk_of_differentiableAt (hd1 ⟨τ⟩)
+    have hR := hasDerivAt_mk_of_differentiableAt (hdρ ⟨τ⟩)
+    have hP := hA.rpow_const (p := 3 * (1 + w)) (Or.inl (hapos ⟨τ⟩).ne')
+    refine (hR.mul hP).congr_deriv ?_
+    rw [deriv_of_continuityEquation_barotropic hp (hC ⟨τ⟩), Real.rpow_sub_one (hapos ⟨τ⟩).ne']
+    unfold hubbleConstant
+    field_simp
+    ring
+  have hconst := is_const_of_deriv_eq_zero (fun τ => (hderiv τ).differentiableAt)
+    (fun τ => (hderiv τ).deriv)
+  obtain ⟨τ⟩ := t
+  obtain ⟨τ₀⟩ := t₀
+  have h := hconst τ τ₀
+  beta_reduce at h
+  have h1 := Real.rpow_pos_of_pos (hapos ⟨τ⟩) (3 * (1 + w))
+  have h0 := Real.rpow_pos_of_pos (hapos ⟨τ₀⟩) (3 * (1 + w))
+  rw [Real.rpow_neg (div_pos (hapos ⟨τ⟩) (hapos ⟨τ₀⟩)).le,
+    Real.div_rpow (hapos ⟨τ⟩).le (hapos ⟨τ₀⟩).le]
+  field_simp
+  linear_combination h
+
+/-- Conversely, `ρ = ρ₀ (a / a₀)^(-3(1+w))` satisfies the barotropic continuity equation at
+  all times, for `a` differentiable and positive. -/
+lemma continuityEquation_of_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ}
+    {c : SpeedOfLight} {ρ₀ a₀ : ℝ} (ha₀ : a₀ ≠ 0) (hd1 : Differentiable ℝ a)
+    (hapos : ∀ s, 0 < a s) (hρ : F.ρ = fun s => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w))))
+    (hp : F.EquationOfState (fun _ => w) c) (t : Time) :
+    ContinuityEquation a F.ρ F.p c t := by
+  unfold ContinuityEquation
+  rw [hp t, hρ]
+  have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
+  obtain ⟨τ⟩ := t
+  have hA := hasDerivAt_mk_of_differentiableAt (hd1 ⟨τ⟩)
+  have hx : a ⟨τ⟩ / a₀ ≠ 0 := div_ne_zero (hapos ⟨τ⟩).ne' ha₀
+  have hP := ((hA.div_const a₀).rpow_const (p := -(3 * (1 + w))) (Or.inl hx)).const_mul ρ₀
+  have hd : ∂ₜ (fun s : Time => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w)))) ⟨τ⟩
+      = ρ₀ * (∂ₜ a ⟨τ⟩ / a₀ * -(3 * (1 + w)) * (a ⟨τ⟩ / a₀) ^ (-(3 * (1 + w)) - 1)) :=
+    deriv_comp_toRealCLE_of_hasDerivAt (fun σ => ρ₀ * (a ⟨σ⟩ / a₀) ^ (-(3 * (1 + w)))) ⟨τ⟩ _ hP
+  unfold hubbleConstant
+  rw [hd, Real.rpow_sub_one hx]
+  have ha := (hapos ⟨τ⟩).ne'
+  field_simp
+  ring
+
+/-!
+
+### B.3. Dust, radiation and vacuum energy
+
+-/
+
+/-- Dust, `w = 0`: `ρ ∝ a⁻³`. -/
+lemma density_scaling_dust {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
+    (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
+    (hp : F.EquationOfState (fun _ => 0) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
+    (t t₀ : Time) :
+    F.ρ t = F.ρ t₀ * (a t₀ / a t) ^ 3 := by
+  rw [density_scaling hd1 hdρ hapos hp hC t t₀]
+  have hx : 0 < a t / a t₀ := div_pos (hapos t) (hapos t₀)
+  rw [show -(3 * (1 + (0 : ℝ))) = -((3 : ℕ) : ℝ) by norm_num, Real.rpow_neg hx.le,
+    Real.rpow_natCast, ← inv_pow, inv_div]
+
+/-- Radiation, `w = 1/3`: `ρ ∝ a⁻⁴`. -/
+lemma density_scaling_radiation {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
+    (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
+    (hp : F.EquationOfState (fun _ => 1 / 3) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
+    (t t₀ : Time) :
+    F.ρ t = F.ρ t₀ * (a t₀ / a t) ^ 4 := by
+  rw [density_scaling hd1 hdρ hapos hp hC t t₀]
+  have hx : 0 < a t / a t₀ := div_pos (hapos t) (hapos t₀)
+  rw [show -(3 * (1 + (1 / 3 : ℝ))) = -((4 : ℕ) : ℝ) by norm_num, Real.rpow_neg hx.le,
+    Real.rpow_natCast, ← inv_pow, inv_div]
+
+/-- Vacuum energy, `w = -1`: `ρ` is constant. -/
+lemma density_scaling_vacuum {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
+    (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
+    (hp : F.EquationOfState (fun _ => -1) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
+    (t t₀ : Time) :
+    F.ρ t = F.ρ t₀ := by
+  rw [density_scaling hd1 hdρ hapos hp hC t t₀,
+    show -(3 * (1 + (-1 : ℝ))) = 0 by norm_num, Real.rpow_zero, mul_one]
+
+/-!
+
+## C. The cosmological constant as a fluid
+
+The density `cosmologicalConstantDensity` and the pressure `cosmologicalConstantPressure` of the
+cosmological constant, and the cosmic fluid `CosmicFluid.addCosmologicalConstant` with the
+cosmological constant folded in, are defined in `Physlib.Cosmology.FLRW.Basic`.
+
+-/
+
+/-- The first-order Friedmann equation with `Λ` is the first-order Friedmann equation without
+  `Λ` for the density `ρ + ρ_Λ`. -/
+lemma firstOrderFriedmann_iff_lambdaFluid {a ρ : Time → ℝ} {k Λ G : ℝ} {c : SpeedOfLight}
+    {t : Time} (hG : G ≠ 0) :
+    FirstOrderFriedmann a ρ k Λ G c t ↔
+      FirstOrderFriedmann a (fun s => ρ s + cosmologicalConstantDensity Λ G c) k 0 G c t := by
+  unfold FirstOrderFriedmann cosmologicalConstantDensity
+  have hπ := Real.pi_ne_zero
+  have key : 8 * π * G / 3 * ρ t - k * (c : ℝ) ^ 2 / a t ^ 2 + Λ * (c : ℝ) ^ 2 / 3
+      = 8 * π * G / 3 * (ρ t + Λ * (c : ℝ) ^ 2 / (8 * π * G)) - k * (c : ℝ) ^ 2 / a t ^ 2
+        + 0 * (c : ℝ) ^ 2 / 3 := by
+    field_simp
+    ring
+  rw [key]
+
+/-- The second-order Friedmann equation with `Λ` is the second-order Friedmann equation
+  without `Λ` for the density `ρ + ρ_Λ` and the pressure `p + p_Λ`. -/
+lemma secondOrderFriedmann_iff_lambdaFluid {a ρ p : Time → ℝ} {Λ G : ℝ} {c : SpeedOfLight}
+    {t : Time} (hG : G ≠ 0) :
+    SecondOrderFriedmann a ρ p Λ G c t ↔
+      SecondOrderFriedmann a (fun s => ρ s + cosmologicalConstantDensity Λ G c)
+        (fun s => p s + cosmologicalConstantPressure Λ G c) 0 G c t := by
+  have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
+  unfold SecondOrderFriedmann cosmologicalConstantPressure cosmologicalConstantDensity
+  have hπ := Real.pi_ne_zero
+  have key : -(4 * π * G / 3) * (ρ t + 3 * p t / (c : ℝ) ^ 2) + Λ * (c : ℝ) ^ 2 / 3
+      = -(4 * π * G / 3) * (ρ t + Λ * (c : ℝ) ^ 2 / (8 * π * G)
+        + 3 * (p t + -(Λ * (c : ℝ) ^ 2 / (8 * π * G)) * (c : ℝ) ^ 2) / (c : ℝ) ^ 2)
+        + 0 * (c : ℝ) ^ 2 / 3 := by
+    field_simp
+    ring
+  rw [key]
+
+/-- The cosmological constant obeys the barotropic equation of state with `w = -1`:
+  `p_Λ = -ρ_Λ c²`. -/
+lemma equationOfState_cosmologicalConstant (Λ G : ℝ) (c : SpeedOfLight) :
+    (CosmicFluid.empty.addCosmologicalConstant Λ G c).EquationOfState (fun _ => -1) c := by
+  intro t
+  simp only [CosmicFluid.empty, CosmicFluid.addCosmologicalConstant,
+    cosmologicalConstantPressure, zero_add]
+  ring
+
+/-!
+
+## D. Remaining TODO items
+
+-/
+
 TODO "Define the perfect-fluid stress-energy tensor
   `T_{μν} = (ρ + P/c²) u_μ u_ν + P g_{μν}` for the FLRW metric."
 
-TODO "Define the continuity equation `∂ₜ ρ + 3 H (ρ + P/c²) = 0` and derive it from
-  the first- and second-order Friedmann equations."
+TODO "Derive the non-independence of the two Friedmann equations and the continuity equation
+  (`continuityEquation_of_friedmann`, `secondOrderFriedmann_of_continuityEquation`) from the
+  contracted Bianchi identity `∇_ν Gᵘᵛ = 0`, once the FLRW metric is defined."
 
-TODO "Prove that the Friedmann equation, the acceleration equation and the
-  continuity equation are not independent (a consequence of the Bianchi identity
-  `∇_ν Gᵘᵛ = 0`)."
+TODO "Relate `ContinuityEquation` to fluid dynamics: for the Hubble flow `u = H x` on `Space 3`
+  with homogeneous `ρ` and `p`, one has `∇ ⬝ u = 3 H` and `∇ ⬝ (ρ u) = 3 H ρ`, so that
+  `ContinuityEquation a ρ p c` is the fluid energy equation
+  `∂ₜ ρ + ∇ ⬝ (ρ u) + (p / c²) ∇ ⬝ u = 0` (Newtonian cosmology with pressure). This needs an
+  energy equation in `Physlib.FluidDynamics` first, which currently has only the mass equation
+  `FluidFlow.ClassicalContinuityEquation`, without the pressure work term."
 
-TODO "Define the linear (barotropic) equation of state `P = w ρ c²` and prove the
-  density scaling law `ρ = ρ₀ a^(−3(1+w))` for constant `w`."
-
-TODO "Specialize the density scaling law to dust (`w = 0`, `ρ ∝ a⁻³`), radiation
-  (`w = 1/3`, `ρ ∝ a⁻⁴`) and vacuum energy (`w = −1`, `ρ` constant)."
-
-TODO "Prove that the cosmological constant acts as a `w = −1` perfect fluid with
-  `ρ_Λ = Λ c² / (8 π G)` and `P_Λ = −ρ_Λ c²`."
+end Cosmology.FLRW.FriedmannEquation

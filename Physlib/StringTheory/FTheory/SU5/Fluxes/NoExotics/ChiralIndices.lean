@@ -6,6 +6,11 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Physlib.StringTheory.FTheory.SU5.Fluxes.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Multiset
+public import Mathlib.Algebra.Order.Group.Int
+public import Mathlib.Algebra.Order.Sub.Basic
+public import Mathlib.Data.Finset.Insert
+public import Mathlib.Algebra.Order.Monoid.Multiset
 /-!
 
 # Constraints on chiral indices from the condition of no chiral exotics
@@ -40,8 +45,7 @@ we state them for the representation `D = (bar 3,1)_{1/3}` only:
 
 ## iv. References
 
-There are no known references for the material in this module.
-
+* None.
 -/
 
 @[expose] public section

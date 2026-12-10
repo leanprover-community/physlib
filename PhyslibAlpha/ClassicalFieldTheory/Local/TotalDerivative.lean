@@ -9,6 +9,8 @@ public import PhyslibAlpha.ClassicalFieldTheory.Local.JetPoint
 /-!
 # Total derivatives on local jet-dependent functions
 
+Total derivatives of jet-dependent functions, defined via evaluation along fields.
+
 ## i. Overview
 
 This module defines total derivatives of local jet-dependent functions by differentiating their
@@ -31,6 +33,7 @@ formula, without yet introducing a separate coordinate-level derivative calculus
 
 ## iv. References
 
+* None.
 -/
 
 @[expose] public section
