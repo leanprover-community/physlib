@@ -5,10 +5,15 @@ Authors: Raunak Chhatwal
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Physlib.ClassicalMechanics.Force
 public import Physlib.ClassicalMechanics.PointParticle.Basic
 /-!
 # Newtonian point-particle systems
+Particles and their forces in an inertial reference frame.
+
+## i. Overview
 
 This module defines `NewtonianSystem`, consisting of an inertial reference frame, a finite
 collection of point particles, and the internal and external forces acting on
@@ -33,6 +38,23 @@ existence proof establishes that a satisfying system exists for given parameters
 and initial conditions; choice can then be used to select one. Explicit formulas
 for the positions and forces are not required to state the conditions or to
 reason about systems satisfying them.
+
+## ii. Key results
+
+- `internalForce_sum_zero` gives the cancellation of all internal forces.
+- `hasDerivAt_momentum` gives the net external force as the derivative of total momentum.
+
+## iii. Table of contents
+
+- A. Systems
+- B. System particles
+- C. System forces
+- D. Aggregate quantities
+  - D.1. Net external force
+
+## iv. References
+
+* [ref: goldstein_classicalmechanics], Chapter 1.
 -/
 
 @[expose] public noncomputable section
@@ -53,7 +75,7 @@ variable {d : ℕ}
 structure NewtonianSystem (d : ℕ) where
   /-- The system's reference frame. -/
   frame : ReferenceFrame d
-  [isInertial : Fact frame.IsInertial]
+  frame_inertial : frame.IsInertial
   /-- The particles in the system. -/
   particles : Multiset frame.Particle
   /-- Forces between particles in the system. -/
@@ -69,9 +91,6 @@ structure NewtonianSystem (d : ℕ) where
 namespace NewtonianSystem
 
 variable (system : NewtonianSystem d)
-
-instance : Fact system.frame.IsInertial :=
-  system.isInertial
 
 /-!
 ## B. System particles
@@ -101,9 +120,6 @@ def acceleration : system.Vector := particle.1.acceleration t
 
 /-- The particle's momentum at `t`. -/
 def momentum : system.Vector := particle.mass • particle.velocity t
-
-/-- The particle's kinetic energy at `t`. -/
-def kineticEnergy : ℝ := particle.mass * ‖particle.velocity t‖ ^ 2 / 2
 
 end Particle
 
@@ -180,6 +196,21 @@ def Central : Prop :=
 
 end InternalForce
 
+/-- The internal forces cancel in pairs by Newton's third law. -/
+lemma internalForce_sum_zero (t : ℝ) :
+    (system.internalForces.map (fun f => f.value t)).sum = 0 := by
+  let value := fun f : system.frame.InternalForce system.Particle => f.value t
+  have h : (system.internalForces.map value).sum = -(system.internalForces.map value).sum := calc
+    _ = ((system.internalForces.map .reverse).map value).sum :=
+      congrArg (fun fs => (fs.map value).sum) system.newton_third_law.symm
+    _ = _ := by
+      rw [Multiset.map_map, ← Multiset.sum_map_neg]
+      rfl
+  apply smul_right_injective system.Vector (by norm_num : (2 : ℝ) ≠ 0)
+  change (2 : ℝ) • (system.internalForces.map value).sum = (2 : ℝ) • (0 : system.Vector)
+  rw [smul_zero, two_smul, ← eq_neg_iff_add_eq_zero]
+  exact h
+
 /-!
 ## D. Aggregate quantities
 -/
@@ -194,12 +225,55 @@ def mass : ℝ :=
 def momentum : system.Vector :=
   ∑ particle : system.Particle, particle.momentum t
 
+/-!
+### D.1. Net external force
+-/
+
 /-- Net external force at `t`. -/
 def netExternalForce : system.Vector :=
   ∑ force : system.Force with force.External, force t
 
-/-- Total kinetic energy at `t`. -/
-def kineticEnergy : ℝ :=
-  ∑ particle : system.Particle, particle.kineticEnergy t
+/-- The net external force is the sum over the multiset of external forces. -/
+lemma netExternalForce_eq_sum :
+    system.netExternalForce t = (system.externalForces.map (fun f => f.value t)).sum := by
+  classical
+  unfold netExternalForce
+  rw [Finset.sum_filter, Fintype.sum_sum_type]
+  simp [Force.External]
+  exact congrArg Multiset.sum (Multiset.map_univ system.externalForces (fun f => f.value t))
+
+/-- If there are no external forces, their resultant vanishes. -/
+lemma netExternalForce_eq_zero_of_externalForces_eq_zero (hExt : system.externalForces = 0) :
+    system.netExternalForce = 0 := by
+  funext u
+  simp only [system.netExternalForce_eq_sum, hExt, Multiset.map_zero, Multiset.sum_zero,
+    Pi.zero_apply]
+
+/-- The sum of mass times acceleration equals the net external force. -/
+lemma sum_mass_acceleration_eq_netExternalForce :
+    ∑ p : system.Particle, p.mass.val • p.acceleration t = system.netExternalForce t := by
+  classical
+  let forces := system.internalForces.map InternalForce.toForce + system.externalForces
+  calc
+    _ = _ := Finset.sum_congr rfl fun p _ => (congrFun (system.newton_second_law p) t).symm
+    _ = ∑ f : forces, f.1.value t := Finset.sum_fiberwise _ (fun f : forces => f.1.target) _
+    _ = (forces.map (·.value t)).sum := congrArg Multiset.sum (Multiset.map_univ forces (·.value t))
+    _ = _ := by simp [forces, Multiset.map_map, system.internalForce_sum_zero,
+      system.netExternalForce_eq_sum]
+
+/-- With no external forces, the sum of mass times acceleration vanishes. -/
+lemma sum_mass_acceleration_eq_zero_of_externalForces_eq_zero
+    (hExt : system.externalForces = 0) (t : ℝ) :
+    ∑ p : system.Particle, p.mass.val • p.acceleration t = 0 := by
+  simpa only [system.netExternalForce_eq_zero_of_externalForces_eq_zero hExt, Pi.zero_apply] using
+    system.sum_mass_acceleration_eq_netExternalForce t
+
+/-- The time derivative of total momentum is the net external force. -/
+lemma hasDerivAt_momentum : HasDerivAt system.momentum (system.netExternalForce t) t := by
+  rw [← system.sum_mass_acceleration_eq_netExternalForce]
+  unfold momentum
+  apply HasDerivAt.fun_sum
+  intro p _
+  exact p.1.pos_twice_differentiable.2 t |>.hasDerivAt.const_smul p.mass.val
 
 end ClassicalMechanics.PointParticle.NewtonianSystem

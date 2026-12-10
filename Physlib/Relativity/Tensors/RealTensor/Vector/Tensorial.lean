@@ -52,7 +52,7 @@ instance tensorial {d : ℕ} : Tensorial (realLorentzTensor d) ![.up] (Vector d)
     Equiv.toLinearEquiv
     ((Tensor.basis (S := (realLorentzTensor d)) ![.up]).repr.toEquiv.trans <|
   Finsupp.equivFunOnFinite.trans <|
-  (Equiv.piCongrLeft' _ indexEquiv))
+  (Equiv.piCongrLeft' _ indexEquiv).trans (valEquiv d).symm)
     { map_add := fun x y => by
         simp [map_add]
         rfl
@@ -64,9 +64,9 @@ open Tensorial
 
 lemma toTensor_symm_apply {d : ℕ} (p : ℝT[d, .up]) :
     (toTensor (self := tensorial)).symm p =
-    (Equiv.piCongrLeft' _ indexEquiv <|
+    ⟨Equiv.piCongrLeft' _ indexEquiv <|
     Finsupp.equivFunOnFinite <|
-    (Tensor.basis (S := (realLorentzTensor d)) _).repr p) := rfl
+    (Tensor.basis (S := (realLorentzTensor d)) _).repr p⟩ := rfl
 
 lemma toTensor_symm_pure {d : ℕ} (p : Pure (realLorentzTensor d) ![.up]) (i : Fin 1 ⊕ Fin d) :
     (toTensor (self := tensorial)).symm p.toTensor i =
@@ -86,7 +86,7 @@ set_option backward.isDefEq.respectTransparency false in
 lemma toTensor_symm_basis {d : ℕ} (μ : Fin 1 ⊕ Fin d) :
     (toTensor (self := tensorial)).symm (Tensor.basis ![Color.up] (indexEquiv.symm μ)) =
     basis μ := by
-  funext i
+  ext i
   simp [Tensor.basis_apply, toTensor_symm_pure, Pure.basisVector, Finsupp.single_apply,
     indexEquiv]
 
@@ -184,8 +184,8 @@ lemma smul_eq_sum {d : ℕ} (i : Fin 1 ⊕ Fin d) (Λ : LorentzGroup d) (p : Vec
     simp only [actionT_add, map_add, apply_add, h1, h2, mul_add, Finset.sum_add_distrib]
 
 lemma smul_eq_mulVec {d} (Λ : LorentzGroup d) (p : Vector d) :
-    Λ • p = Λ.1 *ᵥ p := by
-  funext i
+    Λ • p = ⟨Λ.1 *ᵥ p.val⟩ := by
+  ext i
   rw [smul_eq_sum, mulVec_eq_sum]
   simp only [op_smul_eq_smul, Finset.sum_apply, Pi.smul_apply, transpose_apply, smul_eq_mul,
     mul_comm]
@@ -196,19 +196,22 @@ lemma smul_add {d : ℕ} (Λ : LorentzGroup d) (p q : Vector d) :
 @[simp]
 lemma smul_sub {d : ℕ} (Λ : LorentzGroup d) (p q : Vector d) :
     Λ • (p - q) = Λ • p - Λ • q := by
-  rw [smul_eq_mulVec, smul_eq_mulVec, smul_eq_mulVec, Matrix.mulVec_sub]
+  ext i
+  simp [smul_eq_sum, mul_sub, Finset.sum_sub_distrib]
 
 lemma smul_zero {d : ℕ} (Λ : LorentzGroup d) :
     Λ • (0 : Vector d) = 0 := by
-  rw [smul_eq_mulVec, Matrix.mulVec_zero]
+  ext i
+  simp
 
 lemma smul_neg {d : ℕ} (Λ : LorentzGroup d) (p : Vector d) :
     Λ • (-p) = - (Λ • p) := by
-  rw [smul_eq_mulVec, smul_eq_mulVec, Matrix.mulVec_neg]
+  ext i
+  simp [smul_eq_sum]
 
 lemma neg_smul {d} (Λ : LorentzGroup d) (p : Vector d) :
     (-Λ) • p = - (Λ • p) := by
-  funext i
+  ext i
   simp [smul_eq_sum, neg_apply]
 
 lemma _root_.LorentzGroup.eq_of_action_vector_eq {d : ℕ}
@@ -231,7 +234,7 @@ def actionCLM {d : ℕ} (Λ : LorentzGroup d) :
       map_add' := smul_add Λ
       map_smul' := fun c v => by
         simp only [RingHom.id_apply]
-        funext i
+        ext i
         simp only [smul_eq_sum, apply_smul, Finset.mul_sum, mul_left_comm]}
 
 lemma actionCLM_apply {d : ℕ} (Λ : LorentzGroup d) (p : Vector d) :
@@ -250,8 +253,8 @@ lemma actionCLM_surjective {d : ℕ} (Λ : LorentzGroup d) :
 
 lemma smul_basis {d : ℕ} (Λ : LorentzGroup d) (μ : Fin 1 ⊕ Fin d) :
     Λ • basis μ = ∑ ν, Λ.1 ν μ • basis ν := by
-  funext i
-  rw [smul_eq_sum, Fintype.sum_apply]
+  ext i
+  rw [smul_eq_sum, apply_sum]
   simp [basis_apply, Finset.sum_ite_eq, Finset.sum_ite_eq']
 
 end Vector

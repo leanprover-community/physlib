@@ -48,10 +48,7 @@ noncomputable def translateSchwartz {d : ℕ} (a : EuclideanSpace ℝ (Fin d)) :
         · have hx : (fderiv ℝ (fun (x : Space d) => (x - basis.repr.symm a: Space d))) =
               fun _ => ContinuousLinearMap.id ℝ (Space d) := by
             funext x
-            erw [fderiv_sub]
-            simp only [fderiv_fun_id, fderiv_fun_const, Pi.zero_apply, sub_zero]
-            fun_prop
-            fun_prop
+            simp only [fderiv_sub_const, fderiv_fun_id]
           rw [hx]
           exact Function.HasTemperateGrowth.const
               (ContinuousLinearMap.id ℝ (Space d))
@@ -92,6 +89,15 @@ lemma translateSchwartz_coe_eq {d : ℕ} (a : EuclideanSpace ℝ (Fin d))
     (translateSchwartz a η : Space d → X) = fun x => η (x - basis.repr.symm a) := by
   ext
   simp
+
+/-- In one dimension, translating by `a` subtracts the point `a` from the argument. -/
+lemma translateSchwartz_single_apply (a : ℝ) (η : 𝓢(Space 1, X)) (x : Space 1) :
+    translateSchwartz (EuclideanSpace.single 0 a) η x = η (x - oneEquiv.symm a) := by
+  rw [translateSchwartz_apply]
+  congr 2
+  ext i
+  fin_cases i
+  simp [oneEquiv_symm_apply]
 
 /-- The continuous linear map translating distributions. -/
 noncomputable def distTranslate {d : ℕ} (a : EuclideanSpace ℝ (Fin d)) :

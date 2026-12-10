@@ -39,14 +39,23 @@ so the band is empty.
 ## iv. References
 
 * https://www.damtp.cam.ac.uk/user/tong/aqm/aqmtwo.pdf. [ref: tong_statistical_physics]
+* M. H. Al-Hashimi and U.-J. Wiese, *Minimal position-velocity uncertainty wave packets in
+  relativistic and non-relativistic quantum mechanics*, Ann. Phys. 324 (2009) 2599, Section 3.2:
+  on the infinite lattice, "a moving wave packet on the lattice cannot have a minimal uncertainty
+  product". https://arxiv.org/abs/0907.5178 [ref: al_hashimi_wiese_minimal_uncertainty]
+* A. Sehrawat, *Deriving quantum constraints and tight uncertainty relations*, Section II,
+  eq. (23): the expectation values form a compact set; Appendix A.2, for Schrödinger's
+  relation: "the UR is saturated by every pure state for a qubit", so the band is empty for
+  `N = 2`.
+  https://arxiv.org/abs/1706.09319 [ref: sehrawat_quantum_constraints]
 -/
 
 @[expose] public section
 
 namespace CondensedMatter
 namespace TightBindingChain
-open scoped ComplexOrder selfAdjoint
-open ProbabilisticTheory
+open scoped ComplexOrder _root_.selfAdjoint
+open PhyslibAlpha.ProbabilisticTheory
 open InnerProductSpace UnitalPositiveLinearMap
 variable (T : TightBindingChain)
 
@@ -107,7 +116,7 @@ lemma centeredGramDefect_ofVec_eq {ψ : T.HilbertSpace} (h : ‖ψ‖ = 1) :
 -/
 
 /-- The unit vectors of minimum uncertainty. -/
-def minUncertainty : Set T.HilbertSpace := Metric.sphere 0 1 ∩ T.defectOf ⁻¹' {0}
+noncomputable def minUncertainty : Set T.HilbertSpace := Metric.sphere 0 1 ∩ T.defectOf ⁻¹' {0}
 
 lemma isCompact_minUncertainty : IsCompact T.minUncertainty :=
   haveI := FiniteDimensional.proper ℂ T.HilbertSpace
@@ -150,7 +159,7 @@ lemma threshold_le_maxCurrent (ht : T.t ≠ 0) : T.threshold ≤ T.maxCurrent :=
 -/
 
 /-- The velocity band `(threshold, maxCurrent]` of forced uncertainty. -/
-def velocityBand : Set ℝ := Set.Ioc T.threshold T.maxCurrent
+noncomputable def velocityBand : Set ℝ := Set.Ioc T.threshold T.maxCurrent
 
 /-- In the velocity band, the uncertainty defect is forced. -/
 lemma defectOf_pos_of_mem_velocityBand {ψ : T.HilbertSpace} (hψ : ‖ψ‖ = 1)

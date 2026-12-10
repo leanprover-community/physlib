@@ -55,8 +55,6 @@ TODO "Develop the eigensystem of the Hamiltonian for the Pöschl-Teller quantum 
   using properties of the creation/annihilation operators
   (e.g. following https://arxiv.org/pdf/2411.14941 [ref: arxiv_2411_14941])."
 
-TODO "Prove that the Pöschl-Teller potential is reflectionless."
-
 noncomputable section
 
 namespace QuantumMechanics
@@ -177,9 +175,7 @@ lemma potential_continuous : Continuous Q.potential :=
 
 /-- The Pöschl-Teller system as a `SpaceDQuantumSystem` of dimension `1`. Its kinetic, potential
   and Hamiltonian operators are those of `SpaceDQuantumSystem`. -/
-abbrev toSpaceDQuantumSystem : SpaceDQuantumSystem := ⟨1, Q.m, Q.m_pos, Q.potential⟩
-
-lemma toSpaceDQuantumSystem_d : Q.toSpaceDQuantumSystem.d = 1 := rfl
+abbrev toSpaceDQuantumSystem : SpaceDQuantumSystem 1 := ⟨Q.m, Q.m_pos, Q.potential⟩
 
 lemma toSpaceDQuantumSystem_m : Q.toSpaceDQuantumSystem.m = Q.m := rfl
 

@@ -77,12 +77,12 @@ open InnerProductSpace
   with wave number `k`. -/
 noncomputable def harmonicWaveX (𝓕 : FreeSpace) (k : ℝ) (E₀ : Fin d → ℝ)
   (φ : Fin d → ℝ) : ElectromagneticPotential d.succ where
-  val := fun x μ =>
+  val := fun x => ⟨fun μ =>
   match μ with
   | Sum.inl 0 => 0
   | Sum.inr 0 => 0
   | Sum.inr ⟨Nat.succ i, h⟩ => -E₀ ⟨i, Nat.succ_lt_succ_iff.mp h⟩ * 1 / (𝓕.c * k) *
-      Real.sin (k * (𝓕.c * x.time 𝓕.c - x.space 0) + φ ⟨i, Nat.succ_lt_succ_iff.mp h⟩)
+      Real.sin (k * (𝓕.c * x.time 𝓕.c - x.space 0) + φ ⟨i, Nat.succ_lt_succ_iff.mp h⟩)⟩
 
 @[simp]
 lemma harmonicWaveX_inl_zero {d} (𝓕 : FreeSpace) (k : ℝ) (E₀ : Fin d → ℝ) (φ : Fin d → ℝ)
@@ -128,7 +128,9 @@ lemma harmonicWaveX_contDiff {d} (n : WithTop ℕ∞) (𝓕 : FreeSpace) (k : �
   intro μ
   match μ with
   | Sum.inl 0 => simp [harmonicWaveX]; fun_prop
-  | Sum.inr ⟨0, h⟩ => simp [harmonicWaveX]; fun_prop
+  | Sum.inr ⟨0, h⟩ =>
+    change ContDiff ℝ n (fun _ : SpaceTime d.succ => (0 : ℝ))
+    exact contDiff_const
   | Sum.inr ⟨Nat.succ i, h⟩ =>
     simp [harmonicWaveX]
     fun_prop

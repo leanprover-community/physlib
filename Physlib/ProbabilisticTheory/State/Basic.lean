@@ -5,24 +5,31 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.Channel.Basic
+public import Physlib.ProbabilisticTheory.Channel.Convex
 
 /-!
 # States
 
 ## i. Overview
 
-A state assigns each observable its expectation value: a positive linear functional
-(`0 ≤ A ⟹ 0 ≤ ω A`), normalized so the certain outcome reads `ω 1 = 1`. In quantum mechanics,
-`ω A = tr(ρA)` for a density matrix `ρ`.
+A state assigns each observable its expectation value. It is a channel into the real numbers:
+positive (`0 ≤ A ⟹ 0 ≤ ω A`) and normalized so the certain outcome reads `ω 1 = 1`. In quantum
+mechanics, `ω A = tr(ρA)` for a density matrix `ρ`.
+
+A state is pure when it is no genuine mixture of two other states.
 
 ## ii. Key results
 
-- `𝓢[𝕜, A]` : states on an ordered `𝕜`-vector space with a distinguished unit.
+- `ProbabilisticTheory.State` : normalized real expectation functionals on observables.
+- `ProbabilisticTheory.State.comap` : pull back a state by evaluating observables through a
+  channel.
+- `ProbabilisticTheory.State.IsPure` : a state which is no genuine mixture of two other states.
 
 ## iii. Table of contents
 
-- A. Notation for positive functionals and states
+- A. States
+- B. Transporting states along channels
+- C. Pure states
 
 ## iv. References
 
@@ -32,12 +39,52 @@ A state assigns each observable its expectation value: a positive linear functio
 
 /-!
 
-## A. Notation for positive functionals and states
+## A. States
 
 -/
 
-/-- Positive linear functionals on an ordered `𝕜`-vector space. -/
-notation " 𝓟[" 𝕜 ", " A "] " => A →ₚ[𝕜] 𝕜
+/-- States assign normalized real expectation values to observables. -/
+abbrev ProbabilisticTheory.State (P : ProbabilisticTheory) := Channel P .real
 
-/-- States on an ordered `𝕜`-vector space with a distinguished unit. -/
-notation " 𝓢[" 𝕜 ", " A "] " => A →ₚ₁[𝕜] 𝕜
+namespace ProbabilisticTheory.State
+
+variable {P Q : ProbabilisticTheory}
+
+instance : FunLike P.State P.Observables ℝ :=
+  inferInstanceAs (FunLike (Channel P .real) P.Observables ℝ)
+
+/-- The real positive functional underlying a state. -/
+abbrev toPositiveLinearMap (ω : P.State) : P.Observables →ₚ[ℝ] ℝ :=
+  Channel.toPositiveLinearMap ω
+
+/-- The real linear functional underlying a state. -/
+abbrev toLinearMap (ω : P.State) : P.Observables →ₗ[ℝ] ℝ :=
+  ω.toPositiveLinearMap.toLinearMap
+
+@[simp]
+lemma toPositiveLinearMap_apply (ω : P.State) (A : P.Observables) :
+    ω.toPositiveLinearMap A = ω A := rfl
+
+/-!
+
+## B. Transporting states along channels
+
+-/
+
+/-- Pull back a state by applying the channel before evaluating each observable. -/
+def comap (ω : Q.State) (f : Channel P Q) : P.State := ω.comp f
+
+@[simp]
+lemma comap_apply (ω : Q.State) (f : Channel P Q) (x : P.Observables) :
+    ω.comap f x = ω (f x) := rfl
+
+/-!
+
+## C. Pure states
+
+-/
+
+/-- A state is pure when it is no genuine mixture of two other states. -/
+abbrev IsPure (ω : P.State) : Prop := Channel.IsExtreme ω
+
+end ProbabilisticTheory.State

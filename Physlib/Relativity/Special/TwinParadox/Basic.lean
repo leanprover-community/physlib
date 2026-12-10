@@ -144,13 +144,13 @@ lemma ageGap_nonneg : 0 ≤ T.ageGap := by
   `[7.5, 6, 0, 0]` and then at (different) constant speed to `[15, 0, 0, 0]`. -/
 def example1 : InstantaneousTwinParadox where
   startPoint := 0
-  endPoint := (fun
+  endPoint := ⟨fun
     | Sum.inl 0 => 15
-    | Sum.inr i => 0)
-  twinBMid := (fun
+    | Sum.inr i => 0⟩
+  twinBMid := ⟨fun
     | Sum.inl 0 => 7.5
     | Sum.inr 0 => 6
-    | Sum.inr i => 0)
+    | Sum.inr i => 0⟩
   endPoint_causallyFollows_startPoint := by
     simp [causallyFollows]
     left
