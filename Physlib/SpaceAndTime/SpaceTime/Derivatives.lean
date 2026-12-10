@@ -10,7 +10,6 @@ public import Physlib.Relativity.Tensors.RealTensor.CoVector.Tensorial
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
 public import Physlib.SpaceAndTime.Time.Derivatives
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
 /-!
 
 # Derivatives on SpaceTime
