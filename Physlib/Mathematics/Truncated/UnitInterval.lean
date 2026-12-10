@@ -109,25 +109,4 @@ lemma coe_sub_eq_sub [AddLeftMono E] {a b : Icc (0 : E) 1} (h : b ≤ a) :
 lemma coe_one_sub [AddLeftMono E] {a : Icc (0 : E) 1} : (1 - a).val = 1 - a.val :=
   coe_sub_eq_sub a.2.2
 
-open NNReal
-
-variable [Module ℝ≥0 E]
-
-scoped instance : SMul ℝ≥0 (Icc (0 : E) 1) where
-  smul t a := toIcc (t • a.val)
-
-lemma smul_apply (t : ℝ≥0) (a : Icc (0 : E) 1) : t • a = toIcc (t • a.val) := rfl
-
-lemma coe_smul [IsOrderedModule ℝ≥0 E] (t : ℝ≥0) (a : Icc (0 : E) 1) : (t • a).val = t • a.val ⊓ 1 := by
-  rw [smul_apply, coe_toIcc, sup_eq_left.mpr (smul_nonneg zero_le a.2.1)]
-
-scoped instance [AddLeftMono E] [IsOrderedModule ℝ≥0 E] : Module ℝ≥0 (Icc (0 : E) 1) where
-  smul t a := toIcc (t • a.val)
-  mul_smul s t a := by sorry
-  one_smul := by sorry
-  smul_zero := by sorry
-  smul_add := by sorry
-  add_smul := by sorry
-  zero_smul := by sorry
-
 end GeneralProbability.Icc
