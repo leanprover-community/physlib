@@ -28,9 +28,10 @@ derivatives of `C²` fields, and local Schwarz symmetry `∂_ μ (∂_ ν f) = �
 
 - `SpaceTime.deriv_congr_nhds` : agreement of partial derivatives for locally equal scalar fields.
 - `SpaceTime.deriv_const_at` : vanishing partial derivative of a constant scalar field.
-- `SpaceTime.deriv_add_at`, `SpaceTime.deriv_mul_at`, `SpaceTime.deriv_neg_at`,
-  `SpaceTime.deriv_sum_at` : pointwise sum, product, negation and finite-sum rules for
-  `SpaceTime.deriv`.
+- `SpaceTime.deriv_add_at`, `SpaceTime.deriv_mul_at`, `SpaceTime.deriv_const_mul_at`,
+  `SpaceTime.deriv_neg_at`, `SpaceTime.deriv_sum_at` : pointwise sum, product, constant-multiple,
+  negation and finite-sum rules for `SpaceTime.deriv`.
+- `SpaceTime.deriv_deriv_add_at` : the same sum rule one derivative higher, for `C²` fields.
 - `SpaceTime.deriv_comp_coord`, `SpaceTime.deriv_apply_self` : the chain rule along a single
   coordinate, and the Kronecker delta of a coordinate function.
 - `SpaceTime.deriv_differentiableAt` : differentiability of `∂_ μ f` for a locally `C²` field.
@@ -85,6 +86,15 @@ lemma deriv_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} 
   simp only [SpaceTime.deriv_eq, fderiv_fun_mul hf hg, add_apply, smul_apply, smul_eq_mul]
   ring
 
+/-- Pointwise constant-multiple rule for `SpaceTime.deriv` on scalar fields. -/
+lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTime d → ℝ}
+    {x : SpaceTime d} (hf : DifferentiableAt ℝ f x) :
+    ∂_ μ (fun y => c * f y) x = c * ∂_ μ f x := by
+  have h : HasFDerivAt (fun y : SpaceTime d => c * f y) (c • fderiv ℝ f x) x :=
+    hf.hasFDerivAt.const_mul c
+  rw [SpaceTime.deriv_eq, h.fderiv, SpaceTime.deriv_eq]
+  simp
+
 /-- Pointwise negation rule for `SpaceTime.deriv` on scalar fields. -/
 lemma deriv_neg_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → ℝ) (x : SpaceTime d) :
     ∂_ μ (fun y => -f y) x = -∂_ μ f x := by
@@ -130,6 +140,19 @@ lemma deriv_differentiableAt {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d �
     DifferentiableAt ℝ (∂_ μ f) x :=
   ((hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)).clm_apply
     (differentiableAt_const _)
+
+/-- Adding two `C²` scalar fields commutes with a repeated partial derivative, `∂_μ ∂_μ (f + g)`,
+where the inner sum only holds on a neighbourhood of the point. -/
+lemma deriv_deriv_add_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
+    ∂_ μ (∂_ μ (fun y => f y + g y)) x = ∂_ μ (∂_ μ f) x + ∂_ μ (∂_ μ g) x := by
+  have hcongr : ∂_ μ (fun y => f y + g y) =ᶠ[nhds x]
+      fun y => ∂_ μ f y + ∂_ μ g y := by
+    filter_upwards [hf.eventually (by simp), hg.eventually (by simp)] with y hyf hyg
+    exact deriv_add_at μ (hyf.differentiableAt (by norm_num))
+      (hyg.differentiableAt (by norm_num))
+  rw [deriv_congr_nhds μ hcongr,
+    deriv_add_at μ (deriv_differentiableAt μ hf) (deriv_differentiableAt μ hg)]
 
 /-- Local Schwarz symmetry of mixed second spacetime partial derivatives for a locally `C²` scalar
 field: `∂_μ ∂_ν f = ∂_ν ∂_μ f`. -/
