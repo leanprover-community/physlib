@@ -36,6 +36,7 @@ basis of the tensor species, exactly as `CoordinateMetric.gComp` does for a metr
   `MetricPerturbation.IsC2At.eventually` the same on a neighbourhood.
 - `MetricPerturbation.add`, `MetricPerturbation.add_hComp` : pointwise sum of two
   perturbations, and its components.
+- `MetricPerturbation.ext` : two perturbations with the same field at every chart point are equal.
 
 ## iii. Table of contents
 
@@ -129,6 +130,16 @@ def add (P Q : MetricPerturbation d) : MetricPerturbation d where
 lemma add_hComp (P Q : MetricPerturbation d) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
     (P.add Q).hComp x μ ν = P.hComp x μ ν + Q.hComp x μ ν := by
   simp [hComp, add]
+
+/-- Two perturbations are equal once their fields agree at every chart point. -/
+@[ext]
+lemma ext {P Q : MetricPerturbation d} (h : ∀ x, P.h x = Q.h x) : P = Q := by
+  obtain ⟨hP, sP⟩ := P
+  obtain ⟨hQ, sQ⟩ := Q
+  simp only at h
+  have hh : hP = hQ := funext h
+  cases hh
+  congr
 
 end MetricPerturbation
 
