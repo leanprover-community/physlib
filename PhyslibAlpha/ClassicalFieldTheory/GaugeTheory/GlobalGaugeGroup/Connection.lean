@@ -102,6 +102,12 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ) (d 
 
 variable {G d}
 
+/-- For a fixed velocity `v`, the matrix `A x v` of a smooth gauge potential depends smoothly on
+  the point `x`. -/
+lemma GaugePotential.contDiff_form_apply (A : G.GaugePotential d) (v : SpaceTime d) :
+    ContDiff ℝ ∞ fun x => (A.form x v : Matrix κ κ ℂ) :=
+  A.smooth.comp (contDiff_id.prodMk contDiff_const)
+
 /-!
 ## B. Restriction and reconstruction
 -/
