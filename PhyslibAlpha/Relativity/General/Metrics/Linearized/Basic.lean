@@ -36,6 +36,8 @@ basis of the tensor species, exactly as `CoordinateMetric.gComp` does for a metr
   `MetricPerturbation.IsC2At.eventually` the same on a neighbourhood.
 - `MetricPerturbation.add`, `MetricPerturbation.add_hComp` : pointwise sum of two
   perturbations, and its components.
+- `MetricPerturbation.scale`, `MetricPerturbation.hComp_scale` : pointwise multiple of a
+  perturbation, and its components.
 - `MetricPerturbation.ext` : two perturbations with the same field at every chart point are equal.
 
 ## iii. Table of contents
@@ -130,6 +132,21 @@ def add (P Q : MetricPerturbation d) : MetricPerturbation d where
 lemma add_hComp (P Q : MetricPerturbation d) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
     (P.add Q).hComp x μ ν = P.hComp x μ ν + Q.hComp x μ ν := by
   simp [hComp, add]
+
+/-- Pointwise multiple `(c h)_{μν}(x) = c h_{μν}(x)` of a metric perturbation, so that
+perturbations of a fixed chart can be rescaled.
+-/
+noncomputable def scale (c : ℝ) (P : MetricPerturbation d) : MetricPerturbation d where
+  h x := CoordinateMetric.covTensorOfComp (fun μ ν => c * P.hComp x μ ν)
+  symm x := CoordinateMetric.covTensorOfComp_symm _ (by
+    intro μ ν
+    rw [P.hComp_symm x μ ν])
+
+/-- The components of a pointwise multiple are the multiples of the components. -/
+lemma hComp_scale (c : ℝ) (P : MetricPerturbation d) (x : SpaceTime d)
+    (μ ν : Fin 1 ⊕ Fin d) :
+    (MetricPerturbation.scale c P).hComp x μ ν = c * P.hComp x μ ν := by
+  simp [MetricPerturbation.scale, hComp, CoordinateMetric.covTensorOfComp_basis_repr]
 
 /-- Two perturbations are equal once their fields agree at every chart point. -/
 @[ext]
