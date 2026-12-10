@@ -14,11 +14,12 @@ public import Physlib.Meta.Informal.SemiFormal
 ## i. Overview
 
 In this module are defined two versions of the Fourier transform between the $L^2$ spaces
-`Space d →₂[volume] E` and `WaveVectorSpace d →₂[volume] E`. The first is as a continuous linear
+`Space d →₂[volume] E` and `WaveVectorSpace d →₂[volume] E`. The first is the continuous linear
 equivalence `fourierL2` (depending on two parameters `a : ℝ` and `b : ℝˣ`) obtained
 by extending the Fourier transform between the corresponding Schwartz spaces along `toLpCLM`.
-For `a = 0` this is upgraded to the linear isometry equivalence `fourierL2ₗᵢ`, depending only
-on the parameter `b : ℝˣ`.
+The norm of an $L^2$ function and of its Fourier transform are related by a multiplicative
+constant depending on `a`. For `a = 0` the constant is one and the Fourier transform is upgraded
+to the linear isometry equivalence `fourierL2ₗᵢ`, depending only on the parameter `b : ℝˣ`.
 
 ## ii. Key results
 
