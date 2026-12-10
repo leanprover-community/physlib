@@ -208,6 +208,7 @@ public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 public import Physlib.Mathematics.Groups.SO3.Basic
 public import Physlib.Mathematics.Groups.SpecialUnitary.Exponential
+public import Physlib.Mathematics.Groups.SpecialUnitary.ExponentialChart
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Adjoint
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Contractions
@@ -713,6 +714,7 @@ public import Physlib.SpaceAndTime.WaveVectorSpace.Basic
 public import Physlib.SpaceAndTime.WaveVectorSpace.Derivatives.Basic
 public import Physlib.SpaceAndTime.WaveVectorSpace.DualPairing
 public import Physlib.SpaceAndTime.WaveVectorSpace.Fourier.Basic
+public import Physlib.SpaceAndTime.WaveVectorSpace.Fourier.L2Space
 public import Physlib.SpaceAndTime.WaveVectorSpace.Fourier.SchwartzMap
 public import Physlib.StatisticalMechanics.BoltzmannConstant
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Basic

@@ -21,6 +21,7 @@ of `X` to the conjugate by `g` of that subgroup, since `exp (t g X g⁻¹) = g e
 ## ii. Key results
 
 - `GlobalGaugeGroup.adjoint` : the adjoint action of the group on its Lie algebra.
+- `GlobalGaugeGroup.adjointLinear` : the adjoint action as a real linear map.
 - `GlobalGaugeGroup.oneParameterSubgroup_adjoint` : the one-parameter subgroup of `g X g⁻¹`
   is the conjugate of that of `X`.
 
@@ -59,6 +60,42 @@ variable {G}
 @[simp]
 lemma adjoint_val (g : G.toSubgroup) (X : G.lieAlgebra) :
     (G.adjoint g X : Matrix κ κ ℂ) = (g.1 : Matrix κ κ ℂ) * X * (↑g.1⁻¹ : Matrix κ κ ℂ) := rfl
+
+@[simp]
+lemma adjoint_one (X : G.lieAlgebra) : G.adjoint 1 X = X := by
+  apply Subtype.ext
+  simp [adjoint_val]
+
+@[simp]
+lemma adjoint_mul (g h : G.toSubgroup) (X : G.lieAlgebra) :
+    G.adjoint (g * h) X = G.adjoint g (G.adjoint h X) := by
+  apply Subtype.ext
+  simp [adjoint_val, mul_assoc]
+
+variable (G) in
+/-- Conjugation by `g`, as a real linear map on the gauge Lie algebra. -/
+def adjointLinear (g : G.toSubgroup) : G.lieAlgebra →ₗ[ℝ] G.lieAlgebra where
+  toFun := G.adjoint g
+  map_add' X Y := Subtype.ext <| by simp [mul_add, add_mul]
+  map_smul' r X := Subtype.ext <| by simp
+
+@[simp]
+lemma adjointLinear_apply (g : G.toSubgroup) (X : G.lieAlgebra) :
+    G.adjointLinear g X = G.adjoint g X := rfl
+
+@[simp]
+lemma adjoint_zero (g : G.toSubgroup) : G.adjoint g 0 = 0 :=
+  (G.adjointLinear g).map_zero
+
+@[simp]
+lemma adjoint_add (g : G.toSubgroup) (X Y : G.lieAlgebra) :
+    G.adjoint g (X + Y) = G.adjoint g X + G.adjoint g Y :=
+  (G.adjointLinear g).map_add X Y
+
+@[simp]
+lemma adjoint_neg (g : G.toSubgroup) (X : G.lieAlgebra) :
+    G.adjoint g (-X) = -G.adjoint g X :=
+  (G.adjointLinear g).map_neg X
 
 /-!
 
