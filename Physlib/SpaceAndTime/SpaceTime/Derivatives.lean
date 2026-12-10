@@ -32,6 +32,7 @@ distributions on `SpaceTime d`.
 - `deriv_sum_inl` : The derivative along the temporal coordinate in terms of the
   derivative on `Time`.
 - `iteratedDeriv` : Iterated derivatives along a multiset of coordinates.
+- `iteratedDeriv_mul` : The all-orders Leibniz rule for iterated derivatives.
 - `derivOfTempDist` : The derivative of a tempered distribution on `SpaceTime d` along the
   `μ` coordinate.
 - `derivOfTempDist_commute` : Derivatives of tempered distributions on `SpaceTime d` commute.
@@ -47,6 +48,8 @@ distributions on `SpaceTime d`.
   - A.6. The derivative of a function composed with a Lorentz transformation
   - A.7. Spacetime derivatives in terms of time and space derivatives
   - A.8. Iterated derivatives
+  - A.9. The product rule
+  - A.10. Derivatives of maps into closed subspaces
 - B. Derivatives of distributions
   - B.1. Commutation of derivatives of distributions
   - B.2. Lorentz group action on derivatives of distributions
@@ -190,6 +193,13 @@ lemma deriv_coord {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) :
 lemma deriv_zero {d : ℕ} (μ : Fin 1 ⊕ Fin d) : SpaceTime.deriv μ (fun _ => (0 : ℝ)) = 0 := by
   ext y
   simp [SpaceTime.deriv_eq]
+
+/-- The derivative of a constant function on spacetime vanishes. -/
+@[simp]
+lemma deriv_const {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ} (m : M)
+    (μ : Fin 1 ⊕ Fin d) (x : SpaceTime d) :
+    ∂_ μ (fun _ => m) x = 0 := by
+  simp [deriv_eq]
 
 /-- Derivatives on spacetime distribute over addition. -/
 @[to_fun]
@@ -442,6 +452,88 @@ lemma iteratedDeriv_const_smul {M R : Type} [NormedAddCommGroup M] [NormedSpace 
     simp only [List.foldl_cons]
     rw [deriv_const_smul μ c (hf.differentiable (by simp))]
     exact ih (contDiff_deriv μ f (by simpa using hf))
+
+/-!
+
+### A.9. The product rule
+
+For functions valued in a normed algebra, `∂_μ (f g) = (∂_μ f) g + f (∂_μ g)`, keeping the order
+of the factors. Iterating, each direction in `s` acts on either `f` or `g`, so `∂^s (f g)` is the
+sum of `(∂^t₁ f) (∂^t₂ g)` over the splits `t₁ + t₂ = s` in `Multiset.antidiagonal s`, the analogue
+of `SpaceTimeAlgebra.iteratedPDeriv_mul` for smooth functions.
+
+-/
+
+/-- The product rule for derivatives on spacetime. -/
+lemma deriv_mul {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {d : ℕ} (μ : Fin 1 ⊕ Fin d)
+    {f g : SpaceTime d → 𝔸} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) :
+    ∂_ μ (fun x => f x * g x) = fun x => ∂_ μ f x * g x + f x * ∂_ μ g x := by
+  ext x
+  simp [deriv_eq, fderiv_fun_mul' (hf x) (hg x), add_comm]
+
+/-- The all-orders Leibniz rule for iterated derivatives of smooth functions on spacetime. -/
+lemma iteratedDeriv_mul {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) {f g : SpaceTime d → 𝔸} (hf : ContDiff ℝ ∞ f)
+    (hg : ContDiff ℝ ∞ g) :
+    iteratedDeriv s (fun x => f x * g x) =
+      (s.antidiagonal.map fun p => iteratedDeriv p.1 f * iteratedDeriv p.2 g).sum := by
+  induction s using Multiset.induction_on generalizing f g with
+  | empty => simp; rfl
+  | cons μ t ih =>
+    have hf' : ContDiff ℝ ∞ (∂_ μ f) := contDiff_deriv μ f (by simpa using hf)
+    have hg' : ContDiff ℝ ∞ (∂_ μ g) := contDiff_deriv μ g (by simpa using hg)
+    have hsplit : (fun x => ∂_ μ f x * g x + f x * ∂_ μ g x) =
+        (fun x => ∂_ μ f x * g x) + (fun x => f x * ∂_ μ g x) := rfl
+    rw [iteratedDeriv_cons μ t (hf.mul hg),
+      deriv_mul μ (hf.differentiable (by simp)) (hg.differentiable (by simp)), hsplit,
+      iteratedDeriv_add t (hf'.mul hg) (hf.mul hg'), ih hf' hg, ih hf hg']
+    simp only [Multiset.antidiagonal_cons, Multiset.map_add, Multiset.sum_add, Multiset.map_map,
+      Function.comp_apply, Prod.map_fst, Prod.map_snd, id_eq]
+    rw [add_comm]
+    congr 1
+    · refine congrArg Multiset.sum (Multiset.map_congr rfl fun p _ => ?_)
+      rw [iteratedDeriv_cons μ p.2 hg]
+    · refine congrArg Multiset.sum (Multiset.map_congr rfl fun p _ => ?_)
+      rw [iteratedDeriv_cons μ p.1 hf]
+
+/-!
+
+### A.10. Derivatives of maps into closed subspaces
+
+A derivative is a limit of difference quotients. If `f` takes values in a closed real subspace,
+so do its difference quotients, and hence so do all of its derivatives.
+
+-/
+
+/-- A derivative of a differentiable map valued in a closed real subspace remains in that
+  subspace. -/
+lemma deriv_mem_of_isClosed {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    {S : Submodule ℝ M} (hS : IsClosed (S : Set M)) (μ : Fin 1 ⊕ Fin d)
+    {f : SpaceTime d → M} (hf : Differentiable ℝ f) (hmem : ∀ x, f x ∈ S) (x : SpaceTime d) :
+    ∂_ μ f x ∈ S := by
+  have hline : HasDerivAt (fun t : ℝ => x + t • Lorentz.Vector.basis μ)
+      (Lorentz.Vector.basis μ) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (Lorentz.Vector.basis μ)).const_add x
+  have hfx : HasFDerivAt f (fderiv ℝ f x) (x + (0 : ℝ) • Lorentz.Vector.basis μ) := by
+    simpa using (hf x).hasFDerivAt
+  have hd : HasDerivAt (fun t : ℝ => f (x + t • Lorentz.Vector.basis μ)) (∂_ μ f x) 0 :=
+    hfx.comp_hasDerivAt (0 : ℝ) hline
+  have htend := (hasDerivAt_iff_tendsto_slope_zero).1 hd
+  refine hS.mem_of_tendsto htend (Filter.Eventually.of_forall fun t => ?_)
+  simpa [zero_smul, add_zero] using S.smul_mem t⁻¹ (S.sub_mem (hmem _) (hmem x))
+
+/-- All iterated derivatives of a smooth map valued in a closed real subspace remain in that
+  subspace. -/
+lemma iteratedDeriv_mem_of_isClosed {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    {S : Submodule ℝ M} (hS : IsClosed (S : Set M)) (s : Multiset (Fin 1 ⊕ Fin d))
+    {f : SpaceTime d → M} (hf : ContDiff ℝ ∞ f) (hmem : ∀ x, f x ∈ S) (x : SpaceTime d) :
+    iteratedDeriv s f x ∈ S := by
+  induction s using Multiset.induction_on generalizing f with
+  | empty => simpa using hmem x
+  | cons μ t ih =>
+    rw [iteratedDeriv_cons μ t hf]
+    exact ih (contDiff_deriv μ f (by simpa using hf))
+      (fun y => deriv_mem_of_isClosed hS μ (hf.differentiable (by simp)) hmem y)
 
 /-!
 
