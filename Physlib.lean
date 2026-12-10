@@ -1,4 +1,5 @@
-module
+module  -- shake: keep-all --deprecated_module: ignore
+
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
 public import Physlib.ClassicalFieldTheory.GaugeTheory.LocalGaugeData.Basic
@@ -206,6 +207,10 @@ public import Physlib.Mathematics.ForMathlib.SimpleFunc
 public import Physlib.Mathematics.ForMathlib.TestFunction
 public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
+public import Physlib.Mathematics.GeneralProbability.EffectAlgebra.Basic
+public import Physlib.Mathematics.GeneralProbability.EffectAlgebra.Nonneg
+public import Physlib.Mathematics.GeneralProbability.EffectAlgebra.UnitInterval
+public import Physlib.Mathematics.GeneralProbability.OrderUnitSpace
 public import Physlib.Mathematics.Groups.SO3.Basic
 public import Physlib.Mathematics.Groups.SpecialUnitary.Exponential
 public import Physlib.Mathematics.Groups.SpecialUnitary.ExponentialChart
@@ -233,6 +238,8 @@ public import Physlib.Mathematics.SpecialFunctions.PhysHermite
 public import Physlib.Mathematics.Tensors.Color
 public import Physlib.Mathematics.Tensors.Species
 public import Physlib.Mathematics.Tensors.Tensor
+public import Physlib.Mathematics.Truncated.Nonneg
+public import Physlib.Mathematics.Truncated.UnitInterval
 public import Physlib.Mathematics.VariationalCalculus.Basic
 public import Physlib.Mathematics.VariationalCalculus.HasVarAdjDeriv
 public import Physlib.Mathematics.VariationalCalculus.HasVarAdjoint
