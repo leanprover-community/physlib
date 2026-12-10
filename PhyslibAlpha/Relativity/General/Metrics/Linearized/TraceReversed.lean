@@ -111,11 +111,15 @@ lemma perturbationTrace_sub_const_mul_gComp (P : MetricPerturbation d) (x : Spac
   have hcross : ∀ H : ℝ, (∑ i : Fin 1 ⊕ Fin d, ∑ j : Fin 1 ⊕ Fin d,
       (CoordinateMetric.minkowski d).ginvComp x i j *
         (c * (CoordinateMetric.minkowski d).gComp x i j * H)) = c * H * ((d : ℝ) + 1) := by
+    have hsum : (∑ i : Fin 1 ⊕ Fin d, ∑ j : Fin 1 ⊕ Fin d,
+        (CoordinateMetric.minkowski d).ginvComp x i j *
+          (CoordinateMetric.minkowski d).gComp x i j) = (d : ℝ) + 1 :=
+      CoordinateMetric.sum_ginvComp_mul_gComp (CoordinateMetric.minkowski d) (by trivial)
     intro H
-    rw [← CoordinateMetric.sum_ginvComp_mul_gComp (CoordinateMetric.minkowski d) (by trivial)]
-    simp only [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    ring
+    rw [← hsum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
   have hsplit : (∑ i : Fin 1 ⊕ Fin d, ∑ j : Fin 1 ⊕ Fin d,
       (CoordinateMetric.minkowski d).ginvComp x i j *
         (P.hComp x i j -
