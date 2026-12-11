@@ -87,6 +87,17 @@ lemma exp_apply_of_apply_eq_zero {A : E →L[ℂ] E} {w : E} (hw : A w = 0) : ex
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
     simp [pow_succ, hw]
 
+/-- The exponential of an operator acts on an eigenvector by the exponential of the
+eigenvalue. -/
+lemma exp_apply_of_apply_eq_smul {A : E →L[ℂ] E} {w : E} {μ : ℂ} (hw : A w = μ • w) :
+    exp A w = exp μ • w := by
+  have hpow (n : ℕ) : (A ^ n) w = μ ^ n • w := by
+    induction n with
+    | zero => simp
+    | succ n ih => simp [pow_succ, hw, ih, smul_smul, mul_comm]
+  refine ((apply ℂ E w).hasSum (exp_series_hasSum_exp' (𝕂 := ℂ) A)).unique ?_
+  simpa [hpow, smul_smul] using (exp_series_hasSum_exp' (𝕂 := ℂ) μ).smul_const w
+
 end ContinuousLinearMap
 
 namespace Module.Basis
