@@ -189,11 +189,6 @@ lemma deriv_coord {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) :
 
 -/
 
-@[simp]
-lemma deriv_zero {d : ℕ} (μ : Fin 1 ⊕ Fin d) : SpaceTime.deriv μ (fun _ => (0 : ℝ)) = 0 := by
-  ext y
-  simp [SpaceTime.deriv_eq]
-
 /-- The derivative of a constant function on spacetime vanishes. -/
 @[simp]
 lemma deriv_const {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
@@ -201,6 +196,9 @@ lemma deriv_const {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ
     ∂_ μ (fun _ => m) = 0 := by
   ext x
   simp [deriv_eq]
+
+lemma deriv_zero {d : ℕ} (μ : Fin 1 ⊕ Fin d) : SpaceTime.deriv μ (fun _ => (0 : ℝ)) = 0 :=
+  deriv_const μ (0 : ℝ)
 
 /-- Derivatives on spacetime distribute over addition. -/
 @[to_fun]
