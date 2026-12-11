@@ -98,37 +98,38 @@ lemma taylorSeries_zero (x₀ : SpaceTime) :
     taylorSeries x₀ (0 : SpaceTime → ℂ) = 0 := by
   simpa only [zero_smul] using taylorSeries_const_smul x₀ (0 : ℂ) (contDiff_const (c := (0 : ℂ)))
 
+/-- The Taylor series of the negation of a smooth function is the negation of its Taylor
+  series. -/
+@[to_fun]
+lemma taylorSeries_neg (x₀ : SpaceTime) {f : SpaceTime → ℂ} (hf : ContDiff ℝ ∞ f) :
+    taylorSeries x₀ (-f) = -taylorSeries x₀ f := by
+  simpa [neg_one_smul] using taylorSeries_const_smul x₀ (-1) hf
+
 /-- The Taylor series of a difference of smooth functions is the difference of their Taylor
   series. -/
+@[to_fun]
 lemma taylorSeries_sub (x₀ : SpaceTime) {f g : SpaceTime → ℂ} (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) :
-    taylorSeries x₀ (fun x => f x - g x) = taylorSeries x₀ f - taylorSeries x₀ g := by
-  have hneg : taylorSeries x₀ (-g) = -taylorSeries x₀ g := by
-    simpa [neg_one_smul] using taylorSeries_const_smul x₀ (-1) hg
-  have hng : ContDiff ℝ ∞ (-g) := hg.neg
-  have hfun : (fun x => f x - g x) = f + -g := by
-    ext x
-    simp [sub_eq_add_neg]
-  rw [hfun, taylorSeries_add x₀ hf hng, hneg, sub_eq_add_neg]
+    taylorSeries x₀ (f - g) = taylorSeries x₀ f - taylorSeries x₀ g := by
+  rw [sub_eq_add_neg, taylorSeries_add x₀ hf (g := -g) hg.neg, taylorSeries_neg x₀ hg,
+    sub_eq_add_neg]
 
 /-- The Taylor series of a finite sum of smooth functions is the sum of their Taylor series. -/
+@[to_fun]
 lemma taylorSeries_sum {ι : Type*} (x₀ : SpaceTime) (t : Finset ι) {f : ι → SpaceTime → ℂ}
     (hf : ∀ i ∈ t, ContDiff ℝ ∞ (f i)) :
-    taylorSeries x₀ (fun x => ∑ i ∈ t, f i x) = ∑ i ∈ t, taylorSeries x₀ (f i) := by
-  classical
-  induction t using Finset.induction_on with
+    taylorSeries x₀ (∑ i ∈ t, f i) = ∑ i ∈ t, taylorSeries x₀ (f i) := by
+  induction t using Finset.cons_induction_on with
   | empty =>
     simp only [Finset.sum_empty]
     exact taylorSeries_zero x₀
-  | insert a s ha ih =>
-    have hfa : ContDiff ℝ ∞ (f a) := hf a (Finset.mem_insert_self a s)
-    have hfs : ContDiff ℝ ∞ (fun x => ∑ i ∈ s, f i x) :=
-      ContDiff.sum fun i hi => hf i (Finset.mem_insert_of_mem hi)
-    have hfun : (fun x => ∑ i ∈ insert a s, f i x) = f a + fun x => ∑ i ∈ s, f i x := by
-      ext x
-      simp [Finset.sum_insert ha]
-    rw [hfun, taylorSeries_add x₀ hfa hfs, Finset.sum_insert ha,
-      ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
+  | cons a s ha ih =>
+    have hfa : ContDiff ℝ ∞ (f a) := hf a (Finset.mem_cons_self a s)
+    have hfs : ContDiff ℝ ∞ (∑ i ∈ s, f i) := by
+      simpa only [← Finset.sum_fn] using
+        ContDiff.sum fun i hi => hf i (Finset.mem_cons_of_mem hi)
+    rw [Finset.sum_cons, Finset.sum_cons, taylorSeries_add x₀ hfa hfs,
+      ih fun i hi => hf i (Finset.mem_cons_of_mem hi)]
 
 /-!
 
@@ -166,10 +167,8 @@ Taylor series a ring homomorphism on smooth functions.
 @[simp]
 lemma taylorSeries_const (x₀ : SpaceTime) (c : ℂ) :
     taylorSeries x₀ (fun _ => c) = C c := by
-  have hderiv (μ : Fin 1 ⊕ Fin 3) : ∂_ μ (fun _ : SpaceTime => c) = 0 :=
-    funext fun x => SpaceTime.deriv_const c μ x
   rw [eq_C_of_pderiv_eq_zero (f := taylorSeries x₀ fun _ => c) fun μ => by
-    rw [← taylorSeries_deriv x₀ μ contDiff_const, hderiv, taylorSeries_zero]]
+    rw [← taylorSeries_deriv x₀ μ contDiff_const, SpaceTime.deriv_const, taylorSeries_zero]]
   exact congrArg C (by simpa using constantCoeff_iteratedPDeriv_taylorSeries x₀ (fun _ => c) 0)
 
 /-- The Taylor series of the constant function `1` is `1`. -/
@@ -179,9 +178,10 @@ lemma taylorSeries_one (x₀ : SpaceTime) :
   (taylorSeries_const x₀ 1).trans (map_one _)
 
 /-- The Taylor series of a product of smooth functions is the product of their Taylor series. -/
+@[to_fun]
 lemma taylorSeries_mul (x₀ : SpaceTime) {f g : SpaceTime → ℂ} (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) :
-    taylorSeries x₀ (fun x => f x * g x) = taylorSeries x₀ f * taylorSeries x₀ g := by
+    taylorSeries x₀ (f * g) = taylorSeries x₀ f * taylorSeries x₀ g := by
   refine ext_of_constantCoeff_iteratedPDeriv fun s => ?_
   rw [constantCoeff_iteratedPDeriv_taylorSeries, SpaceTime.iteratedDeriv_mul s hf hg,
     constantCoeff_iteratedPDeriv_mul, Pi.multiset_sum_apply, Multiset.map_map]
