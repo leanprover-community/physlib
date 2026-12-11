@@ -111,20 +111,23 @@ lemma isSharp_iff_forall_apply_eq_zero_or_one {e : Effect (measurable X)} :
       Subtype.ext ((isSharp_iff_isStarProjection e).mp he).isIdempotentElem
     have hx : IsIdempotentElem (e x) := by simpa [IsIdempotentElem] using DFunLike.congr_fun h.eq x
     exact hx.eq_zero_or_one
-  · have h' : IsIdempotentElem (e : Observables (measurable X)) :=
-      DFunLike.ext _ _ fun x ↦ by rcases h x with h | h <;> simp [h]
+  · have h' : IsIdempotentElem (e : Observables (measurable X)) := by
+      refine DFunLike.ext _ _ fun x ↦ ?_
+      rcases h x with h | h <;> simp [h]
     exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val h'.eq, e.1.2⟩
 
 /-- The indicator of an event is sharp. -/
-lemma isSharp_indicator (s : Event X) : IsSharp (indicator s) :=
-  isSharp_iff_forall_apply_eq_zero_or_one.mpr fun x ↦ by by_cases hx : x ∈ (s : Set X) <;> simp [hx]
+lemma isSharp_indicator (s : Event X) : IsSharp (indicator s) := by
+  refine isSharp_iff_forall_apply_eq_zero_or_one.mpr fun x ↦ ?_
+  by_cases hx : x ∈ (s : Set X) <;> simp [hx]
 
 /-- The sharp effects of a classical system are exactly its events. -/
 noncomputable def sharpEffectOrderIso : Event X ≃o {e : Effect (measurable X) // IsSharp e} where
   toFun s := ⟨indicator s, isSharp_indicator s⟩
   invFun e := ⟨(e : Effect (measurable X)) ⁻¹' {1}, measurable_coe _ (measurableSet_singleton 1)⟩
   left_inv s := Subtype.ext (by ext x; simp [indicator_eq_one_iff_mem])
-  right_inv e := Subtype.ext <| DFunLike.ext _ _ fun x ↦ by
+  right_inv e := by
+    refine Subtype.ext (DFunLike.ext _ _ fun x ↦ ?_)
     rcases isSharp_iff_forall_apply_eq_zero_or_one.mp e.2 x with h | h <;> simp [h]
   map_rel_iff' := indicator_le_indicator_iff
 

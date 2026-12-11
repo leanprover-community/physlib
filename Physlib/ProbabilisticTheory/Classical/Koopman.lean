@@ -114,12 +114,15 @@ variable [MeasurableSpace.CountablySeparated X]
 /-- Different changes of configuration give different Koopman channels. -/
 lemma koopman_inj {φ ψ : Y → X} (hφ : Measurable φ) (hψ : Measurable ψ) :
     koopman φ hφ = koopman ψ hψ ↔ φ = ψ := by
-  refine ⟨fun h ↦ funext fun y ↦ MeasurableSpace.separatesPoints_def fun s hs hy ↦ ?_,
-    fun h ↦ by subst h; rfl⟩
-  have := DFunLike.congr_fun (DFunLike.congr_fun h
-    (indicator ⟨s, hs⟩ : Observables (measurable X))) y
-  by_contra hn
-  simp [hy, hn] at this
+  constructor
+  · intro h
+    refine funext fun y ↦ MeasurableSpace.separatesPoints_def fun s hs hy ↦ ?_
+    have := DFunLike.congr_fun (DFunLike.congr_fun h
+      (indicator ⟨s, hs⟩ : Observables (measurable X))) y
+    by_contra hn
+    simp [hy, hn] at this
+  · rintro rfl
+    rfl
 
 /-- If countably many events distinguish the configurations of `X` then every extreme normal
 channel is the Koopman channel of a measurable map. -/
@@ -129,7 +132,8 @@ lemma exists_eq_koopman {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.I
   have := (isExtreme_iff_isDeterministic hΦ).mp he
   choose φ hφ using fun y ↦
     IsZeroOneMeasure.exists_eq_dirac_of_countablySeparated (μ := toKernel Φ hΦ y)
-  have hm : Measurable φ := fun s hs ↦ by
+  have hm : Measurable φ := by
+    intro s hs
     convert (toKernel Φ hΦ).measurable_coe hs (measurableSet_singleton 1) using 1
     ext y
     simp [hφ, Measure.dirac_apply' _ hs, Set.indicator_eq_one_iff_mem]
