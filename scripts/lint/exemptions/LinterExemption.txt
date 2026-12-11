@@ -4,6 +4,7 @@ QuantumInfo/Channels/CPTP.lean
 QuantumInfo/Channels/DegradableOrder.lean
 QuantumInfo/Channels/Dual.lean
 QuantumInfo/Channels/MatrixMap.lean
+QuantumInfo/Channels/OpMap.lean
 QuantumInfo/Channels/Pinching.lean
 QuantumInfo/Channels/Unbundled.lean
 QuantumInfo/ClassicalInfo/Capacity.lean
@@ -31,6 +32,7 @@ QuantumInfo/ForMathlib/HayataGroup/TraceInequality/LownerHeinzCore.lean
 QuantumInfo/ForMathlib/HayataGroup/TraceInequality/LownerHeinzTheorem.lean
 QuantumInfo/ForMathlib/HayataGroup/TraceInequality/OperatorGeometricMean.lean
 QuantumInfo/ForMathlib/HermitianMat/Basic.lean
+QuantumInfo/ForMathlib/HermitianMat/BlockDiag.lean
 QuantumInfo/ForMathlib/HermitianMat/CFC.lean
 QuantumInfo/ForMathlib/HermitianMat/Inner.lean
 QuantumInfo/ForMathlib/HermitianMat/Jordan.lean
@@ -45,7 +47,9 @@ QuantumInfo/ForMathlib/HermitianMat/Rpow.lean
 QuantumInfo/ForMathlib/HermitianMat/Schatten.lean
 QuantumInfo/ForMathlib/HermitianMat/Sqrt.lean
 QuantumInfo/ForMathlib/HermitianMat/Trace.lean
+QuantumInfo/ForMathlib/HermitianMat/TraceNorm.lean
 QuantumInfo/ForMathlib/HermitianMat/Unitary.lean
+QuantumInfo/ForMathlib/HermitianOp.lean
 QuantumInfo/ForMathlib/Isometry.lean
 QuantumInfo/ForMathlib/LimSupInf.lean
 QuantumInfo/ForMathlib/Majorization.lean
@@ -53,7 +57,9 @@ QuantumInfo/ForMathlib/Matrix.lean
 QuantumInfo/ForMathlib/MatrixNorm/TraceNorm.lean
 QuantumInfo/ForMathlib/Minimax.lean
 QuantumInfo/ForMathlib/Misc.lean
+QuantumInfo/ForMathlib/PartialTrace.lean
 QuantumInfo/ForMathlib/SionMinimax.lean
+QuantumInfo/ForMathlib/StdBasis.lean
 QuantumInfo/ForMathlib/Superadditive.lean
 QuantumInfo/ForMathlib/Unitary.lean
 QuantumInfo/Measurements/POVM.lean
@@ -69,3 +75,4 @@ QuantumInfo/States/Mixed/MState.lean
 QuantumInfo/States/Mixed/TraceDistance.lean
 QuantumInfo/States/Pure/BlochSphere.lean
 QuantumInfo/States/Pure/Braket.lean
+QuantumInfo/StdBasisState.lean

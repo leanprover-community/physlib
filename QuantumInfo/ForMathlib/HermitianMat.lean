@@ -5,5 +5,7 @@ Authors: Alex Meiburg
 -/
 module
 
+public import QuantumInfo.ForMathlib.HermitianMat.BlockDiag
 public import QuantumInfo.ForMathlib.HermitianMat.LiebConcavity
 public import QuantumInfo.ForMathlib.HermitianMat.Peierls
+public import QuantumInfo.ForMathlib.HermitianMat.TraceNorm
