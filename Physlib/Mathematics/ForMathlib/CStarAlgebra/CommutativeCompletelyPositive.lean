@@ -43,11 +43,13 @@ positive matrices form a closed set, so `M.map f` is positive as well.
 
 ## iii. Table of contents
 
-- A. Positive scalar matrices
-- B. Matrices over a commutative C⋆-algebra
-- C. Positive maps into a commutative C⋆-algebra
-- D. Positive maps out of a commutative C⋆-algebra
-- E. Complete positivity
+- A. Positivity through the norm
+- B. Approximation by partitions of unity
+- C. Positive scalar matrices
+- D. Matrices over a commutative C⋆-algebra
+- E. Positive maps into a commutative C⋆-algebra
+- F. Positive maps out of a commutative C⋆-algebra
+- G. Complete positivity
 
 ## iv. References
 
@@ -61,9 +63,40 @@ open scoped CStarAlgebra ComplexOrder NNReal
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   {B : Type*} [CommCStarAlgebra B] {n : Type*} [Fintype n]
 
+/-! ## A. Positivity through the norm -/
+
+/-- A self-adjoint element `a` with `‖a‖ ≤ t` is positive exactly when it lies within distance `t`
+of the scalar `t`. -/
+lemma nonneg_iff_norm_algebraMap_sub_le {a : A} (ha : IsSelfAdjoint a) {t : ℝ}
+    (ht : ‖a‖ ≤ t) : 0 ≤ a ↔ ‖algebraMap ℝ A t - a‖ ≤ t := by
+  lift t to ℝ≥0 using (norm_nonneg a).trans ht
+  rw [StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) a ha, ← SpectrumRestricts.nnreal_iff,
+    SpectrumRestricts.nnReal_iff_nnNorm ha ht]
+  rfl
+
+/-! ## B. Approximation by partitions of unity -/
+
+/-- A continuous map on a compact space is approximated by finite sums of its sampled values
+weighted by nonnegative continuous functions. -/
+lemma ContinuousMap.exists_sum_smul_approx {X E : Type*} [TopologicalSpace X] [T2Space X]
+    [CompactSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E] (F : C(X, E)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (s : Finset X) (w : X → C(X, ℝ)), (∀ i x, 0 ≤ w i x) ∧
+      ∀ x, dist (∑ i ∈ s, w i x • F i) (F x) < ε := by
+  classical
+  let U (i : X) := F ⁻¹' Metric.ball (F i) ε
+  obtain ⟨ρ, hρ⟩ := PartitionOfUnity.exists_isSubordinate isClosed_univ U
+    (fun _ ↦ Metric.isOpen_ball.preimage F.continuous)
+    (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, Metric.mem_ball_self hε⟩)
+  have hfin := ρ.locallyFinite.finite_nonempty_of_compact
+  refine ⟨hfin.toFinset, ρ, ρ.nonneg, fun x ↦ ?_⟩
+  rw [← Metric.mem_ball, ← finsum_eq_sum_of_support_subset (fun i ↦ ρ i x • F i)
+    ((Function.support_smul_subset_left _ F).trans fun i hi ↦ hfin.mem_toFinset.mpr ⟨x, hi⟩)]
+  exact ρ.finsum_smul_mem_convex (g := fun i _ ↦ F i) (Set.mem_univ x)
+    (fun i hi ↦ Metric.mem_ball_comm.mp (hρ i (subset_closure hi))) (convex_ball _ _)
+
 namespace CStarMatrix
 
-/-! ## A. Positive scalar matrices -/
+/-! ## C. Positive scalar matrices -/
 
 /-- A scalar matrix is positive exactly when it is positive semidefinite. -/
 lemma nonneg_iff_posSemidef {M : CStarMatrix n n ℂ} :
@@ -106,7 +139,7 @@ lemma map_smul_nonneg {M : CStarMatrix n n ℂ} (hM : 0 ≤ M) {a : A} (ha : 0 �
   ext i j
   simp [mul_apply, star_apply, star_smul, Finset.sum_smul, smul_smul, mul_comm]
 
-/-! ## B. Matrices over a commutative C⋆-algebra -/
+/-! ## D. Matrices over a commutative C⋆-algebra -/
 
 /-- The Gelfand transform of matrices sends a matrix to the continuous family of the scalar
 matrices of its characters. -/
@@ -129,15 +162,6 @@ lemma gelfandTransform_injective :
   fun _ _ h ↦ ext fun i j ↦ (gelfandTransform_isometry B).injective
     (ContinuousMap.ext fun χ ↦ congrFun (congrFun (DFunLike.congr_fun h χ) i) j)
 
-/-- A self-adjoint element `a` with `‖a‖ ≤ t` is positive exactly when it lies within distance `t`
-of the scalar `t`. -/
-lemma _root_.nonneg_iff_norm_algebraMap_sub_le {a : A} (ha : IsSelfAdjoint a) {t : ℝ}
-    (ht : ‖a‖ ≤ t) : 0 ≤ a ↔ ‖algebraMap ℝ A t - a‖ ≤ t := by
-  lift t to ℝ≥0 using (norm_nonneg a).trans ht
-  rw [StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) a ha, ← SpectrumRestricts.nnreal_iff,
-    SpectrumRestricts.nnReal_iff_nnNorm ha ht]
-  rfl
-
 /-- A self-adjoint matrix over a commutative C⋆-algebra is positive when every character sends it
 to a positive scalar matrix. -/
 lemma nonneg_of_forall_map_nonneg [PartialOrder B] [StarOrderedRing B]
@@ -157,7 +181,7 @@ lemma nonneg_of_forall_map_nonneg [PartialOrder B] [StarOrderedRing B]
   rw [map_sub, algebraMap_apply, algebraMap_apply, apply_ite χ, map_zero,
     IsScalarTower.algebraMap_apply ℝ ℂ B, AlgHomClass.commutes, Algebra.algebraMap_self_apply]
 
-/-! ## C. Positive maps into a commutative C⋆-algebra -/
+/-! ## E. Positive maps into a commutative C⋆-algebra -/
 
 /-- A positive map into a commutative C⋆-algebra keeps positive matrices positive. Every
 character turns it into a positive functional. -/
@@ -166,29 +190,10 @@ lemma map_nonneg_of_commutative_target [PartialOrder B] [StarOrderedRing B]
   refine nonneg_of_forall_map_nonneg ?_ fun χ ↦
     map_nonneg_of_positiveLinearMap ((PositiveLinearMap.ofClass χ).comp f) hM
   ext i j
-  show star (f (M j i)) = f (M i j)
-  rw [← map_star f]
-  exact congrArg f (congrFun (congrFun hM.isSelfAdjoint.star_eq i) j)
+  simpa [star_apply, map_apply, ← map_star f] using
+    congrArg f (congrFun (congrFun hM.isSelfAdjoint.star_eq i) j)
 
-/-! ## D. Positive maps out of a commutative C⋆-algebra -/
-
-/-- A continuous map on a compact space is approximated by finite sums of its sampled values
-weighted by nonnegative continuous functions. -/
-lemma _root_.ContinuousMap.exists_sum_smul_approx {X E : Type*} [TopologicalSpace X] [T2Space X]
-    [CompactSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E] (F : C(X, E)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (s : Finset X) (w : X → C(X, ℝ)), (∀ i x, 0 ≤ w i x) ∧
-      ∀ x, dist (∑ i ∈ s, w i x • F i) (F x) < ε := by
-  classical
-  let U (i : X) := F ⁻¹' Metric.ball (F i) ε
-  obtain ⟨ρ, hρ⟩ := PartitionOfUnity.exists_isSubordinate isClosed_univ U
-    (fun _ ↦ Metric.isOpen_ball.preimage F.continuous)
-    (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, Metric.mem_ball_self hε⟩)
-  have hfin := ρ.locallyFinite.finite_nonempty_of_compact
-  refine ⟨hfin.toFinset, ρ, ρ.nonneg, fun x ↦ ?_⟩
-  rw [← Metric.mem_ball, ← finsum_eq_sum_of_support_subset (fun i ↦ ρ i x • F i)
-    ((Function.support_smul_subset_left _ F).trans fun i hi ↦ hfin.mem_toFinset.mpr ⟨x, hi⟩)]
-  exact ρ.finsum_smul_mem_convex (g := fun i _ ↦ F i) (Set.mem_univ x)
-    (fun i hi ↦ Metric.mem_ball_comm.mp (hρ i (subset_closure hi))) (convex_ball _ _)
+/-! ## F. Positive maps out of a commutative C⋆-algebra -/
 
 /-- Matrices over a commutative algebra are approximated by finite sums of their character
 images weighted by nonnegative elements of the algebra. -/
@@ -243,7 +248,7 @@ lemma map_nonneg_of_commutative_source [PartialOrder B] [StarOrderedRing B]
 
 end CStarMatrix
 
-/-! ## E. Complete positivity -/
+/-! ## G. Complete positivity -/
 
 namespace PositiveLinearMap
 
