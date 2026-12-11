@@ -29,18 +29,18 @@ the product rule `deriv_mul_at`, and linearity `deriv_neg_at`.
 
 ## ii. Key results
 
-- `StaticSphericalMetric.radius_deriv`, `StaticSphericalMetric.polar_deriv` : derivatives of the
+- `Metrics.Spherical.radius_deriv`, `Metrics.Spherical.polar_deriv` : derivatives of the
   radial and polar chart coordinates.
-- `StaticSphericalMetric.deriv_radius_sq`, `StaticSphericalMetric.deriv_sin_sq` : derivatives of
+- `Metrics.Spherical.deriv_radius_sq`, `Metrics.Spherical.deriv_sin_sq` : derivatives of
   the two profiles `r²` and `sin²θ` that the angular metric components contain, and
-  `StaticSphericalMetric.deriv_radius_sq_sin_sq` for their product.
-- `StaticSphericalMetric.deriv_comp_radius` : the chain rule `∂_μ (ψ ∘ r) = ψ'(r) δ_{μr}` along a
+  `Metrics.Spherical.deriv_radius_sq_sin_sq` for their product.
+- `Metrics.Spherical.deriv_comp_radius` : the chain rule `∂_μ (ψ ∘ r) = ψ'(r) δ_{μr}` along a
   profile of the radius.
-- `StaticSphericalMetric.deriv_neg_metricFn_radius`, `_inv_metricFn_radius` : derivatives of the
+- `Metrics.Spherical.deriv_neg_metricFn_radius`, `_inv_metricFn_radius` : derivatives of the
   two radial profiles `-f ∘ r` and `f⁻¹ ∘ r` of the `tt` and `rr` components.
-- `StaticSphericalMetric.deriv_gComp_tt`, `_rr`, `_thetatheta`, `_phiphi`, `_off` : the complete
+- `Metrics.Spherical.deriv_gComp_tt`, `_rr`, `_thetatheta`, `_phiphi`, `_off` : the complete
   partial-derivative table of the covariant metric components, with
-  `StaticSphericalMetric.deriv_gComp_phiphi_radial` and `_polar` the two cases of the `φφ` one.
+  `Metrics.Spherical.deriv_gComp_phiphi_radial` and `_polar` the two cases of the `φφ` one.
 
 ## iii. Table of contents
 
@@ -64,8 +64,6 @@ open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
 namespace Metrics.Spherical
-
-namespace StaticSphericalMetric
 
 /-!
 
@@ -190,8 +188,8 @@ diagonal components differentiate to the multiples of `δ_{μr}` and `δ_{μθ}`
 /-- Off-diagonal metric components are identically zero, so all their derivatives vanish. -/
 lemma deriv_gComp_off (S : StaticSphericalMetric) (x : SpaceTime 3)
     {a b : Fin 1 ⊕ Fin 3} (h : a ≠ b) (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y => S.gComp y a b) x = 0 := by
-  have hfun : (fun y : SpaceTime 3 => S.gComp y a b) = fun _ => 0 := by
+    ∂_ μ (fun y => gComp S y a b) x = 0 := by
+  have hfun : (fun y : SpaceTime 3 => gComp S y a b) = fun _ => 0 := by
     funext y
     exact gComp_off S y h
   rw [hfun]
@@ -200,9 +198,9 @@ lemma deriv_gComp_off (S : StaticSphericalMetric) (x : SpaceTime 3)
 /-- The `tt` component `-f(r)` has radial derivative `-f'(r)`. -/
 lemma deriv_gComp_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y => S.gComp y (Sum.inl i) (Sum.inl i)) x =
+    ∂_ μ (fun y => gComp S y (Sum.inl i) (Sum.inl i)) x =
       -(deriv S.metricFn (radius x)) * (if μ = Sum.inr 0 then 1 else 0) := by
-  have hfun : (fun y : SpaceTime 3 => S.gComp y (Sum.inl i) (Sum.inl i))
+  have hfun : (fun y : SpaceTime 3 => gComp S y (Sum.inl i) (Sum.inl i))
       = fun y => -(S.metricFn (radius y)) := by
     funext y
     exact gComp_tt S y i
@@ -213,9 +211,9 @@ lemma deriv_gComp_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (i : Fin 1)
 lemma deriv_gComp_rr (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y => S.gComp y (Sum.inr 0) (Sum.inr 0)) x =
+    ∂_ μ (fun y => gComp S y (Sum.inr 0) (Sum.inr 0)) x =
       deriv (fun s : ℝ => (S.metricFn s)⁻¹) (radius x) * (if μ = Sum.inr 0 then 1 else 0) := by
-  have hfun : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 0) (Sum.inr 0))
+  have hfun : (fun y : SpaceTime 3 => gComp S y (Sum.inr 0) (Sum.inr 0))
       = fun y => (S.metricFn (radius y))⁻¹ := by
     funext y
     exact gComp_rr S y
@@ -232,9 +230,9 @@ lemma deriv_gComp_rr (S : StaticSphericalMetric) (x : SpaceTime 3)
 /-- The `θθ` component `r²` has radial derivative `2r`. -/
 lemma deriv_gComp_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
+    ∂_ μ (fun y => gComp S y (Sum.inr 1) (Sum.inr 1)) x =
       (2 * radius x) * (if μ = Sum.inr 0 then 1 else 0) := by
-  have hfun : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1))
+  have hfun : (fun y : SpaceTime 3 => gComp S y (Sum.inr 1) (Sum.inr 1))
       = fun y => radius y ^ 2 := by
     funext y
     exact gComp_thetatheta S y
@@ -245,11 +243,11 @@ lemma deriv_gComp_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3)
 `2 r² sin θ cos θ`. -/
 lemma deriv_gComp_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
+    ∂_ μ (fun y => gComp S y (Sum.inr 2) (Sum.inr 2)) x =
       (2 * radius x * Real.sin (polar x) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) +
         (radius x ^ 2 * (2 * Real.sin (polar x) * Real.cos (polar x))) *
           (if μ = Sum.inr 1 then 1 else 0) := by
-  have hfun : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 2) (Sum.inr 2))
+  have hfun : (fun y : SpaceTime 3 => gComp S y (Sum.inr 2) (Sum.inr 2))
       = fun y => radius y ^ 2 * Real.sin (polar y) ^ 2 := by
     funext y
     exact gComp_phiphi S y
@@ -257,7 +255,7 @@ lemma deriv_gComp_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- The radial derivative of `g_{φφ} = r² sin²θ` is `2r sin²θ`. -/
 lemma deriv_gComp_phiphi_radial (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    ∂_ (Sum.inr 0) (fun y => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
+    ∂_ (Sum.inr 0) (fun y => gComp S y (Sum.inr 2) (Sum.inr 2)) x =
       2 * radius x * Real.sin (polar x) ^ 2 := by
   rw [deriv_gComp_phiphi]
   have h1 : (if (Sum.inr 0 : Fin 1 ⊕ Fin 3) = Sum.inr 0 then (1 : ℝ) else 0) = 1 := by simp
@@ -267,15 +265,13 @@ lemma deriv_gComp_phiphi_radial (S : StaticSphericalMetric) (x : SpaceTime 3) :
 
 /-- The polar derivative of `g_{φφ} = r² sin²θ` is `2r² sin θ cos θ`. -/
 lemma deriv_gComp_phiphi_polar (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    ∂_ (Sum.inr 1) (fun y => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
+    ∂_ (Sum.inr 1) (fun y => gComp S y (Sum.inr 2) (Sum.inr 2)) x =
       radius x ^ 2 * (2 * Real.sin (polar x) * Real.cos (polar x)) := by
   rw [deriv_gComp_phiphi]
   have h1 : (if (Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 0 then (1 : ℝ) else 0) = 0 := by simp
   have h2 : (if (Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 1 then (1 : ℝ) else 0) = 1 := by simp
   rw [h1, h2]
   ring
-
-end StaticSphericalMetric
 
 end Metrics.Spherical
 
