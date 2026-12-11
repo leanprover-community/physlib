@@ -15,8 +15,8 @@ A trace-class operator `T` assigns the value `tr (A T)` to every bounded operato
 
 ## i. Overview
 
-Writing `T = ∑ |V √|T| bᵢ⟩⟨√|T| bᵢ|` with the polar decomposition `T = V |T|` bounds the functional
-by `‖tr (A T)‖ ≤ ‖A‖ tr |T|`, so it is continuous. Knowing a trace-class operator `T` is
+The polar decomposition `T = V |T|` bounds the functional by `‖tr (A T)‖ ≤ ‖A‖ tr |T|`, so it is
+continuous. Knowing a trace-class operator `T` is
 equivalent to knowing its functional `A ↦ tr (A T)`.
 
 ## ii. Key results
@@ -46,19 +46,24 @@ variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Comple
 
 /-! ## A. The bound of the functional -/
 
-/-- The squared norms `‖√|T| bᵢ‖²` sum to the trace of `|T|` in every Hilbert basis `bᵢ`. -/
-lemma hasSum_norm_sq_sqrt_abs (T : TraceClass H) (b : HilbertBasis ι ℂ H) :
-    HasSum (fun i ↦ ‖(CFC.sqrt (CFC.abs (toOperator T)) : H →L[ℂ] H) (b i)‖ ^ 2)
-      (trace T.abs).re := by
-  simpa only [toOperator_abs, inner_apply_self_eq_norm_sqrt_sq (CFC.abs_nonneg (toOperator T)),
-    Complex.reCLM_apply, Complex.ofReal_re] using (hasSum_trace T.abs b).mapL Complex.reCLM
-
-/-- The trace of `A T` is at most `‖A‖` times the trace of `|T|`. -/
+/-- The trace of `A T` is at most `‖A‖` times the trace of `|T|`. The polar decomposition
+`T = V √|T| √|T|` writes `T` as the sum of the rank-one operators `|V √|T| bᵢ⟩⟨√|T| bᵢ|` over a
+Hilbert basis `bᵢ`, and `∑ ‖√|T| bᵢ‖²` is the trace of `|T|`. -/
 lemma norm_trace_smul_le (A : H →L[ℂ] H) (T : TraceClass H) :
     ‖trace (A • T)‖ ≤ ‖A‖ * (trace T.abs).re := by
   obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H
-  rw [trace_eq_tsum (T := A • T) ((hasRankOneSum_polarFactor T b).mul_left A)]
-  refine tsum_of_norm_bounded ((hasSum_norm_sq_sqrt_abs T b).mul_left ‖A‖) fun i ↦ ?_
+  set S : H →L[ℂ] H := CFC.sqrt (CFC.abs (toOperator T))
+  have hS : S.adjoint = S := (CFC.sqrt_nonneg _).isSelfAdjoint.adjoint_eq
+  have hsum : HasSum (fun i ↦ ‖S (b i)‖ ^ 2) (trace T.abs).re := by
+    simpa only [toOperator_abs, inner_apply_self_eq_norm_sqrt_sq (CFC.abs_nonneg (toOperator T)),
+      Complex.reCLM_apply, Complex.ofReal_re] using (hasSum_trace T.abs b).mapL Complex.reCLM
+  have hT : HasRankOneSum (polarFactor (toOperator T) ∘ S ∘ b) (S ∘ b) (toOperator T) := by
+    have h := (hasRankOneSum_mul b hsum.summable (S := S) (by rw [hS]; exact hsum.summable))
+    rw [hS, CFC.sqrt_mul_sqrt_self _ (CFC.abs_nonneg _)] at h
+    have h' := h.mul_left (polarFactor (toOperator T))
+    rwa [polarFactor_mul_abs] at h'
+  rw [trace_eq_tsum (T := A • T) (hT.mul_left A)]
+  refine tsum_of_norm_bounded (hsum.mul_left ‖A‖) fun i ↦ ?_
   have hA : ‖A * polarFactor (toOperator T)‖ ≤ ‖A‖ :=
     (norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg A) (norm_polarFactor_le _))
   refine (norm_inner_le_norm _ _).trans ((mul_le_mul_of_nonneg_left

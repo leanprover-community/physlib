@@ -68,7 +68,7 @@ namespace DensityOperator
 one. -/
 def ofOperator {ρ : 𝓑(H)} (hρ : 0 ≤ ρ) (b : HilbertBasis ι ℂ H)
     (h : HasSum (fun i ↦ ⟪b i, ρ (b i)⟫_ℂ) 1) : DensityOperator H :=
-  ⟨.ofOperator ρ ((IsTraceClass.iff_summable_of_nonneg hρ b).mpr h.summable), hρ,
+  ⟨.ofOperator ρ ((isTraceClass_iff_summable_of_nonneg hρ b).mpr h.summable), hρ,
     (TraceClass.hasSum_trace _ b).unique h⟩
 
 /-- A density operator has trace norm one. -/

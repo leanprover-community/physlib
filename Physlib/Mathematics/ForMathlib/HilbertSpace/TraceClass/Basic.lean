@@ -27,7 +27,7 @@ basis.
 - `ContinuousLinearMap.IsTraceClass` : the trace-class operators.
 - `ContinuousLinearMap.HasRankOneSum.hasSum_inner` : the diagonal sum is the same in every basis.
 - `ContinuousLinearMap.IsTraceClass.add` : the sum of two trace-class operators is trace class.
-- `ContinuousLinearMap.IsTraceClass.mul` : a condition for a product to be trace class.
+- `ContinuousLinearMap.isTraceClass_mul` : a condition for a product to be trace class.
 
 ## iii. Table of contents
 
@@ -134,19 +134,6 @@ lemma mul_right (h : HasRankOneSum x y T) (A : H →L[ℂ] H) :
 
 end HasRankOneSum
 
-/-- Inserting a Hilbert basis `bᵢ` writes the product `R S` as the sum of the rank-one operators
-`|R bᵢ⟩⟨S⋆ bᵢ|` when `∑ ‖R bᵢ‖²` and `∑ ‖S⋆ bᵢ‖²` are finite. -/
-lemma hasRankOneSum_mul [CompleteSpace H] {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
-    (hR : Summable fun i ↦ ‖R (b i)‖ ^ 2) (hS : Summable fun i ↦ ‖S.adjoint (b i)‖ ^ 2) :
-    HasRankOneSum (R ∘ b) (S.adjoint ∘ b) (R * S) := by
-  have h : Summable fun i ↦ rankOne ℂ (R (b i)) (S.adjoint (b i)) := by
-    refine .of_norm_bounded (hR.add hS) fun i ↦ ?_
-    rw [norm_rankOne]
-    nlinarith [sq_nonneg (‖R (b i)‖ - ‖S.adjoint (b i)‖)]
-  refine ⟨hR, hS, h.hasSum_iff.mpr (ContinuousLinearMap.ext fun v ↦ ?_)⟩
-  refine (h.hasSum.mapL (apply ℂ H v)).unique ?_
-  simpa [adjoint_inner_left, HilbertBasis.repr_apply_apply] using (b.hasSum_repr (S v)).mapL R
-
 namespace IsTraceClass
 
 variable {S T : H →L[ℂ] H}
@@ -170,20 +157,34 @@ lemma add (hS : S.IsTraceClass) (hT : T.IsTraceClass) : (S + T).IsTraceClass := 
   · exact (hS.right.hasSum.sum (f := fun k ↦ ‖Sum.elim y y' k‖ ^ 2) hT.right.hasSum).summable
   · exact hS.hasSum.sum hT.hasSum
 
-variable [CompleteSpace H]
+end IsTraceClass
+
+variable [CompleteSpace H] {T : H →L[ℂ] H}
 
 /-- The adjoint of a trace-class operator is trace class. -/
-lemma star (hT : T.IsTraceClass) : (star T).IsTraceClass := by
+lemma IsTraceClass.star (hT : T.IsTraceClass) : (star T).IsTraceClass := by
   obtain ⟨x, y, h⟩ := hT
   exact ⟨y, x, h.star⟩
 
+/-- Inserting a Hilbert basis `bᵢ` writes the product `R S` as the sum of the rank-one operators
+`|R bᵢ⟩⟨S⋆ bᵢ|` when `∑ ‖R bᵢ‖²` and `∑ ‖S⋆ bᵢ‖²` are finite. -/
+lemma hasRankOneSum_mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
+    (hR : Summable fun i ↦ ‖R (b i)‖ ^ 2) (hS : Summable fun i ↦ ‖S.adjoint (b i)‖ ^ 2) :
+    HasRankOneSum (R ∘ b) (S.adjoint ∘ b) (R * S) := by
+  have h : Summable fun i ↦ rankOne ℂ (R (b i)) (S.adjoint (b i)) := by
+    refine .of_norm_bounded (hR.add hS) fun i ↦ ?_
+    rw [norm_rankOne]
+    nlinarith [sq_nonneg (‖R (b i)‖ - ‖S.adjoint (b i)‖)]
+  refine ⟨hR, hS, h.hasSum_iff.mpr (ContinuousLinearMap.ext fun v ↦ ?_)⟩
+  refine (h.hasSum.mapL (apply ℂ H v)).unique ?_
+  simpa [adjoint_inner_left, HilbertBasis.repr_apply_apply] using (b.hasSum_repr (S v)).mapL R
+
 /-- The product `R S` is trace class if `∑ ‖R bᵢ‖²` and `∑ ‖S⋆ bᵢ‖²` are finite for a Hilbert
 basis `bᵢ`. -/
-lemma mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
+lemma isTraceClass_mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
     (hR : Summable fun i ↦ ‖R (b i)‖ ^ 2) (hS : Summable fun i ↦ ‖S.adjoint (b i)‖ ^ 2) :
     (R * S).IsTraceClass :=
   (hasRankOneSum_mul b hR hS).isTraceClass
 
-end IsTraceClass
 
 end ContinuousLinearMap
