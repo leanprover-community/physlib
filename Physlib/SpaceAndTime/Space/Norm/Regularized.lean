@@ -87,9 +87,7 @@ lemma normRegularizedPow_measurable (d : ℕ) (ε s : ℝ) :
 /-- For `s = -2` the regularized norm power is the inverse of `‖x‖ ^ 2 + ε ^ 2`. -/
 lemma normRegularizedPow_neg_two (d : ℕ) (ε : ℝ) :
     normRegularizedPow d ε (-2) = fun x ↦ (‖x‖ ^ 2 + ε ^ 2)⁻¹ := by
-  funext x
-  simp only [normRegularizedPow]
-  rw [show (-2 : ℝ) / 2 = -1 by norm_num, Real.rpow_neg_one]
+  simp [normRegularizedPow_eq, Real.rpow_neg_one]
 
 /-- The function `(‖x‖ ^ 2 + ε ^ 2)⁻¹` has temperate growth. -/
 @[fun_prop]
@@ -106,9 +104,7 @@ lemma deriv_normRegularizedPow (d : ℕ) (ε : ℝˣ) (s : ℝ) (i : Fin d) (x :
   have hq' : fderiv ℝ (fun x : Space d => ‖x‖ ^ 2 + (ε : ℝ) ^ 2) x (basis i) = 2 * x i := by
     rw [fderiv_add_const, ← Space.deriv_eq, deriv_norm_sq]
   have h := (hq.rpow_const (p := s / 2) (Or.inl (norm_sq_add_unit_sq_pos ε x).ne')).fderiv
-  rw [Space.deriv_eq, normRegularizedPow_eq, h]
-  simp only [_root_.smul_apply, hq', smul_eq_mul, normRegularizedPow]
-  rw [show (s - 2) / 2 = s / 2 - 1 by ring]
-  ring
+  simp only [Space.deriv_eq, normRegularizedPow_eq, h, _root_.smul_apply, hq', smul_eq_mul]
+  ring_nf
 
 end Space

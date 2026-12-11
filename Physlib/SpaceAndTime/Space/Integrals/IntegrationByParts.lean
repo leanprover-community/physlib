@@ -63,7 +63,7 @@ lemma integral_mul_deriv_schwartzMap {d : ℕ} (i : Fin d) {g : Space d → ℂ}
 /-- The square of the norm of a space derivative of a Schwartz map is integrable. -/
 lemma integrable_norm_sq_deriv_schwartzMap {d : ℕ} (i : Fin d) (ψ : SchwartzMap (Space d) ℂ) :
     Integrable (fun x => ‖∂[i] ψ x‖ ^ 2) :=
-  ((SchwartzMap.evalCLM ℝ (Space d) ℂ (basis i) (SchwartzMap.fderivCLM ℝ (Space d) ℂ ψ)).memLp
-    ((2 : ℕ) : ENNReal) volume).integrable_norm_pow two_ne_zero
+  (((SchwartzMap.fderivCLM ℝ (Space d) ℂ ψ).evalCLM ℝ (Space d) ℂ (basis i)).memLp 2 volume)
+    |>.integrable_norm_pow two_ne_zero
 
 end Space
