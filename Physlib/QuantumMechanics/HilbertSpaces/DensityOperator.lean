@@ -6,7 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
-public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 
@@ -18,7 +19,8 @@ The positive trace-class operators of trace one on the Hilbert space of a quantu
 ## i. Overview
 
 A density operator of a quantum system is a positive trace-class operator of trace one on its
-Hilbert space. The Hilbert space can have any dimension. Its trace norm is one.
+Hilbert space. The Hilbert space can have any dimension. Its trace norm is one. A sequence of
+density operators that is Cauchy in the trace norm converges to a density operator.
 
 The state of a density operator `ρ` assigns the value `tr (ρ A)` to a bounded operator `A`.
 Different density operators give different states.
@@ -29,6 +31,8 @@ Different density operators give different states.
 - `QuantumMechanics.DensityOperator.ofOperator` : a positive operator whose diagonal entries sum to
   one is a density operator.
 - `QuantumMechanics.DensityOperator.norm_eq_one` : a density operator has trace norm one.
+- `QuantumMechanics.DensityOperator.isClosed` : the density operators are closed in the trace
+  class, so they are complete.
 - `QuantumMechanics.DensityOperator.toState` : the state of a density operator.
 - `QuantumMechanics.DensityOperator.toState_injective` : different density operators give
   different states.
@@ -74,6 +78,15 @@ def ofOperator {ρ : 𝓑(H)} (hρ : 0 ≤ ρ) (b : HilbertBasis ι ℂ H)
 /-- A density operator has trace norm one. -/
 @[simp] lemma norm_eq_one (ρ : DensityOperator H) : ‖ρ.1‖ = 1 := by
   rw [TraceClass.norm_eq_trace_of_nonneg ρ.2.1, ρ.2.2, Complex.one_re]
+
+/-- The density operators are a closed subset of the trace class. -/
+lemma isClosed : IsClosed {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} :=
+  (isClosed_le (f := fun _ : TraceClass H ↦ (0 : 𝓑(H))) continuous_const
+    TraceClass.toOperatorL.continuous).inter
+    (isClosed_eq TraceClass.continuous_trace continuous_const)
+
+/-- The density operators are complete in the trace norm. -/
+instance : CompleteSpace (DensityOperator H) := isClosed.completeSpace_coe
 
 /-! ## B. The state of a density operator -/
 
