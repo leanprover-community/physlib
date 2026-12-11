@@ -49,7 +49,6 @@ positive matrices form a closed set, so `M.map f` is positive as well.
 - D. Matrices over a commutative C⋆-algebra
 - E. Positive maps into a commutative C⋆-algebra
 - F. Positive maps out of a commutative C⋆-algebra
-- G. Complete positivity
 
 ## iv. References
 
@@ -121,23 +120,19 @@ lemma map_nonneg_of_positiveLinearMap (ω : A →ₚ[ℂ] ℂ) {M : CStarMatrix 
     simp [Matrix.gram, map_apply, mul_apply, star_apply, PositiveLinearMap.preGNS_inner_def,
       map_sum]
   | zero => rw [map_zero]
-  | add M N _ _ hM hN =>
-    rw [map_add]
-    exact add_nonneg hM hN
+  | add M N _ _ hM hN => simpa only [map_add] using add_nonneg hM hN
 
-/-- Multiplying every entry of a positive scalar matrix by the same positive element preserves
-positivity. -/
+/-- Multiplying every entry of a positive scalar matrix by the same positive element `star b * b`
+conjugates the matrix by the diagonal matrix of `b`. -/
 lemma map_smul_nonneg {M : CStarMatrix n n ℂ} (hM : 0 ≤ M) {a : A} (ha : 0 ≤ a) :
     0 ≤ M.map (· • a) := by
   classical
-  open scoped MatrixOrder in
-  obtain ⟨N, hN⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp
-    (Matrix.nonneg_iff_posSemidef.mpr (nonneg_iff_posSemidef.mp hM))
   obtain ⟨b, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp ha
-  rw [show M = star (ofMatrix N) * ofMatrix N from hN]
-  convert star_mul_self_nonneg ((ofMatrix N).map (· • b)) using 1
+  convert star_left_conjugate_nonneg (map_nonneg (mapₙₐ (R := ℂ)
+    (StarAlgHom.ofId ℂ A).toNonUnitalStarAlgHom) hM) (ofMatrix (.diagonal fun _ ↦ b)) using 1
   ext i j
-  simp [mul_apply, star_apply, star_smul, Finset.sum_smul, smul_smul, mul_comm]
+  simp [mul_apply, star_apply, Matrix.diagonal_apply, Algebra.smul_def, apply_ite star, ite_mul,
+    ← mul_assoc, Algebra.commutes]
 
 /-! ## D. Matrices over a commutative C⋆-algebra -/
 
@@ -162,10 +157,11 @@ lemma gelfandTransform_injective :
   fun _ _ h ↦ ext fun i j ↦ (gelfandTransform_isometry B).injective
     (ContinuousMap.ext fun χ ↦ congrFun (congrFun (DFunLike.congr_fun h χ) i) j)
 
+variable [PartialOrder B] [StarOrderedRing B]
+
 /-- A self-adjoint matrix over a commutative C⋆-algebra is positive when every character sends it
 to a positive scalar matrix. -/
-lemma nonneg_of_forall_map_nonneg [PartialOrder B] [StarOrderedRing B]
-    {N : CStarMatrix n n B} (hN : IsSelfAdjoint N)
+lemma nonneg_of_forall_map_nonneg {N : CStarMatrix n n B} (hN : IsSelfAdjoint N)
     (h : ∀ χ : characterSpace ℂ B, 0 ≤ N.map χ) : 0 ≤ N := by
   classical
   have hinj := gelfandTransform_injective (B := B) (n := n)
@@ -181,24 +177,9 @@ lemma nonneg_of_forall_map_nonneg [PartialOrder B] [StarOrderedRing B]
   rw [map_sub, algebraMap_apply, algebraMap_apply, apply_ite χ, map_zero,
     IsScalarTower.algebraMap_apply ℝ ℂ B, AlgHomClass.commutes, Algebra.algebraMap_self_apply]
 
-/-! ## E. Positive maps into a commutative C⋆-algebra -/
-
-/-- A positive map into a commutative C⋆-algebra keeps positive matrices positive. Every
-character turns it into a positive functional. -/
-lemma map_nonneg_of_commutative_target [PartialOrder B] [StarOrderedRing B]
-    (f : A →ₚ[ℂ] B) {M : CStarMatrix n n A} (hM : 0 ≤ M) : 0 ≤ M.map f := by
-  refine nonneg_of_forall_map_nonneg ?_ fun χ ↦
-    map_nonneg_of_positiveLinearMap ((PositiveLinearMap.ofClass χ).comp f) hM
-  ext i j
-  simpa [star_apply, map_apply, ← map_star f] using
-    congrArg f (congrFun (congrFun hM.isSelfAdjoint.star_eq i) j)
-
-/-! ## F. Positive maps out of a commutative C⋆-algebra -/
-
 /-- Matrices over a commutative algebra are approximated by finite sums of their character
 images weighted by nonnegative elements of the algebra. -/
-lemma exists_sum_smul_approx [PartialOrder B] [StarOrderedRing B]
-    (M : CStarMatrix n n B) {ε : ℝ} (hε : 0 < ε) :
+lemma exists_sum_smul_approx (M : CStarMatrix n n B) {ε : ℝ} (hε : 0 < ε) :
     ∃ (s : Finset (characterSpace ℂ B)) (a : characterSpace ℂ B → B), (∀ χ, 0 ≤ a χ) ∧
       dist M (∑ χ ∈ s, (M.map χ).map (· • a χ)) < ε := by
   classical
@@ -225,45 +206,42 @@ lemma exists_sum_smul_approx [PartialOrder B] [StarOrderedRing B]
   rw [heval, dist_comm]
   exact (hdist χ).le
 
-/-- A positive map out of a commutative C⋆-algebra keeps positive matrices positive. -/
-lemma map_nonneg_of_commutative_source [PartialOrder B] [StarOrderedRing B]
-    (f : B →ₚ[ℂ] A) {M : CStarMatrix n n B} (hM : 0 ≤ M) : 0 ≤ M.map f := by
-  let T : Set (CStarMatrix n n B) := {N | 0 ≤ N.map f}
-  have hclosed : IsClosed T := isClosed_le continuous_const
-    (continuous_pi fun i ↦ continuous_pi fun j ↦
-      (map_continuous f).comp ((continuous_apply j).comp (continuous_apply i)))
-  change M ∈ T
-  rw [← hclosed.closure_eq, Metric.mem_closure_iff]
-  intro ε hε
-  obtain ⟨s, a, ha, hdist⟩ := M.exists_sum_smul_approx hε
-  refine ⟨_, ?_, hdist⟩
-  change 0 ≤ mapₗ f.toLinearMap (∑ χ ∈ s, (M.map χ).map (· • a χ))
-  rw [map_sum]
-  refine Finset.sum_nonneg fun χ _ ↦ ?_
-  have hχ : 0 ≤ M.map χ := map_nonneg
-    (mapₙₐ (R := ℂ) (StarAlgHom.ofClass χ).toNonUnitalStarAlgHom) hM
-  convert map_smul_nonneg hχ (map_nonneg f (ha χ)) using 1
-  ext j k
-  exact map_smul f _ _
-
 end CStarMatrix
-
-/-! ## G. Complete positivity -/
 
 namespace PositiveLinearMap
 
 variable [PartialOrder B] [StarOrderedRing B]
 
-/-- A positive map into a commutative C⋆-algebra is completely positive. -/
-lemma isCompletelyPositive_of_commutative_target (f : A →ₚ[ℂ] B) :
-    f.toLinearMap.IsCompletelyPositive := by
-  intro k M hM
-  exact CStarMatrix.map_nonneg_of_commutative_target f hM
+/-! ## E. Positive maps into a commutative C⋆-algebra -/
 
-/-- A positive map out of a commutative C⋆-algebra is completely positive. -/
+/-- A positive map into a commutative C⋆-algebra is completely positive. Every character turns it
+into a positive functional. -/
+lemma isCompletelyPositive_of_commutative_target (f : A →ₚ[ℂ] B) :
+    f.toLinearMap.IsCompletelyPositive := fun _ M hM ↦ by
+  refine CStarMatrix.nonneg_of_forall_map_nonneg ?_ fun χ ↦
+    CStarMatrix.map_nonneg_of_positiveLinearMap ((PositiveLinearMap.ofClass χ).comp f) hM
+  ext i j
+  simpa [CStarMatrix.star_apply, CStarMatrix.map_apply, ← map_star f] using
+    congrArg f (congrFun (congrFun hM.isSelfAdjoint.star_eq i) j)
+
+/-! ## F. Positive maps out of a commutative C⋆-algebra -/
+
+/-- A positive map out of a commutative C⋆-algebra is completely positive. A positive matrix is a
+limit of sums of positive scalar matrices times positive elements, which the map keeps positive. -/
 lemma isCompletelyPositive_of_commutative_source (f : B →ₚ[ℂ] A) :
-    f.toLinearMap.IsCompletelyPositive := by
-  intro k M hM
-  exact CStarMatrix.map_nonneg_of_commutative_source f hM
+    f.toLinearMap.IsCompletelyPositive := fun k M hM ↦ by
+  have hT : IsClosed {N : CStarMatrix (Fin k) (Fin k) B | 0 ≤ N.map f} :=
+    isClosed_le continuous_const <| continuous_pi fun i ↦ continuous_pi fun j ↦
+      (map_continuous f).comp ((continuous_apply j).comp (continuous_apply i))
+  refine hT.closure_subset (Metric.mem_closure_iff.mpr fun ε hε ↦ ?_)
+  obtain ⟨s, a, ha, hdist⟩ := M.exists_sum_smul_approx hε
+  refine ⟨_, ?_, hdist⟩
+  change 0 ≤ CStarMatrix.mapₗ f.toLinearMap (∑ χ ∈ s, (M.map χ).map (· • a χ))
+  rw [map_sum]
+  refine Finset.sum_nonneg fun χ _ ↦ ?_
+  convert CStarMatrix.map_smul_nonneg (map_nonneg (CStarMatrix.mapₙₐ (R := ℂ)
+    (StarAlgHom.ofClass χ).toNonUnitalStarAlgHom) hM) (map_nonneg f (ha χ)) using 1
+  ext j l
+  exact map_smul f _ _
 
 end PositiveLinearMap
