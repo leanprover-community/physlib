@@ -27,7 +27,6 @@ dimensions it is the usual trace.
 - `ContinuousLinearMap.TraceClass.trace` : the trace as a linear map.
 - `ContinuousLinearMap.TraceClass.hasSum_trace` : the trace in any Hilbert basis.
 - `ContinuousLinearMap.TraceClass.trace_eq_linearMap_trace` : the trace in finite dimensions.
-- `ContinuousLinearMap.TraceClass.trace_star` : the trace of the adjoint.
 - `ContinuousLinearMap.TraceClass.trace_rankOne_smul` : the trace against a rank-one operator.
 - `ContinuousLinearMap.TraceClass.trace_mulRight` : cyclicity of the trace.
 - `ContinuousLinearMap.TraceClass.trace_smul_nonneg` : positivity of the trace pairing.
@@ -82,12 +81,6 @@ lemma trace_eq_linearMap_trace [FiniteDimensional ℂ H] (T : TraceClass H) :
   rw [LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℂ H)]
   refine (hasSum_trace T (stdOrthonormalBasis ℂ H).toHilbertBasis).unique ?_
   simpa using hasSum_fintype _
-
-/-- The trace of the adjoint is the complex conjugate of the trace. -/
-@[simp] lemma trace_star (T : TraceClass H) : trace (star T) = star (trace T) := by
-  obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H
-  refine (hasSum_trace (star T) b).unique ?_
-  simpa [star_eq_adjoint, adjoint_inner_right] using (hasSum_trace T b).star
 
 /-! ## B. Traces of products -/
 
