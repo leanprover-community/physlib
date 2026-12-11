@@ -20,16 +20,20 @@ The effects of a classical theory are the observables with values between `0` an
 gives such an effect, its indicator. For a sequence of disjoint events the partial sums of the
 indicators increase to the indicator of the union. Every indicator is a sharp effect.
 
+The sharp effects are exactly the indicators. A sharp effect only takes the values `0` and `1`,
+so it is the indicator of the event on which it is `1`.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.Classical.indicator` : the indicator effect of an event.
 - `ProbabilisticTheory.Classical.isLUB_sum_indicator` : the partial sums of the indicators of
   disjoint events increase to the indicator of their union.
-- `ProbabilisticTheory.Classical.isSharp_indicator` : the indicator of an event is sharp.
+- `ProbabilisticTheory.Classical.sharpEffectOrderIso` : the sharp effects are exactly the events.
 
 ## iii. Table of contents
 
 - A. Indicators of events
+- B. Sharp effects are events
 
 ## iv. References
 
@@ -54,6 +58,9 @@ noncomputable def indicator (s : Event X) : Effect (measurable X) :=
 
 @[simp] lemma coe_indicator (s : Event X) :
     ⇑(indicator s : Observables (measurable X)) = (s : Set X).indicator 1 := rfl
+
+@[simp] lemma coe_indicator_effect (s : Event X) :
+    ⇑(indicator s) = (s : Set X).indicator 1 := rfl
 
 /-- The impossible event has the impossible effect. -/
 @[simp] lemma indicator_empty : indicator (∅ : Event X) = 0 :=
@@ -84,12 +91,44 @@ lemma isLUB_sum_indicator {s : ℕ → Event X} (hd : Pairwise (Disjoint on fun 
     ((Finset.sum_mono_set_of_nonneg fun n ↦ (mem_effect_iff.mp (indicator (s n)).2 x).1).comp
       Finset.range_mono) (hasSum_indicator hd x).tendsto_sum_nat
 
+/-- The indicators are ordered like their events. -/
+lemma indicator_le_indicator_iff {s t : Event X} : indicator s ≤ indicator t ↔ s ≤ t := by
+  rw [← Subtype.coe_le_coe, le_def, ← Subtype.coe_le_coe]
+  constructor
+  · intro h x hx
+    by_contra ht
+    exact (h x).not_gt (by simp [hx, ht])
+  · intro h x
+    exact indicator_le_indicator_of_subset h (by simp) x
+
+/-! ## B. Sharp effects are events -/
+
+/-- A classical effect is sharp exactly when it only takes the values `0` and `1`. -/
+lemma isSharp_iff_forall_apply_eq_zero_or_one {e : Effect (measurable X)} :
+    IsSharp e ↔ ∀ x, e x = 0 ∨ e x = 1 := by
+  refine ⟨fun he x ↦ ?_, fun h ↦ ?_⟩
+  · have h : IsIdempotentElem (e : Observables (measurable X)) :=
+      Subtype.ext ((isSharp_iff_isStarProjection e).mp he).isIdempotentElem
+    have hx : IsIdempotentElem (e x) := by simpa [IsIdempotentElem] using DFunLike.congr_fun h.eq x
+    exact hx.eq_zero_or_one
+  · have h' : IsIdempotentElem (e : Observables (measurable X)) := by
+      refine DFunLike.ext _ _ fun x ↦ ?_
+      rcases h x with h | h <;> simp [h]
+    exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val h'.eq, e.1.2⟩
+
 /-- The indicator of an event is sharp. -/
 lemma isSharp_indicator (s : Event X) : IsSharp (indicator s) := by
-  have h : IsIdempotentElem (indicator s : Observables (measurable X)) := by
-    apply DFunLike.ext
-    intro x
-    by_cases hx : x ∈ (s : Set X) <;> simp [hx]
-  exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val h.eq, (indicator s).1.2⟩
+  refine isSharp_iff_forall_apply_eq_zero_or_one.mpr fun x ↦ ?_
+  by_cases hx : x ∈ (s : Set X) <;> simp [hx]
+
+/-- The sharp effects of a classical system are exactly its events. -/
+noncomputable def sharpEffectOrderIso : Event X ≃o {e : Effect (measurable X) // IsSharp e} where
+  toFun s := ⟨indicator s, isSharp_indicator s⟩
+  invFun e := ⟨(e : Effect (measurable X)) ⁻¹' {1}, measurable_coe _ (measurableSet_singleton 1)⟩
+  left_inv s := Subtype.ext (by ext x; simp [indicator_eq_one_iff_mem])
+  right_inv e := by
+    refine Subtype.ext (DFunLike.ext _ _ fun x ↦ ?_)
+    rcases isSharp_iff_forall_apply_eq_zero_or_one.mp e.2 x with h | h <;> simp [h]
+  map_rel_iff' := indicator_le_indicator_iff
 
 end ProbabilisticTheory.Classical
