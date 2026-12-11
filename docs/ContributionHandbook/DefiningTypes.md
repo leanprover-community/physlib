@@ -1,4 +1,4 @@
-# Choosing between `def`, `structure`, `abbrev` and `variable_alias`
+# Defining types: `def`, `structure` and `variable_alias`
 
 Lean gives several ways to introduce a new type. In Physlib the choice should make the physics
 meaning of the type manifest. This page gives the rules for choosing between them.
@@ -13,8 +13,7 @@ ongoing refactor.
 3. [`structure`: when the underlying type does not always carry the meaning](#structure)
 4. [Physical ambient spaces: `variable_alias`](#variable-alias)
 5. [Theories on an ambient space: do not bundle](#do-not-bundle)
-6. [`abbrev`](#abbrev)
-7. [What Lean does with each](#what-lean-does)
+6. [What Lean does with each](#what-lean-does)
 
 <a id="quick-guide"></a>
 
@@ -165,19 +164,12 @@ example, it does not separate a theory's axioms from the mathematics it imports.
 Use a bundled structure only when the question is about the whole space of such theories, not
 about an individual theory.
 
-<a id="abbrev"></a>
-
-## 6. `abbrev`
-
-An `abbrev` is a `def` that Lean unfolds automatically, so the new name behaves exactly like
-what it stands for: instances and lemmas of the underlying type apply to it directly. Use it
-only for a shorter name for readability, where the name carries no physics meaning of its own
-that the rules above would protect, such as the metric tensors in
-`Physlib/Relativity/Tensors/ComplexTensor/Metrics/Basic.lean`. If in doubt, use `def`.
-
 <a id="what-lean-does"></a>
 
-## 7. What Lean does with each
+## 6. What Lean does with each
+
+For comparison, the table also shows `abbrev`. Lean unfolds an `abbrev` automatically, so a type
+defined with it behaves exactly like the type it stands for and carries no physics meaning of its own.
 
 For `abbrev A := ℝ`, `def D := ℝ` and `structure S where val : ℝ`:
 
