@@ -79,6 +79,15 @@ lemma norm_eq_trace_abs (T : TraceClass H) : ‖T‖ = (trace T.abs).re := by
   · refine (Complex.re_le_norm _).trans ((norm_trace_smul_le_norm _ T).trans ?_)
     exact mul_le_of_le_one_right (norm_nonneg T) ((norm_star _).trans_le (norm_polarFactor_le _))
 
+/-- The trace is at most the trace norm. -/
+lemma norm_trace_le (T : TraceClass H) : ‖trace T‖ ≤ ‖T‖ := by
+  simpa using (norm_trace_smul_le_norm 1 T).trans
+    (mul_le_of_le_one_right (norm_nonneg T) (norm_id_le (𝕜 := ℂ) (E := H)))
+
+/-- The trace is continuous in the trace norm. -/
+lemma continuous_trace : Continuous (trace (H := H)) :=
+  AddMonoidHomClass.continuous_of_bound trace 1 (by simpa using norm_trace_le)
+
 /-- The trace norm of a positive operator is its trace. -/
 lemma norm_eq_trace_of_nonneg {T : TraceClass H} (hT : 0 ≤ toOperator T) :
     ‖T‖ = (trace T).re := by
