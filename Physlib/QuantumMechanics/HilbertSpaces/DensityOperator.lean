@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
-public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Functional
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 
@@ -18,7 +18,7 @@ The positive trace-class operators of trace one on the Hilbert space of a quantu
 ## i. Overview
 
 A density operator of a quantum system is a positive trace-class operator of trace one on its
-Hilbert space. The Hilbert space can have any dimension.
+Hilbert space. The Hilbert space can have any dimension. Its trace norm is one.
 
 The state of a density operator `ρ` assigns the value `tr (ρ A)` to a bounded operator `A`.
 Different density operators give different states.
@@ -28,6 +28,7 @@ Different density operators give different states.
 - `QuantumMechanics.DensityOperator` : the density operators.
 - `QuantumMechanics.DensityOperator.ofOperator` : a positive operator whose diagonal entries sum to
   one is a density operator.
+- `QuantumMechanics.DensityOperator.norm_eq_one` : a density operator has trace norm one.
 - `QuantumMechanics.DensityOperator.toState` : the state of a density operator.
 - `QuantumMechanics.DensityOperator.toState_injective` : different density operators give
   different states.
@@ -69,6 +70,10 @@ def ofOperator {ρ : 𝓑(H)} (hρ : 0 ≤ ρ) (b : HilbertBasis ι ℂ H)
     (h : HasSum (fun i ↦ ⟪b i, ρ (b i)⟫_ℂ) 1) : DensityOperator H :=
   ⟨.ofOperator ρ ((IsTraceClass.iff_summable_of_nonneg hρ b).mpr h.summable), hρ,
     (TraceClass.hasSum_trace _ b).unique h⟩
+
+/-- A density operator has trace norm one. -/
+@[simp] lemma norm_eq_one (ρ : DensityOperator H) : ‖ρ.1‖ = 1 := by
+  rw [TraceClass.norm_eq_trace_of_nonneg ρ.2.1, ρ.2.2, Complex.one_re]
 
 /-! ## B. The state of a density operator -/
 
