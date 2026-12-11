@@ -106,8 +106,6 @@ lemma isExtreme_koopman (φ : Y → X) (hφ : Measurable φ) : (koopman φ hφ).
   rw [isExtreme_iff_isDeterministic (isNormal_koopman φ hφ), toKernel_koopman]
   infer_instance
 
-section CountablySeparated
-
 variable [MeasurableSpace.CountablySeparated X]
 
 /-- Different changes of configuration give different Koopman channels. -/
@@ -152,7 +150,5 @@ noncomputable def koopmanEquiv :
 @[simp]
 lemma coe_koopmanEquiv_apply (φ : {φ : Y → X // Measurable φ}) :
     (koopmanEquiv φ : Channel (measurable X) (measurable Y)) = koopman φ.1 φ.2 := rfl
-
-end CountablySeparated
 
 end ProbabilisticTheory.Classical
