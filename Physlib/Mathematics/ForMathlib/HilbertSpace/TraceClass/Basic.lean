@@ -134,6 +134,12 @@ lemma mul_right (h : HasRankOneSum x y T) (A : H →L[ℂ] H) :
 
 end HasRankOneSum
 
+/-- The rank-one operator `|x⟩⟨y|` is a sum of a single rank-one operator. -/
+lemma hasRankOneSum_rankOne (x y : H) :
+    HasRankOneSum (fun _ : Unit ↦ x) (fun _ ↦ y) (rankOne ℂ x y) := by
+  refine ⟨(hasSum_fintype _).summable, (hasSum_fintype _).summable, ?_⟩
+  simp
+
 namespace IsTraceClass
 
 variable {S T : H →L[ℂ] H}
