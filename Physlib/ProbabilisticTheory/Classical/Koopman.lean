@@ -20,8 +20,7 @@ another. An observable `f` of the second system then reads `f (φ y)`, so `φ` g
 `f ↦ f ∘ φ`. This is the Koopman channel of `φ`. It is the channel of the deterministic Markov
 kernel of `φ`.
 
-When countably many events distinguish the configurations, the Koopman channels are exactly the
-extreme normal channels.
+The Koopman channels are exactly the extreme normal channels.
 
 ## ii. Key results
 
@@ -124,8 +123,7 @@ lemma koopman_inj {φ ψ : Y → X} (hφ : Measurable φ) (hψ : Measurable ψ) 
   · rintro rfl
     rfl
 
-/-- If countably many events distinguish the configurations of `X` then every extreme normal
-channel is the Koopman channel of a measurable map. -/
+/-- Every extreme normal channel is the Koopman channel of a measurable map. -/
 lemma exists_eq_koopman {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.IsNormal)
     (he : Φ.IsExtreme) :
     ∃ (φ : Y → X) (hφ : Measurable φ), Φ = koopman φ hφ := by
@@ -142,8 +140,7 @@ lemma exists_eq_koopman {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.I
   congr 1
   exact Kernel.ext fun y ↦ (hφ y).trans (Kernel.deterministic_apply hm y).symm
 
-/-- If countably many events distinguish the configurations of `X` then the Koopman channels of
-measurable maps are exactly the extreme normal channels. -/
+/-- The Koopman channels of measurable maps are exactly the extreme normal channels. -/
 noncomputable def koopmanEquiv :
     {φ : Y → X // Measurable φ} ≃
       {Φ : Channel (measurable X) (measurable Y) // Φ.IsNormal ∧ Φ.IsExtreme} :=
