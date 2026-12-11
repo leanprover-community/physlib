@@ -16,8 +16,8 @@ The trace-class operators are a left ideal of the bounded operators.
 
 Sums of trace-class operators and their products with bounded operators are trace class. The
 trace-class operators are therefore a left ideal and a bounded operator `A` acts on a trace-class
-operator `T` by `A • T`. They have their own type, since their natural norm is not the operator
-norm.
+operator `T` by `A • T`. The adjoint of a trace-class operator is trace class too. The
+trace-class operators have their own type, since their natural norm is not the operator norm.
 
 ## ii. Key results
 
@@ -30,6 +30,7 @@ norm.
 - A. The left ideal
 - B. The space of trace-class operators
 - C. Right multiplication
+- D. Adjoints
 
 ## iv. References
 
@@ -97,6 +98,18 @@ def mulRight (A : H →L[ℂ] H) (T : TraceClass H) : TraceClass H :=
 
 @[simp] lemma toOperator_mulRight (A : H →L[ℂ] H) (T : TraceClass H) :
     toOperator (mulRight A T) = toOperator T * A := rfl
+
+/-! ## D. Adjoints -/
+
+noncomputable instance : StarAddMonoid (TraceClass H) where
+  star T := ofOperator (star (toOperator T)) T.isTraceClass.star
+  star_involutive _ := toOperator_injective (star_star _)
+  star_add _ _ := toOperator_injective (star_add _ _)
+
+@[simp] lemma toOperator_star (T : TraceClass H) : toOperator (star T) = star (toOperator T) := rfl
+
+instance : StarModule ℂ (TraceClass H) where
+  star_smul _ _ := toOperator_injective (star_smul _ _)
 
 end TraceClass
 
