@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.Mathematics.ForMathlib.CountablySeparated
 public import Physlib.ProbabilisticTheory.Classical.NormalChannel
 
 /-!
@@ -19,15 +20,26 @@ another. An observable `f` of the second system then reads `f (φ y)`, so `φ` g
 `f ↦ f ∘ φ`. This is the Koopman channel of `φ`. It is the channel of the deterministic Markov
 kernel of `φ`.
 
+Koopman channels are exactly the extreme normal channels when countably many events distinguish
+the configurations. An extreme normal channel has a deterministic Markov kernel. Each of its
+distributions is then concentrated at a single configuration, which depends measurably on the
+starting configuration.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.Classical.koopman` : the channel `f ↦ f ∘ φ` of a measurable map `φ`.
 - `ProbabilisticTheory.Classical.ofKernel_deterministic` : it is the channel of the deterministic
   Markov kernel of `φ`.
+- `ProbabilisticTheory.Classical.isExtreme_koopman` : a Koopman channel is extreme.
+- `ProbabilisticTheory.Classical.exists_eq_koopman` : an extreme normal channel is a Koopman
+  channel.
+- `ProbabilisticTheory.Classical.koopmanEquiv` : the Koopman channels are the extreme normal
+  channels.
 
 ## iii. Table of contents
 
 - A. Koopman channels
+- B. Extreme channels are Koopman channels
 
 ## iv. References
 
@@ -78,5 +90,64 @@ lemma ofKernel_deterministic (φ : Y → X) (hφ : Measurable φ) :
   intro x
   rw [ofKernel_apply, Kernel.deterministic_apply,
     integral_dirac' _ _ (measurable_coe f).stronglyMeasurable, coe_koopman, Function.comp_apply]
+
+/-! ## B. Extreme channels are Koopman channels -/
+
+/-- A Koopman channel is normal. -/
+lemma isNormal_koopman (φ : Y → X) (hφ : Measurable φ) : (koopman φ hφ).IsNormal :=
+  ofKernel_deterministic φ hφ ▸ isNormal_ofKernel _
+
+/-- The Markov kernel of the Koopman channel of `φ` moves each configuration `y` to `φ y`. -/
+lemma toKernel_koopman (φ : Y → X) (hφ : Measurable φ) :
+    toKernel (koopman φ hφ) (isNormal_koopman φ hφ) = Kernel.deterministic φ hφ := by
+  ext y s hs
+  rw [toKernel_apply _ _ ⟨s, hs⟩, Kernel.deterministic_apply' hφ _ hs]
+  by_cases h : φ y ∈ s <;> simp [h]
+
+/-- A deterministic change of configuration is not a mixture of other channels. -/
+lemma isExtreme_koopman (φ : Y → X) (hφ : Measurable φ) : (koopman φ hφ).IsExtreme := by
+  rw [isExtreme_iff_isDeterministic (isNormal_koopman φ hφ), toKernel_koopman]
+  infer_instance
+
+/-- Different changes of configuration give different Koopman channels. -/
+lemma koopman_inj [MeasurableSingletonClass X] {φ ψ : Y → X} (hφ : Measurable φ)
+    (hψ : Measurable ψ) : koopman φ hφ = koopman ψ hψ ↔ φ = ψ := by
+  refine ⟨fun h ↦ funext fun y ↦ ?_, fun h ↦ by subst h; rfl⟩
+  have := DFunLike.congr_fun (DFunLike.congr_fun h
+    (indicator ⟨{φ y}, .singleton (φ y)⟩ : Observables (measurable X))) y
+  by_contra hne
+  simp [Ne.symm hne] at this
+
+/-- If countably many events distinguish the configurations of `X` then every extreme normal
+channel is the Koopman channel of a measurable map. -/
+lemma exists_eq_koopman [MeasurableSpace.CountablySeparated X]
+    {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.IsNormal) (he : Φ.IsExtreme) :
+    ∃ (φ : Y → X) (hφ : Measurable φ), Φ = koopman φ hφ := by
+  have := (isExtreme_iff_isDeterministic hΦ).mp he
+  choose φ hφ using fun y ↦
+    IsZeroOneMeasure.exists_eq_dirac_of_countablySeparated (μ := toKernel Φ hΦ y)
+  have hm : Measurable φ := fun s hs ↦ by
+    convert (toKernel Φ hΦ).measurable_coe hs (measurableSet_singleton 1) using 1
+    ext y
+    simp [hφ, Measure.dirac_apply' _ hs, Set.indicator_eq_one_iff_mem]
+  refine ⟨φ, hm, ?_⟩
+  rw [← ofKernel_deterministic, ← ofKernel_toKernel Φ hΦ]
+  congr 1
+  exact Kernel.ext fun y ↦ (hφ y).trans (Kernel.deterministic_apply hm y).symm
+
+/-- If countably many events distinguish the configurations of `X` then the Koopman channels of
+measurable maps are exactly the extreme normal channels. -/
+noncomputable def koopmanEquiv [MeasurableSpace.CountablySeparated X] :
+    {φ : Y → X // Measurable φ} ≃
+      {Φ : Channel (measurable X) (measurable Y) // Φ.IsNormal ∧ Φ.IsExtreme} :=
+  .ofBijective (fun φ ↦ ⟨koopman φ.1 φ.2, isNormal_koopman φ.1 φ.2, isExtreme_koopman φ.1 φ.2⟩)
+    ⟨fun φ ψ h ↦ Subtype.ext ((koopman_inj φ.2 ψ.2).mp (congrArg Subtype.val h)), fun Φ ↦
+      let ⟨φ, hφ, h⟩ := exists_eq_koopman Φ.2.1 Φ.2.2
+      ⟨⟨φ, hφ⟩, Subtype.ext h.symm⟩⟩
+
+@[simp]
+lemma coe_koopmanEquiv_apply [MeasurableSpace.CountablySeparated X]
+    (φ : {φ : Y → X // Measurable φ}) :
+    (koopmanEquiv φ : Channel (measurable X) (measurable Y)) = koopman φ.1 φ.2 := rfl
 
 end ProbabilisticTheory.Classical

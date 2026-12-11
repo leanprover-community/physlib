@@ -140,11 +140,7 @@ noncomputable def sharpEffectOrderIso : Event X ≃o {e : Effect (measurable X) 
   toFun s := ⟨indicator s, isSharp_indicator s⟩
   invFun e := ⟨(e : Effect (measurable X)) ⁻¹' {1}, measurable_coe _ (measurableSet_singleton 1)⟩
   left_inv s := Subtype.ext (by ext x; simp [indicator_eq_one_iff_mem])
-  right_inv e := by
-    apply Subtype.ext
-    apply Subtype.ext
-    apply DFunLike.ext
-    intro x
+  right_inv e := Subtype.ext <| DFunLike.ext _ _ fun x ↦ by
     rcases apply_eq_zero_or_one_of_isSharp e.2 x with h | h <;> simp [h]
   map_rel_iff' := indicator_le_indicator_iff
 

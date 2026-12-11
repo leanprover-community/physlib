@@ -5,9 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.Probability.Kernel.Deterministic
 public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Classical.NormalState
+public import Mathlib.Probability.Kernel.Deterministic
 public import Mathlib.Probability.Kernel.MeasurableIntegral
 
 /-!
@@ -28,9 +28,7 @@ kernel.
 
 A channel is extreme when it cannot be written as a nontrivial mixture of distinct channels.
 For a normal channel this is equivalent to assigning every event probability zero or one in each
-starting configuration. If countably many events distinguish destination configurations the
-kernel concentrates at one destination configuration for each starting configuration. The
-channel acts on observables by pullback along the measurable map of configurations.
+starting configuration, so its Markov kernel is deterministic.
 
 ## ii. Key results
 
@@ -41,8 +39,6 @@ channel acts on observables by pullback along the measurable map of configuratio
   extreme exactly when it preserves sharp effects.
 - `ProbabilisticTheory.Classical.isExtreme_iff_isDeterministic` : an extreme normal channel has
   a deterministic kernel and conversely.
-- `ProbabilisticTheory.Classical.measurableMapEquiv` : extreme normal channels correspond to
-  measurable maps when the kernel's destination is countably separated.
 
 ## iii. Table of contents
 
@@ -50,7 +46,7 @@ channel acts on observables by pullback along the measurable map of configuratio
 - B. Markov kernels of normal channels
 - C. Normal channels are Markov kernels
 - D. Extreme channels preserve sharp effects
-- E. Measurable maps
+- E. Extreme channels have deterministic kernels
 
 ## iv. References
 
@@ -213,7 +209,7 @@ lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} 
       (isNormal_dirac_comap _ hΦ y) fun s =>
         DFunLike.congr_fun (apply_eq_of_mix ht0 ht1 (h _ (isSharp_indicator s))) y) f
 
-/-! ## E. Measurable maps -/
+/-! ## E. Extreme channels have deterministic kernels -/
 
 /-- A normal classical channel is extreme exactly when its Markov kernel is deterministic. -/
 lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
@@ -221,8 +217,7 @@ lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
   rw [isExtreme_iff_preservesSharp hΦ, Kernel.isDeterministic_iff_isZeroOneMeasure]
   constructor
   · intro h y
-    refine ⟨?_⟩
-    intro s hs
+    refine ⟨fun s hs ↦ ?_⟩
     have hy : Φ (indicator ⟨s, hs⟩) y = 0 ∨ Φ (indicator ⟨s, hs⟩) y = 1 :=
       apply_eq_zero_or_one_of_isSharp (h _ (isSharp_indicator ⟨s, hs⟩)) y
     rw [toKernel_apply _ _ ⟨s, hs⟩]
@@ -237,14 +232,5 @@ lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
         measureReal_distribution _ (isNormal_dirac_comap Φ hΦ y) s
       rcases (h y).zero_one₀ s.2 with h0 | h1 <;> simp [← hy, measureReal_def, *]
     exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hp.eq, (Φ.mapEffect _).1.2⟩
-
-/-- If countably many destination events distinguish configurations then the extreme normal
-classical channels are the measurable maps between configurations. -/
-noncomputable def measurableMapEquiv [MeasurableSpace.CountablySeparated X] :
-    {Φ : Channel (measurable X) (measurable Y) // Φ.IsNormal ∧ Φ.IsExtreme} ≃
-      {g : Y → X // Measurable g} :=
-  ((Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
-    ((kernelEquiv.subtypeEquiv fun Φ ↦ isExtreme_iff_isDeterministic Φ.2).trans
-      (Equiv.subtypeSubtypeEquivSubtypeInter _ _))).trans Kernel.deterministicEquiv.symm
 
 end ProbabilisticTheory.Classical
