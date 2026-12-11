@@ -149,60 +149,65 @@ the base point.
 
 -/
 
-/-- The coordinate monomial `x ↦ ∏ ν, (x ν) ^ (m ν)` on spacetime. -/
-def spacetimeMonomial (m : (Fin 1 ⊕ Fin 3) →₀ ℕ) (x : SpaceTime) : ℂ :=
-  ∏ ν : Fin 1 ⊕ Fin 3, (x ν : ℂ) ^ m ν
+end SpaceTimeAlgebra
+
+namespace SpaceTime
+
+open scoped ContDiff
+
+/-- The coordinate monomial `x ↦ ∏ ν, (x ν) ^ (m ν)` on `SpaceTime d`. -/
+def monomial {d : ℕ} (m : (Fin 1 ⊕ Fin d) →₀ ℕ) (x : SpaceTime d) : ℂ :=
+  ∏ ν : Fin 1 ⊕ Fin d, (x ν : ℂ) ^ m ν
 
 @[fun_prop]
-lemma contDiff_spacetimeMonomial (m : (Fin 1 ⊕ Fin 3) →₀ ℕ) :
-    ContDiff ℝ ∞ (spacetimeMonomial m) := by
+lemma contDiff_monomial {d : ℕ} (m : (Fin 1 ⊕ Fin d) →₀ ℕ) :
+    ContDiff ℝ ∞ (monomial m) := by
   classical
-  suffices h : ∀ s : Finset (Fin 1 ⊕ Fin 3),
-      ContDiff ℝ ∞ (fun x : SpaceTime => ∏ ν ∈ s, (x ν : ℂ) ^ m ν) from h Finset.univ
+  suffices h : ∀ s : Finset (Fin 1 ⊕ Fin d),
+      ContDiff ℝ ∞ (fun x : SpaceTime d => ∏ ν ∈ s, (x ν : ℂ) ^ m ν) from h Finset.univ
   intro s
   induction s using Finset.induction_on with
-  | empty => simpa using (contDiff_const : ContDiff ℝ ∞ fun _ : SpaceTime => (1 : ℂ))
+  | empty => simpa using (contDiff_const : ContDiff ℝ ∞ fun _ : SpaceTime d => (1 : ℂ))
   | insert a J ha ih =>
     simp_rw [Finset.prod_insert ha]
     exact ((Complex.ofRealCLM.contDiff.comp (Lorentz.Vector.coord_contDiff a)).pow (m a)).mul ih
 
-lemma spacetimeMonomial_zero (m : (Fin 1 ⊕ Fin 3) →₀ ℕ) :
-    spacetimeMonomial m 0 = if m = 0 then 1 else 0 := by
+lemma monomial_zero {d : ℕ} (m : (Fin 1 ⊕ Fin d) →₀ ℕ) :
+    monomial m 0 = if m = 0 then 1 else 0 := by
   classical
   by_cases hm : m = 0
   · subst hm
-    simp [spacetimeMonomial]
+    simp [monomial]
   · rw [ite_eq_right hm]
     obtain ⟨ν, hν⟩ : ∃ ν, m ν ≠ 0 := by
       by_contra! h
       exact hm (Finsupp.ext h)
     exact Finset.prod_eq_zero (Finset.mem_univ ν) (by simp [zero_pow hν])
 
-lemma spacetimeMonomial_smul (m : (Fin 1 ⊕ Fin 3) →₀ ℕ) (r : ℝ) (x : SpaceTime) :
-    spacetimeMonomial m (r • x) = (r : ℂ) ^ (∑ ν, m ν) * spacetimeMonomial m x := by
-  simp only [spacetimeMonomial, Lorentz.Vector.apply_smul, Complex.ofReal_mul, mul_pow,
+lemma monomial_smul {d : ℕ} (m : (Fin 1 ⊕ Fin d) →₀ ℕ) (r : ℝ) (x : SpaceTime d) :
+    monomial m (r • x) = (r : ℂ) ^ (∑ ν, m ν) * monomial m x := by
+  simp only [monomial, Lorentz.Vector.apply_smul, Complex.ofReal_mul, mul_pow,
     Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
 
-/-- Differentiating `spacetimeMonomial m` along `μ` brings down the factor `m μ` and decrements
+/-- Differentiating `SpaceTime.monomial m` along `μ` brings down the factor `m μ` and decrements
   the `μ`-exponent. -/
-lemma deriv_spacetimeMonomial (μ : Fin 1 ⊕ Fin 3) (m : (Fin 1 ⊕ Fin 3) →₀ ℕ) :
-    ∂_ μ (spacetimeMonomial m) =
-      (m μ : ℂ) • spacetimeMonomial (m - Finsupp.single μ 1) := by
+lemma deriv_monomial {d : ℕ} (μ : Fin 1 ⊕ Fin d) (m : (Fin 1 ⊕ Fin d) →₀ ℕ) :
+    ∂_ μ (monomial m) = (m μ : ℂ) • monomial (m - Finsupp.single μ 1) := by
   classical
   ext x
-  let γ : ℝ → SpaceTime := fun t => x + t • Lorentz.Vector.basis μ
-  let C : ℂ := ∏ ν ∈ ({μ}ᶜ : Finset (Fin 1 ⊕ Fin 3)), (x ν : ℂ) ^ m ν
+  let γ : ℝ → SpaceTime d := fun t => x + t • Lorentz.Vector.basis μ
+  let C : ℂ := ∏ ν ∈ ({μ}ᶜ : Finset (Fin 1 ⊕ Fin d)), (x ν : ℂ) ^ m ν
   have hγ : HasDerivAt γ (Lorentz.Vector.basis μ) 0 := by
     simpa [γ] using ((hasDerivAt_id (0 : ℝ)).smul_const (Lorentz.Vector.basis μ)).const_add x
   have hγ0 : γ 0 = x := by simp [γ]
-  have hf : HasFDerivAt (spacetimeMonomial m) (fderiv ℝ (spacetimeMonomial m) x) (γ 0) :=
-    hγ0.symm ▸ ((contDiff_spacetimeMonomial m).differentiable (by simp) x).hasFDerivAt
-  have hcomp1 : HasDerivAt (spacetimeMonomial m ∘ γ) (∂_ μ (spacetimeMonomial m) x) 0 := by
+  have hf : HasFDerivAt (monomial m) (fderiv ℝ (monomial m) x) (γ 0) :=
+    hγ0.symm ▸ ((contDiff_monomial m).differentiable (by simp) x).hasFDerivAt
+  have hcomp1 : HasDerivAt (monomial m ∘ γ) (∂_ μ (monomial m) x) 0 := by
     simpa [SpaceTime.deriv_eq] using hf.comp_hasDerivAt (0 : ℝ) hγ
-  have hline : spacetimeMonomial m ∘ γ =
+  have hline : monomial m ∘ γ =
       fun t : ℝ => (Complex.ofRealCLM ∘ fun s : ℝ => x μ + s) t ^ m μ * C := by
     ext t
-    simp only [Function.comp_apply, Complex.ofRealCLM_apply, spacetimeMonomial,
+    simp only [Function.comp_apply, Complex.ofRealCLM_apply, monomial,
       Fintype.prod_eq_mul_prod_compl μ]
     congr 1
     · simp [γ]
@@ -219,28 +224,28 @@ lemma deriv_spacetimeMonomial (μ : Fin 1 ⊕ Fin 3) (m : (Fin 1 ⊕ Fin 3) →�
   rcases eq_or_ne (m μ) 0 with hm0 | hm0
   · simp [hm0]
   · congr 1
-    rw [spacetimeMonomial, Fintype.prod_eq_mul_prod_compl μ]
+    rw [monomial, Fintype.prod_eq_mul_prod_compl μ]
     congr 1
     · simp
     · refine Finset.prod_congr rfl fun ν hν => ?_
       have hne : ν ≠ μ := by simpa using hν
       simp [hne]
 
-/-- At `0`, the iterated derivative `∂^s` of `spacetimeMonomial m` equals `∏ ν, (m ν)!` when
+/-- At `0`, the iterated derivative `∂^s` of `SpaceTime.monomial m` equals `∏ ν, (m ν)!` when
   `Multiset.toFinsupp s = m`, and `0` otherwise. -/
-lemma iteratedDeriv_spacetimeMonomial_zero (s : Multiset (Fin 1 ⊕ Fin 3))
-    (m : (Fin 1 ⊕ Fin 3) →₀ ℕ) :
-    iteratedDeriv s (spacetimeMonomial m) 0 =
+lemma iteratedDeriv_monomial_zero {d : ℕ} (s : Multiset (Fin 1 ⊕ Fin d))
+    (m : (Fin 1 ⊕ Fin d) →₀ ℕ) :
+    iteratedDeriv s (monomial m) 0 =
       if Multiset.toFinsupp s = m then ((∏ ν, (m ν).factorial : ℕ) : ℂ) else 0 := by
   classical
   induction s using Multiset.induction_on generalizing m with
   | empty =>
     rcases eq_or_ne m 0 with rfl | hm
-    · simp [spacetimeMonomial_zero]
-    · simp [spacetimeMonomial_zero, hm, hm.symm]
+    · simp [monomial_zero]
+    · simp [monomial_zero, hm, hm.symm]
   | cons μ t ih =>
-    rw [iteratedDeriv_cons μ t (contDiff_spacetimeMonomial m), deriv_spacetimeMonomial,
-      iteratedDeriv_const_smul t _ (contDiff_spacetimeMonomial _), Pi.smul_apply, smul_eq_mul, ih]
+    rw [iteratedDeriv_cons μ t (contDiff_monomial m), deriv_monomial,
+      iteratedDeriv_const_smul t _ (contDiff_monomial _), Pi.smul_apply, smul_eq_mul, ih]
     rcases Nat.eq_zero_or_pos (m μ) with hm0 | hmpos
     · have hne : Multiset.toFinsupp (μ ::ₘ t) ≠ m := fun h => by
         have hμ := congrArg (fun f => f μ) h
@@ -274,53 +279,44 @@ lemma iteratedDeriv_spacetimeMonomial_zero (s : Multiset (Fin 1 ⊕ Fin 3))
           simp [hne]
       · simp
 
+end SpaceTime
+
+namespace SpaceTimeAlgebra
+
+open MvPowerSeries SpaceTime Topology
+
+open scoped ContDiff
+
 /-!
 
 ### C.2. Homogeneous polynomials of a formal series
 
 -/
 
-/-- The finite set of spacetime multi-indices of total degree `k`. -/
-noncomputable def multiIndicesOfDeg (k : ℕ) : Finset ((Fin 1 ⊕ Fin 3) →₀ ℕ) :=
-  ((Fintype.piFinset fun _ : Fin 1 ⊕ Fin 3 => Finset.range (k + 1)).map
-    Finsupp.equivFunOnFinite.symm.toEmbedding).filter fun m => ∑ ν, m ν = k
+/-- The degree-`k` homogeneous polynomial function `SpaceTime → ℂ` extracted from a formal power
+series `p : SpaceTimeAlgebra`, obtained by summing `coeff m p * SpaceTime.monomial m x` over all
+spacetime multi-indices `m` of total degree `k` (indexed by `Sym (Fin 1 ⊕ Fin 3) k`).
 
-lemma mem_multiIndicesOfDeg (k : ℕ) (m : (Fin 1 ⊕ Fin 3) →₀ ℕ) :
-    m ∈ multiIndicesOfDeg k ↔ ∑ ν, m ν = k := by
-  simp only [multiIndicesOfDeg, Finset.mem_filter, Finset.mem_map, Fintype.mem_piFinset,
-    Finset.mem_range, Function.Embedding.coeFn_mk, and_iff_right_iff_imp]
-  intro hk
-  refine ⟨⇑m, fun ν => Nat.lt_succ_of_le ?_, by ext ν; rfl⟩
-  rw [← hk]
-  exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ ν)
-
-lemma sum_toFinsupp_eq_card (s : Multiset (Fin 1 ⊕ Fin 3)) :
-    ∑ ν : Fin 1 ⊕ Fin 3, Multiset.toFinsupp s ν = s.card := by
-  classical
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons μ t ih =>
-    rw [Multiset.card_cons, ← ih, Fintype.sum_eq_add_sum_compl μ,
-      Fintype.sum_eq_add_sum_compl μ (fun ν => Multiset.toFinsupp t ν)]
-    simp only [Multiset.toFinsupp_apply, Multiset.count_cons_self]
-    have hrest : ∑ i ∈ ({μ}ᶜ : Finset (Fin 1 ⊕ Fin 3)), (μ ::ₘ t).count i =
-        ∑ i ∈ ({μ}ᶜ : Finset (Fin 1 ⊕ Fin 3)), t.count i :=
-      Finset.sum_congr rfl fun i hi => Multiset.count_cons_of_ne (by simpa using hi) t
-    rw [hrest]
-    omega
-
-/-- The degree-`k` homogeneous polynomial part of a formal series `p`. -/
+For example, if `p` has formal expansion `c₀ + ∑ μ, c_μ X^μ + ∑ μ ≤ ν, c_{μν} X^μ X^ν + ⋯`, then:
+- `homPoly p 0 x = c₀` (the constant term),
+- `homPoly p 1 x = ∑ μ, c_μ (x μ : ℂ)` (the linear part),
+- `homPoly p 2 x = ∑ μ ≤ ν, c_{μν} (x μ : ℂ) (x ν : ℂ)` (the quadratic part). -/
 noncomputable def homPoly (p : SpaceTimeAlgebra) (k : ℕ) (x : SpaceTime) : ℂ :=
-  ∑ m ∈ multiIndicesOfDeg k, coeff m p * spacetimeMonomial m x
+  ∑ s : Sym (Fin 1 ⊕ Fin 3) k,
+    coeff (Multiset.toFinsupp s.toMultiset) p *
+      SpaceTime.monomial (Multiset.toFinsupp s.toMultiset) x
 
 lemma contDiff_homPoly (p : SpaceTimeAlgebra) (k : ℕ) : ContDiff ℝ ∞ (homPoly p k) :=
-  ContDiff.sum fun m _ => contDiff_const.mul (contDiff_spacetimeMonomial m)
+  ContDiff.sum fun _ _ => contDiff_const.mul (SpaceTime.contDiff_monomial _)
 
 lemma homPoly_smul (p : SpaceTimeAlgebra) (k : ℕ) (r : ℝ) (x : SpaceTime) :
     homPoly p k (r • x) = (r ^ k : ℝ) • homPoly p k x := by
   simp only [homPoly, Complex.real_smul, Complex.ofReal_pow, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun m hm => ?_
-  rw [spacetimeMonomial_smul, (mem_multiIndicesOfDeg k m).mp hm]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  have hdeg : ∑ ν : Fin 1 ⊕ Fin 3, Multiset.toFinsupp s.toMultiset ν = k :=
+    ((Finsupp.sum_fintype _ _ (fun _ => rfl)).symm.trans (Multiset.toFinsupp_sum_eq _)).trans
+      s.card_coe
+  rw [SpaceTime.monomial_smul, hdeg]
   ring
 
 /-- At `0`, `∂^s (homPoly p k)` equals `(∂^s p)(0)` when `k = s.card` and vanishes otherwise. -/
@@ -329,31 +325,38 @@ lemma iteratedDeriv_homPoly_zero (p : SpaceTimeAlgebra) (k : ℕ)
     iteratedDeriv s (homPoly p k) 0 =
       if k = s.card then constantCoeff (iteratedPDeriv s p) else 0 := by
   classical
-  have hsum := congrFun (iteratedDeriv_sum (f := fun m => coeff m p • spacetimeMonomial m)
-    s (multiIndicesOfDeg k) (fun m _ => contDiff_const.smul (contDiff_spacetimeMonomial m))) 0
-  have hfun : homPoly p k =
-      fun x => ∑ m ∈ multiIndicesOfDeg k, (coeff m p • spacetimeMonomial m) x := rfl
+  have hsum := congrFun (iteratedDeriv_sum
+    (f := fun t : Sym (Fin 1 ⊕ Fin 3) k =>
+      coeff (Multiset.toFinsupp t.toMultiset) p •
+        SpaceTime.monomial (Multiset.toFinsupp t.toMultiset))
+    s Finset.univ (fun _ _ => contDiff_const.smul (SpaceTime.contDiff_monomial _))) 0
+  have hfun : homPoly p k = fun x => ∑ t : Sym (Fin 1 ⊕ Fin 3) k,
+      (coeff (Multiset.toFinsupp t.toMultiset) p •
+        SpaceTime.monomial (Multiset.toFinsupp t.toMultiset)) x := rfl
   rw [hfun, hsum]
-  have hterm : ∀ m ∈ multiIndicesOfDeg k,
-      iteratedDeriv s (coeff m p • spacetimeMonomial m) 0 =
-        if Multiset.toFinsupp s = m then
-          coeff m p * ((∏ ν, (m ν).factorial : ℕ) : ℂ) else 0 := by
-    intro m _
-    rw [iteratedDeriv_const_smul s (coeff m p) (contDiff_spacetimeMonomial m),
-      Pi.smul_apply, smul_eq_mul, iteratedDeriv_spacetimeMonomial_zero]
+  have hterm : ∀ t : Sym (Fin 1 ⊕ Fin 3) k,
+      iteratedDeriv s (coeff (Multiset.toFinsupp t.toMultiset) p •
+          SpaceTime.monomial (Multiset.toFinsupp t.toMultiset)) 0 =
+        if Multiset.toFinsupp s = Multiset.toFinsupp t.toMultiset then
+          coeff (Multiset.toFinsupp t.toMultiset) p *
+            ((∏ ν, (Multiset.toFinsupp t.toMultiset ν).factorial : ℕ) : ℂ) else 0 := by
+    intro t
+    rw [iteratedDeriv_const_smul s _ (SpaceTime.contDiff_monomial _),
+      Pi.smul_apply, smul_eq_mul, SpaceTime.iteratedDeriv_monomial_zero]
     split_ifs <;> ring
-  rw [Finset.sum_congr rfl hterm]
+  simp_rw [hterm]
   by_cases hk : k = s.card
   · rw [ite_eq_left hk]
-    have hmem : Multiset.toFinsupp s ∈ multiIndicesOfDeg k := by
-      rw [mem_multiIndicesOfDeg, sum_toFinsupp_eq_card, hk]
-    rw [Finset.sum_eq_single (Multiset.toFinsupp s)
-      (fun m _ hm => ite_eq_right hm.symm) (fun h => absurd hmem h),
-      ite_eq_left rfl, constantCoeff_iteratedPDeriv]
-    simp only [Multiset.toFinsupp_apply, mul_comm]
+    let t₀ : Sym (Fin 1 ⊕ Fin 3) k := ⟨s, hk.symm⟩
+    rw [Finset.sum_eq_single t₀
+      (fun t _ ht => ite_eq_right fun h =>
+        ht (Sym.ext (Multiset.toFinsupp.injective h.symm)))
+      (fun h => absurd (Finset.mem_univ t₀) h)]
+    simp only [t₀, Sym.coe_mk, ↓reduceIte, constantCoeff_iteratedPDeriv,
+      Multiset.toFinsupp_apply, mul_comm]
   · rw [ite_eq_right hk]
-    refine Finset.sum_eq_zero fun m hm => ite_eq_right fun hsm => hk ?_
-    rw [← (mem_multiIndicesOfDeg k m).mp hm, ← hsm, sum_toFinsupp_eq_card]
+    refine Finset.sum_eq_zero fun t _ => ite_eq_right fun hst => hk ?_
+    rw [← t.card_coe, ← Multiset.toFinsupp.injective hst]
 
 /-!
 
@@ -361,7 +364,14 @@ lemma iteratedDeriv_homPoly_zero (p : SpaceTimeAlgebra) (k : ℕ)
 
 -/
 
-/-- The degree-`k` homogeneous part of `p` multiplied by a real cutoff `χ`. -/
+/-- The degree-`k` homogeneous polynomial `homPoly p k` of a formal series `p` localized by
+pointwise scalar multiplication with a real cutoff function `χ : SpaceTime → ℝ`, sending
+`x ↦ χ x • homPoly p k x`.
+
+For example, when `χ` is a smooth bump function equal to `1` near `0` and supported in the unit
+ball `Metric.ball 0 1`, `bumpedHomPoly χ p k` agrees with `homPoly p k` near `0` (so it has the
+same Taylor derivatives at `0`) and vanishes outside `Metric.ball 0 1` (so all its derivatives are
+uniformly bounded on spacetime). -/
 noncomputable def bumpedHomPoly (χ : SpaceTime → ℝ) (p : SpaceTimeAlgebra) (k : ℕ)
     (x : SpaceTime) : ℂ :=
   χ x • homPoly p k x
@@ -407,7 +417,12 @@ lemma exists_norm_iteratedFDeriv_bumpedHomPoly_le {χ : SpaceTime → ℝ} (hχ 
     fun j hj z => (hB j z).trans ?_⟩
   exact Finset.single_le_sum (fun i _ => hB_nonneg i) (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))
 
-/-- The `k`-th Borel summand `x ↦ χ (r • x) • homPoly p k x`. -/
+/-- The `k`-th Borel summand `x ↦ χ (r • x) • homPoly p k x`, obtained by rescaling the cutoff
+`χ` by `r` before multiplying `homPoly p k`.
+
+When `χ = 1` near `0` and `tsupport χ ⊆ Metric.ball 0 1`, taking a large scale `r ≥ 1` shrinks the
+support into `Metric.ball 0 r⁻¹` while leaving `homPoly p k` unchanged on a neighbourhood of `0`,
+suppressing all Fréchet derivatives of order `< k` by a factor of at least `r⁻¹`. -/
 noncomputable def scaledBumpedHomPoly (χ : SpaceTime → ℝ) (p : SpaceTimeAlgebra)
     (k : ℕ) (r : ℝ) (x : SpaceTime) : ℂ :=
   χ (r • x) • homPoly p k x
