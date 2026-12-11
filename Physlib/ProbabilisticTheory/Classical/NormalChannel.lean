@@ -209,21 +209,32 @@ lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} 
 
 /-! ## E. Extreme channels have deterministic kernels -/
 
-/-- A normal classical channel is extreme exactly when its Markov kernel is deterministic. -/
-lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
-    (hΦ : Φ.IsNormal) : Φ.IsExtreme ↔ IsDeterministic (toKernel Φ hΦ) := by
-  rw [isExtreme_iff_preservesSharp hΦ, Kernel.isDeterministic_iff_isZeroOneMeasure]
-  refine ⟨fun h y ↦ ⟨fun s hs ↦ ?_⟩, fun h e he ↦ ?_⟩
-  · have hy := isSharp_iff_forall_apply_eq_zero_or_one.mp (h _ (isSharp_indicator ⟨s, hs⟩)) y
+/-- A normal channel that keeps sharp effects sharp gives every event probability zero or one, so
+its Markov kernel is deterministic. -/
+lemma isDeterministic_of_preservesSharp {Φ : Channel (measurable X) (measurable Y)}
+    (hΦ : Φ.IsNormal) (h : PreservesSharp Φ) : IsDeterministic (toKernel Φ hΦ) :=
+  (Kernel.isDeterministic_iff_isZeroOneMeasure _).mpr fun y ↦ ⟨fun s hs ↦ by
+    have hy := isSharp_iff_forall_apply_eq_zero_or_one.mp (h _ (isSharp_indicator ⟨s, hs⟩)) y
     rw [← Effect.coe_coe, Channel.coe_mapEffect] at hy
     rw [toKernel_apply _ _ ⟨s, hs⟩]
-    rcases hy with hy | hy <;> simp [hy]
-  · obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
-    obtain rfl : indicator s = e := congrArg Subtype.val hs
-    refine isSharp_iff_forall_apply_eq_zero_or_one.mpr fun y ↦ ?_
-    have hy : (toKernel Φ hΦ y).real s = Φ (indicator s) y :=
-      measureReal_distribution _ (isNormal_dirac_comap Φ hΦ y) s
-    rw [← Effect.coe_coe, Channel.coe_mapEffect]
-    rcases (h y).zero_one₀ s.2 with h0 | h1 <;> simp [← hy, measureReal_def, *]
+    rcases hy with hy | hy <;> simp [hy]⟩
+
+/-- A normal channel with a deterministic Markov kernel sends events to events. -/
+lemma preservesSharp_of_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
+    (hΦ : Φ.IsNormal) (h : IsDeterministic (toKernel Φ hΦ)) : PreservesSharp Φ := fun e he ↦ by
+  obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
+  obtain rfl : indicator s = e := congrArg Subtype.val hs
+  refine isSharp_iff_forall_apply_eq_zero_or_one.mpr fun y ↦ ?_
+  have hy : (toKernel Φ hΦ y).real s = Φ (indicator s) y :=
+    measureReal_distribution _ (isNormal_dirac_comap Φ hΦ y) s
+  rw [← Effect.coe_coe, Channel.coe_mapEffect]
+  rcases ((Kernel.isDeterministic_iff_isZeroOneMeasure _).mp h y).zero_one₀ s.2 with h0 | h1 <;>
+    simp [← hy, measureReal_def, *]
+
+/-- A normal classical channel is extreme exactly when its Markov kernel is deterministic. -/
+lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
+    (hΦ : Φ.IsNormal) : Φ.IsExtreme ↔ IsDeterministic (toKernel Φ hΦ) :=
+  (isExtreme_iff_preservesSharp hΦ).trans
+    ⟨isDeterministic_of_preservesSharp hΦ, preservesSharp_of_isDeterministic hΦ⟩
 
 end ProbabilisticTheory.Classical
