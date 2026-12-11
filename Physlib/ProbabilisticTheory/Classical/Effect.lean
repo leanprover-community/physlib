@@ -25,7 +25,6 @@ so it is the indicator of the event on which it is `1`.
 
 ## ii. Key results
 
-- `ProbabilisticTheory.Classical.instFunLikeEffect` : the value of an effect in a configuration.
 - `ProbabilisticTheory.Classical.indicator` : the indicator effect of an event.
 - `ProbabilisticTheory.Classical.isLUB_sum_indicator` : the partial sums of the indicators of
   disjoint events increase to the indicator of their union.
@@ -33,9 +32,8 @@ so it is the indicator of the event on which it is `1`.
 
 ## iii. Table of contents
 
-- A. Values of effects
-- B. Indicators of events
-- C. Sharp effects are events
+- A. Indicators of events
+- B. Sharp effects are events
 
 ## iv. References
 
@@ -47,22 +45,9 @@ open Set Function ProbabilisticTheory.Effect
 
 namespace ProbabilisticTheory.Classical
 
-open scoped ENNReal
+variable {X : Type*} [MeasurableSpace X]
 
-variable {X : Type*} [MeasurableSpace X] {S : StarSubalgebra ℂ (lp (fun _ : X ↦ ℂ) ∞)}
-  [IsClosed (S : Set (lp (fun _ : X ↦ ℂ) ∞))]
-
-/-! ## A. Values of effects -/
-
-/-- The value of an effect in a configuration. -/
-noncomputable instance instFunLikeEffect : FunLike (Effect (classical S)) X ℝ where
-  coe e := (e : Observables (classical S))
-  coe_injective _ _ h := Subtype.ext (DFunLike.coe_injective h)
-
-omit [MeasurableSpace X] in
-@[simp] lemma coe_effect (e : Effect (classical S)) : ⇑(e : Observables (classical S)) = e := rfl
-
-/-! ## B. Indicators of events -/
+/-! ## A. Indicators of events -/
 
 /-- The indicator effect of an event `s`, with value `1` in `s` and `0` outside. -/
 noncomputable def indicator (s : Event X) : Effect (measurable X) :=
@@ -116,24 +101,23 @@ lemma indicator_le_indicator_iff {s t : Event X} : indicator s ≤ indicator t �
   · intro h x
     exact indicator_le_indicator_of_subset h (by simp) x
 
+/-! ## B. Sharp effects are events -/
+
+/-- A classical effect is sharp exactly when it only takes the values `0` and `1`. -/
+lemma isSharp_iff_forall_apply_eq_zero_or_one {e : Effect (measurable X)} :
+    IsSharp e ↔ ∀ x, e x = 0 ∨ e x = 1 := by
+  refine ⟨fun he x ↦ ?_, fun h ↦ ?_⟩
+  · have h : IsIdempotentElem (e : Observables (measurable X)) :=
+      Subtype.ext ((isSharp_iff_isStarProjection e).mp he).isIdempotentElem
+    have hx : IsIdempotentElem (e x) := by simpa [IsIdempotentElem] using DFunLike.congr_fun h.eq x
+    exact hx.eq_zero_or_one
+  · have h' : IsIdempotentElem (e : Observables (measurable X)) :=
+      DFunLike.ext _ _ fun x ↦ by rcases h x with h | h <;> simp [h]
+    exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val h'.eq, e.1.2⟩
+
 /-- The indicator of an event is sharp. -/
-lemma isSharp_indicator (s : Event X) : IsSharp (indicator s) := by
-  have h : IsIdempotentElem (indicator s : Observables (measurable X)) := by
-    apply DFunLike.ext
-    intro x
-    by_cases hx : x ∈ (s : Set X) <;> simp [hx]
-  exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val h.eq, (indicator s).1.2⟩
-
-/-! ## C. Sharp effects are events -/
-
-/-- A sharp effect only takes the values `0` and `1`. -/
-lemma apply_eq_zero_or_one_of_isSharp {e : Effect (measurable X)} (he : IsSharp e) (x : X) :
-    e x = 0 ∨ e x = 1 := by
-  have h : IsIdempotentElem (e : Observables (measurable X)) :=
-    Subtype.ext ((isSharp_iff_isStarProjection e).mp he).isIdempotentElem
-  have hx : IsIdempotentElem (e x) := by
-    simpa [IsIdempotentElem] using DFunLike.congr_fun h.eq x
-  exact hx.eq_zero_or_one
+lemma isSharp_indicator (s : Event X) : IsSharp (indicator s) :=
+  isSharp_iff_forall_apply_eq_zero_or_one.mpr fun x ↦ by by_cases hx : x ∈ (s : Set X) <;> simp [hx]
 
 /-- The sharp effects of a classical system are exactly its events. -/
 noncomputable def sharpEffectOrderIso : Event X ≃o {e : Effect (measurable X) // IsSharp e} where
@@ -141,7 +125,7 @@ noncomputable def sharpEffectOrderIso : Event X ≃o {e : Effect (measurable X) 
   invFun e := ⟨(e : Effect (measurable X)) ⁻¹' {1}, measurable_coe _ (measurableSet_singleton 1)⟩
   left_inv s := Subtype.ext (by ext x; simp [indicator_eq_one_iff_mem])
   right_inv e := Subtype.ext <| DFunLike.ext _ _ fun x ↦ by
-    rcases apply_eq_zero_or_one_of_isSharp e.2 x with h | h <;> simp [h]
+    rcases isSharp_iff_forall_apply_eq_zero_or_one.mp e.2 x with h | h <;> simp [h]
   map_rel_iff' := indicator_le_indicator_iff
 
 end ProbabilisticTheory.Classical

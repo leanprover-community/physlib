@@ -26,9 +26,7 @@ A Markov kernel gives the normal channel that turns an observable `f` into its e
 `x ↦ ∫ f d(κ x)` after the change. Every normal channel arises this way from a unique Markov
 kernel.
 
-A channel is extreme when it cannot be written as a nontrivial mixture of distinct channels.
-For a normal channel this is equivalent to assigning every event probability zero or one in each
-starting configuration, so its Markov kernel is deterministic.
+A normal channel is extreme exactly when its Markov kernel is deterministic.
 
 ## ii. Key results
 
@@ -215,22 +213,17 @@ lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} 
 lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
     (hΦ : Φ.IsNormal) : Φ.IsExtreme ↔ IsDeterministic (toKernel Φ hΦ) := by
   rw [isExtreme_iff_preservesSharp hΦ, Kernel.isDeterministic_iff_isZeroOneMeasure]
-  constructor
-  · intro h y
-    refine ⟨fun s hs ↦ ?_⟩
-    have hy : Φ (indicator ⟨s, hs⟩) y = 0 ∨ Φ (indicator ⟨s, hs⟩) y = 1 :=
-      apply_eq_zero_or_one_of_isSharp (h _ (isSharp_indicator ⟨s, hs⟩)) y
+  refine ⟨fun h y ↦ ⟨fun s hs ↦ ?_⟩, fun h e he ↦ ?_⟩
+  · have hy := isSharp_iff_forall_apply_eq_zero_or_one.mp (h _ (isSharp_indicator ⟨s, hs⟩)) y
+    rw [← Effect.coe_coe, Channel.coe_mapEffect] at hy
     rw [toKernel_apply _ _ ⟨s, hs⟩]
     rcases hy with hy | hy <;> simp [hy]
-  · intro h e he
-    obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
+  · obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
     obtain rfl : indicator s = e := congrArg Subtype.val hs
-    have hp : IsIdempotentElem (Φ (indicator s)) := by
-      apply DFunLike.ext
-      intro y
-      have hy : (toKernel Φ hΦ y).real s = Φ (indicator s) y :=
-        measureReal_distribution _ (isNormal_dirac_comap Φ hΦ y) s
-      rcases (h y).zero_one₀ s.2 with h0 | h1 <;> simp [← hy, measureReal_def, *]
-    exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hp.eq, (Φ.mapEffect _).1.2⟩
+    refine isSharp_iff_forall_apply_eq_zero_or_one.mpr fun y ↦ ?_
+    have hy : (toKernel Φ hΦ y).real s = Φ (indicator s) y :=
+      measureReal_distribution _ (isNormal_dirac_comap Φ hΦ y) s
+    rw [← Effect.coe_coe, Channel.coe_mapEffect]
+    rcases (h y).zero_one₀ s.2 with h0 | h1 <;> simp [← hy, measureReal_def, *]
 
 end ProbabilisticTheory.Classical

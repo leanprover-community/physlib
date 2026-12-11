@@ -20,10 +20,8 @@ another. An observable `f` of the second system then reads `f (φ y)`, so `φ` g
 `f ↦ f ∘ φ`. This is the Koopman channel of `φ`. It is the channel of the deterministic Markov
 kernel of `φ`.
 
-Koopman channels are exactly the extreme normal channels when countably many events distinguish
-the configurations. An extreme normal channel has a deterministic Markov kernel. Each of its
-distributions is then concentrated at a single configuration, which depends measurably on the
-starting configuration.
+When countably many events distinguish the configurations, the Koopman channels are exactly the
+extreme normal channels.
 
 ## ii. Key results
 
@@ -109,19 +107,24 @@ lemma isExtreme_koopman (φ : Y → X) (hφ : Measurable φ) : (koopman φ hφ).
   rw [isExtreme_iff_isDeterministic (isNormal_koopman φ hφ), toKernel_koopman]
   infer_instance
 
+section CountablySeparated
+
+variable [MeasurableSpace.CountablySeparated X]
+
 /-- Different changes of configuration give different Koopman channels. -/
-lemma koopman_inj [MeasurableSingletonClass X] {φ ψ : Y → X} (hφ : Measurable φ)
-    (hψ : Measurable ψ) : koopman φ hφ = koopman ψ hψ ↔ φ = ψ := by
-  refine ⟨fun h ↦ funext fun y ↦ ?_, fun h ↦ by subst h; rfl⟩
+lemma koopman_inj {φ ψ : Y → X} (hφ : Measurable φ) (hψ : Measurable ψ) :
+    koopman φ hφ = koopman ψ hψ ↔ φ = ψ := by
+  refine ⟨fun h ↦ funext fun y ↦ MeasurableSpace.separatesPoints_def fun s hs hy ↦ ?_,
+    fun h ↦ by subst h; rfl⟩
   have := DFunLike.congr_fun (DFunLike.congr_fun h
-    (indicator ⟨{φ y}, .singleton (φ y)⟩ : Observables (measurable X))) y
-  by_contra hne
-  simp [Ne.symm hne] at this
+    (indicator ⟨s, hs⟩ : Observables (measurable X))) y
+  by_contra hn
+  simp [hy, hn] at this
 
 /-- If countably many events distinguish the configurations of `X` then every extreme normal
 channel is the Koopman channel of a measurable map. -/
-lemma exists_eq_koopman [MeasurableSpace.CountablySeparated X]
-    {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.IsNormal) (he : Φ.IsExtreme) :
+lemma exists_eq_koopman {Φ : Channel (measurable X) (measurable Y)} (hΦ : Φ.IsNormal)
+    (he : Φ.IsExtreme) :
     ∃ (φ : Y → X) (hφ : Measurable φ), Φ = koopman φ hφ := by
   have := (isExtreme_iff_isDeterministic hΦ).mp he
   choose φ hφ using fun y ↦
@@ -137,7 +140,7 @@ lemma exists_eq_koopman [MeasurableSpace.CountablySeparated X]
 
 /-- If countably many events distinguish the configurations of `X` then the Koopman channels of
 measurable maps are exactly the extreme normal channels. -/
-noncomputable def koopmanEquiv [MeasurableSpace.CountablySeparated X] :
+noncomputable def koopmanEquiv :
     {φ : Y → X // Measurable φ} ≃
       {Φ : Channel (measurable X) (measurable Y) // Φ.IsNormal ∧ Φ.IsExtreme} :=
   .ofBijective (fun φ ↦ ⟨koopman φ.1 φ.2, isNormal_koopman φ.1 φ.2, isExtreme_koopman φ.1 φ.2⟩)
@@ -146,8 +149,9 @@ noncomputable def koopmanEquiv [MeasurableSpace.CountablySeparated X] :
       ⟨⟨φ, hφ⟩, Subtype.ext h.symm⟩⟩
 
 @[simp]
-lemma coe_koopmanEquiv_apply [MeasurableSpace.CountablySeparated X]
-    (φ : {φ : Y → X // Measurable φ}) :
+lemma coe_koopmanEquiv_apply (φ : {φ : Y → X // Measurable φ}) :
     (koopmanEquiv φ : Channel (measurable X) (measurable Y)) = koopman φ.1 φ.2 := rfl
+
+end CountablySeparated
 
 end ProbabilisticTheory.Classical
