@@ -71,7 +71,10 @@ first-order equation and the continuity equation wherever the scale factor is ch
 
 Under the barotropic equation of state P = w ρ c², the continuity equation implies the density
 scaling law ρ t = ρ t₀ (a t / a t₀)^(−3(1+w)), and conversely; dust, radiation and vacuum energy
-are special cases. [12] The cosmological constant is itself a fluid, with density
+are special cases. When w varies in time, the continuity equation instead gives
+ρ t = ρ t₀ exp(−3 (f t − f t₀)) on an interval of time, for any antiderivative f of (1 + w) H. [12]
+The Hubble parameter is the rate of change of the logarithm of the scale factor,
+H = ∂ₜ (log a). [10] The cosmological constant is itself a fluid, with density
 ρ_Λ = Λ c² / (8πG) and pressure p_Λ = −ρ_Λ c², and folding it into the cosmic fluid gives the
 fluid with density ρ + ρ_Λ and pressure p + p_Λ. [18] Each Friedmann equation with a cosmological
 constant is equivalent to the same equation without one for the combined fluid, and that
@@ -152,14 +155,15 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
    `presentHubbleParameter`, `presentHubbleParameter_ne_zero`
 10. Physlib/Cosmology/FLRW/Basic.lean — `decelerationParameter`, `deriv_hubbleConstant`,
    `decelerationParameter_eq_one_plus_hubbleConstant`, `deriv_hubbleConstant_eq_neg_sq_mul`,
-   `deriv_hubbleConstant_neg_iff`, `exists_deriv_hubbleConstant_neg_iff`
+   `deriv_hubbleConstant_neg_iff`, `exists_deriv_hubbleConstant_neg_iff`,
+   `deriv_log_eq_hubbleConstant`
 11. Physlib/Cosmology/FLRW/MatterContent.lean — `ContinuityEquation`,
    `deriv_firstOrderFriedmann`, `continuityEquation_of_friedmann`,
    `secondOrderFriedmann_of_continuityEquation`
 12. Physlib/Cosmology/FLRW/MatterContent.lean — `CosmicFluid.EquationOfState`,
    `deriv_of_continuityEquation_eos`, `deriv_of_continuityEquation_barotropic`, `density_scaling`,
    `continuityEquation_of_scaling`, `density_scaling_dust`, `density_scaling_radiation`,
-   `density_scaling_vacuum`
+   `density_scaling_vacuum`, `density_eq_of_continuityEquation_eos`
 13. Physlib/Cosmology/FLRW/MatterContent.lean — `firstOrderFriedmann_iff_lambdaFluid`,
    `secondOrderFriedmann_iff_lambdaFluid`, `equationOfState_cosmologicalConstant`
 14. Physlib/Cosmology/FLRW/DensityParameters.lean — `FLRW.criticalDensity`,
