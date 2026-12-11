@@ -159,7 +159,12 @@ lemma add (hS : S.IsTraceClass) (hT : T.IsTraceClass) : (S + T).IsTraceClass := 
 
 end IsTraceClass
 
-variable [CompleteSpace H]
+variable [CompleteSpace H] {T : H →L[ℂ] H}
+
+/-- The adjoint of a trace-class operator is trace class. -/
+lemma IsTraceClass.star (hT : T.IsTraceClass) : (star T).IsTraceClass := by
+  obtain ⟨x, y, h⟩ := hT
+  exact ⟨y, x, h.star⟩
 
 /-- Inserting a Hilbert basis `bᵢ` writes the product `R S` as the sum of the rank-one operators
 `|R bᵢ⟩⟨S⋆ bᵢ|` when `∑ ‖R bᵢ‖²` and `∑ ‖S⋆ bᵢ‖²` are finite. -/
