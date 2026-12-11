@@ -81,7 +81,7 @@ end HarmonicOscillator
 ```
 
 For when to use a `structure` rather than a `def` or an `abbrev`, see
-[Choosing between `abbrev`, `def` and `structure`](Definitions.md).
+[Choosing between `def`, `structure`, `abbrev` and `variable_alias`](Definitions.md).
 
 <a id="placement-of-lemmas"></a>
 
