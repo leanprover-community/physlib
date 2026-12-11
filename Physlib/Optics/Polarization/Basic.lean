@@ -50,8 +50,8 @@ monochromatic plane-wave development.
 
 - Existing real-field harmonic-wave ellipse development in
   `Physlib.Electromagnetism.Vacuum.HarmonicWave`.
-- M. Born and E. Wolf, *Principles of Optics*, 7th ed., Cambridge University Press (1999), Ch. 10 (coherency matrix & Stokes parameters).
-- D. H. Goldstein, *Polarized Light*, 3rd ed., CRC Press (2011), Stokes parameters & Jones calculus.
+- M. Born and E. Wolf, *Principles of Optics*, 7th expanded ed., §10.9. [ref: born_wolf_optics]
+- D. H. Goldstein, *Polarized Light*, 3rd ed., Chapters 5 and 10. [ref: goldstein_polarized_light]
 
 -/
 
