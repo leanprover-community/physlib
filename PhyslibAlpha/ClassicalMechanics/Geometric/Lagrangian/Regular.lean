@@ -36,7 +36,7 @@ is second order: the position part of `X_E` at a state of motion `v` is the velo
   exactly for regular Lagrangians.
 - `Lagrangian.IsRegular.isSymplectic_lagrangeForm` : The Lagrange two-form of a regular Lagrangian
   is symplectic.
-- `Lagrangian.IsVectorField` : A vector field obeying Lagrange's equation `ω_L(X, ·) = dE`.
+- `Lagrangian.IsLagrangianVectorField` : A vector field obeying Lagrange's equation `ω_L(X, ·) = dE`.
 - `Lagrangian.vectorField` : The Lagrangian vector field `X_E`.
 - `Lagrangian.IsRegular.mfderiv_proj_vectorField` : `X_E` is second order.
 
@@ -322,13 +322,13 @@ def vectorField (v : TangentBundle I Q) : TangentSpace I.tangent v :=
 variable (L) in
 /-- A vector field `X` on the states of motion is a Lagrangian vector field of `L` when it obeys
 Lagrange's equation `ω_L(X, ·) = dE`. -/
-def IsVectorField (X : (v : TangentBundle I Q) → TangentSpace I.tangent v) : Prop :=
+def IsLagrangianVectorField (X : (v : TangentBundle I Q) → TangentSpace I.tangent v) : Prop :=
   L.lagrangeForm.IsHamiltonianVectorField L.energy X
 
 /-- The Lagrangian vector field of a regular Lagrangian on a finite-dimensional configuration
 manifold obeys Lagrange's equation `ω_L(X_E, ·) = dE`. -/
-lemma IsRegular.isVectorField_vectorField [FiniteDimensional ℝ E] (hL : L.IsRegular) :
-    L.IsVectorField L.vectorField :=
+lemma IsRegular.isLagrangianVectorField_vectorField [FiniteDimensional ℝ E] (hL : L.IsRegular) :
+    L.IsLagrangianVectorField L.vectorField :=
   hL.isSymplectic_lagrangeForm.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField _
 
 /-- For a regular Lagrangian on a finite-dimensional configuration manifold, a tangent vector `X`
@@ -340,7 +340,7 @@ lemma IsRegular.eq_vectorField [FiniteDimensional ℝ E] (hL : L.IsRegular) {v :
   refine (hL.isSymplectic_lagrangeForm.isNondegenerate.isInvertible_flat v).injective ?_
   ext w
   rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, hX]
-  exact (SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isVectorField_vectorField v w).symm
+  exact (SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isLagrangianVectorField_vectorField v w).symm
 
 /-- The Lagrangian vector field of a regular Lagrangian is second order: at a state of motion `v`
 it moves the position with the velocity `v`. -/
@@ -348,7 +348,7 @@ lemma IsRegular.mfderiv_proj_vectorField [FiniteDimensional ℝ E] (hL : L.IsReg
     (v : TangentBundle I Q) :
     mfderiv I.tangent I (π E (TangentSpace I)) v (L.vectorField v) = v.2 :=
   L.mfderiv_proj_eq_snd_of_eval₂_lagrangeForm (hL v).injective
-    (SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isVectorField_vectorField v)
+    (SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isLagrangianVectorField_vectorField v)
 
 end Lagrangian
 

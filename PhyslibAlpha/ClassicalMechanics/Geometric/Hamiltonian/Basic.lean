@@ -22,9 +22,10 @@ The phase space of a Hamiltonian system is a manifold `M` with a symplectic form
 nondegenerate two-form. `SymplecticManifold I M` carries this form. A Hamiltonian is a smooth
 function `H : M → ℝ`. Its Hamiltonian vector field `X_H` is the vector field with
 `ω(X_H, ·) = dH`. A phase-space trajectory `c : Time → M` is a motion of `H` when its velocity
-obeys Hamilton's equation `ω(ċ, ·) = dH` at every instant. On a finite-dimensional phase space
-this says that `c` is an integral curve of `X_H`. The Hamiltonian is conserved along every
-motion.
+obeys Hamilton's equation `ω(ċ, ·) = dH` at every instant. On a cotangent bundle with
+`ω = dq ∧ dp` these are Hamilton's equations `q̇ = ∂H/∂p` and `ṗ = -∂H/∂q`. On a
+finite-dimensional phase space this says that `c` is an integral curve of `X_H`. The Hamiltonian
+is conserved along every motion.
 
 ## ii. Key results
 

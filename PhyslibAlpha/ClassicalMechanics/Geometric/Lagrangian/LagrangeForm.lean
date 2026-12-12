@@ -182,8 +182,8 @@ lemma mvfderiv_energy_eq_fderiv (v : TangentBundle I Q) :
   filter_upwards [extChartAt_target_mem_nhds (I := I.tangent) v] with y hy
   simp only [Function.comp_apply, energy_apply, L.legendre_snd_extChartAt_symm v hy]
 
-/-- In the tangent-bundle chart at `v`, the Lagrange two-form is the canonical symplectic form of
-`E × E'` evaluated on the derivative of the Legendre map of the Lagrangian
+/-- In the tangent-bundle chart at `v`, the Lagrange two-form is the canonical symplectic form
+`((δq₁, δp₁), (δq₂, δp₂)) ↦ δp₂(δq₁) - δp₁(δq₂)` on positions and momenta, evaluated on the derivative of the Legendre map of the Lagrangian
 `ℓ = L ∘ (chart at v)⁻¹` in coordinates. -/
 lemma eval₂_lagrangeForm_eq_fderiv_linearLegendreMap (v : TangentBundle I Q)
     (X W : TangentSpace I.tangent v) :

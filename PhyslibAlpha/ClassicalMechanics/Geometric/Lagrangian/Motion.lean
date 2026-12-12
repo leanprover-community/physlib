@@ -124,7 +124,7 @@ variable (L)
 
 /-- The Euler–Lagrange equations at time `s` for a curve `c` of states of motion, read in the
 tangent-bundle chart at `w₀`. In the coordinates `(q, v)` of the chart the position changes with
-the velocity, `q' = v`, and the momentum changes by the force, `d/ds ∂ℓ/∂v = ∂ℓ/∂q`, where
+the velocity, `q' = v`, and the momentum changes by the generalized force, `d/ds ∂ℓ/∂v = ∂ℓ/∂q`, where
 `ℓ = L ∘ (chart at w₀)⁻¹` is the Lagrangian in coordinates. -/
 def EulerLagrangeAt (w₀ : TangentBundle I Q) (c : ℝ → TangentBundle I Q) (s : ℝ) : Prop :=
   HasDerivAt (fun r ↦ (extChartAt I.tangent w₀ (c r)).1) (extChartAt I.tangent w₀ (c s)).2 s ∧
@@ -294,7 +294,7 @@ lemma IsRegular.isMotion_iff_hasMFDerivAt_vectorField [FiniteDimensional ℝ E]
       rw [(h t).mfderiv]
       exact one_smul ℝ _
     rw [hγ]
-    exact SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isVectorField_vectorField _ w
+    exact SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isLagrangianVectorField_vectorField _ w
 
 end Lagrangian
 

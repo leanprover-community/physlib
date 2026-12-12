@@ -21,7 +21,8 @@ covector `⟨v, ·⟩` and its fibre Hessian is the mass metric.
 
 A trajectory is a motion under a force field `F` in the sense of Newton exactly when it is a motion
 of the kinetic energy under `F` in the sense of Lagrange–d'Alembert. In the chart at the current
-position with chart metric `G` and Christoffel map `Γ` of the Levi-Civita connection both read the
+position, with metric components `G` and Christoffel symbols `Γ` of the Levi-Civita connection read
+as the bilinear map `(v, w) ↦ Γ(v, w)`, both read the
 same equation `G(c̈ + Γ(ċ, ċ), ·) = F`. On the Lagrangian side it comes from metric compatibility
 `DG(u)(v, w) = G(Γ(v, u), w) + G(v, Γ(w, u))` and the symmetry of `Γ`. A force `-dV` of a potential
 `V` gives the motions of the Lagrangian `T - V`.
@@ -215,7 +216,7 @@ variable [I.Boundaryless]
 Let `X` be a rate of change of `v` whose position part is the velocity of `v`. Then `X` obeys the
 Lagrange–d'Alembert equation under the covector `f` exactly when `G(X.2 + Γ(v, v), w) = f(w)` for
 every `w`. Here `G` is the chart metric at the centre of the chart at the position of `v` and `Γ` is
-the Christoffel map of the Levi-Civita connection in the trivialization there. -/
+the bilinear map of Christoffel symbols of the Levi-Civita connection in the trivialization there. -/
 lemma forall_eval₂_lagrangeForm_kineticEnergy_iff (v : TangentBundle I Q)
     {X : TangentSpace I.tangent v} (hX₁ : X.1 = v.2) (f : E →L[ℝ] ℝ) :
     (∀ W, SmoothBundleForm.eval₂ (kineticEnergy I Q).lagrangeForm v X W =

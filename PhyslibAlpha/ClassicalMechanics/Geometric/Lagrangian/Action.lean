@@ -19,8 +19,8 @@ The motions of a regular Lagrangian are the trajectories along which the action 
 The action of a Lagrangian `L` along a trajectory `γ : Time → Q` from the instant `t₁` to the
 instant `t₂` is the integral `∫ L(γ̇)` of `L` over the states of motion of `γ` between them. A
 trajectory is a stationary point of the action when every variation of it which keeps its
-positions at `t₁` and `t₂` fixed leaves the action unchanged to first order. Variations are read in
-the time measured from `t₁`, as families `F : ℝ → ℝ → Q` of curves of time coordinates.
+positions at `t₁` and `t₂` fixed leaves the action unchanged to first order. A variation is a family
+`F(s, τ)` of trajectories, with `τ` the time elapsed since `t₁`.
 
 Hamilton's principle says that a smooth trajectory is a motion of a regular Lagrangian exactly when
 the action is stationary along it between any two instants. The proof reads both conditions in
