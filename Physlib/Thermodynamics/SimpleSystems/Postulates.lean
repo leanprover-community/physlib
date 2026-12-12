@@ -306,7 +306,7 @@ def IsEntropyEnergyDerivativePositive {r : ℕ}
     {D : Set (EquilibriumState r)}
     (S : EquilibriumState r → ℝ) : Prop :=
   ∀ state ∈ D,
-    0 < fderiv ℝ S state (1, 0, 0)
+    0 < fderiv ℝ S state ⟨1, 0, 0⟩
 
 /-- `IsEntropyContinuous` asserts that entropy `S` is continuous on `D`,
 including any boundary points that belong to `D`. -/
