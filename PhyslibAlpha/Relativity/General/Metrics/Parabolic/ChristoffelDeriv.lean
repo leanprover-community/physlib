@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Tables
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -66,6 +67,7 @@ the same shape as the spheroidal chart's derivative layer.
 namespace GeneralRelativity
 
 open TensorSpecies Tensor realLorentzTensor
+open SpaceTime
 open scoped SpaceTime
 
 namespace Metrics.Parabolic
@@ -204,8 +206,10 @@ lemma deriv_christoffel_phiphir_any (S : ParabolicMetric) (x : SpaceTime 3) (hx 
   have hτ : polarAngle x ≠ 0 := fun h0 => hx.2.2 (by simp [axialScale, h0])
   have hev : (fun y : SpaceTime 3 => radialCoord y * polarAngle y ^ 2 / S.axialScale y)
       =ᶠ[nhds x] (fun y : SpaceTime 3 => (radialCoord y)⁻¹) := by
-    filter_upwards [(differentiableAt_radialCoord x).continuousAt.eventually_ne hσ,
-      (differentiableAt_polarAngle x).continuousAt.eventually_ne hτ] with y hy hy'
+    filter_upwards [(show ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x from
+        (differentiableAt_coord (Sum.inr 0) x).continuousAt).eventually_ne hσ,
+      (show ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x from
+        (differentiableAt_coord (Sum.inr 1) x).continuousAt).eventually_ne hτ] with y hy hy'
     rw [axialScale]
     field_simp [hy, hy']
   rw [SpaceTime.deriv_congr_nhds μ
@@ -236,8 +240,10 @@ lemma deriv_christoffel_phiphitheta_any (S : ParabolicMetric) (x : SpaceTime 3)
   have hτ : polarAngle x ≠ 0 := fun h0 => hx.2.2 (by simp [axialScale, h0])
   have hev : (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y / S.axialScale y)
       =ᶠ[nhds x] (fun y : SpaceTime 3 => (polarAngle y)⁻¹) := by
-    filter_upwards [(differentiableAt_radialCoord x).continuousAt.eventually_ne hσ,
-      (differentiableAt_polarAngle x).continuousAt.eventually_ne hτ] with y hy hy'
+    filter_upwards [(show ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x from
+        (differentiableAt_coord (Sum.inr 0) x).continuousAt).eventually_ne hσ,
+      (show ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x from
+        (differentiableAt_coord (Sum.inr 1) x).continuousAt).eventually_ne hτ] with y hy hy'
     rw [axialScale]
     field_simp [hy, hy']
   rw [SpaceTime.deriv_congr_nhds μ
@@ -301,9 +307,10 @@ lemma deriv_christoffel_rphiphi_any (S : ParabolicMetric) (x : SpaceTime 3)
     ring
   have hF : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       -(S.metricFn (radialCoord y) * radialCoord y)) x :=
-    ((hf.comp x (differentiableAt_radialCoord x)).mul (differentiableAt_radialCoord x)).neg
+    ((hf.comp x (differentiableAt_coord (Sum.inr 0) x)).mul
+      (differentiableAt_coord (Sum.inr 0) x)).neg
   have hG : DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y ^ 2) x :=
-    (differentiableAt_polarAngle x).pow 2
+    (differentiableAt_coord (Sum.inr 1) x).pow 2
   rw [hfun, SpaceTime.deriv_mul_at μ hF hG]
   have hF' : ∂_ μ (fun y : SpaceTime 3 =>
       -(S.metricFn (radialCoord y) * radialCoord y)) x =
@@ -374,10 +381,13 @@ lemma deriv_christoffel_thetather_any (S : ParabolicMetric) (x : SpaceTime 3)
   have hA' : radialCoord x ^ 2 + polarAngle x ^ 2 ≠ 0 := by simpa [scale] using hA
   have hscale : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
     show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x
-    exact ((differentiableAt_radialCoord x).pow 2).add ((differentiableAt_polarAngle x).pow 2)
+    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
+      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
   rw [SpaceTime.deriv_congr_nhds μ
     (Filter.Eventually.of_forall fun y => christoffel_thetather S y)]
-  rw [SpaceTime.deriv_div_at μ (differentiableAt_radialCoord x) hscale hA]
+  rw [SpaceTime.deriv_div_at μ
+    (show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x from
+      differentiableAt_coord (Sum.inr 0) x) hscale hA]
   have hn : ∀ μ : Fin 1 ⊕ Fin 3,
       ∂_ μ (fun y : SpaceTime 3 => radialCoord y) x = (if μ = Sum.inr 0 then 1 else 0) := by
     intro μ
@@ -403,10 +413,13 @@ lemma deriv_christoffel_thetathetatheta_any (S : ParabolicMetric) (x : SpaceTime
   have hA' : radialCoord x ^ 2 + polarAngle x ^ 2 ≠ 0 := by simpa [scale] using hA
   have hscale : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
     show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x
-    exact ((differentiableAt_radialCoord x).pow 2).add ((differentiableAt_polarAngle x).pow 2)
+    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
+      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
   rw [SpaceTime.deriv_congr_nhds μ
     (Filter.Eventually.of_forall fun y => christoffel_thetathetatheta S y)]
-  rw [SpaceTime.deriv_div_at μ (differentiableAt_polarAngle x) hscale hA]
+  rw [SpaceTime.deriv_div_at μ
+    (show DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x from
+      differentiableAt_coord (Sum.inr 1) x) hscale hA]
   have hn : ∀ μ : Fin 1 ⊕ Fin 3,
       ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x = (if μ = Sum.inr 1 then 1 else 0) := by
     intro μ
@@ -432,7 +445,8 @@ lemma deriv_christoffel_thetaphiphi_any (S : ParabolicMetric) (x : SpaceTime 3)
   have hA' : radialCoord x ^ 2 + polarAngle x ^ 2 ≠ 0 := by simpa [scale] using hA
   have hscale : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
     show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x
-    exact ((differentiableAt_radialCoord x).pow 2).add ((differentiableAt_polarAngle x).pow 2)
+    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
+      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
   have hcf : (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) =ᶠ[nhds x]
       fun y => -(radialCoord y ^ 2 * polarAngle y) / S.scale y := by
@@ -442,8 +456,8 @@ lemma deriv_christoffel_thetaphiphi_any (S : ParabolicMetric) (x : SpaceTime 3)
   rw [SpaceTime.deriv_congr_nhds μ hcf]
   rw [SpaceTime.deriv_div_at μ (by
       show DifferentiableAt ℝ (fun y : SpaceTime 3 => -(radialCoord y ^ 2 * polarAngle y)) x
-      exact (((differentiableAt_radialCoord x).pow 2).mul
-        (differentiableAt_polarAngle x)).neg) hscale hA]
+      exact (((differentiableAt_coord (Sum.inr 0) x).pow 2).mul
+        (differentiableAt_coord (Sum.inr 1) x)).neg) hscale hA]
   have hnum : ∀ μ : Fin 1 ⊕ Fin 3,
       ∂_ μ (fun y : SpaceTime 3 => -(radialCoord y ^ 2 * polarAngle y)) x =
         (if μ = Sum.inr 0 then -(2 * radialCoord x * polarAngle x) else 0) +
@@ -452,7 +466,7 @@ lemma deriv_christoffel_thetaphiphi_any (S : ParabolicMetric) (x : SpaceTime 3)
     rw [SpaceTime.deriv_neg_at, SpaceTime.deriv_mul_at (μ := μ)
       (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
       (g := fun y : SpaceTime 3 => polarAngle y)
-      ((differentiableAt_radialCoord x).pow 2) (differentiableAt_polarAngle x)]
+      ((differentiableAt_coord (Sum.inr 0) x).pow 2) (differentiableAt_coord (Sum.inr 1) x)]
     have hs : ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2) x =
         (if μ = Sum.inr 0 then 2 * radialCoord x else 0) := by
       rcases μ with i | j

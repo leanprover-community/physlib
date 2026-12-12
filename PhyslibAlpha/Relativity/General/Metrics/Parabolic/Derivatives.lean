@@ -30,8 +30,8 @@ right-hand side would propagate into every one of them.
 
 ## ii. Key results
 
-- `ParabolicMetric.differentiableAt_radialCoord`, `differentiableAt_polarAngle` : the coordinates
-  are differentiable everywhere.
+- `Metrics.differentiableAt_coord` : every coordinate of the spacetime is differentiable,
+  which is the statement about `σ` and `τ` here.
 - `ParabolicMetric.deriv_gComp_tt_radial`, `deriv_gComp_rr_radial` : the static pair.
 - `ParabolicMetric.deriv_gComp_thetatheta_radial`, `deriv_gComp_thetatheta_polar` : the derivatives
   of `A² = σ² + τ²`, namely `2σ` and `2τ`.
@@ -54,6 +54,7 @@ right-hand side would propagate into every one of them.
 namespace GeneralRelativity
 
 open TensorSpecies Tensor realLorentzTensor
+open SpaceTime
 open scoped SpaceTime
 
 namespace Metrics.Parabolic
@@ -68,20 +69,6 @@ The two chart coordinates are coordinate projections, so they are differentiable
 have the polynomial derivatives the scales need.
 
 -/
-
-/-- The parabolic radial coordinate `σ` is differentiable everywhere. -/
-lemma differentiableAt_radialCoord (x : SpaceTime 3) :
-    DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x := by
-  have h : (fun y : SpaceTime 3 => radialCoord y) = fun y => y (Sum.inr 0) := rfl
-  rw [h]
-  exact (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).differentiableAt
-
-/-- The parabolic angular coordinate `τ` is differentiable everywhere. -/
-lemma differentiableAt_polarAngle (x : SpaceTime 3) :
-    DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x := by
-  have h : (fun y : SpaceTime 3 => polarAngle y) = fun y => y (Sum.inr 1) := rfl
-  rw [h]
-  exact (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).differentiableAt
 
 /-- The square `σ²` has radial derivative `2σ`. -/
 lemma deriv_radial_sq (x : SpaceTime 3) :
@@ -176,7 +163,7 @@ lemma deriv_gComp_thetatheta_radial (S : ParabolicMetric) (x : SpaceTime 3) :
   rw [SpaceTime.deriv_add_at (μ := Sum.inr 0)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
     (g := fun y : SpaceTime 3 => polarAngle y ^ 2)
-    ((differentiableAt_radialCoord x).pow 2) ((differentiableAt_polarAngle x).pow 2)]
+    ((differentiableAt_coord (Sum.inr 0) x).pow 2) ((differentiableAt_coord (Sum.inr 1) x).pow 2)]
   rw [deriv_radial_sq, deriv_polar_sq_radial, add_zero]
 
 /-- `∂_τ (σ² + τ²) = 2τ`. -/
@@ -189,7 +176,7 @@ lemma deriv_gComp_thetatheta_polar (S : ParabolicMetric) (x : SpaceTime 3) :
   rw [SpaceTime.deriv_add_at (μ := Sum.inr 1)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
     (g := fun y : SpaceTime 3 => polarAngle y ^ 2)
-    ((differentiableAt_radialCoord x).pow 2) ((differentiableAt_polarAngle x).pow 2)]
+    ((differentiableAt_coord (Sum.inr 0) x).pow 2) ((differentiableAt_coord (Sum.inr 1) x).pow 2)]
   rw [deriv_radial_sq_polar, deriv_polar_sq, zero_add]
 
 /-- `∂_σ (σ²τ²) = 2στ²`. -/
@@ -202,7 +189,7 @@ lemma deriv_gComp_phiphi_radial (S : ParabolicMetric) (x : SpaceTime 3) :
   rw [SpaceTime.deriv_mul_at (μ := Sum.inr 0)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
     (g := fun y : SpaceTime 3 => polarAngle y ^ 2)
-    ((differentiableAt_radialCoord x).pow 2) ((differentiableAt_polarAngle x).pow 2)]
+    ((differentiableAt_coord (Sum.inr 0) x).pow 2) ((differentiableAt_coord (Sum.inr 1) x).pow 2)]
   rw [deriv_radial_sq, deriv_polar_sq_radial]
   ring
 
@@ -216,7 +203,7 @@ lemma deriv_gComp_phiphi_polar (S : ParabolicMetric) (x : SpaceTime 3) :
   rw [SpaceTime.deriv_mul_at (μ := Sum.inr 1)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
     (g := fun y : SpaceTime 3 => polarAngle y ^ 2)
-    ((differentiableAt_radialCoord x).pow 2) ((differentiableAt_polarAngle x).pow 2)]
+    ((differentiableAt_coord (Sum.inr 0) x).pow 2) ((differentiableAt_coord (Sum.inr 1) x).pow 2)]
   rw [deriv_radial_sq_polar, deriv_polar_sq]
   ring
 
