@@ -5,8 +5,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
 /-!
 # Taylor data of matrices of jets
 
@@ -15,7 +15,7 @@ Matrices of jets are determined by, and can be built from, their base-point Tayl
 ## i. Overview
 
 A jet is determined by the base-point values of its iterated derivatives, and every family of
-such values is realized by a jet, `SpaceTimeAlgebra.ofDerivValues` (both in Physlib). This file
+such values is realized by a jet, `SpaceTimeAlgebra.ofDerivValues`. This file
 carries these two facts, Taylor determinacy and Taylor completeness, over to matrices of jets
 entrywise. `taylorMatrix` builds the matrix of jets with prescribed base-point Taylor data, and
 `derivValueMatrix` reads the base-point Taylor data off a matrix of jets. They are what make a
@@ -114,8 +114,10 @@ lemma derivValueMatrix_real_smul (s : Multiset (Fin 1 ⊕ Fin 3)) (r : ℝ)
 @[simp]
 lemma derivValueMatrix_zero_right (s : Multiset (Fin 1 ⊕ Fin 3)) :
     derivValueMatrix s (0 : Matrix κ κ SpaceTimeAlgebra) = 0 := by
+  have h : iteratedPDeriv s (0 : SpaceTimeAlgebra) = 0 := by
+    simpa using iteratedPDeriv_smul s (0 : ℂ) 0
   ext i j
-  simp [derivValueMatrix]
+  simp [derivValueMatrix, h]
 
 variable [Fintype κ] [DecidableEq κ]
 

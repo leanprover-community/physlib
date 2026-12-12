@@ -694,6 +694,7 @@ public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 public import Physlib.SpaceAndTime.SpaceTime.LorentzAction
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Star
+public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Taylor
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.TaylorSeries
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra.Action
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra.Basic

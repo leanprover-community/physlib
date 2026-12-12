@@ -139,15 +139,6 @@ lemma iteratedPDeriv_pderiv (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin
   | cons ν s ih =>
       rw [iteratedPDeriv_cons, iteratedPDeriv_cons, pderiv_comm, ih]
 
-
-/-- Iterated formal derivatives preserve complex scalar multiplication. -/
-lemma iteratedPDeriv_smul (s : Multiset (Fin 1 ⊕ Fin 3)) (c : ℂ)
-    (f : SpaceTimeAlgebra) :
-    iteratedPDeriv s (c • f) = c • iteratedPDeriv s f := by
-  induction s using Multiset.induction_on generalizing f with
-  | empty => rfl
-  | cons μ s ih => rw [iteratedPDeriv_cons, iteratedPDeriv_cons, Derivation.map_smul, ih]
-
 /-- Iterated formal derivatives commute with negation. -/
 lemma iteratedPDeriv_neg (s : Multiset (Fin 1 ⊕ Fin 3)) (f : SpaceTimeAlgebra) :
     iteratedPDeriv s (-f) = -iteratedPDeriv s f := by
