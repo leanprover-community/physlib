@@ -6,6 +6,7 @@ Authors: Omar Aguilar, Fabio Anza
 module
 
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Normed.Module.TransferInstance
 
 /-!
 # Thermodynamic equilibrium states
@@ -31,10 +32,14 @@ Together, these quantities specify the equilibrium state of a simple macroscopic
 and thus serve as its thermodynamic coordinates. This file focuses on simple systems whose
 mechanical and electrical properties can be described without additional state variables such
 as elastic strain or an electric dipole moment. We represent the equilibrium state of such a
-system by a tuple `(U, V, N)` of type `EquilibriumState r`, where `U` and `V` are real numbers
-and `N : Fin r → ℝ` assigns a mole number to each of the `r` chemical components.
+system by a structure `EquilibriumState r` with fields `U`, `V`, and `N`. Here, `U` and `V` are
+real numbers, and `N : Fin r → ℝ` assigns a mole number to each of the `r` chemical components.
 A value `c : ThermodynamicCoordinate r` selects one of these coordinates,
 and `state.coordinate c` gives its value in `state`.
+
+`EquilibriumState.toProduct` identifies a state with the tuple of its three fields.
+This lets mathlib use the normed-space structure of the tuple to differentiate functions
+defined on `EquilibriumState r`.
 
 In later files, the admissible domain for a given model is represented as the set of states
 of type `EquilibriumState r` that satisfy the model’s physical restrictions. The two examples
@@ -70,8 +75,12 @@ it requires `v > b`.
 
 ## ii. Key results
 
-* `EquilibriumState r` is the type `ℝ × ℝ × (Fin r → ℝ)` of tuples `(U, V, N)` representing
-  equilibrium states of a simple system with `r` chemical components.
+* `EquilibriumState r` is the structure representing equilibrium states of a simple system
+  with `r` chemical components. Its equivalence with `ℝ × ℝ × (Fin r → ℝ)` gives the state
+  space the real normed vector-space structure used to differentiate state functions.
+* Via `EquilibriumState.toProduct`, the `NormedAddCommGroup` instance gives states
+  componentwise addition and the product norm. The `NormedSpace ℝ` instance gives them
+  componentwise real scalar multiplication.
 * `EquilibriumState.U` and `EquilibriumState.V` return the internal energy and volume of a
   state. `EquilibriumState.N` returns the function assigning a mole number to each component,
   so `state.N j` is the mole number of component `j`.
@@ -100,26 +109,32 @@ namespace Thermodynamics
 ## A. Equilibrium states
 -/
 
-/-- An equilibrium state of a simple system with `r` chemical components is represented
-by a tuple `(U, V, N)` of thermodynamic coordinates, where `U` is the internal energy,
-`V` is the volume, and `N i` is the mole number of component `i`. In later files, each
-model specifies its admissible domain as a set of these tuples. -/
-abbrev EquilibriumState (r : ℕ) : Type :=
-  ℝ × ℝ × (Fin r → ℝ)
+/-- An equilibrium state of a simple system with `r` chemical components.
+Each model specifies its admissible domain as a set of these states. -/
+structure EquilibriumState (r : ℕ) where
+  /-- The internal energy of the system. -/
+  U : ℝ
+  /-- The volume of the system. -/
+  V : ℝ
+  /-- `N i` is the mole number of chemical component `i`. -/
+  N : Fin r → ℝ
 
 namespace EquilibriumState
 
-/-- `state.U` is the internal energy of the equilibrium state `state`. -/
-abbrev U {r : ℕ} (state : EquilibriumState r) : ℝ :=
-  state.1
+/-- Identify a state with its tuple of internal energy, volume, and mole numbers. -/
+def toProduct (r : ℕ) : EquilibriumState r ≃ ℝ × ℝ × (Fin r → ℝ) where
+  toFun s := (s.U, s.V, s.N)
+  invFun p := ⟨p.1, p.2.1, p.2.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
 
-/-- `state.V` is the volume of the equilibrium state `state`. -/
-abbrev V {r : ℕ} (state : EquilibriumState r) : ℝ :=
-  state.2.1
+/-- The coordinate product supplies componentwise addition and the norm for state variations. -/
+noncomputable instance {r : ℕ} : NormedAddCommGroup (EquilibriumState r) :=
+  (toProduct r).normedAddCommGroup
 
-/-- `state.N i` is the mole number of chemical component `i` in the equilibrium state `state`. -/
-abbrev N {r : ℕ} (state : EquilibriumState r) : Fin r → ℝ :=
-  state.2.2
+/-- Real scalar multiplication scales internal energy, volume, and every mole number. -/
+noncomputable instance {r : ℕ} : NormedSpace ℝ (EquilibriumState r) :=
+  (toProduct r).addEquiv.normedSpace ℝ
 
 end EquilibriumState
 
