@@ -107,7 +107,7 @@ def multiplyDistribution (w : E → ℝ) (hw : ContDiff ℝ ∞ w) :
 
 /-- Multiplication of native distributions is defined by moving the weight onto the test. -/
 lemma multiplyDistribution_apply (w : E → ℝ) (hw : ContDiff ℝ ∞ w)
-    (T : Distribution (⊤ : Opens E) V ⊤) (φ : TestFunction (⊤ : Opens E) ℝ ⊤) :
+    (T : Distribution (⊤ : Opens E) V ⊤) (φ : _root_.TestFunction (⊤ : Opens E) ℝ ⊤) :
     multiplyDistribution w hw T φ = T (smoothWeightTest w hw φ) := rfl
 
 /-- A weight equal to one near a compact support bound leaves the source unchanged. -/
@@ -144,7 +144,7 @@ def compactCutoffBump (K : Compacts E) : ContDiffBump (0 : E) where
 
 /-- A native compact test cutoff equal to one in a neighborhood of the compact set. -/
 def compactCutoff [FiniteDimensional ℝ E] (K : Compacts E) :
-    TestFunction (⊤ : Opens E) ℝ ⊤ :=
+    _root_.TestFunction (⊤ : Opens E) ℝ ⊤ :=
   ⟨compactCutoffBump K, (compactCutoffBump K).contDiff,
     (compactCutoffBump K).hasCompactSupport, Set.subset_univ _⟩
 

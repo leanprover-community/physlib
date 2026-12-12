@@ -96,7 +96,7 @@ lemma exp_add_mem_of_isClosed {H : Subgroup (GeneralLinearGroup κ ℂ)}
       rw [Matrix.coe_units_inv, hg₁ n, smul_neg, Matrix.exp_neg]
     have h₂ : (↑(g₂ n).1⁻¹ : Matrix κ κ ℂ) = exp ((n : ℝ)⁻¹ • -Y) := by
       rw [Matrix.coe_units_inv, hg₂ n, smul_neg, Matrix.exp_neg]
-    simp only [g, Subgroup.coe_pow, Subgroup.coe_mul, ← inv_pow, mul_inv_rev,
+    simp only [g, Subgroup.coe_pow, Subgroup.coe_mul, ← inv_pow, _root_.mul_inv_rev,
       Units.val_pow_eq_pow_val, Units.val_mul, h₁, h₂]
   -- They converge in the group of units, to the unit `exp (X + Y)`.
   set u : GeneralLinearGroup κ ℂ := (Matrix.isUnit_exp (X + Y)).unit
