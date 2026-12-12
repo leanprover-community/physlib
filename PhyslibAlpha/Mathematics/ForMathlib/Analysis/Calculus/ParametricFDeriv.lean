@@ -86,38 +86,22 @@ variable {𝕜 E F' : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
 
-section
-
-variable {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
-
-end
-
-section Spatial
-
-variable {P : Type*} [NormedAddCommGroup P] [NormedSpace 𝕜 P]
-
-end Spatial
-
 /-- The parameter velocity of a parametric map at `(t, x)`. If `F` is not differentiable there,
 this is the junk value `0`. -/
-
 def timeFDeriv (F : 𝕜 × E → F') (t : 𝕜) (x : E) : F' :=
   fderiv 𝕜 F (t, x) (1, 0)
 
 @[simp]
-
 theorem timeFDeriv_apply (F : 𝕜 × E → F') (t : 𝕜) (x : E) :
     timeFDeriv F t x = fderiv 𝕜 F (t, x) (1, 0) :=
   (rfl)
 
 /-- The parameter velocity, as a function of the spatial variable. -/
-
 theorem timeFDeriv_eq (F : 𝕜 × E → F') (t : 𝕜) :
     timeFDeriv F t = fun x => fderiv 𝕜 F (t, x) (1, 0) :=
   (rfl)
 
 /-- The parameter velocity is the derivative of the parameter curve `fun s ↦ F (s, x)`. -/
-
 theorem hasDerivAt_parameterCurve {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
     (hF : DifferentiableAt 𝕜 F (t, x)) :
     HasDerivAt (fun s => F (s, x)) (timeFDeriv F t x) t := by
@@ -127,7 +111,6 @@ theorem hasDerivAt_parameterCurve {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
 namespace ContDiffAt
 
 /-- Near `x`, the derivative of each parameter curve is the parameter-velocity field. -/
-
 theorem deriv_parameterCurve_eventuallyEq_timeFDeriv {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
     (hF : ContDiffAt 𝕜 1 F (t, x)) :
     (fun y ↦ deriv (fun s ↦ F (s, y)) t) =ᶠ[nhds x] timeFDeriv F t := by
@@ -143,7 +126,6 @@ end ContDiffAt
 
 /-- If `u` is `C^(n+1)` at `(a, b)`, then its partial derivative in the first variable along the
 vertical line through `a` is `C^n` at `b`. -/
-
 theorem contDiffAt_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × E → F'} {a : 𝕜} {b : E}
     (hu : ContDiffAt 𝕜 (n + 1) u (a, b)) :
     ContDiffAt 𝕜 n (fun y ↦ deriv (fun s ↦ u (s, y)) a) b := by
@@ -157,7 +139,6 @@ theorem contDiffAt_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × E → F'} {a : �
 field other than `ℝ` or `ℂ`), the derivative in the second variable of the partial derivative of
 `u` in the first variable is the second derivative of `u` in the directions `(1, 0)` and
 `(0, 1)`. -/
-
 theorem deriv_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × 𝕜 → F'} {a t : 𝕜}
     (hu : ContDiffAt 𝕜 n u (a, t)) (hn : minSmoothness 𝕜 2 ≤ n) :
     deriv (fun r ↦ deriv (fun s ↦ u (s, r)) a) t =

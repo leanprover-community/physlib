@@ -61,7 +61,6 @@ variable {𝕜 E F ι : Type*} [NontriviallyNormedField 𝕜]
   [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] [Fintype ι] [DecidableEq ι]
 
 /-- The norm of the signed permutation sum is at most the arity factorial times `‖f‖`. -/
-
 theorem norm_alternatization_le
     (f : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) :
     ‖ContinuousMultilinearMap.alternatization f‖ ≤ (Fintype.card ι).factorial * ‖f‖ := by
@@ -84,7 +83,6 @@ theorem norm_alternatization_le
         mul_assoc]
 
 /-- Alternatization, the signed sum over permutations, as a continuous linear map. -/
-
 def alternatizationCLM :
     ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F →L[𝕜] E [⋀^ι]→L[𝕜] F :=
   LinearMap.mkContinuous
@@ -98,14 +96,12 @@ def alternatizationCLM :
     (Fintype.card ι).factorial ContinuousMultilinearMap.norm_alternatization_le
 
 /-- The continuous linear alternatization evaluates to Mathlib's signed permutation sum. -/
-
 @[simp] theorem alternatizationCLM_apply
     (f : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) :
     alternatizationCLM f = ContinuousMultilinearMap.alternatization f := (rfl)
 
 /-- Normalized alternatization recovers an alternating map when the arity factorial
 is nonzero in the scalar field. -/
-
 theorem _root_.ContinuousAlternatingMap.inv_factorial_smul_alternatizationCLM
     [NeZero ((Fintype.card ι).factorial : 𝕜)] (φ : E [⋀^ι]→L[𝕜] F) :
     ((Fintype.card ι).factorial : 𝕜)⁻¹ • alternatizationCLM φ.toContinuousMultilinearMap = φ := by
@@ -127,19 +123,6 @@ namespace ContinuousAlternatingMap
 variable {E F₁ : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
 
-section Lipschitz
-
-variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-
-end Lipschitz
-
-section toDual
-
-variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-
-end toDual
-
 section flatL
 
 variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -148,7 +131,6 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
 variable (𝕜 E F) in
 /-- The **flat map** of continuous alternating maps of two vectors, `f ↦ (v ↦ f(v, ·))`: currying
 in the first slot, then reading the resulting alternating map of one vector as a linear map. -/
-
 noncomputable def flatL : (E [⋀^Fin 2]→L[𝕜] F) →L[𝕜] E →L[𝕜] E →L[𝕜] F :=
   ContinuousLinearMap.compL 𝕜 E (E [⋀^Fin 1]→L[𝕜] F) (E →L[𝕜] F)
       (ofSubsingletonLIE (𝕜 := 𝕜) (E := E) (F := F) (ι := Fin 1)
@@ -157,17 +139,13 @@ noncomputable def flatL : (E [⋀^Fin 2]→L[𝕜] F) →L[𝕜] E →L[𝕜] E 
 
 /-- The flat map of `f` at `v`, read back as an alternating map of one vector, is the curried
 map `f(v, ·)`. -/
-
 @[simp]
-
 theorem ofSubsingleton_flatL_apply (f : E [⋀^Fin 2]→L[𝕜] F) (v : E) :
     ofSubsingleton 𝕜 E F (0 : Fin 1) (flatL 𝕜 E F f v) = f.curryLeft v :=
   (ofSubsingletonLIE (𝕜 := 𝕜) (E := E) (F := F) (ι := Fin 1) 0).apply_symm_apply _
 
 /-- The flat map evaluates the alternating map on the pair. -/
-
 @[simp]
-
 theorem flatL_apply_apply (f : E [⋀^Fin 2]→L[𝕜] F) (v w : E) : flatL 𝕜 E F f v w = f ![v, w] :=
   DFunLike.congr_fun (ofSubsingleton_flatL_apply f v) ![w]
 

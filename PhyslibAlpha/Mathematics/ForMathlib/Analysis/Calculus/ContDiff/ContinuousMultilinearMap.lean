@@ -46,7 +46,6 @@ namespace ContinuousMultilinearMap
 
 /-- Pulling back continuous multilinear maps along the same continuous linear map in every
 input slot is smooth as an operator-valued function, at every order including `ω`. -/
-
 theorem contDiff_compContinuousLinearMapContinuousMultilinear_diagonal (n : WithTop ℕ∞) :
     ContDiff 𝕜 n (fun f : E →L[𝕜] F ↦
       compContinuousLinearMapContinuousMultilinear

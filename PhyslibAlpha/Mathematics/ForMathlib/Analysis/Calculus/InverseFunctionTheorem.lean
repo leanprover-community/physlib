@@ -50,7 +50,6 @@ variable [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
 /-- On a set on which `f` approximates the continuous linear map `L` with constant `c`, every
 Fréchet derivative of `f` at an interior point is within `c` of `L` in operator norm. -/
-
 theorem ApproximatesLinearOn.norm_sub_le_of_hasFDerivAt {f : E → F} {L A : E →L[𝕜] F} {s : Set E}
     {c : ℝ≥0} (hf : ApproximatesLinearOn f L s c) {x : E} (hs : s ∈ 𝓝 x)
     (hA : HasFDerivAt f A x) : ‖A - L‖ ≤ c := by
@@ -62,7 +61,6 @@ variable [CompleteSpace E] {f : E → F} {L : E ≃L[𝕜] F} {a : E}
 
 /-- On the source of the homeomorphism built by the inverse function theorem, `f` approximates its
 derivative at the base point with the constant `‖L⁻¹‖⁻¹ / 2` that the construction chose. -/
-
 theorem approximatesLinearOn_toOpenPartialHomeomorph_source
     (hf : HasStrictFDerivAt f (L : E →L[𝕜] F) a) :
     ApproximatesLinearOn f (L : E →L[𝕜] F) (hf.toOpenPartialHomeomorph f).source
@@ -74,7 +72,6 @@ theorem approximatesLinearOn_toOpenPartialHomeomorph_source
 /-- **The derivative of `f` is invertible throughout the inverse-function neighbourhood.**
 Invertibility of the derivative is assumed at the base point only, but it propagates to every
 point of the source of `HasStrictFDerivAt.toOpenPartialHomeomorph`. -/
-
 theorem isInvertible_of_mem_toOpenPartialHomeomorph_source
     (hf : HasStrictFDerivAt f (L : E →L[𝕜] F) a) {x : E}
     (hx : x ∈ (hf.toOpenPartialHomeomorph f).source) {A : E →L[𝕜] F} (hA : HasFDerivAt f A x) :
@@ -88,7 +85,6 @@ theorem isInvertible_of_mem_toOpenPartialHomeomorph_source
 The original inverse-function hypotheses provide an invertible derivative only at the base point.
 Here we prove the missing invertibility throughout the constructed source, then apply Mathlib's
 `OpenPartialHomeomorph.contDiffAt_symm` pointwise on the target. -/
-
 theorem contDiffAt_toOpenPartialHomeomorph_symm {n : ℕ∞ω}
     (hf : HasStrictFDerivAt f (L : E →L[𝕜] F) a) {y : F}
     (hy : y ∈ (hf.toOpenPartialHomeomorph f).target)
@@ -110,13 +106,6 @@ end HasStrictFDerivAt
 
 end Approximation
 
-section ContDiffInverse
-
-variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-
-end ContDiffInverse
-
 variable {𝕂 : Type*} [RCLike 𝕂]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕂 E] [CompleteSpace E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕂 F]
@@ -126,7 +115,6 @@ variable {𝕂 : Type*} [RCLike 𝕂]
 `C^n` on an open set `s`, with `1 ≤ n`, and whose derivative at `a ∈ s` is a continuous linear
 equivalence, coincides on a neighbourhood of `a` with an `OpenPartialHomeomorph` whose source is
 contained in `s` and whose inverse is `C^n` on its target. -/
-
 theorem ContDiffOn.exists_openPartialHomeomorph
     (hg : ContDiffOn 𝕂 n g s) (hs : IsOpen s) (ha : a ∈ s) (hn : 1 ≤ n)
     {e : E ≃L[𝕂] F} (he : (e : E →L[𝕂] F) = fderiv 𝕂 g a) :

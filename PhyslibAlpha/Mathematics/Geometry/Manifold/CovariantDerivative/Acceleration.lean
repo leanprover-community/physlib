@@ -150,7 +150,6 @@ section along the curve.  When the coordinate readings are not differentiable wi
 `UniqueDiffWithinAt 𝕜 s t` fails,
 or `γ` does not stay in `(trivializationAt E (TangentSpace I) x).baseSet` near `t` within `s`, its
 components may carry their junk value `0`. -/
-
 def alongCurveInChartWithin (s : Set 𝕜) (x : M) (t : 𝕜) : E :=
   derivWithin (sectionCoord 𝕜 (F := E) γ V x) s t +
     christoffelMap (Module.finBasis 𝕜 E)
@@ -163,7 +162,6 @@ ambient covariant derivative is established for pulled-back fields by
 `CovariantDerivative.alongCurveWithin_pullback`; it remains open here for a general section along
 the curve.  It inherits the junk values of `alongCurveInChartWithin`.  The Christoffel map is read
 in the local frame of the fixed basis `Module.finBasis 𝕜 E`. -/
-
 def alongCurveWithin (s : Set 𝕜) (t : 𝕜) : TangentSpace I (γ t) :=
   (trivializationAt E (TangentSpace I) (γ t)).symmL 𝕜 (γ t)
     (alongCurveInChartWithin cov γ V s (γ t) t)
@@ -201,25 +199,10 @@ variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → T
 derivative along `γ`, for the connection `cov`, of the velocity field of `γ` within `s`.  It
 inherits the junk values of `CovariantDerivative.alongCurveWithin` where the curve is not
 differentiable or `s` does not have unique derivatives. -/
-
 def accelerationWithin (s : Set 𝕜) (t : 𝕜) : TangentSpace I (γ t) :=
   alongCurveWithin cov γ (curveVelocityWithin I γ s) s t
 
 end Basic
-
-section Germ
-
-variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
-  (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) {γ η : 𝕜 → M} {t : 𝕜}
-
-end Germ
-
-section Chart
-
-variable [IsManifold I 2 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
-  (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) (γ : 𝕜 → M)
-
-end Chart
 
 end CovariantDerivative
 
@@ -251,7 +234,6 @@ for the Levi-Civita connection of the ambient Riemannian bundle instance, vanish
 
 The covariant acceleration is `CovariantDerivative.accelerationWithin`, the derivative along the
 curve of the velocity `Manifold.curveVelocityWithin`, both taken within `s`. -/
-
 structure IsGeodesicCurveOn : Prop where
   /-- The parameter set has unique derivatives.  Without this the derivatives within `s` are not
   determined by the curve, and the geodesic equation below does not say what it should. -/

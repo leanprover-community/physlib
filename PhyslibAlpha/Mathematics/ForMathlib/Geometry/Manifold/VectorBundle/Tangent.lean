@@ -77,7 +77,6 @@ variable
 
 /-- The inverse of the extended chart at `x` sends its target into the base set of the canonical
 tangent-bundle trivialization at `x`. -/
-
 theorem extChartAt_symm_mem_trivializationAt_baseSet [IsManifold I 1 M] {x : M} {z : E}
     (hz : z ∈ (extChartAt I x).target) :
     (extChartAt I x).symm z ∈ (trivializationAt E (TangentSpace I) x).baseSet := by
@@ -88,9 +87,7 @@ theorem extChartAt_symm_mem_trivializationAt_baseSet [IsManifold I 1 M] {x : M} 
 tangent coordinate change from the chart at the base point of `p` to the chart at the base point
 of `q`, applied to the fibre component of `p`.  Together with `TangentBundle.coe_chartAt_fst`
 this describes the tangent-bundle charts completely. -/
-
 @[simp, mfld_simps]
-
 theorem coe_chartAt_snd [IsManifold I 1 M] {p q : TangentBundle I M} :
     (chartAt (ModelProd H E) q p).2 =
       tangentCoordChange I p.1 q.1 p.1 p.2 := by
@@ -115,9 +112,7 @@ variable [IsManifold I 1 M]
 
 /-- The inverse form of `Manifold.continuousLinearMapAt_trivializationAt_self`: over its
 own base point, the inverse of the canonical trivialization is the identity. -/
-
 @[simp]
-
 theorem symmL_trivializationAt_self (x : M) (v : E) :
     (trivializationAt E (TangentSpace I) x).symmL 𝕜 x v = v := by
   rw [TangentBundle.symmL_trivializationAt_eq_core (mem_chart_source H x)]
@@ -126,7 +121,6 @@ theorem symmL_trivializationAt_self (x : M) (v : E) :
 /-- In the tangent-bundle chart at `v`, the fibre coordinate of `v` itself is `v`: the chart reads
 fibres through the tangent coordinate change from the chart at `v.proj` to itself, which is the
 identity at `v.proj`. -/
-
 theorem extChartAt_tangent_self_snd (v : TangentBundle I M) :
     (extChartAt I.tangent v v).2 = v.2 := by
   simp only [extChartAt_coe, Function.comp_apply, modelWithCorners_prod_coe, Prod.map_snd,
@@ -135,7 +129,6 @@ theorem extChartAt_tangent_self_snd (v : TangentBundle I M) :
 
 /-- A point with coordinates `y` in the tangent-bundle chart at `v` lies over the base set of the
 trivialization at `v.proj`, and its fibre coordinate there is `y.2`. -/
-
 theorem extChartAt_tangent_symm_mem_baseSet_and_snd (v : TangentBundle I M) {y : E × E}
     (hy : y ∈ (extChartAt I.tangent v).target) :
     ((extChartAt I.tangent v).symm y).proj ∈ (trivializationAt E (TangentSpace I) v.proj).baseSet ∧
@@ -149,24 +142,11 @@ theorem extChartAt_tangent_symm_mem_baseSet_and_snd (v : TangentBundle I M) {y :
 
 end BasePoint
 
-section Extend
-
-variable [IsManifold I 1 M] {x : M}
-
-variable [I.Boundaryless] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : M → F}
-
-end Extend
-
-section TrivializationCoordinates
-
-end TrivializationCoordinates
-
 section TangentChart
 
 /-- A point of `TM` in the common domain of the tangent charts at `z` and `q` is sent by the
 change from the chart at `z` to the chart at `q` to the pair consisting of the base coordinate
 change and the fibre coordinate change. -/
-
 private theorem extChartAt_tangent_symm_trans_eq [IsManifold I 1 M] (z q : TangentBundle I M)
     {a : E × E}
     (ha : a ∈ ((extChartAt I.tangent z).symm ≫ extChartAt I.tangent q).source) :
@@ -222,7 +202,6 @@ private theorem extChartAt_tangent_symm_trans_eq [IsManifold I 1 M] (z q : Tange
 the sources of the tangent charts at `w₀` and `w₁` has coordinates `(φ q, Dφ_q u)` in the chart at
 `w₁`, where `(q, u)` are its coordinates in the chart at `w₀` and `φ` is the change of base charts
 from `w₀.proj` to `w₁.proj`. -/
-
 theorem extChartAt_tangent_eq_fderiv [IsManifold I 1 M] [I.Boundaryless]
     {w₀ w₁ w : TangentBundle I M} (h₀ : w ∈ (extChartAt I.tangent w₀).source)
     (h₁ : w ∈ (extChartAt I.tangent w₁).source) :
@@ -251,7 +230,6 @@ theorem extChartAt_tangent_eq_fderiv [IsManifold I 1 M] [I.Boundaryless]
 coordinates in the chart at `w₀` of a tangent vector `w` in the sources of the tangent charts at
 `w₀` and `w₁`, the inverse of the chart at `w₀` is the inverse of the chart at `w₁` precomposed with
 `(q, u) ↦ (φ q, Dφ_q u)`, where `φ` is the change of base charts from `w₀.proj` to `w₁.proj`. -/
-
 theorem extChartAt_tangent_symm_eventuallyEq [IsManifold I 1 M] [I.Boundaryless]
     {w₀ w₁ w : TangentBundle I M} (h₀ : w ∈ (extChartAt I.tangent w₀).source)
     (h₁ : w ∈ (extChartAt I.tangent w₁).source) :
@@ -265,30 +243,9 @@ theorem extChartAt_tangent_symm_eventuallyEq [IsManifold I 1 M] [I.Boundaryless]
   rw [(extChartAt I.tangent w₀).right_inv hy] at hw
   rw [← hw, (extChartAt I.tangent w₁).left_inv hy']
 
-section TangentReading
-
-variable [IsManifold I 1 M]
-
-end TangentReading
-
 end TangentChart
 
-section BasePoint
-
-variable [IsManifold I 1 M]
-
-end BasePoint
-
-section RestrictOpen
-
-variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
-  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 E' H'}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
-
-end RestrictOpen
-
 /-- The tangent bundle of a model space is Hausdorff. -/
-
 theorem instT2SpaceTangentBundleModelSpace :
     T2Space (TangentBundle I H) := by
   let _ : T2Space H := I.isClosedEmbedding.toIsEmbedding.t2Space
@@ -296,42 +253,5 @@ theorem instT2SpaceTangentBundleModelSpace :
   exact (tangentBundleModelSpaceHomeomorph I).symm.t2Space
 
 attribute [instance] Manifold.instT2SpaceTangentBundleModelSpace
-
-section RestrictOpenBilin
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-
-end RestrictOpenBilin
-
-section Prod
-
-variable
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  {G : Type*} [TopologicalSpace G] {J : ModelWithCorners 𝕜 F G}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
-
-section RightComm
-
-variable
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
-  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
-  {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
-
-end RightComm
-
-end Prod
-
-section Sum
-
-variable {M' : Type*} [TopologicalSpace M'] [ChartedSpace H M'] [IsManifold I 1 M]
-  [IsManifold I 1 M']
-
-end Sum
-
-section ModelSpace
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V] {n : WithTop ℕ∞}
-
-end ModelSpace
 
 end Manifold

@@ -55,7 +55,6 @@ variable {𝕜 ι B₁ B₂ B₃ F₁ F₂ F₃ : Type*} [NontriviallyNormedFiel
 
 /-- Coordinates of precomposition are precomposition of coordinates. Only the intermediate
 fibre must belong to its chosen trivialization's base set. -/
-
 theorem inCoordinates_compContinuousLinearMap {x₀ x : B₁} {y₀ y : B₂} {z₀ z : B₃}
     (φ : V₂ y [⋀^ι]→L[𝕜] V₃ z) (A : V₁ x →L[𝕜] V₂ y)
     (hy : y ∈ (trivializationAt F₂ V₂ y₀).baseSet) :
@@ -70,11 +69,3 @@ theorem inCoordinates_compContinuousLinearMap {x₀ x : B₁} {y₀ y : B₂} {z
 
 end ContinuousAlternatingMap
 
-namespace FiberBundle
-
-variable {𝕜 ι B F₁ F : Type*} [NontriviallyNormedField 𝕜] [Fintype ι] [TopologicalSpace B]
-  [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  {V : B → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [∀ x, TopologicalSpace (V x)]
-  [TopologicalSpace (TotalSpace F₁ V)] [FiberBundle F₁ V] [VectorBundle 𝕜 F₁ V]
-
-end FiberBundle

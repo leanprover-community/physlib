@@ -15,12 +15,10 @@ public section
 open ContinuousLinearMap Filter Function MeasureTheory Set
 open scoped ContDiff Interval Manifold Topology
 
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The **action** of a time-dependent Lagrangian `L` along a curve `q` between the times `a` and
 `b`: the integral `∫_a^b L(t, q(t), q'(t)) dt`. -/
-
 noncomputable def lagrangianAction (L : ℝ → E × E → ℝ) (q : ℝ → E) (a b : ℝ) : ℝ :=
   ∫ t in a..b, L t (q t, deriv q t)
 
@@ -29,7 +27,6 @@ section Curve
 variable {L : ℝ → E × E → ℝ} {q : ℝ → E} {t : ℝ}
 
 /-- Along a `C²` curve, where `L` is `C²`, the momentum `t ↦ ∂_v L(t, q, q')` is `C¹`. -/
-
 theorem contDiffAt_momentum (hq : ContDiffAt ℝ 2 q t)
     (hL : ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t))) :
     ContDiffAt ℝ 1 (fun r ↦ fderiv ℝ (fun u ↦ L r (q r, u)) (deriv q r)) t := by
@@ -39,7 +36,6 @@ theorem contDiffAt_momentum (hq : ContDiffAt ℝ 2 q t)
     (contDiffAt_fst.prodMk ((hq.comp _ contDiffAt_fst).prodMk contDiffAt_snd))
 
 /-- Along a `C¹` curve, where `L` is `C¹`, the force `t ↦ ∂_q L(t, q, q')` is continuous. -/
-
 theorem continuousAt_force (hq : ContDiffAt ℝ 1 q t)
     (hL : ContDiffAt ℝ 1 (uncurry L) (t, (q t, deriv q t))) :
     ContinuousAt (fun r ↦ fderiv ℝ (fun y ↦ L r (y, deriv q r)) (q r)) t := by
@@ -63,7 +59,6 @@ family `Q` (position, curve parameter and velocity written through the partial d
 family in the curve parameter), and `L ∘ ι` is `C¹` at `(0, t)`, then its derivative in the
 variation parameter is the derivative of `L` along the prolongation `(η, η')` of the variation
 field. -/
-
 private theorem fderiv_uncurry_comp_apply_one_zero {ι : ℝ × ℝ → ℝ × (E × E)} {t : ℝ}
     (hι : ι = fun z ↦ (z.2, (uncurry Q z, fderiv ℝ (uncurry Q) z (0, 1))))
     (hQt : ContDiffAt ℝ 2 (uncurry Q) (0, t))
@@ -107,7 +102,6 @@ private theorem fderiv_uncurry_comp_apply_one_zero {ι : ℝ × ℝ → ℝ × (
 position and velocity along the central curve `Q 0`. Then the action of `Q s` between `a` and `b`
 is differentiable at `s = 0`, with derivative the integral of the derivative of `L` along the first
 prolongation `(η, η')` of the variation field `η(t) = ∂_s Q(0, t)`. -/
-
 theorem hasDerivAt_lagrangianAction
     (hQ : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry Q) (0, t))
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 1 (uncurry L) (t, (Q 0 t, deriv (Q 0) t))) :
@@ -163,7 +157,6 @@ with derivative
 `p(b)(η(b)) - p(a)(η(a)) + ∫_a^b (∂_q L(t, q, q') - p'(t))(η(t)) dt`,
 
 where `η(t) = ∂_s Q(0, t)` is the variation field and `p(t) = ∂_v L(t, q, q')` the momentum. -/
-
 theorem hasDerivAt_lagrangianAction_of_contDiffAt_two
     (hQ : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry Q) (0, t))
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (Q 0 t, deriv (Q 0) t))) :
@@ -229,7 +222,6 @@ theorem hasDerivAt_lagrangianAction_of_contDiffAt_two
 of `q = Q 0` with fixed endpoints between `a` and `b`, along which `L` is `C²`, the derivative at
 `s = 0` of the action of `Q s` is the integral of the Euler–Lagrange expression
 `∂_q L(t, q, q') - d/dt ∂_v L(t, q, q')` against the variation field `η(t) = ∂_s Q(0, t)`. -/
-
 theorem Manifold.IsFixedEndpointVariation.hasDerivAt_lagrangianAction
     (hQ : Manifold.IsFixedEndpointVariation 𝓘(ℝ, E) 2 Q a b)
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (Q 0 t, deriv (Q 0) t))) :
@@ -250,7 +242,6 @@ times `a` and `b` when it is `C^n` at every point of `[a, b]` and every `C^n` va
 fixed endpoints (`Manifold.IsFixedEndpointVariation`, in the normed space `E`) leaves the
 action stationary to first order: the action of `Q s` has derivative `0` at `s = 0`. The regularity
 of `q` is part of the definition, since a curve which is not `C^n` admits no `C^n` variation. -/
-
 structure IsActionStationary (n : WithTop ℕ∞) (L : ℝ → E × E → ℝ) (q : ℝ → E) (a b : ℝ) :
     Prop where
   /-- A stationary point of the action among `C^n` variations is `C^n` on `[a, b]`. -/
@@ -265,7 +256,6 @@ variable {n : WithTop ℕ∞} {q : ℝ → E}
 /-- Testing stationarity against the fixed-endpoint variations `q + s ψ e`, for a smooth `ψ`
 supported in the open interval between `a` and `b` and a direction `e`, shows that the
 Euler–Lagrange expression of `q` in the direction `e` integrates to zero against `ψ`. -/
-
 private theorem integral_smul_eulerLagrange_eq_zero (h : IsActionStationary n L q a b)
     (hn : 2 ≤ n) (hn' : n ≤ ∞)
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t))) {ψ : ℝ → ℝ}
@@ -301,7 +291,6 @@ point of `[a, b]` and let `L` be jointly `C²` along `q`. Then `q` is a stationa
 action of `L` among `C^n` variations with fixed endpoints between `a` and `b` exactly when it
 solves the Euler–Lagrange equations `d/dt ∂_v L(t, q, q') = ∂_q L(t, q, q')` at every time strictly
 between `a` and `b`. -/
-
 theorem isActionStationary_iff_eulerLagrange (hn : 2 ≤ n) (hn' : n ≤ ∞)
     (hq : ∀ t ∈ uIcc a b, ContDiffAt ℝ n q t)
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t))) :

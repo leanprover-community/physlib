@@ -92,7 +92,6 @@ private theorem contDiff_compContinuousLinearMapCLM_coe (n : ℕ∞) :
 the continuous linear map on the domain. Only the analytic order `ω` carries a factorial
 hypothesis; finite orders and `∞` have no characteristic restriction. No completeness or finite
 dimensionality is needed. -/
-
 theorem ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM (n : WithTop ℕ∞)
     (hn : n = ω → ((Fintype.card ι).factorial : 𝕜) ≠ 0 := by
       intro h

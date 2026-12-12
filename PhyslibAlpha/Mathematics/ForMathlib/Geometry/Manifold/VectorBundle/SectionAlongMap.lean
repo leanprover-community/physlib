@@ -56,15 +56,8 @@ variable (𝕜) in
 /-- The model-fibre reading of a section `W` along `γ` in the vector-bundle trivialization
 centred at `x`. The continuous linear map is defined everywhere, carrying Mathlib's junk value
 `0` at parameters with `γ t` outside `(trivializationAt F V x).baseSet`. -/
-
 def sectionCoord (x : M) (t : N) : F :=
   (trivializationAt F V x).continuousLinearMapAt 𝕜 (γ t) (W t)
-
-section Continuity
-
-variable [TopologicalSpace N]
-
-end Continuity
 
 variable
   {E H : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]

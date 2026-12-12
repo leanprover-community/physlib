@@ -121,16 +121,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
 /-- A smooth real differential two-form is the generic smooth scalar form in degree two. -/
-
 abbrev SmoothTwoForm (I : ModelWithCorners ℝ E H) (M : Type*)
     [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] : Type _ :=
   SmoothForm I M ℝ 2
-
-namespace SmoothTwoForm
-
-variable {form form' : SmoothTwoForm I M}
-
-end SmoothTwoForm
 
 end
 
@@ -154,13 +147,11 @@ namespace SmoothTwoForm
 variable {form : SmoothTwoForm I M}
 /-- A smooth two-form is fiberwise nondegenerate when its algebraic bilinear form on every tangent
 space is nondegenerate. Closedness is a separate condition. -/
-
 def IsNondegenerate (form : SmoothTwoForm I M) : Prop :=
   ∀ x, (form.bilinFormAt x).Nondegenerate
 
 /-- Fiberwise nondegeneracy in terms of vectors annihilating every vector on the right. For an
 alternating form this one-sided condition implies the corresponding condition on the other side. -/
-
 lemma isNondegenerate_iff_separatingLeft :
     form.IsNondegenerate ↔
       ∀ (x : M) (v : TangentSpace I x),
@@ -180,7 +171,6 @@ lemma isNondegenerate_iff_separatingLeft :
 
 /-- Fiberwise nondegeneracy says that the null space `{v | ∀ w, form x v w = 0}` of the form is
 zero at every point. -/
-
 lemma isNondegenerate_iff_forall_ker_bilinFormAt_eq_bot :
     form.IsNondegenerate ↔ ∀ x, LinearMap.ker (form.bilinFormAt x) = ⊥ := by
   simp only [isNondegenerate_iff_separatingLeft, LinearMap.ker_eq_bot', LinearMap.ext_iff,
@@ -188,7 +178,6 @@ lemma isNondegenerate_iff_forall_ker_bilinFormAt_eq_bot :
 
 /-- A smooth two-form is **symplectic** when it is closed and fiberwise nondegenerate. This is the
 manifold-level notion of a symplectic form; a symplectic manifold is a manifold carrying one. -/
-
 structure IsSymplectic (form : SmoothTwoForm I M) : Prop where
   /-- A symplectic form is closed. -/
   isClosed : form.IsClosed
@@ -205,7 +194,6 @@ variable {E₂ H₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [T
 include hσ in
 /-- A local diffeomorphism, such as a diffeomorphism, pulls a nondegenerate form back to a
 nondegenerate form. -/
-
 theorem IsNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph {f : M₂ → M}
     (hf : IsLocalDiffeomorph I₂ I ∞ f) :
     SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback f hf.contMDiff σ) := by
@@ -218,38 +206,6 @@ theorem IsNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph {f : M�
   simpa only [SmoothForm.eval₂_mpullback] using hv u
 
 end Transport
-
-section Pullback
-
-open Function
-
-variable {E H Z E' H' Q : Type*}
-  [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  [TopologicalSpace Z] [ChartedSpace H Z] [IsManifold I ∞ Z]
-  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
-  [TopologicalSpace Q] [ChartedSpace H' Q] [IsManifold J ∞ Q]
-  {p : Z → Q} {σ : SmoothTwoForm I Z} {η : SmoothTwoForm J Q}
-
-end Pullback
-
-section Chart
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {ω₀ : SymplecticForm V} {φ : M → V}
-  {x : M}
-
-end Chart
-
-end SmoothTwoForm
-
-namespace SymplecticForm
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-
-end SymplecticForm
-
-namespace SmoothTwoForm
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
 
 end SmoothTwoForm
 
@@ -274,22 +230,18 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 /-- The **flat map** of a two-form at a point: the contraction `v ↦ ι_v σ = σ(v, ·)`, as a
 continuous linear map from the tangent space to its dual. -/
-
 def flat (σ : SmoothTwoForm I M) (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   -- The tangent space is the model space `E`, whose norm gives continuous currying.
   ContinuousAlternatingMap.flatL ℝ E ℝ (σ.1 x)
 
 /-- The flat map evaluates as the two-form. -/
-
 @[simp]
-
 theorem flat_apply (σ : SmoothTwoForm I M) (x : M) (v w : TangentSpace I x) :
     σ.flat x v w = SmoothBundleForm.eval₂ σ x v w := by
   rw [SmoothBundleForm.eval₂_apply]
   exact ContinuousAlternatingMap.flatL_apply_apply (E := E) (σ.1 x) v w
 
 /-- The flat map is the continuous form of the algebraic bilinear form of `σ` at a point. -/
-
 theorem toBilinForm_flat (σ : SmoothTwoForm I M) (x : M) :
     (σ.flat x).toBilinForm = σ.bilinFormAt x := by
   ext v w
@@ -297,7 +249,6 @@ theorem toBilinForm_flat (σ : SmoothTwoForm I M) (x : M) :
 
 /-- In finite dimensions, the flat map of a two-form at a point is invertible exactly when the
 form is nondegenerate there. -/
-
 theorem isInvertible_flat_iff [FiniteDimensional ℝ E] {x : M} :
     (σ.flat x).IsInvertible ↔ (σ.bilinFormAt x).Nondegenerate := by
   rw [← toBilinForm_flat]
@@ -305,7 +256,6 @@ theorem isInvertible_flat_iff [FiniteDimensional ℝ E] {x : M} :
 
 /-- In finite dimensions, a two-form is nondegenerate exactly when all its flat maps are
 invertible. -/
-
 theorem isNondegenerate_iff_isInvertible_flat [FiniteDimensional ℝ E] :
     σ.IsNondegenerate ↔ ∀ x, (σ.flat x).IsInvertible := by
   rw [isNondegenerate_iff_forall_ker_bilinFormAt_eq_bot]
@@ -315,7 +265,6 @@ theorem isNondegenerate_iff_isInvertible_flat [FiniteDimensional ℝ E] :
     LinearMap.separatingLeft_iff_ker_eq_bot
 
 /-- The flat maps of a nondegenerate two-form on a finite-dimensional manifold are invertible. -/
-
 theorem IsNondegenerate.isInvertible_flat [FiniteDimensional ℝ E] (h : σ.IsNondegenerate)
     (x : M) : (σ.flat x).IsInvertible :=
   isNondegenerate_iff_isInvertible_flat.1 h x

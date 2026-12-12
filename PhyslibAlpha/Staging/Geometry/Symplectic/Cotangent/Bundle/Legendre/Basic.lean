@@ -21,7 +21,6 @@ noncomputable section
 open Bundle Set Filter
 open scoped Manifold Topology ContDiff
 
-
 section LegendreMap
 
 variable {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -31,28 +30,23 @@ variable {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
 /-- The **Legendre map**, or fibre derivative, `FL : TM → T*M` of a Lagrangian `L : TM → 𝕜`: it
 sends a tangent vector `v` at `x` to the covector at `x` given by the derivative at `v` of the
 restriction of `L` to the tangent space `T_x M`. -/
-
 def legendreMap (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) : CotangentBundle I M :=
   TotalSpace.mk' (E →L[𝕜] 𝕜) v.proj
     (fderiv 𝕜 (fun w : E ↦ L (TotalSpace.mk' E v.proj w)) v.2)
 
 /-- The Legendre map covers the identity of the base. -/
-
 @[simp]
-
 theorem proj_legendreMap (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     (legendreMap L v).proj = v.proj :=
   (rfl)
 
 /-- The covector `FL(v)` is the derivative at `v` of `L` restricted to the fibre through `v`. -/
-
 theorem legendreMap_snd (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     (legendreMap L v).2 = fderiv 𝕜 (fun w : E ↦ L (TotalSpace.mk' E v.proj w)) v.2 :=
   (rfl)
 
 /-- The Legendre transform of `v` is the covector at the base point of `v` given by the derivative
 of `L` restricted to the fibre through `v`. -/
-
 theorem legendreMap_def (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     legendreMap L v = TotalSpace.mk' (E →L[𝕜] 𝕜) v.proj
       (fderiv 𝕜 (fun w : E ↦ L (TotalSpace.mk' E v.proj w)) v.2) :=
@@ -60,7 +54,6 @@ theorem legendreMap_def (L : TangentBundle I M → 𝕜) (v : TangentBundle I M)
 
 /-- **The Legendre map in a trivialization.** Read in a trivialization `e` of the tangent bundle,
 the covector `FL(v)` is the derivative of `u ↦ L(e⁻¹(x, u))` at the fibre coordinate of `v`. -/
-
 private theorem legendreMap_snd_comp_symmL [IsManifold I 1 M] (L : TangentBundle I M → 𝕜)
     {x₀ : M} {v : TangentBundle I M}
     (hv : v.proj ∈ (trivializationAt E (TangentSpace I) x₀).baseSet) :
@@ -85,7 +78,6 @@ private theorem legendreMap_snd_comp_symmL [IsManifold I 1 M] (L : TangentBundle
 
 /-- **The Legendre map is smooth.** If the Lagrangian `L` is `C^n`, its Legendre map is `C^m`
 whenever `m + 1 ≤ n`: in bundle coordinates it is the partial derivative of `L` along the fibres. -/
-
 theorem contMDiff_legendreMap [IsManifold I 2 M] {L : TangentBundle I M → 𝕜}
     {m n : WithTop ℕ∞} (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L) (hmn : m + 1 ≤ n) :
     ContMDiff I.tangent (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) m (legendreMap L) := by
@@ -122,19 +114,16 @@ theorem contMDiff_legendreMap [IsManifold I 2 M] {L : TangentBundle I M → 𝕜
 
 /-- The **energy** `E_L(v) = FL(v)(v) - L(v)` of a Lagrangian `L`, where `FL` is its Legendre
 map. -/
-
 def lagrangianEnergy (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) : 𝕜 :=
   (legendreMap L v).2 v.2 - L v
 
 /-- The energy is the Legendre map paired with the velocity, minus the Lagrangian. -/
-
 theorem lagrangianEnergy_apply (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     lagrangianEnergy L v = (legendreMap L v).2 v.2 - L v :=
   (rfl)
 
 /-- **The energy is smooth.** If the Lagrangian `L` is `C^n`, its energy is `C^m` whenever
 `m + 1 ≤ n`. -/
-
 theorem contMDiff_lagrangianEnergy [IsManifold I 2 M] {L : TangentBundle I M → 𝕜}
     {m n : WithTop ℕ∞} (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L) (hmn : m + 1 ≤ n) :
     ContMDiff I.tangent 𝓘(𝕜, 𝕜) m (lagrangianEnergy L) := by
@@ -155,20 +144,17 @@ variable {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
 derivative at `v` of the restriction of `L` to the tangent space `T_x M`. It is a bilinear form on
 `T_x M`, the derivative at `v` of the Legendre map restricted to this fibre
 (`fiberHessian_eq_fderiv_legendreMap`). -/
-
 def fiberHessian (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     TangentSpace I v.proj →L[𝕜] TangentSpace I v.proj →L[𝕜] 𝕜 :=
   fderiv 𝕜 (fderiv 𝕜 (fun w : E ↦ L (TotalSpace.mk' E v.proj w))) v.2
 
 /-- The fibre Hessian is the second derivative of the Lagrangian restricted to a fibre. -/
-
 theorem fiberHessian_def (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     fiberHessian L v = fderiv 𝕜 (fderiv 𝕜 (fun w : E ↦ L (TotalSpace.mk' E v.proj w))) v.2 :=
   (rfl)
 
 /-- The fibre Hessian is the derivative of the Legendre map along the fibre: on `T_x M` the
 Legendre map is the derivative of `L`, so its derivative at `v` is the fibre Hessian. -/
-
 theorem fiberHessian_eq_fderiv_legendreMap (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     fiberHessian L v =
       fderiv 𝕜 (fun w : E ↦ ((legendreMap L (TotalSpace.mk' E v.proj w)).2 : E →L[𝕜] 𝕜)) v.2 :=
@@ -176,7 +162,6 @@ theorem fiberHessian_eq_fderiv_legendreMap (L : TangentBundle I M → 𝕜) (v :
 
 /-- **The fibre Hessian is symmetric**: `∂²L/∂v∂v (u, w) = ∂²L/∂v∂v (w, u)` for a Lagrangian of
 class `minSmoothness 𝕜 2`, that is `C²` over `ℝ` or `ℂ`, by symmetry of second derivatives. -/
-
 theorem fiberHessian_apply_comm [IsManifold I 1 M] {n : WithTop ℕ∞}
     (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L) (hn : minSmoothness 𝕜 2 ≤ n)
     (v : TangentBundle I M) (u w : TangentSpace I v.proj) :
@@ -187,13 +172,11 @@ theorem fiberHessian_apply_comm [IsManifold I 1 M] {n : WithTop ℕ∞}
 /-- A Lagrangian `L : TM → 𝕜` is **regular** when its fibre Hessian is invertible at every
 tangent vector: contraction with the fibre Hessian is an isomorphism from each tangent space onto
 its dual. -/
-
 def IsRegularLagrangian (L : TangentBundle I M → 𝕜) : Prop :=
   ∀ v : TangentBundle I M, (fiberHessian L v).IsInvertible
 
 /-- A Lagrangian is regular exactly when its fibre Hessian is invertible at every tangent
 vector. -/
-
 theorem isRegularLagrangian_iff {L : TangentBundle I M → 𝕜} :
     IsRegularLagrangian L ↔ ∀ v : TangentBundle I M, (fiberHessian L v).IsInvertible :=
   Iff.rfl
@@ -208,7 +191,6 @@ variable {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
 
 /-- In bundle charts, the differential of the Legendre map keeps the base coordinate, because the
 Legendre map covers the identity of `M`. -/
-
 theorem fst_comp_mfderiv_legendreMap (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L)
     (hn : 2 ≤ n) (v : TangentBundle I M) :
     ContinuousLinearMap.fst 𝕜 E (E →L[𝕜] 𝕜) ∘L
@@ -228,7 +210,6 @@ theorem fst_comp_mfderiv_legendreMap (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) 
 differential of the Legendre map at `v` sends the vertical vector with fibre coordinate `w` to the
 vertical covector with fibre coordinate the fibre Hessian `∂²L/∂v∂v` applied to `w`. It is stated
 for the differential `T` read as a map between the model spaces of the charts. -/
-
 theorem mfderiv_legendreMap_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L)
     (hn : 2 ≤ n) (v : TangentBundle I M) {T : E × E →L[𝕜] E × (E →L[𝕜] 𝕜)}
     (hT : mfderiv I.tangent (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) (legendreMap L) v = T)
@@ -291,7 +272,6 @@ theorem mfderiv_legendreMap_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) 
 vertical vector at `v` with fibre direction `u` is `Hess_v(u, v)`. The vertical vector is the
 velocity of the line `r ↦ v + r u` in the fibre, read in the preferred chart at `v`
 (`Manifold.hasMFDerivAt_totalSpaceMk_add_smul`). -/
-
 theorem mvfderiv_lagrangianEnergy_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L)
     (hn : 2 ≤ n) (v : TangentBundle I M) (u : TangentSpace I v.proj) :
     mvfderiv I.tangent (lagrangianEnergy L) v
@@ -341,7 +321,6 @@ theorem mvfderiv_lagrangianEnergy_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 
 /-- **The differential of the Legendre map is invertible exactly where the fibre Hessian is.** In
 bundle charts the differential of `FL` is block lower triangular, keeping the base coordinate and
 acting on fibre coordinates by the fibre Hessian, up to the trivializations over `v.proj`. -/
-
 theorem isInvertible_mfderiv_legendreMap_iff (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L)
     (hn : 2 ≤ n) (v : TangentBundle I M) :
     (mfderiv I.tangent (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) (legendreMap L) v).IsInvertible ↔
@@ -392,7 +371,6 @@ variable {𝕜 E H : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace �
 /-- **The Legendre map is a local diffeomorphism where the fibre Hessian is invertible.** For a
 `C^n` Lagrangian with `m + 1 ≤ n` and `1 ≤ m`, the Legendre map is a `C^m` local diffeomorphism at
 an interior tangent vector `v` exactly when the fibre Hessian at `v` is invertible. -/
-
 theorem isLocalDiffeomorphAt_legendreMap_iff (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L)
     (hmn : m + 1 ≤ n) (hm : 1 ≤ m) {v : TangentBundle I M} (hv : I.tangent.IsInteriorPoint v) :
     IsLocalDiffeomorphAt I.tangent (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) m (legendreMap L) v ↔
@@ -408,7 +386,6 @@ theorem isLocalDiffeomorphAt_legendreMap_iff (hL : ContMDiff I.tangent 𝓘(𝕜
 /-- **The Legendre map is a local diffeomorphism exactly for regular Lagrangians.** On a
 boundaryless manifold, the Legendre map of a `C^n` Lagrangian, `m + 1 ≤ n` and `1 ≤ m`, is a
 `C^m` local diffeomorphism exactly when the Lagrangian is regular. -/
-
 theorem isLocalDiffeomorph_legendreMap_iff [BoundarylessManifold I.tangent (TangentBundle I M)]
     (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L) (hmn : m + 1 ≤ n) (hm : 1 ≤ m) :
     IsLocalDiffeomorph I.tangent (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) m (legendreMap L) ↔
@@ -427,7 +404,6 @@ variable {𝕜 E H : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace �
 
 /-- The Legendre map of a smooth regular Lagrangian on a boundaryless manifold is a smooth local
 diffeomorphism. -/
-
 theorem IsRegularLagrangian.isLocalDiffeomorph_legendreMap
     (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) ∞ L) (hreg : IsRegularLagrangian L) :
     IsLocalDiffeomorph I.tangent (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) ∞ (legendreMap L) :=
@@ -443,7 +419,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 
 /-- The **Cartan one-form** `θ_L = FL^*λ` of a smooth real Lagrangian `L`: the pullback of the
 Liouville form of the cotangent bundle by the Legendre map. -/
-
 def cartanForm (L : TangentBundle I M → ℝ) (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L) :
     SmoothForm I.tangent (TangentBundle I M) ℝ 1 :=
   SmoothForm.mpullback (legendreMap L) (contMDiff_legendreMap hL le_rfl)
@@ -452,13 +427,11 @@ def cartanForm (L : TangentBundle I M → ℝ) (hL : ContMDiff I.tangent 𝓘(�
 /-- The **Cartan two-form** `ω_L = -dθ_L` of a smooth real Lagrangian `L`. It is the pullback of
 the canonical symplectic form of the cotangent bundle by the Legendre map
 (`mpullback_legendreMap_symplecticForm`). -/
-
 def cartanTwoForm (L : TangentBundle I M → ℝ) (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L) :
     SmoothTwoForm I.tangent (TangentBundle I M) :=
   -mextDerivₗ I.tangent 1 (cartanForm L hL)
 
 /-- The Cartan two-form is minus the exterior derivative of the Cartan one-form. -/
-
 theorem cartanTwoForm_eq_neg_mextDerivₗ {L : TangentBundle I M → ℝ}
     (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L) :
     cartanTwoForm L hL = -mextDerivₗ I.tangent 1 (cartanForm L hL) :=
@@ -466,7 +439,6 @@ theorem cartanTwoForm_eq_neg_mextDerivₗ {L : TangentBundle I M → ℝ}
 
 /-- The Legendre map pulls the canonical symplectic form `ω = -dλ` of the cotangent bundle back to
 the Cartan two-form: `FL^*ω = ω_L`. -/
-
 theorem mpullback_legendreMap_symplecticForm {L : TangentBundle I M → ℝ}
     (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L) :
     SmoothForm.mpullback (legendreMap L) (contMDiff_legendreMap hL le_rfl)
@@ -477,7 +449,6 @@ theorem mpullback_legendreMap_symplecticForm {L : TangentBundle I M → ℝ}
 /-- **The Cartan two-form of a regular Lagrangian is symplectic.** For a smooth regular real
 Lagrangian on a boundaryless manifold, the Legendre map is a local diffeomorphism, so it pulls the
 canonical symplectic form `ω` of `T*M` back to a symplectic form `ω_L = FL^*ω` on `TM`. -/
-
 theorem IsRegularLagrangian.isSymplectic_cartanTwoForm [CompleteSpace E]
     [BoundarylessManifold I.tangent (TangentBundle I M)] {L : TangentBundle I M → ℝ}
     (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L) (hreg : IsRegularLagrangian L) :
@@ -498,13 +469,11 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 /-- The Lagrangian `L(v) = ½ g(v, v) - V(x)` of a mechanical system on `M`, with kinetic energy
 given by a family `g` of bilinear forms on the tangent spaces and potential energy `V`. For a
 Riemannian metric `g` is its `inner` field. -/
-
 def mechanicalLagrangian (g : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (V : M → ℝ) (v : TangentBundle I M) : ℝ :=
   2⁻¹ * g v.proj v.2 v.2 - V v.proj
 
 /-- The mechanical Lagrangian is kinetic minus potential energy. -/
-
 theorem mechanicalLagrangian_apply
     (g : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (V : M → ℝ)
     (v : TangentBundle I M) :
@@ -513,7 +482,6 @@ theorem mechanicalLagrangian_apply
 
 /-- **The Legendre map of a mechanical Lagrangian** lowers the index with the kinetic form: for
 symmetric `g` it sends `v` to the covector `g(v, ·)`. -/
-
 theorem legendreMap_mechanicalLagrangian_snd
     {g : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hg : ∀ x v w, g x v w = g x w v) (V : M → ℝ) (v : TangentBundle I M) :
@@ -533,7 +501,6 @@ theorem legendreMap_mechanicalLagrangian_snd
 
 /-- **The fibre Hessian of a mechanical Lagrangian** is its kinetic form: for symmetric `g`, the
 fibre Hessian at every tangent vector at `x` is `g x`. -/
-
 theorem fiberHessian_mechanicalLagrangian
     {g : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hg : ∀ x v w, g x v w = g x w v) (V : M → ℝ) (v : TangentBundle I M) :
@@ -548,7 +515,6 @@ theorem fiberHessian_mechanicalLagrangian
 /-- **A mechanical Lagrangian is regular** exactly when its kinetic form is invertible: for
 symmetric `g`, its fibre Hessians are invertible exactly when each `g x` is an isomorphism from
 `T_x M` onto its continuous dual. In finite dimensions this is nondegeneracy of `g`. -/
-
 theorem isRegularLagrangian_mechanicalLagrangian_iff
     {g : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hg : ∀ x v w, g x v w = g x w v) (V : M → ℝ) :
@@ -558,7 +524,6 @@ theorem isRegularLagrangian_mechanicalLagrangian_iff
 
 /-- **A mechanical Lagrangian with positive definite kinetic form is regular**, on a
 finite-dimensional manifold. This covers the Lagrangian `½ |v|² - V(x)` of a Riemannian metric. -/
-
 theorem isRegularLagrangian_mechanicalLagrangian [FiniteDimensional ℝ E]
     {g : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hg : ∀ x v w, g x v w = g x w v) (hpos : ∀ x v, v ≠ 0 → 0 < g x v v) (V : M → ℝ) :
@@ -577,7 +542,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 /-- **The Legendre map in a tangent-bundle chart.** Read in the tangent-bundle chart at `v` and the
 cotangent-bundle chart at `FL(v)`, the Legendre map is the Legendre map
 `(q, u) ↦ (q, ∂_u ℓ(q, u))` of the local Lagrangian `ℓ = L ∘ (chart at v)⁻¹`. -/
-
 theorem extChartAt_legendreMap_extChartAt_symm (L : TangentBundle I M → ℝ) (v : TangentBundle I M)
     {y : E × E} (hy : y ∈ (extChartAt I.tangent v).target) :
     extChartAt (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (legendreMap L v)
@@ -602,7 +566,6 @@ theorem extChartAt_legendreMap_extChartAt_symm (L : TangentBundle I M → ℝ) (
 
 /-- In the tangent-bundle chart at `v`, the pairing `FL(w)(w)` in the energy of a tangent vector
 `w` with coordinates `y` is `∂_u ℓ(y)(y.2)`, for the local Lagrangian `ℓ = L ∘ (chart at v)⁻¹`. -/
-
 theorem legendreMap_snd_extChartAt_symm (L : TangentBundle I M → ℝ)
     (v : TangentBundle I M) {y : E × E} (hy : y ∈ (extChartAt I.tangent v).target) :
     (legendreMap L ((extChartAt I.tangent v).symm y)).2 ((extChartAt I.tangent v).symm y).2 =
@@ -632,7 +595,6 @@ variable [IsManifold I 2 M] {n : WithTop ℕ∞}
 manifold, for a `C^n` Lagrangian with `2 ≤ n`, the differential of `FL` at `v`, read in the
 preferred charts, is the derivative of the Legendre map of the local Lagrangian
 `ℓ = L ∘ (chart at v)⁻¹` at the coordinates of `v`. -/
-
 theorem mfderiv_legendreMap_eq_fderiv_linearLegendreMap (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) n L)
     (hn : 2 ≤ n) (v : TangentBundle I M) :
     mfderiv I.tangent (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (legendreMap L) v =
@@ -648,7 +610,6 @@ theorem mfderiv_legendreMap_eq_fderiv_linearLegendreMap (hL : ContMDiff I.tangen
 a `C^n` Lagrangian with `2 ≤ n`, the differential of `E_L` at `v` is the derivative of the energy
 `∂_u ℓ(y)(y.2) - ℓ(y)` of the local Lagrangian `ℓ = L ∘ (chart at v)⁻¹` at the coordinates of
 `v`. -/
-
 theorem mvfderiv_lagrangianEnergy_eq_fderiv (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) n L)
     (hn : 2 ≤ n) (v : TangentBundle I M) :
     mvfderiv I.tangent (lagrangianEnergy L) v =
@@ -669,7 +630,6 @@ variable [IsManifold I ∞ M]
 /-- **The Cartan two-form in a tangent-bundle chart.** On a boundaryless manifold, `ω_L` at `v` is
 the pullback of the canonical symplectic form of `E × E'` by the derivative of the Legendre map of
 the local Lagrangian `ℓ = L ∘ (chart at v)⁻¹`. -/
-
 theorem eval₂_cartanTwoForm_eq_fderiv_linearLegendreMap (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L)
     (v : TangentBundle I M) (X W : TangentSpace I.tangent v) :
     SmoothBundleForm.eval₂ (cartanTwoForm L hL) v X W =

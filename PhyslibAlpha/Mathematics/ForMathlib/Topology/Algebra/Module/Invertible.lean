@@ -45,56 +45,9 @@ open scoped Topology
 
 namespace ContinuousLinearMap
 
-section IsUnit
-
-variable {R M : Type*} [Semiring R] [TopologicalSpace M] [AddCommMonoid M] [Module R M]
-
-end IsUnit
-
-section Sub
-
-variable {R E F : Type*} [Ring R]
-  [TopologicalSpace E] [AddCommGroup E] [Module R E] [IsTopologicalAddGroup E]
-  [TopologicalSpace F] [AddCommGroup F] [Module R F] [IsTopologicalAddGroup F]
-
-end Sub
-
-section CompleteSpace
-
-variable {R E F : Type*} [Semiring R]
-  [UniformSpace E] [AddCommGroup E] [IsUniformAddGroup E] [Module R E]
-  [UniformSpace F] [AddCommGroup F] [IsUniformAddGroup F] [Module R F]
-
-end CompleteSpace
-
 variable {𝕜 E F ι : Type*} [NormedField 𝕜]
   [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] [IsTopologicalAddGroup E] [T2Space E]
   [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [ContinuousSMul 𝕜 F]
-
-section Smul
-
-variable {𝕜 M M₂ : Type*} [Semifield 𝕜]
-  [TopologicalSpace M] [AddCommMonoid M] [Module 𝕜 M] [ContinuousConstSMul 𝕜 M]
-  [TopologicalSpace M₂] [AddCommMonoid M₂] [Module 𝕜 M₂] [ContinuousConstSMul 𝕜 M₂]
-
-end Smul
-
-section SMulId
-
-variable {R S M : Type*} [Semiring R] [GroupWithZero S] [TopologicalSpace M] [AddCommMonoid M]
-  [Module R M] [DistribMulAction S M] [SMulCommClass R S M] [ContinuousConstSMul S M]
-
-end SMulId
-
-section ProdMap
-
-variable {R M₁ M₂ M₃ M₄ : Type*} [Semiring R]
-  [TopologicalSpace M₁] [AddCommMonoid M₁] [Module R M₁]
-  [TopologicalSpace M₂] [AddCommMonoid M₂] [Module R M₂]
-  [TopologicalSpace M₃] [AddCommMonoid M₃] [Module R M₃]
-  [TopologicalSpace M₄] [AddCommMonoid M₄] [Module R M₄]
-
-end ProdMap
 
 section FstPreserving
 
@@ -106,7 +59,6 @@ variable {R M₁ M₂ M₃ : Type*} [Semiring R]
 /-- A continuous linear map `T : M₁ × M₂ → M₁ × M₃` which preserves the first coordinate is block
 lower triangular, `T (a, b) = (a, C a + K b)`, so it is invertible exactly when its diagonal block
 `K = snd ∘ T ∘ inr : M₂ → M₃` is. -/
-
 theorem isInvertible_iff_of_fst_comp_eq {T : M₁ × M₂ →L[R] M₁ × M₃}
     (hT : fst R M₁ M₃ ∘L T = fst R M₁ M₂) :
     T.IsInvertible ↔ (snd R M₁ M₃ ∘L T ∘L inr R M₁ M₂).IsInvertible := by
@@ -138,13 +90,5 @@ theorem isInvertible_iff_of_fst_comp_eq {T : M₁ × M₂ →L[R] M₁ × M₃}
       simp [hKp, add_comm]
 
 end FstPreserving
-
-section OneSubComp
-
-variable {R M N : Type*} [Ring R]
-  [TopologicalSpace M] [AddCommGroup M] [Module R M] [IsTopologicalAddGroup M]
-  [TopologicalSpace N] [AddCommGroup N] [Module R N] [IsTopologicalAddGroup N]
-
-end OneSubComp
 
 end ContinuousLinearMap

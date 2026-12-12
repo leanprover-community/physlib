@@ -59,7 +59,6 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
 
 /-- A model-space vector placed in the tangent fiber over a fixed point varies smoothly. -/
-
 theorem contMDiff_tangentBundle_mk_constBase {v : N → E}
     (hv : ContMDiff J 𝓘(𝕜, E) n v) (x : M) :
     ContMDiff J I.tangent n
@@ -75,55 +74,10 @@ theorem contMDiff_tangentBundle_mk_constBase {v : N → E}
 
 end TangentBundleInputs
 
-section Partial
-
-variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
-  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 E' H'}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 1 N]
-
-end Partial
-
-namespace VectorField
-
-variable {V : (x : M) → TangentSpace I x} {s : Set M} {x : M}
-
-end VectorField
-
 open Filter
 open scoped Topology
 
 variable {V : (x : M) → TangentSpace I x} {s : Set M} {x : M}
-
-section ChartDirectionalDerivatives
-
-open VectorField
-
-end ChartDirectionalDerivatives
 
 end
 
-section DirectionalDerivative
-
-open Filter
-open scoped Topology
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I 1 M]
-
-end DirectionalDerivative
-
-section ChartVelocity
-
-open Filter
-open scoped Topology
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-
-end ChartVelocity

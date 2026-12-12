@@ -84,7 +84,6 @@ variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup
 
 /-- The map `z ↦ B z z` attached to a continuous bilinear map `B` is strictly differentiable at
 `y`, with derivative the polarization of `B` evaluated at `y`. -/
-
 theorem _root_.ContinuousLinearMap.hasStrictFDerivAt_apply_self (B : E →L[𝕜] E →L[𝕜] F) (y : E) :
     HasStrictFDerivAt (fun z ↦ B z z) (B.flip y + B y) y := by
   have h : HasStrictFDerivAt (fun z ↦ B z z)
@@ -97,20 +96,8 @@ theorem _root_.ContinuousLinearMap.hasStrictFDerivAt_apply_self (B : E →L[𝕜
 
 /-- The map `z ↦ B z z` attached to a continuous bilinear map `B` is differentiable at `y`, with
 derivative the polarization of `B` evaluated at `y`. -/
-
 theorem _root_.ContinuousLinearMap.hasFDerivAt_apply_self (B : E →L[𝕜] E →L[𝕜] F) (y : E) :
     HasFDerivAt (fun z ↦ B z z) (B.flip y + B y) y :=
   (ContinuousLinearMap.hasStrictFDerivAt_apply_self B y).hasFDerivAt
-
-noncomputable section PullbackBilin
-
-end PullbackBilin
-
-namespace ContinuousLinearMap
-
-variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-end ContinuousLinearMap
 
 end

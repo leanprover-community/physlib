@@ -136,7 +136,6 @@ namespace RoughForm
 pullback along `(extChartAt I x₀).symm`, with the derivative taken within `range I`. At a
 chart coordinate `z`, tangent vectors at `(extChartAt I x₀).symm z` are thus fed to the form in
 the coordinates of the chart at `x₀`. Outside the chart target the value is junk. -/
-
 def inChartAt (φ : RoughForm I M F k) (x₀ : M) : E → E [⋀^Fin k]→L[ℝ] F :=
   bundleMpullbackWithin 𝓘(ℝ, E) I (extChartAt I x₀).symm (range I) φ
 
@@ -147,29 +146,24 @@ theorem inChartAt_apply (φ : RoughForm I M F k) (x₀ : M) (z : E) (v : Fin k �
   bundleMpullbackWithin_apply _ _ φ z v
 
 @[simp]
-
 theorem inChartAt_add (φ η : RoughForm I M F k) (x₀ : M) :
     (φ + η).inChartAt x₀ = φ.inChartAt x₀ + η.inChartAt x₀ :=
   bundleMpullbackWithin_add _ _ φ η
 
 /-- The coordinate expression commutes with scalar multiplication of the coefficients, by any
 scalars acting continuously on the coefficient space and commuting with the real action. -/
-
 @[simp]
-
 theorem inChartAt_smul {S : Type*} [Monoid S] [DistribMulAction S F] [ContinuousConstSMul S F]
     [SMulCommClass ℝ S F] (c : S) (φ : RoughForm I M F k) (x₀ : M) :
     (c • φ).inChartAt x₀ = c • φ.inChartAt x₀ :=
   bundleMpullbackWithin_smul _ _ c φ
 
 @[simp]
-
 theorem inChartAt_neg (φ : RoughForm I M F k) (x₀ : M) :
     (-φ).inChartAt x₀ = -φ.inChartAt x₀ := by
   rw [← neg_one_smul ℝ φ, inChartAt_smul, neg_one_smul]
 
 /-- At the centre of its own chart, the coordinate expression of a form is its value there. -/
-
 theorem inChartAt_extChartAt_self [IsManifold I 1 M] (φ : RoughForm I M F k) (x : M) :
     φ.inChartAt x (extChartAt I x x) = φ x := by
   ext v
@@ -182,13 +176,11 @@ end RoughForm
 derivative of the coordinate expression of the form in the chart at `x`, within
 `(extChartAt I x).symm ⁻¹' s ∩ range I` at the chart point of `x`. Tangent vectors at `x` are
 read in the chart at `x`. Total, with junk values where the form is not differentiable. -/
-
 def mextDerivWithin (φ : RoughForm I M F k) (s : Set M) (x : M) :
     TangentSpace I x [⋀^Fin (k + 1)]→L[ℝ] F :=
   extDerivWithin (E := E) (φ.inChartAt x) ((extChartAt I x).symm ⁻¹' s ∩ range I) (extChartAt I x x)
 
 /-- The exterior derivative of a rough form. -/
-
 def mextDeriv (φ : RoughForm I M F k) : RoughForm I M F (k + 1) :=
   fun x ↦ mextDerivWithin φ univ x
 
@@ -200,7 +192,6 @@ theorem mextDerivWithin_def (φ : RoughForm I M F k) (s : Set M) (x : M) :
         (extChartAt I x x) := (rfl)
 
 @[simp]
-
 theorem mextDerivWithin_univ (φ : RoughForm I M F k) :
     mextDerivWithin φ univ = mextDeriv φ := (rfl)
 
@@ -210,7 +201,6 @@ theorem mextDeriv_def (φ : RoughForm I M F k) (x : M) :
 
 /-- The exterior derivative is additive on forms whose coordinate expressions in the chart at the
 point are differentiable there. -/
-
 theorem mextDerivWithin_add (hs : UniqueMDiffWithinAt I s x)
     (hφ : DifferentiableWithinAt ℝ (φ.inChartAt x) ((extChartAt I x).symm ⁻¹' s ∩ range I)
       (extChartAt I x x))
@@ -222,7 +212,6 @@ theorem mextDerivWithin_add (hs : UniqueMDiffWithinAt I s x)
 
 /-- The exterior derivative is additive on forms whose coordinate expressions in the chart at the
 point are differentiable within `range I` there. -/
-
 theorem mextDeriv_add
     (hφ : DifferentiableWithinAt ℝ (φ.inChartAt x) (range I) (extChartAt I x x))
     (hη : DifferentiableWithinAt ℝ (η.inChartAt x) (range I) (extChartAt I x x)) :
@@ -234,9 +223,7 @@ theorem mextDeriv_add
 derivatives within the set are unique; no differentiability of the form is needed. The scalars
 are those of a division semiring acting continuously on the coefficient space and commuting with
 the real action, such as `ℝ` itself or `ℂ` on complex coefficients. -/
-
 @[simp]
-
 theorem mextDerivWithin_smul {R : Type*} [DivisionSemiring R] [Module R F]
     [SMulCommClass ℝ R F] [ContinuousConstSMul R F] (c : R) (hs : UniqueMDiffWithinAt I s x) :
     mextDerivWithin (c • φ) s x = c • mextDerivWithin φ s x := by
@@ -245,16 +232,13 @@ theorem mextDerivWithin_smul {R : Type*} [DivisionSemiring R] [Module R F]
 
 /-- The exterior derivative commutes with scalar multiplication of the coefficients by a
 division semiring acting continuously and commuting with the real action. -/
-
 @[simp]
-
 theorem mextDeriv_smul {R : Type*} [DivisionSemiring R] [Module R F]
     [SMulCommClass ℝ R F] [ContinuousConstSMul R F] (c : R) (φ : RoughForm I M F k) :
     mextDeriv (c • φ) = c • mextDeriv φ :=
   funext fun _ ↦ mextDerivWithin_smul c (uniqueMDiffWithinAt_univ I)
 
 @[simp]
-
 theorem mextDeriv_neg (φ : RoughForm I M F k) : mextDeriv (-φ) = -mextDeriv φ := by
   rw [← neg_one_smul ℝ φ, mextDeriv_smul, neg_one_smul]
 
@@ -278,7 +262,6 @@ namespace RoughForm
 
 /-- On an overlap of two preferred charts, a rough form read in the first chart is the pullback of
 its expression in the second chart by the coordinate change. -/
-
 theorem inChartAt_eq_compContinuousLinearMap [IsManifold I 1 M]
     (φ : RoughForm I M F k) {x₀ x : M} {z : E}
     (hz : z ∈ (extChartAt I x₀).target)
@@ -327,7 +310,6 @@ theorem inChartAt_eq_compContinuousLinearMap [IsManifold I 1 M]
 /-- Change of preferred chart for exterior differentiation within a manifold subset. The subset
 has unique derivatives and accumulates from its interior at the point; it need not be open.
 The derivative of the coordinate change is taken within the full model range. -/
-
 theorem extDerivWithin_inChartAt_set_eq [IsManifold I 2 M]
     (φ : RoughForm I M F k) {s : Set M} (hs : UniqueMDiffOn I s) {x₀ x : M} {z : E}
     (hz : z ∈ (extChartAt I x₀).target)
@@ -386,7 +368,6 @@ theorem extDerivWithin_inChartAt_set_eq [IsManifold I 2 M]
 /-- Reading the manifold exterior derivative within a subset in any preferred chart gives the
 flat exterior derivative of the coordinate expression within the corresponding coordinate set.
 Only differentiability in the chart centred at the point is needed. -/
-
 theorem inChartAt_mextDerivWithin [IsManifold I 2 M]
     (φ : RoughForm I M F k) {s : Set M} (hs : UniqueMDiffOn I s) {x₀ : M} {z : E}
     (hz : z ∈ (extChartAt I x₀).target)
@@ -403,7 +384,6 @@ theorem inChartAt_mextDerivWithin [IsManifold I 2 M]
 
 /-- Reading the exterior derivative in any preferred chart gives the flat exterior derivative
 within the model range. This includes boundary and corner chart points. -/
-
 theorem inChartAt_mextDeriv [IsManifold I 2 M]
     (φ : RoughForm I M F k) {x₀ : M} {z : E}
     (hz : z ∈ (extChartAt I x₀).target)
@@ -434,7 +414,6 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topologic
 
 /-- On an extended chart target, the form's coordinate expression is exactly its section's
 fiber coordinate in the preferred alternating-bundle trivialization. -/
-
 theorem RoughForm.inChartAt_eq_trivializationAt (φ : RoughForm I M F k) (α : M) {z : E}
     (hz : z ∈ (extChartAt I α).target) :
     φ.inChartAt α z =
@@ -453,7 +432,6 @@ theorem RoughForm.inChartAt_eq_trivializationAt (φ : RoughForm I M F k) (α : M
 
 /-- Within the model range near the image of the chart centre, the section's fiber coordinate in
 the preferred alternating-bundle trivialization is the form's coordinate expression. -/
-
 theorem RoughForm.trivializationAt_snd_eventuallyEq_inChartAt (φ : RoughForm I M F k) (α : M) :
     (fun z ↦ (trivializationAt (E [⋀^Fin k]→L[ℝ] F)
       (fun x ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] F) α
@@ -485,7 +463,6 @@ variable {E H M E' H' M' F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The actual pullback's coefficient in a preferred source chart is obtained from the
 within-range derivative of the composite with its inverse chart. -/
-
 theorem inChartAt_mpullback (ω : RoughForm I' M' F k) (f : M → M') (α : M) {z : E}
     (hz : z ∈ (extChartAt I α).target)
     (hf : MDifferentiableAt I I' f ((extChartAt I α).symm z)) :
@@ -505,7 +482,6 @@ theorem inChartAt_mpullback (ω : RoughForm I' M' F k) (f : M → M') (α : M) {
 /-- The within-set pullback of a form along a map `f` from a normed space, at a point `w` sent into
 the preferred chart at `c`, is the flat pullback of the coordinate expression of the form in that
 chart along the coordinate expression of `f`. -/
-
 theorem mpullbackWithin_eq_compContinuousLinearMap (φ : RoughForm I M F k) {f : E' → M}
     {s : Set E'} {w : E'} (c : M) (hfc : f w ∈ (extChartAt I c).source)
     (hf : MDifferentiableWithinAt 𝓘(ℝ, E') I f s w) (hs : UniqueDiffWithinAt ℝ s w) :
@@ -542,7 +518,6 @@ variable [IsManifold I' 1 M'] in
 image under `f` lies in the preferred chart at `α`, is the flat pullback of the coordinate
 expression of the form in the chart at `α` along the derivative of the coordinate expression
 of `f`. -/
-
 theorem inChartAt_mpullback_eq_compContinuousLinearMap (ω : RoughForm I' M' F k) {f : M → M'}
     (β : M) (α : M') {z : E} (hz : z ∈ (extChartAt I β).target)
     (hf : MDifferentiableAt I I' f ((extChartAt I β).symm z))
@@ -566,26 +541,6 @@ theorem inChartAt_mpullback_eq_compContinuousLinearMap (ω : RoughForm I' M' F k
 
 end RoughForm
 
-namespace RoughForm
-
-variable {E H M X F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I 1 M] [NormedAddCommGroup X] [NormedSpace ℝ X]
-  [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
-
-end RoughForm
-
-namespace RoughForm
-
-variable {E E' H H' M N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I 1 M]
-  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
-  {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
-  [IsManifold J 1 N] {k : ℕ}
-
-end RoughForm
-
 end
 end
 
@@ -605,7 +560,6 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topologic
 namespace RoughForm
 
 /-- The alternating-bundle fibre coordinate of a form is its inverse-chart pullback. -/
-
 theorem inCoordinates_eq_inChartAt [IsManifold I 1 M] (φ : RoughForm I M F k)
     {x₀ x : M} (hx : x ∈ (extChartAt I x₀).source) :
     ContinuousAlternatingMap.inCoordinates E F x₀ x x₀ x (φ x) =
@@ -625,7 +579,6 @@ theorem inCoordinates_eq_inChartAt [IsManifold I 1 M] (φ : RoughForm I M F k)
 
 /-- A differentiable section has a differentiable coordinate expression in the preferred chart,
 with derivatives taken within the inverse image of the subset intersected with the model range. -/
-
 theorem differentiableWithinAt_inChartAt [IsManifold I 1 M]
     (φ : RoughForm I M F k) {s : Set M} {x : M}
     (hφ : MDifferentiableWithinAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F))
@@ -642,7 +595,6 @@ theorem differentiableWithinAt_inChartAt [IsManifold I 1 M]
 
 /-- A section differentiable at `x` has a coordinate expression in the chart centred at `x`
 that is differentiable within the model range at the chart image of `x`. -/
-
 theorem differentiableWithinAt_range_inChartAt_of_mdifferentiableAt [IsManifold I 1 M]
     (φ : RoughForm I M F k) {x : M}
     (hφ : MDifferentiableAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F))
@@ -653,7 +605,6 @@ theorem differentiableWithinAt_range_inChartAt_of_mdifferentiableAt [IsManifold 
 
 /-- Section regularity within a subset implies flat regularity in the chart centred at the
 point. The derivative set is the inverse image of the subset intersected with the model range. -/
-
 theorem contDiffWithinAt_inChartAt [IsManifold I 1 M] {n : WithTop ℕ∞}
     (φ : RoughForm I M F k) {s : Set M} {x : M}
     (hφ : ContMDiffWithinAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) n
@@ -668,7 +619,6 @@ theorem contDiffWithinAt_inChartAt [IsManifold I 1 M] {n : WithTop ℕ∞}
 
 /-- A `C^n` section has a `C^n` coordinate expression in the chart centred at `x`, within the
 model range at the chart image of `x`. -/
-
 theorem contDiffWithinAt_range_inChartAt_of_contMDiffAt [IsManifold I 1 M] {n : WithTop ℕ∞}
     (φ : RoughForm I M F k) {x : M}
     (hφ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) n
@@ -681,7 +631,6 @@ theorem contDiffWithinAt_range_inChartAt_of_contMDiffAt [IsManifold I 1 M] {n : 
 at `x` is the flat exterior derivative of the coordinate expression of `φ` within the coordinate
 set. The form is `C¹` as a section on `s`, which has unique derivatives and is contained in the
 closure of its interior. -/
-
 theorem inChartAt_mextDerivWithin_eventuallyEq [IsManifold I 2 M] (φ : RoughForm I M F k)
     {s : Set M}
     (hφ : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) 1
@@ -700,7 +649,6 @@ end RoughForm
 /-- The exterior derivative within a subset costs one derivative: if `φ` is a `C^(n+1)` section on
 `s`, then `mextDerivWithin φ s` is a `C^n` section on `s`. The subset has unique derivatives and is
 contained in the closure of its interior; it may contain boundary and corner points. -/
-
 theorem contMDiffOn_mextDerivWithin [IsManifold I 2 M] (φ : RoughForm I M F k) {s : Set M}
     {n : WithTop ℕ∞}
     (hφ : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) (n + 1)
@@ -741,7 +689,6 @@ theorem contMDiffOn_mextDerivWithin [IsManifold I 2 M] (φ : RoughForm I M F k) 
 
 /-- The exterior derivative takes `C^p` fixed-coefficient forms to `C^n` forms when `n + 1 ≤ p`,
 including infinite regularity, over any model with corners. -/
-
 theorem isSmoothBundleForm_mextDeriv [IsManifold I 2 M] {p n : WithTop ℕ∞}
     (φ : RoughForm I M F k)
     (hφ : IsSmoothBundleForm (I := I) (F := F) (V := Trivial M F) p φ)
@@ -753,7 +700,6 @@ theorem isSmoothBundleForm_mextDeriv [IsManifold I 2 M] {p n : WithTop ℕ∞}
     (uniqueMDiffOn_univ (I := I)) (by simp)
 
 /-- The exterior derivative of a smooth fixed-coefficient form is smooth. -/
-
 theorem mextDeriv_mem_smoothBundleForms [IsManifold I 2 M] {φ : RoughForm I M F k}
     (hφ : φ ∈ smoothBundleForms I F (Bundle.Trivial M F) k) :
     mextDeriv φ ∈ smoothBundleForms I F (Bundle.Trivial M F) (k + 1) :=
@@ -764,7 +710,6 @@ section Regularity
 
 /-- In the form's own preferred chart, its section regularity is its coordinate regularity
 within the model range at the chart center. -/
-
 theorem IsSmoothForm.contDiffWithinAt_inChartAt_self [IsManifold I 1 M]
     {n : WithTop ℕ∞}
     {φ : RoughForm I M F k} (hφ : IsSmoothForm I n φ) (x : M) :
@@ -773,7 +718,6 @@ theorem IsSmoothForm.contDiffWithinAt_inChartAt_self [IsManifold I 1 M]
 
 /-- On a `C²` manifold, the actual exterior derivative read in any preferred chart is the
 flat exterior derivative of the original coordinate expression. -/
-
 theorem IsSmoothForm.inChartAt_mextDeriv_eq [IsManifold I 2 M]
     {φ : RoughForm I M F k} (hφ : IsSmoothForm I 1 φ) (α : M) {z : E}
     (hz : z ∈ (extChartAt I α).target) :
@@ -783,7 +727,6 @@ theorem IsSmoothForm.inChartAt_mextDeriv_eq [IsManifold I 2 M]
 
 /-- Regularity of a form's coordinate expression in its own preferred chart implies pointwise
 regularity of its bundle section, including within the full model range at boundary points. -/
-
 theorem contMDiffAt_form_of_contDiffWithinAt_inChartAt_self [IsManifold I 1 M]
     {r : WithTop ℕ∞} {φ : RoughForm I M F k} {x : M}
     (hφ : ContDiffWithinAt ℝ r (φ.inChartAt x) (range I) (extChartAt I x x)) :
@@ -797,7 +740,6 @@ theorem contMDiffAt_form_of_contDiffWithinAt_inChartAt_self [IsManifold I 1 M]
 
 /-- Regularity of the coordinate expression in each point's own preferred chart implies
 regularity of the differential-form section. -/
-
 theorem IsSmoothForm.of_contDiffWithinAt_inChartAt_self [IsManifold I 1 M]
     {r : WithTop ℕ∞} {φ : RoughForm I M F k}
     (hφ : ∀ x, ContDiffWithinAt ℝ r (φ.inChartAt x) (range I) (extChartAt I x x)) :
@@ -809,7 +751,6 @@ end Regularity
 
 variable (I) in
 /-- The exterior derivative as a real linear map on smooth fixed-coefficient forms. -/
-
 def mextDerivₗ [IsManifold I 2 M] (k : ℕ) :
     SmoothForm I M F k →ₗ[ℝ] SmoothForm I M F (k + 1) where
   toFun φ := ⟨mextDeriv φ.1, mextDeriv_mem_smoothBundleForms φ.2⟩
@@ -825,16 +766,10 @@ def mextDerivₗ [IsManifold I 2 M] (k : ℕ) :
 
 variable (I) in
 /-- The bundled derivative has the usual rough exterior derivative as its underlying form. -/
-
 @[simp]
-
 theorem mextDerivₗ_apply [IsManifold I 2 M] (k : ℕ) (φ : SmoothForm I M F k) :
     (mextDerivₗ I k φ : RoughForm I M F (k + 1)) = mextDeriv φ.1 :=
   (rfl)
-
-namespace SmoothForm
-
-end SmoothForm
 
 end
 end
@@ -854,7 +789,6 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topologic
 
 /-- The exterior derivative within a subset squares to zero for a `C²` section. The subset has
 unique derivatives and is contained in the closure of its interior. -/
-
 theorem mextDerivWithin_mextDerivWithin (φ : RoughForm I M F k) {s : Set M}
     (hφ : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) 2
       (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) y (φ y)) s)
@@ -884,7 +818,6 @@ theorem mextDerivWithin_mextDerivWithin (φ : RoughForm I M F k) {s : Set M}
 
 /-- The exterior derivative squares to zero on twice continuously differentiable
 fixed-coefficient forms, over any model with corners. -/
-
 theorem mextDeriv_mextDeriv (φ : RoughForm I M F k)
     (hφ : IsSmoothBundleForm (I := I) (F := F) (V := Trivial M F) 2 φ) :
     mextDeriv (mextDeriv φ) = 0 := by
@@ -895,9 +828,7 @@ theorem mextDeriv_mextDeriv (φ : RoughForm I M F k)
     (by simp) (mem_univ x)
 
 /-- In particular, the second exterior derivative of a bundled smooth form vanishes. -/
-
 @[simp]
-
 theorem SmoothForm.mextDeriv_mextDeriv (φ : SmoothForm I M F k) :
     mextDeriv (mextDeriv φ.1) = 0 := by
   have hφ : IsSmoothBundleForm (I := I) (F := F) (V := Trivial M F) 2 φ.1 := by

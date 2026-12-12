@@ -82,7 +82,6 @@ variable {𝕜 E : Type*} [NormedField 𝕜] [AddCommGroup E] [Module 𝕜 E] [T
 
 /-- The kernel of the bilinear form of a continuous linear map into the dual space is the kernel of
 the map. -/
-
 theorem _root_.ContinuousLinearMap.ker_toBilinForm (L : E →L[𝕜] E →L[𝕜] 𝕜) :
     LinearMap.ker L.toBilinForm = L.ker := by
   ext x
@@ -90,7 +89,6 @@ theorem _root_.ContinuousLinearMap.ker_toBilinForm (L : E →L[𝕜] E →L[𝕜
 
 /-- The bilinear form of a continuous linear map into the dual space is left-separating exactly
 when the map is injective. -/
-
 theorem _root_.ContinuousLinearMap.separatingLeft_toBilinForm_iff_injective
     (L : E →L[𝕜] E →L[𝕜] 𝕜) :
     L.toBilinForm.SeparatingLeft ↔ Function.Injective L := by
@@ -108,7 +106,6 @@ variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
 /-- In finite dimensions an injective continuous linear map into the dual is invertible: injectivity
 makes it a linear equivalence onto its range, and the dual has the same finite dimension as the
 space, so that range is everything. -/
-
 theorem _root_.ContinuousLinearMap.isInvertible_of_injective
     (hinj : Function.Injective L) : L.IsInvertible :=
   ⟨((L : E →ₗ[𝕜] E →L[𝕜] 𝕜).linearEquivOfInjective hinj
@@ -116,7 +113,6 @@ theorem _root_.ContinuousLinearMap.isInvertible_of_injective
 
 /-- In finite dimensions, a continuous linear map into the dual whose bilinear form is
 left-separating is invertible. This is the musical isomorphism of a nondegenerate metric. -/
-
 theorem _root_.ContinuousLinearMap.isInvertible_of_separatingLeft
     (hsep : L.toBilinForm.SeparatingLeft) : L.IsInvertible :=
   ContinuousLinearMap.isInvertible_of_injective
@@ -124,7 +120,6 @@ theorem _root_.ContinuousLinearMap.isInvertible_of_separatingLeft
 
 /-- In finite dimensions, a continuous linear map into the dual is invertible exactly when its
 bilinear form is left-separating. -/
-
 theorem _root_.ContinuousLinearMap.isInvertible_iff_separatingLeft :
     L.IsInvertible ↔ L.toBilinForm.SeparatingLeft :=
   ⟨fun h ↦ L.separatingLeft_toBilinForm_iff_injective.2 h.injective,
@@ -132,7 +127,6 @@ theorem _root_.ContinuousLinearMap.isInvertible_iff_separatingLeft :
 
 /-- In finite dimensions, a continuous linear map into the dual is invertible exactly when its
 bilinear form is nondegenerate. -/
-
 theorem _root_.ContinuousLinearMap.isInvertible_iff_nondegenerate_toBilinForm :
     L.IsInvertible ↔ L.toBilinForm.Nondegenerate :=
   L.isInvertible_iff_separatingLeft.trans ⟨.ofSeparatingLeft, And.left⟩
@@ -141,7 +135,6 @@ end FiniteDimensional
 
 /-- In finite dimensions, a continuous linear map into the dual that is positive on nonzero
 diagonal vectors is invertible. This is the musical isomorphism of a Riemannian metric. -/
-
 theorem _root_.ContinuousLinearMap.isInvertible_of_pos
     {E : Type*} [AddCommGroup E] [TopologicalSpace E] [IsTopologicalAddGroup E] [Module ℝ E]
     [ContinuousSMul ℝ E] [T2Space E] [FiniteDimensional ℝ E]
@@ -149,13 +142,5 @@ theorem _root_.ContinuousLinearMap.isInvertible_of_pos
   ContinuousLinearMap.isInvertible_of_separatingLeft fun v hv ↦ by
     by_contra hv0
     exact (hpos v hv0).ne' (hv v)
-
-section Convex
-
-open Bornology Set
-
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [ContinuousConstSMul ℝ V]
-
-end Convex
 
 end

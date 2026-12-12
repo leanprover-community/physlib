@@ -50,35 +50,6 @@ open scoped Manifold ContDiff Topology
 
 noncomputable section
 
-namespace IsLocalFrameOn
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
-  [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)]
-  [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
-  [∀ x, ContinuousSMul 𝕜 (V x)] [FiberBundle F V] [VectorBundle 𝕜 F V]
-  {ι : Type*} [Fintype ι] {s : ι → Π x, V x} {u : Set M} {x : M}
-
-end IsLocalFrameOn
-
-namespace CovariantDerivative
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
-  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
-  [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [∀ x, TopologicalSpace (V x)]
-  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)]
-  [FiberBundle F V] [VectorBundle 𝕜 F V]
-
-end CovariantDerivative
-
 namespace Manifold
 
 section GeneralFibre
@@ -105,7 +76,6 @@ variable (I) in
 `V` and a basis `b` of the model fibre: it differentiates the coefficient functions of a section
 and keeps the frame fixed. It is a covariant derivative over `e.baseSet`, by
 `isCovariantDerivativeOn_frameCovariantDerivative`; outside that set it carries a junk value. -/
-
 def frameCovariantDerivative (b : Basis ι 𝕜 F)
     (e : Trivialization F (TotalSpace.proj : TotalSpace F V → M)) [MemTrivializationAtlas e]
     (σ : Π x : M, V x) (x : M) : TangentSpace I x →L[𝕜] V x :=
@@ -113,7 +83,6 @@ def frameCovariantDerivative (b : Basis ι 𝕜 F)
     (e.localFrame b i x)
 
 /-- The flat covariant derivative of the frame, evaluated on a tangent vector. -/
-
 theorem frameCovariantDerivative_apply (v : TangentSpace I x) :
     frameCovariantDerivative I b e σ x v =
       ∑ i, mvfderiv I ((LinearMap.piApply (e.localFrameCoeff I b i)) σ) x v •
@@ -125,7 +94,6 @@ variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
 omit [FiniteDimensional 𝕜 F] in
 /-- The flat frame derivative satisfies the covariant-derivative axioms on the base set of the
 trivialization defining the frame. -/
-
 theorem isCovariantDerivativeOn_frameCovariantDerivative :
     IsCovariantDerivativeOn F (frameCovariantDerivative I b e) e.baseSet where
   add {σ σ'} {x} hσ hσ' hx := by
@@ -166,7 +134,6 @@ theorem isCovariantDerivativeOn_frameCovariantDerivative :
 /-- The Christoffel form of a covariant derivative in a local frame: the endomorphism-valued
 one-form by which the covariant derivative differs from the flat derivative
 `frameCovariantDerivative` of the frame. -/
-
 def christoffelForm (hcov : IsCovariantDerivativeOn F cov e.baseSet) :
     Π x : M, V x →L[𝕜] TangentSpace I x →L[𝕜] V x :=
   hcov.difference (isCovariantDerivativeOn_frameCovariantDerivative b)
@@ -179,7 +146,6 @@ variable [IsManifold I 1 M]
 /-- The Christoffel form of a covariant derivative on `V`, transported through the bundle
 trivialization `e` and a tangent-bundle trivialization `eT` to a continuous bilinear map
 `F →L[𝕜] E →L[𝕜] F`. -/
-
 def bundleChristoffelMap (hcov : IsCovariantDerivativeOn F cov e.baseSet) (x : M) :
     F →L[𝕜] E →L[𝕜] F :=
   ((e.continuousLinearMap (RingHom.id 𝕜) (eT.continuousLinearMap (RingHom.id 𝕜) e))
@@ -204,7 +170,6 @@ variable
 
 /-- The Christoffel form transported through the tangent-bundle trivialization to a
 model-space-valued continuous bilinear map. -/
-
 def christoffelMap [Fintype ι] (hcov : IsCovariantDerivativeOn E cov e.baseSet) (x : M) :
     E →L[𝕜] E →L[𝕜] E :=
   bundleChristoffelMap b e hcov x

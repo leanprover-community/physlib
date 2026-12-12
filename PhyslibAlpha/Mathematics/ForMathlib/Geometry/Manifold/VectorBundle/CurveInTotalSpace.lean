@@ -59,7 +59,6 @@ there exactly when its base curve, read in the base chart at the current base po
 coordinate, read in the trivialization at that same point, have the corresponding derivatives.
 This is `Manifold.hasMFDerivWithinAt_totalSpace_curve_iff` with the continuity of the curve
 supplied as a hypothesis rather than as a conjunct. -/
-
 theorem hasMFDerivWithinAt_totalSpace_curve_iff_of_continuousWithinAt
     (hz : ContinuousWithinAt z s t) :
     HasMFDerivWithinAt 𝓘(𝕜, 𝕜) (IB.prod 𝓘(𝕜, F)) z s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (a, b)) ↔
@@ -112,7 +111,6 @@ fibre bundle has the manifold derivative determined by `(a, b)` within the param
 `t` exactly when it is continuous there, its base curve read in the base chart at the current base
 point has derivative `a`, and its fibre coordinate read in the trivialization at that point has
 derivative `b`. -/
-
 theorem hasMFDerivWithinAt_totalSpace_curve_iff :
     HasMFDerivWithinAt 𝓘(𝕜, 𝕜) (IB.prod 𝓘(𝕜, F)) z s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (a, b)) ↔
       ContinuousWithinAt z s t ∧
@@ -122,7 +120,6 @@ theorem hasMFDerivWithinAt_totalSpace_curve_iff :
     fun h ↦ (hasMFDerivWithinAt_totalSpace_curve_iff_of_continuousWithinAt h.1).2 h.2⟩
 
 /-- The unrestricted case of `Manifold.hasMFDerivWithinAt_totalSpace_curve_iff`. -/
-
 theorem hasMFDerivAt_totalSpace_curve_iff :
     HasMFDerivAt 𝓘(𝕜, 𝕜) (IB.prod 𝓘(𝕜, F)) z t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (a, b)) ↔
       ContinuousAt z t ∧
@@ -134,16 +131,6 @@ theorem hasMFDerivAt_totalSpace_curve_iff :
 
 end Manifold
 
-namespace Bundle.TotalSpace
-
-section VectorBundle
-
-variable [∀ x, AddCommMonoid (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]
-
-end VectorBundle
-
-end Bundle.TotalSpace
-
 namespace Manifold
 
 variable [∀ x, AddCommMonoid (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]
@@ -151,7 +138,6 @@ variable [∀ x, AddCommMonoid (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle �
 /-- **The velocity of a line in a fibre.** In the fibre of a vector bundle over `x`, the line
 `r ↦ a + r • b` has velocity `(0, ξ)` at `r = 0`, read in the chart at `a`, where `ξ` is the fibre
 coordinate of `b` in the trivialization at `x`. -/
-
 theorem hasMFDerivAt_totalSpaceMk_add_smul (x : B) (a b : V x) :
     HasMFDerivAt 𝓘(𝕜) (IB.prod 𝓘(𝕜, F)) (fun r : 𝕜 ↦ TotalSpace.mk' F x (a + r • b)) 0
       ((1 : 𝕜 →L[𝕜] 𝕜).smulRight

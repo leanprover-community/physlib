@@ -67,11 +67,9 @@ section OnceDifferentiable
 variable [IsManifold I 1 M] {form : SmoothForm I M F k}
 
 /-- A smooth form is closed when the generic manifold exterior derivative vanishes. -/
-
 def IsClosed (form : SmoothForm I M F k) : Prop := mextDeriv form.1 = 0
 
 /-- Closedness is exactly the vanishing of the manifold exterior derivative. -/
-
 theorem isClosed_def (form : SmoothForm I M F k) :
     form.IsClosed ↔ mextDeriv form.1 = 0 :=
   Iff.rfl
@@ -88,7 +86,6 @@ variable {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolo
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' 2 M']
 
 /-- The smooth pullback of a closed form is closed. -/
-
 theorem IsClosed.mpullback {φ : SmoothForm I' M' F k} (hφ : φ.IsClosed) (f : M → M')
     (hf : ContMDiff I I' ∞ f) : (mpullback f hf φ).IsClosed := by
   rw [isClosed_def, ← mextDerivₗ_apply, mextDerivₗ_mpullback, coe_mpullback, mextDerivₗ_apply,

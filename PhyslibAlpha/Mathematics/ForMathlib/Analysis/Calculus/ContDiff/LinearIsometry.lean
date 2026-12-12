@@ -46,7 +46,6 @@ variable {𝕜 D E F : Type*} [NontriviallyNormedField 𝕜]
 
 /-- For finite orders and `∞`, a closed linear isometric inclusion reflects smoothness.
 No completeness assumption is needed. -/
-
 theorem LinearIsometry.comp_contDiff_iff (i : E →ₗᵢ[𝕜] F)
     (hi : IsClosed (range i)) {f : D → E} {n : ℕ∞} :
     ContDiff 𝕜 n (i ∘ f) ↔ ContDiff 𝕜 n f := by

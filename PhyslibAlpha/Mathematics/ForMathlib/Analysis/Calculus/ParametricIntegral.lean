@@ -66,7 +66,6 @@ variable {E : Type u} {F : Type v} [NormedAddCommGroup E] [NormedSpace ℝ E]
 containing the segment `{x₀} × [a, b]`, then the partial derivative of `G` in the first variable
 is interval integrable along that segment, and `x ↦ ∫ t in a..b, G (x, t)` is differentiable at
 `x₀` with derivative the integral of this partial derivative. -/
-
 theorem hasDerivAt_intervalIntegral_of_contDiffOn {G : ℝ × ℝ → F}
     {U : Set (ℝ × ℝ)} (hU : IsOpen U) (hG : ContDiffOn ℝ 1 G U) {x₀ a b : ℝ}
     (hsub : {x₀} ×ˢ Set.uIcc a b ⊆ U) :
@@ -112,57 +111,3 @@ theorem hasDerivAt_intervalIntegral_of_contDiffOn {G : ℝ × ℝ → F}
       hC (x, t) ⟨hx, Set.uIoc_subset_uIcc ht⟩
   · exact Filter.Eventually.of_forall fun t ht x hx ↦ hdiff t ht x hx
 
-section IteratedFDeriv
-
-variable [CompleteSpace F] {μ : Measure ℝ} {a b : ℝ} {u : ℝ → E → F}
-
-end IteratedFDeriv
-
-section CompactParameter
-
-open Filter Set
-open scoped Topology
-
-variable {α : Type*} [TopologicalSpace α] [CompactSpace α] [MeasurableSpace α]
-  [OpensMeasurableSpace α] {μ : Measure α} {g : α → ℝ}
-
-section Topological
-
-variable {E P : Type*} [TopologicalSpace E] [TopologicalSpace P] {ι : α → P} {W : Set (E × P)}
-
-end Topological
-
-section PartialDerivatives
-
-variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : Set E}
-
-end PartialDerivatives
-
-variable {E : Type u} {P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup P] [NormedSpace ℝ P] {ι : α → P} {W : Set (E × P)}
-
-section Convex
-
-variable {s : Set E}
-
-end Convex
-
-end CompactParameter
-
-section ContinuousJets
-
-open Filter Set Topology
-
-variable {Y H F : Type*} [TopologicalSpace Y] [CompactSpace Y]
-  [MeasurableSpace Y] [OpensMeasurableSpace Y]
-  [NormedAddCommGroup H] [NormedSpace ℝ H]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {μ : Measure Y} [IsFiniteMeasure μ]
-  {f : Y → H → F} {s : Set H} (hs : IsOpen s)
-  (hf : ∀ y, ContDiffOn ℝ ∞ (f y) s)
-  (hjets : ∀ k : ℕ,
-    ContinuousOn (fun p : Y × H ↦ iteratedFDeriv ℝ k (f p.1) p.2) (univ ×ˢ s))
-
-include hs hf hjets
-
-end ContinuousJets

@@ -20,31 +20,26 @@ public import PhyslibAlpha.Mathematics.LinearAlgebra.SymplecticForm
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.BilinearForm
 public section
 
-
 open ContinuousLinearMap Filter Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The **Legendre map** of a Lagrangian `L : E × E → ℝ` on a linear configuration space,
 `(q, v) ↦ (q, ∂_v L(q, v))`, with values in the linear cotangent space `E × E'`. -/
-
 noncomputable def linearLegendreMap (L : E × E → ℝ) (x : E × E) : E × StrongDual ℝ E :=
   (x.1, fderiv ℝ (fun v ↦ L (x.1, v)) x.2)
 
 @[simp]
-
 theorem linearLegendreMap_fst (L : E × E → ℝ) (x : E × E) : (linearLegendreMap L x).1 = x.1 :=
   (rfl)
 
 @[simp]
-
 theorem linearLegendreMap_snd (L : E × E → ℝ) (x : E × E) :
     (linearLegendreMap L x).2 = fderiv ℝ (fun v ↦ L (x.1, v)) x.2 :=
   (rfl)
 
 /-- **The Legendre map of a `C²` Lagrangian is differentiable.** Near a point where `L` is `C²`,
 the momentum `∂_v L` is the restriction of `dL` to the velocity factor. -/
-
 theorem differentiableAt_linearLegendreMap {L : E × E → ℝ} {x : E × E}
     (hL : ContDiffAt ℝ 2 L x) : DifferentiableAt ℝ (linearLegendreMap L) x := by
   have hmom : (fun y ↦ (linearLegendreMap L y).2) =ᶠ[𝓝 x]
@@ -61,7 +56,6 @@ theorem differentiableAt_linearLegendreMap {L : E × E → ℝ} {x : E × E}
 `x = (q, v)` and let `X` be a vector with base component `X.1 = v` solving the Lagrangian equation
 `ω(dFL X, dFL W) = dE_L(W)` for every `W`, where `ω` is the canonical symplectic form of `E × E'`.
 Then the momentum changes along `X` by the force: `d(∂_v L)(X) = ∂_q L(q, v)`. -/
-
 theorem snd_fderiv_linearLegendreMap_apply_eq_of_symplecticForm {L : E × E → ℝ} {x X : E × E}
     (hL : ContDiffAt ℝ 2 L x) (hX₁ : X.1 = x.2)
     (hX : ∀ W, strongDualCotangentSymplecticForm (fderiv ℝ (linearLegendreMap L) x X)
@@ -94,7 +88,6 @@ theorem snd_fderiv_linearLegendreMap_apply_eq_of_symplecticForm {L : E × E → 
 `L` be `C²` at `(q t, v t)`, and let the curve `s ↦ (q s, v s)` have velocity `X` at `t`, where
 `X.1 = v t` and `X` solves the Lagrangian equation `ω(dFL X, dFL W) = dE_L(W)` for every `W`. Then
 `q'(t) = v(t)` and `d/dt ∂_v L(q, v) = ∂_q L(q, v)` at `t`. -/
-
 theorem eulerLagrange_of_hasDerivAt_of_symplecticForm {L : E × E → ℝ} {q v : ℝ → E} {X : E × E}
     {t : ℝ} (hL : ContDiffAt ℝ 2 L (q t, v t)) (hγ : HasDerivAt (fun s ↦ (q s, v s)) X t)
     (hX₁ : X.1 = v t)
@@ -112,14 +105,4 @@ theorem eulerLagrange_of_hasDerivAt_of_symplecticForm {L : E × E → ℝ} {q v 
   exact h.snd
 
 variable [FiniteDimensional ℝ E]
-
-section KineticSubPotential
-
-open InnerProductSpace
-
-variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-
-variable [CompleteSpace F]
-
-end KineticSubPotential
 

@@ -152,7 +152,6 @@ variable {E H M E' H' M' F : Type*}
 /-- Read with the coefficient trivialization of `V'` at `f x` and the tangent trivializations at
 `x` and `f x`, a bundle-valued pullback is the form's coordinates precomposed with the
 coordinates of `mfderivWithin`. The target tangent trivialization must be valid at `f y`. -/
-
 theorem inCoordinates_bundleMpullbackWithin
     {V' : M' → Type*} [∀ y, AddCommGroup (V' y)] [∀ y, Module ℝ (V' y)]
     [∀ y, TopologicalSpace (V' y)] [TopologicalSpace (TotalSpace F V')]
@@ -179,7 +178,6 @@ namespace RoughForm
 
 /-- In fibre coordinates, pullback precomposes the form's coordinates with the derivative's
 coordinates. The target tangent trivialization must be valid at `f y`. -/
-
 theorem inCoordinates_mpullbackWithin (ω : RoughForm I' M' F k) (f : M → M')
     (s : Set M) (x y : M)
     (hy : f y ∈ (trivializationAt E' (TangentSpace I') (f x)).baseSet) :
@@ -203,7 +201,6 @@ end RoughForm
 
 /-- A form of regularity `C^m` pulls back to a `C^m` section along a `C^n` map when `m + 1 ≤ n`.
 The derivative defining pullback is taken within the unique-differentiability set `s`. -/
-
 theorem _root_.ContMDiffWithinAt.mpullbackWithin_form
     (hω : ContMDiffWithinAt I' (I'.prod 𝓘(ℝ, E' [⋀^Fin k]→L[ℝ] F)) m
       (fun y ↦ TotalSpace.mk' (E' [⋀^Fin k]→L[ℝ] F) y (ω y)) t (f x))
@@ -230,7 +227,6 @@ theorem _root_.ContMDiffWithinAt.mpullbackWithin_form
     using ω.inCoordinates_mpullbackWithin (I := I) f s x y hy
 
 /-- Pointwise regularity of the pullback of a form. -/
-
 theorem _root_.ContMDiffAt.mpullback_form
     (hω : ContMDiffAt I' (I'.prod 𝓘(ℝ, E' [⋀^Fin k]→L[ℝ] F)) m
       (fun y ↦ TotalSpace.mk' (E' [⋀^Fin k]→L[ℝ] F) y (ω y)) (f x))
@@ -244,7 +240,6 @@ theorem _root_.ContMDiffAt.mpullback_form
 
 /-- Pullback of a fixed-coefficient `C^m` form along a `C^n` map is `C^m` for `m + 1 ≤ n`.
 In particular, smooth maps pull smooth forms back to smooth forms. -/
-
 theorem IsSmoothBundleForm.mpullback
     (hω : IsSmoothBundleForm I' F (Trivial M' F) m ω)
     (hf : ContMDiff I I' n f) (hmn : m + 1 ≤ n) :
@@ -257,7 +252,6 @@ namespace SmoothForm
 open scoped ContDiff
 
 /-- Pullback along a smooth map, as a linear map on smooth fixed-coefficient forms. -/
-
 def mpullback (f : M → M') (hf : ContMDiff I I' ∞ f) :
     SmoothForm I' M' F k →ₗ[ℝ] SmoothForm I M F k where
   toFun φ := ⟨_root_.mpullback (F := F) I I' f φ.1,
@@ -266,22 +260,18 @@ def mpullback (f : M → M') (hf : ContMDiff I I' ∞ f) :
   map_smul' c φ := Subtype.ext (_root_.mpullback_smul (F := F) f c φ.1)
 
 /-- The underlying rough form of smooth pullback is rough pullback. -/
-
 @[simp]
-
 theorem coe_mpullback (f : M → M') (hf : ContMDiff I I' ∞ f) (φ : SmoothForm I' M' F k) :
     (mpullback f hf φ).1 = _root_.mpullback (F := F) I I' f φ.1 := (rfl)
 
 /-- Evaluation of smooth pullback on tangent vectors. Simplification also obtains this from
 `coe_mpullback` and the rough pullback's application law. -/
-
 theorem mpullback_apply (f : M → M') (hf : ContMDiff I I' ∞ f)
     (φ : SmoothForm I' M' F k) (x : M) (v : Fin k → TangentSpace I x) :
     (mpullback f hf φ).1 x v = φ.1 (f x) (fun i ↦ mfderiv I I' f x (v i)) := by
   rw [coe_mpullback, _root_.mpullback_apply]
 
 /-- Evaluation of the smooth pullback of a two-form on a pair of tangent vectors. -/
-
 theorem eval₂_mpullback (f : M → M') (hf : ContMDiff I I' ∞ f)
     (φ : SmoothForm I' M' F 2) (x : M) (v w : TangentSpace I x) :
     SmoothBundleForm.eval₂
@@ -296,9 +286,7 @@ theorem eval₂_mpullback (f : M → M') (hf : ContMDiff I I' ∞ f)
   fin_cases i <;> rfl
 
 /-- Pullback by the identity is the identity linear map. -/
-
 @[simp]
-
 theorem mpullback_id :
     mpullback (I := I) (I' := I) (M := M) (F := F) (k := k) id contMDiff_id = LinearMap.id := by
   ext φ : 1
@@ -310,7 +298,6 @@ variable {E'' H'' M'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E'']
   {I'' : ModelWithCorners ℝ E'' H''} [IsManifold I'' 1 M'']
 
 /-- Pullback reverses composition of smooth maps. -/
-
 theorem mpullback_comp (f : M → M') (g : M' → M'')
     (hf : ContMDiff I I' ∞ f) (hg : ContMDiff I' I'' ∞ g) :
     mpullback (F := F) (k := k) (g ∘ f) (hg.comp hf) =
@@ -322,7 +309,6 @@ theorem mpullback_comp (f : M → M') (g : M' → M'')
     (hf.mdifferentiable (by simp)) (hg.mdifferentiable (by simp)) φ.1
 
 /-- Pulling a form back along `g` and then along `f` is pulling it back along `g ∘ f`. -/
-
 theorem mpullback_mpullback (f : M → M') (g : M' → M'') (hf : ContMDiff I I' ∞ f)
     (hg : ContMDiff I' I'' ∞ g) (β : SmoothForm I'' M'' F k) :
     mpullback f hf (mpullback g hg β) = mpullback (g ∘ f) (hg.comp hf) β :=
@@ -333,7 +319,6 @@ variable {E''' H''' M''' : Type*} [NormedAddCommGroup E'''] [NormedSpace ℝ E''
   {I''' : ModelWithCorners ℝ E''' H'''} [IsManifold I''' 1 M''']
 
 /-- If a diffeomorphism `φ` pulls `β` back to `α`, then its inverse pulls `α` back to `β`. -/
-
 theorem mpullback_symm_eq_of_mpullback_eq {φ : M ≃ₘ⟮I, I'⟯ M'} {α : SmoothForm I M F k}
     {β : SmoothForm I' M' F k} (h : mpullback φ φ.contMDiff β = α) :
     mpullback φ.symm φ.symm.contMDiff α = β := by
@@ -384,7 +369,6 @@ private theorem inChartAt_mpullback_eventuallyEq {f : M → M'} (x : M)
     (hz'.2.mdifferentiableAt (by norm_num)) hz'.1
 
 /-- At a point, pullback commutes with the exterior derivative. -/
-
 theorem mpullback_mextDeriv_at {f : M → M'} (hf : ContMDiffAt I I' 2 f x)
     {φ : RoughForm I' M' F k}
     (hφ : ContMDiffAt I' (I'.prod 𝓘(ℝ, E' [⋀^Fin k]→L[ℝ] F)) 1
@@ -433,7 +417,6 @@ theorem mpullback_mextDeriv_at {f : M → M'} (hf : ContMDiffAt I I' 2 f x)
   rfl
 
 /-- Pullback by a `C²` map commutes with the exterior derivative of a `C¹` form. -/
-
 theorem mpullback_mextDeriv {f : M → M'} (hf : ContMDiff I I' 2 f)
     {φ : RoughForm I' M' F k}
     (hφ : IsSmoothBundleForm (I := I') (F := F) (V := Trivial M' F) 1 φ) :
@@ -442,16 +425,9 @@ theorem mpullback_mextDeriv {f : M → M'} (hf : ContMDiff I I' 2 f)
   exact mpullback_mextDeriv_at hf.contMDiffAt
     ((isSmoothBundleForm_def 1 φ).mp hφ).contMDiffAt
 
-section ModelSource
-
-variable {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E'']
-
-end ModelSource
-
 namespace SmoothForm
 
 /-- The bundled exterior derivative commutes with smooth pullback. -/
-
 theorem mextDerivₗ_mpullback (f : M → M') (hf : ContMDiff I I' ∞ f) (k : ℕ)
     (φ : SmoothForm I' M' F k) :
     mextDerivₗ I k (mpullback f hf φ) =

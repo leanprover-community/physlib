@@ -16,7 +16,6 @@ noncomputable section
 open Bundle Filter Set
 open scoped Manifold ContDiff Topology
 
-
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {L : TangentBundle I M → ℝ}
@@ -24,7 +23,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 /-- **The Lagrangian vector field is second order, pointwise.** At a tangent vector `v` where the
 fibre Hessian of a smooth Lagrangian `L` is invertible, a tangent vector `X` of `TM` at `v` with
 `ω_L(X, ·) = dE_L` satisfies `dπ X = v`: its base component is `v` itself. -/
-
 theorem mfderiv_proj_eq_snd_of_eval₂_cartanTwoForm (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L)
     {v : TangentBundle I M} (hv : (fiberHessian L v).IsInvertible) {X : TangentSpace I.tangent v}
     (hX : ∀ w, SmoothBundleForm.eval₂ (cartanTwoForm L hL) v X w =
@@ -75,7 +73,6 @@ include hreg
 
 /-- **The Lagrangian vector field is second order.** For a smooth regular Lagrangian, every
 Hamiltonian vector field `X` of the energy for the Cartan two-form satisfies `dπ (X v) = v`. -/
-
 theorem mfderiv_proj_eq_snd_of_isHamiltonianVectorField
     (hX : (cartanTwoForm L hL).IsHamiltonianVectorField (lagrangianEnergy L) X)
     (v : TangentBundle I M) :
@@ -88,15 +85,6 @@ variable [FiniteDimensional ℝ E]
 
 end IsRegularLagrangian
 
-namespace IsHyperregularLagrangian
-
-variable [FiniteDimensional ℝ E]
-  [BoundarylessManifold I.tangent (TangentBundle I M)]
-  (h : IsHyperregularLagrangian L) (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L)
-include hL
-
-end IsHyperregularLagrangian
-
 section Chart
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -107,7 +95,6 @@ variable [I.Boundaryless]
 
 /-- The Euler–Lagrange equations in the tangent-bundle chart at the current point of a local
 integral curve of the Lagrangian vector field. -/
-
 private theorem IsRegularLagrangian.eulerLagrange_extChartAt_self_of_isMIntegralCurveAt
     (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L) (hreg : IsRegularLagrangian L)
     {X : (v : TangentBundle I M) → TangentSpace I.tangent v}
@@ -141,7 +128,6 @@ integral curve, defined near `t`, of a Hamiltonian vector field `X` of the energ
 two-form. Read `γ` in the tangent-bundle chart at any `w₀` whose source contains `γ t`, with
 coordinates `(q s, v s)`, and let `ℓ = L ∘ (chart at w₀)⁻¹` be the local Lagrangian. Then
 `q'(t) = v(t)` and `d/dt ∂_v ℓ(q, v) = ∂_q ℓ(q, v)` at `t`. -/
-
 theorem IsRegularLagrangian.eulerLagrange_extChartAt_of_isMIntegralCurveAt
     (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L) (hreg : IsRegularLagrangian L)
     {X : (v : TangentBundle I M) → TangentSpace I.tangent v}

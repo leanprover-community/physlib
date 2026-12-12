@@ -58,7 +58,6 @@ variable {𝕜 B F EB HB : Type*} [NontriviallyNormedField 𝕜] {n : WithTop �
 
 /-- A point of the target of a preferred chart of the total space has its first coordinate in the
 target of the corresponding chart of the base. -/
-
 theorem fst_mem_extChartAt_target (p : TotalSpace F V) {y : EB × F}
     (hy : y ∈ (extChartAt (IB.prod 𝓘(𝕜, F)) p).target) : y.1 ∈ (extChartAt IB p.proj).target := by
   rw [FiberBundle.extChartAt_target] at hy
@@ -66,7 +65,6 @@ theorem fst_mem_extChartAt_target (p : TotalSpace F V) {y : EB × F}
 
 /-- Read through the inverse of a preferred chart of the total space, the bundle projection is the
 inverse of the base chart applied to the first coordinate. -/
-
 theorem proj_extChartAt_symm (p : TotalSpace F V) {y : EB × F}
     (hy : y ∈ (extChartAt (IB.prod 𝓘(𝕜, F)) p).target) :
     ((extChartAt (IB.prod 𝓘(𝕜, F)) p).symm y).proj = (extChartAt IB p.proj).symm y.1 := by
@@ -80,7 +78,6 @@ theorem proj_extChartAt_symm (p : TotalSpace F V) {y : EB × F}
 /-- A point of the total space lies in the source of the preferred chart at `p` exactly when its
 base point lies in the base set of the trivialization at `p.proj` and in the source of the chart of
 the base at `p.proj`. -/
-
 theorem mem_extChartAt_source_iff (p x : TotalSpace F V) :
     x ∈ (extChartAt (IB.prod 𝓘(𝕜, F)) p).source ↔
       x.proj ∈ (trivializationAt F V p.proj).baseSet ∧ x.proj ∈ (extChartAt IB p.proj).source := by
@@ -93,7 +90,6 @@ theorem mem_extChartAt_source_iff (p x : TotalSpace F V) :
 /-- In the preferred chart at `p`, a point over the base set of the trivialization at `p.proj` has
 coordinates its base point in the chart of the base and its fibre coordinate in that
 trivialization. -/
-
 theorem extChartAt_apply_of_mem_baseSet (p : TotalSpace F V) {x : TotalSpace F V}
     (hx : x.proj ∈ (trivializationAt F V p.proj).baseSet) :
     extChartAt (IB.prod 𝓘(𝕜, F)) p x =
@@ -104,7 +100,6 @@ theorem extChartAt_apply_of_mem_baseSet (p : TotalSpace F V) {x : TotalSpace F V
 /-- The inverse of the preferred chart at `p` sends `(y, w)`, with `y` over the base set of the
 trivialization at `p.proj`, to the vector over `(extChartAt IB p.proj).symm y` with fibre
 coordinate `w` in that trivialization. -/
-
 theorem extChartAt_symm_apply_of_mem_baseSet [∀ x, Zero (V x)] (p : TotalSpace F V) {y : EB}
     (hy : (extChartAt IB p.proj).symm y ∈ (trivializationAt F V p.proj).baseSet) (w : F) :
     (extChartAt (IB.prod 𝓘(𝕜, F)) p).symm (y, w) =
@@ -116,16 +111,9 @@ theorem extChartAt_symm_apply_of_mem_baseSet [∀ x, Zero (V x)] (p : TotalSpace
     PartialEquiv.refl_coe, id_eq]
   rw [OpenPartialHomeomorph.coe_toPartialEquiv_symm, Trivialization.mk_symm _ hy w]
 
-section ZeroSection
-
-variable [∀ x, AddCommMonoid (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]
-
-end ZeroSection
-
 /-- **The derivative of the bundle projection in a preferred chart.** Composed with the derivative
 of the inverse of a preferred chart of the total space, the derivative of the projection is the
 derivative of the inverse base chart applied to the first coordinate. -/
-
 theorem mfderiv_proj_comp_mfderivWithin_extChartAt_symm [IsManifold IB 1 B]
     [IsManifold (IB.prod 𝓘(𝕜, F)) 1 (TotalSpace F V)] (p : TotalSpace F V) {y : EB × F}
     (hy : y ∈ (extChartAt (IB.prod 𝓘(𝕜, F)) p).target) :
@@ -158,7 +146,6 @@ theorem mfderiv_proj_comp_mfderivWithin_extChartAt_symm [IsManifold IB 1 B]
 point `p` of the total space are read in the preferred chart at `p`, as pairs of a base and a fibre
 coordinate, and tangent vectors of the base in the chart at `p.proj`; in these coordinates the
 derivative of the projection keeps the base coordinate. -/
-
 theorem mfderiv_proj (p : TotalSpace F V) :
     mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F V) p = ContinuousLinearMap.fst 𝕜 EB F := by
   refine HasMFDerivAt.mfderiv ⟨(FiberBundle.continuous_proj F V).continuousAt, ?_⟩

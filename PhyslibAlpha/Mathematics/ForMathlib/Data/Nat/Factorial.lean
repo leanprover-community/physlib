@@ -36,10 +36,6 @@ public section
 
 /-- Natural factorials are nonzero, also enabling automatic nonvanishing of their
 casts to characteristic-zero scalars. -/
-
 instance instNeZeroFactorial {n : ℕ} : NeZero n.factorial :=
   ⟨Nat.factorial_ne_zero n⟩
 
-namespace Nat
-
-end Nat

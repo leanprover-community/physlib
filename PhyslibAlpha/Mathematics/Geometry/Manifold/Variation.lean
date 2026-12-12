@@ -50,7 +50,6 @@ variable (I) in
 central curve `F 0` between the parameters `a` and `b` when the uncurried family
 `(s, t) ↦ F s t` is `C^n` at every point of `{0} × [a, b]` and, for `s` near `0`, the curve `F s`
 passes through `F 0 a` at `a` and through `F 0 b` at `b`. -/
-
 structure IsFixedEndpointVariation (n : WithTop ℕ∞) (F : ℝ → ℝ → M) (a b : ℝ) : Prop where
   /-- A fixed-endpoint variation is `C^n` at every point of `{0} × [a, b]`. -/
   contMDiffAt : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I n (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t)
@@ -62,7 +61,6 @@ structure IsFixedEndpointVariation (n : WithTop ℕ∞) (F : ℝ → ℝ → M) 
 namespace IsFixedEndpointVariation
 
 /-- A `C^n` fixed-endpoint variation is a `C^m` fixed-endpoint variation for every `m ≤ n`. -/
-
 theorem of_le (h : IsFixedEndpointVariation I n F a b) (hmn : m ≤ n) :
     IsFixedEndpointVariation I m F a b :=
   ⟨fun t ht ↦ (h.contMDiffAt t ht).of_le hmn, h.eventually_apply_left, h.eventually_apply_right⟩
