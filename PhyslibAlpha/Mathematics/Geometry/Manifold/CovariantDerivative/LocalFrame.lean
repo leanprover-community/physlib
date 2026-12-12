@@ -48,54 +48,66 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField.
 
 /-!
 
-# LocalFrame
+# Covariant derivatives in a local frame
+
+Covariant derivatives written in a local frame, their Christoffel symbols and the symmetry of
+these symbols for a torsion-free connection.
 
 ## i. Overview
 
-Mathlib's `IsCovariantDerivativeOn` is additive on pairs of sections differentiable at a point of
-the set it is a covariant derivative on. This file derives the corresponding statements for
-negatives and differences, and iterates additivity to finite sums of sections. It also evaluates
-Mathlib's `CovariantDerivative.addOneForm` on sections and `CovariantDerivative.difference` on
-section values and fibre vectors.
+A covariant derivative is additive on sections that are differentiable at a point.
+`Manifold.covariantDerivative_sum` extends this to finite sums.
 
-Let `V → M` be a finite-rank smooth vector bundle and let `e` be a trivialization of `V` with
-`b` a basis of the model fibre, so that `e.localFrame b` is a smooth frame of `V` over
-`e.baseSet`. This file reads a covariant derivative on `V` in that frame.
+In a local frame `s₁, …, sₙ` of a vector bundle `V` a section is `σ = ∑ σⁱ sᵢ`. The product rule
+gives `∇σ = ∑ (dσⁱ ⊗ sᵢ + σⁱ ∇sᵢ)`. For the frame of a trivialization `e` and a basis `b` of the
+model fibre the first term is the flat derivative `frameCovariantDerivative`. It differentiates
+the coefficients of a section and keeps the frame fixed. The second term is the Christoffel form
+`christoffelForm`, so that `∇ = d + Γ` in the frame. Read in the trivializations of `V` and of
+the tangent bundle the Christoffel form becomes the bilinear map `bundleChristoffelMap`.
 
-This file names the pointwise torsion-free condition for a covariant derivative on the tangent
-bundle.  When the bundled torsion tensor is available, `isTorsionFree_iff_torsion_eq_zero`
-identifies this condition with its vanishing. The condition is available without finite
-dimensionality or completeness, shows that vector fields whose covariant derivatives vanish at a
-point have vanishing Lie bracket there (`IsTorsionFree.mlieBracket_eq_zero_of_cov_eq_zero`), and
-supplies the torsion hypothesis for curvature identities such as the first Bianchi identity.
-`isTorsionFree_addOneForm` shows that adding a symmetric endomorphism-valued one-form to a
-torsion-free connection keeps it torsion-free, as used for the conformally changed Levi-Civita
-connection.
+On the tangent bundle the components of the Christoffel form in the frame are the Christoffel
+symbols `Γᵏᵢⱼ` of `christoffelSymbol`, the coefficients of `∇_{eᵢ} eⱼ`. The bilinear map
+`christoffelMap` collects them on the model space.
 
-Torsion-freedom of a covariant derivative on the tangent bundle says that `∇_X Y - ∇_Y X` is the
-Lie bracket `[X, Y]`.  Since the vector fields of a coordinate frame commute, a torsion-free
-connection satisfies `∇_{∂ᵢ} ∂ⱼ = ∇_{∂ⱼ} ∂ᵢ`.  This is the classical symmetry
-`Γᵏᵢⱼ = Γᵏⱼᵢ` of the Christoffel symbols in a chart, and gives the corresponding symmetry of the
-model-space Christoffel map.
+A covariant derivative on the tangent bundle is torsion-free when `∇_X Y - ∇_Y X = [X, Y]`. The
+coordinate vector fields `∂ᵢ` of a chart commute. A torsion-free connection therefore satisfies
+`∇_{∂ᵢ} ∂ⱼ = ∇_{∂ⱼ} ∂ᵢ`, which is the classical symmetry `Γᵏᵢⱼ = Γᵏⱼᵢ` of the Christoffel
+symbols in a chart.
 
 ## ii. Key results
 
-TODO
+- `IsLocalFrameOn.covariantDerivative_eq_sum` : the product rule for a covariant derivative in a
+  local frame.
+- `Manifold.frameCovariantDerivative` : the flat derivative of a local frame.
+- `Manifold.christoffelForm` : the Christoffel form of a covariant derivative in a local frame.
+- `Manifold.covariantDerivative_eq_add_christoffelForm` : a covariant derivative is the flat
+  derivative plus its Christoffel form.
+- `Manifold.christoffelSymbol` : the Christoffel symbols `Γᵏᵢⱼ` of a covariant derivative on the
+  tangent bundle.
+- `Manifold.christoffelMap` : the Christoffel symbols collected into a bilinear map on the model
+  space.
+- `CovariantDerivative.IsTorsionFree` : a covariant derivative with `∇_X Y - ∇_Y X = [X, Y]`.
+- `Manifold.christoffelSymbol_comm` : the Christoffel symbols of a torsion-free connection are
+  symmetric in their lower indices.
 
 ## iii. Table of contents
 
-- A. Covariant derivatives of sections and evaluation of connection operations
+- A. Covariant derivatives of finite sums of sections
 - B. Covariant derivatives read in a local frame
 - C. Torsion-free covariant derivatives
 - D. Christoffel symbols in a coordinate frame
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic`, `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame`, `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion`, `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinate.Frame`).
+- Adapted from the Tau Ceti library,
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic`,
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame`,
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion` and
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinate.Frame`.
 
 -/
 
-/-! ## A. Covariant derivatives of sections and evaluation of connection operations -/
+/-! ## A. Covariant derivatives of finite sums of sections -/
 
 public section
 
@@ -523,7 +535,7 @@ def christoffelMap [Fintype ι] (hcov : IsCovariantDerivativeOn E cov e.baseSet)
   bundleChristoffelMap b e hcov x
 
 /-- The model-space Christoffel map is the Christoffel form read in the trivialization: it acts
-on the coordinates of a fibre vector and of a tangent direction, and returns the coordinates of
+on the coordinates of a fibre vector and of a tangent direction and returns the coordinates of
 the value of the Christoffel form on them. -/
 
 theorem christoffelMap_apply [Fintype ι] (hcov : IsCovariantDerivativeOn E cov e.baseSet)
@@ -655,8 +667,8 @@ section Christoffel
 variable [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- **A torsion-free connection differentiates the coordinate frame symmetrically**: in the chart
-at `x₀`, `∇_{∂ᵢ} ∂ⱼ = ∇_{∂ⱼ} ∂ᵢ`. -/
+/-- A torsion-free connection differentiates the coordinate frame symmetrically. In the chart
+at `x₀` it satisfies `∇_{∂ᵢ} ∂ⱼ = ∇_{∂ⱼ} ∂ᵢ`. -/
 
 theorem covariantDerivative_localFrame_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x₀ : M)
     (hx : x ∈ (extChartAt I x₀).source) (i j : ι) :
@@ -671,7 +683,7 @@ theorem covariantDerivative_localFrame_comm (ht : cov.IsTorsionFree) (b : Basis 
   have h := (CovariantDerivative.isTorsionFree_iff cov).mp ht (hframe i) (hframe j)
   rwa [mlieBracket_localFrame_trivializationAt b x₀ hx i j, sub_eq_zero] at h
 
-/-- **The Christoffel symbols of a torsion-free connection are symmetric in their lower indices**:
+/-- The Christoffel symbols of a torsion-free connection are symmetric in their lower indices,
 `Γᵏᵢⱼ = Γᵏⱼᵢ` in the frame of the canonical tangent-bundle trivialization at `x₀`. -/
 
 theorem christoffelSymbol_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x₀ : M)
@@ -684,7 +696,7 @@ theorem christoffelSymbol_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x
 variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [Fintype ι]
 
 omit [CompleteSpace E] in
-/-- **The Christoffel map of a torsion-free connection is symmetric.**  Read in the canonical
+/-- The Christoffel map of a torsion-free connection is symmetric. Read in the canonical
 tangent-bundle trivialization at `x₀`, the model-space Christoffel map of a torsion-free covariant
 derivative is a symmetric bilinear map. -/
 

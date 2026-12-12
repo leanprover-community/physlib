@@ -16,29 +16,46 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Norm
 
 /-!
 
-# Local frames: duality with the coefficient functionals, and testing hom-bundle sections
+# Local frames of a vector bundle
+
+The duality of a local frame with its coefficient functionals and sections with constant
+coordinates in a trivialization.
 
 ## i. Overview
 
-Let `V → M` be a smooth vector bundle, let `e` be a trivialization of `V` and let `b` be a basis
-of the model fibre, so that `e.localFrame b` is a local frame of `V` over `e.baseSet` with
-coefficient functionals `e.localFrameCoeff I b`. This file records that over `e.baseSet` the frame
-and its coefficient functionals are dual to each other: the `i`-th functional takes the value `1`
-on the `i`-th frame vector and `0` on the others.
+A local frame is a basis of every fibre of a vector bundle that varies smoothly with the point,
+such as the coordinate basis `∂ᵢ` of a chart. A trivialization `e` of a bundle `V` and a basis
+`b` of the model fibre give the local frame `e.localFrame b` over `e.baseSet`. The coefficient
+functionals `e.localFrameCoeff I b` give the components of a vector in this frame. The frame and
+its coefficient functionals are dual. The `i`-th functional takes the value `1` on the `i`-th
+frame vector and `0` on the others.
+
+The trivialization reads each frame vector as the corresponding basis vector of the model fibre.
+A section whose coordinates in the trivialization are constant is as smooth as the bundle on the
+base set.
 
 ## ii. Key results
 
-TODO
+- `Manifold.localFrameCoeff_localFrame` : a local frame is dual to its coefficient functionals.
+- `Manifold.mvfderiv_localFrameCoeff_apply` : the derivative of a frame coefficient of a section,
+  computed from a function that agrees with it near the point.
+- `Manifold.continuousLinearMapAt_localFrame` : a trivialization reads a frame vector as the
+  corresponding basis vector.
+- `Manifold.contMDiffOn_symm_baseSet` : a section with constant coordinates in a trivialization
+  is `C^n` on its base set.
 
 ## iii. Table of contents
 
-- A. Local frames: duality with the coefficient functionals, and testing hom-bundle sections
+- A. Local frames and their coefficients
+- B. Local frames read in a trivialization
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.LocalFrame`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorBundle.LocalFrame`.
 
 -/
+
+/-! ## A. Local frames and their coefficients -/
 
 public section
 
@@ -87,6 +104,8 @@ theorem mvfderiv_localFrameCoeff_apply {σ : Π x : M, V x} {g : M → 𝕜}
   rfl
 
 end
+
+/-! ## B. Local frames read in a trivialization -/
 
 /-- The continuous inverse of a trivialization transports a model-fibre basis vector to the
 corresponding local-frame vector. -/

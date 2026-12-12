@@ -43,28 +43,44 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle
 
 /-!
 
-# Basic Riemannian bundle constructions
+# Riemannian bundles and Riemannian metrics
+
+The smooth Riemannian metric of a Riemannian bundle and the standard metric of an inner product
+space.
 
 ## i. Overview
 
-This file provides conversions between Mathlib's Riemannian bundle classes and bundled
-Riemannian metrics, and records that the Riemannian norm of the differential of a `C¹` map
-depends continuously on both the base point and the tangent vector. It also gives a
-differentiability criterion for maps whose tangent maps preserve inner products.
+Mathlib describes a smooth Riemannian metric on a vector bundle in two ways. The class
+`IsContMDiffRiemannianBundle` says that the inner products on the fibres of a Riemannian bundle
+vary in a `C^n` way. The structure `ContMDiffRiemannianMetric` holds such a field of inner
+products together with its smoothness. `ofIsContMDiffRiemannianBundle` turns the first
+description into the second, so the metric of a Riemannian manifold can be handled as data. Its
+inner product is that of the bundle.
+
+A real inner product space such as Euclidean space carries the standard Riemannian metric, given
+by its inner product on every tangent space. This metric is analytic.
 
 ## ii. Key results
 
-TODO
+- `Bundle.ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle` : the metric of a `C^n`
+  Riemannian bundle as a `C^n` Riemannian metric.
+- `Bundle.ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle_inner` : this metric is the
+  inner product of the bundle.
+- `IsContMDiffRiemannianBundle.vectorSpace` : the standard Riemannian metric of a real inner
+  product space is analytic.
 
 ## iii. Table of contents
 
-- A. Basic Riemannian bundle constructions
+- A. The metric of a smooth Riemannian bundle
+- B. The standard metric of an inner product space
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.Riemannian.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.Riemannian.Basic`.
 
 -/
+
+/-! ## A. The metric of a smooth Riemannian bundle -/
 
 public section
 
@@ -128,6 +144,8 @@ variable
   [FiberBundle F V] [VectorBundle ℝ F V]
 
 end Bundle.IsContinuousRiemannianBundle
+
+/-! ## B. The standard metric of an inner product space -/
 
 namespace IsContMDiffRiemannianBundle
 

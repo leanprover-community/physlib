@@ -118,35 +118,53 @@ public import Mathlib.Topology.UniformSpace.Matrix
 
 /-!
 
-# LeviCivita
+# Levi-Civita connections of nondegenerate metrics
+
+Covariant derivatives compatible with a metric of any signature, Levi-Civita connections and the
+compatibility condition in a chart.
 
 ## i. Overview
 
-Let `g` be a smooth field of symmetric nondegenerate bilinear forms on the tangent bundle of `M`,
-as bundled by `TauCeti.Manifold.ContMDiffNondegenerateMetric`; no positivity is assumed, so this
-covers pseudo-Riemannian metrics of every signature. This file states what it means for a
-covariant derivative `∇` on `TM` to be compatible with `g`,
+A covariant derivative `∇` on the tangent bundle is compatible with a nondegenerate metric `g`
+when the product rule `v (g(Y, Z)) = g(∇_v Y, Z) + g(Y, ∇_v Z)` holds. This is
+`IsMetricCompatible`. A Levi-Civita connection of `g` is a torsion-free covariant derivative
+compatible with `g`. The metric may have any signature, so this covers the Levi-Civita connection
+of spacetime as well as that of a Riemannian manifold.
 
-Let `g` be a smooth symmetric nondegenerate metric on `M`, of any signature. Read in the chart at
-`x₀`, it becomes a field `chartMetric g x₀ : E → E →L[ℝ] E →L[ℝ] ℝ` of symmetric nondegenerate
-bilinear forms on the chart target. This file identifies the Christoffel map of a Levi-Civita
-connection of `g`, read in the canonical tangent-bundle trivialization at `x₀`, with the
-Christoffel symbols of the second kind `christoffelSecondKind` of the chart metric. In particular
-the scalar Christoffel symbols of the connection are given on the chart domain by the classical
-index formula
+For the metric of a Riemannian bundle structure both notions agree with Mathlib's
+`CovariantDerivative.IsMetricCompatible` and `CovariantDerivative.IsLeviCivitaConnection`. By
+`isLeviCivitaConnection_ofRiemannianBundle_leviCivitaConnection` Mathlib's Levi-Civita connection
+of a Riemannian manifold is a Levi-Civita connection of its metric.
+
+In the chart at a point `x₀` metric compatibility becomes the coordinate identity
+`DG(u)(v, w) = G(Γ(u, v), w) + G(v, Γ(u, w))`. Here `G` is the chart metric `chartMetric` and `Γ`
+is the Christoffel map of `∇` in the trivialization of the tangent bundle at `x₀`. This identity
+is the first step towards the classical formula for the Christoffel symbols in terms of
+derivatives of the metric.
 
 ## ii. Key results
 
-TODO
+- `Manifold.ContMDiffNondegenerateMetric.IsMetricCompatible` : compatibility of a covariant
+  derivative with a nondegenerate metric.
+- `Manifold.ContMDiffNondegenerateMetric.IsLeviCivitaConnection` : a torsion-free covariant
+  derivative compatible with the metric.
+- `Manifold.ContMDiffNondegenerateMetric.isLeviCivitaConnection_iff_of_apply_eq_inner` : for a
+  Riemannian metric these are Mathlib's Levi-Civita connections.
+- `Manifold.ContMDiffNondegenerateMetric.IsMetricCompatible.fderivWithin_chartMetric_apply` :
+  metric compatibility in a chart, at any point of the chart domain.
+- `Manifold.ContMDiffNondegenerateMetric.IsMetricCompatible.fderiv_chartMetric_apply` : metric
+  compatibility in a chart, at an interior point.
 
 ## iii. Table of contents
 
 - A. Levi-Civita connections of nondegenerate metrics
-- B. Christoffel symbols of a nondegenerate Levi-Civita connection in a chart
+- B. Metric compatibility in a chart
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Nondegenerate.Basic`, `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Nondegenerate.Christoffel`).
+- Adapted from the Tau Ceti library,
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Nondegenerate.Basic` and
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Nondegenerate.Christoffel`.
 
 -/
 
@@ -216,7 +234,7 @@ theorem isMetricCompatible_iff_of_apply_eq_inner [FiniteDimensional ℝ E]
 variable [FiniteDimensional ℝ E]
 
 variable (g) in
-/-- A covariant derivative on the tangent bundle is a **Levi-Civita connection** of the
+/-- A covariant derivative on the tangent bundle is a Levi-Civita connection of the
 nondegenerate metric `g` when it is torsion free and compatible with `g`. -/
 
 structure IsLeviCivitaConnection (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) :
@@ -254,7 +272,7 @@ end Manifold.ContMDiffNondegenerateMetric
 end
 end
 
-/-! ## B. Christoffel symbols of a nondegenerate Levi-Civita connection in a chart -/
+/-! ## B. Metric compatibility in a chart -/
 
 public section
 
@@ -275,12 +293,11 @@ section Coordinates
 variable [FiniteDimensional ℝ E] {g} {ι : Type*} [Fintype ι] (b : Basis ι ℝ E)
   {cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x)}
 
-/-- **Metric compatibility in coordinates.** Let `∇` be compatible with the nondegenerate metric
-`g`, and let `y` be any point of the chart domain at `x₀`, including a boundary or corner point.
-Writing `G` for the chart metric and `Γ(u, v) = christoffelMap b _ y v u` for the
-Christoffel map of `∇` in the trivialization at `x₀`, applied to the field value `v` and the
-direction `u`, the derivative within the chart target is
-`DG(u)(v, w) = G(Γ(u, v), w) + G(v, Γ(u, w))`.
+/-- Metric compatibility in coordinates at any point `y` of the chart domain at `x₀`, including a
+boundary or corner point. Let `∇` be compatible with the nondegenerate metric `g`. Write `G` for
+the chart metric and `Γ(u, v) = christoffelMap b _ y v u` for the Christoffel map of `∇` in the
+trivialization at `x₀`. Here `v` is the field value and `u` the direction. The derivative of `G`
+within the chart target is then `DG(u)(v, w) = G(Γ(u, v), w) + G(v, Γ(u, w))`.
 -/
 
 theorem IsMetricCompatible.fderivWithin_chartMetric_apply (h : g.IsMetricCompatible cov)
@@ -339,11 +356,11 @@ theorem IsMetricCompatible.fderivWithin_chartMetric_apply (h : g.IsMetricCompati
     (extChartAt I x₀ y) (mfderiv% (extChartAt I x₀) y (e.symm y u)) v w
   rw [hφ]
 
-/-- **Metric compatibility in coordinates.** Let `∇` be compatible with the nondegenerate metric
-`g`, and let `y` be a point of the chart domain at `x₀` whose chart image lies in the interior of
-the model. Writing `G` for the chart metric and `Γ(u, v) = christoffelMap b _ y v u` for the
-Christoffel map of `∇` in the trivialization at `x₀`, applied to the field value `v` and the
-direction `u`, the derivative of the chart metric is `DG(u)(v, w) = G(Γ(u, v), w) + G(v, Γ(u, w))`.
+/-- Metric compatibility in coordinates at a point `y` of the chart domain at `x₀` whose chart
+image lies in the interior of the model. Let `∇` be compatible with the nondegenerate metric `g`.
+Write `G` for the chart metric and `Γ(u, v) = christoffelMap b _ y v u` for the Christoffel map of
+`∇` in the trivialization at `x₀`. Here `v` is the field value and `u` the direction. The
+derivative of `G` is then `DG(u)(v, w) = G(Γ(u, v), w) + G(v, Γ(u, w))`.
 -/
 
 theorem IsMetricCompatible.fderiv_chartMetric_apply (h : g.IsMetricCompatible cov)

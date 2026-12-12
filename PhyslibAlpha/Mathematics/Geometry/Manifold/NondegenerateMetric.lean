@@ -17,24 +17,54 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle
 
 # Smooth nondegenerate metrics on a manifold
 
+Smooth metrics of any signature on a manifold, read in coordinates, with Riemannian metrics as a
+special case.
+
 ## i. Overview
 
-This file bundles a smooth field of symmetric nondegenerate real bilinear forms on the tangent
-bundle. Positivity is not required.
+The spacetime metric of general relativity is not positive definite, so a metric here is only
+required to be symmetric and nondegenerate. `ContMDiffNondegenerateMetric` is a smooth field of
+such bilinear forms on the tangent spaces of a manifold. It covers Riemannian and Lorentzian
+metrics alike.
+
+Calculations with a metric happen in coordinates. `inCoordinates` reads the metric in the
+trivialization of the tangent bundle at a base point. `chartMetric` reads it in the chart at a
+point `x₀`. At each chart point `z` this is a bilinear form on the model space, which holds the
+metric components `g_{ij}(z)`. It is smooth on the chart target.
+
+A smooth Riemannian metric is a nondegenerate metric through `toNondegenerateMetric`. The inner
+product of a Riemannian bundle structure on the tangent bundle gives the metric
+`ofRiemannianBundle`.
 
 ## ii. Key results
 
-TODO
+- `Manifold.ContMDiffNondegenerateMetric` : a smooth symmetric nondegenerate metric on the
+  tangent bundle, of any signature.
+- `Manifold.ContMDiffNondegenerateMetric.inCoordinates` : the metric read in a trivialization of
+  the tangent bundle.
+- `Manifold.ContMDiffNondegenerateMetric.chartMetric` : the metric components `g_{ij}` in the
+  chart at a point.
+- `Manifold.ContMDiffNondegenerateMetric.contDiffOn_chartMetric` : the metric components are
+  smooth on the chart target.
+- `Bundle.ContMDiffRiemannianMetric.toNondegenerateMetric` : a Riemannian metric viewed as a
+  nondegenerate metric.
+- `Manifold.ContMDiffNondegenerateMetric.ofRiemannianBundle` : the metric given by the inner
+  product of a Riemannian bundle structure.
 
 ## iii. Table of contents
 
 - A. Smooth nondegenerate metrics on a manifold
+- B. The metric in coordinates
+- C. Riemannian metrics as nondegenerate metrics
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.Basic`).
+- Adapted from the Tau Ceti library,
+  `TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.Basic`.
 
 -/
+
+/-! ## A. Smooth nondegenerate metrics on a manifold -/
 
 public section
 
@@ -79,6 +109,8 @@ theorem contMDiff (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
   g.toContMDiffSection.contMDiff
 
 end ContMDiffNondegenerateMetric
+
+/-! ## B. The metric in coordinates -/
 
 /-- A bilinear form `ϕ` on the tangent space at `x`, read in the trivialization of the tangent
 bundle at `a`: a continuous bilinear form on the model space. It is meaningful for `x` in the base
@@ -180,6 +212,8 @@ end FiniteDimensional
 end ContMDiffNondegenerateMetric
 
 end Manifold
+
+/-! ## C. Riemannian metrics as nondegenerate metrics -/
 
 namespace Bundle.ContMDiffRiemannianMetric
 

@@ -43,37 +43,48 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle
 
 /-!
 
-# LieBracket
+# Lie brackets of constant and coordinate vector fields
+
+Constant vector fields on a normed space and the coordinate vector fields of a chart on a
+manifold commute.
 
 ## i. Overview
 
-This file transports Mathlib's normed-space identity `fderivWithin_apply_lieBracket` through a
-manifold chart. It identifies the differential of a vector-valued function on the manifold Lie
-bracket with the commutator of its directional derivatives. It also records that constant vector
-fields on a model space have zero manifold Lie bracket.
+The Lie bracket `[X, Y]` of two vector fields measures how far their flows fail to commute. On a
+normed space the manifold Lie bracket is the usual bracket `DY(X) - DX(Y)` of vector fields as
+maps of the space. The bracket of a constant vector field `a` with a vector field `W` is the
+derivative of `W` in the direction `a`. Two constant vector fields therefore commute.
 
-The canonical trivialization of the tangent bundle at `x₀` is read off the chart at `x₀`, so the
-local frame it induces from a basis `b` of the model space is the classical coordinate frame of
-that chart.  This file identifies that frame with the pullback of constant model-space vector
-fields, shows that the chart derivative reads it back as the basis, and proves that its vector
-fields commute.
+The trivialization of the tangent bundle at a point `x₀` is read off the chart at `x₀`. Its local
+frame for a basis `b` of the model space is the coordinate frame `∂ᵢ` of that chart. Each frame
+field is the pullback along the chart of the constant vector field `b i` on the model space. Since
+the Lie bracket is natural under pullback, the coordinate vector fields satisfy `[∂ᵢ, ∂ⱼ] = 0` on
+the chart domain.
 
 ## ii. Key results
 
-TODO
+- `VectorField.mlieBracket_eq_lieBracket` : on a normed space the manifold Lie bracket is the Lie
+  bracket of vector fields as maps of the space.
+- `VectorField.mlieBracket_const_left_model_space` : the Lie bracket with a constant vector field
+  is a directional derivative.
+- `VectorField.mlieBracket_const_model_space` : constant vector fields commute.
+- `Manifold.eqOn_localFrame_trivializationAt_mpullbackWithin` : the coordinate frame of a chart
+  is the pullback of constant vector fields on the model space.
+- `Manifold.mlieBracket_localFrame_trivializationAt` : the coordinate frame of a chart commutes.
 
 ## iii. Table of contents
 
-- A. Model-space and directional-derivative formulas for the manifold Lie bracket
+- A. The Lie bracket of vector fields on a normed space
 - B. Coordinate frames of manifold charts
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorField.LieBracket`, `TauCeti.Geometry.Manifold.VectorField.CoordinateFrame`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorField.LieBracket` and
+  `TauCeti.Geometry.Manifold.VectorField.CoordinateFrame`.
 
 -/
 
-/-! ## A. Model-space and directional-derivative formulas for the manifold Lie bracket -/
+/-! ## A. The Lie bracket of vector fields on a normed space -/
 
 public section
 
@@ -164,7 +175,7 @@ section Frame
 
 variable [IsManifold I 1 M]
 
-/-- **Vector fields with constant coordinates are coordinate vector fields.**  Over the source of
+/-- Vector fields with constant coordinates are coordinate vector fields. Over the source of
 the chart at `x₀`, the vector field whose coordinates in the canonical trivialization at `x₀` are
 the constant `v` is the pullback, along the extended chart, of the constant model-space vector
 field with value `v`. -/
@@ -184,7 +195,7 @@ theorem eqOn_symm_trivializationAt_mpullbackWithin (x₀ : M) (v : E) :
     inverse_mfderiv_extChartAt x₀ hy]
   exact (Bundle.Trivialization.symmL_apply _ (by simpa using hy) v).symm
 
-/-- **The local frame of the canonical trivialization is the coordinate frame of the chart.**  Over
+/-- The local frame of the canonical trivialization is the coordinate frame of the chart. Over
 the source of the chart at `x₀`, the `i`-th section of the local frame induced by a basis `b` is
 the pullback, along the extended chart, of the constant model-space vector field with value
 `b i`. -/
@@ -248,7 +259,7 @@ private theorem mlieBracket_eq_zero_of_eqOn_mpullbackWithin (x₀ : M)
   rw [← mlieBracketWithin_of_isOpen (I := I) hsopen hx, mlieBracketWithin_congr' hX hY hx]
   exact key.symm
 
-/-- **The coordinate frame of a chart commutes.**  The local frame that a basis of the model space
+/-- The coordinate frame of a chart commutes. The local frame that a basis of the model space
 induces through the canonical tangent-bundle trivialization at `x₀` has vanishing Lie brackets on
 the source of the chart at `x₀`. -/
 
