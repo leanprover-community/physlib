@@ -6,12 +6,17 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.Variation
-public import PhyslibAlpha.Staging.Action.Lift
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.CurveLift
 import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntegral
-public import PhyslibAlpha.Staging.Action.Deps
+public import PhyslibAlpha.Mathematics.Calculus.LagrangianAction
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Parametric
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.ContMDiff.Atlas
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.ContMDiff.Prod
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.SpecialFunctions.SmoothTransition
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Deriv
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Chart
-import PhyslibAlpha.Staging.Action.Lebesgue
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LebesgueNumber
 
 /-!
 # The action of a Lagrangian on a manifold and Hamilton's principle

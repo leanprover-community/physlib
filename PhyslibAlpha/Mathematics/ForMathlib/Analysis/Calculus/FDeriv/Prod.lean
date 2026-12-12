@@ -20,6 +20,11 @@ public import Mathlib.Analysis.Calculus.FDeriv.Congr
 public import Mathlib.Analysis.Calculus.FDeriv.Equiv
 public import Mathlib.Tactic.Abel
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Topology.Algebra.Module.Determinant
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 
@@ -125,5 +130,53 @@ theorem hasDerivAt_fderiv_apply_snd {u : E × 𝕜 → G} {a : E} {t : 𝕜}
   simpa [Function.comp_def] using
     (hu.hasFDerivAt.clm_apply (hasFDerivAt_const v _)).comp_hasDerivAt t
       (hasDerivAt_prodMk_right a t)
+
+
+/-!
+
+## X. Slices and coordinate lines
+
+-/
+
+noncomputable section
+
+open scoped ContDiff Topology
+
+section
+
+variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+  {φ : E → G} {ψ : F → G} {φ' : E →L[𝕜] G} {ψ' : F →L[𝕜] G} {a : E} {b : F}
+
+section CoordinateLines
+
+variable {u : 𝕜 × F → G}
+
+/-- Where `u` is differentiable, its partial derivative in the first variable is its derivative
+applied to `(1, 0)`. -/
+theorem hasDerivAt_slice_left {s : 𝕜} {b : F} (hu : DifferentiableAt 𝕜 u (s, b)) :
+    HasDerivAt (fun s ↦ u (s, b)) (fderiv 𝕜 u (s, b) (1, 0)) s :=
+  hu.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_prodMk_left s b)
+
+/-- Where `u` is differentiable, its derivative applied to `(1, 0)` is its partial derivative in
+the first variable. -/
+theorem fderiv_apply_mk_one_zero {z : 𝕜 × F} (hu : DifferentiableAt 𝕜 u z) :
+    fderiv 𝕜 u z (1, 0) = deriv (fun s ↦ u (s, z.2)) z.1 :=
+  (hasDerivAt_slice_left (s := z.1) (b := z.2) hu).deriv.symm
+
+end CoordinateLines
+
+/-- Near `a`, the partial derivative `(f s)'(t)` in the scalar second variable of a family `f`
+whose uncurried form is `C¹` at `(a, t)` is the derivative of `uncurry f` at `(s, t)` applied to
+`(0, 1)`. -/
+theorem eventually_deriv_eq_fderiv_slice {f : E → 𝕜 → G} {a : E} {t : 𝕜}
+    (hf : ContDiffAt 𝕜 1 (Function.uncurry f) (a, t)) :
+    (fun s ↦ deriv (f s) t) =ᶠ[nhds a] fun s ↦ fderiv 𝕜 (Function.uncurry f) (s, t) (0, 1) := by
+  have hdiff : ∀ᶠ s in nhds a, DifferentiableAt 𝕜 (Function.uncurry f) (s, t) :=
+    ((continuous_id.prodMk continuous_const).continuousAt (x := a)).preimage_mem_nhds
+      ((hf.eventually (by simp)).mono fun z hz ↦ hz.differentiableAt one_ne_zero)
+  exact hdiff.mono fun s hs ↦ (hasDerivAt_slice_right hs).deriv
+
+end
 
 end

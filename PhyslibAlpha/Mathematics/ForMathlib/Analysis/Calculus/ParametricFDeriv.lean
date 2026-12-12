@@ -47,6 +47,7 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 public import Mathlib.Topology.Order.Compact
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
 
@@ -160,3 +161,39 @@ theorem deriv_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × 𝕜 → F'} {a t : �
   rw [(h.congr_of_eventuallyEq
       (h2.of_le one_le_two).deriv_parameterCurve_eventuallyEq_timeFDeriv).deriv,
     hu.isSymmSndFDerivAt hn]
+
+/-!
+
+## X. Derivatives along slices
+
+-/
+
+noncomputable section
+
+open scoped ContDiff Topology
+
+section
+
+section
+
+open Filter ContinuousLinearMap
+
+open scoped ContDiff Topology
+
+variable {𝕜 E F' : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+
+/-- For a function `u` of a scalar parameter and a spatial variable, the derivative of the
+parameter curve `s ↦ u s x` is the derivative of `uncurry u` in the direction `(1, 0)`. This is
+`hasDerivAt_parameterCurve` for `uncurry u`, with the parameter velocity unfolded. -/
+theorem hasDerivAt_parameterCurve_uncurry {u : 𝕜 → E → F'} {t : 𝕜} {x : E}
+    (hu : DifferentiableAt 𝕜 (Function.uncurry u) (t, x)) :
+    HasDerivAt (fun s ↦ u s x) (fderiv 𝕜 (Function.uncurry u) (t, x) (1, 0)) t := by
+  simpa only [Function.uncurry_apply_pair, timeFDeriv_apply] using hasDerivAt_parameterCurve hu
+
+end
+
+end
+
+end

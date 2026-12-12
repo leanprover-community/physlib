@@ -8,7 +8,7 @@ module
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Curve
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-public import PhyslibAlpha.Staging.Action.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Tangent
 
 /-!
 # Velocity lifts of manifold-valued curves

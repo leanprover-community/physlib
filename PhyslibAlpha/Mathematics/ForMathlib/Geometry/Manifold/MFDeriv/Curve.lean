@@ -20,6 +20,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Chart
+public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-!
 
@@ -419,5 +420,81 @@ theorem hasDerivAt_extChartAt_comp [IsManifold I 1 M] {γ : 𝕜 → M} {x : M}
   (hγ.hasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp hsrc).hasDerivAt Filter.univ_mem
 
 end HasMFDerivAt
+
+end
+
+/-!
+
+## X. Velocities of families of curves
+
+-/
+
+noncomputable section
+
+open scoped ContDiff Manifold Topology
+
+section
+
+open scoped ContDiff Manifold Topology
+
+section
+
+namespace MDifferentiableAt
+
+open Bundle Manifold
+
+variable
+  {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {t : 𝕜}
+
+/-- The manifold chain rule for the velocity of a curve. If `g` is a curve through a normed
+space with velocity `w`, then the velocity of `f ∘ g` is the manifold differential of `f`
+applied to `w`. -/
+theorem curveVelocity_comp_mfderiv {f : F → M} {g : 𝕜 → F} {w : F}
+    (hf : MDifferentiableAt 𝓘(𝕜, F) I f (g t)) (hg : HasDerivAt g w t) :
+    curveVelocity I (f ∘ g) t = mfderiv 𝓘(𝕜, F) I f (g t) w := by
+  simpa only [curveVelocityWithin_univ, curveVelocity_eq_deriv, hg.deriv] using
+    curveVelocityWithin_map hf uniqueDiffWithinAt_univ
+      hg.differentiableAt.mdifferentiableAt.mdifferentiableWithinAt
+
+end MDifferentiableAt
+
+namespace Manifold
+
+open Bundle
+
+variable
+  {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} {w : TangentSpace I (γ t)}
+
+section Surface
+
+variable {u : 𝕜}
+
+/-- The velocity of a curve in a family. The velocity of the curve `f u` of a
+family `f : F → 𝕜 → M` is the differential of the uncurried family in the direction of the
+curve parameter. -/
+theorem curveVelocity_eq_mfderiv_snd {f : F → 𝕜 → M} {u : F}
+    (hf : MDifferentiableAt 𝓘(𝕜, F × 𝕜) I (fun z : F × 𝕜 ↦ f z.1 z.2) (u, t)) :
+    curveVelocity I (f u) t =
+      mfderiv 𝓘(𝕜, F × 𝕜) I (fun z : F × 𝕜 ↦ f z.1 z.2) (u, t) ((0 : F), (1 : 𝕜)) :=
+  hf.curveVelocity_comp_mfderiv (g := fun r : 𝕜 ↦ (u, r))
+    ((hasDerivAt_const t u).prodMk (hasDerivAt_id t))
+
+end Surface
+
+end Manifold
+
+end
+
+end
 
 end

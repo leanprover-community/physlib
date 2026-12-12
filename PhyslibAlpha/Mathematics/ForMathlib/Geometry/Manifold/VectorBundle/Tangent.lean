@@ -278,6 +278,12 @@ theorem extChartAt_tangent_symm_eventuallyEq [IsManifold I 1 M] [I.Boundaryless]
 
 end TangentChart
 
+/-- Over equal base points, `tangentSpaceCast` is heterogeneously the identity. -/
+theorem heq_tangentSpaceCast {x y : M} (hxy : x = y) (w : TangentSpace I x) :
+    HEq (tangentSpaceCast I x y w) w := by
+  subst hxy
+  rfl
+
 /-- The tangent bundle of a model space is Hausdorff. -/
 theorem instT2SpaceTangentBundleModelSpace :
     T2Space (TangentBundle I H) := by

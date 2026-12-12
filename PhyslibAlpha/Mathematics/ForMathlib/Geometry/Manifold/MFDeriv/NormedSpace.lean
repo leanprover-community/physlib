@@ -60,6 +60,11 @@ from the tangent fibre to the model, whose normed-space instances are distinct. 
 theorem _root_.NormedSpace.fromTangentSpace_apply (x : E) (v : TangentSpace 𝓘(𝕜, E) x) :
     NormedSpace.fromTangentSpace (𝕜 := 𝕜) x v = v := rfl
 
+/-- The inverse of the canonical model-space tangent identification preserves the underlying
+vector. -/
+theorem _root_.NormedSpace.fromTangentSpace_symm_apply (x : E) (v : E) :
+    (NormedSpace.fromTangentSpace (𝕜 := 𝕜) x).symm v = v := rfl
+
 /-- For a normed vector-space target, evaluating `mvfderiv` agrees with evaluating
 `mfderiv` under the canonical tangent-space identification. -/
 @[simp] theorem _root_.mvfderiv_apply_eq_mfderiv_apply

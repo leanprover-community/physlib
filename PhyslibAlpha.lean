@@ -159,6 +159,7 @@ public import PhyslibAlpha.ClassicalMechanics.CoupledSpringPotential
 public import PhyslibAlpha.ClassicalMechanics.Geometric.ConfigurationManifold
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Hamiltonian.Basic
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Hamiltonian.Cotangent
+public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Action
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Basic
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Force
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Hyperregular
@@ -292,6 +293,7 @@ public import PhyslibAlpha.Mathematics.Analysis.SecondDifference
 public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import PhyslibAlpha.Mathematics.Calculus.EulerLagrange
 public import PhyslibAlpha.Mathematics.Calculus.IteratedFDerivBounds
+public import PhyslibAlpha.Mathematics.Calculus.LagrangianAction
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
 public import PhyslibAlpha.Mathematics.Calculus.ParametricIntegral
 public import PhyslibAlpha.Mathematics.Calculus.SmoothDistance
@@ -321,6 +323,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.SumSmulPow
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.Bilinear
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.ContinuousAlternatingMap
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.ContinuousMultilinearMap
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Deriv
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.LinearIsometry
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContinuousLinearMapInverse
@@ -335,15 +338,22 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.Matrix
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixLieAlgebra
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Module.Alternating
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Operator.LinearIsometry
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Operator.LinearIsometryEquiv
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.SpecialFunctions.SmoothTransition
 public import PhyslibAlpha.Mathematics.ForMathlib.Data.Nat.Factorial
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.ContMDiff.Atlas
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.ContMDiff.Prod
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.IntegralCurve
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LebesgueNumber
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LocalDiffeomorph
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Chart
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Curve
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.CurveLift
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Parametric
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.CurveInTotalSpace
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.LocalFrame
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Riemannian
@@ -376,6 +386,7 @@ public import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.Basic
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.Closed
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.ExtDeriv
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.Pullback
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.LagrangianAction
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.NondegenerateMetric
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.SymplecticForm.Basic
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.SymplecticForm.HamiltonianVectorField
@@ -960,7 +971,3 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Taylor
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock
 public import PhyslibAlpha.SpaceAndTime.Time.ManifoldCurves
-public import PhyslibAlpha.Staging.Geometry.Symplectic.Cotangent.Bundle.Hyperregular
-public import PhyslibAlpha.Staging.Geometry.Symplectic.Cotangent.Bundle.LagrangianVectorField
-public import PhyslibAlpha.Staging.Geometry.Symplectic.Cotangent.Bundle.Legendre.Basic
-public import PhyslibAlpha.Staging.Geometry.Symplectic.Hamiltonian.LagrangianAction

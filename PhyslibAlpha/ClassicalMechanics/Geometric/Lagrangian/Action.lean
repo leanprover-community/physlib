@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Motion
-public import PhyslibAlpha.Staging.Action.Manifold
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.LagrangianAction
 
 /-!
 

@@ -23,6 +23,8 @@ public import Mathlib.Topology.ContinuousOn
 public import Mathlib.Topology.OpenPartialHomeomorph.Continuity
 public import Mathlib.Topology.Perfect
 public import Mathlib.Topology.Sets.Compacts
+public import Mathlib.Topology.Algebra.Module.Determinant
+public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 
 /-!
 
@@ -118,3 +120,70 @@ theorem contDiffAt_ext_coord_change [I.Boundaryless] (x x' : M) {y : E}
   rwa [I.range_eq_univ, contDiffWithinAt_univ] at h
 
 end InteriorCharts
+
+/-!
+
+## X. Smoothness through the inverse chart
+
+-/
+
+noncomputable section
+
+open scoped ContDiff Manifold Topology
+
+section
+
+open Set
+
+open scoped Manifold Topology
+
+section NontriviallyNormedField
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
+  {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
+
+section Boundaryless
+
+variable [I.Boundaryless]
+
+section NormedTarget
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : M → F} {x : M}
+
+/-- On a boundaryless manifold, a map into a normed space is `C^n` at `x` exactly when its
+coordinate expression in a chart of the `C^n` maximal atlas containing `x` is `C^n` at the chart
+image of `x`. -/
+theorem contMDiffAt_iff_contDiffAt_comp_extend_symm {n : WithTop ℕ∞}
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I n M)
+    (hx : x ∈ e.source) :
+    ContMDiffAt I 𝓘(𝕜, F) n f x ↔ ContDiffAt 𝕜 n (f ∘ (e.extend I).symm) (e.extend I x) := by
+  rw [← contMDiffWithinAt_univ, contMDiffWithinAt_iff_source_of_mem_maximalAtlas he hx,
+    preimage_univ, univ_inter, ModelWithCorners.Boundaryless.range_eq_univ,
+    contMDiffWithinAt_univ, contMDiffAt_iff_contDiffAt]
+
+/-- On a boundaryless `C^n` manifold, a map into a normed space which is `C^n` at the preimage
+`(extChartAt I x).symm w` of a point `w` of the chart target, read in the extended chart at `x`, is
+`C^n` at `w`, not only at the chart image of `x`. -/
+theorem ContMDiffAt.contDiffAt_comp_extChartAt_symm_of_mem_target {n : WithTop ℕ∞}
+    [IsManifold I n M] {w : E} (hf : ContMDiffAt I 𝓘(𝕜, F) n f ((extChartAt I x).symm w))
+    (hw : w ∈ (extChartAt I x).target) :
+    ContDiffAt 𝕜 n (f ∘ (extChartAt I x).symm) w := by
+  have hsrc := extChartAt_source I x ▸ (extChartAt I x).map_target hw
+  have h := (contMDiffAt_iff_contDiffAt_comp_extend_symm
+    (IsManifold.chart_mem_maximalAtlas x) hsrc).1 hf
+  rwa [← extChartAt, (extChartAt I x).right_inv hw] at h
+
+end NormedTarget
+
+end Boundaryless
+
+end NontriviallyNormedField
+
+end
+
+end
