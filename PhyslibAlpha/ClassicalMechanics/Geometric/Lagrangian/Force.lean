@@ -185,6 +185,17 @@ lemma lagrangeForm_sub_potential (V : C^∞⟮I, Q; ℝ⟯) :
   rw [L.legendre_sub_potential V]
   exact fun _ ↦ rfl
 
+/-- Subtracting a potential energy does not change the fibre Hessian. -/
+lemma fiberHessian_sub_potential (V : C^∞⟮I, Q; ℝ⟯) :
+    (L - potential I V).fiberHessian = L.fiberHessian := by
+  funext v
+  rw [fiberHessian_eq_fderiv_legendre, fiberHessian_eq_fderiv_legendre, legendre_sub_potential]
+
+/-- Subtracting a potential energy keeps a Lagrangian regular. -/
+lemma isRegular_sub_potential_iff (V : C^∞⟮I, Q; ℝ⟯) :
+    (L - potential I V).IsRegular ↔ L.IsRegular := by
+  simp only [isRegular_iff, fiberHessian_sub_potential]
+
 /-- The motions of `L` under the force `-dV` of a potential `V` are the motions of the Lagrangian
 `L - V`. -/
 theorem isMotionWithForce_ofPotential_iff (V : C^∞⟮I, Q; ℝ⟯) {γ : Time → Q} :

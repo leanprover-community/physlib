@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Hamiltonian.Cotangent
-public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Motion
+public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Force
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LocalDiffeomorph
 
 /-!
@@ -78,6 +78,31 @@ structure IsHyperregular (L : Lagrangian I Q) : Prop where
   isRegular : L.IsRegular
   /-- The Legendre map of a hyperregular Lagrangian is a bijection. -/
   bijective_legendre : Function.Bijective L.legendre
+
+/-- The Legendre map is a bijection when it is one on every fibre: when at every position `q` the
+momentum `u ↦ ∂L/∂v(q, u)` is a bijection from the velocities onto the covectors at `q`. -/
+lemma bijective_legendre_of_forall {L : Lagrangian I Q}
+    (h : ∀ q : Q, Function.Bijective (β := E →L[ℝ] ℝ) fun u : E ↦
+      (L.legendre (TotalSpace.mk' E q u)).2) :
+    Function.Bijective L.legendre := by
+  refine ⟨fun v w hvw ↦ ?_, fun p ↦ ?_⟩
+  · obtain ⟨q, u⟩ := v
+    obtain ⟨q', u'⟩ := w
+    obtain rfl : q = q' := congrArg TotalSpace.proj hvw
+    have hξ : (L.legendre (TotalSpace.mk' E q u)).2 = (L.legendre (TotalSpace.mk' E q u')).2 :=
+      eq_of_heq (TotalSpace.mk.inj hvw).2
+    exact congrArg (TotalSpace.mk' E q) ((h q).1 hξ)
+  · obtain ⟨q, ξ⟩ := p
+    obtain ⟨u, hu⟩ := (h q).2 ξ
+    exact ⟨TotalSpace.mk' E q u, congrArg (TotalSpace.mk' (E →L[ℝ] ℝ) q) hu⟩
+
+/-- Subtracting a potential energy keeps a Lagrangian hyperregular. -/
+lemma IsHyperregular.sub_potential {L : Lagrangian I Q} (hL : L.IsHyperregular)
+    (V : C^∞⟮I, Q; ℝ⟯) : (L - potential I V).IsHyperregular where
+  isRegular := (L.isRegular_sub_potential_iff V).2 hL.isRegular
+  bijective_legendre := by
+    rw [legendre_sub_potential]
+    exact hL.bijective_legendre
 
 namespace IsHyperregular
 
