@@ -160,6 +160,7 @@ public import PhyslibAlpha.ClassicalMechanics.Geometric.ConfigurationManifold
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Hamiltonian.Basic
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Hamiltonian.Cotangent
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Basic
+public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Force
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Hyperregular
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.LagrangeForm
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Motion

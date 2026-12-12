@@ -109,16 +109,17 @@ theorem differentiableAt_linearLegendreMap {L : E × E → ℝ} {x : E × E}
       (differentiableAt_const _)).congr_of_eventuallyEq hmom
   exact differentiableAt_fst.prodMk hF
 
-/-- The Lagrangian equation is the force law, pointwise. Let `L` be `C²` at `x = (q, v)` and
-let `X` be a vector with base component `X.1 = v`. Then `X` solves the Lagrangian equation
-`ω(dFL X, dFL W) = dE_L(W)` for every `W`, where `ω` is the canonical symplectic form of `E × E'`,
-exactly when the momentum changes along `X` by the force: `d(∂_v L)(X) = ∂_q L(q, v)`. -/
-theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ} {x X : E × E}
-    (hL : ContDiffAt ℝ 2 L x) (hX₁ : X.1 = x.2) :
+/-- The Lagrangian equation with an external force is the force law, pointwise. Let `L` be `C²` at
+`x = (q, v)`, let `f` be a covector and let `X` be a vector with base component `X.1 = v`. Then `X`
+solves the forced Lagrangian equation `ω(dFL X, dFL W) = dE_L(W) - f(W.1)` for every `W`, where `ω`
+is the canonical symplectic form of `E × E'`, exactly when the momentum changes along `X` by the
+total force: `d(∂_v L)(X) = ∂_q L(q, v) + f`. -/
+theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_sub_iff {L : E × E → ℝ} {x X : E × E}
+    (hL : ContDiffAt ℝ 2 L x) (hX₁ : X.1 = x.2) (f : E →L[ℝ] ℝ) :
     (∀ W, strongDualCotangentSymplecticForm (fderiv ℝ (linearLegendreMap L) x X)
       (fderiv ℝ (linearLegendreMap L) x W) =
-        fderiv ℝ (fun y ↦ (linearLegendreMap L y).2 y.2 - L y) x W) ↔
-      (fderiv ℝ (linearLegendreMap L) x X).2 = fderiv ℝ (fun q ↦ L (q, x.2)) x.1 := by
+        fderiv ℝ (fun y ↦ (linearLegendreMap L y).2 y.2 - L y) x W - f W.1) ↔
+      (fderiv ℝ (linearLegendreMap L) x X).2 = fderiv ℝ (fun q ↦ L (q, x.2)) x.1 + f := by
   have hF : DifferentiableAt ℝ (fun y ↦ (linearLegendreMap L y).2) x :=
     (differentiableAt_linearLegendreMap hL).snd
   have hLd : DifferentiableAt ℝ L x := hL.differentiableAt (by norm_num)
@@ -129,7 +130,7 @@ theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ
     (hF.hasFDerivAt.clm_apply hasFDerivAt_snd).sub hLd.hasFDerivAt
   constructor
   · -- Pair `X` with the horizontal vector `(b, 0)`: the mixed second derivatives of `L` along `b`
-    -- occur on both sides and cancel, as `X.1 = v`, leaving `d(∂_v L)(X) b = ∂_q L b`.
+    -- occur on both sides and cancel, as `X.1 = v`, leaving `d(∂_v L)(X) b = ∂_q L b + f b`.
     intro hX
     ext b
     have h := hX (b, 0)
@@ -140,10 +141,10 @@ theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ
     simp only [ContinuousLinearMap.prod_apply, coe_fst', coe_snd', sub_apply, add_apply,
       comp_apply, map_zero, flip_apply, hslice, hX₁] at h
     rw [hFL.fderiv]
-    simp only [ContinuousLinearMap.prod_apply]
+    simp only [ContinuousLinearMap.prod_apply, add_apply]
     linarith
   · -- `dL(W)` splits into the force `∂_q L(W.1)` and the momentum `∂_v L(W.2)`; the momentum term
-    -- cancels in `dE_L(W)`, and the force term matches the pairing of `dFL X` with `W.1`.
+    -- cancels in `dE_L(W)`, and the force terms match the pairing of `dFL X` with `W.1`.
     intro hX W
     have hsplit : fderiv ℝ L x W =
         fderiv ℝ (fun q ↦ L (q, x.2)) x.1 W.1 + (linearLegendreMap L x).2 W.2 :=
@@ -154,6 +155,18 @@ theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ
     simp only [ContinuousLinearMap.prod_apply, coe_fst', sub_apply, add_apply, comp_apply,
       flip_apply, coe_snd', hX, hX₁, hsplit]
     ring
+
+/-- The Lagrangian equation is the force law, pointwise. Let `L` be `C²` at `x = (q, v)` and
+let `X` be a vector with base component `X.1 = v`. Then `X` solves the Lagrangian equation
+`ω(dFL X, dFL W) = dE_L(W)` for every `W`, where `ω` is the canonical symplectic form of `E × E'`,
+exactly when the momentum changes along `X` by the force: `d(∂_v L)(X) = ∂_q L(q, v)`. -/
+theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ} {x X : E × E}
+    (hL : ContDiffAt ℝ 2 L x) (hX₁ : X.1 = x.2) :
+    (∀ W, strongDualCotangentSymplecticForm (fderiv ℝ (linearLegendreMap L) x X)
+      (fderiv ℝ (linearLegendreMap L) x W) =
+        fderiv ℝ (fun y ↦ (linearLegendreMap L y).2 y.2 - L y) x W) ↔
+      (fderiv ℝ (linearLegendreMap L) x X).2 = fderiv ℝ (fun q ↦ L (q, x.2)) x.1 := by
+  simpa using symplecticForm_fderiv_linearLegendreMap_apply_eq_sub_iff hL hX₁ 0
 
 /-- Integral curves of the Lagrangian vector field satisfy the Euler–Lagrange equation. Let
 `L` be `C²` at `(q t, v t)`, and let the curve `s ↦ (q s, v s)` have velocity `X` at `t`, where
