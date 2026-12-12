@@ -6,8 +6,9 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Tactic.Variable
-public import Physlib.SpaceAndTime.Time.Basic
+public import PhyslibAlpha.SpaceAndTime.Time.ManifoldCurves
 
 /-!
 
@@ -37,6 +38,8 @@ inserts the instances `TopologicalSpace Q`, `ChartedSpace H Q` and `IsManifold I
 
 - `ConfigurationManifold` : The configuration manifold of a mechanical system.
 - `velocity` : The state of motion of a trajectory at an instant.
+- `hasMFDerivAt_velocity_comp_vadd` : The rate of change of the state of motion, read in the time
+  measured from an instant.
 
 ## iii. Table of contents
 
@@ -90,5 +93,22 @@ noncomputable def velocity (γ : Time → Q) (t : Time) : TangentBundle I Q :=
 /-- The state of motion of a trajectory at `t` lies over the position at `t`. -/
 @[simp]
 lemma velocity_proj (γ : Time → Q) (t : Time) : (velocity I γ t).proj = γ t := rfl
+
+variable {I}
+
+/-- Read along the time `τ` measured from `t`, the state of motion of `γ` changes at `τ = 0` at the
+rate at which it changes at `t`. -/
+lemma hasMFDerivAt_velocity_comp_vadd [IsManifold I 1 Q] {γ : Time → Q} {t : Time}
+    (hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t) :
+    HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (fun τ ↦ velocity I γ (τ +ᵥ t)) (0 : ℝ)
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t (1 : ℝ))) := by
+  have h := (Time.hasMFDerivAt_comp_vadd_iff (t₀ := t)).2 hγ.hasMFDerivAt
+  rw [vsub_self] at h
+  have e : ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t (1 : ℝ)) :
+      ℝ →L[ℝ] TangentSpace I.tangent (velocity I γ t)) =
+      mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t :=
+    ContinuousLinearMap.ext_ring (one_smul ℝ _)
+  exact (congrArg (HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (fun τ : ℝ ↦ velocity I γ (τ +ᵥ t)) (0 : ℝ))
+    e).mpr h
 
 end ClassicalMechanics.Geometric

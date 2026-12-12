@@ -101,6 +101,11 @@ variable (L : Lagrangian I Q)
 lemma contMDiff : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L :=
   ContMDiffMap.contMDiff (show C^∞⟮I.tangent, TangentBundle I Q; ℝ⟯ from L)
 
+/-- A Lagrangian read in a tangent-bundle chart is smooth on the chart's target. -/
+lemma contDiffOn_comp_extChartAt_symm (w₀ : TangentBundle I Q) :
+    ContDiffOn ℝ ∞ (L ∘ (extChartAt I.tangent w₀).symm) (extChartAt I.tangent w₀).target :=
+  contMDiffOn_iff_contDiffOn.1 (L.contMDiff.comp_contMDiffOn (contMDiffOn_extChartAt_symm w₀))
+
 /-!
 
 ## B. The Legendre map

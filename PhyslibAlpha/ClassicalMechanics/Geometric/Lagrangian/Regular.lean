@@ -190,6 +190,42 @@ lemma mvfderiv_energy_vertical (v : TangentBundle I Q) (u : TangentSpace I v.pro
   rw [hHess]
   exact h
 
+/-- A tangent vector `X` of `TQ` at a state of motion `v` with `ω_L(X, ·) = dE` moves the position
+with the velocity `v`, `dπ X = v`, if the fibre Hessian at `v` is injective. -/
+lemma mfderiv_proj_eq_snd_of_eval₂_lagrangeForm {v : TangentBundle I Q}
+    (hv : Function.Injective (L.fiberHessian v)) {X : TangentSpace I.tangent v}
+    (hX : ∀ w, SmoothBundleForm.eval₂ L.lagrangeForm v X w = mvfderiv I.tangent L.energy v w) :
+    mfderiv I.tangent I (π E (TangentSpace I)) v X = v.2 := by
+  -- Pair `X` with the vertical vector of direction `u`: both sides of `ω_L(X, ·) = dE` give the
+  -- fibre Hessian applied to `u`, on `dπ X` and on `v` respectively.
+  have key : ∀ u : TangentSpace I v.proj,
+      L.fiberHessian v u (mfderiv I.tangent I (π E (TangentSpace I)) v X) =
+        L.fiberHessian v u v.2 := by
+    intro u
+    let Y : TangentSpace I.tangent v :=
+      ((0 : E), (trivializationAt E (TangentSpace I) v.proj).continuousLinearMapAt ℝ v.proj u)
+    have hY : mfderiv I.tangent (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) L.legendre v Y =
+        ((0 : E), (trivializationAt (E →L[ℝ] ℝ) (fun x ↦ TangentSpace I x →L[ℝ] ℝ) v.proj
+          ).continuousLinearMapAt ℝ v.proj (L.fiberHessian v u)) :=
+      L.mfderiv_legendre_vertical v rfl u
+    have hX1 : (mfderiv I.tangent (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) L.legendre v X).1 = X.1 :=
+      DFunLike.congr_fun (L.fst_comp_mfderiv_legendre v) X
+    have hω : ∀ a b : TangentSpace (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (L.legendre v),
+        SmoothBundleForm.eval₂ (CotangentBundle.symplecticForm I Q) (L.legendre v) a b =
+          b.2 a.1 - a.2 b.1 := fun a b ↦
+      (CotangentBundle.eval₂_symplecticForm _ a b).trans
+        (strongDualCotangentSymplecticForm_apply a b)
+    have h := hX Y
+    rw [L.mvfderiv_energy_vertical v u, ← L.mpullback_legendre_symplecticForm,
+      SmoothForm.eval₂_mpullback L.legendre L.contMDiff_legendre, hω, hY,
+      CotangentBundle.continuousLinearMapAt_trivializationAt_self, hX1] at h
+    simp only [map_zero, sub_zero] at h
+    rw [Bundle.mfderiv_proj]
+    exact h
+  -- The fibre Hessian is symmetric, so `Hess (dπ X) = Hess v`, and it is injective.
+  refine hv (ContinuousLinearMap.ext fun u ↦ ?_)
+  rw [L.fiberHessian_apply_comm, key, L.fiberHessian_apply_comm]
+
 /-- In bundle charts the differential of the Legendre map keeps the position coordinate and acts
 on velocity coordinates by the fibre Hessian. It is therefore invertible exactly where the fibre
 Hessian is. -/
@@ -286,6 +322,14 @@ def vectorField (v : TangentBundle I Q) : TangentSpace I.tangent v :=
 lemma IsRegular.isHamiltonianVectorField_vectorField [FiniteDimensional ℝ E] (hL : L.IsRegular) :
     L.lagrangeForm.IsHamiltonianVectorField L.energy L.vectorField :=
   hL.isSymplectic_lagrangeForm.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField _
+
+/-- The Lagrangian vector field of a regular Lagrangian is second order: at a state of motion `v`
+it moves the position with the velocity `v`. -/
+lemma IsRegular.mfderiv_proj_vectorField [FiniteDimensional ℝ E] (hL : L.IsRegular)
+    (v : TangentBundle I Q) :
+    mfderiv I.tangent I (π E (TangentSpace I)) v (L.vectorField v) = v.2 :=
+  L.mfderiv_proj_eq_snd_of_eval₂_lagrangeForm (hL v).injective
+    (SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isHamiltonianVectorField_vectorField v)
 
 end Lagrangian
 
