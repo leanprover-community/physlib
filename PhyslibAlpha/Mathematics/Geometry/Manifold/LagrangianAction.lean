@@ -302,10 +302,11 @@ lemma isActionStationary_of_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I n γ t)
     (w₀ : TangentBundle I M) (hsrc : ∀ t ∈ uIcc a b, γ t ∈ (extChartAt I w₀.proj).source)
-    (hLagrange : ∀ t ∈ uIoo a b, HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L s ((extChartAt I.tangent w₀).symm
-        (extChartAt I w₀.proj (γ s), u))) (deriv (extChartAt I w₀.proj ∘ γ) s))
-      (fderiv ℝ (fun y ↦ L t ((extChartAt I.tangent w₀).symm
-        (y, deriv (extChartAt I w₀.proj ∘ γ) t))) (extChartAt I w₀.proj (γ t))) t) :
+    (hLagrange : ∀ t ∈ uIoo a b,
+      HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L s ((extChartAt I.tangent w₀).symm
+          (extChartAt I w₀.proj (γ s), u))) (deriv (extChartAt I w₀.proj ∘ γ) s))
+        (fderiv ℝ (fun y ↦ L t ((extChartAt I.tangent w₀).symm
+          (y, deriv (extChartAt I w₀.proj ∘ γ) t))) (extChartAt I w₀.proj (γ t))) t) :
     IsActionStationary I n L γ a b := by
   have h1n : (1 : WithTop ℕ∞) ≤ n := one_le_two.trans hn
   have : IsManifold I n M := IsManifold.of_le hn'
