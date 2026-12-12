@@ -7,7 +7,8 @@ module
 
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
+public import Mathlib.Analysis.VonNeumannAlgebra.Basic
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Duality
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 
@@ -25,6 +26,9 @@ density operators that is Cauchy in the trace norm converges to a density operat
 The state of a density operator `ρ` assigns the value `tr (ρ A)` to a bounded operator `A`.
 Different density operators give different states.
 
+Every bounded functional on the trace class is `T ↦ tr (A T)` for a unique bounded operator `A`.
+The bounded operators of a quantum system are therefore a W⋆-algebra.
+
 ## ii. Key results
 
 - `QuantumMechanics.DensityOperator` : the density operators.
@@ -36,11 +40,14 @@ Different density operators give different states.
 - `QuantumMechanics.DensityOperator.toState` : the state of a density operator.
 - `QuantumMechanics.DensityOperator.toState_injective` : different density operators give
   different states.
+- `QuantumMechanics.instWStarAlgebra` : the bounded operators are a W⋆-algebra with the trace class
+  as predual.
 
 ## iii. Table of contents
 
 - A. Density operators
 - B. The state of a density operator
+- C. The bounded operators as a W⋆-algebra
 
 ## iv. References
 
@@ -120,5 +127,12 @@ lemma toState_injective : Function.Injective (toState (H := H)) := by
     congrArg (fun ω : (quantum H).State ↦ ω.extend A) h
 
 end DensityOperator
+
+/-! ## C. The bounded operators as a W⋆-algebra -/
+
+/-- The bounded operators are a W⋆-algebra with the trace class as predual. -/
+instance instWStarAlgebra : WStarAlgebra 𝓑(H) where
+  exists_predual := ⟨TraceClass H, inferInstance, inferInstance, inferInstance,
+    ⟨TraceClass.predualEquiv.symm.trans adjoint⟩⟩
 
 end QuantumMechanics
