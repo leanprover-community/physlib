@@ -66,32 +66,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 variable? {Q : Type*} [ConfigurationManifold I Q] =>
   {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I ∞ Q]
 
-omit [IsManifold I ∞ Q] in
-/-- The states of motion of the curve `τ ↦ γ (τ +ᵥ t₀)` of time coordinates measured from `t₀`
-are those of the trajectory `γ`. -/
-lemma curveVelocityLift_comp_vadd (γ : Time → Q) (t₀ : Time) :
-    Manifold.curveVelocityLift I (fun τ ↦ γ (τ +ᵥ t₀)) = fun τ ↦ velocity I γ (τ +ᵥ t₀) := by
-  funext τ
-  rw [Manifold.curveVelocityLift_apply, Manifold.curveVelocity_apply, Time.mfderiv_comp_vadd_apply]
-  rfl
-
-/-- Read along the time `σ` measured from `t₀`, the state of motion of `γ` changes at `σ = τ` at the
-rate at which it changes at `τ +ᵥ t₀`. -/
-lemma hasMFDerivAt_velocity_comp_vadd_of_mdifferentiableAt {γ : Time → Q} {t₀ : Time} {τ : ℝ}
-    (hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I.tangent (velocity I γ) (τ +ᵥ t₀)) :
-    HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (fun σ ↦ velocity I γ (σ +ᵥ t₀)) τ
-      ((1 : ℝ →L[ℝ] ℝ).smulRight
-        (mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) (τ +ᵥ t₀) (1 : ℝ))) := by
-  have h := (Time.hasMFDerivAt_comp_vadd_iff (t₀ := t₀)).2 hγ.hasMFDerivAt
-  rw [vadd_vsub] at h
-  have e : ((1 : ℝ →L[ℝ] ℝ).smulRight
-      (mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) (τ +ᵥ t₀) (1 : ℝ)) :
-      ℝ →L[ℝ] TangentSpace I.tangent (velocity I γ (τ +ᵥ t₀))) =
-      mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) (τ +ᵥ t₀) :=
-    ContinuousLinearMap.ext_ring (one_smul ℝ _)
-  exact (congrArg (HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (fun σ : ℝ ↦ velocity I γ (σ +ᵥ t₀)) τ)
-    e).mpr h
-
 namespace Lagrangian
 
 variable (L : Lagrangian I Q)

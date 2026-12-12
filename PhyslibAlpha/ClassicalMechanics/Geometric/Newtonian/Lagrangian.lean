@@ -142,14 +142,15 @@ end Lagrangian
 omit [FiniteDimensional ℝ E] [RiemannianBundle (fun q : Q ↦ TangentSpace I q)]
   [IsContMDiffRiemannianBundle I ∞ E (fun q : Q ↦ TangentSpace I q)] in
 /-- The position part of the rate of change of the state of motion of a curve is its velocity. -/
-lemma fst_eq_of_hasMFDerivAt_state {c : ℝ → Q} {s : ℝ}
-    {X : TangentSpace I.tangent (⟨c s, mfderiv 𝓘(ℝ, ℝ) I c s (1 : ℝ)⟩ : TangentBundle I Q)}
+lemma fst_eq_of_hasMFDerivAt_curveVelocityLift {c : ℝ → Q} {s : ℝ}
+    {X : TangentSpace I.tangent (curveVelocityLift I c s)}
     (hc : HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent
-      (fun τ ↦ (⟨c τ, mfderiv 𝓘(ℝ, ℝ) I c τ (1 : ℝ)⟩ : TangentBundle I Q)) s
+      (curveVelocityLift I c) s
       ((1 : ℝ →L[ℝ] ℝ).smulRight X)) :
-    X.1 = mfderiv 𝓘(ℝ, ℝ) I c s (1 : ℝ) := by
+    X.1 = curveVelocity I c s := by
+  rw [curveVelocity_apply]
   have hπ : MDifferentiableAt I.tangent I (π E (TangentSpace I))
-      (⟨c s, mfderiv 𝓘(ℝ, ℝ) I c s (1 : ℝ)⟩ : TangentBundle I Q) :=
+      (curveVelocityLift I c s) :=
     (contMDiff_proj (TangentSpace I) _).mdifferentiableAt one_ne_zero
   have h := congrArg (fun φ ↦ φ (1 : ℝ)) (mfderiv_comp s hπ hc.mdifferentiableAt)
   rw [hc.mfderiv, Bundle.mfderiv_proj] at h
@@ -161,10 +162,10 @@ omit [FiniteDimensional ℝ E] [RiemannianBundle (fun q : Q ↦ TangentSpace I q
   [IsContMDiffRiemannianBundle I ∞ E (fun q : Q ↦ TangentSpace I q)] in
 /-- The velocity part of the rate of change of the state of motion of a curve is the derivative of
 the velocity read in the trivialization at the current point. -/
-lemma hasDerivAt_sectionCoord_of_hasMFDerivAt_state {c : ℝ → Q} {s : ℝ}
-    {X : TangentSpace I.tangent (⟨c s, mfderiv 𝓘(ℝ, ℝ) I c s (1 : ℝ)⟩ : TangentBundle I Q)}
+lemma hasDerivAt_sectionCoord_of_hasMFDerivAt_curveVelocityLift {c : ℝ → Q} {s : ℝ}
+    {X : TangentSpace I.tangent (curveVelocityLift I c s)}
     (hc : HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent
-      (fun τ ↦ (⟨c τ, mfderiv 𝓘(ℝ, ℝ) I c τ (1 : ℝ)⟩ : TangentBundle I Q)) s
+      (curveVelocityLift I c) s
       ((1 : ℝ →L[ℝ] ℝ).smulRight X)) :
     HasDerivAt (sectionCoord ℝ (F := E) c (curveVelocityWithin I c univ) (c s)) X.2 s := by
   have hchart := hasDerivAt_extChartAt_comp_curve hc
@@ -179,7 +180,7 @@ lemma hasDerivAt_sectionCoord_of_hasMFDerivAt_state {c : ℝ → Q} {s : ℝ}
   filter_upwards [hbase] with τ hτ
   rw [sectionCoord, curveVelocityWithin, mfderivWithin_univ,
     Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hτ, FiberBundle.extChartAt]
-  simp
+  simp [curveVelocityLift_apply, curveVelocity_apply]
 namespace Lagrangian
 
 omit [FiniteDimensional ℝ E] in
@@ -287,9 +288,9 @@ Lagrange–d'Alembert equation of the kinetic energy at the state of motion of `
 is the rate of change of that state, `f` the force covector, and both sides read
 `G(c̈ + Γ(ċ, ċ), w) = f(w)` in the chart, where `G` is the chart metric at its centre. -/
 lemma forall_chartMetric_accelerationWithin_eq_iff {c : ℝ → Q} {s : ℝ}
-    {X : TangentSpace I.tangent (⟨c s, mfderiv 𝓘(ℝ, ℝ) I c s (1 : ℝ)⟩ : TangentBundle I Q)}
+    {X : TangentSpace I.tangent (curveVelocityLift I c s)}
     (hc : HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent
-      (fun τ ↦ (⟨c τ, mfderiv 𝓘(ℝ, ℝ) I c τ (1 : ℝ)⟩ : TangentBundle I Q)) s
+      (curveVelocityLift I c) s
       ((1 : ℝ →L[ℝ] ℝ).smulRight X))
     (f : E →L[ℝ] ℝ) :
     (∀ w : E, (ContMDiffNondegenerateMetric.ofRiemannianBundle I Q).chartMetric (c s)
@@ -297,17 +298,18 @@ lemma forall_chartMetric_accelerationWithin_eq_iff {c : ℝ → Q} {s : ℝ}
         (CovariantDerivative.accelerationWithin (CovariantDerivative.leviCivitaConnection I Q) c
           univ s) w = f w) ↔
       ∀ W, SmoothBundleForm.eval₂ (kineticEnergy I Q).lagrangeForm
-          (⟨c s, mfderiv 𝓘(ℝ, ℝ) I c s (1 : ℝ)⟩ : TangentBundle I Q) X W =
+          (curveVelocityLift I c s) X W =
         mvfderiv I.tangent (kineticEnergy I Q).energy
-            (⟨c s, mfderiv 𝓘(ℝ, ℝ) I c s (1 : ℝ)⟩ : TangentBundle I Q) W -
+            (curveVelocityLift I c s) W -
           f (mfderiv I.tangent I (π E (TangentSpace I))
-            (⟨c s, mfderiv 𝓘(ℝ, ℝ) I c s (1 : ℝ)⟩ : TangentBundle I Q) W) := by
+            (curveVelocityLift I c s) W) := by
   have hcd : MDifferentiableAt 𝓘(ℝ, ℝ) I c s :=
     ((contMDiff_proj (TangentSpace I) _).mdifferentiableAt one_ne_zero).comp s hc.mdifferentiableAt
-  rw [forall_eval₂_lagrangeForm_kineticEnergy_iff _ (fst_eq_of_hasMFDerivAt_state hc) f,
+  rw [forall_eval₂_lagrangeForm_kineticEnergy_iff _ (fst_eq_of_hasMFDerivAt_curveVelocityLift hc) f,
     CovariantDerivative.accelerationWithin_univ_eq hcd
-      (hasDerivAt_sectionCoord_of_hasMFDerivAt_state hc),
+      (hasDerivAt_sectionCoord_of_hasMFDerivAt_curveVelocityLift hc),
     curveVelocityWithin, mfderivWithin_univ]
+  simp only [curveVelocityLift_proj, curveVelocityLift_snd, curveVelocity_apply]
 
 end Lagrangian
 
@@ -326,13 +328,12 @@ theorem ForceField.isMotion_iff_isMotionWithForce (F : ForceField I Q) (γ : Tim
     F.IsMotion γ ↔ (Lagrangian.kineticEnergy I Q).IsMotionWithForce F γ := by
   refine forall_congr' fun t ↦ and_congr_right fun hγ ↦ ?_
   -- Read the trajectory in the time `τ` measured from `t`.
-  have hstate : (fun τ : ℝ ↦ (⟨γ (τ +ᵥ t), mfderiv 𝓘(ℝ, ℝ) I (fun σ ↦ γ (σ +ᵥ t)) τ (1 : ℝ)⟩ :
-      TangentBundle I Q)) = fun τ ↦ velocity I γ (τ +ᵥ t) :=
-    funext fun τ ↦ by rw [Time.mfderiv_comp_vadd_apply]; rfl
   have hc := hasMFDerivAt_velocity_comp_vadd hγ
-  rw [← hstate] at hc
+  rw [← curveVelocityLift_comp_vadd] at hc
   have h := Lagrangian.forall_chartMetric_accelerationWithin_eq_iff hc (F (velocity I γ t))
-  rw [Time.mfderiv_comp_vadd_apply, zero_vadd] at h
+  rw [curveVelocityLift_comp_vadd] at h
+  beta_reduce at h
+  rw [zero_vadd] at h
   refine Iff.trans (forall_congr' fun w ↦ ?_) h
   rw [← ContMDiffNondegenerateMetric.ofRiemannianBundle_chartMetric_self_apply]
   rfl

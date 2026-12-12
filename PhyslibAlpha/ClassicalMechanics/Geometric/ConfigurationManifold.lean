@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Tactic.Variable
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.CurveLift
 public import PhyslibAlpha.SpaceAndTime.Time.ManifoldCurves
 
 /-!
@@ -39,6 +40,8 @@ inserts the instances `TopologicalSpace Q`, `ChartedSpace H Q` and `IsManifold I
 - `ConfigurationManifold` : The configuration manifold of a mechanical system.
 - `velocity` : The state of motion of a trajectory at an instant.
 - `mfderiv_proj_mfderiv_velocity` : The state of motion of a trajectory is a second-order curve.
+- `curveVelocityLift_comp_vadd` : The states of motion of a trajectory are the velocity lift of
+  the trajectory read in the time measured from an instant.
 - `hasMFDerivAt_velocity_comp_vadd` : The rate of change of the state of motion, read in the time
   measured from an instant.
 
@@ -97,6 +100,31 @@ noncomputable def velocity (γ : Time → Q) (t : Time) : TangentBundle I Q :=
 lemma velocity_proj (γ : Time → Q) (t : Time) : (velocity I γ t).proj = γ t := rfl
 
 variable {I}
+
+/-- The states of motion of the curve `τ ↦ γ (τ +ᵥ t₀)` of time coordinates measured from `t₀`
+are those of the trajectory `γ`. -/
+lemma curveVelocityLift_comp_vadd (γ : Time → Q) (t₀ : Time) :
+    Manifold.curveVelocityLift I (fun τ ↦ γ (τ +ᵥ t₀)) = fun τ ↦ velocity I γ (τ +ᵥ t₀) := by
+  funext τ
+  rw [Manifold.curveVelocityLift_apply, Manifold.curveVelocity_apply, Time.mfderiv_comp_vadd_apply]
+  rfl
+
+/-- Read along the time `σ` measured from `t₀`, the state of motion of `γ` changes at `σ = τ` at the
+rate at which it changes at `τ +ᵥ t₀`. -/
+lemma hasMFDerivAt_velocity_comp_vadd_of_mdifferentiableAt [IsManifold I 1 Q] {γ : Time → Q}
+    {t₀ : Time} {τ : ℝ} (hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I.tangent (velocity I γ) (τ +ᵥ t₀)) :
+    HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (fun σ ↦ velocity I γ (σ +ᵥ t₀)) τ
+      ((1 : ℝ →L[ℝ] ℝ).smulRight
+        (mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) (τ +ᵥ t₀) (1 : ℝ))) := by
+  have h := (Time.hasMFDerivAt_comp_vadd_iff (t₀ := t₀)).2 hγ.hasMFDerivAt
+  rw [vadd_vsub] at h
+  have e : ((1 : ℝ →L[ℝ] ℝ).smulRight
+      (mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) (τ +ᵥ t₀) (1 : ℝ)) :
+      ℝ →L[ℝ] TangentSpace I.tangent (velocity I γ (τ +ᵥ t₀))) =
+      mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) (τ +ᵥ t₀) :=
+    ContinuousLinearMap.ext_ring (one_smul ℝ _)
+  exact (congrArg (HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (fun σ : ℝ ↦ velocity I γ (σ +ᵥ t₀)) τ)
+    e).mpr h
 
 /-- Read along the time `τ` measured from `t`, the state of motion of `γ` changes at `τ = 0` at the
 rate at which it changes at `t`. -/
