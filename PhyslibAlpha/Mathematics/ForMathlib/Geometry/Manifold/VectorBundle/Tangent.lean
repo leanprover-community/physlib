@@ -153,6 +153,18 @@ theorem extChartAt_tangent_symm_mem_baseSet_and_snd (v : TangentBundle I M) {y :
   refine ⟨hb, ?_⟩
   rw [← (extChartAt I.tangent v).right_inv hy, Bundle.extChartAt_apply_of_mem_baseSet v hb]
 
+/-- The differential of the extended chart at `x₀`, at a point `x` of its source, is inverted by
+the inverse of the canonical tangent-bundle trivialization at `x₀`.  This is the inverse form of
+`TangentBundle.symmL_trivializationAt`. -/
+
+theorem inverse_mfderiv_extChartAt (x₀ : M) {x : M} (hx : x ∈ (extChartAt I x₀).source) :
+    (mfderiv% (extChartAt I x₀) x).inverse =
+      (trivializationAt E (TangentSpace I) x₀).symmL 𝕜 x := by
+  rw [ContinuousLinearMap.inverse_eq
+    (mfderiv_extChartAt_comp_mfderivWithin_extChartAt_symm' hx)
+    (mfderivWithin_extChartAt_symm_comp_mfderiv_extChartAt' hx),
+    ← TangentBundle.symmL_trivializationAt (by simpa using hx)]
+
 end BasePoint
 
 section TangentChart

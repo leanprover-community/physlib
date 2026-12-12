@@ -63,7 +63,7 @@ public import Mathlib.Topology.VectorBundle.Basic
 public import Mathlib.Topology.VectorBundle.FiniteDimensional
 public import Mathlib.Topology.VectorBundle.Hom
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Trivialization
-public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.ContinuousAlternatingMap
 
 /-!

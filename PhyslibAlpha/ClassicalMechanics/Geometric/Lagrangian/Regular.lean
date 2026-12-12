@@ -12,7 +12,7 @@ import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LocalDiffeomorph
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Curve
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.CurveInTotalSpace
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Submersion
-import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField.Basic
 import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Invertible
 
 /-!

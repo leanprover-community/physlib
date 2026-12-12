@@ -10,7 +10,7 @@ public import PhyslibAlpha.ClassicalMechanics.Geometric.ConfigurationManifold
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.CotangentBundle.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Trivialization
-import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField.Basic
 import PhyslibAlpha.Mathematics.ForMathlib.Topology.FiberBundle.Trivialization
 
 /-!

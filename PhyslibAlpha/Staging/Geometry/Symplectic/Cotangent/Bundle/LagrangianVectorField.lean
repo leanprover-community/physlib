@@ -8,7 +8,7 @@ import PhyslibAlpha.Mathematics.Calculus.EulerLagrange
 import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.Pullback
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.CurveInTotalSpace
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Tangent
-import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField.Basic
 public section
 
 noncomputable section

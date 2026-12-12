@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Curve
-public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.LocalFrame
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.CovariantDerivative.LocalFrame
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -32,7 +32,7 @@ public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
 public import Mathlib.Analysis.Calculus.ContDiff.Comp

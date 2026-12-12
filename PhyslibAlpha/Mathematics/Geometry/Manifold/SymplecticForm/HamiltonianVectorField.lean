@@ -10,7 +10,7 @@ public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.SymplecticForm.Basic
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.Pullback
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.IntegralCurve
-public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField.Basic
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Field.Defs
 public import Mathlib.Algebra.Module.Equiv.Basic
