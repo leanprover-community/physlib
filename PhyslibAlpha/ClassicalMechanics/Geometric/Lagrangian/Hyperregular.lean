@@ -156,7 +156,7 @@ lemma hamiltonian_comp_legendre : hL.hamiltonian ∘ L.legendre = L.energy :=
 
 /-- At a state of motion `v` of a hyperregular Lagrangian, a tangent vector `X` obeys Lagrange's
 equation `ω_L(X, ·) = dE` exactly when its image under the differential of the Legendre map obeys
-Hamilton's equation `ω(·, ·) = dH` at `FL(v)`. -/
+Hamilton's equation `ω(dFL X, ·) = dH` at `FL(v)`. -/
 lemma forall_eval₂_lagrangeForm_iff (v : TangentBundle I Q) (X : TangentSpace I.tangent v) :
     (∀ w, SmoothBundleForm.eval₂ L.lagrangeForm v X w = mvfderiv I.tangent L.energy v w) ↔
       ∀ w, SmoothBundleForm.eval₂ (SymplecticManifold.form _ (CotangentBundle I Q))

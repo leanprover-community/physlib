@@ -339,7 +339,6 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.Matrix
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixLieAlgebra
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Module.Alternating
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Operator.LinearIsometry
-public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Operator.LinearIsometryEquiv
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.SpecialFunctions.SmoothTransition
 public import PhyslibAlpha.Mathematics.ForMathlib.Data.Nat.Factorial
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
