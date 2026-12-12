@@ -65,7 +65,7 @@ lemma add_le_of_bound {x y : Bidual E} {f g : E} (hf : ∀ φ, |x φ| ≤ φ f) 
   have h₂ := (abs_le.1 (hg φ₂)).2
   have e₁ := apply_nonneg_of_bound hg φ₁
   have e₂ := apply_nonneg_of_bound hf φ₂
-  rw [← h, add_apply, _root_.map_add, _root_.map_add]
+  rw [← h, add_apply, map_add, map_add]
   linarith
 
 omit [IsDirectedOrder E] in
@@ -160,7 +160,7 @@ noncomputable def dsup (x y : Bidual E) : Bidual E :=
     have h₁ := (abs_le.1 (hf φ)).1
     have h₀ := apply_nonneg_of_bound hg φ
     simp only [y.map_zero, add_zero] at this
-    rw [_root_.map_add]
+    rw [map_add]
     linarith)
 
 lemma dsup_apply (x y : Bidual E) (φ : E →ₚ[ℝ] ℝ) : dsup hE x y φ = dsupFun x y φ := rfl

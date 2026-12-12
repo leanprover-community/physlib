@@ -777,7 +777,7 @@ flat exterior derivative of the original coordinate expression. -/
 theorem IsSmoothForm.inChartAt_mextDeriv_eq [IsManifold I 2 M]
     {φ : RoughForm I M F k} (hφ : IsSmoothForm I 1 φ) (α : M) {z : E}
     (hz : z ∈ (extChartAt I α).target) :
-    (_root_.mextDeriv φ).inChartAt α z = extDerivWithin (φ.inChartAt α) (range I) z :=
+    (mextDeriv φ).inChartAt α z = extDerivWithin (φ.inChartAt α) (range I) z :=
   φ.inChartAt_mextDeriv hz
     ((hφ.contDiffWithinAt_inChartAt_self _).differentiableWithinAt one_ne_zero)
 

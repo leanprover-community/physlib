@@ -167,8 +167,8 @@ def ofE : E →ₗ[ℝ] Bidual E where
     have := OrderHomClass.mono φ hAf'
     rw [map_neg] at this
     linarith)
-  map_add' _ _ := ext fun φ => _root_.map_add φ _ _
-  map_smul' _ _ := ext fun φ => _root_.map_smul φ _ _
+  map_add' _ _ := ext fun φ => map_add φ _ _
+  map_smul' _ _ := ext fun φ => map_smul φ _ _
 
 @[simp] lemma ofE_apply (A : E) (φ : E →ₚ[ℝ] ℝ) : ofE A φ = φ A := rfl
 
@@ -183,10 +183,10 @@ instance : IsDirectedOrder (Bidual E) :=
     refine ⟨ofE (f + g), fun φ => ?_, fun φ => ?_⟩
     · have := apply_nonneg_of_bound hg φ
       change x φ ≤ φ (f + g)
-      rw [_root_.map_add]; linarith [le_abs_self (x φ), hf φ]
+      rw [map_add]; linarith [le_abs_self (x φ), hf φ]
     · have := apply_nonneg_of_bound hf φ
       change y φ ≤ φ (f + g)
-      rw [_root_.map_add]; linarith [le_abs_self (y φ), hg φ]⟩
+      rw [map_add]; linarith [le_abs_self (y φ), hg φ]⟩
 
 /-- A positive functional extended to the bidual by evaluation. -/
 def eval (φ : E →ₚ[ℝ] ℝ) : Bidual E →ₚ[ℝ] ℝ :=
@@ -231,11 +231,11 @@ noncomputable def ciSup : Bidual E :=
     · have := (abs_le.1 (hg φ)).1
       have h := apply_nonneg_of_bound hf φ
       refine le_trans ?_ (le_ciSup (bddAbove_apply hb φ) (Classical.arbitrary ι))
-      rw [_root_.map_add]; linarith
+      rw [map_add]; linarith
     · have := (abs_le.1 (hf φ)).2
       have h := apply_nonneg_of_bound hg φ
       refine (ciSup_le fun i => hb i φ).trans ?_
-      rw [_root_.map_add]; linarith)
+      rw [map_add]; linarith)
 
 @[simp] lemma ciSup_apply (φ : E →ₚ[ℝ] ℝ) : ciSup hx hb φ = ⨆ i, x i φ := rfl
 

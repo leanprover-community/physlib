@@ -241,7 +241,7 @@ theorem mfderiv_legendreMap_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) 
   let γ : 𝕜 → TangentBundle I M := fun r ↦ TotalSpace.mk' E v.proj (v.2 + r • w)
   have hγ : HasMFDerivAt 𝓘(𝕜) I.tangent γ 0 ((1 : 𝕜 →L[𝕜] 𝕜).smulRight
       ((0 : E), (trivializationAt E (TangentSpace I) v.proj).continuousLinearMapAt 𝕜 v.proj w)) :=
-    _root_.Manifold.hasMFDerivAt_totalSpaceMk_add_smul (F := E) (V := TangentSpace I) v.proj v.2 w
+    Manifold.hasMFDerivAt_totalSpaceMk_add_smul (F := E) (V := TangentSpace I) v.proj v.2 w
   have hγ0 : γ 0 = v := by simp [γ]
   -- The fibre `TangentSpace I v.proj` is `E` by definition: `a₀` and `b` are `v.2` and `w` read
   -- as vectors of `E`, so that `HasFDerivAt.hasLineDerivAt` on `E` applies to them.
@@ -300,7 +300,7 @@ theorem mvfderiv_lagrangianEnergy_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 
   have hn1 : 1 + 1 ≤ n := by simpa [one_add_one_eq_two] using hn
   obtain ⟨x, a⟩ := v
   -- On the fibre over `x`, `E_L(w) = D(w)(w) - f(w)` for `f = L|_{T_x M}` and `D = df`.
-  have hγ := _root_.Manifold.hasMFDerivAt_totalSpaceMk_add_smul (F := E)
+  have hγ := Manifold.hasMFDerivAt_totalSpaceMk_add_smul (F := E)
     (V := TangentSpace I) (IB := I) x a u
   let f : E → 𝕜 := fun w ↦ L (TotalSpace.mk' E x w)
   have hf : ContDiff 𝕜 n f :=

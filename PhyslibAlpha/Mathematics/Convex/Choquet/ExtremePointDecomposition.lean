@@ -70,14 +70,14 @@ noncomputable def cdist (x y : S) : ℝ :=
   @Dist.dist S choquetMetric.toPseudoMetricSpace.toDist x y
 
 lemma cdist_pos {x y : S} (h : x ≠ y) : 0 < cdist x y :=
-  (@_root_.dist_pos S choquetMetric x y).mpr h
+  (@dist_pos S choquetMetric x y).mpr h
 
 lemma continuous_cdist : Continuous (fun p : S × S => cdist p.1 p.2) :=
   @continuous_dist S choquetMetric.toPseudoMetricSpace
 
 lemma ne_of_one_div_le_cdist {n : ℕ} {x y : S} (h : 1 / (n + 1 : ℝ) ≤ cdist x y) : x ≠ y := by
   rintro rfl
-  rw [cdist, @_root_.dist_self S choquetMetric.toPseudoMetricSpace] at h
+  rw [cdist, @dist_self S choquetMetric.toPseudoMetricSpace] at h
   linarith [Nat.one_div_pos_of_nat (α := ℝ) (n := n)]
 
 lemma isCompact_decompositionSet [CompactSpace S] (n : ℕ) :

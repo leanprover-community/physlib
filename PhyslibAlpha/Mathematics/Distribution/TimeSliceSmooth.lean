@@ -312,7 +312,7 @@ lemma exists_fourier_supported_seminorm (K : Compacts (ℝ × E)) (N : ℕ) :
     c • ∑ i ∈ S, (R ^ i.1) • ContDiffMapSupportedIn.seminorm ℝ (ℝ × E) F ⊤ K i.2
   refine ⟨q, ?_, fun f s ξ => ?_⟩
   · change Continuous (fun f => q f)
-    simp only [q, smul_apply, _root_.sum_apply]
+    simp only [q, smul_apply, sum_apply]
     exact (continuous_finsetSum S fun (i : ℕ × ℕ) hi =>
       ((ContDiffMapSupportedIn.withSeminorms ℝ (ℝ × E) F ⊤ K).continuous_seminorm i.2).const_smul
         (R ^ i.1)).const_smul c
@@ -328,7 +328,7 @@ lemma exists_fourier_supported_seminorm (K : Compacts (ℝ × E)) (N : ℕ) :
         simpa using SchwartzMap.le_seminorm ℂ N 0 (𝓕 (slice F (supportedSource F K f) s)) ξ
       _ ≤ (c • S.sup (schwartzSeminormFamily ℂ E F)) (slice F (supportedSource F K f) s) := hS _
       _ ≤ q f := by
-        simp only [q, smul_apply, _root_.sum_apply, NNReal.smul_def, smul_eq_mul,
+        simp only [q, smul_apply, sum_apply, NNReal.smul_def, smul_eq_mul,
           NNReal.coe_pow]
         exact mul_le_mul_of_nonneg_left hsup c.2
 

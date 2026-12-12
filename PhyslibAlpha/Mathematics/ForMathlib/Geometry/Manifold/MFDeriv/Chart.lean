@@ -91,7 +91,7 @@ coordinate expression in the preferred extended chart at `x`. -/
 theorem ContMDiffAt.contDiffAt_comp_extChartAt_symm {n : WithTop ℕ∞}
     (hf : ContMDiffAt I 𝓘(𝕜, F) n f x) :
     ContDiffAt 𝕜 n (f ∘ (extChartAt I x).symm) (extChartAt I x x) :=
-  _root_.contMDiffAt_iff_contDiffAt_comp_extChartAt_symm.mp hf
+  contMDiffAt_iff_contDiffAt_comp_extChartAt_symm.mp hf
 
 section SelfModel
 

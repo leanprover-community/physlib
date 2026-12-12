@@ -258,12 +258,12 @@ theorem QuadraticMap.toMultilinearMapHalfPolarBilin_continuous {V : Type*}
         simp_all only [one_div, polarBilin_apply_apply]
         ext i
         rw [hB (x+y) i]
-        simp only [polar_add_left, _root_.add_apply]
+        simp only [polar_add_left, add_apply]
         rw [hB x i, hB y i]
         linarith
       intro m x
       ext y
-      rw [hB (m • x), _root_.smul_apply, hB x y]
+      rw [hB (m • x), smul_apply, hB x y]
       simp only [one_div, polarBilin_apply_apply, polar_smul_left, smul_eq_mul, RingHom.id_apply]
       ring
     simp_all only [one_div, polarBilin_apply_apply]

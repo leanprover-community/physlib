@@ -131,7 +131,7 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 
 /-- Weight a compact smooth test field and retain its bounded continuous representative. -/
 def weightedTestBCFLinear (w : E → ℝ) (hw : Continuous w) :
-    _root_.TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ →ₗ[ℝ] (E →ᵇ V) where
+    TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ →ₗ[ℝ] (E →ᵇ V) where
   toFun φ := (⟨⟨fun x => w x • φ x, hw.smul φ.continuous⟩,
     φ.hasCompactSupport.smul_left⟩ : C_c(E, V)).toBoundedContinuousFunction
   map_add' _ _ := by ext x; exact smul_add _ _ _
@@ -140,7 +140,7 @@ def weightedTestBCFLinear (w : E → ℝ) (hw : Continuous w) :
 /-- Arbitrary continuous weights give continuous maps from the native LF test-function space
 into the uniform norm. No global bound on the weight is required. -/
 def weightedTestBCF (w : E → ℝ) (hw : Continuous w) :
-    _root_.TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ →L[ℝ] (E →ᵇ V) :=
+    TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ →L[ℝ] (E →ᵇ V) :=
   TestFunction.mkCLM ℝ (weightedTestBCFLinear w hw)
     (weightedTestBCFLinear w hw).map_add (weightedTestBCFLinear w hw).map_smul
     fun K hK => by
@@ -167,13 +167,13 @@ def weightedTestBCF (w : E → ℝ) (hw : Continuous w) :
 
 /-- The weighted embedding retains the pointwise weighted field. -/
 lemma weightedTestBCF_apply (w : E → ℝ) (hw : Continuous w)
-    (φ : _root_.TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤) (x : E) :
+    (φ : TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤) (x : E) :
     weightedTestBCF w hw φ x = w x • φ x := rfl
 
 /-- Multiplication by a smooth weight is continuous in the native LF test topology. -/
 def smoothWeightTest (w : E → ℝ) (hw : ContDiff ℝ ∞ w) :
-    _root_.TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ →L[ℝ]
-      _root_.TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ :=
+    TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ →L[ℝ]
+      TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ :=
   TestFunction.mkCLM ℝ
     (fun φ => ⟨fun p => w p • φ p, hw.smul φ.contDiff,
       φ.hasCompactSupport.smul_left, Set.subset_univ _⟩)
@@ -183,7 +183,7 @@ def smoothWeightTest (w : E → ℝ) (hw : ContDiff ℝ ∞ w) :
       let B : V →L[ℝ] ℝ →L[ℝ] V :=
         (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] V →L[ℝ] V).flip
       let S : ContDiffMapSupportedIn E V ⊤ K →L[ℝ]
-          _root_.TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ :=
+          TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤ :=
         (TestFunction.ofSupportedInCLM ℝ hK).comp
           (ContDiffMapSupportedIn.bilinLeftCLM B hw)
       apply S.continuous.congr
@@ -193,7 +193,7 @@ def smoothWeightTest (w : E → ℝ) (hw : ContDiff ℝ ∞ w) :
 
 /-- The LF-continuous weight map is pointwise scalar multiplication. -/
 lemma smoothWeightTest_apply (w : E → ℝ) (hw : ContDiff ℝ ∞ w)
-    (φ : _root_.TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤) (p : E) :
+    (φ : TestFunction (⊤ : TopologicalSpace.Opens E) V ⊤) (p : E) :
     smoothWeightTest w hw φ p = w p • φ p := rfl
 end
 

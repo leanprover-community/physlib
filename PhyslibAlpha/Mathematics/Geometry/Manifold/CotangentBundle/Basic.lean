@@ -136,7 +136,7 @@ theorem hasMFDerivAt_mk (q : M) {c : X → E →L[𝕜] 𝕜} {y : X}
       refine Prod.ext rfl (ContinuousLinearMap.ext fun w ↦ ?_)
       simp only [writtenInExtChartAt, Function.comp_apply, extChartAt_apply,
         extChartAt_model_space_eq_id, PartialEquiv.refl_coe, id_eq]
-      exact congrArg _ (_root_.Manifold.symmL_trivializationAt_self q w)
+      exact congrArg _ (Manifold.symmL_trivializationAt_self q w)
     rw [hw]
     exact ((hasFDerivWithinAt_const _ _ _).prodMk hc.2).congr_fderiv
       (ContinuousLinearMap.ext fun _ ↦ rfl)

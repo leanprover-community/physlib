@@ -130,7 +130,7 @@ namespace ContDiffAt
 
 theorem deriv_parameterCurve_eventuallyEq_timeFDeriv {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
     (hF : ContDiffAt 𝕜 1 F (t, x)) :
-    (fun y ↦ _root_.deriv (fun s ↦ F (s, y)) t) =ᶠ[nhds x] timeFDeriv F t := by
+    (fun y ↦ deriv (fun s ↦ F (s, y)) t) =ᶠ[nhds x] timeFDeriv F t := by
   obtain ⟨w, hw, hFw⟩ := hF.contDiffOn (m := 1) le_rfl (by simp)
   have hdiff : ∀ᶠ z in nhds ((t, x) : 𝕜 × E), DifferentiableAt 𝕜 F z :=
     (hFw.differentiableOn one_ne_zero).eventually_differentiableAt hw
@@ -146,7 +146,7 @@ vertical line through `a` is `C^n` at `b`. -/
 
 theorem contDiffAt_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × E → F'} {a : 𝕜} {b : E}
     (hu : ContDiffAt 𝕜 (n + 1) u (a, b)) :
-    ContDiffAt 𝕜 n (fun y ↦ _root_.deriv (fun s ↦ u (s, y)) a) b := by
+    ContDiffAt 𝕜 n (fun y ↦ deriv (fun s ↦ u (s, y)) a) b := by
   refine ContDiffAt.congr_of_eventuallyEq ?_
     (hu.of_le le_add_self).deriv_parameterCurve_eventuallyEq_timeFDeriv
   rw [timeFDeriv_eq]
@@ -160,7 +160,7 @@ field other than `ℝ` or `ℂ`), the derivative in the second variable of the p
 
 theorem deriv_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × 𝕜 → F'} {a t : 𝕜}
     (hu : ContDiffAt 𝕜 n u (a, t)) (hn : minSmoothness 𝕜 2 ≤ n) :
-    _root_.deriv (fun r ↦ _root_.deriv (fun s ↦ u (s, r)) a) t =
+    deriv (fun r ↦ deriv (fun s ↦ u (s, r)) a) t =
       fderiv 𝕜 (fderiv 𝕜 u) (a, t) (1, 0) (0, 1) := by
   have h2 : ContDiffAt 𝕜 2 u (a, t) := hu.of_le (le_minSmoothness.trans hn)
   have hD : DifferentiableAt 𝕜 (fderiv 𝕜 u) (a, t) :=

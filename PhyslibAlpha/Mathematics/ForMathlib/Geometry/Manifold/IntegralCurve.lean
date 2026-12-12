@@ -134,7 +134,7 @@ theorem apply_eq_of_mvfderiv_apply_eq_zero {s : Set ℝ} (hγ : IsMIntegralCurve
     (hvf : ∀ t ∈ s, mvfderiv I f (γ t) (v (γ t)) = 0) {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s) :
     f (γ t) = f (γ t₀) := by
   have hd (u : ℝ) (hu : u ∈ s) : HasDerivWithinAt (f ∘ γ) 0 s u := by
-    simpa only [hvf u hu] using _root_.Manifold.hasDerivWithinAt_comp_curve (hf u hu) (hγ u hu)
+    simpa only [hvf u hu] using Manifold.hasDerivWithinAt_comp_curve (hf u hu) (hγ u hu)
   have hconv : Convex ℝ s := Real.convex_iff_isPreconnected.2 hs'
   simpa [sub_eq_zero] using hconv.norm_image_sub_le_of_norm_hasDerivWithin_le
     (f' := fun _ ↦ 0) (C := 0) hd (fun _ _ ↦ by simp) ht₀ ht

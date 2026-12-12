@@ -92,7 +92,7 @@ variable {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolo
 theorem IsClosed.mpullback {φ : SmoothForm I' M' F k} (hφ : φ.IsClosed) (f : M → M')
     (hf : ContMDiff I I' ∞ f) : (mpullback f hf φ).IsClosed := by
   rw [isClosed_def, ← mextDerivₗ_apply, mextDerivₗ_mpullback, coe_mpullback, mextDerivₗ_apply,
-    (isClosed_def φ).mp hφ, _root_.mpullback_zero]
+    (isClosed_def φ).mp hφ, mpullback_zero]
 
 end Pullback
 

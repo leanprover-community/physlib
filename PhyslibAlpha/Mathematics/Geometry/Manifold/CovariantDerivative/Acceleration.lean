@@ -136,7 +136,7 @@ variable
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
 
-variable (cov : _root_.CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
+variable (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
   (γ : 𝕜 → M) (V : ∀ t, TangentSpace I (γ t))
 
 /-- The moving-chart coordinate formula for `V` along `γ` in the chart centred at `x`, taken
@@ -195,7 +195,7 @@ variable
 section Basic
 
 variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
-  (cov : _root_.CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) (γ : 𝕜 → M)
+  (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) (γ : 𝕜 → M)
 
 /-- The **covariant acceleration** `D_t γ'` of the curve `γ` within the parameter set `s`: the
 derivative along `γ`, for the connection `cov`, of the velocity field of `γ` within `s`.  It
@@ -210,14 +210,14 @@ end Basic
 section Germ
 
 variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
-  (cov : _root_.CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) {γ η : 𝕜 → M} {t : 𝕜}
+  (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) {γ η : 𝕜 → M} {t : 𝕜}
 
 end Germ
 
 section Chart
 
 variable [IsManifold I 2 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
-  (cov : _root_.CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) (γ : 𝕜 → M)
+  (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) (γ : 𝕜 → M)
 
 end Chart
 
