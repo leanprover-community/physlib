@@ -1,20 +1,19 @@
 module
 
-public import PhyslibAlpha.Staging.Geometry.Symplectic.Cotangent.Bundle.Liouville
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.CotangentBundle.CanonicalForm
 public import PhyslibAlpha.Staging.Geometry.Symplectic.Hamiltonian.EulerLagrange
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-import PhyslibAlpha.Staging.Analysis.Calculus.Bilinear
-import PhyslibAlpha.Staging.Geometry.Manifold.LocalDiffeomorph.Basic
-import PhyslibAlpha.Staging.Geometry.Manifold.MFDeriv.Curve
-import PhyslibAlpha.Staging.Geometry.Manifold.VectorBundle.CurveInTotalSpace
-import PhyslibAlpha.Staging.Geometry.Manifold.VectorBundle.Submersion
-import PhyslibAlpha.Staging.Geometry.Manifold.VectorBundle.Trivialization
-import PhyslibAlpha.Staging.Geometry.Manifold.VectorField.Regularity
-import PhyslibAlpha.Staging.Topology.FiberBundle.Trivialization
-import PhyslibAlpha.Staging.Topology.Algebra.Module.BilinearForm
-import PhyslibAlpha.Staging.Topology.Algebra.Module.ContinuousLinearMap.Invertible
-
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.Bilinear
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LocalDiffeomorph
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Curve
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.CurveInTotalSpace
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Submersion
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Trivialization
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField
+import PhyslibAlpha.Mathematics.ForMathlib.Topology.FiberBundle.Trivialization
+import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.BilinearForm
+import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Invertible
 public section
 
 noncomputable section
@@ -22,7 +21,6 @@ noncomputable section
 open Bundle Set Filter
 open scoped Manifold Topology ContDiff
 
-namespace TauCeti
 
 section LegendreMap
 
@@ -156,7 +154,7 @@ variable {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
 /-- The **fibre Hessian** of a Lagrangian `L : TM → 𝕜` at a tangent vector `v` at `x`: the second
 derivative at `v` of the restriction of `L` to the tangent space `T_x M`. It is a bilinear form on
 `T_x M`, the derivative at `v` of the Legendre map restricted to this fibre
-(`TauCeti.fiberHessian_eq_fderiv_legendreMap`). -/
+(`fiberHessian_eq_fderiv_legendreMap`). -/
 
 def fiberHessian (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     TangentSpace I v.proj →L[𝕜] TangentSpace I v.proj →L[𝕜] 𝕜 :=
@@ -243,7 +241,7 @@ theorem mfderiv_legendreMap_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) 
   let γ : 𝕜 → TangentBundle I M := fun r ↦ TotalSpace.mk' E v.proj (v.2 + r • w)
   have hγ : HasMFDerivAt 𝓘(𝕜) I.tangent γ 0 ((1 : 𝕜 →L[𝕜] 𝕜).smulRight
       ((0 : E), (trivializationAt E (TangentSpace I) v.proj).continuousLinearMapAt 𝕜 v.proj w)) :=
-    TauCeti.Manifold.hasMFDerivAt_totalSpaceMk_add_smul (F := E) (V := TangentSpace I) v.proj v.2 w
+    _root_.Manifold.hasMFDerivAt_totalSpaceMk_add_smul (F := E) (V := TangentSpace I) v.proj v.2 w
   have hγ0 : γ 0 = v := by simp [γ]
   -- The fibre `TangentSpace I v.proj` is `E` by definition: `a₀` and `b` are `v.2` and `w` read
   -- as vectors of `E`, so that `HasFDerivAt.hasLineDerivAt` on `E` applies to them.
@@ -292,7 +290,7 @@ theorem mfderiv_legendreMap_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) 
 /-- **The derivative of the energy on vertical vectors.** The derivative of the energy along the
 vertical vector at `v` with fibre direction `u` is `Hess_v(u, v)`. The vertical vector is the
 velocity of the line `r ↦ v + r u` in the fibre, read in the preferred chart at `v`
-(`TauCeti.Manifold.hasMFDerivAt_totalSpaceMk_add_smul`). -/
+(`Manifold.hasMFDerivAt_totalSpaceMk_add_smul`). -/
 
 theorem mvfderiv_lagrangianEnergy_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 𝕜) n L)
     (hn : 2 ≤ n) (v : TangentBundle I M) (u : TangentSpace I v.proj) :
@@ -302,7 +300,7 @@ theorem mvfderiv_lagrangianEnergy_vertical (hL : ContMDiff I.tangent 𝓘(𝕜, 
   have hn1 : 1 + 1 ≤ n := by simpa [one_add_one_eq_two] using hn
   obtain ⟨x, a⟩ := v
   -- On the fibre over `x`, `E_L(w) = D(w)(w) - f(w)` for `f = L|_{T_x M}` and `D = df`.
-  have hγ := TauCeti.Manifold.hasMFDerivAt_totalSpaceMk_add_smul (F := E)
+  have hγ := _root_.Manifold.hasMFDerivAt_totalSpaceMk_add_smul (F := E)
     (V := TangentSpace I) (IB := I) x a u
   let f : E → 𝕜 := fun w ↦ L (TotalSpace.mk' E x w)
   have hf : ContDiff 𝕜 n f :=
@@ -453,7 +451,7 @@ def cartanForm (L : TangentBundle I M → ℝ) (hL : ContMDiff I.tangent 𝓘(�
 
 /-- The **Cartan two-form** `ω_L = -dθ_L` of a smooth real Lagrangian `L`. It is the pullback of
 the canonical symplectic form of the cotangent bundle by the Legendre map
-(`TauCeti.mpullback_legendreMap_symplecticForm`). -/
+(`mpullback_legendreMap_symplecticForm`). -/
 
 def cartanTwoForm (L : TangentBundle I M → ℝ) (hL : ContMDiff I.tangent 𝓘(ℝ, ℝ) ∞ L) :
     SmoothTwoForm I.tangent (TangentBundle I M) :=
@@ -689,4 +687,3 @@ theorem eval₂_cartanTwoForm_eq_fderiv_linearLegendreMap (hL : ContMDiff I.tang
 
 end ChartDifferential
 
-end TauCeti

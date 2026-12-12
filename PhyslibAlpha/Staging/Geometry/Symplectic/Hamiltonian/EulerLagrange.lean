@@ -1,7 +1,7 @@
 module
 
-public import PhyslibAlpha.Staging.Geometry.Symplectic.Cotangent.StrongDual
-import PhyslibAlpha.Staging.Analysis.Calculus.FDeriv.Prod
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.CotangentBundle.CanonicalForm
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
@@ -16,12 +16,10 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-public import PhyslibAlpha.Staging.Geometry.Symplectic.AlmostComplex
-public import PhyslibAlpha.Staging.Topology.Algebra.Module.BilinearForm
-
+public import PhyslibAlpha.Mathematics.LinearAlgebra.SymplecticForm
+public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.BilinearForm
 public section
 
-namespace TauCeti
 
 open ContinuousLinearMap Filter Topology
 
@@ -125,4 +123,3 @@ variable [CompleteSpace F]
 
 end KineticSubPotential
 
-end TauCeti

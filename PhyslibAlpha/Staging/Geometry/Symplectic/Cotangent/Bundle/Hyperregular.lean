@@ -1,9 +1,9 @@
 module
 
 public import PhyslibAlpha.Staging.Geometry.Symplectic.Cotangent.Bundle.Legendre.Basic
-public import PhyslibAlpha.Staging.Geometry.Symplectic.Hamiltonian.Manifold
-import PhyslibAlpha.Staging.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import PhyslibAlpha.Staging.Geometry.Manifold.LocalDiffeomorph.Basic
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.SymplecticForm.HamiltonianVectorField
+import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.Pullback
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Data.Bundle
 
 public section
@@ -13,7 +13,6 @@ noncomputable section
 open Bundle Set
 open scoped Manifold ContDiff
 
-namespace TauCeti
 
 section Hyperregular
 
@@ -23,7 +22,7 @@ variable {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
 
 /-- A Lagrangian `L : TM → 𝕜` is **hyperregular** when it is regular and its Legendre map
 `FL : TM → T*M` is a bijection. For a smooth Lagrangian on a boundaryless manifold this says that
-`FL` is a diffeomorphism (`TauCeti.isHyperregularLagrangian_iff_exists_diffeomorph`). -/
+`FL` is a diffeomorphism (`isHyperregularLagrangian_iff_exists_diffeomorph`). -/
 
 structure IsHyperregularLagrangian (L : TangentBundle I M → 𝕜) : Prop where
   /-- A hyperregular Lagrangian is regular. -/
@@ -185,4 +184,3 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 
 end Mechanical
 
-end TauCeti

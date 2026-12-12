@@ -1,10 +1,10 @@
 module
 
-public import PhyslibAlpha.Staging.Geometry.Manifold.MFDeriv.Variation
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.Variation
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import PhyslibAlpha.Staging.Analysis.Calculus.FDeriv.Prod
-import PhyslibAlpha.Staging.Analysis.Calculus.ParametricFDeriv
-import PhyslibAlpha.Staging.Analysis.Calculus.ParametricIntegral.Basic
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Prod
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ParametricFDeriv
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
@@ -15,7 +15,6 @@ public section
 open ContinuousLinearMap Filter Function MeasureTheory Set
 open scoped ContDiff Interval Manifold Topology
 
-namespace TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -248,7 +247,7 @@ theorem Manifold.IsFixedEndpointVariation.hasDerivAt_lagrangianAction
 
 /-- A curve `q` is a **stationary point of the action** of `L` among `C^n` variations between the
 times `a` and `b` when it is `C^n` at every point of `[a, b]` and every `C^n` variation of `q` with
-fixed endpoints (`TauCeti.Manifold.IsFixedEndpointVariation`, in the normed space `E`) leaves the
+fixed endpoints (`Manifold.IsFixedEndpointVariation`, in the normed space `E`) leaves the
 action stationary to first order: the action of `Q s` has derivative `0` at `s = 0`. The regularity
 of `q` is part of the definition, since a curve which is not `C^n` admits no `C^n` variation. -/
 
@@ -356,4 +355,3 @@ theorem isActionStationary_iff_eulerLagrange (hn : 2 ≤ n) (hn' : n ≤ ∞)
     filter_upwards [(Ioo_ae_eq_Ioc (μ := volume) (a := a ⊓ b) (b := a ⊔ b)).mem_iff] with t ht htI
     rw [(hEL t (ht.mpr htI)).deriv, sub_self, zero_apply]
 
-end TauCeti

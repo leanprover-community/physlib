@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-import PhyslibAlpha.Staging.Analysis.Calculus.FDeriv.Prod
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -10,7 +10,6 @@ import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 
 public section
 
-namespace TauCeti
 
 open ContinuousLinearMap Filter Topology
 
@@ -115,4 +114,3 @@ theorem eulerLagrange_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffAt ℝ 
       (fderiv ℝ (fun y ↦ L t (y, v t)) (q t)) t := by
   simpa using hasDerivAt_momentum_of_comp hq hφ hL hL' hEL
 
-end TauCeti

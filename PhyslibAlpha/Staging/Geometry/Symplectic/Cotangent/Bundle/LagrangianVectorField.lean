@@ -1,15 +1,14 @@
 module
 
 public import PhyslibAlpha.Staging.Geometry.Symplectic.Cotangent.Bundle.Hyperregular
-public import PhyslibAlpha.Staging.Geometry.Manifold.MFDeriv.Curve
-import PhyslibAlpha.Staging.Geometry.Manifold.MFDeriv.Chart.Basic
-import PhyslibAlpha.Staging.Geometry.Manifold.VectorBundle.Submersion
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Curve
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Chart
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Submersion
 import PhyslibAlpha.Staging.Geometry.Symplectic.Hamiltonian.EulerLagrange.Covariance
-import PhyslibAlpha.Staging.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import PhyslibAlpha.Staging.Geometry.Manifold.VectorBundle.CurveInTotalSpace
-import PhyslibAlpha.Staging.Geometry.Manifold.VectorBundle.Tangent.Basic
-import PhyslibAlpha.Staging.Geometry.Manifold.VectorField.Regularity
-
+import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.Pullback
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.CurveInTotalSpace
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Tangent
+import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField
 public section
 
 noncomputable section
@@ -17,7 +16,6 @@ noncomputable section
 open Bundle Filter Set
 open scoped Manifold ContDiff Topology
 
-namespace TauCeti
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -211,4 +209,3 @@ theorem IsRegularLagrangian.eulerLagrange_extChartAt_of_isMIntegralCurveAt
 
 end Chart
 
-end TauCeti
