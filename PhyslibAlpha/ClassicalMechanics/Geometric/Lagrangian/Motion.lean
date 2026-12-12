@@ -36,6 +36,8 @@ when it solves the Euler–Lagrange equations in every chart.
   the chart.
 - `Lagrangian.IsRegular.isMotion_iff_eulerLagrangeAt` : A trajectory is a motion exactly when it
   solves the Euler–Lagrange equations in every chart.
+- `Lagrangian.IsRegular.isMotion_iff_hasMFDerivAt_vectorField` : The motions are the trajectories
+  whose states of motion are integral curves of the Lagrangian vector field.
 
 ## iii. Table of contents
 
@@ -43,6 +45,7 @@ when it solves the Euler–Lagrange equations in every chart.
 - B. Conservation of energy
 - C. The Euler–Lagrange equations in a chart
 - D. Motions solve the Euler–Lagrange equations
+- E. Motions as integral curves
 
 ## iv. References
 
@@ -135,17 +138,18 @@ variable [I.Boundaryless]
 /-- The Euler–Lagrange equations pass from the tangent-bundle chart at `w₀` to the one at `w₁`
 along the change of coordinates. -/
 lemma EulerLagrangeAt.of_mem_source {c : ℝ → TangentBundle I Q} {s : ℝ} {w₀ w₁ : TangentBundle I Q}
-    (hEL : L.EulerLagrangeAt w₀ c s) (hc : ContinuousAt c s)
+    (hEuler : L.EulerLagrangeAt w₀ c s) (hc : ContinuousAt c s)
     (h₀ : c s ∈ (extChartAt I.tangent w₀).source) (h₁ : c s ∈ (extChartAt I.tangent w₁).source) :
     L.EulerLagrangeAt w₁ c s := by
-  obtain ⟨hq, hEL⟩ := hEL
+  obtain ⟨hq, hEuler⟩ := hEuler
   set Ψ := extChartAt I.tangent w₀
   set Φ := extChartAt I.tangent w₁
   -- The changes of base charts between the two tangent charts, in both directions.
   set φ := extChartAt I w₁.proj ∘ (extChartAt I w₀.proj).symm
   set ψ := extChartAt I w₀.proj ∘ (extChartAt I w₁.proj).symm
   have hev : ∀ᶠ r in 𝓝 s, c r ∈ Ψ.source ∧ c r ∈ Φ.source :=
-    hc.eventually (Filter.inter_mem (extChartAt_source_mem_nhds' h₀) (extChartAt_source_mem_nhds' h₁))
+    hc.eventually
+      (Filter.inter_mem (extChartAt_source_mem_nhds' h₀) (extChartAt_source_mem_nhds' h₁))
   have hΦ : ∀ᶠ r in 𝓝 s, Φ (c r) = (φ (Ψ (c r)).1, fderiv ℝ φ (Ψ (c r)).1 (Ψ (c r)).2) :=
     hev.mono fun r hr ↦ Manifold.extChartAt_tangent_eq_fderiv hr.1 hr.2
   have hΨ : ∀ᶠ r in 𝓝 s, Ψ (c r) = (ψ (Φ (c r)).1, fderiv ℝ ψ (Φ (c r)).1 (Φ (c r)).2) :=
@@ -180,8 +184,8 @@ lemma EulerLagrangeAt.of_mem_source {c : ℝ → TangentBundle I Q} {s : ℝ} {w
       hΨ.mono fun r hr ↦ by simp only [hr, Function.comp_apply]
     have hs' := hΨ.self_of_nhds
     rw [Prod.ext_iff] at hs'
-    simp only [hs'.1, hs'.2] at hEL
-    exact hEL.congr_of_eventuallyEq hEq
+    simp only [hs'.1, hs'.2] at hEuler
+    exact hEuler.congr_of_eventuallyEq hEq
 
 /-- The Euler–Lagrange equations do not depend on the chart: for a curve of states of motion
 continuous at `s`, they hold at `s` in the tangent-bundle chart at `w₀` exactly when they hold in
@@ -224,9 +228,9 @@ lemma eval₂_lagrangeForm_eq_of_eulerLagrangeAt {c : ℝ → TangentBundle I Q}
     {X : TangentSpace I.tangent (c s)}
     (hc : HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent c s ((1 : ℝ →L[ℝ] ℝ).smulRight X))
     {w₀ : TangentBundle I Q} (h₀ : c s ∈ (extChartAt I.tangent w₀).source)
-    (hEL : L.EulerLagrangeAt w₀ c s) (W : TangentSpace I.tangent (c s)) :
+    (hEuler : L.EulerLagrangeAt w₀ c s) (W : TangentSpace I.tangent (c s)) :
     SmoothBundleForm.eval₂ L.lagrangeForm (c s) X W = mvfderiv I.tangent L.energy (c s) W := by
-  obtain ⟨hq, hEL⟩ := hEL.of_mem_source L hc.continuousAt h₀ (mem_extChartAt_source _)
+  obtain ⟨hq, hEuler⟩ := hEuler.of_mem_source L hc.continuousAt h₀ (mem_extChartAt_source _)
   set Φ := extChartAt I.tangent (c s)
   have hchart : HasDerivAt (fun r ↦ ((Φ (c r)).1, (Φ (c r)).2)) X s :=
     Manifold.hasDerivAt_extChartAt_comp_curve hc
@@ -234,7 +238,8 @@ lemma eval₂_lagrangeForm_eq_of_eulerLagrangeAt {c : ℝ → TangentBundle I Q}
   rw [L.eval₂_lagrangeForm_eq_fderiv_linearLegendreMap (c s) X W,
     L.mvfderiv_energy_eq_fderiv (c s)]
   exact (symplecticForm_fderiv_linearLegendreMap_apply_eq_of_eulerLagrange (L := L ∘ Φ.symm)
-    (((L.contMDiff (c s)).contDiffAt_comp_extChartAt_symm).of_le (by norm_num)) hchart hq hEL).2 W
+    (((L.contMDiff (c s)).contDiffAt_comp_extChartAt_symm).of_le (by norm_num)) hchart hq
+      hEuler).2 W
 
 /-!
 
@@ -263,6 +268,33 @@ theorem IsRegular.isMotion_iff_eulerLagrangeAt (hL : L.IsRegular) {γ : Time →
       (by rw [e]; exact mem_extChartAt_source _) (h t _ (mem_extChartAt_source _)) W
     rw [e] at hW
     exact hW
+
+/-!
+
+## E. Motions as integral curves
+
+-/
+
+/-- On a finite-dimensional configuration manifold the motions of a regular Lagrangian are the
+trajectories whose states of motion form integral curves of the Lagrangian vector field `X_E`. -/
+theorem IsRegular.isMotion_iff_hasMFDerivAt_vectorField [FiniteDimensional ℝ E]
+    (hL : L.IsRegular) {γ : Time → Q} :
+    L.IsMotion γ ↔ ∀ t, HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (L.vectorField (velocity I γ t))) := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  refine ⟨fun h t ↦ ?_, fun h t ↦ ⟨(h t).mdifferentiableAt, fun w ↦ ?_⟩⟩
+  · have e : ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t (1 : ℝ)) :
+        ℝ →L[ℝ] TangentSpace I.tangent (velocity I γ t)) =
+        mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t :=
+      ContinuousLinearMap.ext_ring (one_smul ℝ _)
+    rw [← hL.eq_vectorField (h t).2]
+    exact (congrArg (HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t) e).mpr (h t).1.hasMFDerivAt
+  · have hγ : mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t (1 : ℝ) =
+        L.vectorField (velocity I γ t) := by
+      rw [(h t).mfderiv]
+      exact one_smul ℝ _
+    rw [hγ]
+    exact SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isVectorField_vectorField _ w
 
 end Lagrangian
 
