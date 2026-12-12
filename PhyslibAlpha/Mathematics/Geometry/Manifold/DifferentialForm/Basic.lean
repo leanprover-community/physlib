@@ -345,12 +345,12 @@ theorem isSmoothBundleForm_def [IsManifold I 1 M] (n : WithTop ℕ∞)
         (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) x (φ x)) :=
   Iff.rfl
 
-private lemma smoothSection_zero [IsManifold I 1 M] :
+lemma smoothSection_zero [IsManifold I 1 M] :
     IsSmoothBundleForm (I := I) (F := F) (V := V) (k := k) (n := ∞)
       (0 : RoughBundleForm I M V k) := by
   exact contMDiff_zeroSection ℝ (fun x ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] V x)
 
-private lemma smoothSection_add [IsManifold I 1 M]
+lemma smoothSection_add [IsManifold I 1 M]
     {φ ψ : RoughBundleForm I M V k}
     (hφ : IsSmoothBundleForm (I := I) (F := F) (V := V) (k := k) (n := ∞) φ)
     (hψ : IsSmoothBundleForm (I := I) (F := F) (V := V) (k := k) (n := ∞) ψ) :
@@ -364,7 +364,7 @@ private lemma smoothSection_add [IsManifold I 1 M]
   rw [isSmoothBundleForm_def]
   convert (sφ + sψ).contMDiff using 1
 
-private lemma smoothSection_smul [IsManifold I 1 M] (c : ℝ)
+lemma smoothSection_smul [IsManifold I 1 M] (c : ℝ)
     {φ : RoughBundleForm I M V k}
     (hφ : IsSmoothBundleForm (I := I) (F := F) (V := V) (k := k) (n := ∞) φ) :
     IsSmoothBundleForm (I := I) (F := F) (V := V) (k := k) (n := ∞) (c • φ) := by

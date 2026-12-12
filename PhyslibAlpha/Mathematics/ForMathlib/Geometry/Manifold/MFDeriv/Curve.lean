@@ -24,9 +24,10 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-!
 
-# Differentiating along a curve in a manifold
+# Curves in a manifold and their velocities
 
-The chain rule for a function on a manifold composed with a curve.
+The chain rule along a curve in a manifold, the velocity of a curve and the velocities of families
+of curves.
 
 ## i. Overview
 
@@ -34,20 +35,48 @@ A curve `γ : 𝕜 → M` in a manifold has a one-dimensional parameter. A funct
 the curve therefore has an ordinary derivative `HasDerivWithinAt` rather than only a manifold
 differential. Mathlib's composition lemmas for `mvfderiv` are stated for a manifold source and its
 composition lemmas for `deriv` for a normed-space source, so neither produces that derivative. This
-file proves the resulting chain rule. Reading the curve in the extended chart centred at the
-current point differentiates it to its velocity `curveVelocityWithin`.
+file proves the resulting chain rule.
+
+The velocity `curveVelocityWithin I γ s t` of a curve within a parameter set `s` is its manifold
+derivative within `s` evaluated at the unit tangent vector. The unrestricted velocity is
+`curveVelocity I γ t`. Velocities transform under a differentiable map by its differential. For a
+curve in a normed space they are ordinary derivatives. Read in the extended chart centred at the
+current point the curve differentiates to its velocity. Read in any fixed extended chart its
+velocity becomes the coordinate expression of the velocity.
+
+The last section treats a family `f : F → 𝕜 → M` of curves. The velocity of each curve is the
+differential of the uncurried family in the direction of the curve parameter.
 
 ## ii. Key results
 
 - `Manifold.hasDerivWithinAt_comp_curve` : the chain rule along a curve.
 - `Manifold.hasDerivAt_comp_curve` : the unrestricted chain rule along a curve.
 - `Manifold.curveVelocityWithin` : the velocity of a curve within a parameter set.
+- `Manifold.curveVelocity` : the unrestricted velocity of a curve.
+- `Manifold.curveVelocityWithin_map` : the velocity of the image of a curve under a differentiable
+  map is the differential applied to the velocity.
+- `Manifold.curveVelocityWithin_eq_of_hasMFDerivWithinAt` : a velocity witnessed by
+  `HasMFDerivWithinAt` is the velocity where the derivative is unique.
+- `Manifold.curveVelocityWithin_Icc_eq_of_subset` : on a subinterval the velocity agrees with the
+  velocity within the larger interval.
+- `Manifold.curveVelocity_eq_deriv` : the velocity of a curve in a normed space is its derivative.
 - `Manifold.hasDerivWithinAt_extChartAt_comp_curve` : the curve read in the chart at the current
   point has the velocity as derivative.
+- `Manifold.hasDerivWithinAt_derivWithin_extChartAt_comp_curve` : the derivative within `s` of a
+  `C²` curve read in the chart at its current point is differentiable within `s`.
+- `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp` : a curve read in a fixed extended chart
+  has the coordinate expression of its velocity within a set as derivative.
+- `HasMFDerivAt.hasDerivAt_extChartAt_comp` : the unrestricted version of the previous result.
+- `MDifferentiableAt.curveVelocity_comp_mfderiv` : the chain rule for the velocity of a curve
+  through a normed space.
+- `Manifold.curveVelocity_eq_mfderiv_snd` : the velocity of a curve in a family is the
+  differential of the uncurried family in the direction of the curve parameter.
 
 ## iii. Table of contents
 
 - A. Differentiating along a curve in a manifold
+- B. The velocity of a curve
+- C. Velocities of families of curves
 
 ## iv. References
 
@@ -122,7 +151,7 @@ theorem hasMFDerivAt_curve_iff :
   -- derivative lives in `E`; the two types agree up to unfolding.
   exact and_congr_right' hasDerivWithinAt_univ
 
-/-! ### The velocity of a curve -/
+/-! ## B. The velocity of a curve -/
 
 variable (I) in
 /-- The velocity of the curve `γ` at the parameter `t`, taken within the parameter set `s`: the
@@ -425,7 +454,7 @@ end
 
 /-!
 
-## X. Velocities of families of curves
+## C. Velocities of families of curves
 
 -/
 

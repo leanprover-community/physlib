@@ -63,7 +63,8 @@ of the parameter curve `s ↦ F (s, x)`. Differentiating the spatial derivative 
 gives the spatial derivative of this velocity, since mixed partial derivatives commute. This is
 the identity that relates the derivative of the pullback along a parametric family to a Lie
 bracket. Over `ℝ` or `ℂ` the required smoothness is `C²`. Over a general nontrivially normed field
-it is analyticity.
+it is analyticity. For a curried family `u : 𝕜 → E → F'` the parameter velocity is the derivative
+of `uncurry u` in the direction `(1, 0)`.
 
 ## ii. Key results
 
@@ -73,10 +74,13 @@ it is analyticity.
   parameter curves form the parameter-velocity field.
 - `contDiffAt_deriv_slice_left` : a partial derivative of a `C^(n+1)` map is `C^n`.
 - `deriv_deriv_slice_left` : symmetry of the mixed partial derivatives.
+- `hasDerivAt_parameterCurve_uncurry` : the parameter velocity of a curried family is the
+  derivative of `uncurry u` in the direction `(1, 0)`.
 
 ## iii. Table of contents
 
 - A. Mixed derivatives of a parametric map
+- B. Derivatives along slices
 
 ## iv. References
 
@@ -164,7 +168,7 @@ theorem deriv_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × 𝕜 → F'} {a t : �
 
 /-!
 
-## X. Derivatives along slices
+## B. Derivatives along slices
 
 -/
 

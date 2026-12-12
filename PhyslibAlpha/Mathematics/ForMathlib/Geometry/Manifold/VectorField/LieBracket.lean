@@ -216,7 +216,7 @@ variable [CompleteSpace E] [IsManifold I (minSmoothness 𝕜 2) M]
 /-- Two vector fields which agree on the chart source at `x₀` with the pullbacks of constant
 model-space vector fields commute on that source. -/
 
-private theorem mlieBracket_eq_zero_of_eqOn_mpullbackWithin (x₀ : M)
+theorem mlieBracket_eq_zero_of_eqOn_mpullbackWithin (x₀ : M)
     (hx : x ∈ (extChartAt I x₀).source) {X Y : Π y : M, TangentSpace I y} (v w : E)
     (hX : EqOn X (mpullbackWithin I 𝓘(𝕜, E) (extChartAt I x₀)
       (fun _ ↦ v : Π z : E, TangentSpace 𝓘(𝕜, E) z) (extChartAt I x₀).source)

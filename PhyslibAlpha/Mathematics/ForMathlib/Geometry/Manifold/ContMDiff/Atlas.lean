@@ -13,17 +13,22 @@ public import Mathlib.Geometry.Manifold.ContMDiff.Basic
 
 /-!
 
-# TITLE
+# Smoothness of maps into a manifold read in charts
 
-SUMMARY
+A map from a normed space into a manifold that is `C^n` at a point stays `C^n` there when read in
+an extended chart.
 
 ## i. Overview
 
-OVERVIEW
+Mathlib characterizes `C^n` maps between manifolds through the chart at the image point. This
+file states the version for a map `f : E' → M` from a normed space and an arbitrary extended chart
+`extChartAt I a` whose source contains `f t`. The composite `extChartAt I a ∘ f` is then an
+ordinary `C^n` map between normed spaces at `t`.
 
 ## ii. Key results
 
-KEYS
+- `ContMDiffAt.contDiffAt_extChartAt_comp` : A map into a `C^n` manifold that is `C^n` at `t` is
+  `C^n` at `t` read in any extended chart whose source contains its value.
 
 ## iii. Table of contents
 
@@ -39,7 +44,7 @@ KEYS
 
 /-!
 
-## X. Smoothness read in charts
+## A. Smoothness read in charts
 
 -/
 

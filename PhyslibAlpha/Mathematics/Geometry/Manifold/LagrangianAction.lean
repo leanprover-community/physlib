@@ -19,104 +19,113 @@ import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Chart
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LebesgueNumber
 
 /-!
+
 # The action of a Lagrangian on a manifold and Hamilton's principle
 
-Let `M` be a smooth manifold without boundary, the configuration space of a mechanical system, and
-let `L : ℝ → TM → ℝ` be a possibly time-dependent Lagrangian on its tangent bundle. The **action**
-of a curve `γ : ℝ → M` between the times `a` and `b` is
+The action of a time-dependent Lagrangian along curves in a manifold and Hamilton's principle of
+stationary action, read in charts.
 
-`S(γ) = ∫_a^b L(t, γ'(t)) dt` (`Manifold.lagrangianAction`),
+## i. Overview
 
-the integral of `L` along the velocity lift `t ↦ γ'(t) ∈ T_{γ t} M`. A curve is a **stationary
-point of the action** among `C^n` variations (`Manifold.IsActionStationary`) when it is
+Let `M` be a smooth manifold without boundary. It is the configuration space of a mechanical
+system. A possibly time-dependent Lagrangian is a function `L : ℝ → TM → ℝ` on its tangent bundle.
+The action of a curve `γ : ℝ → M` between the times `a` and `b` is
+
+`S(γ) = ∫_a^b L(t, γ'(t)) dt` (`Manifold.lagrangianAction`).
+
+It is the integral of `L` along the velocity lift `t ↦ γ'(t) ∈ T_{γ t} M`. A curve is a
+stationary point of the action among `C^n` variations (`Manifold.IsActionStationary`) when it is
 `C^n` on `[a, b]` and the action of every `C^n` variation of `γ` with fixed endpoints
 (`Manifold.IsFixedEndpointVariation`) has derivative zero at `s = 0`. This is the manifold
-version of the stationarity of `Geometry.Symplectic.Hamiltonian.LagrangianAction`, where
-the configuration space is a normed space.
+version of `IsActionStationary`, whose configuration space is a normed space.
 
-The Euler–Lagrange equations of `L` are read in charts. For a point `w₀` of `TM`, let `ψ` be the
-extended chart of `M` at `w₀.proj` and `Φ` the chart of `TM` at `w₀`, which reads a tangent vector
-`v ∈ T_x M` as `(ψ x, Dψ_x v)`. The **local Lagrangian** is `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, and a
-curve `γ` is read as the chart curve `q = ψ ∘ γ`, whose velocity lift reads as `(q, q')`
-(`Manifold.extChartAt_tangent_curveVelocityLift`). So, along a curve which stays in the
-source of `ψ`, the action of `γ` is the action of `q` for `ℓ`
-(`Manifold.lagrangianAction_eq_lagrangianAction_extChartAt`). The Euler–Lagrange equations
-of `γ` in the chart are those of `q` for `ℓ`,
+The Euler–Lagrange equations of `L` are read in charts. For a point `w₀` of `TM` let `ψ` be the
+extended chart of `M` at `w₀.proj` and `Φ` the chart of `TM` at `w₀`. The chart `Φ` reads a
+tangent vector `v ∈ T_x M` as `(ψ x, Dψ_x v)`. The local Lagrangian is
+`ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`. A curve `γ` is read as the chart curve `q = ψ ∘ γ`, whose velocity
+lift reads as `(q, q')` (`Manifold.extChartAt_tangent_curveVelocityLift`). Along a curve that
+stays in the source of `ψ` the action of `γ` is therefore the action of `q` for `ℓ`
+(`Manifold.lagrangianAction_eq_lagrangianAction_extChartAt`). The Euler–Lagrange equations of `γ`
+in the chart are those of `q` for `ℓ`:
 
-`d/dt ∂_u ℓ(t, q, q') = ∂_y ℓ(t, q, q')`,
+`d/dt ∂_u ℓ(t, q, q') = ∂_y ℓ(t, q, q')`.
 
-in the form of `IsRegularLagrangian.eulerLagrange_extChartAt_of_isMIntegralCurveAt`, which
-proves them for the integral curves of the Lagrangian vector field of an autonomous Lagrangian.
+Hamilton's principle holds for `2 ≤ n ≤ ∞` and a Lagrangian `L` jointly `C²` along the velocity of
+the curve. A stationary point of the action solves the Euler–Lagrange equations at every time
+strictly between `a` and `b` in every chart whose source contains the curve at that time
+(`Manifold.IsActionStationary.eulerLagrange_extChartAt`). The proof tests stationarity against the
+chart variations `Manifold.chartVariation`. They push `γ` in a coordinate direction `e` with a bump
+profile `φ` supported in a small parameter ball. Over that ball their actions are the actions of
+the chart curves `q + s φ e`. Outside it they are the action of `γ`. The normed first variation
+formula `Manifold.IsFixedEndpointVariation.hasDerivAt_lagrangianAction_modelSpace` and the
+fundamental lemma `eulerLagrange_of_forall_integral_smul_eq_zero` then give the equations on the
+ball.
 
-**Hamilton's principle.** For `2 ≤ n ≤ ∞`:
+Conversely a `C^n` curve that stays in the source of one chart and solves the Euler–Lagrange
+equations of that chart strictly between `a` and `b` is a stationary point of the action
+(`Manifold.isActionStationary_of_eulerLagrange_extChartAt`). Every fixed-endpoint variation stays
+in the chart for `s` near `0` and reads there as a fixed-endpoint variation of `q`. For such curves
+stationarity is equivalent to the Euler–Lagrange equations in the chart
+(`Manifold.isActionStationary_iff_eulerLagrange_extChartAt`).
 
-* for a Lagrangian `L` jointly `C²` along the velocity of the curve, a stationary point of the
-  action solves the Euler–Lagrange equations at every time strictly between `a` and `b`, in every
-  chart whose source contains the curve at that time
-  (`Manifold.IsActionStationary.eulerLagrange_extChartAt`). The proof tests stationarity
-  against the chart variations `Manifold.chartVariation`, which push `γ` in a coordinate
-  direction `e` with a bump profile `φ` supported in a small parameter ball. Over that ball their
-  actions are the actions of the chart curves `q + s φ e`, and outside it they are the action of
-  `γ`, so the normed first variation formula
-  `Manifold.IsFixedEndpointVariation.hasDerivAt_lagrangianAction_modelSpace` and the
-  fundamental lemma
-  `eulerLagrange_of_forall_integral_smul_eq_zero` give the equations on the ball;
-* conversely, for `L` jointly `C²` along the velocity of the curve, a `C^n` curve which stays in
-  the source of one chart and solves the Euler–Lagrange equations of that chart strictly between
-  `a` and `b` is a stationary point of the action
-  (`Manifold.isActionStationary_of_eulerLagrange_extChartAt`), since every
-  fixed-endpoint variation stays in the chart for `s` near `0` and reads there as a fixed-endpoint
-  variation of `q`. Together, for such curves, stationarity is equivalent to the Euler–Lagrange
-  equations in the chart (`Manifold.isActionStationary_iff_eulerLagrange_extChartAt`).
+The equations are local. The necessary and the sufficient condition both hold for every curve
+however many charts it crosses. A `C^n` curve that solves the Euler–Lagrange
+equations at every time strictly between `a` and `b` in every chart whose source contains the curve
+at that time is a stationary point of the action
+(`Manifold.isActionStationary_of_forall_eulerLagrange_extChartAt`). Stationarity is equivalent to
+these equations (`Manifold.isActionStationary_iff_forall_eulerLagrange_extChartAt`).
 
-The equations are local, and the necessary condition holds for every curve, however many charts
-it crosses. So does the sufficiency:
+The proof uses the first variation of the manifold action. Along a `C²` variation `F` the action is
+differentiable at `s = 0` with derivative the integral of the derivative at `s = 0` of the action
+density `L(t, (F s)'(t))` (`Manifold.hasDerivAt_lagrangianAction`). Let `a ≤ c < d ≤ b` and let a
+curve stay in one chart along `[c, d]`. If it is stationary between `a` and `d` and between `c` and
+`b` then it is stationary between `a` and `b`. A cutoff `χ` in time and blending in the chart along
+`[c, d]` split a variation `F` between `a` and `b` into two variations `G` and `H`. The variation
+`G` equals `F` before `c` and the curve after `d`. The variation `H` equals the curve before `c` and
+`F` after `d`. In the chart `ψ ∘ G + ψ ∘ H = ψ ∘ F + ψ ∘ γ`. So at every time the derivative of the
+action density of `F` is the sum of those of `G` and `H`, whose integrals vanish by stationarity.
+Covering `[a, b]` by overlapping intervals that each lie inside one chart and applying Hamilton's
+principle in one chart then gives the sufficient condition.
 
-* for `L` jointly `C²` along the velocity of the curve, a `C^n` curve which solves the
-  Euler–Lagrange equations at every time strictly between `a` and `b`, in every chart whose source
-  contains the curve at that time, is a stationary point of the action
-  (`Manifold.isActionStationary_of_forall_eulerLagrange_extChartAt`), and stationarity is
-  equivalent to these equations
-  (`Manifold.isActionStationary_iff_forall_eulerLagrange_extChartAt`).
+## ii. Key results
 
-The proof uses the **first variation of the manifold action**: along a `C²` variation `F`, the
-action is differentiable at `s = 0`, with derivative the integral of the derivative at `s = 0` of
-the action density `L(t, (F s)'(t))` (`Manifold.hasDerivAt_lagrangianAction`). A curve
-stationary between `a` and `d` and between `c` and `b`, for `a ≤ c < d ≤ b`, which stays in one
-chart along `[c, d]`, is stationary between `a` and `b`. Indeed, a variation `F` between `a` and
-`b` splits, by a cutoff `χ` in time and blending in the chart along `[c, d]`, into a variation `G`
-equal to `F` before `c` and to the curve after `d`, and a variation `H` equal to the curve before
-`c` and to `F` after `d`. In the chart, `ψ ∘ G + ψ ∘ H = ψ ∘ F + ψ ∘ γ`, so at every time the
-derivative of the action density of `F` is the sum of those of `G` and `H`, whose integrals vanish
-by stationarity. Covering `[a, b]` by overlapping intervals, each inside one chart, along which
-Hamilton's principle in one chart applies, then gives the sufficiency.
+- `Manifold.lagrangianAction` : The action `∫_a^b L(t, γ'(t)) dt` of a curve.
+- `Manifold.lagrangianAction_eq_lagrangianAction_extChartAt` : The action of a curve in one chart
+  is the action of its chart curve for the local Lagrangian.
+- `Manifold.hasDerivAt_lagrangianAction` : The first variation of the action.
+- `Manifold.IsActionStationary` : A stationary point of the action among `C^n` variations with
+  fixed endpoints.
+- `Manifold.isActionStationary_of_eulerLagrange_extChartAt` : A curve in one chart that solves the
+  Euler–Lagrange equations of that chart is a stationary point of the action.
+- `Manifold.IsActionStationary.eulerLagrange_extChartAt` : Stationary points of the action solve
+  the Euler–Lagrange equations in every chart.
+- `Manifold.isActionStationary_iff_eulerLagrange_extChartAt` : Hamilton's principle for curves in
+  one chart.
+- `Manifold.isActionStationary_of_forall_eulerLagrange_extChartAt` : A curve that solves the
+  Euler–Lagrange equations in every chart is a stationary point of the action.
+- `Manifold.isActionStationary_iff_forall_eulerLagrange_extChartAt` : Hamilton's principle for
+  curves crossing any number of charts.
 
-## Main definitions
+## iii. Table of contents
 
-* `Manifold.lagrangianAction I L γ a b`: the action `∫_a^b L(t, γ'(t)) dt`.
-* `Manifold.IsActionStationary I n L γ a b`: `γ` is a stationary point of the action
-  among `C^n` variations with fixed endpoints.
+- A. The action
+- B. Reading the action in a chart
+- C. The first variation of the action
+- D. Stationary points of the action
+- E. Hamilton's principle in a chart
+- F. Chart variations and the action
+- G. Hamilton's principle
+- H. Hamilton's principle along several charts
 
-## Main results
+## iv. References
 
-* `Manifold.lagrangianAction_eq_lagrangianAction_extChartAt`: the action of a curve in
-  one chart is the action of its chart curve for the local Lagrangian.
-* `Manifold.IsActionStationary.eulerLagrange_extChartAt`: stationary points of the action
-  solve the Euler–Lagrange equations in every chart.
-* `Manifold.hasDerivAt_lagrangianAction`: the first variation of the action.
-* `Manifold.isActionStationary_of_eulerLagrange_extChartAt`,
-  `Manifold.isActionStationary_iff_eulerLagrange_extChartAt`: Hamilton's principle for
-  curves in one chart.
-* `Manifold.isActionStationary_of_forall_eulerLagrange_extChartAt`,
-  `Manifold.isActionStationary_iff_forall_eulerLagrange_extChartAt`: Hamilton's principle
-  for curves crossing any number of charts.
-
-## References
-
-* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Graduate Texts in
+- V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Graduate Texts in
   Mathematics 60, Springer, 1989, Sections 12 and 19.
-* J. E. Marsden, T. S. Ratiu, *Introduction to Mechanics and Symmetry*, 2nd ed., Texts in Applied
+- J. E. Marsden, T. S. Ratiu, *Introduction to Mechanics and Symmetry*, 2nd ed., Texts in Applied
   Mathematics 17, Springer, 1999, Sections 7.1 and 8.1.
+- Adapted from the Tau Ceti library,
+  `TauCeti.Geometry.Symplectic.Hamiltonian.LagrangianAction.Manifold`.
+
 -/
 
 @[expose] public section
@@ -133,10 +142,10 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-! ### The action -/
+/-! ## A. The action -/
 
 variable (I) in
-/-- The **action** of a time-dependent Lagrangian `L : ℝ → TM → ℝ` along a curve `γ` in `M` between
+/-- The action of a time-dependent Lagrangian `L : ℝ → TM → ℝ` along a curve `γ` in `M` between
 the times `a` and `b`: the integral `∫_a^b L(t, γ'(t)) dt` of `L` along the velocity lift
 `t ↦ γ'(t) ∈ T_{γ t} M` (`Manifold.curveVelocityLift`). -/
 def lagrangianAction (L : ℝ → TangentBundle I M → ℝ) (γ : ℝ → M) (a b : ℝ) : ℝ :=
@@ -162,9 +171,9 @@ theorem lagrangianAction_add_lagrangianAction {L : ℝ → TangentBundle I M →
     lagrangianAction I L γ a b + lagrangianAction I L γ b c = lagrangianAction I L γ a c :=
   intervalIntegral.integral_add_adjacent_intervals hab hbc
 
-/-! ### Reading the action in a chart -/
+/-! ## B. Reading the action in a chart -/
 
-/-- **The action in a chart.** If a curve `c` is differentiable at every time of `[a, b]` and
+/-- The action in a chart. If a curve `c` is differentiable at every time of `[a, b]` and
 stays in the source of the extended chart `ψ` at `w₀.proj`, then its action is the action
 (`lagrangianAction`) of the chart curve `ψ ∘ c` for the local Lagrangian
 `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, where `Φ` is the tangent-bundle chart at `w₀`. -/
@@ -180,9 +189,9 @@ theorem lagrangianAction_eq_lagrangianAction_extChartAt [IsManifold I 1 M]
   rw [Function.comp_apply, ← extChartAt_tangent_curveVelocityLift (hc t ht) w₀ (hsrc t ht),
     (extChartAt I.tangent w₀).left_inv (by simpa [extChartAt_source] using hsrc t ht)]
 
-/-! ### The first variation of the action -/
+/-! ## C. The first variation of the action -/
 
-/-- **The first variation of the action.** Let the uncurried family `(s, t) ↦ F s t` be `C²` at
+/-- The first variation of the action. Let the uncurried family `(s, t) ↦ F s t` be `C²` at
 every point of `{0} × [a, b]`, and let `L` be jointly `C¹` at `(t, (F 0)'(t))` for every
 `t ∈ [a, b]`. Then the action of `F s` between `a` and `b` is differentiable at `s = 0`, with
 derivative the integral over `[a, b]` of the derivative at `s = 0` of the action density
@@ -217,10 +226,10 @@ theorem hasDerivAt_lagrangianAction [IsManifold I 1 M] {L : ℝ → TangentBundl
   exact ⟨hint.congr fun t ht ↦ hcongr (uIoc_subset_uIcc ht),
     hder.congr_deriv (intervalIntegral.integral_congr hcongr)⟩
 
-/-! ### Stationary points of the action -/
+/-! ## D. Stationary points of the action -/
 
 variable (I) in
-/-- A curve `γ` in `M` is a **stationary point of the action** of `L` among `C^n` variations
+/-- A curve `γ` in `M` is a stationary point of the action of `L` among `C^n` variations
 between the times `a` and `b` when it is `C^n` at every point of `[a, b]` and every `C^n` variation
 of `γ` with fixed endpoints (`Manifold.IsFixedEndpointVariation`) leaves the action
 stationary to first order: the action of `F s` has derivative `0` at `s = 0`. This is the manifold
@@ -245,7 +254,7 @@ theorem IsActionStationary.symm {n : WithTop ℕ∞} {L : ℝ → TangentBundle 
     funext fun s ↦ lagrangianAction_symm L (F s) a b
   simpa [hfun] using (h.hasDerivAt hF0 hF').neg
 
-/-! ### Hamilton's principle in a chart -/
+/-! ## E. Hamilton's principle in a chart -/
 
 section Boundaryless
 
@@ -281,7 +290,7 @@ theorem contDiffAt_uncurry_comp_extChartAt_tangent_symm_of_mdifferentiableAt
   rwa [Function.comp_apply, ← extChartAt_tangent_curveVelocityLift hc w₀ hsrc,
     (extChartAt I.tangent w₀).left_inv hsrc']
 
-/-- **Hamilton's principle in a chart: sufficiency.** For `2 ≤ n ≤ ∞`, let `γ` be `C^n` at every
+/-- Hamilton's principle in a chart: sufficiency. For `2 ≤ n ≤ ∞`, let `γ` be `C^n` at every
 point of `[a, b]`, staying in the source of the extended chart `ψ` at `w₀.proj`, and let `L` be
 jointly `C²` at `(t, γ'(t))` for every `t ∈ [a, b]`. If the chart curve `q = ψ ∘ γ` solves the
 Euler–Lagrange equations of the local Lagrangian `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, for the
@@ -330,7 +339,7 @@ theorem isActionStationary_of_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn 
       fun t ht ↦ (hs t ht).1
   exact (hstat.hasDerivAt hQ0 hQ).congr_of_eventuallyEq hev
 
-/-! ### Chart variations and the action -/
+/-! ## F. Chart variations and the action -/
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- Let `a ≤ b` and let the closed ball of radius `δ > 0` about `t₀` lie in `(a, b)`. If a curve
@@ -338,7 +347,7 @@ omit [I.Boundaryless] [IsManifold I ∞ M] in
 ball, `L` is continuous at the velocity of `γ` along `[a, b]`, and the action density of `c` agrees
 on the closed ball with a function `g` continuous there, then the action of `c` between `a` and `b`
 is the action of `γ` outside the ball plus the integral of `g` over the ball. -/
-private theorem lagrangianAction_eq_add_add_of_eqOn [IsManifold I 1 M] {c γ : ℝ → M}
+theorem lagrangianAction_eq_add_add_of_eqOn [IsManifold I 1 M] {c γ : ℝ → M}
     {a b t₀ δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) (hsub : closedBall t₀ δ ⊆ uIoo a b)
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I 1 γ t)
     (hL : ∀ t ∈ uIcc a b, ContinuousAt (uncurry L) (t, curveVelocityLift I γ t))
@@ -388,7 +397,7 @@ extended chart `ψ` at `w₀.proj` along it, let `γ` be `C^k` on `[a, b]` for s
 be jointly `C²` at the velocity of `γ` along `[a, b]`. Then along the closed ball the chart curve
 `q = ψ ∘ γ` is `C^k`, and the local Lagrangian `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, for the
 tangent-bundle chart `Φ` at `w₀`, is `C²` at `(t, q t, q' t)`. -/
-private theorem contDiffAt_chartCurve_and_localLagrangian {k : WithTop ℕ∞} [IsManifold I k M]
+theorem contDiffAt_chartCurve_and_localLagrangian {k : WithTop ℕ∞} [IsManifold I k M]
     (hk : 1 ≤ k) {γ : ℝ → M} {a b t₀ δ : ℝ} (w₀ : TangentBundle I M)
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I k γ t)
     (hL : ∀ t ∈ uIcc a b,
@@ -402,14 +411,14 @@ private theorem contDiffAt_chartCurve_and_localLagrangian {k : WithTop ℕ∞} [
     contDiffAt_uncurry_comp_extChartAt_tangent_symm_of_mdifferentiableAt w₀
       (((hγ t htab).of_le hk).mdifferentiableAt one_ne_zero) (hsub ht).2 (hL t htab)⟩
 
-/-- **The action of a chart variation.** Let `a ≤ b`, let `γ` be `C¹` on `[a, b]` and let the
+/-- The action of a chart variation. Let `a ≤ b`, let `γ` be `C¹` on `[a, b]` and let the
 closed ball of radius `δ > 0` about `t₀` lie in `(a, b)`, with `γ` in the source of the extended
 chart `ψ` at `w₀.proj` along it, and let `L` be jointly `C²` at the velocity of `γ` along `[a, b]`.
 For a `C¹` profile `φ` supported in the open ball, the action of the chart variation `F s` of `γ`
 with profile `φ` in the direction `e` is, for `s` near `0`, the action of `γ` outside the ball plus
 the action of the displaced chart curve `r ↦ ψ (γ r) + (s φ(r)) • e` over the ball for the local
 Lagrangian `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, where `Φ` is the tangent-bundle chart at `w₀`. -/
-private theorem lagrangianAction_chartVariation_eventuallyEq {γ : ℝ → M}
+theorem lagrangianAction_chartVariation_eventuallyEq {γ : ℝ → M}
     {a b t₀ δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) (w₀ : TangentBundle I M)
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I 1 γ t)
     (hL : ∀ t ∈ uIcc a b,
@@ -470,10 +479,10 @@ private theorem lagrangianAction_chartVariation_eventuallyEq {γ : ℝ → M}
       rw [mem_ball, Real.dist_eq] at this
       linarith) hmid hgc
 
-/-! ### Hamilton's principle -/
+/-! ## G. Hamilton's principle -/
 
-/-- **Hamilton's principle: stationary curves solve the Euler–Lagrange equations in every
-chart.** For `2 ≤ n ≤ ∞`, let `γ` be a stationary point of the action of `L` among `C^n`
+/-- Hamilton's principle: stationary curves solve the Euler–Lagrange equations in every
+chart. For `2 ≤ n ≤ ∞`, let `γ` be a stationary point of the action of `L` among `C^n`
 variations with fixed endpoints between `a` and `b`, and let `L` be jointly `C²` at `(t, γ'(t))`
 for every `t ∈ [a, b]`. Then at every time `t₀` strictly between `a` and `b`, and in every
 tangent-bundle chart `Φ` at a point `w₀` such that `γ t₀` lies in the source of the extended chart
@@ -536,7 +545,7 @@ theorem IsActionStationary.eulerLagrange_extChartAt {n : WithTop ℕ∞} {γ : �
       ).congr_of_eventuallyEq (lagrangianAction_chartVariation_eventuallyEq hab hδ w₀ hγ₁ hL hsub
         (hφ.of_le (by simp)) hφU e)).unique hd0
 
-/-- **Hamilton's principle in a chart.** For `2 ≤ n ≤ ∞`, let `γ` be `C^n` at every point of
+/-- Hamilton's principle in a chart. For `2 ≤ n ≤ ∞`, let `γ` be `C^n` at every point of
 `[a, b]`, staying in the source of the extended chart `ψ` at `w₀.proj`, and let `L` be jointly `C²`
 at `(t, γ'(t))` for every `t ∈ [a, b]`. Then `γ` is a stationary point of the action of `L` among
 `C^n` variations with fixed endpoints between `a` and `b` exactly when the chart curve `q = ψ ∘ γ`
@@ -556,30 +565,30 @@ theorem isActionStationary_iff_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn
   ⟨fun h _ ht ↦ h.eulerLagrange_extChartAt hn hn' hL ht w₀ (hsrc _ (uIoo_subset_uIcc_self ht)),
     isActionStationary_of_eulerLagrange_extChartAt hn hn' hL hγ w₀ hsrc⟩
 
-/-! ### Hamilton's principle along several charts -/
+/-! ## H. Hamilton's principle along several charts -/
 
 variable (I) in
 /-- The chart blend of a family `F` with a curve `γ`, with weight `μ`, in the extended chart `ψ` at
 `x₀`: the family `(s, t) ↦ ψ⁻¹ (ψ (γ t) + μ t • (ψ (F s t) - ψ (γ t)))`. -/
-private def chartBlend (x₀ : M) (μ : ℝ → ℝ) (γ : ℝ → M) (F : ℝ → ℝ → M) (s t : ℝ) : M :=
+def chartBlend (x₀ : M) (μ : ℝ → ℝ) (γ : ℝ → M) (F : ℝ → ℝ → M) (s t : ℝ) : M :=
   (extChartAt I x₀).symm
     (extChartAt I x₀ (γ t) + μ t • (extChartAt I x₀ (F s t) - extChartAt I x₀ (γ t)))
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
-private theorem chartBlend_of_eq_one {x₀ : M} {μ : ℝ → ℝ} {γ : ℝ → M} {F : ℝ → ℝ → M}
+theorem chartBlend_of_eq_one {x₀ : M} {μ : ℝ → ℝ} {γ : ℝ → M} {F : ℝ → ℝ → M}
     {s t : ℝ} (hμ : μ t = 1) (hF : F s t ∈ (extChartAt I x₀).source) :
     chartBlend I x₀ μ γ F s t = F s t := by
   rw [chartBlend, hμ, one_smul, add_sub_cancel, (extChartAt I x₀).left_inv hF]
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
-private theorem chartBlend_of_eq_zero {x₀ : M} {μ : ℝ → ℝ} {γ : ℝ → M} {F : ℝ → ℝ → M}
+theorem chartBlend_of_eq_zero {x₀ : M} {μ : ℝ → ℝ} {γ : ℝ → M} {F : ℝ → ℝ → M}
     {s t : ℝ} (hμ : μ t = 0) (hγ : γ t ∈ (extChartAt I x₀).source) :
     chartBlend I x₀ μ γ F s t = γ t := by
   rw [chartBlend, hμ, zero_smul, add_zero, (extChartAt I x₀).left_inv hγ]
 
 /-- The chart blend of a `C^n` family with its central curve, in a chart containing the central
 curve at time `t`, is `C^n` at `(0, t)`. -/
-private theorem contMDiffAt_chartBlend {n : ℕ∞} {x₀ : M} {μ : ℝ → ℝ} (hμ : ContDiff ℝ n μ)
+theorem contMDiffAt_chartBlend {n : ℕ∞} {x₀ : M} {μ : ℝ → ℝ} (hμ : ContDiff ℝ n μ)
     {γ : ℝ → M} {F : ℝ → ℝ → M} {t : ℝ} (hF0 : F 0 t = γ t)
     (hsrc : γ t ∈ (extChartAt I x₀).source)
     (hF : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I n (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
@@ -609,7 +618,7 @@ private theorem contMDiffAt_chartBlend {n : ℕ∞} {x₀ : M} {μ : ℝ → ℝ
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- Families which agree near `(0, t)` have the same derivative at `s = 0` of the action density
 at time `t`. -/
-private theorem deriv_lagrangian_eq_of_eventuallyEq {X Y : ℝ → ℝ → M} {t : ℝ}
+theorem deriv_lagrangian_eq_of_eventuallyEq {X Y : ℝ → ℝ → M} {t : ℝ}
     (h : (fun z : ℝ × ℝ ↦ X z.1 z.2) =ᶠ[𝓝 (0, t)] fun z ↦ Y z.1 z.2) :
     deriv (fun s ↦ L t (curveVelocityLift I (X s) t)) 0 =
       deriv (fun s ↦ L t (curveVelocityLift I (Y s) t)) 0 := by
@@ -625,7 +634,7 @@ omit [I.Boundaryless] in
 at `(0, t)`, the coordinates `P s` of the velocity of `X s` at `t` in the tangent-bundle chart at
 `w₀` are differentiable at `s = 0`, and the derivative of the action density at `s = 0` is the
 derivative of the local Lagrangian at `P 0` applied to `P' 0`. -/
-private theorem deriv_lagrangian_eq_fderiv_extChartAt {X : ℝ → ℝ → M} {t : ℝ}
+theorem deriv_lagrangian_eq_fderiv_extChartAt {X : ℝ → ℝ → M} {t : ℝ}
     (w₀ : TangentBundle I M) (hX : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ X z.1 z.2) (0, t))
     (hsrc : X 0 t ∈ (extChartAt I w₀.proj).source)
     (hL : DifferentiableAt ℝ (fun y ↦ L t ((extChartAt I.tangent w₀).symm y))
@@ -664,12 +673,12 @@ private theorem deriv_lagrangian_eq_fderiv_extChartAt {X : ℝ → ℝ → M} {t
 variable (I) in
 /-- The family equal to `F₁ s t` for `t ≤ c`, to `F₂ s t` for `t ≥ d`, and to the chart blend of
 `F` with `γ`, with weight `μ`, in between. -/
-private def glueVariation (x₀ : M) (c d : ℝ) (μ : ℝ → ℝ) (γ : ℝ → M) (F₁ F₂ F : ℝ → ℝ → M)
+def glueVariation (x₀ : M) (c d : ℝ) (μ : ℝ → ℝ) (γ : ℝ → M) (F₁ F₂ F : ℝ → ℝ → M)
     (s t : ℝ) : M :=
   if t ≤ c then F₁ s t else if d ≤ t then F₂ s t else chartBlend I x₀ μ γ F s t
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
-private theorem glueVariation_eventuallyEq_left {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
+theorem glueVariation_eventuallyEq_left {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
     {F₁ F₂ F : ℝ → ℝ → M} {t : ℝ} (ht : t < c) :
     (fun z : ℝ × ℝ ↦ glueVariation I x₀ c d μ γ F₁ F₂ F z.1 z.2) =ᶠ[𝓝 (0, t)]
       fun z ↦ F₁ z.1 z.2 := by
@@ -678,7 +687,7 @@ private theorem glueVariation_eventuallyEq_left {x₀ : M} {c d : ℝ} {μ : ℝ
   simp [glueVariation, le_of_lt hz']
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
-private theorem glueVariation_eventuallyEq_right {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
+theorem glueVariation_eventuallyEq_right {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
     {F₁ F₂ F : ℝ → ℝ → M} {t : ℝ} (hcd : c < d) (ht : d < t) :
     (fun z : ℝ × ℝ ↦ glueVariation I x₀ c d μ γ F₁ F₂ F z.1 z.2) =ᶠ[𝓝 (0, t)]
       fun z ↦ F₂ z.1 z.2 := by
@@ -689,7 +698,7 @@ private theorem glueVariation_eventuallyEq_right {x₀ : M} {c d : ℝ} {μ : �
 omit [IsManifold I ∞ M] in
 /-- Near `(0, t)`, the chart blend of a family `F` through the source of the extended chart `ψ`
 at `(0, t)` with its central curve `γ` reads in the chart as the blend of the chart curves. -/
-private theorem eventually_extChartAt_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Continuous μ)
+theorem eventually_extChartAt_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Continuous μ)
     {γ : ℝ → M} {F : ℝ → ℝ → M} {t : ℝ} (hF0 : F 0 t = γ t)
     (hsrc : γ t ∈ (extChartAt I x₀).source)
     (hF : ContinuousAt (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t)) (hγ : ContinuousAt γ t) :
@@ -709,12 +718,12 @@ private theorem eventually_extChartAt_chartBlend {x₀ : M} {μ : ℝ → ℝ} (
   filter_upwards [harg.preimage_mem_nhds ((isOpen_extChartAt_target x₀).mem_nhds hmem)] with z hz
   exact (extChartAt I x₀).right_inv hz
 
-/-- **The derivative of the action density is additive in the chart.** Let `X₁`, `X₂`, `X₃` be
+/-- The derivative of the action density is additive in the chart. Let `X₁`, `X₂`, `X₃` be
 `C²` families of curves with central curve `γ`, which pass through the source of the extended chart
 `ψ` at time `t`, and whose chart curves satisfy `ψ ∘ X₁ + ψ ∘ X₂ = ψ ∘ X₃ + ψ ∘ γ` near `(0, t)`.
 If `L` is `C²` at the velocity of `γ` at `t`, then the derivatives at `s = 0` of the action
 densities at time `t` satisfy the same relation. -/
-private theorem deriv_lagrangian_add_eq {X₁ X₂ X₃ : ℝ → ℝ → M} {γ : ℝ → M} {t : ℝ} (x₀ : M)
+theorem deriv_lagrangian_add_eq {X₁ X₂ X₃ : ℝ → ℝ → M} {γ : ℝ → M} {t : ℝ} (x₀ : M)
     (h₁ : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ X₁ z.1 z.2) (0, t))
     (h₂ : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ X₂ z.1 z.2) (0, t))
     (h₃ : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ X₃ z.1 z.2) (0, t))
@@ -777,7 +786,7 @@ private theorem deriv_lagrangian_add_eq {X₁ X₂ X₃ : ℝ → ℝ → M} {γ
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- At `s = 0` the glued family is the common central curve `γ` of `F₁`, `F₂` and `F`, provided
 that `γ` stays in the chart source strictly between `c` and `d`. -/
-private theorem glueVariation_zero {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
+theorem glueVariation_zero {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
     {F₁ F₂ F : ℝ → ℝ → M} (h₁ : F₁ 0 = γ) (h₂ : F₂ 0 = γ) (hF : F 0 = γ)
     (hsrc : ∀ t ∈ Ioo c d, γ t ∈ (extChartAt I x₀).source) :
     glueVariation I x₀ c d μ γ F₁ F₂ F 0 = γ := funext fun t ↦ by
@@ -791,7 +800,7 @@ private theorem glueVariation_zero {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- Near `(0, t)`, the glued family is the chart blend when `F₁` agrees with the chart blend up to
 `c` and `F₂` agrees with it from `d` on. -/
-private theorem glueVariation_eventuallyEq_chartBlend {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
+theorem glueVariation_eventuallyEq_chartBlend {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
     {F₁ F₂ F : ℝ → ℝ → M} {t : ℝ}
     (h : ∀ᶠ z in 𝓝 ((0 : ℝ), t), (z.2 ≤ c → F₁ z.1 z.2 = chartBlend I x₀ μ γ F z.1 z.2) ∧
       (d ≤ z.2 → F₂ z.1 z.2 = chartBlend I x₀ μ γ F z.1 z.2)) :
@@ -805,7 +814,7 @@ private theorem glueVariation_eventuallyEq_chartBlend {x₀ : M} {c d : ℝ} {μ
 /-- The glued family is `C^n` at `(0, t)` when `F₁` is before `c`, `F₂` is after `d`, and along
 `[c, d]` it agrees near `(0, t)` with the chart blend of a `C^n` family `F` with its central
 curve. -/
-private theorem contMDiffAt_glueVariation {n : ℕ∞} {x₀ : M} {c d : ℝ} (hcd : c < d)
+theorem contMDiffAt_glueVariation {n : ℕ∞} {x₀ : M} {c d : ℝ} (hcd : c < d)
     {μ : ℝ → ℝ} (hμ : ContDiff ℝ n μ) {γ : ℝ → M} {F₁ F₂ F : ℝ → ℝ → M} (hF0 : F 0 = γ) {t : ℝ}
     (h₁ : t < c → ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I n (fun z : ℝ × ℝ ↦ F₁ z.1 z.2) (0, t))
     (h₂ : d < t → ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I n (fun z : ℝ × ℝ ↦ F₂ z.1 z.2) (0, t))
@@ -823,12 +832,12 @@ private theorem contMDiffAt_glueVariation {n : ℕ∞} {x₀ : M} {c d : ℝ} (h
     exact (contMDiffAt_chartBlend hμ (congrFun hF0 t) hsrc hF hγ).congr_of_eventuallyEq heq
   · exact (h₂ htd).congr_of_eventuallyEq (glueVariation_eventuallyEq_right hcd htd)
 
-/-- **The derivative of the action density splits along complementary chart blends.** Let `G` and
+/-- The derivative of the action density splits along complementary chart blends. Let `G` and
 `H` be `C²` families which agree near `(0, t)` with the chart blends, with weights `μ` and `1 - μ`,
 of a `C²` family `F` with its central curve `γ`, in a chart containing `γ t`. If `G`, `H` and `F`
 have central curve `γ` and `L` is `C²` at the velocity of `γ` at `t`, then the derivatives at
 `s = 0` of the action densities of `G` and `H` at time `t` add up to that of `F`. -/
-private theorem deriv_lagrangian_add_eq_of_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Continuous μ)
+theorem deriv_lagrangian_add_eq_of_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Continuous μ)
     {γ : ℝ → M} {F G H : ℝ → ℝ → M} {t : ℝ} (hF0 : F 0 = γ) (hG0 : G 0 = γ) (hH0 : H 0 = γ)
     (hsrc : γ t ∈ (extChartAt I x₀).source)
     (hF : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
@@ -857,7 +866,7 @@ private theorem deriv_lagrangian_add_eq_of_chartBlend {x₀ : M} {μ : ℝ → �
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- A family agreeing near `(0, t)` with its central curve `γ` has zero derivative at `s = 0` of the
 action density at time `t`. -/
-private theorem deriv_lagrangian_eq_zero_of_eventuallyEq {γ : ℝ → M} {X : ℝ → ℝ → M} {t : ℝ}
+theorem deriv_lagrangian_eq_zero_of_eventuallyEq {γ : ℝ → M} {X : ℝ → ℝ → M} {t : ℝ}
     (h : (fun z : ℝ × ℝ ↦ X z.1 z.2) =ᶠ[𝓝 (0, t)] fun z ↦ γ z.2) :
     deriv (fun s ↦ L t (curveVelocityLift I (X s) t)) 0 = 0 := by
   rw [deriv_lagrangian_eq_of_eventuallyEq (Y := fun _ ↦ γ) h, deriv_const]
@@ -866,7 +875,7 @@ private theorem deriv_lagrangian_eq_zero_of_eventuallyEq {γ : ℝ → M} {X : �
 `F` up to `c` and its central curve `γ` from `d` on, and the family `H` following `γ` up to `c` and
 `F` from `d` on, are the chart blends of `F` with `γ` with weights `χ` and `1 - χ` near `(0, t)`
 for every `t ∈ [c, d]`, and they are `C^m` along `{0} × [a, b]`. -/
-private theorem glueVariation_cutoff {m : ℕ∞} {γ : ℝ → M} {a c d b : ℝ} (hac : a ≤ c)
+theorem glueVariation_cutoff {m : ℕ∞} {γ : ℝ → M} {a c d b : ℝ} (hac : a ≤ c)
     (hcd : c < d) (hdb : d ≤ b) (hγ : ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ) I m γ t) {x₀ : M}
     (hsrc : ∀ t ∈ Icc c d, γ t ∈ (extChartAt I x₀).source) {F : ℝ → ℝ → M} (hF0 : F 0 = γ)
     (hF : ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I m (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
@@ -906,7 +915,7 @@ private theorem glueVariation_cutoff {m : ℕ∞} {γ : ℝ → M} {a c d b : �
     fun t ht ↦ contMDiffAt_glueVariation hcd (contDiff_const.sub hχ) hF0 (fun _ ↦ hγs t ht)
       (fun _ ↦ hF t ht) fun htcd ↦ ⟨hsrc t htcd, hF t ht, hγ t ht, hHb t htcd⟩⟩
 
-/-- **Splitting a variation along a chart.** Let `a ≤ c < d ≤ b`, let `γ` be `C^m` on `[a, b]`
+/-- Splitting a variation along a chart. Let `a ≤ c < d ≤ b`, let `γ` be `C^m` on `[a, b]`
 with `2 ≤ m`, staying in the source of the extended chart at `x₀` along `[c, d]`, and let `L` be
 `C²` at the velocity of `γ` along `[a, b]`. Then a `C^m` variation `F` of `γ` with fixed endpoints
 between `a` and `b` is, to first order, the sum of a `C^m` variation `G` with fixed endpoints
@@ -915,7 +924,7 @@ between `a` and `d`, equal to `γ` after `d`, and a `C^m` variation `H` with fix
 action density of `F` is the sum of those of `G` and `H`. Both are fixed-endpoint variations
 between `a` and `b` as well. Along `[c, d]` they are the chart blends of `F` with `γ` for a cutoff
 `χ` and for `1 - χ`. -/
-private theorem exists_split_variation {m : ℕ∞} (hm : (2 : WithTop ℕ∞) ≤ m) {γ : ℝ → M}
+theorem exists_split_variation {m : ℕ∞} (hm : (2 : WithTop ℕ∞) ≤ m) {γ : ℝ → M}
     {a c d b : ℝ} (hac : a ≤ c) (hcd : c < d) (hdb : d ≤ b)
     (hL : ∀ t ∈ Icc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
@@ -973,13 +982,13 @@ private theorem exists_split_variation {m : ℕ∞} (hm : (2 : WithTop ℕ∞) �
       deriv_lagrangian_eq_of_eventuallyEq (X := H) (glueVariation_eventuallyEq_right hcd htd),
       zero_add]
 
-/-- **Gluing stationary curves along a chart.** Let `a ≤ c < d ≤ b`, let `γ` be a stationary point
+/-- Gluing stationary curves along a chart. Let `a ≤ c < d ≤ b`, let `γ` be a stationary point
 of the action of `L` among `C^n` variations with fixed endpoints between `a` and `d`, and between
 `c` and `b`, and let `γ` stay in the source of one extended chart along `[c, d]`. If `L` is `C²` at
 the velocity of `γ` along `[a, b]`, then `γ` is a stationary point between `a` and `b`: the first
 variation along a variation between `a` and `b` is the sum of the first variations along the two
 variations of `exists_split_variation`, which vanish by stationarity. -/
-private theorem IsActionStationary.glue {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn' : n ≤ ∞)
+theorem IsActionStationary.glue {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn' : n ≤ ∞)
     {γ : ℝ → M} {a c d b : ℝ} (hac : a ≤ c) (hcd : c < d) (hdb : d ≤ b)
     (hL : ∀ t ∈ Icc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
@@ -1034,13 +1043,13 @@ private theorem IsActionStationary.glue {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn'
   rw [intervalIntegral.integral_congr fun t ht ↦ hsum t (uIcc_of_le hab ▸ ht),
     intervalIntegral.integral_add hGi hHi, hIG, hIH, add_zero]
 
-/-- **Stationarity from short intervals.** Let `a ≤ b` and `δ > 0`, and let `L` be `C²` at the
+/-- Stationarity from short intervals. Let `a ≤ b` and `δ > 0`, and let `L` be `C²` at the
 velocity of `γ` along `[a, b]`. Suppose that around every time of `[a, b]` the curve stays in one
 extended chart source at all times at distance less than `δ`, and that `γ` is
 stationary between `α` and `β` whenever `a ≤ α ≤ β ≤ b` and `β - α < δ`. Then `γ` is stationary
 between `a` and `b`: by induction, between `a` and `min b (a + (k + 1) δ / 2)` for every `k`, gluing
 along the chart around `a + (k + 1) δ / 2`. -/
-private theorem IsActionStationary.of_forall_sub_lt {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn' : n ≤ ∞)
+theorem IsActionStationary.of_forall_sub_lt {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn' : n ≤ ∞)
     {γ : ℝ → M} {a b δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ)
     (hL : ∀ t ∈ Icc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
@@ -1083,7 +1092,7 @@ private theorem IsActionStationary.of_forall_sub_lt {n : WithTop ℕ∞} (hn : 2
     nlinarith
   simpa [min_eq_left hkb] using hstep k
 
-/-- **Hamilton's principle: sufficiency.** For `2 ≤ n ≤ ∞`, let `γ` be `C^n` at every point of
+/-- Hamilton's principle: sufficiency. For `2 ≤ n ≤ ∞`, let `γ` be `C^n` at every point of
 `[a, b]` and let `L` be jointly `C²` at `(t, γ'(t))` for every `t ∈ [a, b]`. If `γ` solves the
 Euler–Lagrange equations at every time `t` strictly between `a` and `b`, in every tangent-bundle
 chart `Φ` at a point `w₀` such that `γ t` lies in the source of the extended chart `ψ` at `w₀.proj`,
@@ -1126,7 +1135,7 @@ theorem isActionStationary_of_forall_eulerLagrange_extChartAt {n : WithTop ℕ�
         exact ⟨haα.trans_lt ht.1, ht.2.trans_le hβb⟩)
       _ (hmem t (uIoo_subset_uIcc_self ht))
 
-/-- **Hamilton's principle.** For `2 ≤ n ≤ ∞`, let `γ` be `C^n` at every point of `[a, b]` and let
+/-- Hamilton's principle. For `2 ≤ n ≤ ∞`, let `γ` be `C^n` at every point of `[a, b]` and let
 `L` be jointly `C²` at `(t, γ'(t))` for every `t ∈ [a, b]`. Then `γ` is a stationary point of the
 action of `L` among `C^n` variations with fixed endpoints between `a` and `b` exactly when it solves
 the Euler–Lagrange equations at every time `t` strictly between `a` and `b`, in every

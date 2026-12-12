@@ -218,7 +218,7 @@ def extChartPartialDiffeomorph (x : M) : PartialDiffeomorph I 𝓘(𝕂, E) M E 
       (contMDiffOn_extChartAt_symm (I := I) x).mono fun _ hy => interior_subset hy.2
   }
 
-private theorem extChartPartialDiffeomorph_toPartialEquiv (x : M) :
+theorem extChartPartialDiffeomorph_toPartialEquiv (x : M) :
     (extChartPartialDiffeomorph I n x).toPartialEquiv =
       (PartialEquiv.IsImage.of_preimage_eq
         (e := extChartAt I x)

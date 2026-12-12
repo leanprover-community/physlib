@@ -11,17 +11,20 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-!
 
-# TITLE
+# Continuity of the derivative of a smooth function
 
-SUMMARY
+The derivative of a function of one variable that is `C^n` at a point is continuous there.
 
 ## i. Overview
 
-OVERVIEW
+Mathlib states that a function `C^n` at `x` with `n ≠ 0` has a Fréchet derivative `fderiv` that
+is continuous at `x`. For a function of one scalar variable the derivative `deriv f` is the
+Fréchet derivative applied to `1`. This file transfers the continuity statement to `deriv`.
 
 ## ii. Key results
 
-KEYS
+- `ContDiffAt.continuousAt_deriv` : The derivative of a function `C^n` at `x` with `n ≠ 0` is
+  continuous at `x`.
 
 ## iii. Table of contents
 
@@ -37,7 +40,7 @@ KEYS
 
 /-!
 
-## X. The derivative of a smooth function
+## A. The derivative of a smooth function
 
 -/
 

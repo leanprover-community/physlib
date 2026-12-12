@@ -10,17 +10,20 @@ public import Mathlib.LinearAlgebra.Prod
 
 /-!
 
-# TITLE
+# Reflections of a product of normed spaces
 
-SUMMARY
+The reflection of `E × F` that negates the first coordinate is a linear isometry equivalence.
 
 ## i. Overview
 
-OVERVIEW
+The product `E × F` carries the supremum norm. Negating the first coordinate preserves this norm
+and is linear, so the map `(x, y) ↦ (-x, y)` is a linear isometry equivalence of `E × F` with
+itself.
 
 ## ii. Key results
 
-KEYS
+- `LinearIsometryEquiv.negFst` : The reflection `(x, y) ↦ (-x, y)` of `E × F` as a linear
+  isometry equivalence.
 
 ## iii. Table of contents
 
@@ -36,7 +39,7 @@ KEYS
 
 /-!
 
-## X. Reflections of a product
+## A. Reflections of a product
 
 -/
 

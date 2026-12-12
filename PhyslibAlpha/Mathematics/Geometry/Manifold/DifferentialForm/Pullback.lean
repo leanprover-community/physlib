@@ -368,7 +368,7 @@ variable {E H M E' H' M' F : Type*}
 
 variable [IsManifold I 2 M] [IsManifold I' 2 M']
 
-private theorem inChartAt_mpullback_eventuallyEq {f : M → M'} (x : M)
+theorem inChartAt_mpullback_eventuallyEq {f : M → M'} (x : M)
     (hf : ContMDiffAt I I' 1 f x) (φ : RoughForm I' M' F k) :
     (mpullback I I' f φ).inChartAt x =ᶠ[𝓝[range I] extChartAt I x x]
       fun z ↦ (φ.inChartAt (f x) (writtenInExtChartAt I I' x f z)).compContinuousLinearMap

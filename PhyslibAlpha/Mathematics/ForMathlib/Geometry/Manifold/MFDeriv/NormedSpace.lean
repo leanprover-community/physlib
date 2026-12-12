@@ -27,6 +27,7 @@ within the extended chart target.
 
 - `NormedSpace.fromTangentSpace_apply` : the canonical tangent-space identification preserves the
   underlying vector.
+- `NormedSpace.fromTangentSpace_symm_apply` : so does its inverse.
 - `mvfderiv_apply_eq_mfderiv_apply` : `mvfderiv` agrees with `mfderiv` under that identification.
 - `mvfderiv_eq_fderivWithin_extChartAt_target` : `mvfderiv` is the derivative of the coordinate
   expression.

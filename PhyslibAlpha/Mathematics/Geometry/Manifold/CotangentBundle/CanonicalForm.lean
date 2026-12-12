@@ -104,23 +104,23 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- The bilinear form `((v, α), (w, β)) ↦ β(v) - α(w)` underlying the canonical
 symplectic form on `V × V*`. -/
-private def cotangentBilinForm : LinearMap.BilinForm ℝ (V × Module.Dual ℝ V) :=
+def cotangentBilinForm : LinearMap.BilinForm ℝ (V × Module.Dual ℝ V) :=
   (Module.Dual.eval ℝ V).compl₁₂ (LinearMap.fst ℝ V (Module.Dual ℝ V))
       (LinearMap.snd ℝ V (Module.Dual ℝ V)) -
     (LinearMap.id : Module.Dual ℝ V →ₗ[ℝ] Module.Dual ℝ V).compl₁₂
       (LinearMap.snd ℝ V (Module.Dual ℝ V)) (LinearMap.fst ℝ V (Module.Dual ℝ V))
 
 @[simp]
-private lemma cotangentBilinForm_apply (x y : V × Module.Dual ℝ V) :
+lemma cotangentBilinForm_apply (x y : V × Module.Dual ℝ V) :
     cotangentBilinForm x y = y.2 x.1 - x.2 y.1 := by
   rfl
 
-private lemma cotangentBilinForm_isAlt :
+lemma cotangentBilinForm_isAlt :
     (cotangentBilinForm (V := V)).IsAlt := by
   intro x
   simp
 
-private lemma cotangentBilinForm_nondegenerate :
+lemma cotangentBilinForm_nondegenerate :
     (cotangentBilinForm (V := V)).Nondegenerate := by
   refine (LinearMap.IsAlt.isRefl cotangentBilinForm_isAlt).nondegenerate_iff_separatingLeft.mpr ?_
   rintro ⟨v, α⟩ h
@@ -160,23 +160,23 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The bilinear form underlying the canonical symplectic form on
 `V × StrongDual ℝ V`. -/
-private def strongDualCotangentBilinForm :
+def strongDualCotangentBilinForm :
     LinearMap.BilinForm ℝ (V × StrongDual ℝ V) :=
   (cotangentSymplecticForm (V := V)).toBilinForm.compl₁₂
     (LinearMap.prodMap LinearMap.id (ContinuousLinearMap.coeLM ℝ))
     (LinearMap.prodMap LinearMap.id (ContinuousLinearMap.coeLM ℝ))
 
 @[simp]
-private lemma strongDualCotangentBilinForm_apply (x y : V × StrongDual ℝ V) :
+lemma strongDualCotangentBilinForm_apply (x y : V × StrongDual ℝ V) :
     strongDualCotangentBilinForm x y = y.2 x.1 - x.2 y.1 := by
   simp [strongDualCotangentBilinForm]
 
-private lemma strongDualCotangentBilinForm_isAlt :
+lemma strongDualCotangentBilinForm_isAlt :
     (strongDualCotangentBilinForm (V := V)).IsAlt := by
   intro x
   simp
 
-private lemma strongDualCotangentBilinForm_nondegenerate :
+lemma strongDualCotangentBilinForm_nondegenerate :
     (strongDualCotangentBilinForm (V := V)).Nondegenerate := by
   refine (LinearMap.IsAlt.isRefl
     strongDualCotangentBilinForm_isAlt).nondegenerate_iff_separatingLeft.mpr ?_
@@ -274,7 +274,7 @@ lemma differentiableAt_cotangentLiouvilleForm (x : V × StrongDual ℝ V) :
 
 /-- The scalar coefficient obtained by evaluating the Liouville form on a fixed vector has the
 expected derivative: only the covector coordinate of the base point varies. -/
-private lemma hasFDerivAt_cotangentLiouvilleForm_apply
+lemma hasFDerivAt_cotangentLiouvilleForm_apply
     (v : Fin 1 → V × StrongDual ℝ V)
     (x : V × StrongDual ℝ V) :
     HasFDerivAt (fun y ↦ cotangentLiouvilleForm y v)
@@ -339,14 +339,14 @@ variable [IsManifold I 2 M]
 variable (I M) in
 /-- The tautological one-form `z ↦ z ∘ dπ` as a rough form; `liouvilleForm` bundles its
 smoothness. -/
-private def liouvilleRough :
+@[expose] def liouvilleRough :
     RoughForm (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (CotangentBundle I M) ℝ 1 :=
   fun z ↦ ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ 0
     (z.2 ∘L mfderiv (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) I (π (E →L[ℝ] ℝ)
       (fun x : M ↦ TangentSpace I x →L[ℝ] ℝ)) z)
 
 /-- The rough Liouville form applies the covector to the derivative of the projection. -/
-private theorem liouvilleRough_apply (z : CotangentBundle I M)
+theorem liouvilleRough_apply (z : CotangentBundle I M)
     (v : Fin 1 → TangentSpace (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z) :
     liouvilleRough I M z v =
       z.2 (mfderiv (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) I (π (E →L[ℝ] ℝ)
@@ -355,7 +355,7 @@ private theorem liouvilleRough_apply (z : CotangentBundle I M)
 
 /-- In a preferred chart of the cotangent bundle, the rough Liouville form is the linear
 Liouville form. -/
-private theorem inChartAt_liouvilleRough (z₀ : CotangentBundle I M)
+theorem inChartAt_liouvilleRough (z₀ : CotangentBundle I M)
     {w : E × (E →L[ℝ] ℝ)} (hw : w ∈ (extChartAt (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z₀).target) :
     (liouvilleRough I M).inChartAt z₀ w = cotangentLiouvilleForm w := by
   have hq : w.1 ∈ (extChartAt I z₀.proj).target := fst_mem_extChartAt_target z₀ hw
@@ -381,7 +381,7 @@ private theorem inChartAt_liouvilleRough (z₀ : CotangentBundle I M)
 
 /-- The coordinate expression of the rough Liouville form in a preferred chart agrees with the
 linear Liouville form near every point of the chart target, within the model range. -/
-private theorem inChartAt_liouvilleRough_eventuallyEq (z₀ : CotangentBundle I M)
+theorem inChartAt_liouvilleRough_eventuallyEq (z₀ : CotangentBundle I M)
     {w : E × (E →L[ℝ] ℝ)} (hw : w ∈ (extChartAt (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z₀).target) :
     (liouvilleRough I M).inChartAt z₀
       =ᶠ[𝓝[range (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))] w] cotangentLiouvilleForm := by
@@ -389,7 +389,7 @@ private theorem inChartAt_liouvilleRough_eventuallyEq (z₀ : CotangentBundle I 
   exact inChartAt_liouvilleRough z₀ hw'
 
 /-- The rough Liouville form is `C^r` for every `r`, its chart expressions being linear. -/
-private theorem isSmoothForm_liouvilleRough {r : WithTop ℕ∞} :
+theorem isSmoothForm_liouvilleRough {r : WithTop ℕ∞} :
     IsSmoothForm (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) r (liouvilleRough I M) :=
   IsSmoothForm.of_contDiffWithinAt_inChartAt_self fun z ↦
     contDiff_cotangentLiouvilleForm.contDiffWithinAt.congr_of_eventuallyEq
@@ -401,11 +401,11 @@ variable (I M) in
 `p` over `x`, it evaluates a tangent vector `v` of `T*M` by `p (dπ v)`, where `π : T*M → M` is the
 bundle projection. It is a smooth one-form on `T*M`, and in every bundle chart it is the linear
 Liouville form `cotangentLiouvilleForm`, that is `Σ pᵢ dqᵢ`. -/
-def liouvilleForm : SmoothForm (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (CotangentBundle I M) ℝ 1 :=
+@[expose] def liouvilleForm : SmoothForm (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (CotangentBundle I M) ℝ 1 :=
   ⟨liouvilleRough I M, isSmoothForm_liouvilleRough.mem_smoothBundleForms⟩
 
 /-- The underlying rough form of `liouvilleForm`. -/
-private theorem coe_liouvilleForm : (liouvilleForm I M).1 = liouvilleRough I M :=
+theorem coe_liouvilleForm : (liouvilleForm I M).1 = liouvilleRough I M :=
   rfl
 
 end Liouville

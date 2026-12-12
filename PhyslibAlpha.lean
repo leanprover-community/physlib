@@ -157,6 +157,7 @@ public import PhyslibAlpha.ClassicalMechanics.CentralForce.ConservedQuantities
 public import PhyslibAlpha.ClassicalMechanics.CentralForce.LiouvilleIntegrable
 public import PhyslibAlpha.ClassicalMechanics.CoupledSpringPotential
 public import PhyslibAlpha.ClassicalMechanics.Geometric.ConfigurationManifold
+public import PhyslibAlpha.ClassicalMechanics.Geometric.Examples.FreeParticle
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Hamiltonian.Basic
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Hamiltonian.Cotangent
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Action

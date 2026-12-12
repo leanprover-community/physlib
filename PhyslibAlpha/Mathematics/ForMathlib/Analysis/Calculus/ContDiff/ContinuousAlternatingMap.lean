@@ -56,7 +56,7 @@ variable {𝕜 E F G ι : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   [NormedAddCommGroup G] [NormedSpace 𝕜 G] [Fintype ι]
 
-private theorem contDiff_compContinuousLinearMapCLM_coe (n : ℕ∞) :
+theorem contDiff_compContinuousLinearMapCLM_coe (n : ℕ∞) :
     ContDiff 𝕜 n
       (ContinuousAlternatingMap.compContinuousLinearMapCLM :
         (E →L[𝕜] F) → (F [⋀^ι]→L[𝕜] G) →L[𝕜] E [⋀^ι]→L[𝕜] G) := by

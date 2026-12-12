@@ -31,19 +31,36 @@ first argument is the variation parameter `s` and its second argument the curve 
 `0` its curves start at `γ a` and end at `γ b`. These are the variations of Hamilton's principle of
 stationary action.
 
+A chart variation pushes a curve in the direction of a coordinate vector `e` of the extended chart
+`ψ` at a point `x₀`. At the times of a set `J` it is `(s, t) ↦ ψ⁻¹ (ψ (γ t) + (s φ(t)) • e)` for a
+profile `φ`. Outside `J` it is the curve itself. On a `C^n` manifold without boundary a `C^n`
+profile supported in an open subset of the interval between `a` and `b` gives a `C^n` variation
+with fixed endpoints. These are the test variations of Hamilton's principle in a chart.
+
 ## ii. Key results
 
 - `Manifold.IsFixedEndpointVariation` : a `C^n` variation with fixed endpoints.
 - `Manifold.IsFixedEndpointVariation.of_le` : a `C^n` variation with fixed endpoints is a `C^m`
   one for every `m ≤ n`.
+- `Manifold.chartVariation` : the variation of a curve in the direction of a coordinate vector of
+  an extended chart.
+- `Manifold.contMDiffAt_chartVariation` : the chart variation of a `C^n` curve with a `C^n`
+  profile is `C^n`.
+- `Manifold.extChartAt_tangent_curveVelocityLift_chartVariation` : the velocity of a chart
+  variation read in a tangent-bundle chart.
+- `Manifold.isFixedEndpointVariation_chartVariation` : a chart variation with a profile supported
+  inside the interval is a variation with fixed endpoints.
 
 ## iii. Table of contents
 
 - A. Variations of a curve with fixed endpoints
+- B. Variations in a chart
 
 ## iv. References
 
 - Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.MFDeriv.Variation`.
+- Section B is adapted from the Tau Ceti library,
+  `TauCeti.Geometry.Manifold.MFDeriv.Chart.Variation`.
 
 -/
 
@@ -88,7 +105,7 @@ end Manifold
 
 /-!
 
-## X. Variations in a chart
+## B. Variations in a chart
 
 -/
 

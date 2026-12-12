@@ -38,7 +38,9 @@ On a boundaryless manifold a map into a normed space is `C^n` at `x` exactly whe
 expression in the extended chart at `x` is `C^n` at the chart image of `x`. The change of extended
 charts is `C^n` at every point of its domain. This is Mathlib's `contDiffWithinAt_ext_coord_change`
 with the whole model space as range. These facts let arguments in coordinates use ordinary
-smoothness instead of smoothness within the model range.
+smoothness instead of smoothness within the model range. The same holds for any chart of the
+maximal atlas. A map that is `C^n` at the preimage of a point `w` of the chart target has a `C^n`
+coordinate expression at `w`.
 
 ## ii. Key results
 
@@ -46,10 +48,15 @@ smoothness instead of smoothness within the model range.
   coordinate expression is.
 - `ContMDiffAt.contDiffAt_comp_extChartAt_symm` : a `C^n` map has a `C^n` coordinate expression.
 - `contDiffAt_ext_coord_change` : the change of extended charts is `C^n`.
+- `contMDiffAt_iff_contDiffAt_comp_extend_symm` : a map is `C^n` at `x` exactly when its
+  coordinate expression in a chart of the maximal atlas is.
+- `ContMDiffAt.contDiffAt_comp_extChartAt_symm_of_mem_target` : a `C^n` map has a `C^n`
+  coordinate expression at every point of the chart target where it is `C^n`.
 
 ## iii. Table of contents
 
 - A. Smoothness read in extended charts
+- B. Smoothness through the inverse chart
 
 ## iv. References
 
@@ -123,7 +130,7 @@ end InteriorCharts
 
 /-!
 
-## X. Smoothness through the inverse chart
+## B. Smoothness through the inverse chart
 
 -/
 

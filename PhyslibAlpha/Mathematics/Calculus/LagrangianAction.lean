@@ -18,17 +18,44 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ParametricIn
 
 /-!
 
-# TITLE
+# The action of a Lagrangian on a normed space
 
-SUMMARY
+The action of a time-dependent Lagrangian along curves in a normed space, its first variation
+and Hamilton's principle of stationary action.
 
 ## i. Overview
 
-OVERVIEW
+A time-dependent Lagrangian on a real normed space `E` is a function `L : ℝ → E × E → ℝ` of time,
+position and velocity. Its action along a curve `q : ℝ → E` between the times `a` and `b` is the
+integral `∫_a^b L(t, q(t), q'(t)) dt`.
+
+The first variation formula computes the derivative of the action along a `C²` family of curves
+`Q s` at `s = 0`. It is the integral of the derivative of `L` along the variation field
+`η(t) = ∂_s Q(0, t)` and its time derivative. Integrating by parts turns it into the boundary
+term `p(b)(η(b)) - p(a)(η(a))` plus the integral of the Euler–Lagrange expression
+`∂_q L(t, q, q') - d/dt ∂_v L(t, q, q')` against `η`, where `p(t) = ∂_v L(t, q, q')` is the
+momentum. For a variation with fixed endpoints the boundary term vanishes.
+
+A curve is a stationary point of the action among `C^n` variations with fixed endpoints when every
+such variation leaves the action stationary to first order. Testing against the variations
+`q + s ψ e` and applying the fundamental lemma of the calculus of variations gives Hamilton's
+principle. For `2 ≤ n ≤ ∞` a `C^n` curve is a stationary point of the action exactly when it
+solves the Euler–Lagrange equations `d/dt ∂_v L(t, q, q') = ∂_q L(t, q, q')` strictly between
+`a` and `b`.
 
 ## ii. Key results
 
-KEYS
+- `lagrangianAction` : The action of a time-dependent Lagrangian along a curve.
+- `hasDerivAt_lagrangianAction` : The derivative of the action along a variation.
+- `hasDerivAt_lagrangianAction_of_contDiffAt_two` : The first variation formula with the endpoint
+  boundary term.
+- `Manifold.IsFixedEndpointVariation.hasDerivAt_lagrangianAction_modelSpace` : The first
+  variation formula for a variation with fixed endpoints.
+- `IsActionStationary` : A stationary point of the action among `C^n` variations with fixed
+  endpoints.
+- `eulerLagrange_of_forall_integral_smul_eq_zero` : The fundamental lemma for the Euler–Lagrange
+  expression.
+- `isActionStationary_iff_eulerLagrange` : Hamilton's principle of stationary action.
 
 ## iii. Table of contents
 
@@ -44,7 +71,7 @@ KEYS
 
 /-!
 
-## X. The action of a Lagrangian on a normed space
+## A. The action of a Lagrangian on a normed space
 
 -/
 

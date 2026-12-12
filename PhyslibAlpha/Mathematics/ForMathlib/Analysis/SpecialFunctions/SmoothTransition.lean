@@ -19,17 +19,20 @@ public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 
-# TITLE
+# Smooth cutoff functions
 
-SUMMARY
+A smooth antitone function steps down from a given value to zero across an interval.
 
 ## i. Overview
 
-OVERVIEW
+For `a < b` and `v ≥ 0` there is a smooth antitone function `μ ≥ 0` that equals `v` on
+`(-∞, a]` and vanishes on `[b, ∞)`. It is built from Mathlib's `Real.smoothTransition` by
+rescaling `[a, b]` to `[0, 1]`. When `v > 0` the function is positive on `(-∞, b)`.
 
 ## ii. Key results
 
-KEYS
+- `exists_contDiff_antitone_cutoff` : A smooth antitone cutoff from `v` on `(-∞, a]` to `0` on
+  `[b, ∞)`.
 
 ## iii. Table of contents
 
@@ -45,7 +48,7 @@ KEYS
 
 /-!
 
-## X. Smooth cutoffs
+## A. Smooth cutoffs
 
 -/
 

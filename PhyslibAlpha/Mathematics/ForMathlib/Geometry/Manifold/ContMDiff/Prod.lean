@@ -12,17 +12,23 @@ public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 
 /-!
 
-# TITLE
+# Smoothness of families of maps into a manifold
 
-SUMMARY
+A family of maps into a manifold that is jointly smooth has differentiable slices.
 
 ## i. Overview
 
-OVERVIEW
+A family `F : E₁ → E₂ → M` is jointly `C^n` at `(x, y)` when the uncurried map on `E₁ × E₂` is
+`C^n` there. With `n ≠ 0` the slice `F x` is then differentiable at `y`. Joint smoothness at a
+point also holds at all nearby points. Hence near a point whose value lies in the source of an
+extended chart every slice is differentiable and every value stays in that source.
 
 ## ii. Key results
 
-KEYS
+- `ContMDiffAt.mdifferentiableAt_slice_right` : A jointly `C^n` family with `n ≠ 0` has
+  differentiable slices.
+- `eventually_mdifferentiableAt_mem_extChartAt_source` : Near a point of joint smoothness the
+  slices are differentiable and the values stay in a given chart source.
 
 ## iii. Table of contents
 
@@ -38,7 +44,7 @@ KEYS
 
 /-!
 
-## X. Smoothness of maps of products
+## A. Smoothness of maps of products
 
 -/
 

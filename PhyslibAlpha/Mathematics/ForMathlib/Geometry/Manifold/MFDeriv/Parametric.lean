@@ -13,17 +13,25 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ParametricFD
 
 /-!
 
-# TITLE
+# Velocities of a smooth family of curves
 
-SUMMARY
+The velocities of a smooth two-parameter family of curves depend smoothly on both parameters.
 
 ## i. Overview
 
-OVERVIEW
+A map `f : 𝕜 → 𝕜 → M` that is jointly `C^n` is a family of curves `f q` in the manifold `M`.
+The velocity `curveVelocity I (f q) t` of each curve together with its base point `f q t` is a
+point of the tangent bundle. As a map of both parameters into the tangent bundle it is `C^m` for
+every `m` with `m + 1 ≤ n`. The proof writes the velocity as the tangent map of the uncurried
+family applied to the second coordinate vector. Fixing the time gives a `C^m` map of the family
+parameter alone.
 
 ## ii. Key results
 
-KEYS
+- `ContMDiffAt.contMDiffAt_curveVelocity_snd` : The velocities of a jointly `C^n` family form a
+  `C^m` map of both parameters into the tangent bundle when `m + 1 ≤ n`.
+- `ContMDiffAt.contMDiffAt_curveVelocity_snd_slice` : At a fixed time the velocities form a `C^m`
+  map of the family parameter.
 
 ## iii. Table of contents
 
@@ -39,7 +47,7 @@ KEYS
 
 /-!
 
-## X. Velocities of a smooth family of curves
+## A. Velocities of a smooth family of curves
 
 -/
 

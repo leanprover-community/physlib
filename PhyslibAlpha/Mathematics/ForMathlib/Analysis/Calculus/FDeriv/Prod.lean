@@ -38,7 +38,8 @@ The derivatives of the slices `fun x ↦ f (x, b)` and `fun y ↦ f (a, y)` of a
 product `E × F` are the restrictions of the derivative of `f` to the two factors. The derivative
 of `f` is the sum of the two slice derivatives. The coordinate lines `s ↦ (s, b)` and `t ↦ (a, t)`
 have velocities `(1, 0)` and `(0, 1)`. Along them a first partial derivative `fderiv 𝕜 u · v`
-changes by the second derivative of `u` in the direction of the line.
+changes by the second derivative of `u` in the direction of the line. A partial derivative in a
+scalar variable is the derivative applied to the corresponding coordinate vector.
 
 ## ii. Key results
 
@@ -49,10 +50,15 @@ changes by the second derivative of `u` in the direction of the line.
 - `hasDerivAt_prodMk_left` : the horizontal line `s ↦ (s, b)` has velocity `(1, 0)`.
 - `hasDerivAt_fderiv_apply_fst` : the first-variable derivative of a first partial derivative.
 - `hasDerivAt_fderiv_apply_snd` : the second-variable derivative of a first partial derivative.
+- `hasDerivAt_slice_left` : the partial derivative in a scalar first variable is the derivative
+  applied to `(1, 0)`.
+- `eventually_deriv_eq_fderiv_slice` : near a point of `C¹` regularity the partial derivative in
+  a scalar second variable is the derivative applied to `(0, 1)`.
 
 ## iii. Table of contents
 
 - A. Derivatives of functions on a product
+- B. Slices and coordinate lines
 
 ## iv. References
 
@@ -134,7 +140,7 @@ theorem hasDerivAt_fderiv_apply_snd {u : E × 𝕜 → G} {a : E} {t : 𝕜}
 
 /-!
 
-## X. Slices and coordinate lines
+## B. Slices and coordinate lines
 
 -/
 
