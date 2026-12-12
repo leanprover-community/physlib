@@ -23,7 +23,8 @@ Hilbert space. The Hilbert space can have any dimension. Its trace norm is one. 
 density operators that is Cauchy in the trace norm converges to a density operator.
 
 The state of a density operator `ρ` assigns the value `tr (ρ A)` to a bounded operator `A`.
-Different density operators give different states.
+Different density operators give different states. Every trace-class operator is a complex
+linear combination of density operators.
 
 ## ii. Key results
 
@@ -36,11 +37,13 @@ Different density operators give different states.
 - `QuantumMechanics.DensityOperator.toState` : the state of a density operator.
 - `QuantumMechanics.DensityOperator.toState_injective` : different density operators give
   different states.
+- `QuantumMechanics.DensityOperator.span_eq_top` : the density operators span the trace class.
 
 ## iii. Table of contents
 
 - A. Density operators
 - B. The state of a density operator
+- C. The span of the density operators
 
 ## iv. References
 
@@ -52,7 +55,7 @@ Different density operators give different states.
 @[expose] public section
 
 open ProbabilisticTheory ContinuousLinearMap
-open scoped ComplexOrder InnerProductSpace
+open scoped ComplexOrder ComplexStarModule InnerProductSpace
 
 namespace QuantumMechanics
 
@@ -111,6 +114,11 @@ lemma toState_apply (ρ : DensityOperator H) (A : (quantum H).Observables) :
   simpa only [State.extend_apply, Complex.ofReal_re] using
     congrArg Complex.re (extend_toState ρ A)
 
+/-- The expectation of an observable `A` in the state of `ρ` is `tr (A ρ)`. -/
+lemma coe_toState_apply (ρ : DensityOperator H) (A : (quantum H).Observables) :
+    (ρ.toState A : ℂ) = ((A : 𝓑(H)) • ρ.1).trace := by
+  rw [← State.extend_apply, extend_toState, TraceClass.trace_mulRight]
+
 /-- Different density operators give different states. -/
 lemma toState_injective : Function.Injective (toState (H := H)) := by
   intro ρ σ h
@@ -118,6 +126,42 @@ lemma toState_injective : Function.Injective (toState (H := H)) := by
   ext A
   simpa only [extend_toState, TraceClass.trace_mulRight, TraceClass.traceFunctional_apply] using
     congrArg (fun ω : (quantum H).State ↦ ω.extend A) h
+
+/-! ## C. The span of the density operators -/
+
+/-- A positive trace-class operator is a multiple of a density operator. -/
+lemma mem_span_of_nonneg {T : TraceClass H} (hT : 0 ≤ T.toOperator) :
+    T ∈ Submodule.span ℂ {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} := by
+  have htr := TraceClass.trace_nonneg hT
+  rcases eq_or_ne T.trace 0 with h | h
+  · rw [norm_eq_zero.mp ((TraceClass.norm_eq_trace_of_nonneg hT).trans (by simp [h]))]
+    exact zero_mem _
+  · rw [← smul_inv_smul₀ h T]
+    refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨?_, by simp [h]⟩)
+    exact smul_nonneg (RCLike.inv_pos_of_pos (htr.lt_of_ne' h)).le hT
+
+/-- A self-adjoint trace-class operator is a difference of multiples of density operators. -/
+lemma mem_span_of_isSelfAdjoint {T : TraceClass H} (hT : IsSelfAdjoint T) :
+    T ∈ Submodule.span ℂ {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} := by
+  have hT' : IsSelfAdjoint T.toOperator := congrArg TraceClass.toOperator hT
+  have hadd : 0 ≤ (T.abs + T).toOperator := by
+    rw [map_add, TraceClass.toOperator_abs, CFC.abs_add_self _ hT']
+    exact nsmul_nonneg (CFC.posPart_nonneg _) 2
+  have hsub : 0 ≤ (T.abs - T).toOperator := by
+    rw [map_sub, TraceClass.toOperator_abs, CFC.abs_sub_self _ hT']
+    exact nsmul_nonneg (CFC.negPart_nonneg _) 2
+  have h : (2 : ℂ)⁻¹ • ((T.abs + T) - (T.abs - T)) = T := by module
+  rw [← h]
+  exact Submodule.smul_mem _ _ (Submodule.sub_mem _ (mem_span_of_nonneg hadd)
+    (mem_span_of_nonneg hsub))
+
+/-- The density operators span the trace class. -/
+lemma span_eq_top :
+    Submodule.span ℂ {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} = ⊤ := by
+  refine top_unique fun T _ ↦ ?_
+  rw [← realPart_add_I_smul_imaginaryPart T]
+  exact Submodule.add_mem _ (mem_span_of_isSelfAdjoint (ℜ T).2)
+    (Submodule.smul_mem _ _ (mem_span_of_isSelfAdjoint (ℑ T).2))
 
 end DensityOperator
 
