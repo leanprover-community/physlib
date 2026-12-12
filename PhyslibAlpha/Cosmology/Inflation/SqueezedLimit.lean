@@ -75,7 +75,8 @@ lemma abs_pairedLongGradient_le (q p : E) (aPlus aMinus L M : ℝ) (hL : 0 ≤ L
   rw [pairedLongGradient_eq]
   calc
     _ ≤ |(aPlus - aMinus) * ⟪q, p⟫_ℝ| + |((aPlus + aMinus) / 2) * ‖q‖ ^ 2| := by
-      simpa only [sub_zero, zero_sub, abs_neg] using abs_sub_le ((aPlus - aMinus) * ⟪q, p⟫_ℝ) (0 : ℝ)
+      simpa only [sub_zero, zero_sub, abs_neg] using
+        abs_sub_le ((aPlus - aMinus) * ⟪q, p⟫_ℝ) (0 : ℝ)
         (((aPlus + aMinus) / 2) * ‖q‖ ^ 2)
     _ = |aPlus - aMinus| * |⟪q, p⟫_ℝ| + |(aPlus + aMinus) / 2| * ‖q‖ ^ 2 := by
       rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg ‖q‖)]
