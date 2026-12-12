@@ -145,7 +145,7 @@ lemma iteratedPDeriv_smul (s : Multiset (Fin 1 ⊕ Fin 3)) (c : ℂ) (f : SpaceT
   | empty => rfl
   | cons μ s ih => rw [iteratedPDeriv_cons, iteratedPDeriv_cons, Derivation.map_smul, ih]
 
-/-- The iterated formal derivative of the zero jet vanishes. -/
+/-- The iterated formal derivative of the zero series vanishes. -/
 @[simp]
 lemma iteratedPDeriv_zero_apply (s : Multiset (Fin 1 ⊕ Fin 3)) :
     iteratedPDeriv s (0 : SpaceTimeAlgebra) = 0 := by

@@ -223,7 +223,7 @@ lemma deriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : SpaceTime d → M} (hf : Differentiable ℝ f) :
     ∂_ μ (L ∘ f) = L ∘ ∂_ μ f := by
   ext x
-  rw [deriv_eq, (L.hasFDerivAt.comp x (hf x).hasFDerivAt).fderiv]
+  rw [deriv_eq, L.fderiv_comp_left (hf x)]
   rfl
 
 attribute [-simp] Fintype.sum_sum_type
@@ -466,13 +466,12 @@ lemma iteratedDeriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace �
     [NormedAddCommGroup N] [NormedSpace ℝ N] {d : ℕ} (s : Multiset (Fin 1 ⊕ Fin d))
     (L : M →L[ℝ] N) {f : SpaceTime d → M} (hf : ContDiff ℝ ∞ f) :
     iteratedDeriv s (L ∘ f) = L ∘ iteratedDeriv s f := by
-  unfold iteratedDeriv
-  induction s.toList generalizing f with
-  | nil => rfl
-  | cons μ l ih =>
-    simp only [List.foldl_cons]
-    rw [deriv_clm_comp μ L (hf.differentiable (by simp))]
-    exact ih (contDiff_deriv μ f (by simpa using hf))
+  induction s using Multiset.induction_on generalizing f with
+  | empty => simp
+  | cons μ s ih =>
+    rw [iteratedDeriv_cons μ s (L.contDiff.comp hf), iteratedDeriv_cons μ s hf,
+      deriv_clm_comp μ L (hf.differentiable (by simp)),
+      ih (contDiff_deriv μ f (by simpa using hf))]
 
 /-!
 
