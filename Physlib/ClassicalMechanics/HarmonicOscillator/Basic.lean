@@ -250,6 +250,24 @@ lemma velocity_sq_le_energy (x : Time → EuclideanSpace ℝ (Fin 1)) (t : Time)
   rw [S.energy_eq_norm_sq]
   nlinarith [mul_nonneg S.k_pos.le (sq_nonneg ‖x t‖)]
 
+/-- The mechanical energy vanishes exactly when both displacement and velocity vanish. -/
+lemma energy_eq_zero_iff (x : Time → EuclideanSpace ℝ (Fin 1)) (t : Time) :
+    S.energy x t = 0 ↔ x t = 0 ∧ ∂ₜ x t = 0 := by
+  constructor
+  · intro hE
+    constructor
+    · have h := S.position_sq_le_energy x t
+      rw [hE, mul_zero] at h
+      have heq := le_antisymm h (mul_nonneg S.k_pos.le (sq_nonneg _))
+      simpa using (mul_eq_zero.mp heq).resolve_left S.k_ne_zero
+    · have h := S.velocity_sq_le_energy x t
+      rw [hE, mul_zero] at h
+      have heq := le_antisymm h (mul_nonneg S.m_pos.le (sq_nonneg _))
+      simpa using (mul_eq_zero.mp heq).resolve_left S.m_ne_zero
+  · rintro ⟨hx, hv⟩
+    rw [S.energy_eq_norm_sq, hx, hv]
+    simp
+
 /-!
 
 ### C.3. Differentiability of the energies
