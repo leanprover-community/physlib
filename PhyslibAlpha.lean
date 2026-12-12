@@ -872,6 +872,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Derivatives
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.KretschmannReduction
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.KretschmannValue

@@ -1427,8 +1427,7 @@ lemma kretschmann_value (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.r
           (polarAngle x)) / S.scale x)) - (-(S.a ^ 2 * S.metricFn (radialCoord x) *
           Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^
           2)) * (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
-          Real.cos (polarAngle x)) / S.axialScale x)) / S.metricFn (radialCoord x)) ^ 2) :=
-          by
+          Real.cos (polarAngle x)) / S.axialScale x)) / S.metricFn (radialCoord x)) ^ 2) := by
   rw [kretschmann_eq_seven S x hx hcont hd hf hf' hc2]
   simp only [covariantRiemann_trtr S x hx hcont hd hf hf',
     covariantRiemann_tthetathetat S x hx hcont hd hf,
