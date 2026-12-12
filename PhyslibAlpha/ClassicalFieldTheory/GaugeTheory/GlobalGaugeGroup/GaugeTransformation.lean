@@ -496,6 +496,15 @@ def smoothLocalGaugeTransforms : Subgroup C(SpaceTime d, G.toSubgroup) where
     exact contDiff_const
   inv_mem' {U} hU := contDiff_val_inv (g := U) hU
 
+/-- A smooth local gauge transformation is smooth as a matrix-valued function on spacetime. -/
+lemma contDiff_smoothLocalGaugeTransform (U : G.smoothLocalGaugeTransforms d) :
+    ContDiff ℝ ∞ fun x => ((U.1 x).1 : Matrix κ κ ℂ) := U.2
+
+/-- The pointwise inverse of a smooth local gauge transformation is smooth as a matrix-valued
+  function on spacetime. -/
+lemma contDiff_smoothLocalGaugeTransform_inv (U : G.smoothLocalGaugeTransforms d) :
+    ContDiff ℝ ∞ fun x => (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ) := U⁻¹.2
+
 variable (G d) in
 /-- The inclusion of smooth local gauge transformations into the differentiable subgroup. -/
 noncomputable def toDifferentiableLocalGaugeTransform :
@@ -506,9 +515,17 @@ noncomputable def toDifferentiableLocalGaugeTransform :
 lemma contDiff_rightLogDeriv (U : G.smoothLocalGaugeTransforms d) :
     ContDiff ℝ ∞ fun p : SpaceTime d × SpaceTime d =>
       (rightLogDeriv (G.toDifferentiableLocalGaugeTransform d U) p.1 p.2 : Matrix κ κ ℂ) := by
-  have hU : ContDiff ℝ ∞ fun x => ((U.1 x).1 : Matrix κ κ ℂ) := U.2
-  have hinv : ContDiff ℝ ∞ fun x => (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ) := U⁻¹.2
-  exact (((hU.fderiv_right (m := ∞) (by simp)).comp contDiff_fst).clm_apply contDiff_snd).mul
-    (hinv.comp contDiff_fst)
+  exact ((((contDiff_smoothLocalGaugeTransform U).fderiv_right (m := ∞) (by simp)).comp
+    contDiff_fst).clm_apply contDiff_snd).mul
+    ((contDiff_smoothLocalGaugeTransform_inv U).comp contDiff_fst)
+
+/-- For smooth `U` and a fixed velocity `v`, the matrix `(∂_v U)(x) U(x)⁻¹` depends smoothly on
+  `x`. -/
+lemma contDiff_rightLogDeriv_apply (U : G.smoothLocalGaugeTransforms d) (v : SpaceTime d) :
+    ContDiff ℝ ∞ fun x =>
+      (rightLogDeriv (G.toDifferentiableLocalGaugeTransform d U) x v : Matrix κ κ ℂ) := by
+  have h := (contDiff_rightLogDeriv U).comp
+    ((contDiff_id (𝕜 := ℝ) (E := SpaceTime d)).prodMk (contDiff_const (c := v)))
+  exact h
 
 end GlobalGaugeGroup

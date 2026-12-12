@@ -24,6 +24,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.Fermi
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.FermionModule
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.AdjointCoeff
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Connection
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.ConnectionJet
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.GaugeJetGroup
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.GaugeTransformation
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
@@ -893,6 +894,5 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.Fields
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Jacobi
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Matrix
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Taylor
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock

@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Matrix
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Taylor
+public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Taylor
 /-!
 # The Lie algebra jets of a global gauge group
 

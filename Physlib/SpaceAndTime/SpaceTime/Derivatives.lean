@@ -217,6 +217,15 @@ lemma deriv_const_smul {M R : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [
   ext x
   simp [deriv_eq, fderiv_const_smul (hf x) c]
 
+/-- Derivatives on spacetime commute with continuous linear maps. -/
+lemma deriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    [NormedAddCommGroup N] [NormedSpace ℝ N] {d : ℕ} (μ : Fin 1 ⊕ Fin d) (L : M →L[ℝ] N)
+    {f : SpaceTime d → M} (hf : Differentiable ℝ f) :
+    ∂_ μ (L ∘ f) = L ∘ ∂_ μ f := by
+  ext x
+  rw [deriv_eq, (L.hasFDerivAt.comp x (hf x).hasFDerivAt).fderiv]
+  rfl
+
 attribute [-simp] Fintype.sum_sum_type
 
 /-!
@@ -450,6 +459,19 @@ lemma iteratedDeriv_const_smul {M R : Type} [NormedAddCommGroup M] [NormedSpace 
   | cons μ l ih =>
     simp only [List.foldl_cons]
     rw [deriv_const_smul μ c (hf.differentiable (by simp))]
+    exact ih (contDiff_deriv μ f (by simpa using hf))
+
+/-- Iterated derivatives of smooth functions commute with continuous linear maps. -/
+lemma iteratedDeriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    [NormedAddCommGroup N] [NormedSpace ℝ N] {d : ℕ} (s : Multiset (Fin 1 ⊕ Fin d))
+    (L : M →L[ℝ] N) {f : SpaceTime d → M} (hf : ContDiff ℝ ∞ f) :
+    iteratedDeriv s (L ∘ f) = L ∘ iteratedDeriv s f := by
+  unfold iteratedDeriv
+  induction s.toList generalizing f with
+  | nil => rfl
+  | cons μ l ih =>
+    simp only [List.foldl_cons]
+    rw [deriv_clm_comp μ L (hf.differentiable (by simp))]
     exact ih (contDiff_deriv μ f (by simpa using hf))
 
 /-!
