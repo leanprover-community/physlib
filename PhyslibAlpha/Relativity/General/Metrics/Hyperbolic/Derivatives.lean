@@ -52,6 +52,7 @@ one-sheeted hyperboloids rather than prolate spheroids and two-sheeted ones. Its
 namespace GeneralRelativity
 
 open TensorSpecies Tensor realLorentzTensor
+open SpaceTime
 open scoped SpaceTime
 
 namespace Metrics.Hyperbolic
@@ -64,29 +65,15 @@ namespace HyperbolicMetric
 
 -/
 
-/-- The hyperboloidal radial coordinate `μ` is differentiable everywhere. -/
-lemma differentiableAt_radialCoord (x : SpaceTime 3) :
-    DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x := by
-  have h : (fun y : SpaceTime 3 => radialCoord y) = fun y => y (Sum.inr 0) := rfl
-  rw [h]
-  exact (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).differentiableAt
-
-/-- The hyperboloidal angular coordinate `ν` is differentiable everywhere. -/
-lemma differentiableAt_polarAngle (x : SpaceTime 3) :
-    DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x := by
-  have h : (fun y : SpaceTime 3 => polarAngle y) = fun y => y (Sum.inr 1) := rfl
-  rw [h]
-  exact (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).differentiableAt
-
 /-- `cosh²μ` is differentiable everywhere. -/
 lemma differentiableAt_cosh_sq (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2) x :=
-  ((Real.differentiableAt_cosh.comp x (differentiableAt_radialCoord x))).pow 2
+  ((Real.differentiableAt_cosh.comp x (differentiableAt_coord (Sum.inr 0) x))).pow 2
 
 /-- `sin²ν` is differentiable everywhere. -/
 lemma differentiableAt_sin_sq (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
-  ((Real.differentiableAt_sin.comp x (differentiableAt_polarAngle x))).pow 2
+  ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x))).pow 2
 
 /-- `∂_μ cosh²μ = 2 cosh μ sinh μ`. -/
 lemma deriv_cosh_sq (x : SpaceTime 3) :

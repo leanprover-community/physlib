@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Christoffel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -53,6 +54,7 @@ entries with an upper time or upper radial index need `f ≠ 0`, and `a ≠ 0`, 
 namespace GeneralRelativity
 
 open TensorSpecies Tensor realLorentzTensor
+open SpaceTime
 open scoped SpaceTime
 
 namespace Metrics.Hyperbolic
@@ -140,9 +142,9 @@ lemma cosh_sq_sub_sin_sq_ne_zero (S : HyperbolicMetric) {x : SpaceTime 3}
 lemma eventually_regular (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : ∀ᶠ y in nhds x, y ∈ S.regular := by
   have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
-    (differentiableAt_radialCoord x).continuousAt
+    (differentiableAt_coord (Sum.inr 0) x).continuousAt
   have hP : ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x :=
-    (differentiableAt_polarAngle x).continuousAt
+    (differentiableAt_coord (Sum.inr 1) x).continuousAt
   have hf : ContinuousAt (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x := hcont.comp hR
   have hsc : ContinuousAt (fun y : SpaceTime 3 => S.scale y) x := by
     simp only [scale]
@@ -193,7 +195,7 @@ lemma eventual_christoffel_eq (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x �
     (fun y => S.toCoordinateMetric.christoffel y k i j) =ᶠ[nhds x]
       fun y => S.christoffel y k i j := by
   filter_upwards [eventually_regular S hx hcont,
-    (differentiableAt_radialCoord x).continuousAt.tendsto.eventually hd] with y hy hydiff
+    (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd] with y hy hydiff
   exact christoffel_eq S y hy hydiff k i j
 
 end HyperbolicMetric
