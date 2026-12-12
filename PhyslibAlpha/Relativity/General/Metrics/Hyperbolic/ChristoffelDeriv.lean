@@ -37,7 +37,7 @@ flips every `ν`-derivative of the angular symbols.
 ## ii. Key results
 
 - `HyperbolicMetric.deriv_christoffel_ttr`, `deriv_christoffel_rtt`, `deriv_christoffel_rrr` :
-  `∂_μ` of the three static symbols.
+  `∂_μ` of the three static symbols, and the `_any` variants stated in every direction `μ`.
 - `HyperbolicMetric.deriv_christoffel_time` : the derivative along `t` of any symbol, which
   vanishes because no closed form depends on `t`.
 - `HyperbolicMetric.deriv_christoffel_thetather`, `deriv_christoffel_thetathetatheta`,
@@ -79,6 +79,28 @@ namespace HyperbolicMetric
 
 -/
 
+/-- `∂_μ Γ^t_{tμ} = d/dμ (f'/(2f))` in every direction `μ`. -/
+lemma deriv_christoffel_ttr_any (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf0 : S.metricFn (radialCoord x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
+    (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y))
+    (hz : ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inl i) (Sum.inl i) (Sum.inr 0)) x =
+      ((deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
+          deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
+        (2 * S.metricFn (radialCoord x)) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ ?_]
+  · simpa [radialCoord] using
+      SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) _
+        (Sum.inr 0) x
+        (GeneralRelativity.Metrics.hasDerivAt_derivFn_div_two_mul S.metricFn
+          (radialCoord x) hf hf' hf0)
+        μ
+  · filter_upwards [hd, hz] with y hdy hzy
+    exact christoffel_ttr S y i hdy hzy
+
 /-- `∂_ξ Γ^t_{tξ} = d/dξ (f'/(2f))`. -/
 lemma deriv_christoffel_ttr (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -91,15 +113,28 @@ lemma deriv_christoffel_ttr (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
       (deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
           deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 := by
-  rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) ?_]
+  rw [deriv_christoffel_ttr_any S x i hf hf0 hf' hd hz (Sum.inr 0)]
+  simp
+
+/-- `∂_μ Γ^μ_{tt} = d/dμ (f f'/2)` in every direction `μ`. -/
+lemma deriv_christoffel_rtt_any (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
+    (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y))
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl i) (Sum.inl i)) x =
+      ((deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
+          S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2) *
+        (if μ = Sum.inr 0 then 1 else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ ?_]
   · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) _
+      SpaceTime.deriv_comp_coord (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) _
         (Sum.inr 0) x
-        (GeneralRelativity.Metrics.hasDerivAt_derivFn_div_two_mul S.metricFn
-          (radialCoord x) hf hf' hf0)
-        (Sum.inr 0)
-  · filter_upwards [hd, hz] with y hdy hzy
-    exact christoffel_ttr S y i hdy hzy
+        (GeneralRelativity.Metrics.hasDerivAt_metricFn_mul_derivFn_div_two S.metricFn
+          (radialCoord x) hf hf') μ
+  · filter_upwards [hd] with y hdy
+    exact christoffel_rtt S y i hdy
 
 /-- `∂_ξ Γ^ξ_{tt} = d/dξ (f f'/2)`. -/
 lemma deriv_christoffel_rtt (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
@@ -110,14 +145,30 @@ lemma deriv_christoffel_rtt (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
         S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl i) (Sum.inl i)) x =
       (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
           S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 := by
-  rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) ?_]
+  rw [deriv_christoffel_rtt_any S x i hf hf' hd (Sum.inr 0)]
+  simp
+
+/-- `∂_μ Γ^μ_{μμ} = d/dμ (-f'/(2f))` in every direction `μ`. -/
+lemma deriv_christoffel_rrr_any (S : HyperbolicMetric) (x : SpaceTime 3)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf0 : S.metricFn (radialCoord x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
+    (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y))
+    (hz : ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)) x =
+      ((-(deriv (deriv S.metricFn) (radialCoord x)) * (2 * S.metricFn (radialCoord x)) -
+          -(deriv S.metricFn (radialCoord x)) * (2 * deriv S.metricFn (radialCoord x))) /
+        (2 * S.metricFn (radialCoord x)) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) := by
+  rw [SpaceTime.deriv_congr_nhds μ ?_]
   · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) _
+      SpaceTime.deriv_comp_coord (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) _
         (Sum.inr 0) x
-        (GeneralRelativity.Metrics.hasDerivAt_metricFn_mul_derivFn_div_two S.metricFn
-          (radialCoord x) hf hf') (Sum.inr 0)
-  · filter_upwards [hd] with y hdy
-    exact christoffel_rtt S y i hdy
+        (GeneralRelativity.Metrics.hasDerivAt_neg_derivFn_div_two_mul S.metricFn
+          (radialCoord x) hf hf' hf0)
+        μ
+  · filter_upwards [hd, hz] with y hdy hzy
+    exact christoffel_rrr S y hdy hzy
 
 /-- `∂_ξ Γ^ξ_{ξξ} = d/dξ (-f'/(2f))`. -/
 lemma deriv_christoffel_rrr (S : HyperbolicMetric) (x : SpaceTime 3)
@@ -131,15 +182,8 @@ lemma deriv_christoffel_rrr (S : HyperbolicMetric) (x : SpaceTime 3)
       (-(deriv (deriv S.metricFn) (radialCoord x)) * (2 * S.metricFn (radialCoord x)) -
           -(deriv S.metricFn (radialCoord x)) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 := by
-  rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) ?_]
-  · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) _
-        (Sum.inr 0) x
-        (GeneralRelativity.Metrics.hasDerivAt_neg_derivFn_div_two_mul S.metricFn
-          (radialCoord x) hf hf' hf0)
-        (Sum.inr 0)
-  · filter_upwards [hd, hz] with y hdy hzy
-    exact christoffel_rrr S y hdy hzy
+  rw [deriv_christoffel_rrr_any S x hf hf0 hf' hd hz (Sum.inr 0)]
+  simp
 
 /-!
 
