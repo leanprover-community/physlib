@@ -108,7 +108,7 @@ namespace VectorField
 /-- On a normed space, the manifold Lie bracket of two vector fields is their Lie bracket as maps
 of the space. -/
 
-theorem mlieBracket_eq_lieBracket {V W : ∀ y : F, TangentSpace 𝓘(𝕜, F) y} :
+lemma mlieBracket_eq_lieBracket {V W : ∀ y : F, TangentSpace 𝓘(𝕜, F) y} :
     VectorField.mlieBracket 𝓘(𝕜, F) V W = VectorField.lieBracket 𝕜 V W := by
   rw [← VectorField.mlieBracketWithin_univ, VectorField.mlieBracketWithin_eq_lieBracketWithin]
   exact VectorField.lieBracketWithin_univ
@@ -118,7 +118,7 @@ space is the derivative of `W` in the direction `a`. -/
 
 @[simp]
 
-theorem mlieBracket_const_left_model_space (a : F) (W : ∀ y : F, TangentSpace 𝓘(𝕜, F) y)
+lemma mlieBracket_const_left_model_space (a : F) (W : ∀ y : F, TangentSpace 𝓘(𝕜, F) y)
     (x : F) :
     VectorField.mlieBracket 𝓘(𝕜, F) (fun _ : F ↦ a) W x = fderiv 𝕜 W x a := by
   let A : ∀ y : F, TangentSpace 𝓘(𝕜, F) y := fun _ ↦ a
@@ -134,7 +134,7 @@ theorem mlieBracket_const_left_model_space (a : F) (W : ∀ y : F, TangentSpace 
 
 @[simp]
 
-theorem mlieBracket_const_model_space (a b x : F) :
+lemma mlieBracket_const_model_space (a b x : F) :
     VectorField.mlieBracket 𝓘(𝕜, F) (fun _ : F ↦ a) (fun _ : F ↦ b) x = 0 :=
   (mlieBracket_const_left_model_space a _ x).trans (by simp; rfl)
 
@@ -180,7 +180,7 @@ the chart at `x₀`, the vector field whose coordinates in the canonical trivial
 the constant `v` is the pullback, along the extended chart, of the constant model-space vector
 field with value `v`. -/
 
-theorem eqOn_symm_trivializationAt_mpullbackWithin (x₀ : M) (v : E) :
+lemma eqOn_symm_trivializationAt_mpullbackWithin (x₀ : M) (v : E) :
     EqOn (fun y ↦ (trivializationAt E (TangentSpace I) x₀).symm y v)
       (mpullbackWithin I 𝓘(𝕜, E) (extChartAt I x₀)
         (fun _ ↦ v : Π z : E, TangentSpace 𝓘(𝕜, E) z) (extChartAt I x₀).source)
@@ -200,7 +200,7 @@ the source of the chart at `x₀`, the `i`-th section of the local frame induced
 the pullback, along the extended chart, of the constant model-space vector field with value
 `b i`. -/
 
-theorem eqOn_localFrame_trivializationAt_mpullbackWithin (b : Basis ι 𝕜 E) (x₀ : M) (i : ι) :
+lemma eqOn_localFrame_trivializationAt_mpullbackWithin (b : Basis ι 𝕜 E) (x₀ : M) (i : ι) :
     EqOn ((trivializationAt E (TangentSpace I) x₀).localFrame b i)
       (mpullbackWithin I 𝓘(𝕜, E) (extChartAt I x₀)
         (fun _ ↦ b i : Π z : E, TangentSpace 𝓘(𝕜, E) z) (extChartAt I x₀).source)
@@ -216,7 +216,7 @@ variable [CompleteSpace E] [IsManifold I (minSmoothness 𝕜 2) M]
 /-- Two vector fields which agree on the chart source at `x₀` with the pullbacks of constant
 model-space vector fields commute on that source. -/
 
-theorem mlieBracket_eq_zero_of_eqOn_mpullbackWithin (x₀ : M)
+lemma mlieBracket_eq_zero_of_eqOn_mpullbackWithin (x₀ : M)
     (hx : x ∈ (extChartAt I x₀).source) {X Y : Π y : M, TangentSpace I y} (v w : E)
     (hX : EqOn X (mpullbackWithin I 𝓘(𝕜, E) (extChartAt I x₀)
       (fun _ ↦ v : Π z : E, TangentSpace 𝓘(𝕜, E) z) (extChartAt I x₀).source)
@@ -263,7 +263,7 @@ theorem mlieBracket_eq_zero_of_eqOn_mpullbackWithin (x₀ : M)
 induces through the canonical tangent-bundle trivialization at `x₀` has vanishing Lie brackets on
 the source of the chart at `x₀`. -/
 
-theorem mlieBracket_localFrame_trivializationAt (b : Basis ι 𝕜 E) (x₀ : M)
+lemma mlieBracket_localFrame_trivializationAt (b : Basis ι 𝕜 E) (x₀ : M)
     (hx : x ∈ (extChartAt I x₀).source) (i j : ι) :
     mlieBracket I ((trivializationAt E (TangentSpace I) x₀).localFrame b i)
       ((trivializationAt E (TangentSpace I) x₀).localFrame b j) x = 0 :=

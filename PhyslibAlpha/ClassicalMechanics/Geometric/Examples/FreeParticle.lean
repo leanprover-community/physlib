@@ -67,7 +67,7 @@ namespace Lagrangian
 
 /-- The motions of a free particle are the trajectories whose state of motion changes
 differentiably and whose acceleration vanishes at every instant: the geodesics. -/
-theorem isMotion_kineticEnergy_iff (γ : Time → Q) :
+lemma isMotion_kineticEnergy_iff (γ : Time → Q) :
     (kineticEnergy I Q).IsMotion γ ↔
       ∀ t, MDifferentiableAt 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t ∧ acceleration I γ t = 0 := by
   rw [← isMotionWithForce_zero_iff, ← ForceField.isMotion_iff_isMotionWithForce]
@@ -84,7 +84,7 @@ theorem isMotion_kineticEnergy_iff (γ : Time → Q) :
 /-- The motions of a free particle are the smooth trajectories along which the action of the
 kinetic energy is stationary between any two instants among smooth variations with fixed
 endpoints. -/
-theorem isMotion_kineticEnergy_iff_forall_isActionStationary {γ : Time → Q}
+lemma isMotion_kineticEnergy_iff_forall_isActionStationary {γ : Time → Q}
     (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ) :
     (kineticEnergy I Q).IsMotion γ ↔ ∀ t₁ t₂, (kineticEnergy I Q).IsActionStationary ∞ γ t₁ t₂ :=
   isRegular_kineticEnergy.isMotion_iff_forall_isActionStationary (by norm_num) le_rfl hγ

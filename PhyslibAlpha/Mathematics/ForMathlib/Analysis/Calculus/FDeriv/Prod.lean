@@ -76,19 +76,19 @@ variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup
 
 /-- The derivative of the first-variable slice `fun x ↦ f (x, b)` is the derivative of `f`
 restricted to the first factor. -/
-theorem fderiv_slice_left {f : E × F → G} (hf : DifferentiableAt 𝕜 f (a, b)) :
+lemma fderiv_slice_left {f : E × F → G} (hf : DifferentiableAt 𝕜 f (a, b)) :
     fderiv 𝕜 (fun x ↦ f (x, b)) a = (fderiv 𝕜 f (a, b)).comp (ContinuousLinearMap.inl 𝕜 E F) :=
   (hf.hasFDerivAt.comp a (hasFDerivAt_prodMk_left a b)).fderiv
 
 /-- The derivative of the second-variable slice `fun y ↦ f (a, y)` is the derivative of `f`
 restricted to the second factor. -/
-theorem fderiv_slice_right {f : E × F → G} (hf : DifferentiableAt 𝕜 f (a, b)) :
+lemma fderiv_slice_right {f : E × F → G} (hf : DifferentiableAt 𝕜 f (a, b)) :
     fderiv 𝕜 (fun y ↦ f (a, y)) b = (fderiv 𝕜 f (a, b)).comp (ContinuousLinearMap.inr 𝕜 E F) :=
   (hf.hasFDerivAt.comp b (hasFDerivAt_prodMk_right a b)).fderiv
 
 /-- The derivative of a function on a product is the sum of the derivatives of its two slices,
 applied to the two components of the direction. -/
-theorem fderiv_apply_eq_fderiv_slice_left_add_fderiv_slice_right {f : E × F → G}
+lemma fderiv_apply_eq_fderiv_slice_left_add_fderiv_slice_right {f : E × F → G}
     (hf : DifferentiableAt 𝕜 f (a, b)) (w : E × F) :
     fderiv 𝕜 f (a, b) w =
       fderiv 𝕜 (fun x ↦ f (x, b)) a w.1 + fderiv 𝕜 (fun y ↦ f (a, y)) b w.2 := by
@@ -101,18 +101,18 @@ section CoordinateLines
 variable {u : 𝕜 × F → G}
 
 /-- The horizontal line `s ↦ (s, b)` has velocity `(1, 0)`. -/
-theorem hasDerivAt_prodMk_left (s : 𝕜) (b : F) :
+lemma hasDerivAt_prodMk_left (s : 𝕜) (b : F) :
     HasDerivAt (fun s : 𝕜 ↦ (s, b)) ((1 : 𝕜), (0 : F)) s :=
   (hasDerivAt_id s).prodMk (hasDerivAt_const s b)
 
 /-- The vertical line `t ↦ (a, t)` has velocity `(0, 1)`. -/
-theorem hasDerivAt_prodMk_right (a : E) (t : 𝕜) :
+lemma hasDerivAt_prodMk_right (a : E) (t : 𝕜) :
     HasDerivAt (fun t : 𝕜 ↦ (a, t)) ((0 : E), (1 : 𝕜)) t :=
   (hasDerivAt_const t a).prodMk (hasDerivAt_id t)
 
 /-- The derivative in the first variable of a first partial derivative `fderiv 𝕜 u · v` is the
 second derivative of `u` in the direction `(1, 0)`. -/
-theorem hasDerivAt_fderiv_apply_fst {s : 𝕜} {b : F} (hu : DifferentiableAt 𝕜 (fderiv 𝕜 u) (s, b))
+lemma hasDerivAt_fderiv_apply_fst {s : 𝕜} {b : F} (hu : DifferentiableAt 𝕜 (fderiv 𝕜 u) (s, b))
     (v : 𝕜 × F) :
     HasDerivAt (fun s ↦ fderiv 𝕜 u (s, b) v) (fderiv 𝕜 (fderiv 𝕜 u) (s, b) (1, 0) v) s := by
   simpa [Function.comp_def] using
@@ -123,14 +123,14 @@ end CoordinateLines
 
 /-- Where `u` is differentiable, its partial derivative in the second variable is its derivative
 applied to `(0, 1)`. -/
-theorem hasDerivAt_slice_right {u : E × 𝕜 → G} {a : E} {t : 𝕜}
+lemma hasDerivAt_slice_right {u : E × 𝕜 → G} {a : E} {t : 𝕜}
     (hu : DifferentiableAt 𝕜 u (a, t)) :
     HasDerivAt (fun t ↦ u (a, t)) (fderiv 𝕜 u (a, t) (0, 1)) t :=
   hu.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_prodMk_right a t)
 
 /-- The derivative in the second variable of a first partial derivative `fderiv 𝕜 u · v` is the
 second derivative of `u` in the direction `(0, 1)`. -/
-theorem hasDerivAt_fderiv_apply_snd {u : E × 𝕜 → G} {a : E} {t : 𝕜}
+lemma hasDerivAt_fderiv_apply_snd {u : E × 𝕜 → G} {a : E} {t : 𝕜}
     (hu : DifferentiableAt 𝕜 (fderiv 𝕜 u) (a, t)) (v : E × 𝕜) :
     HasDerivAt (fun t ↦ fderiv 𝕜 u (a, t) v) (fderiv 𝕜 (fderiv 𝕜 u) (a, t) (0, 1) v) t := by
   simpa [Function.comp_def] using
@@ -160,13 +160,13 @@ variable {u : 𝕜 × F → G}
 
 /-- Where `u` is differentiable, its partial derivative in the first variable is its derivative
 applied to `(1, 0)`. -/
-theorem hasDerivAt_slice_left {s : 𝕜} {b : F} (hu : DifferentiableAt 𝕜 u (s, b)) :
+lemma hasDerivAt_slice_left {s : 𝕜} {b : F} (hu : DifferentiableAt 𝕜 u (s, b)) :
     HasDerivAt (fun s ↦ u (s, b)) (fderiv 𝕜 u (s, b) (1, 0)) s :=
   hu.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_prodMk_left s b)
 
 /-- Where `u` is differentiable, its derivative applied to `(1, 0)` is its partial derivative in
 the first variable. -/
-theorem fderiv_apply_mk_one_zero {z : 𝕜 × F} (hu : DifferentiableAt 𝕜 u z) :
+lemma fderiv_apply_mk_one_zero {z : 𝕜 × F} (hu : DifferentiableAt 𝕜 u z) :
     fderiv 𝕜 u z (1, 0) = deriv (fun s ↦ u (s, z.2)) z.1 :=
   (hasDerivAt_slice_left (s := z.1) (b := z.2) hu).deriv.symm
 
@@ -175,7 +175,7 @@ end CoordinateLines
 /-- Near `a`, the partial derivative `(f s)'(t)` in the scalar second variable of a family `f`
 whose uncurried form is `C¹` at `(a, t)` is the derivative of `uncurry f` at `(s, t)` applied to
 `(0, 1)`. -/
-theorem eventually_deriv_eq_fderiv_slice {f : E → 𝕜 → G} {a : E} {t : 𝕜}
+lemma eventually_deriv_eq_fderiv_slice {f : E → 𝕜 → G} {a : E} {t : 𝕜}
     (hf : ContDiffAt 𝕜 1 (Function.uncurry f) (a, t)) :
     (fun s ↦ deriv (f s) t) =ᶠ[nhds a] fun s ↦ fderiv 𝕜 (Function.uncurry f) (s, t) (0, 1) := by
   have hdiff : ∀ᶠ s in nhds a, DifferentiableAt 𝕜 (Function.uncurry f) (s, t) :=

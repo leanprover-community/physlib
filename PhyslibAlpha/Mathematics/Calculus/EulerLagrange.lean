@@ -96,17 +96,17 @@ noncomputable def linearLegendreMap (L : E × E → ℝ) (x : E × E) : E × Str
   (x.1, fderiv ℝ (fun v ↦ L (x.1, v)) x.2)
 
 @[simp]
-theorem linearLegendreMap_fst (L : E × E → ℝ) (x : E × E) : (linearLegendreMap L x).1 = x.1 :=
+lemma linearLegendreMap_fst (L : E × E → ℝ) (x : E × E) : (linearLegendreMap L x).1 = x.1 :=
   (rfl)
 
 @[simp]
-theorem linearLegendreMap_snd (L : E × E → ℝ) (x : E × E) :
+lemma linearLegendreMap_snd (L : E × E → ℝ) (x : E × E) :
     (linearLegendreMap L x).2 = fderiv ℝ (fun v ↦ L (x.1, v)) x.2 :=
   (rfl)
 
 /-- The Legendre map of a `C²` Lagrangian is differentiable. Near a point where `L` is `C²`,
 the momentum `∂_v L` is the restriction of `dL` to the velocity factor. -/
-theorem differentiableAt_linearLegendreMap {L : E × E → ℝ} {x : E × E}
+lemma differentiableAt_linearLegendreMap {L : E × E → ℝ} {x : E × E}
     (hL : ContDiffAt ℝ 2 L x) : DifferentiableAt ℝ (linearLegendreMap L) x := by
   have hmom : (fun y ↦ (linearLegendreMap L y).2) =ᶠ[𝓝 x]
       fun y ↦ (fderiv ℝ L y).comp (ContinuousLinearMap.inr ℝ E E) := by
@@ -123,7 +123,7 @@ theorem differentiableAt_linearLegendreMap {L : E × E → ℝ} {x : E × E}
 solves the forced Lagrangian equation `ω(dFL X, dFL W) = dE_L(W) - f(W.1)` for every `W`, where `ω`
 is the canonical symplectic form of `E × E'`, exactly when the momentum changes along `X` by the
 total force: `d(∂_v L)(X) = ∂_q L(q, v) + f`. -/
-theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_sub_iff {L : E × E → ℝ} {x X : E × E}
+lemma symplecticForm_fderiv_linearLegendreMap_apply_eq_sub_iff {L : E × E → ℝ} {x X : E × E}
     (hL : ContDiffAt ℝ 2 L x) (hX₁ : X.1 = x.2) (f : E →L[ℝ] ℝ) :
     (∀ W, strongDualCotangentSymplecticForm (fderiv ℝ (linearLegendreMap L) x X)
       (fderiv ℝ (linearLegendreMap L) x W) =
@@ -169,7 +169,7 @@ theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_sub_iff {L : E × E →
 let `X` be a vector with base component `X.1 = v`. Then `X` solves the Lagrangian equation
 `ω(dFL X, dFL W) = dE_L(W)` for every `W`, where `ω` is the canonical symplectic form of `E × E'`,
 exactly when the momentum changes along `X` by the force: `d(∂_v L)(X) = ∂_q L(q, v)`. -/
-theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ} {x X : E × E}
+lemma symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ} {x X : E × E}
     (hL : ContDiffAt ℝ 2 L x) (hX₁ : X.1 = x.2) :
     (∀ W, strongDualCotangentSymplecticForm (fderiv ℝ (linearLegendreMap L) x X)
       (fderiv ℝ (linearLegendreMap L) x W) =
@@ -181,7 +181,7 @@ theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ
 `L` be `C²` at `(q t, v t)`, and let the curve `s ↦ (q s, v s)` have velocity `X` at `t`, where
 `X.1 = v t` and `X` solves the Lagrangian equation `ω(dFL X, dFL W) = dE_L(W)` for every `W`. Then
 `q'(t) = v(t)` and `d/dt ∂_v L(q, v) = ∂_q L(q, v)` at `t`. -/
-theorem eulerLagrange_of_hasDerivAt_of_symplecticForm {L : E × E → ℝ} {q v : ℝ → E} {X : E × E}
+lemma eulerLagrange_of_hasDerivAt_of_symplecticForm {L : E × E → ℝ} {q v : ℝ → E} {X : E × E}
     {t : ℝ} (hL : ContDiffAt ℝ 2 L (q t, v t)) (hγ : HasDerivAt (fun s ↦ (q s, v s)) X t)
     (hX₁ : X.1 = v t)
     (hX : ∀ W, strongDualCotangentSymplecticForm (fderiv ℝ (linearLegendreMap L) (q t, v t) X)
@@ -201,7 +201,7 @@ theorem eulerLagrange_of_hasDerivAt_of_symplecticForm {L : E × E → ℝ} {q v 
 `(q t, v t)`, and let the curve `s ↦ (q s, v s)` have velocity `X` at `t`. If `q'(t) = v(t)` and
 `d/dt ∂_v L(q, v) = ∂_q L(q, v)` at `t`, then `X.1 = v t` and `X` solves the Lagrangian equation
 `ω(dFL X, dFL W) = dE_L(W)` for every `W`. -/
-theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_of_eulerLagrange {L : E × E → ℝ}
+lemma symplecticForm_fderiv_linearLegendreMap_apply_eq_of_eulerLagrange {L : E × E → ℝ}
     {q v : ℝ → E} {X : E × E} {t : ℝ} (hL : ContDiffAt ℝ 2 L (q t, v t))
     (hγ : HasDerivAt (fun s ↦ (q s, v s)) X t) (hq : HasDerivAt q (v t) t)
     (hEuler : HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L (q s, u)) (v s))
@@ -235,7 +235,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 and let `ℓ` and `ℓ'` be Lagrangians on `E` and `F` with `ℓ(q, u) = ℓ'(φ q, Dφ_q u)` for velocities
 `u` near `v`, where `u ↦ ℓ'(φ q, u)` is differentiable at `Dφ_q v`. Then the momentum of `ℓ` at
 `(q, v)` is the momentum of `ℓ'` at `(φ q, Dφ_q v)` composed with `Dφ_q`. -/
-theorem momentum_eq_comp_of_comp {ℓ : E × E → ℝ} {ℓ' : F × F → ℝ} {φ : E → F} {x : E × E}
+lemma momentum_eq_comp_of_comp {ℓ : E × E → ℝ} {ℓ' : F × F → ℝ} {φ : E → F} {x : E × E}
     (hL : (fun u ↦ ℓ (x.1, u)) =ᶠ[𝓝 x.2] fun u ↦ ℓ' (φ x.1, fderiv ℝ φ x.1 u))
     (hL' : DifferentiableAt ℝ (fun u ↦ ℓ' (φ x.1, u)) (fderiv ℝ φ x.1 x.2)) :
     fderiv ℝ (fun u ↦ ℓ (x.1, u)) x.2 =
@@ -249,7 +249,7 @@ theorem momentum_eq_comp_of_comp {ℓ : E × E → ℝ} {ℓ' : F × F → ℝ} 
 `(φ q, Dφ_q v)`. Then the force of `ℓ` at `(q, v)` is
 
 `∂_q ℓ(q, v) = ∂_q ℓ'(φ q, Dφ_q v) ∘ Dφ_q + ∂_v ℓ'(φ q, Dφ_q v) ∘ D²φ_q(·, v)`. -/
-theorem force_eq_of_comp {ℓ : E × E → ℝ} {ℓ' : F × F → ℝ} {φ : E → F} {x : E × E}
+lemma force_eq_of_comp {ℓ : E × E → ℝ} {ℓ' : F × F → ℝ} {φ : E → F} {x : E × E}
     (hL : (fun y ↦ ℓ (y, x.2)) =ᶠ[𝓝 x.1] fun y ↦ ℓ' (φ y, fderiv ℝ φ y x.2))
     (hL' : DifferentiableAt ℝ ℓ' (φ x.1, fderiv ℝ φ x.1 x.2)) (hφ : DifferentiableAt ℝ φ x.1)
     (hDφ : DifferentiableAt ℝ (fderiv ℝ φ) x.1) :
@@ -278,7 +278,7 @@ let `φ : E → F` be `C²` at `q t`, and let the Lagrangians be related by
 differentiable at `(φ (q s), Dφ_{q s} (v s))`. If the momentum `∂_v L'` along the image curve
 `(φ ∘ q, Dφ_q v)` has derivative `P` at `t`, then the momentum `∂_v L` along `(q, v)` has
 derivative `∂_q L(t, q, v) + (P - ∂_q L'(t, φ q, Dφ_q v)) ∘ Dφ_q` at `t`. -/
-theorem hasDerivAt_momentum_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffAt ℝ 2 φ (q t))
+lemma hasDerivAt_momentum_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffAt ℝ 2 φ (q t))
     (hL : ∀ᶠ s in 𝓝 t, L s =ᶠ[𝓝 (q s, v s)] fun y ↦ L' s (φ y.1, fderiv ℝ φ y.1 y.2))
     (hL' : ∀ᶠ s in 𝓝 t, DifferentiableAt ℝ (L' s) (φ (q s), fderiv ℝ φ (q s) (v s)))
     {P : StrongDual ℝ F}
@@ -316,7 +316,7 @@ theorem hasDerivAt_momentum_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffA
 differentiable at `(φ (q s), Dφ_{q s} (v s))`. If the image curve `φ ∘ q` with velocity field
 `Dφ_q v` satisfies the Euler–Lagrange equation of `L'` at `t`, then `q` with velocity field `v`
 satisfies the Euler–Lagrange equation of `L` at `t`. No invertibility of `Dφ` is needed. -/
-theorem eulerLagrange_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffAt ℝ 2 φ (q t))
+lemma eulerLagrange_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffAt ℝ 2 φ (q t))
     (hL : ∀ᶠ s in 𝓝 t, L s =ᶠ[𝓝 (q s, v s)] fun y ↦ L' s (φ y.1, fderiv ℝ φ y.1 y.2))
     (hL' : ∀ᶠ s in 𝓝 t, DifferentiableAt ℝ (L' s) (φ (q s), fderiv ℝ φ (q s) (v s)))
     (hEuler : HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L' s (φ (q s), u)) (fderiv ℝ φ (q s) (v s)))
@@ -338,7 +338,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The momentum of a quadratic Lagrangian. Let `L` agree near `x` with the quadratic form
 `½ G(q)(v, v)` of a family `G` of bilinear forms that are symmetric near `x.1`. Near `x` the
 Legendre map of `L` then sends `(q, v)` to `(q, G(q)(v, ·))`. -/
-theorem linearLegendreMap_eventuallyEq_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
+lemma linearLegendreMap_eventuallyEq_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
     {G : E → E →L[ℝ] E →L[ℝ] ℝ} {x : E × E}
     (hsymm : ∀ᶠ q in 𝓝 x.1, ∀ u w, G q u w = G q w u)
     (hℓ : ℓ =ᶠ[𝓝 x] fun y ↦ 2⁻¹ * G y.1 y.2 y.2) :
@@ -357,7 +357,7 @@ theorem linearLegendreMap_eventuallyEq_of_eventuallyEq_quadratic {ℓ : E × E �
 /-- The rate of change of the momentum of a quadratic Lagrangian. Let `L` agree near `x = (q, v)`
 with the quadratic form `½ G(q)(v, v)` of a family `G` of bilinear forms that are symmetric near `q`
 and differentiable at `q`. Along `X` the momentum then changes by `DG(X.1)(v, ·) + G(q)(X.2, ·)`. -/
-theorem snd_fderiv_linearLegendreMap_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
+lemma snd_fderiv_linearLegendreMap_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
     {G : E → E →L[ℝ] E →L[ℝ] ℝ} {x : E × E} (hG : DifferentiableAt ℝ G x.1)
     (hsymm : ∀ᶠ q in 𝓝 x.1, ∀ u w, G q u w = G q w u)
     (hℓ : ℓ =ᶠ[𝓝 x] fun y ↦ 2⁻¹ * G y.1 y.2 y.2) (X : E × E) :
@@ -374,7 +374,7 @@ theorem snd_fderiv_linearLegendreMap_of_eventuallyEq_quadratic {ℓ : E × E →
 /-- The force of a quadratic Lagrangian. Let `L` agree near `x = (q, v)` with the quadratic form
 `½ G(q)(v, v)` of a family `G` of bilinear forms differentiable at `q`. Its derivative in the
 position is then `w ↦ ½ DG(w)(v, v)`. -/
-theorem fderiv_slice_left_apply_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
+lemma fderiv_slice_left_apply_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
     {G : E → E →L[ℝ] E →L[ℝ] ℝ} {x : E × E} (hG : DifferentiableAt ℝ G x.1)
     (hℓ : ℓ =ᶠ[𝓝 x] fun y ↦ 2⁻¹ * G y.1 y.2 y.2) (w : E) :
     fderiv ℝ (fun q ↦ ℓ (q, x.2)) x.1 w = 2⁻¹ * fderiv ℝ G x.1 w x.2 x.2 := by

@@ -48,7 +48,7 @@ variable {B F : Type*} {E : B → Type*} [TopologicalSpace B] [TopologicalSpace 
 
 /-- Near a point `v₀` of the total space, every point lies over the base set of the
 trivialization at `v₀.proj`. -/
-theorem eventually_proj_mem_baseSet_trivializationAt (v₀ : TotalSpace F E) :
+lemma eventually_proj_mem_baseSet_trivializationAt (v₀ : TotalSpace F E) :
     ∀ᶠ v in 𝓝 v₀, v.proj ∈ (trivializationAt F E v₀.proj).baseSet :=
   (FiberBundle.continuous_proj F E).continuousAt.preimage_mem_nhds
     ((trivializationAt F E v₀.proj).open_baseSet.mem_nhds

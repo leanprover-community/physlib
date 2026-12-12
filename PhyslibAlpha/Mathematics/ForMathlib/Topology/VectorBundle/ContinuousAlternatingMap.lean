@@ -59,7 +59,7 @@ variable {𝕜 ι B₁ B₂ B₃ F₁ F₂ F₃ : Type*} [NontriviallyNormedFiel
 
 /-- Coordinates of precomposition are precomposition of coordinates. Only the intermediate
 fibre must belong to its chosen trivialization's base set. -/
-theorem inCoordinates_compContinuousLinearMap {x₀ x : B₁} {y₀ y : B₂} {z₀ z : B₃}
+lemma inCoordinates_compContinuousLinearMap {x₀ x : B₁} {y₀ y : B₂} {z₀ z : B₃}
     (φ : V₂ y [⋀^ι]→L[𝕜] V₃ z) (A : V₁ x →L[𝕜] V₂ y)
     (hy : y ∈ (trivializationAt F₂ V₂ y₀).baseSet) :
     inCoordinates F₁ F₃ x₀ x z₀ z (φ.compContinuousLinearMap A) =

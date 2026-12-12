@@ -108,7 +108,7 @@ variable
 differentiable at `γ t`, and the curve `γ` has velocity `w` at `t` within the parameter set `s`,
 then `g ∘ γ` has derivative `d g (γ t) w` there.  The velocity is presented as in Mathlib's
 integral-curve API, as the value of the manifold derivative on the unit tangent vector. -/
-theorem hasDerivWithinAt_comp_curve {g : M → F} (hg : MDifferentiableAt I 𝓘(𝕜, F) g (γ t))
+lemma hasDerivWithinAt_comp_curve {g : M → F} (hg : MDifferentiableAt I 𝓘(𝕜, F) g (γ t))
     (hγ : HasMFDerivWithinAt 𝓘(𝕜, 𝕜) I γ s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w)) :
     HasDerivWithinAt (g ∘ γ) (mvfderiv I g (γ t) w) s t := by
   have hmf : HasMFDerivWithinAt 𝓘(𝕜, 𝕜) 𝓘(𝕜, F) (g ∘ γ) s t
@@ -119,7 +119,7 @@ theorem hasDerivWithinAt_comp_curve {g : M → F} (hg : MDifferentiableAt I 𝓘
   exact hmf.hasFDerivWithinAt
 
 /-- The unrestricted case of `Manifold.hasDerivWithinAt_comp_curve`. -/
-theorem hasDerivAt_comp_curve {g : M → F} (hg : MDifferentiableAt I 𝓘(𝕜, F) g (γ t))
+lemma hasDerivAt_comp_curve {g : M → F} (hg : MDifferentiableAt I 𝓘(𝕜, F) g (γ t))
     (hγ : HasMFDerivAt 𝓘(𝕜, 𝕜) I γ t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w)) :
     HasDerivAt (g ∘ γ) (mvfderiv I g (γ t) w) t := by
   rw [← hasDerivWithinAt_univ]
@@ -129,7 +129,7 @@ theorem hasDerivAt_comp_curve {g : M → F} (hg : MDifferentiableAt I 𝓘(𝕜,
 the parameter set `s` at `t` exactly when it is continuous there and its reading in the extended
 chart centred at `γ t` has the derivative `w`.  This is the definition of `HasMFDerivWithinAt`
 once the extended chart of the parameter line is recognised as the identity. -/
-theorem hasMFDerivWithinAt_curve_iff :
+lemma hasMFDerivWithinAt_curve_iff :
     HasMFDerivWithinAt 𝓘(𝕜, 𝕜) I γ s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w) ↔
       ContinuousWithinAt γ s t ∧ HasDerivWithinAt (extChartAt I (γ t) ∘ γ) w s t := by
   unfold HasMFDerivWithinAt
@@ -142,7 +142,7 @@ theorem hasMFDerivWithinAt_curve_iff :
   rfl
 
 /-- The unrestricted case of `Manifold.hasMFDerivWithinAt_curve_iff`. -/
-theorem hasMFDerivAt_curve_iff :
+lemma hasMFDerivAt_curve_iff :
     HasMFDerivAt 𝓘(𝕜, 𝕜) I γ t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w) ↔
       ContinuousAt γ t ∧ HasDerivAt (extChartAt I (γ t) ∘ γ) w t := by
   refine hasMFDerivWithinAt_univ.symm.trans ?_
@@ -169,18 +169,18 @@ def curveVelocity (γ : 𝕜 → M) (t : 𝕜) : TangentSpace I (γ t) :=
   curveVelocityWithin I γ Set.univ t
 
 @[simp]
-theorem curveVelocityWithin_univ : curveVelocityWithin I γ Set.univ = curveVelocity I γ :=
+lemma curveVelocityWithin_univ : curveVelocityWithin I γ Set.univ = curveVelocity I γ :=
   (rfl)
 
 /-- The velocity within `s` is the derivative within `s` evaluated at the unit tangent vector.
 This restates the definition, whose body is not exposed across the module boundary. -/
-theorem curveVelocityWithin_apply :
+lemma curveVelocityWithin_apply :
     curveVelocityWithin I γ s t = mfderivWithin 𝓘(𝕜, 𝕜) I γ s t (1 : 𝕜) :=
   (rfl)
 
 /-- Where the derivative within `s` is not unique, the velocity within `s` is Mathlib's junk
 value `0`. -/
-theorem curveVelocityWithin_eq_zero_of_not_uniqueDiffWithinAt
+lemma curveVelocityWithin_eq_zero_of_not_uniqueDiffWithinAt
     (hu : ¬ UniqueDiffWithinAt 𝕜 s t) : curveVelocityWithin I γ s t = 0 := by
   have h : mfderivWithin 𝓘(𝕜, 𝕜) I γ s t = 0 := by
     by_cases hγ : MDifferentiableWithinAt 𝓘(𝕜, 𝕜) I γ s t
@@ -195,18 +195,18 @@ theorem curveVelocityWithin_eq_zero_of_not_uniqueDiffWithinAt
 
 /-- The unrestricted velocity is the unrestricted derivative evaluated at the unit tangent
 vector. -/
-theorem curveVelocity_apply : curveVelocity I γ t = mfderiv 𝓘(𝕜, 𝕜) I γ t (1 : 𝕜) := by
+lemma curveVelocity_apply : curveVelocity I γ t = mfderiv 𝓘(𝕜, 𝕜) I γ t (1 : 𝕜) := by
   rw [← curveVelocityWithin_univ, curveVelocityWithin_apply, mfderivWithin_univ]
 
 /-- The derivative of a curve sends a scalar `c` to `c` times the velocity. -/
-theorem mfderiv_apply_eq_smul_curveVelocity (c : 𝕜) :
+lemma mfderiv_apply_eq_smul_curveVelocity (c : 𝕜) :
     mfderiv 𝓘(𝕜, 𝕜) I γ t c = c • curveVelocity I γ t := by
   rw [curveVelocity_apply]
   -- On the tangent space `𝕜`, the scalar action is multiplication, so `c • 1 = c`.
   exact (congrArg _ (mul_one c).symm).trans ((mfderiv 𝓘(𝕜, 𝕜) I γ t).map_smul c (1 : 𝕜))
 
 /-- The derivative of a curve is injective exactly when its velocity is nonzero. -/
-theorem injective_mfderiv_iff_curveVelocity_ne_zero :
+lemma injective_mfderiv_iff_curveVelocity_ne_zero :
     Function.Injective (mfderiv 𝓘(𝕜, 𝕜) I γ t) ↔ curveVelocity I γ t ≠ 0 := by
   -- The tangent space `TangentSpace 𝓘(𝕜, 𝕜) t` is `𝕜` by definition, so its vectors are scalars.
   refine ⟨fun h h0 ↦ one_ne_zero (α := 𝕜) (h (a₁ := (1 : 𝕜)) (a₂ := (0 : 𝕜)) ?_),
@@ -219,7 +219,7 @@ theorem injective_mfderiv_iff_curveVelocity_ne_zero :
 /-- The velocity of the image of a curve under a differentiable map is the differential of the
 map applied to the velocity of the curve. The derivative within the parameter set is uniquely
 determined at `t`. -/
-theorem curveVelocityWithin_map
+lemma curveVelocityWithin_map
     {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 F H'}
     {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] {f : M → N}
     (hf : MDifferentiableAt I J f (γ t))
@@ -233,7 +233,7 @@ theorem curveVelocityWithin_map
 
 /-- The velocity of the image of a curve under a differentiable map is the differential of the
 map applied to the velocity of the curve: the `s = Set.univ` case of `curveVelocityWithin_map`. -/
-theorem curveVelocity_map
+lemma curveVelocity_map
     {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 F H'}
     {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] {f : M → N}
     (hf : MDifferentiableAt I J f (γ t)) (hγ : MDifferentiableAt 𝓘(𝕜, 𝕜) I γ t) :
@@ -243,32 +243,32 @@ theorem curveVelocity_map
 
 /-- A continuous linear map out of the scalar model is determined by its value at `1`; this is the
 shape in which Mathlib's integral-curve API presents the velocity of a curve. -/
-theorem mfderivWithin_eq_smulRight_curveVelocityWithin (γ : 𝕜 → M) (s : Set 𝕜) (t : 𝕜) :
+lemma mfderivWithin_eq_smulRight_curveVelocityWithin (γ : 𝕜 → M) (s : Set 𝕜) (t : 𝕜) :
     mfderivWithin 𝓘(𝕜, 𝕜) I γ s t = (1 : 𝕜 →L[𝕜] 𝕜).smulRight (curveVelocityWithin I γ s t) :=
   -- Reducing to the value at `1` needs `TangentSpace 𝓘(𝕜, 𝕜) t` to unfold to `𝕜`.
   ContinuousLinearMap.ext_ring (one_smul 𝕜 _).symm
 
 /-- A curve differentiable within `s` at `t` has `Manifold.curveVelocityWithin` as its
 velocity there. -/
-theorem hasMFDerivWithinAt_curveVelocityWithin (hγ : MDifferentiableWithinAt 𝓘(𝕜, 𝕜) I γ s t) :
+lemma hasMFDerivWithinAt_curveVelocityWithin (hγ : MDifferentiableWithinAt 𝓘(𝕜, 𝕜) I γ s t) :
     HasMFDerivWithinAt 𝓘(𝕜, 𝕜) I γ s t
       ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (curveVelocityWithin I γ s t)) :=
   hγ.hasMFDerivWithinAt.congr_mfderiv (mfderivWithin_eq_smulRight_curveVelocityWithin γ s t)
 
 /-- The unrestricted case of `Manifold.hasMFDerivWithinAt_curveVelocityWithin`. -/
-theorem hasMFDerivAt_curveVelocity (hγ : MDifferentiableAt 𝓘(𝕜, 𝕜) I γ t) :
+lemma hasMFDerivAt_curveVelocity (hγ : MDifferentiableAt 𝓘(𝕜, 𝕜) I γ t) :
     HasMFDerivAt 𝓘(𝕜, 𝕜) I γ t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (curveVelocity I γ t)) :=
   hasMFDerivWithinAt_univ.mp (hasMFDerivWithinAt_curveVelocityWithin hγ.mdifferentiableWithinAt)
 
 /-- The derivative along a differentiable curve is the differential on its velocity. -/
-theorem deriv_comp_curve {g : M → F} (hg : MDifferentiableAt I 𝓘(𝕜, F) g (γ t))
+lemma deriv_comp_curve {g : M → F} (hg : MDifferentiableAt I 𝓘(𝕜, F) g (γ t))
     (hγ : MDifferentiableAt 𝓘(𝕜, 𝕜) I γ t) :
     deriv (g ∘ γ) t = mvfderiv I g (γ t) (curveVelocity I γ t) :=
   (hasDerivAt_comp_curve hg (hasMFDerivAt_curveVelocity hγ)).deriv
 
 /-- A velocity witnessed by a `HasMFDerivWithinAt` statement is *the* velocity, as soon as the
 derivative within the parameter set is unique. -/
-theorem curveVelocityWithin_eq_of_hasMFDerivWithinAt
+lemma curveVelocityWithin_eq_of_hasMFDerivWithinAt
     (hγ : HasMFDerivWithinAt 𝓘(𝕜, 𝕜) I γ s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w))
     (hs : UniqueDiffWithinAt 𝕜 s t) : curveVelocityWithin I γ s t = w := by
   rw [curveVelocityWithin_apply,
@@ -277,7 +277,7 @@ theorem curveVelocityWithin_eq_of_hasMFDerivWithinAt
 
 /-- Restricting the parameter set does not change the velocity of a differentiable curve when
 the smaller set has a unique derivative at the parameter. -/
-theorem curveVelocityWithin_subset {u : Set 𝕜} (hus : u ⊆ s)
+lemma curveVelocityWithin_subset {u : Set 𝕜} (hus : u ⊆ s)
     (hu : UniqueDiffWithinAt 𝕜 u t) (hγ : MDifferentiableWithinAt 𝓘(𝕜, 𝕜) I γ s t) :
     curveVelocityWithin I γ u t = curveVelocityWithin I γ s t := by
   rw [curveVelocityWithin_apply, curveVelocityWithin_apply,
@@ -287,7 +287,7 @@ open Set in
 /-- On a nondegenerate subinterval `[c, d] ⊆ [a, b]`, the velocity of a curve within `[c, d]`
 agrees at every point of `[c, d]` with its velocity within `[a, b]`, provided the curve is
 differentiable at all interior points of `(a, b)`. -/
-theorem curveVelocityWithin_Icc_eq_of_subset
+lemma curveVelocityWithin_Icc_eq_of_subset
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -318,32 +318,32 @@ theorem curveVelocityWithin_Icc_eq_of_subset
 /-- The velocity within `s` of a curve in a normed space, read in its own model, is its derivative
 within `s`. -/
 @[simp]
-theorem curveVelocityWithin_eq_derivWithin {γ : 𝕜 → F} :
+lemma curveVelocityWithin_eq_derivWithin {γ : 𝕜 → F} :
     curveVelocityWithin 𝓘(𝕜, F) γ s t = derivWithin γ s t := by
   rw [curveVelocityWithin_apply, mfderivWithin_eq_fderivWithin]
   exact fderivWithin_derivWithin (f := γ) (s := s) (x := t)
 
 /-- The velocity of a curve in a normed space, read in its own model, is its derivative. -/
 @[simp]
-theorem curveVelocity_eq_deriv {γ : 𝕜 → F} : curveVelocity 𝓘(𝕜, F) γ t = deriv γ t := by
+lemma curveVelocity_eq_deriv {γ : 𝕜 → F} : curveVelocity 𝓘(𝕜, F) γ t = deriv γ t := by
   rw [← curveVelocityWithin_univ, curveVelocityWithin_eq_derivWithin, derivWithin_univ]
 
 /-- Reading the curve in the extended chart centred at the *current* point differentiates it to
 the velocity itself: the derivative of that chart at its own centre is the identity. -/
-theorem hasDerivWithinAt_extChartAt_comp_curve
+lemma hasDerivWithinAt_extChartAt_comp_curve
     (hγ : HasMFDerivWithinAt 𝓘(𝕜, 𝕜) I γ s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w)) :
     HasDerivWithinAt (extChartAt I (γ t) ∘ γ) w s t :=
   (hasMFDerivWithinAt_curve_iff.1 hγ).2
 
 /-- The unrestricted case of `Manifold.hasDerivWithinAt_extChartAt_comp_curve`. -/
-theorem hasDerivAt_extChartAt_comp_curve
+lemma hasDerivAt_extChartAt_comp_curve
     (hγ : HasMFDerivAt 𝓘(𝕜, 𝕜) I γ t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w)) :
     HasDerivAt (extChartAt I (γ t) ∘ γ) w t :=
   hasDerivWithinAt_univ.mp (hasDerivWithinAt_extChartAt_comp_curve hγ.hasMFDerivWithinAt)
 
 /-- A model-space curve through the centre of an extended chart has the same velocity after
 composition with the inverse chart, provided the chart target is a neighbourhood of the centre. -/
-theorem curveVelocity_chartInverse_eq
+lemma curveVelocity_chartInverse_eq
     (x : M) {γ : 𝕜 → E} {v : E}
     (htarget : (extChartAt I x).target ∈ nhds (extChartAt I x x))
     (hγt : γ t = extChartAt I x x) (hγ : HasDerivAt γ v t) :
@@ -365,7 +365,7 @@ theorem curveVelocity_chartInverse_eq
 at the current point, is its velocity within `s`.  Where the curve is not differentiable within `s`
 at `t`, or where the derivative within `s` is not unique, both sides are Mathlib's junk value
 `0`. -/
-theorem derivWithin_extChartAt_comp_curve (hγ : ContinuousWithinAt γ s t) :
+lemma derivWithin_extChartAt_comp_curve (hγ : ContinuousWithinAt γ s t) :
     derivWithin (extChartAt I (γ t) ∘ γ) s t = curveVelocityWithin I γ s t := by
   by_cases hd : MDifferentiableWithinAt 𝓘(𝕜, 𝕜) I γ s t
   · by_cases hs : UniqueDiffWithinAt 𝕜 s t
@@ -385,7 +385,7 @@ theorem derivWithin_extChartAt_comp_curve (hγ : ContinuousWithinAt γ s t) :
 /-- For a `C²` manifold-valued curve, the second within-derivative of its reading in the chart at
 `γ t` is a genuine derivative of the first within-derivative.  This is the regularity needed to
 read a second-order equation in coordinates without either `derivWithin` taking its junk value. -/
-theorem hasDerivWithinAt_derivWithin_extChartAt_comp_curve
+lemma hasDerivWithinAt_derivWithin_extChartAt_comp_curve
     (hγ : ContMDiffWithinAt 𝓘(𝕜, 𝕜) I 2 γ s t) (hs : UniqueDiffOn 𝕜 s) (ht : t ∈ s) :
     HasDerivWithinAt (derivWithin (extChartAt I (γ t) ∘ γ) s)
       (derivWithin (derivWithin (extChartAt I (γ t) ∘ γ) s) s t) s t := by
@@ -397,7 +397,7 @@ theorem hasDerivWithinAt_derivWithin_extChartAt_comp_curve
 
 /-- On a parameter set which is a neighbourhood of `t`, the restricted velocity is the
 unrestricted one. -/
-theorem curveVelocityWithin_of_mem_nhds (hs : s ∈ 𝓝 t) :
+lemma curveVelocityWithin_of_mem_nhds (hs : s ∈ 𝓝 t) :
     curveVelocityWithin I γ s t = curveVelocity I γ t := by
   rw [curveVelocityWithin_apply, curveVelocity_apply, mfderivWithin_of_mem_nhds hs]
 
@@ -416,7 +416,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 /-- Reading a curve in a fixed extended chart converts its within-set velocity to its
 coordinate expression. This includes derivatives at interval endpoints. -/
-theorem hasDerivWithinAt_extChartAt_comp
+lemma hasDerivWithinAt_extChartAt_comp
     (hγ : HasMFDerivWithinAt 𝓘(𝕜, 𝕜) I γ s t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w))
     (hsrc : γ t ∈ (extChartAt I x).source) :
     HasDerivWithinAt ((extChartAt I x) ∘ γ)
@@ -442,7 +442,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- A curve with velocity `w` at time `t`, read in any fixed extended chart containing its value,
 has velocity the coordinate expression of `w` in that chart. For an integral curve this says
 that, read in the chart, it solves the coordinate equation of the field. -/
-theorem hasDerivAt_extChartAt_comp [IsManifold I 1 M] {γ : 𝕜 → M} {x : M}
+lemma hasDerivAt_extChartAt_comp [IsManifold I 1 M] {γ : 𝕜 → M} {x : M}
     {w : TangentSpace I (γ t)} (hγ : HasMFDerivAt 𝓘(𝕜, 𝕜) I γ t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight w))
     (hsrc : γ t ∈ (extChartAt I x).source) :
     HasDerivAt ((extChartAt I x) ∘ γ) (tangentCoordChange I (γ t) x (γ t) w) t :=
@@ -483,7 +483,7 @@ variable
 /-- The manifold chain rule for the velocity of a curve. If `g` is a curve through a normed
 space with velocity `w`, then the velocity of `f ∘ g` is the manifold differential of `f`
 applied to `w`. -/
-theorem curveVelocity_comp_mfderiv {f : F → M} {g : 𝕜 → F} {w : F}
+lemma curveVelocity_comp_mfderiv {f : F → M} {g : 𝕜 → F} {w : F}
     (hf : MDifferentiableAt 𝓘(𝕜, F) I f (g t)) (hg : HasDerivAt g w t) :
     curveVelocity I (f ∘ g) t = mfderiv 𝓘(𝕜, F) I f (g t) w := by
   simpa only [curveVelocityWithin_univ, curveVelocity_eq_deriv, hg.deriv] using
@@ -511,7 +511,7 @@ variable {u : 𝕜}
 /-- The velocity of a curve in a family. The velocity of the curve `f u` of a
 family `f : F → 𝕜 → M` is the differential of the uncurried family in the direction of the
 curve parameter. -/
-theorem curveVelocity_eq_mfderiv_snd {f : F → 𝕜 → M} {u : F}
+lemma curveVelocity_eq_mfderiv_snd {f : F → 𝕜 → M} {u : F}
     (hf : MDifferentiableAt 𝓘(𝕜, F × 𝕜) I (fun z : F × 𝕜 ↦ f z.1 z.2) (u, t)) :
     curveVelocity I (f u) t =
       mfderiv 𝓘(𝕜, F × 𝕜) I (fun z : F × 𝕜 ↦ f z.1 z.2) (u, t) ((0 : F), (1 : 𝕜)) :=

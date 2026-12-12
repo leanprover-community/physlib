@@ -95,7 +95,7 @@ structure IsFixedEndpointVariation (n : WithTop ℕ∞) (F : ℝ → ℝ → M) 
 namespace IsFixedEndpointVariation
 
 /-- A `C^n` fixed-endpoint variation is a `C^m` fixed-endpoint variation for every `m ≤ n`. -/
-theorem of_le (h : IsFixedEndpointVariation I n F a b) (hmn : m ≤ n) :
+lemma of_le (h : IsFixedEndpointVariation I n F a b) (hmn : m ≤ n) :
     IsFixedEndpointVariation I m F a b :=
   ⟨fun t ht ↦ (h.contMDiffAt t ht).of_le hmn, h.eventually_apply_left, h.eventually_apply_right⟩
 
@@ -132,7 +132,7 @@ variable
 /-- Near an interior parameter, a curve continuous there and passing through the source of an
 extended chart stays in that source throughout some closed parameter ball contained in the interval
 interior. -/
-theorem exists_closedBall_subset_uIoo_inter_preimage_extChartAt_source
+lemma exists_closedBall_subset_uIoo_inter_preimage_extChartAt_source
     {a b t₀ : ℝ} (ht₀ : t₀ ∈ uIoo a b) (hγ : ContinuousAt γ t₀)
     (hsrc : γ t₀ ∈ (extChartAt I x₀).source) :
     ∃ δ > 0, closedBall t₀ δ ⊆ uIoo a b ∩ γ ⁻¹' (extChartAt I x₀).source := by
@@ -149,19 +149,19 @@ def chartVariation (γ : ℝ → M) (x₀ : M) (J : Set ℝ) (φ : ℝ → ℝ) 
   if t ∈ J then (extChartAt I x₀).symm (extChartAt I x₀ (γ t) + (s * φ t) • e) else γ t
 
 /-- At a parameter of `J`, the chart variation is given by the chart formula. -/
-theorem chartVariation_of_mem {t : ℝ} (ht : t ∈ J) (s : ℝ) :
+lemma chartVariation_of_mem {t : ℝ} (ht : t ∈ J) (s : ℝ) :
     chartVariation I γ x₀ J φ e s t =
       (extChartAt I x₀).symm (extChartAt I x₀ (γ t) + (s * φ t) • e) := by
   simp [chartVariation, ht]
 
 /-- Outside `J`, the chart variation is `γ`. -/
 @[simp]
-theorem chartVariation_of_notMem {t : ℝ} (ht : t ∉ J) (s : ℝ) :
+lemma chartVariation_of_notMem {t : ℝ} (ht : t ∉ J) (s : ℝ) :
     chartVariation I γ x₀ J φ e s t = γ t := by
   simp [chartVariation, ht]
 
 /-- Where the displacement `s φ(t)` vanishes, the chart variation is `γ`. -/
-theorem chartVariation_of_mul_eq_zero (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I x₀).source)
+lemma chartVariation_of_mul_eq_zero (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I x₀).source)
     {s t : ℝ} (h : s * φ t = 0) : chartVariation I γ x₀ J φ e s t = γ t := by
   by_cases htJ : t ∈ J
   · rw [chartVariation_of_mem htJ, h, zero_smul, add_zero]
@@ -169,13 +169,13 @@ theorem chartVariation_of_mul_eq_zero (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I 
   · exact chartVariation_of_notMem htJ s
 
 /-- The central curve of the chart variation is `γ`. -/
-theorem chartVariation_zero (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I x₀).source) :
+lemma chartVariation_zero (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I x₀).source) :
     chartVariation I γ x₀ J φ e 0 = γ :=
   funext fun _ ↦ chartVariation_of_mul_eq_zero hJ (zero_mul _)
 
 /-- Away from the support of its profile, a chart variation has the velocity of the central
 curve. -/
-theorem curveVelocityLift_chartVariation_of_notMem_tsupport
+lemma curveVelocityLift_chartVariation_of_notMem_tsupport
     (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I x₀).source) {s t : ℝ} (ht : t ∉ tsupport φ) :
     curveVelocityLift I (chartVariation I γ x₀ J φ e s) t = curveVelocityLift I γ t := by
   have hev : chartVariation I γ x₀ J φ e s =ᶠ[𝓝 t] γ :=
@@ -192,7 +192,7 @@ variable [I.Boundaryless]
 at `x₀` along a compact set `K` of times, along which `ψ ∘ γ` is continuous, then for `s` near `0`
 the displaced points `ψ (γ t) + (s φ(t)) • e` of a continuous profile `φ` stay in the chart target
 along `K`. -/
-theorem eventually_forall_add_smul_mem_extChartAt_target {K : Set ℝ} (hK : IsCompact K)
+lemma eventually_forall_add_smul_mem_extChartAt_target {K : Set ℝ} (hK : IsCompact K)
     (hq : ∀ t ∈ K, ContinuousAt (extChartAt I x₀ ∘ γ) t)
     (hsrc : ∀ t ∈ K, γ t ∈ (extChartAt I x₀).source) (hφ : Continuous φ) (e : E) :
     ∀ᶠ s in 𝓝 (0 : ℝ), ∀ t ∈ K, extChartAt I x₀ (γ t) + (s * φ t) • e ∈ (extChartAt I x₀).target :=
@@ -208,7 +208,7 @@ theorem eventually_forall_add_smul_mem_extChartAt_target {K : Set ℝ} (hK : IsC
 /-- On a `C^n` manifold without boundary, the chart variation of a curve which is `C^n` at `t`,
 for a `C^n` profile supported in the open set `J`, is `C^n` at `(s, t)` provided that, if `t ∈ J`,
 the displaced point `ψ (γ t) + (s φ(t)) • e` lies in the chart target. -/
-theorem contMDiffAt_chartVariation [IsManifold I n M] (hJo : IsOpen J)
+lemma contMDiffAt_chartVariation [IsManifold I n M] (hJo : IsOpen J)
     (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I x₀).source) (hφ : ContDiff ℝ n φ) (hφJ : tsupport φ ⊆ J)
     {s t : ℝ} (hγ : ContMDiffAt 𝓘(ℝ, ℝ) I n γ t)
     (hT : t ∈ J → extChartAt I x₀ (γ t) + (s * φ t) • e ∈ (extChartAt I x₀).target) :
@@ -242,7 +242,7 @@ variable [IsManifold I 1 M]
 displaced point `ψ (γ t) + (s φ(t)) • e` lies in the target of the extended chart `ψ` at `w₀.proj`,
 the velocity of the chart variation `F s` has, in the tangent-bundle chart at `w₀`, the
 coordinates of the displaced chart curve `r ↦ ψ (γ r) + (s φ(r)) • e` and of its velocity. -/
-theorem extChartAt_tangent_curveVelocityLift_chartVariation {w₀ : TangentBundle I M}
+lemma extChartAt_tangent_curveVelocityLift_chartVariation {w₀ : TangentBundle I M}
     (hJo : IsOpen J) (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I w₀.proj).source) (hφ : ContDiff ℝ 1 φ)
     (hφJ : tsupport φ ⊆ J) {s t : ℝ} (hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I γ t)
     (hsrc : γ t ∈ (extChartAt I w₀.proj).source)
@@ -282,7 +282,7 @@ omit [IsManifold I 1 M] in
 /-- On a `C^n` manifold, the chart variation of a curve which is `C^n` on `[a, b]`, for a `C^n`
 profile supported in an open set `J ⊆ uIoo a b`, is a `C^n` variation with fixed endpoints between
 `a` and `b`. -/
-theorem isFixedEndpointVariation_chartVariation {a b : ℝ} [IsManifold I n M] (hJo : IsOpen J)
+lemma isFixedEndpointVariation_chartVariation {a b : ℝ} [IsManifold I n M] (hJo : IsOpen J)
     (hJab : J ⊆ uIoo a b) (hJ : ∀ t ∈ J, γ t ∈ (extChartAt I x₀).source) (hφ : ContDiff ℝ n φ)
     (hφJ : tsupport φ ⊆ J) (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I n γ t) :
     IsFixedEndpointVariation I n (chartVariation I γ x₀ J φ e) a b := by

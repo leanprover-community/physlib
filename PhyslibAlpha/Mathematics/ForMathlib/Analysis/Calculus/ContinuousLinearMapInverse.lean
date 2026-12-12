@@ -61,7 +61,7 @@ section Perturbation
 /-- A continuous linear map that differs from a continuous linear equivalence `L` by less than
 `‖L⁻¹‖⁻¹` in operator norm is itself invertible: `L⁻¹A` is close enough to `1` to be a unit of the
 Banach algebra of endomorphisms of `E`. -/
-theorem ContinuousLinearMap.isInvertible_of_norm_sub_lt [CompleteSpace E]
+lemma ContinuousLinearMap.isInvertible_of_norm_sub_lt [CompleteSpace E]
     (L : E ≃L[𝕜] F) {A : E →L[𝕜] F}
     (h : ‖A - (L : E →L[𝕜] F)‖₊ < ‖(L.symm : F →L[𝕜] E)‖₊⁻¹) : A.IsInvertible := by
   have hsymm : ‖(L.symm : F →L[𝕜] E)‖₊ ≠ 0 := by
@@ -96,7 +96,7 @@ theorem ContinuousLinearMap.isInvertible_of_norm_sub_lt [CompleteSpace E]
 
 /-- A continuous linear map within `‖L⁻¹‖⁻¹ / 2` of a continuous linear equivalence `L` is
 invertible. This is the shape in which Mathlib's inverse function theorem supplies the estimate. -/
-theorem ContinuousLinearMap.isInvertible_of_norm_sub_le_half [CompleteSpace E]
+lemma ContinuousLinearMap.isInvertible_of_norm_sub_le_half [CompleteSpace E]
     (L : E ≃L[𝕜] F) {A : E →L[𝕜] F}
     (h : ‖A - (L : E →L[𝕜] F)‖₊ ≤ ‖(L.symm : F →L[𝕜] E)‖₊⁻¹ / 2) : A.IsInvertible := by
   rcases eq_or_ne (‖(L.symm : F →L[𝕜] E)‖₊)⁻¹ 0 with h0 | h0

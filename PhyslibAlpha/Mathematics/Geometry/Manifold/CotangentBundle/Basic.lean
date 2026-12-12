@@ -70,7 +70,7 @@ variable [IsManifold I 1 M]
 /-- Read in the canonical trivialization at `x`, a covector at `x` itself is its own coordinate
 covector, as tangent vectors at `x` are in the tangent trivialization at `x`. -/
 @[simp]
-theorem continuousLinearMapAt_trivializationAt_self (x : M) (p : TangentSpace I x →L[𝕜] 𝕜) :
+lemma continuousLinearMapAt_trivializationAt_self (x : M) (p : TangentSpace I x →L[𝕜] 𝕜) :
     (trivializationAt (E →L[𝕜] 𝕜) (fun x : M ↦ TangentSpace I x →L[𝕜] 𝕜) x).continuousLinearMapAt
       𝕜 x p = p := by
   refine (Trivialization.continuousLinearMapAt_apply_of_mem (R := 𝕜) _
@@ -84,7 +84,7 @@ theorem continuousLinearMapAt_trivializationAt_self (x : M) (p : TangentSpace I 
 
 /-- The preferred chart of the cotangent bundle at `z₀` sends a covector `z` to the chart image of
 its base point and to the covector precomposed with the inverse of the tangent chart at `z₀`. -/
-theorem extChartAt_apply (z₀ z : CotangentBundle I M) :
+lemma extChartAt_apply (z₀ z : CotangentBundle I M) :
     extChartAt (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) z₀ z =
       (extChartAt I z₀.proj z.proj,
         z.2 ∘L (trivializationAt E (TangentSpace I) z₀.proj).symmL 𝕜 z.proj) := by
@@ -93,7 +93,7 @@ theorem extChartAt_apply (z₀ z : CotangentBundle I M) :
 /-- The inverse of the preferred chart of the cotangent bundle at `z₀` sends a point `q` of the
 base chart and a model covector `p` to the covector `p` composed with the tangent chart, at the
 point of `M` with coordinates `q`. -/
-theorem extChartAt_symm_apply (z₀ : CotangentBundle I M) {q : E} (p : E →L[𝕜] 𝕜)
+lemma extChartAt_symm_apply (z₀ : CotangentBundle I M) {q : E} (p : E →L[𝕜] 𝕜)
     (hq : q ∈ (extChartAt I z₀.proj).target) :
     (extChartAt (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) z₀).symm (q, p) =
       TotalSpace.mk' (E →L[𝕜] 𝕜) ((extChartAt I z₀.proj).symm q)
@@ -121,7 +121,7 @@ variable {EX HX X : Type*} [NormedAddCommGroup EX] [NormedSpace 𝕜 EX] [Topolo
 then `y ↦ (q, c y)`, a map into the fibre of the cotangent bundle over the fixed point `q`, has
 derivative `w ↦ (0, c' w)` at `y`, read in the preferred chart at `(q, c y)`: the base coordinate
 does not move, and over `q` the tangent trivialization at `q` is the identity. -/
-theorem hasMFDerivAt_mk (q : M) {c : X → E →L[𝕜] 𝕜} {y : X}
+lemma hasMFDerivAt_mk (q : M) {c : X → E →L[𝕜] 𝕜} {y : X}
     {c' : TangentSpace IX y →L[𝕜] E →L[𝕜] 𝕜} (hc : HasMFDerivAt IX 𝓘(𝕜, E →L[𝕜] 𝕜) c y c') :
     HasMFDerivAt IX (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜))
       (fun y ↦ TotalSpace.mk' (E →L[𝕜] 𝕜) (E := fun x : M ↦ TangentSpace I x →L[𝕜] 𝕜) q (c y)) y

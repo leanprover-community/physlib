@@ -177,8 +177,9 @@ lemma contMDiff_legendre : ContMDiff I.tangent (I.prod 𝓘(ℝ, E →L[ℝ] ℝ
   simp +unfoldPartialApp only [inTangentCoordinates, mfderiv_eq_fderiv]
   -- Tangent coordinates on a model space are trivial. The coordinate lemma is stated for linear
   -- maps between model spaces, so it applies to these tangent-space maps only up to unfolding
-  -- `TangentSpace`, which `erw` performs.
-  erw [inCoordinates_tangent_bundle_core_model_space (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, ℝ))]
+  -- `TangentSpace`, which `trans` performs by unification.
+  refine Eq.trans ?_
+    (inCoordinates_tangent_bundle_core_model_space (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, ℝ)) ..).symm
   ext u
   exact DFunLike.congr_fun (L.legendre_snd_comp_symmL hv) u
 

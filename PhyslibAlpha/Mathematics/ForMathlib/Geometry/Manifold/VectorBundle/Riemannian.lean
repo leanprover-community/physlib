@@ -123,7 +123,7 @@ noncomputable def ofIsContMDiffRiemannianBundle
 
 @[simp]
 
-theorem ofIsContMDiffRiemannianBundle_inner
+lemma ofIsContMDiffRiemannianBundle_inner
     [RiemannianBundle V] [IsContMDiffRiemannianBundle IB n F V]
     (x : B) (v w : V x) :
     (ofIsContMDiffRiemannianBundle (IB := IB) (n := n) (F := F) (V := V)).inner x v w =

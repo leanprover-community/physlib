@@ -123,7 +123,7 @@ def bundleMpullbackWithin (I : ModelWithCorners ℝ E H) (I' : ModelWithCorners 
 
 /-- Evaluation of within-set pullback on tangent vectors. -/
 @[simp]
-theorem bundleMpullbackWithin_apply (f : M → M') (s : Set M)
+lemma bundleMpullbackWithin_apply (f : M → M') (s : Set M)
     (ω : RoughBundleForm I' M' V k) (x : M) (v : Fin k → TangentSpace I x) :
     bundleMpullbackWithin I I' f s ω x v =
       ω (f x) (fun i ↦ mfderivWithin I I' f s x (v i)) := (rfl)
@@ -136,34 +136,34 @@ def bundleMpullback (I : ModelWithCorners ℝ E H) (I' : ModelWithCorners ℝ E'
 
 /-- Evaluation of pullback on tangent vectors. -/
 @[simp]
-theorem bundleMpullback_apply (f : M → M') (ω : RoughBundleForm I' M' V k)
+lemma bundleMpullback_apply (f : M → M') (ω : RoughBundleForm I' M' V k)
     (x : M) (v : Fin k → TangentSpace I x) :
     bundleMpullback I I' f ω x v = ω (f x) (fun i ↦ mfderiv I I' f x (v i)) := (rfl)
 
 /-- The within-set construction on the whole manifold is ordinary pullback. -/
 @[simp]
-theorem bundleMpullbackWithin_univ (f : M → M') (ω : RoughBundleForm I' M' V k) :
+lemma bundleMpullbackWithin_univ (f : M → M') (ω : RoughBundleForm I' M' V k) :
     bundleMpullbackWithin I I' f univ ω = bundleMpullback I I' f ω := by
   ext x v
   simp
 
 /-- Within-set pullback preserves the zero form. -/
 @[simp]
-theorem bundleMpullbackWithin_zero (f : M → M') (s : Set M) :
+lemma bundleMpullbackWithin_zero (f : M → M') (s : Set M) :
     bundleMpullbackWithin I I' f s (0 : RoughBundleForm I' M' V k) = 0 := by
   ext x v
   simp
 
 /-- Pullback preserves the zero form. -/
 @[simp]
-theorem bundleMpullback_zero (f : M → M') :
+lemma bundleMpullback_zero (f : M → M') :
     bundleMpullback I I' f (0 : RoughBundleForm I' M' V k) = 0 := by
   simpa only [bundleMpullbackWithin_univ] using
     (bundleMpullbackWithin_zero (I := I) (I' := I') (V := V) (k := k) f univ)
 
 /-- Within-set pullback distributes over addition. -/
 @[simp]
-theorem bundleMpullbackWithin_add [∀ y, ContinuousAdd (V y)] (f : M → M') (s : Set M)
+lemma bundleMpullbackWithin_add [∀ y, ContinuousAdd (V y)] (f : M → M') (s : Set M)
     (ω η : RoughBundleForm I' M' V k) :
     bundleMpullbackWithin I I' f s (ω + η) =
       bundleMpullbackWithin I I' f s ω + bundleMpullbackWithin I I' f s η := by
@@ -172,7 +172,7 @@ theorem bundleMpullbackWithin_add [∀ y, ContinuousAdd (V y)] (f : M → M') (s
 
 /-- Pullback distributes over addition. -/
 @[simp]
-theorem bundleMpullback_add [∀ y, ContinuousAdd (V y)] (f : M → M')
+lemma bundleMpullback_add [∀ y, ContinuousAdd (V y)] (f : M → M')
     (ω η : RoughBundleForm I' M' V k) :
     bundleMpullback I I' f (ω + η) = bundleMpullback I I' f ω + bundleMpullback I I' f η := by
   simpa only [bundleMpullbackWithin_univ] using
@@ -181,7 +181,7 @@ theorem bundleMpullback_add [∀ y, ContinuousAdd (V y)] (f : M → M')
 /-- Within-set pullback commutes with scalar multiplication of the values, by any scalars
 acting continuously on the fibres and commuting with the real action. -/
 @[simp]
-theorem bundleMpullbackWithin_smul {S : Type*} [Monoid S] [∀ y, DistribMulAction S (V y)]
+lemma bundleMpullbackWithin_smul {S : Type*} [Monoid S] [∀ y, DistribMulAction S (V y)]
     [∀ y, ContinuousConstSMul S (V y)] [∀ y, SMulCommClass ℝ S (V y)]
     (f : M → M') (s : Set M) (c : S) (ω : RoughBundleForm I' M' V k) :
     bundleMpullbackWithin I I' f s (c • ω) = c • bundleMpullbackWithin I I' f s ω := by
@@ -191,7 +191,7 @@ theorem bundleMpullbackWithin_smul {S : Type*} [Monoid S] [∀ y, DistribMulActi
 /-- Pullback commutes with scalar multiplication of the values, by any scalars acting
 continuously on the fibres and commuting with the real action. -/
 @[simp]
-theorem bundleMpullback_smul {S : Type*} [Monoid S] [∀ y, DistribMulAction S (V y)]
+lemma bundleMpullback_smul {S : Type*} [Monoid S] [∀ y, DistribMulAction S (V y)]
     [∀ y, ContinuousConstSMul S (V y)] [∀ y, SMulCommClass ℝ S (V y)]
     (f : M → M') (c : S) (ω : RoughBundleForm I' M' V k) :
     bundleMpullback I I' f (c • ω) = c • bundleMpullback I I' f ω := by
@@ -207,7 +207,7 @@ variable {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
 
 /-- Pullback by the identity fixes a rough form. -/
 @[simp]
-theorem bundleMpullback_id (ω : RoughBundleForm I M V k) : bundleMpullback I I id ω = ω := by
+lemma bundleMpullback_id (ω : RoughBundleForm I M V k) : bundleMpullback I I id ω = ω := by
   ext x v
   simp [mfderiv_id]
 
@@ -219,7 +219,7 @@ variable {V : M'' → Type*} [∀ z, AddCommGroup (V z)] [∀ z, Module ℝ (V z
   [∀ z, TopologicalSpace (V z)]
 
 /-- The chain rule for bundle-valued pullback at one point. -/
-theorem bundleMpullback_comp_at {f : M → M'} {g : M' → M''} {x : M}
+lemma bundleMpullback_comp_at {f : M → M'} {g : M' → M''} {x : M}
     (hf : MDifferentiableAt I I' f x) (hg : MDifferentiableAt I' I'' g (f x))
     (ω : RoughBundleForm I'' M'' V k) :
     bundleMpullback I I'' (g ∘ f) ω x =
@@ -228,7 +228,7 @@ theorem bundleMpullback_comp_at {f : M → M'} {g : M' → M''} {x : M}
   simp [mfderiv_comp x hg hf]
 
 /-- Pullback reverses composition of differentiable maps. -/
-theorem bundleMpullback_comp {f : M → M'} {g : M' → M''}
+lemma bundleMpullback_comp {f : M → M'} {g : M' → M''}
     (hf : MDifferentiable I I' f) (hg : MDifferentiable I' I'' g)
     (ω : RoughBundleForm I'' M'' V k) :
     bundleMpullback I I'' (g ∘ f) ω =
@@ -248,7 +248,7 @@ def mpullbackWithin (I : ModelWithCorners ℝ E H) (I' : ModelWithCorners ℝ E'
 
 /-- Evaluation of fixed-coefficient within-set pullback on tangent vectors. -/
 @[simp]
-theorem mpullbackWithin_apply (f : M → M') (s : Set M) (ω : RoughForm I' M' F k)
+lemma mpullbackWithin_apply (f : M → M') (s : Set M) (ω : RoughForm I' M' F k)
     (x : M) (v : Fin k → TangentSpace I x) :
     mpullbackWithin I I' f s ω x v =
       ω (f x) (fun i ↦ mfderivWithin I I' f s x (v i)) :=
@@ -261,43 +261,43 @@ def mpullback (I : ModelWithCorners ℝ E H) (I' : ModelWithCorners ℝ E' H')
 
 /-- Evaluation of fixed-coefficient pullback on tangent vectors. -/
 @[simp]
-theorem mpullback_apply (f : M → M') (ω : RoughForm I' M' F k)
+lemma mpullback_apply (f : M → M') (ω : RoughForm I' M' F k)
     (x : M) (v : Fin k → TangentSpace I x) :
     mpullback I I' f ω x v = ω (f x) (fun i ↦ mfderiv I I' f x (v i)) :=
   bundleMpullback_apply f ω x v
 
 /-- Pullback within the whole manifold is ordinary pullback. -/
 @[simp]
-theorem mpullbackWithin_univ (f : M → M') (ω : RoughForm I' M' F k) :
+lemma mpullbackWithin_univ (f : M → M') (ω : RoughForm I' M' F k) :
     mpullbackWithin I I' f univ ω = mpullback I I' f ω :=
   bundleMpullbackWithin_univ f ω
 
 /-- Pullback preserves zero. -/
 @[simp]
-theorem mpullback_zero (f : M → M') : mpullback I I' f (0 : RoughForm I' M' F k) = 0 :=
+lemma mpullback_zero (f : M → M') : mpullback I I' f (0 : RoughForm I' M' F k) = 0 :=
   bundleMpullback_zero f
 
 /-- Pullback preserves addition. -/
 @[simp]
-theorem mpullback_add [ContinuousAdd F] (f : M → M') (ω η : RoughForm I' M' F k) :
+lemma mpullback_add [ContinuousAdd F] (f : M → M') (ω η : RoughForm I' M' F k) :
     mpullback I I' f (ω + η) = mpullback I I' f ω + mpullback I I' f η :=
   bundleMpullback_add f ω η
 
 /-- Pullback respects scalar multiplication of the coefficients, by any scalars acting
 continuously on the coefficient space and commuting with the real action. -/
 @[simp]
-theorem mpullback_smul {S : Type*} [Monoid S] [DistribMulAction S F]
+lemma mpullback_smul {S : Type*} [Monoid S] [DistribMulAction S F]
     [ContinuousConstSMul S F] [SMulCommClass ℝ S F] (f : M → M') (c : S)
     (ω : RoughForm I' M' F k) : mpullback I I' f (c • ω) = c • mpullback I I' f ω :=
   bundleMpullback_smul f c ω
 
 /-- Pullback by the identity fixes forms. -/
 @[simp]
-theorem mpullback_id (ω : RoughForm I M F k) : mpullback I I id ω = ω :=
+lemma mpullback_id (ω : RoughForm I M F k) : mpullback I I id ω = ω :=
   bundleMpullback_id ω
 
 /-- Pullback reverses composition of differentiable maps. -/
-theorem mpullback_comp {f : M → M'} {g : M' → M''}
+lemma mpullback_comp {f : M → M'} {g : M' → M''}
     (hf : MDifferentiable I I' f) (hg : MDifferentiable I' I'' g)
     (ω : RoughForm I'' M'' F k) :
     mpullback I I'' (g ∘ f) ω = mpullback I I' f (mpullback I' I'' g ω) :=
@@ -338,7 +338,7 @@ def IsSmoothBundleForm (I : ModelWithCorners ℝ E H) (F : Type*)
     (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) x (φ x))
 
 /-- The defining characterization of `IsSmoothBundleForm`. -/
-theorem isSmoothBundleForm_def [IsManifold I 1 M] (n : WithTop ℕ∞)
+lemma isSmoothBundleForm_def [IsManifold I 1 M] (n : WithTop ℕ∞)
     (φ : RoughBundleForm I M V k) :
     IsSmoothBundleForm (I := I) (F := F) (V := V) (k := k) n φ ↔
       ContMDiff I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) n
@@ -388,7 +388,7 @@ def smoothBundleForms (I : ModelWithCorners ℝ E H) [IsManifold I 1 M] (F : Typ
   smul_mem' := fun c _φ hφ ↦ smoothSection_smul (I := I) (V := V) (k := k) c hφ
 
 /-- Membership in `smoothBundleForms` is exactly smoothness of the corresponding section. -/
-@[simp] theorem mem_smoothBundleForms [IsManifold I 1 M] {φ : RoughBundleForm I M V k} :
+@[simp] lemma mem_smoothBundleForms [IsManifold I 1 M] {φ : RoughBundleForm I M V k} :
     φ ∈ smoothBundleForms (I := I) F V k ↔
       IsSmoothBundleForm (I := I) (F := F) (V := V) (k := k) (n := ∞) φ :=
   Iff.rfl
@@ -412,7 +412,7 @@ def eval₂ (φ : SmoothBundleForm I F V 2) (x : M) (v w : TangentSpace I x) : V
   φ.1 x ![v, w]
 
 @[simp]
-theorem eval₂_apply (φ : SmoothBundleForm I F V 2) (x : M)
+lemma eval₂_apply (φ : SmoothBundleForm I F V 2) (x : M)
     (v w : TangentSpace I x) :
     φ.eval₂ x v w = φ.1 x ![v, w] :=
   by simp [eval₂]
@@ -428,21 +428,21 @@ def IsSmoothForm (I : ModelWithCorners ℝ E H) [IsManifold I 1 M]
   IsSmoothBundleForm (I := I) (F := F) (V := Bundle.Trivial M F) (k := k) n φ
 
 /-- The fixed-coefficient regularity predicate is the existing section regularity predicate. -/
-theorem isSmoothForm_def [IsManifold I 1 M] (n : WithTop ℕ∞) (φ : RoughForm I M F k) :
+lemma isSmoothForm_def [IsManifold I 1 M] (n : WithTop ℕ∞) (φ : RoughForm I M F k) :
     IsSmoothForm I n φ ↔
       ContMDiff I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) n
         (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) x (φ x)) :=
   Iff.rfl
 
 /-- A regular fixed-coefficient form is a regular section of the alternating bundle. -/
-theorem IsSmoothForm.contMDiff [IsManifold I 1 M] {n : WithTop ℕ∞}
+lemma IsSmoothForm.contMDiff [IsManifold I 1 M] {n : WithTop ℕ∞}
     {φ : RoughForm I M F k} (hφ : IsSmoothForm I n φ) :
     ContMDiff I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) n
       (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) x (φ x)) :=
   (isSmoothForm_def n φ).mp hφ
 
 /-- A smooth fixed-coefficient rough form lies in the smooth bundle-form submodule. -/
-theorem IsSmoothForm.mem_smoothBundleForms [IsManifold I 1 M] {φ : RoughForm I M F k}
+lemma IsSmoothForm.mem_smoothBundleForms [IsManifold I 1 M] {φ : RoughForm I M F k}
     (hφ : IsSmoothForm I ∞ φ) : φ ∈ smoothBundleForms I F (Bundle.Trivial M F) k :=
   _root_.mem_smoothBundleForms.mpr
     ((isSmoothBundleForm_def ∞ φ).mpr ((isSmoothForm_def ∞ φ).mp hφ))
@@ -458,18 +458,18 @@ namespace SmoothForm
 variable {I : ModelWithCorners ℝ E H} [IsManifold I 1 M]
 
 /-- The underlying rough form of a smooth form is a smooth bundle section. -/
-theorem isSmoothBundleForm (φ : SmoothForm I M F k) :
+lemma isSmoothBundleForm (φ : SmoothForm I M F k) :
     IsSmoothBundleForm (I := I) (F := F) (V := Bundle.Trivial M F) (n := ∞) φ.1 :=
   mem_smoothBundleForms.mp φ.2
 
 /-- The section underlying a smooth form is smooth. -/
-theorem contMDiff (φ : SmoothForm I M F k) :
+lemma contMDiff (φ : SmoothForm I M F k) :
     ContMDiff I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) ∞
       (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) x (φ.1 x)) :=
   (isSmoothBundleForm_def ∞ φ.1).mp φ.isSmoothBundleForm
 
 /-- The section underlying a smooth form is differentiable at every point. -/
-theorem mdifferentiableAt (φ : SmoothForm I M F k) (x : M) :
+lemma mdifferentiableAt (φ : SmoothForm I M F k) (x : M) :
     MDiffAt (fun x ↦
       (TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) x (φ.1 x) :
         TotalSpace (E [⋀^Fin k]→L[ℝ] F)
@@ -486,12 +486,12 @@ def bilinFormAt (φ : SmoothForm I M ℝ 2) (x : M) :
   MultilinearMap.toBilinMap (φ.1 x).toMultilinearMap
 
 @[simp]
-theorem bilinFormAt_apply (φ : SmoothForm I M ℝ 2) (x : M) (v w : TangentSpace I x) :
+lemma bilinFormAt_apply (φ : SmoothForm I M ℝ 2) (x : M) (v w : TangentSpace I x) :
     φ.bilinFormAt x v w = φ.eval₂ x v w :=
   by simp [bilinFormAt, SmoothBundleForm.eval₂]
 
 /-- The bilinear form represented by a degree-two smooth form is alternating. -/
-theorem isAlt_bilinFormAt (φ : SmoothForm I M ℝ 2) (x : M) :
+lemma isAlt_bilinFormAt (φ : SmoothForm I M ℝ 2) (x : M) :
     (φ.bilinFormAt x).IsAlt := by
   apply MultilinearMap.isAlt_toBilinMap
   intro v

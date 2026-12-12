@@ -107,17 +107,17 @@ def timeFDeriv (F : 𝕜 × E → F') (t : 𝕜) (x : E) : F' :=
   fderiv 𝕜 F (t, x) (1, 0)
 
 @[simp]
-theorem timeFDeriv_apply (F : 𝕜 × E → F') (t : 𝕜) (x : E) :
+lemma timeFDeriv_apply (F : 𝕜 × E → F') (t : 𝕜) (x : E) :
     timeFDeriv F t x = fderiv 𝕜 F (t, x) (1, 0) :=
   (rfl)
 
 /-- The parameter velocity, as a function of the spatial variable. -/
-theorem timeFDeriv_eq (F : 𝕜 × E → F') (t : 𝕜) :
+lemma timeFDeriv_eq (F : 𝕜 × E → F') (t : 𝕜) :
     timeFDeriv F t = fun x => fderiv 𝕜 F (t, x) (1, 0) :=
   (rfl)
 
 /-- The parameter velocity is the derivative of the parameter curve `fun s ↦ F (s, x)`. -/
-theorem hasDerivAt_parameterCurve {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
+lemma hasDerivAt_parameterCurve {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
     (hF : DifferentiableAt 𝕜 F (t, x)) :
     HasDerivAt (fun s => F (s, x)) (timeFDeriv F t x) t := by
   simpa only [timeFDeriv_apply, Function.comp_def, ContinuousLinearMap.inl_apply] using
@@ -126,7 +126,7 @@ theorem hasDerivAt_parameterCurve {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
 namespace ContDiffAt
 
 /-- Near `x`, the derivative of each parameter curve is the parameter-velocity field. -/
-theorem deriv_parameterCurve_eventuallyEq_timeFDeriv {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
+lemma deriv_parameterCurve_eventuallyEq_timeFDeriv {F : 𝕜 × E → F'} {t : 𝕜} {x : E}
     (hF : ContDiffAt 𝕜 1 F (t, x)) :
     (fun y ↦ deriv (fun s ↦ F (s, y)) t) =ᶠ[nhds x] timeFDeriv F t := by
   obtain ⟨w, hw, hFw⟩ := hF.contDiffOn (m := 1) le_rfl (by simp)
@@ -141,7 +141,7 @@ end ContDiffAt
 
 /-- If `u` is `C^(n+1)` at `(a, b)`, then its partial derivative in the first variable along the
 vertical line through `a` is `C^n` at `b`. -/
-theorem contDiffAt_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × E → F'} {a : 𝕜} {b : E}
+lemma contDiffAt_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × E → F'} {a : 𝕜} {b : E}
     (hu : ContDiffAt 𝕜 (n + 1) u (a, b)) :
     ContDiffAt 𝕜 n (fun y ↦ deriv (fun s ↦ u (s, y)) a) b := by
   refine ContDiffAt.congr_of_eventuallyEq ?_
@@ -154,7 +154,7 @@ theorem contDiffAt_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × E → F'} {a : �
 field other than `ℝ` or `ℂ`), the derivative in the second variable of the partial derivative of
 `u` in the first variable is the second derivative of `u` in the directions `(1, 0)` and
 `(0, 1)`. -/
-theorem deriv_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × 𝕜 → F'} {a t : 𝕜}
+lemma deriv_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × 𝕜 → F'} {a t : 𝕜}
     (hu : ContDiffAt 𝕜 n u (a, t)) (hn : minSmoothness 𝕜 2 ≤ n) :
     deriv (fun r ↦ deriv (fun s ↦ u (s, r)) a) t =
       fderiv 𝕜 (fderiv 𝕜 u) (a, t) (1, 0) (0, 1) := by
@@ -191,7 +191,7 @@ variable {𝕜 E F' : Type*} [NontriviallyNormedField 𝕜]
 /-- For a function `u` of a scalar parameter and a spatial variable, the derivative of the
 parameter curve `s ↦ u s x` is the derivative of `uncurry u` in the direction `(1, 0)`. This is
 `hasDerivAt_parameterCurve` for `uncurry u`, with the parameter velocity unfolded. -/
-theorem hasDerivAt_parameterCurve_uncurry {u : 𝕜 → E → F'} {t : 𝕜} {x : E}
+lemma hasDerivAt_parameterCurve_uncurry {u : 𝕜 → E → F'} {t : 𝕜} {x : E}
     (hu : DifferentiableAt 𝕜 (Function.uncurry u) (t, x)) :
     HasDerivAt (fun s ↦ u s x) (fderiv 𝕜 (Function.uncurry u) (t, x) (1, 0)) t := by
   simpa only [Function.uncurry_apply_pair, timeFDeriv_apply] using hasDerivAt_parameterCurve hu

@@ -76,7 +76,7 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
 
 /-- A map from a normed space into a `C^n` manifold which is `C^n` at `t` is `C^n` at `t` when read
 in any extended chart whose source contains its value at `t`. -/
-theorem _root_.ContMDiffAt.contDiffAt_extChartAt_comp [IsManifold I n M] {f : E' → M} {t : E'}
+lemma _root_.ContMDiffAt.contDiffAt_extChartAt_comp [IsManifold I n M] {f : E' → M} {t : E'}
     {a : M} (hf : ContMDiffAt 𝓘(𝕜, E') I n f t) (hsrc : f t ∈ (extChartAt I a).source) :
     ContDiffAt 𝕜 n (extChartAt I a ∘ f) t :=
   contMDiffAt_iff_contDiffAt.mp

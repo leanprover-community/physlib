@@ -56,7 +56,7 @@ variable {𝕜 E F G ι : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   [NormedAddCommGroup G] [NormedSpace 𝕜 G] [Fintype ι]
 
-theorem contDiff_compContinuousLinearMapCLM_coe (n : ℕ∞) :
+lemma contDiff_compContinuousLinearMapCLM_coe (n : ℕ∞) :
     ContDiff 𝕜 n
       (ContinuousAlternatingMap.compContinuousLinearMapCLM :
         (E →L[𝕜] F) → (F [⋀^ι]→L[𝕜] G) →L[𝕜] E [⋀^ι]→L[𝕜] G) := by
@@ -99,7 +99,7 @@ theorem contDiff_compContinuousLinearMapCLM_coe (n : ℕ∞) :
 the continuous linear map on the domain. Only the analytic order `ω` carries a factorial
 hypothesis; finite orders and `∞` have no characteristic restriction. No completeness or finite
 dimensionality is needed. -/
-theorem ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM (n : WithTop ℕ∞)
+lemma ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM (n : WithTop ℕ∞)
     (hn : n = ω → ((Fintype.card ι).factorial : 𝕜) ≠ 0 := by
       intro h
       first | exact NeZero.ne _ | cases h) :

@@ -70,7 +70,7 @@ variable {E : Type u} {F : Type v} [NormedAddCommGroup E] [NormedSpace ℝ E]
 containing the segment `{x₀} × [a, b]`, then the partial derivative of `G` in the first variable
 is interval integrable along that segment, and `x ↦ ∫ t in a..b, G (x, t)` is differentiable at
 `x₀` with derivative the integral of this partial derivative. -/
-theorem hasDerivAt_intervalIntegral_of_contDiffOn {G : ℝ × ℝ → F}
+lemma hasDerivAt_intervalIntegral_of_contDiffOn {G : ℝ × ℝ → F}
     {U : Set (ℝ × ℝ)} (hU : IsOpen U) (hG : ContDiffOn ℝ 1 G U) {x₀ a b : ℝ}
     (hsub : {x₀} ×ˢ Set.uIcc a b ⊆ U) :
     IntervalIntegrable (fun t ↦ fderiv ℝ G (x₀, t) (1, 0)) volume a b ∧

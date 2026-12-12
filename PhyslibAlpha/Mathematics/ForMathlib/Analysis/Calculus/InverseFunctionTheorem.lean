@@ -63,7 +63,7 @@ variable [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
 /-- On a set on which `f` approximates the continuous linear map `L` with constant `c`, every
 Fréchet derivative of `f` at an interior point is within `c` of `L` in operator norm. -/
-theorem ApproximatesLinearOn.norm_sub_le_of_hasFDerivAt {f : E → F} {L A : E →L[𝕜] F} {s : Set E}
+lemma ApproximatesLinearOn.norm_sub_le_of_hasFDerivAt {f : E → F} {L A : E →L[𝕜] F} {s : Set E}
     {c : ℝ≥0} (hf : ApproximatesLinearOn f L s c) {x : E} (hs : s ∈ 𝓝 x)
     (hA : HasFDerivAt f A x) : ‖A - L‖ ≤ c := by
   exact (hA.sub L.hasFDerivAt).le_of_lipschitzOn hs hf.lipschitzOnWith
@@ -74,7 +74,7 @@ variable [CompleteSpace E] {f : E → F} {L : E ≃L[𝕜] F} {a : E}
 
 /-- On the source of the homeomorphism built by the inverse function theorem, `f` approximates its
 derivative at the base point with the constant `‖L⁻¹‖⁻¹ / 2` that the construction chose. -/
-theorem approximatesLinearOn_toOpenPartialHomeomorph_source
+lemma approximatesLinearOn_toOpenPartialHomeomorph_source
     (hf : HasStrictFDerivAt f (L : E →L[𝕜] F) a) :
     ApproximatesLinearOn f (L : E →L[𝕜] F) (hf.toOpenPartialHomeomorph f).source
       (‖(L.symm : F →L[𝕜] E)‖₊⁻¹ / 2) := by
@@ -85,7 +85,7 @@ theorem approximatesLinearOn_toOpenPartialHomeomorph_source
 /-- The derivative of `f` is invertible throughout the inverse-function neighbourhood.
 Invertibility of the derivative is assumed at the base point only, but it propagates to every
 point of the source of `HasStrictFDerivAt.toOpenPartialHomeomorph`. -/
-theorem isInvertible_of_mem_toOpenPartialHomeomorph_source
+lemma isInvertible_of_mem_toOpenPartialHomeomorph_source
     (hf : HasStrictFDerivAt f (L : E →L[𝕜] F) a) {x : E}
     (hx : x ∈ (hf.toOpenPartialHomeomorph f).source) {A : E →L[𝕜] F} (hA : HasFDerivAt f A x) :
     A.IsInvertible := by
@@ -98,7 +98,7 @@ theorem isInvertible_of_mem_toOpenPartialHomeomorph_source
 The inverse-function hypotheses give an invertible derivative only at the base point. The proof
 shows that the derivative is invertible throughout the constructed source and then applies
 `OpenPartialHomeomorph.contDiffAt_symm` at each point of the target. -/
-theorem contDiffAt_toOpenPartialHomeomorph_symm {n : ℕ∞ω}
+lemma contDiffAt_toOpenPartialHomeomorph_symm {n : ℕ∞ω}
     (hf : HasStrictFDerivAt f (L : E →L[𝕜] F) a) {y : F}
     (hy : y ∈ (hf.toOpenPartialHomeomorph f).target)
     (hcont : ContDiffAt 𝕜 n f ((hf.toOpenPartialHomeomorph f).symm y)) :
@@ -128,7 +128,7 @@ variable {𝕂 : Type*} [RCLike 𝕂]
 `C^n` on an open set `s`, with `1 ≤ n`, and whose derivative at `a ∈ s` is a continuous linear
 equivalence, coincides on a neighbourhood of `a` with an `OpenPartialHomeomorph` whose source is
 contained in `s` and whose inverse is `C^n` on its target. -/
-theorem ContDiffOn.exists_openPartialHomeomorph
+lemma ContDiffOn.exists_openPartialHomeomorph
     (hg : ContDiffOn 𝕂 n g s) (hs : IsOpen s) (ha : a ∈ s) (hn : 1 ≤ n)
     {e : E ≃L[𝕂] F} (he : (e : E →L[𝕂] F) = fderiv 𝕂 g a) :
     ∃ Θ : OpenPartialHomeomorph E F, (Θ : E → F) = g ∧ a ∈ Θ.source ∧ Θ.source ⊆ s ∧

@@ -103,7 +103,7 @@ instance : CoeFun (ContMDiffNondegenerateMetric (I := I) (M := M)) fun _ ↦
 
 /-- The underlying field of bilinear forms is smooth. -/
 
-theorem contMDiff (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
+lemma contMDiff (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
       (fun x ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ) x (g x)) :=
   g.toContMDiffSection.contMDiff
@@ -125,7 +125,7 @@ def tangentBilinFormInCoordinates (a x : M)
 trivialization pairs two vectors of the model space as the form pairs the tangent vectors with
 these coordinates. -/
 
-theorem tangentBilinFormInCoordinates_apply (a : M) {x : M}
+lemma tangentBilinFormInCoordinates_apply (a : M) {x : M}
     (hx : x ∈ (trivializationAt E (fun y : M ↦ TangentSpace I y) a).baseSet)
     (ϕ : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (v w : E) :
     tangentBilinFormInCoordinates a x ϕ v w =
@@ -151,7 +151,7 @@ def inCoordinates (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (a x : M)
 /-- On the base set of the trivialization at `a`, the metric read in that trivialization pairs two
 vectors of the model space as `g` pairs the tangent vectors with these coordinates. -/
 
-theorem inCoordinates_apply
+lemma inCoordinates_apply
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (a : M) {x : M}
     (hx : x ∈ (trivializationAt E (fun y : M ↦ TangentSpace I y) a).baseSet) (v w : E) :
     g.inCoordinates a x v w =
@@ -161,7 +161,7 @@ theorem inCoordinates_apply
 
 /-- The metric read in the trivialization at `a` is smooth at every point of its base set. -/
 
-theorem contMDiffAt_inCoordinates
+lemma contMDiffAt_inCoordinates
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (a : M) {x : M}
     (hx : x ∈ (trivializationAt E (fun y : M ↦ TangentSpace I y) a).baseSet) :
     ContMDiffAt I 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ) ∞ (g.inCoordinates a) x := by
@@ -185,7 +185,7 @@ def chartMetric (x₀ : M) (z : E) : E →L[ℝ] E →L[ℝ] ℝ :=
 /-- At the chart image of a point `y` of the chart domain, the chart metric pairs two vectors of
 the model space as `g` pairs the tangent vectors at `y` with these coordinates. -/
 
-theorem chartMetric_extChartAt_apply (hy : y ∈ (extChartAt I x₀).source) (u w : E) :
+lemma chartMetric_extChartAt_apply (hy : y ∈ (extChartAt I x₀).source) (u w : E) :
     g.chartMetric x₀ (extChartAt I x₀ y) u w =
       g y ((trivializationAt E (TangentSpace I) x₀).symm y u)
         ((trivializationAt E (TangentSpace I) x₀).symm y w) := by
@@ -194,7 +194,7 @@ theorem chartMetric_extChartAt_apply (hy : y ∈ (extChartAt I x₀).source) (u 
 
 /-- The chart metric is smooth on the chart target. -/
 
-theorem contDiffOn_chartMetric (x₀ : M) :
+lemma contDiffOn_chartMetric (x₀ : M) :
     ContDiffOn ℝ ∞ (g.chartMetric x₀) (extChartAt I x₀).target := by
   rw [← contMDiffOn_iff_contDiffOn]
   intro z hz
@@ -239,7 +239,7 @@ def toNondegenerateMetric
 
 @[simp]
 
-theorem toNondegenerateMetric_apply
+lemma toNondegenerateMetric_apply
     (g : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
     (x : M) (v w : TangentSpace I x) :
     g.toNondegenerateMetric x v w = g.inner x v w :=
@@ -269,7 +269,7 @@ def ofRiemannianBundle : ContMDiffNondegenerateMetric (I := I) (M := M) :=
 
 @[simp]
 
-theorem ofRiemannianBundle_apply (x : M) (v w : TangentSpace I x) :
+lemma ofRiemannianBundle_apply (x : M) (v w : TangentSpace I x) :
     ofRiemannianBundle I M x v w = inner ℝ v w := by
   simp only [ofRiemannianBundle,
     Bundle.ContMDiffRiemannianMetric.toNondegenerateMetric_apply,
@@ -278,7 +278,7 @@ theorem ofRiemannianBundle_apply (x : M) (v w : TangentSpace I x) :
 
 /-- At the centre of the chart at `x`, the chart metric of a Riemannian bundle structure pairs
 tangent vectors at `x` by their inner product. -/
-theorem ofRiemannianBundle_chartMetric_self_apply (x : M) (u w : TangentSpace I x) :
+lemma ofRiemannianBundle_chartMetric_self_apply (x : M) (u w : TangentSpace I x) :
     (ofRiemannianBundle I M).chartMetric x (extChartAt I x x) u w = inner ℝ u w := by
   have hs : ∀ u : E, (trivializationAt E (TangentSpace I) x).symm x u = u := fun u ↦ by
     rw [← (trivializationAt E (TangentSpace I) x).symmL_apply (R := ℝ)

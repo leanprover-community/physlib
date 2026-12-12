@@ -62,7 +62,7 @@ variable {R M₁ M₂ M₃ : Type*} [Semiring R]
 /-- A continuous linear map `T : M₁ × M₂ → M₁ × M₃` which preserves the first coordinate is block
 lower triangular, `T (a, b) = (a, C a + K b)`, so it is invertible exactly when its diagonal block
 `K = snd ∘ T ∘ inr : M₂ → M₃` is. -/
-theorem isInvertible_iff_of_fst_comp_eq {T : M₁ × M₂ →L[R] M₁ × M₃}
+lemma isInvertible_iff_of_fst_comp_eq {T : M₁ × M₂ →L[R] M₁ × M₃}
     (hT : fst R M₁ M₃ ∘L T = fst R M₁ M₂) :
     T.IsInvertible ↔ (snd R M₁ M₃ ∘L T ∘L inr R M₁ M₂).IsInvertible := by
   have hfst (p : M₁ × M₂) : (T p).1 = p.1 := DFunLike.congr_fun hT p

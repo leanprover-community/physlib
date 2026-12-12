@@ -56,7 +56,7 @@ open Metric Set Topology
 -/
 
 /-- A Lebesgue number for a cover by neighbourhoods. -/
-theorem lebesgue_number_lemma_of_metric_of_mem_nhds {α : Type*} {ι : Sort*} [PseudoMetricSpace α]
+lemma lebesgue_number_lemma_of_metric_of_mem_nhds {α : Type*} {ι : Sort*} [PseudoMetricSpace α]
     {s : Set α} {c : ι → Set α} (hs : IsCompact s) (hc : ∀ x ∈ s, ∃ i, c i ∈ 𝓝 x) :
     ∃ δ > 0, ∀ x ∈ s, ∃ i, ball x δ ⊆ c i := by
   obtain ⟨δ, hδ, h⟩ := lebesgue_number_lemma_of_metric hs (c := fun i ↦ interior (c i))
@@ -77,7 +77,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- A Lebesgue number for the charts along a map. A map `γ` from a pseudo-metric space,
 continuous at every point of a compact set `K`, has a `δ > 0` such that, around every point of
 `K`, it sends all points at distance less than `δ` into one extended chart source. -/
-theorem IsCompact.exists_forall_dist_lt_mem_extChartAt_source {X : Type*} [PseudoMetricSpace X]
+lemma IsCompact.exists_forall_dist_lt_mem_extChartAt_source {X : Type*} [PseudoMetricSpace X]
     {K : Set X} (hK : IsCompact K) {γ : X → M} (hγ : ∀ t ∈ K, ContinuousAt γ t) :
     ∃ δ > 0, ∀ t ∈ K, ∃ x₀ : M, ∀ t', dist t' t < δ → γ t' ∈ (extChartAt I x₀).source := by
   obtain ⟨δ, hδ, h⟩ := lebesgue_number_lemma_of_metric_of_mem_nhds hK

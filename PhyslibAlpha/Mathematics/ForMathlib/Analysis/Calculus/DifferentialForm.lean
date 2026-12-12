@@ -67,18 +67,18 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
 
 /-- The exterior derivative within a set does not change when the set is modified away from a
 point `y`, as long as it is unchanged near the base point (punctured at `y`). -/
-theorem extDerivWithin_congr_set' (y : E) (h : s =ᶠ[𝓝[{y}ᶜ] x] t) :
+lemma extDerivWithin_congr_set' (y : E) (h : s =ᶠ[𝓝[{y}ᶜ] x] t) :
     extDerivWithin ω s x = extDerivWithin ω t x := by
   rw [extDerivWithin, extDerivWithin, fderivWithin_congr_set' y h]
 
 /-- The exterior derivative within a set only depends on the germ of the set at the base
 point. -/
-theorem extDerivWithin_congr_set (h : s =ᶠ[𝓝 x] t) :
+lemma extDerivWithin_congr_set (h : s =ᶠ[𝓝 x] t) :
     extDerivWithin ω s x = extDerivWithin ω t x :=
   extDerivWithin_congr_set' x <| h.filter_mono inf_le_left
 
 /-- Iterating the exterior derivative within a set still depends only on the germ of that set. -/
-theorem extDerivWithin_extDerivWithin_congr_set (h : s =ᶠ[𝓝 x] t) :
+lemma extDerivWithin_extDerivWithin_congr_set (h : s =ᶠ[𝓝 x] t) :
     extDerivWithin (extDerivWithin ω s) s x = extDerivWithin (extDerivWithin ω t) t x := by
   rw [extDerivWithin_congr_set h]
   apply Filter.EventuallyEq.extDerivWithin_eq
@@ -89,7 +89,7 @@ theorem extDerivWithin_extDerivWithin_congr_set (h : s =ᶠ[𝓝 x] t) :
 /-- The exterior derivative within a set commutes with multiplication of the coefficients by a
 scalar from a division semiring acting on the coefficient space, such as `ℂ` acting on a complex
 space regarded over `ℝ`. No differentiability is needed. -/
-theorem extDerivWithin_smul_field {R : Type*} [DivisionSemiring R] [Module R F]
+lemma extDerivWithin_smul_field {R : Type*} [DivisionSemiring R] [Module R F]
     [SMulCommClass 𝕜 R F] [ContinuousConstSMul R F] (c : R) (ω : E → E [⋀^Fin n]→L[𝕜] F)
     (hs : UniqueDiffWithinAt 𝕜 s x) :
     extDerivWithin (c • ω) s x = c • extDerivWithin ω s x := by
@@ -115,7 +115,7 @@ variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜]
 
 /-- Exterior differentiation within a set commutes with pullback if the map sends that set into
 the target set near the base point. No condition is imposed away from that neighbourhood. -/
-theorem extDerivWithin_pullback_of_preimage_mem_nhdsWithin
+lemma extDerivWithin_pullback_of_preimage_mem_nhdsWithin
     (hω : DifferentiableWithinAt 𝕜 ω t (f x)) (hf : ContDiffWithinAt 𝕜 r f s x)
     (hr : minSmoothness 𝕜 2 ≤ r) (hs : UniqueDiffOn 𝕜 s)
     (hxc : x ∈ closure (interior s)) (hxs : x ∈ s) (hst : f ⁻¹' t ∈ 𝓝[s] x) :
@@ -161,7 +161,7 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
 
 /-- A `C^p` form has a `C^r` exterior derivative within a unique-differentiability set
 at a point of that set, provided `r + 1 ≤ p`. -/
-theorem contDiffWithinAt_extDerivWithin (hω : ContDiffWithinAt 𝕜 p ω s x)
+lemma contDiffWithinAt_extDerivWithin (hω : ContDiffWithinAt 𝕜 p ω s x)
     (hs : UniqueDiffOn 𝕜 s) (hrp : r + 1 ≤ p) (hx : x ∈ s) :
     ContDiffWithinAt 𝕜 r (extDerivWithin ω s) s x := by
   simpa +unfoldPartialApp only [Function.comp_def, alternatizeUncurryFinCLM_apply,

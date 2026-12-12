@@ -194,7 +194,7 @@ variable {E₂ H₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [T
 include hσ in
 /-- A local diffeomorphism, such as a diffeomorphism, pulls a nondegenerate form back to a
 nondegenerate form. -/
-theorem IsNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph {f : M₂ → M}
+lemma IsNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph {f : M₂ → M}
     (hf : IsLocalDiffeomorph I₂ I ∞ f) :
     SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback f hf.contMDiff σ) := by
   rw [isNondegenerate_iff_separatingLeft] at hσ ⊢
@@ -236,27 +236,27 @@ def flat (σ : SmoothTwoForm I M) (x : M) : TangentSpace I x →L[ℝ] TangentSp
 
 /-- The flat map evaluates as the two-form. -/
 @[simp]
-theorem flat_apply (σ : SmoothTwoForm I M) (x : M) (v w : TangentSpace I x) :
+lemma flat_apply (σ : SmoothTwoForm I M) (x : M) (v w : TangentSpace I x) :
     σ.flat x v w = SmoothBundleForm.eval₂ σ x v w := by
   rw [SmoothBundleForm.eval₂_apply]
   exact ContinuousAlternatingMap.flatL_apply_apply (E := E) (σ.1 x) v w
 
 /-- The flat map is the continuous form of the algebraic bilinear form of `σ` at a point. -/
-theorem toBilinForm_flat (σ : SmoothTwoForm I M) (x : M) :
+lemma toBilinForm_flat (σ : SmoothTwoForm I M) (x : M) :
     (σ.flat x).toBilinForm = σ.bilinFormAt x := by
   ext v w
   simp
 
 /-- In finite dimensions, the flat map of a two-form at a point is invertible exactly when the
 form is nondegenerate there. -/
-theorem isInvertible_flat_iff [FiniteDimensional ℝ E] {x : M} :
+lemma isInvertible_flat_iff [FiniteDimensional ℝ E] {x : M} :
     (σ.flat x).IsInvertible ↔ (σ.bilinFormAt x).Nondegenerate := by
   rw [← toBilinForm_flat]
   exact ContinuousLinearMap.isInvertible_iff_nondegenerate_toBilinForm
 
 /-- In finite dimensions, a two-form is nondegenerate exactly when all its flat maps are
 invertible. -/
-theorem isNondegenerate_iff_isInvertible_flat [FiniteDimensional ℝ E] :
+lemma isNondegenerate_iff_isInvertible_flat [FiniteDimensional ℝ E] :
     σ.IsNondegenerate ↔ ∀ x, (σ.flat x).IsInvertible := by
   rw [isNondegenerate_iff_forall_ker_bilinFormAt_eq_bot]
   -- For the alternating form at `x`, nondegeneracy is triviality of the kernel.
@@ -265,7 +265,7 @@ theorem isNondegenerate_iff_isInvertible_flat [FiniteDimensional ℝ E] :
     LinearMap.separatingLeft_iff_ker_eq_bot
 
 /-- The flat maps of a nondegenerate two-form on a finite-dimensional manifold are invertible. -/
-theorem IsNondegenerate.isInvertible_flat [FiniteDimensional ℝ E] (h : σ.IsNondegenerate)
+lemma IsNondegenerate.isInvertible_flat [FiniteDimensional ℝ E] (h : σ.IsNondegenerate)
     (x : M) : (σ.flat x).IsInvertible :=
   isNondegenerate_iff_isInvertible_flat.1 h x
 

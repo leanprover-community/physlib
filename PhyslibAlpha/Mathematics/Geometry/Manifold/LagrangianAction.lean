@@ -151,21 +151,21 @@ the times `a` and `b`: the integral `∫_a^b L(t, γ'(t)) dt` of `L` along the v
 def lagrangianAction (L : ℝ → TangentBundle I M → ℝ) (γ : ℝ → M) (a b : ℝ) : ℝ :=
   ∫ t in a..b, L t (curveVelocityLift I γ t)
 
-theorem lagrangianAction_def (L : ℝ → TangentBundle I M → ℝ) (γ : ℝ → M) (a b : ℝ) :
+lemma lagrangianAction_def (L : ℝ → TangentBundle I M → ℝ) (γ : ℝ → M) (a b : ℝ) :
     lagrangianAction I L γ a b = ∫ t in a..b, L t (curveVelocityLift I γ t) :=
   (rfl)
 
 @[simp]
-theorem lagrangianAction_same (L : ℝ → TangentBundle I M → ℝ) (γ : ℝ → M) (a : ℝ) :
+lemma lagrangianAction_same (L : ℝ → TangentBundle I M → ℝ) (γ : ℝ → M) (a : ℝ) :
     lagrangianAction I L γ a a = 0 :=
   intervalIntegral.integral_same
 
-theorem lagrangianAction_symm (L : ℝ → TangentBundle I M → ℝ) (γ : ℝ → M) (a b : ℝ) :
+lemma lagrangianAction_symm (L : ℝ → TangentBundle I M → ℝ) (γ : ℝ → M) (a b : ℝ) :
     lagrangianAction I L γ b a = -lagrangianAction I L γ a b :=
   intervalIntegral.integral_symm a b
 
 /-- The action is additive over consecutive time intervals. -/
-theorem lagrangianAction_add_lagrangianAction {L : ℝ → TangentBundle I M → ℝ} {γ : ℝ → M}
+lemma lagrangianAction_add_lagrangianAction {L : ℝ → TangentBundle I M → ℝ} {γ : ℝ → M}
     {a b c : ℝ} (hab : IntervalIntegrable (fun t ↦ L t (curveVelocityLift I γ t)) volume a b)
     (hbc : IntervalIntegrable (fun t ↦ L t (curveVelocityLift I γ t)) volume b c) :
     lagrangianAction I L γ a b + lagrangianAction I L γ b c = lagrangianAction I L γ a c :=
@@ -177,7 +177,7 @@ theorem lagrangianAction_add_lagrangianAction {L : ℝ → TangentBundle I M →
 stays in the source of the extended chart `ψ` at `w₀.proj`, then its action is the action
 (`lagrangianAction`) of the chart curve `ψ ∘ c` for the local Lagrangian
 `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, where `Φ` is the tangent-bundle chart at `w₀`. -/
-theorem lagrangianAction_eq_lagrangianAction_extChartAt [IsManifold I 1 M]
+lemma lagrangianAction_eq_lagrangianAction_extChartAt [IsManifold I 1 M]
     {L : ℝ → TangentBundle I M → ℝ} {c : ℝ → M} {a b : ℝ}
     (hc : ∀ t ∈ uIcc a b, MDifferentiableAt 𝓘(ℝ, ℝ) I c t) (w₀ : TangentBundle I M)
     (hsrc : ∀ t ∈ uIcc a b, c t ∈ (extChartAt I w₀.proj).source) :
@@ -198,7 +198,7 @@ derivative the integral over `[a, b]` of the derivative at `s = 0` of the action
 `L(t, (F s)'(t))`, which is interval integrable. The action density is jointly `C¹` in `(s, t)`
 along `{0} × [a, b]`, since the velocities of the curves of a `C²` family form a `C¹` map into the
 tangent bundle (`ContMDiffAt.contMDiffAt_curveVelocity_snd`). -/
-theorem hasDerivAt_lagrangianAction [IsManifold I 1 M] {L : ℝ → TangentBundle I M → ℝ}
+lemma hasDerivAt_lagrangianAction [IsManifold I 1 M] {L : ℝ → TangentBundle I M → ℝ}
     {F : ℝ → ℝ → M} {a b : ℝ}
     (hF : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
     (hL : ∀ t ∈ uIcc a b, ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 1 (uncurry L)
@@ -244,7 +244,7 @@ structure IsActionStationary (n : WithTop ℕ∞) (L : ℝ → TangentBundle I M
     HasDerivAt (fun s ↦ lagrangianAction I L (F s) a b) 0 0
 
 /-- Stationarity of the action does not depend on the order of the endpoints. -/
-theorem IsActionStationary.symm {n : WithTop ℕ∞} {L : ℝ → TangentBundle I M → ℝ} {γ : ℝ → M}
+lemma IsActionStationary.symm {n : WithTop ℕ∞} {L : ℝ → TangentBundle I M → ℝ} {γ : ℝ → M}
     {a b : ℝ} (h : IsActionStationary I n L γ a b) : IsActionStationary I n L γ b a := by
   refine ⟨fun t ht ↦ h.contMDiffAt t (uIcc_comm b a ▸ ht), fun {F} hF0 hF ↦ ?_⟩
   have hF' : IsFixedEndpointVariation I n F a b :=
@@ -262,7 +262,7 @@ variable [I.Boundaryless] [IsManifold I ∞ M] {L : ℝ → TangentBundle I M �
 
 /-- A Lagrangian on `ℝ × TM`, read in a tangent-bundle chart, is `C²` at every point of the chart
 target at which it is jointly `C²`. -/
-theorem contDiffAt_uncurry_comp_extChartAt_tangent_symm (w₀ : TangentBundle I M) {t : ℝ}
+lemma contDiffAt_uncurry_comp_extChartAt_tangent_symm (w₀ : TangentBundle I M) {t : ℝ}
     {y : E × E} (hy : y ∈ (extChartAt I.tangent w₀).target)
     (hL : ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L)
       (t, (extChartAt I.tangent w₀).symm y)) :
@@ -277,7 +277,7 @@ theorem contDiffAt_uncurry_comp_extChartAt_tangent_symm (w₀ : TangentBundle I 
 /-- Along a curve differentiable at `t` and passing through the source of the extended chart at
 `w₀.proj` at time `t`, a Lagrangian jointly `C²` at the velocity, read in the tangent-bundle chart
 at `w₀`, is `C²` at the coordinates of the velocity. -/
-theorem contDiffAt_uncurry_comp_extChartAt_tangent_symm_of_mdifferentiableAt
+lemma contDiffAt_uncurry_comp_extChartAt_tangent_symm_of_mdifferentiableAt
     (w₀ : TangentBundle I M) {c : ℝ → M} {t : ℝ} (hc : MDifferentiableAt 𝓘(ℝ, ℝ) I c t)
     (hsrc : c t ∈ (extChartAt I w₀.proj).source)
     (hL : ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I c t)) :
@@ -296,13 +296,13 @@ jointly `C²` at `(t, γ'(t))` for every `t ∈ [a, b]`. If the chart curve `q =
 Euler–Lagrange equations of the local Lagrangian `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, for the
 tangent-bundle chart `Φ` at `w₀`, at every time strictly between `a` and `b`, then `γ` is a
 stationary point of the action among `C^n` variations with fixed endpoints. -/
-theorem isActionStationary_of_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 2 ≤ n)
+lemma isActionStationary_of_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 2 ≤ n)
     (hn' : n ≤ ∞) {γ : ℝ → M} {a b : ℝ}
     (hL : ∀ t ∈ uIcc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I n γ t)
     (w₀ : TangentBundle I M) (hsrc : ∀ t ∈ uIcc a b, γ t ∈ (extChartAt I w₀.proj).source)
-    (hEL : ∀ t ∈ uIoo a b, HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L s ((extChartAt I.tangent w₀).symm
+    (hLagrange : ∀ t ∈ uIoo a b, HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L s ((extChartAt I.tangent w₀).symm
         (extChartAt I w₀.proj (γ s), u))) (deriv (extChartAt I w₀.proj ∘ γ) s))
       (fderiv ℝ (fun y ↦ L t ((extChartAt I.tangent w₀).symm
         (y, deriv (extChartAt I w₀.proj ∘ γ) t))) (extChartAt I w₀.proj (γ t))) t) :
@@ -313,7 +313,7 @@ theorem isActionStationary_of_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn 
     (hγ t ht).contDiffAt_extChartAt_comp (hsrc t ht)
   have hL' := fun t ht ↦ contDiffAt_uncurry_comp_extChartAt_tangent_symm_of_mdifferentiableAt w₀
     (((hγ t ht).of_le h1n).mdifferentiableAt one_ne_zero) (hsrc t ht) (hL t ht)
-  have hstat := (_root_.isActionStationary_iff_eulerLagrange hn hn' hq hL').2 hEL
+  have hstat := (_root_.isActionStationary_iff_eulerLagrange hn hn' hq hL').2 hLagrange
   refine ⟨hγ, fun {F} hF0 hF ↦ ?_⟩
   -- Read the variation in the chart: `Q s t = ψ (F s t)` is a fixed-endpoint variation of `q`.
   set Q : ℝ → ℝ → E := fun s t ↦ extChartAt I w₀.proj (F s t) with hQdef
@@ -347,7 +347,7 @@ omit [I.Boundaryless] [IsManifold I ∞ M] in
 ball, `L` is continuous at the velocity of `γ` along `[a, b]`, and the action density of `c` agrees
 on the closed ball with a function `g` continuous there, then the action of `c` between `a` and `b`
 is the action of `γ` outside the ball plus the integral of `g` over the ball. -/
-theorem lagrangianAction_eq_add_add_of_eqOn [IsManifold I 1 M] {c γ : ℝ → M}
+lemma lagrangianAction_eq_add_add_of_eqOn [IsManifold I 1 M] {c γ : ℝ → M}
     {a b t₀ δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) (hsub : closedBall t₀ δ ⊆ uIoo a b)
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I 1 γ t)
     (hL : ∀ t ∈ uIcc a b, ContinuousAt (uncurry L) (t, curveVelocityLift I γ t))
@@ -397,7 +397,7 @@ extended chart `ψ` at `w₀.proj` along it, let `γ` be `C^k` on `[a, b]` for s
 be jointly `C²` at the velocity of `γ` along `[a, b]`. Then along the closed ball the chart curve
 `q = ψ ∘ γ` is `C^k`, and the local Lagrangian `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, for the
 tangent-bundle chart `Φ` at `w₀`, is `C²` at `(t, q t, q' t)`. -/
-theorem contDiffAt_chartCurve_and_localLagrangian {k : WithTop ℕ∞} [IsManifold I k M]
+lemma contDiffAt_chartCurve_and_localLagrangian {k : WithTop ℕ∞} [IsManifold I k M]
     (hk : 1 ≤ k) {γ : ℝ → M} {a b t₀ δ : ℝ} (w₀ : TangentBundle I M)
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I k γ t)
     (hL : ∀ t ∈ uIcc a b,
@@ -418,7 +418,7 @@ For a `C¹` profile `φ` supported in the open ball, the action of the chart var
 with profile `φ` in the direction `e` is, for `s` near `0`, the action of `γ` outside the ball plus
 the action of the displaced chart curve `r ↦ ψ (γ r) + (s φ(r)) • e` over the ball for the local
 Lagrangian `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, where `Φ` is the tangent-bundle chart at `w₀`. -/
-theorem lagrangianAction_chartVariation_eventuallyEq {γ : ℝ → M}
+lemma lagrangianAction_chartVariation_eventuallyEq {γ : ℝ → M}
     {a b t₀ δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) (w₀ : TangentBundle I M)
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I 1 γ t)
     (hL : ∀ t ∈ uIcc a b,
@@ -489,7 +489,7 @@ tangent-bundle chart `Φ` at a point `w₀` such that `γ t₀` lies in the sour
 `ψ` at `w₀.proj`, the chart curve `q = ψ ∘ γ` solves the Euler–Lagrange equations
 `d/dt ∂_u ℓ(t, q, q') = ∂_y ℓ(t, q, q')` at `t₀` for the local Lagrangian
 `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`. -/
-theorem IsActionStationary.eulerLagrange_extChartAt {n : WithTop ℕ∞} {γ : ℝ → M} {a b : ℝ}
+lemma IsActionStationary.eulerLagrange_extChartAt {n : WithTop ℕ∞} {γ : ℝ → M} {a b : ℝ}
     (h : IsActionStationary I n L γ a b) (hn : 2 ≤ n) (hn' : n ≤ ∞)
     (hL : ∀ t ∈ uIcc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
@@ -551,7 +551,7 @@ at `(t, γ'(t))` for every `t ∈ [a, b]`. Then `γ` is a stationary point of th
 `C^n` variations with fixed endpoints between `a` and `b` exactly when the chart curve `q = ψ ∘ γ`
 solves the Euler–Lagrange equations of the local Lagrangian `ℓ(t, y, u) = L(t, Φ⁻¹(y, u))`, for
 the tangent-bundle chart `Φ` at `w₀`, at every time strictly between `a` and `b`. -/
-theorem isActionStationary_iff_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 2 ≤ n)
+lemma isActionStationary_iff_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 2 ≤ n)
     (hn' : n ≤ ∞) {γ : ℝ → M} {a b : ℝ}
     (hL : ∀ t ∈ uIcc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
@@ -575,20 +575,20 @@ def chartBlend (x₀ : M) (μ : ℝ → ℝ) (γ : ℝ → M) (F : ℝ → ℝ �
     (extChartAt I x₀ (γ t) + μ t • (extChartAt I x₀ (F s t) - extChartAt I x₀ (γ t)))
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
-theorem chartBlend_of_eq_one {x₀ : M} {μ : ℝ → ℝ} {γ : ℝ → M} {F : ℝ → ℝ → M}
+lemma chartBlend_of_eq_one {x₀ : M} {μ : ℝ → ℝ} {γ : ℝ → M} {F : ℝ → ℝ → M}
     {s t : ℝ} (hμ : μ t = 1) (hF : F s t ∈ (extChartAt I x₀).source) :
     chartBlend I x₀ μ γ F s t = F s t := by
   rw [chartBlend, hμ, one_smul, add_sub_cancel, (extChartAt I x₀).left_inv hF]
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
-theorem chartBlend_of_eq_zero {x₀ : M} {μ : ℝ → ℝ} {γ : ℝ → M} {F : ℝ → ℝ → M}
+lemma chartBlend_of_eq_zero {x₀ : M} {μ : ℝ → ℝ} {γ : ℝ → M} {F : ℝ → ℝ → M}
     {s t : ℝ} (hμ : μ t = 0) (hγ : γ t ∈ (extChartAt I x₀).source) :
     chartBlend I x₀ μ γ F s t = γ t := by
   rw [chartBlend, hμ, zero_smul, add_zero, (extChartAt I x₀).left_inv hγ]
 
 /-- The chart blend of a `C^n` family with its central curve, in a chart containing the central
 curve at time `t`, is `C^n` at `(0, t)`. -/
-theorem contMDiffAt_chartBlend {n : ℕ∞} {x₀ : M} {μ : ℝ → ℝ} (hμ : ContDiff ℝ n μ)
+lemma contMDiffAt_chartBlend {n : ℕ∞} {x₀ : M} {μ : ℝ → ℝ} (hμ : ContDiff ℝ n μ)
     {γ : ℝ → M} {F : ℝ → ℝ → M} {t : ℝ} (hF0 : F 0 t = γ t)
     (hsrc : γ t ∈ (extChartAt I x₀).source)
     (hF : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I n (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
@@ -618,7 +618,7 @@ theorem contMDiffAt_chartBlend {n : ℕ∞} {x₀ : M} {μ : ℝ → ℝ} (hμ :
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- Families which agree near `(0, t)` have the same derivative at `s = 0` of the action density
 at time `t`. -/
-theorem deriv_lagrangian_eq_of_eventuallyEq {X Y : ℝ → ℝ → M} {t : ℝ}
+lemma deriv_lagrangian_eq_of_eventuallyEq {X Y : ℝ → ℝ → M} {t : ℝ}
     (h : (fun z : ℝ × ℝ ↦ X z.1 z.2) =ᶠ[𝓝 (0, t)] fun z ↦ Y z.1 z.2) :
     deriv (fun s ↦ L t (curveVelocityLift I (X s) t)) 0 =
       deriv (fun s ↦ L t (curveVelocityLift I (Y s) t)) 0 := by
@@ -634,7 +634,7 @@ omit [I.Boundaryless] in
 at `(0, t)`, the coordinates `P s` of the velocity of `X s` at `t` in the tangent-bundle chart at
 `w₀` are differentiable at `s = 0`, and the derivative of the action density at `s = 0` is the
 derivative of the local Lagrangian at `P 0` applied to `P' 0`. -/
-theorem deriv_lagrangian_eq_fderiv_extChartAt {X : ℝ → ℝ → M} {t : ℝ}
+lemma deriv_lagrangian_eq_fderiv_extChartAt {X : ℝ → ℝ → M} {t : ℝ}
     (w₀ : TangentBundle I M) (hX : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ X z.1 z.2) (0, t))
     (hsrc : X 0 t ∈ (extChartAt I w₀.proj).source)
     (hL : DifferentiableAt ℝ (fun y ↦ L t ((extChartAt I.tangent w₀).symm y))
@@ -678,7 +678,7 @@ def glueVariation (x₀ : M) (c d : ℝ) (μ : ℝ → ℝ) (γ : ℝ → M) (F�
   if t ≤ c then F₁ s t else if d ≤ t then F₂ s t else chartBlend I x₀ μ γ F s t
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
-theorem glueVariation_eventuallyEq_left {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
+lemma glueVariation_eventuallyEq_left {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
     {F₁ F₂ F : ℝ → ℝ → M} {t : ℝ} (ht : t < c) :
     (fun z : ℝ × ℝ ↦ glueVariation I x₀ c d μ γ F₁ F₂ F z.1 z.2) =ᶠ[𝓝 (0, t)]
       fun z ↦ F₁ z.1 z.2 := by
@@ -687,7 +687,7 @@ theorem glueVariation_eventuallyEq_left {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ
   simp [glueVariation, le_of_lt hz']
 
 omit [I.Boundaryless] [IsManifold I ∞ M] in
-theorem glueVariation_eventuallyEq_right {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
+lemma glueVariation_eventuallyEq_right {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
     {F₁ F₂ F : ℝ → ℝ → M} {t : ℝ} (hcd : c < d) (ht : d < t) :
     (fun z : ℝ × ℝ ↦ glueVariation I x₀ c d μ γ F₁ F₂ F z.1 z.2) =ᶠ[𝓝 (0, t)]
       fun z ↦ F₂ z.1 z.2 := by
@@ -698,7 +698,7 @@ theorem glueVariation_eventuallyEq_right {x₀ : M} {c d : ℝ} {μ : ℝ → �
 omit [IsManifold I ∞ M] in
 /-- Near `(0, t)`, the chart blend of a family `F` through the source of the extended chart `ψ`
 at `(0, t)` with its central curve `γ` reads in the chart as the blend of the chart curves. -/
-theorem eventually_extChartAt_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Continuous μ)
+lemma eventually_extChartAt_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Continuous μ)
     {γ : ℝ → M} {F : ℝ → ℝ → M} {t : ℝ} (hF0 : F 0 t = γ t)
     (hsrc : γ t ∈ (extChartAt I x₀).source)
     (hF : ContinuousAt (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t)) (hγ : ContinuousAt γ t) :
@@ -723,7 +723,7 @@ theorem eventually_extChartAt_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Co
 `ψ` at time `t`, and whose chart curves satisfy `ψ ∘ X₁ + ψ ∘ X₂ = ψ ∘ X₃ + ψ ∘ γ` near `(0, t)`.
 If `L` is `C²` at the velocity of `γ` at `t`, then the derivatives at `s = 0` of the action
 densities at time `t` satisfy the same relation. -/
-theorem deriv_lagrangian_add_eq {X₁ X₂ X₃ : ℝ → ℝ → M} {γ : ℝ → M} {t : ℝ} (x₀ : M)
+lemma deriv_lagrangian_add_eq {X₁ X₂ X₃ : ℝ → ℝ → M} {γ : ℝ → M} {t : ℝ} (x₀ : M)
     (h₁ : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ X₁ z.1 z.2) (0, t))
     (h₂ : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ X₂ z.1 z.2) (0, t))
     (h₃ : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ X₃ z.1 z.2) (0, t))
@@ -786,7 +786,7 @@ theorem deriv_lagrangian_add_eq {X₁ X₂ X₃ : ℝ → ℝ → M} {γ : ℝ �
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- At `s = 0` the glued family is the common central curve `γ` of `F₁`, `F₂` and `F`, provided
 that `γ` stays in the chart source strictly between `c` and `d`. -/
-theorem glueVariation_zero {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
+lemma glueVariation_zero {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
     {F₁ F₂ F : ℝ → ℝ → M} (h₁ : F₁ 0 = γ) (h₂ : F₂ 0 = γ) (hF : F 0 = γ)
     (hsrc : ∀ t ∈ Ioo c d, γ t ∈ (extChartAt I x₀).source) :
     glueVariation I x₀ c d μ γ F₁ F₂ F 0 = γ := funext fun t ↦ by
@@ -800,7 +800,7 @@ theorem glueVariation_zero {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ �
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- Near `(0, t)`, the glued family is the chart blend when `F₁` agrees with the chart blend up to
 `c` and `F₂` agrees with it from `d` on. -/
-theorem glueVariation_eventuallyEq_chartBlend {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
+lemma glueVariation_eventuallyEq_chartBlend {x₀ : M} {c d : ℝ} {μ : ℝ → ℝ} {γ : ℝ → M}
     {F₁ F₂ F : ℝ → ℝ → M} {t : ℝ}
     (h : ∀ᶠ z in 𝓝 ((0 : ℝ), t), (z.2 ≤ c → F₁ z.1 z.2 = chartBlend I x₀ μ γ F z.1 z.2) ∧
       (d ≤ z.2 → F₂ z.1 z.2 = chartBlend I x₀ μ γ F z.1 z.2)) :
@@ -814,7 +814,7 @@ theorem glueVariation_eventuallyEq_chartBlend {x₀ : M} {c d : ℝ} {μ : ℝ �
 /-- The glued family is `C^n` at `(0, t)` when `F₁` is before `c`, `F₂` is after `d`, and along
 `[c, d]` it agrees near `(0, t)` with the chart blend of a `C^n` family `F` with its central
 curve. -/
-theorem contMDiffAt_glueVariation {n : ℕ∞} {x₀ : M} {c d : ℝ} (hcd : c < d)
+lemma contMDiffAt_glueVariation {n : ℕ∞} {x₀ : M} {c d : ℝ} (hcd : c < d)
     {μ : ℝ → ℝ} (hμ : ContDiff ℝ n μ) {γ : ℝ → M} {F₁ F₂ F : ℝ → ℝ → M} (hF0 : F 0 = γ) {t : ℝ}
     (h₁ : t < c → ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I n (fun z : ℝ × ℝ ↦ F₁ z.1 z.2) (0, t))
     (h₂ : d < t → ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I n (fun z : ℝ × ℝ ↦ F₂ z.1 z.2) (0, t))
@@ -837,7 +837,7 @@ theorem contMDiffAt_glueVariation {n : ℕ∞} {x₀ : M} {c d : ℝ} (hcd : c <
 of a `C²` family `F` with its central curve `γ`, in a chart containing `γ t`. If `G`, `H` and `F`
 have central curve `γ` and `L` is `C²` at the velocity of `γ` at `t`, then the derivatives at
 `s = 0` of the action densities of `G` and `H` at time `t` add up to that of `F`. -/
-theorem deriv_lagrangian_add_eq_of_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Continuous μ)
+lemma deriv_lagrangian_add_eq_of_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ : Continuous μ)
     {γ : ℝ → M} {F G H : ℝ → ℝ → M} {t : ℝ} (hF0 : F 0 = γ) (hG0 : G 0 = γ) (hH0 : H 0 = γ)
     (hsrc : γ t ∈ (extChartAt I x₀).source)
     (hF : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 2 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
@@ -866,7 +866,7 @@ theorem deriv_lagrangian_add_eq_of_chartBlend {x₀ : M} {μ : ℝ → ℝ} (hμ
 omit [I.Boundaryless] [IsManifold I ∞ M] in
 /-- A family agreeing near `(0, t)` with its central curve `γ` has zero derivative at `s = 0` of the
 action density at time `t`. -/
-theorem deriv_lagrangian_eq_zero_of_eventuallyEq {γ : ℝ → M} {X : ℝ → ℝ → M} {t : ℝ}
+lemma deriv_lagrangian_eq_zero_of_eventuallyEq {γ : ℝ → M} {X : ℝ → ℝ → M} {t : ℝ}
     (h : (fun z : ℝ × ℝ ↦ X z.1 z.2) =ᶠ[𝓝 (0, t)] fun z ↦ γ z.2) :
     deriv (fun s ↦ L t (curveVelocityLift I (X s) t)) 0 = 0 := by
   rw [deriv_lagrangian_eq_of_eventuallyEq (Y := fun _ ↦ γ) h, deriv_const]
@@ -875,7 +875,7 @@ theorem deriv_lagrangian_eq_zero_of_eventuallyEq {γ : ℝ → M} {X : ℝ → �
 `F` up to `c` and its central curve `γ` from `d` on, and the family `H` following `γ` up to `c` and
 `F` from `d` on, are the chart blends of `F` with `γ` with weights `χ` and `1 - χ` near `(0, t)`
 for every `t ∈ [c, d]`, and they are `C^m` along `{0} × [a, b]`. -/
-theorem glueVariation_cutoff {m : ℕ∞} {γ : ℝ → M} {a c d b : ℝ} (hac : a ≤ c)
+lemma glueVariation_cutoff {m : ℕ∞} {γ : ℝ → M} {a c d b : ℝ} (hac : a ≤ c)
     (hcd : c < d) (hdb : d ≤ b) (hγ : ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ) I m γ t) {x₀ : M}
     (hsrc : ∀ t ∈ Icc c d, γ t ∈ (extChartAt I x₀).source) {F : ℝ → ℝ → M} (hF0 : F 0 = γ)
     (hF : ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I m (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
@@ -924,7 +924,7 @@ between `a` and `d`, equal to `γ` after `d`, and a `C^m` variation `H` with fix
 action density of `F` is the sum of those of `G` and `H`. Both are fixed-endpoint variations
 between `a` and `b` as well. Along `[c, d]` they are the chart blends of `F` with `γ` for a cutoff
 `χ` and for `1 - χ`. -/
-theorem exists_split_variation {m : ℕ∞} (hm : (2 : WithTop ℕ∞) ≤ m) {γ : ℝ → M}
+lemma exists_split_variation {m : ℕ∞} (hm : (2 : WithTop ℕ∞) ≤ m) {γ : ℝ → M}
     {a c d b : ℝ} (hac : a ≤ c) (hcd : c < d) (hdb : d ≤ b)
     (hL : ∀ t ∈ Icc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
@@ -988,7 +988,7 @@ of the action of `L` among `C^n` variations with fixed endpoints between `a` and
 the velocity of `γ` along `[a, b]`, then `γ` is a stationary point between `a` and `b`: the first
 variation along a variation between `a` and `b` is the sum of the first variations along the two
 variations of `exists_split_variation`, which vanish by stationarity. -/
-theorem IsActionStationary.glue {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn' : n ≤ ∞)
+lemma IsActionStationary.glue {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn' : n ≤ ∞)
     {γ : ℝ → M} {a c d b : ℝ} (hac : a ≤ c) (hcd : c < d) (hdb : d ≤ b)
     (hL : ∀ t ∈ Icc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
@@ -1049,7 +1049,7 @@ extended chart source at all times at distance less than `δ`, and that `γ` is
 stationary between `α` and `β` whenever `a ≤ α ≤ β ≤ b` and `β - α < δ`. Then `γ` is stationary
 between `a` and `b`: by induction, between `a` and `min b (a + (k + 1) δ / 2)` for every `k`, gluing
 along the chart around `a + (k + 1) δ / 2`. -/
-theorem IsActionStationary.of_forall_sub_lt {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn' : n ≤ ∞)
+lemma IsActionStationary.of_forall_sub_lt {n : WithTop ℕ∞} (hn : 2 ≤ n) (hn' : n ≤ ∞)
     {γ : ℝ → M} {a b δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ)
     (hL : ∀ t ∈ Icc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
@@ -1098,12 +1098,12 @@ Euler–Lagrange equations at every time `t` strictly between `a` and `b`, in ev
 chart `Φ` at a point `w₀` such that `γ t` lies in the source of the extended chart `ψ` at `w₀.proj`,
 then `γ` is a stationary point of the action among `C^n` variations with fixed endpoints. The curve
 may cross any number of charts. -/
-theorem isActionStationary_of_forall_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 2 ≤ n)
+lemma isActionStationary_of_forall_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 2 ≤ n)
     (hn' : n ≤ ∞) {γ : ℝ → M} {a b : ℝ}
     (hL : ∀ t ∈ uIcc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))
     (hγ : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ) I n γ t)
-    (hEL : ∀ t ∈ uIoo a b, ∀ w₀ : TangentBundle I M, γ t ∈ (extChartAt I w₀.proj).source →
+    (hLagrange : ∀ t ∈ uIoo a b, ∀ w₀ : TangentBundle I M, γ t ∈ (extChartAt I w₀.proj).source →
       HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L s ((extChartAt I.tangent w₀).symm
           (extChartAt I w₀.proj (γ s), u))) (deriv (extChartAt I w₀.proj ∘ γ) s))
         (fderiv ℝ (fun y ↦ L t ((extChartAt I.tangent w₀).symm
@@ -1111,7 +1111,7 @@ theorem isActionStationary_of_forall_eulerLagrange_extChartAt {n : WithTop ℕ�
     IsActionStationary I n L γ a b := by
   wlog hab : a ≤ b generalizing a b with H
   · exact (H (fun t ht ↦ hL t (uIcc_comm a b ▸ ht)) (fun t ht ↦ hγ t (uIcc_comm a b ▸ ht))
-      (fun t ht ↦ hEL t (uIoo_comm a b ▸ ht)) (le_of_not_ge hab)).symm
+      (fun t ht ↦ hLagrange t (uIoo_comm a b ▸ ht)) (le_of_not_ge hab)).symm
   rw [uIcc_of_le hab] at hL hγ
   obtain ⟨δ, hδ, hcover⟩ := isCompact_Icc.exists_forall_dist_lt_mem_extChartAt_source (I := I)
     fun t ht ↦ (hγ t ht).continuousAt
@@ -1128,7 +1128,7 @@ theorem isActionStationary_of_forall_eulerLagrange_extChartAt {n : WithTop ℕ�
     rw [Real.dist_eq, abs_of_nonneg (by linarith [ht.1])]
     linarith [ht.2]
   exact isActionStationary_of_eulerLagrange_extChartAt hn hn' (fun t ht ↦ hL t (hsub t ht))
-    (fun t ht ↦ hγ t (hsub t ht)) ⟨x₀, 0⟩ hmem fun t ht ↦ hEL t
+    (fun t ht ↦ hγ t (hsub t ht)) ⟨x₀, 0⟩ hmem fun t ht ↦ hLagrange t
       (by
         rw [uIoo_of_le hab]
         rw [uIoo_of_le hαβ] at ht
@@ -1141,7 +1141,7 @@ action of `L` among `C^n` variations with fixed endpoints between `a` and `b` ex
 the Euler–Lagrange equations at every time `t` strictly between `a` and `b`, in every
 tangent-bundle chart `Φ` at a point `w₀` such that `γ t` lies in the source of the extended chart
 at `w₀.proj`. -/
-theorem isActionStationary_iff_forall_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 2 ≤ n)
+lemma isActionStationary_iff_forall_eulerLagrange_extChartAt {n : WithTop ℕ∞} (hn : 2 ≤ n)
     (hn' : n ≤ ∞) {γ : ℝ → M} {a b : ℝ}
     (hL : ∀ t ∈ uIcc a b,
       ContMDiffAt (𝓘(ℝ, ℝ).prod I.tangent) 𝓘(ℝ, ℝ) 2 (uncurry L) (t, curveVelocityLift I γ t))

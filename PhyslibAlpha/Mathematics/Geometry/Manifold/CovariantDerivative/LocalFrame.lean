@@ -134,7 +134,7 @@ variable
 /-- A covariant derivative over `u` commutes with finite sums of sections differentiable at a
 point of `u`. -/
 
-theorem covariantDerivative_sum {κ : Type*} {u : Set M} {s : Finset κ} {τ : κ → Π x : M, V x}
+lemma covariantDerivative_sum {κ : Type*} {u : Set M} {s : Finset κ} {τ : κ → Π x : M, V x}
     (hcov : IsCovariantDerivativeOn F cov u) (hx : x ∈ u)
     (hτ : ∀ i ∈ s, MDiffAt (T% (τ i)) x) :
     cov (∑ i ∈ s, τ i) x = ∑ i ∈ s, cov (τ i) x := by
@@ -213,7 +213,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 sections by the product rule. Only differentiability of the coefficient functions at the point
 is required. -/
 
-theorem covariantDerivative_eq_sum {n : ℕ∞ω} (hs : IsLocalFrameOn I F n s u)
+lemma covariantDerivative_eq_sum {n : ℕ∞ω} (hs : IsLocalFrameOn I F n s u)
     (hn : 1 ≤ n) (hu : u ∈ 𝓝 x)
     {cov : (Π x, V x) → Π x, TangentSpace I x →L[𝕜] V x}
     (hcov : IsCovariantDerivativeOn F cov u) {σ : Π x, V x}
@@ -287,7 +287,7 @@ def frameCovariantDerivative (b : Basis ι 𝕜 F)
 
 /-- The flat covariant derivative of the frame, evaluated on a tangent vector. -/
 
-theorem frameCovariantDerivative_apply (v : TangentSpace I x) :
+lemma frameCovariantDerivative_apply (v : TangentSpace I x) :
     frameCovariantDerivative I b e σ x v =
       ∑ i, mvfderiv I ((LinearMap.piApply (e.localFrameCoeff I b i)) σ) x v •
         e.localFrame b i x := by
@@ -301,7 +301,7 @@ vanishes at every point. -/
 
 @[simp]
 
-theorem frameCovariantDerivative_symm_const (v : F) :
+lemma frameCovariantDerivative_symm_const (v : F) :
     frameCovariantDerivative I b e (fun z ↦ e.symm z v) x = 0 := by
   by_cases hx : x ∈ e.baseSet
   · -- The `i`-th coefficient of the section is the constant `b.coord i v` on `e.baseSet`.
@@ -324,7 +324,7 @@ omit [FiniteDimensional 𝕜 F] in
 /-- The flat frame derivative satisfies the covariant-derivative axioms on the base set of the
 trivialization defining the frame. -/
 
-theorem isCovariantDerivativeOn_frameCovariantDerivative :
+lemma isCovariantDerivativeOn_frameCovariantDerivative :
     IsCovariantDerivativeOn F (frameCovariantDerivative I b e) e.baseSet where
   add {σ σ'} {x} hσ hσ' hx := by
     have : FiniteDimensional 𝕜 F := Module.Finite.of_basis b
@@ -366,7 +366,7 @@ omit [FiniteDimensional 𝕜 F] in
 flat derivative of the frame coefficients plus the coefficients times the covariant derivatives
 of the frame sections. -/
 
-theorem covariantDerivative_eq_frameCovariantDerivative_add_sum
+lemma covariantDerivative_eq_frameCovariantDerivative_add_sum
     (hcov : IsCovariantDerivativeOn F cov e.baseSet) (hx : x ∈ e.baseSet)
     (hσ : MDiffAt (T% σ) x) :
     cov σ x = frameCovariantDerivative I b e σ x +
@@ -388,7 +388,7 @@ def christoffelForm (hcov : IsCovariantDerivativeOn F cov e.baseSet) :
 
 /-- A covariant derivative is the flat derivative of its frame plus its Christoffel form. -/
 
-theorem covariantDerivative_eq_add_christoffelForm
+lemma covariantDerivative_eq_add_christoffelForm
     (hcov : IsCovariantDerivativeOn F cov e.baseSet) (hx : x ∈ e.baseSet)
     (hσ : MDiffAt (T% σ) x) :
     cov σ x = frameCovariantDerivative I b e σ x + christoffelForm b hcov x (σ x) := by
@@ -398,7 +398,7 @@ theorem covariantDerivative_eq_add_christoffelForm
 /-- The Christoffel form is the frame expansion of the covariant derivatives of the frame
 sections. -/
 
-theorem christoffelForm_apply (hcov : IsCovariantDerivativeOn F cov e.baseSet)
+lemma christoffelForm_apply (hcov : IsCovariantDerivativeOn F cov e.baseSet)
     (hx : x ∈ e.baseSet) (v : V x) :
     christoffelForm b hcov x v = ∑ i, e.localFrameCoeff I b i x v • cov (e.localFrame b i) x := by
   have hext : MDiffAt (T% (extend F v)) x := mdifferentiableAt_extend I F v
@@ -410,7 +410,7 @@ theorem christoffelForm_apply (hcov : IsCovariantDerivativeOn F cov e.baseSet)
 /-- A covariant derivative differentiates the section with constant coordinates `v` in the
 trivialization `e` by its Christoffel form: the flat derivative of such a section vanishes. -/
 
-theorem covariantDerivative_symm_eq_christoffelForm
+lemma covariantDerivative_symm_eq_christoffelForm
     (hcov : IsCovariantDerivativeOn F cov e.baseSet) (hx : x ∈ e.baseSet) (v : F) :
     cov (fun y ↦ e.symm y v) x = christoffelForm b hcov x (e.symm x v) := by
   have hσ : MDiffAt (T% (fun y ↦ e.symm y v)) x :=
@@ -437,7 +437,7 @@ def bundleChristoffelMap (hcov : IsCovariantDerivativeOn F cov e.baseSet) (x : M
 it acts on the coordinates of a fibre vector and of a tangent direction, returning the coordinates
 of the value of the Christoffel form on them. -/
 
-theorem bundleChristoffelMap_apply (hcov : IsCovariantDerivativeOn F cov e.baseSet)
+lemma bundleChristoffelMap_apply (hcov : IsCovariantDerivativeOn F cov e.baseSet)
     (v : F) (u : E) :
     bundleChristoffelMap b eT hcov x v u =
       e.continuousLinearMapAt 𝕜 x
@@ -461,7 +461,7 @@ theorem bundleChristoffelMap_apply (hcov : IsCovariantDerivativeOn F cov e.baseS
 /-- A covariant derivative on `V` differentiates the section with constant coordinates `v` in `e`,
 along the tangent vector with coordinates `u` in `eT`, by `bundleChristoffelMap`. -/
 
-theorem covariantDerivative_symm_apply_symm_bundle
+lemma covariantDerivative_symm_apply_symm_bundle
     (hcov : IsCovariantDerivativeOn F cov e.baseSet) (hx : x ∈ e.baseSet) (hxT : x ∈ eT.baseSet)
     (v : F) (u : E) :
     cov (fun y ↦ e.symm y v) x (eT.symm x u) =
@@ -505,7 +505,7 @@ omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] in
 
 @[simp]
 
-theorem christoffelSymbol_apply (i j k : ι) :
+lemma christoffelSymbol_apply (i j k : ι) :
     christoffelSymbol I b e cov i j k x =
       e.localFrameCoeff I b k x (cov (e.localFrame b j) x (e.localFrame b i x)) :=
   (rfl)
@@ -514,7 +514,7 @@ omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] in
 /-- The Christoffel symbols expand the covariant derivative of a frame section along a frame
 direction back in the frame. -/
 
-theorem covariantDerivative_localFrame_eq_sum_christoffelSymbol [Fintype ι] (i j : ι) :
+lemma covariantDerivative_localFrame_eq_sum_christoffelSymbol [Fintype ι] (i j : ι) :
     cov (e.localFrame b j) x (e.localFrame b i x) =
       ∑ k, christoffelSymbol I b e cov i j k x • e.localFrame b k x := by
   by_cases hx : x ∈ e.baseSet
@@ -538,7 +538,7 @@ def christoffelMap [Fintype ι] (hcov : IsCovariantDerivativeOn E cov e.baseSet)
 on the coordinates of a fibre vector and of a tangent direction and returns the coordinates of
 the value of the Christoffel form on them. -/
 
-theorem christoffelMap_apply [Fintype ι] (hcov : IsCovariantDerivativeOn E cov e.baseSet)
+lemma christoffelMap_apply [Fintype ι] (hcov : IsCovariantDerivativeOn E cov e.baseSet)
     (v w : E) :
     christoffelMap b hcov x v w =
       e.continuousLinearMapAt 𝕜 x
@@ -549,7 +549,7 @@ theorem christoffelMap_apply [Fintype ι] (hcov : IsCovariantDerivativeOn E cov 
 coordinates `v` in the trivialization `e`, in the direction with coordinates `u`, by the Christoffel
 map: the result has coordinates `christoffelMap b hcov x v u`. -/
 
-theorem covariantDerivative_symm_apply_symm [Fintype ι]
+lemma covariantDerivative_symm_apply_symm [Fintype ι]
     (hcov : IsCovariantDerivativeOn E cov e.baseSet) (hx : x ∈ e.baseSet) (v u : E) :
     cov (fun y ↦ e.symm y v) x (e.symm x u) = e.symm x (christoffelMap b hcov x v u) :=
   covariantDerivative_symm_apply_symm_bundle b e hcov hx hx v u
@@ -558,7 +558,7 @@ variable {σ : Π x : M, TangentSpace I x}
 
 /-- The frame components of the Christoffel form are the Christoffel symbols. -/
 
-theorem christoffelForm_localFrame_apply [Fintype ι]
+lemma christoffelForm_localFrame_apply [Fintype ι]
     (hcov : IsCovariantDerivativeOn E cov e.baseSet) (i j : ι) :
     christoffelForm b hcov x (e.localFrame b j x) (e.localFrame b i x) =
       ∑ k, christoffelSymbol I b e cov i j k x • e.localFrame b k x := by
@@ -578,7 +578,7 @@ symbols. -/
 
 @[simp]
 
-theorem christoffelMap_apply_basis [Fintype ι]
+lemma christoffelMap_apply_basis [Fintype ι]
     (hcov : IsCovariantDerivativeOn E cov e.baseSet) (hx : x ∈ e.baseSet) (i j : ι) :
     christoffelMap b hcov x (b j) (b i) =
       ∑ k, christoffelSymbol I b e cov i j k x • b k := by
@@ -623,7 +623,7 @@ def IsTorsionFree
 
 /-- The pointwise characterization of a torsion-free covariant derivative. -/
 
-theorem isTorsionFree_iff
+lemma isTorsionFree_iff
     (cov : _root_.CovariantDerivative I E (TangentSpace I : M → Type _)) :
     cov.IsTorsionFree ↔ ∀ {X Y : Π x : M, TangentSpace I x} {x : M},
       MDiffAt (T% X) x → MDiffAt (T% Y) x →
@@ -670,7 +670,7 @@ variable [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
 /-- A torsion-free connection differentiates the coordinate frame symmetrically. In the chart
 at `x₀` it satisfies `∇_{∂ᵢ} ∂ⱼ = ∇_{∂ⱼ} ∂ᵢ`. -/
 
-theorem covariantDerivative_localFrame_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x₀ : M)
+lemma covariantDerivative_localFrame_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x₀ : M)
     (hx : x ∈ (extChartAt I x₀).source) (i j : ι) :
     cov ((trivializationAt E (TangentSpace I) x₀).localFrame b j) x
         ((trivializationAt E (TangentSpace I) x₀).localFrame b i x) =
@@ -686,7 +686,7 @@ theorem covariantDerivative_localFrame_comm (ht : cov.IsTorsionFree) (b : Basis 
 /-- The Christoffel symbols of a torsion-free connection are symmetric in their lower indices,
 `Γᵏᵢⱼ = Γᵏⱼᵢ` in the frame of the canonical tangent-bundle trivialization at `x₀`. -/
 
-theorem christoffelSymbol_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x₀ : M)
+lemma christoffelSymbol_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x₀ : M)
     (hx : x ∈ (extChartAt I x₀).source) (i j k : ι) :
     christoffelSymbol I b (trivializationAt E (TangentSpace I) x₀) cov i j k x =
       christoffelSymbol I b (trivializationAt E (TangentSpace I) x₀) cov j i k x := by
@@ -700,7 +700,7 @@ omit [CompleteSpace E] in
 tangent-bundle trivialization at `x₀`, the model-space Christoffel map of a torsion-free covariant
 derivative is a symmetric bilinear map. -/
 
-theorem christoffelMap_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x₀ : M)
+lemma christoffelMap_comm (ht : cov.IsTorsionFree) (b : Basis ι 𝕜 E) (x₀ : M)
     (hx : x ∈ (extChartAt I x₀).source) (v w : E) :
     christoffelMap b (cov.isCovariantDerivativeOn
         (s := (trivializationAt E (TangentSpace I) x₀).baseSet)) x v w =

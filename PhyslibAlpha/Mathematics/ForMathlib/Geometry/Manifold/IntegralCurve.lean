@@ -75,7 +75,7 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
 
 /-- A map differentiable along an integral curve whose derivative intertwines the vector fields
 there sends it to an integral curve of the second field. -/
-theorem map_of_mfderiv_eq {f : M → M'} {V : (x : M) → TangentSpace I x}
+lemma map_of_mfderiv_eq {f : M → M'} {V : (x : M) → TangentSpace I x}
     {W : (x : M') → TangentSpace I' x} {γ : ℝ → M} {s : Set ℝ}
     (hf : ∀ t ∈ s, MDifferentiableAt I I' f (γ t))
     (hVW : ∀ t ∈ s, mfderiv I I' f (γ t) (V (γ t)) = W (f (γ t)))
@@ -114,7 +114,7 @@ namespace IsMIntegralCurveOn
 /-- Constancy along an integral curve. If `f` is differentiable along an integral curve `γ` of
 `v` on a preconnected set of times `s`, such as an interval, and `df(v) = 0` along `γ` on `s`, then
 `f` is constant along `γ` on `s`. -/
-theorem apply_eq_of_mvfderiv_apply_eq_zero {s : Set ℝ} (hγ : IsMIntegralCurveOn γ v s)
+lemma apply_eq_of_mvfderiv_apply_eq_zero {s : Set ℝ} (hγ : IsMIntegralCurveOn γ v s)
     (hs' : IsPreconnected s) (hf : ∀ t ∈ s, MDifferentiableAt I 𝓘(ℝ) f (γ t))
     (hvf : ∀ t ∈ s, mvfderiv I f (γ t) (v (γ t)) = 0) {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s) :
     f (γ t) = f (γ t₀) := by

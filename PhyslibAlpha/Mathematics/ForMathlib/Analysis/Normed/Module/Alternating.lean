@@ -68,7 +68,7 @@ variable {𝕜 E F ι : Type*} [NontriviallyNormedField 𝕜]
   [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] [Fintype ι] [DecidableEq ι]
 
 /-- The norm of the signed permutation sum is at most the arity factorial times `‖f‖`. -/
-theorem norm_alternatization_le
+lemma norm_alternatization_le
     (f : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) :
     ‖ContinuousMultilinearMap.alternatization f‖ ≤ (Fintype.card ι).factorial * ‖f‖ := by
   rw [← ContinuousAlternatingMap.norm_toContinuousMultilinearMap]
@@ -103,13 +103,13 @@ def alternatizationCLM :
     (Fintype.card ι).factorial ContinuousMultilinearMap.norm_alternatization_le
 
 /-- The continuous linear alternatization evaluates to Mathlib's signed permutation sum. -/
-@[simp] theorem alternatizationCLM_apply
+@[simp] lemma alternatizationCLM_apply
     (f : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) :
     alternatizationCLM f = ContinuousMultilinearMap.alternatization f := (rfl)
 
 /-- Normalized alternatization recovers an alternating map when the arity factorial
 is nonzero in the scalar field. -/
-theorem _root_.ContinuousAlternatingMap.inv_factorial_smul_alternatizationCLM
+lemma _root_.ContinuousAlternatingMap.inv_factorial_smul_alternatizationCLM
     [NeZero ((Fintype.card ι).factorial : 𝕜)] (φ : E [⋀^ι]→L[𝕜] F) :
     ((Fintype.card ι).factorial : 𝕜)⁻¹ • alternatizationCLM φ.toContinuousMultilinearMap = φ := by
   rw [alternatizationCLM_apply,
@@ -147,13 +147,13 @@ noncomputable def flatL : (E [⋀^Fin 2]→L[𝕜] F) →L[𝕜] E →L[𝕜] E 
 /-- The flat map of `f` at `v`, read back as an alternating map of one vector, is the curried
 map `f(v, ·)`. -/
 @[simp]
-theorem ofSubsingleton_flatL_apply (f : E [⋀^Fin 2]→L[𝕜] F) (v : E) :
+lemma ofSubsingleton_flatL_apply (f : E [⋀^Fin 2]→L[𝕜] F) (v : E) :
     ofSubsingleton 𝕜 E F (0 : Fin 1) (flatL 𝕜 E F f v) = f.curryLeft v :=
   (ofSubsingletonLIE (𝕜 := 𝕜) (E := E) (F := F) (ι := Fin 1) 0).apply_symm_apply _
 
 /-- The flat map evaluates the alternating map on the pair. -/
 @[simp]
-theorem flatL_apply_apply (f : E [⋀^Fin 2]→L[𝕜] F) (v w : E) : flatL 𝕜 E F f v w = f ![v, w] :=
+lemma flatL_apply_apply (f : E [⋀^Fin 2]→L[𝕜] F) (v w : E) : flatL 𝕜 E F f v w = f ![v, w] :=
   DFunLike.congr_fun (ofSubsingleton_flatL_apply f v) ![w]
 
 end flatL

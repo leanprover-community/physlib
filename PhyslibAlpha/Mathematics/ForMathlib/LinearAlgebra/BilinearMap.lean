@@ -58,12 +58,12 @@ def toBilinMap (m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V)
     (fun c x y => by simpa using m.snoc_smul ![x] c y)
 
 @[simp]
-theorem toBilinMap_apply (m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V) N) (x y : V) :
+lemma toBilinMap_apply (m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V) N) (x y : V) :
     m.toBilinMap x y = m ![x, y] :=
   (rfl)
 
 /-- The bilinear map of a multilinear map that vanishes on a repeated argument is alternating. -/
-theorem isAlt_toBilinMap {m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V) N}
+lemma isAlt_toBilinMap {m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V) N}
     (h : ∀ x : V, m ![x, x] = 0) : m.toBilinMap.IsAlt :=
   fun x => (toBilinMap_apply m x x).trans (h x)
 

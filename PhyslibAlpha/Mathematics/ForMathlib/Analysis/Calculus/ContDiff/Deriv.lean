@@ -59,7 +59,7 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
 
 /-- The derivative of a function of one variable that is `C^n` at `x`, with `n ≠ 0`, is continuous
 at `x`. -/
-theorem ContDiffAt.continuousAt_deriv {f : 𝕜 → F} {x : 𝕜} (hf : ContDiffAt 𝕜 n f x) (hn : n ≠ 0) :
+lemma ContDiffAt.continuousAt_deriv {f : 𝕜 → F} {x : 𝕜} (hf : ContDiffAt 𝕜 n f x) (hn : n ≠ 0) :
     ContinuousAt (deriv f) x := by
   simpa only [fderiv_apply_one_eq_deriv] using
     (hf.continuousAt_fderiv hn).clm_apply (continuousAt_const (y := (1 : 𝕜)))

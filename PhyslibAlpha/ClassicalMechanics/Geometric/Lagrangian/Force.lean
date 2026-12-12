@@ -198,7 +198,7 @@ lemma isRegular_sub_potential_iff (V : C^∞⟮I, Q; ℝ⟯) :
 
 /-- The motions of `L` under the force `-dV` of a potential `V` are the motions of the Lagrangian
 `L - V`. -/
-theorem isMotionWithForce_ofPotential_iff (V : C^∞⟮I, Q; ℝ⟯) {γ : Time → Q} :
+lemma isMotionWithForce_ofPotential_iff (V : C^∞⟮I, Q; ℝ⟯) {γ : Time → Q} :
     L.IsMotionWithForce (ForceField.ofPotential V) γ ↔ (L - potential I V).IsMotion γ := by
   -- `d(E + V ∘ π)(w) = dE(w) + dV(dπ w)`.
   have hE : ∀ (v : TangentBundle I Q) (w : TangentSpace I.tangent v),

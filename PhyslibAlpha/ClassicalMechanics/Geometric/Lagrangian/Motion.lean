@@ -190,7 +190,7 @@ lemma EulerLagrangeAt.of_mem_source {c : ℝ → TangentBundle I Q} {s : ℝ} {w
 /-- The Euler–Lagrange equations do not depend on the chart: for a curve of states of motion
 continuous at `s`, they hold at `s` in the tangent-bundle chart at `w₀` exactly when they hold in
 the one at `w₁`. -/
-theorem eulerLagrangeAt_iff_of_mem_source {c : ℝ → TangentBundle I Q} {s : ℝ}
+lemma eulerLagrangeAt_iff_of_mem_source {c : ℝ → TangentBundle I Q} {s : ℝ}
     (hc : ContinuousAt c s) {w₀ w₁ : TangentBundle I Q}
     (h₀ : c s ∈ (extChartAt I.tangent w₀).source) (h₁ : c s ∈ (extChartAt I.tangent w₁).source) :
     L.EulerLagrangeAt w₀ c s ↔ L.EulerLagrangeAt w₁ c s :=
@@ -277,7 +277,7 @@ theorem IsRegular.isMotion_iff_eulerLagrangeAt (hL : L.IsRegular) {γ : Time →
 
 /-- On a finite-dimensional configuration manifold the motions of a regular Lagrangian are the
 trajectories whose states of motion form integral curves of the Lagrangian vector field `X_E`. -/
-theorem IsRegular.isMotion_iff_hasMFDerivAt_vectorField [FiniteDimensional ℝ E]
+lemma IsRegular.isMotion_iff_hasMFDerivAt_vectorField [FiniteDimensional ℝ E]
     (hL : L.IsRegular) {γ : Time → Q} :
     L.IsMotion γ ↔ ∀ t, HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t
       ((1 : ℝ →L[ℝ] ℝ).smulRight (L.vectorField (velocity I γ t))) := by

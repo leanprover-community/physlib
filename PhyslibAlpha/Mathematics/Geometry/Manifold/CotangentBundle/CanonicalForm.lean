@@ -346,7 +346,7 @@ smoothness. -/
       (fun x : M ↦ TangentSpace I x →L[ℝ] ℝ)) z)
 
 /-- The rough Liouville form applies the covector to the derivative of the projection. -/
-theorem liouvilleRough_apply (z : CotangentBundle I M)
+lemma liouvilleRough_apply (z : CotangentBundle I M)
     (v : Fin 1 → TangentSpace (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z) :
     liouvilleRough I M z v =
       z.2 (mfderiv (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) I (π (E →L[ℝ] ℝ)
@@ -355,7 +355,7 @@ theorem liouvilleRough_apply (z : CotangentBundle I M)
 
 /-- In a preferred chart of the cotangent bundle, the rough Liouville form is the linear
 Liouville form. -/
-theorem inChartAt_liouvilleRough (z₀ : CotangentBundle I M)
+lemma inChartAt_liouvilleRough (z₀ : CotangentBundle I M)
     {w : E × (E →L[ℝ] ℝ)} (hw : w ∈ (extChartAt (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z₀).target) :
     (liouvilleRough I M).inChartAt z₀ w = cotangentLiouvilleForm w := by
   have hq : w.1 ∈ (extChartAt I z₀.proj).target := fst_mem_extChartAt_target z₀ hw
@@ -381,7 +381,7 @@ theorem inChartAt_liouvilleRough (z₀ : CotangentBundle I M)
 
 /-- The coordinate expression of the rough Liouville form in a preferred chart agrees with the
 linear Liouville form near every point of the chart target, within the model range. -/
-theorem inChartAt_liouvilleRough_eventuallyEq (z₀ : CotangentBundle I M)
+lemma inChartAt_liouvilleRough_eventuallyEq (z₀ : CotangentBundle I M)
     {w : E × (E →L[ℝ] ℝ)} (hw : w ∈ (extChartAt (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z₀).target) :
     (liouvilleRough I M).inChartAt z₀
       =ᶠ[𝓝[range (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))] w] cotangentLiouvilleForm := by
@@ -389,7 +389,7 @@ theorem inChartAt_liouvilleRough_eventuallyEq (z₀ : CotangentBundle I M)
   exact inChartAt_liouvilleRough z₀ hw'
 
 /-- The rough Liouville form is `C^r` for every `r`, its chart expressions being linear. -/
-theorem isSmoothForm_liouvilleRough {r : WithTop ℕ∞} :
+lemma isSmoothForm_liouvilleRough {r : WithTop ℕ∞} :
     IsSmoothForm (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) r (liouvilleRough I M) :=
   IsSmoothForm.of_contDiffWithinAt_inChartAt_self fun z ↦
     contDiff_cotangentLiouvilleForm.contDiffWithinAt.congr_of_eventuallyEq
@@ -405,7 +405,7 @@ Liouville form `cotangentLiouvilleForm`, that is `Σ pᵢ dqᵢ`. -/
   ⟨liouvilleRough I M, isSmoothForm_liouvilleRough.mem_smoothBundleForms⟩
 
 /-- The underlying rough form of `liouvilleForm`. -/
-theorem coe_liouvilleForm : (liouvilleForm I M).1 = liouvilleRough I M :=
+lemma coe_liouvilleForm : (liouvilleForm I M).1 = liouvilleRough I M :=
   rfl
 
 end Liouville
@@ -423,19 +423,19 @@ def symplecticForm : SmoothTwoForm (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (Cotangen
 
 /-- The canonical symplectic form is minus the bundled exterior derivative of the Liouville
 form. -/
-theorem symplecticForm_eq_neg_mextDerivₗ :
+lemma symplecticForm_eq_neg_mextDerivₗ :
     symplecticForm I M = -mextDerivₗ (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) 1 (liouvilleForm I M) :=
   (rfl)
 
 /-- The canonical symplectic form is minus the exterior derivative of the Liouville form. -/
-theorem symplecticForm_eq_neg_mextDeriv :
+lemma symplecticForm_eq_neg_mextDeriv :
     (symplecticForm I M).1 = -mextDeriv (liouvilleForm I M).1 := by
   rw [symplecticForm, NegMemClass.coe_neg, mextDerivₗ_apply]
 
 /-- Chart formula for the canonical symplectic form. In every preferred chart of the cotangent
 bundle, the canonical symplectic form is the linear form
 `strongDualCotangentSymplecticForm`, `ω((δq, δp), (δq', δp')) = δp'(δq) - δp(δq')`. -/
-theorem inChartAt_symplecticForm_apply (z₀ : CotangentBundle I M) {w : E × (E →L[ℝ] ℝ)}
+lemma inChartAt_symplecticForm_apply (z₀ : CotangentBundle I M) {w : E × (E →L[ℝ] ℝ)}
     (hw : w ∈ (extChartAt (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z₀).target)
     (v : Fin 2 → E × (E →L[ℝ] ℝ)) :
     RoughForm.inChartAt (symplecticForm I M).1 z₀ w v =
@@ -456,7 +456,7 @@ theorem inChartAt_symplecticForm_apply (z₀ : CotangentBundle I M) {w : E × (E
 /-- At a covector `z`, read in the preferred chart at `z` itself, where tangent vectors are their
 own coordinates, the canonical symplectic form is the linear form. -/
 @[simp]
-theorem symplecticForm_apply (z : CotangentBundle I M)
+lemma symplecticForm_apply (z : CotangentBundle I M)
     (v : Fin 2 → TangentSpace (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z) :
     (symplecticForm I M).1 z v = strongDualCotangentSymplecticForm (V := E) (v 0) (v 1) := by
   have h := inChartAt_symplecticForm_apply z (mem_extChartAt_target z) v
@@ -466,14 +466,14 @@ theorem symplecticForm_apply (z : CotangentBundle I M)
 
 /-- The canonical symplectic form, evaluated on an ordered pair of tangent vectors at a covector
 `z`, is the linear form `strongDualCotangentSymplecticForm`. -/
-theorem eval₂_symplecticForm (z : CotangentBundle I M)
+lemma eval₂_symplecticForm (z : CotangentBundle I M)
     (v w : TangentSpace (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) z) :
     SmoothBundleForm.eval₂ (symplecticForm I M) z v w =
       strongDualCotangentSymplecticForm (V := E) v w := by
   simp
 
 /-- The canonical symplectic form of the cotangent bundle is closed and nondegenerate. -/
-theorem isSymplectic_symplecticForm : (symplecticForm I M).IsSymplectic where
+lemma isSymplectic_symplecticForm : (symplecticForm I M).IsSymplectic where
   isClosed := by
     rw [SmoothForm.isClosed_def, symplecticForm_eq_neg_mextDeriv, mextDeriv_neg,
       SmoothForm.mextDeriv_mextDeriv, neg_zero]

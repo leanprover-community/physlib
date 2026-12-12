@@ -58,17 +58,17 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- The canonical model-space tangent identification preserves the underlying vector.
 Use this equation explicitly: automatic simplification can change an equality's codomain
 from the tangent fibre to the model, whose normed-space instances are distinct. -/
-theorem _root_.NormedSpace.fromTangentSpace_apply (x : E) (v : TangentSpace 𝓘(𝕜, E) x) :
+lemma _root_.NormedSpace.fromTangentSpace_apply (x : E) (v : TangentSpace 𝓘(𝕜, E) x) :
     NormedSpace.fromTangentSpace (𝕜 := 𝕜) x v = v := rfl
 
 /-- The inverse of the canonical model-space tangent identification preserves the underlying
 vector. -/
-theorem _root_.NormedSpace.fromTangentSpace_symm_apply (x : E) (v : E) :
+lemma _root_.NormedSpace.fromTangentSpace_symm_apply (x : E) (v : E) :
     (NormedSpace.fromTangentSpace (𝕜 := 𝕜) x).symm v = v := rfl
 
 /-- For a normed vector-space target, evaluating `mvfderiv` agrees with evaluating
 `mfderiv` under the canonical tangent-space identification. -/
-@[simp] theorem _root_.mvfderiv_apply_eq_mfderiv_apply
+@[simp] lemma _root_.mvfderiv_apply_eq_mfderiv_apply
     (f : M → F) (x : M) (v : TangentSpace I x) :
     mvfderiv I f x v = mfderiv I 𝓘(𝕜, F) f x v := by
   rw [mvfderiv, ContinuousLinearMap.comp_apply]
@@ -76,7 +76,7 @@ theorem _root_.NormedSpace.fromTangentSpace_symm_apply (x : E) (v : E) :
 
 /-- The derivative at `x` of a vector-valued map differentiable at `x` is the derivative within the
 extended chart target of its coordinate expression. -/
-theorem mvfderiv_eq_fderivWithin_extChartAt_target {f : M → F} {x : M}
+lemma mvfderiv_eq_fderivWithin_extChartAt_target {f : M → F} {x : M}
     (hf : MDifferentiableAt I 𝓘(𝕜, F) f x) :
     mvfderiv I f x = fderivWithin 𝕜 (f ∘ (extChartAt I x).symm) (extChartAt I x).target
       (extChartAt I x x) := by

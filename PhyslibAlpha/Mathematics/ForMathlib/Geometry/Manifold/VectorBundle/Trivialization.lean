@@ -77,7 +77,7 @@ variable {n : WithTop ℕ∞} {𝕜 B F : Type*} {E : B → Type*} [Nontrivially
   [ChartedSpace HB B] [FiberBundle F E]
 
 /-- The fibre coordinate in the trivialization at `v₀.proj` is `C^n` at `v₀`. -/
-theorem contMDiffAt_trivializationAt_snd (v₀ : TotalSpace F E) :
+lemma contMDiffAt_trivializationAt_snd (v₀ : TotalSpace F E) :
     ContMDiffAt (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜, F) n
       (fun v ↦ (trivializationAt F E v₀.proj v).2) v₀ :=
   (contMDiffAt_totalSpace_iff.1 contMDiffAt_id).2

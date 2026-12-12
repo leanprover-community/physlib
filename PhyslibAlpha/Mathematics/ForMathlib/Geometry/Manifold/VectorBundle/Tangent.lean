@@ -90,7 +90,7 @@ variable
 
 /-- The inverse of the extended chart at `x` sends its target into the base set of the canonical
 tangent-bundle trivialization at `x`. -/
-theorem extChartAt_symm_mem_trivializationAt_baseSet [IsManifold I 1 M] {x : M} {z : E}
+lemma extChartAt_symm_mem_trivializationAt_baseSet [IsManifold I 1 M] {x : M} {z : E}
     (hz : z ∈ (extChartAt I x).target) :
     (extChartAt I x).symm z ∈ (trivializationAt E (TangentSpace I) x).baseSet := by
   rw [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I]
@@ -101,7 +101,7 @@ tangent coordinate change from the chart at the base point of `p` to the chart a
 of `q`, applied to the fibre component of `p`.  Together with `TangentBundle.coe_chartAt_fst`
 this describes the tangent-bundle charts completely. -/
 @[simp, mfld_simps]
-theorem coe_chartAt_snd [IsManifold I 1 M] {p q : TangentBundle I M} :
+lemma coe_chartAt_snd [IsManifold I 1 M] {p q : TangentBundle I M} :
     (chartAt (ModelProd H E) q p).2 =
       tangentCoordChange I p.1 q.1 p.1 p.2 := by
   -- After unfolding the tangent-bundle chart, the fibre-to-model-space conversion is
@@ -126,7 +126,7 @@ variable [IsManifold I 1 M]
 /-- Over its own base point the canonical trivialization of the tangent bundle is the
 identity. -/
 @[simp]
-theorem continuousLinearMapAt_trivializationAt_self (x : M) (v : E) :
+lemma continuousLinearMapAt_trivializationAt_self (x : M) (v : E) :
     (trivializationAt E (TangentSpace I) x).continuousLinearMapAt 𝕜 x v = v := by
   rw [TangentBundle.continuousLinearMapAt_trivializationAt_eq_core (mem_chart_source H x)]
   exact (tangentBundleCore I M).coordChange_self (achart H x) x (mem_chart_source H x) v
@@ -134,7 +134,7 @@ theorem continuousLinearMapAt_trivializationAt_self (x : M) (v : E) :
 /-- The inverse form of `Manifold.continuousLinearMapAt_trivializationAt_self`: over its
 own base point, the inverse of the canonical trivialization is the identity. -/
 @[simp]
-theorem symmL_trivializationAt_self (x : M) (v : E) :
+lemma symmL_trivializationAt_self (x : M) (v : E) :
     (trivializationAt E (TangentSpace I) x).symmL 𝕜 x v = v := by
   rw [TangentBundle.symmL_trivializationAt_eq_core (mem_chart_source H x)]
   exact (tangentBundleCore I M).coordChange_self (achart H x) x (mem_chart_source H x) v
@@ -142,7 +142,7 @@ theorem symmL_trivializationAt_self (x : M) (v : E) :
 /-- In the tangent-bundle chart at `v`, the fibre coordinate of `v` itself is `v`: the chart reads
 fibres through the tangent coordinate change from the chart at `v.proj` to itself, which is the
 identity at `v.proj`. -/
-theorem extChartAt_tangent_self_snd (v : TangentBundle I M) :
+lemma extChartAt_tangent_self_snd (v : TangentBundle I M) :
     (extChartAt I.tangent v v).2 = v.2 := by
   simp only [extChartAt_coe, Function.comp_apply, modelWithCorners_prod_coe, Prod.map_snd,
     modelWithCornersSelf_coe, id_eq, TangentBundle.coe_chartAt_snd]
@@ -150,7 +150,7 @@ theorem extChartAt_tangent_self_snd (v : TangentBundle I M) :
 
 /-- A point with coordinates `y` in the tangent-bundle chart at `v` lies over the base set of the
 trivialization at `v.proj`, and its fibre coordinate there is `y.2`. -/
-theorem extChartAt_tangent_symm_mem_baseSet_and_snd (v : TangentBundle I M) {y : E × E}
+lemma extChartAt_tangent_symm_mem_baseSet_and_snd (v : TangentBundle I M) {y : E × E}
     (hy : y ∈ (extChartAt I.tangent v).target) :
     ((extChartAt I.tangent v).symm y).proj ∈ (trivializationAt E (TangentSpace I) v.proj).baseSet ∧
       (trivializationAt E (TangentSpace I) v.proj ((extChartAt I.tangent v).symm y)).2 = y.2 := by
@@ -165,7 +165,7 @@ theorem extChartAt_tangent_symm_mem_baseSet_and_snd (v : TangentBundle I M) {y :
 the inverse of the canonical tangent-bundle trivialization at `x₀`.  This is the inverse form of
 `TangentBundle.symmL_trivializationAt`. -/
 
-theorem inverse_mfderiv_extChartAt (x₀ : M) {x : M} (hx : x ∈ (extChartAt I x₀).source) :
+lemma inverse_mfderiv_extChartAt (x₀ : M) {x : M} (hx : x ∈ (extChartAt I x₀).source) :
     (mfderiv% (extChartAt I x₀) x).inverse =
       (trivializationAt E (TangentSpace I) x₀).symmL 𝕜 x := by
   rw [ContinuousLinearMap.inverse_eq
@@ -180,7 +180,7 @@ section TangentChart
 /-- A point of `TM` in the common domain of the tangent charts at `z` and `q` is sent by the
 change from the chart at `z` to the chart at `q` to the pair consisting of the base coordinate
 change and the fibre coordinate change. -/
-theorem extChartAt_tangent_symm_trans_eq [IsManifold I 1 M] (z q : TangentBundle I M)
+lemma extChartAt_tangent_symm_trans_eq [IsManifold I 1 M] (z q : TangentBundle I M)
     {a : E × E}
     (ha : a ∈ ((extChartAt I.tangent z).symm ≫ extChartAt I.tangent q).source) :
     extChartAt I.tangent q ((extChartAt I.tangent z).symm a) =
@@ -235,7 +235,7 @@ theorem extChartAt_tangent_symm_trans_eq [IsManifold I 1 M] (z q : TangentBundle
 the sources of the tangent charts at `w₀` and `w₁` has coordinates `(φ q, Dφ_q u)` in the chart at
 `w₁`, where `(q, u)` are its coordinates in the chart at `w₀` and `φ` is the change of base charts
 from `w₀.proj` to `w₁.proj`. -/
-theorem extChartAt_tangent_eq_fderiv [IsManifold I 1 M] [I.Boundaryless]
+lemma extChartAt_tangent_eq_fderiv [IsManifold I 1 M] [I.Boundaryless]
     {w₀ w₁ w : TangentBundle I M} (h₀ : w ∈ (extChartAt I.tangent w₀).source)
     (h₁ : w ∈ (extChartAt I.tangent w₁).source) :
     extChartAt I.tangent w₁ w =
@@ -263,7 +263,7 @@ theorem extChartAt_tangent_eq_fderiv [IsManifold I 1 M] [I.Boundaryless]
 coordinates in the chart at `w₀` of a tangent vector `w` in the sources of the tangent charts at
 `w₀` and `w₁`, the inverse of the chart at `w₀` is the inverse of the chart at `w₁` precomposed with
 `(q, u) ↦ (φ q, Dφ_q u)`, where `φ` is the change of base charts from `w₀.proj` to `w₁.proj`. -/
-theorem extChartAt_tangent_symm_eventuallyEq [IsManifold I 1 M] [I.Boundaryless]
+lemma extChartAt_tangent_symm_eventuallyEq [IsManifold I 1 M] [I.Boundaryless]
     {w₀ w₁ w : TangentBundle I M} (h₀ : w ∈ (extChartAt I.tangent w₀).source)
     (h₁ : w ∈ (extChartAt I.tangent w₁).source) :
     (extChartAt I.tangent w₀).symm =ᶠ[𝓝 (extChartAt I.tangent w₀ w)] fun y ↦
@@ -279,13 +279,13 @@ theorem extChartAt_tangent_symm_eventuallyEq [IsManifold I 1 M] [I.Boundaryless]
 end TangentChart
 
 /-- Over equal base points, `tangentSpaceCast` is heterogeneously the identity. -/
-theorem heq_tangentSpaceCast {x y : M} (hxy : x = y) (w : TangentSpace I x) :
+lemma heq_tangentSpaceCast {x y : M} (hxy : x = y) (w : TangentSpace I x) :
     HEq (tangentSpaceCast I x y w) w := by
   subst hxy
   rfl
 
 /-- The tangent bundle of a model space is Hausdorff. -/
-theorem instT2SpaceTangentBundleModelSpace :
+lemma instT2SpaceTangentBundleModelSpace :
     T2Space (TangentBundle I H) := by
   let _ : T2Space H := I.isClosedEmbedding.toIsEmbedding.t2Space
   let _ : T2Space (ModelProd H E) := Prod.t2Space

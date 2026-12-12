@@ -65,7 +65,7 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
 
 /-- A model-space vector placed in the tangent fiber over a fixed point varies smoothly. -/
-theorem contMDiff_tangentBundle_mk_constBase {v : N → E}
+lemma contMDiff_tangentBundle_mk_constBase {v : N → E}
     (hv : ContMDiff J 𝓘(𝕜, E) n v) (x : M) :
     ContMDiff J I.tangent n
       (fun p => TotalSpace.mk' E x (v p) : N → TangentBundle I M) := by

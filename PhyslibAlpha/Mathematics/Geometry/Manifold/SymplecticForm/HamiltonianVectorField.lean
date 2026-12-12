@@ -153,19 +153,19 @@ def IsHamiltonianVectorField (σ : SmoothTwoForm I M) (f : M → ℝ)
   ∀ x v, SmoothBundleForm.eval₂ σ x (X x) v = mvfderiv I f x v
 
 /-- The defining characterization of a Hamiltonian vector field. -/
-theorem isHamiltonianVectorField_iff :
+lemma isHamiltonianVectorField_iff :
     σ.IsHamiltonianVectorField f X ↔ ∀ x v, SmoothBundleForm.eval₂ σ x (X x) v = mvfderiv I f x v :=
   Iff.rfl
 
 /-- A Hamiltonian vector field is one whose flat is the differential of the Hamiltonian. -/
-theorem isHamiltonianVectorField_iff_flat :
+lemma isHamiltonianVectorField_iff_flat :
     σ.IsHamiltonianVectorField f X ↔ ∀ x, σ.flat x (X x) = mvfderiv I f x := by
   simp only [isHamiltonianVectorField_iff, ContinuousLinearMap.ext_iff, flat_apply]
 
 namespace IsHamiltonianVectorField
 
 /-- A Hamiltonian is stationary along its Hamiltonian vector field: `df(X) = σ(X, X) = 0`. -/
-theorem mvfderiv_apply_self (hX : σ.IsHamiltonianVectorField f X) (x : M) :
+lemma mvfderiv_apply_self (hX : σ.IsHamiltonianVectorField f X) (x : M) :
     mvfderiv I f x (X x) = 0 := by
   rw [← hX x, ← SmoothForm.bilinFormAt_apply]
   exact SmoothForm.isAlt_bilinFormAt σ x (X x)
@@ -173,7 +173,7 @@ theorem mvfderiv_apply_self (hX : σ.IsHamiltonianVectorField f X) (x : M) :
 /-- Conservation of energy. A Hamiltonian, differentiable along an integral curve of its
 Hamiltonian vector field on an interval of times (or any preconnected set of times), is constant
 along that curve. -/
-theorem apply_eq_of_isMIntegralCurveOn (hX : σ.IsHamiltonianVectorField f X) {γ : ℝ → M}
+lemma apply_eq_of_isMIntegralCurveOn (hX : σ.IsHamiltonianVectorField f X) {γ : ℝ → M}
     {s : Set ℝ} (hs' : IsPreconnected s) (hγ : IsMIntegralCurveOn γ X s)
     (hf : ∀ t ∈ s, MDifferentiableAt I 𝓘(ℝ) f (γ t)) {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s) :
     f (γ t) = f (γ t₀) :=
@@ -181,7 +181,7 @@ theorem apply_eq_of_isMIntegralCurveOn (hX : σ.IsHamiltonianVectorField f X) {�
 
 /-- Conservation of energy along a global integral curve: a Hamiltonian, differentiable along
 an integral curve of its Hamiltonian vector field, is constant along that curve. -/
-theorem apply_eq_of_isMIntegralCurve (hX : σ.IsHamiltonianVectorField f X) {γ : ℝ → M}
+lemma apply_eq_of_isMIntegralCurve (hX : σ.IsHamiltonianVectorField f X) {γ : ℝ → M}
     (hγ : IsMIntegralCurve γ X) (hf : ∀ t, MDifferentiableAt I 𝓘(ℝ) f (γ t)) (s t : ℝ) :
     f (γ t) = f (γ s) :=
   hX.apply_eq_of_isMIntegralCurveOn isPreconnected_univ (hγ.isMIntegralCurveOn _)
@@ -204,24 +204,24 @@ include h
 
 /-- The flat of the Hamiltonian vector field is the differential of the Hamiltonian. -/
 @[simp]
-theorem flat_hamiltonianVectorField (f : M → ℝ) (x : M) :
+lemma flat_hamiltonianVectorField (f : M → ℝ) (x : M) :
     σ.flat x (σ.hamiltonianVectorField f x) = mvfderiv I f x :=
   (h.isInvertible_flat x).self_apply_inverse _
 
 /-- Contraction with the Hamiltonian vector field is the differential of the Hamiltonian,
 `σ(X_f, v) = df(v)`. -/
-theorem eval₂_hamiltonianVectorField (f : M → ℝ) (x : M) (v : TangentSpace I x) :
+lemma eval₂_hamiltonianVectorField (f : M → ℝ) (x : M) (v : TangentSpace I x) :
     SmoothBundleForm.eval₂ σ x (σ.hamiltonianVectorField f x) v = mvfderiv I f x v := by
   rw [← flat_apply, h.flat_hamiltonianVectorField]
 
 /-- The Hamiltonian vector field of `f` is a Hamiltonian vector field of `f`. -/
-theorem isHamiltonianVectorField_hamiltonianVectorField (f : M → ℝ) :
+lemma isHamiltonianVectorField_hamiltonianVectorField (f : M → ℝ) :
     σ.IsHamiltonianVectorField f (σ.hamiltonianVectorField f) :=
   h.eval₂_hamiltonianVectorField f
 
 /-- Existence and uniqueness of Hamiltonian vector fields. For a nondegenerate two-form on a
 finite-dimensional manifold, `X_f` is the only Hamiltonian vector field of `f`. -/
-theorem isHamiltonianVectorField_iff_eq :
+lemma isHamiltonianVectorField_iff_eq :
     σ.IsHamiltonianVectorField f X ↔ X = σ.hamiltonianVectorField f := by
   refine ⟨fun hX ↦ funext fun x ↦ (h.isInvertible_flat x).injective ?_, fun hX ↦ hX ▸
     h.isHamiltonianVectorField_hamiltonianVectorField f⟩
@@ -242,7 +242,7 @@ namespace IsNondegenerate
 linear map from the tangent space of `M` at `x` to the tangent space of `M₂` at `y` with
 `σ₂_y(D u, D v) = σ_x(u, v)` and `dg_y ∘ D = df_x`. If `X_g(y)` lies in the range of `D`, then
 `D` carries `X_f(x)` to `X_g(y)`. -/
-theorem map_hamiltonianVectorField_of_eval₂ (hσ : σ.IsNondegenerate) (hσ₂ : σ₂.IsNondegenerate)
+lemma map_hamiltonianVectorField_of_eval₂ (hσ : σ.IsNondegenerate) (hσ₂ : σ₂.IsNondegenerate)
     {y : M₂} {D : TangentSpace I x →L[ℝ] TangentSpace I₂ y} {f : M → ℝ} {g : M₂ → ℝ}
     (hDg : σ₂.hamiltonianVectorField g y ∈ D.range)
     (hD : ∀ u v, SmoothBundleForm.eval₂ σ₂ y (D u) (D v) = SmoothBundleForm.eval₂ σ x u v)
@@ -269,7 +269,7 @@ is tangent to `φ`, that is in the range of the differential of `φ` at `x`, the
 carries the Hamiltonian vector of `g ∘ φ` at `x` to it. For the inclusion of a symplectic
 submanifold, this computes the Hamiltonian vector fields of the restrictions of the ambient
 functions whose Hamiltonian vector fields are tangent to the submanifold. -/
-theorem mfderiv_hamiltonianVectorField_comp_of_mem_range {g : M₂ → ℝ}
+lemma mfderiv_hamiltonianVectorField_comp_of_mem_range {g : M₂ → ℝ}
     (hg : MDifferentiableAt I₂ 𝓘(ℝ) g (φ x))
     (hgx : σ₂.hamiltonianVectorField g (φ x) ∈ (mfderiv I I₂ φ x).range) :
     mfderiv I I₂ φ x (σ.hamiltonianVectorField (g ∘ φ) x) = σ₂.hamiltonianVectorField g (φ x) :=
@@ -282,7 +282,7 @@ nondegenerate form `σ₂` back to a nondegenerate form `σ`. If `γ` is an inte
 Hamiltonian vector field of `g ∘ φ`, and at every point `φ (γ t)` the function `g` is
 differentiable with Hamiltonian vector in the range of the differential of `φ` at `γ t`, then
 `φ ∘ γ` is an integral curve of the Hamiltonian vector field of `g`. -/
-theorem isMIntegralCurve_comp_hamiltonianVectorField_of_mem_range {g : M₂ → ℝ} {γ : ℝ → M}
+lemma isMIntegralCurve_comp_hamiltonianVectorField_of_mem_range {g : M₂ → ℝ} {γ : ℝ → M}
     (hgγ : ∀ t, σ₂.hamiltonianVectorField g (φ (γ t)) ∈ (mfderiv I I₂ φ (γ t)).range)
     (hg : ∀ t, MDifferentiableAt I₂ 𝓘(ℝ) g (φ (γ t)))
     (hγ : IsMIntegralCurve γ (σ.hamiltonianVectorField (g ∘ φ))) :
@@ -295,7 +295,7 @@ theorem isMIntegralCurve_comp_hamiltonianVectorField_of_mem_range {g : M₂ → 
 `σ₂` back to a nondegenerate form `σ`. If `γ` is an integral curve of the Hamiltonian vector field
 of `g ∘ φ`, along which the differential of `φ` is surjective and `g` is differentiable at the
 image points, then `φ ∘ γ` is an integral curve of the Hamiltonian vector field of `g`. -/
-theorem isMIntegralCurve_comp_hamiltonianVectorField {g : M₂ → ℝ} {γ : ℝ → M}
+lemma isMIntegralCurve_comp_hamiltonianVectorField {g : M₂ → ℝ} {γ : ℝ → M}
     (hsurj : ∀ t, Function.Surjective (mfderiv I I₂ φ (γ t)))
     (hg : ∀ t, MDifferentiableAt I₂ 𝓘(ℝ) g (φ (γ t)))
     (hγ : IsMIntegralCurve γ (σ.hamiltonianVectorField (g ∘ φ))) :

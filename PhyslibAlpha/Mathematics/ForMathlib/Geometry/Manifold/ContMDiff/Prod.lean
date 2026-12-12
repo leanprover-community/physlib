@@ -68,7 +68,7 @@ variable {𝕜 E₁ E₂ E' H' M : Type*} [NontriviallyNormedField 𝕜]
 
 /-- A family `F` of maps which is jointly `C^n`, `n ≠ 0`, at `(x, y)` has its slice `F x`
 differentiable at `y`. -/
-theorem ContMDiffAt.mdifferentiableAt_slice_right {F : E₁ → E₂ → M} {x : E₁} {y : E₂}
+lemma ContMDiffAt.mdifferentiableAt_slice_right {F : E₁ → E₂ → M} {x : E₁} {y : E₂}
     (hF : ContMDiffAt 𝓘(𝕜, E₁ × E₂) I' n (fun z : E₁ × E₂ ↦ F z.1 z.2) (x, y)) (hn : n ≠ 0) :
     MDifferentiableAt 𝓘(𝕜, E₂) I' (F x) y :=
   (hF.comp y (contDiff_prodMk_right x).contMDiff.contMDiffAt).mdifferentiableAt hn
@@ -81,7 +81,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [ChartedSpace H
 /-- If a family `F : E₁ → E₂ → M` is jointly `C^n` at `z₀` with `n ≠ 0`, and `F z₀.1 z₀.2` lies in
 the source of an extended chart, then for every `z` near `z₀` the slice `F z.1` is differentiable
 at `z.2` and `F z.1 z.2` lies in that source. -/
-theorem eventually_mdifferentiableAt_mem_extChartAt_source [IsManifold I' 1 M]
+lemma eventually_mdifferentiableAt_mem_extChartAt_source [IsManifold I' 1 M]
     {F : E₁ → E₂ → M} {z₀ : E₁ × E₂} {x₀ : M}
     (hF : ContMDiffAt 𝓘(𝕜, E₁ × E₂) I' n (fun z : E₁ × E₂ ↦ F z.1 z.2) z₀) (hn : n ≠ 0)
     (hsrc : F z₀.1 z₀.2 ∈ (extChartAt I' x₀).source) :

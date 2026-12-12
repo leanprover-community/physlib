@@ -54,7 +54,7 @@ variable {𝕜 𝕜₂ 𝕜₃ D E F : Type*}
   [RingHomCompTriple σ₁₂ σ₂₃ σ₁₃] [RingHomIsometric σ₁₂] [RingHomIsometric σ₁₃]
 
 /-- Postcomposition by a linear isometry evaluates by composing the two maps. -/
-@[simp] theorem postcomp_apply [SeminormedAddCommGroup E] [NormedSpace 𝕜₂ E]
+@[simp] lemma postcomp_apply [SeminormedAddCommGroup E] [NormedSpace 𝕜₂ E]
     (i : E →ₛₗᵢ[σ₂₃] F) (f : D →SL[σ₁₂] E) (x : D) :
     postcomp (σ₁₂ := σ₁₂) (σ₁₃ := σ₁₃) i f x = i (f x) := rfl
 
@@ -62,7 +62,7 @@ variable [NormedAddCommGroup E] [NormedSpace 𝕜₂ E]
 
 /-- The range of postcomposition by a linear isometry consists exactly of the continuous linear
 maps all of whose values lie in the range of that isometry. -/
-@[simp] theorem range_postcomp (i : E →ₛₗᵢ[σ₂₃] F) :
+@[simp] lemma range_postcomp (i : E →ₛₗᵢ[σ₂₃] F) :
     range (postcomp (σ₁₂ := σ₁₂) (σ₁₃ := σ₁₃) i) = {g : D →SL[σ₁₃] F | ∀ x, g x ∈ range i} := by
   ext g
   rw [mem_ofPred_eq]
@@ -78,7 +78,7 @@ maps all of whose values lie in the range of that isometry. -/
   exact g.le_opNorm x
 
 /-- Postcomposition by a closed-range linear isometry has closed range on operators. -/
-theorem isClosed_range_postcomp (i : E →ₛₗᵢ[σ₂₃] F) (hi : IsClosed (range i)) :
+lemma isClosed_range_postcomp (i : E →ₛₗᵢ[σ₂₃] F) (hi : IsClosed (range i)) :
     IsClosed (range (postcomp i : (D →SL[σ₁₂] E) →ₛₗᵢ[σ₂₃] (D →SL[σ₁₃] F))) := by
   convert isClosed_iInter fun x : D ↦
     hi.preimage (continuous_eval_const (F := D →SL[σ₁₃] F) x) using 1

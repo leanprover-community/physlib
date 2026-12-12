@@ -199,9 +199,9 @@ theorem IsRegular.isMotion_iff_forall_isActionStationary (hL : L.IsRegular) {n :
   refine ⟨fun h t₁ t₂ ↦ ?_, fun h t ↦ ?_⟩
   · refine Manifold.isActionStationary_of_forall_eulerLagrange_extChartAt hn hn'
       (fun t _ ↦ hL₂ _) (fun t _ ↦ (hc t₁) t) fun τ _ w₀ hsrc ↦ ?_
-    have hEL := (L.eulerLagrangeAt_curveVelocityLift_iff (hc₁ t₁) w₀ hsrc).1
-    rw [curveVelocityLift_comp_vadd] at hEL
-    refine hEL (L.eulerLagrangeAt_of_hasMFDerivAt (hL _).injective (h (τ +ᵥ t₁)).2
+    have hLagrange := (L.eulerLagrangeAt_curveVelocityLift_iff (hc₁ t₁) w₀ hsrc).1
+    rw [curveVelocityLift_comp_vadd] at hLagrange
+    refine hLagrange (L.eulerLagrangeAt_of_hasMFDerivAt (hL _).injective (h (τ +ᵥ t₁)).2
       (hasMFDerivAt_velocity_comp_vadd_of_mdifferentiableAt (hvel t₁ τ)) w₀ ?_)
     have := Manifold.curveVelocityLift_mem_extChartAt_tangent_source (I := I)
       (c := fun τ ↦ γ (τ +ᵥ t₁)) (t := τ) w₀ hsrc
@@ -212,11 +212,11 @@ theorem IsRegular.isMotion_iff_forall_isActionStationary (hL : L.IsRegular) {n :
     refine ⟨hvel t₁ τ, fun W ↦ ?_⟩
     have hs := h t₁ ((2 : ℝ) +ᵥ t₁)
     rw [IsActionStationary, vadd_vsub] at hs
-    have hEL := (Manifold.isActionStationary_iff_forall_eulerLagrange_extChartAt hn hn'
+    have hLagrange := (Manifold.isActionStationary_iff_forall_eulerLagrange_extChartAt hn hn'
       (fun t _ ↦ hL₂ _) (fun t _ ↦ (hc t₁) t)).1 hs τ hτ (velocity I γ (τ +ᵥ t₁))
       (mem_extChartAt_source _)
     have hEuler := (L.eulerLagrangeAt_curveVelocityLift_iff (hc₁ t₁) (velocity I γ (τ +ᵥ t₁))
-      (mem_extChartAt_source _)).2 hEL
+      (mem_extChartAt_source _)).2 hLagrange
     rw [curveVelocityLift_comp_vadd] at hEuler
     exact L.eval₂_lagrangeForm_eq_of_eulerLagrangeAt
       (hasMFDerivAt_velocity_comp_vadd_of_mdifferentiableAt (hvel t₁ τ))

@@ -88,7 +88,7 @@ variable [I.Boundaryless] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F
 omit [IsManifold I 1 M] in
 /-- On a boundaryless manifold, a map into a normed space is `C^n` at `x` exactly when its
 coordinate expression in the preferred extended chart at `x` is `C^n` at the chart image of `x`. -/
-theorem contMDiffAt_iff_contDiffAt_comp_extChartAt_symm {n : WithTop ℕ∞} :
+lemma contMDiffAt_iff_contDiffAt_comp_extChartAt_symm {n : WithTop ℕ∞} :
     ContMDiffAt I 𝓘(𝕜, F) n f x ↔
       ContDiffAt 𝕜 n (f ∘ (extChartAt I x).symm) (extChartAt I x x) := by
   rw [contMDiffAt_iff_source, ModelWithCorners.Boundaryless.range_eq_univ,
@@ -97,7 +97,7 @@ theorem contMDiffAt_iff_contDiffAt_comp_extChartAt_symm {n : WithTop ℕ∞} :
 omit [IsManifold I 1 M] in
 /-- On a boundaryless manifold, a map into a normed space which is `C^n` at `x` has a `C^n`
 coordinate expression in the preferred extended chart at `x`. -/
-theorem ContMDiffAt.contDiffAt_comp_extChartAt_symm {n : WithTop ℕ∞}
+lemma ContMDiffAt.contDiffAt_comp_extChartAt_symm {n : WithTop ℕ∞}
     (hf : ContMDiffAt I 𝓘(𝕜, F) n f x) :
     ContDiffAt 𝕜 n (f ∘ (extChartAt I x).symm) (extChartAt I x x) :=
   contMDiffAt_iff_contDiffAt_comp_extChartAt_symm.mp hf
@@ -120,7 +120,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : WithTop ℕ∞}
 /-- On a boundaryless manifold, the change of extended charts from `x'` to `x` is `C^n` at every
 point of its domain. This is Mathlib's `contDiffWithinAt_ext_coord_change` with the model range
 the whole space. -/
-theorem contDiffAt_ext_coord_change [I.Boundaryless] (x x' : M) {y : E}
+lemma contDiffAt_ext_coord_change [I.Boundaryless] (x x' : M) {y : E}
     (hy : y ∈ ((extChartAt I x').symm ≫ extChartAt I x).source) :
     ContDiffAt 𝕜 n (extChartAt I x ∘ (extChartAt I x').symm) y := by
   have h := contDiffWithinAt_ext_coord_change (n := n) x x' hy
@@ -165,7 +165,7 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : M → F} {
 /-- On a boundaryless manifold, a map into a normed space is `C^n` at `x` exactly when its
 coordinate expression in a chart of the `C^n` maximal atlas containing `x` is `C^n` at the chart
 image of `x`. -/
-theorem contMDiffAt_iff_contDiffAt_comp_extend_symm {n : WithTop ℕ∞}
+lemma contMDiffAt_iff_contDiffAt_comp_extend_symm {n : WithTop ℕ∞}
     {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I n M)
     (hx : x ∈ e.source) :
     ContMDiffAt I 𝓘(𝕜, F) n f x ↔ ContDiffAt 𝕜 n (f ∘ (e.extend I).symm) (e.extend I x) := by
@@ -176,7 +176,7 @@ theorem contMDiffAt_iff_contDiffAt_comp_extend_symm {n : WithTop ℕ∞}
 /-- On a boundaryless `C^n` manifold, a map into a normed space which is `C^n` at the preimage
 `(extChartAt I x).symm w` of a point `w` of the chart target, read in the extended chart at `x`, is
 `C^n` at `w`, not only at the chart image of `x`. -/
-theorem ContMDiffAt.contDiffAt_comp_extChartAt_symm_of_mem_target {n : WithTop ℕ∞}
+lemma ContMDiffAt.contDiffAt_comp_extChartAt_symm_of_mem_target {n : WithTop ℕ∞}
     [IsManifold I n M] {w : E} (hf : ContMDiffAt I 𝓘(𝕜, F) n f ((extChartAt I x).symm w))
     (hw : w ∈ (extChartAt I x).target) :
     ContDiffAt 𝕜 n (f ∘ (extChartAt I x).symm) w := by

@@ -141,12 +141,12 @@ def restrOpen (s : Set M) (hs : IsOpen s) : PartialDiffeomorph I J M N n where
 
 /-- The source of the restriction to `s` is `Φ.source ∩ s`. -/
 @[simp]
-theorem restrOpen_source (hs : IsOpen s) : (Φ.restrOpen s hs).source = Φ.source ∩ s :=
+lemma restrOpen_source (hs : IsOpen s) : (Φ.restrOpen s hs).source = Φ.source ∩ s :=
   (rfl)
 
 /-- The restriction has the same forward map. -/
 @[simp]
-theorem coe_restrOpen (hs : IsOpen s) : ⇑(Φ.restrOpen s hs) = Φ :=
+lemma coe_restrOpen (hs : IsOpen s) : ⇑(Φ.restrOpen s hs) = Φ :=
   (rfl)
 
 end PartialDiffeomorph
@@ -179,7 +179,7 @@ variable {𝕂 : Type*} [NontriviallyNormedField 𝕂]
 /-- The diffeomorphism associated to a bijective local diffeomorphism has the given forward map.
 This computation rule lets callers use the constructor without unfolding its choice of inverse. -/
 @[simp]
-theorem _root_.IsLocalDiffeomorph.coe_diffeomorphOfBijective
+lemma _root_.IsLocalDiffeomorph.coe_diffeomorphOfBijective
     {I : ModelWithCorners 𝕂 E H} {J : ModelWithCorners 𝕂 F G} {n : WithTop ℕ∞}
     {f : M → N} (hf : IsLocalDiffeomorph I J n f) (hf' : Function.Bijective f) :
     ⇑(hf.diffeomorphOfBijective hf') = f := by
@@ -218,7 +218,7 @@ def extChartPartialDiffeomorph (x : M) : PartialDiffeomorph I 𝓘(𝕂, E) M E 
       (contMDiffOn_extChartAt_symm (I := I) x).mono fun _ hy => interior_subset hy.2
   }
 
-theorem extChartPartialDiffeomorph_toPartialEquiv (x : M) :
+lemma extChartPartialDiffeomorph_toPartialEquiv (x : M) :
     (extChartPartialDiffeomorph I n x).toPartialEquiv =
       (PartialEquiv.IsImage.of_preimage_eq
         (e := extChartAt I x)
@@ -227,7 +227,7 @@ theorem extChartPartialDiffeomorph_toPartialEquiv (x : M) :
 
 /-- The source of the restricted extended chart consists of points in the original chart source
 whose chart coordinates lie in the interior of the chart target. -/
-theorem extChartPartialDiffeomorph_source (x : M) :
+lemma extChartPartialDiffeomorph_source (x : M) :
     (extChartPartialDiffeomorph I n x).source =
       (extChartAt I x).source ∩
         (extChartAt I x) ⁻¹' interior (extChartAt I x).target := by
@@ -236,7 +236,7 @@ theorem extChartPartialDiffeomorph_source (x : M) :
 
 /-- The target of the restricted extended chart is the interior of the original chart target. -/
 @[simp]
-theorem extChartPartialDiffeomorph_target (x : M) :
+lemma extChartPartialDiffeomorph_target (x : M) :
     (extChartPartialDiffeomorph I n x).target = interior (extChartAt I x).target := by
   rw [extChartPartialDiffeomorph_toPartialEquiv,
     PartialEquiv.IsImage.restr_target,
@@ -245,7 +245,7 @@ theorem extChartPartialDiffeomorph_target (x : M) :
 /-- The forward function of the restricted extended chart agrees with the original extended
 chart. -/
 @[simp]
-theorem coe_extChartPartialDiffeomorph (x : M) :
+lemma coe_extChartPartialDiffeomorph (x : M) :
     ⇑(extChartPartialDiffeomorph I n x) = extChartAt I x := by
   rw [extChartPartialDiffeomorph_toPartialEquiv,
     PartialEquiv.IsImage.restr_apply]
@@ -253,7 +253,7 @@ theorem coe_extChartPartialDiffeomorph (x : M) :
 /-- The inverse of the restricted extended chart agrees pointwise with the inverse extended
 chart. -/
 @[simp]
-theorem extChartPartialDiffeomorph_symm_apply (x : M) (y : E) :
+lemma extChartPartialDiffeomorph_symm_apply (x : M) (y : E) :
     (extChartPartialDiffeomorph I n x).toPartialEquiv.symm y = (extChartAt I x).symm y := by
   rw [extChartPartialDiffeomorph_toPartialEquiv,
     PartialEquiv.IsImage.restr_symm_apply]
@@ -274,7 +274,7 @@ def PartialDiffeomorph.ofOpenPartialHomeomorph {n : WithTop ℕ∞} (Θ : OpenPa
 /-- The partial equivalence underlying `PartialDiffeomorph.ofOpenPartialHomeomorph Θ hΘ hΘsymm` is
 that of `Θ`. -/
 @[simp]
-theorem PartialDiffeomorph.ofOpenPartialHomeomorph_toPartialEquiv {n : WithTop ℕ∞}
+lemma PartialDiffeomorph.ofOpenPartialHomeomorph_toPartialEquiv {n : WithTop ℕ∞}
     (Θ : OpenPartialHomeomorph E F) (hΘ : ContDiffOn 𝕂 n Θ Θ.source)
     (hΘsymm : ContDiffOn 𝕂 n Θ.symm Θ.target) :
     (PartialDiffeomorph.ofOpenPartialHomeomorph Θ hΘ hΘsymm).toPartialEquiv =
@@ -286,14 +286,14 @@ variable {I : ModelWithCorners 𝕂 E H} {J : ModelWithCorners 𝕂 F G} {n : Wi
 
 /-- A map agreeing with a partial diffeomorphism on its source is a `C^n` local diffeomorphism at
 every point of that source. -/
-theorem isLocalDiffeomorphAt_of_eqOn {Φ : PartialDiffeomorph I J M N n} {f : M → N} {x : M}
+lemma isLocalDiffeomorphAt_of_eqOn {Φ : PartialDiffeomorph I J M N n} {f : M → N} {x : M}
     (hx : x ∈ Φ.source) (hf : EqOn f Φ Φ.source) : IsLocalDiffeomorphAt I J n f x :=
   ⟨Φ, hx, hf⟩
 
 /-- Cancelling a local diffeomorphism on the right. If `e` is a `C^n` local diffeomorphism at
 `x` and `f ∘ e` is a `C^n` local diffeomorphism at `x`, then `f` is a `C^n` local diffeomorphism at
 `e x`: near `e x` it is `f ∘ e` composed with a local inverse of `e`. -/
-theorem _root_.IsLocalDiffeomorphAt.of_comp_right {F' : Type*} [NormedAddCommGroup F']
+lemma _root_.IsLocalDiffeomorphAt.of_comp_right {F' : Type*} [NormedAddCommGroup F']
     [NormedSpace 𝕂 F'] {G' : Type*} [TopologicalSpace G'] {K : ModelWithCorners 𝕂 F' G'}
     {P : Type*} [TopologicalSpace P] [ChartedSpace G' P] {e : M → N} {f : N → P} {x : M}
     (hfe : IsLocalDiffeomorphAt I K n (f ∘ e) x) (he : IsLocalDiffeomorphAt I J n e x) :
@@ -308,7 +308,7 @@ theorem _root_.IsLocalDiffeomorphAt.of_comp_right {F' : Type*} [NormedAddCommGro
 `e` is a `C^n` local diffeomorphism at `x`: near `x` it is `f ∘ e` followed by a local inverse of
 `f`. Continuity of `e` cannot be dropped, since it is what keeps `e` near `x` inside the domain of
 that local inverse. -/
-theorem _root_.IsLocalDiffeomorphAt.of_comp_left {F' : Type*} [NormedAddCommGroup F']
+lemma _root_.IsLocalDiffeomorphAt.of_comp_left {F' : Type*} [NormedAddCommGroup F']
     [NormedSpace 𝕂 F'] {G' : Type*} [TopologicalSpace G'] {K : ModelWithCorners 𝕂 F' G'}
     {P : Type*} [TopologicalSpace P] [ChartedSpace G' P] {e : M → N} {f : N → P} {x : M}
     (hfe : IsLocalDiffeomorphAt I K n (f ∘ e) x) (hf : IsLocalDiffeomorphAt J K n f (e x))
@@ -324,7 +324,7 @@ theorem _root_.IsLocalDiffeomorphAt.of_comp_left {F' : Type*} [NormedAddCommGrou
 
 /-- The extended chart at `x` is a `C^n` local diffeomorphism to the model vector space at every
 point of its source whose chart image lies in the interior of the chart target. -/
-theorem isLocalDiffeomorphAt_extChartAt [IsManifold I n M] {x y : M}
+lemma isLocalDiffeomorphAt_extChartAt [IsManifold I n M] {x y : M}
     (hy : y ∈ (extChartAt I x).source) (hy' : extChartAt I x y ∈ interior (extChartAt I x).target) :
     IsLocalDiffeomorphAt I 𝓘(𝕂, E) n (extChartAt I x) y :=
   isLocalDiffeomorphAt_of_eqOn (by rw [extChartPartialDiffeomorph_source]; exact ⟨hy, hy'⟩)
@@ -332,7 +332,7 @@ theorem isLocalDiffeomorphAt_extChartAt [IsManifold I n M] {x y : M}
 
 /-- The inverse of the extended chart at `x` is a `C^n` local diffeomorphism from the model vector
 space at every point of the interior of the chart target. -/
-theorem isLocalDiffeomorphAt_extChartAt_symm [IsManifold I n M] {x : M} {z : E}
+lemma isLocalDiffeomorphAt_extChartAt_symm [IsManifold I n M] {x : M} {z : E}
     (hz : z ∈ interior (extChartAt I x).target) :
     IsLocalDiffeomorphAt 𝓘(𝕂, E) I n (extChartAt I x).symm z :=
   isLocalDiffeomorphAt_of_eqOn (Φ := (extChartPartialDiffeomorph I n x).symm) (by simpa using hz)
@@ -341,7 +341,7 @@ theorem isLocalDiffeomorphAt_extChartAt_symm [IsManifold I n M] {x : M} {z : E}
 /-- Local diffeomorphisms are detected in extended charts. A map `f` continuous at an interior
 point `x` with interior image `f x`, whose representative in the extended charts at `x` and `f x` is
 a `C^n` local diffeomorphism at the chart image of `x`, is a `C^n` local diffeomorphism at `x`. -/
-theorem isLocalDiffeomorphAt_of_writtenInExtChartAt [IsManifold I n M] [IsManifold J n N]
+lemma isLocalDiffeomorphAt_of_writtenInExtChartAt [IsManifold I n M] [IsManifold J n N]
     {f : M → N} {x : M} (hIx : I.IsInteriorPoint x) (hJfx : J.IsInteriorPoint (f x))
     (hf : ContinuousAt f x)
     (hw : IsLocalDiffeomorphAt 𝓘(𝕂, E) 𝓘(𝕂, F) n (writtenInExtChartAt I J x f)
@@ -375,7 +375,7 @@ variable {𝕂 : Type*} [RCLike 𝕂]
 /-- The inverse function theorem in a Banach space, as a local diffeomorphism. If `g` is `C^n`
 on an open set `t` with `1 ≤ n`, `a` belongs to `t`, and the derivative at `a` is a continuous
 linear equivalence, then `g` is a `C^n` local diffeomorphism at `a`. -/
-theorem isLocalDiffeomorphAt_of_fderiv_eq {g : E → F} {t : Set E} {a : E}
+lemma isLocalDiffeomorphAt_of_fderiv_eq {g : E → F} {t : Set E} {a : E}
     (hg : ContDiffOn 𝕂 n g t) (ht : IsOpen t) (ha : a ∈ t) (hn : 1 ≤ n) {e : E ≃L[𝕂] F}
     (he : (e : E →L[𝕂] F) = fderiv 𝕂 g a) :
     IsLocalDiffeomorphAt 𝓘(𝕂, E) 𝓘(𝕂, F) n g a := by
@@ -389,7 +389,7 @@ theorem isLocalDiffeomorphAt_of_fderiv_eq {g : E → F} {t : Set E} {a : E}
 continuous linear equivalence, then `f` is a `C^n` local diffeomorphism at `x`.
 
 Mathlib's `Mathlib/Geometry/Manifold/LocalDiffeomorph.lean` lists this implication as a TODO. -/
-theorem isLocalDiffeomorphAt_of_mfderiv_eq (hf : ContMDiffOn I J n f s) (hs : IsOpen s)
+lemma isLocalDiffeomorphAt_of_mfderiv_eq (hf : ContMDiffOn I J n f s) (hs : IsOpen s)
     (hx : x ∈ s) (hIx : I.IsInteriorPoint x) (hn : 1 ≤ n)
     {e : TangentSpace I x ≃L[𝕂] TangentSpace J (f x)}
     (he : (e : TangentSpace I x →L[𝕂] TangentSpace J (f x)) = mfderiv I J f x) :
@@ -423,7 +423,7 @@ theorem isLocalDiffeomorphAt_of_mfderiv_eq (hf : ContMDiffOn I J n f s) (hs : Is
 
 /-- For a map which is `C^n` on an open set, with `1 ≤ n`, being a `C^n` local diffeomorphism at an
 interior point is exactly invertibility of the differential there. -/
-theorem isLocalDiffeomorphAt_iff_exists_mfderiv_eq (hf : ContMDiffOn I J n f s) (hs : IsOpen s)
+lemma isLocalDiffeomorphAt_iff_exists_mfderiv_eq (hf : ContMDiffOn I J n f s) (hs : IsOpen s)
     (hx : x ∈ s) (hIx : I.IsInteriorPoint x) (hn : 1 ≤ n) :
     IsLocalDiffeomorphAt I J n f x ↔
       ∃ e : TangentSpace I x ≃L[𝕂] TangentSpace J (f x),

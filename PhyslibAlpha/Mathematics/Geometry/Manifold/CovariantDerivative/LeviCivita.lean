@@ -205,7 +205,7 @@ variable {g}
 
 /-- The product rule satisfied by a covariant derivative compatible with a nondegenerate metric. -/
 
-theorem IsMetricCompatible.mvfderiv_eq (h : g.IsMetricCompatible cov) (hY : MDiffAt (T% Y) x)
+lemma IsMetricCompatible.mvfderiv_eq (h : g.IsMetricCompatible cov) (hY : MDiffAt (T% Y) x)
     (hZ : MDiffAt (T% Z) x) (v : TangentSpace I x) :
     mvfderiv I (fun y ↦ g y (Y y) (Z y)) x v = g x (cov Y x v) (Z x) + g x (Y x) (cov Z x v) :=
   h hY hZ v
@@ -213,7 +213,7 @@ theorem IsMetricCompatible.mvfderiv_eq (h : g.IsMetricCompatible cov) (hY : MDif
 /-- Compatibility with a nondegenerate metric may be tested along differentiable vector fields
 `X` rather than along arbitrary tangent vectors. -/
 
-theorem isMetricCompatible_iff :
+lemma isMetricCompatible_iff :
     g.IsMetricCompatible cov ↔ ∀ ⦃x : M⦄ ⦃X Y Z : Π x : M, TangentSpace I x⦄,
       MDiffAt (T% X) x → MDiffAt (T% Y) x → MDiffAt (T% Z) x →
       mvfderiv I (fun y ↦ g y (Y y) (Z y)) x (X x) =
@@ -224,7 +224,7 @@ theorem isMetricCompatible_iff :
 /-- For a metric whose pairing is the inner product of a Riemannian bundle instance,
 compatibility with the metric is Mathlib's `CovariantDerivative.IsMetricCompatible`. -/
 
-theorem isMetricCompatible_iff_of_apply_eq_inner [FiniteDimensional ℝ E]
+lemma isMetricCompatible_iff_of_apply_eq_inner [FiniteDimensional ℝ E]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ x (v w : TangentSpace I x), g x v w = inner ℝ v w) :
@@ -247,7 +247,7 @@ structure IsLeviCivitaConnection (cov : CovariantDerivative I E (fun x : M ↦ T
 /-- For a metric whose pairing is the inner product of a Riemannian bundle instance, its
 Levi-Civita connections are those of Mathlib's `CovariantDerivative.IsLeviCivitaConnection`. -/
 
-theorem isLeviCivitaConnection_iff_of_apply_eq_inner
+lemma isLeviCivitaConnection_iff_of_apply_eq_inner
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ x (v w : TangentSpace I x), g x v w = inner ℝ v w) :
@@ -259,7 +259,7 @@ variable (I M) in
 /-- Mathlib's Levi-Civita connection of a smooth Riemannian manifold is a Levi-Civita connection of
 its metric, viewed as a nondegenerate metric. -/
 
-theorem isLeviCivitaConnection_ofRiemannianBundle_leviCivitaConnection
+lemma isLeviCivitaConnection_ofRiemannianBundle_leviCivitaConnection
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] :
     (ofRiemannianBundle I M).IsLeviCivitaConnection
@@ -300,7 +300,7 @@ trivialization at `x₀`. Here `v` is the field value and `u` the direction. The
 within the chart target is then `DG(u)(v, w) = G(Γ(u, v), w) + G(v, Γ(u, w))`.
 -/
 
-theorem IsMetricCompatible.fderivWithin_chartMetric_apply (h : g.IsMetricCompatible cov)
+lemma IsMetricCompatible.fderivWithin_chartMetric_apply (h : g.IsMetricCompatible cov)
     (hy : y ∈ (extChartAt I x₀).source)
     (u v w : E) :
     fderivWithin ℝ (g.chartMetric x₀) (extChartAt I x₀).target (extChartAt I x₀ y) u v w =
@@ -363,7 +363,7 @@ Write `G` for the chart metric and `Γ(u, v) = christoffelMap b _ y v u` for the
 derivative of `G` is then `DG(u)(v, w) = G(Γ(u, v), w) + G(v, Γ(u, w))`.
 -/
 
-theorem IsMetricCompatible.fderiv_chartMetric_apply (h : g.IsMetricCompatible cov)
+lemma IsMetricCompatible.fderiv_chartMetric_apply (h : g.IsMetricCompatible cov)
     (hy : y ∈ (extChartAt I x₀).source) (hint : extChartAt I x₀ y ∈ interior (range I))
     (u v w : E) :
     fderiv ℝ (g.chartMetric x₀) (extChartAt I x₀ y) u v w =

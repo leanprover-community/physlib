@@ -67,7 +67,7 @@ variable {𝕜 D F : Type*} [NontriviallyNormedField 𝕜]
 
 /-- For a Taylor derivative series up to order `n` of a function valued in a closed subspace,
 the coefficients of every order `m ≤ n` take values in that subspace. -/
-theorem HasFTaylorSeriesUpTo.apply_mem_of_range_subset
+lemma HasFTaylorSeriesUpTo.apply_mem_of_range_subset
     (hq : HasFTaylorSeriesUpTo n f q) (hS : IsClosed (S : Set F))
     (hf : range f ⊆ S) (m : ℕ) (hm : m ≤ n) (x : D) (v : Fin m → D) : q x m v ∈ S := by
   let R (m : ℕ) : Submodule 𝕜 (D [×m]→L[𝕜] F) :=
@@ -98,7 +98,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 /-- A Taylor derivative series of `i ∘ f` lifts through the linear isometry `i` when its
 coefficients of orders `m ≤ n` lie in the range of `i`. No closed-range assumption is needed. -/
-theorem LinearIsometry.exists_hasFTaylorSeriesUpTo_of_comp (i : E →ₗᵢ[𝕜] F)
+lemma LinearIsometry.exists_hasFTaylorSeriesUpTo_of_comp (i : E →ₗᵢ[𝕜] F)
     {f : D → E} {n : WithTop ℕ∞} {q : D → FormalMultilinearSeries 𝕜 D F}
     (hq : HasFTaylorSeriesUpTo n (i ∘ f) q)
     (hQ : ∀ m : ℕ, m ≤ n → ∀ x v, q x m v ∈ i.toLinearMap.range) :

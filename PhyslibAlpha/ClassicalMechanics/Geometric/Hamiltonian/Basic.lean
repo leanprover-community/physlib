@@ -164,7 +164,7 @@ def IsMotion (c : Time → M) : Prop :=
 
 /-- On a finite-dimensional phase space the motions of a Hamiltonian are its integral curves:
 at every instant the velocity of the trajectory is the Hamiltonian vector field. -/
-theorem isMotion_iff_hasMFDerivAt_vectorField [FiniteDimensional ℝ E] {c : Time → M} :
+lemma isMotion_iff_hasMFDerivAt_vectorField [FiniteDimensional ℝ E] {c : Time → M} :
     Hm.IsMotion c ↔
       ∀ t, HasMFDerivAt 𝓘(ℝ, ℝ) I c t ((1 : ℝ →L[ℝ] ℝ).smulRight (Hm.vectorField (c t))) := by
   refine ⟨fun h t ↦ ?_, fun h t ↦ ⟨(h t).mdifferentiableAt, fun w ↦ ?_⟩⟩

@@ -213,7 +213,7 @@ variable {cov γ} in
 with velocity `v` there, and let the velocity read in the trivialization at `γ t` have derivative
 `a` at `t`. The covariant acceleration of `γ` at `t` is then `a + Γ(v, v)`, where `Γ` is the
 Christoffel map of the connection in that trivialization. -/
-theorem accelerationWithin_univ_eq {γ : 𝕜 → M} {t : 𝕜} (hγ : MDifferentiableAt 𝓘(𝕜, 𝕜) I γ t)
+lemma accelerationWithin_univ_eq {γ : 𝕜 → M} {t : 𝕜} (hγ : MDifferentiableAt 𝓘(𝕜, 𝕜) I γ t)
     {a : E}
     (ha : HasDerivAt (sectionCoord 𝕜 (F := E) γ (curveVelocityWithin I γ univ) (γ t)) a t) :
     accelerationWithin cov γ univ t =

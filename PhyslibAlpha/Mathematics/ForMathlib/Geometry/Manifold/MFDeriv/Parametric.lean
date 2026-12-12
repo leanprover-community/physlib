@@ -75,7 +75,7 @@ variable [IsManifold I 1 M]
 /-- Regularity of the velocity field of a two-parameter family. If `f : 𝕜 → 𝕜 → M` is jointly
 `C^n` at `(u, v)`, then the velocities of its curves `f q`, as a map of both parameters to the
 tangent bundle, are `C^m` at `(u, v)` for every `m` with `m + 1 ≤ n`. -/
-theorem _root_.ContMDiffAt.contMDiffAt_curveVelocity_snd {f : 𝕜 → 𝕜 → M} {u v : 𝕜}
+lemma _root_.ContMDiffAt.contMDiffAt_curveVelocity_snd {f : 𝕜 → 𝕜 → M} {u v : 𝕜}
     (hf : ContMDiffAt 𝓘(𝕜, 𝕜 × 𝕜) I n (fun z : 𝕜 × 𝕜 ↦ f z.1 z.2) (u, v)) (hmn : m + 1 ≤ n) :
     ContMDiffAt 𝓘(𝕜, 𝕜 × 𝕜) I.tangent m
       (fun z : 𝕜 × 𝕜 ↦ TotalSpace.mk' E (f z.1 z.2) (curveVelocity I (f z.1) z.2)) (u, v) := by
@@ -99,7 +99,7 @@ theorem _root_.ContMDiffAt.contMDiffAt_curveVelocity_snd {f : 𝕜 → 𝕜 → 
 /-- At a fixed time `t`, the velocities at `t` of the curves `f s` of a family which is jointly
 `C^n` at `(u, t)` form a `C^m` map `s ↦ (f s t, ∂ₜ f (s, t))` to the tangent bundle at `u`, for
 every `m` with `m + 1 ≤ n`. -/
-theorem _root_.ContMDiffAt.contMDiffAt_curveVelocity_snd_slice {f : 𝕜 → 𝕜 → M} {u t : 𝕜}
+lemma _root_.ContMDiffAt.contMDiffAt_curveVelocity_snd_slice {f : 𝕜 → 𝕜 → M} {u t : 𝕜}
     (hf : ContMDiffAt 𝓘(𝕜, 𝕜 × 𝕜) I n (fun z : 𝕜 × 𝕜 ↦ f z.1 z.2) (u, t)) (hmn : m + 1 ≤ n) :
     ContMDiffAt 𝓘(𝕜, 𝕜) I.tangent m
       (fun s ↦ TotalSpace.mk' E (f s t) (curveVelocity I (f s) t)) u :=

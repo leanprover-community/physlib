@@ -84,7 +84,7 @@ variable [ContMDiffVectorBundle 1 F V I]
 
 /-- A local frame is dual to its own coefficient functionals. -/
 
-theorem localFrameCoeff_localFrame [DecidableEq ι] (hx : x ∈ e.baseSet) (i j : ι) :
+lemma localFrameCoeff_localFrame [DecidableEq ι] (hx : x ∈ e.baseSet) (i j : ι) :
     e.localFrameCoeff I b i x (e.localFrame b j x) = if i = j then 1 else 0 := by
   rw [e.localFrameCoeff_apply_of_mem_baseSet b hx, e.localFrame_apply_of_mem_baseSet b hx,
     Basis.repr_self, Finsupp.single_apply]
@@ -93,7 +93,7 @@ theorem localFrameCoeff_localFrame [DecidableEq ι] (hx : x ∈ e.baseSet) (i j 
 /-- If the coefficient of a section in the frame of `e` agrees near `x` with a scalar map `g` that
 has derivative `A` at `x`, then the derivative of the coefficient at `x` is `A`. -/
 
-theorem mvfderiv_localFrameCoeff_apply {σ : Π x : M, V x} {g : M → 𝕜}
+lemma mvfderiv_localFrameCoeff_apply {σ : Π x : M, V x} {g : M → 𝕜}
     {A : TangentSpace I x →L[𝕜] 𝕜} (hg : HasMFDerivAt I 𝓘(𝕜, 𝕜) g x A) (i : ι)
     (hcoeff : (fun z ↦ e.localFrameCoeff I b i z (σ z)) =ᶠ[𝓝 x] g) (v : TangentSpace I x) :
     mvfderiv I (LinearMap.piApply (e.localFrameCoeff I b i) σ) x v = A v := by
@@ -110,7 +110,7 @@ end
 /-- The continuous inverse of a trivialization transports a model-fibre basis vector to the
 corresponding local-frame vector. -/
 
-theorem symmL_basis_eq_localFrame (hx : x ∈ e.baseSet) (i : ι) :
+lemma symmL_basis_eq_localFrame (hx : x ∈ e.baseSet) (i : ι) :
     e.symmL 𝕜 x (b i) = e.localFrame b i x := by
   rw [e.symmL_apply hx]
   simp [Bundle.Trivialization.localFrame_apply_of_mem_baseSet,
@@ -119,14 +119,14 @@ theorem symmL_basis_eq_localFrame (hx : x ∈ e.baseSet) (i : ι) :
 /-- A trivialization reads a vector of its local frame as the corresponding model-fibre basis
 vector. -/
 
-theorem continuousLinearMapAt_localFrame (hx : x ∈ e.baseSet) (i : ι) :
+lemma continuousLinearMapAt_localFrame (hx : x ∈ e.baseSet) (i : ι) :
     e.continuousLinearMapAt 𝕜 x (e.localFrame b i x) = b i := by
   rw [← symmL_basis_eq_localFrame b hx i, e.continuousLinearMapAt_symmL hx]
 
 /-- The section with constant coordinates `v` in a trivialization `e` is `C^n` on the base set of
 `e`. -/
 
-theorem contMDiffOn_symm_baseSet {n : ℕ∞ω} [ContMDiffVectorBundle n F V I] (v : F) :
+lemma contMDiffOn_symm_baseSet {n : ℕ∞ω} [ContMDiffVectorBundle n F V I] (v : F) :
     CMDiff[e.baseSet] n (T% (fun y ↦ e.symm y v)) :=
   e.contMDiffOn_section_baseSet_iff.2 <| (contMDiffOn_const (c := v)).congr fun y hy ↦ by
     simp only [e.apply_mk_symm hy]

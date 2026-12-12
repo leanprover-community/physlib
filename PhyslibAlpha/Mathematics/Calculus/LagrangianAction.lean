@@ -92,7 +92,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def lagrangianAction (L : ℝ → E × E → ℝ) (q : ℝ → E) (a b : ℝ) : ℝ :=
   ∫ t in a..b, L t (q t, deriv q t)
 
-theorem lagrangianAction_def (L : ℝ → E × E → ℝ) (q : ℝ → E) (a b : ℝ) :
+lemma lagrangianAction_def (L : ℝ → E × E → ℝ) (q : ℝ → E) (a b : ℝ) :
     lagrangianAction L q a b = ∫ t in a..b, L t (q t, deriv q t) :=
   (rfl)
 
@@ -101,7 +101,7 @@ section Curve
 variable {L : ℝ → E × E → ℝ} {q : ℝ → E} {t : ℝ}
 
 /-- Along a `C²` curve, where `L` is `C²`, the momentum `t ↦ ∂_v L(t, q, q')` is `C¹`. -/
-theorem contDiffAt_momentum (hq : ContDiffAt ℝ 2 q t)
+lemma contDiffAt_momentum (hq : ContDiffAt ℝ 2 q t)
     (hL : ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t))) :
     ContDiffAt ℝ 1 (fun r ↦ fderiv ℝ (fun u ↦ L r (q r, u)) (deriv q r)) t := by
   refine ContDiffAt.fderiv (f := fun r u ↦ L r (q r, u)) ?_
@@ -110,7 +110,7 @@ theorem contDiffAt_momentum (hq : ContDiffAt ℝ 2 q t)
     (contDiffAt_fst.prodMk ((hq.comp _ contDiffAt_fst).prodMk contDiffAt_snd))
 
 /-- Along a `C¹` curve, where `L` is `C¹`, the force `t ↦ ∂_q L(t, q, q')` is continuous. -/
-theorem continuousAt_force (hq : ContDiffAt ℝ 1 q t)
+lemma continuousAt_force (hq : ContDiffAt ℝ 1 q t)
     (hL : ContDiffAt ℝ 1 (uncurry L) (t, (q t, deriv q t))) :
     ContinuousAt (fun r ↦ fderiv ℝ (fun y ↦ L r (y, deriv q r)) (q r)) t := by
   -- The partial derivative of `L` in position is continuous in `(t, q, v)`; compose it with the
@@ -132,7 +132,7 @@ variable {L : ℝ → E × E → ℝ} {Q : ℝ → ℝ → E} {a b : ℝ}
 `(s, t) ↦ Q s t` be `C²` at `(0, t)` and let `L t` be differentiable at `(Q 0 t, (Q 0)'(t))`. Then
 the action density `L(t, Q s t, (Q s)'(t))` at time `t` has derivative at `s = 0` the derivative of
 `L t` along the first prolongation `(η(t), η'(t))` of the variation field `η(r) = ∂_s Q(0, r)`. -/
-theorem hasDerivAt_lagrangian_variation {t : ℝ} (hQ : ContDiffAt ℝ 2 (uncurry Q) (0, t))
+lemma hasDerivAt_lagrangian_variation {t : ℝ} (hQ : ContDiffAt ℝ 2 (uncurry Q) (0, t))
     (hL : DifferentiableAt ℝ (L t) (Q 0 t, deriv (Q 0) t)) :
     HasDerivAt (fun s ↦ L t (Q s t, deriv (Q s) t))
       (fderiv ℝ (L t) (Q 0 t, deriv (Q 0) t)
@@ -154,7 +154,7 @@ family `Q` (position, curve parameter and velocity written through the partial d
 family in the curve parameter), and `L ∘ ι` is `C¹` at `(0, t)`, then its derivative in the
 variation parameter is the derivative of `L` along the prolongation `(η, η')` of the variation
 field. -/
-theorem fderiv_uncurry_comp_apply_one_zero {ι : ℝ × ℝ → ℝ × (E × E)} {t : ℝ}
+lemma fderiv_uncurry_comp_apply_one_zero {ι : ℝ × ℝ → ℝ × (E × E)} {t : ℝ}
     (hι : ι = fun z ↦ (z.2, (uncurry Q z, fderiv ℝ (uncurry Q) z (0, 1))))
     (hQt : ContDiffAt ℝ 2 (uncurry Q) (0, t))
     (hLt : ContDiffAt ℝ 1 (uncurry L) (t, (Q 0 t, deriv (Q 0) t)))
@@ -180,7 +180,7 @@ theorem fderiv_uncurry_comp_apply_one_zero {ι : ℝ × ℝ → ℝ × (E × E)}
 position and velocity along the central curve `Q 0`. Then the action of `Q s` between `a` and `b`
 is differentiable at `s = 0`, with derivative the integral of the derivative of `L` along the first
 prolongation `(η, η')` of the variation field `η(t) = ∂_s Q(0, t)`. -/
-theorem hasDerivAt_lagrangianAction
+lemma hasDerivAt_lagrangianAction
     (hQ : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry Q) (0, t))
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 1 (uncurry L) (t, (Q 0 t, deriv (Q 0) t))) :
     HasDerivAt (fun s ↦ lagrangianAction L (Q s) a b)
@@ -235,7 +235,7 @@ with derivative
 `p(b)(η(b)) - p(a)(η(a)) + ∫_a^b (∂_q L(t, q, q') - p'(t))(η(t)) dt`,
 
 where `η(t) = ∂_s Q(0, t)` is the variation field and `p(t) = ∂_v L(t, q, q')` the momentum. -/
-theorem hasDerivAt_lagrangianAction_of_contDiffAt_two
+lemma hasDerivAt_lagrangianAction_of_contDiffAt_two
     (hQ : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry Q) (0, t))
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (Q 0 t, deriv (Q 0) t))) :
     HasDerivAt (fun s ↦ lagrangianAction L (Q s) a b)
@@ -300,7 +300,7 @@ theorem hasDerivAt_lagrangianAction_of_contDiffAt_two
 of `q = Q 0` with fixed endpoints between `a` and `b`, along which `L` is `C²`, the derivative at
 `s = 0` of the action of `Q s` is the integral of the Euler–Lagrange expression
 `∂_q L(t, q, q') - d/dt ∂_v L(t, q, q')` against the variation field `η(t) = ∂_s Q(0, t)`. -/
-theorem Manifold.IsFixedEndpointVariation.hasDerivAt_lagrangianAction_modelSpace
+lemma Manifold.IsFixedEndpointVariation.hasDerivAt_lagrangianAction_modelSpace
     (hQ : Manifold.IsFixedEndpointVariation 𝓘(ℝ, E) 2 Q a b)
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (Q 0 t, deriv (Q 0) t))) :
     HasDerivAt (fun s ↦ lagrangianAction L (Q s) a b)
@@ -320,7 +320,7 @@ be jointly `C²` along `q`, and let `ψ` be a `C²` function vanishing at `a` an
 of the curves `q + s ψ e` between `a` and `b` has derivative at `s = 0` the integral of `ψ` against
 the Euler–Lagrange expression `∂_q L(t, q, q') - d/dt ∂_v L(t, q, q')` in the direction `e`. These
 are the test variations of Hamilton's principle. -/
-theorem hasDerivAt_lagrangianAction_add_smul {q : ℝ → E} (hq : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 q t)
+lemma hasDerivAt_lagrangianAction_add_smul {q : ℝ → E} (hq : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 q t)
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t))) {ψ : ℝ → ℝ}
     (hψ : ContDiff ℝ 2 ψ) (ha : ψ a = 0) (hb : ψ b = 0) (e : E) :
     HasDerivAt (fun s ↦ lagrangianAction L (fun t ↦ q t + (s * ψ t) • e) a b)
@@ -343,7 +343,7 @@ theorem hasDerivAt_lagrangianAction_add_smul {q : ℝ → E} (hq : ∀ t ∈ uIc
 /-- If `L` is jointly `C²` at `(t, q t, q' t)` for every `t` in a compact set `K` along which `q`
 is `C¹`, then for a `C¹` profile `φ`, a direction `e` and `s` near `0`, the action density
 `t ↦ L(t, Q t, Q' t)` of the displaced curve `Q = q + (s φ) • e` is continuous on `K`. -/
-theorem eventually_continuousOn_lagrangian_add_smul {q : ℝ → E} {K : Set ℝ} (hK : IsCompact K)
+lemma eventually_continuousOn_lagrangian_add_smul {q : ℝ → E} {K : Set ℝ} (hK : IsCompact K)
     (hq : ∀ t ∈ K, ContDiffAt ℝ 1 q t)
     (hL : ∀ t ∈ K, ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t))) {φ : ℝ → ℝ}
     (hφ : ContDiff ℝ 1 φ) (e : E) :
@@ -396,7 +396,7 @@ variable {n : WithTop ℕ∞} {q : ℝ → E}
 /-- Testing stationarity against the fixed-endpoint variations `q + s ψ e`, for a smooth `ψ`
 supported in the open interval between `a` and `b` and a direction `e`, shows that the
 Euler–Lagrange expression of `q` in the direction `e` integrates to zero against `ψ`. -/
-theorem integral_smul_eulerLagrange_eq_zero (h : IsActionStationary n L q a b)
+lemma integral_smul_eulerLagrange_eq_zero (h : IsActionStationary n L q a b)
     (hn : 2 ≤ n) (hn' : n ≤ ∞)
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t))) {ψ : ℝ → ℝ}
     (hψ : ContDiff ℝ ∞ ψ) (hψU : tsupport ψ ⊆ uIoo a b) (e : E) :
@@ -429,7 +429,7 @@ direction `e` integrates to zero against `ψ`, then `q` solves the Euler–Lagra
 `d/dt ∂_v L(t, q, q') = ∂_q L(t, q, q')` at every time strictly between `a` and `b`. These are the
 integrals produced by the first variation formula along the variations `q + s ψ e`, and by their
 chart versions on a manifold. -/
-theorem eulerLagrange_of_forall_integral_smul_eq_zero (hq : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 q t)
+lemma eulerLagrange_of_forall_integral_smul_eq_zero (hq : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 q t)
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t)))
     (h : ∀ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ → tsupport ψ ⊆ uIoo a b → ∀ e : E,
       ∫ t in a..b, ψ t • (fderiv ℝ (fun y ↦ L t (y, deriv q t)) (q t) -
@@ -479,7 +479,7 @@ point of `[a, b]` and let `L` be jointly `C²` along `q`. Then `q` is a stationa
 action of `L` among `C^n` variations with fixed endpoints between `a` and `b` exactly when it
 solves the Euler–Lagrange equations `d/dt ∂_v L(t, q, q') = ∂_q L(t, q, q')` at every time strictly
 between `a` and `b`. -/
-theorem isActionStationary_iff_eulerLagrange (hn : 2 ≤ n) (hn' : n ≤ ∞)
+lemma isActionStationary_iff_eulerLagrange (hn : 2 ≤ n) (hn' : n ≤ ∞)
     (hq : ∀ t ∈ uIcc a b, ContDiffAt ℝ n q t)
     (hL : ∀ t ∈ uIcc a b, ContDiffAt ℝ 2 (uncurry L) (t, (q t, deriv q t))) :
     IsActionStationary n L q a b ↔ ∀ t ∈ uIoo a b,
@@ -489,13 +489,13 @@ theorem isActionStationary_iff_eulerLagrange (hn : 2 ≤ n) (hn' : n ≤ ∞)
   constructor
   · exact fun h ↦ eulerLagrange_of_forall_integral_smul_eq_zero hq₂ hL
       fun ψ hψ hψU e ↦ integral_smul_eulerLagrange_eq_zero h hn hn' hL hψ hψU e
-  · intro hEL
+  · intro hLagrange
     refine ⟨hq, fun {Q} hQ0 hQ ↦ ?_⟩
     subst hQ0
     refine ((hQ.of_le hn).hasDerivAt_lagrangianAction_modelSpace hL).congr_deriv ?_
     refine intervalIntegral.integral_zero_ae ?_
     filter_upwards [(Ioo_ae_eq_Ioc (μ := volume) (a := a ⊓ b) (b := a ⊔ b)).mem_iff] with t ht htI
-    rw [(hEL t (ht.mpr htI)).deriv, sub_self, zero_apply]
+    rw [(hLagrange t (ht.mpr htI)).deriv, sub_self, zero_apply]
 
 end
 
