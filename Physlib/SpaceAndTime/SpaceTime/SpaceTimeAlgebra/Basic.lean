@@ -138,6 +138,21 @@ lemma iteratedPDeriv_add (s : Multiset (Fin 1 ⊕ Fin 3)) (f g : SpaceTimeAlgebr
   | empty => rfl
   | cons μ s ih => simp only [iteratedPDeriv_cons, map_add, ih]
 
+/-- Iterated formal derivatives preserve complex scalar multiplication. -/
+lemma iteratedPDeriv_smul (s : Multiset (Fin 1 ⊕ Fin 3)) (c : ℂ) (f : SpaceTimeAlgebra) :
+    iteratedPDeriv s (c • f) = c • iteratedPDeriv s f := by
+  induction s using Multiset.induction_on generalizing f with
+  | empty => rfl
+  | cons μ s ih => rw [iteratedPDeriv_cons, iteratedPDeriv_cons, Derivation.map_smul, ih]
+
+/-- The iterated formal derivative of the zero series vanishes. -/
+@[simp]
+lemma iteratedPDeriv_zero_apply (s : Multiset (Fin 1 ⊕ Fin 3)) :
+    iteratedPDeriv s (0 : SpaceTimeAlgebra) = 0 := by
+  induction s using Multiset.induction_on with
+  | empty => rfl
+  | cons μ t ih => rw [iteratedPDeriv_cons, map_zero, ih]
+
 /-!
 
 ### B.2. Base-point values of iterated derivatives
