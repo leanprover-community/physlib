@@ -6,7 +6,8 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Christoffel
+public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Tables
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
@@ -43,11 +44,17 @@ the same shape as the spheroidal chart's derivative layer.
   indicator `if μ = σ then 1 else 0` or `if μ = τ then 1 else 0` exactly as the Ricci trace needs
   it. `deriv_christoffel_rphiphi_any` is the only one with two nonvanishing directions, since
   `Γ^σ_{φφ} = -fστ²` depends on both axial coordinates.
+- `ParabolicMetric.deriv_christoffel_thetather_any`, `deriv_christoffel_thetathetatheta_any` and
+  `deriv_christoffel_thetaphiphi_any` : the three symbols with upper index `τ`, which are quotients
+  by the scale `A² = σ² + τ²`.
+- The four `_symm` lemmas restate the derivatives in the index order the Ricci trace uses.
 
 ## iii. Table of contents
 
 - A. The static pair along the radial coordinate
 - B. The axial symbols
+- C. The symbols with upper index `τ`
+- D. The index orders of the Ricci trace
 
 ## iv. References
 
@@ -329,6 +336,199 @@ lemma deriv_christoffel_rphiphi (S : ParabolicMetric) (x : SpaceTime 3)
         polarAngle x ^ 2 := by
   rw [deriv_christoffel_rphiphi_any S x hf (Sum.inr 0)]
   simp
+
+/-!
+
+## C. The symbols with upper index `τ`
+
+The three symbols `Γ^τ_{στ} = σ/A²`, `Γ^τ_{ττ} = τ/A²` and `Γ^τ_{φφ} = -σ²τ/A²` are quotients by
+the scale `A² = σ² + τ²`, so their derivatives follow from the quotient rule
+`SpaceTime.deriv_div_at` once the derivatives of the numerator and of the scale are known.
+
+-/
+
+/-- `∂_μ (σ² + τ²)`: `2σ` along `σ`, `2τ` along `τ` and zero elsewhere. -/
+lemma deriv_scale_any (S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => S.scale y) x =
+      (if μ = Sum.inr 0 then 2 * radialCoord x else 0) +
+        (if μ = Sum.inr 1 then 2 * polarAngle x else 0) := by
+  rcases μ with i | j
+  · fin_cases i
+    simpa [scale] using deriv_scale_other S x (Sum.inl 0) (by simp) (by simp)
+  · fin_cases j
+    · simpa [scale, mul_comm] using deriv_scale_radial S x
+    · simpa [scale, mul_comm] using deriv_scale_polar S x
+    · simpa [scale] using deriv_scale_other S x (Sum.inr 2) (by simp) (by simp)
+
+/-- `∂_μ Γ^τ_{στ}`: `(τ² - σ²)/A⁴` along `σ` and `-2στ/A⁴` along `τ`. -/
+lemma deriv_christoffel_thetather_any (S : ParabolicMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)) x =
+      (if μ = Sum.inr 0 then
+        (polarAngle x ^ 2 - radialCoord x ^ 2) / S.scale x ^ 2
+      else if μ = Sum.inr 1 then
+        -(2 * radialCoord x * polarAngle x) / S.scale x ^ 2
+      else 0) := by
+  have hA : S.scale x ≠ 0 := hx.2.1
+  have hA' : radialCoord x ^ 2 + polarAngle x ^ 2 ≠ 0 := by simpa [scale] using hA
+  have hscale : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
+    show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x
+    exact ((differentiableAt_radialCoord x).pow 2).add ((differentiableAt_polarAngle x).pow 2)
+  rw [SpaceTime.deriv_congr_nhds μ
+    (Filter.Eventually.of_forall fun y => christoffel_thetather S y)]
+  rw [SpaceTime.deriv_div_at μ (differentiableAt_radialCoord x) hscale hA]
+  have hn : ∀ μ : Fin 1 ⊕ Fin 3,
+      ∂_ μ (fun y : SpaceTime 3 => radialCoord y) x = (if μ = Sum.inr 0 then 1 else 0) := by
+    intro μ
+    simpa [radialCoord] using SpaceTime.deriv_apply_self (Sum.inr 0) μ x
+  rw [hn, deriv_scale_any]
+  rcases μ with i | j
+  · fin_cases i
+    simp
+  · fin_cases j <;> simp [scale] <;> field_simp [hA'] <;> ring
+
+/-- `∂_μ Γ^τ_{ττ}`: `-2στ/A⁴` along `σ` and `(σ² - τ²)/A⁴` along `τ`. -/
+lemma deriv_christoffel_thetathetatheta_any (S : ParabolicMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 1)) x =
+      (if μ = Sum.inr 0 then
+        -(2 * radialCoord x * polarAngle x) / S.scale x ^ 2
+      else if μ = Sum.inr 1 then
+        (radialCoord x ^ 2 - polarAngle x ^ 2) / S.scale x ^ 2
+      else 0) := by
+  have hA : S.scale x ≠ 0 := hx.2.1
+  have hA' : radialCoord x ^ 2 + polarAngle x ^ 2 ≠ 0 := by simpa [scale] using hA
+  have hscale : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
+    show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x
+    exact ((differentiableAt_radialCoord x).pow 2).add ((differentiableAt_polarAngle x).pow 2)
+  rw [SpaceTime.deriv_congr_nhds μ
+    (Filter.Eventually.of_forall fun y => christoffel_thetathetatheta S y)]
+  rw [SpaceTime.deriv_div_at μ (differentiableAt_polarAngle x) hscale hA]
+  have hn : ∀ μ : Fin 1 ⊕ Fin 3,
+      ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x = (if μ = Sum.inr 1 then 1 else 0) := by
+    intro μ
+    simpa [polarAngle] using SpaceTime.deriv_apply_self (Sum.inr 1) μ x
+  rw [hn, deriv_scale_any]
+  rcases μ with i | j
+  · fin_cases i
+    simp
+  · fin_cases j <;> simp [scale] <;> field_simp [hA'] <;> ring
+
+/-- `∂_μ Γ^τ_{φφ}`: `-2στ³/A⁴` along `σ` and `-σ²(σ² - τ²)/A⁴` along `τ`. -/
+lemma deriv_christoffel_thetaphiphi_any (S : ParabolicMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) x =
+      (if μ = Sum.inr 0 then
+        -(2 * radialCoord x * polarAngle x ^ 3) / S.scale x ^ 2
+      else if μ = Sum.inr 1 then
+        -(radialCoord x ^ 2 * (radialCoord x ^ 2 - polarAngle x ^ 2)) / S.scale x ^ 2
+      else 0) := by
+  have hA : S.scale x ≠ 0 := hx.2.1
+  have hA' : radialCoord x ^ 2 + polarAngle x ^ 2 ≠ 0 := by simpa [scale] using hA
+  have hscale : DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
+    show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x
+    exact ((differentiableAt_radialCoord x).pow 2).add ((differentiableAt_polarAngle x).pow 2)
+  have hcf : (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) =ᶠ[nhds x]
+      fun y => -(radialCoord y ^ 2 * polarAngle y) / S.scale y := by
+    filter_upwards with y
+    rw [christoffel_thetaphiphi S y]
+    ring
+  rw [SpaceTime.deriv_congr_nhds μ hcf]
+  rw [SpaceTime.deriv_div_at μ (by
+      show DifferentiableAt ℝ (fun y : SpaceTime 3 => -(radialCoord y ^ 2 * polarAngle y)) x
+      exact (((differentiableAt_radialCoord x).pow 2).mul
+        (differentiableAt_polarAngle x)).neg) hscale hA]
+  have hnum : ∀ μ : Fin 1 ⊕ Fin 3,
+      ∂_ μ (fun y : SpaceTime 3 => -(radialCoord y ^ 2 * polarAngle y)) x =
+        (if μ = Sum.inr 0 then -(2 * radialCoord x * polarAngle x) else 0) +
+          (if μ = Sum.inr 1 then -(radialCoord x ^ 2) else 0) := by
+    intro μ
+    rw [SpaceTime.deriv_neg_at, SpaceTime.deriv_mul_at (μ := μ)
+      (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
+      (g := fun y : SpaceTime 3 => polarAngle y)
+      ((differentiableAt_radialCoord x).pow 2) (differentiableAt_polarAngle x)]
+    have hs : ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2) x =
+        (if μ = Sum.inr 0 then 2 * radialCoord x else 0) := by
+      rcases μ with i | j
+      · fin_cases i
+        simp [deriv_comp_radial_other S x (fun s : ℝ => s ^ 2) (2 * radialCoord x)
+          (Sum.inl 0) (by simp) (by
+            simpa using hasDerivAt_pow 2 (radialCoord x))]
+      · fin_cases j
+        · simpa using deriv_radial_sq x
+        · simpa [radialCoord, polarAngle] using deriv_radial_sq_polar x
+        · simp [deriv_comp_radial_other S x (fun s : ℝ => s ^ 2) (2 * radialCoord x)
+            (Sum.inr 2) (by simp) (by simpa using hasDerivAt_pow 2 (radialCoord x))]
+    have hp : ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x =
+        (if μ = Sum.inr 1 then 1 else 0) := by
+      simpa [polarAngle] using SpaceTime.deriv_apply_self (Sum.inr 1) μ x
+    rw [hs, hp]
+    rcases μ with i | j
+    · fin_cases i
+      simp
+    · fin_cases j <;> simp <;> ring
+  rw [hnum, deriv_scale_any]
+  rcases μ with i | j
+  · fin_cases i
+    simp
+  · fin_cases j <;> simp [scale] <;> field_simp [hA'] <;> ring
+
+/-!
+
+## D. The index orders of the Ricci trace
+
+The Ricci trace differentiates some symbols in the opposite index order; the connection is
+symmetric in its two lower indices, so those derivatives agree.
+
+-/
+
+/-- The order `Γ^t_{μt}` of the trace differentiates as `Γ^t_{tμ}`. -/
+lemma deriv_christoffel_ttr_symm (S : ParabolicMetric) (x : SpaceTime 3) (i : Fin 1)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inl i) (Sum.inr 0) (Sum.inl i)) x =
+      ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inl i) (Sum.inl i) (Sum.inr 0)) x := by
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
+    CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inl i) (Sum.inr 0)
+      (Sum.inl i)))]
+
+/-- The order `Γ^τ_{τσ}` of the trace differentiates as `Γ^τ_{στ}`. -/
+lemma deriv_christoffel_thetather_symm (S : ParabolicMetric) (x : SpaceTime 3)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 0)) x =
+      ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)) x := by
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
+    CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 1) (Sum.inr 1)
+      (Sum.inr 0)))]
+
+/-- The order `Γ^φ_{φσ}` of the trace differentiates as `Γ^φ_{σφ}`. -/
+lemma deriv_christoffel_phiphir_symm (S : ParabolicMetric) (x : SpaceTime 3)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 0)) x =
+      ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)) x := by
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
+    CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
+      (Sum.inr 0)))]
+
+/-- The order `Γ^φ_{φτ}` of the trace differentiates as `Γ^φ_{τφ}`. -/
+lemma deriv_christoffel_phiphitheta_symm (S : ParabolicMetric) (x : SpaceTime 3)
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 1)) x =
+      ∂_ μ (fun y =>
+        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)) x := by
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
+    CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
+      (Sum.inr 1)))]
 
 end ParabolicMetric
 
