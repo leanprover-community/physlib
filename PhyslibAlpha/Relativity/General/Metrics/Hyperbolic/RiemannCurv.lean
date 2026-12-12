@@ -44,6 +44,9 @@ The sign against the spheroidal chart is the one carried by `A²`: here `cosh²�
   `a² f f' cosh μ sinh μ sin²ν/(2B²)` and `-a² f' cosh μ sinh μ sin²ν/2`.
 - `HyperbolicMetric.riemann_thetarthetar`, `riemann_phirphir`, `riemann_rphirphi` : the spatial
   components `R^ν_{μνμ}`, `R^φ_{μφμ}` and `R^μ_{φμφ}`.
+- `HyperbolicMetric.riemann_rthetartheta`, `riemann_phithetaphitheta`,
+  `riemann_thetaphithetaphi`, `riemann_rphietaphi` : the remaining spatial components, including
+  the mixed `R^μ_{φνφ}`.
 
 ## iii. Table of contents
 
@@ -51,6 +54,7 @@ The sign against the spheroidal chart is the one carried by `A²`: here `cosh²�
 - B. The components `R^t_{νtν}` and `R^ν_{tνt}`
 - C. The components `R^t_{φtφ}` and `R^φ_{tφt}`
 - D. The spatial components
+- E. The component `R^μ_{φνφ}`
 
 ## iv. References
 
@@ -366,6 +370,154 @@ lemma riemann_rphirphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   set W := S.axialScale x with hW
   have hW0 : W ≠ 0 := by rw [hW]; exact hx.2.2
   field_simp [hW0, hx.1]
+  ring
+
+/-- `R^μ_{νμν}` for the static hyperboloidal metric. -/
+lemma riemann_rthetartheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
+      -(S.a ^ 2 *
+          (deriv S.metricFn (radialCoord x) *
+              (Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) +
+            S.metricFn (radialCoord x) *
+              (Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2))) +
+      (-(-deriv S.metricFn (radialCoord x) / (2 * S.metricFn (radialCoord x)) *
+            (S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+              Real.cosh (radialCoord x))) +
+        S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+            Real.cosh (radialCoord x) *
+          (S.a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) / S.scale x)) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h2 : ∂_ (Sum.inr 1) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 1)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h2, deriv_christoffel_rthetatheta S x hx hcont hd (Sum.inr 0)]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  ring
+
+/-- `R^φ_{νφν}` for the static hyperboloidal metric. -/
+lemma riemann_phithetaphitheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) =
+      ((-(S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 *
+              (Real.cos (polarAngle x) ^ 2 - Real.sin (polarAngle x) ^ 2)) *
+            S.axialScale x) +
+          S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 *
+              (Real.sin (polarAngle x) * Real.cos (polarAngle x))) *
+            (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 *
+              (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)))))) /
+        S.axialScale x ^ 2 -
+        S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+            Real.sin (polarAngle x) ^ 2) / S.axialScale x *
+          (S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+            Real.cosh (radialCoord x)) -
+      S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+            Real.cos (polarAngle x)) / S.axialScale x *
+        (S.a ^ 2 * (Real.sin (polarAngle x) * Real.cos (polarAngle x)) / S.scale x) -
+      S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+            Real.cos (polarAngle x)) / S.axialScale x *
+        (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+          Real.cos (polarAngle x)) / S.axialScale x) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h2 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 1)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h2, SpaceTime.deriv_congr_nhds (Sum.inr 1) (Filter.Eventually.of_forall (fun y =>
+    CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
+      (Sum.inr 1)))]
+  rw [deriv_christoffel_phiphitheta S x hx hcont hd (Sum.inr 1)]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  ring
+
+/-- `R^ν_{φνφ}` for the static hyperboloidal metric. -/
+lemma riemann_thetaphithetaphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
+      ((-(S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 *
+              (Real.cos (polarAngle x) ^ 2 - Real.sin (polarAngle x) ^ 2)) *
+            S.scale x) -
+          S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 *
+              (Real.sin (polarAngle x) * Real.cos (polarAngle x))) *
+            (S.a ^ 2 * (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x))))) /
+        S.scale x ^ 2 -
+        S.a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) / S.scale x *
+          (S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+            Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) +
+      S.a ^ 2 * (Real.sin (polarAngle x) * Real.cos (polarAngle x)) / S.scale x *
+        (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+          Real.cos (polarAngle x)) / S.scale x) +
+      S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+          Real.cos (polarAngle x)) / S.scale x *
+        (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+          Real.cos (polarAngle x)) / S.axialScale x) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h2 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 2)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h2, deriv_christoffel_thetaphiphi S x hx hcont hd (Sum.inr 1)]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  ring
+
+/-!
+
+## E. The component `R^μ_{φνφ}`
+
+The last nonvanishing spatial component pairs the two angular directions. Its first derivative term
+is the angular derivative of `Γ^μ_{φφ}`, which `deriv_christoffel_rphiphi` supplies, its second
+differentiates the vanishing symbol `Γ^μ_{νφ}`, and the two surviving products are
+`Γ^μ_{νν}Γ^ν_{φφ}` and `Γ^μ_{φφ}Γ^φ_{φν}`.
+
+-/
+
+/-- `R^μ_{φνφ}` for the static hyperboloidal metric. -/
+lemma riemann_rphietaphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
+      -(S.a ^ 2 * (S.metricFn (radialCoord x) *
+          (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+            (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x))))) +
+      (-(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+          Real.cosh (radialCoord x))) *
+        (-(S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+            Real.cos (polarAngle x)) / S.scale x)) -
+      (-(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+          Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2)) *
+        (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
+            Real.cos (polarAngle x)) / S.axialScale x) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 2)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [deriv_christoffel_rphiphi S x hx hcont hd (Sum.inr 1), h1]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
   ring
 
 end HyperbolicMetric
