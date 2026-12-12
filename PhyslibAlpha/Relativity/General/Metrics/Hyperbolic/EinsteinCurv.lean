@@ -35,6 +35,8 @@ scales `A⁻¹` and `B⁻¹`.
 - `HyperbolicMetric.einstein_tt`, `einstein_mumu`, `einstein_nunu`, `einstein_phiphi` : the four
   diagonal components.
 - `HyperbolicMetric.einstein_munu`, `einstein_numu` : the two nonvanishing off-diagonal components.
+- `HyperbolicMetric.einsteinComp_eq_zero_of_ne` : every other off-diagonal component
+  vanishes.
 
 ## iii. Table of contents
 
@@ -366,6 +368,23 @@ lemma einstein_numu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   simp only [toCoordinateMetric_gComp]
   simp [gComp, Sum.inr.injEq]
   ring_nf
+
+
+/-- Every off-diagonal Einstein component vanishes, except for the pair `(μ, ν)` and its mirror.
+The Ricci component vanishes by `ricciComp_eq_zero_of_ne` and the metric component by the diagonal
+shape of the chart. -/
+lemma einsteinComp_eq_zero_of_ne (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
+    {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν)
+    (hμν : ¬(σ = Sum.inr 0 ∧ ν = Sum.inr 1)) (hνμ : ¬(σ = Sum.inr 1 ∧ ν = Sum.inr 0)) :
+    S.toCoordinateMetric.einsteinComp x σ ν = 0 := by
+  rw [CoordinateMetric.einsteinComp_def,
+    ricciComp_eq_zero_of_ne S x hx hcont hd hf hf' hσν hμν hνμ,
+    toCoordinateMetric_gComp, gComp_off S x hσν]
+  ring
 
 end HyperbolicMetric
 
