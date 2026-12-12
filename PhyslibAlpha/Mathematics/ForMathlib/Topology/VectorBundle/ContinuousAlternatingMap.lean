@@ -11,28 +11,32 @@ public import Mathlib.Topology.VectorBundle.Hom
 
 /-!
 
-# Composition in alternating-bundle coordinates
+# Composition in coordinates of bundles of alternating maps
+
+Pulling back fibrewise alternating maps commutes with passing to bundle coordinates.
 
 ## i. Overview
 
-Precomposing a fibrewise alternating map with a fibrewise linear map commutes with passing
-into bundle coordinates wherever the intermediate trivialization is valid. This identity
-allows regularity of pullbacks to be checked on fixed model fibres, without choosing norms
-on the original fibres.
+Precomposing a fibrewise alternating map with a fibrewise linear map commutes with passing to
+bundle coordinates wherever the intermediate trivialization is valid. This allows the regularity
+of pullbacks to be checked on fixed model fibres, without choosing norms on the original fibres.
 
 ## ii. Key results
 
-TODO
+- `ContinuousAlternatingMap.inCoordinates_compContinuousLinearMap` : coordinates of a pullback are
+  the pullback of the coordinates.
 
 ## iii. Table of contents
 
-- A. Composition in alternating-bundle coordinates
+- A. Composition in coordinates of bundles of alternating maps
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Topology.VectorBundle.ContinuousAlternatingMap`).
+- Adapted from the Tau Ceti library, `TauCeti.Topology.VectorBundle.ContinuousAlternatingMap`.
 
 -/
+
+/-! ## A. Composition in coordinates of bundles of alternating maps -/
 
 public section
 
@@ -68,4 +72,3 @@ theorem inCoordinates_compContinuousLinearMap {x₀ x : B₁} {y₀ y : B₂} {z
   simp only [Trivialization.symmL_continuousLinearMapAt _ hy]
 
 end ContinuousAlternatingMap
-

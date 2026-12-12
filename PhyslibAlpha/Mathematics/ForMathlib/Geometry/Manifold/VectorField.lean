@@ -17,26 +17,32 @@ public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 
 /-!
 
-# Regularity of tangent-bundle-valued maps and directional derivatives
+# Smooth maps into a fixed tangent space
+
+Smoothness of a family of tangent vectors over a fixed base point.
 
 ## i. Overview
 
-This file records reusable regularity facts for maps into a tangent bundle and for applying the
-manifold differential of a function to tangent vectors whose base point varies.
+A map `v` into the model space `E` gives tangent vectors `v p` in the fixed tangent space at a
+point `x`. If `v` is `C^n` then so is the resulting map into the tangent bundle. Over its own base
+point the tangent coordinate change is the identity, so the fibre coordinate of `v p` is `v p`.
 
 ## ii. Key results
 
-TODO
+- `contMDiff_tangentBundle_mk_constBase` : a smooth family of model-space vectors placed in a fixed
+  tangent space is smooth in the tangent bundle.
 
 ## iii. Table of contents
 
-- A. Regularity of tangent-bundle-valued maps and directional derivatives
+- A. Smooth maps into a fixed tangent space
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorField.Regularity`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorField.Regularity`.
 
 -/
+
+/-! ## A. Smooth maps into a fixed tangent space -/
 
 public section
 
@@ -80,4 +86,3 @@ open scoped Topology
 variable {V : (x : M) → TangentSpace I x} {s : Set M} {x : M}
 
 end
-

@@ -16,31 +16,39 @@ public import Mathlib.Geometry.Manifold.Submersion
 
 /-!
 
-# The projection of a fibre bundle is a submersion
+# The bundle projection in preferred charts
+
+The preferred charts of the total space of a fibre bundle and the derivative of its projection.
 
 ## i. Overview
 
-For a fibre bundle `V` with model fibre `F` over a manifold `B` modelled on `IB`, the total space
-carries the charts `(trivializationAt F V b) ≫ (chartAt HB b × id)`, modelled on
-`IB.prod 𝓘(𝕜, F)`. In such a chart and the chart `chartAt HB b` of the base, the bundle
-projection is the first projection `(u, v) ↦ u`. Hence the projection is a submersion in the
-sense of `Manifold.IsSubmersion`, with the model fibre `F` as a complement. Smoothness of the
-projection, Mathlib's `Bundle.contMDiff_proj`, is recovered from this by
-`Manifold.IsSubmersion.contMDiff`.
+For a fibre bundle `V` with model fibre `F` over a manifold `B`, the preferred chart of the total
+space at `p` is the trivialization at `p.proj` followed by the chart of the base. In such a chart
+and the chart of the base at `p.proj`, the bundle projection is the first projection `(u, v) ↦ u`.
+Hence the derivative of the projection keeps the base coordinate of a tangent vector. This makes
+the projection a submersion with the model fibre as a complement.
 
 ## ii. Key results
 
-TODO
+- `Bundle.mem_extChartAt_source_iff` : the source of a preferred chart of the total space.
+- `Bundle.extChartAt_apply_of_mem_baseSet` : the coordinates of a point in a preferred chart.
+- `Bundle.extChartAt_symm_apply_of_mem_baseSet` : the inverse of a preferred chart.
+- `Bundle.proj_extChartAt_symm` : the projection read through a preferred chart.
+- `Bundle.mfderiv_proj_comp_mfderivWithin_extChartAt_symm` : the derivative of the projection in a
+  preferred chart.
+- `Bundle.mfderiv_proj` : the derivative of the bundle projection is the first projection.
 
 ## iii. Table of contents
 
-- A. The projection of a fibre bundle is a submersion
+- A. The bundle projection in preferred charts
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.Submersion`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorBundle.Submersion`.
 
 -/
+
+/-! ## A. The bundle projection in preferred charts -/
 
 public section
 
@@ -111,7 +119,7 @@ theorem extChartAt_symm_apply_of_mem_baseSet [∀ x, Zero (V x)] (p : TotalSpace
     PartialEquiv.refl_coe, id_eq]
   rw [OpenPartialHomeomorph.coe_toPartialEquiv_symm, Trivialization.mk_symm _ hy w]
 
-/-- **The derivative of the bundle projection in a preferred chart.** Composed with the derivative
+/-- The derivative of the bundle projection in a preferred chart. Composed with the derivative
 of the inverse of a preferred chart of the total space, the derivative of the projection is the
 derivative of the inverse base chart applied to the first coordinate. -/
 theorem mfderiv_proj_comp_mfderivWithin_extChartAt_symm [IsManifold IB 1 B]
@@ -142,7 +150,7 @@ theorem mfderiv_proj_comp_mfderivWithin_extChartAt_symm [IsManifold IB 1 B]
     rw [ModelWithCorners.range_prod] at hy'
     exact hy'.1
 
-/-- **The derivative of the bundle projection is the first projection.** Tangent vectors at a
+/-- The derivative of the bundle projection is the first projection. Tangent vectors at a
 point `p` of the total space are read in the preferred chart at `p`, as pairs of a base and a fibre
 coordinate, and tangent vectors of the base in the chart at `p.proj`; in these coordinates the
 derivative of the projection keeps the base coordinate. -/

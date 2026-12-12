@@ -11,28 +11,37 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Char
 
 /-!
 
-# Derivatives of vector-valued functions
+# Derivatives of vector-valued functions on a manifold
+
+The two derivatives `mfderiv` and `mvfderiv` of a function from a manifold to a normed space.
 
 ## i. Overview
 
-For a function `g` from a manifold to a normed space `F`, Mathlib has two derivatives at `x`:
-`mfderiv I 𝓘(𝕜, F) g x`, with values in the tangent space `TangentSpace 𝓘(𝕜, F) (g x)`, and
-`mvfderiv I g x`, with values in `F` itself. They differ by the identification of the tangent space
-with `F`. The canonical identification relates their vanishing, injectivity and ranges.
+For a function `g` from a manifold to a normed space `F`, Mathlib has two derivatives at `x`. The
+derivative `mfderiv I 𝓘(𝕜, F) g x` takes values in the tangent space `TangentSpace 𝓘(𝕜, F) (g x)`
+and `mvfderiv I g x` takes values in `F` itself. They differ by the canonical identification of the
+tangent space with `F`. In coordinates `mvfderiv` is the derivative of the coordinate expression
+within the extended chart target.
 
 ## ii. Key results
 
-TODO
+- `NormedSpace.fromTangentSpace_apply` : the canonical tangent-space identification preserves the
+  underlying vector.
+- `mvfderiv_apply_eq_mfderiv_apply` : `mvfderiv` agrees with `mfderiv` under that identification.
+- `mvfderiv_eq_fderivWithin_extChartAt_target` : `mvfderiv` is the derivative of the coordinate
+  expression.
 
 ## iii. Table of contents
 
-- A. Derivatives of vector-valued functions
+- A. Derivatives of vector-valued functions on a manifold
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.MFDeriv.NormedSpace`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.MFDeriv.NormedSpace`.
 
 -/
+
+/-! ## A. Derivatives of vector-valued functions on a manifold -/
 
 public section
 

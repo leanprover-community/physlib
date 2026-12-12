@@ -27,28 +27,39 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 
-# EulerLagrange
+# The Euler–Lagrange equations on a linear configuration space
+
+The Euler–Lagrange equations of a Lagrangian on a normed space, their symplectic form and their
+behaviour under changes of coordinates.
 
 ## i. Overview
 
-Let `E` be a real normed space, the configuration space of a mechanical system, and let
-`L : E × E → ℝ` be a Lagrangian, a function of positions `q` and velocities `v`. Its
-**Legendre map** `FL(q, v) = (q, ∂_v L(q, v))` (`TauCeti.linearLegendreMap`) takes values in the
-linear cotangent space `E × E'`, with `E'` the continuous dual, which carries the canonical
-symplectic form `ω((q, p), (q', p')) = p'(q) - p(q')`
-(`TauCeti.strongDualCotangentSymplecticForm`). This is the bundle-chart description of the
-Legendre map `TM → T*M` of a Lagrangian on a manifold (`TauCeti.legendreMap`), whose charts
-identify the canonical symplectic form of `T*M` with this linear one.
+A Lagrangian `L : E × E → ℝ` on a real normed space `E` is a function of positions `q` and
+velocities `v`. Its Legendre map `linearLegendreMap L` sends `(q, v)` to `(q, ∂_v L(q, v))` in the
+linear cotangent space `E × E'`, which carries the canonical symplectic form
+`strongDualCotangentSymplecticForm`. This is the chart description of the Legendre map
+`TM → T*M` of a Lagrangian on a manifold.
 
-Let `E` and `F` be real normed spaces, the configuration spaces of a mechanical system in two sets
-of coordinates, and let `φ : E → F` be a change of coordinates. A point `(q, v)` of the velocity
-phase space `E × E` is carried to `(φ q, Dφ_q v)` by the tangent map of `φ`. Let `L : ℝ → E × E → ℝ`
-and `L' : ℝ → F × F → ℝ` be possibly time-dependent Lagrangians describing the same system in the
-two coordinates, so that
+A vector solves the Lagrangian equation `ω(dFL X, dFL W) = dE_L(W)` exactly when the momentum
+changes along it by the force. Hence integral curves of the Lagrangian vector field are the
+solutions of the Euler–Lagrange equations.
+
+Under a change of coordinates `φ : E → F` the momentum and the Euler–Lagrange expression transform
+as covectors. A curve whose image under `φ` solves the Euler–Lagrange equations of the transformed
+Lagrangian solves those of the original one, with no invertibility of `Dφ` needed.
 
 ## ii. Key results
 
-TODO
+- `linearLegendreMap` : the Legendre map `(q, v) ↦ (q, ∂_v L(q, v))` into `E × E'`.
+- `symplecticForm_fderiv_linearLegendreMap_apply_eq_iff` : the Lagrangian equation is the force
+  law `d(∂_v L)(X) = ∂_q L(q, v)`.
+- `eulerLagrange_of_hasDerivAt_of_symplecticForm` : integral curves of the Lagrangian vector
+  field satisfy the Euler–Lagrange equations.
+- `symplecticForm_fderiv_linearLegendreMap_apply_eq_of_eulerLagrange` : solutions of the
+  Euler–Lagrange equations solve the Lagrangian equation.
+- `momentum_eq_comp_of_comp` : the momentum transforms as a covector.
+- `force_eq_of_comp` : the transformation law of the force.
+- `eulerLagrange_of_comp` : the Euler–Lagrange equations pull back along changes of coordinates.
 
 ## iii. Table of contents
 
@@ -57,7 +68,8 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Symplectic.Hamiltonian.EulerLagrange`, `TauCeti.Geometry.Symplectic.Hamiltonian.EulerLagrange.Covariance`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Symplectic.Hamiltonian.EulerLagrange` and
+  `TauCeti.Geometry.Symplectic.Hamiltonian.EulerLagrange.Covariance`.
 
 -/
 
@@ -69,7 +81,7 @@ open ContinuousLinearMap Filter Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The **Legendre map** of a Lagrangian `L : E × E → ℝ` on a linear configuration space,
+/-- The Legendre map of a Lagrangian `L : E × E → ℝ` on a linear configuration space,
 `(q, v) ↦ (q, ∂_v L(q, v))`, with values in the linear cotangent space `E × E'`. -/
 noncomputable def linearLegendreMap (L : E × E → ℝ) (x : E × E) : E × StrongDual ℝ E :=
   (x.1, fderiv ℝ (fun v ↦ L (x.1, v)) x.2)
@@ -83,7 +95,7 @@ theorem linearLegendreMap_snd (L : E × E → ℝ) (x : E × E) :
     (linearLegendreMap L x).2 = fderiv ℝ (fun v ↦ L (x.1, v)) x.2 :=
   (rfl)
 
-/-- **The Legendre map of a `C²` Lagrangian is differentiable.** Near a point where `L` is `C²`,
+/-- The Legendre map of a `C²` Lagrangian is differentiable. Near a point where `L` is `C²`,
 the momentum `∂_v L` is the restriction of `dL` to the velocity factor. -/
 theorem differentiableAt_linearLegendreMap {L : E × E → ℝ} {x : E × E}
     (hL : ContDiffAt ℝ 2 L x) : DifferentiableAt ℝ (linearLegendreMap L) x := by
@@ -97,7 +109,7 @@ theorem differentiableAt_linearLegendreMap {L : E × E → ℝ} {x : E × E}
       (differentiableAt_const _)).congr_of_eventuallyEq hmom
   exact differentiableAt_fst.prodMk hF
 
-/-- **The Lagrangian equation is the force law, pointwise.** Let `L` be `C²` at `x = (q, v)` and
+/-- The Lagrangian equation is the force law, pointwise. Let `L` be `C²` at `x = (q, v)` and
 let `X` be a vector with base component `X.1 = v`. Then `X` solves the Lagrangian equation
 `ω(dFL X, dFL W) = dE_L(W)` for every `W`, where `ω` is the canonical symplectic form of `E × E'`,
 exactly when the momentum changes along `X` by the force: `d(∂_v L)(X) = ∂_q L(q, v)`. -/
@@ -143,7 +155,7 @@ theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_iff {L : E × E → ℝ
       flip_apply, coe_snd', hX, hX₁, hsplit]
     ring
 
-/-- **Integral curves of the Lagrangian vector field satisfy the Euler–Lagrange equation.** Let
+/-- Integral curves of the Lagrangian vector field satisfy the Euler–Lagrange equation. Let
 `L` be `C²` at `(q t, v t)`, and let the curve `s ↦ (q s, v s)` have velocity `X` at `t`, where
 `X.1 = v t` and `X` solves the Lagrangian equation `ω(dFL X, dFL W) = dE_L(W)` for every `W`. Then
 `q'(t) = v(t)` and `d/dt ∂_v L(q, v) = ∂_q L(q, v)` at `t`. -/
@@ -163,14 +175,14 @@ theorem eulerLagrange_of_hasDerivAt_of_symplecticForm {L : E × E → ℝ} {q v 
   rw [← (symplecticForm_fderiv_linearLegendreMap_apply_eq_iff hL hX₁).1 hX]
   exact h.snd
 
-/-- **Solutions of the Euler–Lagrange equation solve the Lagrangian equation.** Let `L` be `C²` at
+/-- Solutions of the Euler–Lagrange equation solve the Lagrangian equation. Let `L` be `C²` at
 `(q t, v t)`, and let the curve `s ↦ (q s, v s)` have velocity `X` at `t`. If `q'(t) = v(t)` and
 `d/dt ∂_v L(q, v) = ∂_q L(q, v)` at `t`, then `X.1 = v t` and `X` solves the Lagrangian equation
 `ω(dFL X, dFL W) = dE_L(W)` for every `W`. -/
 theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_of_eulerLagrange {L : E × E → ℝ}
     {q v : ℝ → E} {X : E × E} {t : ℝ} (hL : ContDiffAt ℝ 2 L (q t, v t))
     (hγ : HasDerivAt (fun s ↦ (q s, v s)) X t) (hq : HasDerivAt q (v t) t)
-    (hEL : HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L (q s, u)) (v s))
+    (hEuler : HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L (q s, u)) (v s))
       (fderiv ℝ (fun y ↦ L (y, v t)) (q t)) t) :
     X.1 = v t ∧ ∀ W, strongDualCotangentSymplecticForm
         (fderiv ℝ (linearLegendreMap L) (q t, v t) X)
@@ -182,7 +194,7 @@ theorem symplecticForm_fderiv_linearLegendreMap_apply_eq_of_eulerLagrange {L : E
       (fderiv ℝ (linearLegendreMap L) (q t, v t) X) t :=
     (differentiableAt_linearLegendreMap hL).hasFDerivAt.comp_hasDerivAt_of_eq t hγ rfl
   exact ⟨hX₁, (symplecticForm_fderiv_linearLegendreMap_apply_eq_iff hL hX₁).2
-    (HasDerivAt.unique h.snd hEL)⟩
+    (HasDerivAt.unique h.snd hEuler)⟩
 
 variable [FiniteDimensional ℝ E]
 
@@ -197,7 +209,7 @@ open ContinuousLinearMap Filter Topology
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F]
 
-/-- **The momentum transforms as a covector.** Let `φ : E → F` be a map of configuration spaces,
+/-- The momentum transforms as a covector. Let `φ : E → F` be a map of configuration spaces,
 and let `ℓ` and `ℓ'` be Lagrangians on `E` and `F` with `ℓ(q, u) = ℓ'(φ q, Dφ_q u)` for velocities
 `u` near `v`, where `u ↦ ℓ'(φ q, u)` is differentiable at `Dφ_q v`. Then the momentum of `ℓ` at
 `(q, v)` is the momentum of `ℓ'` at `(φ q, Dφ_q v)` composed with `Dφ_q`. -/
@@ -209,7 +221,7 @@ theorem momentum_eq_comp_of_comp {ℓ : E × E → ℝ} {ℓ' : F × F → ℝ} 
   rw [hL.fderiv_eq]
   exact (hL'.hasFDerivAt.comp x.2 (fderiv ℝ φ x.1).hasFDerivAt).fderiv
 
-/-- **The transformation law of the force.** Let `φ : E → F` be differentiable at `q`, with
+/-- The transformation law of the force. Let `φ : E → F` be differentiable at `q`, with
 `Dφ` differentiable at `q`, and let `ℓ` and `ℓ'` be Lagrangians on `E` and `F` with
 `ℓ(y, v) = ℓ'(φ y, Dφ_y v)` for positions `y` near `q`, where `ℓ'` is differentiable at
 `(φ q, Dφ_q v)`. Then the force of `ℓ` at `(q, v)` is
@@ -238,7 +250,7 @@ theorem force_eq_of_comp {ℓ : E × E → ℝ} {ℓ' : F × F → ℝ} {φ : E 
 
 variable {L : ℝ → E × E → ℝ} {L' : ℝ → F × F → ℝ} {φ : E → F} {q v : ℝ → E} {t : ℝ}
 
-/-- **The Euler–Lagrange expression transforms as a covector.** Let `q` have velocity `v t` at `t`,
+/-- The Euler–Lagrange expression transforms as a covector. Let `q` have velocity `v t` at `t`,
 let `φ : E → F` be `C²` at `q t`, and let the Lagrangians be related by
 `L(s, y, u) = L'(s, φ y, Dφ_y u)` near `(q s, v s)` for times `s` near `t`, with `L' s`
 differentiable at `(φ (q s), Dφ_{q s} (v s))`. If the momentum `∂_v L'` along the image curve
@@ -276,7 +288,7 @@ theorem hasDerivAt_momentum_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffA
   simp [hsymm (v t) w]
   ring
 
-/-- **Euler–Lagrange equations pull back along changes of coordinates.** Let `q` have velocity
+/-- Euler–Lagrange equations pull back along changes of coordinates. Let `q` have velocity
 `v t` at `t`, let `φ : E → F` be `C²` at `q t`, and let the Lagrangians be related by
 `L(s, y, u) = L'(s, φ y, Dφ_y u)` near `(q s, v s)` for times `s` near `t`, with `L' s`
 differentiable at `(φ (q s), Dφ_{q s} (v s))`. If the image curve `φ ∘ q` with velocity field
@@ -285,10 +297,10 @@ satisfies the Euler–Lagrange equation of `L` at `t`. No invertibility of `Dφ`
 theorem eulerLagrange_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffAt ℝ 2 φ (q t))
     (hL : ∀ᶠ s in 𝓝 t, L s =ᶠ[𝓝 (q s, v s)] fun y ↦ L' s (φ y.1, fderiv ℝ φ y.1 y.2))
     (hL' : ∀ᶠ s in 𝓝 t, DifferentiableAt ℝ (L' s) (φ (q s), fderiv ℝ φ (q s) (v s)))
-    (hEL : HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L' s (φ (q s), u)) (fderiv ℝ φ (q s) (v s)))
+    (hEuler : HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L' s (φ (q s), u)) (fderiv ℝ φ (q s) (v s)))
       (fderiv ℝ (fun y ↦ L' t (y, fderiv ℝ φ (q t) (v t))) (φ (q t))) t) :
     HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L s (q s, u)) (v s))
       (fderiv ℝ (fun y ↦ L t (y, v t)) (q t)) t := by
-  simpa using hasDerivAt_momentum_of_comp hq hφ hL hL' hEL
+  simpa using hasDerivAt_momentum_of_comp hq hφ hL hL' hEuler
 
 end

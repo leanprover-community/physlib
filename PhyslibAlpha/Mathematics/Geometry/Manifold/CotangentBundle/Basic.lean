@@ -15,14 +15,24 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle
 
 # The cotangent bundle of a manifold
 
+The cotangent bundle `T*M` as a manifold and its preferred charts.
+
 ## i. Overview
 
 The cotangent bundle `T*M` of a manifold `M` modelled on `I : ModelWithCorners 𝕜 E H` is the
-total space of the bundle of continuous linear functionals on the tangent spaces,
+total space of the bundle of continuous linear functionals on the tangent spaces. It is the phase
+space of a mechanical system with configuration space `M`. Its preferred chart at a covector sends
+a covector to the coordinates of its base point and to the covector read in the tangent chart.
+In these charts a map into a single fibre has derivative with vanishing base component.
 
 ## ii. Key results
 
-TODO
+- `CotangentBundle` : the cotangent bundle of a manifold.
+- `CotangentBundle.continuousLinearMapAt_trivializationAt_self` : over its own base point a
+  covector is its own coordinate covector.
+- `CotangentBundle.extChartAt_apply` : the preferred chart of the cotangent bundle.
+- `CotangentBundle.extChartAt_symm_apply` : the inverse of the preferred chart.
+- `CotangentBundle.hasMFDerivAt_mk` : the derivative of a map into one fibre.
 
 ## iii. Table of contents
 
@@ -30,9 +40,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.Cotangent.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorBundle.Cotangent.Basic`.
 
 -/
+
+/-! ## A. The cotangent bundle of a manifold -/
 
 public section
 
@@ -105,7 +117,7 @@ theorem extChartAt_symm_apply (z₀ : CotangentBundle I M) {q : E} (p : E →L[�
 
 variable {EX HX X : Type*} [NormedAddCommGroup EX] [NormedSpace 𝕜 EX] [TopologicalSpace HX]
   {IX : ModelWithCorners 𝕜 EX HX} [TopologicalSpace X] [ChartedSpace HX X] in
-/-- **The derivative of a map into one fibre.** If `c : X → E →L[𝕜] 𝕜` has derivative `c'` at `y`,
+/-- The derivative of a map into one fibre. If `c : X → E →L[𝕜] 𝕜` has derivative `c'` at `y`,
 then `y ↦ (q, c y)`, a map into the fibre of the cotangent bundle over the fixed point `q`, has
 derivative `w ↦ (0, c' w)` at `y`, read in the preferred chart at `(q, c y)`: the base coordinate
 does not move, and over `q` the tangent trivialization at `q` is the identity. -/
@@ -136,4 +148,3 @@ theorem hasMFDerivAt_mk (q : M) {c : X → E →L[𝕜] 𝕜} {y : X}
       (ContinuousLinearMap.ext fun _ ↦ rfl)
 
 end CotangentBundle
-

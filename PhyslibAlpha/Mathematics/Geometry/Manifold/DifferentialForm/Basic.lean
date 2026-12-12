@@ -24,37 +24,38 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Finite
 
 /-!
 
-# Basic
+# Differential forms on manifolds
+
+Rough and smooth differential forms with values in a bundle and their pullback along maps.
 
 ## i. Overview
 
-A rough bundle-valued differential form assigns a continuous alternating map to each
-tangent fiber, with values in an arbitrary family of real modules equipped with arbitrary
-topologies. No regularity in the base point, global trivialization, connection, or fiber norm
-is required.
-Fixed-coefficient forms are the specialization to the trivial value bundle, and a function
-`f : M → F` is the fixed-coefficient `0`-form `RoughForm.ofFunction I f`, and a real one-form `α`
-has the kernel distribution `RoughForm.ker α`, `x ↦ ker α_x`.
+A rough bundle-valued differential form `RoughBundleForm` assigns a continuous alternating map to
+each tangent fibre, with values in a family of real modules. No regularity in the base point,
+trivialization, connection or fibre norm is required. Forms with fixed coefficients `RoughForm`
+are the case of a trivial value bundle.
 
-Pullback precomposes each alternating map with the manifold derivative. Its value fiber
-at `x` is the original fiber at `f x`, so it works without a trivialization of the value
-bundle. Both within-set and unrestricted pullbacks are total; their chain rules carry
-the differentiability and unique-derivative hypotheses of Mathlib's `mfderivWithin`.
-For a trivial value bundle, `mpullbackWithin` and `mpullback` retain the fixed coefficient
-space. On model spaces they agree with precomposition by the Fréchet derivative.
-Pullback at `x` only depends on the germ of `f` at `x`, within-set pullback at `x` only on the
-value at `x` and the germ within the set, and when the derivative of `f` at `x`
-is surjective it determines the form at `f x`.
+Pullback precomposes each alternating map with the manifold derivative. Its value fibre at `x` is
+the original fibre at `f x`, so no trivialization of the value bundle is needed. Pullback is linear,
+fixes forms under the identity and reverses composition of differentiable maps. For fixed
+coefficients `mpullback` and `mpullbackWithin` keep the coefficient space.
 
-This file packages smooth sections of the bundle of alternating maps on tangent fibres.  The
-underlying rough form remains an unbundled dependent function, while `IsSmoothBundleForm` records
-that its graph is a smooth section of the alternating bundle.  The corresponding `Submodule`
-provides the bundled carrier `SmoothBundleForm`; fixed coefficients are the `SmoothForm`
-specialization.  These carriers are the input for smooth wedge products and pullbacks.
+A form is smooth when it is a smooth section of the bundle of alternating maps on tangent fibres.
+The smooth forms make up the submodule `smoothBundleForms`, with carriers `SmoothBundleForm` and,
+for fixed coefficients, `SmoothForm`. The value of a real two-form at a point is an alternating
+bilinear form.
 
 ## ii. Key results
 
-TODO
+- `RoughBundleForm` : a rough differential form with values in a bundle.
+- `bundleMpullback` : the pullback of a rough bundle-valued form along a map.
+- `bundleMpullback_comp` : pullback reverses composition of differentiable maps.
+- `mpullback` : the pullback of a form with fixed coefficients.
+- `IsSmoothBundleForm` : smoothness of a bundle-valued form as a section of the alternating
+  bundle.
+- `SmoothBundleForm` : smooth bundle-valued differential forms.
+- `SmoothForm` : smooth differential forms with fixed coefficients.
+- `SmoothForm.bilinFormAt` : the bilinear form given by a real two-form at a point.
 
 ## iii. Table of contents
 
@@ -64,7 +65,9 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.DifferentialForm.Basic`, `TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic`, `TauCeti.Geometry.Manifold.DifferentialForm.Smooth`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.DifferentialForm.Basic`,
+  `TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic` and
+  `TauCeti.Geometry.Manifold.DifferentialForm.Smooth`.
 
 -/
 

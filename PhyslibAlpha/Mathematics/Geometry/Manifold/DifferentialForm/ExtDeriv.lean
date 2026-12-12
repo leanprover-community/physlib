@@ -43,64 +43,40 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.LocalDiffeom
 
 /-!
 
-# ExtDeriv
+# The exterior derivative of differential forms on manifolds
+
+The exterior derivative of differential forms on a manifold, its expression in charts, its
+regularity and `d ∘ d = 0`.
 
 ## i. Overview
 
-A rough form `φ : RoughForm I M F k` with values in a fixed normed space is read in the
-preferred extended chart at `x₀` as the flat form `φ.inChartAt x₀ : E → E [⋀^Fin k]→L[ℝ] F`:
-its pullback along `(extChartAt I x₀).symm`, with derivatives taken within `range I`. The
-exterior derivative `mextDerivWithin φ s x` is Mathlib's flat exterior derivative
-`extDerivWithin` of the coordinate expression in the chart at `x` itself, taken within
-`(extChartAt I x).symm ⁻¹' s ∩ range I` at the chart point of `x`; tangent vectors at `x` are
-read in that same chart. `mextDeriv φ` is the version on the whole manifold. This is the
-construction of Mathlib's manifold Lie bracket `VectorField.mlieBracketWithin`, transposed to
-forms. Like `mfderiv`, both are total, with junk values where the form is not differentiable;
-the real hypotheses are carried by the theorems. Working within `range I` makes the
-definition meaningful at boundary and corner points.
+A rough form `φ : RoughForm I M F k` is read in the preferred extended chart at `x₀` as the flat
+form `φ.inChartAt x₀`, its pullback along `(extChartAt I x₀).symm`. The exterior derivative
+`mextDerivWithin φ s x` is the flat exterior derivative `extDerivWithin` of this coordinate
+expression in the chart at `x` itself. `mextDeriv φ` is the version on the whole manifold. This
+follows Mathlib's manifold Lie bracket `VectorField.mlieBracketWithin`. Like `mfderiv` both are
+total, with junk values where the form is not differentiable. Derivatives are taken within
+`range I`, so the definition is meaningful at boundary and corner points.
 
-The coordinate expression of a rough form in two overlapping preferred charts is related by the
-pullback along the coordinate change. Exterior differentiation within a manifold subset obeys
-the same transport law, provided the subset has unique derivatives and accumulates from its
-interior at the point. Consequently, reading `mextDerivWithin` in any preferred chart gives the
-flat exterior derivative of the coordinate expression. These identities allow naturality and
-iteration of the exterior derivative to be checked in a fixed chart, including at boundary and
-corner points. The unrestricted results are the specializations to the whole manifold.
-
-The coordinate expression of a differential form is the fiber coordinate of its section in the
-existing alternating tangent-bundle trivialization. Consequently even `C⁰` section regularity
-implies coordinate continuity on the extended chart target, including boundary and corner points.
-The zero set of a regular form is closed, as can be checked in local bundle trivializations. A
-`C⁰` form evaluated on tangent vectors that converge in the tangent bundle converges to the value
-on the limit vectors (`TauCeti.IsSmoothForm.tendsto_apply`), as can likewise be read off in the
-trivialization at the limit point.
-
-The coordinate expression of a pullback uses the within-range derivative of the map composed
-with the inverse source chart. This is the actual manifold chain rule, including boundary
-points, and supplies the coefficient transport used in interval and product comparisons.
-In top degree, the coefficient of a pullback in a basis is the coordinate Jacobian determinant
-times the coefficient of the form; when the two manifolds are modelled on different spaces, the
-Jacobian is read in the source model through a linear equivalence of the model spaces.
-Pulling a flat form back along a preferred chart and reading it in the same chart recovers the
-flat form on the chart target, which is how flat constructions in a chart are moved to the
-manifold; conversely, evaluating a form `φ` on the chart source agrees with evaluating
-`φ.inChartAt α` on `mvfderiv I (extChartAt I α)` (`TauCeti.RoughForm.apply_eq_inChartAt_mvfderiv`).
-Near time `t`, the pullback along a family of maps which sends `y` into the chart at `y` at time `t`
-is the flat pullback along the family read in the chart at `y`
-(`TauCeti.RoughForm.eventuallyEq_mpullback_compContinuousLinearMap`).
-
-The fibre coordinate of a fixed-coefficient form in the alternating-map bundle is its pullback
-along the inverse extended chart. This transfers smooth-section regularity to the flat
-regularity needed for exterior differentiation, including within subsets at boundary points.
-
-For a twice continuously differentiable fixed-coefficient differential form, the second exterior
-derivative vanishes. The relative theorem applies to subsets with unique derivatives that are
-contained in the closure of their interior. The unrestricted theorem therefore includes manifolds
-with boundary and corners and needs neither finite dimensionality nor completeness.
+On the overlap of two charts the coordinate expressions differ by pullback along the change of
+coordinates. Hence `mextDerivWithin` read in any preferred chart is the flat exterior derivative
+of the coordinate expression. The coordinate expression is the fibre coordinate of the form as a
+section of the alternating bundle, which transfers regularity between the two pictures. The
+exterior derivative of a `C^(n+1)` form is `C^n`. The coordinate expression of a pullback uses the
+derivative of the map read in charts. For a `C²` form the second exterior derivative vanishes,
+including on manifolds with boundary and corners.
 
 ## ii. Key results
 
-TODO
+- `RoughForm.inChartAt` : the coordinate expression of a rough form in a preferred chart.
+- `mextDerivWithin` : the exterior derivative of a rough form within a set.
+- `mextDeriv` : the exterior derivative of a rough form.
+- `RoughForm.inChartAt_mextDeriv` : in any preferred chart the exterior derivative is the flat
+  exterior derivative of the coordinate expression.
+- `RoughForm.inChartAt_mpullback` : the coordinate expression of a pullback.
+- `contMDiffOn_mextDerivWithin` : the exterior derivative of a `C^(n+1)` form is `C^n`.
+- `mextDerivₗ` : the exterior derivative as a linear map on smooth forms.
+- `mextDeriv_mextDeriv` : the exterior derivative squares to zero.
 
 ## iii. Table of contents
 
@@ -113,7 +89,12 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv`, `TauCeti.Geometry.Manifold.DifferentialForm.Chart`, `TauCeti.Geometry.Manifold.DifferentialForm.Continuity`, `TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Chart`, `TauCeti.Geometry.Manifold.DifferentialForm.Regularity`, `TauCeti.Geometry.Manifold.DifferentialForm.Squared`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv`,
+  `TauCeti.Geometry.Manifold.DifferentialForm.Chart`,
+  `TauCeti.Geometry.Manifold.DifferentialForm.Continuity`,
+  `TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Chart`,
+  `TauCeti.Geometry.Manifold.DifferentialForm.Regularity` and
+  `TauCeti.Geometry.Manifold.DifferentialForm.Squared`.
 
 -/
 

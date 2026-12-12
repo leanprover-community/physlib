@@ -9,27 +9,35 @@ public import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 /-!
 
-# Linear independence and postcomposition for linear isometries
+# Postcomposition by a linear isometry
+
+The range of postcomposition of continuous linear maps by a linear isometry.
 
 ## i. Overview
 
-A linear isometry is injective, so composing an indexed family or a pair of vectors with a linear
-isometry preserves linear independence (`LinearIsometry.linearIndependent_iff` and
-`LinearIsometry.linearIndependent_pair_iff`).
+Postcomposition by a linear isometry `i` sends a continuous linear map `f` to `i ∘ f`. Its range
+consists exactly of the continuous linear maps whose values lie in the range of `i`. When the range
+of `i` is closed the range of postcomposition is closed as well.
 
 ## ii. Key results
 
-TODO
+- `LinearIsometry.postcomp_apply` : postcomposition evaluates by composing the two maps.
+- `LinearIsometry.range_postcomp` : the range of postcomposition consists of the maps with values
+  in the range of the isometry.
+- `LinearIsometry.isClosed_range_postcomp` : postcomposition by a closed-range isometry has closed
+  range.
 
 ## iii. Table of contents
 
-- A. Linear independence and postcomposition for linear isometries
+- A. Postcomposition by a linear isometry
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Normed.Operator.LinearIsometry`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Normed.Operator.LinearIsometry`.
 
 -/
+
+/-! ## A. Postcomposition by a linear isometry -/
 
 public section
 

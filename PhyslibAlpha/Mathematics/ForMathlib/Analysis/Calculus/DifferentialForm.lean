@@ -10,28 +10,35 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Con
 
 /-!
 
-# DifferentialForm
+# The exterior derivative of differential forms on a normed space
+
+Locality, pullback and regularity of the exterior derivative `extDerivWithin` within a set.
 
 ## i. Overview
 
 The exterior derivative `extDerivWithin ω s x` of a differential form on a normed space is the
-alternatization of `fderivWithin 𝕜 ω s x`, so, like the derivative, it only sees the set `s`
-near `x`. These are the exterior-derivative versions of `fderivWithin_congr_set'` and
-`fderivWithin_congr_set`; they are what makes the exterior derivative of forms on manifolds,
-computed in charts, insensitive to the set away from the base point.
+alternatization of `fderivWithin 𝕜 ω s x`. Like the derivative it only sees the set `s` near `x`.
+Hence the chart computation of the exterior derivative of forms on manifolds does not depend on
+the set away from the base point.
 
 The exterior derivative commutes with pullback when the map sends the source set into the target
 set locally at the point. This version of Mathlib's `extDerivWithin_pullback` lets coordinate
-changes be used only on their chart overlaps, without conditions on their total extensions.
+changes be used only on their chart overlaps.
 
-The exterior derivative of a `C^(r+1)` form is `C^r`. The relative statements use
-`UniqueDiffOn`, not openness, so they apply to boundary and corner chart ranges.
-In particular, the exterior derivative preserves smooth fixed-coefficient forms.
-Neither the model space nor the coefficient space needs to be finite-dimensional or complete.
+The exterior derivative of a `C^(r+1)` form is `C^r`. The statements use `UniqueDiffOn` rather
+than openness, so they apply to boundary and corner chart ranges. Neither the model space nor the
+coefficient space needs to be finite-dimensional or complete.
 
 ## ii. Key results
 
-TODO
+- `extDerivWithin_congr_set` : the exterior derivative within a set depends only on the germ of
+  the set at the base point.
+- `extDerivWithin_extDerivWithin_congr_set` : the same holds for the iterated exterior derivative.
+- `extDerivWithin_smul_field` : the exterior derivative commutes with multiplication of the
+  coefficients by a scalar.
+- `extDerivWithin_pullback_of_preimage_mem_nhdsWithin` : the exterior derivative commutes with
+  pullback when the map sends the source set locally into the target set.
+- `contDiffWithinAt_extDerivWithin` : a `C^p` form has a `C^r` exterior derivative.
 
 ## iii. Table of contents
 
@@ -41,7 +48,9 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.DifferentialForm.Basic`, `TauCeti.Analysis.Calculus.DifferentialForm.Pullback`, `TauCeti.Analysis.Calculus.DifferentialForm.Regularity`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.DifferentialForm.Basic`,
+  `TauCeti.Analysis.Calculus.DifferentialForm.Pullback` and
+  `TauCeti.Analysis.Calculus.DifferentialForm.Regularity`.
 
 -/
 

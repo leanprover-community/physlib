@@ -42,25 +42,41 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.Continuo
 
 /-!
 
-# CanonicalForm
+# The Liouville form and the canonical symplectic form
+
+The canonical one-form and two-form on linear cotangent spaces and on the cotangent bundle of a
+manifold.
 
 ## i. Overview
 
-For a real vector space `V`, the product `V × V*` is the linear model of its cotangent bundle.
-It carries the canonical symplectic form
+For a real vector space `V` the product `V × V*` is the linear model of phase space. It carries the
+canonical symplectic form `ω((v, α), (w, β)) = β(v) - α(w)`. For a real normed space `V` the same
+formula gives the symplectic form `strongDualCotangentSymplecticForm` on `V × StrongDual ℝ V`,
+which uses the continuous dual.
 
-For a real normed space `V`, the continuous-dual cotangent model `V × StrongDual ℝ V` carries
-the canonical symplectic form
+The Liouville form `cotangentLiouvilleForm` on `V × V'` sends a tangent vector `(δq, δp)` at
+`(q, p)` to `p(δq)`, that is `Σ pᵢ dqᵢ`. It is smooth and the canonical symplectic form is minus its
+exterior derivative.
 
-The normed linear cotangent space `V × V'`, formed using the continuous dual, carries the
-tautological, or Liouville, one-form
-
-The cotangent bundle `T*M = TauCeti.CotangentBundle I M` of a manifold carries a tautological, or
-Liouville, one-form `λ`: at a covector `p` over `x`, it evaluates a tangent vector `v` of `T*M` by
+The cotangent bundle `T*M` of a manifold carries the Liouville form `CotangentBundle.liouvilleForm`.
+At a covector `p` it evaluates a tangent vector `v` of `T*M` by `p (dπ v)`, where `π` is the bundle
+projection. Its canonical symplectic form `CotangentBundle.symplecticForm` is `ω = -dλ`. In every
+bundle chart these forms are the linear ones, so `ω` is closed and nondegenerate.
 
 ## ii. Key results
 
-TODO
+- `cotangentSymplecticForm` : the canonical symplectic form on `V × V*`.
+- `strongDualCotangentSymplecticForm` : the canonical symplectic form on `V × StrongDual ℝ V`.
+- `cotangentLiouvilleForm` : the Liouville form on the linear cotangent space.
+- `neg_extDeriv_cotangentLiouvilleForm_apply` : the canonical symplectic form is minus the
+  exterior derivative of the Liouville form.
+- `CotangentBundle.liouvilleForm` : the Liouville form of the cotangent bundle.
+- `CotangentBundle.symplecticForm` : the canonical symplectic form `ω = -dλ` of the cotangent
+  bundle.
+- `CotangentBundle.inChartAt_symplecticForm_apply` : in every preferred chart the canonical
+  symplectic form is the linear one.
+- `CotangentBundle.isSymplectic_symplecticForm` : the canonical symplectic form is closed and
+  nondegenerate.
 
 ## iii. Table of contents
 
@@ -71,7 +87,10 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Symplectic.Cotangent.Basic`, `TauCeti.Geometry.Symplectic.Cotangent.StrongDual`, `TauCeti.Geometry.Symplectic.Cotangent.Liouville`, `TauCeti.Geometry.Symplectic.Cotangent.Bundle.Liouville`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Symplectic.Cotangent.Basic`,
+  `TauCeti.Geometry.Symplectic.Cotangent.StrongDual`,
+  `TauCeti.Geometry.Symplectic.Cotangent.Liouville` and
+  `TauCeti.Geometry.Symplectic.Cotangent.Bundle.Liouville`.
 
 -/
 
@@ -378,7 +397,7 @@ private theorem isSmoothForm_liouvilleRough {r : WithTop ℕ∞} :
       (inChartAt_liouvilleRough z (mem_extChartAt_target z))
 
 variable (I M) in
-/-- The **Liouville form** (tautological one-form) of the cotangent bundle `T*M`: at a covector
+/-- The Liouville form (tautological one-form) of the cotangent bundle `T*M`: at a covector
 `p` over `x`, it evaluates a tangent vector `v` of `T*M` by `p (dπ v)`, where `π : T*M → M` is the
 bundle projection. It is a smooth one-form on `T*M`, and in every bundle chart it is the linear
 Liouville form `cotangentLiouvilleForm`, that is `Σ pᵢ dqᵢ`. -/
@@ -396,7 +415,7 @@ section Symplectic
 variable [IsManifold I ∞ M]
 
 variable (I M) in
-/-- The **canonical symplectic form** `ω = -dλ` of the cotangent bundle `T*M`, where `λ` is the
+/-- The canonical symplectic form `ω = -dλ` of the cotangent bundle `T*M`, where `λ` is the
 Liouville form `CotangentBundle.liouvilleForm`. In every bundle chart it is the linear
 form `strongDualCotangentSymplecticForm`, that is `Σ dqᵢ ∧ dpᵢ`. -/
 def symplecticForm : SmoothTwoForm (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (CotangentBundle I M) :=
@@ -413,7 +432,7 @@ theorem symplecticForm_eq_neg_mextDeriv :
     (symplecticForm I M).1 = -mextDeriv (liouvilleForm I M).1 := by
   rw [symplecticForm, NegMemClass.coe_neg, mextDerivₗ_apply]
 
-/-- **Chart formula for the canonical symplectic form.** In every preferred chart of the cotangent
+/-- Chart formula for the canonical symplectic form. In every preferred chart of the cotangent
 bundle, the canonical symplectic form is the linear form
 `strongDualCotangentSymplecticForm`, `ω((δq, δp), (δq', δp')) = δp'(δq) - δp(δq')`. -/
 theorem inChartAt_symplecticForm_apply (z₀ : CotangentBundle I M) {w : E × (E →L[ℝ] ℝ)}

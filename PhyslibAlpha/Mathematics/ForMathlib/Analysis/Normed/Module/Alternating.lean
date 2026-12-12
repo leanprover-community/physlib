@@ -15,27 +15,32 @@ public import Mathlib.Topology.Algebra.Module.Alternating.Basic
 
 /-!
 
-# Alternating
+# Alternatization and currying of continuous alternating maps
+
+Alternatization as a continuous linear map and the flat map of alternating maps of two vectors.
 
 ## i. Overview
 
-Mathlib's `ContinuousMultilinearMap.alternatization` is the signed permutation sum.
-Here it is bundled as a continuous linear map, with its factorial norm bound.
-Its value on alternating maps is given by the factorial identity in
-`TauCeti.Topology.Algebra.Module.Alternating.Basic`. Dividing by the factorial gives a
-retraction onto alternating maps when the factorial is nonzero in the scalar field,
-useful for transporting smoothness from multilinear maps.
+Mathlib's `ContinuousMultilinearMap.alternatization` is the signed sum over permutations. Here it
+is bundled as the continuous linear map `ContinuousMultilinearMap.alternatizationCLM`, with norm at
+most the factorial of the arity. Dividing by the factorial gives a retraction onto alternating maps
+when the factorial is nonzero in the scalar field. This transports smoothness from multilinear maps
+to alternating maps.
 
-The normed `ContinuousAlternatingMap.curryLeft` agrees pointwise with the norm-free
-`ContinuousAlternatingMap.curryLeftTopological`. This comparison lets normed applications use
-the topological interior-product API without importing wedge constructions. Currying commutes
-with subtraction (`ContinuousAlternatingMap.curryLeft_sub`), and the difference of two curried maps
-`f(u, ·)` and `g(v, ·)` is bounded by `‖f - g‖ ‖u‖ + ‖g‖ ‖u - v‖`
-(`ContinuousAlternatingMap.norm_curryLeft_sub_curryLeft_le`).
+An alternating map `f` of two vectors gives the bilinear map `v ↦ f(v, ·)`. The flat map
+`ContinuousAlternatingMap.flatL` bundles this currying in the first slot as a continuous linear
+map.
 
 ## ii. Key results
 
-TODO
+- `ContinuousMultilinearMap.norm_alternatization_le` : the alternatization has norm at most the
+  factorial of the arity times `‖f‖`.
+- `ContinuousMultilinearMap.alternatizationCLM` : alternatization as a continuous linear map.
+- `ContinuousAlternatingMap.inv_factorial_smul_alternatizationCLM` : normalized alternatization
+  recovers an alternating map.
+- `ContinuousAlternatingMap.flatL` : the flat map `f ↦ (v ↦ f(v, ·))` of alternating maps of two
+  vectors.
+- `ContinuousAlternatingMap.flatL_apply_apply` : the flat map evaluates `f` on the pair.
 
 ## iii. Table of contents
 
@@ -44,7 +49,9 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Normed.Module.Alternating.Alternatization`, `TauCeti.Analysis.Normed.Module.Alternating.Curry`).
+- Adapted from the Tau Ceti library,
+  `TauCeti.Analysis.Normed.Module.Alternating.Alternatization` and
+  `TauCeti.Analysis.Normed.Module.Alternating.Curry`.
 
 -/
 
@@ -129,7 +136,7 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
   [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
 variable (𝕜 E F) in
-/-- The **flat map** of continuous alternating maps of two vectors, `f ↦ (v ↦ f(v, ·))`: currying
+/-- The flat map of continuous alternating maps of two vectors, `f ↦ (v ↦ f(v, ·))`: currying
 in the first slot, then reading the resulting alternating map of one vector as a linear map. -/
 noncomputable def flatL : (E [⋀^Fin 2]→L[𝕜] F) →L[𝕜] E →L[𝕜] E →L[𝕜] F :=
   ContinuousLinearMap.compL 𝕜 E (E [⋀^Fin 1]→L[𝕜] F) (E →L[𝕜] F)

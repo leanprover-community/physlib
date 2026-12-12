@@ -25,19 +25,24 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Char
 
 # Differentiating along a curve in a manifold
 
+The chain rule for a function on a manifold composed with a curve.
+
 ## i. Overview
 
-A curve `γ : 𝕜 → M` in a manifold has a one-dimensional parameter, so a function on `M`
-restricted along it has an honest `HasDerivWithinAt` derivative rather than only a manifold
-differential.  Mathlib's composition lemmas for `mvfderiv` are stated for a manifold source, and
-its `deriv` composition lemmas for a normed-space source, so neither directly produces that
-derivative.  This file records the resulting chain rule, and the special case of reading the
-curve in the extended chart centred at the current point, where the derivative is the velocity
-itself.
+A curve `γ : 𝕜 → M` in a manifold has a one-dimensional parameter. A function on `M` composed with
+the curve therefore has an ordinary derivative `HasDerivWithinAt` rather than only a manifold
+differential. Mathlib's composition lemmas for `mvfderiv` are stated for a manifold source and its
+composition lemmas for `deriv` for a normed-space source, so neither produces that derivative. This
+file proves the resulting chain rule. Reading the curve in the extended chart centred at the
+current point differentiates it to its velocity `curveVelocityWithin`.
 
 ## ii. Key results
 
-TODO
+- `Manifold.hasDerivWithinAt_comp_curve` : the chain rule along a curve.
+- `Manifold.hasDerivAt_comp_curve` : the unrestricted chain rule along a curve.
+- `Manifold.curveVelocityWithin` : the velocity of a curve within a parameter set.
+- `Manifold.hasDerivWithinAt_extChartAt_comp_curve` : the curve read in the chart at the current
+  point has the velocity as derivative.
 
 ## iii. Table of contents
 
@@ -45,9 +50,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.MFDeriv.Curve`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.MFDeriv.Curve`.
 
 -/
+
+/-! ## A. Differentiating along a curve in a manifold -/
 
 public section
 
@@ -67,7 +74,7 @@ variable
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} {w : TangentSpace I (γ t)}
 
-/-- **The chain rule along a curve.** If `g` is a normed-space-valued function which is
+/-- The chain rule along a curve. If `g` is a normed-space-valued function which is
 differentiable at `γ t`, and the curve `γ` has velocity `w` at `t` within the parameter set `s`,
 then `g ∘ γ` has derivative `d g (γ t) w` there.  The velocity is presented as in Mathlib's
 integral-curve API, as the value of the manifold derivative on the unit tangent vector. -/
@@ -140,4 +147,3 @@ theorem hasDerivAt_extChartAt_comp_curve
 end Manifold
 
 end
-

@@ -22,26 +22,31 @@ public import Mathlib.Tactic.Ring
 
 /-!
 
-# Almost complex structures and compatible symplectic forms
+# Symplectic forms on a vector space
+
+A symplectic form on a real vector space is an alternating nondegenerate bilinear form.
 
 ## i. Overview
 
-This file records almost complex structures on real modules, symplectic bilinear forms, and the
-standard tameness and compatibility predicates between them.
+A symplectic form on a real module `V` is an alternating nondegenerate bilinear form. It is the
+linear model of the symplectic form on the phase space of a mechanical system. Closedness belongs
+to differential forms on manifolds and is not part of this notion.
 
 ## ii. Key results
 
-TODO
+- `SymplecticForm` : alternating nondegenerate bilinear forms on a real module.
 
 ## iii. Table of contents
 
-- A. Almost complex structures and compatible symplectic forms
+- A. Symplectic forms on a vector space
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Symplectic.AlmostComplex`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Symplectic.AlmostComplex`.
 
 -/
+
+/-! ## A. Symplectic forms on a vector space -/
 
 public section
 
@@ -69,4 +74,3 @@ instance : CoeFun (SymplecticForm V) fun _ => V → V → ℝ :=
   ⟨fun ω v w => ω.toBilinForm v w⟩
 
 end SymplecticForm
-

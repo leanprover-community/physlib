@@ -51,30 +51,34 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Prod
 
 /-!
 
-# Derivatives of maps built from a continuous bilinear map
+# Derivatives of quadratic maps from a continuous bilinear map
+
+The derivative of the quadratic map `z ↦ B z z` of a continuous bilinear map `B`.
 
 ## i. Overview
 
-The quadratic map `z ↦ B z z` attached to a continuous bilinear map `B : E →L[𝕜] E →L[𝕜] F` is
-smooth, with derivative at `y` the polarization `B.flip y + B y` of `B` evaluated at `y`; since
-that derivative is linear in `y`, the second derivative is the constant continuous linear map
-`B.flip + B`. This is the derivative computation behind the local model of a nondegenerate
-critical point, but it depends on nothing beyond the bilinear chain rule
-`ContinuousLinearMap.hasStrictFDerivAt_of_bilinear` and the smoothness of bounded bilinear maps.
+The quadratic map `z ↦ B z z` of a continuous bilinear map `B : E →L[𝕜] E →L[𝕜] F` is strictly
+differentiable. Its derivative at `y` is the polarization `B.flip y + B y` of `B` at `y`. This is
+the derivative computation behind the local model of a nondegenerate critical point. It follows
+from the bilinear chain rule `ContinuousLinearMap.hasStrictFDerivAt_of_bilinear`.
 
 ## ii. Key results
 
-TODO
+- `ContinuousLinearMap.hasStrictFDerivAt_apply_self` : `z ↦ B z z` is strictly differentiable
+  with derivative the polarization of `B`.
+- `ContinuousLinearMap.hasFDerivAt_apply_self` : the same derivative as a Fréchet derivative.
 
 ## iii. Table of contents
 
-- A. Derivatives of maps built from a continuous bilinear map
+- A. Derivatives of quadratic maps from a continuous bilinear map
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.Bilinear`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.Bilinear`.
 
 -/
+
+/-! ## A. Derivatives of quadratic maps from a continuous bilinear map -/
 
 public section
 

@@ -34,31 +34,44 @@ public import Mathlib.Topology.Sets.Compacts
 
 /-!
 
-# Tangent-bundle trivializations, coordinate changes on `T(TM)`, and open submanifolds
+# Charts and trivializations of the tangent bundle
+
+The canonical tangent-bundle trivialization over its own base point and the transition maps of
+the tangent bundle.
 
 ## i. Overview
 
-The canonical tangent-bundle trivialization at a point `x` is built from the chart at `x`, so on
-the fibre over `x` itself it is the identity.  This file records that fact in both directions, and
-notes that reading a tangent vector through the preferred trivializations of two charts is the
-tangent coordinate change between them, which is `C^n` in the base point. Consequently the
-differential of the preferred chart at `x` undoes the extension `FiberBundle.extend` of a tangent
-vector at `x`, so differentiating a function along that extension near `x` is differentiating its
-coordinate expression.
+The canonical trivialization of the tangent bundle at a point `x` is built from the chart at `x`,
+so on the fibre over `x` itself it is the identity. In the tangent-bundle chart at `v` the fibre
+coordinate of `v` is therefore `v` itself. For a boundaryless model the change of tangent-bundle
+charts sends coordinates `(q, u)` to `(φ q, Dφ_q u)`, where `φ` is the change of base charts. This
+is the transformation law of positions and velocities under a change of coordinates.
 
 ## ii. Key results
 
-TODO
+- `TangentBundle.coe_chartAt_snd` : the fibre component of a tangent-bundle chart is a tangent
+  coordinate change.
+- `Manifold.symmL_trivializationAt_self` : over its own base point the inverse of the canonical
+  trivialization is the identity.
+- `Manifold.extChartAt_tangent_self_snd` : in the tangent-bundle chart at `v` the fibre
+  coordinate of `v` is `v`.
+- `Manifold.extChartAt_tangent_eq_fderiv` : the transition maps of the tangent bundle are
+  `(q, u) ↦ (φ q, Dφ_q u)`.
+- `Manifold.extChartAt_tangent_symm_eventuallyEq` : the same change of charts near a point.
+- `Manifold.instT2SpaceTangentBundleModelSpace` : the tangent bundle of a model space is
+  Hausdorff.
 
 ## iii. Table of contents
 
-- A. Tangent-bundle trivializations, coordinate changes on `T(TM)`, and open submanifolds
+- A. Charts and trivializations of the tangent bundle
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic`.
 
 -/
+
+/-! ## A. Charts and trivializations of the tangent bundle -/
 
 public section
 
@@ -198,7 +211,7 @@ private theorem extChartAt_tangent_symm_trans_eq [IsManifold I 1 M] (z q : Tange
       tangentCoordChange I z.proj q.proj ((extChartAt I z.proj).symm a.1) a.2
     simpa only [hy] using hsecond
 
-/-- **Transition maps of the tangent bundle.** For a boundaryless model, a tangent vector `w` in
+/-- Transition maps of the tangent bundle. For a boundaryless model, a tangent vector `w` in
 the sources of the tangent charts at `w₀` and `w₁` has coordinates `(φ q, Dφ_q u)` in the chart at
 `w₁`, where `(q, u)` are its coordinates in the chart at `w₀` and `φ` is the change of base charts
 from `w₀.proj` to `w₁.proj`. -/
@@ -226,7 +239,7 @@ theorem extChartAt_tangent_eq_fderiv [IsManifold I 1 M] [I.Boundaryless]
   -- The fibre coordinate change is the derivative applied to `a.2`, read in `E`.
   rfl
 
-/-- **Changes of tangent-bundle charts, near a point.** For a boundaryless model, near the
+/-- Changes of tangent-bundle charts, near a point. For a boundaryless model, near the
 coordinates in the chart at `w₀` of a tangent vector `w` in the sources of the tangent charts at
 `w₀` and `w₁`, the inverse of the chart at `w₀` is the inverse of the chart at `w₁` precomposed with
 `(q, u) ↦ (φ q, Dφ_q u)`, where `φ` is the change of base charts from `w₀.proj` to `w₁.proj`. -/

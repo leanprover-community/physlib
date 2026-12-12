@@ -23,30 +23,39 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 
-# Derivative lemmas on products
+# Derivatives of functions on a product
+
+Partial derivatives of a function on a product `E × F` and of its slices.
 
 ## i. Overview
 
-A function on a product `E × F` of the form `φ ∘ Prod.fst + ψ ∘ Prod.snd`, with `φ : E → G` and
-`ψ : F → G`, is a *separated sum*: it depends on the two coordinates through two independent
-functions. Its derivative at `(a, b)` is the coproduct `φ'.coprod ψ'` of the derivatives of the
-two summands, so it vanishes exactly when both summands have vanishing derivative. This is the
-first-order input for the study of critical points of separated sums, for instance of Morse
-functions on a product manifold.
+The derivatives of the slices `fun x ↦ f (x, b)` and `fun y ↦ f (a, y)` of a function `f` on a
+product `E × F` are the restrictions of the derivative of `f` to the two factors. The derivative
+of `f` is the sum of the two slice derivatives. The coordinate lines `s ↦ (s, b)` and `t ↦ (a, t)`
+have velocities `(1, 0)` and `(0, 1)`. Along them a first partial derivative `fderiv 𝕜 u · v`
+changes by the second derivative of `u` in the direction of the line.
 
 ## ii. Key results
 
-TODO
+- `fderiv_slice_left` : the derivative of the first-variable slice.
+- `fderiv_slice_right` : the derivative of the second-variable slice.
+- `fderiv_apply_eq_fderiv_slice_left_add_fderiv_slice_right` : the derivative is the sum of the
+  derivatives of the two slices.
+- `hasDerivAt_prodMk_left` : the horizontal line `s ↦ (s, b)` has velocity `(1, 0)`.
+- `hasDerivAt_fderiv_apply_fst` : the first-variable derivative of a first partial derivative.
+- `hasDerivAt_fderiv_apply_snd` : the second-variable derivative of a first partial derivative.
 
 ## iii. Table of contents
 
-- A. Derivative lemmas on products
+- A. Derivatives of functions on a product
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.FDeriv.Prod`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.FDeriv.Prod`.
 
 -/
+
+/-! ## A. Derivatives of functions on a product -/
 
 public section
 

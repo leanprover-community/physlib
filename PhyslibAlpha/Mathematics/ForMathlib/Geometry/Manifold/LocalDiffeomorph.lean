@@ -68,25 +68,37 @@ public import Mathlib.Topology.Sets.Opens
 
 /-!
 
-# LocalDiffeomorph
+# Local diffeomorphisms and the inverse function theorem on manifolds
+
+Restriction of partial diffeomorphisms to open sets and the inverse function theorem for
+manifolds.
 
 ## i. Overview
 
-Mathlib's `OpenPartialHomeomorph.restrOpen` shrinks the source of an open partial homeomorphism
-to its intersection with an open set. This file provides the same operation for Mathlib's
-`PartialDiffeomorph`: the restriction is still `C^n` in both directions, because both of its
-domains are subsets of the original ones. It is used to make charts small, for example to make
-finitely many charts centred at distinct points pairwise disjoint.
+Mathlib's `OpenPartialHomeomorph.restrOpen` shrinks the source of an open partial homeomorphism to
+its intersection with an open set. `PartialDiffeomorph.restrOpen` does the same for a partial
+diffeomorphism. The restriction is still `C^n` in both directions. It makes charts small, for
+example to make finitely many charts centred at distinct points pairwise disjoint.
 
-Mathlib knows that a `C^n` local diffeomorphism has invertible differentials
-(`IsLocalDiffeomorphAt.mfderivToContinuousLinearEquiv`) and lists the converse as a TODO in
-`Mathlib/Geometry/Manifold/LocalDiffeomorph.lean`. This file proves that converse at interior
-points of Banach manifolds: a map which is `C^n` on an open set, with `1 ≤ n`, and whose `mfderiv`
-at a point of that set is a continuous linear equivalence, is a `C^n` local diffeomorphism there.
+Mathlib knows that a `C^n` local diffeomorphism has invertible differentials and leaves the
+converse open in `Mathlib/Geometry/Manifold/LocalDiffeomorph.lean`. This file proves that
+converse at interior points of Banach manifolds. A map which is `C^n` on an open set with `1 ≤ n`
+and whose `mfderiv` at a point is a continuous linear equivalence is a `C^n` local diffeomorphism
+there. The proof reads the map in extended charts, which are local diffeomorphisms at interior
+points. The inverse function theorem in the model space then applies.
 
 ## ii. Key results
 
-TODO
+- `PartialDiffeomorph.restrOpen` : the restriction of a partial diffeomorphism to an open set.
+- `extChartPartialDiffeomorph` : the extended chart restricted to the interior of its target as a
+  partial diffeomorphism.
+- `IsLocalDiffeomorphAt.of_comp_right` : cancelling a local diffeomorphism on the right.
+- `isLocalDiffeomorphAt_of_writtenInExtChartAt` : local diffeomorphisms are detected in extended
+  charts.
+- `isLocalDiffeomorphAt_of_fderiv_eq` : the inverse function theorem in a Banach space.
+- `isLocalDiffeomorphAt_of_mfderiv_eq` : the inverse function theorem for manifolds.
+- `isLocalDiffeomorphAt_iff_exists_mfderiv_eq` : a `C^n` map is a local diffeomorphism at an
+  interior point exactly when its differential there is invertible.
 
 ## iii. Table of contents
 
@@ -95,7 +107,8 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset`, `TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset` and
+  `TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic`.
 
 -/
 
@@ -277,7 +290,7 @@ theorem isLocalDiffeomorphAt_of_eqOn {Φ : PartialDiffeomorph I J M N n} {f : M 
     (hx : x ∈ Φ.source) (hf : EqOn f Φ Φ.source) : IsLocalDiffeomorphAt I J n f x :=
   ⟨Φ, hx, hf⟩
 
-/-- **Cancelling a local diffeomorphism on the right.** If `e` is a `C^n` local diffeomorphism at
+/-- Cancelling a local diffeomorphism on the right. If `e` is a `C^n` local diffeomorphism at
 `x` and `f ∘ e` is a `C^n` local diffeomorphism at `x`, then `f` is a `C^n` local diffeomorphism at
 `e x`: near `e x` it is `f ∘ e` composed with a local inverse of `e`. -/
 theorem _root_.IsLocalDiffeomorphAt.of_comp_right {F' : Type*} [NormedAddCommGroup F']
@@ -290,7 +303,7 @@ theorem _root_.IsLocalDiffeomorphAt.of_comp_right {F' : Type*} [NormedAddCommGro
   refine ⟨he.localInverse.trans Ψ, by simp [he.localInverse_mem_source, hx, hxΨ], fun y hy ↦ ?_⟩
   simpa [he.localInverse_right_inv hy.1] using hfeΨ hy.2
 
-/-- **Cancelling a local diffeomorphism on the left.** If `f` is a `C^n` local diffeomorphism at
+/-- Cancelling a local diffeomorphism on the left. If `f` is a `C^n` local diffeomorphism at
 `e x`, the map `e` is continuous at `x`, and `f ∘ e` is a `C^n` local diffeomorphism at `x`, then
 `e` is a `C^n` local diffeomorphism at `x`: near `x` it is `f ∘ e` followed by a local inverse of
 `f`. Continuity of `e` cannot be dropped, since it is what keeps `e` near `x` inside the domain of
@@ -302,12 +315,12 @@ theorem _root_.IsLocalDiffeomorphAt.of_comp_left {F' : Type*} [NormedAddCommGrou
     (he : ContinuousAt e x) : IsLocalDiffeomorphAt I J n e x := by
   obtain ⟨Ψ, hxΨ, hfeΨ⟩ := hfe
   -- shrink the source of `Ψ` to an open set which `e` maps into the domain of the local inverse
-  obtain ⟨t, hte, ht, hxt⟩ := mem_nhds_iff.1 <|
+  obtain ⟨t, htε, ht, hxt⟩ := mem_nhds_iff.1 <|
     he.preimage_mem_nhds (hf.localInverse.open_target.mem_nhds hf.localInverse_mem_target)
   refine ⟨(Ψ.restrOpen t ht).trans hf.localInverse, ?_, fun y hy ↦ ?_⟩
   · simp [hxΨ, hxt, ← hfeΨ hxΨ, hf.localInverse_mem_source]
   · obtain ⟨⟨hyΨ, hyt⟩, -⟩ : (y ∈ Ψ.source ∧ y ∈ t) ∧ _ := by simpa using hy
-    simp [← hfeΨ hyΨ, hf.localInverse_left_inv (hte hyt)]
+    simp [← hfeΨ hyΨ, hf.localInverse_left_inv (htε hyt)]
 
 /-- The extended chart at `x` is a `C^n` local diffeomorphism to the model vector space at every
 point of its source whose chart image lies in the interior of the chart target. -/
@@ -325,7 +338,7 @@ theorem isLocalDiffeomorphAt_extChartAt_symm [IsManifold I n M] {x : M} {z : E}
   isLocalDiffeomorphAt_of_eqOn (Φ := (extChartPartialDiffeomorph I n x).symm) (by simpa using hz)
     fun _ _ ↦ by simp
 
-/-- **Local diffeomorphisms are detected in extended charts.** A map `f` continuous at an interior
+/-- Local diffeomorphisms are detected in extended charts. A map `f` continuous at an interior
 point `x` with interior image `f x`, whose representative in the extended charts at `x` and `f x` is
 a `C^n` local diffeomorphism at the chart image of `x`, is a `C^n` local diffeomorphism at `x`. -/
 theorem isLocalDiffeomorphAt_of_writtenInExtChartAt [IsManifold I n M] [IsManifold J n N]
@@ -359,7 +372,7 @@ variable {𝕂 : Type*} [RCLike 𝕂]
   {J : ModelWithCorners 𝕂 F G} {n : WithTop ℕ∞}
   [IsManifold I n M] [IsManifold J n N] {f : M → N} {s : Set M} {x : M}
 
-/-- **The inverse function theorem in a Banach space**, as a local diffeomorphism. If `g` is `C^n`
+/-- The inverse function theorem in a Banach space, as a local diffeomorphism. If `g` is `C^n`
 on an open set `t` with `1 ≤ n`, `a` belongs to `t`, and the derivative at `a` is a continuous
 linear equivalence, then `g` is a `C^n` local diffeomorphism at `a`. -/
 theorem isLocalDiffeomorphAt_of_fderiv_eq {g : E → F} {t : Set E} {a : E}
@@ -371,7 +384,7 @@ theorem isLocalDiffeomorphAt_of_fderiv_eq {g : E → F} {t : Set E} {a : E}
     (Φ := PartialDiffeomorph.ofOpenPartialHomeomorph Θ (hΘcoe ▸ hg.mono hΘsub) hΘsymm) hΘmem
     fun _ _ ↦ by simp [hΘcoe]
 
-/-- **The inverse function theorem for manifolds.** If `f` is `C^n` on an open set `s` with
+/-- The inverse function theorem for manifolds. If `f` is `C^n` on an open set `s` with
 `1 ≤ n`, `x` belongs to `s` and is an interior point, and the differential at `x` is a
 continuous linear equivalence, then `f` is a `C^n` local diffeomorphism at `x`.
 

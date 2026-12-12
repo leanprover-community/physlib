@@ -12,16 +12,19 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 # Smooth diagonal pullback of continuous multilinear maps
 
+Pulling back a continuous multilinear map along one linear map in every slot is smooth.
+
 ## i. Overview
 
-Mathlib bundles multilinear pullback as the continuous multilinear operator
-`ContinuousMultilinearMap.compContinuousLinearMapContinuousMultilinear`.
-Applying the same continuous linear map in every input slot gives an operator-valued
-function that is smooth at every order, including the analytic order `ω`.
+Mathlib bundles the pullback of multilinear maps as the continuous multilinear operator
+`ContinuousMultilinearMap.compContinuousLinearMapContinuousMultilinear`. Applying the same
+continuous linear map in every input slot gives an operator-valued function that is smooth at
+every order, including the analytic order `ω`.
 
 ## ii. Key results
 
-TODO
+- `ContinuousMultilinearMap.contDiff_compContinuousLinearMapContinuousMultilinear_diagonal` :
+  the diagonal pullback is smooth at every order.
 
 ## iii. Table of contents
 
@@ -29,9 +32,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.ContDiff.ContinuousMultilinearMap`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.ContDiff.ContinuousMultilinearMap`.
 
 -/
+
+/-! ## A. Smooth diagonal pullback of continuous multilinear maps -/
 
 public section
 

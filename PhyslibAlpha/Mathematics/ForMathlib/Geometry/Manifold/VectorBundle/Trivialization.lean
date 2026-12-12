@@ -36,30 +36,32 @@ public import Mathlib.Topology.Sets.Compacts
 
 /-!
 
-# The fibre coordinate and partial diffeomorphism of a bundle trivialization
+# The fibre coordinate of a bundle trivialization
+
+Smoothness of the fibre coordinate in the preferred trivialization.
 
 ## i. Overview
 
-Near a point `v₀` of the total space of a fibre bundle, every point can be read in the preferred
-trivialization at the base point `v₀.proj`. For a `C^n` model of the total space, the fibre
-coordinate of such a point in that trivialization is `C^n` at `v₀`, and in the preferred chart at
-`v₀` its derivative is the second projection. That points near `v₀` lie over the base set of the
-trivialization is the topological fact
-`Bundle.TotalSpace.eventually_proj_mem_baseSet_trivializationAt`.
+Near a point `v₀` of the total space of a fibre bundle every point can be read in the preferred
+trivialization at the base point `v₀.proj`. For a `C^n` model of the total space the fibre
+coordinate of such a point in that trivialization is `C^n` at `v₀`.
 
 ## ii. Key results
 
-TODO
+- `Bundle.TotalSpace.contMDiffAt_trivializationAt_snd` : the fibre coordinate in the
+  trivialization at `v₀.proj` is `C^n` at `v₀`.
 
 ## iii. Table of contents
 
-- A. The fibre coordinate and partial diffeomorphism of a bundle trivialization
+- A. The fibre coordinate of a bundle trivialization
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.Trivialization`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorBundle.Trivialization`.
 
 -/
+
+/-! ## A. The fibre coordinate of a bundle trivialization -/
 
 public noncomputable section
 

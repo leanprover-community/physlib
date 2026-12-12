@@ -12,16 +12,21 @@ public import Mathlib.Analysis.Calculus.FDeriv.Const
 
 # Derivatives of maps into a closed subspace
 
+A map whose increments lie in a closed subspace has a derivative with values in that subspace.
+
 ## i. Overview
 
-For maps between topological vector spaces over a nontrivially normed field, if the increments
-`f y - f x` lie in a closed subspace `S` for `y` near `x`, that is, if `f` takes its values in the
-affine subspace `f x + S` near `x`, then its derivative at `x` takes values in `S`. This is what
-shows that the Lie bracket of two vector fields tangent to a fixed subspace is again tangent to it.
+Let `f` be a map between topological vector spaces over a nontrivially normed field. If the
+increments `f y - f x` lie in a closed subspace `S` for `y` near `x`, then the derivative of `f`
+at `x` takes values in `S`. In other words a map with values in the affine subspace `f x + S` near
+`x` has derivative in `S`. This shows that the Lie bracket of two vector fields tangent to a fixed
+subspace is again tangent to it.
 
 ## ii. Key results
 
-TODO
+- `HasFDerivWithinAt.apply_mem_of_eventually_sub_mem` : the derivative within a set maps the
+  tangent cone into `S`.
+- `HasFDerivAt.apply_mem_of_eventually_sub_mem` : the derivative takes values in `S`.
 
 ## iii. Table of contents
 
@@ -29,9 +34,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.FDeriv.Submodule`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.FDeriv.Submodule`.
 
 -/
+
+/-! ## A. Derivatives of maps into a closed subspace -/
 
 public section
 

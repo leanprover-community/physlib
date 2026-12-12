@@ -25,25 +25,24 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Char
 
 /-!
 
-# IntegralCurve
+# Integral curves under maps and conserved functions
+
+How maps that intertwine two vector fields act on integral curves and when a function is constant
+along an integral curve.
 
 ## i. Overview
 
-This file records the correspondence between an integral curve and the solution of the
-coordinate equation it becomes when read in one fixed extended chart, in both directions, and the
-uniqueness statement that comes with it: two integral curves on an open interval which agree once
-agree throughout, as soon as one of them stays in a fixed chart over which the coordinate field is
-continuously differentiable. It also identifies the constant integral curves with the zeros of
-the field.
-
-Let `γ` be an integral curve of a vector field `v` on a manifold, and `f` a real function,
-differentiable along `γ`, with `df(v) ≤ 0` along `γ`. Then `f` never increases along `γ`. If
-moreover `df(v) < 0` at `γ s`, then `f` drops strictly below `f (γ s)` at every later time, with no
-further sign condition at the later points.
+A map whose differential sends one vector field to another along an integral curve of the first
+field carries that curve to an integral curve of the second. A real function `f` with
+`df(v) = 0` along an integral curve `γ` of `v` on an interval is constant along `γ`. This is the
+form in which conserved quantities of a flow are used.
 
 ## ii. Key results
 
-TODO
+- `IsMIntegralCurveOn.map_of_mfderiv_eq` : a map intertwining two vector fields sends integral
+  curves to integral curves.
+- `IsMIntegralCurveOn.apply_eq_of_mvfderiv_apply_eq_zero` : a function with `df(v) = 0` is
+  constant along integral curves of `v`.
 
 ## iii. Table of contents
 
@@ -52,7 +51,8 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.IntegralCurve.Basic`, `TauCeti.Geometry.Manifold.IntegralCurve.Monotone`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.IntegralCurve.Basic` and
+  `TauCeti.Geometry.Manifold.IntegralCurve.Monotone`.
 
 -/
 
@@ -111,7 +111,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 namespace IsMIntegralCurveOn
 
-/-- **Constancy along an integral curve.** If `f` is differentiable along an integral curve `γ` of
+/-- Constancy along an integral curve. If `f` is differentiable along an integral curve `γ` of
 `v` on a preconnected set of times `s`, such as an interval, and `df(v) = 0` along `γ` on `s`, then
 `f` is constant along `γ` on `s`. -/
 theorem apply_eq_of_mvfderiv_apply_eq_zero {s : Set ℝ} (hγ : IsMIntegralCurveOn γ v s)

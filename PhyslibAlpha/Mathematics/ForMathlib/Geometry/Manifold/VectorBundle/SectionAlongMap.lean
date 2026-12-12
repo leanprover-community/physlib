@@ -13,15 +13,18 @@ public import Mathlib.Topology.VectorBundle.Basic
 
 # Coordinates of vector-bundle sections along maps
 
+A section along a map read in a fixed trivialization as a map into the model fibre.
+
 ## i. Overview
 
-Reading a dependent section in a fixed bundle trivialization gives a model-fibre-valued map
-on the parameter domain. This permits manifold differentiation, in particular for covariant
-differentiation of tangent fields along maps in submanifold geometry.
+A section `W` of a vector bundle along a map `γ : N → M` assigns to each `t` a vector in the fibre
+over `γ t`. Reading it in the trivialization centred at a fixed point gives the map `sectionCoord`
+from `N` into the model fibre. This permits manifold differentiation of the section, in particular
+covariant differentiation of tangent fields along maps.
 
 ## ii. Key results
 
-TODO
+- `Manifold.sectionCoord` : the model-fibre reading of a section along a map.
 
 ## iii. Table of contents
 
@@ -29,9 +32,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Basic`.
 
 -/
+
+/-! ## A. Coordinates of vector-bundle sections along maps -/
 
 public section
 

@@ -17,30 +17,31 @@ public import Mathlib.LinearAlgebra.Basis.Defs
 
 /-!
 
-# Finite-dimensional topological vector spaces
+# Dimension of the continuous dual
+
+In finite dimensions the continuous dual has the dimension of the space.
 
 ## i. Overview
 
-The linear-map conversion API preserves composition and recovers a continuous linear map after
-forgetting continuity. `LinearMap.toContinuousLinearMap_coe` only needs finite dimension on the
-source. `LinearMap.toContinuousLinearMap_comp` needs finite dimension on the source and
-intermediate space; the target may be any topological vector space.
-`Module.End.toContinuousLinearMap_apply` identifies the values of an endomorphism and its
-continuous version.
+Every linear functional on a finite-dimensional Hausdorff topological vector space is continuous.
+The continuous dual `E →L[𝕜] 𝕜` therefore coincides with the algebraic dual and has the same
+dimension as `E`.
 
 ## ii. Key results
 
-TODO
+- `ContinuousLinearMap.dual_finrank_eq` : the continuous dual has the same dimension as `E`.
 
 ## iii. Table of contents
 
-- A. Finite-dimensional topological vector spaces
+- A. Dimension of the continuous dual
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Topology.Algebra.Module.FiniteDimension`).
+- Adapted from the Tau Ceti library, `TauCeti.Topology.Algebra.Module.FiniteDimension`.
 
 -/
+
+/-! ## A. Dimension of the continuous dual -/
 
 public section
 
@@ -59,4 +60,3 @@ theorem dual_finrank_eq : Module.finrank 𝕜 (E →L[𝕜] 𝕜) = Module.finra
   exact Subspace.dual_finrank_eq
 
 end ContinuousLinearMap
-

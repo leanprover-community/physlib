@@ -11,16 +11,21 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Curv
 
 # Variations of a curve with fixed endpoints
 
+Two-parameter families of curves that keep the endpoints of a central curve fixed.
+
 ## i. Overview
 
-A *variation* of a curve `γ : ℝ → M` is a two-parameter family `F : ℝ → ℝ → M` with `F 0 = γ`,
-whose first argument is the variation parameter `s` and whose second argument is the curve
-parameter `t`.  Its variation field `TauCeti.Manifold.variationField I F` is the transverse
-velocity `V(t) = ∂F/∂s (0, t)`.
+A variation of a curve `γ : ℝ → M` is a two-parameter family `F : ℝ → ℝ → M` with `F 0 = γ`. Its
+first argument is the variation parameter `s` and its second argument the curve parameter `t`. A
+`C^n` variation with fixed endpoints between `a` and `b` is `C^n` along `{0} × [a, b]`. For `s` near
+`0` its curves start at `γ a` and end at `γ b`. These are the variations of Hamilton's principle of
+stationary action.
 
 ## ii. Key results
 
-TODO
+- `Manifold.IsFixedEndpointVariation` : a `C^n` variation with fixed endpoints.
+- `Manifold.IsFixedEndpointVariation.of_le` : a `C^n` variation with fixed endpoints is a `C^m`
+  one for every `m ≤ n`.
 
 ## iii. Table of contents
 
@@ -28,9 +33,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.MFDeriv.Variation`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.MFDeriv.Variation`.
 
 -/
+
+/-! ## A. Variations of a curve with fixed endpoints -/
 
 public section
 
@@ -46,7 +53,7 @@ variable
   {m n : WithTop ℕ∞} {F : ℝ → ℝ → M} {a b : ℝ}
 
 variable (I) in
-/-- A two-parameter family `F : ℝ → ℝ → M` is a **`C^n` variation with fixed endpoints** of its
+/-- A two-parameter family `F : ℝ → ℝ → M` is a `C^n` variation with fixed endpoints of its
 central curve `F 0` between the parameters `a` and `b` when the uncurried family
 `(s, t) ↦ F s t` is `C^n` at every point of `{0} × [a, b]` and, for `s` near `0`, the curve `F s`
 passes through `F 0 a` at `a` and through `F 0 b` at `b`. -/

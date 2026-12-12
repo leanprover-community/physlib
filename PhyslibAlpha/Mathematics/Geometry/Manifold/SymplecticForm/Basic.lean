@@ -68,42 +68,42 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.Continuo
 
 /-!
 
-# Basic
+# Symplectic forms on manifolds
+
+Smooth two-forms on a manifold, nondegeneracy, symplectic forms and the flat map.
 
 ## i. Overview
 
-The generic smooth differential-form carrier already records the alternating map in each tangent
-fibre. This module supplies the degree-two view used by the symplectic API: `SmoothTwoForm` is
-the scalar degree-two specialization, and its bilinear, evaluation, and constant-form operations
-are derived from `SmoothForm`.
+A smooth two-form `SmoothTwoForm` is a smooth differential form of degree two with real values. It
+is nondegenerate when its value on every tangent space is a nondegenerate alternating bilinear
+form. A symplectic form is a closed nondegenerate two-form, the structure on the phase space of a
+mechanical system. A local diffeomorphism pulls nondegenerate forms back to nondegenerate forms.
 
-This file supplies the fiberwise part of a symplectic structure on a smooth manifold. A smooth
-two-form is nondegenerate when its value on every tangent space is a nondegenerate alternating
-bilinear form. Such a value is therefore a `TauCeti.SymplecticForm`, so the pointwise linear theory
-can be reused without restating it.
-
-A two-form `σ` on a manifold `M` gives at each point its **flat map**
-`σ♭_x : T_x M → T_x^* M`, `v ↦ ι_v σ = σ(v, ·)` (`TauCeti.SmoothTwoForm.flat`), the continuous
-form of the algebraic bilinear form `TauCeti.SmoothForm.bilinFormAt`. The flat maps of a smooth
-two-form form a smooth section of the bundle `Hom(TM, Hom(TM, ℝ))`
-(`TauCeti.SmoothTwoForm.contMDiff_flat`). On a finite-dimensional manifold, the form is
-nondegenerate exactly when every flat map is invertible
-(`TauCeti.SmoothTwoForm.isNondegenerate_iff_isInvertible_flat`); the inverse maps then form a
-smooth section as well, by `ContMDiff.clm_bundle_inverse`.
+A two-form `σ` gives at each point its flat map `σ♭_x : T_x M → T_x^* M`, `v ↦ σ(v, ·)`. On a
+finite-dimensional manifold the form is nondegenerate exactly when every flat map is invertible.
 
 ## ii. Key results
 
-TODO
+- `SmoothTwoForm` : smooth real differential two-forms.
+- `SmoothTwoForm.IsNondegenerate` : nondegeneracy of a two-form on every tangent space.
+- `SmoothTwoForm.IsSymplectic` : a symplectic form is closed and nondegenerate.
+- `SmoothTwoForm.IsNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph` : local
+  diffeomorphisms pull nondegenerate forms back to nondegenerate forms.
+- `SmoothTwoForm.flat` : the flat map `v ↦ σ(v, ·)` of a two-form at a point.
+- `SmoothTwoForm.isNondegenerate_iff_isInvertible_flat` : in finite dimensions a two-form is
+  nondegenerate exactly when all its flat maps are invertible.
 
 ## iii. Table of contents
 
 - A. Smooth differential two-forms on manifolds
-- B. Nondegenerate, tame, and compatible two-forms on manifolds
+- B. Nondegenerate and symplectic two-forms on manifolds
 - C. The flat map of a two-form on a manifold
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.TwoForm.Basic`, `TauCeti.Geometry.Symplectic.Manifold.TwoForm`, `TauCeti.Geometry.Symplectic.Manifold.Flat`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.TwoForm.Basic`,
+  `TauCeti.Geometry.Symplectic.Manifold.TwoForm` and
+  `TauCeti.Geometry.Symplectic.Manifold.Flat`.
 
 -/
 
@@ -129,7 +129,7 @@ end
 
 end
 
-/-! ## B. Nondegenerate, tame, and compatible two-forms on manifolds -/
+/-! ## B. Nondegenerate and symplectic two-forms on manifolds -/
 
 public section
 
@@ -176,7 +176,7 @@ lemma isNondegenerate_iff_forall_ker_bilinFormAt_eq_bot :
   simp only [isNondegenerate_iff_separatingLeft, LinearMap.ker_eq_bot', LinearMap.ext_iff,
     SmoothForm.bilinFormAt_apply, LinearMap.zero_apply]
 
-/-- A smooth two-form is **symplectic** when it is closed and fiberwise nondegenerate. This is the
+/-- A smooth two-form is symplectic when it is closed and fiberwise nondegenerate. This is the
 manifold-level notion of a symplectic form; a symplectic manifold is a manifold carrying one. -/
 structure IsSymplectic (form : SmoothTwoForm I M) : Prop where
   /-- A symplectic form is closed. -/
@@ -228,7 +228,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {σ : SmoothTwoForm I M}
 
-/-- The **flat map** of a two-form at a point: the contraction `v ↦ ι_v σ = σ(v, ·)`, as a
+/-- The flat map of a two-form at a point: the contraction `v ↦ ι_v σ = σ(v, ·)`, as a
 continuous linear map from the tangent space to its dual. -/
 def flat (σ : SmoothTwoForm I M) (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   -- The tangent space is the model space `E`, whose norm gives continuous currying.

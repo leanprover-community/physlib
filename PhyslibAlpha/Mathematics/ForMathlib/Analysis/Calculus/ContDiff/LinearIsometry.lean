@@ -12,17 +12,19 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.FTa
 
 # Smoothness through a closed linear isometric inclusion
 
+Smoothness of a map can be checked after composing with a linear isometry with closed range.
+
 ## i. Overview
 
-For finite orders and `∞`, smoothness can be checked after composing with a linear
-isometry whose range is closed. Derivatives remain in the closed range and hence lift,
-with their norms and continuity preserved. This gives the smooth alternating-map
-pullback needed for differential-form coordinate changes without a characteristic
-restriction. The analytic order `ω` is not covered by this criterion.
+For finite orders and `∞`, a map is smooth exactly when its composite with a linear isometry with
+closed range is smooth. Derivatives remain in the closed range and hence lift, with their norms
+and continuity preserved. This gives the smooth pullback of alternating maps needed for coordinate
+changes of differential forms without a restriction on the characteristic. The analytic order `ω`
+is not covered.
 
 ## ii. Key results
 
-TODO
+- `LinearIsometry.comp_contDiff_iff` : a closed linear isometric inclusion reflects smoothness.
 
 ## iii. Table of contents
 
@@ -30,9 +32,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.ContDiff.LinearIsometry`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.ContDiff.LinearIsometry`.
 
 -/
+
+/-! ## A. Smoothness through a closed linear isometric inclusion -/
 
 public section
 

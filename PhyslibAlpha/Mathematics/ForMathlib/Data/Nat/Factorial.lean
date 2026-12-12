@@ -10,27 +10,31 @@ public import Mathlib.Data.Nat.Choose.Basic
 
 /-!
 
-# Nonvanishing factorials and falling-factorial bounds
+# Nonvanishing factorials
+
+The factorial of a natural number is nonzero, registered as an instance.
 
 ## i. Overview
 
-The factorial of a natural number is nonzero. Registering this fact as an instance
-also lets `NeZero.charZero` infer nonvanishing of factorials cast to characteristic-zero
-scalars, so constructions requiring an invertible factorial apply automatically there.
+The factorial of a natural number is nonzero. As an instance this fact also lets
+`NeZero.charZero` infer that factorials cast to scalars of characteristic zero are nonzero. Hence
+constructions that require an invertible factorial apply automatically there.
 
 ## ii. Key results
 
-TODO
+- `instNeZeroFactorial` : the factorial of a natural number is nonzero.
 
 ## iii. Table of contents
 
-- A. Nonvanishing factorials and falling-factorial bounds
+- A. Nonvanishing factorials
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Data.Nat.Factorial.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Data.Nat.Factorial.Basic`.
 
 -/
+
+/-! ## A. Nonvanishing factorials -/
 
 public section
 
@@ -38,4 +42,3 @@ public section
 casts to characteristic-zero scalars. -/
 instance instNeZeroFactorial {n : ℕ} : NeZero n.factorial :=
   ⟨Nat.factorial_ne_zero n⟩
-

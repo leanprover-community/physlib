@@ -26,29 +26,33 @@ public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
 
-# Compact-parameter integration
+# Differentiation under a parametric interval integral
+
+The derivative of `x ↦ ∫ t in a..b, G (x, t)` for a `C¹` integrand `G`.
 
 ## i. Overview
 
-This file develops regularity of weighted integrals over compact parameter spaces, using
-Mathlib's continuity and differentiation theorems for integrals. Continuous differentiability
-is preserved at every finite or infinite order and with independent domain and codomain universes.
-These results supply the analytic regularity used by smooth Hadamard factorization, differential
-forms and kernel integrals.
+If `G` is `C¹` on an open set containing the segment `{x₀} × [a, b]`, then the integral
+`x ↦ ∫ t in a..b, G (x, t)` is differentiable at `x₀`. Its derivative is the integral of the
+partial derivative of `G` in the first variable. The proof uses Mathlib's theorem on
+differentiation under the integral sign with a bound from compactness.
 
 ## ii. Key results
 
-TODO
+- `hasDerivAt_intervalIntegral_of_contDiffOn` : differentiation under a parametric interval
+  integral.
 
 ## iii. Table of contents
 
-- A. Compact-parameter integration
+- A. Differentiation under a parametric interval integral
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.ParametricIntegral.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.ParametricIntegral.Basic`.
 
 -/
+
+/-! ## A. Differentiation under a parametric interval integral -/
 
 public section
 
@@ -62,7 +66,7 @@ universe u v
 variable {E : Type u} {F : Type v} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- **Differentiation under a parametrized interval integral.** If `G` is `C¹` on an open set
+/-- Differentiation under a parametrized interval integral. If `G` is `C¹` on an open set
 containing the segment `{x₀} × [a, b]`, then the partial derivative of `G` in the first variable
 is interval integrable along that segment, and `x ↦ ∫ t in a..b, G (x, t)` is differentiable at
 `x₀` with derivative the integral of this partial derivative. -/
@@ -110,4 +114,3 @@ theorem hasDerivAt_intervalIntegral_of_contDiffOn {G : ℝ × ℝ → F}
   · exact Filter.Eventually.of_forall fun t ht x hx ↦
       hC (x, t) ⟨hx, Set.uIoc_subset_uIcc ht⟩
   · exact Filter.Eventually.of_forall fun t ht x hx ↦ hdiff t ht x hx
-

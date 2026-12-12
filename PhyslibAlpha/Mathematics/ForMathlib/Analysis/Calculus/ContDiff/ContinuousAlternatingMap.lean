@@ -15,17 +15,22 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Operator.Linea
 
 # Smooth pullback of continuous alternating maps
 
+Pulling back continuous alternating maps along a continuous linear map depends smoothly on that
+map.
+
 ## i. Overview
 
-Mathlib's multilinear pullback is polynomial in the continuous linear map used on the
-domain. For finite orders and `∞`, smoothness follows from Mathlib's continuous multilinear
-pullback and reflection through the closed isometric inclusion. At the analytic order `ω`,
-normalized alternatization recovers the alternating output when the arity factorial is nonzero.
-The result is operator-valued, so it controls smooth coordinate changes of alternating-map bundles.
+Pulling back a continuous alternating map along a continuous linear map on the domain is
+polynomial in that linear map. For finite orders and `∞` its smoothness follows from the smooth
+multilinear pullback through the closed isometric inclusion of alternating maps into multilinear
+maps. At the analytic order `ω` normalized alternatization recovers the alternating output when
+the factorial of the arity is nonzero. The result controls smooth coordinate changes of bundles
+of alternating maps.
 
 ## ii. Key results
 
-TODO
+- `ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM` : the pullback of continuous
+  alternating maps is smooth as an operator-valued function of the linear map.
 
 ## iii. Table of contents
 
@@ -33,9 +38,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.ContDiff.ContinuousAlternatingMap`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.ContDiff.ContinuousAlternatingMap`.
 
 -/
+
+/-! ## A. Smooth pullback of continuous alternating maps -/
 
 public section
 

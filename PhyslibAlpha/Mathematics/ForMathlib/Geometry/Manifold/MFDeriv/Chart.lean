@@ -26,30 +26,36 @@ public import Mathlib.Topology.Sets.Compacts
 
 /-!
 
-# A manifold derivative read in arbitrary charts
+# Smoothness read in extended charts
+
+Smoothness of maps into a normed space and of chart changes on a boundaryless manifold.
 
 ## i. Overview
 
-A map `f : M → M'` with manifold derivative `f'` at `x'` becomes, in the extended charts centred at
-any `x` and `y` whose sources contain `x'` and `f x'`, a map between model vector spaces. Its
-Fréchet derivative within `range I` is `f'` conjugated by the derivatives of the two charts.
-Mathlib's `mdifferentiableAt_iff_of_mem_source` records differentiability in such charts, but not
-the value of the derivative. Change-of-variables arguments on a manifold need that value, because
-they integrate the absolute Jacobian determinant of `f` read in fixed charts.
+On a boundaryless manifold a map into a normed space is `C^n` at `x` exactly when its coordinate
+expression in the extended chart at `x` is `C^n` at the chart image of `x`. The change of extended
+charts is `C^n` at every point of its domain. This is Mathlib's `contDiffWithinAt_ext_coord_change`
+with the whole model space as range. These facts let arguments in coordinates use ordinary
+smoothness instead of smoothness within the model range.
 
 ## ii. Key results
 
-TODO
+- `contMDiffAt_iff_contDiffAt_comp_extChartAt_symm` : a map is `C^n` at `x` exactly when its
+  coordinate expression is.
+- `ContMDiffAt.contDiffAt_comp_extChartAt_symm` : a `C^n` map has a `C^n` coordinate expression.
+- `contDiffAt_ext_coord_change` : the change of extended charts is `C^n`.
 
 ## iii. Table of contents
 
-- A. A manifold derivative read in arbitrary charts
+- A. Smoothness read in extended charts
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic`.
 
 -/
+
+/-! ## A. Smoothness read in extended charts -/
 
 public section
 
@@ -112,4 +118,3 @@ theorem contDiffAt_ext_coord_change [I.Boundaryless] (x x' : M) {y : E}
   rwa [I.range_eq_univ, contDiffWithinAt_univ] at h
 
 end InteriorCharts
-

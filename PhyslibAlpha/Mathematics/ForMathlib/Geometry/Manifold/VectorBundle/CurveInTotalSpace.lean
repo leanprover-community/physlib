@@ -12,19 +12,25 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 # Differentiating a curve into the total space of a fibre bundle
 
+A curve into a total space is differentiable exactly when its base curve and fibre coordinate are.
+
 ## i. Overview
 
-A curve `z` into the total space of a fibre bundle is read, near a parameter `t`, in the chart of
-the total space centred at `z t`.  By `FiberBundle.extChartAt` that chart is the trivialization at
-the base point `(z t).proj` followed by the base chart there, so the reading of `z` is the pair of
-its base curve read in the base chart and of its fibre coordinate read in that trivialization.
-This file turns that observation into a criterion: the curve has a manifold derivative within a
-parameter set exactly when it is continuous there and those two coordinate readings have
-derivatives.
+A curve `z` into the total space of a fibre bundle is read near a parameter `t` in the chart of the
+total space centred at `z t`. By `FiberBundle.extChartAt` that chart is the trivialization at the
+base point followed by the base chart there. The reading of `z` is thus the pair of its base curve
+in the base chart and its fibre coordinate in the trivialization. Hence the curve has a manifold
+derivative within a parameter set exactly when it is continuous there and those two readings have
+derivatives. In a vector bundle the line `r ↦ a + r • b` in a fibre has velocity `(0, ξ)`.
 
 ## ii. Key results
 
-TODO
+- `Manifold.hasMFDerivWithinAt_totalSpace_curve_iff` : the manifold derivative of a curve into a
+  total space in terms of its base curve and fibre coordinate.
+- `Manifold.hasMFDerivAt_totalSpace_curve_iff` : the unrestricted case.
+- `Manifold.hasMFDerivWithinAt_totalSpace_curve_iff_of_continuousWithinAt` : the criterion for a
+  curve known to be continuous.
+- `Manifold.hasMFDerivAt_totalSpaceMk_add_smul` : the velocity of a line in a fibre.
 
 ## iii. Table of contents
 
@@ -32,9 +38,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.CurveInTotalSpace`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.VectorBundle.CurveInTotalSpace`.
 
 -/
+
+/-! ## A. Differentiating a curve into the total space of a fibre bundle -/
 
 public section
 
@@ -106,7 +114,7 @@ theorem hasMFDerivWithinAt_totalSpace_curve_iff_of_continuousWithinAt
     hasDerivWithinAt_iff_hasFDerivWithinAt.2
       (h'.snd.congr_fderiv (ContinuousLinearMap.ext fun _ ↦ rfl))⟩
 
-/-- **The manifold derivative of a curve into a total space.**  A curve into the total space of a
+/-- The manifold derivative of a curve into a total space.  A curve into the total space of a
 fibre bundle has the manifold derivative determined by `(a, b)` within the parameter set `s` at
 `t` exactly when it is continuous there, its base curve read in the base chart at the current base
 point has derivative `a`, and its fibre coordinate read in the trivialization at that point has
@@ -135,7 +143,7 @@ namespace Manifold
 
 variable [∀ x, AddCommMonoid (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]
 
-/-- **The velocity of a line in a fibre.** In the fibre of a vector bundle over `x`, the line
+/-- The velocity of a line in a fibre. In the fibre of a vector bundle over `x`, the line
 `r ↦ a + r • b` has velocity `(0, ξ)` at `r = 0`, read in the chart at `a`, where `ξ` is the fibre
 coordinate of `b` in the trivialization at `x`. -/
 theorem hasMFDerivAt_totalSpaceMk_add_smul (x : B) (a b : V x) :

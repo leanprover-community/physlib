@@ -101,23 +101,34 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Finite
 
 /-!
 
-# Pullback
+# Smooth pullback of differential forms
+
+Pullback of smooth differential forms along smooth maps and its compatibility with the exterior
+derivative.
 
 ## i. Overview
 
-A `C^(n+1)` map pulls a `C^n` fixed-coefficient differential form back to a `C^n` form.
-The relative theorem uses derivatives within the source set, so it applies at boundary and
-corner points. No invertibility, finite dimensionality, or completeness is required.
+A `C^(n+1)` map pulls a `C^n` differential form back to a `C^n` form. The statement within a set
+uses derivatives within the source set, so it applies at boundary and corner points. No
+invertibility, finite dimensionality or completeness is required. Pullback along a smooth map is
+a linear map `SmoothForm.mpullback` on smooth forms. It reverses composition and is inverted by
+the inverse of a diffeomorphism.
 
-Pullback by a twice continuously differentiable map commutes with the exterior derivative of a
-continuously differentiable fixed-coefficient form. The pointwise and on-set forms expose the
-local hypotheses needed by later constructions, while the global theorem is the cochain-map law
-used by de Rham cohomology; in particular pullback preserves closed forms
-(`TauCeti.IsSmoothForm.mextDeriv_mpullback_eq_zero`).
+Pullback by a `C²` map commutes with the exterior derivative of a `C¹` form. This is the cochain
+map property behind de Rham cohomology. In particular pullback preserves closed forms.
 
 ## ii. Key results
 
-TODO
+- `ContMDiffWithinAt.mpullbackWithin_form` : a `C^m` form pulls back to a `C^m` form along a
+  `C^n` map with `m + 1 ≤ n`.
+- `IsSmoothBundleForm.mpullback` : smooth maps pull smooth forms back to smooth forms.
+- `SmoothForm.mpullback` : pullback along a smooth map as a linear map on smooth forms.
+- `SmoothForm.mpullback_comp` : pullback reverses composition of smooth maps.
+- `SmoothForm.mpullback_symm_eq_of_mpullback_eq` : the inverse of a diffeomorphism undoes its
+  pullback.
+- `mpullback_mextDeriv` : pullback by a `C²` map commutes with the exterior derivative.
+- `SmoothForm.mextDerivₗ_mpullback` : the bundled exterior derivative commutes with smooth
+  pullback.
 
 ## iii. Table of contents
 
@@ -126,7 +137,9 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth`, `TauCeti.Geometry.Manifold.DifferentialForm.Naturality`).
+- Adapted from the Tau Ceti library,
+  `TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth` and
+  `TauCeti.Geometry.Manifold.DifferentialForm.Naturality`.
 
 -/
 

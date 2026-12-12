@@ -10,30 +10,43 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContinuousLi
 
 /-!
 
-# The inverse function theorem with a `C^n` inverse on a whole open set
+# The inverse function theorem with a `C^n` inverse on an open set
+
+A `C^n` map with invertible derivative at a point has a local inverse that is `C^n` on its whole
+target.
 
 ## i. Overview
 
 Mathlib's `ContDiffAt.toOpenPartialHomeomorph` turns a `C^n` map with invertible derivative at a
-point into an `OpenPartialHomeomorph`, but `ContDiffAt.to_localInverse` only produces a `C^n`
-inverse *at the image point*: `OpenPartialHomeomorph.contDiffAt_symm` needs an invertible
-derivative at the point one inverts around, and invertibility is assumed at the base point alone.
-Building a partial diffeomorphism of manifolds, or comparing two implicit-function charts of a
-level set, needs more: the inverse has to be `C^n` on the whole target.
+point into an `OpenPartialHomeomorph`. Its inverse is only known to be `C^n` at the image of the
+base point, since `OpenPartialHomeomorph.contDiffAt_symm` needs an invertible derivative at each
+point. Building a partial diffeomorphism of manifolds needs the inverse to be `C^n` on the whole
+target. The derivative is invertible throughout the source of the local homeomorphism, because
+there `f` approximates its derivative at the base point. Hence the inverse is `C^n` at every point
+of the target.
 
 ## ii. Key results
 
-TODO
+- `ApproximatesLinearOn.norm_sub_le_of_hasFDerivAt` : where `f` approximates `L`, its derivatives
+  at interior points are close to `L`.
+- `HasStrictFDerivAt.isInvertible_of_mem_toOpenPartialHomeomorph_source` : the derivative is
+  invertible on the whole source of the local homeomorphism.
+- `HasStrictFDerivAt.contDiffAt_toOpenPartialHomeomorph_symm` : the local inverse is `C^n` at
+  every point of its target.
+- `ContDiffOn.exists_openPartialHomeomorph` : the inverse function theorem with a `C^n` inverse
+  on the whole target.
 
 ## iii. Table of contents
 
-- A. The inverse function theorem with a `C^n` inverse on a whole open set
+- A. The inverse function theorem with a `C^n` inverse on an open set
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.InverseFunctionTheorem`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.InverseFunctionTheorem`.
 
 -/
+
+/-! ## A. The inverse function theorem with a `C^n` inverse on an open set -/
 
 public section
 
@@ -69,7 +82,7 @@ theorem approximatesLinearOn_toOpenPartialHomeomorph_source
   convert h using 1
   exact ApproximatesLinearOn.toOpenPartialHomeomorph_source ..
 
-/-- **The derivative of `f` is invertible throughout the inverse-function neighbourhood.**
+/-- The derivative of `f` is invertible throughout the inverse-function neighbourhood.
 Invertibility of the derivative is assumed at the base point only, but it propagates to every
 point of the source of `HasStrictFDerivAt.toOpenPartialHomeomorph`. -/
 theorem isInvertible_of_mem_toOpenPartialHomeomorph_source
@@ -81,10 +94,10 @@ theorem isInvertible_of_mem_toOpenPartialHomeomorph_source
     ((hf.toOpenPartialHomeomorph f).open_source.mem_nhds hx) hA
   rwa [← NNReal.coe_le_coe, coe_nnNorm]
 
-/-- **The local inverse of the inverse function theorem is `C^n` at every point of its target.**
-The original inverse-function hypotheses provide an invertible derivative only at the base point.
-Here we prove the missing invertibility throughout the constructed source, then apply Mathlib's
-`OpenPartialHomeomorph.contDiffAt_symm` pointwise on the target. -/
+/-- The local inverse of the inverse function theorem is `C^n` at every point of its target.
+The inverse-function hypotheses give an invertible derivative only at the base point. The proof
+shows that the derivative is invertible throughout the constructed source and then applies
+`OpenPartialHomeomorph.contDiffAt_symm` at each point of the target. -/
 theorem contDiffAt_toOpenPartialHomeomorph_symm {n : ℕ∞ω}
     (hf : HasStrictFDerivAt f (L : E →L[𝕜] F) a) {y : F}
     (hy : y ∈ (hf.toOpenPartialHomeomorph f).target)
@@ -111,7 +124,7 @@ variable {𝕂 : Type*} [RCLike 𝕂]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕂 F]
   {n : WithTop ℕ∞} {g : E → F} {s : Set E} {a : E}
 
-/-- **The inverse function theorem, with a `C^n` inverse on the whole target.** A map which is
+/-- The inverse function theorem, with a `C^n` inverse on the whole target. A map which is
 `C^n` on an open set `s`, with `1 ≤ n`, and whose derivative at `a ∈ s` is a continuous linear
 equivalence, coincides on a neighbourhood of `a` with an `OpenPartialHomeomorph` whose source is
 contained in `s` and whose inverse is `C^n` on its target. -/

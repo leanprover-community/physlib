@@ -46,31 +46,43 @@ public import Mathlib.Topology.UniformSpace.Matrix
 
 /-!
 
-# Nondegeneracy of the bilinear form of a continuous linear map into the dual
+# Nondegeneracy of the bilinear form of a map into the dual
+
+A continuous linear map into the dual and its bilinear form: injectivity, nondegeneracy and
+invertibility.
 
 ## i. Overview
 
-A continuous linear map `L : E →L[𝕜] E →L[𝕜] 𝕜` carries a bilinear form
-`ContinuousLinearMap.toBilinForm L`, and that form is left-separating exactly when `L` is
-injective: both say that no nonzero vector is annihilated by `L`. Reading nondegeneracy of the
-form off injectivity of the map is the step that connects the two ways a Hessian is presented —
-as a map into the dual space and as a bilinear form — and it has nothing to do with the analysis
-that produces the Hessian, so it is recorded here, next to `ContinuousLinearMap.toBilinForm`
-itself, rather than with any of its users.
+A continuous linear map `L : E →L[𝕜] E →L[𝕜] 𝕜` gives the bilinear form
+`ContinuousLinearMap.toBilinForm L`. The form is left-separating exactly when `L` is injective,
+since both say that no nonzero vector is annihilated by `L`. This connects the two ways a Hessian
+or a metric is presented, as a map into the dual space and as a bilinear form. In finite
+dimensions an injective map into the dual is invertible. Hence the musical isomorphism of a
+nondegenerate metric and in particular of a Riemannian metric is invertible.
 
 ## ii. Key results
 
-TODO
+- `ContinuousLinearMap.ker_toBilinForm` : the kernel of the bilinear form is the kernel of the map.
+- `ContinuousLinearMap.separatingLeft_toBilinForm_iff_injective` : the form is left-separating
+  exactly when the map is injective.
+- `ContinuousLinearMap.isInvertible_of_injective` : in finite dimensions an injective map into the
+  dual is invertible.
+- `ContinuousLinearMap.isInvertible_iff_nondegenerate_toBilinForm` : in finite dimensions a map
+  into the dual is invertible exactly when its bilinear form is nondegenerate.
+- `ContinuousLinearMap.isInvertible_of_pos` : a map into the dual that is positive on nonzero
+  diagonal vectors is invertible.
 
 ## iii. Table of contents
 
-- A. Nondegeneracy of the bilinear form of a continuous linear map into the dual
+- A. Nondegeneracy of the bilinear form of a map into the dual
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Topology.Algebra.Module.BilinearForm`).
+- Adapted from the Tau Ceti library, `TauCeti.Topology.Algebra.Module.BilinearForm`.
 
 -/
+
+/-! ## A. Nondegeneracy of the bilinear form of a map into the dual -/
 
 public section
 

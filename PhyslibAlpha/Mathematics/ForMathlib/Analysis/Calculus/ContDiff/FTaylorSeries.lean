@@ -22,27 +22,37 @@ public import Mathlib.Topology.Order.ProjIcc
 
 /-!
 
-# Taylor derivative series: transport, limits, and gluing
+# Taylor series of maps into a closed subspace
+
+Taylor derivative series of a map whose values lie in a closed subspace or in the range of an
+isometry.
 
 ## i. Overview
 
-For `HasFTaylorSeriesUpTo n f q`, if `f` takes values in a closed subspace,
-then the Taylor coefficients `q x m` take values there at every order `m ≤ n`. The proof uses
-the closed-subspace derivative criterion at each successive order.
+If `f` has a Taylor derivative series `q` up to order `n` and takes values in a closed subspace,
+then the coefficients `q x m` take values in that subspace at every order `m ≤ n`. The proof uses
+the closed-subspace derivative criterion at each successive order. A Taylor derivative series of
+`i ∘ f` for a linear isometry `i` lifts to one of `f` when its coefficients lie in the range
+of `i`.
 
 ## ii. Key results
 
-TODO
+- `HasFTaylorSeriesUpTo.apply_mem_of_range_subset` : the Taylor coefficients of a map into a
+  closed subspace lie in that subspace.
+- `LinearIsometry.exists_hasFTaylorSeriesUpTo_of_comp` : a Taylor derivative series of `i ∘ f`
+  lifts through the linear isometry `i`.
 
 ## iii. Table of contents
 
-- A. Taylor derivative series: transport, limits, and gluing
+- A. Taylor series of maps into a closed subspace
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.ContDiff.FTaylorSeries`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.ContDiff.FTaylorSeries`.
 
 -/
+
+/-! ## A. Taylor series of maps into a closed subspace -/
 
 public section
 
@@ -140,4 +150,3 @@ theorem LinearIsometry.exists_hasFTaylorSeriesUpTo_of_comp (i : E →ₗᵢ[𝕜
   · intro m hm
     exact (J m).comp_continuous_iff.mp
       (by simpa only [Function.comp_def, hJp m hm] using hq.cont m hm)
-

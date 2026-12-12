@@ -13,28 +13,33 @@ public import Mathlib.Tactic.FinCases
 
 /-!
 
-# Bilinear maps read off multilinear maps in two variables
+# Bilinear maps from multilinear maps in two variables
+
+A multilinear map in two variables read as a bilinear map.
 
 ## i. Overview
 
 A multilinear map on the constant family `fun _ : Fin 2 => V` and a bilinear map on `V` carry the
-same data.  This file records the direction that is used downstream:
-`MultilinearMap.toBilinMap` reads a multilinear map `m` as the bilinear map
-`(x, y) ↦ m ![x, y]`, and two recognition lemmas say when that map is symmetric or alternating.
+same data. `MultilinearMap.toBilinMap` reads a multilinear map `m` as the bilinear map
+`(x, y) ↦ m ![x, y]`. If `m` vanishes on a repeated argument this bilinear map is alternating.
 
 ## ii. Key results
 
-TODO
+- `MultilinearMap.toBilinMap` : the bilinear map `(x, y) ↦ m ![x, y]`.
+- `MultilinearMap.toBilinMap_apply` : the value of that bilinear map on a pair.
+- `MultilinearMap.isAlt_toBilinMap` : it is alternating when `m` vanishes on a repeated argument.
 
 ## iii. Table of contents
 
-- A. Bilinear maps read off multilinear maps in two variables
+- A. Bilinear maps from multilinear maps in two variables
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.LinearAlgebra.BilinearMap.Multilinear`).
+- Adapted from the Tau Ceti library, `TauCeti.LinearAlgebra.BilinearMap.Multilinear`.
 
 -/
+
+/-! ## A. Bilinear maps from multilinear maps in two variables -/
 
 public section
 
@@ -63,4 +68,3 @@ theorem isAlt_toBilinMap {m : MultilinearMap (RingHom.id R) (fun _ : Fin 2 => V)
   fun x => (toBilinMap_apply m x x).trans (h x)
 
 end MultilinearMap
-

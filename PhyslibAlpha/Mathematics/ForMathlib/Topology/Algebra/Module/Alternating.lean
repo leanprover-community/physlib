@@ -9,27 +9,32 @@ public import Mathlib.Topology.Algebra.Module.Alternating.Basic
 
 /-!
 
-# Alternating pullbacks and postcompositions
+# Pullback of continuous alternating maps
+
+The pullback of a continuous alternating map as a pullback of multilinear maps.
 
 ## i. Overview
 
-The underlying continuous multilinear map of an alternating pullback is the
-multilinear pullback. This identity allows consumers to move between the two APIs
+The continuous multilinear map underlying the pullback of a continuous alternating map along a
+continuous linear map is the multilinear pullback. This identity moves between the two APIs
 without unfolding their implementations.
 
 ## ii. Key results
 
-TODO
+- `ContinuousAlternatingMap.toContinuousMultilinearMap_compContinuousLinearMap` : taking the
+  underlying multilinear map commutes with pullback.
 
 ## iii. Table of contents
 
-- A. Alternating pullbacks and postcompositions
+- A. Pullback of continuous alternating maps
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Topology.Algebra.Module.Alternating.Basic`).
+- Adapted from the Tau Ceti library, `TauCeti.Topology.Algebra.Module.Alternating.Basic`.
 
 -/
+
+/-! ## A. Pullback of continuous alternating maps -/
 
 public section
 
@@ -52,4 +57,3 @@ variable {A S M M' N ι : Type*} [Semiring A] [Semiring S]
   [Module S N] [ContinuousConstSMul S N] [SMulCommClass A S N]
 
 end ContinuousAlternatingMap
-

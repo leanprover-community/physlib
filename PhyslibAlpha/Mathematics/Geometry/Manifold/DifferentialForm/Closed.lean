@@ -19,24 +19,20 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.Continuo
 
 # Closed smooth differential forms
 
+A smooth form is closed when its exterior derivative vanishes.
+
 ## i. Overview
 
-Closedness is the vanishing of the generic manifold exterior derivative of a smooth form. This
-module also characterizes it by vanishing of the exterior derivatives of the chart expressions
-(and hence of ordinary `extDeriv` on the interior of any chart target,
-`TauCeti.SmoothForm.IsClosed.extDeriv_inChartAt_eq_zero`).
-It also restates closedness through the bundled derivative `mextDerivₗ` and shows that
-exterior derivatives are closed, as is a one-form equal to a constant multiple of a differential
-(`TauCeti.SmoothForm.isClosed_of_degreeOneEquiv_eq_smul_mfderiv`, with the coordinate form
-`TauCeti.SmoothForm.isClosed_of_degreeOneEquiv_eq_mul_mfderiv_apply`).
-The degree-two specialization in `TwoForm.Closed` supplies a constant-form convenience theorem.
-Since pullback commutes with the exterior derivative, smooth pullback sends closed forms to closed
-forms (`TauCeti.SmoothForm.IsClosed.mpullback`).
-The predicate and its generic API live here so they can be reused at every degree.
+A smooth differential form is closed when its manifold exterior derivative `mextDeriv` vanishes.
+Pullback commutes with the exterior derivative, so the smooth pullback of a closed form is closed.
+The predicate lives here so that it can be used at every degree, for instance for symplectic
+forms.
 
 ## ii. Key results
 
-TODO
+- `SmoothForm.IsClosed` : a smooth form is closed when its exterior derivative vanishes.
+- `SmoothForm.isClosed_def` : closedness is the vanishing of the manifold exterior derivative.
+- `SmoothForm.IsClosed.mpullback` : the smooth pullback of a closed form is closed.
 
 ## iii. Table of contents
 
@@ -44,9 +40,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.DifferentialForm.Closed`).
+- Adapted from the Tau Ceti library, `TauCeti.Geometry.Manifold.DifferentialForm.Closed`.
 
 -/
+
+/-! ## A. Closed smooth differential forms -/
 
 public section
 

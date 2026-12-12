@@ -13,30 +13,33 @@ public import Mathlib.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 
-# Invertibility of continuous linear maps: persistence, products, and completeness
+# Invertibility of block triangular continuous linear maps
+
+A continuous linear map on a product that preserves the first coordinate.
 
 ## i. Overview
 
-The totalized inverse of a continuous linear map is zero when the map is not invertible.
-Consequently, convergence of inverse maps to any nonzero map forces eventual invertibility.
-The inverse of an invertible map also suffices, including on trivial spaces. These results apply
-without completeness or continuity of the original family, and are useful when differentiating
-inverse families. The difference of two inverses satisfies the resolvent identity, which
-controls variation of inverse operators by variation of the original operators.
+A continuous linear map `T : M₁ × M₂ → M₁ × M₃` that preserves the first coordinate is block lower
+triangular, `T (a, b) = (a, C a + K b)`. It is invertible exactly when its diagonal block
+`K : M₂ → M₃` is invertible.
 
 ## ii. Key results
 
-TODO
+- `ContinuousLinearMap.isInvertible_iff_of_fst_comp_eq` : a map preserving the first coordinate is
+  invertible exactly when its diagonal block is.
 
 ## iii. Table of contents
 
-- A. Invertibility of continuous linear maps: persistence, products, and completeness
+- A. Invertibility of block triangular continuous linear maps
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible`).
+- Adapted from the Tau Ceti library,
+  `TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible`.
 
 -/
+
+/-! ## A. Invertibility of block triangular continuous linear maps -/
 
 public section
 

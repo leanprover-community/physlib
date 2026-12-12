@@ -23,15 +23,26 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Norm
 
 # Covariant derivatives read in a local frame
 
+The flat derivative of a local frame and the Christoffel form of a covariant derivative.
+
 ## i. Overview
 
-Let `V → M` be a finite-rank smooth vector bundle and let `e` be a trivialization of `V` with
-`b` a basis of the model fibre, so that `e.localFrame b` is a smooth frame of `V` over
-`e.baseSet`. This file reads a covariant derivative on `V` in that frame.
+Let `V → M` be a smooth vector bundle of finite rank. A trivialization `e` of `V` and a basis `b`
+of the model fibre give a local frame of `V` over `e.baseSet`. The flat derivative
+`frameCovariantDerivative` differentiates the coefficients of a section in this frame and keeps the
+frame fixed. It is a covariant derivative over `e.baseSet`. Any other covariant derivative differs
+from it by its Christoffel form `christoffelForm`, an endomorphism-valued one-form. Transported
+through trivializations the Christoffel form becomes the bilinear maps `bundleChristoffelMap` and,
+for the tangent bundle, `christoffelMap`.
 
 ## ii. Key results
 
-TODO
+- `Manifold.frameCovariantDerivative` : the flat covariant derivative of a local frame.
+- `Manifold.isCovariantDerivativeOn_frameCovariantDerivative` : the flat frame derivative is a
+  covariant derivative over the base set.
+- `Manifold.christoffelForm` : the Christoffel form of a covariant derivative in a local frame.
+- `Manifold.bundleChristoffelMap` : the Christoffel form as a continuous bilinear map.
+- `Manifold.christoffelMap` : the Christoffel form of a covariant derivative on the tangent bundle.
 
 ## iii. Table of contents
 
@@ -39,9 +50,12 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame`).
+- Adapted from the Tau Ceti library,
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame`.
 
 -/
+
+/-! ## A. Covariant derivatives read in a local frame -/
 
 public section
 

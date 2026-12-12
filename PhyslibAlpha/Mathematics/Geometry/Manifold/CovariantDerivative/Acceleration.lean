@@ -77,32 +77,33 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Char
 
 /-!
 
-# Acceleration
+# Covariant acceleration and geodesics
+
+The covariant derivative of a tangent field along a curve, the covariant acceleration of a curve
+and geodesics.
 
 ## i. Overview
 
-This file constructs a moving-chart candidate for the covariant derivative of a tangent field
-along a curve.  At a parameter `t`, both the curve and the field are read in the tangent-bundle
-trivialization coming from the chart centred at the current point `γ t`.  If `u` and `v` are those
-coordinate readings and `Γ` is the Christoffel map of the connection in that frame, the defining
-formula is
+The covariant derivative of a tangent field `V` along a curve `γ` is computed in a moving chart.
+At a parameter `t` the curve and the field are read in the tangent-bundle trivialization of the
+chart centred at the current point `γ t`. With coordinate readings `u` and `v` and the Christoffel
+map `Γ` of the connection in that frame, the derivative is `v' + Γ(v, u')`.
 
-The *covariant acceleration* of a curve `γ` for a connection `∇` on the tangent bundle is the
-covariant derivative of its velocity field along `γ`, `D_t γ'`.  It is the along-curve derivative
-`CovariantDerivative.alongCurveWithin` of `AlongCurve/Basic.lean` specialised to the velocity
-field `TauCeti.Manifold.curveVelocityWithin`, both taken within a parameter set `s`; the
-unrestricted acceleration is the `s = Set.univ` case.  Geodesics are the curves whose covariant
-acceleration for the Levi-Civita connection vanishes, and the first variation formula for the
-energy integrates the inner product of the acceleration with the variation field.
-
-A curve in a Riemannian manifold is a geodesic when its velocity is parallel along it: its
-covariant acceleration `D_t γ'`, taken for the Levi-Civita connection of the manifold's Riemannian
-bundle instance, vanishes.  This file introduces that predicate, carrying the parameter set on
-which it is asserted, and identifies it with the classical second-order geodesic ODE in a chart.
+The covariant acceleration `D_t γ'` of a curve is the covariant derivative of its velocity field
+`Manifold.curveVelocityWithin` along the curve. A curve in a Riemannian manifold is a geodesic when
+its covariant acceleration for the Levi-Civita connection vanishes, so that its velocity is
+parallel along it. All derivatives are taken within a parameter set `s`. The unrestricted case is
+`s = Set.univ`.
 
 ## ii. Key results
 
-TODO
+- `CovariantDerivative.alongCurveInChartWithin` : the moving-chart coordinate formula
+  `v' + Γ(v, u')`.
+- `CovariantDerivative.alongCurveWithin` : the covariant derivative of a tangent field along a
+  curve.
+- `CovariantDerivative.accelerationWithin` : the covariant acceleration `D_t γ'` of a curve.
+- `Manifold.IsGeodesicCurveOn` : a `C²` curve whose covariant acceleration for the Levi-Civita
+  connection vanishes.
 
 ## iii. Table of contents
 
@@ -112,7 +113,10 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic`, `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Acceleration`, `TauCeti.Geometry.Manifold.Riemannian.Geodesic.Basic`).
+- Adapted from the Tau Ceti library,
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic`,
+  `TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Acceleration` and
+  `TauCeti.Geometry.Manifold.Riemannian.Geodesic.Basic`.
 
 -/
 
@@ -195,7 +199,7 @@ section Basic
 variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
   (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x)) (γ : 𝕜 → M)
 
-/-- The **covariant acceleration** `D_t γ'` of the curve `γ` within the parameter set `s`: the
+/-- The covariant acceleration `D_t γ'` of the curve `γ` within the parameter set `s`: the
 derivative along `γ`, for the connection `cov`, of the velocity field of `γ` within `s`.  It
 inherits the junk values of `CovariantDerivative.alongCurveWithin` where the curve is not
 differentiable or `s` does not have unique derivatives. -/
@@ -229,7 +233,7 @@ variable
   {γ : ℝ → M} {s : Set ℝ} {t : ℝ}
 
 variable (I γ s) in
-/-- **A geodesic on a parameter set**: a `C²` curve whose covariant acceleration within `s`, taken
+/-- A geodesic on a parameter set: a `C²` curve whose covariant acceleration within `s`, taken
 for the Levi-Civita connection of the ambient Riemannian bundle instance, vanishes.
 
 The covariant acceleration is `CovariantDerivative.accelerationWithin`, the derivative along the
@@ -241,7 +245,7 @@ structure IsGeodesicCurveOn : Prop where
   /-- A geodesic is `C²` on its parameter set, so the two derivatives in its chart equation are
   genuine within-derivatives. -/
   contMDiffOn : ContMDiffOn 𝓘(ℝ, ℝ) I 2 γ s
-  /-- **The geodesic equation**: the covariant acceleration vanishes at every parameter of `s`. -/
+  /-- The geodesic equation: the covariant acceleration vanishes at every parameter of `s`. -/
   accelerationWithin_eq_zero : ∀ r ∈ s, accelerationWithin (leviCivitaConnection I M) γ s r = 0
 
 variable {p : M} {v : TangentSpace I p}

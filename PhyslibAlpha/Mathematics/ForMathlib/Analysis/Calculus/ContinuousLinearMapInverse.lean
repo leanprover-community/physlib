@@ -18,35 +18,33 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 
-# Inverting and differentiating continuous linear maps
+# Invertibility of perturbed continuous linear maps
+
+A continuous linear map close to a continuous linear equivalence is invertible.
 
 ## i. Overview
 
-This file collects facts about inverting and differentiating continuous linear maps, and about ring
-inverses in a general normed algebra. The first is a perturbation criterion: a map differing from a
-continuous linear equivalence `L` by less than `‖L⁻¹‖⁻¹` in operator norm is again invertible, by a
-Neumann series. The second packages the derivative of a differentiable inverse family of continuous
-linear maps at an invertible base point, including its action on a varying vector; that is the
-analytic input for differentiating a vector-field pullback along a parametric family. For families
-on a general domain, with values in the `𝕜'`-linear maps and differentiated over a subfield `𝕜`, it
-gives the smoothness of the inverse family and the derivative formula `∂ᵥ(f⁻¹) = -f⁻¹ (∂ᵥ f) f⁻¹`.
-The last part works in an arbitrary normed algebra: it shows that the ring inverse of a `C^n`
-family of units is `C^n`, and computes the velocity `Z * C - C * Z` of a family that intertwines a
-curve through `1` with the constant `C`; the latter involves no inversion.
+A continuous linear map that differs from a continuous linear equivalence `L` by less than
+`‖L⁻¹‖⁻¹` in operator norm is again invertible, by a Neumann series. The version with the bound
+`‖L⁻¹‖⁻¹ / 2` is the form in which Mathlib's inverse function theorem supplies the estimate.
 
 ## ii. Key results
 
-TODO
+- `ContinuousLinearMap.isInvertible_of_norm_sub_lt` : a map within `‖L⁻¹‖⁻¹` of `L` is invertible.
+- `ContinuousLinearMap.isInvertible_of_norm_sub_le_half` : a map within `‖L⁻¹‖⁻¹ / 2` of `L` is
+  invertible.
 
 ## iii. Table of contents
 
-- A. Inverting and differentiating continuous linear maps
+- A. Invertibility of perturbed continuous linear maps
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.ContinuousLinearMapInverse`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.ContinuousLinearMapInverse`.
 
 -/
+
+/-! ## A. Invertibility of perturbed continuous linear maps -/
 
 public section
 
@@ -109,4 +107,3 @@ theorem ContinuousLinearMap.isInvertible_of_norm_sub_le_half [CompleteSpace E]
 end Perturbation
 
 variable {t₀ : 𝕜} {A : 𝕜 → E →L[𝕜] F} {A' : E →L[𝕜] F} {w : 𝕜 → F} {w' : F}
-

@@ -9,39 +9,32 @@ public import Mathlib.Topology.FiberBundle.Basic
 
 /-!
 
-# Preferred trivializations and disjoint unions of trivializations
+# Preferred trivializations near a point of the total space
+
+Points of the total space near `v₀` lie over the base set of the trivialization at `v₀.proj`.
 
 ## i. Overview
 
-Near a point `v₀` of the total space of a fibre bundle, every point lies over the base set of the
-preferred trivialization at the base point `v₀.proj`, so it can be read in that trivialization.
-A compact subset of the total space lies over finitely many preferred trivializing base sets.
-An arbitrary family of trivializations over pairwise disjoint open base sets glues to one
-trivialization over their union, with the same forward and inverse maps on each constituent.
-The coordinate change between two trivializations is jointly continuous in the base point and the
-fibre coordinate over the overlap of their base sets, which makes the transition functions of a
-fibre bundle continuous.
-A map is continuous as soon as every point of the base lies in the base set of a trivialization,
-and the trivializations at the points of the base of a fibre bundle make its projection such a
-locally trivial map.
-Finally, the inverse of a trivialization undoes a coordinate change into it, and over a point
-of its base set a trivialization is an equivalence between the fibre and the model fibre.
-When the model fibre is a point, so is every fibre, and a projection with a chosen point in each
-fibre is a bijection onto the base.
+Near a point `v₀` of the total space of a fibre bundle every point lies over the base set of the
+preferred trivialization at the base point `v₀.proj`. Every such point can therefore be read in
+that one trivialization.
 
 ## ii. Key results
 
-TODO
+- `Bundle.TotalSpace.eventually_proj_mem_baseSet_trivializationAt` : near `v₀` every point lies
+  over the base set of the trivialization at `v₀.proj`.
 
 ## iii. Table of contents
 
-- A. Preferred trivializations and disjoint unions of trivializations
+- A. Preferred trivializations near a point of the total space
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Topology.FiberBundle.Trivialization`).
+- Adapted from the Tau Ceti library, `TauCeti.Topology.FiberBundle.Trivialization`.
 
 -/
+
+/-! ## A. Preferred trivializations near a point of the total space -/
 
 public section
 
@@ -62,4 +55,3 @@ theorem eventually_proj_mem_baseSet_trivializationAt (v₀ : TotalSpace F E) :
       (FiberBundle.mem_baseSet_trivializationAt' v₀.proj))
 
 end Bundle.TotalSpace
-

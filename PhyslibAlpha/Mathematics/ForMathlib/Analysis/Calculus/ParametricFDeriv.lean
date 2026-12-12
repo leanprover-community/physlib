@@ -52,18 +52,26 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Prod
 
 # Mixed derivatives of a parametric map
 
+The parameter velocity of a map `F : 𝕜 × E → F'` and the symmetry of its mixed partial
+derivatives.
+
 ## i. Overview
 
-For a map `F : P × E → F'` with the minimum smoothness needed for symmetric second derivatives,
-differentiating its spatial Jacobian in a parameter direction at `p₀` is the spatial derivative
-of its velocity in that direction at `p₀`. This is the mixed-partial identity needed to identify the
-derivative of a parametric-family pullback with a Lie bracket. Over `ℝ` or `ℂ`, the required
-smoothness is `C²`;
-over a general nontrivially normed field, it is analyticity.
+For a parametric map `F : 𝕜 × E → F'` the parameter velocity `timeFDeriv F t x` is the derivative
+of the parameter curve `s ↦ F (s, x)`. Differentiating the spatial derivative in the parameter
+gives the spatial derivative of this velocity, since mixed partial derivatives commute. This is
+the identity that relates the derivative of the pullback along a parametric family to a Lie
+bracket. Over `ℝ` or `ℂ` the required smoothness is `C²`. Over a general nontrivially normed field
+it is analyticity.
 
 ## ii. Key results
 
-TODO
+- `timeFDeriv` : the parameter velocity of a parametric map.
+- `hasDerivAt_parameterCurve` : the parameter velocity is the derivative of the parameter curve.
+- `ContDiffAt.deriv_parameterCurve_eventuallyEq_timeFDeriv` : near a point the derivatives of the
+  parameter curves form the parameter-velocity field.
+- `contDiffAt_deriv_slice_left` : a partial derivative of a `C^(n+1)` map is `C^n`.
+- `deriv_deriv_slice_left` : symmetry of the mixed partial derivatives.
 
 ## iii. Table of contents
 
@@ -71,9 +79,11 @@ TODO
 
 ## iv. References
 
-- Adapted from the Tau Ceti library (`TauCeti.Analysis.Calculus.ParametricFDeriv`).
+- Adapted from the Tau Ceti library, `TauCeti.Analysis.Calculus.ParametricFDeriv`.
 
 -/
+
+/-! ## A. Mixed derivatives of a parametric map -/
 
 public section
 
@@ -135,7 +145,7 @@ theorem contDiffAt_deriv_slice_left {n : ℕ∞ω} {u : 𝕜 × E → F'} {a : �
   exact ((hu.fderiv_right le_rfl).comp b (contDiff_prodMk_right a).contDiffAt).clm_apply
     contDiffAt_const
 
-/-- **Symmetry of the mixed partial derivatives.** Near a point where `u` is `C²` (`C^ω` over a
+/-- Symmetry of the mixed partial derivatives. Near a point where `u` is `C²` (`C^ω` over a
 field other than `ℝ` or `ℂ`), the derivative in the second variable of the partial derivative of
 `u` in the first variable is the second derivative of `u` in the directions `(1, 0)` and
 `(0, 1)`. -/
