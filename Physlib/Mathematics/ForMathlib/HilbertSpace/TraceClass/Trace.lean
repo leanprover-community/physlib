@@ -49,7 +49,7 @@ open scoped ComplexOrder InnerProductSpace
 
 namespace ContinuousLinearMap.TraceClass
 
-variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {H ι κ : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-! ## A. The trace -/
 
@@ -64,7 +64,7 @@ noncomputable def trace : TraceClass H →ₗ[ℂ] ℂ :=
       simpa [inner_smul_right] using (T.isTraceClass.summable_inner b).tsum_mul_left z }
 
 /-- The trace of a sum of rank-one operators `|xₙ⟩⟨yₙ|` is the sum of `⟪yₙ, xₙ⟫`. -/
-lemma trace_eq_tsum {x y : ℕ → H} {T : TraceClass H} (h : HasRankOneSum x y (toOperator T)) :
+lemma trace_eq_tsum {x y : κ → H} {T : TraceClass H} (h : HasRankOneSum x y (toOperator T)) :
     trace T = ∑' n, ⟪y n, x n⟫_ℂ :=
   (h.hasSum_inner _).tsum_eq
 
