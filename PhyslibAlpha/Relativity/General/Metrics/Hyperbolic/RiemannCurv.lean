@@ -42,7 +42,8 @@ The sign against the spheroidal chart is the one carried by `A²`: here `cosh²�
   `a² f f' cosh μ sinh μ/(2A²)` and `-a² f' cosh μ sinh μ/2`.
 - `HyperbolicMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
   `a² f f' cosh μ sinh μ sin²ν/(2B²)` and `-a² f' cosh μ sinh μ sin²ν/2`.
-- `HyperbolicMetric.riemann_thetarthetar` : the first spatial component `R^ν_{μνμ}`.
+- `HyperbolicMetric.riemann_thetarthetar`, `riemann_phirphir`, `riemann_rphirphi` : the spatial
+  components `R^ν_{μνμ}`, `R^φ_{μφμ}` and `R^μ_{φμφ}`.
 
 ## iii. Table of contents
 
@@ -259,11 +260,12 @@ lemma riemann_tphitphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
 
 /-!
 
-## D. The first spatial component
+## D. The spatial components
 
-The Ricci trace in the angular directions needs components that carry no time index. Here the only
-derivative term is that of `Γ^ν_{νμ}`, since `Γ^ν_{μμ}` vanishes identically; the products pair the
-two angular symbols with `Γ^μ_{μμ}` and with each other.
+The Ricci trace in the angular directions needs components that carry no time index. In each of
+them one of the two derivative terms vanishes, either because the symbol it differentiates is zero
+identically or because the derivative is taken along a coordinate the symbol does not depend on;
+the products pair the angular symbols with `Γ^μ_{μμ}` and with each other.
 
 -/
 
@@ -295,6 +297,75 @@ lemma riemann_thetarthetar (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ 
   set V := S.scale x with hV
   have hV0 : V ≠ 0 := by rw [hV]; exact hx.2.1
   field_simp [hV0, hx.1]
+  ring
+
+/-- `R^φ_{μφμ}` for the static hyperboloidal metric. -/
+lemma riemann_phirphir (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) =
+      -((S.a ^ 2 * ((Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
+              Real.sin (polarAngle x) ^ 2) * S.axialScale x -
+            S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+              Real.sin (polarAngle x) ^ 2) *
+              (S.a ^ 2 * (2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) *
+                Real.sin (polarAngle x) ^ 2))) /
+        (S.axialScale x) ^ 2) +
+      (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+          Real.sin (polarAngle x) ^ 2) / S.axialScale x) *
+        (-(deriv S.metricFn (radialCoord x)) / (2 * S.metricFn (radialCoord x))) -
+      (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+          Real.sin (polarAngle x) ^ 2) / S.axialScale x) ^ 2 := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, deriv_christoffel_phiphir_symm S x hx hcont hd (Sum.inr 0)]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  set W := S.axialScale x with hW
+  have hW0 : W ≠ 0 := by rw [hW]; exact hx.2.2
+  field_simp [hW0, hx.1]
+  ring
+
+/-- `R^μ_{φμφ}` for the static hyperboloidal metric. -/
+lemma riemann_rphirphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
+    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
+      -(S.a ^ 2 * (deriv S.metricFn (radialCoord x) *
+              (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+                Real.sin (polarAngle x) ^ 2) +
+            S.metricFn (radialCoord x) *
+              ((Real.cosh (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) *
+                Real.sin (polarAngle x) ^ 2))) +
+      (-(deriv S.metricFn (radialCoord x)) / (2 * S.metricFn (radialCoord x))) *
+          (-(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+            Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2)) -
+      (-(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
+          Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2)) *
+        (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
+          Real.sin (polarAngle x) ^ 2) / S.axialScale x) := by
+  rw [CoordinateMetric.riemannComp_formula]
+  have h1 : ∂_ (Sum.inr 2) (fun y =>
+      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 2)) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    simp [christoffel]
+  rw [h1, deriv_christoffel_rphiphi S x hx hcont hd (Sum.inr 0)]
+  simp only [christoffel_eq S x hx hf]
+  rw [Fintype.sum_sum_type, Fin.sum_univ_one]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  simp [christoffel]
+  set W := S.axialScale x with hW
+  have hW0 : W ≠ 0 := by rw [hW]; exact hx.2.2
+  field_simp [hW0, hx.1]
   ring
 
 end HyperbolicMetric
