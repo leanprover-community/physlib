@@ -215,8 +215,9 @@ variable [I.Boundaryless]
 /-- The Lagrange–d'Alembert equation of the kinetic energy in the chart at the state of motion `v`.
 Let `X` be a rate of change of `v` whose position part is the velocity of `v`. Then `X` obeys the
 Lagrange–d'Alembert equation under the covector `f` exactly when `G(X.2 + Γ(v, v), w) = f(w)` for
-every `w`. Here `G` is the chart metric at the centre of the chart at the position of `v` and `Γ` is
-the bilinear map of Christoffel symbols of the Levi-Civita connection in the trivialization there. -/
+every `w`. Here `G` is the chart metric at the centre of the chart at the position of `v` and `Γ`
+is the bilinear map of Christoffel symbols of the Levi-Civita connection in the trivialization
+there. -/
 lemma forall_eval₂_lagrangeForm_kineticEnergy_iff (v : TangentBundle I Q)
     {X : TangentSpace I.tangent v} (hX₁ : X.1 = v.2) (f : E →L[ℝ] ℝ) :
     (∀ W, SmoothBundleForm.eval₂ (kineticEnergy I Q).lagrangeForm v X W =

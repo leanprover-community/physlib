@@ -36,7 +36,8 @@ is second order: the position part of `X_E` at a state of motion `v` is the velo
   exactly for regular Lagrangians.
 - `Lagrangian.IsRegular.isSymplectic_lagrangeForm` : The Lagrange two-form of a regular Lagrangian
   is symplectic.
-- `Lagrangian.IsLagrangianVectorField` : A vector field obeying Lagrange's equation `ω_L(X, ·) = dE`.
+- `Lagrangian.IsLagrangianVectorField` : A vector field obeying Lagrange's equation
+  `ω_L(X, ·) = dE`.
 - `Lagrangian.vectorField` : The Lagrangian vector field `X_E`.
 - `Lagrangian.IsRegular.mfderiv_proj_vectorField` : `X_E` is second order.
 
@@ -340,7 +341,8 @@ lemma IsRegular.eq_vectorField [FiniteDimensional ℝ E] (hL : L.IsRegular) {v :
   refine (hL.isSymplectic_lagrangeForm.isNondegenerate.isInvertible_flat v).injective ?_
   ext w
   rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, hX]
-  exact (SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isLagrangianVectorField_vectorField v w).symm
+  exact
+    (SmoothTwoForm.isHamiltonianVectorField_iff.1 hL.isLagrangianVectorField_vectorField v w).symm
 
 /-- The Lagrangian vector field of a regular Lagrangian is second order: at a state of motion `v`
 it moves the position with the velocity `v`. -/
