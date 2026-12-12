@@ -886,6 +886,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.KretschmannReduction
+public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.KretschmannValue
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Tables
