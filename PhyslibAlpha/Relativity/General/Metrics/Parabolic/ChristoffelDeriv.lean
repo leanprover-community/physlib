@@ -386,7 +386,8 @@ lemma deriv_christoffel_thetather_any (S : ParabolicMetric) (x : SpaceTime 3)
   rcases μ with i | j
   · fin_cases i
     simp
-  · fin_cases j <;> simp [scale] <;> field_simp [hA'] <;> ring
+  · fin_cases j <;> simp [scale] <;> field_simp [hA']
+    ring
 
 /-- `∂_μ Γ^τ_{ττ}`: `-2στ/A⁴` along `σ` and `(σ² - τ²)/A⁴` along `τ`. -/
 lemma deriv_christoffel_thetathetatheta_any (S : ParabolicMetric) (x : SpaceTime 3)
@@ -414,7 +415,8 @@ lemma deriv_christoffel_thetathetatheta_any (S : ParabolicMetric) (x : SpaceTime
   rcases μ with i | j
   · fin_cases i
     simp
-  · fin_cases j <;> simp [scale] <;> field_simp [hA'] <;> ring
+  · fin_cases j <;> simp [scale] <;> field_simp [hA']
+    ring
 
 /-- `∂_μ Γ^τ_{φφ}`: `-2στ³/A⁴` along `σ` and `-σ²(σ² - τ²)/A⁴` along `τ`. -/
 lemma deriv_christoffel_thetaphiphi_any (S : ParabolicMetric) (x : SpaceTime 3)
@@ -470,12 +472,13 @@ lemma deriv_christoffel_thetaphiphi_any (S : ParabolicMetric) (x : SpaceTime 3)
     rcases μ with i | j
     · fin_cases i
       simp
-    · fin_cases j <;> simp <;> ring
+    · fin_cases j <;> simp
   rw [hnum, deriv_scale_any]
   rcases μ with i | j
   · fin_cases i
     simp
-  · fin_cases j <;> simp [scale] <;> field_simp [hA'] <;> ring
+  · fin_cases j <;> simp [scale] <;> field_simp [hA']
+    all_goals ring
 
 /-!
 
