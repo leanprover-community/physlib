@@ -30,6 +30,7 @@ canonical form evaluated on the derivative of `(q, v) ↦ (q, ∂L/∂v)`.
 - `Lagrangian.lagrangeOneForm` : The Lagrange one-form `θ_L = FL*λ`.
 - `Lagrangian.lagrangeForm` : The Lagrange two-form `ω_L = -dθ_L`.
 - `Lagrangian.mpullback_legendre_symplecticForm` : `FL*ω = ω_L`.
+- `Lagrangian.eval₂_lagrangeForm` : `ω_L(X, W) = ω(dFL X, dFL W)`.
 - `Lagrangian.eval₂_lagrangeForm_eq_fderiv_linearLegendreMap` : `ω_L` in a chart.
 
 ## iii. Table of contents
@@ -93,6 +94,15 @@ lemma mpullback_legendre_symplecticForm :
       L.lagrangeForm := by
   rw [CotangentBundle.symplecticForm_eq_neg_mextDerivₗ, map_neg,
     ← SmoothForm.mextDerivₗ_mpullback, lagrangeForm_eq_neg_mextDerivₗ, lagrangeOneForm]
+
+/-- The Lagrange two-form on two tangent vectors at `v` is the canonical symplectic form on their
+images under the differential of the Legendre map. -/
+lemma eval₂_lagrangeForm (v : TangentBundle I Q) (X W : TangentSpace I.tangent v) :
+    SmoothBundleForm.eval₂ L.lagrangeForm v X W =
+      SmoothBundleForm.eval₂ (CotangentBundle.symplecticForm I Q) (L.legendre v)
+        (mfderiv I.tangent (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) L.legendre v X)
+        (mfderiv I.tangent (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) L.legendre v W) := by
+  rw [← L.mpullback_legendre_symplecticForm, SmoothForm.eval₂_mpullback]
 
 /-!
 
