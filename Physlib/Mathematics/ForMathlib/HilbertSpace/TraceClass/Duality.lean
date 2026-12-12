@@ -58,19 +58,27 @@ lemma trace_smul_rankOne (A : H →L[ℂ] H) (x y : H) :
   rw [trace_eq_tsum (T := A • ofOperator _ _) ((hasRankOneSum_rankOne x y).mul_left A)]
   simp
 
+/-- The trace of `A |x⟩⟨y|` is at most `‖x‖ ‖y‖ ‖A‖`. -/
+lemma norm_trace_smul_rankOne_le (A : H →L[ℂ] H) (x y : H) :
+    ‖trace (A • ofOperator _ (hasRankOneSum_rankOne x y).isTraceClass)‖ ≤ ‖x‖ * ‖y‖ * ‖A‖ := by
+  rw [trace_smul_rankOne]
+  calc ‖⟪y, A x⟫_ℂ‖ ≤ ‖y‖ * ‖A x‖ := norm_inner_le_norm y (A x)
+    _ ≤ ‖y‖ * (‖A‖ * ‖x‖) := by gcongr; exact A.le_opNorm x
+    _ = ‖x‖ * ‖y‖ * ‖A‖ := by ring
+
 /-- The rank-one operator `|x⟩⟨y|`, linear in `x` and conjugate-linear in `y`. -/
 noncomputable def ketBra : H →L[ℂ] H →L⋆[ℂ] TraceClass H :=
   (LinearMap.mk₂'ₛₗ (RingHom.id ℂ) (starRingEnd ℂ)
     (fun x y ↦ ofOperator _ (hasRankOneSum_rankOne x y).isTraceClass)
-    (fun _ _ _ ↦ toOperator_injective (by simp)) (fun _ _ _ ↦ toOperator_injective (by simp))
-    (fun _ _ _ ↦ toOperator_injective (by simp))
-    (fun _ _ _ ↦ toOperator_injective (by simp))).mkContinuous₂ 1 (by
+    (by intro _ _ _; apply toOperator_injective; simp)
+    (by intro _ _ _; apply toOperator_injective; simp)
+    (by intro _ _ _; apply toOperator_injective; simp)
+    (by intro _ _ _; apply toOperator_injective; simp)).mkContinuous₂ 1 (by
       intro x y
       refine norm_le_of_forall (by positivity) ?_
       intro A
-      rw [LinearMap.mk₂'ₛₗ_apply, trace_smul_rankOne, one_mul]
-      exact (norm_inner_le_norm y (A x)).trans ((mul_le_mul_of_nonneg_left (A.le_opNorm x)
-        (norm_nonneg y)).trans_eq (by ring)))
+      rw [one_mul, LinearMap.mk₂'ₛₗ_apply]
+      exact norm_trace_smul_rankOne_le A x y)
 
 @[simp] lemma toOperator_ketBra (x y : H) : toOperator (ketBra x y) = rankOne ℂ x y := rfl
 
@@ -78,8 +86,7 @@ noncomputable def ketBra : H →L[ℂ] H →L⋆[ℂ] TraceClass H :=
 @[simp] lemma norm_ketBra (x y : H) : ‖ketBra x y‖ = ‖x‖ * ‖y‖ := by
   refine le_antisymm (norm_le_of_forall (by positivity) ?_) ?_
   · intro A
-    refine (congrArg _ (trace_smul_rankOne A x y)).trans_le ((norm_inner_le_norm y (A x)).trans ?_)
-    exact (mul_le_mul_of_nonneg_left (A.le_opNorm x) (norm_nonneg y)).trans_eq (by ring)
+    exact norm_trace_smul_rankOne_le A x y
   · simpa only [toOperator_ketBra, norm_rankOne] using norm_toOperator_le (ketBra x y)
 
 /-- A sum of rank-one operators converges in the trace norm. -/
