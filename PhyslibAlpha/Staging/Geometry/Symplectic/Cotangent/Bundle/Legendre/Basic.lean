@@ -1,7 +1,7 @@
 module
 
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.CotangentBundle.CanonicalForm
-public import PhyslibAlpha.Staging.Geometry.Symplectic.Hamiltonian.EulerLagrange
+public import PhyslibAlpha.Mathematics.Calculus.EulerLagrange
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.Bilinear

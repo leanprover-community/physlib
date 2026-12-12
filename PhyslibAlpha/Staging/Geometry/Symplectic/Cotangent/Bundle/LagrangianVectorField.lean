@@ -4,7 +4,7 @@ public import PhyslibAlpha.Staging.Geometry.Symplectic.Cotangent.Bundle.Hyperreg
 public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Curve
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.MFDeriv.Chart
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Submersion
-import PhyslibAlpha.Staging.Geometry.Symplectic.Hamiltonian.EulerLagrange.Covariance
+import PhyslibAlpha.Mathematics.Calculus.EulerLagrange
 import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm.Pullback
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.CurveInTotalSpace
 import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorBundle.Tangent
