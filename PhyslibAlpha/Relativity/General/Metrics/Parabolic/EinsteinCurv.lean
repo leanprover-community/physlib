@@ -34,6 +34,8 @@ below are sums of terms in `f`, `f'`, `f''`, `σ`, `τ`, the scale `A² = σ² +
   four diagonal components.
 - `ParabolicMetric.einstein_sigmatau`, `einstein_tausigma` : the two nonvanishing off-diagonal
   components.
+- `ParabolicMetric.einsteinComp_eq_zero_of_ne` : every other off-diagonal component
+  vanishes.
 
 ## iii. Table of contents
 
@@ -253,6 +255,23 @@ lemma einstein_tausigma (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   rw [CoordinateMetric.einsteinComp_def, ricci_tausigma S x hx hcont hd hf]
   simp only [toCoordinateMetric_gComp]
   simp [gComp, Sum.inr.injEq]
+  ring
+
+
+/-- Every off-diagonal Einstein component vanishes, except for the pair `(σ, τ)` and its mirror.
+The Ricci component vanishes by `ricciComp_eq_zero_of_ne` and the metric component by the diagonal
+shape of the chart. -/
+lemma einsteinComp_eq_zero_of_ne (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (radialCoord x))
+    (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
+    {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν)
+    (hστ : ¬(σ = Sum.inr 0 ∧ ν = Sum.inr 1)) (hτσ : ¬(σ = Sum.inr 1 ∧ ν = Sum.inr 0)) :
+    S.toCoordinateMetric.einsteinComp x σ ν = 0 := by
+  rw [CoordinateMetric.einsteinComp_def,
+    ricciComp_eq_zero_of_ne S x hx hcont hd hf hf' hσν hστ hτσ,
+    toCoordinateMetric_gComp, gComp_off S x hσν]
   ring
 
 end ParabolicMetric
