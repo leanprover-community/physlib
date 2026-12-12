@@ -101,7 +101,8 @@ lemma toState_apply (ρ : DensityOperator H) (A : (quantum H).Observables) :
 /-- Different density operators give different states. -/
 lemma toState_injective : Function.Injective (toState (H := H)) := by
   intro ρ σ h
-  refine Subtype.ext (TraceClass.traceFunctional_injective (ContinuousLinearMap.ext fun A ↦ ?_))
+  refine Subtype.ext (TraceClass.traceFunctional_injective ?_)
+  ext A
   simpa only [extend_toState, TraceClass.trace_mulRight, TraceClass.traceFunctional_apply] using
     congrArg (fun ω : (quantum H).State ↦ ω.extend A) h
 
