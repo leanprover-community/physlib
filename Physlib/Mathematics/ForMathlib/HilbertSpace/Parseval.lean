@@ -38,7 +38,7 @@ open scoped InnerProductSpace
 
 namespace HilbertBasis
 
-variable {𝕜 H ι : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] {x : ℕ → H}
+variable {𝕜 H ι κ : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] {x : κ → H}
 
 /-! ## A. Parseval's identity -/
 
@@ -50,7 +50,7 @@ lemma hasSum_norm_sq_inner (b : HilbertBasis ι 𝕜 H) (v : H) :
 
 /-- If `∑ ‖xₙ‖²` is finite, then so is the double sum `∑ |⟪bᵢ, xₙ⟫|²`. -/
 lemma summable_norm_sq_inner (b : HilbertBasis ι 𝕜 H)
-    (hx : Summable fun n ↦ ‖x n‖ ^ 2) : Summable fun p : ℕ × ι ↦ ‖⟪b p.2, x p.1⟫_𝕜‖ ^ 2 := by
+    (hx : Summable fun n ↦ ‖x n‖ ^ 2) : Summable fun p : κ × ι ↦ ‖⟪b p.2, x p.1⟫_𝕜‖ ^ 2 := by
   rw [summable_prod_of_nonneg fun _ ↦ sq_nonneg _]
   refine ⟨fun n ↦ (b.hasSum_norm_sq_inner (x n)).summable, ?_⟩
   simpa only [(b.hasSum_norm_sq_inner _).tsum_eq] using hx
