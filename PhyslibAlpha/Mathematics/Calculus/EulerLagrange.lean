@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.CotangentBundle.CanonicalForm
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Prod
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.Bilinear
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -48,11 +49,16 @@ Under a change of coordinates `φ : E → F` the momentum and the Euler–Lagran
 as covectors. A curve whose image under `φ` solves the Euler–Lagrange equations of the transformed
 Lagrangian solves those of the original one, with no invertibility of `Dφ` needed.
 
+A quadratic Lagrangian `½ G(q)(v, v)` with symmetric `G` has momentum `G(q)(v, ·)` and force
+`½ DG(·)(v, v)`. This is the chart form of the kinetic energy of a metric.
+
 ## ii. Key results
 
 - `linearLegendreMap` : the Legendre map `(q, v) ↦ (q, ∂_v L(q, v))` into `E × E'`.
 - `symplecticForm_fderiv_linearLegendreMap_apply_eq_iff` : the Lagrangian equation is the force
   law `d(∂_v L)(X) = ∂_q L(q, v)`.
+- `symplecticForm_fderiv_linearLegendreMap_apply_eq_sub_iff` : with an external force `f` the
+  Lagrangian equation is the force law `d(∂_v L)(X) = ∂_q L(q, v) + f`.
 - `eulerLagrange_of_hasDerivAt_of_symplecticForm` : integral curves of the Lagrangian vector
   field satisfy the Euler–Lagrange equations.
 - `symplecticForm_fderiv_linearLegendreMap_apply_eq_of_eulerLagrange` : solutions of the
@@ -60,11 +66,14 @@ Lagrangian solves those of the original one, with no invertibility of `Dφ` need
 - `momentum_eq_comp_of_comp` : the momentum transforms as a covector.
 - `force_eq_of_comp` : the transformation law of the force.
 - `eulerLagrange_of_comp` : the Euler–Lagrange equations pull back along changes of coordinates.
+- `snd_fderiv_linearLegendreMap_of_eventuallyEq_quadratic` : the rate of change of the momentum
+  `G(q)(v, ·)` of a quadratic Lagrangian `½ G(q)(v, v)`.
 
 ## iii. Table of contents
 
 - A. The Euler–Lagrange equations and Hamilton's equations
 - B. Covariance of the Euler–Lagrange equations under changes of coordinates
+- C. Quadratic Lagrangians
 
 ## iv. References
 
@@ -315,5 +324,65 @@ theorem eulerLagrange_of_comp (hq : HasDerivAt q (v t) t) (hφ : ContDiffAt ℝ 
     HasDerivAt (fun s ↦ fderiv ℝ (fun u ↦ L s (q s, u)) (v s))
       (fderiv ℝ (fun y ↦ L t (y, v t)) (q t)) t := by
   simpa using hasDerivAt_momentum_of_comp hq hφ hL hL' hEuler
+
+end
+
+/-! ## C. Quadratic Lagrangians -/
+
+public section
+
+open ContinuousLinearMap Filter Topology
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- The momentum of a quadratic Lagrangian. Let `L` agree near `x` with the quadratic form
+`½ G(q)(v, v)` of a family `G` of bilinear forms that are symmetric near `x.1`. Near `x` the
+Legendre map of `L` then sends `(q, v)` to `(q, G(q)(v, ·))`. -/
+theorem linearLegendreMap_eventuallyEq_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
+    {G : E → E →L[ℝ] E →L[ℝ] ℝ} {x : E × E}
+    (hsymm : ∀ᶠ q in 𝓝 x.1, ∀ u w, G q u w = G q w u)
+    (hℓ : ℓ =ᶠ[𝓝 x] fun y ↦ 2⁻¹ * G y.1 y.2 y.2) :
+    linearLegendreMap ℓ =ᶠ[𝓝 x] fun y ↦ (y.1, G y.1 y.2) := by
+  filter_upwards [hℓ.eventuallyEq_nhds, continuousAt_fst.eventually hsymm] with y hy hsy
+  refine Prod.ext rfl ?_
+  rw [linearLegendreMap_snd]
+  -- Along the velocities at `y.1` the Lagrangian is the quadratic form of `G y.1`.
+  have hslice : (fun u ↦ ℓ (y.1, u)) =ᶠ[𝓝 y.2] fun u ↦ 2⁻¹ * G y.1 u u :=
+    (Continuous.prodMk_right y.1).continuousAt.eventually hy
+  rw [hslice.fderiv_eq, ((G y.1).hasFDerivAt_apply_self y.2).const_mul 2⁻¹ |>.fderiv]
+  ext w
+  simp only [smul_apply, add_apply, flip_apply, smul_eq_mul, hsy w y.2]
+  ring
+
+/-- The rate of change of the momentum of a quadratic Lagrangian. Let `L` agree near `x = (q, v)`
+with the quadratic form `½ G(q)(v, v)` of a family `G` of bilinear forms that are symmetric near `q`
+and differentiable at `q`. Along `X` the momentum then changes by `DG(X.1)(v, ·) + G(q)(X.2, ·)`. -/
+theorem snd_fderiv_linearLegendreMap_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
+    {G : E → E →L[ℝ] E →L[ℝ] ℝ} {x : E × E} (hG : DifferentiableAt ℝ G x.1)
+    (hsymm : ∀ᶠ q in 𝓝 x.1, ∀ u w, G q u w = G q w u)
+    (hℓ : ℓ =ᶠ[𝓝 x] fun y ↦ 2⁻¹ * G y.1 y.2 y.2) (X : E × E) :
+    (fderiv ℝ (linearLegendreMap ℓ) x X).2 = fderiv ℝ G x.1 X.1 x.2 + G x.1 X.2 := by
+  have hP : HasFDerivAt (fun y : E × E ↦ G y.1 y.2)
+      ((fderiv ℝ G x.1 ∘L ContinuousLinearMap.fst ℝ E E).flip x.2 +
+        G x.1 ∘L ContinuousLinearMap.snd ℝ E E) x := by
+    rw [add_comm]
+    exact (hG.hasFDerivAt.comp x hasFDerivAt_fst).clm_apply (hasFDerivAt_snd (p := x))
+  rw [(linearLegendreMap_eventuallyEq_of_eventuallyEq_quadratic hsymm hℓ).fderiv_eq,
+    (hasFDerivAt_fst.prodMk hP).fderiv]
+  simp
+
+/-- The force of a quadratic Lagrangian. Let `L` agree near `x = (q, v)` with the quadratic form
+`½ G(q)(v, v)` of a family `G` of bilinear forms differentiable at `q`. Its derivative in the
+position is then `w ↦ ½ DG(w)(v, v)`. -/
+theorem fderiv_slice_left_apply_of_eventuallyEq_quadratic {ℓ : E × E → ℝ}
+    {G : E → E →L[ℝ] E →L[ℝ] ℝ} {x : E × E} (hG : DifferentiableAt ℝ G x.1)
+    (hℓ : ℓ =ᶠ[𝓝 x] fun y ↦ 2⁻¹ * G y.1 y.2 y.2) (w : E) :
+    fderiv ℝ (fun q ↦ ℓ (q, x.2)) x.1 w = 2⁻¹ * fderiv ℝ G x.1 w x.2 x.2 := by
+  have hslice : (fun q ↦ ℓ (q, x.2)) =ᶠ[𝓝 x.1] fun q ↦ 2⁻¹ * G q x.2 x.2 :=
+    (Continuous.prodMk_left x.2).continuousAt.eventually hℓ
+  rw [hslice.fderiv_eq,
+    (((hG.hasFDerivAt.clm_apply (hasFDerivAt_const x.2 x.1)).clm_apply
+      (hasFDerivAt_const x.2 x.1)).const_mul 2⁻¹).fderiv]
+  simp
 
 end

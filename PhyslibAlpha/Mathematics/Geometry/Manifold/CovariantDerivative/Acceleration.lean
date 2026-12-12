@@ -102,6 +102,8 @@ parallel along it. All derivatives are taken within a parameter set `s`. The unr
 - `CovariantDerivative.alongCurveWithin` : the covariant derivative of a tangent field along a
   curve.
 - `CovariantDerivative.accelerationWithin` : the covariant acceleration `D_t γ'` of a curve.
+- `CovariantDerivative.accelerationWithin_univ_eq` : in the chart at the current point the
+  covariant acceleration is `a + Γ(v, v)`, with `a` the derivative of the velocity there.
 - `Manifold.IsGeodesicCurveOn` : a `C²` curve whose covariant acceleration for the Levi-Civita
   connection vanishes.
 
@@ -122,7 +124,7 @@ parallel along it. All derivatives are taken within a parameter set `s`. The unr
 
 /-! ## A. A moving-chart formula for covariant differentiation along a curve -/
 
-public section
+@[expose] public section
 
 open Bundle Filter
 open scoped Manifold Topology
@@ -177,7 +179,7 @@ end
 
 /-! ## B. The covariant acceleration of a curve -/
 
-public section
+@[expose] public section
 
 open Bundle Filter Set
 open scoped ContDiff Manifold Topology
@@ -206,6 +208,30 @@ differentiable or `s` does not have unique derivatives. -/
 def accelerationWithin (s : Set 𝕜) (t : 𝕜) : TangentSpace I (γ t) :=
   alongCurveWithin cov γ (curveVelocityWithin I γ s) s t
 
+variable {cov γ} in
+/-- The covariant acceleration in the chart at the current point. Let `γ` be differentiable at `t`
+with velocity `v` there, and let the velocity read in the trivialization at `γ t` have derivative
+`a` at `t`. The covariant acceleration of `γ` at `t` is then `a + Γ(v, v)`, where `Γ` is the
+Christoffel map of the connection in that trivialization. -/
+theorem accelerationWithin_univ_eq {γ : 𝕜 → M} {t : 𝕜} (hγ : MDifferentiableAt 𝓘(𝕜, 𝕜) I γ t)
+    {a : E}
+    (ha : HasDerivAt (sectionCoord 𝕜 (F := E) γ (curveVelocityWithin I γ univ) (γ t)) a t) :
+    accelerationWithin cov γ univ t =
+      a + christoffelMap (Module.finBasis 𝕜 E)
+        (cov.isCovariantDerivativeOn (s := (trivializationAt E (TangentSpace I) (γ t)).baseSet))
+        (γ t) (curveVelocityWithin I γ univ t) (curveVelocityWithin I γ univ t) := by
+  have hv : curveVelocityWithin I γ univ t = mfderiv 𝓘(𝕜, 𝕜) I γ t (1 : 𝕜) := by
+    simp only [curveVelocityWithin, mfderivWithin_univ]
+  have e : ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (mfderiv 𝓘(𝕜, 𝕜) I γ t (1 : 𝕜)) :
+      𝕜 →L[𝕜] TangentSpace I (γ t)) = mfderiv 𝓘(𝕜, 𝕜) I γ t :=
+    ContinuousLinearMap.ext_ring (one_smul 𝕜 _)
+  have hu := hasDerivAt_extChartAt_comp_curve
+    ((congrArg (HasMFDerivAt 𝓘(𝕜, 𝕜) I γ t) e).mpr hγ.hasMFDerivAt)
+  simp only [accelerationWithin, alongCurveWithin, alongCurveInChartWithin, derivWithin_univ,
+    symmL_trivializationAt_self, ha.deriv, hu.deriv, sectionCoord, hv]
+  congr 3
+  exact continuousLinearMapAt_trivializationAt_self (γ t) _
+
 end Basic
 
 end CovariantDerivative
@@ -215,7 +241,7 @@ end
 
 /-! ## C. Geodesics of a Riemannian manifold -/
 
-public section
+@[expose] public section
 
 open Bundle CovariantDerivative Set
 open scoped Manifold Topology

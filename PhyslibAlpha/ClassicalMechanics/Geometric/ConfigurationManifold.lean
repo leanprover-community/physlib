@@ -38,6 +38,7 @@ inserts the instances `TopologicalSpace Q`, `ChartedSpace H Q` and `IsManifold I
 
 - `ConfigurationManifold` : The configuration manifold of a mechanical system.
 - `velocity` : The state of motion of a trajectory at an instant.
+- `mfderiv_proj_mfderiv_velocity` : The state of motion of a trajectory is a second-order curve.
 - `hasMFDerivAt_velocity_comp_vadd` : The rate of change of the state of motion, read in the time
   measured from an instant.
 
@@ -57,6 +58,7 @@ inserts the instances `TopologicalSpace Q`, `ChartedSpace H Q` and `IsManifold I
 
 @[expose] public section
 
+open Bundle
 open scoped Manifold ContDiff
 
 namespace ClassicalMechanics.Geometric
@@ -110,5 +112,16 @@ lemma hasMFDerivAt_velocity_comp_vadd [IsManifold I 1 Q] {γ : Time → Q} {t : 
     ContinuousLinearMap.ext_ring (one_smul ℝ _)
   exact (congrArg (HasMFDerivAt 𝓘(ℝ, ℝ) I.tangent (fun τ : ℝ ↦ velocity I γ (τ +ᵥ t)) (0 : ℝ))
     e).mpr h
+
+/-- The position part of the rate of change of the state of motion of a trajectory is its
+velocity: the state of motion of a trajectory is a second-order curve. -/
+lemma mfderiv_proj_mfderiv_velocity [IsManifold I 1 Q] {γ : Time → Q} {t : Time}
+    (hγ : MDifferentiableAt 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t) :
+    mfderiv I.tangent I (π E (TangentSpace I)) (velocity I γ t)
+      (mfderiv 𝓘(ℝ, ℝ) I.tangent (velocity I γ) t (1 : ℝ)) = (velocity I γ t).2 := by
+  have hπ : MDifferentiableAt I.tangent I (π E (TangentSpace I)) (velocity I γ t) :=
+    (contMDiff_proj (TangentSpace I) _).mdifferentiableAt one_ne_zero
+  have h := congrArg (fun φ ↦ φ (1 : ℝ)) (mfderiv_comp t hπ hγ)
+  exact h.symm
 
 end ClassicalMechanics.Geometric

@@ -28,6 +28,7 @@ constant in time.
 
 - `Time.hasMFDerivAt_comp_vadd_iff` : a trajectory and its coordinate curve have the same
   derivative.
+- `Time.mfderiv_comp_vadd_apply` : a trajectory and its coordinate curve have the same velocity.
 - `Time.eq_of_hasMFDerivAt_zero` : a quantity with vanishing rate of change is constant in time.
 
 ## iii. Table of contents
@@ -95,6 +96,22 @@ lemma hasMFDerivAt_comp_vadd_iff {γ : Time → M} {t₀ t : Time}
     exact h'
   · have h' := (vsub_vadd t t₀).symm ▸ h
     exact h'.comp (t -ᵥ t₀) (hasMFDerivAt_vadd t₀ (t -ᵥ t₀))
+
+/-- A trajectory `γ` and its coordinate curve `τ ↦ γ (τ +ᵥ t₀)` have the same velocity: the
+coordinate curve at `τ` moves as `γ` does at `τ +ᵥ t₀`. -/
+lemma mfderiv_comp_vadd_apply (γ : Time → M) (t₀ : Time) (τ : ℝ) :
+    mfderiv 𝓘(ℝ, ℝ) I (fun σ ↦ γ (σ +ᵥ t₀)) τ (1 : ℝ) = mfderiv 𝓘(ℝ, ℝ) I γ (τ +ᵥ t₀) (1 : ℝ) := by
+  by_cases h : MDifferentiableAt 𝓘(ℝ, ℝ) I γ (τ +ᵥ t₀)
+  · have h' := (hasMFDerivAt_comp_vadd_iff (t₀ := t₀)).2 h.hasMFDerivAt
+    rw [vadd_vsub] at h'
+    rw [h'.mfderiv]
+    rfl
+  · have h' : ¬MDifferentiableAt 𝓘(ℝ, ℝ) I (fun σ ↦ γ (σ +ᵥ t₀)) τ := fun hd ↦ by
+      have hd' := hd.hasMFDerivAt
+      rw [← vadd_vsub τ t₀] at hd'
+      exact h (hasMFDerivAt_comp_vadd_iff.1 hd').mdifferentiableAt
+    rw [mfderiv_zero_of_not_mdifferentiableAt h, mfderiv_zero_of_not_mdifferentiableAt h']
+    rfl
 
 /-- A quantity `f` whose rate of change vanishes at every instant takes the same value at all
 times. -/

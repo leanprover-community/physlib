@@ -123,6 +123,14 @@ section BasePoint
 
 variable [IsManifold I 1 M]
 
+/-- Over its own base point the canonical trivialization of the tangent bundle is the
+identity. -/
+@[simp]
+theorem continuousLinearMapAt_trivializationAt_self (x : M) (v : E) :
+    (trivializationAt E (TangentSpace I) x).continuousLinearMapAt 𝕜 x v = v := by
+  rw [TangentBundle.continuousLinearMapAt_trivializationAt_eq_core (mem_chart_source H x)]
+  exact (tangentBundleCore I M).coordChange_self (achart H x) x (mem_chart_source H x) v
+
 /-- The inverse form of `Manifold.continuousLinearMapAt_trivializationAt_self`: over its
 own base point, the inverse of the canonical trivialization is the identity. -/
 @[simp]

@@ -165,6 +165,8 @@ public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Hyperregular
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.LagrangeForm
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Motion
 public import PhyslibAlpha.ClassicalMechanics.Geometric.Lagrangian.Regular
+public import PhyslibAlpha.ClassicalMechanics.Geometric.Newtonian.Basic
+public import PhyslibAlpha.ClassicalMechanics.Geometric.Newtonian.Lagrangian
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Basic
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Cohomology

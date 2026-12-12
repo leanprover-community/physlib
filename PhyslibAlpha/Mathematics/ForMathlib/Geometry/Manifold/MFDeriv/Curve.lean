@@ -56,7 +56,7 @@ current point differentiates it to its velocity `curveVelocityWithin`.
 
 /-! ## A. Differentiating along a curve in a manifold -/
 
-public section
+@[expose] public section
 
 open scoped ContDiff Manifold Topology
 

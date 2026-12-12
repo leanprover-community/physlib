@@ -276,6 +276,18 @@ theorem ofRiemannianBundle_apply (x : M) (v w : TangentSpace I x) :
     Bundle.ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle_inner]
   rfl
 
+/-- At the centre of the chart at `x`, the chart metric of a Riemannian bundle structure pairs
+tangent vectors at `x` by their inner product. -/
+theorem ofRiemannianBundle_chartMetric_self_apply (x : M) (u w : TangentSpace I x) :
+    (ofRiemannianBundle I M).chartMetric x (extChartAt I x x) u w = inner ℝ u w := by
+  have hs : ∀ u : E, (trivializationAt E (TangentSpace I) x).symm x u = u := fun u ↦ by
+    rw [← (trivializationAt E (TangentSpace I) x).symmL_apply (R := ℝ)
+      (FiberBundle.mem_baseSet_trivializationAt' x) u]
+    exact symmL_trivializationAt_self (𝕜 := ℝ) (I := I) x u
+  refine ((ofRiemannianBundle I M).chartMetric_extChartAt_apply (mem_extChartAt_source x) u w).trans
+    ?_
+  rw [hs u, hs w, ofRiemannianBundle_apply]
+
 end RiemannianBundle
 
 end Manifold.ContMDiffNondegenerateMetric

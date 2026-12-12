@@ -38,7 +38,7 @@ covariant differentiation of tangent fields along maps.
 
 /-! ## A. Coordinates of vector-bundle sections along maps -/
 
-public section
+@[expose] public section
 
 open Bundle Filter
 open scoped ContDiff Manifold Topology

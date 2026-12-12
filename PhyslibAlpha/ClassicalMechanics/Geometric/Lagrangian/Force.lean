@@ -116,6 +116,28 @@ def IsMotionWithForce (F : ForceField I Q) (γ : Time → Q) : Prop :=
 lemma isMotionWithForce_zero_iff {γ : Time → Q} : L.IsMotionWithForce 0 γ ↔ L.IsMotion γ := by
   simp only [IsMotionWithForce, IsMotion, ForceField.zero_apply, zero_apply, sub_zero]
 
+variable [I.Boundaryless] in
+/-- The Lagrange–d'Alembert equation in the chart at the state of motion. Let `X` be a rate of
+change of the state of motion `v` whose position part is the velocity of `v`. Then `X` obeys
+`ω_L(X, w) = dE(w) - f(dπ w)` for every `w` exactly when in the chart at `v` the momentum changes by
+the total force: `d(∂ℓ/∂v)(X) = ∂ℓ/∂q + f`, where `ℓ = L ∘ (chart at v)⁻¹`. -/
+lemma forall_eval₂_lagrangeForm_eq_sub_iff (v : TangentBundle I Q) {X : TangentSpace I.tangent v}
+    (hX₁ : X.1 = v.2) (f : E →L[ℝ] ℝ) :
+    (∀ W, SmoothBundleForm.eval₂ L.lagrangeForm v X W =
+        mvfderiv I.tangent L.energy v W - f (mfderiv I.tangent I (π E (TangentSpace I)) v W)) ↔
+      (fderiv ℝ (linearLegendreMap (L ∘ (extChartAt I.tangent v).symm))
+          (extChartAt I.tangent v v) X).2 =
+        fderiv ℝ (fun q ↦ (L ∘ (extChartAt I.tangent v).symm) (q, (extChartAt I.tangent v v).2))
+          (extChartAt I.tangent v v).1 + f := by
+  have hL : ContDiffAt ℝ 2 (L ∘ (extChartAt I.tangent v).symm) (extChartAt I.tangent v v) :=
+    ((L.contMDiff v).contDiffAt_comp_extChartAt_symm).of_le (by norm_num)
+  rw [← symplecticForm_fderiv_linearLegendreMap_apply_eq_sub_iff hL
+    (hX₁.trans (Manifold.extChartAt_tangent_self_snd v).symm) f]
+  refine forall_congr' fun W ↦ ?_
+  rw [L.eval₂_lagrangeForm_eq_fderiv_linearLegendreMap v X W, L.mvfderiv_energy_eq_fderiv v,
+    Bundle.mfderiv_proj]
+  rfl
+
 /-!
 
 ## C. Potential forces
