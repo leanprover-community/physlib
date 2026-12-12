@@ -8,7 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Complex.Module
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
 /-!
-# Taylor data of matrices of jets
+# Matrices over the spacetime algebra
 
 Matrices of jets are determined by, and can be built from, their base-point Taylor data.
 
@@ -114,10 +114,8 @@ lemma derivValueMatrix_real_smul (s : Multiset (Fin 1 ⊕ Fin 3)) (r : ℝ)
 @[simp]
 lemma derivValueMatrix_zero_right (s : Multiset (Fin 1 ⊕ Fin 3)) :
     derivValueMatrix s (0 : Matrix κ κ SpaceTimeAlgebra) = 0 := by
-  have h : iteratedPDeriv s (0 : SpaceTimeAlgebra) = 0 := by
-    simpa using iteratedPDeriv_smul s (0 : ℂ) 0
   ext i j
-  simp [derivValueMatrix, h]
+  simp [derivValueMatrix]
 
 variable [Fintype κ] [DecidableEq κ]
 

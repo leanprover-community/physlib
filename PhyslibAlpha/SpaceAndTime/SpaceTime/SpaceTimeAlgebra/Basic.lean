@@ -146,14 +146,6 @@ lemma iteratedPDeriv_neg (s : Multiset (Fin 1 ⊕ Fin 3)) (f : SpaceTimeAlgebra)
   | empty => rfl
   | cons μ s ih => rw [iteratedPDeriv_cons, iteratedPDeriv_cons, map_neg, ih]
 
-/-- The iterated formal derivative of the zero jet vanishes. -/
-@[simp]
-lemma iteratedPDeriv_zero_apply (s : Multiset (Fin 1 ⊕ Fin 3)) :
-    iteratedPDeriv s (0 : SpaceTimeAlgebra) = 0 := by
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | cons μ t ih => rw [iteratedPDeriv_cons, map_zero, ih]
-
 /-- The iterated formal derivative of a finite sum. -/
 lemma iteratedPDeriv_sum {κ : Type*} (s : Multiset (Fin 1 ⊕ Fin 3)) (t : Finset κ)
     (f : κ → SpaceTimeAlgebra) :

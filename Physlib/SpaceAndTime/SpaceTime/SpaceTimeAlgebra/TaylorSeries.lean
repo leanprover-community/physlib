@@ -6,7 +6,7 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import Physlib.SpaceAndTime.SpaceTime.Derivatives
-public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Taylor
+public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
 /-!
 
 # Taylor series of functions on spacetime
@@ -18,9 +18,7 @@ the spacetime algebra whose base-point derivative values are the iterated deriva
 `x₀`. For smooth `f` it is additive and `ℂ`-homogeneous in `f`, and it takes the derivative of `f`
 along a direction to the formal partial derivative of the series along the same direction. It
 also sends constant functions to constant series and products of smooth functions to products of
-series. Applied entrywise, it sends a matrix-valued function to a matrix of series, whose
-base-point Taylor data are the iterated derivatives of the function, and for smooth
-matrix-valued functions it preserves sums, differences, products and the identity matrix.
+series.
 
 ## ii. Key results
 
@@ -29,22 +27,12 @@ matrix-valued functions it preserves sums, differences, products and the identit
 - `SpaceTimeAlgebra.taylorSeries_deriv` : derivatives become formal partial derivatives.
 - `SpaceTimeAlgebra.taylorSeries_mul` : the Taylor series of a product is the product of the
   Taylor series.
-- `SpaceTimeAlgebra.taylorSeriesMatrix` : the entrywise Taylor series of a matrix-valued function.
-- `SpaceTimeAlgebra.taylorSeriesMatrix_eq_taylorMatrix` : for smooth `f`, it is the matrix of
-  jets with the iterated derivatives of `f` at `x₀` as Taylor data.
-- `SpaceTimeAlgebra.taylorSeriesMatrix_mul` : the entrywise Taylor series of a product of smooth
-  matrix-valued functions is the product of their entrywise Taylor series.
-- `SpaceTimeAlgebra.taylorSeriesMatrix_deriv` : derivatives of matrix-valued functions become
-  entrywise formal partial derivatives.
 
 ## iii. Table of contents
 
 - A. The Taylor series of a function
 - B. Taylor series of derivatives
 - C. Taylor series of constants and products
-- D. Taylor series of matrix-valued functions
-  - D.1. Definition and Taylor data
-  - D.2. Algebraic and differential properties
 
 ## iv. References
 
@@ -199,139 +187,5 @@ lemma taylorSeries_mul (x₀ : SpaceTime) {f g : SpaceTime → ℂ} (hf : ContDi
     constantCoeff_iteratedPDeriv_mul, Pi.multiset_sum_apply, Multiset.map_map]
   refine congrArg Multiset.sum (Multiset.map_congr rfl fun p _ => ?_)
   simp [constantCoeff_iteratedPDeriv_taylorSeries]
-
-/-!
-
-## D. Taylor series of matrix-valued functions
-
-Applying `taylorSeries x₀` to each entry of a matrix-valued function gives a matrix of series.
-Taking an entry is a continuous linear map, so by `SpaceTime.iteratedDeriv_clm_comp` it commutes
-with iterated derivatives of smooth functions. The base-point Taylor data of the matrix of series
-are therefore the iterated derivatives of the function, and the scalar results of sections A to C
-carry over entrywise, a matrix product being a finite sum of products of entries.
-
--/
-
-section Matrix
-
-open scoped Matrix.Norms.Operator
-
-variable {κ : Type}
-
-/-!
-
-### D.1. Definition and Taylor data
-
--/
-
-/-- The entrywise Taylor series at `x₀` of a matrix-valued function on spacetime. -/
-noncomputable def taylorSeriesMatrix (x₀ : SpaceTime) (f : SpaceTime → Matrix κ κ ℂ) :
-    Matrix κ κ SpaceTimeAlgebra :=
-  Matrix.of fun i j => taylorSeries x₀ fun x => f x i j
-
-@[simp]
-lemma taylorSeriesMatrix_apply (x₀ : SpaceTime) (f : SpaceTime → Matrix κ κ ℂ) (i j : κ) :
-    taylorSeriesMatrix x₀ f i j = taylorSeries x₀ fun x => f x i j := rfl
-
-/-- Evaluating the entrywise Taylor series of a matrix-valued function at the base point
-  recovers its value at that point. -/
-lemma mapMatrix_constantCoeff_taylorSeriesMatrix [Fintype κ] [DecidableEq κ] (x₀ : SpaceTime)
-    (f : SpaceTime → Matrix κ κ ℂ) :
-    (constantCoeff : SpaceTimeAlgebra →+* ℂ).mapMatrix (taylorSeriesMatrix x₀ f) = f x₀ := by
-  ext i j
-  simpa [RingHom.mapMatrix_apply, Matrix.map_apply] using
-    constantCoeff_iteratedPDeriv_taylorSeries x₀ (fun x => f x i j) 0
-
-variable [Fintype κ]
-
-/-- Taking the `(i, j)` entry of a complex matrix, as a continuous real-linear map. -/
-private noncomputable abbrev entryCLM (i j : κ) : Matrix κ κ ℂ →L[ℝ] ℂ :=
-  (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap
-
-private lemma contDiff_entry {f : SpaceTime → Matrix κ κ ℂ} (hf : ContDiff ℝ ∞ f) (i j : κ) :
-    ContDiff ℝ ∞ fun x => f x i j :=
-  (entryCLM i j).contDiff.comp hf
-
-/-- The base-point Taylor data of the entrywise Taylor series of a smooth matrix-valued function
-  are its iterated derivatives at that point. -/
-lemma derivValueMatrix_taylorSeriesMatrix (x₀ : SpaceTime) (s : Multiset (Fin 1 ⊕ Fin 3))
-    {f : SpaceTime → Matrix κ κ ℂ} (hf : ContDiff ℝ ∞ f) :
-    derivValueMatrix s (taylorSeriesMatrix x₀ f) = iteratedDeriv s f x₀ := by
-  ext i j
-  rw [derivValueMatrix, Matrix.map_apply, taylorSeriesMatrix_apply,
-    constantCoeff_iteratedPDeriv_taylorSeries]
-  exact congrFun (iteratedDeriv_clm_comp s (entryCLM i j) hf) x₀
-
-/-- The entrywise Taylor series of a smooth matrix-valued function is the matrix of jets whose
-  Taylor data are the iterated derivatives of the function at the base point. -/
-lemma taylorSeriesMatrix_eq_taylorMatrix (x₀ : SpaceTime) {f : SpaceTime → Matrix κ κ ℂ}
-    (hf : ContDiff ℝ ∞ f) :
-    taylorSeriesMatrix x₀ f = taylorMatrix fun s => iteratedDeriv s f x₀ :=
-  matrix_ext_of_derivValueMatrix fun s => by
-    rw [derivValueMatrix_taylorSeriesMatrix x₀ s hf, derivValueMatrix,
-      map_constantCoeff_iteratedPDeriv_taylorMatrix]
-
-/-!
-
-### D.2. Algebraic and differential properties
-
--/
-
-/-- The entrywise Taylor series of a constant matrix-valued function is the constant matrix of
-  series. -/
-@[simp]
-lemma taylorSeriesMatrix_const [DecidableEq κ] (x₀ : SpaceTime) (M : Matrix κ κ ℂ) :
-    taylorSeriesMatrix x₀ (fun _ => M) = (C : ℂ →+* SpaceTimeAlgebra).mapMatrix M := by
-  ext i j : 1
-  simp [RingHom.mapMatrix_apply, Matrix.map_apply]
-
-/-- The entrywise Taylor series of the constant identity matrix is the identity matrix. -/
-lemma taylorSeriesMatrix_one [DecidableEq κ] (x₀ : SpaceTime) :
-    taylorSeriesMatrix x₀ (fun _ => (1 : Matrix κ κ ℂ)) = 1 := by
-  rw [taylorSeriesMatrix_const, map_one]
-
-/-- The entrywise Taylor series of a sum of smooth matrix-valued functions is the sum of their
-  entrywise Taylor series. -/
-lemma taylorSeriesMatrix_add (x₀ : SpaceTime) {f g : SpaceTime → Matrix κ κ ℂ}
-    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
-    taylorSeriesMatrix x₀ (fun x => f x + g x) =
-      taylorSeriesMatrix x₀ f + taylorSeriesMatrix x₀ g := by
-  ext i j : 1
-  exact taylorSeries_add x₀ (contDiff_entry hf i j) (contDiff_entry hg i j)
-
-/-- The entrywise Taylor series of a difference of smooth matrix-valued functions is the
-  difference of their entrywise Taylor series. -/
-lemma taylorSeriesMatrix_sub (x₀ : SpaceTime) {f g : SpaceTime → Matrix κ κ ℂ}
-    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
-    taylorSeriesMatrix x₀ (fun x => f x - g x) =
-      taylorSeriesMatrix x₀ f - taylorSeriesMatrix x₀ g := by
-  ext i j : 1
-  exact taylorSeries_sub x₀ (contDiff_entry hf i j) (contDiff_entry hg i j)
-
-/-- The entrywise Taylor series of a product of smooth matrix-valued functions is the product of
-  their entrywise Taylor series. -/
-lemma taylorSeriesMatrix_mul (x₀ : SpaceTime) {f g : SpaceTime → Matrix κ κ ℂ}
-    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
-    taylorSeriesMatrix x₀ (fun x => f x * g x) =
-      taylorSeriesMatrix x₀ f * taylorSeriesMatrix x₀ g := by
-  ext i j : 1
-  simp only [taylorSeriesMatrix_apply, Matrix.mul_apply]
-  rw [← Finset.sum_fn, taylorSeries_sum x₀ (Finset.univ : Finset κ) fun k _ =>
-    (contDiff_entry hf i k).mul (contDiff_entry hg k j)]
-  exact Finset.sum_congr rfl fun k _ =>
-    taylorSeries_mul x₀ (contDiff_entry hf i k) (contDiff_entry hg k j)
-
-/-- The entrywise Taylor series of a derivative is the entrywise formal partial derivative of the
-  entrywise Taylor series. -/
-lemma taylorSeriesMatrix_deriv (x₀ : SpaceTime) (μ : Fin 1 ⊕ Fin 3)
-    {f : SpaceTime → Matrix κ κ ℂ} (hf : ContDiff ℝ ∞ f) :
-    (taylorSeriesMatrix x₀ f).map (pderiv μ) = taylorSeriesMatrix x₀ (∂_ μ f) := by
-  ext i j : 1
-  rw [Matrix.map_apply, taylorSeriesMatrix_apply, taylorSeriesMatrix_apply,
-    ← taylorSeries_deriv x₀ μ (contDiff_entry hf i j)]
-  exact congrArg (taylorSeries x₀)
-    (deriv_clm_comp μ (entryCLM i j) (hf.differentiable (by simp)))
-
-end Matrix
 
 end SpaceTimeAlgebra
