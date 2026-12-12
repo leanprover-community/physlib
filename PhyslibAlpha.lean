@@ -888,6 +888,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.KretschmannReduction
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.KretschmannValue
+public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Tables
