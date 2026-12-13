@@ -6,22 +6,14 @@ Authors: Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
-public import Mathlib.Topology.Algebra.Group.Units
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 /-!
-# The product of global gauge groups
+# The Lie algebra of a product of global gauge groups
 
-The product `G₁ × G₂` of two global gauge groups, acting block-diagonally.
+The generators of the product of two global gauge groups.
 
 ## i. Overview
-
-The gauge group of a theory with several independent gauge interactions is a product of
-groups, such as `SU(3) × SU(2) × U(1)` for the Standard Model. For global gauge groups
-`G₁ ⊆ GL(κ₁, ℂ)` and `G₂ ⊆ GL(κ₂, ℂ)` the product sits inside `GL(κ₁ ⊕ κ₂, ℂ)` as the
-block-diagonal matrices `diag(g₁, g₂)` with `g₁ ∈ G₁` and `g₂ ∈ G₂`. Taking the two diagonal
-blocks is a continuous left inverse of `(A₁, A₂) ↦ diag(A₁, A₂)`, so this embedding is
-closed, and so is the induced embedding of pairs of invertible matrices. The product group is
-the image of the closed set `G₁ × G₂` under it, and so it is closed.
 
 The Lie algebra of the product is the direct sum of the Lie algebras. A block-diagonal
 matrix `diag(X₁, X₂)` of generators is a generator of the product, since the exponential of
@@ -31,11 +23,6 @@ generator, its derivative at `t = 0`, does too, and its diagonal blocks are gene
 
 ## ii. Key results
 
-- `GlobalGaugeGroup.prod` : the product of two global gauge groups.
-- `GlobalGaugeGroup.mem_prod_iff` : the elements of the product are the block-diagonal
-  matrices `diag(g₁, g₂)` with `g₁ ∈ G₁` and `g₂ ∈ G₂`.
-- `GlobalGaugeGroup.prodGroupEquiv` : the elements of the product are the pairs of elements of
-  the factors.
 - `GlobalGaugeGroup.exp_smul_eq_fromBlocks_of_mem_lieAlgebra_prod` : the exponential of a
   generator of the product is taken blockwise.
 - `GlobalGaugeGroup.mem_lieAlgebra_prod_iff` : the generators of the product are the
@@ -43,10 +30,7 @@ generator, its derivative at `t = 0`, does too, and its diagonal blocks are gene
 
 ## iii. Table of contents
 
-- A. The product of global gauge groups
-  - A.1. Pairs of elements
-- B. The Lie algebra of the product
-  - B.1. The generators of the product
+- A. The generators of the product
 
 ## iv. References
 
@@ -65,95 +49,7 @@ variable {κ₁ κ₂ : Type} [Fintype κ₁] [DecidableEq κ₁] [Fintype κ₂
 
 /-!
 
-## A. The product of global gauge groups
-
--/
-
-/-- The product of two global gauge groups `G₁` and `G₂`, made of the block-diagonal matrices
-  `diag(g₁, g₂)` with `g₁ ∈ G₁` and `g₂ ∈ G₂`. It is the image of `G₁ × G₂` under the
-  block-diagonal embedding of pairs of invertible matrices, which is closed since taking the
-  two diagonal blocks is a continuous left inverse. -/
-def prod : GlobalGaugeGroup (κ₁ ⊕ κ₂) where
-  toSubgroup := (G₁.toSubgroup.prod G₂.toSubgroup).map <|
-    (Units.map
-      { toFun A := fromBlocks A.1 0 0 A.2
-        map_one' := fromBlocks_one
-        map_mul' A B := by simp [fromBlocks_multiply] :
-        Matrix κ₁ κ₁ ℂ × Matrix κ₂ κ₂ ℂ →* Matrix (κ₁ ⊕ κ₂) (κ₁ ⊕ κ₂) ℂ}).comp
-      MulEquiv.prodUnits.symm.toMonoidHom
-  isClosed' := by
-    change IsClosed ((Subgroup.map _ _ : Subgroup (GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ)) :
-      Set (GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ))
-    rw [Subgroup.coe_map, Subgroup.coe_prod]
-    refine IsClosedEmbedding.isClosedMap ?_ _ (G₁.isClosed'.prod G₂.isClosed')
-    rw [MonoidHom.coe_comp]
-    refine (IsClosedEmbedding.units_map ?_).comp (Homeomorph.prodUnits).symm.isClosedEmbedding
-    exact Function.LeftInverse.isClosedEmbedding (f := fun M => (M.toBlocks₁₁, M.toBlocks₂₂))
-      (fun A => by simp)
-      ((continuous_matrix fun _ _ => continuous_id.matrix_elem _ _).prodMk
-        (continuous_matrix fun _ _ => continuous_id.matrix_elem _ _))
-      (continuous_fst.matrix_fromBlocks continuous_const continuous_const continuous_snd)
-
-/-- The elements of the product are the block-diagonal matrices `diag(g₁, g₂)` with
-  `g₁ ∈ G₁` and `g₂ ∈ G₂`. -/
-lemma mem_prod_iff {g : GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ} :
-    g ∈ (G₁.prod G₂).toSubgroup ↔ ∃ g₁ ∈ G₁.toSubgroup, ∃ g₂ ∈ G₂.toSubgroup,
-      fromBlocks (g₁ : Matrix κ₁ κ₁ ℂ) 0 0 (g₂ : Matrix κ₂ κ₂ ℂ) = g := by
-  constructor
-  · rintro ⟨⟨g₁, g₂⟩, ⟨hg₁, hg₂⟩, rfl⟩
-    exact ⟨g₁, hg₁, g₂, hg₂, rfl⟩
-  · rintro ⟨g₁, hg₁, g₂, hg₂, h⟩
-    exact ⟨(g₁, g₂), ⟨hg₁, hg₂⟩, Units.ext h⟩
-
-/-!
-
-### A.1. Pairs of elements
-
--/
-
-/-- The pair `(g₁, g₂)` as the element `diag(g₁, g₂)` of the product. -/
-noncomputable def prodGroupHom : G₁.toSubgroup × G₂.toSubgroup →* (G₁.prod G₂).toSubgroup where
-  toFun g := ⟨_, Subgroup.mem_map_of_mem _
-    (show ((g.1 : GeneralLinearGroup κ₁ ℂ), (g.2 : GeneralLinearGroup κ₂ ℂ)) ∈
-      G₁.toSubgroup.prod G₂.toSubgroup from ⟨g.1.2, g.2.2⟩)⟩
-  map_one' := Subtype.ext (map_one _)
-  map_mul' g h := Subtype.ext (map_mul _ (((g.1 : GeneralLinearGroup κ₁ ℂ),
-    (g.2 : GeneralLinearGroup κ₂ ℂ))) (((h.1 : GeneralLinearGroup κ₁ ℂ),
-      (h.2 : GeneralLinearGroup κ₂ ℂ))))
-
-@[simp]
-lemma prodGroupHom_val (g : G₁.toSubgroup × G₂.toSubgroup) :
-    (((prodGroupHom G₁ G₂ g : (G₁.prod G₂).toSubgroup) : GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ) :
-      Matrix (κ₁ ⊕ κ₂) (κ₁ ⊕ κ₂) ℂ) = fromBlocks ((g.1 : GeneralLinearGroup κ₁ ℂ) :
-        Matrix κ₁ κ₁ ℂ) 0 0 ((g.2 : GeneralLinearGroup κ₂ ℂ) : Matrix κ₂ κ₂ ℂ) := rfl
-
-/-- Every element of the product is a block-diagonal matrix `diag(g₁, g₂)`. -/
-lemma prodGroupHom_surjective : Function.Surjective (prodGroupHom G₁ G₂) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨⟨g₁, g₂⟩, ⟨h₁, h₂⟩, rfl⟩ := Subgroup.mem_map.1 hg
-  exact ⟨(⟨g₁, h₁⟩, ⟨g₂, h₂⟩), rfl⟩
-
-/-- A block-diagonal matrix determines its two blocks. -/
-lemma prodGroupHom_injective : Function.Injective (prodGroupHom G₁ G₂) := fun g h hgh => by
-  obtain ⟨h1, -, -, h2⟩ := fromBlocks_inj.1 (congrArg (fun x =>
-    ((x.1 : GeneralLinearGroup (κ₁ ⊕ κ₂) ℂ) : Matrix (κ₁ ⊕ κ₂) (κ₁ ⊕ κ₂) ℂ)) hgh)
-  exact Prod.ext (Subtype.ext (Units.ext h1)) (Subtype.ext (Units.ext h2))
-
-/-- The elements of the product of two global gauge groups are the pairs of their elements, as
-  block-diagonal matrices. -/
-noncomputable def prodGroupEquiv : G₁.toSubgroup × G₂.toSubgroup ≃* (G₁.prod G₂).toSubgroup :=
-  MulEquiv.ofBijective (prodGroupHom G₁ G₂)
-    ⟨prodGroupHom_injective G₁ G₂, prodGroupHom_surjective G₁ G₂⟩
-
-@[simp]
-lemma prodGroupEquiv_apply (g : G₁.toSubgroup × G₂.toSubgroup) :
-    prodGroupEquiv G₁ G₂ g = prodGroupHom G₁ G₂ g := rfl
-
-/-!
-
-## B. The Lie algebra of the product
-
-### B.1. The generators of the product
+## A. The generators of the product
 
 -/
 
@@ -165,11 +61,8 @@ lemma fromBlocks_mem_lieAlgebra_prod {X₁ : Matrix κ₁ κ₁ ℂ} {X₂ : Mat
   intro t
   obtain ⟨g₁, hg₁⟩ := hX₁ t
   obtain ⟨g₂, hg₂⟩ := hX₂ t
-  refine ⟨⟨_, Subgroup.mem_map_of_mem _
-    (show (g₁.1, g₂.1) ∈ G₁.toSubgroup.prod G₂.toSubgroup from ⟨g₁.2, g₂.2⟩)⟩, ?_⟩
-  show fromBlocks ((g₁ : GeneralLinearGroup κ₁ ℂ) : Matrix κ₁ κ₁ ℂ) 0 0
-    ((g₂ : GeneralLinearGroup κ₂ ℂ) : Matrix κ₂ κ₂ ℂ) = _
-  simp only [hg₁, hg₂, fromBlocks_smul, smul_zero, exp_fromBlocks_zero]
+  refine ⟨prodGroupHom G₁ G₂ (g₁, g₂), ?_⟩
+  simp only [prodGroupHom_val, hg₁, hg₂, fromBlocks_smul, smul_zero, exp_fromBlocks_zero]
 
 /-- A generator of the product is block-diagonal. Its one-parameter subgroup lies in the
   closed subspace of block-diagonal matrices, and so does its derivative at `t = 0`. -/

@@ -179,8 +179,8 @@ lemma toTensor_dualLeft_eq_ofGaussianInt :
   let M : ℂT[.downL, .downL] := εL'
   conv_lhs =>
     rw [toTensor_eq_ofGaussianInt, toDualMapAtIndex]
-    change crossToSlot 1 0 (by rfl) M (ofGaussianInt _)
-    erw [crossToSlot_eq_crossToEnd, crossToEnd]
+    change crossToSlot 1 0 (by decide) M (ofGaussianInt _)
+    rw [crossToSlot_eq_crossToEnd, crossToEnd]
     simp only [LinearMap.compr₂_apply, LinearMap.comp_apply]
     dsimp only [M]
     rw [dualLeftMetric_eq_ofGaussianInt, prodT_ofGaussianInt_ofGaussianInt, permT_ofGaussianInt,
@@ -198,8 +198,8 @@ lemma toTensor_dualWeyl_eq_ofGaussianInt :
   let M : ℂT[.downR, .downR] := εR'
   conv_lhs =>
     rw [toDualMapAtIndex]
-    change crossToSlot 2 0 (by rfl) M (ofGaussianInt _)
-    erw [crossToSlot_eq_crossToEnd, crossToEnd]
+    change crossToSlot 2 0 (by decide) M (ofGaussianInt _)
+    rw [crossToSlot_eq_crossToEnd, crossToEnd]
     simp only [LinearMap.compr₂_apply, LinearMap.comp_apply]
     dsimp only [M]
     rw [dualRightMetric_eq_ofGaussianInt, prodT_ofGaussianInt_ofGaussianInt, permT_ofGaussianInt,
@@ -215,8 +215,8 @@ lemma toTensor_dualLorentz_eq_ofGaussianInt :
   let M : ℂT[.down, .down] := η'
   conv_lhs =>
     rw [toTensor_eq_ofGaussianInt, toDualMapAtIndex]
-    change crossToSlot 0 0 (by rfl) M (ofGaussianInt _)
-    erw [crossToSlot_eq_crossToEnd, crossToEnd]
+    change crossToSlot 0 0 (by decide) M (ofGaussianInt _)
+    rw [crossToSlot_eq_crossToEnd, crossToEnd]
     simp only [LinearMap.compr₂_apply, LinearMap.comp_apply]
     dsimp only [M]
     rw [coMetric_eq_ofGaussianInt, prodT_ofGaussianInt_ofGaussianInt, permT_ofGaussianInt,
@@ -236,8 +236,8 @@ lemma toTensor_dualLorentzLeft_eq_ofGaussianInt :
   let M : ℂT[.downL, .downL] := εL'
   conv_lhs =>
     rw [toDualMapAtIndex]
-    change crossToSlot 1 0 (by rfl) M (ofGaussianInt _)
-    erw [crossToSlot_eq_crossToEnd, crossToEnd]
+    change crossToSlot 1 0 (by decide) M (ofGaussianInt _)
+    rw [crossToSlot_eq_crossToEnd, crossToEnd]
     simp only [LinearMap.compr₂_apply, LinearMap.comp_apply]
     dsimp only [M]
     rw [dualLeftMetric_eq_ofGaussianInt, prodT_ofGaussianInt_ofGaussianInt, permT_ofGaussianInt,
@@ -254,8 +254,8 @@ lemma toTensor_dualAll_eq_ofGaussianInt :
   let M : ℂT[.downR, .downR] := εR'
   conv_lhs =>
     rw [toDualMapAtIndex]
-    change crossToSlot 2 0 (by rfl) M (ofGaussianInt _)
-    erw [crossToSlot_eq_crossToEnd, crossToEnd]
+    change crossToSlot 2 0 (by decide) M (ofGaussianInt _)
+    rw [crossToSlot_eq_crossToEnd, crossToEnd]
     simp only [LinearMap.compr₂_apply, LinearMap.comp_apply]
     dsimp only [M]
     rw [dualRightMetric_eq_ofGaussianInt, prodT_ofGaussianInt_ofGaussianInt, permT_ofGaussianInt,

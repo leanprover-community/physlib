@@ -83,6 +83,12 @@ before running it locally. Each error has a code:
 - `ERR_WIN` and `ERR_TWS`: no Windows line endings and no trailing whitespace.
 - `ERR_NUM_LIN`: a file longer than 1500 lines must be split, unless it has an entry in
   `scripts/lint/exemptions/style-exceptions.txt`.
+- `ERR_ERW`: no `erw`, in `PhyslibAlpha` too; see
+  [Avoid change and erw](Proofs.md#avoid-change-and-erw). A file which used `erw` when this
+  check was added has an entry in
+  `scripts/lint/exemptions/style-exceptions.txt` giving its count. The count must match, so the
+  file fails if it uses more, and also if it uses fewer until the entry is lowered (or removed at
+  zero). The allowance therefore only goes down.
 
 Both scripts also fail if a `.lean` file has the executable bit set, or if two files in the
 repository have names which differ only in upper and lower case.

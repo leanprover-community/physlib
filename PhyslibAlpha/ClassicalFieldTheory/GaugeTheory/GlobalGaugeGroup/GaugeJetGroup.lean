@@ -6,6 +6,7 @@ Authors: Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Jet
+public import Physlib.Meta.TODO.Basic
 /-!
 # The jet gauge group of a global gauge group
 
@@ -61,9 +62,9 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
 -/
 
 /-- The jet gauge group, the invertible matrices of jets `U` with value in the group and
-  `(∂_μ U) U⁻¹` a Lie algebra jet. These are the Taylor series at a point of smooth maps from
-  spacetime into the group, the gauge transformations seen to all orders. This is not the jet
-  group of diffeomorphisms of differential geometry. -/
+  `(∂_μ U) U⁻¹` a Lie algebra jet. This group models the Taylor data of a smooth gauge
+  transformation at the base point. This is not the jet group of diffeomorphisms of
+  differential geometry. -/
 def gaugeJetGroup : Subgroup (GeneralLinearGroup κ SpaceTimeAlgebra) where
   carrier := {U | unitsEval U ∈ G.toSubgroup ∧
     ∀ μ, (U : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) *
@@ -84,6 +85,10 @@ lemma mem_gaugeJetGroup {U : GeneralLinearGroup κ SpaceTimeAlgebra} :
       (U : Matrix κ κ SpaceTimeAlgebra).map (pderiv μ) * (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra)
         ∈ G.jetLieAlgebra :=
   Iff.rfl
+
+TODO "For U(1) and SU(n), prove that taking Taylor series gives a group isomorphism between
+  smooth local gauge transformations modulo agreement of all derivatives at the base point
+  and the corresponding formal gauge-jet group."
 
 /-!
 
