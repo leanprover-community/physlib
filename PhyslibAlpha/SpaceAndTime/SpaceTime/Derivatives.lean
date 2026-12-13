@@ -38,6 +38,7 @@ functionals of `SpaceTime d` and so carry their own smoothness.
 - `SpaceTime.deriv_comp_coord_pair` : the two-coordinate chain rule.
 - `SpaceTime.deriv_sub_at`, `SpaceTime.deriv_const_mul_at` : the pointwise difference rule and
   scaling by a constant.
+- `SpaceTime.deriv_inv_at`, `SpaceTime.deriv_div_at` : the pointwise inverse and quotient rules.
 - `SpaceTime.deriv_differentiableAt` : differentiability of `∂_ μ f` for a locally `C²` field.
 - `SpaceTime.deriv_comm_at` : local Schwarz symmetry of mixed second partial derivatives.
 - `SpaceTime.differentiableAt_coord`, `SpaceTime.contDiff_coord`, `SpaceTime.contDiffAt_coord` :
@@ -251,6 +252,37 @@ lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTi
   have h := deriv_mul_at μ (f := fun _ : SpaceTime d => c) (g := f)
     (differentiableAt_const c) hf
   simpa only [deriv_const_at, zero_mul, zero_add] using h
+/-- Pointwise inverse rule for `SpaceTime.deriv`: the derivative of `φ⁻¹` is `-∂φ · (φ⁻¹)²`,
+obtained by differentiating the identity `φ · φ⁻¹ = 1`. -/
+lemma deriv_inv_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {φ : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hφD : DifferentiableAt ℝ φ x) (hφ : φ x ≠ 0) :
+    ∂_ μ (fun y => (φ y)⁻¹) x = -∂_ μ φ x * (φ x)⁻¹ * (φ x)⁻¹ := by
+  have hinvD : DifferentiableAt ℝ (fun y => (φ y)⁻¹) x := hφD.inv hφ
+  have hne : ∀ᶠ y in nhds x, φ y ≠ 0 := hφD.continuousAt.eventually_ne hφ
+  have hone : (fun y => φ y * (φ y)⁻¹) =ᶠ[nhds x] fun _ => (1 : ℝ) :=
+    hne.mono fun y hy => mul_inv_cancel₀ hy
+  have hzero : ∂_ μ (fun y => φ y * (φ y)⁻¹) x = 0 := by
+    rw [SpaceTime.deriv_congr_nhds μ hone]
+    exact SpaceTime.deriv_const_at μ 1 x
+  rw [SpaceTime.deriv_mul_at μ hφD hinvD] at hzero
+  field_simp at hzero ⊢
+  linarith
+
+/-- Pointwise quotient rule for `SpaceTime.deriv`:
+`∂_ μ (f / g) = (∂_ μ f · g - f · ∂_ μ g) / g²` for a nonvanishing denominator. -/
+lemma deriv_div_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (hgx : g x ≠ 0) :
+    ∂_ μ (fun y => f y / g y) x = (∂_ μ f x * g x - f x * ∂_ μ g x) / g x ^ 2 := by
+  have hdiv : (fun y => f y / g y) = fun y => f y * (g y)⁻¹ := by
+    funext y
+    rw [div_eq_mul_inv]
+  rw [hdiv]
+  rw [SpaceTime.deriv_mul_at (g := fun y => (g y)⁻¹) μ hf (hg.inv hgx)]
+  rw [SpaceTime.deriv_inv_at μ hg hgx]
+  rw [div_eq_mul_inv, pow_two]
+  field_simp
+  ring
+
 
 /-!
 
