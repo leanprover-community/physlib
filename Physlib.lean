@@ -2,6 +2,7 @@ module
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 public import Physlib.ClassicalFieldTheory.Local.Variation
 public import Physlib.ClassicalMechanics.Basic
 public import Physlib.ClassicalMechanics.ConfigurationSpace.Basic
@@ -302,6 +303,7 @@ public import Physlib.Particles.StandardModel.Fermions.LeptonSinglet
 public import Physlib.Particles.StandardModel.Fermions.QuarkDoublet
 public import Physlib.Particles.StandardModel.Fermions.UpSinglet
 public import Physlib.Particles.StandardModel.GaugeGroup.Basic
+public import Physlib.Particles.StandardModel.GaugeGroup.GlobalGaugeGroup
 public import Physlib.Particles.StandardModel.GaugeGroup.Unbroken
 public import Physlib.Particles.StandardModel.HiggsBoson.Basic
 public import Physlib.Particles.StandardModel.HiggsBoson.EffectivePotential
