@@ -27,10 +27,13 @@ of the covariant curvature carry each of them to its four orientations.
 
 - `Metrics.Spherical.covariantRiemann_zero_trtth` and its fourteen companions : the vanishing of one
   representative per pair of distinct index pairs.
+- `Metrics.Spherical.covariantRiemann_trtr` and its five companions : the nonvanishing covariant
+  components, one per index pair.
 
 ## iii. Table of contents
 
 - A. The fifteen patterns of vanishing components
+- B. The six nonvanishing covariant components
 
 ## iv. References
 
@@ -377,6 +380,129 @@ lemma covariantRiemann_zero_rphthph (S : StaticSphericalMetric) (x : SpaceTime 3
     field_simp [hx.1, hx.2.2, hf0]
     ring
   rw [hz, mul_zero]
+
+/-!
+
+## B. The six nonvanishing covariant components
+
+The pairs `{t, r}`, `{t, θ}`, `{t, φ}`, `{r, θ}`, `{r, φ}` and `{θ, φ}` are the only index pairs
+whose curvature survives, and their components are the mixed ones of `RiemannCurv` with the first
+index lowered. For the three pairs that do not begin with an index whose mixed component is known,
+the antisymmetry moves the leading index into place first.
+
+-/
+
+/-- `R_{trtr} = f''/2` for the profile `f`. -/
+lemma covariantRiemann_trtr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
+    (toCoordinateMetric S).covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
+      (Sum.inl 0) (Sum.inr 0) =
+    deriv (deriv S.metricFn) (radius x) / 2 := by
+  rw [covariantRiemann_apply, riemann_ttrtr S x hx hcont hd hf hf0 hf']
+  simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
+  field_simp [hf0]
+
+/-- `R_{tθtθ} = r f' f / 2`. -/
+lemma covariantRiemann_tthetathetat (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
+      (Sum.inl 0) (Sum.inr 1) =
+    radius x * deriv S.metricFn (radius x) * S.metricFn (radius x) / 2 := by
+  rw [covariantRiemann_apply, riemann_tthetathetat S x hx hcont hd hf hf0]
+  simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
+  ring
+
+/-- `R_{tφtφ} = r f' f sin²θ / 2`. -/
+lemma covariantRiemann_tphitphit (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
+    (toCoordinateMetric S).covariantRiemannComp x (Sum.inl 0) (Sum.inr 2)
+      (Sum.inl 0) (Sum.inr 2) =
+    radius x * deriv S.metricFn (radius x) * S.metricFn (radius x) * Real.sin (polar x) ^ 2 /
+      2 := by
+  rw [covariantRiemann_apply, riemann_tphitphit S x hx hcont hd hf hf0]
+  simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
+  ring
+
+/-- `R_{rθrθ} = -r f'/(2 f)`. -/
+lemma covariantRiemann_rthetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hdom : (toCoordinateMetric S).domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => (toCoordinateMetric S).gComp y i j) x) :
+    (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
+      (Sum.inr 0) (Sum.inr 1) =
+    -(radius x * deriv S.metricFn (radius x)) / (2 * S.metricFn (radius x)) := by
+  have h1 : (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 0) (Sum.inr 1)
+      (Sum.inr 0) (Sum.inr 1) =
+      -(toCoordinateMetric S).covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
+        (Sum.inr 0) (Sum.inr 1) :=
+    CoordinateMetric.covariantRiemannComp_skew_first _ hdom hgC2 _ _ _ _
+  have h2 : (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
+      (Sum.inr 0) (Sum.inr 1) =
+      -(toCoordinateMetric S).covariantRiemannComp x (Sum.inr 1) (Sum.inr 0)
+        (Sum.inr 1) (Sum.inr 0) :=
+    CoordinateMetric.covariantRiemannComp_skew_last _ _ _ _ _ _
+  rw [h1, h2, neg_neg, covariantRiemann_apply, riemann_thetar_thetar S x hx hcont hd hf hf0]
+  simp only [gComp, spatialDiag, Sum.elim_inr, reduceIte, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
+  field_simp [hx.1, hf0]
+
+/-- `R_{rφrφ} = -r f' sin²θ / (2 f)`. -/
+lemma covariantRiemann_rphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hdom : (toCoordinateMetric S).domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => (toCoordinateMetric S).gComp y i j) x) :
+    (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
+      (Sum.inr 0) (Sum.inr 2) =
+    -(radius x * deriv S.metricFn (radius x) * Real.sin (polar x) ^ 2) /
+      (2 * S.metricFn (radius x)) := by
+  have h1 : (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 0) (Sum.inr 2)
+      (Sum.inr 0) (Sum.inr 2) =
+      -(toCoordinateMetric S).covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
+        (Sum.inr 0) (Sum.inr 2) :=
+    CoordinateMetric.covariantRiemannComp_skew_first _ hdom hgC2 _ _ _ _
+  have h2 : (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
+      (Sum.inr 0) (Sum.inr 2) =
+      -(toCoordinateMetric S).covariantRiemannComp x (Sum.inr 2) (Sum.inr 0)
+        (Sum.inr 2) (Sum.inr 0) :=
+    CoordinateMetric.covariantRiemannComp_skew_last _ _ _ _ _ _
+  rw [h1, h2, neg_neg, covariantRiemann_apply, riemann_phir_phir S x hx hcont hd hf hf0]
+  simp only [gComp, spatialDiag, Sum.elim_inr, reduceIte, Matrix.cons_val]
+  field_simp [hx.1, hf0]
+
+/-- `R_{θφθφ} = r² sin²θ (1 - f)`. -/
+lemma covariantRiemann_thetaphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hcont : ContinuousAt S.metricFn (radius x))
+    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
+    (hdom : (toCoordinateMetric S).domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => (toCoordinateMetric S).gComp y i j) x) :
+    (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
+      (Sum.inr 1) (Sum.inr 2) =
+    radius x ^ 2 * Real.sin (polar x) ^ 2 * (1 - S.metricFn (radius x)) := by
+  have h1 : (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 1) (Sum.inr 2)
+      (Sum.inr 1) (Sum.inr 2) =
+      -(toCoordinateMetric S).covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
+        (Sum.inr 1) (Sum.inr 2) :=
+    CoordinateMetric.covariantRiemannComp_skew_first _ hdom hgC2 _ _ _ _
+  have h2 : (toCoordinateMetric S).covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
+      (Sum.inr 1) (Sum.inr 2) =
+      -(toCoordinateMetric S).covariantRiemannComp x (Sum.inr 2) (Sum.inr 1)
+        (Sum.inr 2) (Sum.inr 1) :=
+    CoordinateMetric.covariantRiemannComp_skew_last _ _ _ _ _ _
+  rw [h1, h2, neg_neg, covariantRiemann_apply, riemann_phitheta_phitheta S x hx hcont hd hf hf0]
+  simp only [gComp, spatialDiag, Sum.elim_inr, reduceIte, Matrix.cons_val]
+
 
 end Metrics.Spherical
 
