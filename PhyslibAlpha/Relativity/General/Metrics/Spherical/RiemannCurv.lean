@@ -42,13 +42,13 @@ differentiated once more with `HasDerivAt.div`. The contraction is expanded with
 
 ## ii. Key results
 
-- `StaticSphericalMetric.riemann_ttrtr` : `R^t_{rtr} = -f''/(2f)`.
-- `StaticSphericalMetric.riemann_rttr` : `R^r_{ttr} = -d(f f'/2)/dr + f'²/2`.
-- `StaticSphericalMetric.riemann_rthetathetar` : `R^r_{θθr} = r f'/2`.
-- `StaticSphericalMetric.riemann_rphiphiphir` : `R^r_{φφr} = r f' sin²θ / 2`.
-- `StaticSphericalMetric.riemann_thetathetat` : `R^θ_{tθt} = -f f'/(2r)`.
-- `StaticSphericalMetric.riemann_phiphit` : `R^φ_{tφt} = -f f'/(2r)`.
-- `StaticSphericalMetric.riemann_thetaphiphitheta` : `R^θ_{φθφ} = (1 - f) sin²θ`.
+- `Metrics.Spherical.riemann_ttrtr` : `R^t_{rtr} = -f''/(2f)`.
+- `Metrics.Spherical.riemann_rttr` : `R^r_{ttr} = -d(f f'/2)/dr + f'²/2`.
+- `Metrics.Spherical.riemann_rthetathetar` : `R^r_{θθr} = r f'/2`.
+- `Metrics.Spherical.riemann_rphiphiphir` : `R^r_{φφr} = r f' sin²θ / 2`.
+- `Metrics.Spherical.riemann_thetathetat` : `R^θ_{tθt} = -f f'/(2r)`.
+- `Metrics.Spherical.riemann_phiphit` : `R^φ_{tφt} = -f f'/(2r)`.
+- `Metrics.Spherical.riemann_thetaphiphitheta` : `R^θ_{φθφ} = (1 - f) sin²θ`.
 
 ## iii. Table of contents
 
@@ -78,8 +78,6 @@ open scoped SpaceTime
 
 namespace Metrics.Spherical
 
-namespace StaticSphericalMetric
-
 /-!
 
 ## A. The component `R^t_{rtr}`
@@ -90,21 +88,21 @@ does not depend on `t`, and the connection products contribute `-2 (f'/(2f))²`.
 -/
 
 /-- `R^t_{rtr} = -f''/(2f)` for a static spherically symmetric metric. -/
-lemma riemann_ttrtr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_ttrtr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    S.toCoordinateMetric.riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) =
+    (toCoordinateMetric S).riemannComp x (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) =
       -(deriv (deriv S.metricFn) (radius x)) / (2 * S.metricFn (radius x)) := by
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inl 0)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 0) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)) x =
+      (toCoordinateMetric S).christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)) x =
       deriv (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) (radius x) :=
     deriv_christoffel_ttr S x hx hcont hd hf hf0 hf'
   rw [h1, h2]
@@ -129,22 +127,22 @@ connection products contribute `f'²/2`.
 -/
 
 /-- `R^r_{ttr} = -d(f f'/2)/dr + f'²/2` for a static spherically symmetric metric. -/
-lemma riemann_rttr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_rttr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
-    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inl 0) (Sum.inl 0) (Sum.inr 0) =
+    (toCoordinateMetric S).riemannComp x (Sum.inr 0) (Sum.inl 0) (Sum.inl 0) (Sum.inr 0) =
       -(deriv (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) (radius x)) +
         (deriv S.metricFn (radius x)) ^ 2 / 2 := by
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inl 0)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inl 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inl 0)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 0) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
+      (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
       deriv (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) (radius x) :=
     deriv_christoffel_rtt S x hx hcont hd hf hf'
   rw [h1, h2]
@@ -163,20 +161,20 @@ With `ρ = r`, `σ = θ`, `μ = θ` and `ν = r`, the `θ`-derivative term vanis
 -/
 
 /-- `R^r_{θθr} = r f'/2` for a static spherically symmetric metric. -/
-lemma riemann_rthetathetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_rthetathetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) (Sum.inr 0) =
+    (toCoordinateMetric S).riemannComp x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) (Sum.inr 0) =
       radius x * deriv S.metricFn (radius x) / 2 := by
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 1) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 1)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 1)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 0) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) x =
+      (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) x =
       deriv (fun s : ℝ => -(s * S.metricFn s)) (radius x) :=
     deriv_christoffel_rthetatheta S x hx hcont hf
   rw [h1, h2]
@@ -210,20 +208,20 @@ radial derivative of `Γ^r_{φφ} = -r f sin²θ` together with the connection p
 
 -/
 
-lemma riemann_rphiphiphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_rphiphiphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    S.toCoordinateMetric.riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) (Sum.inr 0) =
+    (toCoordinateMetric S).riemannComp x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) (Sum.inr 0) =
       radius x * deriv S.metricFn (radius x) * Real.sin (polar x) ^ 2 / 2 := by
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 2) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 2)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 2)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 0) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)) x =
+      (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)) x =
       deriv (fun s : ℝ => -(s * S.metricFn s)) (radius x) * Real.sin (polar x) ^ 2 := by
     have h := deriv_christoffel_rphiphi S x hx hcont hf (Sum.inr 0)
     simpa using h
@@ -257,27 +255,27 @@ the connection products give `-f f'/(2r)`.
 
 -/
 
-lemma riemann_thetathetat (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_thetathetat (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inl 0) (Sum.inl 0) (Sum.inr 1) =
+    (toCoordinateMetric S).riemannComp x (Sum.inr 1) (Sum.inl 0) (Sum.inl 0) (Sum.inr 1) =
       -(S.metricFn (radius x) * deriv S.metricFn (radius x)) / (2 * radius x) := by
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inl 0)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inl 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inl 0)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
-    have hc : (fun y : SpaceTime 3 => S.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inl 0))
+    have hc : (fun y : SpaceTime 3 => christoffel S y (Sum.inr 1) (Sum.inr 1) (Sum.inl 0))
         = fun _ => 0 := by
       funext y
       simp [christoffel]
     rw [hc, SpaceTime.deriv_const_at]
   have h2 : ∂_ (Sum.inr 1) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inr 1) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
-    have hc : (fun y : SpaceTime 3 => S.christoffel y (Sum.inr 1) (Sum.inl 0) (Sum.inl 0))
+    have hc : (fun y : SpaceTime 3 => christoffel S y (Sum.inr 1) (Sum.inl 0) (Sum.inl 0))
         = fun _ => 0 := by
       funext y
       simp [christoffel]
@@ -298,27 +296,27 @@ with the `φ` connection `1/r`, gives `-f f'/(2r)`.
 
 -/
 
-lemma riemann_phiphit (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phiphit (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    S.toCoordinateMetric.riemannComp x (Sum.inr 2) (Sum.inl 0) (Sum.inl 0) (Sum.inr 2) =
+    (toCoordinateMetric S).riemannComp x (Sum.inr 2) (Sum.inl 0) (Sum.inl 0) (Sum.inr 2) =
       -(S.metricFn (radius x) * deriv S.metricFn (radius x)) / (2 * radius x) := by
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inl 0)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inl 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inl 0)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
-    have hc : (fun y : SpaceTime 3 => S.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inl 0))
+    have hc : (fun y : SpaceTime 3 => christoffel S y (Sum.inr 2) (Sum.inr 2) (Sum.inl 0))
         = fun _ => 0 := by
       funext y
       simp [christoffel]
     rw [hc, SpaceTime.deriv_const_at]
   have h2 : ∂_ (Sum.inr 2) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inr 2) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
-    have hc : (fun y : SpaceTime 3 => S.christoffel y (Sum.inr 2) (Sum.inl 0) (Sum.inl 0))
+    have hc : (fun y : SpaceTime 3 => christoffel S y (Sum.inr 2) (Sum.inl 0) (Sum.inl 0))
         = fun _ => 0 := by
       funext y
       simp [christoffel]
@@ -339,22 +337,22 @@ connection products combine to `(1 - f) sin²θ`.
 
 -/
 
-lemma riemann_thetaphiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_thetaphiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
-    S.toCoordinateMetric.riemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
+    (toCoordinateMetric S).riemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       (1 - S.metricFn (radius x)) * Real.sin (polar x) ^ 2 := by
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 1) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) x =
+      (toCoordinateMetric S).christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) x =
       deriv (fun s : ℝ => -(Real.sin s * Real.cos s)) (polar x) :=
     deriv_christoffel_thetaphiphi S x hx hcont
   have h2 : ∂_ (Sum.inr 2) (fun y =>
-      S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 2)) x = 0 := by
+      (toCoordinateMetric S).christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 2)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
-    have hc : (fun y : SpaceTime 3 => S.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 2))
+    have hc : (fun y : SpaceTime 3 => christoffel S y (Sum.inr 1) (Sum.inr 1) (Sum.inr 2))
         = fun _ => 0 := by
       funext y
       simp [christoffel]
@@ -366,8 +364,6 @@ lemma riemann_thetaphiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx
   simp [christoffel]
   field_simp [hx.1, hx.2.2, hf0]
   ring
-
-end StaticSphericalMetric
 
 end Metrics.Spherical
 

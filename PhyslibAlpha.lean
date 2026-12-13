@@ -839,6 +839,7 @@ public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
+public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.RiemannCurv
@@ -846,7 +847,10 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Derivatives
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.EinsteinCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
