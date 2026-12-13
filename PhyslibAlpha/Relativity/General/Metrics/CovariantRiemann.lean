@@ -78,47 +78,55 @@ lemma self_first (C : CoordinateMetric 3) (x : SpaceTime 3)
   have h := C.covariantRiemannComp_skew_first hdom hgC2 ρ ρ μ ν
   linarith
 
+/-- A covariant component whose second pair repeats an index vanishes: antisymmetry of the pair. -/
 lemma self_last (C : CoordinateMetric 3) (x : SpaceTime 3) (ρ σ μ : Fin 1 ⊕ Fin 3) :
     C.covariantRiemannComp x ρ σ μ μ = 0 := by
   have h := C.covariantRiemannComp_skew_last x ρ σ μ μ
   linarith
 
+/-- `(t, r, r, t)` and `(t, r, t, r)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_trrt (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxR idxR idxT ^ 2 =
       C.covariantRiemannComp x idxT idxR idxT idxR ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxR idxR idxT]
   ring
 
+/-- `(t, r, h, t)` and `(t, r, t, h)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_trht (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxR idxH idxT ^ 2 =
       C.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxR idxH idxT]
   ring
 
+/-- `(t, r, h, r)` and `(t, r, r, h)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_trhr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxR idxH idxR ^ 2 =
       C.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxR idxH idxR]
   ring
 
+/-- `(t, r, p, t)` and `(t, r, t, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_trpt (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxR idxP idxT ^ 2 =
       C.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxR idxP idxT]
   ring
 
+/-- `(t, r, p, r)` and `(t, r, r, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_trpr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxR idxP idxR ^ 2 =
       C.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxR idxP idxR]
   ring
 
+/-- `(t, r, p, h)` and `(t, r, h, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_trph (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxR idxP idxH ^ 2 =
       C.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxR idxP idxH]
   ring
 
+/-- `(t, h, t, r)` and `(t, r, t, h)` have equal squares: symmetry between the two pairs. -/
 lemma sq_thtr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -126,6 +134,8 @@ lemma sq_thtr (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxR idxT idxH ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxH idxT idxR]
 
+/-- `(t, h, r, t)` and `(t, r, t, h)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_thrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -135,36 +145,42 @@ lemma sq_thrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxH idxT idxR]
   ring
 
+/-- `(t, h, h, t)` and `(t, h, t, h)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_thht (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxH idxH idxT ^ 2 =
       C.covariantRiemannComp x idxT idxH idxT idxH ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxH idxH idxT]
   ring
 
+/-- `(t, h, h, r)` and `(t, h, r, h)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_thhr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxH idxH idxR ^ 2 =
       C.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxH idxH idxR]
   ring
 
+/-- `(t, h, p, t)` and `(t, h, t, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_thpt (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxH idxP idxT ^ 2 =
       C.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxH idxP idxT]
   ring
 
+/-- `(t, h, p, r)` and `(t, h, r, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_thpr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxH idxP idxR ^ 2 =
       C.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxH idxP idxR]
   ring
 
+/-- `(t, h, p, h)` and `(t, h, h, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_thph (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxH idxP idxH ^ 2 =
       C.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxH idxP idxH]
   ring
 
+/-- `(t, p, t, r)` and `(t, r, t, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_tptr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -172,6 +188,7 @@ lemma sq_tptr (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxR idxT idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxR]
 
+/-- `(t, p, t, h)` and `(t, h, t, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_tpth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -179,6 +196,8 @@ lemma sq_tpth (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxH idxT idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxH]
 
+/-- `(t, p, r, t)` and `(t, r, t, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_tprt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -188,6 +207,8 @@ lemma sq_tprt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxR]
   ring
 
+/-- `(t, p, h, t)` and `(t, h, t, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_tpht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -197,30 +218,35 @@ lemma sq_tpht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxH]
   ring
 
+/-- `(t, p, h, r)` and `(t, p, r, h)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_tphr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxP idxH idxR ^ 2 =
       C.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxP idxH idxR]
   ring
 
+/-- `(t, p, p, t)` and `(t, p, t, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_tppt (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxP idxP idxT ^ 2 =
       C.covariantRiemannComp x idxT idxP idxT idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxP idxP idxT]
   ring
 
+/-- `(t, p, p, r)` and `(t, p, r, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_tppr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxP idxP idxR ^ 2 =
       C.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxP idxP idxR]
   ring
 
+/-- `(t, p, p, h)` and `(t, p, h, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_tpph (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxT idxP idxP idxH ^ 2 =
       C.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxT idxP idxP idxH]
   ring
 
+/-- `(r, t, t, r)` and `(t, r, t, r)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_rttr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -229,6 +255,7 @@ lemma sq_rttr (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxT idxR]
   ring
 
+/-- `(r, t, t, h)` and `(t, r, t, h)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_rtth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -237,6 +264,7 @@ lemma sq_rtth (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxT idxH]
   ring
 
+/-- `(r, t, t, p)` and `(t, r, t, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_rttp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -245,6 +273,8 @@ lemma sq_rttp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxT idxP]
   ring
 
+/-- `(r, t, r, t)` and `(t, r, t, r)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_rtrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -254,6 +284,7 @@ lemma sq_rtrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxR idxR idxT]
   ring
 
+/-- `(r, t, r, h)` and `(t, r, r, h)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_rtrh (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -262,6 +293,7 @@ lemma sq_rtrh (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxR idxH]
   ring
 
+/-- `(r, t, r, p)` and `(t, r, r, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_rtrp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -270,6 +302,8 @@ lemma sq_rtrp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxR idxP]
   ring
 
+/-- `(r, t, h, t)` and `(t, r, t, h)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_rtht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -279,6 +313,8 @@ lemma sq_rtht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxR idxH idxT]
   ring
 
+/-- `(r, t, h, r)` and `(t, r, r, h)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_rthr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -288,6 +324,7 @@ lemma sq_rthr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxR idxH idxR]
   ring
 
+/-- `(r, t, h, p)` and `(t, r, h, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_rthp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -296,6 +333,8 @@ lemma sq_rthp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxR idxT idxH idxP]
   ring
 
+/-- `(r, t, p, t)` and `(t, r, t, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_rtpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -305,6 +344,8 @@ lemma sq_rtpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxR idxP idxT]
   ring
 
+/-- `(r, t, p, r)` and `(t, r, r, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_rtpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -314,6 +355,8 @@ lemma sq_rtpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxR idxP idxR]
   ring
 
+/-- `(r, t, p, h)` and `(t, r, h, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_rtph (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -323,6 +366,7 @@ lemma sq_rtph (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxR idxP idxH]
   ring
 
+/-- `(r, h, t, r)` and `(t, r, r, h)` have equal squares: symmetry between the two pairs. -/
 lemma sq_rhtr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -330,6 +374,7 @@ lemma sq_rhtr (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxR idxR idxH ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxR]
 
+/-- `(r, h, t, h)` and `(t, h, r, h)` have equal squares: symmetry between the two pairs. -/
 lemma sq_rhth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -337,6 +382,7 @@ lemma sq_rhth (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxH idxR idxH ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxH]
 
+/-- `(r, h, t, p)` and `(t, p, r, h)` have equal squares: symmetry between the two pairs. -/
 lemma sq_rhtp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -344,6 +390,8 @@ lemma sq_rhtp (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxP idxR idxH ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxP]
 
+/-- `(r, h, r, t)` and `(t, r, r, h)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_rhrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -353,6 +401,8 @@ lemma sq_rhrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxR]
   ring
 
+/-- `(r, h, h, t)` and `(t, h, r, h)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_rhht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -362,12 +412,15 @@ lemma sq_rhht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxH]
   ring
 
+/-- `(r, h, h, r)` and `(r, h, r, h)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_rhhr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxR idxH idxH idxR ^ 2 =
       C.covariantRiemannComp x idxR idxH idxR idxH ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxR idxH idxH idxR]
   ring
 
+/-- `(r, h, p, t)` and `(t, p, r, h)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_rhpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -377,18 +430,21 @@ lemma sq_rhpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxP]
   ring
 
+/-- `(r, h, p, r)` and `(r, h, r, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_rhpr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxR idxH idxP idxR ^ 2 =
       C.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxR idxH idxP idxR]
   ring
 
+/-- `(r, h, p, h)` and `(r, h, h, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_rhph (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxR idxH idxP idxH ^ 2 =
       C.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxR idxH idxP idxH]
   ring
 
+/-- `(r, p, t, r)` and `(t, r, r, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_rptr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -396,6 +452,7 @@ lemma sq_rptr (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxR idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxR]
 
+/-- `(r, p, t, h)` and `(t, h, r, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_rpth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -403,6 +460,7 @@ lemma sq_rpth (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxH idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxH]
 
+/-- `(r, p, t, p)` and `(t, p, r, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_rptp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -410,6 +468,8 @@ lemma sq_rptp (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxP idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxP]
 
+/-- `(r, p, r, t)` and `(t, r, r, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_rprt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -419,6 +479,7 @@ lemma sq_rprt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxR]
   ring
 
+/-- `(r, p, r, h)` and `(r, h, r, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_rprh (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -426,6 +487,8 @@ lemma sq_rprh (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxR idxH idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxR idxH]
 
+/-- `(r, p, h, t)` and `(t, h, r, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_rpht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -435,6 +498,8 @@ lemma sq_rpht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxH]
   ring
 
+/-- `(r, p, h, r)` and `(r, h, r, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_rphr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -444,6 +509,8 @@ lemma sq_rphr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxR idxH]
   ring
 
+/-- `(r, p, p, t)` and `(t, p, r, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_rppt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -453,18 +520,22 @@ lemma sq_rppt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxP]
   ring
 
+/-- `(r, p, p, r)` and `(r, p, r, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_rppr (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxR idxP idxP idxR ^ 2 =
       C.covariantRiemannComp x idxR idxP idxR idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxR idxP idxP idxR]
   ring
 
+/-- `(r, p, p, h)` and `(r, p, h, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_rpph (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxR idxP idxP idxH ^ 2 =
       C.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxR idxP idxP idxH]
   ring
 
+/-- `(h, t, t, r)` and `(t, r, t, h)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_httr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -474,6 +545,7 @@ lemma sq_httr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxH idxT idxR]
   ring
 
+/-- `(h, t, t, h)` and `(t, h, t, h)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_htth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -482,6 +554,7 @@ lemma sq_htth (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxT idxH]
   ring
 
+/-- `(h, t, t, p)` and `(t, h, t, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_http (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -490,6 +563,9 @@ lemma sq_http (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxT idxP]
   ring
 
+/-- `(h, t, r, t)` and `(t, r, t, h)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_htrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -500,6 +576,7 @@ lemma sq_htrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxH idxT idxR]
   ring
 
+/-- `(h, t, r, h)` and `(t, h, r, h)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_htrh (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -508,6 +585,7 @@ lemma sq_htrh (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxR idxH]
   ring
 
+/-- `(h, t, r, p)` and `(t, h, r, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_htrp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -516,6 +594,8 @@ lemma sq_htrp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxR idxP]
   ring
 
+/-- `(h, t, h, t)` and `(t, h, t, h)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_htht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -525,6 +605,8 @@ lemma sq_htht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxH idxH idxT]
   ring
 
+/-- `(h, t, h, r)` and `(t, h, r, h)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_hthr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -534,6 +616,7 @@ lemma sq_hthr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxH idxH idxR]
   ring
 
+/-- `(h, t, h, p)` and `(t, h, h, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_hthp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -542,6 +625,8 @@ lemma sq_hthp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxH idxT idxH idxP]
   ring
 
+/-- `(h, t, p, t)` and `(t, h, t, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_htpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -551,6 +636,8 @@ lemma sq_htpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxH idxP idxT]
   ring
 
+/-- `(h, t, p, r)` and `(t, h, r, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_htpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -560,6 +647,8 @@ lemma sq_htpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxH idxP idxR]
   ring
 
+/-- `(h, t, p, h)` and `(t, h, h, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_htph (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -569,6 +658,8 @@ lemma sq_htph (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxH idxP idxH]
   ring
 
+/-- `(h, r, t, r)` and `(t, r, r, h)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_hrtr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -578,6 +669,8 @@ lemma sq_hrtr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxR]
   ring
 
+/-- `(h, r, t, h)` and `(t, h, r, h)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_hrth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -587,6 +680,8 @@ lemma sq_hrth (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxH]
   ring
 
+/-- `(h, r, t, p)` and `(t, p, r, h)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_hrtp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -596,6 +691,9 @@ lemma sq_hrtp (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxP]
   ring
 
+/-- `(h, r, r, t)` and `(t, r, r, h)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_hrrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -606,6 +704,7 @@ lemma sq_hrrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxR]
   ring
 
+/-- `(h, r, r, h)` and `(r, h, r, h)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_hrrh (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -614,6 +713,7 @@ lemma sq_hrrh (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxR idxH]
   ring
 
+/-- `(h, r, r, p)` and `(r, h, r, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_hrrp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -622,6 +722,9 @@ lemma sq_hrrp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxR idxP]
   ring
 
+/-- `(h, r, h, t)` and `(t, h, r, h)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_hrht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -632,6 +735,8 @@ lemma sq_hrht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxH]
   ring
 
+/-- `(h, r, h, r)` and `(r, h, r, h)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_hrhr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -641,6 +746,7 @@ lemma sq_hrhr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxR idxH idxH idxR]
   ring
 
+/-- `(h, r, h, p)` and `(r, h, h, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_hrhp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -649,6 +755,9 @@ lemma sq_hrhp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxH idxR idxH idxP]
   ring
 
+/-- `(h, r, p, t)` and `(t, p, r, h)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_hrpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -659,6 +768,8 @@ lemma sq_hrpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxH idxT idxP]
   ring
 
+/-- `(h, r, p, r)` and `(r, h, r, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_hrpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -668,6 +779,8 @@ lemma sq_hrpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxR idxH idxP idxR]
   ring
 
+/-- `(h, r, p, h)` and `(r, h, h, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_hrph (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -677,6 +790,7 @@ lemma sq_hrph (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxR idxH idxP idxH]
   ring
 
+/-- `(h, p, t, r)` and `(t, r, h, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_hptr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -684,6 +798,7 @@ lemma sq_hptr (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxR idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxR]
 
+/-- `(h, p, t, h)` and `(t, h, h, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_hpth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -691,6 +806,7 @@ lemma sq_hpth (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxH idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxH]
 
+/-- `(h, p, t, p)` and `(t, p, h, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_hptp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -698,6 +814,8 @@ lemma sq_hptp (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxT idxP idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxP]
 
+/-- `(h, p, r, t)` and `(t, r, h, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_hprt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -707,6 +825,7 @@ lemma sq_hprt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxR]
   ring
 
+/-- `(h, p, r, h)` and `(r, h, h, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_hprh (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -714,6 +833,7 @@ lemma sq_hprh (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxR idxH idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxH]
 
+/-- `(h, p, r, p)` and `(r, p, h, p)` have equal squares: symmetry between the two pairs. -/
 lemma sq_hprp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -721,6 +841,8 @@ lemma sq_hprp (C : CoordinateMetric 3) (x : SpaceTime 3)
       C.covariantRiemannComp x idxR idxP idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxP]
 
+/-- `(h, p, h, t)` and `(t, h, h, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_hpht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -730,6 +852,8 @@ lemma sq_hpht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxH]
   ring
 
+/-- `(h, p, h, r)` and `(r, h, h, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_hphr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -739,6 +863,8 @@ lemma sq_hphr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxH]
   ring
 
+/-- `(h, p, p, t)` and `(t, p, h, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_hppt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -748,6 +874,8 @@ lemma sq_hppt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxP]
   ring
 
+/-- `(h, p, p, r)` and `(r, p, h, p)` have equal squares:
+antisymmetry in the last pair, then symmetry between the two pairs. -/
 lemma sq_hppr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -757,12 +885,15 @@ lemma sq_hppr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxP]
   ring
 
+/-- `(h, p, p, h)` and `(h, p, h, p)` have equal squares: antisymmetry in the last pair. -/
 lemma sq_hpph (C : CoordinateMetric 3) (x : SpaceTime 3) :
     C.covariantRiemannComp x idxH idxP idxP idxH ^ 2 =
       C.covariantRiemannComp x idxH idxP idxH idxP ^ 2 := by
   rw [C.covariantRiemannComp_skew_last x idxH idxP idxP idxH]
   ring
 
+/-- `(p, t, t, r)` and `(t, r, t, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_pttr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -772,6 +903,8 @@ lemma sq_pttr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxR]
   ring
 
+/-- `(p, t, t, h)` and `(t, h, t, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_ptth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -781,6 +914,7 @@ lemma sq_ptth (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxH]
   ring
 
+/-- `(p, t, t, p)` and `(t, p, t, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_pttp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -789,6 +923,9 @@ lemma sq_pttp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxT idxP]
   ring
 
+/-- `(p, t, r, t)` and `(t, r, t, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_ptrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -799,6 +936,7 @@ lemma sq_ptrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxR]
   ring
 
+/-- `(p, t, r, h)` and `(t, p, r, h)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_ptrh (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -807,6 +945,7 @@ lemma sq_ptrh (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxR idxH]
   ring
 
+/-- `(p, t, r, p)` and `(t, p, r, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_ptrp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -815,6 +954,9 @@ lemma sq_ptrp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxR idxP]
   ring
 
+/-- `(p, t, h, t)` and `(t, h, t, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_ptht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -825,6 +967,8 @@ lemma sq_ptht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxT idxP idxT idxH]
   ring
 
+/-- `(p, t, h, r)` and `(t, p, r, h)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_pthr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -834,6 +978,7 @@ lemma sq_pthr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxP idxH idxR]
   ring
 
+/-- `(p, t, h, p)` and `(t, p, h, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_pthp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -842,6 +987,8 @@ lemma sq_pthp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxP idxT idxH idxP]
   ring
 
+/-- `(p, t, p, t)` and `(t, p, t, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_ptpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -851,6 +998,8 @@ lemma sq_ptpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxP idxP idxT]
   ring
 
+/-- `(p, t, p, r)` and `(t, p, r, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_ptpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -860,6 +1009,8 @@ lemma sq_ptpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxP idxP idxR]
   ring
 
+/-- `(p, t, p, h)` and `(t, p, h, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_ptph (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -869,6 +1020,8 @@ lemma sq_ptph (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxT idxP idxP idxH]
   ring
 
+/-- `(p, r, t, r)` and `(t, r, r, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_prtr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -878,6 +1031,8 @@ lemma sq_prtr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxR]
   ring
 
+/-- `(p, r, t, h)` and `(t, h, r, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_prth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -887,6 +1042,8 @@ lemma sq_prth (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxH]
   ring
 
+/-- `(p, r, t, p)` and `(t, p, r, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_prtp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -896,6 +1053,9 @@ lemma sq_prtp (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxP]
   ring
 
+/-- `(p, r, r, t)` and `(t, r, r, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_prrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -906,6 +1066,8 @@ lemma sq_prrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxR]
   ring
 
+/-- `(p, r, r, h)` and `(r, h, r, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_prrh (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -915,6 +1077,7 @@ lemma sq_prrh (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxR idxH]
   ring
 
+/-- `(p, r, r, p)` and `(r, p, r, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_prrp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -923,6 +1086,9 @@ lemma sq_prrp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxR idxP]
   ring
 
+/-- `(p, r, h, t)` and `(t, h, r, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_prht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -933,6 +1099,9 @@ lemma sq_prht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxH]
   ring
 
+/-- `(p, r, h, r)` and `(r, h, r, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_prhr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -943,6 +1112,7 @@ lemma sq_prhr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxR idxH]
   ring
 
+/-- `(p, r, h, p)` and `(r, p, h, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_prhp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -951,6 +1121,9 @@ lemma sq_prhp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxP idxR idxH idxP]
   ring
 
+/-- `(p, r, p, t)` and `(t, p, r, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_prpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -961,6 +1134,8 @@ lemma sq_prpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxR idxP idxT idxP]
   ring
 
+/-- `(p, r, p, r)` and `(r, p, r, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_prpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -970,6 +1145,8 @@ lemma sq_prpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxR idxP idxP idxR]
   ring
 
+/-- `(p, r, p, h)` and `(r, p, h, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_prph (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -979,6 +1156,8 @@ lemma sq_prph (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_skew_last x idxR idxP idxP idxH]
   ring
 
+/-- `(p, h, t, r)` and `(t, r, h, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_phtr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -988,6 +1167,8 @@ lemma sq_phtr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxR]
   ring
 
+/-- `(p, h, t, h)` and `(t, h, h, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_phth (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -997,6 +1178,8 @@ lemma sq_phth (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxH]
   ring
 
+/-- `(p, h, t, p)` and `(t, p, h, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_phtp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1006,6 +1189,9 @@ lemma sq_phtp (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxP]
   ring
 
+/-- `(p, h, r, t)` and `(t, r, h, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_phrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1016,6 +1202,8 @@ lemma sq_phrt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxR]
   ring
 
+/-- `(p, h, r, h)` and `(r, h, h, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_phrh (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1025,6 +1213,8 @@ lemma sq_phrh (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxH]
   ring
 
+/-- `(p, h, r, p)` and `(r, p, h, p)` have equal squares:
+antisymmetry in the first pair, then symmetry between the two pairs. -/
 lemma sq_phrp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1034,6 +1224,9 @@ lemma sq_phrp (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxP]
   ring
 
+/-- `(p, h, h, t)` and `(t, h, h, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_phht (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1044,6 +1237,9 @@ lemma sq_phht (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxH]
   ring
 
+/-- `(p, h, h, r)` and `(r, h, h, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_phhr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1054,6 +1250,7 @@ lemma sq_phhr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxH]
   ring
 
+/-- `(p, h, h, p)` and `(h, p, h, p)` have equal squares: antisymmetry in the first pair. -/
 lemma sq_phhp (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1062,6 +1259,9 @@ lemma sq_phhp (C : CoordinateMetric 3) (x : SpaceTime 3)
   rw [C.covariantRiemannComp_skew_first hdom hgC2 idxP idxH idxH idxP]
   ring
 
+/-- `(p, h, p, t)` and `(t, p, h, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_phpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1072,6 +1272,9 @@ lemma sq_phpt (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxT idxP]
   ring
 
+/-- `(p, h, p, r)` and `(r, p, h, p)` have equal squares:
+antisymmetry in the first pair, then in the last pair, then
+symmetry between the two pairs. -/
 lemma sq_phpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
@@ -1082,6 +1285,8 @@ lemma sq_phpr (C : CoordinateMetric 3) (x : SpaceTime 3)
     C.covariantRiemannComp_pair_symm hdom hgC2 idxH idxP idxR idxP]
   ring
 
+/-- `(p, h, p, h)` and `(h, p, h, p)` have equal squares:
+antisymmetry in the first pair, then antisymmetry in the last pair. -/
 lemma sq_phph (C : CoordinateMetric 3) (x : SpaceTime 3)
     (hdom : C.domain ∈ nhds x)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) :
