@@ -274,17 +274,6 @@ private lemma sum_ginvComp_ginvComp_deriv_gComp_divergence {d : ℕ} (C : Coordi
     SpaceTime.deriv_congr_nhds σ (Filter.Eventually.of_forall fun y => C.gComp_symm y l n)]
   ring
 
-/-- Exchanging the two summed derivative slots of the inverse-metric contraction leaves the sum
-unchanged. -/
-private lemma sum_ginvComp_ginvComp_deriv_gComp_swap {d : ℕ} (C : CoordinateMetric d)
-    {x : SpaceTime d} (hx : x ∈ C.domain) (a : Fin 1 ⊕ Fin d) :
-    (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ ν (fun y => C.gComp y σ l) x) =
-      ∑ σ, ∑ ν, ∑ l,
-        C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x := by
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
-  rw [C.ginvComp_symm hx]
-
 /-- The `∂_l g_{σν}` contraction of the inverse metric against the trace of the connection is
 twice the contracted connection. -/
 private lemma sum_ginvComp_ginvComp_deriv_gComp_trace {d : ℕ} (C : CoordinateMetric d)
@@ -340,8 +329,14 @@ lemma sum_ginvComp_mul_christoffel {d : ℕ} (C : CoordinateMetric d) {x : Space
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun ν _ => C.two_mul_ginvComp_mul_christoffel x a σ ν
     · simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [C.sum_ginvComp_ginvComp_deriv_gComp_swap hx a,
-    C.sum_ginvComp_ginvComp_deriv_gComp_divergence hdom hgD a,
+  have hswap : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
+        ∂_ ν (fun y => C.gComp y σ l) x) =
+      ∑ σ, ∑ ν, ∑ l,
+        C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
+    rw [C.ginvComp_symm hx]
+  rw [hswap, C.sum_ginvComp_ginvComp_deriv_gComp_divergence hdom hgD a,
     C.sum_ginvComp_ginvComp_deriv_gComp_trace hx a] at h2
   linear_combination h2 / 2
 
