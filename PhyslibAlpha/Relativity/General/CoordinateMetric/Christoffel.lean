@@ -244,7 +244,7 @@ lemma sum_ginvComp_mul_deriv_gComp {d : ℕ} (C : CoordinateMetric d) {x : Space
 /-- Pointwise expansion of a Christoffel symbol against the inverse metric: twice
 `g^{σν} Γ^a_{σν}` is the sum of the three metric-derivative contractions that the Christoffel
 formula produces. -/
-lemma two_mul_ginvComp_mul_christoffel {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
+private lemma two_mul_ginvComp_mul_christoffel {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (a σ ν : Fin 1 ⊕ Fin d) :
     2 * (C.ginvComp x σ ν * C.christoffel x a σ ν) =
       (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x) +
@@ -258,7 +258,7 @@ lemma two_mul_ginvComp_mul_christoffel {d : ℕ} (C : CoordinateMetric d) (x : S
 
 /-- The `∂_σ g_{νl}` contraction of the inverse metric is minus the divergence of the inverse
 metric, which is the differentiated inverse of the metric. -/
-lemma sum_ginvComp_ginvComp_deriv_gComp_divergence {d : ℕ} (C : CoordinateMetric d)
+private lemma sum_ginvComp_ginvComp_deriv_gComp_divergence {d : ℕ} (C : CoordinateMetric d)
     {x : SpaceTime d} (hdom : C.domain ∈ nhds x)
     (hgD : ∀ a b, DifferentiableAt ℝ (fun y => C.gComp y a b) x) (a : Fin 1 ⊕ Fin d) :
     (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x) =
@@ -276,8 +276,8 @@ lemma sum_ginvComp_ginvComp_deriv_gComp_divergence {d : ℕ} (C : CoordinateMetr
 
 /-- Exchanging the two summed derivative slots of the inverse-metric contraction leaves the sum
 unchanged. -/
-lemma sum_ginvComp_ginvComp_deriv_gComp_swap {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
-    (hx : x ∈ C.domain) (a : Fin 1 ⊕ Fin d) :
+private lemma sum_ginvComp_ginvComp_deriv_gComp_swap {d : ℕ} (C : CoordinateMetric d)
+    {x : SpaceTime d} (hx : x ∈ C.domain) (a : Fin 1 ⊕ Fin d) :
     (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ ν (fun y => C.gComp y σ l) x) =
       ∑ σ, ∑ ν, ∑ l,
         C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x := by
@@ -287,8 +287,8 @@ lemma sum_ginvComp_ginvComp_deriv_gComp_swap {d : ℕ} (C : CoordinateMetric d) 
 
 /-- The `∂_l g_{σν}` contraction of the inverse metric against the trace of the connection is
 twice the contracted connection. -/
-lemma sum_ginvComp_ginvComp_deriv_gComp_trace {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
-    (hx : x ∈ C.domain) (a : Fin 1 ⊕ Fin d) :
+private lemma sum_ginvComp_ginvComp_deriv_gComp_trace {d : ℕ} (C : CoordinateMetric d)
+    {x : SpaceTime d} (hx : x ∈ C.domain) (a : Fin 1 ⊕ Fin d) :
     (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ l (fun y => C.gComp y σ ν) x) =
       2 * (∑ l, ∑ b, C.ginvComp x a l * C.christoffel x b l b) := by
   have hperm : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
