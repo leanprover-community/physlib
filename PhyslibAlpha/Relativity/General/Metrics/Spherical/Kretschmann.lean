@@ -6,7 +6,9 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RiemannCurv
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
@@ -29,8 +31,8 @@ components once, using that the metric is diagonal, so that the covariant compon
 exactly one term and the scalar becomes a single sum over the four covariant indices whose summand
 is a diagonal weight times the square of a component.
 
-What remains is the evaluation of that single sum for a particular profile, which needs the
-covariant components of the chart and is not done here.
+The value of the resulting sum for an arbitrary profile, `K = f''² + 4 f'²/r² + 4 (1 - f)²/r⁴`, is
+in `Metrics.Spherical.KretschmannValue`.
 
 ## ii. Key results
 

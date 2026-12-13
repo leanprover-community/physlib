@@ -470,6 +470,7 @@ Qubit.Z_X_anticomm
 ClassicalFieldTheory.Local.isCritical_iff_eulerLagrange_zero
 Electromagnetism.ThreeDimension.continuityEquation
 Electromagnetism.TempDistElectromagneticPotential.continuityEquation
+GeneralRelativity.Metrics.Spherical.kretschmann_value
 LinearMap.lie_apply_eq_of_lie_basis_eq
 LinearMap.lie_apply_eq_of_lie_span_eq
 LadderSystem.lie_E
