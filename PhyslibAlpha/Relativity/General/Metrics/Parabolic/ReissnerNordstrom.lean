@@ -5,10 +5,9 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.KretschmannValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 
@@ -38,33 +37,16 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 
 - `ParabolicMetric.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the
   chart.
-- `ParabolicMetric.reissnerNordstrom_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`.
-- `ParabolicMetric.reissnerNordstrom_deriv_deriv` : `f'' = -4M/r³ + 6Q²/r⁴` away from `r = 0`.
-- `ParabolicMetric.reissnerNordstrom_deriv_differentiableAt` : `f'` is differentiable away from
-  `r = 0`.
-- `ParabolicMetric.reissnerNordstrom_contDiffAt` : `f` is `C²` away from `r = 0`.
+- `reissnerNordstromFn_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`.
+- `reissnerNordstromFn_deriv_deriv` : `f'' = -4M/r³ + 6Q²/r⁴` away from `r = 0`.
+- `reissnerNordstromFn_deriv_differentiableAt` : `f'` is differentiable away from `r = 0`.
+- `reissnerNordstromFn_contDiffAt` : `f` is `C²` away from `r = 0`.
 - `ParabolicMetric.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` off the pair `(σ, τ)`.
 - `ParabolicMetric.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` off the pair `(σ, τ)`.
- : the value of the Kretschmann scalar for the
+- `ParabolicMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann scalar for the
   profile.
 - `ParabolicMetric.reissnerNordstrom_einstein_*` : the components of the Einstein tensor for the
   profile.
- : the value of the Kretschmann
-  scalar for the profile.
-- `ParabolicMetric.reissnerNordstrom_einstein_*` : the
-  components of the Einstein tensor for the profile.
- : the value of the Kretschmann
-  scalar for the profile.
-- `ParabolicMetric.reissnerNordstrom_einstein_*` : the
-  components of the Einstein tensor for the profile.
- : the value of the Kretschmann
-  scalar for the profile.
-- `ParabolicMetric.reissnerNordstrom_einstein_*` : the
-  components of the Einstein tensor for the profile.
-- `ParabolicMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann
-  scalar for the profile.
-- `ParabolicMetric.reissnerNordstrom_einstein_*` : the
-  components of the Einstein tensor for the profile.
 
 ## iii. Table of contents
 
@@ -107,105 +89,15 @@ noncomputable def reissnerNordstrom (M Q : ℝ) : ParabolicMetric where
 
   metricFn r := 1 - 2 * M / r + Q ^ 2 / r ^ 2
 
-/-- The radial metric function of the Reissner–Nordström metric, written with inverse powers. -/
-lemma reissnerNordstrom_metricFn (M Q : ℝ) :
-    (reissnerNordstrom M Q).metricFn = fun r : ℝ => 1 - 2 * M * r⁻¹ + Q ^ 2 * (r ^ 2)⁻¹ := by
-  funext r
-  simp [reissnerNordstrom, div_eq_mul_inv]
-
 /-!
 
 ## B. Derivatives of the radial metric function
 
-The profile is a sum of inverse powers of the radius, so `f`, `f'` and the differentiability of both
-follow from `r ≠ 0` alone.
+The profile is the shared function `Metrics.reissnerNordstromFn`, so its derivative and the
+differentiability of `f` and of `f'` are the statements proved once for the whole family; the chart
+only has to note which profile it carries.
 
 -/
-
-/-- The Reissner–Nordström profile has derivative `f' = 2M/r² - 2Q²/r³` away from `r = 0`. -/
-lemma reissnerNordstrom_hasDerivAt (M Q : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    HasDerivAt (reissnerNordstrom M Q).metricFn (2 * M / r ^ 2 - 2 * Q ^ 2 / r ^ 3) r := by
-  rw [reissnerNordstrom_metricFn]
-  have h₁ : HasDerivAt (fun s : ℝ => 1 - 2 * M * s⁻¹)
-      (0 - (0 * r⁻¹ + 2 * M * -(r ^ 2)⁻¹)) r :=
-    (hasDerivAt_const (x := r) 1).sub
-      ((hasDerivAt_const (x := r) (2 * M)).mul (hasDerivAt_inv hr))
-  have h₂ : HasDerivAt (fun s : ℝ => Q ^ 2 * (s ^ 2)⁻¹)
-      (Q ^ 2 * (-(2 * r) / (r ^ 2) ^ 2)) r := by
-    have hp : HasDerivAt (fun s : ℝ => s ^ 2) (2 * r) r := by
-      simpa using hasDerivAt_pow 2 r
-    exact (hp.inv (pow_ne_zero 2 hr)).const_mul (Q ^ 2)
-  have h := h₁.add h₂
-  convert h using 1
-  field_simp
-  ring
-
-/-- The Reissner–Nordström profile is differentiable away from `r = 0`. -/
-lemma reissnerNordstrom_differentiableAt (M Q : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    DifferentiableAt ℝ (reissnerNordstrom M Q).metricFn r :=
-  (reissnerNordstrom_hasDerivAt M Q hr).differentiableAt
-
-/-- The derivative of the Reissner–Nordström profile is `f' = 2M/r² - 2Q²/r³` away from `r = 0`,
-so callers of the curvature lemmas need not identify `deriv` themselves. -/
-lemma reissnerNordstrom_deriv (M Q : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    deriv (reissnerNordstrom M Q).metricFn r = 2 * M / r ^ 2 - 2 * Q ^ 2 / r ^ 3 :=
-  (reissnerNordstrom_hasDerivAt M Q hr).deriv
-
-/-- The derivative of the Reissner–Nordström profile is differentiable away from `r = 0`: this is
-the `hf'` hypothesis of the curvature lemmas, discharged for the profile. -/
-lemma reissnerNordstrom_deriv_differentiableAt (M Q : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    DifferentiableAt ℝ (deriv (reissnerNordstrom M Q).metricFn) r := by
-  have heq : deriv (reissnerNordstrom M Q).metricFn =ᶠ[nhds r]
-      fun s => 2 * M * (s ^ 2)⁻¹ - 2 * Q ^ 2 * (s ^ 3)⁻¹ := by
-    filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
-    rw [reissnerNordstrom_deriv M Q hs, div_eq_mul_inv, div_eq_mul_inv]
-  have h₂ : DifferentiableAt ℝ (fun s : ℝ => (s ^ 2)⁻¹) r :=
-    (differentiableAt_pow 2).inv (pow_ne_zero 2 hr)
-  have h₃ : DifferentiableAt ℝ (fun s : ℝ => (s ^ 3)⁻¹) r :=
-    (differentiableAt_pow 3).inv (pow_ne_zero 3 hr)
-  exact (((differentiableAt_const (2 * M)).mul h₂).sub
-    ((differentiableAt_const (2 * Q ^ 2)).mul h₃)).congr_of_eventuallyEq heq
-
-/-- The derivative of the derivative of the Reissner–Nordström profile is `f'' = -4M/r³ + 6Q²/r⁴`
-away from `r = 0`, so the curvature values can be written without any `deriv`. -/
-lemma reissnerNordstrom_deriv_deriv (M Q : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    deriv (deriv (reissnerNordstrom M Q).metricFn) r = -4 * M / r ^ 3 + 6 * Q ^ 2 / r ^ 4 := by
-  have heq : deriv (reissnerNordstrom M Q).metricFn =ᶠ[nhds r]
-      fun s => 2 * M * (s ^ 2)⁻¹ - 2 * Q ^ 2 * (s ^ 3)⁻¹ := by
-    filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
-    rw [reissnerNordstrom_deriv M Q hs, div_eq_mul_inv, div_eq_mul_inv]
-  rw [Filter.EventuallyEq.deriv_eq heq]
-  have h₂ : HasDerivAt (fun s : ℝ => (s ^ 2)⁻¹) (-(2 * r) / (r ^ 2) ^ 2) r := by
-    have hp : HasDerivAt (fun s : ℝ => s ^ 2) (2 * r) r := by
-      simpa using hasDerivAt_pow 2 r
-    exact hp.inv (pow_ne_zero 2 hr)
-  have h₃ : HasDerivAt (fun s : ℝ => (s ^ 3)⁻¹) (-(3 * r ^ 2) / (r ^ 3) ^ 2) r := by
-    have hp : HasDerivAt (fun s : ℝ => s ^ 3) (3 * r ^ 2) r := by
-      simpa using hasDerivAt_pow 3 r
-    exact hp.inv (pow_ne_zero 3 hr)
-  have h : HasDerivAt (fun s : ℝ => 2 * M * (s ^ 2)⁻¹ - 2 * Q ^ 2 * (s ^ 3)⁻¹)
-      (2 * M * (-(2 * r) / (r ^ 2) ^ 2) - 2 * Q ^ 2 * (-(3 * r ^ 2) / (r ^ 3) ^ 2)) r :=
-    (h₂.const_mul (2 * M)).sub (h₃.const_mul (2 * Q ^ 2))
-  rw [h.deriv]
-  field_simp
-  ring
-
-/-- The Reissner–Nordström profile is differentiable on a neighbourhood of every point away from
-`r = 0`. -/
-lemma reissnerNordstrom_eventually_differentiableAt (M Q : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    ∀ᶠ s in nhds r, DifferentiableAt ℝ (reissnerNordstrom M Q).metricFn s := by
-  filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
-  exact reissnerNordstrom_differentiableAt M Q hs
-
-/-- The Reissner–Nordström profile is `C²` away from `r = 0`: this is the `hc2` hypothesis of the
-chart's Kretschmann value, discharged for the profile. -/
-lemma reissnerNordstrom_contDiffAt (M Q : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    ContDiffAt ℝ 2 (reissnerNordstrom M Q).metricFn r := by
-  rw [reissnerNordstrom_metricFn]
-  refine ContDiffAt.add (ContDiffAt.sub contDiffAt_const ?_) ?_
-  · exact contDiffAt_const.mul (contDiffAt_id.inv hr)
-  · exact contDiffAt_const.mul ((contDiffAt_id.pow 2).inv (pow_ne_zero 2 hr))
-
 /-!
 
 ## C. The off-diagonal components
@@ -223,10 +115,10 @@ lemma reissnerNordstrom_ricciComp_eq_zero (M Q : ℝ) (x : SpaceTime 3)
     (hστ : ¬(σ = Sum.inr 0 ∧ ν = Sum.inr 1)) (hτσ : ¬(σ = Sum.inr 1 ∧ ν = Sum.inr 0)) :
     (reissnerNordstrom M Q).toCoordinateMetric.ricciComp x σ ν = 0 :=
   ricciComp_eq_zero_of_ne (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)
-    (reissnerNordstrom_deriv_differentiableAt M Q hr) hσν hστ hτσ
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)
+    (reissnerNordstromFn_deriv_differentiableAt M Q hr) hσν hστ hτσ
 
 /-- The off-diagonal Einstein components of the Reissner–Nordström metric vanish off the pair
 `(σ, τ)`. -/
@@ -236,10 +128,10 @@ lemma reissnerNordstrom_einsteinComp_eq_zero (M Q : ℝ) (x : SpaceTime 3)
     (hστ : ¬(σ = Sum.inr 0 ∧ ν = Sum.inr 1)) (hτσ : ¬(σ = Sum.inr 1 ∧ ν = Sum.inr 0)) :
     (reissnerNordstrom M Q).toCoordinateMetric.einsteinComp x σ ν = 0 :=
   einsteinComp_eq_zero_of_ne (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)
-    (reissnerNordstrom_deriv_differentiableAt M Q hr) hσν hστ hτσ
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)
+    (reissnerNordstromFn_deriv_differentiableAt M Q hr) hσν hστ hτσ
 
 /-!
 
@@ -258,18 +150,21 @@ lemma reissnerNordstrom_kretschmann (M Q : ℝ) (x : SpaceTime 3)
     kretschmann (reissnerNordstrom M Q) x =
 4 * (((reissnerNordstrom M Q).ginvComp x (Sum.inl 0 : Fin 1 ⊕ Fin 3) (Sum.inl 0 : Fin 1 ⊕ Fin 3)
       * (reissnerNordstrom M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1 ⊕ Fin 3)
-      * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) / 2) ^ 2 + ((reissnerNordstrom M
+      * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4)
+      / 2) ^ 2 + ((reissnerNordstrom M
       Q).ginvComp x (Sum.inl 0 : Fin 1 ⊕ Fin 3) (Sum.inl 0 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom M
       Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom M
       Q).metricFn (radialCoord x) * (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
       * radialCoord x / 2) ^ 2 + ((reissnerNordstrom M Q).ginvComp x (Sum.inl 0 : Fin 1 ⊕ Fin 3)
       (Sum.inl 0 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom M Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3)
       (Sum.inr 2 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom M Q).metricFn (radialCoord x) * (2 * M
-      / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * radialCoord x * polarAngle x ^ 2 / 2) ^ 2
+      / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      * radialCoord x * polarAngle x ^ 2 / 2) ^ 2
       + ((reissnerNordstrom M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1 ⊕ Fin 3)
       * (reissnerNordstrom M Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1 ⊕ Fin 3)
-      * (-1 + radialCoord x ^ 2 * ((reissnerNordstrom M Q).scale x)⁻¹ - (2 * M / radialCoord x ^ 2 - 2
-      * Q ^ 2 / radialCoord x ^ 3) * radialCoord x * ((reissnerNordstrom M Q).metricFn (radialCoord
+      * (-1 + radialCoord x ^ 2 * ((reissnerNordstrom M Q).scale x)⁻¹ - (2 * M / radialCoord x ^ 2
+      - 2 * Q ^ 2 / radialCoord x ^ 3) * radialCoord x
+      * ((reissnerNordstrom M Q).metricFn (radialCoord
       x))⁻¹ * (1 / 2))) ^ 2 + ((reissnerNordstrom M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3)
       (Sum.inr 0 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom M Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3)
       (Sum.inr 2 : Fin 1 ⊕ Fin 3) * -((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
@@ -282,20 +177,19 @@ lemma reissnerNordstrom_kretschmann (M Q : ℝ) (x : SpaceTime 3)
       3) * (reissnerNordstrom M Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1 ⊕ Fin
       3) * ((reissnerNordstrom M Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3) (Sum.inr 2 : Fin 1 ⊕ Fin
       3)) ^ 2 * (-(radialCoord x * polarAngle x) + radialCoord x ^ 3 * polarAngle x
-      * ((reissnerNordstrom M Q).scale x)⁻¹) ^ 2)
- := by
+      * ((reissnerNordstrom M Q).scale x)⁻¹) ^ 2) := by
   have h₁ : deriv (reissnerNordstrom M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
-    reissnerNordstrom_deriv M Q hr
+    reissnerNordstromFn_deriv M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom M Q).metricFn) (radialCoord x) =
       -4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4 :=
-    reissnerNordstrom_deriv_deriv M Q hr
+    reissnerNordstromFn_deriv_deriv M Q hr
   conv_lhs => rw [kretschmann_value (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)
-    (reissnerNordstrom_deriv_differentiableAt M Q hr)
-    (reissnerNordstrom_contDiffAt M Q hr)]
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)
+    (reissnerNordstromFn_deriv_differentiableAt M Q hr)
+    (reissnerNordstromFn_contDiffAt M Q hr)]
   simp only [h₁, h₂]
 
 /-- The time-time component of the Einstein tensor of the
@@ -310,9 +204,11 @@ lemma reissnerNordstrom_einstein_tt (M Q : ℝ) (x : SpaceTime 3)
       * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2
       * radialCoord x * ((reissnerNordstrom M Q).scale x)⁻¹ * ((reissnerNordstrom M Q).metricFn
       (radialCoord x))⁻¹ * (-1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
-      * (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2 * (radialCoord x)⁻¹ * ((reissnerNordstrom
-      M Q).metricFn (radialCoord x))⁻¹ * (-1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
-      / radialCoord x ^ 3) ^ 2 * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      * (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2 * (radialCoord x)⁻¹
+      * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * (-1 / 2)
+      + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
+      / radialCoord x ^ 3) ^ 2 * (1 / 2)
+      + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
       ^ 2 * (reissnerNordstrom M Q).metricFn (radialCoord x) * ((reissnerNordstrom M Q).metricFn
       (radialCoord x))⁻¹ * (-3 / 4) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
       ^ 2 * (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2 * ((reissnerNordstrom M Q).metricFn
@@ -328,8 +224,9 @@ lemma reissnerNordstrom_einstein_tt (M Q : ℝ) (x : SpaceTime 3)
       + (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2 * radialCoord x * (radialCoord x)⁻¹
       * polarAngle x ^ 2 * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom M
       Q).metricFn (radialCoord x) ^ 2 * radialCoord x ^ 2 * ((reissnerNordstrom M Q).scale x)⁻¹
-      * polarAngle x ^ 2 * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (-1 / 2) + (reissnerNordstrom M
-      Q).metricFn (radialCoord x) ^ 2 * radialCoord x ^ 2 * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2
+      * polarAngle x ^ 2 * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (-1 / 2)
+      + (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2 * radialCoord x ^ 2
+      * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2
       * (1 / 2) + (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2 * ((reissnerNordstrom M
       Q).scale x)⁻¹ * (-1 / 2) + (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2
       * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2 * polarAngle x ^ 2 * (-1 / 2) + (reissnerNordstrom M
@@ -338,19 +235,18 @@ lemma reissnerNordstrom_einstein_tt (M Q : ℝ) (x : SpaceTime 3)
       Q).metricFn (radialCoord x) ^ 2 * polarAngle x ^ 2 * ((reissnerNordstrom M Q).axialScale x)⁻¹
       * (-1 / 2) + (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 3 * ((reissnerNordstrom M
       Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x
-      ^ 4) * (-1 / 4)
- := by
+      ^ 4) * (-1 / 4) := by
   have h₁ : deriv (reissnerNordstrom M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
-    reissnerNordstrom_deriv M Q hr
+    reissnerNordstromFn_deriv M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom M Q).metricFn) (radialCoord x) =
       -4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4 :=
-    reissnerNordstrom_deriv_deriv M Q hr
+    reissnerNordstromFn_deriv_deriv M Q hr
   conv_lhs => rw [einstein_tt (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)
-    (reissnerNordstrom_deriv_differentiableAt M Q hr)]
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)
+    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
   simp only [h₁, h₂]
 
 /-- The `σσ` component of the Einstein tensor of the
@@ -364,7 +260,8 @@ lemma reissnerNordstrom_einstein_sigmasigma (M Q : ℝ) (x : SpaceTime 3)
       (radialCoord x) ^ 2 * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ ^ 3 * (1 / 4)
       + (reissnerNordstrom M Q).metricFn (radialCoord x) * ((reissnerNordstrom M Q).metricFn
       (radialCoord x))⁻¹ * radialCoord x * ((reissnerNordstrom M Q).scale x)⁻¹ * (radialCoord x)⁻¹
-      * (1 / 2) + (reissnerNordstrom M Q).metricFn (radialCoord x) * ((reissnerNordstrom M Q).metricFn
+      * (1 / 2) + (reissnerNordstrom M Q).metricFn (radialCoord x)
+      * ((reissnerNordstrom M Q).metricFn
       (radialCoord x))⁻¹ * radialCoord x * (radialCoord x)⁻¹ * polarAngle x ^ 2
       * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (-1 / 2) + (reissnerNordstrom M Q).metricFn
       (radialCoord x) * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * radialCoord x ^ 2
@@ -388,26 +285,27 @@ lemma reissnerNordstrom_einstein_sigmasigma (M Q : ℝ) (x : SpaceTime 3)
       * Q ^ 2 / radialCoord x ^ 3) * radialCoord x * polarAngle x ^ 2 * ((reissnerNordstrom M
       Q).axialScale x)⁻¹ * (1 / 2) + ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * (2 * M
       / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (radialCoord x)⁻¹ * (-1 / 2)
-      + ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * radialCoord x ^ 2 * ((reissnerNordstrom
-      M Q).scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹ * ((reissnerNordstrom M Q).axialScale x)⁻¹
+      + ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * radialCoord x ^ 2
+      * ((reissnerNordstrom M Q).scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹
+      * ((reissnerNordstrom M Q).axialScale x)⁻¹
       * (-1 / 2) + ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * radialCoord x ^ 4
       * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2 * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2)
-      + ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2
+      + ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹
+      * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2
       * polarAngle x * (polarAngle x)⁻¹ * (-1 / 2) + ((reissnerNordstrom M Q).metricFn (radialCoord
       x))⁻¹ ^ 2 * (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2 * (1 / 4)
-      - ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2 * polarAngle x ^ 2
- := by
+      - ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2 * polarAngle x ^ 2 := by
   have h₁ : deriv (reissnerNordstrom M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
-    reissnerNordstrom_deriv M Q hr
+    reissnerNordstromFn_deriv M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom M Q).metricFn) (radialCoord x) =
       -4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4 :=
-    reissnerNordstrom_deriv_deriv M Q hr
+    reissnerNordstromFn_deriv_deriv M Q hr
   conv_lhs => rw [einstein_sigmasigma (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)
-    (reissnerNordstrom_deriv_differentiableAt M Q hr)]
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)
+    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
   simp only [h₁, h₂]
 
 /-- The `ττ` component of the Einstein tensor of the
@@ -431,17 +329,21 @@ lemma reissnerNordstrom_einstein_tautau (M Q : ℝ) (x : SpaceTime 3)
       / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom M Q).scale x * ((reissnerNordstrom M Q).metricFn
       (radialCoord x))⁻¹ * (1 / 4) - radialCoord x * (reissnerNordstrom M Q).metricFn (radialCoord
       x) * (radialCoord x)⁻¹ + radialCoord x * (reissnerNordstrom M Q).metricFn (radialCoord x)
-      * (radialCoord x)⁻¹ * (reissnerNordstrom M Q).scale x * ((reissnerNordstrom M Q).scale x)⁻¹ * (1
-      / 2) + radialCoord x * (reissnerNordstrom M Q).metricFn (radialCoord x) * (radialCoord x)⁻¹
-      * (reissnerNordstrom M Q).scale x * polarAngle x ^ 2 * ((reissnerNordstrom M Q).axialScale x)⁻¹
+      * (radialCoord x)⁻¹ * (reissnerNordstrom M Q).scale x * ((reissnerNordstrom M Q).scale x)⁻¹
+      * (1 / 2) + radialCoord x * (reissnerNordstrom M Q).metricFn (radialCoord x)
+      * (radialCoord x)⁻¹
+      * (reissnerNordstrom M Q).scale x * polarAngle x ^ 2
+      * ((reissnerNordstrom M Q).axialScale x)⁻¹
       * (-1 / 2) + radialCoord x ^ 2 * (reissnerNordstrom M Q).metricFn (radialCoord x)
       * (reissnerNordstrom M Q).scale x * ((reissnerNordstrom M Q).scale x)⁻¹ * polarAngle x ^ 2
-      * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2) + radialCoord x ^ 2 * (reissnerNordstrom M
+      * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2)
+      + radialCoord x ^ 2 * (reissnerNordstrom M
       Q).metricFn (radialCoord x) * (reissnerNordstrom M Q).scale x * ((reissnerNordstrom M Q).scale
       x)⁻¹ ^ 2 * (-1 / 2) + radialCoord x ^ 2 * (reissnerNordstrom M Q).metricFn (radialCoord x)
       * ((reissnerNordstrom M Q).scale x)⁻¹ + radialCoord x ^ 2 * (reissnerNordstrom M Q).scale x
-      * ((reissnerNordstrom M Q).scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹ * ((reissnerNordstrom M
-      Q).axialScale x)⁻¹ * (-1 / 2) + radialCoord x ^ 4 * (reissnerNordstrom M Q).scale x
+      * ((reissnerNordstrom M Q).scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹
+      * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (-1 / 2)
+      + radialCoord x ^ 4 * (reissnerNordstrom M Q).scale x
       * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2 * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2)
       - (reissnerNordstrom M Q).metricFn (radialCoord x) + (reissnerNordstrom M Q).metricFn
       (radialCoord x) * (reissnerNordstrom M Q).scale x * ((reissnerNordstrom M Q).scale x)⁻¹ * (1
@@ -452,22 +354,22 @@ lemma reissnerNordstrom_einstein_tautau (M Q : ℝ) (x : SpaceTime 3)
       (radialCoord x) * (reissnerNordstrom M Q).scale x * ((reissnerNordstrom M Q).metricFn
       (radialCoord x))⁻¹ * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (1 / 4)
       + (reissnerNordstrom M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom M Q).scale x
-      * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-4 * M / radialCoord x ^ 3 + 6 * Q
-      ^ 2 / radialCoord x ^ 4) * (1 / 4) + (reissnerNordstrom M Q).scale x * ((reissnerNordstrom M
+      * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-4 * M / radialCoord x ^ 3 + 6
+      * Q ^ 2 / radialCoord x ^ 4) * (1 / 4) + (reissnerNordstrom M Q).scale x
+      * ((reissnerNordstrom M
       Q).scale x)⁻¹ ^ 2 * polarAngle x * (polarAngle x)⁻¹ * (-1 / 2) + ((reissnerNordstrom M
-      Q).scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹
- := by
+      Q).scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹ := by
   have h₁ : deriv (reissnerNordstrom M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
-    reissnerNordstrom_deriv M Q hr
+    reissnerNordstromFn_deriv M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom M Q).metricFn) (radialCoord x) =
       -4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4 :=
-    reissnerNordstrom_deriv_deriv M Q hr
+    reissnerNordstromFn_deriv_deriv M Q hr
   conv_lhs => rw [einstein_tautau (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)
-    (reissnerNordstrom_deriv_differentiableAt M Q hr)]
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)
+    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
   simp only [h₁, h₂]
 
 /-- The `φφ` component of the Einstein tensor of the
@@ -476,33 +378,39 @@ lemma reissnerNordstrom_einstein_phiphi (M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom M Q).toCoordinateMetric.einsteinComp x (Sum.inr 2) (Sum.inr 2) =
 -((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * radialCoord x * polarAngle x ^ 2)
-      + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * radialCoord x * polarAngle x ^ 2
+      + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      * radialCoord x * polarAngle x ^ 2
       * (reissnerNordstrom M Q).axialScale x * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2)
       + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * radialCoord x
       * (reissnerNordstrom M Q).metricFn (radialCoord x) * ((reissnerNordstrom M Q).scale x)⁻¹
       * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom M Q).axialScale x
       * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * radialCoord x
-      * ((reissnerNordstrom M Q).scale x)⁻¹ * (reissnerNordstrom M Q).axialScale x * (1 / 2) + (2 * M
-      / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom M Q).metricFn
+      * ((reissnerNordstrom M Q).scale x)⁻¹ * (reissnerNordstrom M Q).axialScale x * (1 / 2)
+      + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      * (reissnerNordstrom M Q).metricFn
       (radialCoord x) * (radialCoord x)⁻¹ * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹
       * (reissnerNordstrom M Q).axialScale x * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
       / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom M Q).metricFn (radialCoord x)
-      * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (reissnerNordstrom M Q).axialScale
+      * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ ^ 2
+      * (reissnerNordstrom M Q).axialScale
       x * (-1 / 4) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2
       * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom M Q).axialScale x
-      * (1 / 4) + radialCoord x * polarAngle x ^ 2 * (reissnerNordstrom M Q).metricFn (radialCoord x)
+      * (1 / 4) + radialCoord x * polarAngle x ^ 2
+      * (reissnerNordstrom M Q).metricFn (radialCoord x)
       * (radialCoord x)⁻¹ + radialCoord x * polarAngle x ^ 2 * (reissnerNordstrom M Q).metricFn
       (radialCoord x) * (radialCoord x)⁻¹ * (reissnerNordstrom M Q).axialScale x
       * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (-1 / 2) + radialCoord x * (reissnerNordstrom M
       Q).metricFn (radialCoord x) * (radialCoord x)⁻¹ * ((reissnerNordstrom M Q).scale x)⁻¹
       * (reissnerNordstrom M Q).axialScale x * (1 / 2) + radialCoord x ^ 2 * polarAngle x
       * ((reissnerNordstrom M Q).scale x)⁻¹ * (polarAngle x)⁻¹ + radialCoord x ^ 2 * polarAngle x
-      * ((reissnerNordstrom M Q).scale x)⁻¹ * (polarAngle x)⁻¹ * (reissnerNordstrom M Q).axialScale x
+      * ((reissnerNordstrom M Q).scale x)⁻¹ * (polarAngle x)⁻¹
+      * (reissnerNordstrom M Q).axialScale x
       * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (-1 / 2) - radialCoord x ^ 2 * polarAngle x ^ 2
       * (reissnerNordstrom M Q).metricFn (radialCoord x) * ((reissnerNordstrom M Q).scale x)⁻¹
       + radialCoord x ^ 2 * polarAngle x ^ 2 * (reissnerNordstrom M Q).metricFn (radialCoord x)
       * ((reissnerNordstrom M Q).scale x)⁻¹ * (reissnerNordstrom M Q).axialScale x
-      * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2) + radialCoord x ^ 2 * (reissnerNordstrom M
+      * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2)
+      + radialCoord x ^ 2 * (reissnerNordstrom M
       Q).metricFn (radialCoord x) * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom M
       Q).axialScale x * (-1 / 2) - radialCoord x ^ 4 * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2
       + radialCoord x ^ 4 * ((reissnerNordstrom M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom M
@@ -514,23 +422,24 @@ lemma reissnerNordstrom_einstein_phiphi (M Q : ℝ) (x : SpaceTime 3)
       * (reissnerNordstrom M Q).metricFn (radialCoord x) * (reissnerNordstrom M Q).axialScale x
       * ((reissnerNordstrom M Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom M Q).metricFn
       (radialCoord x) * ((reissnerNordstrom M Q).scale x)⁻¹ * (reissnerNordstrom M Q).axialScale x
-      * (1 / 2) + (reissnerNordstrom M Q).metricFn (radialCoord x) * ((reissnerNordstrom M Q).metricFn
+      * (1 / 2) + (reissnerNordstrom M Q).metricFn (radialCoord x)
+      * ((reissnerNordstrom M Q).metricFn
       (radialCoord x))⁻¹ * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4)
-      * (reissnerNordstrom M Q).axialScale x * (1 / 4) + (reissnerNordstrom M Q).metricFn (radialCoord
+      * (reissnerNordstrom M Q).axialScale x * (1 / 4)
+      + (reissnerNordstrom M Q).metricFn (radialCoord
       x) ^ 2 * ((reissnerNordstrom M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-4 * M / radialCoord x
-      ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (reissnerNordstrom M Q).axialScale x * (1 / 4)
- := by
+      ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (reissnerNordstrom M Q).axialScale x * (1 / 4) := by
   have h₁ : deriv (reissnerNordstrom M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
-    reissnerNordstrom_deriv M Q hr
+    reissnerNordstromFn_deriv M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom M Q).metricFn) (radialCoord x) =
       -4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4 :=
-    reissnerNordstrom_deriv_deriv M Q hr
+    reissnerNordstromFn_deriv_deriv M Q hr
   conv_lhs => rw [einstein_phiphi (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)
-    (reissnerNordstrom_deriv_differentiableAt M Q hr)]
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)
+    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
   simp only [h₁, h₂]
 
 /-- The `στ` component of the Einstein tensor of the
@@ -539,13 +448,12 @@ lemma reissnerNordstrom_einstein_sigmatau (M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom M Q).toCoordinateMetric.einsteinComp x (Sum.inr 0) (Sum.inr 1) =
 (polarAngle x)⁻¹ * radialCoord x * ((reissnerNordstrom M Q).scale x)⁻¹ - (polarAngle x)⁻¹
-      * (radialCoord x)⁻¹
- := by
+      * (radialCoord x)⁻¹ := by
   conv_lhs => rw [einstein_sigmatau (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)
-    (reissnerNordstrom_deriv_differentiableAt M Q hr)]
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)
+    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
 
 /-- The `τσ` component of the Einstein tensor of the
 Reissner–Nordström profile, written without any `deriv`. -/
@@ -553,12 +461,11 @@ lemma reissnerNordstrom_einstein_tausigma (M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom M Q).toCoordinateMetric.einsteinComp x (Sum.inr 1) (Sum.inr 0) =
 (polarAngle x)⁻¹ * radialCoord x * ((reissnerNordstrom M Q).scale x)⁻¹ - (polarAngle x)⁻¹
-      * (radialCoord x)⁻¹
- := by
+      * (radialCoord x)⁻¹ := by
   conv_lhs => rw [einstein_tausigma (reissnerNordstrom M Q) x hx
-    (reissnerNordstrom_differentiableAt M Q hr).continuousAt
-    (reissnerNordstrom_eventually_differentiableAt M Q hr)
-    (reissnerNordstrom_differentiableAt M Q hr)]
+    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
+    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
+    (reissnerNordstromFn_differentiableAt M Q hr)]
 
 end ParabolicMetric
 
