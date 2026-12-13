@@ -241,6 +241,76 @@ lemma sum_ginvComp_mul_deriv_gComp {d : ℕ} (C : CoordinateMetric d) {x : Space
   rw [hP23]
   ring
 
+/-- Pointwise expansion of a Christoffel symbol against the inverse metric: twice
+`g^{σν} Γ^a_{σν}` is the sum of the three metric-derivative contractions that the Christoffel
+formula produces. -/
+lemma two_mul_ginvComp_mul_christoffel {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
+    (a σ ν : Fin 1 ⊕ Fin d) :
+    2 * (C.ginvComp x σ ν * C.christoffel x a σ ν) =
+      (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x) +
+        (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ ν (fun y => C.gComp y σ l) x) -
+          ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ l (fun y => C.gComp y σ ν) x := by
+  rw [christoffel_formula]
+  simp only [Finset.mul_sum]
+  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  ring
+
+/-- The `∂_σ g_{νl}` contraction of the inverse metric is minus the divergence of the inverse
+metric, which is the differentiated inverse of the metric. -/
+lemma sum_ginvComp_ginvComp_deriv_gComp_divergence {d : ℕ} (C : CoordinateMetric d)
+    {x : SpaceTime d} (hdom : C.domain ∈ nhds x)
+    (hgD : ∀ a b, DifferentiableAt ℝ (fun y => C.gComp y a b) x) (a : Fin 1 ⊕ Fin d) :
+    (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x) =
+      -(∑ σ, ∂_ σ (fun y => C.ginvComp y a σ) x) := by
+  have hx : x ∈ C.domain := mem_of_mem_nhds hdom
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [C.deriv_ginvComp hdom hgD σ a σ]
+  simp only [neg_neg]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
+  rw [C.ginvComp_symm hx,
+    SpaceTime.deriv_congr_nhds σ (Filter.Eventually.of_forall fun y => C.gComp_symm y l n)]
+  ring
+
+/-- Exchanging the two summed derivative slots of the inverse-metric contraction leaves the sum
+unchanged. -/
+lemma sum_ginvComp_ginvComp_deriv_gComp_swap {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) (a : Fin 1 ⊕ Fin d) :
+    (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ ν (fun y => C.gComp y σ l) x) =
+      ∑ σ, ∑ ν, ∑ l,
+        C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x := by
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
+  rw [C.ginvComp_symm hx]
+
+/-- The `∂_l g_{σν}` contraction of the inverse metric against the trace of the connection is
+twice the contracted connection. -/
+lemma sum_ginvComp_ginvComp_deriv_gComp_trace {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) (a : Fin 1 ⊕ Fin d) :
+    (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ l (fun y => C.gComp y σ ν) x) =
+      2 * (∑ l, ∑ b, C.ginvComp x a l * C.christoffel x b l b) := by
+  have hperm : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
+        ∂_ l (fun y => C.gComp y σ ν) x) =
+      ∑ l, ∑ σ, ∑ ν, C.ginvComp x σ ν * C.ginvComp x a l *
+        ∂_ l (fun y => C.gComp y σ ν) x := by
+    rw [Finset.sum_congr rfl (fun σ _ => by rw [Finset.sum_comm])]
+    rw [Finset.sum_comm]
+  have hfac : ∀ l : Fin 1 ⊕ Fin d,
+      2 * (∑ b, C.ginvComp x a l * C.christoffel x b l b) =
+        C.ginvComp x a l * (2 * ∑ b, C.christoffel x b l b) := by
+    intro l
+    rw [← Finset.mul_sum]
+    ring
+  rw [hperm, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [hfac l, ← C.sum_ginvComp_mul_deriv_gComp hx l, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  ring
+
 /-- Contraction of the Christoffel symbols against the inverse metric on the regular domain:
 `∑_{σν} g^{σν} Γ^a_{σν} = -∑_σ ∂_σ g^{aσ} - ∑_{λb} g^{aλ} Γ^b_{λb}`, the divergence of the
 inverse metric corrected by the trace of the connection. -/
@@ -251,75 +321,28 @@ lemma sum_ginvComp_mul_christoffel {d : ℕ} (C : CoordinateMetric d) {x : Space
       -(∑ σ, ∂_ σ (fun y => C.ginvComp y a σ) x)
         - ∑ l, ∑ b, C.ginvComp x a l * C.christoffel x b l b := by
   have hx : x ∈ C.domain := mem_of_mem_nhds hdom
-  have hterm : ∀ (σ ν : Fin 1 ⊕ Fin d),
-      2 * (C.ginvComp x σ ν * C.christoffel x a σ ν)
-        = (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x)
-          + (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ ν (fun y => C.gComp y σ l) x)
-          - (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ l (fun y => C.gComp y σ ν) x) := by
-    intro σ ν
-    rw [christoffel_formula]
-    simp only [Finset.mul_sum]
-    rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    ring
-  have hP1 : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-        ∂_ σ (fun y => C.gComp y ν l) x)
-      = -(∑ σ, ∂_ σ (fun y => C.ginvComp y a σ) x) := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [C.deriv_ginvComp hdom hgD σ a σ]
-    simp only [neg_neg]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
-    rw [C.ginvComp_symm hx,
-      SpaceTime.deriv_congr_nhds σ (Filter.Eventually.of_forall fun y => C.gComp_symm y l n)]
-    ring
-  have hP2 : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-        ∂_ ν (fun y => C.gComp y σ l) x)
-      = (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-        ∂_ σ (fun y => C.gComp y ν l) x) := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
-    rw [C.ginvComp_symm hx]
-  have hP3 : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-        ∂_ l (fun y => C.gComp y σ ν) x)
-      = 2 * (∑ l, ∑ b, C.ginvComp x a l * C.christoffel x b l b) := by
-    have hperm : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-          ∂_ l (fun y => C.gComp y σ ν) x)
-        = ∑ l, ∑ σ, ∑ ν, C.ginvComp x σ ν * C.ginvComp x a l *
-          ∂_ l (fun y => C.gComp y σ ν) x := by
-      rw [Finset.sum_congr rfl (fun σ _ => by rw [Finset.sum_comm])]
-      rw [Finset.sum_comm]
-    have hfac : ∀ l : Fin 1 ⊕ Fin d,
-        (2 : ℝ) * (∑ b, C.ginvComp x a l * C.christoffel x b l b)
-          = C.ginvComp x a l * (2 * ∑ b, C.christoffel x b l b) := by
-      intro l
-      rw [← Finset.mul_sum]
-      ring
-    rw [hperm, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    rw [hfac l, ← C.sum_ginvComp_mul_deriv_gComp hx l, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ν _ => ?_
-    ring
-  have h2 : 2 * (∑ σ, ∑ ν, C.ginvComp x σ ν * C.christoffel x a σ ν)
-      = (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x)
-        + (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ ν (fun y => C.gComp y σ l) x)
-        - (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-            ∂_ l (fun y => C.gComp y σ ν) x) := by
-    refine (show 2 * (∑ σ, ∑ ν, C.ginvComp x σ ν * C.christoffel x a σ ν)
-        = ∑ σ, ∑ ν,
-          ((∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x)
-            + (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ ν (fun y => C.gComp y σ l) x)
-            - (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ l (fun y => C.gComp y σ ν) x))
-        from ?_).trans ?_
+  have h2 : 2 * (∑ σ, ∑ ν, C.ginvComp x σ ν * C.christoffel x a σ ν) =
+      (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
+          ∂_ σ (fun y => C.gComp y ν l) x) +
+        (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
+          ∂_ ν (fun y => C.gComp y σ l) x) -
+          ∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
+            ∂_ l (fun y => C.gComp y σ ν) x := by
+    refine (show 2 * (∑ σ, ∑ ν, C.ginvComp x σ ν * C.christoffel x a σ ν) =
+      ∑ σ, ∑ ν, ((∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
+          ∂_ σ (fun y => C.gComp y ν l) x) +
+        (∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
+          ∂_ ν (fun y => C.gComp y σ l) x) -
+          ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
+            ∂_ l (fun y => C.gComp y σ ν) x) from ?_).trans ?_
     · rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun σ _ => ?_
       rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun ν _ => hterm σ ν
+      exact Finset.sum_congr rfl fun ν _ => C.two_mul_ginvComp_mul_christoffel x a σ ν
     · simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [hP2, hP1, hP3] at h2
+  rw [C.sum_ginvComp_ginvComp_deriv_gComp_swap hx a,
+    C.sum_ginvComp_ginvComp_deriv_gComp_divergence hdom hgD a,
+    C.sum_ginvComp_ginvComp_deriv_gComp_trace hx a] at h2
   linear_combination h2 / 2
 
 /-- Metric compatibility holds in a neighborhood of any interior point of the regular domain. -/
