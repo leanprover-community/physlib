@@ -22,7 +22,9 @@ On curved spacetime charts, metric fields are often regular only on an open coor
 rather than globally across all of `SpaceTime d`. This module supplies pointwise and neighborhood
 rules for `SpaceTime.deriv` (`∂_ μ`): local congruence on a neighborhood, vanishing on constants,
 linearity over addition and finite sums, the product rule, differentiability of first partial
-derivatives of `C²` fields, and local Schwarz symmetry `∂_ μ (∂_ ν f) = ∂_ ν (∂_ μ f)`.
+derivatives of `C²` fields, and local Schwarz symmetry `∂_ μ (∂_ ν f) = ∂_ ν (∂_ μ f)`. Section B
+records the same facts for the coordinate functions themselves, which are the evaluation
+functionals of `SpaceTime d` and so carry their own smoothness.
 
 ## ii. Key results
 
@@ -38,10 +40,13 @@ derivatives of `C²` fields, and local Schwarz symmetry `∂_ μ (∂_ ν f) = �
   scaling by a constant.
 - `SpaceTime.deriv_differentiableAt` : differentiability of `∂_ μ f` for a locally `C²` field.
 - `SpaceTime.deriv_comm_at` : local Schwarz symmetry of mixed second partial derivatives.
+- `SpaceTime.differentiableAt_coord`, `SpaceTime.contDiff_coord`, `SpaceTime.contDiffAt_coord` :
+  every coordinate of a spacetime is differentiable everywhere and smooth to every order.
 
 ## iii. Table of contents
 
 - A. Pointwise and neighborhood rules for spacetime derivatives
+- B. The coordinates of a spacetime as smooth functions
 
 ## iv. References
 
@@ -246,4 +251,31 @@ lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTi
   have h := deriv_mul_at μ (f := fun _ : SpaceTime d => c) (g := f)
     (differentiableAt_const c) hf
   simpa only [deriv_const_at, zero_mul, zero_add] using h
+
+/-!
+
+## B. The coordinates of a spacetime as smooth functions
+
+A coordinate is the evaluation functional of the module `SpaceTime d`, which is a continuous linear
+map, so its differentiability and its smoothness need no chart and no hypothesis. A chart that
+reads its profile and its scales through a coordinate obtains these statements by unfolding its own
+coordinate definition, which is such an evaluation by definition.
+
+-/
+
+/-- Every coordinate of a spacetime is differentiable everywhere. -/
+lemma differentiableAt_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) (x : SpaceTime d) :
+    DifferentiableAt ℝ (fun y : SpaceTime d => y ν) x :=
+  (Lorentz.Vector.coordCLM ν).differentiableAt
+
+/-- Every coordinate of a spacetime is smooth to every order. -/
+lemma contDiff_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) (n : ℕ) :
+    ContDiff ℝ n (fun y : SpaceTime d => y ν) :=
+  (Lorentz.Vector.coordCLM ν).contDiff
+
+/-- Every coordinate of a spacetime is smooth to every order at every point. -/
+lemma contDiffAt_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) (n : ℕ) (x : SpaceTime d) :
+    ContDiffAt ℝ n (fun y : SpaceTime d => y ν) x :=
+  (contDiff_coord ν n).contDiffAt
+
 end SpaceTime
