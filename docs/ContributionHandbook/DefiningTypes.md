@@ -1,4 +1,4 @@
-# Defining types: `def`, `structure` and `variable_alias`
+# Defining types: `def`, `abbrev`, `structure` and `variable_alias`
 
 Lean gives several ways to introduce a new type. In Physlib the choice should make the physics
 meaning of the type manifest. This page gives the rules for choosing between them.
@@ -10,10 +10,11 @@ ongoing refactor.
 
 1. [Quick guide](#quick-guide)
 2. [`def`: a physics name for a mathematical type](#def)
-3. [`structure`: when the underlying type does not always carry the meaning](#structure)
-4. [Physical ambient spaces: `variable_alias`](#variable-alias)
-5. [Theories on an ambient space: do not bundle](#do-not-bundle)
-6. [What Lean does with each](#what-lean-does)
+3. [`abbrev`: only when every instance carries the meaning](#abbrev)
+4. [`structure`: when the underlying type does not always carry the meaning](#structure)
+5. [Physical ambient spaces: `variable_alias`](#variable-alias)
+6. [Theories on an ambient space: do not bundle](#do-not-bundle)
+7. [What Lean does with each](#what-lean-does)
 
 <a id="quick-guide"></a>
 
@@ -23,6 +24,8 @@ Ask whether every term of the underlying mathematical type, in every context, ca
 meaning given by the new name.
 
 - Yes, as for a trajectory `Time → X`: use `def`.
+- Yes, and in addition every instance on the underlying type, now or later, has a physical
+  meaning: `abbrev` is allowed.
 - No, as for a temperature represented by a real number: use `structure`.
 - The type is a physical ambient space, such as a Hilbert space, configuration space or phase
   space: use a `variable_alias`, with `variable?`.
@@ -54,9 +57,50 @@ instances of its own. `ConjModule M`, in `Physlib/Mathematics/Modules/ConjModule
 defined to be `M`, but with scalars acting through complex conjugation. As a `def` it gets this
 twisted `Module` instance without clashing with the one on `M`.
 
+The price is that the API of the underlying type has to be restated for the new name. This is
+rarely more than a single file, and it is often useful: the instances the type gets are the ones
+that make sense physically, and each can be given its physical context. Because Lean can still
+see that a `def` is equal to its underlying type, proofs may unfold it and work on the
+underlying type, which can break automation later. So only use a `def` when no other physical
+quantity is expected to have the same underlying type.
+
+<a id="abbrev"></a>
+
+## 3. `abbrev`: only when every instance carries the meaning
+
+An `abbrev` is unfolded by Lean automatically, so it has every instance of the type it stands
+for. Use `abbrev` only if the conditions for `def` hold and, in addition, every instance that is
+defined, or will ever be defined, on the underlying type has a concrete physical meaning.
+
+The words "will ever be" matter, because an `abbrev` picks up instances that are added to its
+underlying type later:
+
+```lean
+def A : Type := Nat
+abbrev B : Type := A
+
+instance : Add A where
+  add a _ := a
+
+#synth Add A  -- instAddA
+#synth Add B  -- instAddA
+```
+
+For example, once `Trajectory` is a `def`, a specific system's trajectories can be an `abbrev`:
+
+```lean
+def Trajectory (X : Type) : Type := Time → X
+
+abbrev HarmonicOscillator.Trajectory : Type :=
+  Trajectory HarmonicOscillator.ConfigurationSpace
+```
+
+Making `Trajectory` itself an `abbrev` of `Time → X` would not be appropriate: for some `X`,
+`Time → X` has instances such as `Mul`, which mean nothing for a trajectory.
+
 <a id="structure"></a>
 
-## 3. `structure`: when the underlying type does not always carry the meaning
+## 4. `structure`: when the underlying type does not always carry the meaning
 
 Use `structure` (or `inductive`) when not every term of the underlying type carries the meaning
 of the new name. Temperature is an example. Writing
@@ -82,7 +126,7 @@ each one is a decision about the physics.
 
 <a id="variable-alias"></a>
 
-## 4. Physical ambient spaces: `variable_alias`
+## 5. Physical ambient spaces: `variable_alias`
 
 Neither rule fits a physical ambient space, such as
 
@@ -130,7 +174,7 @@ and
 
 <a id="do-not-bundle"></a>
 
-## 5. Theories on an ambient space: do not bundle
+## 6. Theories on an ambient space: do not bundle
 
 Many theories consist of an ambient space with extra data, such as a configuration space with a
 Lagrangian. To study an individual theory, keep the ambient space and the data separate:
@@ -166,10 +210,10 @@ about an individual theory.
 
 <a id="what-lean-does"></a>
 
-## 6. What Lean does with each
+## 7. What Lean does with each
 
-For comparison, the table also shows `abbrev`. Lean unfolds an `abbrev` automatically, so a type
-defined with it behaves exactly like the type it stands for and carries no physics meaning of its own.
+Lean unfolds an `abbrev` automatically, so a type defined with it behaves exactly like the type
+it stands for, with all of its instances; see [`abbrev`](#abbrev) for when that is allowed.
 
 For `abbrev A := ℝ`, `def D := ℝ` and `structure S where val : ℝ`:
 
