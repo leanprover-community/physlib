@@ -46,26 +46,10 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 - `reissnerNordstromFn_contDiffAt` : `f` is `C²` away from `r = 0`.
 - `HyperbolicMetric.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` off the pair `(μ, ν)`.
 - `HyperbolicMetric.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` off the pair `(μ, ν)`.
- : the value of the Kretschmann scalar for the
+- `HyperbolicMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann scalar for the
   profile.
 - `HyperbolicMetric.reissnerNordstrom_einstein_*` : the components of the Einstein tensor for the
   profile.
- : the value of the Kretschmann
-  scalar for the profile.
-- `HyperbolicMetric.reissnerNordstrom_einstein_*` : the
-  components of the Einstein tensor for the profile.
- : the value of the Kretschmann
-  scalar for the profile.
-- `HyperbolicMetric.reissnerNordstrom_einstein_*` : the
-  components of the Einstein tensor for the profile.
- : the value of the Kretschmann
-  scalar for the profile.
-- `HyperbolicMetric.reissnerNordstrom_einstein_*` : the
-  components of the Einstein tensor for the profile.
-- `HyperbolicMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann
-  scalar for the profile.
-- `HyperbolicMetric.reissnerNordstrom_einstein_*` : the
-  components of the Einstein tensor for the profile.
 
 ## iii. Table of contents
 
@@ -103,9 +87,8 @@ The charge enters through `Q²/r²`, so the profile agrees with Schwarzschild ex
 
 -/
 
-/-- The Reissner–Nordström profile `f(r) = 1 - 2M/r + Q²/r²` as static hyperboloidal metric  a := a
-: the chart
-metric with radial metric function the profile. -/
+/-- The Reissner–Nordström profile `f(r) = 1 - 2M/r + Q²/r²` as static hyperboloidal metric: the
+chart metric with radial metric function the profile. -/
 noncomputable def reissnerNordstrom (a M Q : ℝ) : HyperbolicMetric where
   a := a
 
@@ -171,33 +154,33 @@ replacing `f`, its first derivative and its second derivative leaves expressions
 lemma reissnerNordstrom_kretschmann (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0) :
     kretschmann (reissnerNordstrom a M Q) x =
-4 * (((reissnerNordstrom a M Q).ginvComp x (Sum.inl 0 : Fin 1 ⊕ Fin 3) (Sum.inl 0 : Fin 1 ⊕ Fin 3)
-      * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1 ⊕ Fin 3)
-      * ((-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) / 2)) ^ 2 + ((reissnerNordstrom
-      a M Q).ginvComp x (Sum.inl 0 : Fin 1 ⊕ Fin 3) (Sum.inl 0 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom
-      a M Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1 ⊕ Fin 3)
-      * ((reissnerNordstrom a M Q).a ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (2 * M
-      / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * Real.cosh (radialCoord x) * Real.sinh
-      (radialCoord x) / 2)) ^ 2 + ((reissnerNordstrom a M Q).ginvComp x (Sum.inl 0 : Fin 1 ⊕ Fin 3)
-      (Sum.inl 0 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3)
-      (Sum.inr 2 : Fin 1 ⊕ Fin 3) * ((reissnerNordstrom a M Q).a ^ 2 * (reissnerNordstrom a M
-      Q).metricFn (radialCoord x) * (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
-      * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2 / 2)) ^ 2
-      + ((reissnerNordstrom a M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1 ⊕ Fin
+    4 * (((reissnerNordstrom a M Q).ginvComp x (Sum.inl 0 : Fin 1 ⊕ Fin 3) (Sum.inl 0 : Fin 1 ⊕ Fin
+      3) * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1 ⊕ Fin
+      3) * ((-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) / 2)) ^ 2
+      + ((reissnerNordstrom a M Q).ginvComp x (Sum.inl 0 : Fin 1 ⊕ Fin 3) (Sum.inl 0 : Fin 1 ⊕ Fin
       3) * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1 ⊕ Fin
-      3) * ((-((reissnerNordstrom a M Q).a ^ 2 * ((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
+      3) * ((reissnerNordstrom a M Q).a ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
+      * (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * Real.cosh (radialCoord x)
+      * Real.sinh (radialCoord x) / 2)) ^ 2 + ((reissnerNordstrom a M Q).ginvComp x (Sum.inl 0 : Fin
+      1 ⊕ Fin 3) (Sum.inl 0 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 2 : Fin
+      1 ⊕ Fin 3) (Sum.inr 2 : Fin 1 ⊕ Fin 3) * ((reissnerNordstrom a M Q).a ^ 2 * (reissnerNordstrom
+      a M Q).metricFn (radialCoord x) * (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2 / 2))
+      ^ 2 + ((reissnerNordstrom a M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1
+      ⊕ Fin 3) * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1
+      ⊕ Fin 3) * ((-((reissnerNordstrom a M Q).a ^ 2 * ((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
       / radialCoord x ^ 3) * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x))
       + (reissnerNordstrom a M Q).metricFn (radialCoord x) * (Real.cosh (radialCoord x) ^ 2
-      + Real.sinh (radialCoord x) ^ 2))) + (-(-(2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x
-      ^ 3) / (2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)) * ((reissnerNordstrom a M Q).a
-      ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * Real.sinh (radialCoord x)
+      + Real.sinh (radialCoord x) ^ 2))) + (-(-(2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord
+      x ^ 3) / (2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)) * ((reissnerNordstrom a M
+      Q).a ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * Real.sinh (radialCoord x)
       * Real.cosh (radialCoord x))) + (reissnerNordstrom a M Q).a ^ 2 * (reissnerNordstrom a M
       Q).metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)
       * ((reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)
       / (reissnerNordstrom a M Q).scale x))) / (reissnerNordstrom a M Q).metricFn (radialCoord x)))
-      ^ 2 + ((reissnerNordstrom a M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1 ⊕ Fin
-      3) * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3) (Sum.inr 2 : Fin 1 ⊕ Fin
-      3) * ((-((reissnerNordstrom a M Q).a ^ 2 * ((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
+      ^ 2 + ((reissnerNordstrom a M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1
+      ⊕ Fin 3) * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3) (Sum.inr 2 : Fin 1
+      ⊕ Fin 3) * ((-((reissnerNordstrom a M Q).a ^ 2 * ((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
       / radialCoord x ^ 3) * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin
       (polarAngle x) ^ 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((Real.cosh
       (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) * Real.sin (polarAngle x) ^ 2))) + (-((2
@@ -208,28 +191,28 @@ lemma reissnerNordstrom_kretschmann (a M Q : ℝ) (x : SpaceTime 3)
       (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin (polarAngle
       x) ^ 2)) * ((reissnerNordstrom a M Q).a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh
       (radialCoord x) * Real.sin (polarAngle x) ^ 2) / (reissnerNordstrom a M Q).axialScale x))
-      / (reissnerNordstrom a M Q).metricFn (radialCoord x))) ^ 2 + ((reissnerNordstrom a M Q).ginvComp
-      x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom a M Q).ginvComp
-      x (Sum.inr 2 : Fin 1 ⊕ Fin 3) (Sum.inr 2 : Fin 1 ⊕ Fin 3) * ((reissnerNordstrom a M Q).scale x
-      * (((-((reissnerNordstrom a M Q).a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * (Real.cos
-      (polarAngle x) ^ 2 - Real.sin (polarAngle x) ^ 2)) * (reissnerNordstrom a M Q).scale x)
-      - (reissnerNordstrom a M Q).a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * (Real.sin (polarAngle x)
-      * Real.cos (polarAngle x))) * ((reissnerNordstrom a M Q).a ^ 2 * (2 * Real.sin (polarAngle x)
-      * Real.cos (polarAngle x))))) / (reissnerNordstrom a M Q).scale x ^ 2 - (reissnerNordstrom a M
-      Q).a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) / (reissnerNordstrom a M
-      Q).scale x * ((reissnerNordstrom a M Q).a ^ 2 * (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin (polarAngle
-      x) ^ 2) + (reissnerNordstrom a M Q).a ^ 2 * (Real.sin (polarAngle x) * Real.cos (polarAngle
-      x)) / (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).a ^ 2 * (Real.cosh
+      / (reissnerNordstrom a M Q).metricFn (radialCoord x))) ^ 2 + ((reissnerNordstrom a M
+      Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1 ⊕ Fin 3) * (reissnerNordstrom a M
+      Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3) (Sum.inr 2 : Fin 1 ⊕ Fin 3) * ((reissnerNordstrom a
+      M Q).scale x * (((-((reissnerNordstrom a M Q).a ^ 2 * (Real.cosh (radialCoord x) ^ 2
+      * (Real.cos (polarAngle x) ^ 2 - Real.sin (polarAngle x) ^ 2)) * (reissnerNordstrom a M
+      Q).scale x) - (reissnerNordstrom a M Q).a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * (Real.sin
+      (polarAngle x) * Real.cos (polarAngle x))) * ((reissnerNordstrom a M Q).a ^ 2 * (2 * Real.sin
+      (polarAngle x) * Real.cos (polarAngle x))))) / (reissnerNordstrom a M Q).scale x ^ 2
+      - (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)
+      / (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).a ^ 2 * (reissnerNordstrom a
+      M Q).metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)
+      * Real.sin (polarAngle x) ^ 2) + (reissnerNordstrom a M Q).a ^ 2 * (Real.sin (polarAngle x)
+      * Real.cos (polarAngle x)) / (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).a
+      ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle x))
+      / (reissnerNordstrom a M Q).scale x) + (reissnerNordstrom a M Q).a ^ 2 * (Real.cosh
       (radialCoord x) ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)) / (reissnerNordstrom
-      a M Q).scale x) + (reissnerNordstrom a M Q).a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin
-      (polarAngle x) * Real.cos (polarAngle x)) / (reissnerNordstrom a M Q).scale x
-      * ((reissnerNordstrom a M Q).a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x)
-      * Real.cos (polarAngle x)) / (reissnerNordstrom a M Q).axialScale x)))) ^ 2) + 8
-      * ((reissnerNordstrom a M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1 ⊕ Fin 3)
-      * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1 ⊕ Fin 3)
-      * ((reissnerNordstrom a M Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3) (Sum.inr 2 : Fin 1 ⊕ Fin
-      3)) ^ 2 * ((-((reissnerNordstrom a M Q).a ^ 2 * ((reissnerNordstrom a M Q).metricFn
+      a M Q).scale x * ((reissnerNordstrom a M Q).a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin
+      (polarAngle x) * Real.cos (polarAngle x)) / (reissnerNordstrom a M Q).axialScale x)))) ^ 2)
+      + 8 * ((reissnerNordstrom a M Q).ginvComp x (Sum.inr 0 : Fin 1 ⊕ Fin 3) (Sum.inr 0 : Fin 1
+      ⊕ Fin 3) * (reissnerNordstrom a M Q).ginvComp x (Sum.inr 1 : Fin 1 ⊕ Fin 3) (Sum.inr 1 : Fin 1
+      ⊕ Fin 3) * ((reissnerNordstrom a M Q).ginvComp x (Sum.inr 2 : Fin 1 ⊕ Fin 3) (Sum.inr 2 : Fin
+      1 ⊕ Fin 3)) ^ 2 * ((-((reissnerNordstrom a M Q).a ^ 2 * ((reissnerNordstrom a M Q).metricFn
       (radialCoord x) * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * (2 * Real.sin
       (polarAngle x) * Real.cos (polarAngle x))))) + (-((reissnerNordstrom a M Q).a ^ 2
       * (reissnerNordstrom a M Q).metricFn (radialCoord x) * Real.sinh (radialCoord x) * Real.cosh
@@ -239,8 +222,7 @@ lemma reissnerNordstrom_kretschmann (a M Q : ℝ) (x : SpaceTime 3)
       * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2))
       * ((reissnerNordstrom a M Q).a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x)
       * Real.cos (polarAngle x)) / (reissnerNordstrom a M Q).axialScale x)) / (reissnerNordstrom a M
-      Q).metricFn (radialCoord x)) ^ 2)
- := by
+      Q).metricFn (radialCoord x)) ^ 2) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
     reissnerNordstromFn_deriv M Q hr
@@ -260,70 +242,70 @@ Reissner–Nordström profile, written without any `deriv`. -/
 lemma reissnerNordstrom_einstein_tt (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom a M Q).toCoordinateMetric.einsteinComp x (Sum.inl 0) (Sum.inl 0) =
-(2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).metricFn
+    (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).metricFn
       (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) * Real.sinh
       (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹ * ((reissnerNordstrom a M Q).metricFn
       (radialCoord x))⁻¹ * (-1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
       * (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2
       * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * ((reissnerNordstrom a M Q).metricFn (radialCoord
-      x))⁻¹ * (-1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2 * (1 / 2)
-      + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom a M
-      Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (-3
-      / 4) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom a M
-      Q).metricFn (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2
-      * (1 / 4) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹
-      * (1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * Real.cos (polarAngle x) ^ 2
-      * (-1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).a
-      ^ 2 * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin
-      (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale
-      x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2 * (-1 / 2) - (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom
-      a M Q).axialScale x)⁻¹ * Real.cos (polarAngle x) ^ 2 + (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2 + (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (1 / 2)
-      + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ ^ 2 * (-1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ * (-1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * ((reissnerNordstrom a M Q).metricFn
+      (radialCoord x))⁻¹ * (-1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      ^ 2 * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2
+      * (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn
+      (radialCoord x))⁻¹ * (-3 / 4) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * ((reissnerNordstrom a M
+      Q).metricFn (radialCoord x))⁻¹ ^ 2 * (1 / 4) + (reissnerNordstrom a M Q).metricFn (radialCoord
+      x) * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M
+      Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * Real.sin (polarAngle x) ^ 2
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).metricFn
+      (radialCoord x) * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
+      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * Real.cos (polarAngle x) ^ 2 * (-1 / 2)
+      + (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).a ^ 2
+      * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin (polarAngle
+      x) ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹
+      ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M
+      Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹
       * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
-      * (-1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M
-      Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a
-      M Q).axialScale x)⁻¹ * (-1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2
+      * Real.cos (polarAngle x) ^ 2 * (-1 / 2) - (reissnerNordstrom a M Q).metricFn (radialCoord x)
+      * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M
+      Q).scale x)⁻¹ ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹
+      * Real.cos (polarAngle x) ^ 2 + (reissnerNordstrom a M Q).metricFn (radialCoord x)
+      * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4 * ((reissnerNordstrom a M
+      Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
+      * Real.cos (polarAngle x) ^ 2 + (reissnerNordstrom a M Q).metricFn (radialCoord x) * (-4 * M
+      / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (1 / 2) + (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x)
+      ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (-1 / 2)
+      + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2
+      * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * (-1 / 2)
+      + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2
+      * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M
+      Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (-1 / 2)
+      + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2
+      * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M
+      Q).axialScale x)⁻¹ * (-1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2
       * (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M
       Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (-1 / 2) + (reissnerNordstrom a M
       Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x)
       ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * (-1 / 2) + (reissnerNordstrom a M Q).metricFn
       (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2
-      * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ ^ 2 * (-1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (-1 / 2) - (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
-      * Real.sinh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin (polarAngle
-      x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ + (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
-      * Real.sinh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 + (reissnerNordstrom
-      a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord
-      x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 4 * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ ^ 2 + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2
-      * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (-4 * M / radialCoord x ^ 3 + 6 * Q
-      ^ 2 / radialCoord x ^ 4) * (-1 / 4) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 3
-      * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-4 * M / radialCoord x ^ 3 + 6
-      * Q ^ 2 / radialCoord x ^ 4) * (-1 / 4)
- := by
+      * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a
+      M Q).axialScale x)⁻¹ ^ 2 * (-1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2
+      * (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x)
+      ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (-1 / 2) - (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x)
+      ^ 2 * Real.sinh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin
+      (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ + (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x)
+      ^ 2 * Real.sinh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2
+      + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).a ^ 4
+      * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 4
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 + (reissnerNordstrom a M Q).metricFn
+      (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (-4 * M
+      / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (-1 / 4) + (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) ^ 3 * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2
+      * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (-1 / 4) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
     reissnerNordstromFn_deriv M Q hr
@@ -342,22 +324,22 @@ Reissner–Nordström profile, written without any `deriv`. -/
 lemma reissnerNordstrom_einstein_mumu (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom a M Q).toCoordinateMetric.einsteinComp x (Sum.inr 0) (Sum.inr 0) =
-(-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-1 / 4) + (-4
-      * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 3 * (1 / 4)
-      + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn
-      (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (1 / 2)
+    (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-1
+      / 4) + (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 3
+      * (1 / 4) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M
+      Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x)
+      ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (1 / 2)
       + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn
       (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
       * ((reissnerNordstrom a M Q).scale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).metricFn
       (radialCoord x) * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom
       a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
       * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (1
-      / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn
-      (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
-      * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2)
+      / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M
+      Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x)
+      ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2)
       + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn
       (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2
       * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (1 / 2)
@@ -367,37 +349,37 @@ lemma reissnerNordstrom_einstein_mumu (a M Q : ℝ) (x : SpaceTime 3)
       (radialCoord x) * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom
       a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
       * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (1
-      / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn
-      (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2
-      * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2)
+      / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M
+      Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x)
+      ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2)
       + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn
       (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
       * Real.sinh (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin (polarAngle
       x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ - (reissnerNordstrom a M Q).metricFn
       (radialCoord x) * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom
       a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 - (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 4
+      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 - (reissnerNordstrom a M Q).metricFn (radialCoord
+      x) * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 4
       * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 4
       * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 + (reissnerNordstrom a M Q).metricFn
       (radialCoord x) * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (2 * M
       / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹
-      * (1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M
+      * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * ((reissnerNordstrom a M Q).scale
+      x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M
       Q).metricFn (radialCoord x))⁻¹ ^ 2 * (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x
       ^ 3) * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x)
       * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2)
       + (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).metricFn
       (radialCoord x))⁻¹ ^ 3 * (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2 * (-1
       / 4) + ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a
-      ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a
-      M Q).scale x)⁻¹ ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹
-      * (-1 / 2) + ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom a M
-      Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x
+      ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom
+      a M Q).scale x)⁻¹ ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale
+      x)⁻¹ * (-1 / 2) + ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom
+      a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x
       * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹
-      * Real.cos (polarAngle x) ^ 2 * (1 / 2) + ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹
-      * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x
+      * Real.cos (polarAngle x) ^ 2 * (1 / 2) + ((reissnerNordstrom a M Q).metricFn (radialCoord
+      x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom
+      a M Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x
       * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (-1 / 2) + ((reissnerNordstrom a M
       Q).metricFn (radialCoord x))⁻¹ * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x)
       ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x
@@ -415,13 +397,12 @@ lemma reissnerNordstrom_einstein_mumu (a M Q : ℝ) (x : SpaceTime 3)
       (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
       Q).axialScale x)⁻¹ ^ 2 - (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2
       * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2
-      - (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
-      * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
+      - (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x)
+      ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
       + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x)
       ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh
       (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 4
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
- := by
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
     reissnerNordstromFn_deriv M Q hr
@@ -440,44 +421,45 @@ Reissner–Nordström profile, written without any `deriv`. -/
 lemma reissnerNordstrom_einstein_nunu (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom a M Q).toCoordinateMetric.einsteinComp x (Sum.inr 1) (Sum.inr 1) =
--((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2
+    -((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2
       * Real.cosh (radialCoord x) * Real.sinh (radialCoord x)) + (2 * M / radialCoord x ^ 2 - 2 * Q
       ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x)
       * Real.sinh (radialCoord x) * (reissnerNordstrom a M Q).metricFn (radialCoord x)
       * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹
-      * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2
-      - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x)
-      * Real.sinh (radialCoord x) * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M
+      * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (1 / 2) + (2 * M / radialCoord x
+      ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh
+      (radialCoord x) * Real.sinh (radialCoord x) * (reissnerNordstrom a M Q).metricFn (radialCoord
+      x) * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M
       Q).axialScale x)⁻¹ * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (1 / 2) + (2 * M
       / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2
       * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * (reissnerNordstrom a M Q).scale x
       * ((reissnerNordstrom a M Q).scale x)⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
       / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) * Real.sinh
       (radialCoord x) * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 2
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
-      / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2
-      * (-1 / 4) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q
+      ^ 2 / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
       * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹
-      * (1 / 4) - (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom
-      a M Q).metricFn (radialCoord x) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x)
-      ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh
-      (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom
-      a M Q).scale x * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2
+      ^ 2 * (-1 / 4) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2
+      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹
+      * (1 / 4) - (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
+      * (reissnerNordstrom a M Q).metricFn (radialCoord x) + (reissnerNordstrom a M Q).a ^ 2
       * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x ^ 2
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (-1 / 2) + (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale
-      x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh
+      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ * (1 / 2)
+      + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 2
+      * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (1
+      / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a
+      M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x)
+      ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2
+      * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
+      * (reissnerNordstrom a M Q).scale x ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (1 / 2)
+      + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M
+      Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2
+      * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
+      * (-1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
+      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹
+      * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
+      * Real.cos (polarAngle x) ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh
       (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x ^ 2 * ((reissnerNordstrom a M Q).scale
       x)⁻¹ ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (-1 / 2)
       + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M
@@ -490,44 +472,44 @@ lemma reissnerNordstrom_einstein_nunu (a M Q : ℝ) (x : SpaceTime 3)
       - (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M
       Q).metricFn (radialCoord x) + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2
       * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh
-      (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom
-      a M Q).scale x * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2
+      * ((reissnerNordstrom a M Q).scale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2
       * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x ^ 2
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).a ^ 4
-      * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M
-      Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹
+      * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M
+      Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (1 / 2)
+      + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 2
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2
+      * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
+      * (reissnerNordstrom a M Q).scale x ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (1 / 2)
+      + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x)
+      ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x
+      * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a
+      M Q).axialScale x)⁻¹ - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
+      * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
+      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2
       - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x)
       ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh
-      (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) * (reissnerNordstrom a M Q).scale x * Real.sin (polarAngle x) ^ 4
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh
-      (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹ - (reissnerNordstrom a M Q).a ^ 4
-      * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M
-      Q).metricFn (radialCoord x) * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * Real.sin
-      (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * Real.cos (polarAngle x) ^ 2
-      - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹
-      * Real.cos (polarAngle x) ^ 2 - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4
-      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin
-      (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x)
-      ^ 2 + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4 * Real.sin (polarAngle
-      x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2
+      * Real.sin (polarAngle x) ^ 4 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
+      + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x)
+      ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).scale
+      x)⁻¹ - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh
+      (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * Real.sin
+      (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ + (reissnerNordstrom a M Q).a
+      ^ 4 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom
+      a M Q).scale x)⁻¹ ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).axialScale
+      x)⁻¹ * Real.cos (polarAngle x) ^ 2 - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord
+      x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * Real.cos (polarAngle x) ^ 2
+      - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4 * (reissnerNordstrom a M
+      Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ * Real.sin (polarAngle x) ^ 2
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2
+      + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4 * Real.sin (polarAngle x)
+      ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2
       + (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x
       * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ * (-4 * M / radialCoord x ^ 3 + 6 * Q
       ^ 2 / radialCoord x ^ 4) * (1 / 4) + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2
-      * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (1 / 4)
- := by
+      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹
+      ^ 2 * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (1 / 4) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
     reissnerNordstromFn_deriv M Q hr
@@ -546,23 +528,23 @@ Reissner–Nordström profile, written without any `deriv`. -/
 lemma reissnerNordstrom_einstein_phiphi (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom a M Q).toCoordinateMetric.einsteinComp x (Sum.inr 2) (Sum.inr 2) =
--((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2) + (2 * M
-      / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2
+    -((2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2
+      * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2) + (2
+      * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) * (reissnerNordstrom a M Q).a ^ 2
       * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2
       * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).axialScale x
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * ((reissnerNordstrom a M Q).metricFn (radialCoord
-      x))⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * ((reissnerNordstrom a M Q).metricFn
+      (radialCoord x))⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
       * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x)
-      * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
+      * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a
+      M Q).axialScale x)⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
       * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x)
       * (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹
       * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).metricFn (radialCoord
       x))⁻¹ * (1 / 2) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3)
       * (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x)
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x * (1 / 2) + (2
-      * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom a M
+      * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x * (1 / 2)
+      + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom a M
       Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
       Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-1 / 4) + (2 * M / radialCoord x ^ 2 - 2 * Q ^ 2
       / radialCoord x ^ 3) ^ 2 * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
@@ -573,70 +555,69 @@ lemma reissnerNordstrom_einstein_phiphi (a M Q : ℝ) (x : SpaceTime 3)
       M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom
       a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
       * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).axialScale x
-      ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M
+      ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * (1 / 2) + (reissnerNordstrom a M Q).a
+      ^ 2 * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M
       Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 + (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).scale
-      x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom a M Q).axialScale x
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (-1 / 2) + (reissnerNordstrom a M Q).a ^ 2
-      * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).scale
-      x)⁻¹ * (reissnerNordstrom a M Q).axialScale x ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹
-      ^ 2 * (-1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom a M Q).axialScale x * (1 / 2)
-      + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a M
-      Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M
+      * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M
+      Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom a M Q).axialScale
+      x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * (-1 / 2) + (reissnerNordstrom a M Q).a ^ 2
+      * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M
+      Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x ^ 2 * ((reissnerNordstrom a M
+      Q).axialScale x)⁻¹ ^ 2 * (-1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord
+      x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale
+      x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom a M Q).axialScale x * (1
+      / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2 * (reissnerNordstrom a
+      M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M
       Q).axialScale x * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
       * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2
-      * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * Real.cos
-      (polarAngle x) ^ 2 * (1 / 2) - (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
-      * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * Real.cos
-      (polarAngle x) ^ 2 + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh (radialCoord x) ^ 2
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x ^ 2
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2 * (1 / 2)
-      - (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
-      * (reissnerNordstrom a M Q).metricFn (radialCoord x) + (reissnerNordstrom a M Q).a ^ 2
-      * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M
-      Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2
-      * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * (reissnerNordstrom a M Q).axialScale x ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
-      * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom
-      a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M
-      Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom a M Q).axialScale x * (1 / 2) + (reissnerNordstrom a M
-      Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x * (1 / 2)
-      - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x)
-      ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh
-      (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
-      * (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹
       * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹
-      - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x)
-      ^ 2 * Real.sin (polarAngle x) ^ 4 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
-      + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x)
-      ^ 2 * Real.sin (polarAngle x) ^ 4 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh
-      (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).metricFn
-      (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom a M
-      Q).axialScale x + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sin
-      (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom a M
-      Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * Real.cos (polarAngle x) ^ 2
-      - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2 - (reissnerNordstrom
-      a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4 * Real.sin (polarAngle x) ^ 2
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x
-      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2
-      + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4 * Real.sin (polarAngle x) ^ 2
-      * ((reissnerNordstrom a M Q).scale x)⁻¹ * ((reissnerNordstrom a M Q).axialScale x)⁻¹
+      * Real.cos (polarAngle x) ^ 2 * (1 / 2) - (reissnerNordstrom a M Q).a ^ 2 * Real.cosh
+      (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).scale x * ((reissnerNordstrom a M Q).scale
+      x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2 + (reissnerNordstrom a M Q).a ^ 2 * Real.cosh
+      (radialCoord x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M
+      Q).axialScale x ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x)
+      ^ 2 * (1 / 2) - (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin
+      (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) + (reissnerNordstrom a
+      M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom
+      a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom
+      a M Q).axialScale x)⁻¹ * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x)
+      ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x)
+      * (reissnerNordstrom a M Q).axialScale x ^ 2 * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2
+      * (1 / 2) + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2
+      * (reissnerNordstrom a M Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).scale x
+      * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * (reissnerNordstrom a M Q).axialScale x * (1 / 2)
+      + (reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) ^ 2 * (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M
+      Q).axialScale x * (1 / 2) - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
+      * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹ + (reissnerNordstrom a M
+      Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin
+      (polarAngle x) ^ 2 * (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom
+      a M Q).scale x)⁻¹ * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
+      Q).axialScale x)⁻¹ - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
+      * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 4 * (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M
+      Q).axialScale x)⁻¹ ^ 2 + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2
+      * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 4 * (reissnerNordstrom a M
+      Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).axialScale x)⁻¹ - (reissnerNordstrom
+      a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2
+      * (reissnerNordstrom a M Q).metricFn (radialCoord x) * ((reissnerNordstrom a M Q).scale x)⁻¹
+      ^ 2 * (reissnerNordstrom a M Q).axialScale x + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh
+      (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2
+      * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹
+      * Real.cos (polarAngle x) ^ 2 - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x)
+      ^ 2 * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ ^ 2 * Real.cos
+      (polarAngle x) ^ 2 - (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4
+      * Real.sin (polarAngle x) ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * (reissnerNordstrom a M
+      Q).axialScale x * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * Real.cos (polarAngle x) ^ 2
+      + (reissnerNordstrom a M Q).a ^ 4 * Real.cosh (radialCoord x) ^ 4 * Real.sin (polarAngle x)
+      ^ 2 * ((reissnerNordstrom a M Q).scale x)⁻¹ * ((reissnerNordstrom a M Q).axialScale x)⁻¹
       * Real.cos (polarAngle x) ^ 2 + (reissnerNordstrom a M Q).metricFn (radialCoord x)
       * (reissnerNordstrom a M Q).axialScale x * ((reissnerNordstrom a M Q).metricFn (radialCoord
       x))⁻¹ * (-4 * M / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (1 / 4)
-      + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M Q).axialScale
-      x * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-4 * M / radialCoord x ^ 3
-      + 6 * Q ^ 2 / radialCoord x ^ 4) * (1 / 4)
- := by
+      + (reissnerNordstrom a M Q).metricFn (radialCoord x) ^ 2 * (reissnerNordstrom a M
+      Q).axialScale x * ((reissnerNordstrom a M Q).metricFn (radialCoord x))⁻¹ ^ 2 * (-4 * M
+      / radialCoord x ^ 3 + 6 * Q ^ 2 / radialCoord x ^ 4) * (1 / 4) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (radialCoord x) =
       2 * M / radialCoord x ^ 2 - 2 * Q ^ 2 / radialCoord x ^ 3 :=
     reissnerNordstromFn_deriv M Q hr
@@ -655,15 +636,14 @@ Reissner–Nordström profile, written without any `deriv`. -/
 lemma reissnerNordstrom_einstein_munu (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom a M Q).toCoordinateMetric.einsteinComp x (Sum.inr 0) (Sum.inr 1) =
--((reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin
-      (polarAngle x) * Real.cos (polarAngle x) * (reissnerNordstrom a M Q).axialScale x
+    -((reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)
+      * Real.sin (polarAngle x) * Real.cos (polarAngle x) * (reissnerNordstrom a M Q).axialScale x
       * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * 2) + (reissnerNordstrom a M Q).a ^ 4
-      * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) ^ 3 * Real.sin (polarAngle x) * Real.cos
-      (polarAngle x) * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * ((reissnerNordstrom a M Q).scale
-      x)⁻¹ + (reissnerNordstrom a M Q).a ^ 4 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)
-      ^ 3 * Real.sin (polarAngle x) ^ 3 * Real.cos (polarAngle x) * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ ^ 2
- := by
+      * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) ^ 3 * Real.sin (polarAngle x)
+      * Real.cos (polarAngle x) * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * ((reissnerNordstrom a
+      M Q).scale x)⁻¹ + (reissnerNordstrom a M Q).a ^ 4 * Real.sinh (radialCoord x) * Real.cosh
+      (radialCoord x) ^ 3 * Real.sin (polarAngle x) ^ 3 * Real.cos (polarAngle x)
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 := by
   conv_lhs => rw [einstein_munu (reissnerNordstrom a M Q) x hx
     (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
     (reissnerNordstromFn_eventually_differentiableAt M Q hr)
@@ -675,15 +655,14 @@ Reissner–Nordström profile, written without any `deriv`. -/
 lemma reissnerNordstrom_einstein_numu (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0) :
     (reissnerNordstrom a M Q).toCoordinateMetric.einsteinComp x (Sum.inr 1) (Sum.inr 0) =
--((reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * Real.sin
-      (polarAngle x) * Real.cos (polarAngle x) * (reissnerNordstrom a M Q).axialScale x
+    -((reissnerNordstrom a M Q).a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)
+      * Real.sin (polarAngle x) * Real.cos (polarAngle x) * (reissnerNordstrom a M Q).axialScale x
       * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 * 2) + (reissnerNordstrom a M Q).a ^ 4
-      * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) ^ 3 * Real.sin (polarAngle x) * Real.cos
-      (polarAngle x) * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * ((reissnerNordstrom a M Q).scale
-      x)⁻¹ + (reissnerNordstrom a M Q).a ^ 4 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)
-      ^ 3 * Real.sin (polarAngle x) ^ 3 * Real.cos (polarAngle x) * ((reissnerNordstrom a M
-      Q).axialScale x)⁻¹ ^ 2
- := by
+      * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) ^ 3 * Real.sin (polarAngle x)
+      * Real.cos (polarAngle x) * ((reissnerNordstrom a M Q).axialScale x)⁻¹ * ((reissnerNordstrom a
+      M Q).scale x)⁻¹ + (reissnerNordstrom a M Q).a ^ 4 * Real.sinh (radialCoord x) * Real.cosh
+      (radialCoord x) ^ 3 * Real.sin (polarAngle x) ^ 3 * Real.cos (polarAngle x)
+      * ((reissnerNordstrom a M Q).axialScale x)⁻¹ ^ 2 := by
   conv_lhs => rw [einstein_numu (reissnerNordstrom a M Q) x hx
     (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
     (reissnerNordstromFn_eventually_differentiableAt M Q hr)
