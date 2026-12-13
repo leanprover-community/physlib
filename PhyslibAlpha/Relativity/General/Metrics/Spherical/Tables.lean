@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -124,7 +125,7 @@ lemma eventual_christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3)
     (fun y => (toCoordinateMetric S).christoffel y k i j)
       =ᶠ[nhds x] fun y => christoffel S y k i j := by
   filter_upwards [eventually_regular S hx hcont,
-    (differentiable_radius x).continuousAt.tendsto.eventually hd] with y hy hydiff
+    (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd] with y hy hydiff
   exact christoffel_eq S y hy hydiff hy.2.1 k i j
 
 end Metrics.Spherical
