@@ -69,6 +69,12 @@ local notation "idxP" => (Sum.inr 2 : Fin 1 ⊕ Fin 3)
 Each square is the square of a component in another orientation: the symmetries move the indices and
 change at most the sign, which the square forgets.
 
+Every lemma of this section names its two orientations by the four directions in the order of their
+indices, so `sq_trrt` relates `(t, r, r, t)` to `(t, r, t, r)`, and each proof is one or two
+applications of the symmetries: antisymmetry within a pair, or symmetry between the two pairs. The
+docstring of each lemma repeats this for the orientations it uses, so the names can be read as a
+table.
+
 -/
 
 lemma self_first (C : CoordinateMetric 3) (x : SpaceTime 3)
