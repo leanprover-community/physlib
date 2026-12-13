@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.KretschmannReduction
 import Mathlib.Tactic.FieldSimp
@@ -31,8 +32,7 @@ the profile and its first two derivatives.
 
 ## iii. Table of contents
 
-- A. The vanishing components with a repeated index
-- B. The value of the scalar
+- A. The value of the scalar
 
 ## iv. References
 
@@ -52,35 +52,11 @@ namespace Metrics.Spherical
 
 /-!
 
-## A. The vanishing components with a repeated index
-
-Antisymmetry of the covariant curvature in either index pair kills every component that repeats
-an index inside a pair.
-
--/
-
-/-- A covariant component with a repeated first index vanishes. -/
-lemma covariantRiemann_zero_repeated_first (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hdom : (toCoordinateMetric S).domain ∈ nhds x)
-    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => (toCoordinateMetric S).gComp y i j) x)
-    (ρ μ ν : Fin 1 ⊕ Fin 3) :
-    (toCoordinateMetric S).covariantRiemannComp x ρ ρ μ ν = 0 := by
-  have h := CoordinateMetric.covariantRiemannComp_skew_first _ hdom hgC2 ρ ρ μ ν
-  linarith
-
-/-- A covariant component with a repeated last index vanishes. -/
-lemma covariantRiemann_zero_repeated_last (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (ρ σ μ : Fin 1 ⊕ Fin 3) :
-    (toCoordinateMetric S).covariantRiemannComp x ρ σ μ μ = 0 := by
-  have h := CoordinateMetric.covariantRiemannComp_skew_last (toCoordinateMetric S) x ρ σ μ μ
-  linarith
-
-/-!
-
-## B. The value of the scalar
+## A. The value of the scalar
 
 Expanding `kretschmann_eq` gives the `256` summands of the fourfold sum. The two parametric
-vanishings of section A dispose of the `112` summands whose indices repeat inside a pair. The
+vanishings of `Metrics.self_first` and `Metrics.self_last` dispose of the `112` summands whose
+indices repeat inside a pair. The
 antisymmetries and the exchange of the two pairs, oriented as rewrite rules, carry every other
 summand to the orientation in which both pairs increase and follow in the order `t < r < θ < φ`,
 so the fifteen vanishings and the six values of `KretschmannReduction` reduce the sum to the
@@ -109,8 +85,8 @@ theorem kretschmann_value (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x 
   rw [kretschmann_eq]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   -- The two parametric vanishings and the twenty-one representatives
-  have hz1 := covariantRiemann_zero_repeated_first S x hdom hgC2
-  have hz2 := covariantRiemann_zero_repeated_last S x
+  have hz1 := Metrics.self_first (toCoordinateMetric S) x hdom hgC2
+  have hz2 := Metrics.self_last (toCoordinateMetric S) x
   have v_trtr := covariantRiemann_trtr S x hx hcont hd hf hf0 hf'
   have v_tthtth := covariantRiemann_tthetathetat S x hx hcont hd hf hf0
   have v_tphtph := covariantRiemann_tphitphit S x hx hcont hd hf hf0
