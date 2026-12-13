@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
 
 /-!
@@ -41,11 +42,14 @@ the product rule `deriv_mul_at`, and linearity `deriv_neg_at`.
 - `Metrics.Spherical.deriv_gComp_tt`, `_rr`, `_thetatheta`, `_phiphi`, `_off` : the complete
   partial-derivative table of the covariant metric components, with
   `Metrics.Spherical.deriv_gComp_phiphi_radial` and `_polar` the two cases of the `φφ` one.
+- `Metrics.Spherical.contDiffAt_two_gComp` : the covariant components are `C²` at a regular point
+  whose radial profile is.
 
 ## iii. Table of contents
 
 - A. Derivatives of the radial and angular profiles
 - B. Derivatives of the metric components
+- C. Smoothness of the metric components
 
 ## iv. References
 
@@ -272,6 +276,61 @@ lemma deriv_gComp_phiphi_polar (S : StaticSphericalMetric) (x : SpaceTime 3) :
   have h2 : (if (Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 1 then (1 : ℝ) else 0) = 1 := by simp
   rw [h1, h2]
   ring
+
+/-!
+
+## C. Smoothness of the metric components
+
+Each covariant component is built from `f ∘ r`, `(f ∘ r)⁻¹`, `r²` and `r² sin²θ`, so it is `C²` at a
+regular point whenever the radial profile is. This is what makes the curvature forget the analytic
+hypotheses: the algebraic symmetries of the Riemann tensor only need the components to be `C²`.
+
+-/
+
+/-- The radial coordinate is `C²` at every chart point. -/
+lemma contDiffAt_two_radius (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radius y) x := by
+  show ContDiffAt ℝ 2 (fun y : SpaceTime 3 => y (Sum.inr 0)) x
+  fun_prop
+
+/-- The polar coordinate is `C²` at every chart point. -/
+lemma contDiffAt_two_polar (x : SpaceTime 3) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polar y) x := by
+  show ContDiffAt ℝ 2 (fun y : SpaceTime 3 => y (Sum.inr 1)) x
+  fun_prop
+
+/-- A `C²` radial profile read through the radius is `C²`. -/
+lemma contDiffAt_two_metricFn_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (radius x)) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radius y)) x :=
+  hc2.comp x (contDiffAt_two_radius x)
+
+/-- The covariant metric components are `C²` at a regular point whose radial profile is. -/
+lemma contDiffAt_two_gComp (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (radius x)) :
+    ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => gComp S y i j) x := by
+  have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radius y)) x :=
+    contDiffAt_two_metricFn_radius S x hc2
+  have hr : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radius y) x := contDiffAt_two_radius x
+  have hs : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sin (polar y)) x :=
+    Real.contDiff_sin.contDiffAt.comp x (contDiffAt_two_polar x)
+  have htt : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => -(S.metricFn (radius y))) x := hf.neg
+  have hrr : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (S.metricFn (radius y))⁻¹) x :=
+    hf.inv hx.2.1
+  have hthth : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (radius y) ^ 2) x := hr.pow 2
+  have hphph : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (radius y) ^ 2 * Real.sin (polar y) ^ 2) x :=
+    (hr.pow 2).mul (hs.pow 2)
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp only [gComp, spatialDiag, Sum.elim_inl, Sum.elim_inr, reduceIte, Fin.reduceFinMk,
+      Fin.isValue, Fin.reduceEq, Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
+    first
+      | exact contDiffAt_const
+      | exact htt
+      | exact hrr
+      | exact hthth
+      | exact hphph
 
 end Metrics.Spherical
 
