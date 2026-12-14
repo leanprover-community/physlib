@@ -901,6 +901,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelDeri
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelTable
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Derivatives
+public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
