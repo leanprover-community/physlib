@@ -19,6 +19,8 @@ We evaluate the Biot–Savart integral on the axis of a circular current loop.
 A circular wire in the xy-plane carries a steady current. At a point on the z-axis,
 every current element is the same distance from the point. The transverse components
 of the field cancel over one revolution, leaving a field along the axis.
+The magnetic dipole moment is the current times the oriented area of the loop.
+It determines the leading term of the field far along the axis.
 
 ## ii. Key results
 
@@ -26,11 +28,16 @@ of the field cancel over one revolution, leaving a field along the axis.
   height on the axis of the loop.
 - `Electromagnetism.CircularCoil.tendsto_cube_mul_magneticFieldOnAxis` gives the coefficient
   of the inverse-cube decay along the positive z-axis.
+- `Electromagnetism.CircularCoil.magneticDipoleMoment_eq` evaluates the dipole moment
+  of the loop as a vector with signed z-component `I π R²`.
+- `Electromagnetism.CircularCoil.tendsto_cube_smul_magneticFieldOnAxis` expresses the
+  far-field limit in terms of this moment.
 
 ## iii. Table of contents
 
 - A. The circular current loop
 - B. The magnetic field on the axis
+- C. The magnetic dipole moment
 
 ## iv. References
 
@@ -176,6 +183,47 @@ lemma tendsto_cube_mul_magneticFieldOnAxis (C : CircularCoil) (𝓕 : FreeSpace)
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with z hz
   exact (C.cube_mul_magneticFieldOnAxis_eq 𝓕 hz).symm
+
+/-!
+
+## C. The magnetic dipole moment
+
+-/
+
+/-- The magnetic dipole moment of the loop. The integral of `r × dr` around the loop
+gives twice its oriented area vector. -/
+def magneticDipoleMoment (C : CircularCoil) : EuclideanSpace ℝ (Fin 3) :=
+  (C.current / 2) • ∫ θ in (0 : ℝ)..2 * π, C.position θ ⨯ₑ₃ deriv C.position θ
+
+private lemma position_cross_deriv_position (C : CircularCoil) (θ : ℝ) :
+    C.position θ ⨯ₑ₃ deriv C.position θ = EuclideanSpace.single 2 (C.radius ^ 2) := by
+  rw [deriv_position]
+  ext i
+  fin_cases i <;> simp [position, crossProduct]
+  nlinarith only [congrArg (C.radius ^ 2 * ·) (sin_sq_add_cos_sq θ)]
+
+/-- The dipole moment points along the positive z-axis for a counterclockwise current
+as seen from that axis, and reverses with the current. -/
+lemma magneticDipoleMoment_eq (C : CircularCoil) :
+    C.magneticDipoleMoment = EuclideanSpace.single 2 (C.current * (π * C.radius ^ 2)) := by
+  simp_rw [magneticDipoleMoment, position_cross_deriv_position, intervalIntegral.integral_const]
+  ext i
+  fin_cases i <;> simp
+  ring
+
+open Filter Topology in
+/-- Far along the positive z-axis, the field scaled by `z³` tends to the magnetic dipole
+moment multiplied by `μ₀ / (2π)`. -/
+lemma tendsto_cube_smul_magneticFieldOnAxis (C : CircularCoil) (𝓕 : FreeSpace) :
+    Tendsto (fun z : ℝ => z ^ 3 • C.magneticFieldOnAxis 𝓕 z) atTop
+      (𝓝 ((𝓕.μ₀ / (2 * π)) • C.magneticDipoleMoment)) := by
+  convert (C.tendsto_cube_mul_magneticFieldOnAxis 𝓕).smul_const
+    (EuclideanSpace.single 2 1 : EuclideanSpace ℝ (Fin 3)) using 2
+  · ext i
+    fin_cases i <;> simp [magneticFieldOnAxis_eq]
+  · ext i
+    fin_cases i <;> simp [magneticDipoleMoment_eq]
+    field_simp [pi_ne_zero]
 
 TODO "Prove that the magnetic field around a circular current loop is as given
   in the reference https://ntrs.nasa.gov/api/citations/20140002333/downloads/20140002333.pdf
