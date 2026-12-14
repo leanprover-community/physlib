@@ -48,8 +48,8 @@ differentiated once more with `HasDerivAt.div`. The contraction is expanded with
 - `Metrics.Spherical.riemann_rttr` : `R^r_{ttr} = -d(f f'/2)/dr + f'²/2`.
 - `Metrics.Spherical.riemann_rthetathetar` : `R^r_{θθr} = r f'/2`.
 - `Metrics.Spherical.riemann_rphiphiphir` : `R^r_{φφr} = r f' sin²θ / 2`.
-- `Metrics.Spherical.riemann_thetathetat` : `R^θ_{ttθ} = -f f'/(2r)`.
-- `Metrics.Spherical.riemann_phiphit` : `R^φ_{ttφ} = -f f'/(2r)`.
+- `Metrics.Spherical.riemann_thetat_ttheta` : `R^θ_{ttθ} = -f f'/(2r)`.
+- `Metrics.Spherical.riemann_phit_tphi` : `R^φ_{ttφ} = -f f'/(2r)`.
 - `Metrics.Spherical.riemann_thetaphiphitheta` : `R^θ_{φθφ} = (1 - f) sin²θ`.
 - `Metrics.Spherical.riemann_tthetathetat` : `R^t_{θtθ} = -r f'/2`.
 - `Metrics.Spherical.riemann_tphitphit` : `R^t_{φtφ} = -r f' sin²θ / 2`.
@@ -274,7 +274,7 @@ the connection products give `-f f'/(2r)`.
 
 -/
 
-lemma riemann_thetathetat (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_thetat_ttheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -315,7 +315,7 @@ with the `φ` connection `1/r`, gives `-f f'/(2r)`.
 
 -/
 
-lemma riemann_phiphit (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_phit_tphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :

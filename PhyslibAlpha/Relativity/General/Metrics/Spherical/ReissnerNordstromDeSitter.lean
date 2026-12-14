@@ -11,16 +11,17 @@ import Mathlib.Tactic.Ring
 
 /-!
 
-# The charged de Sitter metric in the static spherical chart
+# The Reissner–Nordström–de Sitter metric in the static spherical chart
 
 One profile carrying mass, charge and cosmological constant, of which Schwarzschild,
 Schwarzschild–de Sitter and Reissner–Nordström are slices.
 
 ## i. Overview
 
-The static spherical chart takes one radial metric function. The three spacetimes that the chart's
-curvature files name — Schwarzschild, Schwarzschild–de Sitter (Kottler) and Reissner–Nordström — are
-all slices of the same function
+The static spherical chart takes one radial metric function. The spacetime carrying mass, charge
+and a cosmological constant is the Reissner–Nordström–de Sitter (charged Kottler) metric, and the
+three spacetimes that the chart's curvature files name — Schwarzschild, Schwarzschild–de Sitter and
+Reissner–Nordström — are all slices of the same function
 
 `f(r) = 1 - 2M/r + Q²/r² - Λr²/3`,
 
@@ -94,7 +95,7 @@ Each parameter enters through one term, so each slice is a matter of setting a p
 
 -/
 
-/-- The charged de Sitter metric
+/-- The Reissner–Nordström–de Sitter metric
 `ds² = -f dt² + f⁻¹ dr² + r² dΩ²` with `f(r) = 1 - 2M/r + Q²/r² - Λr²/3`, the static spherical
 metric carrying mass `M`, charge `Q` and cosmological constant `Λ`. -/
 noncomputable def reissnerNordstromDeSitter (M Q Λ : ℝ) : StaticSphericalMetric where
@@ -102,12 +103,12 @@ noncomputable def reissnerNordstromDeSitter (M Q Λ : ℝ) : StaticSphericalMetr
 
 /-- The Schwarzschild–de Sitter (Kottler) metric
 `ds² = -f dt² + f⁻¹ dr² + r² dΩ²` with `f(r) = 1 - 2M/r - Λr²/3`, the uncharged slice of the
-charged de Sitter profile. -/
+Reissner–Nordström–de Sitter profile. -/
 noncomputable def schwarzschildDeSitter (M Λ : ℝ) : StaticSphericalMetric where
   metricFn r := 1 - 2 * M / r - Λ * r ^ 2 / 3
 
-/-- The radial metric function of the charged de Sitter metric, written with inverse powers of the
-radius and the cosmological term in the same form. -/
+/-- The radial metric function of the Reissner–Nordström–de Sitter metric, written with inverse
+powers of the radius and the cosmological term in the same form. -/
 lemma reissnerNordstromDeSitter_metricFn (M Q Λ : ℝ) :
     (reissnerNordstromDeSitter M Q Λ).metricFn =
       fun r : ℝ => 1 - 2 * M * r⁻¹ + Q ^ 2 * (r ^ 2)⁻¹ - Λ * r ^ 2 * 3⁻¹ := by
@@ -149,7 +150,8 @@ differentiability of both follow from `r ≠ 0` alone.
 
 -/
 
-/-- The charged de Sitter profile has derivative `f' = 2M/r² - 2Q²/r³ - 2Λr/3` away from `r = 0`. -/
+/-- The Reissner–Nordström–de Sitter profile has derivative
+`f' = 2M/r² - 2Q²/r³ - 2Λr/3` away from `r = 0`. -/
 lemma reissnerNordstromDeSitter_hasDerivAt (M Q Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (reissnerNordstromDeSitter M Q Λ).metricFn
       (2 * M / r ^ 2 - 2 * Q ^ 2 / r ^ 3 - 2 * Λ * r / 3) r := by
@@ -166,24 +168,32 @@ lemma reissnerNordstromDeSitter_hasDerivAt (M Q Λ : ℝ) {r : ℝ} (hr : r ≠ 
   have h₃ : HasDerivAt (fun s : ℝ => Λ * s ^ 2 * 3⁻¹) (Λ * (2 * r) * 3⁻¹) r := by
     simpa using ((hasDerivAt_pow 2 r).const_mul Λ).mul_const 3⁻¹
   have h := (h₁.add h₂).sub h₃
-  convert h using 1
-  field_simp
-  ring
+  have hval : 2 * M / r ^ 2 - 2 * Q ^ 2 / r ^ 3 - 2 * Λ * r / 3 =
+      (0 - (0 * r⁻¹ + 2 * M * -(r ^ 2)⁻¹)) + Q ^ 2 * (-(2 * r) / (r ^ 2) ^ 2) -
+        Λ * (2 * r) * 3⁻¹ := by
+    field_simp
+    ring
+  have hfun : (fun s : ℝ => 1 - 2 * M * s⁻¹ + Q ^ 2 * (s ^ 2)⁻¹ - Λ * s ^ 2 * 3⁻¹) =
+      ((fun s : ℝ => 1 - 2 * M * s⁻¹) + fun s => Q ^ 2 * (s ^ 2)⁻¹) -
+        fun s => Λ * s ^ 2 * 3⁻¹ := rfl
+  rw [hfun, hval]
+  exact h
 
-/-- The charged de Sitter profile is differentiable away from `r = 0`. -/
+/-- The Reissner–Nordström–de Sitter profile is differentiable away from `r = 0`. -/
 lemma reissnerNordstromDeSitter_differentiableAt (M Q Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
     DifferentiableAt ℝ (reissnerNordstromDeSitter M Q Λ).metricFn r :=
   (reissnerNordstromDeSitter_hasDerivAt M Q Λ hr).differentiableAt
 
-/-- The derivative of the charged de Sitter profile is `f' = 2M/r² - 2Q²/r³ - 2Λr/3` away from
-`r = 0`, so callers of the curvature lemmas need not identify `deriv` themselves. -/
+/-- The derivative of the Reissner–Nordström–de Sitter profile is
+`f' = 2M/r² - 2Q²/r³ - 2Λr/3` away from `r = 0`, so callers of the curvature lemmas need not
+identify `deriv` themselves. -/
 lemma reissnerNordstromDeSitter_deriv (M Q Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
     deriv (reissnerNordstromDeSitter M Q Λ).metricFn r =
       2 * M / r ^ 2 - 2 * Q ^ 2 / r ^ 3 - 2 * Λ * r / 3 :=
   (reissnerNordstromDeSitter_hasDerivAt M Q Λ hr).deriv
 
-/-- The derivative of the charged de Sitter profile is differentiable away from `r = 0`: this is
-the `hf'` hypothesis of the curvature lemmas, discharged for the profile. -/
+/-- The derivative of the Reissner–Nordström–de Sitter profile is differentiable away from
+`r = 0`: this is the `hf'` hypothesis of the curvature lemmas, discharged for the profile. -/
 lemma reissnerNordstromDeSitter_deriv_differentiableAt (M Q Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
     DifferentiableAt ℝ (deriv (reissnerNordstromDeSitter M Q Λ).metricFn) r := by
   have heq : deriv (reissnerNordstromDeSitter M Q Λ).metricFn =ᶠ[nhds r]
@@ -199,14 +209,14 @@ lemma reissnerNordstromDeSitter_deriv_differentiableAt (M Q Λ : ℝ) {r : ℝ} 
     ((differentiableAt_const (2 * Q ^ 2)).mul h₃)).sub
     (((differentiableAt_const (2 * Λ)).mul hlin).mul_const 3⁻¹)).congr_of_eventuallyEq heq
 
-/-- The charged de Sitter profile is differentiable on a neighbourhood of every point away from
-`r = 0`. -/
+/-- The Reissner–Nordström–de Sitter profile is differentiable on a neighbourhood of every point
+away from `r = 0`. -/
 lemma reissnerNordstromDeSitter_eventually_differentiableAt (M Q Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
     ∀ᶠ s in nhds r, DifferentiableAt ℝ (reissnerNordstromDeSitter M Q Λ).metricFn s := by
   filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
   exact reissnerNordstromDeSitter_differentiableAt M Q Λ hs
 
-/-- The second derivative of the charged de Sitter profile is
+/-- The second derivative of the Reissner–Nordström–de Sitter profile is
 `f'' = -4M/r³ + 6Q²/r⁴ - 2Λ/3` away from `r = 0`. -/
 lemma reissnerNordstromDeSitter_deriv_deriv (M Q Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
     deriv (deriv (reissnerNordstromDeSitter M Q Λ).metricFn) r =
@@ -225,20 +235,27 @@ lemma reissnerNordstromDeSitter_deriv_deriv (M Q Λ : ℝ) {r : ℝ} (hr : r ≠
   have h₃ : HasDerivAt (fun s : ℝ => 2 * Λ * s * 3⁻¹) (2 * Λ * 1 * 3⁻¹) r :=
     ((hasDerivAt_id r).const_mul (2 * Λ)).mul_const 3⁻¹
   have h := (h₁.sub h₂).sub h₃
-  convert h.deriv using 1
-  field_simp
-  ring
+  have hval : -4 * M / r ^ 3 + 6 * Q ^ 2 / r ^ 4 - 2 * Λ / 3 =
+      2 * M * (-(2 * r) / (r ^ 2) ^ 2) - 2 * Q ^ 2 * (-(3 * r ^ 2) / (r ^ 3) ^ 2) -
+        2 * Λ * 1 * 3⁻¹ := by
+    field_simp
+    ring
+  have hfun : (fun s : ℝ => 2 * M * (s ^ 2)⁻¹ - 2 * Q ^ 2 * (s ^ 3)⁻¹ - 2 * Λ * s * 3⁻¹) =
+      ((fun s : ℝ => 2 * M * (s ^ 2)⁻¹) - fun s => 2 * Q ^ 2 * (s ^ 3)⁻¹) -
+        fun s => 2 * Λ * s * 3⁻¹ := rfl
+  rw [hfun, hval]
+  exact h.deriv
 
 /-!
 
 ## C. The off-diagonal components
 
-The vanishing holds for every profile, so the charged de Sitter case needs nothing beyond the
-differentiability of Section B.
+The vanishing holds for every profile, so the Reissner–Nordström–de Sitter case needs nothing
+beyond the differentiability of Section B.
 
 -/
 
-/-- The off-diagonal Ricci components of the charged de Sitter metric vanish. -/
+/-- The off-diagonal Ricci components of the Reissner–Nordström–de Sitter metric vanish. -/
 lemma reissnerNordstromDeSitter_ricciComp_eq_zero (M Q Λ : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν) :
     (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).ricciComp x σ ν = 0 :=
@@ -248,7 +265,7 @@ lemma reissnerNordstromDeSitter_ricciComp_eq_zero (M Q Λ : ℝ) (x : SpaceTime 
     (reissnerNordstromDeSitter_differentiableAt M Q Λ hx.1) hx.2.1
     (reissnerNordstromDeSitter_deriv_differentiableAt M Q Λ hx.1) hσν
 
-/-- The off-diagonal Einstein components of the charged de Sitter metric vanish. -/
+/-- The off-diagonal Einstein components of the Reissner–Nordström–de Sitter metric vanish. -/
 lemma reissnerNordstromDeSitter_einsteinComp_eq_zero (M Q Λ : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν) :
     (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x σ ν = 0 :=
@@ -267,7 +284,7 @@ For nonpositive `Λ` the cosmological term does not decrease the profile at `r =
 
 -/
 
-/-- At `r = 4M` and `θ = π/2` the charged de Sitter chart is regular whenever `M ≠ 0` and
+/-- At `r = 4M` and `θ = π/2` the Reissner–Nordström–de Sitter chart is regular whenever `M ≠ 0` and
 `Λ ≤ 0`. -/
 lemma reissnerNordstromDeSitter_pointAt_mem_regular (M Q Λ : ℝ) (hM : M ≠ 0) (hΛ : Λ ≤ 0) :
     pointAt (4 * M) (Real.pi / 2) ∈ regular (reissnerNordstromDeSitter M Q Λ) := by
@@ -296,9 +313,13 @@ opposite sign to `g`, which is why the `t` and `r` components read `-(Λ + Q²/r
 ones read `(-Λ + Q²/r⁴) g`. Setting `Q = 0` leaves Einstein's equations with a cosmological
 constant alone.
 
+The profile has `G^r_r = G^t_t` and `G^φ_φ = G^θ_θ`, so only its `t` and `θ` mixed components are
+stated in the two slices below: at `Λ = 0` the charge is the whole source, and at `Q = Λ = 0` the
+Schwarzschild slice is vacuum.
+
 -/
 
-/-- `G_{tt} = -(Λ + Q²/r⁴) g_{tt}` for the charged de Sitter profile. -/
+/-- `G_{tt} = -(Λ + Q²/r⁴) g_{tt}` for the Reissner–Nordström–de Sitter profile. -/
 lemma reissnerNordstromDeSitter_einstein_tt (M Q Λ : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
     (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
@@ -317,7 +338,7 @@ lemma reissnerNordstromDeSitter_einstein_tt (M Q Λ : ℝ) (x : SpaceTime 3)
   field_simp [hr]
   ring
 
-/-- `G_{rr} = -(Λ + Q²/r⁴) g_{rr}` for the charged de Sitter profile. -/
+/-- `G_{rr} = -(Λ + Q²/r⁴) g_{rr}` for the Reissner–Nordström–de Sitter profile. -/
 lemma reissnerNordstromDeSitter_einstein_rr (M Q Λ : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
     (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
@@ -336,7 +357,7 @@ lemma reissnerNordstromDeSitter_einstein_rr (M Q Λ : ℝ) (x : SpaceTime 3)
   field_simp [hr, hf0]
   ring
 
-/-- `G_{θθ} = (-Λ + Q²/r⁴) g_{θθ}` for the charged de Sitter profile. -/
+/-- `G_{θθ} = (-Λ + Q²/r⁴) g_{θθ}` for the Reissner–Nordström–de Sitter profile. -/
 lemma reissnerNordstromDeSitter_einstein_thetatheta (M Q Λ : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
     (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
@@ -355,7 +376,7 @@ lemma reissnerNordstromDeSitter_einstein_thetatheta (M Q Λ : ℝ) (x : SpaceTim
   field_simp [hr]
   ring
 
-/-- `G_{φφ} = (-Λ + Q²/r⁴) g_{φφ}` for the charged de Sitter profile. -/
+/-- `G_{φφ} = (-Λ + Q²/r⁴) g_{φφ}` for the Reissner–Nordström–de Sitter profile. -/
 lemma reissnerNordstromDeSitter_einstein_phiphi (M Q Λ : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstromDeSitter M Q Λ)) :
     (toCoordinateMetric (reissnerNordstromDeSitter M Q Λ)).einsteinComp x
@@ -421,10 +442,6 @@ lemma reissnerNordstromDeSitter_einstein_mixed_phiphi (M Q Λ : ℝ) (x : SpaceT
   have hsin : Real.sin (polar x) ≠ 0 := hx.2.2
   rw [ginvComp_phiphi, reissnerNordstromDeSitter_einstein_phiphi M Q Λ x hx, gComp_phiphi]
   field_simp [hr, hsin]
-
-/- The slices of the mixed field equations: at `Λ = 0` the charge is the whole source, and at
-`Q = 0, Λ = 0` the Schwarzschild slice is vacuum. Only the `t` and `θ` components are stated, since
-`G^r_r = G^t_t` and `G^φ_φ = G^θ_θ` for this profile. -/
 
 /-- `G^t_t = -Q²/r⁴` on the Reissner–Nordström slice. -/
 lemma reissnerNordstromDeSitter_einstein_mixed_tt_lambda_zero (M Q : ℝ) (x : SpaceTime 3)

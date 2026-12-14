@@ -26,6 +26,10 @@ Their values are the six the chart tabulates in `CovariantRiemann`, whose fiftee
 patterns cover the remaining orientations, and the surviving sum is the rational expression in
 the profile and its first two derivatives.
 
+This is the curvature invariant that separates genuine curvature from a coordinate artefact: it is
+the quantity that blows up at `r = 0` even though the profile and the connection stay finite there,
+and it is constant along the horizon at `r = 2M`, where the chart only appears singular.
+
 ## ii. Key results
 
 - `Metrics.Spherical.kretschmann_value` : `K = f''² + 4 f'²/r² + 4 (1 - f)²/r⁴`.
@@ -67,15 +71,17 @@ arithmetic in the profile and its derivatives.
 /-- The Kretschmann scalar of the static spherical chart as a function of the profile and its
 first two derivatives: `K = f''² + 4 f'²/r² + 4 (1 - f)²/r⁴`. -/
 theorem kretschmann_value (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
-    (hcont : ContinuousAt S.metricFn (radius x))
-    (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x))
-    (hc2 : ContDiffAt ℝ 2 S.metricFn (radius x)) :
+    (hf0 : S.metricFn (radius x) ≠ 0) (hc2 : ContDiffAt ℝ 2 S.metricFn (radius x)) :
     kretschmann S x =
       (deriv (deriv S.metricFn) (radius x)) ^ 2 +
         4 * (deriv S.metricFn (radius x)) ^ 2 / (radius x) ^ 2 +
           4 * (1 - S.metricFn (radius x)) ^ 2 / (radius x) ^ 4 := by
+  have hcont : ContinuousAt S.metricFn (radius x) := hc2.continuousAt
+  have hf : DifferentiableAt ℝ S.metricFn (radius x) := hc2.differentiableAt (by norm_num)
+  have hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s :=
+    (hc2.eventually (by simp)).mono fun s hs => hs.differentiableAt (by norm_num)
+  have hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x) :=
+    (hc2.derivWithin (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hdom : (toCoordinateMetric S).domain ∈ nhds x := by
     rw [toCoordinateMetric_domain]
     exact eventually_regular S hx hcont
@@ -86,161 +92,164 @@ theorem kretschmann_value (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x 
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   have hz1 := Metrics.self_first (toCoordinateMetric S) x hdom hgC2
   have hz2 := Metrics.self_last (toCoordinateMetric S) x
-  have v_trtr := covariantRiemann_trtr S x hx hcont hd hf hf0 hf'
-  have v_tthtth := covariantRiemann_tthtth S x hx hcont hd hf hf0
-  have v_tphtph := covariantRiemann_tphtph S x hx hcont hd hf hf0
-  have v_rthrth := covariantRiemann_rthrth S x hx hcont hd hf hf0 hdom hgC2
-  have v_rphrph := covariantRiemann_rphrph S x hx hcont hd hf hf0 hdom hgC2
-  have v_thphthph := covariantRiemann_thphthph S x hx hcont hd hf hf0 hdom hgC2
-  have z_trtth := covariantRiemann_zero_trtth S x hx hcont hd hf hf0 hf'
-  have z_trtph := covariantRiemann_zero_trtph S x hx hcont hd hf hf0 hf'
-  have z_trrth := covariantRiemann_zero_trrth S x hx hcont hd hf hf0
-  have z_trrph := covariantRiemann_zero_trrph S x hx hcont hd hf hf0
-  have z_trthph := covariantRiemann_zero_trthph S x hx hcont hd hf hf0
-  have z_tthtph := covariantRiemann_zero_tthtph S x hx hcont hd hf hf0
-  have z_tthrth := covariantRiemann_zero_tthrth S x hx hcont hd hf hf0
-  have z_tthrph := covariantRiemann_zero_tthrph S x hx hcont hd hf hf0
-  have z_tththph := covariantRiemann_zero_tththph S x hx hcont hd hf hf0
-  have z_tphrth := covariantRiemann_zero_tphrth S x hx hcont hd hf hf0
-  have z_tphrph := covariantRiemann_zero_tphrph S x hx hcont hd hf hf0
-  have z_tphthph := covariantRiemann_zero_tphthph S x hx hcont hd hf hf0
-  have z_rthrph := covariantRiemann_zero_rthrph S x hx hcont hd hf hf0
-  have z_rththph := covariantRiemann_zero_rththph S x hx hcont hd hf hf0
-  have z_rphthph := covariantRiemann_zero_rphthph S x hx hcont hd hf hf0
+  have value_trtr := covariantRiemann_trtr S x hx hcont hd hf hf0 hf'
+  have value_tthtth := covariantRiemann_tthtth S x hx hcont hd hf hf0
+  have value_tphtph := covariantRiemann_tphtph S x hx hcont hd hf hf0
+  have value_rthrth := covariantRiemann_rthrth S x hx hcont hd hf hf0 hdom hgC2
+  have value_rphrph := covariantRiemann_rphrph S x hx hcont hd hf hf0 hdom hgC2
+  have value_thphthph := covariantRiemann_thphthph S x hx hcont hd hf hf0 hdom hgC2
+  have zero_trtth := covariantRiemann_zero_trtth S x hx hcont hd hf hf0 hf'
+  have zero_trtph := covariantRiemann_zero_trtph S x hx hcont hd hf hf0 hf'
+  have zero_trrth := covariantRiemann_zero_trrth S x hx hcont hd hf hf0
+  have zero_trrph := covariantRiemann_zero_trrph S x hx hcont hd hf hf0
+  have zero_trthph := covariantRiemann_zero_trthph S x hx hcont hd hf hf0
+  have zero_tthtph := covariantRiemann_zero_tthtph S x hx hcont hd hf hf0
+  have zero_tthrth := covariantRiemann_zero_tthrth S x hx hcont hd hf hf0
+  have zero_tthrph := covariantRiemann_zero_tthrph S x hx hcont hd hf hf0
+  have zero_tththph := covariantRiemann_zero_tththph S x hx hcont hd hf hf0
+  have zero_tphrth := covariantRiemann_zero_tphrth S x hx hcont hd hf hf0
+  have zero_tphrph := covariantRiemann_zero_tphrph S x hx hcont hd hf hf0
+  have zero_tphthph := covariantRiemann_zero_tphthph S x hx hcont hd hf hf0
+  have zero_rthrph := covariantRiemann_zero_rthrph S x hx hcont hd hf hf0
+  have zero_rththph := covariantRiemann_zero_rththph S x hx hcont hd hf hf0
+  have zero_rphthph := covariantRiemann_zero_rphthph S x hx hcont hd hf hf0
 
-  have sf_tr := fun (m n : Fin 1 ⊕ Fin 3) =>
+  have skewFirst_tr := fun (m n : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_first (toCoordinateMetric S) hdom hgC2
       (Sum.inr 0) (Sum.inl 0) m n
-  have sf_tth := fun (m n : Fin 1 ⊕ Fin 3) =>
+  have skewFirst_tth := fun (m n : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_first (toCoordinateMetric S) hdom hgC2
       (Sum.inr 1) (Sum.inl 0) m n
-  have sf_tph := fun (m n : Fin 1 ⊕ Fin 3) =>
+  have skewFirst_tph := fun (m n : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_first (toCoordinateMetric S) hdom hgC2
       (Sum.inr 2) (Sum.inl 0) m n
-  have sf_rth := fun (m n : Fin 1 ⊕ Fin 3) =>
+  have skewFirst_rth := fun (m n : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_first (toCoordinateMetric S) hdom hgC2
       (Sum.inr 1) (Sum.inr 0) m n
-  have sf_rph := fun (m n : Fin 1 ⊕ Fin 3) =>
+  have skewFirst_rph := fun (m n : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_first (toCoordinateMetric S) hdom hgC2
       (Sum.inr 2) (Sum.inr 0) m n
-  have sf_thph := fun (m n : Fin 1 ⊕ Fin 3) =>
+  have skewFirst_thph := fun (m n : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_first (toCoordinateMetric S) hdom hgC2
       (Sum.inr 2) (Sum.inr 1) m n
-  have sl_tr := fun (r s : Fin 1 ⊕ Fin 3) =>
+  have skewLast_tr := fun (r s : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_last (toCoordinateMetric S) x
       r s (Sum.inr 0) (Sum.inl 0)
-  have sl_tth := fun (r s : Fin 1 ⊕ Fin 3) =>
+  have skewLast_tth := fun (r s : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_last (toCoordinateMetric S) x
       r s (Sum.inr 1) (Sum.inl 0)
-  have sl_tph := fun (r s : Fin 1 ⊕ Fin 3) =>
+  have skewLast_tph := fun (r s : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_last (toCoordinateMetric S) x
       r s (Sum.inr 2) (Sum.inl 0)
-  have sl_rth := fun (r s : Fin 1 ⊕ Fin 3) =>
+  have skewLast_rth := fun (r s : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_last (toCoordinateMetric S) x
       r s (Sum.inr 1) (Sum.inr 0)
-  have sl_rph := fun (r s : Fin 1 ⊕ Fin 3) =>
+  have skewLast_rph := fun (r s : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_last (toCoordinateMetric S) x
       r s (Sum.inr 2) (Sum.inr 0)
-  have sl_thph := fun (r s : Fin 1 ⊕ Fin 3) =>
+  have skewLast_thph := fun (r s : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_last (toCoordinateMetric S) x
       r s (Sum.inr 2) (Sum.inr 1)
-  have ps_tth_tr : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_tth_tr : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 0) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 1) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_tph_tr : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_tph_tr : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) (Sum.inr 0) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_tph_tth : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_tph_tth : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inl 0) (Sum.inr 2) (Sum.inl 0) (Sum.inr 1) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_rth_tr : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_rth_tr : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 0) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 0) (Sum.inr 0) (Sum.inr 1) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_rth_tth : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_rth_tth : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 1) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_rth_tph : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_rth_tph : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 0) (Sum.inr 1) (Sum.inl 0) (Sum.inr 2) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 1) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_rph_tr : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_rph_tr : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 0) (Sum.inr 2) (Sum.inl 0) (Sum.inr 0) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 0) (Sum.inr 0) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_rph_tth : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_rph_tth : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 0) (Sum.inr 2) (Sum.inl 0) (Sum.inr 1) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_rph_tph : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_rph_tph : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 0) (Sum.inr 2) (Sum.inl 0) (Sum.inr 2) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_rph_rth : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_rph_rth : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 0) (Sum.inr 2) (Sum.inr 0) (Sum.inr 1) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inr 0) (Sum.inr 1) (Sum.inr 0) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_thph_tr : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_thph_tr : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 1) (Sum.inr 2) (Sum.inl 0) (Sum.inr 0) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 0) (Sum.inr 1) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_thph_tth : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_thph_tth : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 1) (Sum.inr 2) (Sum.inl 0) (Sum.inr 1) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 1) (Sum.inr 1) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_thph_tph : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_thph_tph : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 1) (Sum.inr 2) (Sum.inl 0) (Sum.inr 2) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inl 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_thph_rth : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_thph_rth : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 1) (Sum.inr 2) (Sum.inr 0) (Sum.inr 1) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
-  have ps_thph_rph : (toCoordinateMetric S).covariantRiemannComp x
+  have pairSymm_thph_rph : (toCoordinateMetric S).covariantRiemannComp x
       (Sum.inr 1) (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       (toCoordinateMetric S).covariantRiemannComp x
         (Sum.inr 0) (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) :=
     CoordinateMetric.covariantRiemannComp_pair_symm (toCoordinateMetric S) hdom hgC2
       _ _ _ _
 
-  simp only [sf_tr, sf_tth, sf_tph, sf_rth, sf_rph, sf_thph, sl_tr, sl_tth, sl_tph, sl_rth,
-    sl_rph, sl_thph, ps_tth_tr, ps_tph_tr, ps_tph_tth, ps_rth_tr, ps_rth_tth, ps_rth_tph,
-    ps_rph_tr, ps_rph_tth, ps_rph_tph, ps_rph_rth, ps_thph_tr, ps_thph_tth, ps_thph_tph,
-    ps_thph_rth, ps_thph_rph, hz1, hz2, v_trtr, v_tthtth, v_tphtph, v_rthrth, v_rphrph,
-    v_thphthph, z_trtth, z_trtph, z_trrth, z_trrph, z_trthph, z_tthtph, z_tthrth, z_tthrph,
-    z_tththph, z_tphrth, z_tphrph, z_tphthph, z_rthrph, z_rththph, z_rphthph]
+  simp only [skewFirst_tr, skewFirst_tth, skewFirst_tph, skewFirst_rth, skewFirst_rph,
+    skewFirst_thph, skewLast_tr, skewLast_tth, skewLast_tph, skewLast_rth, skewLast_rph,
+    skewLast_thph, pairSymm_tth_tr, pairSymm_tph_tr, pairSymm_tph_tth, pairSymm_rth_tr,
+    pairSymm_rth_tth, pairSymm_rth_tph, pairSymm_rph_tr, pairSymm_rph_tth, pairSymm_rph_tph,
+    pairSymm_rph_rth, pairSymm_thph_tr, pairSymm_thph_tth, pairSymm_thph_tph, pairSymm_thph_rth,
+    pairSymm_thph_rph, hz1, hz2, value_trtr, value_tthtth, value_tphtph, value_rthrth,
+    value_rphrph, value_thphthph, zero_trtth, zero_trtph, zero_trrth, zero_trrph, zero_trthph,
+    zero_tthtph, zero_tthrth, zero_tthrph, zero_tththph, zero_tphrth, zero_tphrph, zero_tphthph,
+    zero_rthrph, zero_rththph, zero_rphthph]
   simp only [ginvComp_tt, ginvComp_rr, ginvComp_thetatheta, ginvComp_phiphi, mul_zero, add_zero,
     zero_add, pow_two, neg_mul_neg, neg_zero, neg_neg]
   field_simp [hx.1, hx.2.2, hf0]

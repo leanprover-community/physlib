@@ -23,6 +23,9 @@ with the index set `{μ, ν}`, and it vanishes unless the two sets agree. Only f
 two distinct pairs occur, so fifteen computations cover all `232` vanishing components; the
 algebraic symmetries of the covariant curvature carry each of them to its four orientations.
 
+Names list the four indices in order, with `t` the time direction, `r` the radius, `th` the polar
+angle and `ph` the azimuth, so `covariantRiemann_zero_trtth` is `R_{t r t th} = 0`.
+
 ## ii. Key results
 
 - `Metrics.Spherical.covariantRiemann_zero_trtth` and its fourteen companions : the vanishing of

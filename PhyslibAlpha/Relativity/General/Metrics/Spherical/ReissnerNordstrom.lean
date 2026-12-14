@@ -57,6 +57,8 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
   [ref: mtw_1973_gravitation]
 * S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 7
   (https://arxiv.org/pdf/gr-qc/9712019#page=168). [ref: Carroll1997]
+* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 7
+  (https://arxiv.org/pdf/gr-qc/9712019#page=168). [ref: Carroll1997]
 -/
 
 @[expose] public section
