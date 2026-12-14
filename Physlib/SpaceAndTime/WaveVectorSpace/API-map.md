@@ -51,10 +51,9 @@ the FT and IFT are in fact left and right inverses with a consistent choice of n
 and the FT and IFT are continuously differentiable [12].
 The FT and IFT between Schwartz spaces are continuous linear maps, and together comprise
 a continuous linear equivalence when the target space is complete. [13]
-
-The FT and IFT between $L^2$ spaces are continuous linear maps and preserve inner products up
-to a multiplicative constant. [TODO]
-For a certain choice of parameter the transforms are linear isometries. [TODO]
+The FT and IFT between $L^2$ spaces are bundled as a continuous linear equivalence
+which preserves inner products up to a multiplicative constant. [14]
+For a certain choice of parameter the transforms are linear isometries. [15]
 
 ## Lean References
 
@@ -80,6 +79,10 @@ For a certain choice of parameter the transforms are linear isometries. [TODO]
    `differentiable_fourierIntegralInv`, `contDiff_fourierIntegral`, `contDiff_fourierIntegralInv`
 13. Physlib/SpaceAndTime/WaveVectorSpace/Fourier/SchwartzMap.lean — `fourierSchwartz`,
    `fourierSchwartzInv`, `fourierSchwartzEquiv`
+14. Physlib/SpaceAndTime/WaveVectorSpace/Fourier/L2Space.lean — `fourierL2`,
+   `inner_fourierL2_fourierL2`, `inner_fourierL2_symm_fourierL2_symm`
+15. Physlib/SpaceAndTime/WaveVectorSpace/Fourier/L2Space.lean — `fourierL2ₗᵢ`,
+   `toContinuousLinearEquiv_fourierL2ₗᵢ`
 
 ## References
 
