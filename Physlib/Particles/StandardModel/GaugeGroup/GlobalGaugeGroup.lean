@@ -62,6 +62,9 @@ noncomputable def gaugeGroupEquiv : GaugeGroupI ≃* globalGaugeGroup.toSubgroup
     ((MulEquiv.prodCongr (SU.groupEquiv 2) U1.groupEquiv).trans
       (prodGroupEquiv (SU 2) U1))).trans (prodGroupEquiv (SU 3) ((SU 2).prod U1))
 
+TODO "Replace `StandardModel.GaugeGroupI` by `StandardModel.globalGaugeGroup` throughout
+  Physlib, so that the Standard Model gauge group has a single definition."
+
 /-- An element of `GaugeGroupI` is the block-diagonal matrix of its three components. -/
 @[simp]
 lemma gaugeGroupEquiv_val (g : GaugeGroupI) :
