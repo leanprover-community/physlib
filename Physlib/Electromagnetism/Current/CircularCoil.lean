@@ -24,6 +24,8 @@ of the field cancel over one revolution, leaving a field along the axis.
 
 - `Electromagnetism.CircularCoil.magneticFieldOnAxis_eq` gives the magnetic field at any
   height on the axis of the loop.
+- `Electromagnetism.CircularCoil.tendsto_cube_mul_magneticFieldOnAxis` gives the coefficient
+  of the inverse-cube decay along the positive z-axis.
 
 ## iii. Table of contents
 
@@ -148,6 +150,32 @@ lemma magneticFieldOnAxis_eq (C : CircularCoil) (𝓕 : FreeSpace) (z : ℝ) :
       positivity
     field_simp [pi_ne_zero, hdist.ne']
     ring
+
+/-- At positive heights, scaling the axial field by `z³` isolates the dependence on the
+ratio of the loop radius to the height. -/
+lemma cube_mul_magneticFieldOnAxis_eq (C : CircularCoil) (𝓕 : FreeSpace) {z : ℝ} (hz : 0 < z) :
+    z ^ 3 * C.magneticFieldOnAxis 𝓕 z 2 =
+      (𝓕.μ₀ * C.current * C.radius ^ 2 / 2) / √(1 + (C.radius / z) ^ 2) ^ 3 := by
+  have h : 1 + (C.radius / z) ^ 2 = (C.radius ^ 2 + z ^ 2) / z ^ 2 := by
+    rw [div_pow, add_div, div_self (pow_ne_zero 2 hz.ne'), add_comm]
+  rw [magneticFieldOnAxis_eq, PiLp.single_eq_same, h, Real.sqrt_div' _ (sq_nonneg z),
+    Real.sqrt_sq hz.le, div_pow, div_div_eq_mul_div]
+  ring
+
+open Filter Topology in
+/-- Far along the positive z-axis, the axial field multiplied by `z³` tends to `μ₀ I R² / 2`. -/
+lemma tendsto_cube_mul_magneticFieldOnAxis (C : CircularCoil) (𝓕 : FreeSpace) :
+    Tendsto (fun z : ℝ => z ^ 3 * C.magneticFieldOnAxis 𝓕 z 2) atTop
+      (𝓝 (𝓕.μ₀ * C.current * C.radius ^ 2 / 2)) := by
+  have hratio : Tendsto (fun z : ℝ => C.radius / z) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_id
+  have hden : Tendsto (fun z : ℝ => √(1 + (C.radius / z) ^ 2) ^ 3) atTop (𝓝 1) := by
+    simpa using ((tendsto_const_nhds (x := (1 : ℝ))).add (hratio.pow 2)).sqrt.pow 3
+  have h := (tendsto_const_nhds (x := 𝓕.μ₀ * C.current * C.radius ^ 2 / 2)).div hden one_ne_zero
+  rw [div_one] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with z hz
+  exact (C.cube_mul_magneticFieldOnAxis_eq 𝓕 hz).symm
 
 TODO "Prove that the magnetic field around a circular current loop is as given
   in the reference https://ntrs.nasa.gov/api/citations/20140002333/downloads/20140002333.pdf
