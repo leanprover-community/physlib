@@ -274,6 +274,7 @@ public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
 public import PhyslibAlpha.Mathematics.AlgebraRepresentation
+public import PhyslibAlpha.Mathematics.Analysis.DampedMoment
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
 public import PhyslibAlpha.Mathematics.Analysis.RealBounds
@@ -774,6 +775,7 @@ public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
 public import PhyslibAlpha.QFT.InIn.Basic
 public import PhyslibAlpha.QFT.InIn.Contact
+public import PhyslibAlpha.QFT.InIn.ContactMoment
 public import PhyslibAlpha.QFT.InIn.Contour
 public import PhyslibAlpha.QFT.InIn.Convergence
 public import PhyslibAlpha.QFT.InIn.Exchange
