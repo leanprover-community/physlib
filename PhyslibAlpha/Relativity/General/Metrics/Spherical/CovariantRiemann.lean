@@ -420,7 +420,7 @@ lemma covariantRiemann_trtr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : 
       (Sum.inl 0) (Sum.inr 0) =
     deriv (deriv S.metricFn) (radius x) / 2 := by
   rw [covariantRiemann_apply, riemann_tr_tr S x hx hcont hd hf hf0 hf']
-  simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
+  simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inl, reduceIte]
   field_simp [hf0]
 
 /-- `R_{tθtθ} = r f' f / 2`. -/
@@ -432,7 +432,7 @@ lemma covariantRiemann_tthtth (S : StaticSphericalMetric) (x : SpaceTime 3)
       (Sum.inl 0) (Sum.inr 1) =
     radius x * deriv S.metricFn (radius x) * S.metricFn (radius x) / 2 := by
   rw [covariantRiemann_apply, riemann_ttheta_ttheta S x hx hcont hd hf hf0]
-  simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
+  simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inl, reduceIte]
   ring
 
 /-- `R_{tφtφ} = r f' f sin²θ / 2`. -/
@@ -445,7 +445,7 @@ lemma covariantRiemann_tphtph (S : StaticSphericalMetric) (x : SpaceTime 3)
     radius x * deriv S.metricFn (radius x) * S.metricFn (radius x) * Real.sin (polar x) ^ 2 /
       2 := by
   rw [covariantRiemann_apply, riemann_tphi_tphi S x hx hcont hd hf hf0]
-  simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
+  simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inl, reduceIte]
   ring
 
 /-- `R_{rθrθ} = -r f'/(2 f)`. -/
@@ -469,8 +469,8 @@ lemma covariantRiemann_rthrth (S : StaticSphericalMetric) (x : SpaceTime 3) (hx 
         (Sum.inr 1) (Sum.inr 0) :=
     CoordinateMetric.covariantRiemannComp_skew_last _ _ _ _ _ _
   rw [h1, h2, neg_neg, covariantRiemann_apply, riemann_thetar_thetar S x hx hcont hd hf hf0]
-  simp only [gComp, spatialDiag, Sum.elim_inr, reduceIte, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inr, reduceIte,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   field_simp [hx.1, hf0]
 
 /-- `R_{rφrφ} = -r f' sin²θ / (2 f)`. -/
@@ -495,7 +495,8 @@ lemma covariantRiemann_rphrph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx 
         (Sum.inr 2) (Sum.inr 0) :=
     CoordinateMetric.covariantRiemannComp_skew_last _ _ _ _ _ _
   rw [h1, h2, neg_neg, covariantRiemann_apply, riemann_phir_phir S x hx hcont hd hf hf0]
-  simp only [gComp, spatialDiag, Sum.elim_inr, reduceIte, Matrix.cons_val]
+  simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inr, reduceIte,
+    Matrix.cons_val]
   field_simp [hx.1, hf0]
 
 /-- `R_{θφθφ} = r² sin²θ (1 - f)`. -/
@@ -519,7 +520,8 @@ lemma covariantRiemann_thphthph (S : StaticSphericalMetric) (x : SpaceTime 3) (h
         (Sum.inr 2) (Sum.inr 1) :=
     CoordinateMetric.covariantRiemannComp_skew_last _ _ _ _ _ _
   rw [h1, h2, neg_neg, covariantRiemann_apply, riemann_phitheta_phitheta S x hx hcont hd hf hf0]
-  simp only [gComp, spatialDiag, Sum.elim_inr, reduceIte, Matrix.cons_val]
+  simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inr, reduceIte,
+    Matrix.cons_val]
 
 
 end Metrics.Spherical

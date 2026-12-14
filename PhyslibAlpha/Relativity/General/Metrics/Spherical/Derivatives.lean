@@ -298,7 +298,8 @@ lemma contDiffAt_two_gComp (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x
     (hr.pow 2).mul (hs.pow 2)
   intro i j
   fin_cases i <;> fin_cases j <;>
-    simp only [gComp, spatialDiag, Sum.elim_inl, Sum.elim_inr, reduceIte, Fin.reduceFinMk,
+    simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inl, Sum.elim_inr,
+      reduceIte, Fin.reduceFinMk,
       Fin.isValue, Fin.reduceEq, Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
     first

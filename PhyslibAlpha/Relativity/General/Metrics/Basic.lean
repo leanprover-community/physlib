@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -48,10 +49,15 @@ azimuthal scale is `r² sin²θ`.
   of a chart whose angular scale is `r²`.
 - `GeneralRelativity.Metrics.deriv_neg_sin_mul_cos`, `deriv_cot` : the derivatives of the
   polar profiles `-sin θ cos θ` and `cot θ` of a chart whose angular scale is `r² sin²θ`.
+- `GeneralRelativity.Metrics.StaticDiagonal` : the diagonal entries of a static diagonal chart and
+their reciprocals on its regular chart, with the components `StaticDiagonal.gComp` and
+`StaticDiagonal.ginvComp`, the Kronecker-delta contraction and `StaticDiagonal.toCoordinateMetric`
+that every such chart shares.
 
 ## iii. Table of contents
 
 - A. Derivatives of the profile combinations
+- B. The components of a static diagonal chart
 
 ## iv. References
 
@@ -152,6 +158,123 @@ lemma deriv_cot (θ : ℝ) (h : Real.sin θ ≠ 0) :
     deriv_fun_div, Real.deriv_cos', neg_mul, Real.deriv_sin]
   field_simp [h]
   nlinarith [Real.sin_sq_add_cos_sq θ]
+
+/-!
+
+## B. The components of a static diagonal chart
+
+Every chart of `Metrics/` is diagonal in its coordinates, so its components, their symmetry, the
+Kronecker-delta contraction with the inverse and the packaging as a `CoordinateMetric` are the same
+construction whatever the chart; only the diagonal entries differ. They are collected here once, so
+that a chart supplies its three entries and inherits everything else.
+
+-/
+
+/-- The component data of a static diagonal chart: the diagonal entries `g_{μμ}` of the covariant
+metric and `g^{μμ}` of its inverse, the regular chart, and the reciprocity of the two diagonals
+there. A chart builds this from its own scales and then reads its components off it. -/
+structure StaticDiagonal where
+  /-- The diagonal entries `g_{μμ}` of the covariant metric. -/
+  diag : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ
+  /-- The diagonal entries `g^{μμ}` of the inverse metric. -/
+  diagInv : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ
+  /-- The regular chart, on which the metric is nondegenerate. -/
+  regular : Set (SpaceTime 3)
+  /-- The regular chart is the set of points at which no diagonal entry vanishes. -/
+  mem_regular : ∀ x, x ∈ regular ↔ ∀ i, diag x i ≠ 0
+  /-- The two diagonals are reciprocal on the regular chart. -/
+  inv : ∀ x ∈ regular, ∀ i, diag x i * diagInv x i = 1
+
+namespace StaticDiagonal
+
+variable (C : StaticDiagonal)
+
+/-- The covariant component `g_{μν}` of a static diagonal chart. -/
+noncomputable def gComp (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  if μ = ν then C.diag x μ else 0
+
+/-- The contravariant component `g^{μν}` of a static diagonal chart. -/
+noncomputable def ginvComp (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  if μ = ν then C.diagInv x μ else 0
+
+/-- A diagonal entry of the covariant metric. -/
+@[simp]
+lemma gComp_diag (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) : C.gComp x μ μ = C.diag x μ := by
+  simp [gComp]
+
+/-- A diagonal entry of the inverse metric. -/
+@[simp]
+lemma ginvComp_diag (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) : C.ginvComp x μ μ = C.diagInv x μ := by
+  simp [ginvComp]
+
+/-- Off-diagonal metric components vanish, so the metric is diagonal. -/
+@[simp]
+lemma gComp_off (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3} (h : μ ≠ ν) : C.gComp x μ ν = 0 := by
+  simp [gComp, h]
+
+/-- Off-diagonal inverse metric components vanish, so the inverse metric is diagonal. -/
+@[simp]
+lemma ginvComp_off (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3} (h : μ ≠ ν) : C.ginvComp x μ ν = 0 := by
+  simp [ginvComp, h]
+
+/-- The components of a static diagonal chart are symmetric, `g_{μν} = g_{νμ}`. -/
+lemma gComp_symm (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : C.gComp x μ ν = C.gComp x ν μ := by
+  by_cases h : μ = ν
+  · rw [h]
+  · rw [gComp_off C x h, gComp_off C x (Ne.symm h)]
+
+/-- On the regular chart a static diagonal chart and its inverse contract to the Kronecker delta,
+`∑ ρ, g_{μρ} g^{ρν} = δ_μ^ν`. -/
+lemma sum_gComp_mul_ginvComp (x : SpaceTime 3) (hx : x ∈ C.regular) (μ ν : Fin 1 ⊕ Fin 3) :
+    (∑ ρ : Fin 1 ⊕ Fin 3, C.gComp x μ ρ * C.ginvComp x ρ ν) = if μ = ν then 1 else 0 := by
+  by_cases h : μ = ν
+  · subst h
+    have hif : (if μ = μ then (1 : ℝ) else 0) = 1 := by simp
+    rw [hif, Finset.sum_eq_single μ]
+    · simpa only [gComp_diag, ginvComp_diag] using C.inv x hx μ
+    · intro b _ hb
+      rw [gComp_off C x (fun hh => hb hh.symm), zero_mul]
+    · intro hmem
+      simp at hmem
+  · have hif : (if μ = ν then (1 : ℝ) else 0) = 0 := by simp [h]
+    rw [hif, Finset.sum_eq_zero]
+    intro ρ _
+    by_cases h1 : μ = ρ
+    · subst h1
+      rw [ginvComp_off C x h, mul_zero]
+    · rw [gComp_off C x h1, zero_mul]
+
+/-- The chart of regular points of a static diagonal chart is open: regularity persists on a
+neighbourhood, as soon as the diagonal entries are continuous there. -/
+lemma eventually_regular {x : SpaceTime 3} (hx : x ∈ C.regular)
+    (h : ∀ i, ContinuousAt (fun y : SpaceTime 3 => C.diag y i) x) :
+    ∀ᶠ y in nhds x, y ∈ C.regular := by
+  simp only [C.mem_regular] at hx ⊢
+  rw [Filter.eventually_all]
+  exact fun i => (h i).eventually_ne (hx i)
+
+/-- A static diagonal chart as a `CoordinateMetric 3` on its regular chart. -/
+noncomputable def toCoordinateMetric : CoordinateMetric 3 :=
+  CoordinateMetric.ofComponents C.gComp C.ginvComp C.regular
+    (fun x μ ν => C.gComp_symm x μ ν) (fun x hx μ ν => C.sum_gComp_mul_ginvComp x hx μ ν)
+
+/-- The regular chart of the packaged coordinate metric is `C.regular`. -/
+@[simp]
+lemma toCoordinateMetric_domain : C.toCoordinateMetric.domain = C.regular := rfl
+
+/-- The covariant components of the packaged coordinate metric are `C.gComp`. -/
+@[simp]
+lemma toCoordinateMetric_gComp (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
+    C.toCoordinateMetric.gComp x μ ν = C.gComp x μ ν :=
+  CoordinateMetric.ofComponents_gComp x μ ν
+
+/-- The contravariant components of the packaged coordinate metric are `C.ginvComp`. -/
+@[simp]
+lemma toCoordinateMetric_ginvComp (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
+    C.toCoordinateMetric.ginvComp x μ ν = C.ginvComp x μ ν :=
+  CoordinateMetric.ofComponents_ginvComp x μ ν
+
+end StaticDiagonal
 
 end Metrics
 
