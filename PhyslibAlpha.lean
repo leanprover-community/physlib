@@ -905,6 +905,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.KretschmannValue
+public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
