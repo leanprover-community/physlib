@@ -103,6 +103,7 @@ public import Physlib.Cosmology.FLRW.SpecificCases.RadiationDominated
 public import Physlib.Electromagnetism.Basic
 public import Physlib.Electromagnetism.Charge.ChargeUnit
 public import Physlib.Electromagnetism.Current.CircularCoil
+public import Physlib.Electromagnetism.Current.CoilPair
 public import Physlib.Electromagnetism.Current.InfiniteWire
 public import Physlib.Electromagnetism.Distributional.Basic
 public import Physlib.Electromagnetism.Dynamics.Basic
