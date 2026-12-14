@@ -271,6 +271,8 @@ public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Width
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
 public import PhyslibAlpha.Cosmology.Inflation.Contact.Basic
 public import PhyslibAlpha.Cosmology.Inflation.Contact.DeSitterTime
+public import PhyslibAlpha.Cosmology.Inflation.Contact.Squeezed.Basic
+public import PhyslibAlpha.Cosmology.Inflation.Contact.Squeezed.TimeWindow
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
