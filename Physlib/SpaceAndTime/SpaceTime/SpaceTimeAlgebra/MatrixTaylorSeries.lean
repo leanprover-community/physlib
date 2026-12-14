@@ -76,13 +76,9 @@ lemma mapMatrix_constantCoeff_taylorSeriesMatrix [Fintype κ] [DecidableEq κ] (
 
 variable [Fintype κ]
 
-/-- Taking the `(i, j)` entry of a complex matrix, as a continuous real-linear map. -/
-private noncomputable abbrev entryCLM (i j : κ) : Matrix κ κ ℂ →L[ℝ] ℂ :=
-  (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap
-
 private lemma contDiff_entry {f : SpaceTime → Matrix κ κ ℂ} (hf : ContDiff ℝ ∞ f) (i j : κ) :
     ContDiff ℝ ∞ fun x => f x i j :=
-  (entryCLM i j).contDiff.comp hf
+  (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap.contDiff.comp hf
 
 /-- The Taylor data of a smooth matrix-valued function are its iterated derivatives at `x₀`. -/
 lemma derivValueMatrix_taylorSeriesMatrix (x₀ : SpaceTime) (s : Multiset (Fin 1 ⊕ Fin 3))
@@ -91,7 +87,8 @@ lemma derivValueMatrix_taylorSeriesMatrix (x₀ : SpaceTime) (s : Multiset (Fin 
   ext i j
   rw [derivValueMatrix, Matrix.map_apply, taylorSeriesMatrix_apply,
     constantCoeff_iteratedPDeriv_taylorSeries]
-  exact congrFun (iteratedDeriv_clm_comp s (entryCLM i j) hf) x₀
+  exact congrFun
+    (iteratedDeriv_clm_comp s (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap hf) x₀
 
 /-- The entrywise Taylor series of a smooth matrix-valued function is the matrix of jets whose
   Taylor data are the iterated derivatives of the function at the base point. -/
@@ -157,6 +154,7 @@ lemma taylorSeriesMatrix_deriv (x₀ : SpaceTime) (μ : Fin 1 ⊕ Fin 3)
   rw [Matrix.map_apply, taylorSeriesMatrix_apply, taylorSeriesMatrix_apply,
     ← taylorSeries_deriv x₀ μ (contDiff_entry hf i j)]
   exact congrArg (taylorSeries x₀)
-    (deriv_clm_comp μ (entryCLM i j) (hf.differentiable (by simp))).symm
+    (deriv_clm_comp μ (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap
+      (hf.differentiable (by simp))).symm
 
 end SpaceTimeAlgebra
