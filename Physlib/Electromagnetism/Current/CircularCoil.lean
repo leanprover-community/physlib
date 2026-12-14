@@ -24,6 +24,8 @@ of the field cancel over one revolution, leaving a field along the axis.
 
 - `Electromagnetism.CircularCoil.magneticFieldOnAxis_eq` gives the magnetic field at any
   height on the axis of the loop.
+- `Electromagnetism.CircularCoil.axialFarField_error_le_one_percent` bounds the error of the
+  inverse-cube approximation by one percent of the exact field magnitude at heights ≥ 12.26 radii.
 - `Electromagnetism.CircularCoil.tendsto_cube_mul_magneticFieldOnAxis` gives the coefficient
   of the inverse-cube decay along the positive z-axis.
 
@@ -161,6 +163,43 @@ lemma cube_mul_magneticFieldOnAxis_eq (C : CircularCoil) (𝓕 : FreeSpace) {z :
   rw [magneticFieldOnAxis_eq, PiLp.single_eq_same, h, Real.sqrt_div' _ (sq_nonneg z),
     Real.sqrt_sq hz.le, div_pow, div_div_eq_mul_div]
   ring
+
+/-- The leading inverse-cube approximation to the signed axial field at nonzero height. -/
+def axialFarField (C : CircularCoil) (𝓕 : FreeSpace) (z : ℝ) : ℝ :=
+  (𝓕.μ₀ * C.current * C.radius ^ 2 / 2) / |z| ^ 3
+
+/-- At positive heights the absolute error factors into a geometric correction and the
+exact field magnitude. This form also covers zero current. -/
+lemma axialFarField_error_eq (C : CircularCoil) (𝓕 : FreeSpace) {z : ℝ} (hz : 0 < z) :
+    |C.axialFarField 𝓕 z - C.magneticFieldOnAxis 𝓕 z 2| =
+      (√(1 + (C.radius / z) ^ 2) ^ 3 - 1) * |C.magneticFieldOnAxis 𝓕 z 2| := by
+  have hs : 1 ≤ √(1 + (C.radius / z) ^ 2) := by simp [sq_nonneg]
+  have h := (eq_div_iff (by positivity)).mp (C.cube_mul_magneticFieldOnAxis_eq 𝓕 hz)
+  have hfield : C.axialFarField 𝓕 z =
+      √(1 + (C.radius / z) ^ 2) ^ 3 * C.magneticFieldOnAxis 𝓕 z 2 := by
+    rw [axialFarField, abs_of_pos hz, div_eq_iff (pow_ne_zero 3 hz.ne'), ← h]
+    ring
+  rw [hfield, ← sub_one_mul, abs_mul, abs_of_nonneg (sub_nonneg.mpr (one_le_pow₀ hs))]
+
+/-- At heights of at least 12.26 radii the axial far-field approximation is within
+one percent of the exact field magnitude, for either current direction. -/
+lemma axialFarField_error_le_one_percent (C : CircularCoil) (𝓕 : FreeSpace) {z : ℝ}
+    (hz : 12.26 * C.radius ≤ z) :
+    |C.axialFarField 𝓕 z - C.magneticFieldOnAxis 𝓕 z 2| ≤
+      |C.magneticFieldOnAxis 𝓕 z 2| / 100 := by
+  have hr := C.radius_pos
+  have hz' : 0 < z := lt_of_lt_of_le (by positivity) hz
+  have hratio : C.radius / z ≤ 50 / 613 := by
+    rw [div_le_iff₀ hz']
+    linarith
+  have hden : √(1 + (C.radius / z) ^ 2) ^ 3 ≤ 101 / 100 := by
+    apply (sq_le_sq₀ (by positivity) (by norm_num)).mp
+    rw [← pow_mul, mul_comm 3 2, pow_mul, Real.sq_sqrt (by positivity)]
+    calc
+      _ ≤ (1 + (50 / 613 : ℝ) ^ 2) ^ 3 := by gcongr
+      _ ≤ _ := by norm_num
+  rw [C.axialFarField_error_eq 𝓕 hz', div_eq_inv_mul _ (100 : ℝ)]
+  exact mul_le_mul_of_nonneg_right (by linarith only [hden]) (abs_nonneg _)
 
 open Filter Topology in
 /-- Far along the positive z-axis, the axial field multiplied by `z³` tends to `μ₀ I R² / 2`. -/
