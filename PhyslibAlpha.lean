@@ -773,6 +773,7 @@ public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
 public import PhyslibAlpha.QFT.Wick.Pairing
+public import PhyslibAlpha.QFT.Wick.Partial
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ClebschGordanCircuit
