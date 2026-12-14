@@ -34,7 +34,7 @@ to the linear isometry equivalence `fourierL2ₗᵢ`, depending only on the para
 
 - A. As a continuous linear equivalence
   - A.1. a.e.-equality with Fourier integrals
-  - A.2. Norms
+  - A.2. Inner products & norms
 - B. As a linear isometry equivalence
 
 ## iv. References
@@ -93,26 +93,48 @@ semiformal_result "L2-ae-eq2" coe_fourierL2_symm_ae_eq (g : WaveVectorSpace d �
     (fourierL2 a b).symm g =ᵐ[volume] fourierIntegralInv a b g
 
 /-!
-### A.2. Norms
+### A.2. Inner products & norms
 -/
+
+section
+
+open scoped InnerProductSpace
+
+lemma inner_fourierL2_fourierL2 (f₁ f₂ : Space d →₂[volume] E) :
+    ⟪fourierL2 a b f₁, fourierL2 a b f₂⟫_ℂ = (2 * π) ^ (a * d) • ⟪f₁, f₂⟫_ℂ := by
+  revert f₁ f₂
+  apply congrFun₂
+  apply (denseRange_toLpCLM (p := 2) ENNReal.ofNat_ne_top).equalizer (by fun_prop) (by fun_prop)
+  funext f₁
+  apply (denseRange_toLpCLM (p := 2) ENNReal.ofNat_ne_top).equalizer (by fun_prop) (by fun_prop)
+  simp [Function.comp_def]
+
+lemma inner_fourierL2_symm_fourierL2_symm (g₁ g₂ : WaveVectorSpace d →₂[volume] E) :
+    ⟪(fourierL2 a b).symm g₁, (fourierL2 a b).symm g₂⟫_ℂ = (2 * π) ^ (-a * d) • ⟪g₁, g₂⟫_ℂ := by
+  revert g₁ g₂
+  apply congrFun₂
+  apply (denseRange_toLpCLM (p := 2) ENNReal.ofNat_ne_top).equalizer (by fun_prop) (by fun_prop)
+  funext g₁
+  apply (denseRange_toLpCLM (p := 2) ENNReal.ofNat_ne_top).equalizer (by fun_prop) (by fun_prop)
+  simp [Function.comp_def]
 
 @[simp]
 lemma norm_fourierL2_map (f : Space d →₂[volume] E) :
     ‖fourierL2 a b f‖ = (2 * π) ^ (a * d / 2) * ‖f‖ := by
-  revert f
-  apply congrFun
-  apply (denseRange_toLpCLM (p := 2) ENNReal.ofNat_ne_top).equalizer (by fun_prop) (by fun_prop)
-  simp [Function.comp_def]
+  apply (sq_eq_sq₀ (norm_nonneg _) (by bound)).mp
+  simp_rw [mul_pow, @norm_sq_eq_re_inner ℂ, inner_fourierL2_fourierL2]
+  simp [← Real.rpow_mul_natCast, Real.two_pi_pos.le]
 
 @[simp]
 lemma norm_fourierL2_symm_map (g : WaveVectorSpace d →₂[volume] E) :
     ‖(fourierL2 a b).symm g‖ = (2 * π) ^ (-a * d / 2) * ‖g‖ := by
-  revert g
-  apply congrFun
-  apply (denseRange_toLpCLM (p := 2) ENNReal.ofNat_ne_top).equalizer (by fun_prop) (by fun_prop)
-  simp [Function.comp_def]
+  apply (sq_eq_sq₀ (norm_nonneg _) (by bound)).mp
+  simp_rw [mul_pow, @norm_sq_eq_re_inner ℂ, inner_fourierL2_symm_fourierL2_symm]
+  simp [← Real.rpow_mul_natCast, Real.two_pi_pos.le]
 
-/-!
+end
+
+/-!`
 ## B. As a linear isometry equivalence
 -/
 
