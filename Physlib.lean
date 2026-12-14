@@ -515,6 +515,7 @@ public import Physlib.QuantumMechanics.Operators.Commutation
 public import Physlib.QuantumMechanics.Operators.Covariance
 public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
 public import Physlib.QuantumMechanics.Operators.Examples
+public import Physlib.QuantumMechanics.Operators.Normal
 public import Physlib.QuantumMechanics.Operators.OneDimension.Commutation
 public import Physlib.QuantumMechanics.Operators.OneDimension.Momentum
 public import Physlib.QuantumMechanics.Operators.OneDimension.Parity

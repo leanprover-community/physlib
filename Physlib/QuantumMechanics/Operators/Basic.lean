@@ -57,12 +57,6 @@ Results
 * Konrad Schmüdgen, Unbounded Self-Adjoint Operators on Hilbert Space. [ref: Schmudgen2012]
 -/
 
-TODO "Prove that `IsStarNormal (T : H →ₗ.[ℂ] H)` is equivalent
-  to `T.domain = T†.domain` and `‖T x‖ = ‖T† x‖` for all `x ∈ T.domain`."
-
-TODO "Prove basic properties of `IsStarNormal (T : H →ₗ.[ℂ] H)`,
-  paralleling those for `IsSelfAdjoint (T : H →ₗ.[ℂ] H)`."
-
 @[expose] public section
 
 namespace LinearPMap
@@ -89,8 +83,6 @@ variable
 def HasDenseDomain (U : H →ₗ.[ℂ] H') : Prop := Dense (U.domain : Set H)
 
 lemma hasDenseDomain_def : U.HasDenseDomain ↔ Dense (U.domain : Set H) := Iff.rfl
-
-lemma isStarNormal_def [CompleteSpace H] : IsStarNormal T ↔ T† * T = T * T† := isStarNormal_iff _
 
 /-!
 ## B. Basic properties
