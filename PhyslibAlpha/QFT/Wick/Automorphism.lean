@@ -23,6 +23,7 @@ as a witness, so exchanges of empty vertices leave the slot group unchanged.
 ## ii. Key results
 
 - `slotSymmetries` gives the faithful group of allowed relabellings.
+- `mem_slotPermutations` characterizes the enumeration by vertex and field.
 - `card_image_stabilizer` removes the multiplicity from an action with a kernel.
 - `PairingRule.slotSymmetries_mem_select` transports connected contractions across vertices.
 - `PairingRule.sum_automorphism_weights` divides each representative by its stabilizer order.
@@ -30,8 +31,9 @@ as a witness, so exchanges of empty vertices leave the slot group unchanged.
 ## iii. Table of contents
 
 - A. The permutation group of a Wick word
-- B. Transporting lines and vertex cuts
-- C. Automorphism factors
+- B. Enumerating allowed relabellings
+- C. Transporting lines and vertex cuts
+- D. Automorphism factors
 
 ## iv. References
 
@@ -92,7 +94,135 @@ lemma slotSymmetries_faithful : Function.Injective (slotSymmetries w kind).subty
   Subgroup.subtype_injective _
 
 /-!
-## B. Transporting lines and vertex cuts
+## B. Enumerating allowed relabellings
+-/
+
+open Equiv
+
+/-- At each step send the first remaining index to an allowed target. Swapping that
+target with the first index reduces the unused positions to the tail of the list. -/
+def allowedPermutations {ι : Type} [DecidableEq ι] :
+    List ι → (ι → ι → Bool) → List (Perm ι)
+  | [], _ => [1]
+  | i :: l, ok => ((i :: l).filter (ok i)).flatMap fun j =>
+    (allowedPermutations l fun a b => ok a (swap i j b)).map fun e => swap i j * e
+
+private lemma mem_allowedPermutations {ι : Type} [DecidableEq ι] {l : List ι} (hl : l.Nodup)
+    (ok : ι → ι → Bool) (e : Perm ι) :
+    e ∈ allowedPermutations l ok ↔
+      (∀ a, a ∉ l → e a = a) ∧ ∀ a ∈ l, ok a (e a) = true := by
+  induction l generalizing ok e with
+  | nil =>
+    simp only [allowedPermutations, List.mem_singleton, List.not_mem_nil, not_false_eq_true,
+      forall_const, IsEmpty.forall_iff, implies_true, and_true]
+    exact ⟨fun h a => by rw [h]; rfl, fun h => Equiv.ext h⟩
+  | cons i l ih =>
+    obtain ⟨hi, hl⟩ := List.nodup_cons.mp hl
+    simp only [allowedPermutations, List.mem_flatMap, List.mem_filter, List.mem_map, ih hl]
+    constructor
+    · rintro ⟨j, ⟨hj, hij⟩, f, ⟨hf, h⟩, rfl⟩
+      constructor
+      · intro a ha
+        have h₁ : a ≠ i := fun e => ha (e ▸ List.mem_cons_self)
+        have h₂ : a ≠ j := fun e => ha (e.symm ▸ hj)
+        rw [Perm.mul_apply, hf a (fun h => ha (List.mem_cons_of_mem _ h)),
+          swap_apply_of_ne_of_ne h₁ h₂]
+      · intro a ha
+        rcases List.mem_cons.mp ha with rfl | ha
+        · rwa [Perm.mul_apply, hf _ hi, swap_apply_left]
+        · exact h a ha
+    · rintro ⟨hf, h⟩
+      have hj : e i ∈ i :: l := by
+        by_contra he
+        exact he ((e.injective (hf _ he)).symm ▸ List.mem_cons_self)
+      refine ⟨e i, ⟨hj, h i List.mem_cons_self⟩, swap i (e i) * e, ⟨?_, ?_⟩, ?_⟩
+      · intro a ha
+        by_cases he : a = i
+        · subst a; simp
+        have hx := hf a (by simp [he, ha])
+        have hy : a ≠ e i := by rw [← hx]; exact e.injective.ne he
+        rw [Perm.mul_apply, hx, swap_apply_of_ne_of_ne he hy]
+      · intro a ha
+        simpa using h a (List.mem_cons_of_mem i ha)
+      · ext a
+        simp
+
+private lemma mem_full_assignments {m : ℕ} (ok : Fin m → Fin m → Bool)
+    (e : Perm (Fin m)) :
+    e ∈ allowedPermutations (List.finRange m) ok ↔ ∀ i, ok i (e i) = true := by
+  simp [mem_allowedPermutations (List.nodup_finRange m)]
+
+lemma allowedPermutations_nodup {ι : Type} [DecidableEq ι] {l : List ι}
+    (hl : l.Nodup) (ok : ι → ι → Bool) : (allowedPermutations l ok).Nodup := by
+  induction l generalizing ok with
+  | nil => simp [allowedPermutations]
+  | cons i l ih =>
+    obtain ⟨hi, ht⟩ := List.nodup_cons.mp hl
+    rw [allowedPermutations, List.nodup_flatMap]
+    refine ⟨fun j _ => (ih ht _).map (mul_right_injective _), ?_⟩
+    apply (hl.filter (ok i)).pairwise_of_forall_ne
+    intro j _ k _ h
+    apply List.disjoint_left.mpr
+    intro e he hf
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp he
+    obtain ⟨b, hb, hab⟩ := List.mem_map.mp hf
+    have eq := congrArg (fun f : Perm ι => f i) hab
+    simp only [Perm.mul_apply, (mem_allowedPermutations ht _ _).mp ha |>.1 i hi,
+      (mem_allowedPermutations ht _ _).mp hb |>.1 i hi, swap_apply_left] at eq
+    exact h eq.symm
+
+/-- Vertex relabellings determine a destination for each slot. Forgetting the permutation
+of empty vertices before assigning fields prevents duplicate slot permutations. -/
+def destinations [DecidableEq β] : List (Fin w.length → Option (Fin n)) :=
+  ((allowedPermutations (List.finRange n) fun i j => decide (kind j = kind i)).map
+    fun (σ : Perm (Fin n)) i => (w.get i).site.map σ).dedup
+
+/-- Assign slots to their prescribed vertices, fixing named legs and matching field labels. -/
+def assignSlots [DecidableEq α] (d : Fin w.length → Option (Fin n)) :=
+  allowedPermutations (List.finRange w.length) fun i j =>
+    decide (((w.get i).site = none → j = i) ∧ (w.get j).field = (w.get i).field ∧
+      (w.get j).site = d i)
+
+private lemma mem_assignSlots [DecidableEq α] (d : Fin w.length → Option (Fin n))
+    (e : Perm (Fin w.length)) :
+    e ∈ assignSlots w d ↔ ∀ i, ((w.get i).site = none → e i = i) ∧
+      (w.get (e i)).field = (w.get i).field ∧ (w.get (e i)).site = d i := by
+  simp only [assignSlots, mem_full_assignments, decide_eq_true_eq]
+
+/-- Each permutation determines its destinations, so the lists can be joined
+without a second duplicate check on permutations of the full word. -/
+def slotPermutations [DecidableEq α] [DecidableEq β] : Finset (Perm (Fin w.length)) where
+  val := (destinations w kind).flatMap (assignSlots w)
+  nodup := by
+    apply Multiset.coe_nodup.mpr
+    rw [List.nodup_flatMap]
+    refine ⟨fun d _ => allowedPermutations_nodup (List.nodup_finRange _) _, ?_⟩
+    apply (List.nodup_dedup _).pairwise_of_forall_ne
+    intro d _ f _ h
+    apply List.disjoint_left.mpr
+    intro e hd hf
+    exact h (funext fun i => ((mem_assignSlots w d e).mp hd i).2.2.symm.trans
+      ((mem_assignSlots w f e).mp hf i).2.2)
+
+/-- The constructive enumeration gives exactly the faithful slot group. -/
+lemma mem_slotPermutations [DecidableEq α] [DecidableEq β] (e : Perm (Fin w.length)) :
+    e ∈ slotPermutations w kind ↔ e ∈ slotSymmetries w kind := by
+  simp only [slotPermutations, Finset.mem_mk, Multiset.mem_coe, List.mem_flatMap,
+    destinations, List.mem_dedup, List.mem_map, mem_full_assignments, mem_assignSlots,
+    decide_eq_true_eq, mem_slotSymmetries]
+  constructor
+  · rintro ⟨_, ⟨σ, hσ, rfl⟩, h⟩
+    exact ⟨fun i => (h i).1, fun i => (h i).2.1, σ, hσ, fun i => (h i).2.2⟩
+  · rintro ⟨h₁, h₂, σ, hσ, h₃⟩
+    exact ⟨_, ⟨σ, hσ, rfl⟩, fun i => ⟨h₁ i, h₂ i, h₃ i⟩⟩
+
+/-- Enumerate the allowed slot permutations directly for diagram sums and stabilizers. -/
+instance (priority := high) [DecidableEq α] [DecidableEq β] :
+    Fintype (slotSymmetries w kind) :=
+  Fintype.subtype (slotPermutations w kind) (mem_slotPermutations w kind)
+
+/-!
+## C. Transporting lines and vertex cuts
 -/
 
 variable {w kind} {p q : Partners w} {r : PairingRule α} {ℓ : ℕ}
@@ -114,7 +244,7 @@ lemma PairingRule.slotSymmetries_mem_select (hp : p ∈ r.select ℓ w)
     (fun i => by simp [relabel]) hp
 
 /-!
-## C. Automorphism factors
+## D. Automorphism factors
 -/
 
 variable (kind) (p)
@@ -141,9 +271,10 @@ lemma automorphismFactor_pos : 0 < automorphismFactor kind p :=
 
 lemma card_automorphisms :
     Fintype.card (automorphisms kind p) = automorphismFactor kind p :=
-  Fintype.card_of_subtype _ (fun e => by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rfl)
+  Fintype.card_of_subtype (p := fun e => e ∈ automorphisms kind p)
+    (Finset.univ.filter fun e => relabel (slotSymmetries w kind).subtype e p = p) (fun e => by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      rfl)
 
 /-- Any presentation of the allowed permutations gives the same factor after
 taking the image of the stabilizer, even when several group elements act identically. -/
