@@ -775,6 +775,7 @@ public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
 public import PhyslibAlpha.QFT.Wick.Pairing
 public import PhyslibAlpha.QFT.Wick.Partial
 public import PhyslibAlpha.QFT.Wick.PartialWickEquiv
+public import PhyslibAlpha.QFT.Wick.WickEquiv
 public import PhyslibAlpha.QFT.Wick.WickTerms
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
