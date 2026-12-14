@@ -22,6 +22,8 @@ The derivative is only asserted in the open half-line.
 
 ## ii. Key results
 
+- `System` specifies the bounded linear evolution on the positive half-line.
+- `solution` sums the Picard iterates for the given initial value.
 - `estimate` gives a factorial bound on each iterate.
 - `initial` and `evolves` give the endpoint value and the equation.
 
