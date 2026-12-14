@@ -6,20 +6,20 @@ Authors: Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
+public import Physlib.Particles.StandardModel.GaugeGroup.GlobalGaugeGroup
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.OfMatrixRep
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.UnitaryJet
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Realization.Conditions
 /-!
-# The Standard Model gauge group as a global gauge group
+# The blocks and representations of the Standard Model global gauge group
 
-The gauge group `SU(3) × SU(2) × U(1)` as block-diagonal `6 × 6` complex matrices.
+The compactness, blocks and factor representations of the gauge group `SU(3) × SU(2) × U(1)`.
 
 ## i. Overview
 
-The global gauge group of the Standard Model is the product `SU(3) × (SU(2) × U(1))` of global
-gauge groups, made of the block-diagonal matrices `diag(g₃, g₂, u)`. Its elements are the
-elements of `GaugeGroupI`, through `StandardModel.gaugeGroupEquiv`. Taking the `SU(3)` block,
-the `SU(2)` block and the phase `u` are continuous homomorphisms.
+The global gauge group of the Standard Model, the block-diagonal matrices `diag(g₃, g₂, u)`,
+is compact, and taking the `SU(3)` block, the `SU(2)` block and the phase `u` are continuous
+homomorphisms.
 
 The representations of the three factors are pulled back along the projections to the blocks.
 The `SU(3)` and `SU(2)` blocks act on the fundamental representations, and the phase `u` is the
@@ -27,8 +27,6 @@ hypercharge character. The matter fields of the Standard Model are built from th
 
 ## ii. Key results
 
-- `StandardModel.globalGaugeGroup` : the global gauge group `SU(3) × SU(2) × U(1)`.
-- `StandardModel.gaugeGroupEquiv` : its elements are those of `GaugeGroupI`.
 - The instance `CompactSpace globalGaugeGroup.toSubgroup` : the global gauge group is compact.
 - `StandardModel.su3Block`, `StandardModel.su2Block`, `StandardModel.u1Phase` : the blocks of
   its elements, which on the image of `gaugeGroupEquiv` are the three factors
@@ -41,7 +39,7 @@ hypercharge character. The matter fields of the Standard Model are built from th
 
 ## iii. Table of contents
 
-- A. The global gauge group
+- A. Compactness of the global gauge group
 - B. The blocks of the global gauge group
 - C. The representations of the factors
 
@@ -62,32 +60,9 @@ local notation "𝕄" => Matrix (Fin 3 ⊕ (Fin 2 ⊕ Fin 1)) (Fin 3 ⊕ (Fin 2 
 
 /-!
 
-## A. The global gauge group
-
-The product of the global gauge groups `SU 3`, `SU 2` and `U1`, its identification with
-`GaugeGroupI` and its compactness.
+## A. Compactness of the global gauge group
 
 -/
-
-/-- The global gauge group of the Standard Model, `SU(3) × SU(2) × U(1)` as the
-  block-diagonal matrices `diag(g₃, g₂, u)` on `ℂ³ ⊕ ℂ² ⊕ ℂ`. -/
-def globalGaugeGroup : GlobalGaugeGroup (Fin 3 ⊕ (Fin 2 ⊕ Fin 1)) :=
-  (GlobalGaugeGroup.SU 3).prod ((GlobalGaugeGroup.SU 2).prod GlobalGaugeGroup.U1)
-
-/-- The gauge group `GaugeGroupI` of the Standard Model is its global gauge group, through the
-  block-diagonal matrices. -/
-noncomputable def gaugeGroupEquiv : GaugeGroupI ≃* globalGaugeGroup.toSubgroup :=
-  (MulEquiv.prodCongr (SU.groupEquiv 3)
-    ((MulEquiv.prodCongr (SU.groupEquiv 2) U1.groupEquiv).trans
-      (prodGroupEquiv (SU 2) U1))).trans (prodGroupEquiv (SU 3) ((SU 2).prod U1))
-
-/-- An element of `GaugeGroupI` is the block-diagonal matrix of its three components. -/
-@[simp]
-lemma gaugeGroupEquiv_val (g : GaugeGroupI) :
-    (((gaugeGroupEquiv g : globalGaugeGroup.toSubgroup) : GL (Fin 3 ⊕ (Fin 2 ⊕ Fin 1)) ℂ) : 𝕄) =
-      fromBlocks (g.1 : Matrix (Fin 3) (Fin 3) ℂ) 0 0
-        (fromBlocks (g.2.1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 (scalar (Fin 1) (g.2.2 : ℂ))) :=
-  rfl
 
 /-- The global gauge group of the Standard Model is compact, being a product of the compact
   groups `SU(3)`, `SU(2)` and `U(1)`. -/
