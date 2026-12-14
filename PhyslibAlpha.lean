@@ -782,8 +782,11 @@ public import PhyslibAlpha.QFT.InIn.Contact
 public import PhyslibAlpha.QFT.InIn.ContactMoment
 public import PhyslibAlpha.QFT.InIn.Contour
 public import PhyslibAlpha.QFT.InIn.Convergence
+public import PhyslibAlpha.QFT.InIn.Evaluation
 public import PhyslibAlpha.QFT.InIn.Exchange
+public import PhyslibAlpha.QFT.InIn.FieldEvaluation
 public import PhyslibAlpha.QFT.InIn.Graded
+public import PhyslibAlpha.QFT.InIn.Kernel
 public import PhyslibAlpha.QFT.InIn.Mixed
 public import PhyslibAlpha.QFT.InIn.Response
 public import PhyslibAlpha.QFT.InIn.Transfer
@@ -795,11 +798,13 @@ public import PhyslibAlpha.QFT.Wick.FourPoint
 public import PhyslibAlpha.QFT.Wick.Graph
 public import PhyslibAlpha.QFT.Wick.IntegratedWeight
 public import PhyslibAlpha.QFT.Wick.Interaction
+public import PhyslibAlpha.QFT.Wick.LineProduct
 public import PhyslibAlpha.QFT.Wick.Pairing
 public import PhyslibAlpha.QFT.Wick.Partial
 public import PhyslibAlpha.QFT.Wick.PartialWickEquiv
 public import PhyslibAlpha.QFT.Wick.Relabel
 public import PhyslibAlpha.QFT.Wick.Star
+public import PhyslibAlpha.QFT.Wick.Statistics
 public import PhyslibAlpha.QFT.Wick.Symmetry
 public import PhyslibAlpha.QFT.Wick.Vacuum
 public import PhyslibAlpha.QFT.Wick.WickEquiv
