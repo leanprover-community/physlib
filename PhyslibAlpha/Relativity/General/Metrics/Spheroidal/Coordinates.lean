@@ -51,6 +51,7 @@ differentiates the components of `g` with.
 
 * R. M. Wald, *General Relativity* (1984), Ch. 6 (Sec. 6.1). [ref: wald_1984_general_relativity]
 * P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
+  [ref: morse_feshbach_1953]
 -/
 
 @[expose] public section

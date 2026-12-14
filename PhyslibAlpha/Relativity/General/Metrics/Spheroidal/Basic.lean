@@ -54,6 +54,7 @@ chart to be nondegenerate. That open chart is `S.regular`.
 
 * R. M. Wald, *General Relativity* (1984), Ch. 6 (Sec. 6.1). [ref: wald_1984_general_relativity]
 * P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
+  [ref: morse_feshbach_1953]
 * S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 7
   (https://arxiv.org/pdf/gr-qc/9712019#page=168). [ref: Carroll1997]
 -/

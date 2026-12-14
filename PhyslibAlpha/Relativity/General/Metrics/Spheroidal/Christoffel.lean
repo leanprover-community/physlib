@@ -57,6 +57,7 @@ curvature components use them in that form and the ratios would only be undone t
 
 * R. M. Wald, *General Relativity* (1984), Ch. 3 (Sec. 3.3). [ref: wald_1984_general_relativity]
 * P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
+  [ref: morse_feshbach_1953]
 -/
 
 @[expose] public section
