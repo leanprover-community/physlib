@@ -273,6 +273,7 @@ public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Width
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
 public import PhyslibAlpha.Cosmology.Inflation.BunchDavies
 public import PhyslibAlpha.Cosmology.Inflation.ConstantTurn.Basic
+public import PhyslibAlpha.Cosmology.Inflation.ConstantTurn.Power
 public import PhyslibAlpha.Cosmology.Inflation.Massive
 public import PhyslibAlpha.Cosmology.Inflation.Massless
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Constraints
@@ -280,6 +281,8 @@ public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Curvature
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.CurvaturePower
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.FLRW
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.ScalarSector
+public import PhyslibAlpha.Cosmology.Inflation.PowerRatio
+public import PhyslibAlpha.Cosmology.Inflation.TransferCoefficient
 public import PhyslibAlpha.Cosmology.Inflation.TwoField
 public import PhyslibAlpha.Cosmology.Inflation.TwoFieldAction
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
@@ -396,6 +399,7 @@ public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.TensorIntertwine
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Triple
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Weights
 public import PhyslibAlpha.Mathematics.RepresentationTheory.SlotAction
+public import PhyslibAlpha.Mathematics.SpecialFunctions.GammaPair
 public import PhyslibAlpha.Mathematics.SpecialFunctions.Laguerre
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Basic
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Bessel
@@ -403,6 +407,7 @@ public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Laplace
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Oscillator
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Resolvent
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Series
+public import PhyslibAlpha.Mathematics.SpecialFunctions.Trigamma
 public import PhyslibAlpha.Mathematics.SpecialFunctions.Walsh
 public import PhyslibAlpha.Mathematics.SubalgebraRestriction
 public import PhyslibAlpha.Mathematics.Sublinear
