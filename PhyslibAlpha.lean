@@ -904,6 +904,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.KretschmannValue
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Ricci.Basic

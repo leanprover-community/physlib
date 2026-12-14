@@ -1,0 +1,467 @@
+/-
+Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+module
+
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
+public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.CovariantRiemann
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+
+# Value of the Kretschmann scalar of the static toroidal metric
+
+The Kretschmann scalar of `g = -f(ξ) dt² + f(ξ)⁻¹ dξ² + a²D⁻² dη² + a² sinh²ξ D⁻² dφ²`, with
+`D = cosh ξ - cos η`, in terms of the profile and its first two derivatives.
+
+## i. Overview
+
+`ToroidalMetric.kretschmann_eq` writes the scalar as a sum over the four covariant indices of a
+diagonal weight times the square of a covariant Riemann component. The covariant components of the
+chart are the six values of `Toroidal/CovariantRiemann.lean` together with `R_{ξφηφ}`, and the
+fourteen patterns of that file are the only ones that vanish; every other index quadruple repeats
+an index inside a pair.
+
+Section A records the neighbourhood facts the algebraic symmetries of the curvature need. The
+orientations of the covariant components, and the vanishing of a component whose pair repeats an
+index, are the chart independent index algebra of `Metrics/CovariantRiemann.lean`, which this file
+reuses instead of repeating. Section B collapses the sum: each of the six components whose index
+pairs agree survives in four
+orientations and `R_{ξφηφ}`, whose index pairs are distinct, in eight, which gives the scalar as a
+sum of seven weighted squares. Section C substitutes the seven values.
+
+## ii. Key results
+
+- `ToroidalMetric.regular_mem_nhds` : the regular chart is a neighbourhood of each of its points.
+- `ToroidalMetric.kretschmann_eq_seven` : the Kretschmann scalar as a sum of the seven nonvanishing
+  components squared, weighted by the inverse metric.
+- `ToroidalMetric.kretschmann_value` : the same sum with the seven component values substituted.
+
+## iii. Table of contents
+
+- A. The regular chart and repeated indices
+- B. The scalar as a sum of weighted squares
+- C. The value of the Kretschmann scalar
+
+## iv. References
+
+* R. M. Wald, *General Relativity* (1984), Ch. 3 (Sec. 3.2). [ref: wald_1984_general_relativity]
+* C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 13 (Sec. 13.5).
+  [ref: mtw_1973_gravitation]
+-/
+
+@[expose] public section
+
+namespace GeneralRelativity
+
+open SpaceTime TensorSpecies Tensor realLorentzTensor
+open SpaceTime
+open scoped SpaceTime
+
+namespace Metrics.Toroidal
+
+namespace ToroidalMetric
+
+/-! The four chart directions, written short so that the statements below stay on one line. -/
+
+local notation "idxT" => (Sum.inl 0 : Fin 1 ⊕ Fin 3)
+local notation "idxR" => (Sum.inr 0 : Fin 1 ⊕ Fin 3)
+local notation "idxH" => (Sum.inr 1 : Fin 1 ⊕ Fin 3)
+local notation "idxP" => (Sum.inr 2 : Fin 1 ⊕ Fin 3)
+
+/-!
+
+## A. The regular chart and repeated indices
+
+The algebraic symmetries of `CoordinateMetric.covariantRiemannComp` ask for a `C²` metric on a
+neighbourhood of the point, and the toroidal chart is regular on `S.regular`.
+
+-/
+
+/-- The angular scale of the chart depends continuously on the point. -/
+private lemma continuousAt_scale (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
+    ContinuousAt (fun y : SpaceTime 3 => S.scale y) x := by
+  have hD : ContinuousAt (fun y : SpaceTime 3 => conformal y) x :=
+    (contDiffAt_two_conformal x).continuousAt
+  have hne : conformal x ≠ 0 := conformal_ne_zero S hx
+  simp only [scale]
+  exact ContinuousAt.div continuousAt_const (hD.pow 2) (pow_ne_zero 2 hne)
+
+/-- The axial scale of the chart depends continuously on the point. -/
+private lemma continuousAt_axialScale (S : ToroidalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) : ContinuousAt (fun y : SpaceTime 3 => S.axialScale y) x := by
+  have hD : ContinuousAt (fun y : SpaceTime 3 => conformal y) x :=
+    (contDiffAt_two_conformal x).continuousAt
+  have hsinh : ContinuousAt (fun y : SpaceTime 3 => Real.sinh (xiCoord y)) x :=
+    Real.continuous_sinh.continuousAt.comp (contDiffAt_coord (Sum.inr 0) 2 x).continuousAt
+  have hne : conformal x ≠ 0 := conformal_ne_zero S hx
+  simp only [axialScale]
+  exact ContinuousAt.div (continuousAt_const.mul (hsinh.pow 2)) (hD.pow 2) (pow_ne_zero 2 hne)
+
+/-- The regular chart of the metric is a neighbourhood of each of its points. -/
+lemma regular_mem_nhds (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (xiCoord x)) : S.regular ∈ nhds x := by
+  have hf : ContinuousAt (fun y : SpaceTime 3 => S.metricFn (xiCoord y)) x :=
+    ContinuousAt.comp hcont (contDiffAt_coord (Sum.inr 0) 2 x).continuousAt
+  show ∀ᶠ y in nhds x, y ∈ S.regular
+  exact (hf.eventually_ne hx.1).and
+    ((continuousAt_scale S x hx).eventually_ne hx.2.1 |>.and
+      ((continuousAt_axialScale S x hx).eventually_ne hx.2.2))
+
+
+/-!
+
+## B. The scalar as a sum of weighted squares
+
+The expansion of `kretschmann_eq` has one term per index quadruple. Section B evaluates it one first
+index at a time: `sum_rho_t`, `sum_rho_xi`, `sum_rho_eta` and `sum_rho_phi` each sum the three pairs
+their first index forms with the other three directions, and `kretschmann_eq_seven` adds the four
+blocks, which collects the six components whose index pairs agree with weight four and the component
+`R_{ξφηφ}`, whose index pairs differ, with weight eight.
+
+-/
+
+
+/-- One summand of the contraction `R_{ρσμν} R^{ρσμν}`: the four diagonal entries of the
+inverse metric at the four indices, times the square of the covariant component. -/
+private noncomputable def weightedSq (S : ToroidalMetric) (x : SpaceTime 3)
+    (ρ σ μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  S.ginvComp x ρ ρ * S.ginvComp x σ σ * S.ginvComp x μ μ * S.ginvComp x ν ν *
+    S.toCoordinateMetric.covariantRiemannComp x ρ σ μ ν ^ 2
+
+/-- `kretschmann_eq` with the summand `weightedSq` factored out. -/
+private lemma kretschmann_eq_weightedSq (S : ToroidalMetric) (x : SpaceTime 3) :
+    kretschmann S x =
+      ∑ ρ : Fin 1 ⊕ Fin 3, ∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3,
+        ∑ ν : Fin 1 ⊕ Fin 3, weightedSq S x ρ σ μ ν := by
+  rw [kretschmann_eq]
+  rfl
+
+/-- The block of the contraction whose first index is the time direction: the pairs `(t, ξ)`,
+`(t, η)` and `(t, φ)` survive in their two orientations, and `R_{t ρ μ ν}` vanishes unless the last
+pair is one of them. -/
+private lemma sum_rho_t (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (xiCoord x))
+    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
+    (hdom : S.toCoordinateMetric.domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
+    (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+        weightedSq S x idxT σ μ ν) =
+      2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR *
+          S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxR) ^ 2 +
+        (S.ginvComp x idxT idxT * S.ginvComp x idxH idxH *
+          S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxH) ^ 2 +
+        (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
+          S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxP) ^ 2) := by
+  simp only [weightedSq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  simp only [
+    sq_trrt S.toCoordinateMetric x, sq_trht S.toCoordinateMetric x,
+    sq_trhr S.toCoordinateMetric x, sq_trpt S.toCoordinateMetric x,
+    sq_trpr S.toCoordinateMetric x, sq_trph S.toCoordinateMetric x,
+    sq_thtr S.toCoordinateMetric x hdom hgC2, sq_thrt S.toCoordinateMetric x hdom hgC2,
+    sq_thht S.toCoordinateMetric x, sq_thhr S.toCoordinateMetric x,
+    sq_thpt S.toCoordinateMetric x, sq_thpr S.toCoordinateMetric x,
+    sq_thph S.toCoordinateMetric x, sq_tptr S.toCoordinateMetric x hdom hgC2,
+    sq_tpth S.toCoordinateMetric x hdom hgC2, sq_tprt S.toCoordinateMetric x hdom hgC2,
+    sq_tpht S.toCoordinateMetric x hdom hgC2, sq_tphr S.toCoordinateMetric x,
+    sq_tppt S.toCoordinateMetric x, sq_tppr S.toCoordinateMetric x,
+    sq_tpph S.toCoordinateMetric x, self_first S.toCoordinateMetric x hdom hgC2, self_last,
+    covariantRiemann_zero_txiteta S x hx hcont hd hf hf',
+    covariantRiemann_zero_txitphi S x hx hcont hd hf hf',
+    covariantRiemann_zero_txixieta S x hx hcont hd hf,
+    covariantRiemann_zero_txixiphi S x hx hcont hd hf,
+    covariantRiemann_zero_txietaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetatphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetaxieta S x hx hcont hd hf,
+    covariantRiemann_zero_tetaxiphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetaetaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphixieta S x hx hcont hd hf,
+    covariantRiemann_zero_tphixiphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphietaphi S x hx hcont hd hf, ginvComp_tt, ginvComp_xixi,
+    ginvComp_etaeta, ginvComp_phiphi]
+  ring
+
+/-- The block whose first index is the radial direction `ξ`: the pairs `(ξ, t)`, `(ξ, η)` and
+`(ξ, φ)` survive in their two orientations, and, unlike the time block, the two orientations of the
+pair `(η, φ)` against `(ξ, φ)` survive as well, because the axial index `φ` repeats. -/
+private lemma sum_rho_xi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (xiCoord x))
+    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
+    (hdom : S.toCoordinateMetric.domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
+    (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+        weightedSq S x idxR σ μ ν) =
+      2 * ((S.ginvComp x idxR idxR * S.ginvComp x idxT idxT *
+          S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxR) ^ 2 +
+        (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+          S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxH) ^ 2 +
+        (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP *
+          S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxP) ^ 2) +
+      2 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+          (S.ginvComp x idxP idxP) ^ 2 *
+          S.toCoordinateMetric.covariantRiemannComp x idxR idxP
+            idxH idxP ^ 2) := by
+  simp only [weightedSq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  simp only [
+    sq_rttr S.toCoordinateMetric x hdom hgC2, sq_rtth S.toCoordinateMetric x hdom hgC2,
+    sq_rttp S.toCoordinateMetric x hdom hgC2, sq_rtrt S.toCoordinateMetric x hdom hgC2,
+    sq_rtrh S.toCoordinateMetric x hdom hgC2, sq_rtrp S.toCoordinateMetric x hdom hgC2,
+    sq_rtht S.toCoordinateMetric x hdom hgC2, sq_rthr S.toCoordinateMetric x hdom hgC2,
+    sq_rthp S.toCoordinateMetric x hdom hgC2, sq_rtpt S.toCoordinateMetric x hdom hgC2,
+    sq_rtpr S.toCoordinateMetric x hdom hgC2, sq_rtph S.toCoordinateMetric x hdom hgC2,
+    sq_rhtr S.toCoordinateMetric x hdom hgC2, sq_rhth S.toCoordinateMetric x hdom hgC2,
+    sq_rhtp S.toCoordinateMetric x hdom hgC2, sq_rhrt S.toCoordinateMetric x hdom hgC2,
+    sq_rhht S.toCoordinateMetric x hdom hgC2, sq_rhhr S.toCoordinateMetric x,
+    sq_rhpt S.toCoordinateMetric x hdom hgC2, sq_rhpr S.toCoordinateMetric x,
+    sq_rhph S.toCoordinateMetric x, sq_rptr S.toCoordinateMetric x hdom hgC2,
+    sq_rpth S.toCoordinateMetric x hdom hgC2, sq_rptp S.toCoordinateMetric x hdom hgC2,
+    sq_rprt S.toCoordinateMetric x hdom hgC2, sq_rprh S.toCoordinateMetric x hdom hgC2,
+    sq_rpht S.toCoordinateMetric x hdom hgC2, sq_rphr S.toCoordinateMetric x hdom hgC2,
+    sq_rppt S.toCoordinateMetric x hdom hgC2, sq_rppr S.toCoordinateMetric x,
+    sq_rpph S.toCoordinateMetric x, self_first S.toCoordinateMetric x hdom hgC2, self_last,
+    covariantRiemann_zero_txiteta S x hx hcont hd hf hf',
+    covariantRiemann_zero_txitphi S x hx hcont hd hf hf',
+    covariantRiemann_zero_txixieta S x hx hcont hd hf,
+    covariantRiemann_zero_txixiphi S x hx hcont hd hf,
+    covariantRiemann_zero_txietaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetaxieta S x hx hcont hd hf,
+    covariantRiemann_zero_tetaxiphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphixieta S x hx hcont hd hf,
+    covariantRiemann_zero_tphixiphi S x hx hcont hd hf,
+    covariantRiemann_zero_xietaxiphi S x hx hcont hd hf,
+    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf, ginvComp_tt, ginvComp_xixi,
+    ginvComp_etaeta, ginvComp_phiphi]
+  ring
+
+/-- The block whose first index is the angular direction `η`: the pairs `(η, t)`, `(η, ξ)` and
+`(η, φ)` survive in their two orientations, and the two orientations of `(ξ, φ)` against `(η, φ)`
+survive as well. -/
+private lemma sum_rho_eta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (xiCoord x))
+    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
+    (hdom : S.toCoordinateMetric.domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
+    (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+        weightedSq S x idxH σ μ ν) =
+      2 * ((S.ginvComp x idxH idxH * S.ginvComp x idxT idxT *
+          S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxH) ^ 2 +
+        (S.ginvComp x idxH idxH * S.ginvComp x idxR idxR *
+          S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxH) ^ 2 +
+        (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP *
+          S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxP) ^ 2) +
+      2 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+          (S.ginvComp x idxP idxP) ^ 2 *
+          S.toCoordinateMetric.covariantRiemannComp x idxR idxP
+            idxH idxP ^ 2) := by
+  simp only [weightedSq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  simp only [
+    sq_httr S.toCoordinateMetric x hdom hgC2, sq_htth S.toCoordinateMetric x hdom hgC2,
+    sq_http S.toCoordinateMetric x hdom hgC2, sq_htrt S.toCoordinateMetric x hdom hgC2,
+    sq_htrh S.toCoordinateMetric x hdom hgC2, sq_htrp S.toCoordinateMetric x hdom hgC2,
+    sq_htht S.toCoordinateMetric x hdom hgC2, sq_hthr S.toCoordinateMetric x hdom hgC2,
+    sq_hthp S.toCoordinateMetric x hdom hgC2, sq_htpt S.toCoordinateMetric x hdom hgC2,
+    sq_htpr S.toCoordinateMetric x hdom hgC2, sq_htph S.toCoordinateMetric x hdom hgC2,
+    sq_hrtr S.toCoordinateMetric x hdom hgC2, sq_hrth S.toCoordinateMetric x hdom hgC2,
+    sq_hrtp S.toCoordinateMetric x hdom hgC2, sq_hrrt S.toCoordinateMetric x hdom hgC2,
+    sq_hrrh S.toCoordinateMetric x hdom hgC2, sq_hrrp S.toCoordinateMetric x hdom hgC2,
+    sq_hrht S.toCoordinateMetric x hdom hgC2, sq_hrhr S.toCoordinateMetric x hdom hgC2,
+    sq_hrhp S.toCoordinateMetric x hdom hgC2, sq_hrpt S.toCoordinateMetric x hdom hgC2,
+    sq_hrpr S.toCoordinateMetric x hdom hgC2, sq_hrph S.toCoordinateMetric x hdom hgC2,
+    sq_hptr S.toCoordinateMetric x hdom hgC2, sq_hpth S.toCoordinateMetric x hdom hgC2,
+    sq_hptp S.toCoordinateMetric x hdom hgC2, sq_hprt S.toCoordinateMetric x hdom hgC2,
+    sq_hprh S.toCoordinateMetric x hdom hgC2, sq_hprp S.toCoordinateMetric x hdom hgC2,
+    sq_hpht S.toCoordinateMetric x hdom hgC2, sq_hphr S.toCoordinateMetric x hdom hgC2,
+    sq_hppt S.toCoordinateMetric x hdom hgC2, sq_hppr S.toCoordinateMetric x hdom hgC2,
+    sq_hpph S.toCoordinateMetric x, self_first S.toCoordinateMetric x hdom hgC2, self_last,
+    covariantRiemann_zero_txiteta S x hx hcont hd hf hf',
+    covariantRiemann_zero_txixieta S x hx hcont hd hf,
+    covariantRiemann_zero_txietaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetatphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetaxieta S x hx hcont hd hf,
+    covariantRiemann_zero_tetaxiphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetaetaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphixieta S x hx hcont hd hf,
+    covariantRiemann_zero_tphietaphi S x hx hcont hd hf,
+    covariantRiemann_zero_xietaxiphi S x hx hcont hd hf,
+    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf, ginvComp_tt, ginvComp_xixi,
+    ginvComp_etaeta, ginvComp_phiphi]
+  ring
+
+/-- The block whose first index is the axial direction `φ`: the pairs `(φ, t)`, `(φ, ξ)` and
+`(φ, η)` survive in their two orientations, and both `(ξ, φ)` and `(η, φ)` against a pair ending in
+`φ` survive, which is the second half of the eight orientations of `R_{ξφηφ}`. -/
+private lemma sum_rho_phi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (xiCoord x))
+    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
+    (hdom : S.toCoordinateMetric.domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
+    (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+        weightedSq S x idxP σ μ ν) =
+      2 * ((S.ginvComp x idxP idxP * S.ginvComp x idxT idxT *
+          S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxP) ^ 2 +
+        (S.ginvComp x idxP idxP * S.ginvComp x idxR idxR *
+          S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxP) ^ 2 +
+        (S.ginvComp x idxP idxP * S.ginvComp x idxH idxH *
+          S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxP) ^ 2) +
+      4 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+          (S.ginvComp x idxP idxP) ^ 2 *
+          S.toCoordinateMetric.covariantRiemannComp x idxR idxP
+            idxH idxP ^ 2) := by
+  simp only [weightedSq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
+  simp only [
+    sq_pttr S.toCoordinateMetric x hdom hgC2, sq_ptth S.toCoordinateMetric x hdom hgC2,
+    sq_pttp S.toCoordinateMetric x hdom hgC2, sq_ptrt S.toCoordinateMetric x hdom hgC2,
+    sq_ptrh S.toCoordinateMetric x hdom hgC2, sq_ptrp S.toCoordinateMetric x hdom hgC2,
+    sq_ptht S.toCoordinateMetric x hdom hgC2, sq_pthr S.toCoordinateMetric x hdom hgC2,
+    sq_pthp S.toCoordinateMetric x hdom hgC2, sq_ptpt S.toCoordinateMetric x hdom hgC2,
+    sq_ptpr S.toCoordinateMetric x hdom hgC2, sq_ptph S.toCoordinateMetric x hdom hgC2,
+    sq_prtr S.toCoordinateMetric x hdom hgC2, sq_prth S.toCoordinateMetric x hdom hgC2,
+    sq_prtp S.toCoordinateMetric x hdom hgC2, sq_prrt S.toCoordinateMetric x hdom hgC2,
+    sq_prrh S.toCoordinateMetric x hdom hgC2, sq_prrp S.toCoordinateMetric x hdom hgC2,
+    sq_prht S.toCoordinateMetric x hdom hgC2, sq_prhr S.toCoordinateMetric x hdom hgC2,
+    sq_prhp S.toCoordinateMetric x hdom hgC2, sq_prpt S.toCoordinateMetric x hdom hgC2,
+    sq_prpr S.toCoordinateMetric x hdom hgC2, sq_prph S.toCoordinateMetric x hdom hgC2,
+    sq_phtr S.toCoordinateMetric x hdom hgC2, sq_phth S.toCoordinateMetric x hdom hgC2,
+    sq_phtp S.toCoordinateMetric x hdom hgC2, sq_phrt S.toCoordinateMetric x hdom hgC2,
+    sq_phrh S.toCoordinateMetric x hdom hgC2, sq_phrp S.toCoordinateMetric x hdom hgC2,
+    sq_phht S.toCoordinateMetric x hdom hgC2, sq_phhr S.toCoordinateMetric x hdom hgC2,
+    sq_phhp S.toCoordinateMetric x hdom hgC2, sq_phpt S.toCoordinateMetric x hdom hgC2,
+    sq_phpr S.toCoordinateMetric x hdom hgC2, sq_phph S.toCoordinateMetric x hdom hgC2,
+    self_first S.toCoordinateMetric x hdom hgC2, self_last,
+    covariantRiemann_zero_txitphi S x hx hcont hd hf hf',
+    covariantRiemann_zero_txixiphi S x hx hcont hd hf,
+    covariantRiemann_zero_txietaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetatphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetaxiphi S x hx hcont hd hf,
+    covariantRiemann_zero_tetaetaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphixieta S x hx hcont hd hf,
+    covariantRiemann_zero_tphixiphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphietaphi S x hx hcont hd hf,
+    covariantRiemann_zero_xietaxiphi S x hx hcont hd hf,
+    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf, ginvComp_tt, ginvComp_xixi,
+    ginvComp_etaeta, ginvComp_phiphi]
+  ring
+
+/-- The Kretschmann scalar of the static toroidal metric as a sum of the seven nonvanishing
+covariant components squared: the six components whose index pairs agree enter in the four
+orientations of their indices and `R_{ξφηφ}`, whose index pairs are distinct, in the eight
+orientations of its two pairs. -/
+lemma kretschmann_eq_seven (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (xiCoord x))
+    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (xiCoord x)) :
+    kretschmann S x =
+      4 * ((S.ginvComp x idxT idxT *
+          S.ginvComp x idxR idxR *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxR
+          idxT idxR) ^ 2 +
+        (S.ginvComp x idxT idxT *
+          S.ginvComp x idxH idxH *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxH
+          idxT idxH) ^ 2 +
+        (S.ginvComp x idxT idxT *
+          S.ginvComp x idxP idxP *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxP
+          idxT idxP) ^ 2 +
+        (S.ginvComp x idxR idxR *
+          S.ginvComp x idxH idxH *
+        S.toCoordinateMetric.covariantRiemannComp x idxR idxH
+          idxR idxH) ^ 2 +
+        (S.ginvComp x idxR idxR *
+          S.ginvComp x idxP idxP *
+        S.toCoordinateMetric.covariantRiemannComp x idxR idxP
+          idxR idxP) ^ 2 +
+        (S.ginvComp x idxH idxH *
+          S.ginvComp x idxP idxP *
+        S.toCoordinateMetric.covariantRiemannComp x idxH idxP
+          idxH idxP) ^ 2) +
+      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        (S.ginvComp x idxP idxP) ^ 2 *
+        S.toCoordinateMetric.covariantRiemannComp x idxR idxP
+          idxH idxP ^ 2) := by
+
+  have hdom : S.toCoordinateMetric.domain ∈ nhds x := regular_mem_nhds S x hx hcont
+  have hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x := by
+    intro i j
+    simpa only [toCoordinateMetric_gComp] using contDiffAt_two_gComp S x hx hc2 i j
+  rw [kretschmann_eq_weightedSq S x]
+  conv_lhs => rw [Fintype.sum_sum_type]
+  simp only [Fin.sum_univ_one, Fin.sum_univ_three]
+  rw [sum_rho_t S x hx hcont hd hf hf' hdom hgC2, sum_rho_xi S x hx hcont hd hf hf' hdom hgC2,
+    sum_rho_eta S x hx hcont hd hf hf' hdom hgC2, sum_rho_phi S x hx hcont hd hf hf' hdom hgC2]
+  ring
+
+/-!
+
+## C. The value of the Kretschmann scalar
+
+-/
+
+/-- The Kretschmann scalar of the static toroidal metric, with the seven covariant components
+replaced by their values. -/
+lemma kretschmann_value (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (hcont : ContinuousAt S.metricFn (xiCoord x))
+    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (xiCoord x)) :
+    kretschmann S x =
+      4 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR *
+          deriv (deriv S.metricFn) (xiCoord x) / 2) ^ 2 +
+        (S.ginvComp x idxT idxT * S.ginvComp x idxH idxH *
+          -(S.a ^ 2 * S.metricFn (xiCoord x) * deriv S.metricFn (xiCoord x) *
+          Real.sinh (xiCoord x) / (2 * conformal x ^ 3))) ^ 2 +
+        (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
+          S.a ^ 2 * S.metricFn (xiCoord x) * deriv S.metricFn (xiCoord x) *
+          Real.sinh (xiCoord x) * (1 - Real.cosh (xiCoord x) *
+          Real.cos (etaCoord x)) / (2 * conformal x ^ 3)) ^ 2 +
+        (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+          S.a ^ 2 * (deriv S.metricFn (xiCoord x) * Real.sinh (xiCoord x) *
+          conformal x / 2 + S.metricFn (xiCoord x) * (1 - Real.cosh (xiCoord x) *
+          Real.cos (etaCoord x) - Real.sinh (xiCoord x) ^ 2)) /
+          (S.metricFn (xiCoord x) * conformal x ^ 4)) ^ 2 +
+        (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP *
+          S.a ^ 2 * (S.metricFn (xiCoord x) * Real.sinh (xiCoord x) ^ 2 * (2 -
+          Real.cosh (xiCoord x) * Real.cos (etaCoord x) - Real.cos (etaCoord x) ^ 2) -
+          deriv S.metricFn (xiCoord x) * Real.sinh (xiCoord x) * (1 -
+          Real.cosh (xiCoord x) * Real.cos (etaCoord x)) * conformal x / 2) /
+          (S.metricFn (xiCoord x) * conformal x ^ 4)) ^ 2 +
+        (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP *
+          S.a ^ 2 * Real.sinh (xiCoord x) ^ 2 * (1 - Real.cosh (xiCoord x) *
+          Real.cos (etaCoord x)) * (S.a ^ 2 * S.metricFn (xiCoord x) -
+          conformal x ^ 2) / conformal x ^ 6) ^ 2) +
+      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        (S.ginvComp x idxP idxP) ^ 2 *
+        (S.a ^ 2 * Real.sinh (xiCoord x) * Real.sin (etaCoord x) * (1 -
+        Real.cosh (xiCoord x) * Real.cos (etaCoord x)) / conformal x ^ 4) ^ 2) := by
+  rw [kretschmann_eq_seven S x hx hcont hd hf hf' hc2]
+  simp only [covariantRiemann_txitxi S x hx hcont hd hf hf',
+    covariantRiemann_tetateta S x hx hcont hd hf,
+    covariantRiemann_tphitphi S x hx hcont hd hf,
+    covariantRiemann_xietaxieta S x hx hcont hd hf,
+    covariantRiemann_xiphixiphi S x hx hcont hd hf,
+    covariantRiemann_etaphietaphi S x hx hcont hd hf,
+    covariantRiemann_xiphietaphi S x hx hcont hd hf]
+  ring
+
+end ToroidalMetric
+
+end Metrics.Toroidal
+
+end GeneralRelativity
