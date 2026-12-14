@@ -101,6 +101,10 @@ lemma indicator_le_indicator_iff {s t : Event X} : indicator s ≤ indicator t �
   · intro h x
     exact indicator_le_indicator_of_subset h (by simp) x
 
+/-- A strictly larger event has a strictly larger indicator. -/
+lemma indicator_strictMono : StrictMono (indicator (X := X)) :=
+  strictMono_of_le_iff_le (by simp [indicator_le_indicator_iff])
+
 /-! ## B. Sharp effects are events -/
 
 /-- A classical effect is sharp exactly when it only takes the values `0` and `1`. -/
