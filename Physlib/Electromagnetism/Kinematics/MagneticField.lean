@@ -23,6 +23,8 @@ field strength matrix. This is an antisymmetric matrix.
 
 - `ElectromagneticPotential.magneticField` : The magnetic field from the electromagnetic potential
   in 3 spatial dimensions.
+- `ElectromagneticPotential.ofPotentials_magneticField` : The potentials `φ` and `A` give the
+  magnetic field `B = ∇ × A`.
 - `ElectromagneticPotential.magneticFieldMatrix` : The magnetic field matrix from the
   electromagnetic potential in general spatial dimensions.
 - `ElectromagneticPotential.time_deriv_magneticFieldMatrix` : The time derivative of the magnetic
@@ -33,6 +35,7 @@ field strength matrix. This is an antisymmetric matrix.
 - A. The magnetic field
   - A.1. Relation between the magnetic field and the field strength matrix
   - A.2. Divergence of the magnetic field
+  - A.3. The magnetic field on constructors
 - B. The field strength matrix in terms of the electric and magnetic fields
 - C. Magnetic field matrix
   - C.1. Antisymmetry of the magnetic field matrix
@@ -121,7 +124,7 @@ lemma magneticField_div_eq_zero (A : ElectromagneticPotential)
 
 /-!
 
-### A.4. The magnetic field on constructors
+### A.3. The magnetic field on constructors
 
 -/
 
@@ -132,6 +135,40 @@ lemma ofScalarPotential_magneticField (c : SpeedOfLight)
     (ofScalarPotential c φ).magneticField c = 0 := by
   funext t x
   simp [magneticField]
+
+/-- A static scalar potential produces no magnetic field. -/
+@[simp]
+lemma ofStaticScalarPotential_magneticField (c : SpeedOfLight) (φ : Space 3 → ℝ) :
+    (ofStaticScalarPotential c φ).magneticField c = 0 := by
+  simp [ofStaticScalarPotential]
+
+/-- A vector potential `A` produces the magnetic field `B = ∇ × A`. -/
+@[simp]
+lemma ofVectorPotential_magneticField (c : SpeedOfLight)
+    (A : Time → Space 3 → EuclideanSpace ℝ (Fin 3)) :
+    (ofVectorPotential c A).magneticField c = fun t x => (∇ ⨯ (A t)) x := by
+  rw [magneticField_eq, ofVectorPotential_vectorPotential]
+
+/-- A static vector potential `A` produces the static magnetic field `B = ∇ × A`. -/
+@[simp]
+lemma ofStaticVectorPotential_magneticField (c : SpeedOfLight)
+    (A : Space 3 → EuclideanSpace ℝ (Fin 3)) :
+    (ofStaticVectorPotential c A).magneticField c = fun _ x => (∇ ⨯ A) x := by
+  rw [magneticField_eq, ofStaticVectorPotential_vectorPotential]
+
+/-- The potentials `φ` and `A` produce the magnetic field `B = ∇ × A`. -/
+@[simp]
+lemma ofPotentials_magneticField (c : SpeedOfLight) (φ : Time → Space 3 → ℝ)
+    (A : Time → Space 3 → EuclideanSpace ℝ (Fin 3)) :
+    (ofPotentials c φ A).magneticField c = fun t x => (∇ ⨯ (A t)) x := by
+  rw [magneticField_eq, ofPotentials_vectorPotential]
+
+/-- Static potentials `φ` and `A` produce the static magnetic field `B = ∇ × A`. -/
+@[simp]
+lemma ofStaticPotentials_magneticField (c : SpeedOfLight) (φ : Space 3 → ℝ)
+    (A : Space 3 → EuclideanSpace ℝ (Fin 3)) :
+    (ofStaticPotentials c φ A).magneticField c = fun _ x => (∇ ⨯ A) x := by
+  rw [magneticField_eq, ofStaticPotentials_vectorPotential]
 
 open Matrix in
 /-- The magnetic field of the electromagnetic potential created from the electric field
