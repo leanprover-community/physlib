@@ -6,7 +6,6 @@ Authors: Tong Liu, Zhi Kai Pong
 module
 
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Tactic.Linarith
 
 /-!
 
@@ -51,7 +50,7 @@ intensity scaling.
 
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
 open scoped NNReal
 
@@ -134,9 +133,7 @@ instance : Add StokesVector where
       s3 := u.s3 + v.s3
       s0_nonneg := add_nonneg u.s0_nonneg v.s0_nonneg
       stokes_ineq := by
-        have hdot := dot_le_mul_s0 u v
-        ring_nf
-        linarith [u.stokes_ineq, v.stokes_ineq, hdot] }
+        linarith [u.stokes_ineq, v.stokes_ineq, dot_le_mul_s0 u v] }
 
 @[simp]
 lemma add_s0 (u v : StokesVector) : (u + v).s0 = u.s0 + v.s0 := rfl
@@ -165,7 +162,6 @@ instance : SMul ℝ≥0 StokesVector where
       s3 := a * s.s3
       s0_nonneg := mul_nonneg a.coe_nonneg s.s0_nonneg
       stokes_ineq := by
-        simp only [mul_pow]
         linarith [mul_le_mul_of_nonneg_left s.stokes_ineq (sq_nonneg (a : ℝ))] }
 
 @[simp]
@@ -203,7 +199,7 @@ def IsUnpolarized (s : StokesVector) : Prop :=
   s.s1 = 0 ∧ s.s2 = 0 ∧ s.s3 = 0
 
 /-- The degree of polarization `√(s1² + s2² + s3²) / s0` (taking value `0` on the dark state). -/
-def degreeOfPolarization (s : StokesVector) : ℝ :=
+noncomputable def degreeOfPolarization (s : StokesVector) : ℝ :=
   Real.sqrt (s.s1 ^ 2 + s.s2 ^ 2 + s.s3 ^ 2) / s.s0
 
 /-- The degree of polarization is always nonnegative. -/
