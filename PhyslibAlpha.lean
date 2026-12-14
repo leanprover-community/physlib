@@ -773,6 +773,8 @@ public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
 public import PhyslibAlpha.QFT.Polarization
+public import PhyslibAlpha.QFT.Quadratic.Basic
+public import PhyslibAlpha.QFT.Quadratic.Canonical
 public import PhyslibAlpha.QFT.Wightman
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
