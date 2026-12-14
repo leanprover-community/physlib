@@ -93,7 +93,7 @@ lemma commutation_relation (x y : V) : A x * A y - A y * A x = (I * ω x y) • 
 
 ## 7. Avoid complicated compound sentences
 
-It is best to avoid complicated compound setences with many distinict parts. Readability is improved using simple sentence structures. For example, avoid something along the following lines:
+It is best to avoid complicated compound sentences with many distinct parts. Readability is improved using simple sentence structures. For example, avoid something along the following lines:
 
 ```quote
 Here x and y run over a real vector space V, the classical phase space (or, in field theory, the space of test functions), and Π is an antisymmetric bilinear form on it, the symplectic form.
