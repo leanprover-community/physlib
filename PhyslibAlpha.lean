@@ -897,6 +897,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Christoffel
+public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelTable
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Coordinates
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Derivatives
