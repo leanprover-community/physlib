@@ -145,6 +145,8 @@ public import PhyslibAlpha.ClassicalFieldTheory.Local.TotalDerivative
 public import PhyslibAlpha.ClassicalFieldTheory.Local.TotalDivergence
 public import PhyslibAlpha.ClassicalFieldTheory.Local.TotalDivergenceEquivalence
 public import PhyslibAlpha.ClassicalFieldTheory.Local.Variation
+public import PhyslibAlpha.ClassicalFieldTheory.Scalar.CoordinateMetric
+public import PhyslibAlpha.ClassicalFieldTheory.Scalar.Metric
 public import PhyslibAlpha.ClassicalFieldTheory.WaveEquation.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.WaveEquation.Kirchhoff.Phase
 public import PhyslibAlpha.ClassicalFieldTheory.WaveEquation.Kirchhoff.Propagator
