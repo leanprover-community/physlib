@@ -772,6 +772,8 @@ public import PhyslibAlpha.ProbabilisticTheory.Weight.Extension
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
+public import PhyslibAlpha.QFT.Polarization
+public import PhyslibAlpha.QFT.Wightman
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ClebschGordanCircuit
