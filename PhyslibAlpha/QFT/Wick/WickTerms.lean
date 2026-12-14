@@ -20,6 +20,7 @@ time contraction vanishes for a mixed pair, so this pruning preserves the sum.
 
 ## ii. Key results
 
+- `wickTerms` lists the signed Wick terms for all statistically compatible partial pairings.
 - `wickTerms_sum` evaluates the statistically filtered list in the Wick algebra.
 
 ## iii. Table of contents

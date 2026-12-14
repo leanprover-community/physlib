@@ -26,6 +26,7 @@ The same enumeration works before choosing a time contour.
 
 ## ii. Key results
 
+- `enumerate` pairs the remaining positions, and `pairings` starts with all labelled slots.
 - `mem_pairings` proves soundness and completeness for a prescribed pairing rule.
 - `pairings_nodup` counts labelled contractions only once.
 
