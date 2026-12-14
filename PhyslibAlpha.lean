@@ -784,6 +784,7 @@ public import PhyslibAlpha.QFT.InIn.Contour
 public import PhyslibAlpha.QFT.InIn.ContourVacuum
 public import PhyslibAlpha.QFT.InIn.Convergence
 public import PhyslibAlpha.QFT.InIn.Diagram
+public import PhyslibAlpha.QFT.InIn.DoubleTransfer
 public import PhyslibAlpha.QFT.InIn.Evaluation
 public import PhyslibAlpha.QFT.InIn.Exchange
 public import PhyslibAlpha.QFT.InIn.FieldEvaluation
