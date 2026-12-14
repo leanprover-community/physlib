@@ -772,11 +772,15 @@ public import PhyslibAlpha.ProbabilisticTheory.Weight.Extension
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
+public import PhyslibAlpha.QFT.Wick.Contractions
+public import PhyslibAlpha.QFT.Wick.Graph
+public import PhyslibAlpha.QFT.Wick.Interaction
 public import PhyslibAlpha.QFT.Wick.Pairing
 public import PhyslibAlpha.QFT.Wick.Partial
 public import PhyslibAlpha.QFT.Wick.PartialWickEquiv
 public import PhyslibAlpha.QFT.Wick.WickEquiv
 public import PhyslibAlpha.QFT.Wick.WickTerms
+public import PhyslibAlpha.QFT.Wick.Word
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ClebschGordanCircuit
