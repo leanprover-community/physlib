@@ -1,0 +1,62 @@
+/-
+Copyright (c) 2026 Tom Ole Diem. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tom Ole Diem
+-/
+module
+
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.LinearAlgebra.Multilinear.Basic
+public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+public import Mathlib.Topology.Algebra.Module.Alternating.Basic
+public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
+public import Mathlib.Topology.Algebra.Ring.Ideal
+public import Mathlib.Topology.Algebra.ContinuousAffineMap
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Basis.Defs
+
+/-!
+
+# Dimension of the continuous dual
+
+In finite dimensions the continuous dual has the dimension of the space.
+
+## i. Overview
+
+Every linear functional on a finite-dimensional Hausdorff topological vector space is continuous.
+The continuous dual `E →L[𝕜] 𝕜` therefore coincides with the algebraic dual and has the same
+dimension as `E`.
+
+## ii. Key results
+
+- `ContinuousLinearMap.dual_finrank_eq` : the continuous dual has the same dimension as `E`.
+
+## iii. Table of contents
+
+- A. Dimension of the continuous dual
+
+## iv. References
+
+- Adapted from the Tau Ceti library, `TauCeti.Topology.Algebra.Module.FiniteDimension`.
+
+-/
+
+/-! ## A. Dimension of the continuous dual -/
+
+public section
+
+namespace ContinuousLinearMap
+
+variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  [AddCommGroup E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+  [Module 𝕜 E] [ContinuousSMul 𝕜 E] [T2Space E] [FiniteDimensional 𝕜 E]
+
+/-- In finite dimensions the continuous dual `E →L[𝕜] 𝕜` has the same dimension as `E`: every
+linear functional on a finite-dimensional Hausdorff topological vector space is continuous, so
+the continuous dual coincides with the algebraic one. -/
+lemma dual_finrank_eq : Module.finrank 𝕜 (E →L[𝕜] 𝕜) = Module.finrank 𝕜 E := by
+  rw [← LinearEquiv.finrank_eq
+    (LinearMap.toContinuousLinearMap : (E →ₗ[𝕜] 𝕜) ≃ₗ[𝕜] E →L[𝕜] 𝕜)]
+  exact Subspace.dual_finrank_eq
+
+end ContinuousLinearMap
