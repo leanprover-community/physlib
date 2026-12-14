@@ -9,6 +9,8 @@ Clear documentation makes it easier for people to navigate Physlib, to extend th
 3. [Keep it clear and concise](#keep-it-clear-and-concise)
 4. [Let the documentation tell a story](#tell-a-story)
 5. [Follow the module documentation structure](#module-documentation-structure)
+6. [Notation in the documentation](#notation-in-documentation)
+7. [Avoid complicated compound sentences](#compound-sentences)
 
 <a id="write-for-a-physicist"></a>
 
@@ -66,3 +68,33 @@ Each docstring should work on its own, independently of the others. But read str
 ## 5. Follow the module documentation structure
 
 Module documentation should follow the structure checked by the `module_doc_lint` linter. A consistent structure lets people navigate a file easily, and lets them know what to expect and where to look when they open a file they haven't seen before. For an example, see [the classical harmonic oscillator](../../Physlib/ClassicalMechanics/HarmonicOscillator/Basic.lean).
+
+<a id="notation-in-documentation"></a>
+
+## 6. Notation in the documentation
+
+Any notation used in the documentation must match that used in the Lean code for the result. For example, the following would not be acceptable:
+
+```lean
+/-- The canonical commutation relations [A(x), A(y)] = iω(x, y) 1. -/
+lemma commutation_relation (x y : V) : S x * S y - S y * S x = (I * ω x y) • 1 :=
+  S.commutation_relation' x y
+```
+
+whilst the following would:
+
+```lean
+/-- The canonical commutation relations [A(x), A(y)] = iω(x, y) 1. -/
+lemma commutation_relation (x y : V) : A x * A y - A y * A x = (I * ω x y) • 1 :=
+  A.commutation_relation' x y
+```
+
+<a id="compound-sentences"></a>
+
+## 7. Avoid complicated compound sentences
+
+It is best to avoid complicated compound setences with many distinict parts. Readability is improved using simple sentence structures. For example, avoid something along the following lines:
+
+```quote
+Here x and y run over a real vector space V, the classical phase space (or, in field theory, the space of test functions), and Π is an antisymmetric bilinear form on it, the symplectic form.
+```
