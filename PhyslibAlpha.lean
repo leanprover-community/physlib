@@ -272,6 +272,7 @@ public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Basic
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Width
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Constraints
+public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Curvature
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.FLRW
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.ScalarSector
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
