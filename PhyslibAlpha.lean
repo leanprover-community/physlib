@@ -271,6 +271,7 @@ public import PhyslibAlpha.CondensedMatter.TightBindingChain.Open.Uncertainty
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Basic
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Width
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
+public import PhyslibAlpha.Cosmology.Inflation.BunchDavies
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Constraints
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Curvature
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.FLRW
@@ -280,6 +281,7 @@ public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
 public import PhyslibAlpha.Mathematics.AlgebraRepresentation
+public import PhyslibAlpha.Mathematics.Analysis.BoundedEvolution
 public import PhyslibAlpha.Mathematics.Analysis.LinearHamiltonianSystem
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
