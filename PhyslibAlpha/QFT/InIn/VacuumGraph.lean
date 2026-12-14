@@ -18,7 +18,7 @@ Evaluate the connected terms at fixed loop number, branches and insertion times.
 ## i. Overview
 
 The vacuum kernel reads raw products from field operators carrying their contour labels.
-The time comparison on each selected pair must agree with its contour order. The graph
+Identical bosons at one vertex give the same factor in either order. The graph
 preserves the two-point factors while the original word supplies the permutation sign.
 
 ## ii. Key results
@@ -53,24 +53,28 @@ def Kernel.ofVacuum : Kernel 𝓕.FieldOp n where
   boundary _ f g _ := (vacuumPair v f g).reverse
   bulk _ _ _ _ f g _ _ := vacuumPair v f g
 
-/-- Native time ordering agrees with contour ordering along each line.
-The external observable is on the forward branch at the turn. -/
+/-- Require matching orders except for a self-contraction of identical bosons
+at one vertex, where exchanging the two copies preserves the vacuum factor. -/
+def OrdersPair (φ ψ : 𝓕.FieldOp) (site : Option (Fin n)) (u : Fin n)
+    (b : Fin n → Branch) (t : Fin n → ℝ) : Prop :=
+  match site with
+  | none => timeOrderRel φ ψ ↔ contourFirst .first .forward (b u) = true
+  | some j =>
+    (timeOrderRel φ ψ ↔ contourFirst (.ofTimes (t j) (t u)) (b j) (b u) = true) ∨
+      (j = u ∧ φ = ψ ∧ 𝓕.fieldOpStatistic φ = .bosonic)
+
+/-- Check the ordering of each selected line. The external observable is on
+the forward branch at the turn. -/
 def OrdersLines (w : Word 𝓕.FieldOp n) (p : Partners w) (b : Fin n → Branch)
     (t : Fin n → ℝ) : Prop :=
   ∀ i ∈ lines w p, ∀ u, (w.get (p i)).site = some u →
-    (timeOrderRel (w.get i).field (w.get (p i)).field ↔
-      (match (w.get i).site with
-      | none => contourFirst .first .forward (b u)
-      | some j => contourFirst (.ofTimes (t j) (t u)) (b j) (b u)) = true)
+    OrdersPair (w.get i).field (w.get (p i)).field (w.get i).site u b t
 
 /-- Check the ordering once on the eligible pairs of a word, independently
 of the number of loops and the generated contractions. -/
 def OrdersWord (w : Word 𝓕.FieldOp n) (b : Fin n → Branch) (t : Fin n → ℝ) : Prop :=
   ∀ i j, i < j → r.allowed w i j = true → ∀ u, (w.get j).site = some u →
-    (timeOrderRel (w.get i).field (w.get j).field ↔
-      (match (w.get i).site with
-      | none => contourFirst .first .forward (b u)
-      | some k => contourFirst (.ofTimes (t k) (t u)) (b k) (b u)) = true)
+    OrdersPair (w.get i).field (w.get j).field (w.get i).site u b t
 
 lemma OrdersWord.lines {s : PairingRule 𝓕.FieldOp} {w : Word 𝓕.FieldOp n} {p : Partners w}
     {b : Fin n → Branch} {t : Fin n → ℝ} {ℓ : ℕ}
@@ -86,6 +90,15 @@ private lemma vacuum_line (φ ψ : 𝓕.FieldOp) (o : TimeOrder) (a b : Branch)
   rw [twoPoint_eq_contourPropagator v φ ψ o a b h]
   simp [fieldExpansion]
 
+private lemma vacuum_line_self (φ : 𝓕.FieldOp) (o : TimeOrder) (a : Branch)
+    (hb : 𝓕.fieldOpStatistic φ = .bosonic) :
+    contourPropagator ((fieldExpansion r).odd φ && (fieldExpansion r).odd φ) o a a
+      (vacuumPair v φ φ) = v.twoPoint φ φ := by
+  rw [v.twoPoint_eq_ite]
+  rcases a with ⟨_ | _⟩ <;>
+    simp [fieldExpansion, hb, contourPropagator, gradedPropagator, propagator, vacuumPair,
+      FieldStatistic.exchangeSign]
+
 variable {w : Word 𝓕.FieldOp n} {p : Partners w} {b : Fin n → Branch} {t : Fin n → ℝ}
 
 private lemma vacuum_edge (h : OrdersLines w p b t) (i : Fin w.length) (hi : i ∈ lines w p)
@@ -99,7 +112,12 @@ private lemma vacuum_edge (h : OrdersLines w p b t) (i : Fin w.length) (hi : i �
   cases hs : (w.get i).site <;> rw [hs] at he
   · exact vacuum_line v r _ _ .first .forward (b u) he
   · rename_i j
-    exact vacuum_line v r _ _ (.ofTimes (t j) (t u)) (b j) (b u) he
+    simp only [OrdersPair] at he
+    rcases he with he | ⟨rfl, heq, hb⟩
+    · exact vacuum_line v r _ _ (.ofTimes (t j) (t u)) (b j) (b u) he
+    · change contourPropagator _ _ _ _ (vacuumPair v _ _) = _
+      rw [← heq]
+      exact vacuum_line_self v r _ _ _ hb
 
 /-!
 ## B. Signed graphs and the integrand

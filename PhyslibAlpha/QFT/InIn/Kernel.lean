@@ -22,6 +22,8 @@ and the index of a line, even for parallel lines.
 
 ## ii. Key results
 
+- `Kernel` supplies the boundary and bulk pairs for a labelled graph.
+- `Kernel.edge` orders one pair and `Kernel.product` multiplies the factors over the graph.
 - `Kernel.boundary_value` fixes the external fermion convention.
 
 ## iii. Table of contents
