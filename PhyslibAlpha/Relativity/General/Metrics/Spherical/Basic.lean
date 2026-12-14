@@ -21,9 +21,9 @@ A static spherically symmetric spacetime in coordinates `(t, r, θ, φ)` is dete
 radial metric function `f(r) = S.metricFn r`, with line element
 `ds² = -f(r) dt² + f(r)⁻¹ dr² + r² dθ² + r² sin²θ dφ²`, so the two radial components satisfy
 `g_tt g_rr = -1`. The metric is nondegenerate away from the origin `r = 0`, the horizons where
-`f(r) = 0`, and the polar axis where `sin θ = 0`; that open chart is `S.regular`.
+`f(r) = 0`, and the polar axis where `sin θ = 0`; that open chart is `regular S`.
 
-On that chart `S.toCoordinateMetric` packages the components as a `CoordinateMetric 3`, so every
+On that chart `toCoordinateMetric S` packages the components as a `CoordinateMetric 3`, so every
 curvature operator of `CoordinateMetric/{Christoffel,Riemann,Ricci,Einstein}.lean` applies to this
 family. The Schwarzschild, Schwarzschild–de Sitter and Reissner–Nordström metrics are its instances
 at particular `f`.
@@ -31,16 +31,16 @@ at particular `f`.
 ## ii. Key results
 
 - `StaticSphericalMetric` : a static spherically symmetric metric, parameterized by `metricFn`.
-- `StaticSphericalMetric.gComp`, `StaticSphericalMetric.ginvComp` : the covariant components
+- `Metrics.Spherical.gComp`, `Metrics.Spherical.ginvComp` : the covariant components
   `diag(-f, f⁻¹, r², r² sin²θ)` and contravariant components `diag(-f⁻¹, f, r⁻², r⁻² sin⁻²θ)`.
-- `StaticSphericalMetric.regular` : the chart `r ≠ 0`, `f(r) ≠ 0`, `sin θ ≠ 0` on which the metric
-  is nondegenerate, and `StaticSphericalMetric.eventually_regular`, which shows that a regular
+- `Metrics.Spherical.regular` : the chart `r ≠ 0`, `f(r) ≠ 0`, `sin θ ≠ 0` on which the metric
+  is nondegenerate, and `Metrics.Spherical.eventually_regular`, which shows that a regular
   point has a regular neighbourhood.
-- `StaticSphericalMetric.gComp_symm`, `StaticSphericalMetric.sum_gComp_mul_ginvComp` : component
+- `Metrics.Spherical.gComp_symm`, `Metrics.Spherical.sum_gComp_mul_ginvComp` : component
   symmetry and the Kronecker-delta contraction on the regular chart.
-- `StaticSphericalMetric.toCoordinateMetric` : the metric as a `CoordinateMetric 3` on `regular`,
-  with `StaticSphericalMetric.toCoordinateMetric_gComp` and
-  `StaticSphericalMetric.toCoordinateMetric_ginvComp` reading back the components.
+- `Metrics.Spherical.toCoordinateMetric` : the metric as a `CoordinateMetric 3` on `regular`,
+  with `Metrics.Spherical.toCoordinateMetric_gComp` and
+  `Metrics.Spherical.toCoordinateMetric_ginvComp` reading back the components.
 
 ## iii. Table of contents
 
@@ -83,8 +83,6 @@ structure StaticSphericalMetric where
   /-- The radial metric function `f(r)` entering `g_tt = -f(r)` and `g_rr = f(r)⁻¹`. -/
   metricFn : ℝ → ℝ
 
-namespace StaticSphericalMetric
-
 /-- The radial coordinate `r` of a chart point. -/
 noncomputable def radius (x : SpaceTime 3) : ℝ := x (Sum.inr 0)
 
@@ -119,9 +117,9 @@ def regular (S : StaticSphericalMetric) : Set (SpaceTime 3) :=
   {x | radius x ≠ 0 ∧ S.metricFn (radius x) ≠ 0 ∧ Real.sin (polar x) ≠ 0}
 
 /-- The chart of regular points is open: regularity persists on a neighbourhood. -/
-lemma eventually_regular (S : StaticSphericalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
+lemma eventually_regular (S : StaticSphericalMetric) {x : SpaceTime 3} (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x)) :
-    ∀ᶠ y in nhds x, y ∈ S.regular := by
+    ∀ᶠ y in nhds x, y ∈ regular S := by
   have hr : ContinuousAt (fun y : SpaceTime 3 => radius y) x :=
     (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).continuous.continuousAt
   have hp : ContinuousAt (fun y : SpaceTime 3 => polar y) x :=
@@ -132,61 +130,61 @@ lemma eventually_regular (S : StaticSphericalMetric) {x : SpaceTime 3} (hx : x �
 
 @[simp]
 lemma gComp_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (i : Fin 1) :
-    S.gComp x (Sum.inl i) (Sum.inl i) = -(S.metricFn (radius x)) := by
+    gComp S x (Sum.inl i) (Sum.inl i) = -(S.metricFn (radius x)) := by
   simp [gComp]
 
 @[simp]
 lemma gComp_rr (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    S.gComp x (Sum.inr 0) (Sum.inr 0) = (S.metricFn (radius x))⁻¹ := by
+    gComp S x (Sum.inr 0) (Sum.inr 0) = (S.metricFn (radius x))⁻¹ := by
   simp [gComp, spatialDiag]
 
 @[simp]
 lemma gComp_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    S.gComp x (Sum.inr 1) (Sum.inr 1) = (radius x) ^ 2 := by
+    gComp S x (Sum.inr 1) (Sum.inr 1) = (radius x) ^ 2 := by
   simp [gComp, spatialDiag]
 
 @[simp]
 lemma gComp_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    S.gComp x (Sum.inr 2) (Sum.inr 2) =
+    gComp S x (Sum.inr 2) (Sum.inr 2) =
       (radius x) ^ 2 * Real.sin (polar x) ^ 2 := by
   simp [gComp, spatialDiag]
 
 @[simp]
 lemma ginvComp_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (i : Fin 1) :
-    S.ginvComp x (Sum.inl i) (Sum.inl i) = -(S.metricFn (radius x))⁻¹ := by
+    ginvComp S x (Sum.inl i) (Sum.inl i) = -(S.metricFn (radius x))⁻¹ := by
   simp [ginvComp]
 
 @[simp]
 lemma ginvComp_rr (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    S.ginvComp x (Sum.inr 0) (Sum.inr 0) = S.metricFn (radius x) := by
+    ginvComp S x (Sum.inr 0) (Sum.inr 0) = S.metricFn (radius x) := by
   simp [ginvComp, spatialDiagInv]
 
 @[simp]
 lemma ginvComp_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    S.ginvComp x (Sum.inr 1) (Sum.inr 1) = ((radius x) ^ 2)⁻¹ := by
+    ginvComp S x (Sum.inr 1) (Sum.inr 1) = ((radius x) ^ 2)⁻¹ := by
   simp [ginvComp, spatialDiagInv]
 
 @[simp]
 lemma ginvComp_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) :
-    S.ginvComp x (Sum.inr 2) (Sum.inr 2) =
+    ginvComp S x (Sum.inr 2) (Sum.inr 2) =
       ((radius x) ^ 2 * Real.sin (polar x) ^ 2)⁻¹ := by
   simp [ginvComp, spatialDiagInv]
 
 /-- Off-diagonal metric components vanish, so the metric is diagonal. -/
 @[simp]
 lemma gComp_off (S : StaticSphericalMetric) (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3}
-    (h : μ ≠ ν) : S.gComp x μ ν = 0 := by
+    (h : μ ≠ ν) : gComp S x μ ν = 0 := by
   simp [gComp, h]
 
 /-- Off-diagonal inverse metric components vanish, so the inverse metric is diagonal. -/
 @[simp]
 lemma ginvComp_off (S : StaticSphericalMetric) (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3}
-    (h : μ ≠ ν) : S.ginvComp x μ ν = 0 := by
+    (h : μ ≠ ν) : ginvComp S x μ ν = 0 := by
   simp [ginvComp, h]
 
 /-- The static spherically symmetric metric components are symmetric, `g_{μν} = g_{νμ}`. -/
 lemma gComp_symm (S : StaticSphericalMetric) (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
-    S.gComp x μ ν = S.gComp x ν μ := by
+    gComp S x μ ν = gComp S x ν μ := by
   by_cases h : μ = ν
   · rw [h]
   · rw [gComp_off S x h, gComp_off S x (Ne.symm h)]
@@ -194,8 +192,8 @@ lemma gComp_symm (S : StaticSphericalMetric) (x : SpaceTime 3) (μ ν : Fin 1 �
 /-- On the regular chart the metric and its inverse contract to the Kronecker delta,
 `∑ ρ, g_{μρ} g^{ρν} = δ_μ^ν`. -/
 lemma sum_gComp_mul_ginvComp (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (μ ν : Fin 1 ⊕ Fin 3) :
-    (∑ ρ : Fin 1 ⊕ Fin 3, S.gComp x μ ρ * S.ginvComp x ρ ν) =
+    (hx : x ∈ regular S) (μ ν : Fin 1 ⊕ Fin 3) :
+    (∑ ρ : Fin 1 ⊕ Fin 3, gComp S x μ ρ * ginvComp S x ρ ν) =
       if μ = ν then 1 else 0 := by
   by_cases h : μ = ν
   · subst h
@@ -205,13 +203,13 @@ lemma sum_gComp_mul_ginvComp (S : StaticSphericalMetric) (x : SpaceTime 3)
       · simp only [gComp_tt, ginvComp_tt]
         field_simp [hx.2.1]
       · fin_cases i
-        · show S.gComp x (Sum.inr 0) (Sum.inr 0) * S.ginvComp x (Sum.inr 0) (Sum.inr 0) = 1
+        · show gComp S x (Sum.inr 0) (Sum.inr 0) * ginvComp S x (Sum.inr 0) (Sum.inr 0) = 1
           rw [gComp_rr, ginvComp_rr]
           field_simp [hx.2.1]
-        · show S.gComp x (Sum.inr 1) (Sum.inr 1) * S.ginvComp x (Sum.inr 1) (Sum.inr 1) = 1
+        · show gComp S x (Sum.inr 1) (Sum.inr 1) * ginvComp S x (Sum.inr 1) (Sum.inr 1) = 1
           rw [gComp_thetatheta, ginvComp_thetatheta]
           field_simp [hx.1]
-        · show S.gComp x (Sum.inr 2) (Sum.inr 2) * S.ginvComp x (Sum.inr 2) (Sum.inr 2) = 1
+        · show gComp S x (Sum.inr 2) (Sum.inr 2) * ginvComp S x (Sum.inr 2) (Sum.inr 2) = 1
           rw [gComp_phiphi, ginvComp_phiphi]
           field_simp [hx.1, hx.2.2]
     · intro b _ hb
@@ -237,27 +235,25 @@ together with the certified chart and inverse on it.
 
 /-- The static spherically symmetric metric as a `CoordinateMetric 3` on its regular chart. -/
 noncomputable def toCoordinateMetric (S : StaticSphericalMetric) : CoordinateMetric 3 :=
-  CoordinateMetric.ofComponents S.gComp S.ginvComp S.regular
-    (fun x μ ν => S.gComp_symm x μ ν) (fun x hx μ ν => S.sum_gComp_mul_ginvComp x hx μ ν)
+  CoordinateMetric.ofComponents (gComp S) (ginvComp S) (regular S)
+    (fun x μ ν => gComp_symm S x μ ν) (fun x hx μ ν => sum_gComp_mul_ginvComp S x hx μ ν)
 
-/-- The regular chart of the packaged coordinate metric is `S.regular`. -/
+/-- The regular chart of the packaged coordinate metric is `regular S`. -/
 @[simp]
 lemma toCoordinateMetric_domain (S : StaticSphericalMetric) :
-    S.toCoordinateMetric.domain = S.regular := rfl
+    (toCoordinateMetric S).domain = regular S := rfl
 
-/-- The covariant components of the packaged coordinate metric are `S.gComp`. -/
+/-- The covariant components of the packaged coordinate metric are `gComp S`. -/
 @[simp]
 lemma toCoordinateMetric_gComp (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (μ ν : Fin 1 ⊕ Fin 3) : S.toCoordinateMetric.gComp x μ ν = S.gComp x μ ν :=
+    (μ ν : Fin 1 ⊕ Fin 3) : (toCoordinateMetric S).gComp x μ ν = gComp S x μ ν :=
   CoordinateMetric.ofComponents_gComp x μ ν
 
-/-- The contravariant components of the packaged coordinate metric are `S.ginvComp`. -/
+/-- The contravariant components of the packaged coordinate metric are `ginvComp S`. -/
 @[simp]
 lemma toCoordinateMetric_ginvComp (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (μ ν : Fin 1 ⊕ Fin 3) : S.toCoordinateMetric.ginvComp x μ ν = S.ginvComp x μ ν :=
+    (μ ν : Fin 1 ⊕ Fin 3) : (toCoordinateMetric S).ginvComp x μ ν = ginvComp S x μ ν :=
   CoordinateMetric.ofComponents_ginvComp x μ ν
-
-end StaticSphericalMetric
 
 end Metrics.Spherical
 

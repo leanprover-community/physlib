@@ -41,6 +41,8 @@ an `EinsteinTensor`, the symmetric all-covariant form used across the library.
   metric.
 - `CoordinateMetric.einsteinComp_null_contraction` : for a `g`-null vector `k`, the Einstein
   quadratic form agrees with the Ricci quadratic form, `G(k,k) = Ric(k,k)`.
+- `CoordinateMetric.einsteinComp_trace`, `CoordinateMetric.einsteinComp_trace_three` : the trace of
+  the Einstein tensor, `g^{σν}G_{σν} = (1 - (d + 1)/2) R`, which in four dimensions is `-R`.
 
 ## iii. Table of contents
 
@@ -144,6 +146,46 @@ lemma einsteinComp_const {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (hg : ∀ᶠ y in nhds x, C.g y = C.g x) (σ ν : Fin 1 ⊕ Fin d) :
     C.einsteinComp x σ ν = 0 := by
   simp [einsteinComp_def, C.ricciComp_const x hg, C.ricciScalar_const x hg]
+
+/-- The trace of the Einstein tensor: contracting `G_{σν} = Ric_{σν} - (1/2) R g_{σν}` with the
+inverse metric and using the trace `∑ σ ν, g^{σν} g_{σν} = d + 1` of the metric leaves
+`∑ σ ν, g^{σν} G_{σν} = (1 - (d + 1)/2) R`. -/
+lemma einsteinComp_trace {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) :
+    (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.ginvComp x σ ν * C.einsteinComp x σ ν) =
+      (1 - ((d : ℝ) + 1) / 2) * C.ricciScalar x := by
+  have hstep : ∀ σ ν : Fin 1 ⊕ Fin d,
+      C.ginvComp x σ ν * C.einsteinComp x σ ν =
+        C.ginvComp x σ ν * C.ricciComp x σ ν -
+          (1 / 2) * C.ricciScalar x * (C.ginvComp x σ ν * C.gComp x σ ν) := by
+    intro σ ν
+    rw [C.einsteinComp_def]
+    ring
+  calc (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.ginvComp x σ ν * C.einsteinComp x σ ν)
+      = ∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          (C.ginvComp x σ ν * C.ricciComp x σ ν -
+            (1 / 2) * C.ricciScalar x * (C.ginvComp x σ ν * C.gComp x σ ν)) := by
+        refine Finset.sum_congr rfl fun σ _ =>
+          Finset.sum_congr rfl fun ν _ => hstep σ ν
+    _ = (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          C.ginvComp x σ ν * C.ricciComp x σ ν) -
+        (1 / 2) * C.ricciScalar x *
+          (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+            C.ginvComp x σ ν * C.gComp x σ ν) := by
+        simp only [Finset.sum_sub_distrib, Finset.mul_sum]
+    _ = C.ricciScalar x - (1 / 2) * C.ricciScalar x * ((d : ℝ) + 1) := by
+        rw [C.ricciScalar_def, C.sum_ginvComp_mul_gComp hx]
+    _ = (1 - ((d : ℝ) + 1) / 2) * C.ricciScalar x := by ring
+
+/-- In four dimensions the trace of the Einstein tensor is minus the Ricci scalar. -/
+lemma einsteinComp_trace_three (C : CoordinateMetric 3) {x : SpaceTime 3}
+    (hx : x ∈ C.domain) :
+    (∑ σ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+        C.ginvComp x σ ν * C.einsteinComp x σ ν) = -C.ricciScalar x := by
+  rw [C.einsteinComp_trace hx]
+  norm_num
 
 /-- Null contraction of the Einstein tensor: for a `g`-null vector `k` (i.e.
 `∑ σ ν, g_{σν} k^σ k^ν = 0`), the Einstein quadratic form agrees with the Ricci quadratic
