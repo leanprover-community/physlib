@@ -850,6 +850,7 @@ public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
