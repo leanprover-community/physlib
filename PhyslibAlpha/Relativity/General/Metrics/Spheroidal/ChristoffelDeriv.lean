@@ -67,12 +67,6 @@ open scoped SpaceTime
 
 namespace Metrics.Spheroidal
 
--- The script of section C closes the two direction cases with different tactics, so the linters
--- report the branches that do not apply to a particular direction.
-set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
-
 namespace SpheroidalMetric
 
 /-!
@@ -274,7 +268,7 @@ lemma deriv_christoffel_thetather (S : SpheroidalMetric) (x : SpaceTime 3) (hx :
   rw [hfun, SpaceTime.deriv_div_at μ hnum (differentiableAt_scale S x) hx.2.1,
     SpaceTime.deriv_const_mul_at μ (S.a ^ 2) (differentiableAt_sinh_cosh x),
     deriv_sinh_cosh_any, deriv_scale_any]
-  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;> field_simp [hx.2.1] <;> ring
+  fin_cases μ <;> simp
 
 /-- `∂_μ Γ^η_{ηη}` for `Γ^η_{ηη} = a² sin η cos η/A²`. -/
 lemma deriv_christoffel_thetathetatheta (S : SpheroidalMetric) (x : SpaceTime 3)
@@ -309,7 +303,7 @@ lemma deriv_christoffel_thetathetatheta (S : SpheroidalMetric) (x : SpaceTime 3)
   rw [hfun, SpaceTime.deriv_div_at μ hnum (differentiableAt_scale S x) hx.2.1,
     SpaceTime.deriv_const_mul_at μ (S.a ^ 2) (differentiableAt_sin_cos x),
     deriv_sin_cos_any, deriv_scale_any]
-  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;> field_simp [hx.2.1] <;> ring
+  fin_cases μ <;> simp
 
 /-- `∂_μ Γ^ξ_{ηη}` for `Γ^ξ_{ηη} = -a² f sinh ξ cosh ξ`. -/
 lemma deriv_christoffel_rthetatheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -348,7 +342,12 @@ lemma deriv_christoffel_rthetatheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx
       (hf := hAf) (hg := differentiableAt_sinh_cosh x),
     SpaceTime.deriv_const_mul_at (μ := μ) (c := S.a ^ 2) (f := fun y : SpaceTime 3 =>
       S.metricFn (radialCoord y)) hf, deriv_sinh_cosh_any, hf']
-  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;> ring
+  fin_cases μ
+  · simp
+  · simp
+    ring
+  · simp
+  · simp
 
 /-- `∂_μ Γ^η_{φφ}` for `Γ^η_{φφ} = -a² sinh²ξ sin η cos η/A²`. -/
 lemma deriv_christoffel_thetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -401,7 +400,7 @@ lemma deriv_christoffel_thetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx
       (hf := (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2)
       (hg := differentiableAt_sin_cos x),
     deriv_sinh_sq, deriv_sin_cos_any, deriv_scale_any]
-  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;> field_simp [hx.2.1] <;> ring
+  fin_cases μ <;> simp
 
 /-- `∂_μ Γ^φ_{φξ}` for `Γ^φ_{φξ} = a² sinh ξ cosh ξ sin²η/B²`. -/
 lemma deriv_christoffel_phiphir (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -454,8 +453,7 @@ lemma deriv_christoffel_phiphir (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
       (hf := differentiableAt_sinh_cosh x)
       (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
     deriv_sinh_cosh_any, deriv_sin_sq, deriv_axialScale_any]
-  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
-    field_simp [hx.2.2] <;> ring_nf
+  fin_cases μ <;> simp
 
 /-- `∂_μ Γ^ξ_{φφ}` for `Γ^ξ_{φφ} = -a² f sinh ξ cosh ξ sin²η`. -/
 lemma deriv_christoffel_rphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -510,7 +508,7 @@ lemma deriv_christoffel_rphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
       (hf := differentiableAt_sinh_cosh x)
       (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
     deriv_sinh_cosh_any, deriv_sin_sq, hf']
-  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;> ring
+  fin_cases μ <;> simp
 
 /-- `∂_μ Γ^φ_{φη}` for `Γ^φ_{φη} = a² sinh²ξ sin η cos η/B²`. -/
 lemma deriv_christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3)
@@ -564,8 +562,7 @@ lemma deriv_christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3)
       (hf := (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2)
       (hg := differentiableAt_sin_cos x),
     deriv_sinh_sq, deriv_sin_cos_any, deriv_axialScale_any]
-  fin_cases μ <;> simp (config := { failIfUnchanged := false }) <;>
-    field_simp [hx.2.2] <;> ring_nf
+  fin_cases μ <;> simp
 
 /-- The index order `Γ^t_{ξt}` of the trace differentiates as `Γ^t_{tξ}`, so the closed form of
 `deriv_christoffel_ttr_any` applies to it. -/
