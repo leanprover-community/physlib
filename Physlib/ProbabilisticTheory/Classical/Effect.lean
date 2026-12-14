@@ -131,4 +131,8 @@ noncomputable def sharpEffectOrderIso : Event X ≃o {e : Effect (measurable X) 
     rcases isSharp_iff_forall_apply_eq_zero_or_one.mp e.2 x with h | h <;> simp [h]
   map_rel_iff' := indicator_le_indicator_iff
 
+@[simp]
+lemma coe_sharpEffectOrderIso_apply (s : Event X) :
+    (sharpEffectOrderIso s : Effect (measurable X)) = indicator s := rfl
+
 end ProbabilisticTheory.Classical
