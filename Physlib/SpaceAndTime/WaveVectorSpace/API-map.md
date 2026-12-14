@@ -53,7 +53,8 @@ The FT and IFT between Schwartz spaces are continuous linear maps, and together 
 a continuous linear equivalence when the target space is complete. [13]
 The FT and IFT between $L^2$ spaces are bundled as a continuous linear equivalence
 which preserves inner products up to a multiplicative constant. [14]
-For a certain choice of parameter the transforms are linear isometries. [15]
+For a certain choice of parameter the Fourier transform between $L^2$ spaces
+is upgraded to a linear isometry equivalence. [15]
 
 ## Lean References
 
