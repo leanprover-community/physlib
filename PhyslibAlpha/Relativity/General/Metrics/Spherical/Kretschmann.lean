@@ -80,14 +80,12 @@ lemma covariantRiemann_apply (S : StaticSphericalMetric) (x : SpaceTime 3)
     (ρ σ μ ν : Fin 1 ⊕ Fin 3) :
     (toCoordinateMetric S).covariantRiemannComp x ρ σ μ ν =
       gComp S x ρ ρ * (toCoordinateMetric S).riemannComp x ρ σ μ ν := by
-  rw [CoordinateMetric.covariantRiemannComp_formula]
-  simp only [toCoordinateMetric_gComp]
-  rw [Finset.sum_eq_single ρ]
-  · intro b _ hb
-    rw [gComp_off S x (Ne.symm hb)]
-    simp
-  · intro h
-    exact absurd (Finset.mem_univ ρ) h
+  have hdiag : ∀ i j : Fin 1 ⊕ Fin 3, i ≠ j → (toCoordinateMetric S).gComp x i j = 0 := by
+    intro i j hij
+    rw [toCoordinateMetric_gComp, gComp_off S x hij]
+  simpa only [toCoordinateMetric_gComp] using
+    CoordinateMetric.covariantRiemannComp_eq_gComp_mul_of_diagonal (toCoordinateMetric S) x ρ σ μ ν
+      hdiag
 
 /-!
 
@@ -113,30 +111,9 @@ lemma sum_ginvComp_mul_covariantRiemann (S : StaticSphericalMetric) (x : SpaceTi
             (toCoordinateMetric S).covariantRiemannComp x α β γ δ) =
       ginvComp S x a a * ginvComp S x b b * ginvComp S x c c * ginvComp S x d d *
         (toCoordinateMetric S).covariantRiemannComp x a b c d := by
-  rw [Finset.sum_eq_single a]
-  · rw [Finset.sum_eq_single b]
-    · rw [Finset.sum_eq_single c]
-      · rw [Finset.sum_eq_single d]
-        · intro e _ he
-          rw [ginvComp_off S x he.symm]
-          simp
-        · intro h
-          exact absurd (Finset.mem_univ d) h
-      · intro e _ he
-        rw [ginvComp_off S x he.symm]
-        simp
-      · intro h
-        exact absurd (Finset.mem_univ c) h
-    · intro e _ he
-      rw [ginvComp_off S x he.symm]
-      simp
-    · intro h
-      exact absurd (Finset.mem_univ b) h
-  · intro e _ he
-    rw [ginvComp_off S x he.symm]
-    simp
-  · intro h
-    exact absurd (Finset.mem_univ a) h
+  simpa only [toCoordinateMetric_ginvComp] using
+    CoordinateMetric.sum_ginvComp_mul_covariantRiemannComp_of_diagonal (toCoordinateMetric S) x
+      a b c d (by intro i j hij; rw [toCoordinateMetric_ginvComp, ginvComp_off S x hij])
 
 /-- The Kretschmann scalar of the chart as a single sum over the four covariant indices: the
 diagonal inverse metric collapses the raised copy, so each covariant component appears squared and

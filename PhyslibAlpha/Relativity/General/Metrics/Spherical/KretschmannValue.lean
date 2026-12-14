@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Kretschmann
-public import PhyslibAlpha.Relativity.General.Metrics.Spherical.KretschmannReduction
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.CovariantRiemann
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -22,7 +22,7 @@ The scalar evaluated in closed form from the six nonvanishing components of the 
 The Kretschmann scalar contracts four inverse-metric slots against squares of covariant Riemann
 components. In the static spherical chart a covariant component vanishes unless the two index
 pairs agree, so of the `256` summands only the `24` orientations of the six index pairs survive.
-Their values are the six the chart tabulates in `KretschmannReduction`, whose fifteen vanishing
+Their values are the six the chart tabulates in `CovariantRiemann`, whose fifteen vanishing
 patterns cover the remaining orientations, and the surviving sum is the rational expression in
 the profile and its first two derivatives.
 
@@ -59,7 +59,7 @@ vanishings of `Metrics.self_first` and `Metrics.self_last` dispose of the `112` 
 indices repeat inside a pair. The antisymmetries and the exchange of the two pairs, oriented as
 rewrite rules, carry every other summand to the orientation in which both pairs increase and
 follow in the order `t < r < θ < φ`, so the fifteen vanishings and the six values of
-`KretschmannReduction` reduce the sum to the squares of the six components. What remains is
+`CovariantRiemann` reduce the sum to the squares of the six components. What remains is
 arithmetic in the profile and its derivatives.
 
 -/

@@ -849,10 +849,10 @@ public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Kretschmann
-public import PhyslibAlpha.Relativity.General.Metrics.Spherical.KretschmannReduction
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.KretschmannValue
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ReissnerNordstromDeSitter

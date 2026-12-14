@@ -11,10 +11,10 @@ import Mathlib.Tactic.Ring
 
 /-!
 
-# The vanishing Riemann components of the static spherical chart
+# Covariant Riemann components of the static spherical chart
 
-One representative per pair of distinct index pairs, from which the symmetries of the
-curvature give every vanishing component of the chart.
+The fifteen vanishing patterns and the six nonvanishing components of the covariant Riemann
+tensor, from which its symmetries give every component of the chart.
 
 ## i. Overview
 
