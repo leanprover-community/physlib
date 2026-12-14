@@ -44,15 +44,15 @@ differentiated once more with `HasDerivAt.div`. The contraction is expanded with
 
 ## ii. Key results
 
-- `Metrics.Spherical.riemann_ttrtr` : `R^t_{rtr} = -f''/(2f)`.
-- `Metrics.Spherical.riemann_rttr` : `R^r_{ttr} = -d(f f'/2)/dr + f'²/2`.
-- `Metrics.Spherical.riemann_rthetathetar` : `R^r_{θθr} = r f'/2`.
-- `Metrics.Spherical.riemann_rphiphiphir` : `R^r_{φφr} = r f' sin²θ / 2`.
+- `Metrics.Spherical.riemann_tr_tr` : `R^t_{rtr} = -f''/(2f)`.
+- `Metrics.Spherical.riemann_rt_tr` : `R^r_{ttr} = -d(f f'/2)/dr + f'²/2`.
+- `Metrics.Spherical.riemann_rtheta_thetar` : `R^r_{θθr} = r f'/2`.
+- `Metrics.Spherical.riemann_rphi_phir` : `R^r_{φφr} = r f' sin²θ / 2`.
 - `Metrics.Spherical.riemann_thetat_ttheta` : `R^θ_{ttθ} = -f f'/(2r)`.
 - `Metrics.Spherical.riemann_phit_tphi` : `R^φ_{ttφ} = -f f'/(2r)`.
-- `Metrics.Spherical.riemann_thetaphiphitheta` : `R^θ_{φθφ} = (1 - f) sin²θ`.
-- `Metrics.Spherical.riemann_tthetathetat` : `R^t_{θtθ} = -r f'/2`.
-- `Metrics.Spherical.riemann_tphitphit` : `R^t_{φtφ} = -r f' sin²θ / 2`.
+- `Metrics.Spherical.riemann_thetaphi_thetaphi` : `R^θ_{φθφ} = (1 - f) sin²θ`.
+- `Metrics.Spherical.riemann_ttheta_ttheta` : `R^t_{θtθ} = -r f'/2`.
+- `Metrics.Spherical.riemann_tphi_tphi` : `R^t_{φtφ} = -r f' sin²θ / 2`.
 - `Metrics.Spherical.riemann_thetar_thetar` : `R^θ_{rθr} = -f'/(2rf)`.
 - `Metrics.Spherical.riemann_phir_phir` : `R^φ_{rφr} = -f'/(2rf)`.
 - `Metrics.Spherical.riemann_phitheta_phitheta` : `R^φ_{θφθ} = 1 - f`, with its twin
@@ -107,7 +107,7 @@ does not depend on `t`, and the connection products contribute `-2 (f'/(2f))²`.
 -/
 
 /-- `R^t_{rtr} = -f''/(2f)` for a static spherically symmetric metric. -/
-lemma riemann_ttrtr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_tr_tr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -146,7 +146,7 @@ connection products contribute `f'²/2`.
 -/
 
 /-- `R^r_{ttr} = -d(f f'/2)/dr + f'²/2` for a static spherically symmetric metric. -/
-lemma riemann_rttr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_rt_tr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -180,7 +180,7 @@ With `ρ = r`, `σ = θ`, `μ = θ` and `ν = r`, the `θ`-derivative term vanis
 -/
 
 /-- `R^r_{θθr} = r f'/2` for a static spherically symmetric metric. -/
-lemma riemann_rthetathetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_rtheta_thetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -227,7 +227,7 @@ radial derivative of `Γ^r_{φφ} = -r f sin²θ` together with the connection p
 
 -/
 
-lemma riemann_rphiphiphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_rphi_phir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -356,7 +356,7 @@ connection products combine to `(1 - f) sin²θ`.
 
 -/
 
-lemma riemann_thetaphiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_thetaphi_thetaphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -394,7 +394,7 @@ surviving product `Γ^t_{tr} Γ^r_{θθ}` gives `-r f'/2`.
 -/
 
 /-- `R^t_{θtθ} = -r f'/2` for a static spherically symmetric metric. -/
-lemma riemann_tthetathetat (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_ttheta_ttheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -435,13 +435,13 @@ Antisymmetry in the last pair turns `R^t_{θtθ} = -r f'/2` into `R^t_{θθt} = 
 -/
 
 /-- `R^t_{θθt} = r f'/2` for a static spherically symmetric metric. -/
-lemma riemann_tthetathetat_swap (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_ttheta_thetat (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
     (toCoordinateMetric S).riemannComp x (Sum.inl 0) (Sum.inr 1) (Sum.inr 1) (Sum.inl 0) =
       radius x * deriv S.metricFn (radius x) / 2 := by
-  rw [CoordinateMetric.riemannComp_skew_last, riemann_tthetathetat S x hx hcont hd hf hf0]
+  rw [CoordinateMetric.riemannComp_skew_last, riemann_ttheta_ttheta S x hx hcont hd hf hf0]
   ring
 
 /-!
@@ -454,7 +454,7 @@ With `ρ = t`, `σ = φ`, `μ = t` and `ν = φ`, the same product as `R^t_{θt�
 -/
 
 /-- `R^t_{φtφ} = -r f' sin²θ/2` for a static spherically symmetric metric. -/
-lemma riemann_tphitphit (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_tphi_tphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -495,13 +495,13 @@ Antisymmetry in the last pair turns `R^t_{φtφ} = -r f' sin²θ/2` into `r f' s
 -/
 
 /-- `R^t_{φφt} = r f' sin²θ/2` for a static spherically symmetric metric. -/
-lemma riemann_tphitphit_swap (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_tphi_phit (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
     (toCoordinateMetric S).riemannComp x (Sum.inl 0) (Sum.inr 2) (Sum.inr 2) (Sum.inl 0) =
       radius x * deriv S.metricFn (radius x) * Real.sin (polar x) ^ 2 / 2 := by
-  rw [CoordinateMetric.riemannComp_skew_last, riemann_tphitphit S x hx hcont hd hf hf0]
+  rw [CoordinateMetric.riemannComp_skew_last, riemann_tphi_tphi S x hx hcont hd hf hf0]
   ring
 
 /-!
@@ -559,7 +559,7 @@ Antisymmetry in the last pair turns `R^θ_{rθr} = -f'/(2rf)` into `f'/(2rf)`.
 -/
 
 /-- `R^θ_{rrθ} = f'/(2rf)` for a static spherically symmetric metric. -/
-lemma riemann_thetar_thetar_swap (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_thetar_rtheta (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -623,7 +623,7 @@ Antisymmetry in the last pair turns `R^φ_{rφr} = -f'/(2rf)` into `f'/(2rf)`.
 -/
 
 /-- `R^φ_{rrφ} = f'/(2rf)` for a static spherically symmetric metric. -/
-lemma riemann_phir_phir_swap (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma riemann_phir_rphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -696,7 +696,7 @@ Antisymmetry in the last pair turns `R^φ_{θφθ} = 1 - f` into `f - 1`.
 -/
 
 /-- `R^φ_{θθφ} = f - 1` for a static spherically symmetric metric. -/
-lemma riemann_phitheta_phitheta_swap (S : StaticSphericalMetric) (x : SpaceTime 3)
+lemma riemann_phitheta_thetaphi (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
@@ -721,7 +721,7 @@ lemma riemann_thetaphi_phitheta (S : StaticSphericalMetric) (x : SpaceTime 3) (h
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
     (toCoordinateMetric S).riemannComp x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) (Sum.inr 1) =
       (S.metricFn (radius x) - 1) * Real.sin (polar x) ^ 2 := by
-  rw [CoordinateMetric.riemannComp_skew_last, riemann_thetaphiphitheta S x hx hcont hd hf hf0]
+  rw [CoordinateMetric.riemannComp_skew_last, riemann_thetaphi_thetaphi S x hx hcont hd hf hf0]
   ring
 
 end Metrics.Spherical

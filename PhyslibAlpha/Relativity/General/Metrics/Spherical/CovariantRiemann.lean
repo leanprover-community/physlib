@@ -419,7 +419,7 @@ lemma covariantRiemann_trtr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : 
     (toCoordinateMetric S).covariantRiemannComp x (Sum.inl 0) (Sum.inr 0)
       (Sum.inl 0) (Sum.inr 0) =
     deriv (deriv S.metricFn) (radius x) / 2 := by
-  rw [covariantRiemann_apply, riemann_ttrtr S x hx hcont hd hf hf0 hf']
+  rw [covariantRiemann_apply, riemann_tr_tr S x hx hcont hd hf hf0 hf']
   simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
   field_simp [hf0]
 
@@ -431,7 +431,7 @@ lemma covariantRiemann_tthtth (S : StaticSphericalMetric) (x : SpaceTime 3)
     (toCoordinateMetric S).covariantRiemannComp x (Sum.inl 0) (Sum.inr 1)
       (Sum.inl 0) (Sum.inr 1) =
     radius x * deriv S.metricFn (radius x) * S.metricFn (radius x) / 2 := by
-  rw [covariantRiemann_apply, riemann_tthetathetat S x hx hcont hd hf hf0]
+  rw [covariantRiemann_apply, riemann_ttheta_ttheta S x hx hcont hd hf hf0]
   simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
   ring
 
@@ -444,7 +444,7 @@ lemma covariantRiemann_tphtph (S : StaticSphericalMetric) (x : SpaceTime 3)
       (Sum.inl 0) (Sum.inr 2) =
     radius x * deriv S.metricFn (radius x) * S.metricFn (radius x) * Real.sin (polar x) ^ 2 /
       2 := by
-  rw [covariantRiemann_apply, riemann_tphitphit S x hx hcont hd hf hf0]
+  rw [covariantRiemann_apply, riemann_tphi_tphi S x hx hcont hd hf hf0]
   simp only [gComp, spatialDiag, Sum.elim_inl, reduceIte]
   ring
 
