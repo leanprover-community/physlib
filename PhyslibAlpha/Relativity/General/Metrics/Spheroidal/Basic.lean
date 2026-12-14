@@ -102,6 +102,16 @@ noncomputable def scale (S : SpheroidalMetric) (x : SpaceTime 3) : ℝ :=
 noncomputable def axialScale (S : SpheroidalMetric) (x : SpaceTime 3) : ℝ :=
   S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2)
 
+/-- The common scale written out in the chart coordinates. -/
+lemma scale_eq (S : SpheroidalMetric) (x : SpaceTime 3) :
+    S.scale x = S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 + Real.sin (polarAngle x) ^ 2) :=
+  rfl
+
+/-- The axial scale written out in the chart coordinates. -/
+lemma axialScale_eq (S : SpheroidalMetric) (x : SpaceTime 3) :
+    S.axialScale x = S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) ^ 2) :=
+  rfl
+
 /-- Spatial diagonal entries `(f(ξ)⁻¹, a²(sinh²ξ + sin²η), a² sinh²ξ sin²η)` of the covariant
 metric. -/
 noncomputable def spatialDiag (S : SpheroidalMetric) (x : SpaceTime 3) : Fin 3 → ℝ :=

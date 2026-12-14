@@ -423,8 +423,7 @@ lemma deriv_scale_any (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ F
        else if μ = Sum.inr 1 then
         S.a ^ 2 * (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x))
        else 0) := by
-  change ∂_ μ (fun y : SpaceTime 3 =>
-    S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2)) x = _
+  simp only [scale_eq]
   by_cases hξ : μ = Sum.inr 0
   · subst hξ
     simpa using deriv_scale_radial S x
@@ -445,8 +444,7 @@ lemma deriv_axialScale_any (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 
         S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 *
           (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)))
        else 0) := by
-  change ∂_ μ (fun y : SpaceTime 3 =>
-    S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2)) x = _
+  simp only [axialScale_eq]
   by_cases hξ : μ = Sum.inr 0
   · subst hξ
     simpa using deriv_axialScale_radial S x
