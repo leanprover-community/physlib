@@ -777,7 +777,9 @@ public import PhyslibAlpha.QFT.Polarization
 public import PhyslibAlpha.QFT.Quadratic.Basic
 public import PhyslibAlpha.QFT.Quadratic.Canonical
 public import PhyslibAlpha.QFT.Quadratic.ModeMatrix
+public import PhyslibAlpha.QFT.Quadratic.OneMode
 public import PhyslibAlpha.QFT.Quadratic.Propagator
+public import PhyslibAlpha.QFT.Quadratic.RealLagrangian
 public import PhyslibAlpha.QFT.Wightman
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
