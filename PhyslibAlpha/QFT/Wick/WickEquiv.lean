@@ -37,7 +37,7 @@ fixed-point-free involution. This file restricts it to the specified pairing rul
   Sec. 2.3. [ref: chen2017]
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 namespace QFT.Wick
 open Nat
 
@@ -62,16 +62,22 @@ def wickEquiv (ok : Fin n → Fin n → Bool) :
       {c : {w : WickContraction n // w.IsFull} //
         ∀ i, ok i (WickContraction.isFullInvolutionEquiv c |>.1 i) = true} where
   toFun p :=
-    let hp := mem_pairings.mp p.2
-    let f := (⟨p.1, hp.1, hp.2.1⟩ : {f : Fin n → Fin n // Function.Involutive f ∧ ∀ i, f i ≠ i})
-    ⟨WickContraction.isFullInvolutionEquiv.symm f, by
-      rw [Equiv.apply_symm_apply]
-      exact hp.2.2⟩
+    let q := (⟨p.val, (mem_pairings_iff_mem_partialPairings.mp p.property).1⟩ :
+      {q // q ∈ partialPairings ok})
+    let c := (partialWickEquiv ok q).val
+    have hc : c.toInvolution.val = p.val := partialWickEquiv_toInvolution q
+    have hm : c.toInvolution.val ∈ pairings ok := hc.symm ▸ p.property
+    ⟨⟨c, ((toInvolution_mem_pairings_iff ok c).mp hm).1⟩, (mem_pairings.mp hm).2.2⟩
   invFun c :=
     let f := WickContraction.isFullInvolutionEquiv c.1
     ⟨f.1, mem_pairings.mpr ⟨f.2.1, f.2.2, c.2⟩⟩
-  left_inv p := by apply Subtype.ext; simp
-  right_inv c := by apply Subtype.ext; simp
+  left_inv p := by
+    apply Subtype.ext
+    exact partialWickEquiv_toInvolution _
+  right_inv c := by
+    apply Subtype.ext
+    apply Subtype.ext
+    exact partialWickEquiv_of_toInvolution c.val.val _
 
 variable {ok : Fin n → Fin n → Bool} {p : Fin n → Fin n}
 
@@ -98,7 +104,7 @@ def toFullContraction (hp : p ∈ pairings ok) : WickContraction n :=
 
 @[simp] lemma toFullContraction_of_toInvolution (c : WickContraction n)
     (h : c.toInvolution.val ∈ pairings ok) : toFullContraction h = c :=
-  WickContraction.toInvolution_fromInvolution c
+  partialWickEquiv_of_toInvolution c _
 
 /-- A full pairing represents the same native contraction in both enumerations. -/
 lemma partialWickEquiv_of_pairing (hp : p ∈ pairings ok) :

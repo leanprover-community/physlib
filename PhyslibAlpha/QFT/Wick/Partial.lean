@@ -21,6 +21,7 @@ requires no comparison of completed maps.
 
 ## ii. Key results
 
+- `enumeratePartial` can leave a position unpaired. `partialPairings` starts with all slots.
 - `mem_partialPairings` characterizes the output by involutivity and compatibility.
 - `partialPairings_nodup` gives multiplicity one for every labelled contraction.
 - `pairings_perm_filter_partialPairings` recovers the full terms with their multiplicities.
