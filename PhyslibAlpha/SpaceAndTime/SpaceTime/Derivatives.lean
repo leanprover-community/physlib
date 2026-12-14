@@ -267,14 +267,6 @@ lemma deriv_sub_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} 
   rw [h, deriv_add_at (μ := μ) (f := f) (g := fun y => -g y) hf hg.neg, SpaceTime.deriv_neg_at]
   ring
 
-/-- Pointwise scaling by a constant of the spacetime partial derivative of a differentiable
-scalar field. -/
-lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hf : DifferentiableAt ℝ f x) :
-    ∂_ μ (fun y => c * f y) x = c * ∂_ μ f x := by
-  have h := deriv_mul_at μ (f := fun _ : SpaceTime d => c) (g := f)
-    (differentiableAt_const c) hf
-  simpa only [deriv_const_at, zero_mul, zero_add] using h
 /-- Pointwise inverse rule for `SpaceTime.deriv`: the derivative of `φ⁻¹` is `-∂φ · (φ⁻¹)²`,
 obtained by differentiating the identity `φ · φ⁻¹ = 1`. -/
 lemma deriv_inv_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {φ : SpaceTime d → ℝ} {x : SpaceTime d}
