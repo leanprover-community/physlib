@@ -47,7 +47,7 @@ namespace Cosmology.Inflation.Perturbations.Curvature
 -/
 
 /-- Effective mode scale when a = −1/(Hτ) and z² = 2a² ε P/c².
-P denotes the reduced Planck mass squared. -/
+P is the constant normalization of the prescribed pump. -/
 def amplitude (H ε P c : ℝ) := H*c / Real.sqrt (2*ε*P)
 
 lemma weight_amplitude {H ε P c t : ℝ} (he : 0 < ε) (hp : 0 < P) :

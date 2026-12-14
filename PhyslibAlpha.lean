@@ -280,6 +280,7 @@ public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Constraints
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Curvature
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.CurvaturePower
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.FLRW
+public import PhyslibAlpha.Cosmology.Inflation.Perturbations.FLRWPower
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.ScalarSector
 public import PhyslibAlpha.Cosmology.Inflation.PowerRatio
 public import PhyslibAlpha.Cosmology.Inflation.TransferCoefficient
@@ -888,6 +889,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables
+public import PhyslibAlpha.Relativity.General.ReducedPlanckMass
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar

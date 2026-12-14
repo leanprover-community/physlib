@@ -27,7 +27,7 @@ The total derivative is retained explicitly.
 
 - `constraints` differentiates the density in the lapse and shift variables.
 - `eliminate` recovers the scalar coefficients and the boundary term.
-- `einstein` gives the canonical single-field specialization.
+- `constant_tensor_coefficients` reduces both coefficients for constant tensor weight.
 
 ## iii. Table of contents
 
@@ -122,8 +122,10 @@ lemma eliminate (ha : a ≠ 0) (hk : k ≠ 0) (hΘ : Θ ≠ 0) {G F S n β u t d
 ## C. Einstein gravity
 -/
 
-/-- P is the reduced Planck mass squared and ε is −Ḣ/H². -/
-lemma einstein {A H : ℝ → ℝ} {t ε P : ℝ} (ha : A t ≠ 0) (hh : H t ≠ 0) (hp : P ≠ 0)
+/-- For constant tensor weight P and mixing HP, the two reduced coefficients
+agree when the lapse coefficient is (ε − 3)H²P and ε = −Ḣ/H². -/
+lemma constant_tensor_coefficients {A H : ℝ → ℝ} {t ε P : ℝ}
+    (ha : A t ≠ 0) (hh : H t ≠ 0) (hp : P ≠ 0)
     (da : HasDerivAt A (A t * H t) t) (dh : HasDerivAt H (-ε * (H t)^2) t) :
     kinetic P ((ε-3)*(H t)^2*P) (H t * P) = ε*P ∧
     gradient (A t) P (deriv (fun x => A x * P^2 / (H x * P)) t) = ε*P := by
