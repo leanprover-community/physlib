@@ -96,7 +96,7 @@ semiformal_result "L2-ae-eq2" coe_fourierL2_symm_ae_eq (g : WaveVectorSpace d �
 ### A.2. Inner products & norms
 -/
 
-section
+section InnerProducts
 
 open scoped InnerProductSpace
 
@@ -132,9 +132,9 @@ lemma norm_fourierL2_symm_map (g : WaveVectorSpace d →₂[volume] E) :
   simp_rw [mul_pow, @norm_sq_eq_re_inner ℂ, inner_fourierL2_symm_fourierL2_symm]
   simp [← Real.rpow_mul_natCast, Real.two_pi_pos.le]
 
-end
+end InnerProducts
 
-/-!`
+/-!
 ## B. As a linear isometry equivalence
 -/
 
