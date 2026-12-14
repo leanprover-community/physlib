@@ -900,6 +900,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.ChristoffelTable
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Coordinates
+public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.Kretschmann
