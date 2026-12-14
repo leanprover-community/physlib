@@ -779,6 +779,7 @@ public import PhyslibAlpha.QFT.Wick.Interaction
 public import PhyslibAlpha.QFT.Wick.Pairing
 public import PhyslibAlpha.QFT.Wick.Partial
 public import PhyslibAlpha.QFT.Wick.PartialWickEquiv
+public import PhyslibAlpha.QFT.Wick.Star
 public import PhyslibAlpha.QFT.Wick.Vacuum
 public import PhyslibAlpha.QFT.Wick.WickEquiv
 public import PhyslibAlpha.QFT.Wick.WickTerms
