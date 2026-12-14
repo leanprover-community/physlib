@@ -900,6 +900,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelTable
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Coordinates
+public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Kretschmann
