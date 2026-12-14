@@ -284,6 +284,15 @@ lemma minkowski_ginvComp_eq {d : ℕ} (x y : SpaceTime d) (μ ν : Fin 1 ⊕ Fin
     (minkowski d).ginvComp y μ ν = (minkowski d).ginvComp x μ ν :=
   rfl
 
+/-- The Minkowski metric field is the same at every chart point, `minkowski` being a constant
+field. -/
+lemma minkowski_g_eq {d : ℕ} (x y : SpaceTime d) : (minkowski d).g y = (minkowski d).g x :=
+  rfl
+
+/-- The Minkowski metric is regular on the whole spacetime: its chart domain is everything. -/
+@[simp] lemma minkowski_domain {d : ℕ} : (minkowski d).domain = Set.univ :=
+  rfl
+
 /-!
 
 ### A.3. Inverse metric symmetry, differentiability, and contractions
