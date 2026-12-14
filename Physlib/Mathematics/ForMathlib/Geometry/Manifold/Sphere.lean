@@ -48,12 +48,13 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-!
 ## A. Regularity in ambient coordinates
 
-The stereographic chart extends to an ambient neighborhood of each point on the sphere.
-This gives the converse regularity criterion. A charted source suffices; no `IsManifold`
-assumption is required.
+At each sphere point, choose its opposite as the stereographic pole. The coordinates then
+extend to an ambient neighborhood, giving the converse criterion. A charted source suffices;
+no `IsManifold` assumption is required.
 -/
 
-/-- A sphere-valued map is `C^r` within a set at a point exactly when its ambient value is. -/
+/-- A sphere-valued map is `C^r` within a set at a point exactly when its underlying
+vector-valued map is. -/
 lemma contMDiffWithinAt_sphere_iff_coe {f : M → Metric.sphere (0 : V) 1}
     {s : Set M} {x : M} :
     ContMDiffWithinAt I (𝓡 n) r f s x ↔
@@ -84,7 +85,7 @@ lemma contMDiffWithinAt_sphere_iff_coe {f : M → Metric.sphere (0 : V) 1}
     exact (h.of_le (show r ≤ ω from le_top)).comp_contMDiffWithinAt x
       (f := fun y => (f y : V)) hf
 
-/-- A sphere-valued map is `C^r` on a set exactly when its ambient value is. -/
+/-- A sphere-valued map is `C^r` on a set exactly when its underlying vector-valued map is. -/
 lemma contMDiffOn_sphere_iff_coe {f : M → Metric.sphere (0 : V) 1} {s : Set M} :
     ContMDiffOn I (𝓡 n) r f s ↔
       ContMDiffOn I 𝓘(ℝ, V) r (fun y => (f y : V)) s :=

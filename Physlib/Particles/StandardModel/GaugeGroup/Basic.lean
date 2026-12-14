@@ -62,8 +62,7 @@ open ComplexConjugate
 
 -/
 
-/-- The global gauge group of the Standard Model with no discrete quotients.
-  The `I` in the Name is an indication of the statement that this has no discrete quotients. -/
+/-- The unquotiented Standard Model gauge group `SU(3) × SU(2) × U(1)`. -/
 abbrev GaugeGroupI : Type :=
   specialUnitaryGroup (Fin 3) ℂ × specialUnitaryGroup (Fin 2) ℂ × unitary ℂ
 
@@ -640,9 +639,7 @@ inductive GaugeGroupQuot : Type
   | I : GaugeGroupQuot
 deriving Fintype, DecidableEq
 
-/-- The (global) gauge group of the Standard Model given a choice of quotient, i.e., the map from
-`GaugeGroupQuot` to `Type` which gives the gauge group of the Standard Model for a given choice of
-quotient.
+/-- The Standard Model gauge group for a chosen discrete central quotient.
 
 See Tong, section 1, pp. 1-2. [ref: tong_line_operators_sm]
 -/
