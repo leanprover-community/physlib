@@ -166,6 +166,7 @@ public import Physlib.Mathematics.Calculus.Wirtinger.Hessian
 public import Physlib.Mathematics.Distribution.PowMul
 public import Physlib.Mathematics.Distribution.TemperedDistribution
 public import Physlib.Mathematics.ForMathlib.Analytic
+public import Physlib.Mathematics.ForMathlib.CStarAlgebra.CommutativeCompletelyPositive
 public import Physlib.Mathematics.ForMathlib.CompactGroupHom
 public import Physlib.Mathematics.ForMathlib.CompletelyPositiveMap
 public import Physlib.Mathematics.ForMathlib.ComplexLinear
@@ -216,6 +217,7 @@ public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Adjo
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Basic
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.SpecialCases
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.KillingForm
+public import Physlib.Mathematics.Groups.SpecialUnitary.Manifold
 public import Physlib.Mathematics.InnerProductSpace.Adjoint
 public import Physlib.Mathematics.InnerProductSpace.Basic
 public import Physlib.Mathematics.InnerProductSpace.Calculus
@@ -354,6 +356,7 @@ public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.Channel.Reversible
 public import Physlib.ProbabilisticTheory.Classical.Basic
+public import Physlib.ProbabilisticTheory.Classical.CompletelyPositive
 public import Physlib.ProbabilisticTheory.Classical.Dirac
 public import Physlib.ProbabilisticTheory.Classical.Effect
 public import Physlib.ProbabilisticTheory.Classical.Koopman

@@ -28,11 +28,11 @@ coordinates and uses the product rule.
 
 ## ii. Key results
 
-- `StaticSphericalMetric.eventual_christoffel_*` : each computed symbol agrees with its profile
+- `Metrics.Spherical.eventual_christoffel_*` : each computed symbol agrees with its profile
   near a regular point.
-- `StaticSphericalMetric.deriv_comp_radius`, `_polar` : the chain rules `∂_μ (ψ ∘ r) = ψ' δ_{μr}`
+- `Metrics.Spherical.deriv_comp_radius`, `_polar` : the chain rules `∂_μ (ψ ∘ r) = ψ' δ_{μr}`
   and `∂_μ (ψ ∘ θ) = ψ' δ_{μθ}`.
-- `StaticSphericalMetric.deriv_christoffel_*` : the radial derivatives `∂_r` of the seven symbols
+- `Metrics.Spherical.deriv_christoffel_*` : the radial derivatives `∂_r` of the seven symbols
   with a radial profile and the polar derivatives `∂_θ` of `Γ^θ_{φφ}` and `Γ^φ_{θφ}`, together
   with the mixed radial-polar derivative `∂_μ Γ^r_{φφ}`.
 
@@ -58,8 +58,6 @@ open scoped SpaceTime
 
 namespace Metrics.Spherical
 
-namespace StaticSphericalMetric
-
 /-!
 
 ## A. Derivatives of the Christoffel symbols
@@ -71,9 +69,9 @@ gives the derivative in terms of `f`, `f'` and `f''` through the derivative of t
 
 /-- Near a regular point, `Γ^t_{tr}` is the profile `f'/(2f)`. -/
 lemma eventual_christoffel_ttr (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0))
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0))
       =ᶠ[nhds x] fun y => deriv S.metricFn (radius y) / (2 * S.metricFn (radius y)) := by
   filter_upwards [eventually_regular S hx hcont,
     (differentiable_radius x).continuousAt.tendsto.eventually hd] with y hy hydiff
@@ -81,9 +79,9 @@ lemma eventual_christoffel_ttr (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- Near a regular point, `Γ^r_{tt}` is the profile `f f'/2`. -/
 lemma eventual_christoffel_rtt (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0))
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0))
       =ᶠ[nhds x] fun y => S.metricFn (radius y) * deriv S.metricFn (radius y) / 2 := by
   filter_upwards [eventually_regular S hx hcont,
     (differentiable_radius x).continuousAt.tendsto.eventually hd] with y hy hydiff
@@ -91,9 +89,9 @@ lemma eventual_christoffel_rtt (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- Near a regular point, `Γ^r_{rr}` is the profile `-f'/(2f)`. -/
 lemma eventual_christoffel_rrr (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 0))
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 0))
       =ᶠ[nhds x] fun y => -(deriv S.metricFn (radius y)) / (2 * S.metricFn (radius y)) := by
   filter_upwards [eventually_regular S hx hcont,
     (differentiable_radius x).continuousAt.tendsto.eventually hd] with y hy hydiff
@@ -101,12 +99,12 @@ lemma eventual_christoffel_rrr (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- The radial derivative of `Γ^t_{tr}` is the derivative of its profile `f'/(2f)`. -/
 lemma deriv_christoffel_ttr (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
     ∂_ (Sum.inr 0) (fun y =>
-        S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)) x =
+        (toCoordinateMetric S).christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)) x =
       deriv (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) (radius x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_ttr S x hx hcont hd)]
   rw [deriv_comp_radius (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) x
@@ -115,12 +113,12 @@ lemma deriv_christoffel_ttr (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- The radial derivative of `Γ^r_{tt}` is the derivative of its profile `f f'/2`. -/
 lemma deriv_christoffel_rtt (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
     ∂_ (Sum.inr 0) (fun y =>
-        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
+        (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
       deriv (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) (radius x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_rtt S x hx hcont hd)]
   have hψ : DifferentiableAt ℝ (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2)
@@ -131,12 +129,12 @@ lemma deriv_christoffel_rtt (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- The radial derivative of `Γ^r_{rr}` is the derivative of its profile `-f'/(2f)`. -/
 lemma deriv_christoffel_rrr (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radius x)) :
     ∂_ (Sum.inr 0) (fun y =>
-        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)) x =
+        (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)) x =
       deriv (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) (radius x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_rrr S x hx hcont hd)]
   rw [deriv_comp_radius (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) x
@@ -154,62 +152,62 @@ lemma deriv_comp_polar (ψ : ℝ → ℝ) (x : SpaceTime 3)
 
 /-- Near a regular point, `Γ^r_{θθ}` is the profile `-r f`. -/
 lemma eventual_christoffel_rthetatheta (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1))
       =ᶠ[nhds x] fun y => -(radius y * S.metricFn (radius y)) := by
   filter_upwards [eventually_regular S hx hcont] with y hy
   exact christoffel_rthetatheta S y hy
 
 /-- Near a regular point, `Γ^r_{φφ}` is the profile `-r f sin²θ`. -/
 lemma eventual_christoffel_rphiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2))
       =ᶠ[nhds x] fun y => -(radius y * S.metricFn (radius y)) * Real.sin (polar y) ^ 2 := by
   filter_upwards [eventually_regular S hx hcont] with y hy
   have h := christoffel_rphiphi S y
-  have h' : S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)
+  have h' : (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)
       = -(radius y * S.metricFn (radius y) * Real.sin (polar y) ^ 2) := h
   rw [h']
   ring
 
 /-- Near a regular point, `Γ^θ_{rθ}` is the profile `1/r`. -/
 lemma eventual_christoffel_thetathetar (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1))
       =ᶠ[nhds x] fun y => 1 / radius y := by
   filter_upwards [eventually_regular S hx hcont] with y hy
   exact christoffel_thetathetar S y hy
 
 /-- Near a regular point, `Γ^θ_{φφ}` is the profile `-sin θ cos θ`. -/
 lemma eventual_christoffel_thetaphiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2))
       =ᶠ[nhds x] fun y => -(Real.sin (polar y) * Real.cos (polar y)) := by
   filter_upwards [eventually_regular S hx hcont] with y hy
   exact christoffel_thetaphiphi S y hy
 
 /-- Near a regular point, `Γ^φ_{rφ}` is the profile `1/r`. -/
 lemma eventual_christoffel_phiphir (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2))
       =ᶠ[nhds x] fun y => 1 / radius y := by
   filter_upwards [eventually_regular S hx hcont] with y hy
   exact christoffel_phiphir S y hy
 
 /-- Near a regular point, `Γ^φ_{θφ}` is the profile `cos θ / sin θ`. -/
 lemma eventual_christoffel_phiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
-    (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2))
       =ᶠ[nhds x] fun y => Real.cos (polar y) / Real.sin (polar y) := by
   filter_upwards [eventually_regular S hx hcont] with y hy
   exact christoffel_phiphitheta S y hy
 
 /-- Radial derivative of `Γ^r_{θθ}`, from the profile `-r f`. -/
 lemma deriv_christoffel_rthetatheta (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) :
     ∂_ (Sum.inr 0) (fun y =>
-        S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) x =
+        (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) x =
       deriv (fun s : ℝ => -(s * S.metricFn s)) (radius x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_rthetatheta S x hx hcont)]
   have hψ : DifferentiableAt ℝ (fun s : ℝ => -(s * S.metricFn s)) (radius x) :=
@@ -219,9 +217,9 @@ lemma deriv_christoffel_rthetatheta (S : StaticSphericalMetric) (x : SpaceTime 3
 
 /-- Radial derivative of `Γ^θ_{rθ}`, from the profile `1/r`. -/
 lemma deriv_christoffel_thetathetar (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
     ∂_ (Sum.inr 0) (fun y =>
-        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)) x =
+        (toCoordinateMetric S).christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)) x =
       deriv (fun s : ℝ => 1 / s) (radius x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_thetathetar S x hx hcont)]
   have hψ : DifferentiableAt ℝ (fun s : ℝ => 1 / s) (radius x) :=
@@ -231,9 +229,9 @@ lemma deriv_christoffel_thetathetar (S : StaticSphericalMetric) (x : SpaceTime 3
 
 /-- Radial derivative of `Γ^φ_{rφ}`, from the profile `1/r`. -/
 lemma deriv_christoffel_phiphir (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
     ∂_ (Sum.inr 0) (fun y =>
-        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)) x =
+        (toCoordinateMetric S).christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)) x =
       deriv (fun s : ℝ => 1 / s) (radius x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_phiphir S x hx hcont)]
   have hψ : DifferentiableAt ℝ (fun s : ℝ => 1 / s) (radius x) :=
@@ -243,9 +241,9 @@ lemma deriv_christoffel_phiphir (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- Polar derivative of `Γ^θ_{φφ}`, from the profile `-sin θ cos θ`. -/
 lemma deriv_christoffel_thetaphiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
     ∂_ (Sum.inr 1) (fun y =>
-        S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) x =
+        (toCoordinateMetric S).christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) x =
       deriv (fun s : ℝ => -(Real.sin s * Real.cos s)) (polar x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_thetaphiphi S x hx hcont)]
   have hψ : DifferentiableAt ℝ (fun s : ℝ => -(Real.sin s * Real.cos s)) (polar x) :=
@@ -255,9 +253,9 @@ lemma deriv_christoffel_thetaphiphi (S : StaticSphericalMetric) (x : SpaceTime 3
 
 /-- Polar derivative of `Γ^φ_{θφ}`, from the profile `cos θ / sin θ`. -/
 lemma deriv_christoffel_phiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x)) :
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x)) :
     ∂_ (Sum.inr 1) (fun y =>
-        S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)) x =
+        (toCoordinateMetric S).christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)) x =
       deriv (fun s : ℝ => Real.cos s / Real.sin s) (polar x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_phiphitheta S x hx hcont)]
   have hψ : DifferentiableAt ℝ (fun s : ℝ => Real.cos s / Real.sin s) (polar x) :=
@@ -267,9 +265,9 @@ lemma deriv_christoffel_phiphitheta (S : StaticSphericalMetric) (x : SpaceTime 3
 
 /-- Derivative of `Γ^r_{φφ}`, from the profile `-r f sin²θ`: radial and polar parts. -/
 lemma deriv_christoffel_rphiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y => S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)) x =
+    ∂_ μ (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)) x =
       deriv (fun s : ℝ => -(s * S.metricFn s)) (radius x) * Real.sin (polar x) ^ 2 *
           (if μ = Sum.inr 0 then 1 else 0) +
         -(radius x * S.metricFn (radius x)) *
@@ -285,8 +283,6 @@ lemma deriv_christoffel_rphiphi (S : StaticSphericalMetric) (x : SpaceTime 3)
     deriv_comp_polar (fun s : ℝ => Real.sin s ^ 2) x
       ((Real.differentiableAt_sin.pow 2)) μ]
   ring
-
-end StaticSphericalMetric
 
 end Metrics.Spherical
 

@@ -244,9 +244,6 @@ noncomputable def ofElectromagneticField (c : SpeedOfLight)
   let φ := fun t (x : Space) => - ∫ u in (0 : ℝ)..1, ⟪E t (u • x), basis.repr x⟫_ℝ ∂(volume)
   ofPotentials c φ A
 
-TODO "Write lemmas for the various properties (e.g. the electric field) of
-  the electromagnetic potential from the various constructors."
-
 /-!
 
 ## A.3. The group action on the ElectromagneticPotential
