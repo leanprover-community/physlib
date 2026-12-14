@@ -56,11 +56,11 @@ namespace Metrics.Spherical
 
 Expanding `kretschmann_eq` gives the `256` summands of the fourfold sum. The two parametric
 vanishings of `Metrics.self_first` and `Metrics.self_last` dispose of the `112` summands whose
-indices repeat inside a pair. The
-antisymmetries and the exchange of the two pairs, oriented as rewrite rules, carry every other
-summand to the orientation in which both pairs increase and follow in the order `t < r < θ < φ`,
-so the fifteen vanishings and the six values of `KretschmannReduction` reduce the sum to the
-squares of the six components. What remains is arithmetic in the profile and its derivatives.
+indices repeat inside a pair. The antisymmetries and the exchange of the two pairs, oriented as
+rewrite rules, carry every other summand to the orientation in which both pairs increase and
+follow in the order `t < r < θ < φ`, so the fifteen vanishings and the six values of
+`KretschmannReduction` reduce the sum to the squares of the six components. What remains is
+arithmetic in the profile and its derivatives.
 
 -/
 
@@ -84,15 +84,14 @@ theorem kretschmann_value (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x 
     simpa only [toCoordinateMetric_gComp] using contDiffAt_two_gComp S x hx hc2 i j
   rw [kretschmann_eq]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
-  -- The two parametric vanishings and the twenty-one representatives
   have hz1 := Metrics.self_first (toCoordinateMetric S) x hdom hgC2
   have hz2 := Metrics.self_last (toCoordinateMetric S) x
   have v_trtr := covariantRiemann_trtr S x hx hcont hd hf hf0 hf'
-  have v_tthtth := covariantRiemann_tthetathetat S x hx hcont hd hf hf0
-  have v_tphtph := covariantRiemann_tphitphit S x hx hcont hd hf hf0
-  have v_rthrth := covariantRiemann_rthetar S x hx hcont hd hf hf0 hdom hgC2
-  have v_rphrph := covariantRiemann_rphir S x hx hcont hd hf hf0 hdom hgC2
-  have v_thphthph := covariantRiemann_thetaphi S x hx hcont hd hf hf0 hdom hgC2
+  have v_tthtth := covariantRiemann_tthtth S x hx hcont hd hf hf0
+  have v_tphtph := covariantRiemann_tphtph S x hx hcont hd hf hf0
+  have v_rthrth := covariantRiemann_rthrth S x hx hcont hd hf hf0 hdom hgC2
+  have v_rphrph := covariantRiemann_rphrph S x hx hcont hd hf hf0 hdom hgC2
+  have v_thphthph := covariantRiemann_thphthph S x hx hcont hd hf hf0 hdom hgC2
   have z_trtth := covariantRiemann_zero_trtth S x hx hcont hd hf hf0 hf'
   have z_trtph := covariantRiemann_zero_trtph S x hx hcont hd hf hf0 hf'
   have z_trrth := covariantRiemann_zero_trrth S x hx hcont hd hf hf0
@@ -109,8 +108,6 @@ theorem kretschmann_value (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x 
   have z_rththph := covariantRiemann_zero_rththph S x hx hcont hd hf hf0
   have z_rphthph := covariantRiemann_zero_rphthph S x hx hcont hd hf hf0
 
-  -- The symmetries, oriented so that every orientation reaches the representative
-  -- whose pairs increase and whose first indices follow `t < r < θ < φ`.
   have sf_tr := fun (m n : Fin 1 ⊕ Fin 3) =>
     CoordinateMetric.covariantRiemannComp_skew_first (toCoordinateMetric S) hdom hgC2
       (Sum.inr 0) (Sum.inl 0) m n

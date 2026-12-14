@@ -15,8 +15,8 @@ import Mathlib.Tactic.Ring
 
 # Riemann curvature of the static spherical metric
 
-Two components of the coordinate Riemann tensor of a static spherically symmetric metric, computed
-from the Christoffel table and its derivatives.
+Eighteen components of the coordinate Riemann tensor of a static spherically symmetric metric,
+computed from the Christoffel table and its derivatives.
 
 ## i. Overview
 

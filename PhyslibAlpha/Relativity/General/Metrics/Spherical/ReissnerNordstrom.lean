@@ -14,8 +14,8 @@ import Mathlib.Tactic.Ring
 
 # The Reissner–Nordström metric in the static spherical chart
 
-The profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the chart, with the derivatives that the
-curvature lemmas ask for and the vanishing of its off-diagonal components.
+The profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the chart, with the vanishing of its
+off-diagonal components.
 
 ## i. Overview
 
@@ -25,10 +25,10 @@ geometric units. Setting `Q = 0` recovers the Schwarzschild profile of
 `Metrics/Spherical/Schwarzschild.lean`, and the term `Q²/r²` is the only difference in the
 curvature.
 
-Section B records the derivative `f' = 2M/r² - 2Q²/r³` and the differentiability of `f` and of
-`f'` away from the horizon, so that the curvature lemmas of the chart apply without a caller
-identifying `deriv` itself. Section C applies the off-diagonal vanishing of
-`Metrics/Spherical/RicciCurv.lean` and `Metrics/Spherical/EinsteinCurv.lean`, and Section D records
+The derivative `f' = 2M/r² - 2Q²/r³` and the differentiability of `f` and of `f'` are proved once
+for the family in `Metrics/ReissnerNordstrom.lean`, so a chart only has to supply its profile to
+the curvature lemmas. Section B applies the off-diagonal vanishing of
+`Metrics/Spherical/RicciCurv.lean` and `Metrics/Spherical/EinsteinCurv.lean`, and Section C records
 one regular point.
 
 The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes automatically through
@@ -37,8 +37,9 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 ## ii. Key results
 
 - `Metrics.Spherical.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²`.
-- `reissnerNordstromFn_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`.
-- `reissnerNordstromFn_deriv_differentiableAt` : `f'` is differentiable away from `r = 0`.
+- `Metrics.reissnerNordstromFn_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`, shared by every
+  chart of the family.
+- `Metrics.reissnerNordstromFn_deriv_differentiableAt` : `f'` is differentiable away from `r = 0`.
 - `Metrics.Spherical.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` for `σ ≠ ν`.
 - `Metrics.Spherical.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` for `σ ≠ ν`.
 - `Metrics.Spherical.reissnerNordstrom_pointAt_mem_regular` : `r = 4M` and `θ = π/2` is regular.
@@ -46,9 +47,8 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 ## iii. Table of contents
 
 - A. The metric
-- B. Derivatives of the radial metric function
-- C. The off-diagonal components
-- D. A regular point
+- B. The off-diagonal components
+- C. A regular point
 
 ## iv. References
 
@@ -84,19 +84,10 @@ noncomputable def reissnerNordstrom (M Q : ℝ) : StaticSphericalMetric where
 
 /-!
 
-## B. Derivatives of the radial metric function
+## B. The off-diagonal components
 
-The profile is the shared function `Metrics.reissnerNordstromFn`, so its derivative and the
-differentiability of `f` and of `f'` are the statements proved once for the whole family; the chart
-only has to note which profile it carries.
-
--/
-/-!
-
-## C. The off-diagonal components
-
-The vanishing holds for every profile, so the Reissner–Nordström case needs nothing beyond the
-differentiability of Section B.
+The vanishing holds for every profile, so the Reissner–Nordström case needs no hypothesis beyond
+regularity.
 
 -/
 
@@ -122,15 +113,15 @@ lemma reissnerNordstrom_einsteinComp_eq_zero (M Q : ℝ) (x : SpaceTime 3)
 
 /-!
 
-## D. A regular point
+## C. A regular point
 
 The point `r = 4M`, `θ = π/2` is outside the outer horizon, where the profile is
-`1/2 + Q²/(16M²)`, so the statements of Section C are not vacuous.
+`1/2 + Q²/(16M²)`, so the statements of Section B are not vacuous.
 
 -/
 
 /-- At `r = 4M` and `θ = π/2` the Reissner–Nordström chart is regular, so the off-diagonal
-statements of Section C are not vacuous. -/
+statements of Section B are not vacuous. -/
 lemma reissnerNordstrom_pointAt_mem_regular (M Q : ℝ) (hM : M ≠ 0) :
     pointAt (4 * M) (Real.pi / 2) ∈ regular (reissnerNordstrom M Q) := by
   have hval : 1 - 2 * M / (4 * M) + Q ^ 2 / (4 * M) ^ 2 = 1 / 2 + Q ^ 2 / (16 * M ^ 2) := by

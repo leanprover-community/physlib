@@ -13,25 +13,20 @@ import Mathlib.Tactic.Ring
 
 # The vanishing Riemann components of the static spherical chart
 
-One representative per pair of distinct index pairs, from which the symmetries of the curvature
-    give
-every vanishing component of the chart.
+One representative per pair of distinct index pairs, from which the symmetries of the
+curvature give every vanishing component of the chart.
 
 ## i. Overview
 
 A covariant component `R_{ρσμν}` of the static spherical chart pairs the index set `{ρ, σ}`
-    with the
-index set `{μ, ν}`, and it vanishes unless the two sets agree. Only fifteen patterns of two
-    distinct
-pairs occur, so fifteen computations cover all `232` vanishing components; the algebraic
-    symmetries
-of the covariant curvature carry each of them to its four orientations.
+with the index set `{μ, ν}`, and it vanishes unless the two sets agree. Only fifteen patterns of
+two distinct pairs occur, so fifteen computations cover all `232` vanishing components; the
+algebraic symmetries of the covariant curvature carry each of them to its four orientations.
 
 ## ii. Key results
 
-- `Metrics.Spherical.covariantRiemann_zero_trtth` and its fourteen companions : the vanishing
-    of one
-  representative per pair of distinct index pairs.
+- `Metrics.Spherical.covariantRiemann_zero_trtth` and its fourteen companions : the vanishing of
+  one representative per pair of distinct index pairs.
 - `Metrics.Spherical.covariantRiemann_trtr` and its five companions : the nonvanishing covariant
   components, one per index pair.
 
@@ -59,15 +54,14 @@ namespace Metrics.Spherical
 ## A. The fifteen patterns of vanishing components
 
 The representative for each unordered pair of distinct index pairs, in the orientation with the
-    first
-index of each pair smaller than the second.
+first index of each pair smaller than the second.
 
 -/
 
 /-- `R_{trtth} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_trtth (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_trtth (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -91,8 +85,8 @@ lemma covariantRiemann_zero_trtth (S : StaticSphericalMetric) (x : SpaceTime 3) 
 
 /-- `R_{trtph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_trtph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_trtph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -116,8 +110,8 @@ lemma covariantRiemann_zero_trtph (S : StaticSphericalMetric) (x : SpaceTime 3) 
 
 /-- `R_{trrth} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_trrth (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_trrth (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -138,8 +132,8 @@ lemma covariantRiemann_zero_trrth (S : StaticSphericalMetric) (x : SpaceTime 3) 
 
 /-- `R_{trrph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_trrph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_trrph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -160,8 +154,8 @@ lemma covariantRiemann_zero_trrph (S : StaticSphericalMetric) (x : SpaceTime 3) 
 
 /-- `R_{trthph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_trthph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_trthph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -182,8 +176,8 @@ lemma covariantRiemann_zero_trthph (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- `R_{tthtph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_tthtph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_tthtph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -204,8 +198,8 @@ lemma covariantRiemann_zero_tthtph (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- `R_{tthrth} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_tthrth (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_tthrth (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -226,8 +220,8 @@ lemma covariantRiemann_zero_tthrth (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- `R_{tthrph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_tthrph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_tthrph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -248,8 +242,8 @@ lemma covariantRiemann_zero_tthrph (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- `R_{tththph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_tththph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_tththph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -270,8 +264,8 @@ lemma covariantRiemann_zero_tththph (S : StaticSphericalMetric) (x : SpaceTime 3
 
 /-- `R_{tphrth} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_tphrth (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_tphrth (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -292,8 +286,8 @@ lemma covariantRiemann_zero_tphrth (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- `R_{tphrph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_tphrph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_tphrph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -314,8 +308,8 @@ lemma covariantRiemann_zero_tphrph (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- `R_{tphthph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_tphthph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_tphthph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -336,8 +330,8 @@ lemma covariantRiemann_zero_tphthph (S : StaticSphericalMetric) (x : SpaceTime 3
 
 /-- `R_{rthrph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_rthrph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_rthrph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -358,8 +352,8 @@ lemma covariantRiemann_zero_rthrph (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- `R_{rththph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_rththph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_rththph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -381,8 +375,8 @@ lemma covariantRiemann_zero_rththph (S : StaticSphericalMetric) (x : SpaceTime 3
 
 /-- `R_{rphthph} = 0`: the two index pairs differ, so the component carries no
 curvature. -/
-lemma covariantRiemann_zero_rphthph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈
-    regular S)
+lemma covariantRiemann_zero_rphthph (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -427,7 +421,7 @@ lemma covariantRiemann_trtr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : 
   field_simp [hf0]
 
 /-- `R_{tθtθ} = r f' f / 2`. -/
-lemma covariantRiemann_tthetathetat (S : StaticSphericalMetric) (x : SpaceTime 3)
+lemma covariantRiemann_tthtth (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -439,7 +433,7 @@ lemma covariantRiemann_tthetathetat (S : StaticSphericalMetric) (x : SpaceTime 3
   ring
 
 /-- `R_{tφtφ} = r f' f sin²θ / 2`. -/
-lemma covariantRiemann_tphitphit (S : StaticSphericalMetric) (x : SpaceTime 3)
+lemma covariantRiemann_tphtph (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0) :
@@ -452,7 +446,7 @@ lemma covariantRiemann_tphitphit (S : StaticSphericalMetric) (x : SpaceTime 3)
   ring
 
 /-- `R_{rθrθ} = -r f'/(2 f)`. -/
-lemma covariantRiemann_rthetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma covariantRiemann_rthrth (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -477,7 +471,7 @@ lemma covariantRiemann_rthetar (S : StaticSphericalMetric) (x : SpaceTime 3) (hx
   field_simp [hx.1, hf0]
 
 /-- `R_{rφrφ} = -r f' sin²θ / (2 f)`. -/
-lemma covariantRiemann_rphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma covariantRiemann_rphrph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
@@ -502,7 +496,7 @@ lemma covariantRiemann_rphir (S : StaticSphericalMetric) (x : SpaceTime 3) (hx :
   field_simp [hx.1, hf0]
 
 /-- `R_{θφθφ} = r² sin²θ (1 - f)`. -/
-lemma covariantRiemann_thetaphi (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma covariantRiemann_thphthph (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
