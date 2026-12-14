@@ -783,6 +783,7 @@ public import PhyslibAlpha.QFT.InIn.ContactMoment
 public import PhyslibAlpha.QFT.InIn.Contour
 public import PhyslibAlpha.QFT.InIn.ContourVacuum
 public import PhyslibAlpha.QFT.InIn.Convergence
+public import PhyslibAlpha.QFT.InIn.Diagram
 public import PhyslibAlpha.QFT.InIn.Evaluation
 public import PhyslibAlpha.QFT.InIn.Exchange
 public import PhyslibAlpha.QFT.InIn.FieldEvaluation
@@ -792,9 +793,11 @@ public import PhyslibAlpha.QFT.InIn.Kernel
 public import PhyslibAlpha.QFT.InIn.Mixed
 public import PhyslibAlpha.QFT.InIn.ModePair
 public import PhyslibAlpha.QFT.InIn.Response
+public import PhyslibAlpha.QFT.InIn.ScalarEvaluation
 public import PhyslibAlpha.QFT.InIn.Transfer
 public import PhyslibAlpha.QFT.InIn.VacuumGraph
 public import PhyslibAlpha.QFT.Polarization
+public import PhyslibAlpha.QFT.Scalar.Graph
 public import PhyslibAlpha.QFT.Wick.Automorphism
 public import PhyslibAlpha.QFT.Wick.Contractions
 public import PhyslibAlpha.QFT.Wick.DiagramSum
