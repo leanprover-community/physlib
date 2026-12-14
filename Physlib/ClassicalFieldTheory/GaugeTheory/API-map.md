@@ -54,8 +54,9 @@ a matrix Lie group, whose elements are the global gauge transformations. [15] A 
 matrices by closed conditions, such as unitarity or a fixed determinant, is built from the closed
 submonoid those conditions define. For unitary conditions an invertible matrix lies in the group
 exactly when it satisfies them. [16] SU(n) is such a group, the special unitary n × n matrices
-acting on the n components of a field in the fundamental representation. [17] The product of two
-global gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
+acting on the n components of a field in the fundamental representation. [17] U(1) is the group
+of unitary 1 × 1 matrices, the phases acting on a charged field. [27] The product of two global
+gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
 groups. [18]
 
 #### Gauge jets
@@ -83,7 +84,8 @@ jets. [TODO] Progress on this identification is tracked in a GitHub issue {6}.
 #### The Standard Model gauge group
 
 The Standard Model gauge group {3} is SU(3) × SU(2) × U(1), with its projections onto the three
-factors and a central discrete subgroup of sixth roots of unity. [1]
+factors and a central discrete subgroup of sixth roots of unity. [1] Its elements act on
+ℂ³ ⊕ ℂ² ⊕ ℂ by the block-diagonal matrices diag(g₃, g₂, u), which form a global gauge group. [28]
 
 #### The non-abelian theory
 
@@ -152,6 +154,11 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
 26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
+27. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/U1.lean — `GlobalGaugeGroup.U1`,
+   `GlobalGaugeGroup.mem_U1_iff_mem_unitaryGroup`, `GlobalGaugeGroup.U1.groupEquiv`
+28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
+   `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
+   `StandardModel.gaugeGroupEquiv_val`
 
 ## References
 
