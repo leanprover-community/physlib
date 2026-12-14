@@ -787,10 +787,12 @@ public import PhyslibAlpha.QFT.InIn.Evaluation
 public import PhyslibAlpha.QFT.InIn.Exchange
 public import PhyslibAlpha.QFT.InIn.FieldEvaluation
 public import PhyslibAlpha.QFT.InIn.Graded
+public import PhyslibAlpha.QFT.InIn.GraphProduct
 public import PhyslibAlpha.QFT.InIn.Kernel
 public import PhyslibAlpha.QFT.InIn.Mixed
 public import PhyslibAlpha.QFT.InIn.Response
 public import PhyslibAlpha.QFT.InIn.Transfer
+public import PhyslibAlpha.QFT.InIn.VacuumGraph
 public import PhyslibAlpha.QFT.Polarization
 public import PhyslibAlpha.QFT.Wick.Automorphism
 public import PhyslibAlpha.QFT.Wick.Contractions
