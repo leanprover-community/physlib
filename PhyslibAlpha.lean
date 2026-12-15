@@ -407,6 +407,8 @@ public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Weights
 public import PhyslibAlpha.Mathematics.RepresentationTheory.SlotAction
 public import PhyslibAlpha.Mathematics.SpecialFunctions.GammaPair
 public import PhyslibAlpha.Mathematics.SpecialFunctions.Laguerre
+public import PhyslibAlpha.Mathematics.SpecialFunctions.Schlafli
+public import PhyslibAlpha.Mathematics.SpecialFunctions.SchlafliMixed
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Basic
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Bessel
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Laplace
