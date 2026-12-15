@@ -14,30 +14,37 @@ public import Physlib.Mathematics.ForMathlib.LinearPMap
 ## i. Overview
 
 The appropriate mathematical objects for discussing operators in non-relativistic quantum mechanics
-are partially-defined linear map (`LinearPMap`) between complex Hilbert spaces, `H →ₗ.[ℂ] H'`.
-An import class of operators in NRQM are those which are both densely defined and closable,
-which we refer to as _unbounded_. When `H = H'` operators may also be symmetric, self-adjoint or
-essentially self-adjoint (closure is self-adjoint).
+(NRQM) are partial linear maps (`LinearPMap`) between complex Hilbert spaces, `H →ₗ.[ℂ] H'`.
 
-In this module we collect results on how the property `HasDenseDomain`, basic algebraic operations,
-closure, and adjoints interact.
+In this module we collect basic properties of operators on inner product spaces and Hilbert spaces.
+Most operators of interest are densely defined, for which we introduce the property
+`LinearPMap.HasDenseDomain` as a convenient short-hand.
+
+An important class of operators in NRQM are those which are both densely defined and closable,
+which we refer to as *unbounded*. When `H = H'` operators may also be *normal*, *symmetric*,
+*self-adjoint* or *essentially self-adjoint*. For properties of these more narrow classes
+of operators see their resepctive files in `Physlib/QuantumMechanics/Operators/`. For the spectral
+theory of various types of operators see `Physlib/QuantumMechanics/Operators/SpectralTheory/`.
 
 **Notes**
 
 - Naming convention : Definitions of `LinearPMap`s for quantum mechanical unbounded operators should
     have a name of the form `[…]Operator` and notation should use calligraphic capital letters,
-    e.g. `mulOperator f` (`𝓜 f`) for the multiplication operator associated with the function `f`.
+    *e.g.* `mulOperator μ f` (`𝓜 μ f`) for the multiplication operator associated with `f`.
 
 ## ii. Key results
 
-Definitions
 - `HasDenseDomain` : An operator `U : H →ₗ.[ℂ] H'` has dense domain if `U.domain` is dense in `H`.
-
-Results
+- `IsClosed.continuous_of_isClosed_domain` : The *closed graph theorem*: if `U` is a closed operator
+  with a closed domain then it is continuous (equivalently, bounded).
+- `Continuous.adjoint_domain_eq_top` : The adjoint of a continuous operator has full domain.
+- `adjoint_antitone` : `U₁ ≤ U₂` implies `U₂† ≤ U₁†` provided either none or both of `U₁` and `U₂`
+  are densely defined.
 - `adjoint_add_le_add_adjoint` : The inequality `U₁† + U₂† ≤ (U₁ + U₂)†` when `U₁ + U₂` has
     dense domain.
 - `adjoint_compRestricted_le_compRestricted_adjoint` : The inequality `U† ∘ᵣ V† ≤ (V ∘ᵣ U)†`
     when `V` and `V ∘ᵣ U` have dense domain.
+- `inner_map_polarization` / `inner_map_polarization'` : Polarization identities for `LinearPMap`.
 
 ## iii. Table of contents
 
