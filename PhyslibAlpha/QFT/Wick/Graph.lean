@@ -67,7 +67,8 @@ structure Edge (α : Type) (n : ℕ) where
 /-- A list of lines. Repeated lists retain the multiplicity of Wick labellings. -/
 abbrev Graph (α : Type) (n : ℕ) := List (Edge α n)
 
-/-- Forget port numbers at each vertex, keeping both endpoint labels. -/
+/-- Forget vertex port numbers, retaining both field labels. Lines joining two external
+slots are omitted. The pairing selection rule excludes them in a connected expansion. -/
 def graph (w : Word α n) (p : Partners w) : Graph α n :=
   (lines w p).filterMap fun i =>
     let x := w.get i
