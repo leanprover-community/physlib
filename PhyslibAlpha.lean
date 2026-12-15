@@ -811,10 +811,13 @@ public import PhyslibAlpha.QFT.InIn.PerturbativeOrderValence
 public import PhyslibAlpha.QFT.InIn.PowerVertex
 public import PhyslibAlpha.QFT.InIn.RegulatedContact
 public import PhyslibAlpha.QFT.InIn.Response
+public import PhyslibAlpha.QFT.InIn.RoutedTree
 public import PhyslibAlpha.QFT.InIn.ScalarEvaluation
 public import PhyslibAlpha.QFT.InIn.TimeWindow
 public import PhyslibAlpha.QFT.InIn.TimeWindowSoft
 public import PhyslibAlpha.QFT.InIn.Transfer
+public import PhyslibAlpha.QFT.InIn.TreeChannel
+public import PhyslibAlpha.QFT.InIn.TreeChannelDegree
 public import PhyslibAlpha.QFT.InIn.VacuumGraph
 public import PhyslibAlpha.QFT.Polarization
 public import PhyslibAlpha.QFT.Scalar.Graph

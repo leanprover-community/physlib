@@ -51,9 +51,11 @@ variable {α : Type} {n : ℕ}
 @[ext] structure Kernel (α : Type) (n : ℕ) where
   /-- Physical time as a function of the insertion coordinate. -/
   time : ℝ → ℝ
-  /-- Arguments label observable then vertex. The returned greater value is vertex first. -/
+  /-- The index is the external slot. Field labels are observable then vertex.
+  The returned greater value is vertex first. -/
   boundary : ℕ → α → α → ℝ → Pair
-  /-- The greater value is in increasing order of positions in the Wick word. -/
+  /-- The zero-based edge index counts all lines, including boundary lines.
+  The greater value follows increasing slot order in the Wick word. -/
   bulk : Graph α n → ℕ → Fin n → Fin n → α → α → ℝ → ℝ → Pair
 
 /-- Evaluate a line in a word with the external positions first. -/
