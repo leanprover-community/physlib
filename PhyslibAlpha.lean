@@ -835,6 +835,8 @@ public import PhyslibAlpha.QFT.Wick.Statistics
 public import PhyslibAlpha.QFT.Wick.Symmetry
 public import PhyslibAlpha.QFT.Wick.TreeRouting
 public import PhyslibAlpha.QFT.Wick.Vacuum
+public import PhyslibAlpha.QFT.Wick.Valence
+public import PhyslibAlpha.QFT.Wick.ValenceOrder
 public import PhyslibAlpha.QFT.Wick.WickEquiv
 public import PhyslibAlpha.QFT.Wick.WickTerms
 public import PhyslibAlpha.QFT.Wick.Word
