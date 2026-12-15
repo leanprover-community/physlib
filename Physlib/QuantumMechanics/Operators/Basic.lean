@@ -9,7 +9,7 @@ public import Physlib.Mathematics.InnerProductSpace.Submodule
 public import Physlib.Mathematics.ForMathlib.LinearPMap
 /-!
 
-# Unbounded operators
+# Quantum operators
 
 ## i. Overview
 
@@ -385,14 +385,10 @@ lemma IsClosed.sub_continuous [CompleteSpace H']
 /-- The graph of a closed operator `U` is a closed submodule of `U.domain × H'`. -/
 lemma IsClosed.isClosed_toFun_graph (hU : U.IsClosed) :
     _root_.IsClosed (U.toFun.graph : Set (U.domain × H')) := by
-  refine isClosed_of_closure_subset fun ⟨x₁, x₂⟩ hx ↦ ?_
-  simp only [SetLike.mem_coe, LinearMap.mem_graph_iff, toFun_eq_coe]
-  suffices (↑x₁, x₂) ∈ U.graph.topologicalClosure by
-    simp_all [hU.isClosable.graph_closure_eq_closure_graph, hU.closure_eq]
-  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
-  apply mem_closure_iff_seq_limit.mpr
-  rw [nhds_prod_eq] at *
-  refine ⟨fun n ↦ ((b n).1, (b n).2), by simp_all, (tendsto_subtype_rng.mp hbx.fst).prodMk hbx.snd⟩
+  suffices U.toFun.graph = U.domain.subtypeL.prodMap (1 : H' →L[ℂ] H') ⁻¹' U.graph by
+    exact this ▸ hU.preimage (by fun_prop)
+  ext
+  simp [Eq.comm]
 
 /-- The **closed graph theorem** for partial linear maps:
   a closed operator with closed domain is continuous.
