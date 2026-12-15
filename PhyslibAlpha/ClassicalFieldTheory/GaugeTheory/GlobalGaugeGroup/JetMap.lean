@@ -89,6 +89,20 @@ lemma taylorSeriesMatrix_mem_jetLieAlgebra (x₀ : SpaceTime) {f : SpaceTime →
   exact SpaceTime.iteratedDeriv_mem_of_isClosed G.lieAlgebra.isClosed_of_finiteDimensional s
     hmem x₀
 
+/-- The Taylor series of the right logarithmic derivative `(∂_μ U) U⁻¹` of a smooth local gauge
+  transformation is the formal Maurer–Cartan form `(∂_μ J(U)) J(U)⁻¹` of its Taylor series. -/
+lemma taylorSeriesMatrix_rightLogDeriv (x₀ : SpaceTime) (U : G.smoothLocalGaugeTransforms 3)
+    (μ : Fin 1 ⊕ Fin 3) :
+    taylorSeriesMatrix x₀ (fun x => (rightLogDeriv (G.toDifferentiableLocalGaugeTransform 3 U) x
+        (Lorentz.Vector.basis μ) : Matrix κ κ ℂ)) =
+      (taylorSeriesMatrix x₀ fun x => ((U.1 x).1 : Matrix κ κ ℂ)).map (pderiv μ) *
+        taylorSeriesMatrix x₀ fun x => (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ) := by
+  have hU' : ContDiff ℝ ∞ (∂_ μ fun x => ((U.1 x).1 : Matrix κ κ ℂ)) :=
+    SpaceTime.contDiff_deriv μ _ (ContDiff.of_le (n := ∞) U.2 (by simp))
+  have hUinv : ContDiff ℝ ∞ fun x => (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ) := U⁻¹.2
+  rw [← taylorSeriesMatrix_deriv x₀ μ U.2, ← taylorSeriesMatrix_mul x₀ hU' hUinv]
+  rfl
+
 /-- The jet at a spacetime point of a smooth local gauge transformation, as a
   homomorphism from smooth local gauge transformations to the jet gauge group. -/
 noncomputable def gaugeJetAt (x₀ : SpaceTime) :
@@ -103,11 +117,10 @@ noncomputable def gaugeJetAt (x₀ : SpaceTime) :
        convert (U.1 x₀).2
        exact Units.ext (mapMatrix_constantCoeff_taylorSeriesMatrix x₀ _),
      fun μ => by
-       have hU' : ContDiff ℝ ∞ (∂_ μ fun x => ((U.1 x).1 : Matrix κ κ ℂ)) :=
-         SpaceTime.contDiff_deriv μ _ (ContDiff.of_le (n := ∞) U.2 (by simp))
        change (taylorSeriesMatrix x₀ _).map (pderiv μ) * taylorSeriesMatrix x₀ _ ∈ G.jetLieAlgebra
-       rw [← taylorSeriesMatrix_deriv x₀ μ U.2, ← taylorSeriesMatrix_mul x₀ hU' hUinv]
-       exact G.taylorSeriesMatrix_mem_jetLieAlgebra x₀ (hU'.mul hUinv)
+       rw [← G.taylorSeriesMatrix_rightLogDeriv x₀ U μ]
+       exact G.taylorSeriesMatrix_mem_jetLieAlgebra x₀
+         ((contDiff_rightLogDeriv U).comp (contDiff_id.prodMk contDiff_const))
          fun x => (rightLogDeriv (G.toDifferentiableLocalGaugeTransform 3 U) x
            (Lorentz.Vector.basis μ)).2⟩
   map_one' := Subtype.ext <| Units.ext <| taylorSeriesMatrix_one (κ := κ) x₀
@@ -157,12 +170,7 @@ lemma maurerCartan_gaugeJetAt (x₀ : SpaceTime) (U : G.smoothLocalGaugeTransfor
       taylorSeriesMatrix x₀ fun x =>
         (rightLogDeriv (G.toDifferentiableLocalGaugeTransform 3 U) x
           (Lorentz.Vector.basis μ) : Matrix κ κ ℂ) := by
-  have hU' : ContDiff ℝ ∞ (∂_ μ fun x => ((U.1 x).1 : Matrix κ κ ℂ)) :=
-    SpaceTime.contDiff_deriv μ _ (ContDiff.of_le (n := ∞) U.2 (by simp))
-  have hUinv : ContDiff ℝ ∞ fun x => (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ) := U⁻¹.2
-  rw [maurerCartan_val, gaugeJetAt_val, gaugeJetAt_inv_val,
-    ← taylorSeriesMatrix_deriv x₀ μ U.2, ← taylorSeriesMatrix_mul x₀ hU' hUinv]
-  rfl
+  rw [maurerCartan_val, gaugeJetAt_val, gaugeJetAt_inv_val, G.taylorSeriesMatrix_rightLogDeriv]
 
 /-- Evaluating the Maurer–Cartan form of the jet of a smooth local gauge transformation
   at the base point recovers its right logarithmic derivative at that point. -/
