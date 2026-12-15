@@ -27,6 +27,7 @@ We also prove some basic vector-identities involving of the curl operator.
 ## ii. Key results
 
 - `curl` : The curl operator on functions from `Space 3` to `EuclideanSpace ℝ (Fin 3)`.
+- `curlOfFDeriv` : The continuous linear map extracting the curl from a spatial derivative.
 - `distCurl` : The curl operator on distributions from `Space 3` to `EuclideanSpace ℝ (Fin 3)`.
 - `div_of_curl_eq_zero` : The divergence of the curl of a function is zero.
 - `exists_curl_of_div_zero` : A divergence-free `C¹` vector field admits a differentiable
@@ -102,6 +103,28 @@ noncomputable def curl (f : Space → EuclideanSpace ℝ (Fin 3)) :
 
 @[inherit_doc curl]
 macro (name := curlNotation) "∇" "⨯" f:term:100 : term => `(curl $f)
+
+open ContinuousLinearMap in
+/-- The curl as a continuous linear map on the spatial derivative of a vector field. -/
+noncomputable def curlOfFDeriv :
+    (Space 3 →L[ℝ] EuclideanSpace ℝ (Fin 3)) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  let component (i j : Fin 3) := (EuclideanSpace.proj (𝕜 := ℝ) j).comp
+    (ContinuousLinearMap.apply ℝ (EuclideanSpace ℝ (Fin 3)) (basis i))
+  (EuclideanSpace.equiv (Fin 3) ℝ).symm.toContinuousLinearMap.comp
+    (ContinuousLinearMap.pi fun i => component (i + 1) (i + 2) - component (i + 2) (i + 1))
+
+lemma curlOfFDeriv_apply (D : Space 3 →L[ℝ] EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
+    curlOfFDeriv D i = D (basis (i + 1)) (i + 2) - D (basis (i + 2)) (i + 1) := rfl
+
+/-- At a differentiability point, the curl is obtained from the Fréchet derivative. -/
+lemma curl_eq_curlOfFDeriv {f : Space 3 → EuclideanSpace ℝ (Fin 3)} {x : Space 3}
+    (hf : DifferentiableAt ℝ f x) : (∇ ⨯ f) x = curlOfFDeriv (fderiv ℝ f x) := by
+  have hderiv (i j : Fin 3) :
+      ∂[i] (fun y => f y j) x = fderiv ℝ f x (basis i) j :=
+    congrArg (fun D : Space 3 →L[ℝ] ℝ => D (basis i))
+      ((EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt.comp x hf.hasFDerivAt).fderiv
+  refine PiLp.ext fun i => ?_
+  simp only [curl, PiLp.toLp_apply, curlOfFDeriv_apply, hderiv]
 
 /-!
 
