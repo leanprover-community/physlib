@@ -149,8 +149,7 @@ lemma apply_approx_eq {φ ψ : Channel (measurable X) Q}
     exact (g.sum_range_mul_indicator x).symm
   simp [hg, h]
 
-/-- Normal channels that agree on the indicators of all events are equal. In particular normal
-states that assign the same probabilities to all events are equal. -/
+/-- Normal channels that agree on the indicators of all events are equal. -/
 lemma ext_of_isNormal {φ ψ : Channel (measurable X) Q} (hφ : φ.IsNormal) (hψ : ψ.IsNormal)
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) : φ = ψ := by
   have hpos (f : Observables (measurable X)) (hf : 0 ≤ f) : φ f = ψ f :=
