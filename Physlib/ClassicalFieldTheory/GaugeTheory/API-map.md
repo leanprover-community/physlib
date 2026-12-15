@@ -27,11 +27,7 @@ from spacetime to the gauge group. [23] Transporting the connection by a smooth 
 transformation U and restricting it again gives the transformation law A ↦ Ad_U A − (∂U) U⁻¹, an
 action of the smooth gauge transformations on potentials. [24] For a unitary gauge group A is
 anti-Hermitian, so a = −i A is Hermitian. [25] In terms of a the law reads
-a ↦ U a U⁻¹ + i (∂U) U⁻¹. [26] On 4-dimensional spacetime, taking the Taylor series at a point maps
-smooth gauge transformations homomorphically to gauge jets and takes their right logarithmic
-derivative to the jet Maurer–Cartan form. [29] Taking the Taylor series of a smooth potential or
-trivial-bundle connection yields a Lie algebra jet and intertwines the geometric gauge action with
-the jet transformation law. [30]
+a ↦ U a U⁻¹ + i (∂U) U⁻¹. [26]
 
 ### Local formulation
 
@@ -79,6 +75,17 @@ When a gauge field transforms, the right Maurer–Cartan form ω_μ = (∂_μ U)
 inhomogeneous term. Its cocycle law describes how that term combines under successive gauge
 transformations. [13] Its structure equation ∂_μ ω_ν − ∂_ν ω_μ = [ω_μ, ω_ν] says that a
 pure-gauge field has vanishing field strength. [14]
+
+On four-dimensional spacetime, taking the Taylor series at x defines a group homomorphism J
+from the smooth gauge transformations of the geometric formulation to G_J. The jet J(U) has
+value U(x) at x and Maurer–Cartan form ω_μ(J(U)) = J((∂_μ U) U⁻¹). [29]
+Two smooth gauge transformations have the same jet exactly when their values and all their
+derivatives agree at x. [31]
+
+Each component A_μ of a smooth gauge potential gives a Lie algebra jet J(A_μ). Transforming
+the potential by U and then taking its jet gives the same result as transforming the jet by
+J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). The same law holds for a connection on the
+trivial bundle via its potential on the identity section. [30]
 
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
@@ -170,13 +177,14 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
    `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
    `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
+31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/ConnectionJet.lean —
+   `GlobalGaugeGroup.gaugeJetAt_eq_iff`
 
 ## References
 
 1. Electromagnetic Potential API map — Physlib/Electromagnetism/Kinematics/API-map.md
-2. Wikipedia, Mathematical descriptions of the electromagnetic field, Gauge freedom,
-   https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom
+2. Wikipedia, Mathematical descriptions of the electromagnetic field, [Gauge freedom](https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom)
 3. Standard Model gauge group API map — Physlib/Particles/StandardModel/GaugeGroup/API-map.md
-4. Wikipedia, Gauge theory, https://en.wikipedia.org/wiki/Gauge_theory
-5. Physlib GitHub issue #859, https://github.com/leanprover-community/physlib/issues/859
-6. Physlib GitHub issue #1978, https://github.com/leanprover-community/physlib/issues/1978
+4. Wikipedia, Gauge theory, <https://en.wikipedia.org/wiki/Gauge_theory>
+5. Physlib GitHub issue #859, <https://github.com/leanprover-community/physlib/issues/859>
+6. Physlib GitHub issue #1978, <https://github.com/leanprover-community/physlib/issues/1978>

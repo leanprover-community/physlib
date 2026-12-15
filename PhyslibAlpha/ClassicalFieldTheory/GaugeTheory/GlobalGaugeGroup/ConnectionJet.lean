@@ -41,6 +41,8 @@ Hermitian physics convention `a = −i A` with `J(U) a_μ J(U)⁻¹ + i ω_μ(J(
 
 - `GlobalGaugeGroup.gaugeJetAt` : the Taylor jet at `x₀` of a smooth local gauge transformation,
   as a group homomorphism into `G.gaugeJetGroup`.
+- `GlobalGaugeGroup.gaugeJetAt_eq_iff` : two smooth gauge transformations have the same jet
+  exactly when their values and all their derivatives agree at the base point.
 - `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt` : evaluating the gauge jet at the base point
   recovers `U x₀`.
 - `GlobalGaugeGroup.maurerCartan_gaugeJetAt` : the Maurer–Cartan form of the gauge jet is the
@@ -120,6 +122,25 @@ lemma gaugeJetAt_val (x₀ : SpaceTime) (U : G.smoothLocalGaugeTransforms 3) :
 lemma gaugeJetAt_inv_val (x₀ : SpaceTime) (U : G.smoothLocalGaugeTransforms 3) :
     (↑(G.gaugeJetAt x₀ U).1⁻¹ : Matrix κ κ SpaceTimeAlgebra) =
       taylorSeriesMatrix x₀ fun x => (↑(U.1 x).1⁻¹ : Matrix κ κ ℂ) := rfl
+
+/-- Two smooth gauge transformations have the same jet at `x₀` exactly when all their
+  spacetime derivatives agree there, including their values at order zero. -/
+lemma gaugeJetAt_eq_iff (x₀ : SpaceTime) (U V : G.smoothLocalGaugeTransforms 3) :
+    G.gaugeJetAt x₀ U = G.gaugeJetAt x₀ V ↔ ∀ s : Multiset (Fin 1 ⊕ Fin 3),
+      iteratedDeriv s (fun x => ((U.1 x).1 : Matrix κ κ ℂ)) x₀ =
+        iteratedDeriv s (fun x => ((V.1 x).1 : Matrix κ κ ℂ)) x₀ := by
+  have hU : ContDiff ℝ ∞ fun x => ((U.1 x).1 : Matrix κ κ ℂ) := U.2
+  have hV : ContDiff ℝ ∞ fun x => ((V.1 x).1 : Matrix κ κ ℂ) := V.2
+  rw [Subtype.ext_iff, Units.ext_iff, gaugeJetAt_val, gaugeJetAt_val]
+  constructor
+  · intro h s
+    rw [← derivValueMatrix_taylorSeriesMatrix x₀ s hU,
+      ← derivValueMatrix_taylorSeriesMatrix x₀ s hV, h]
+  · intro h
+    apply matrix_ext_of_derivValueMatrix
+    intro s
+    rw [derivValueMatrix_taylorSeriesMatrix x₀ s hU, derivValueMatrix_taylorSeriesMatrix x₀ s hV,
+      h s]
 
 /-- Evaluating the Taylor jet of a smooth local gauge transformation at the base point recovers
   its value at that point. -/
