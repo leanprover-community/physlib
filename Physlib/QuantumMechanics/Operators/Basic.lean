@@ -43,6 +43,11 @@ Results
 
 - A. HasDenseDomain
 - B. Closures and closability
+  - B.1. SMul / Neg
+  - B.2. Domains
+  - B.3. Zero / One
+  - B.4. Add/sub continuous
+  - B.5. Closed graph theorem
 - C. Adjoints
 - D. Polarization identities
 - E. Orthogonal subspaces
@@ -121,6 +126,10 @@ lemma pow_hasDenseDomain_of_le
     {n : ℕ} (h : (T ^ n).HasDenseDomain) {k : ℕ} (hle : k ≤ n) : (T ^ k).HasDenseDomain :=
   h.mono <| pow_sub_mul_pow T hle ▸ compRestricted_domain_le _ _
 
+/-- The closure of a densely defined operator is densely defined. -/
+lemma HasDenseDomain.closure (h : U.HasDenseDomain) : U.closure.HasDenseDomain :=
+  h.mono U.le_closure.1
+
 /-!
 ## B. Closures and closability
 -/
@@ -132,10 +141,6 @@ lemma IsClosed.closure_eq (h : U.IsClosed) : U.closure = U :=
 /-- A closable operator is closed *if and only if* it is equal to its closure. -/
 lemma IsClosable.isClosed_iff (h : U.IsClosable) : U.IsClosed ↔ U.closure = U :=
   ⟨IsClosed.closure_eq, fun h' ↦ h' ▸ h.closure_isClosed⟩
-
-/-- The closure of a densely defined operator is densely defined. -/
-lemma HasDenseDomain.closure (h : U.HasDenseDomain) : U.closure.HasDenseDomain :=
-  h.mono U.le_closure.1
 
 /-- An operator with a densely defined formal adjoint is closable. -/
 lemma HasDenseDomain.isClosable_of_exists_dense_formalAdjoint [CompleteSpace H] [CompleteSpace H']
@@ -168,17 +173,15 @@ lemma _root_.Continuous.isClosable (h : Continuous U) : U.IsClosable := by
 lemma isClosable_of_isConst (h : Function.IsConst U) : U.IsClosable :=
   (continuous_of_const h).isClosable
 
-/-- The zero operator (domain `⊤`) is closable. -/
-lemma IsClosable.zero : (0 : H →ₗ.[ℂ] H').IsClosable := isClosable_of_isConst fun _ _ ↦ rfl
-
-/-- The identity operator (domain `⊤`) is closable. -/
-lemma IsClosable.one : (1 : H →ₗ.[ℂ] H).IsClosable := Continuous.isClosable (by fun_prop)
+/-!
+### B.1. SMul / Neg
+-/
 
 /-- Closability is preserved under scalar multiplication. -/
 @[aesop safe apply]
 lemma IsClosable.smul (h : U.IsClosable) (c : ℂ) : (c • U).IsClosable := by
   rcases eq_zero_or_neZero c with (rfl | hc)
-  · exact isClosable_of_isConst <| by simp [Function.IsConst]
+  · exact isClosable_of_isConst fun _ _ ↦ by simp
   · use (c • U).graph.topologicalClosure.toLinearPMap
     refine (toLinearPMap_graph_eq _ fun x hx hx₁ ↦ ?_).symm
     rw [← smul_zero c, ← inv_smul_eq_iff₀ hc.ne]
@@ -200,6 +203,32 @@ lemma IsClosable.smul_iff {c : ℂ} (hc : c ≠ 0) : (c • U).IsClosable ↔ U.
 @[aesop safe apply]
 lemma IsClosable.neg (h : U.IsClosable) : (-U).IsClosable := by simpa using h.smul (-1)
 
+variable (U) in
+lemma closure_smul {c : ℂ} (hc : c ≠ 0) : (c • U).closure = c • U.closure := by
+  by_cases h : U.IsClosable
+  · apply eq_of_eq_graph
+    ext ⟨x₁, x₂⟩
+    simp only [← (h.smul c).graph_closure_eq_closure_graph, smul_graph, ← SetLike.mem_coe,
+      topologicalClosure_coe, map_coe, LinearMap.prodMap_apply, LinearMap.id_coe, id_eq,
+      LinearMap.smul_apply, mem_closure_iff_seq_limit, Set.mem_image, Prod.exists, nhds_prod_eq,
+      Filter.tendsto_prod_iff', ← h.graph_closure_eq_closure_graph, Prod.mk.injEq,
+      (eq_inv_smul_iff₀ hc).symm, exists_eq_right_right, exists_eq_right]
+    constructor <;> intro ⟨b, hb, hb₁, hb₂⟩
+    · refine ⟨fun n ↦ ⟨(b n).1, c⁻¹ • (b n).2⟩, fun n ↦ ?_, hb₁, hb₂.const_smul c⁻¹⟩
+      obtain ⟨u, v, huv, huv'⟩ := hb n
+      have hu := mem_domain_of_mem_graph huv
+      use ⟨⟨u, hu⟩, v⟩
+      simp [← huv', smul_smul, inv_mul_cancel₀ hc, (image_iff hu).mpr huv]
+    · refine ⟨fun n ↦ ⟨(b n).1, c • (b n).2⟩, fun n ↦ ?_, hb₁, ?_⟩
+      · obtain ⟨u, hu, hu'⟩ := hb n
+        exact ⟨u.1, u.2, by simp_all, by simp [← hu']⟩
+      · exact one_smul ℂ x₂ ▸ mul_inv_cancel₀ hc ▸ smul_smul c c⁻¹ x₂ ▸ hb₂.const_smul c
+  · rw [closure_def' h, closure_def' <| (not_congr <| IsClosable.smul_iff hc).mpr h]
+
+/-!
+### B.2. Domains
+-/
+
 lemma closure_domain_le_domain_closure : U.closure.domain ≤ U.domain.closure := by
   by_cases h_cl : U.IsClosable
   · intro ψ hψ
@@ -211,10 +240,6 @@ lemma closure_domain_le_domain_closure : U.closure.domain ≤ U.domain.closure :
       exists_and_left, exists_eq_left] at hb
     exact (hb n).choose
   · simp [closure_def' h_cl, closure_le.mp]
-
-/-- An operator is densely defined *if and only if* its closure is. -/
-lemma hasDenseDomain_iff_closure_hasDenseDomain : U.HasDenseDomain ↔ U.closure.HasDenseDomain :=
-  ⟨HasDenseDomain.closure, fun h ↦ dense_closure.mp (h.mono U.closure_domain_le_domain_closure)⟩
 
 /-- A strengthening of `closure_domain_le_domain_closure` for continuous operators. -/
 lemma _root_.Continuous.closure_domain_eq_domain_closure [CompleteSpace H'] (h : Continuous U) :
@@ -243,27 +268,9 @@ lemma _root_.Continuous.closure_domain_eq_domain_closure [CompleteSpace H'] (h :
   · rw [nhds_prod_eq]
     exact Filter.Tendsto.prodMk hb' hy
 
-variable (U) in
-lemma closure_smul {c : ℂ} (hc : c ≠ 0) : (c • U).closure = c • U.closure := by
-  by_cases h : U.IsClosable
-  · apply eq_of_eq_graph
-    ext ⟨x₁, x₂⟩
-    simp only [← (h.smul c).graph_closure_eq_closure_graph, smul_graph, ← SetLike.mem_coe,
-      topologicalClosure_coe, map_coe, LinearMap.prodMap_apply, LinearMap.id_coe, id_eq,
-      LinearMap.smul_apply, mem_closure_iff_seq_limit, Set.mem_image, Prod.exists, nhds_prod_eq,
-      Filter.tendsto_prod_iff', ← h.graph_closure_eq_closure_graph, Prod.mk.injEq,
-      (eq_inv_smul_iff₀ hc).symm, exists_eq_right_right, exists_eq_right]
-    constructor <;> intro ⟨b, hb, hb₁, hb₂⟩
-    · refine ⟨fun n ↦ ⟨(b n).1, c⁻¹ • (b n).2⟩, fun n ↦ ?_, hb₁, hb₂.const_smul c⁻¹⟩
-      obtain ⟨u, v, huv, huv'⟩ := hb n
-      have hu := mem_domain_of_mem_graph huv
-      use ⟨⟨u, hu⟩, v⟩
-      simp [← huv', smul_smul, inv_mul_cancel₀ hc, (image_iff hu).mpr huv]
-    · refine ⟨fun n ↦ ⟨(b n).1, c • (b n).2⟩, fun n ↦ ?_, hb₁, ?_⟩
-      · obtain ⟨u, hu, hu'⟩ := hb n
-        exact ⟨u.1, u.2, by simp_all, by simp [← hu']⟩
-      · exact one_smul ℂ x₂ ▸ mul_inv_cancel₀ hc ▸ smul_smul c c⁻¹ x₂ ▸ hb₂.const_smul c
-  · rw [closure_def' h, closure_def' <| (not_congr <| IsClosable.smul_iff hc).mpr h]
+/-- An operator is densely defined *if and only if* its closure is. -/
+lemma hasDenseDomain_iff_closure_hasDenseDomain : U.HasDenseDomain ↔ U.closure.HasDenseDomain :=
+  ⟨HasDenseDomain.closure, fun h ↦ dense_closure.mp (h.mono U.closure_domain_le_domain_closure)⟩
 
 /-- A continuous operator is closed *if and only if* its domain is closed. -/
 lemma _root_.Continuous.isClosed_iff_isClosed_domain [CompleteSpace H'] (h : Continuous U) :
@@ -275,12 +282,22 @@ lemma _root_.Continuous.isClosed_iff_isClosed_domain [CompleteSpace H'] (h : Con
   · refine (eq_of_le_of_domain_eq U.le_closure ?_).symm
     exact h_domain ▸ hcl.submodule_topologicalClosure_eq.symm
 
+/-!
+### B.3. Zero / One
+-/
+
+/-- The zero operator (domain `⊤`) is closable. -/
+lemma IsClosable.zero : (0 : H →ₗ.[ℂ] H').IsClosable := isClosable_of_isConst fun _ _ ↦ rfl
+
 /-- The zero operator (domain `⊤`) is closed. -/
 lemma IsClosed.zero [CompleteSpace H'] : (0 : H →ₗ.[ℂ] H').IsClosed :=
   (continuous_of_const fun _ _ ↦ rfl).isClosed_iff_isClosed_domain.mpr isClosed_univ
 
 @[simp]
 lemma closure_zero_eq [CompleteSpace H'] : (0 : H →ₗ.[ℂ] H').closure = 0 := IsClosed.zero.closure_eq
+
+/-- The identity operator (domain `⊤`) is closable. -/
+lemma IsClosable.one : (1 : H →ₗ.[ℂ] H).IsClosable := continuous_subtype_val.isClosable
 
 /-- The identity operator (domain `⊤`) is closed. -/
 lemma IsClosed.one [CompleteSpace H] : (1 : H →ₗ.[ℂ] H).IsClosed :=
@@ -289,27 +306,9 @@ lemma IsClosed.one [CompleteSpace H] : (1 : H →ₗ.[ℂ] H).IsClosed :=
 @[simp]
 lemma closure_one_eq [CompleteSpace H] : (1 : H →ₗ.[ℂ] H).closure = 1 := IsClosed.one.closure_eq
 
-/-- The graph of a closed operator `U` is a closed submodule of `U.domain × H'`. -/
-lemma IsClosed.isClosed_toFun_graph (hU : U.IsClosed) :
-    _root_.IsClosed (U.toFun.graph : Set (U.domain × H')) := by
-  refine isClosed_of_closure_subset fun ⟨x₁, x₂⟩ hx ↦ ?_
-  simp only [SetLike.mem_coe, LinearMap.mem_graph_iff, toFun_eq_coe]
-  suffices (↑x₁, x₂) ∈ U.graph.topologicalClosure by
-    simp_all [hU.isClosable.graph_closure_eq_closure_graph, hU.closure_eq]
-  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
-  apply mem_closure_iff_seq_limit.mpr
-  rw [nhds_prod_eq] at *
-  refine ⟨fun n ↦ ((b n).1, (b n).2), by simp_all, (tendsto_subtype_rng.mp hbx.fst).prodMk hbx.snd⟩
-
-/-- The **closed graph theorem** for partial linear maps:
-  a closed operator with closed domain is continuous.
-
-  This follows immediately from `LinearMap.continuous_of_isClosed_graph`
-  and the completeness of `H` and `H'`. -/
-lemma IsClosed.continuous_of_isClosed_domain [CompleteSpace H] [CompleteSpace H']
-    (hU : U.IsClosed) (h : _root_.IsClosed (U.domain : Set H)) :
-    Continuous U :=
-  U.toFun.continuous_of_isClosed_graph hU.isClosed_toFun_graph
+/-!
+### B.4. Add/sub continuous
+-/
 
 /-- Closability is preserved upon adding a continuous operator. -/
 lemma IsClosable.add_continuous
@@ -374,6 +373,32 @@ lemma IsClosed.add_continuous [CompleteSpace H']
 lemma IsClosed.sub_continuous [CompleteSpace H']
     (h₁ : U₁.IsClosed) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) : (U₁ - U₂).IsClosed :=
   sub_eq_add_neg U₁ U₂ ▸ h₁.add_continuous h₂.neg h
+
+/-!
+### B.5. Closed graph theorem
+-/
+
+/-- The graph of a closed operator `U` is a closed submodule of `U.domain × H'`. -/
+lemma IsClosed.isClosed_toFun_graph (hU : U.IsClosed) :
+    _root_.IsClosed (U.toFun.graph : Set (U.domain × H')) := by
+  refine isClosed_of_closure_subset fun ⟨x₁, x₂⟩ hx ↦ ?_
+  simp only [SetLike.mem_coe, LinearMap.mem_graph_iff, toFun_eq_coe]
+  suffices (↑x₁, x₂) ∈ U.graph.topologicalClosure by
+    simp_all [hU.isClosable.graph_closure_eq_closure_graph, hU.closure_eq]
+  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
+  apply mem_closure_iff_seq_limit.mpr
+  rw [nhds_prod_eq] at *
+  refine ⟨fun n ↦ ((b n).1, (b n).2), by simp_all, (tendsto_subtype_rng.mp hbx.fst).prodMk hbx.snd⟩
+
+/-- The **closed graph theorem** for partial linear maps:
+  a closed operator with closed domain is continuous.
+
+  This follows immediately from `LinearMap.continuous_of_isClosed_graph`
+  and the completeness of `H` and `H'`. -/
+lemma IsClosed.continuous_of_isClosed_domain [CompleteSpace H] [CompleteSpace H']
+    (hU : U.IsClosed) (h : _root_.IsClosed (U.domain : Set H)) :
+    Continuous U :=
+  U.toFun.continuous_of_isClosed_graph hU.isClosed_toFun_graph
 
 /-!
 ## C. Adjoints
