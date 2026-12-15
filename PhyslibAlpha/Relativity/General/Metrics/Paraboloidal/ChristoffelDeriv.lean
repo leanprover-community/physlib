@@ -469,16 +469,7 @@ lemma deriv_christoffel_thetaphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 
       ((differentiableAt_coord (Sum.inr 0) x).pow 2) (differentiableAt_coord (Sum.inr 1) x)]
     have hs : ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2) x =
         (if μ = Sum.inr 0 then 2 * radialCoord x else 0) := by
-      rcases μ with i | j
-      · fin_cases i
-        simp [deriv_comp_radial_other S x (fun s : ℝ => s ^ 2) (2 * radialCoord x)
-          (Sum.inl 0) (by simp) (by
-            simpa using hasDerivAt_pow 2 (radialCoord x))]
-      · fin_cases j
-        · simpa using deriv_radial_sq x
-        · simpa [radialCoord, polarAngle] using deriv_radial_sq_polar x
-        · simp [deriv_comp_radial_other S x (fun s : ℝ => s ^ 2) (2 * radialCoord x)
-            (Sum.inr 2) (by simp) (by simpa using hasDerivAt_pow 2 (radialCoord x))]
+      simpa [radialCoord] using deriv_sq_coord x (Sum.inr 0) μ
     have hp : ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x =
         (if μ = Sum.inr 1 then 1 else 0) := by
       simpa [polarAngle] using SpaceTime.deriv_apply_self (Sum.inr 1) μ x

@@ -26,7 +26,8 @@ family.
 
 The directions are fixed rather than carried as a Kronecker symbol: the Christoffel symbols and the
 curvature components are stated in named directions, and a conditional in the derivative's
-right-hand side would propagate into every one of them.
+right-hand side would propagate into every one of them. The squared coordinate profiles themselves
+are differentiated once in `Metrics.deriv_sq_coord`, which this file reuses.
 
 ## ii. Key results
 
@@ -60,57 +61,6 @@ open scoped SpaceTime
 namespace Metrics.Paraboloidal
 
 namespace ParaboloidalMetric
-
-/-!
-
-## A. The coordinate projections
-
-The two chart coordinates are coordinate projections, so they are differentiable and their squares
-have the polynomial derivatives the scales need.
-
--/
-
-/-- The square `σ²` has radial derivative `2σ`. -/
-lemma deriv_radial_sq (x : SpaceTime 3) :
-    ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => radialCoord y ^ 2) x = 2 * radialCoord x := by
-  have h : HasDerivAt (fun s : ℝ => s ^ 2) (2 * radialCoord x) (radialCoord x) := by
-    have := hasDerivAt_pow 2 (radialCoord x)
-    convert this using 1
-    ring
-  simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => s ^ 2) _ (Sum.inr 0) x h (Sum.inr 0)
-
-/-- The square `σ²` has vanishing angular derivative. -/
-lemma deriv_radial_sq_polar (x : SpaceTime 3) :
-    ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => radialCoord y ^ 2) x = 0 := by
-  have h : HasDerivAt (fun s : ℝ => s ^ 2) (2 * radialCoord x) (radialCoord x) := by
-    have := hasDerivAt_pow 2 (radialCoord x)
-    convert this using 1
-    ring
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => s ^ 2) _ (Sum.inr 0) x h (Sum.inr 1)
-  have hne : ((Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp
-  simpa [radialCoord, hne] using key
-
-/-- The square `τ²` has angular derivative `2τ`. -/
-lemma deriv_polar_sq (x : SpaceTime 3) :
-    ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => polarAngle y ^ 2) x = 2 * polarAngle x := by
-  have h : HasDerivAt (fun s : ℝ => s ^ 2) (2 * polarAngle x) (polarAngle x) := by
-    have := hasDerivAt_pow 2 (polarAngle x)
-    convert this using 1
-    ring
-  simpa [polarAngle] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => s ^ 2) _ (Sum.inr 1) x h (Sum.inr 1)
-
-/-- The square `τ²` has vanishing radial derivative. -/
-lemma deriv_polar_sq_radial (x : SpaceTime 3) :
-    ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => polarAngle y ^ 2) x = 0 := by
-  have h : HasDerivAt (fun s : ℝ => s ^ 2) (2 * polarAngle x) (polarAngle x) := by
-    have := hasDerivAt_pow 2 (polarAngle x)
-    convert this using 1
-    ring
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => s ^ 2) _ (Sum.inr 1) x h (Sum.inr 0)
-  have hne : ((Sum.inr 0 : Fin 1 ⊕ Fin 3) = Sum.inr 1) = False := by simp
-  simpa [polarAngle, hne] using key
 
 /-!
 
@@ -159,12 +109,12 @@ lemma deriv_gComp_thetatheta_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
       2 * radialCoord x := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0)
     (Filter.Eventually.of_forall fun y => gComp_thetatheta S y)]
-  unfold scale
+  rw [show S.scale = fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2 from rfl]
   rw [SpaceTime.deriv_add_at (μ := Sum.inr 0)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
     (g := fun y : SpaceTime 3 => polarAngle y ^ 2)
     ((differentiableAt_coord (Sum.inr 0) x).pow 2) ((differentiableAt_coord (Sum.inr 1) x).pow 2)]
-  rw [deriv_radial_sq, deriv_polar_sq_radial, add_zero]
+  simp [deriv_sq_coord, radialCoord, polarAngle]
 
 /-- `∂_τ (σ² + τ²) = 2τ`. -/
 lemma deriv_gComp_thetatheta_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
@@ -172,12 +122,12 @@ lemma deriv_gComp_thetatheta_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
       2 * polarAngle x := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
     (Filter.Eventually.of_forall fun y => gComp_thetatheta S y)]
-  unfold scale
+  rw [show S.scale = fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2 from rfl]
   rw [SpaceTime.deriv_add_at (μ := Sum.inr 1)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
     (g := fun y : SpaceTime 3 => polarAngle y ^ 2)
     ((differentiableAt_coord (Sum.inr 0) x).pow 2) ((differentiableAt_coord (Sum.inr 1) x).pow 2)]
-  rw [deriv_radial_sq_polar, deriv_polar_sq, zero_add]
+  simp [deriv_sq_coord, radialCoord, polarAngle]
 
 /-- `∂_σ (σ²τ²) = 2στ²`. -/
 lemma deriv_gComp_phiphi_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
@@ -185,13 +135,12 @@ lemma deriv_gComp_phiphi_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
       2 * radialCoord x * polarAngle x ^ 2 := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0)
     (Filter.Eventually.of_forall fun y => gComp_phiphi S y)]
-  unfold axialScale
+  rw [show S.axialScale = fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2 from rfl]
   rw [SpaceTime.deriv_mul_at (μ := Sum.inr 0)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
     (g := fun y : SpaceTime 3 => polarAngle y ^ 2)
     ((differentiableAt_coord (Sum.inr 0) x).pow 2) ((differentiableAt_coord (Sum.inr 1) x).pow 2)]
-  rw [deriv_radial_sq, deriv_polar_sq_radial]
-  ring
+  simp [deriv_sq_coord, radialCoord, polarAngle]
 
 /-- `∂_τ (σ²τ²) = 2σ²τ`. -/
 lemma deriv_gComp_phiphi_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
@@ -199,13 +148,12 @@ lemma deriv_gComp_phiphi_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
       radialCoord x ^ 2 * (2 * polarAngle x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
     (Filter.Eventually.of_forall fun y => gComp_phiphi S y)]
-  unfold axialScale
+  rw [show S.axialScale = fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2 from rfl]
   rw [SpaceTime.deriv_mul_at (μ := Sum.inr 1)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
     (g := fun y : SpaceTime 3 => polarAngle y ^ 2)
     ((differentiableAt_coord (Sum.inr 0) x).pow 2) ((differentiableAt_coord (Sum.inr 1) x).pow 2)]
-  rw [deriv_radial_sq_polar, deriv_polar_sq]
-  ring
+  simp [deriv_sq_coord, radialCoord, polarAngle]
 
 end ParaboloidalMetric
 

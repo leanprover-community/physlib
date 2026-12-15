@@ -96,25 +96,17 @@ where the profile is. -/
 lemma contDiffAt_two_gComp (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
-  have hσ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x := by
-    have h : (fun y : SpaceTime 3 => radialCoord y) = fun y => y (Sum.inr 0) := rfl
-    rw [h]
-    exact (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
-  have hτ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polarAngle y) x := by
-    have h : (fun y : SpaceTime 3 => polarAngle y) = fun y => y (Sum.inr 1) := rfl
-    rw [h]
-    exact (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
+  have hσ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x :=
+    SpaceTime.contDiffAt_coord (Sum.inr 0) 2 x
+  have hτ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polarAngle y) x :=
+    SpaceTime.contDiffAt_coord (Sum.inr 1) 2 x
   have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hc2.comp x hσ
+    contDiffAt_two_comp_coord S.metricFn x (Sum.inr 0) hc2
   have hscale : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x := by
-    have h : (fun y : SpaceTime 3 => S.scale y) =
-        fun y => radialCoord y ^ 2 + polarAngle y ^ 2 := rfl
-    rw [h]
+    rw [show S.scale = fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2 from rfl]
     exact (hσ.pow 2).add (hτ.pow 2)
   have haxial : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.axialScale y) x := by
-    have h : (fun y : SpaceTime 3 => S.axialScale y) =
-        fun y => radialCoord y ^ 2 * polarAngle y ^ 2 := rfl
-    rw [h]
+    rw [show S.axialScale = fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2 from rfl]
     exact (hσ.pow 2).mul (hτ.pow 2)
   intro i j
   fin_cases i <;> fin_cases j <;>
