@@ -62,12 +62,6 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
--- The branches of `repeat first` below are tried on every goal of a component, so the linters
--- report the ones that do not apply to that particular component.
-set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
-
 namespace Metrics.Hyperbolic
 
 namespace HyperbolicMetric
@@ -235,26 +229,12 @@ lemma covariantRiemann_zero_trtth (S : HyperbolicMetric) (x : SpaceTime 3) (hx :
     repeat first
       | rw [deriv_christoffel_ttr_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
             (eventually_metricFn_ne S hx hcont)]
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
     repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tσtφ} = 0`: the index pairs `tσ|tφ` differ and every term of the mixed component carries a
@@ -274,26 +254,12 @@ lemma covariantRiemann_zero_trtph (S : HyperbolicMetric) (x : SpaceTime 3) (hx :
     repeat first
       | rw [deriv_christoffel_ttr_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
             (eventually_metricFn_ne S hx hcont)]
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
     repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tσστ} = 0`: the index pairs `tσ|στ` differ and every term of the mixed component carries a
@@ -310,26 +276,11 @@ lemma covariantRiemann_zero_trrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx :
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tσσφ} = 0`: the index pairs `tσ|σφ` differ and every term of the mixed component carries a
@@ -346,26 +297,11 @@ lemma covariantRiemann_zero_trrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx :
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tστφ} = 0`: the index pairs `tσ|τφ` differ and every term of the mixed component carries a
@@ -382,26 +318,11 @@ lemma covariantRiemann_zero_trthph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tτtφ} = 0`: the index pairs `tτ|tφ` differ and every term of the mixed component carries a
@@ -418,25 +339,11 @@ lemma covariantRiemann_zero_tthtph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tτστ} = 0`: the index pairs `tτ|στ` differ and every term of the mixed component carries a
@@ -453,26 +360,11 @@ lemma covariantRiemann_zero_tthrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tτσφ} = 0`: the index pairs `tτ|σφ` differ and every term of the mixed component carries a
@@ -489,26 +381,11 @@ lemma covariantRiemann_zero_tthrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tττφ} = 0`: the index pairs `tτ|τφ` differ and every term of the mixed component carries a
@@ -525,26 +402,11 @@ lemma covariantRiemann_zero_tththph (S : HyperbolicMetric) (x : SpaceTime 3) (hx
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tφστ} = 0`: the index pairs `tφ|στ` differ and every term of the mixed component carries a
@@ -561,26 +423,11 @@ lemma covariantRiemann_zero_tphrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tφσφ} = 0`: the index pairs `tφ|σφ` differ and every term of the mixed component carries a
@@ -597,26 +444,11 @@ lemma covariantRiemann_zero_tphrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tφτφ} = 0`: the index pairs `tφ|τφ` differ and every term of the mixed component carries a
@@ -633,26 +465,11 @@ lemma covariantRiemann_zero_tphthph (S : HyperbolicMetric) (x : SpaceTime 3) (hx
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_ttr_symm S x 0]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{στσφ} = 0`: the index pairs `στ|σφ` differ and every term of the mixed component carries a
@@ -669,24 +486,11 @@ lemma covariantRiemann_zero_rthrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{σττφ} = 0`: the index pairs `στ|τφ` differ and every term of the mixed component carries a
@@ -703,24 +507,13 @@ lemma covariantRiemann_zero_rththph (S : HyperbolicMetric) (x : SpaceTime 3) (hx
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_thetather S x hx hcont hd]
-      | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
       | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-      | rw [deriv_christoffel_rphiphi S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-      | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-      | rw [deriv_christoffel_phiphitheta_symm S x]
     repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 
