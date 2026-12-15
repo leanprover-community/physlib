@@ -20,18 +20,25 @@ ongoing refactor.
 
 ## 1. Quick guide
 
-Ask whether every term of the underlying mathematical type, in every context, carries the
-meaning given by the new name.
+For a new type built on an existing mathematical type, ask two questions.
 
-- Yes, as for a trajectory `Time → X`: use `def`.
-- Yes, and in addition every instance on the underlying type, now or later, has a physical
-  meaning: `abbrev` is allowed.
-- No, as for a temperature represented by a real number: use `structure`.
-- The type is a physical ambient space, such as a Hilbert space, configuration space or phase
-  space: use a `variable_alias`, with `variable?`.
-- A theory on an ambient space, such as a configuration space with a Lagrangian: keep the
-  ambient space and the extra data separate, and bundle them into a `structure` only to study
-  the space of all such theories.
+1. Does every term of the underlying type, in every context, carry the physics meaning of the
+   new name?
+2. If so, does every instance on the underlying type, now or ever, also have a physical
+   meaning?
+
+| Example | Underlying type | Question 1 | Question 2 | Keyword |
+|---|---|---|---|---|
+| A trajectory in `X` | `Time → X` | yes | no (`Mul`, for some `X`) | `def` |
+| The harmonic oscillator's trajectories | `Trajectory ConfigurationSpace` | yes | yes | `abbrev` |
+| A temperature | `ℝ` | no | — | `structure` |
+
+Physical ambient spaces, such as a Hilbert space, a configuration space or a phase space, are a
+different case. They are not defined as a new type built on an old one. They are a type together
+with a collection of type classes (instances), and a `variable_alias` names that collection of
+classes, used with `variable?`. A theory on an ambient space, such as a configuration space with
+a Lagrangian, keeps the ambient space and the extra data separate, and bundles them into a
+`structure` only to study the space of all such theories.
 
 <a id="def"></a>
 
@@ -117,6 +124,11 @@ structure Temperature where
   val : ℝ
 ```
 
+A `def` would also allow defeq abuse. If `Temperature` were a `def` equal to `ℝ`, Lean would
+accept a real number `r : ℝ` wherever a `t : Temperature` is expected, and an equation such as
+`t = r`, which is usually not what is meant. If `Volume` were also a `def` equal to `ℝ`, Lean
+would even prove `Temperature = Volume` by `rfl`. A `structure` rules these out.
+
 A structure does not inherit the instances of the type it wraps. `Time`, in
 `Physlib/SpaceAndTime/Time/Basic.lean`, wraps a single real number, and so does not inherit the
 addition of real numbers: adding two instants only makes sense once an origin of time has been
@@ -128,7 +140,9 @@ each one is a decision about the physics.
 
 ## 5. Physical ambient spaces: `variable_alias`
 
-Neither rule fits a physical ambient space, such as
+The questions in the [quick guide](#quick-guide) do not apply to a physical ambient space,
+because such a space is not a new type built on an old one: it is characterised by the type
+classes it carries. Examples are
 
 - a Hilbert space,
 - a configuration space,
