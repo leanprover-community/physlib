@@ -219,15 +219,19 @@ lemma closure_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U).
 ### B.3. Adjoints
 -/
 
+section Adjoint
+
+variable [CompleteSpace H]
+
 @[simp]
-lemma adjoint_one [CompleteSpace H] : (1 : H →ₗ.[ℂ] H)† = 1 := by
+lemma adjoint_one : (1 : H →ₗ.[ℂ] H)† = 1 := by
   ext x
   · simp only [one_domain, mem_top, iff_true]
     exact mem_adjoint_domain_of_exists _ ⟨x, fun _ ↦ rfl⟩
   · exact adjoint_apply_eq dense_univ _ fun _ ↦ rfl
 
 /-- The adjoint of a zero LinearPMap (any domain) is zero (domain `⊤`). -/
-lemma adjoint_of_zero [CompleteSpace H] (h_zero : ⇑U = 0) : U† = 0 := by
+lemma adjoint_of_zero (h_zero : ⇑U = 0) : U† = 0 := by
   refine dExt ?_ fun x y hxy ↦ ?_
   · ext
     simp only [zero_domain, mem_top, iff_true]
@@ -237,11 +241,10 @@ lemma adjoint_of_zero [CompleteSpace H] (h_zero : ⇑U = 0) : U† = 0 := by
     · exact adjoint_apply_of_not_dense h x
 
 @[simp]
-lemma adjoint_zero [CompleteSpace H] : (0 : H →ₗ.[ℂ] H')† = 0 := adjoint_of_zero rfl
+lemma adjoint_zero : (0 : H →ₗ.[ℂ] H')† = 0 := adjoint_of_zero rfl
 
 @[simp]
-lemma adjoint_smul [CompleteSpace H] (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) :
-    (c • U)† = conj c • U† := by
+lemma adjoint_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U)† = conj c • U† := by
   refine dExt ?_ fun x y hxy ↦ ?_
   · ext x
     change Continuous (fun w ↦ ⟪x, c • U w⟫_ℂ) ↔ Continuous (fun w ↦ ⟪x, U w⟫_ℂ)
@@ -252,11 +255,11 @@ lemma adjoint_smul [CompleteSpace H] (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c �
     · simp [adjoint_apply_of_not_dense h y, adjoint_apply_of_not_dense (smul_domain c U ▸ h) x]
 
 @[simp]
-lemma adjoint_neg [CompleteSpace H] (U : H →ₗ.[ℂ] H') : (-U)† = -U† := by
+lemma adjoint_neg (U : H →ₗ.[ℂ] H') : (-U)† = -U† := by
   simpa using U.adjoint_smul (neg_ne_zero.mpr one_ne_zero)
 
-lemma adjoint_antitone [CompleteSpace H]
-    (h₁₂ : U₁.HasDenseDomain ∨ ¬U₂.HasDenseDomain) (h_le : U₁ ≤ U₂) : U₂† ≤ U₁† := by
+lemma adjoint_antitone (h₁₂ : U₁.HasDenseDomain ∨ ¬U₂.HasDenseDomain) (h_le : U₁ ≤ U₂) :
+    U₂† ≤ U₁† := by
   have h_agree : ∀ w : U₁.domain, U₁ w = U₂ ⟨w, h_le.1 w.2⟩ := fun w ↦ @h_le.2 w ⟨w, h_le.1 w.2⟩ rfl
   constructor
   · intro v
@@ -273,8 +276,8 @@ lemma adjoint_antitone [CompleteSpace H]
     · have h₁ : ¬U₁.HasDenseDomain := fun h ↦ h₂ (h.mono h_le.1)
       rw [adjoint_apply_of_not_dense h₁ v, adjoint_apply_of_not_dense h₂ u]
 
-lemma adjoint_add_le_add_adjoint [CompleteSpace H]
-    (U₁ U₂ : H →ₗ.[ℂ] H') (h₁₂ : (U₁ + U₂).HasDenseDomain) : U₁† + U₂† ≤ (U₁ + U₂)† := by
+lemma adjoint_add_le_add_adjoint (U₁ U₂ : H →ₗ.[ℂ] H') (h₁₂ : (U₁ + U₂).HasDenseDomain) :
+    U₁† + U₂† ≤ (U₁ + U₂)† := by
   have h₁ : U₁.HasDenseDomain := h₁₂.mono Set.inter_subset_left
   have h₂ : U₂.HasDenseDomain := h₁₂.mono Set.inter_subset_right
   constructor
@@ -289,12 +292,12 @@ lemma adjoint_add_le_add_adjoint [CompleteSpace H]
       adjoint_isFormalAdjoint h₁ ⟨u, u.2.1⟩ ⟨w, w.2.1⟩,
       adjoint_isFormalAdjoint h₂ ⟨u, u.2.2⟩ ⟨w, w.2.2⟩]
 
-lemma adjoint_sub_le_sub_adjoint [CompleteSpace H]
-    (U₁ U₂ : H →ₗ.[ℂ] H') (h₁₂ : (U₁ - U₂).HasDenseDomain) : U₁† - U₂† ≤ (U₁ - U₂)† := by
+lemma adjoint_sub_le_sub_adjoint (U₁ U₂ : H →ₗ.[ℂ] H') (h₁₂ : (U₁ - U₂).HasDenseDomain) :
+    U₁† - U₂† ≤ (U₁ - U₂)† := by
   simp only [sub_eq_add_neg, ← adjoint_neg]
   exact adjoint_add_le_add_adjoint U₁ (-U₂) h₁₂
 
-lemma adjoint_compRestricted_le_compRestricted_adjoint [CompleteSpace H] [CompleteSpace H']
+lemma adjoint_compRestricted_le_compRestricted_adjoint [CompleteSpace H']
     (hV : V.HasDenseDomain) (hVU : (V ∘ᵣ U).HasDenseDomain) : U† ∘ᵣ V† ≤ (V ∘ᵣ U)† := by
   have hU : U.HasDenseDomain := hVU.mono (compRestricted_domain_le V U)
   have h : (U† ∘ᵣ V†).IsFormalAdjoint (V ∘ᵣ U) := by
@@ -307,14 +310,15 @@ lemma adjoint_compRestricted_le_compRestricted_adjoint [CompleteSpace H] [Comple
   exact ⟨fun x hx ↦ mem_adjoint_domain_of_exists _ ⟨(U† ∘ᵣ V†) ⟨x, hx⟩, h ⟨x, hx⟩⟩,
     fun x y hxy ↦ (adjoint_apply_eq hVU y <| hxy ▸ h x).symm⟩
 
-lemma adjoint_pow_le_pow_adjoint [CompleteSpace H] {n : ℕ} (h : (T ^ n).HasDenseDomain) :
-    T† ^ n ≤ (T ^ n)† := by
+lemma adjoint_pow_le_pow_adjoint {n : ℕ} (h : (T ^ n).HasDenseDomain) : T† ^ n ≤ (T ^ n)† := by
   induction n with
   | zero => simp
   | succ n ih =>
     have hTn : (T ^ n).HasDenseDomain := pow_hasDenseDomain_of_le h n.le_succ
     refine le_trans ?_ (adjoint_compRestricted_le_compRestricted_adjoint hTn h)
     exact pow_succ' T† n ▸ compRestricted_mono_right T† (ih hTn)
+
+end Adjoint
 
 /-!
 ### B.4. Continuity / boundedness
