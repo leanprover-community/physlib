@@ -50,24 +50,6 @@ namespace Wick
 
 variable {ext : List α} {V : Fin n → List α}
 
-/-- External slots form the initial segment of the ordered word. -/
-lemma word_site_eq_none (i : Fin (word ext V).length) :
-    ((word ext V).get i).site = none ↔ i.val < ext.length := by
-  rw [List.get_eq_getElem]
-  unfold word
-  by_cases h : i.val < ext.length
-  · rw [List.getElem_append_left (by simpa using h), List.getElem_map]
-    exact iff_of_true rfl h
-  · rw [List.getElem_append_right (by simpa using Nat.le_of_not_gt h)]
-    refine iff_of_false ?_ h
-    have hv : ∀ s ∈ (List.finRange n).flatMap (fun v => (V v).map (Slot.mk (some v))),
-        s.site ≠ none := by
-      intro s hs
-      obtain ⟨v, _, hmem⟩ := List.mem_flatMap.mp hs
-      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hmem
-      exact Option.some_ne_none _
-    exact hv _ (List.getElem_mem _)
-
 /-- The later slot of each allowed line lies on a vertex, even for a self-contraction. -/
 lemma PairingRule.partner_site_ne_none {r : PairingRule α} {p : Partners (word ext V)}
     (hp : p ∈ pairings (r.allowed (word ext V))) :
