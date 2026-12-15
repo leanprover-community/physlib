@@ -306,8 +306,7 @@ lemma deriv_scale_any (S : HyperbolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ F
        else if μ = Sum.inr 1 then
         S.a ^ 2 * (-(2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)))
        else 0) := by
-  change ∂_ μ (fun y : SpaceTime 3 =>
-    S.a ^ 2 * (Real.cosh (radialCoord y) ^ 2 - Real.sin (polarAngle y) ^ 2)) x = _
+  simp only [scale_eq]
   have hcosh : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2) x := differentiableAt_cosh_sq x
   have hsin : DifferentiableAt ℝ
@@ -335,8 +334,7 @@ lemma deriv_axialScale_any (S : HyperbolicMetric) (x : SpaceTime 3) (μ : Fin 1 
         S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 *
           (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)))
        else 0) := by
-  change ∂_ μ (fun y : SpaceTime 3 =>
-    S.a ^ 2 * (Real.cosh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2)) x = _
+  simp only [axialScale_eq]
   have hcosh : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2) x := differentiableAt_cosh_sq x
   have hsin : DifferentiableAt ℝ
