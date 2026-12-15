@@ -806,6 +806,8 @@ public import PhyslibAlpha.QFT.InIn.Mixed
 public import PhyslibAlpha.QFT.InIn.MixedEquation
 public import PhyslibAlpha.QFT.InIn.ModePair
 public import PhyslibAlpha.QFT.InIn.OrderedSource
+public import PhyslibAlpha.QFT.InIn.PerturbativeOrder
+public import PhyslibAlpha.QFT.InIn.PerturbativeOrderValence
 public import PhyslibAlpha.QFT.InIn.PowerVertex
 public import PhyslibAlpha.QFT.InIn.RegulatedContact
 public import PhyslibAlpha.QFT.InIn.Response
