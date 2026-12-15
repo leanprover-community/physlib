@@ -45,31 +45,40 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-! ## A. The trace norm -/
 
 noncomputable instance : NormedAddCommGroup (TraceClass H) :=
-  .induced _ _ traceFunctionalCLM traceFunctionalCLM_injective
+  .induced _ _ traceFunctional traceFunctional_injective
 
-noncomputable instance : NormedSpace ℂ (TraceClass H) := .induced ℂ _ _ traceFunctionalCLM
+noncomputable instance : NormedSpace ℂ (TraceClass H) := .induced ℂ _ _ traceFunctional
 
-/-- The functionals of the trace-class operators as a linear isometry. -/
-noncomputable def traceFunctionalₗᵢ : TraceClass H →ₗᵢ[ℂ] StrongDual ℂ (H →L[ℂ] H) :=
-  ⟨traceFunctionalCLM, fun _ ↦ rfl⟩
+/-- The trace norm of `T` is the norm of its functional. -/
+@[simp] lemma norm_traceFunctional (T : TraceClass H) : ‖traceFunctional T‖ = ‖T‖ := rfl
+
+/-- The functional of a trace-class operator is an isometry in the trace norm. -/
+lemma isometry_traceFunctional : Isometry (traceFunctional (H := H)) :=
+  AddMonoidHomClass.isometry_of_norm _ norm_traceFunctional
 
 /-- The trace norm bounds the trace of `A T`. -/
 lemma norm_trace_smul_le_norm (A : H →L[ℂ] H) (T : TraceClass H) :
     ‖trace (A • T)‖ ≤ ‖T‖ * ‖A‖ :=
-  (traceFunctionalCLM T).le_opNorm A
+  (traceFunctional T).le_opNorm A
 
 /-- The trace norm is the smallest bound of the functional. -/
 lemma norm_le_of_forall {T : TraceClass H} {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ A : H →L[ℂ] H, ‖trace (A • T)‖ ≤ C * ‖A‖) : ‖T‖ ≤ C :=
-  (traceFunctionalCLM T).opNorm_le_bound hC h
+  (traceFunctional T).opNorm_le_bound hC h
 
 /-- The trace norm is the trace of the absolute value. -/
 lemma norm_eq_trace_abs (T : TraceClass H) : ‖T‖ = (trace T.abs).re := by
   refine le_antisymm (norm_le_of_forall ?_ ?_) ?_
   · exact (Complex.nonneg_iff.mp (trace_nonneg (by simp [CFC.abs_nonneg]))).1
-  · simpa only [mul_comm] using (norm_trace_smul_le · T)
+  · exact (norm_trace_smul_le · T)
   · refine (Complex.re_le_norm _).trans ((norm_trace_smul_le_norm _ T).trans ?_)
     exact mul_le_of_le_one_right (norm_nonneg T) ((norm_star _).trans_le (norm_polarFactor_le _))
+
+/-- The trace norm of a positive operator is its trace. -/
+lemma norm_eq_trace_of_nonneg {T : TraceClass H} (hT : 0 ≤ toOperator T) :
+    ‖T‖ = (trace T).re := by
+  rw [norm_eq_trace_abs,
+    show T.abs = T from toOperator_injective (by simp [CFC.abs_of_nonneg _ hT])]
 
 /-- The trace is at most the trace norm. -/
 lemma norm_trace_le (T : TraceClass H) : ‖trace T‖ ≤ ‖T‖ := by
@@ -79,11 +88,5 @@ lemma norm_trace_le (T : TraceClass H) : ‖trace T‖ ≤ ‖T‖ := by
 /-- The trace is continuous in the trace norm. -/
 lemma continuous_trace : Continuous (trace (H := H)) :=
   AddMonoidHomClass.continuous_of_bound trace 1 (by simpa using norm_trace_le)
-
-/-- The trace norm of a positive operator is its trace. -/
-lemma norm_eq_trace_of_nonneg {T : TraceClass H} (hT : 0 ≤ toOperator T) :
-    ‖T‖ = (trace T).re := by
-  rw [norm_eq_trace_abs,
-    show T.abs = T from toOperator_injective (by simp [CFC.abs_of_nonneg _ hT])]
 
 end ContinuousLinearMap.TraceClass
