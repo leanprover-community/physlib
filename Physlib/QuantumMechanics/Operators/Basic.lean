@@ -67,18 +67,10 @@ Results
 namespace LinearPMap
 
 open Submodule
-open InnerProductSpace
-open InnerProductSpaceSubmodule
-open Complex ComplexConjugate
 
-variable
-  {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
-  {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H'']
-  {α : Type*} [Fintype α]
-  {T T₁ T₂ : H →ₗ.[ℂ] H} {S : α → H →ₗ.[ℂ] H}
-  {U U₁ U₂ : H →ₗ.[ℂ] H'} {W : α → H →ₗ.[ℂ] H'}
-  {V V₁ V₂ : H' →ₗ.[ℂ] H''}
+  {T T₁ T₂ : H →ₗ.[ℂ] H} {U U₁ U₂ : H →ₗ.[ℂ] H'}
 
 /-- A linear map `f : E →ₗ[𝕜] F` is continuous *if and only if*
   there exists `M > 0` s.t. `‖f x‖ ≤ M * ‖x‖` for all `x : E`.
@@ -114,6 +106,7 @@ lemma HasDenseDomain.sub_of_le (h₁ : U₁.HasDenseDomain) (h_le : U₁.domain 
   h₁.mono (by simp [h_le, sub_domain])
 
 lemma HasDenseDomain.sum_of_le
+    {α : Type*} [Fintype α] {W : α → H →ₗ.[ℂ] H'}
     {E : Submodule ℂ H} (hE : Dense (E : Set H)) (h : ∀ a, E ≤ (W a).domain) :
     (sum W).HasDenseDomain :=
   hE.mono (by simp [sum_domain, h])
@@ -145,6 +138,7 @@ lemma IsClosed.closure_eq (h : U.IsClosed) : U.closure = U :=
 lemma IsClosable.isClosed_iff (h : U.IsClosable) : U.IsClosed ↔ U.closure = U :=
   ⟨IsClosed.closure_eq, fun h' ↦ h' ▸ h.closure_isClosed⟩
 
+open InnerProductSpaceSubmodule in
 /-- An operator with a densely defined formal adjoint is closable. -/
 lemma HasDenseDomain.isClosable_of_exists_dense_formalAdjoint [CompleteSpace H] [CompleteSpace H']
     (h : U.HasDenseDomain) (h_fadj : ∃ U' : H' →ₗ.[ℂ] H, U'.HasDenseDomain ∧ U'.IsFormalAdjoint U) :
@@ -409,6 +403,8 @@ lemma IsClosed.continuous_of_isClosed_domain [CompleteSpace H] [CompleteSpace H'
 
 section Adjoint
 
+open scoped ComplexConjugate InnerProductSpace
+
 variable [CompleteSpace H]
 
 variable (U) in
@@ -499,6 +495,7 @@ lemma adjoint_sub_le_sub_adjoint (h₁₂ : (U₁ - U₂).HasDenseDomain) : U₁
   exact adjoint_add_le_add_adjoint h₁₂
 
 lemma adjoint_compRestricted_le_compRestricted_adjoint [CompleteSpace H']
+    {H'' : Type*} [NormedAddCommGroup H''] [InnerProductSpace ℂ H''] {V : H' →ₗ.[ℂ] H''}
     (hV : V.HasDenseDomain) (hVU : (V ∘ᵣ U).HasDenseDomain) : U† ∘ᵣ V† ≤ (V ∘ᵣ U)† := by
   have hU : U.HasDenseDomain := hVU.mono (compRestricted_domain_le V U)
   have h : (U† ∘ᵣ V†).IsFormalAdjoint (V ∘ᵣ U) := by
@@ -558,6 +555,11 @@ end Adjoint
 ## D. Polarization identities
 -/
 
+section Polarization
+
+open Complex
+open scoped InnerProductSpace
+
 /-- The analogue of `inner_map_polarization` for LinearPMap. -/
 lemma inner_map_polarization (x y : T.domain) :
     ⟪T y, x⟫_ℂ = (⟪T (x + y), ↑(x + y)⟫_ℂ - ⟪T (x - y), ↑(x - y)⟫_ℂ
@@ -577,6 +579,8 @@ lemma inner_map_polarization' (x y : T.domain) :
     neg_mul, inner_smul_right, mul_add, mul_neg, ← mul_assoc, ← pow_two, I_sq, one_mul, neg_neg,
     sub_neg_eq_add, mul_sub]
   ring
+
+end Polarization
 
 /-!
 ## E. Orthogonal subspaces
