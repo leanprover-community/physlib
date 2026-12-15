@@ -112,8 +112,7 @@ protected lemma real_smul {r : ℝ} (hr : r ≠ 0) : (r • T).IsEssentiallySelf
   h.smul (Complex.ofReal_ne_zero.mpr hr) (Complex.conj_ofReal r)
 
 @[aesop safe apply]
-protected lemma neg : (-T).IsEssentiallySelfAdjoint :=
-  neg_eq_neg_one_smul T ▸ h.smul (by norm_num) (by norm_num)
+protected lemma neg : (-T).IsEssentiallySelfAdjoint := by simpa using h.smul (c := -1)
 
 /-!
 ### C.2. Uniqueness of self-adjoint extension

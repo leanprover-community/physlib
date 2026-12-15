@@ -421,7 +421,7 @@ lemma adjoint_smul {c : ℂ} (hc : c ≠ 0) : (c • U)† = conj c • U† := 
 
 variable (U) in
 @[simp]
-lemma adjoint_neg : (-U)† = -U† := by simpa using U.adjoint_smul (neg_ne_zero.mpr one_ne_zero)
+lemma adjoint_neg : (-U)† = -U† := by simpa using U.adjoint_smul (c := -1)
 
 @[simp]
 lemma _root_.Continuous.adjoint_domain_eq_top (h : Continuous U) : U†.domain = ⊤ := by
