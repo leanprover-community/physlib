@@ -41,13 +41,11 @@ Results
 
 ## iii. Table of contents
 
-- A. Definitions
-- B. Basic properties
-  - B.1. Dense domain
-  - B.2. Closability
-  - B.3. Adjoints
-  - B.4. Continuity / boundedness
-- C. Polarization identities
+- A. HasDenseDomain
+- B. Closures and closability
+- C. Adjoints
+- D. Polarization identities
+- E. Orthogonal subspaces
 
 ## iv. References
 
@@ -86,24 +84,13 @@ lemma _root_.LinearMap.continuous_iff_bounded {𝕜 E F : Type*} [NontriviallyNo
   exact IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap f
 
 /-!
-## A. Definitions
+## A. HasDenseDomain
 -/
 
 /-- A LinearPMap `U` has dense domain iff `U.domain` is dense in `H`. -/
 def HasDenseDomain (U : H →ₗ.[ℂ] H') : Prop := Dense (U.domain : Set H)
 
 lemma hasDenseDomain_def : U.HasDenseDomain ↔ Dense (U.domain : Set H) := Iff.rfl
-
-/-!
-## B. Basic properties
--/
-
-/-!
-### B.1. Dense domain
--/
-
-lemma HasDenseDomain.closure (h : U.HasDenseDomain) : U.closure.HasDenseDomain :=
-  h.mono U.le_closure.1
 
 lemma HasDenseDomain.neg (h : U.HasDenseDomain) : (-U).HasDenseDomain := h
 
@@ -135,7 +122,7 @@ lemma pow_hasDenseDomain_of_le
   h.mono <| pow_sub_mul_pow T hle ▸ compRestricted_domain_le _ _
 
 /-!
-### B.2. Closability
+## B. Closures and closability
 -/
 
 lemma IsClosed.closure_eq (h : U.IsClosed) : U.closure = U :=
@@ -143,6 +130,9 @@ lemma IsClosed.closure_eq (h : U.IsClosed) : U.closure = U :=
 
 lemma IsClosable.isClosed_iff (h : U.IsClosable) : U.IsClosed ↔ U.closure = U :=
   ⟨IsClosed.closure_eq, fun h' ↦ h' ▸ h.closure_isClosed⟩
+
+lemma HasDenseDomain.closure (h : U.HasDenseDomain) : U.closure.HasDenseDomain :=
+  h.mono U.le_closure.1
 
 /-- A LinearPMap with densely-defined formal adjoint is closable. -/
 lemma isClosable_of_exists_dense_formalAdjoint [CompleteSpace H] [CompleteSpace H']
@@ -365,7 +355,7 @@ lemma IsClosed.sub_continuous [CompleteSpace H']
   sub_eq_add_neg U₁ U₂ ▸ h₁.add_continuous h₂.neg h
 
 /-!
-### B.3. Adjoints
+## C. Adjoints
 -/
 
 section Adjoint
@@ -504,7 +494,7 @@ lemma HasDenseDomain.adjoint_sub_continuous
 end Adjoint
 
 /-!
-## C. Polarization identities
+## D. Polarization identities
 -/
 
 /-- The analogue of `inner_map_polarization` for LinearPMap. -/
@@ -528,7 +518,7 @@ lemma inner_map_polarization' (x y : T.domain) :
   ring
 
 /-!
-## F. Orthogonal subspaces
+## E. Orthogonal subspaces
 -/
 
 /-- `U.rangeᗮ = U†.ker`
