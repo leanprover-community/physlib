@@ -109,8 +109,7 @@ lemma HasDenseDomain.sum_of_le
     (sum W).HasDenseDomain :=
   hE.mono (by simp [sum_domain, h])
 
-lemma HasDenseDomain.pow
-    (h : T.HasDenseDomain) (h_range : ∀ x : T.domain, T x ∈ T.domain) (n : ℕ) :
+lemma HasDenseDomain.pow (h : T.HasDenseDomain) (h_range : ∀ x : T.domain, T x ∈ T.domain) (n : ℕ) :
     (T ^ n).HasDenseDomain := by
   apply h.mono
   induction n with
@@ -135,7 +134,7 @@ lemma HasDenseDomain.closure (h : U.HasDenseDomain) : U.closure.HasDenseDomain :
   h.mono U.le_closure.1
 
 /-- A LinearPMap with densely-defined formal adjoint is closable. -/
-lemma isClosable_of_exists_dense_formalAdjoint [CompleteSpace H] [CompleteSpace H']
+lemma HasDenseDomain.isClosable_of_exists_dense_formalAdjoint [CompleteSpace H] [CompleteSpace H']
     (h : U.HasDenseDomain) (h_fadj : ∃ U' : H' →ₗ.[ℂ] H, U'.HasDenseDomain ∧ U'.IsFormalAdjoint U) :
     U.IsClosable := by
   have h_adj : U†.HasDenseDomain := by
@@ -148,7 +147,7 @@ lemma isClosable_of_exists_dense_formalAdjoint [CompleteSpace H] [CompleteSpace 
     orthogonal_orthogonal_eq_closure, mem_submodule_iff_mem_submoduleToLp, submoduleToLp_closure]
 
 /-- Continuous operators are closable. -/
-lemma isClosable_of_continuous (h : Continuous U) : U.IsClosable := by
+lemma _root_.Continuous.isClosable (h : Continuous U) : U.IsClosable := by
   use U.graph.topologicalClosure.toLinearPMap
   refine (toLinearPMap_graph_eq _ fun x hx hx₁ ↦ ?_).symm
   obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
@@ -162,7 +161,7 @@ lemma isClosable_of_continuous (h : Continuous U) : U.IsClosable := by
   · exact mul_zero M ▸ (norm_eq_zero.mpr hx₁) ▸ hbx.fst.norm.const_mul M
 
 /-- A zero LinearPMap (any domain) is closable. -/
-lemma isClosable_of_zero (h_zero : ⇑U = 0) : U.IsClosable := by
+lemma IsClosable.of_toFun_eq_zero (h_zero : ⇑U = 0) : U.IsClosable := by
   use U.graph.topologicalClosure.toLinearPMap
   refine (toLinearPMap_graph_eq _ fun x hx hx₁ ↦ ?_).symm
   obtain ⟨b, hb, hb'⟩ := mem_closure_iff_seq_limit.mp hx
@@ -173,7 +172,7 @@ lemma isClosable_of_zero (h_zero : ⇑U = 0) : U.IsClosable := by
 @[aesop safe apply]
 lemma IsClosable.smul (h : U.IsClosable) (c : ℂ) : (c • U).IsClosable := by
   rcases eq_zero_or_neZero c with (rfl | hc)
-  · exact isClosable_of_zero (by simp)
+  · exact .of_toFun_eq_zero (by simp)
   · use (c • U).graph.topologicalClosure.toLinearPMap
     refine (toLinearPMap_graph_eq _ fun x hx hx₁ ↦ ?_).symm
     rw [← smul_zero c, ← inv_smul_eq_iff₀ hc.ne]
@@ -194,7 +193,7 @@ lemma IsClosable.smul_iff {c : ℂ} (hc : c ≠ 0) : (c • U).IsClosable ↔ U.
 @[aesop safe apply]
 lemma IsClosable.neg (h : U.IsClosable) : (-U).IsClosable := by simpa using h.smul (-1)
 
-lemma closure_domain_le_domain_closure (U : H →ₗ.[ℂ] H') : U.closure.domain ≤ U.domain.closure := by
+lemma closure_domain_le_domain_closure : U.closure.domain ≤ U.domain.closure := by
   by_cases h_cl : U.IsClosable
   · intro ψ hψ
     obtain ⟨φ, hψφ⟩ := h_cl.graph_closure_eq_closure_graph ▸ mem_domain_iff.mp hψ
@@ -210,7 +209,7 @@ lemma hasDenseDomain_iff_closure_hasDenseDomain : U.HasDenseDomain ↔ U.closure
   ⟨HasDenseDomain.closure, fun h ↦ dense_closure.mp (h.mono U.closure_domain_le_domain_closure)⟩
 
 /-- A strengthening of `closure_domain_le_domain_closure` for continuous operators. -/
-lemma closure_domain_eq_domain_closure_of_continuous [CompleteSpace H'] (h : Continuous U) :
+lemma _root_.Continuous.closure_domain_eq_domain_closure [CompleteSpace H'] (h : Continuous U) :
     U.closure.domain = U.domain.closure := by
   refine eq_of_le_of_ge U.closure_domain_le_domain_closure fun x hx ↦ ?_
   obtain ⟨M, hM, h_bound⟩ := LinearMap.continuous_iff_bounded.mp h
@@ -229,7 +228,7 @@ lemma closure_domain_eq_domain_closure_of_continuous [CompleteSpace H'] (h : Con
       _ = M * dist (b n) (b N) := by rw [dist_eq_norm]
   obtain ⟨y, hy⟩ := CompleteSpace.complete hCS
   apply mem_domain_iff.mpr
-  rw [← (isClosable_of_continuous h).graph_closure_eq_closure_graph]
+  rw [← h.isClosable.graph_closure_eq_closure_graph]
   use y
   refine mem_closure_iff_seq_limit.mpr ⟨fun n ↦ (b n, Ub n), fun n ↦ ?_, ?_⟩
   · simp [hb n, Ub]
@@ -258,10 +257,10 @@ lemma closure_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U).
   · rw [closure_def' h, closure_def' <| (not_congr <| IsClosable.smul_iff hc).mpr h]
 
 /-- A continuous operator is closed iff its domain is closed. -/
-lemma isClosed_iff_isClosed_domain_of_continuous [CompleteSpace H'] (h : Continuous U) :
+lemma _root_.Continuous.isClosed_iff_isClosed_domain [CompleteSpace H'] (h : Continuous U) :
     U.IsClosed ↔ _root_.IsClosed (U.domain : Set H) := by
-  rw [(isClosable_of_continuous h).isClosed_iff]
-  have h_domain := closure_domain_eq_domain_closure_of_continuous h
+  rw [h.isClosable.isClosed_iff]
+  have h_domain := h.closure_domain_eq_domain_closure
   constructor <;> intro hcl
   · exact hcl ▸ h_domain ▸ isClosed_closure
   · refine (eq_of_le_of_domain_eq U.le_closure ?_).symm
@@ -370,7 +369,7 @@ lemma adjoint_one : (1 : H →ₗ.[ℂ] H)† = 1 := by
   · exact adjoint_apply_eq dense_univ _ fun _ ↦ rfl
 
 /-- The adjoint of a zero LinearPMap (any domain) is zero (domain `⊤`). -/
-lemma adjoint_of_zero (h_zero : ⇑U = 0) : U† = 0 := by
+lemma adjoint_of_toFun_eq_zero (h_zero : ⇑U = 0) : U† = 0 := by
   refine dExt ?_ fun x y hxy ↦ ?_
   · ext
     simp only [zero_domain, mem_top, iff_true]
@@ -380,10 +379,10 @@ lemma adjoint_of_zero (h_zero : ⇑U = 0) : U† = 0 := by
     · exact adjoint_apply_of_not_dense h x
 
 @[simp]
-lemma adjoint_zero : (0 : H →ₗ.[ℂ] H')† = 0 := adjoint_of_zero rfl
+lemma adjoint_zero : (0 : H →ₗ.[ℂ] H')† = 0 := adjoint_of_toFun_eq_zero rfl
 
 @[simp]
-lemma adjoint_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U)† = conj c • U† := by
+lemma adjoint_smul {c : ℂ} (hc : c ≠ 0) : (c • U)† = conj c • U† := by
   refine dExt ?_ fun x y hxy ↦ ?_
   · ext x
     change Continuous (fun w ↦ ⟪x, c • U w⟫_ℂ) ↔ Continuous (fun w ↦ ⟪x, U w⟫_ℂ)
@@ -394,7 +393,7 @@ lemma adjoint_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U)�
     · simp [adjoint_apply_of_not_dense h y, adjoint_apply_of_not_dense (smul_domain c U ▸ h) x]
 
 @[simp]
-lemma adjoint_neg (U : H →ₗ.[ℂ] H') : (-U)† = -U† := by
+lemma adjoint_neg : (-U)† = -U† := by
   simpa using U.adjoint_smul (neg_ne_zero.mpr one_ne_zero)
 
 lemma adjoint_antitone (h₁₂ : U₁.HasDenseDomain ∨ ¬U₂.HasDenseDomain) (h_le : U₁ ≤ U₂) :
@@ -415,8 +414,7 @@ lemma adjoint_antitone (h₁₂ : U₁.HasDenseDomain ∨ ¬U₂.HasDenseDomain)
     · have h₁ : ¬U₁.HasDenseDomain := fun h ↦ h₂ (h.mono h_le.1)
       rw [adjoint_apply_of_not_dense h₁ v, adjoint_apply_of_not_dense h₂ u]
 
-lemma adjoint_add_le_add_adjoint (U₁ U₂ : H →ₗ.[ℂ] H') (h₁₂ : (U₁ + U₂).HasDenseDomain) :
-    U₁† + U₂† ≤ (U₁ + U₂)† := by
+lemma adjoint_add_le_add_adjoint (h₁₂ : (U₁ + U₂).HasDenseDomain) : U₁† + U₂† ≤ (U₁ + U₂)† := by
   have h₁ : U₁.HasDenseDomain := h₁₂.mono Set.inter_subset_left
   have h₂ : U₂.HasDenseDomain := h₁₂.mono Set.inter_subset_right
   constructor
@@ -431,10 +429,9 @@ lemma adjoint_add_le_add_adjoint (U₁ U₂ : H →ₗ.[ℂ] H') (h₁₂ : (U�
       adjoint_isFormalAdjoint h₁ ⟨u, u.2.1⟩ ⟨w, w.2.1⟩,
       adjoint_isFormalAdjoint h₂ ⟨u, u.2.2⟩ ⟨w, w.2.2⟩]
 
-lemma adjoint_sub_le_sub_adjoint (U₁ U₂ : H →ₗ.[ℂ] H') (h₁₂ : (U₁ - U₂).HasDenseDomain) :
-    U₁† - U₂† ≤ (U₁ - U₂)† := by
+lemma adjoint_sub_le_sub_adjoint (h₁₂ : (U₁ - U₂).HasDenseDomain) : U₁† - U₂† ≤ (U₁ - U₂)† := by
   simp only [sub_eq_add_neg, ← adjoint_neg]
-  exact adjoint_add_le_add_adjoint U₁ (-U₂) h₁₂
+  exact adjoint_add_le_add_adjoint h₁₂
 
 lemma adjoint_compRestricted_le_compRestricted_adjoint [CompleteSpace H']
     (hV : V.HasDenseDomain) (hVU : (V ∘ᵣ U).HasDenseDomain) : U† ∘ᵣ V† ≤ (V ∘ᵣ U)† := by
@@ -457,7 +454,8 @@ lemma adjoint_pow_le_pow_adjoint {n : ℕ} (h : (T ^ n).HasDenseDomain) : T† ^
     refine le_trans ?_ (adjoint_compRestricted_le_compRestricted_adjoint hTn h)
     exact pow_succ' T† n ▸ compRestricted_mono_right T† (ih hTn)
 
-lemma adjoint_domain_of_continuous (h : Continuous U) : U†.domain = ⊤ := by
+@[simp]
+lemma _root_.Continuous.adjoint_domain_eq_top (h : Continuous U) : U†.domain = ⊤ := by
   ext
   simp only [mem_top, iff_true, mem_adjoint_domain_iff, LinearMap.coe_comp, coe_innerₛₗ_apply]
   exact Continuous.comp (by fun_prop) h
@@ -465,10 +463,10 @@ lemma adjoint_domain_of_continuous (h : Continuous U) : U†.domain = ⊤ := by
 lemma HasDenseDomain.adjoint_add_continuous
     (h₁ : T₁.HasDenseDomain) (h₂ : Continuous T₂) (h : T₁.domain ≤ T₂.domain) :
     (T₁ + T₂)† = T₁† + T₂† := by
-  have h₂' : T₂†.domain = ⊤ := adjoint_domain_of_continuous h₂
+  have h₂' : T₂†.domain = ⊤ := h₂.adjoint_domain_eq_top
   have h₁₂ : (T₁ + T₂).HasDenseDomain := h₁.mono <| by simp [add_domain, h]
   refine (eq_of_le_of_domain_eq ?_ ?_).symm
-  · exact adjoint_add_le_add_adjoint T₁ T₂ h₁₂
+  · exact adjoint_add_le_add_adjoint h₁₂
   · ext x
     simp only [add_domain, h₂', inf_top_eq]
     constructor <;> intro h'
