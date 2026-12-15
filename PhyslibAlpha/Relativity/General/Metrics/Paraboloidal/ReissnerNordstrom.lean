@@ -28,7 +28,8 @@ differing in their spatial scales.
 Section B records the derivative `f' = 2M/r² - 2Q²/r³` and the differentiability of `f` and of `f'`
 away from the horizon, so that the curvature lemmas of the chart apply without a caller identifying
 `deriv` itself. Section C applies the off-diagonal vanishing of `ricciComp_eq_zero_of_ne` and
-`einsteinComp_eq_zero_of_ne`.
+`einsteinComp_eq_zero_of_ne`, and section D evaluates the Kretschmann scalar and the Einstein
+components for the profile.
 
 The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes automatically through
 `f(r) ≠ 0`.
