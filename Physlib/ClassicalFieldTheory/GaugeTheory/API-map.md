@@ -170,12 +170,12 @@ in a GitHub issue {5}.
 28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
    `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
    `StandardModel.gaugeGroupEquiv_val`
-29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/ConnectionJet.lean —
+29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
    `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
    `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
-30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/ConnectionJet.lean —
+30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
    `GlobalGaugeGroup.gaugeJetAt_eq_iff`
-31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/ConnectionJet.lean —
+31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
    `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
    `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
    `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`

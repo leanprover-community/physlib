@@ -10,7 +10,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Con
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
 
 /-!
-# Taylor jets of smooth gauge transformations and connections
+# Jets of smooth gauge transformations and connections
 
 The bridge from smooth gauge transformations and trivial-bundle connections on 4D spacetime to
 gauge jets, Lie algebra jets, and the jet Maurer–Cartan form.
@@ -39,7 +39,7 @@ Hermitian physics convention `a = −i A` with `J(U) a_μ J(U)⁻¹ + i ω_μ(J(
 
 ## ii. Key results
 
-- `GlobalGaugeGroup.gaugeJetAt` : the Taylor jet at `x₀` of a smooth local gauge transformation,
+- `GlobalGaugeGroup.gaugeJetAt` : the jet at `x₀` of a smooth local gauge transformation,
   as a group homomorphism into `G.gaugeJetGroup`.
 - `GlobalGaugeGroup.gaugeJetAt_eq_iff` : two smooth gauge transformations have the same jet
   exactly when their values and all their derivatives agree at the base point.
@@ -89,7 +89,7 @@ lemma taylorSeriesMatrix_mem_jetLieAlgebra (x₀ : SpaceTime) {f : SpaceTime →
   exact SpaceTime.iteratedDeriv_mem_of_isClosed G.lieAlgebra.isClosed_of_finiteDimensional s
     hmem x₀
 
-/-- The Taylor jet at a spacetime point of a smooth local gauge transformation, as a
+/-- The jet at a spacetime point of a smooth local gauge transformation, as a
   homomorphism from smooth local gauge transformations to the jet gauge group. -/
 noncomputable def gaugeJetAt (x₀ : SpaceTime) :
     G.smoothLocalGaugeTransforms 3 →* G.gaugeJetGroup where
@@ -142,14 +142,14 @@ lemma gaugeJetAt_eq_iff (x₀ : SpaceTime) (U V : G.smoothLocalGaugeTransforms 3
     rw [derivValueMatrix_taylorSeriesMatrix x₀ s hU, derivValueMatrix_taylorSeriesMatrix x₀ s hV,
       h s]
 
-/-- Evaluating the Taylor jet of a smooth local gauge transformation at the base point recovers
+/-- Evaluating the jet of a smooth local gauge transformation at the base point recovers
   its value at that point. -/
 @[simp]
 lemma evalGaugeJet_gaugeJetAt (x₀ : SpaceTime) (U : G.smoothLocalGaugeTransforms 3) :
     G.evalGaugeJet (G.gaugeJetAt x₀ U) = U.1 x₀ :=
   Subtype.ext <| Units.ext <| mapMatrix_constantCoeff_taylorSeriesMatrix x₀ _
 
-/-- The Maurer–Cartan form of the Taylor jet of a smooth local gauge transformation is the
+/-- The Maurer–Cartan form of the jet of a smooth local gauge transformation is the
   Taylor series of its right logarithmic derivative. -/
 lemma maurerCartan_gaugeJetAt (x₀ : SpaceTime) (U : G.smoothLocalGaugeTransforms 3)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -164,7 +164,7 @@ lemma maurerCartan_gaugeJetAt (x₀ : SpaceTime) (U : G.smoothLocalGaugeTransfor
     ← taylorSeriesMatrix_deriv x₀ μ U.2, ← taylorSeriesMatrix_mul x₀ hU' hUinv]
   rfl
 
-/-- Evaluating the Maurer–Cartan form of the Taylor jet of a smooth local gauge transformation
+/-- Evaluating the Maurer–Cartan form of the jet of a smooth local gauge transformation
   at the base point recovers its right logarithmic derivative at that point. -/
 lemma evalLie_maurerCartan_gaugeJetAt (x₀ : SpaceTime) (U : G.smoothLocalGaugeTransforms 3)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -210,7 +210,7 @@ lemma GaugePotential.derivJ_jetAt (A : G.GaugePotential 3) (x₀ : SpaceTime)
       taylorSeriesMatrix x₀ (∂_ ν fun x => (A.form x (Lorentz.Vector.basis μ) : Matrix κ κ ℂ)) :=
   (taylorSeriesMatrix_deriv x₀ ν (A.smooth.comp (contDiff_id.prodMk contDiff_const))).symm
 
-/-- Taking the Taylor jet at a spacetime point intertwines the geometric gauge action on
+/-- Taking the jet at a spacetime point intertwines the geometric gauge action on
   potentials with the adjoint action and Maurer–Cartan shift on Lie algebra jets. -/
 lemma GaugePotential.jetAt_smul (U : G.smoothLocalGaugeTransforms 3) (A : G.GaugePotential 3)
     (x₀ : SpaceTime) (μ : Fin 1 ⊕ Fin 3) :
@@ -232,7 +232,7 @@ lemma GaugePotential.jetAt_smul (U : G.smoothLocalGaugeTransforms 3) (A : G.Gaug
     ← taylorSeriesMatrix_sub x₀ (by exact (hU.mul hA).mul hUinv) hR]
   rfl
 
-/-- In the physics convention `a = −i A`, taking the Taylor jet intertwines the gauge action
+/-- In the physics convention `a = −i A`, taking the jet intertwines the gauge action
   with `J(U) a_μ J(U)⁻¹ + i ω_μ(J(U))`. -/
 lemma GaugePotential.neg_I_smul_jetAt_smul (U : G.smoothLocalGaugeTransforms 3)
     (A : G.GaugePotential 3) (x₀ : SpaceTime) (μ : Fin 1 ⊕ Fin 3) :
@@ -250,7 +250,7 @@ noncomputable def TrivialConnection.jetAt (c : G.TrivialConnection 3) (x₀ : Sp
     (μ : Fin 1 ⊕ Fin 3) : G.jetLieSubalgebra :=
   c.potential.jetAt x₀ μ
 
-/-- Taking the Taylor jet at a spacetime point intertwines the gauge action on trivial-bundle
+/-- Taking the jet at a spacetime point intertwines the gauge action on trivial-bundle
   connections with the adjoint action and Maurer–Cartan shift on Lie algebra jets. -/
 lemma TrivialConnection.jetAt_smul (U : G.smoothLocalGaugeTransforms 3)
     (c : G.TrivialConnection 3) (x₀ : SpaceTime) (μ : Fin 1 ⊕ Fin 3) :
