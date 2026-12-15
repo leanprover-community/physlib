@@ -259,8 +259,8 @@ lemma deriv_of_continuityEquation_barotropic {a : Time → ℝ} {F : CosmicFluid
 
 /-- The general solution of the continuity equation with `p = w ρ c²`, on an open interval `S`
   of time: if `f` is an antiderivative of `(1 + w) H` on `S`, then
-  `ρ t = ρ t₀ exp(-3 (f t - f t₀))` for `t` and `t₀` in `S`. Each e-fold of expansion dilutes
-  the density by the factor `exp(-3 (1 + w))`, with `w` its value at that time. -/
+  `ρ t = ρ t₀ exp(-3 (f t - f t₀))` for `t` and `t₀` in `S`. Equivalently,
+  `d ln ρ / d ln a = -3 (1 + w)`. -/
 lemma density_eq_of_continuityEquation_eos {a w f : Time → ℝ} {F : CosmicFluid}
     {c : SpeedOfLight} {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S)
     (hdρ : DifferentiableOn ℝ F.ρ S) (hdf : DifferentiableOn ℝ f S)
@@ -269,19 +269,13 @@ lemma density_eq_of_continuityEquation_eos {a w f : Time → ℝ} {F : CosmicFlu
     (ht₀ : t₀ ∈ S) : F.ρ t = F.ρ t₀ * Real.exp (-3 * (f t - f t₀)) := by
   have hg : DifferentiableOn ℝ (fun s => F.ρ s * Real.exp (3 * f s)) S :=
     hdρ.mul (hdf.const_mul 3).exp
-  have hzero : S.EqOn (fderiv ℝ (fun s => F.ρ s * Real.exp (3 * f s))) 0 := by
-    intro s hs
+  have h := Time.eq_of_deriv_eq_zero_on hS hS' hg (fun s hs => by
     have hR := hasDerivAt_mk_of_differentiableAt (hdρ.differentiableAt (hS.mem_nhds hs))
     have hE := ((hasDerivAt_mk_of_differentiableAt
       (hdf.differentiableAt (hS.mem_nhds hs))).const_mul 3).exp
-    have hd : ∂ₜ (fun s => F.ρ s * Real.exp (3 * f s)) s = 0 := by
-      refine deriv_eq_of_hasDerivAt ((hR.mul hE).congr_deriv ?_)
-      rw [deriv_of_continuityEquation_eos hp (hC s hs), hf s hs]
-      ring
-    ext1 v
-    rw [eq_one_smul v, map_smul, ← Time.deriv_eq, hd, smul_zero]
-    rfl
-  have h := hS.is_const_of_fderiv_eq_zero hS' hg hzero ht ht₀
+    refine deriv_eq_of_hasDerivAt ((hR.mul hE).congr_deriv ?_)
+    rw [deriv_of_continuityEquation_eos hp (hC s hs), hf s hs]
+    ring) ht ht₀
   beta_reduce at h
   rw [show -3 * (f t - f t₀) = 3 * f t₀ - 3 * f t by ring, Real.exp_sub]
   have he := (Real.exp_pos (3 * f t)).ne'
