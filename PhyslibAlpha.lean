@@ -275,6 +275,7 @@ public import PhyslibAlpha.Cosmology.Inflation.BunchDavies
 public import PhyslibAlpha.Cosmology.Inflation.ConstantTurn.Basic
 public import PhyslibAlpha.Cosmology.Inflation.ConstantTurn.Power
 public import PhyslibAlpha.Cosmology.Inflation.Massive
+public import PhyslibAlpha.Cosmology.Inflation.Massive.Incoming
 public import PhyslibAlpha.Cosmology.Inflation.Massless
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Constraints
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Curvature
@@ -291,6 +292,7 @@ public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
 public import PhyslibAlpha.Mathematics.AlgebraRepresentation
+public import PhyslibAlpha.Mathematics.Analysis.AsymptoticDerivative
 public import PhyslibAlpha.Mathematics.Analysis.BoundedEvolution
 public import PhyslibAlpha.Mathematics.Analysis.DampedMoment
 public import PhyslibAlpha.Mathematics.Analysis.LinearHamiltonianSystem

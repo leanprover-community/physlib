@@ -21,7 +21,8 @@ before differentiating. This gives a holomorphic function near the real axis.
 ## ii. Key results
 
 - `PowerRatio.powerRatio_neg` gives the symmetry under reversal of the turn.
-- `PowerRatio.derivatives_zero` computes the exact curvature of the power at zero turn.
+- `PowerRatio.derivatives_zero` computes the second turn derivative at zero
+  with the principal-series frequency held fixed.
 
 ## iii. Table of contents
 
