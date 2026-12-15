@@ -798,6 +798,7 @@ public import PhyslibAlpha.QFT.InIn.Graded
 public import PhyslibAlpha.QFT.InIn.Mixed
 public import PhyslibAlpha.QFT.InIn.MixedEquation
 public import PhyslibAlpha.QFT.InIn.OrderedSource
+public import PhyslibAlpha.QFT.InIn.RegulatedContact
 public import PhyslibAlpha.QFT.InIn.Response
 public import PhyslibAlpha.QFT.InIn.TimeWindow
 public import PhyslibAlpha.QFT.InIn.TimeWindowSoft
