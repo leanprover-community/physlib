@@ -16,15 +16,21 @@ Critical points of the action are the solutions of the Euler-Lagrange equations.
 
 ## i. Overview
 
-`γ` is a critical point over `[t₀, t₁]` if it is smooth and every variation has zero first
-variation of the action, which is Hamilton's principle `δS = 0` for variations fixing the
-endpoints. For `t₀ ≠ t₁`, `γ` is a critical point over `[t₀, t₁]` iff the Euler-Lagrange equations
-`eulerLagrange S t₀ q = 0` hold on `[0, t₁ -ᵥ t₀]`, where `q σ = γ (σ +ᵥ t₀)`. This section treats a
-normed space `E` as the configuration space. Section B reads a critical point on a manifold in a
-chart: a chart-supported bump variation has first variation the integral of the Euler-Lagrange
-covector, which vanishes, and the fundamental lemma gives the equations. The chart Lagrangian is
-smooth only on the chart target, so the argument uses a smooth extension. The converse is not
-formalised.
+A smooth motion `γ` is a critical point of the action over `[t₀, t₁]` if every variation fixing the
+endpoints leaves the action unchanged to first order (Hamilton's principle `δS = 0`).
+
+Section A: the configuration space is a vector space `E`. For `t₀ ≠ t₁`, `γ` is a critical point iff
+it solves the Euler-Lagrange equations.
+
+Section B: the configuration space is a manifold `M`, with generalised coordinates `q` in a space
+`E`. At a critical point, `q` solves the Euler-Lagrange equations strictly between `t₀` and `t₁`:
+1. displacing `q` by a bump changes the action, to first order, by the integral of the
+   Euler-Lagrange expression against the bump;
+2. at a critical point this vanishes for every bump;
+3. the fundamental lemma of the calculus of variations gives the equations.
+
+The Lagrangian in a chart is defined only for `q` in the chart, so the equations use a system `S'`
+on `E` with the same Lagrangian near the motion. The converse is not formalised.
 
 ## ii. Key results
 
@@ -35,8 +41,7 @@ formalised.
 - `LagrangianSystem.eulerLagrange_eq_zero_of_isCriticalPoint`: criticality implies equations
 - `LagrangianSystem.isCriticalPoint_iff_eulerLagrange`: the two are equivalent
 - `LagrangianSystem.eulerLagrange_eq_zero_of_isCriticalPoint_chart`: Euler-Lagrange equations in
-  the coordinates of a chart, at interior times, for a model-space system equal to the chart
-  Lagrangian
+  generalised coordinates, for a system on the coordinate space with the same Lagrangian nearby
 - `LagrangianSystem.exists_eulerLagrange_eq_zero_of_isCriticalPoint_chart`: such a system exists
 
 ## iii. Table of contents
@@ -77,13 +82,13 @@ section Definition
 
 variable (S : LagrangianSystem I M) {γ : Time → M} {t₀ t₁ : Time}
 
-/-- `γ` is smooth and every variation of `γ` fixing the endpoints has zero first variation of the
-action, i.e. `d/ds S[γ_s]` vanishes at `s = 0` (Hamilton's principle). -/
+/-- Hamilton's principle `δS = 0`: `γ` is smooth, and every variation fixing the endpoints leaves
+the action over `[t₀, t₁]` unchanged to first order. -/
 def IsCriticalPoint (γ : Time → M) (t₀ t₁ : Time) : Prop :=
   ContMDiff 𝓘(ℝ, ℝ) I ∞ γ ∧ ∀ h : Variation I γ t₀ t₁,
     HasDerivAt (fun s ↦ S.action (fun t ↦ h.toFun (s, t)) t₀ t₁) 0 0
 
-/-- Every smooth curve is critical over an empty or one-point interval. -/
+/-- For `t₁ ≤ t₀` the action is zero, so every smooth motion is a critical point. -/
 lemma isCriticalPoint_of_vsub_nonpos (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ) (h : t₁ -ᵥ t₀ ≤ 0) :
     S.IsCriticalPoint γ t₀ t₁ :=
   ⟨hγ, fun _ ↦ by simp [action_eq_zero_of_vsub_nonpos _ h, hasDerivAt_const]⟩
@@ -98,8 +103,8 @@ section NormedSpace
 
 variable (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) {γ : Time → E} {t₀ t₁ : Time}
 
-/-- If `q σ = γ (σ +ᵥ t₀)` is smooth and `eulerLagrange S t₀ q = 0` on `(0, t₁ -ᵥ t₀)`, then `γ`
-is a critical point. -/
+/-- A smooth motion in a vector space `E` solving the Euler-Lagrange equations strictly between `t₀`
+and `t₁` is a critical point of the action. -/
 lemma isCriticalPoint_of_eulerLagrange_eq_zero
     (hγ : ContDiff ℝ ∞ (fun σ : ℝ ↦ γ (σ +ᵥ t₀))) (hEq : ∀ τ ∈ Ioo 0 (t₁ -ᵥ t₀),
       eulerLagrange S t₀ (fun σ ↦ γ (σ +ᵥ t₀)) τ = 0) : S.IsCriticalPoint γ t₀ t₁ := by
@@ -121,7 +126,8 @@ lemma isCriticalPoint_of_eulerLagrange_eq_zero
   rw [uIcc_of_le ht.le] at hτ
   simp [hzero τ hτ]
 
-/-- A critical point `γ` has `eulerLagrange S t₀ q = 0` on `[0, t₁ -ᵥ t₀]`, `q σ = γ (σ +ᵥ t₀)`. -/
+/-- For `t₀ ≠ t₁`, a critical point of the action in a vector space `E` solves the Euler-Lagrange
+equations from `t₀` to `t₁`, endpoints included. -/
 lemma eulerLagrange_eq_zero_of_isCriticalPoint (ht : t₁ -ᵥ t₀ ≠ 0)
     (hc : S.IsCriticalPoint γ t₀ t₁) : ∀ τ ∈ Icc 0 (t₁ -ᵥ t₀),
       eulerLagrange S t₀ (fun σ : ℝ ↦ γ (σ +ᵥ t₀)) τ = 0 := by
@@ -142,8 +148,8 @@ lemma eulerLagrange_eq_zero_of_isCriticalPoint (ht : t₁ -ᵥ t₀ ≠ 0)
   simp only [hq, hV] at hu
   exact hu
 
-/-- For `t₁ -ᵥ t₀ ≠ 0`, `γ` is a critical point iff `q σ = γ (σ +ᵥ t₀)` is smooth and
-`eulerLagrange S t₀ q = 0` on `[0, t₁ -ᵥ t₀]`. -/
+/-- For `t₀ ≠ t₁`, a motion in a vector space `E` is a critical point of the action iff it is smooth
+and solves the Euler-Lagrange equations. -/
 lemma isCriticalPoint_iff_eulerLagrange (ht : t₁ -ᵥ t₀ ≠ 0) :
     S.IsCriticalPoint γ t₀ t₁ ↔ ContDiff ℝ ∞ (fun σ : ℝ ↦ γ (σ +ᵥ t₀)) ∧
       ∀ τ ∈ Icc 0 (t₁ -ᵥ t₀), eulerLagrange S t₀ (fun σ : ℝ ↦ γ (σ +ᵥ t₀)) τ = 0 :=
@@ -162,9 +168,10 @@ end NormedSpace
 ### B.1. First variation in a chart
 -/
 
-/-- For a variation localised in a chart, the action integrand of `S` and that of a Lagrangian
-system `S'` agreeing with the chart Lagrangian differ by an amount independent of the variation
-parameter, so the first variation can be computed in coordinates. -/
+/-- Displacing a motion `γ` changes the action integrand equally on the configuration space and in
+generalised coordinates. `γs s` is the displaced motion, `Hc (s, ·)` its coordinates in the space
+`E`, and `S'` a system on `E` with the Lagrangian of `S` in the chart. The integrands agree where
+`γ` is displaced, and are independent of `s` elsewhere. -/
 private lemma action_integrand_sub_eq [I.Boundaryless] (S : LagrangianSystem I M) (x : M)
     {γ : Time → M} {t₀ : Time} (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ)
     {S' : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩} {N : Set E} (hN : N ⊆ (extChartAt I x).target)
@@ -210,10 +217,10 @@ private lemma action_integrand_sub_eq [I.Boundaryless] (S : LagrangianSystem I M
     rw [Time.tangentMap_eq_of_eventuallyEq (hevs s), Time.tangentMap_eq_of_eventuallyEq (hevs 0),
       hHev.eq_of_nhds, ← hd, ← hd, hHev.deriv_eq]
 
-/-- At a critical point `γ`, `∫₀^{t₁ -ᵥ t₀} eulerLagrange S' t₀ q τ (ψ τ • w) dτ = 0`: Hamilton's
-principle `δS = 0` for a variation supported in a chart. Here `ψ` is a bump function supported in a
-compact set `C` of times, `w : E`, `S'` agrees with the chart Lagrangian on an open set `N`, and
-`q` is smooth, equals the chart reading of `γ` near `C`, and lies in `N` over `C`. -/
+/-- Hamilton's principle in generalised coordinates: at a critical point `γ`, the Euler-Lagrange
+expression integrates to zero against any displacement `ψ τ • w`, with `w` in the coordinate space
+`E` and `ψ` supported in a compact set `C` of times. `q` gives the coordinates of `γ` near `C`, and
+`S'` is a system on `E` with the Lagrangian of `S` in the chart near `q`. -/
 private lemma integral_eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundaryless]
     (S : LagrangianSystem I M) (x : M) {γ : Time → M} {t₀ t₁ : Time}
     (hc : S.IsCriticalPoint γ t₀ t₁) (hT : 0 ≤ t₁ -ᵥ t₀)
@@ -268,10 +275,10 @@ private lemma integral_eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundar
 ### B.2. Euler-Lagrange equations in a chart
 -/
 
-/-- A critical point `γ` satisfies `∂L/∂q - d/dt ∂L/∂q̇ = 0` at time `τ₀` in the coordinates of a
-chart containing `γ` there, with `L` the chart Lagrangian. The Euler-Lagrange expression is taken
-for a Lagrangian system `S'` on the model space agreeing with the chart Lagrangian on an open set
-`N` around the chart reading of `γ` at `τ₀`; `exists_lagrangianSystem_coord_eq` supplies one. -/
+/-- Euler-Lagrange equations in generalised coordinates: the coordinates `q` of a critical point
+satisfy `∂L/∂q - d/dt ∂L/∂q̇ = 0` at any time `τ₀` strictly between the endpoints. `L` is the
+Lagrangian of a system `S'` on the coordinate space `E`, equal to that of `S` in the chart near
+`q τ₀`; `exists_lagrangianSystem_coord_eq` supplies one. -/
 lemma eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundaryless] [FiniteDimensional ℝ E]
     (S : LagrangianSystem I M) {γ : Time → M} {t₀ t₁ : Time}
     (hc : S.IsCriticalPoint γ t₀ t₁) (x : M) {τ₀ : ℝ} (hτ : τ₀ ∈ Ioo 0 (t₁ -ᵥ t₀))
@@ -317,9 +324,8 @@ lemma eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundaryless] [FiniteDim
       fun p hp ↦ (hS' p hp.1).trans (hS'' p hp.2).symm]
   exact hzero τ₀ hτ₀K
 
-/-- At interior times, a critical point `γ` satisfies the Euler-Lagrange equations in the
-coordinates of any chart containing it: some Lagrangian system `S'` on the model space equals the
-chart Lagrangian near the chart reading of `γ` at `τ₀`, and `eulerLagrange S'` vanishes there. -/
+/-- `eulerLagrange_eq_zero_of_isCriticalPoint_chart` with the system `S'` on the coordinate space
+`E` constructed. -/
 lemma exists_eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundaryless]
     [FiniteDimensional ℝ E] (S : LagrangianSystem I M) {γ : Time → M} {t₀ t₁ : Time}
     (hc : S.IsCriticalPoint γ t₀ t₁) (x : M) {τ₀ : ℝ} (hτ : τ₀ ∈ Ioo 0 (t₁ -ᵥ t₀))

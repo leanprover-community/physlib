@@ -129,13 +129,14 @@ noncomputable def action (γ : Time → M) (t₀ t₁ : Time) : ℝ :=
 lemma action_eq_zero_of_vsub_nonpos (h : t₁ -ᵥ t₀ ≤ 0) : S.action γ t₀ t₁ = 0 :=
   setIntegral_measure_zero _ ((Set.subsingleton_Icc_of_ge h).measure_zero _)
 
-/-- If `0 ≤ t₁ -ᵥ t₀`, the action is the integral over `[0, t₁ -ᵥ t₀]` of the action integrand. -/
+/-- For `t₀ ≤ t₁`, the action is the integral of the Lagrangian along the motion, over the time `s`
+since `t₀`. -/
 lemma action_eq_intervalIntegral (h : 0 ≤ t₁ -ᵥ t₀) : S.action γ t₀ t₁ =
     ∫ s in (0 : ℝ)..(t₁ -ᵥ t₀), S (s +ᵥ t₀, tangentMap 𝓘(ℝ, ℝ) I γ ⟨s +ᵥ t₀, (1 : ℝ)⟩) := by
   rw [action, integral_of_le h, ← integral_Icc_eq_integral_Ioc]
 
-/-- The action is the integral over `[0, t₁ -ᵥ t₀]` of `S.coord t₀ (s, q s, q' s)`, where
-`q τ = γ (τ +ᵥ t₀)` and `q' = deriv q`. -/
+/-- The action of a motion in a vector space `E` is `∫ L (s, q s, q̇ s) ds`, with `s` the time since
+`t₀`, `q s = γ (s +ᵥ t₀)` and `L = S.coord t₀`. -/
 lemma action_eq_integral_coord (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) (γ : Time → E) (t₀ t₁ : Time) :
     S.action γ t₀ t₁ = ∫ s in Set.Icc 0 (t₁ -ᵥ t₀),
       S.coord t₀ (s, γ (s +ᵥ t₀), deriv (fun τ : ℝ ↦ γ (τ +ᵥ t₀)) s) := by

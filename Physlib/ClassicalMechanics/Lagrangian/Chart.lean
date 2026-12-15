@@ -16,8 +16,10 @@ The Lagrangian in a chart, and the action integrand of a curve read in a chart.
 
 ## i. Overview
 
-In a chart `(q, q̇)` are coordinates on the tangent bundle, so the Lagrangian is a function
-`L (t, q, q̇)`. For a chart-read curve `c` the action integrand at `τ` is `L (τ, c τ, ċ τ)`.
+A chart gives generalised coordinates `q` on the configuration space `M`. Both `q` and the
+velocities `q̇` take values in a vector space `E`. In a chart the Lagrangian is a function
+`L (t, q, q̇)`, with `t` measured from `t₀`, and the action integrand of a motion `q` is
+`L (t, q t, q̇ t)`.
 
 ## ii. Key results
 
@@ -25,8 +27,8 @@ In a chart `(q, q̇)` are coordinates on the tangent bundle, so the Lagrangian i
 - `LagrangianSystem.contDiffAt_chartLagrangian`: it is smooth over the chart target
 - `LagrangianSystem.exists_contDiff_chartLagrangian_eq`: it agrees with a smooth `L` near a
   compact set
-- `LagrangianSystem.exists_lagrangianSystem_coord_eq`: it is the coordinate form of a Lagrangian
-  system on `E` near a compact set
+- `LagrangianSystem.exists_lagrangianSystem_coord_eq`: near a compact set, it is the Lagrangian of a
+  system whose configuration space is the coordinate space `E`
 - `LagrangianSystem.action_integrand_eq_chartLagrangian`: the action integrand in a chart is `L`
 - `LagrangianSystem.action_integrand_eq_of_eventuallyEq`: the same for a curve chart-read near a
   time
@@ -57,15 +59,14 @@ namespace LagrangianSystem
 ## A. The Lagrangian in a chart
 -/
 
-/-- The Lagrangian in the chart `φ = extChartAt I x`, with time coordinate based at `t₀`:
-`L (t, q, q̇) = S (t +ᵥ t₀, d(φ.symm) (q, q̇))`, with generalised coordinates `q` and velocities
-`q̇`. It is meaningful only for `q` in the target of `φ`. -/
+/-- The Lagrangian `L (t, q, q̇)` in the chart at `x`, with `q` and `q̇` in the coordinate space `E`
+and `t` the time since `t₀`. It is meaningful only for `q` in the chart target. -/
 noncomputable def chartLagrangian (S : LagrangianSystem I M) (x : M) (t₀ : Time) :
     ℝ × E × E → ℝ :=
   fun p ↦ S (p.1 +ᵥ t₀, tangentMap 𝓘(ℝ, E) I (extChartAt I x).symm
     (⟨p.2.1, p.2.2⟩ : TangentBundle 𝓘(ℝ, E) E))
 
-/-- The chart Lagrangian is smooth over the target of the chart. -/
+/-- The Lagrangian in a chart is smooth in `(t, q, q̇)` for `q` in the chart target. -/
 lemma contDiffAt_chartLagrangian [I.Boundaryless] (S : LagrangianSystem I M)
     (x : M) (t₀ : Time) {p : ℝ × E × E} (hp : p.2.1 ∈ (extChartAt I x).target) :
     ContDiffAt ℝ ∞ (S.chartLagrangian x t₀) p := by
@@ -86,7 +87,8 @@ lemma contDiffAt_chartLagrangian [I.Boundaryless] (S : LagrangianSystem I M)
   rwa [← modelWithCornersSelf_prod (𝕜 := ℝ) (E := ℝ) (F := E × E),
     chartedSpaceSelf_prod (H := ℝ) (H' := E × E), contMDiffAt_iff_contDiffAt] at h
 
-/-- A chart Lagrangian agrees with a globally smooth one near a compact set of positions. -/
+/-- For coordinates `q` near a compact set `K`, the Lagrangian in a chart equals some `L (t, q, q̇)`
+smooth on the whole coordinate space `E`. -/
 lemma exists_contDiff_chartLagrangian_eq [I.Boundaryless] [FiniteDimensional ℝ E]
     (S : LagrangianSystem I M) (x : M) (t₀ : Time) {K : Set E} (hK : IsCompact K)
     (hKx : K ⊆ (extChartAt I x).target) :
@@ -102,8 +104,8 @@ lemma exists_contDiff_chartLagrangian_eq [I.Boundaryless] [FiniteDimensional ℝ
       fun p hp ↦ S.contDiffAt_chartLagrangian x t₀ hp
   · simp [hχ1 _ hp]
 
-/-- Near a compact set of positions, the chart Lagrangian is the coordinate form of a Lagrangian
-system on `E`. -/
+/-- For coordinates `q` near a compact set `K`, the Lagrangian of `S` in the chart at `x` is that of
+a system whose configuration space is the space `E` of generalised coordinates. -/
 lemma exists_lagrangianSystem_coord_eq [I.Boundaryless] [FiniteDimensional ℝ E]
     (S : LagrangianSystem I M) (x : M) (t₀ : Time) {K : Set E} (hK : IsCompact K)
     (hKx : K ⊆ (extChartAt I x).target) :
@@ -122,7 +124,8 @@ lemma exists_lagrangianSystem_coord_eq [I.Boundaryless] [FiniteDimensional ℝ E
 ## B. The action integrand
 -/
 
-/-- Near a chart-read curve the action integrand is the chart Lagrangian. -/
+/-- A motion with generalised coordinates `c` has action integrand `L (τ, c, ċ)`, with `L` the
+Lagrangian in the chart and `τ` the time since `t₀`. -/
 lemma action_integrand_eq_chartLagrangian [I.Boundaryless]
     (S : LagrangianSystem I M) (x : M) (t₀ : Time) {γ' : Time → M} {c : Time → E} {τ : ℝ}
     (hev : γ' =ᶠ[𝓝 (τ +ᵥ t₀)] (extChartAt I x).symm ∘ c)
@@ -138,9 +141,9 @@ lemma action_integrand_eq_chartLagrangian [I.Boundaryless]
   rw [Time.tangentMap_eq_of_eventuallyEq hev, h, Time.tangentMap_eq_deriv_vadd]
   rfl
 
-/-- If `γ'` is the chart-read curve `t ↦ (extChartAt I x).symm (c (t -ᵥ t₀))` near `τ +ᵥ t₀` and
-`L` agrees with the chart Lagrangian over positions in `N ∋ c τ`, the action integrand at `τ` is
-`L (τ, c τ, deriv c τ)`. Here `c` is a function of the time relative to `t₀`. -/
+/-- `action_integrand_eq_chartLagrangian` with the coordinates `c` a function of the time since
+`t₀`, and `L` any function equal to the Lagrangian in the chart for coordinates in a set `N`
+containing `c τ`. -/
 lemma action_integrand_eq_of_eventuallyEq [I.Boundaryless]
     (S : LagrangianSystem I M) (x : M) (t₀ : Time) {γ' : Time → M} {c : ℝ → E} {τ : ℝ}
     {L : ℝ × E × E → ℝ} {N : Set E}
@@ -158,7 +161,7 @@ lemma action_integrand_eq_of_eventuallyEq [I.Boundaryless]
     hLN _ hcN]
   simp
 
-/-- The action integrand of a smooth curve is continuous. -/
+/-- The Lagrangian along a smooth motion is continuous in time. -/
 lemma continuousAt_action_integrand [I.Boundaryless]
     (S : LagrangianSystem I M) (t₀ : Time) {γ' : Time → M} (hγ' : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ')
     (τ : ℝ) : ContinuousAt (fun τ : ℝ ↦

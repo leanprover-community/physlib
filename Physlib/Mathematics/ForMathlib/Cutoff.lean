@@ -5,6 +5,7 @@ Authors: Michal Mogielnicki
 -/
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-!
@@ -24,10 +25,12 @@ neighbourhood of the subset and `0` near every point outside the open set.
 - `exists_contDiff_eventuallyEq`: smooth extension of a function from a compact set
 - `IsCompact.exists_add_smul_mem`: a small bounded shift of a continuous map over a compact set
   stays in an open set
+- `exists_contDiff_deriv_one`: a bounded smooth function, the identity to first order at `0`
 
 ## iii. Table of contents
 
 - A. Cutoff functions
+- B. Bounded smooth functions
 
 ## iv. References
 
@@ -102,3 +105,14 @@ lemma IsCompact.exists_add_smul_mem {X E : Type*} [TopologicalSpace X] [NormedAd
     _ < r₀ := by
       rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
       nlinarith [abs_nonneg B]
+
+/-!
+## B. Bounded smooth functions
+-/
+
+/-- A smooth `σ : ℝ → ℝ` equal to the identity to first order at `0` (`σ 0 = 0`, `σ' 0 = 1`) that
+never leaves `[-ε, ε]`, namely `ε * sin (s / ε)`. -/
+lemma exists_contDiff_deriv_one {ε : ℝ} (hε : 0 < ε) :
+    ∃ σ : ℝ → ℝ, ContDiff ℝ ∞ σ ∧ σ 0 = 0 ∧ deriv σ 0 = 1 ∧ ∀ s, σ s ∈ Set.Icc (-ε) ε :=
+  ⟨fun s ↦ ε * Real.sin (s / ε), by fun_prop, by simp, by simp; field_simp, fun s ↦ by
+    constructor <;> nlinarith [Real.neg_one_le_sin (s / ε), Real.sin_le_one (s / ε)]⟩

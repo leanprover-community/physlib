@@ -5,11 +5,8 @@ Authors: Michal Mogielnicki
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Mathlib.Geometry.Manifold.Algebra.SMul
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Physlib.ClassicalMechanics.ConfigurationSpace.Basic
+public import Physlib.Mathematics.ForMathlib.Cutoff
 public import Physlib.SpaceAndTime.Time.ManifoldCurves
 
 /-!
@@ -19,8 +16,9 @@ Smooth variations of a curve in a configuration space fixing the endpoints.
 
 ## i. Overview
 
-Variations probe the action of a Lagrangian system around a curve. Variations supported in a chart
-test the Euler-Lagrange equations there.
+A variation deforms a motion `γ` into motions with the same endpoints, to compare their actions.
+Sections B and C displace `γ` along `w : E` with time profile `ψ`. `E` is the configuration space in
+B, and the space of generalised coordinates in a chart in C.
 
 ## ii. Key results
 
@@ -81,7 +79,8 @@ lemma nonempty {γ : Time → M} {t₀ t₁ : Time} (hγ : ContMDiff 𝓘(ℝ, �
 ## B. Variations in a normed space
 -/
 
-/-- `(s, τ) ↦ h (s, τ +ᵥ t₀)` is smooth. -/
+/-- A variation of a motion in a vector space `E` is smooth in its parameter `s` and the time `τ`
+since `t₀`. -/
 lemma contDiff_comp_vadd {γ : Time → E} {t₀ t₁ : Time}
     (h : Variation (M := ⟨E⟩) 𝓘(ℝ, E) γ t₀ t₁) :
     ContDiff ℝ ∞ (fun p : ℝ × ℝ ↦ h.toFun (p.1, p.2 +ᵥ t₀)) := by
@@ -92,8 +91,8 @@ lemma contDiff_comp_vadd {γ : Time → E} {t₀ t₁ : Time}
   exact key _ (h.toFun.contMDiff.comp
     (contMDiff_fst.prodMk ((Time.contMDiff_vadd t₀ ∞).comp contMDiff_snd)))
 
-/-- For a smooth curve `γ`, smooth `ψ` supported in `(0, t₁ -ᵥ t₀)` and `w : E`, there exists a
-variation `h` of `γ` with `h (s, τ +ᵥ t₀) = γ (τ +ᵥ t₀) + s • ψ τ • w`. -/
+/-- Displacing a motion `γ` in a vector space `E` along `w : E`, with a smooth time profile `ψ`
+vanishing near the endpoints, gives a variation `h (s, τ +ᵥ t₀) = γ (τ +ᵥ t₀) + s • ψ τ • w`. -/
 lemma exists_bump {γ : Time → E} {t₀ t₁ : Time} (hγ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ∞ γ)
     {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hs : tsupport ψ ⊆ Ioo 0 (t₁ -ᵥ t₀)) (w : E) :
     ∃ h : Variation (M := ⟨E⟩) 𝓘(ℝ, E) γ t₀ t₁,
@@ -122,16 +121,9 @@ section Chart
 
 variable {I M}
 
-/-- For `0 < ε` there is a smooth `σ` with `σ 0 = 0`, `σ' 0 = 1` and values in `[-ε, ε]`. -/
-private lemma exists_contDiff_deriv_one {ε : ℝ} (hε : 0 < ε) :
-    ∃ σ : ℝ → ℝ, ContDiff ℝ ∞ σ ∧ σ 0 = 0 ∧ deriv σ 0 = 1 ∧ ∀ s, σ s ∈ Icc (-ε) ε :=
-  ⟨fun s ↦ ε * Real.sin (s / ε), by fun_prop, by simp, by simp; field_simp, fun s ↦ by
-    constructor <;> nlinarith [Real.neg_one_le_sin (s / ε), Real.sin_le_one (s / ε)]⟩
-
-/-- There is a family of curves `F (s, t)`, jointly smooth in `s` and `t`, equal to `γ` for `t`
-outside a closed set `Z` and to `γ` shifted in the chart at `x` by `σ s • Ψ t • w` wherever `γ t`
-is in the chart. Here `σ` and `Ψ` are smooth, `Ψ` vanishes off `Z`, `w : E`, and `hZs`, `hZt` keep
-`γ` and its shifts over `Z` in the chart source and target. -/
+/-- Displacing the generalised coordinates of a motion `γ` by `σ s • Ψ t • w`, with `w` in the
+coordinate space `E`, gives a smooth family of motions `F (s, t)`. `γ` is displaced only at times in
+the closed set `Z`, where all the motions stay in the chart at `x` (`hZs`, `hZt`). -/
 private lemma exists_contMDiff_chart_shift [I.Boundaryless] (x : M) {γ : Time → M}
     (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ) {Z : Set Time} (hZc : IsClosed Z)
     {σ : ℝ → ℝ} (hσ : ContDiff ℝ ∞ σ) {Ψ : Time → ℝ} (hΨ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) ∞ Ψ)
@@ -168,9 +160,9 @@ private lemma exists_contMDiff_chart_shift [I.Boundaryless] (x : M) {γ : Time �
     · simp [hZ]
     · simpa [hZ, hΨ0 _ hZ] using ((extChartAt I x).left_inv ht).symm
 
-/-- A variation of `γ` which, in the chart at `x`, translates `γ (τ +ᵥ t₀)` by `σ s • ψ τ • w`, and
-fixes `γ` off `tsupport ψ`. Here `ψ` is a bump function, `w : E`, and `σ` is smooth with `σ 0 = 0`,
-`σ' 0 = 1` and values in `[-ε, ε]`, where `ε` keeps the shifts in the chart target. -/
+/-- A variation displacing the generalised coordinates of a motion `γ` by `σ s • ψ τ • w`, with `w`
+in the coordinate space `E`. The time profile `ψ` vanishes near the endpoints. The amplitude `σ s`
+is `s` to first order and at most `ε` in size, keeping the motion in the chart at `x` (`hNε`). -/
 lemma exists_chart_bump [I.Boundaryless] {γ : Time → M} {t₀ t₁ : Time} (x : M)
     (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     (hs : tsupport ψ ⊆ Ioo 0 (t₁ -ᵥ t₀))
