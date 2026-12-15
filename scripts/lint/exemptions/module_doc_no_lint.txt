@@ -247,6 +247,7 @@ Physlib/QuantumMechanics/HilbertSpaces/SpaceD/SchwartzSubmodule.lean
 Physlib/QuantumMechanics/Hydrogen/Basic.lean
 Physlib/QuantumMechanics/Hydrogen/LaplaceRungeLenzVector.lean
 Physlib/QuantumMechanics/Operators/Examples.lean
+Physlib/QuantumMechanics/Operators/Normal.lean
 Physlib/QuantumMechanics/Operators/OneDimension/Commutation.lean
 Physlib/QuantumMechanics/Operators/OneDimension/Momentum.lean
 Physlib/QuantumMechanics/Operators/OneDimension/Parity.lean
