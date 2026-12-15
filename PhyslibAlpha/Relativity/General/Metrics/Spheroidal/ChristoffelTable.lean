@@ -138,8 +138,6 @@ lemma sinh_sq_add_sin_sq_ne_zero (S : SpheroidalMetric) {x : SpaceTime 3}
   intro h
   exact hx.2.1 (by simp [scale, h])
 
--- TODO(dedup): duplicate of `StaticSphericalMetric.eventually_regular`;
--- move to `Metrics/Basic.lean` once the chart branches merge.
 /-- The regular chart is open wherever the radial metric function is continuous. -/
 lemma eventually_regular (S : SpheroidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : ∀ᶠ y in nhds x, y ∈ S.regular := by
@@ -147,21 +145,18 @@ lemma eventually_regular (S : SpheroidalMetric) {x : SpaceTime 3} (hx : x ∈ S.
     (differentiableAt_coord (Sum.inr 0) x).continuousAt
   have hP : ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x :=
     (differentiableAt_coord (Sum.inr 1) x).continuousAt
-  have hf : ContinuousAt (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hcont.comp hR
-  have hsc : ContinuousAt (fun y : SpaceTime 3 => S.scale y) x := by
-    simp only [scale]
-    exact continuousAt_const.mul
-      (((Real.continuous_sinh.continuousAt.comp hR).pow 2).add
-        ((Real.continuous_sin.continuousAt.comp hP).pow 2))
-  have hasc : ContinuousAt (fun y : SpaceTime 3 => S.axialScale y) x := by
-    simp only [axialScale]
-    exact continuousAt_const.mul
-      (((Real.continuous_sinh.continuousAt.comp hR).pow 2).mul
-        ((Real.continuous_sin.continuousAt.comp hP).pow 2))
-  filter_upwards [hf.eventually_ne hx.1, hsc.eventually_ne hx.2.1,
-    hasc.eventually_ne hx.2.2] with y h1 h2 h3
-  exact ⟨h1, h2, h3⟩
+  refine StaticDiagonal.eventually_regular (components S) hx ?_
+  intro i
+  rcases i with _ | i
+  · exact (hcont.comp hR).neg
+  · fin_cases i
+    · exact (hcont.comp hR).inv₀ hx.1
+    · exact continuousAt_const.mul
+        (((Real.continuous_sinh.continuousAt.comp hR).pow 2).add
+          ((Real.continuous_sin.continuousAt.comp hP).pow 2))
+    · exact continuousAt_const.mul
+        (((Real.continuous_sinh.continuousAt.comp hR).pow 2).mul
+          ((Real.continuous_sin.continuousAt.comp hP).pow 2))
 
 /-- Every coordinate Christoffel symbol of the static spheroidal metric agrees with the closed-form
 table at a regular point where the radial metric function is differentiable. -/
