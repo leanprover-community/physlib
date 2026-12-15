@@ -123,8 +123,10 @@ lemma trace_smul_nonneg {A : H →L[ℂ] H} (hA : 0 ≤ A) {T : TraceClass H}
 lemma hasSum_norm_sqrt_abs_sq (T : TraceClass H) (b : HilbertBasis ι ℂ H) :
     HasSum (fun i ↦ ‖(CFC.sqrt (CFC.abs (toOperator T)) : H →L[ℂ] H) (b i)‖ ^ 2)
       (trace T.abs).re := by
-  simpa only [toOperator_abs, inner_apply_self_eq_norm_sqrt_sq (CFC.abs_nonneg (toOperator T)),
-    Complex.reCLM_apply, Complex.ofReal_re] using (hasSum_trace T.abs b).mapL Complex.reCLM
+  have hS := (CFC.sqrt_nonneg (CFC.abs (toOperator T))).isSelfAdjoint.adjoint_eq
+  simpa only [apply_norm_sq_eq_inner_adjoint_right, hS, ← mul_def,
+    CFC.sqrt_mul_sqrt_self _ (CFC.abs_nonneg _), toOperator_abs, Complex.reCLM_apply,
+    RCLike.re_to_complex] using (hasSum_trace T.abs b).mapL Complex.reCLM
 
 /-- The polar decomposition `T = V √|T| √|T|` writes `T` as the sum of the rank-one operators
 `|V √|T| bᵢ⟩⟨√|T| bᵢ|` over a Hilbert basis `bᵢ`. -/
@@ -134,7 +136,7 @@ lemma hasRankOneSum_polarFactor (T : TraceClass H) (b : HilbertBasis ι ℂ H) :
       ((CFC.sqrt (CFC.abs (toOperator T)) : H →L[ℂ] H) ∘ b) (toOperator T) := by
   have hS := (CFC.sqrt_nonneg (CFC.abs (toOperator T))).isSelfAdjoint.adjoint_eq
   have hs := (hasSum_norm_sqrt_abs_sq T b).summable
-  have h := hasRankOneSum_mul b hs (S := CFC.sqrt (CFC.abs (toOperator T))) (by rwa [hS])
+  have h := HasRankOneSum.of_hilbertBasis b hs (S := CFC.sqrt (CFC.abs (toOperator T))) (by rwa [hS])
   rw [hS, CFC.sqrt_mul_sqrt_self _ (CFC.abs_nonneg _)] at h
   have h' := h.mul_left (polarFactor (toOperator T))
   rwa [polarFactor_mul_abs] at h'

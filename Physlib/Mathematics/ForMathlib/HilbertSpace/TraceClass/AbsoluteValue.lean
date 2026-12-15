@@ -57,26 +57,22 @@ noncomputable def TraceClass.abs (T : TraceClass H) : TraceClass H :=
     TraceClass.toOperator T.abs = CFC.abs (TraceClass.toOperator T) :=
   star_polarFactor_mul_self _
 
-/-! ## B. Positive operators -/
-
-/-- The diagonal entry `⟪v, T v⟫` of a positive operator is `‖√T v‖²`. -/
-lemma inner_apply_self_eq_norm_sqrt_sq (hT : 0 ≤ T) (v : H) :
-    ⟪v, T v⟫_ℂ = ((‖CFC.sqrt T v‖ ^ 2 : ℝ) : ℂ) := by
-  have hS := (CFC.sqrt_nonneg T).isSelfAdjoint.adjoint_eq
-  calc
-    _ = ⟪CFC.sqrt T v, CFC.sqrt T v⟫_ℂ := by
-      simpa only [hS, ← mul_apply_eq_comp, CFC.sqrt_mul_sqrt_self T hT] using
-        adjoint_inner_right (CFC.sqrt T) v (CFC.sqrt T v)
-    _ = _ := by exact_mod_cast inner_self_eq_norm_sq_to_K (𝕜 := ℂ) _
-
 namespace IsTraceClass
+
+/-! ## B. Positive operators -/
 
 /-- A positive operator is trace class exactly when its diagonal sum is finite. -/
 lemma iff_summable_of_nonneg (hT : 0 ≤ T) (b : HilbertBasis ι ℂ H) :
     T.IsTraceClass ↔ Summable fun i ↦ ⟪b i, T (b i)⟫_ℂ := by
   refine ⟨fun ⟨_, _, h⟩ ↦ (h.hasSum_inner b).summable, fun h ↦ ?_⟩
   have hS := (CFC.sqrt_nonneg T).isSelfAdjoint.adjoint_eq
-  simp only [inner_apply_self_eq_norm_sqrt_sq hT, Complex.summable_ofReal] at h
+  have hdiag (v : H) : ⟪v, T v⟫_ℂ = Complex.ofReal (‖CFC.sqrt T v‖ ^ 2) := by
+    calc
+      _ = ⟪CFC.sqrt T v, CFC.sqrt T v⟫_ℂ := by
+        simpa only [hS, ← mul_apply_eq_comp, CFC.sqrt_mul_sqrt_self T hT] using
+          adjoint_inner_right (CFC.sqrt T) v (CFC.sqrt T v)
+      _ = _ := by exact_mod_cast inner_self_eq_norm_sq_to_K (𝕜 := ℂ) _
+  simp only [hdiag, Complex.summable_ofReal] at h
   rw [← CFC.sqrt_mul_sqrt_self T hT]
   exact mul b h (by rwa [hS])
 
