@@ -76,10 +76,6 @@ lemma mapMatrix_constantCoeff_taylorSeriesMatrix [Fintype κ] [DecidableEq κ] (
 
 variable [Fintype κ]
 
-private lemma contDiff_entry {f : SpaceTime → Matrix κ κ ℂ} (hf : ContDiff ℝ ∞ f) (i j : κ) :
-    ContDiff ℝ ∞ fun x => f x i j :=
-  (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap.contDiff.comp hf
-
 /-- The Taylor data of a smooth matrix-valued function are its iterated derivatives at `x₀`. -/
 lemma derivValueMatrix_taylorSeriesMatrix (x₀ : SpaceTime) (s : Multiset (Fin 1 ⊕ Fin 3))
     {f : SpaceTime → Matrix κ κ ℂ} (hf : ContDiff ℝ ∞ f) :
@@ -124,7 +120,9 @@ lemma taylorSeriesMatrix_add (x₀ : SpaceTime) {f g : SpaceTime → Matrix κ �
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
     taylorSeriesMatrix x₀ (f + g) = taylorSeriesMatrix x₀ f + taylorSeriesMatrix x₀ g := by
   ext i j : 1
-  exact taylorSeries_add x₀ (contDiff_entry hf i j) (contDiff_entry hg i j)
+  exact taylorSeries_add x₀
+    ((Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap.contDiff.comp hf)
+    ((Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap.contDiff.comp hg)
 
 /-- Taking Taylor series entrywise preserves differences of smooth matrix-valued functions. -/
 @[to_fun]
@@ -132,7 +130,9 @@ lemma taylorSeriesMatrix_sub (x₀ : SpaceTime) {f g : SpaceTime → Matrix κ �
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
     taylorSeriesMatrix x₀ (f - g) = taylorSeriesMatrix x₀ f - taylorSeriesMatrix x₀ g := by
   ext i j : 1
-  exact taylorSeries_sub x₀ (contDiff_entry hf i j) (contDiff_entry hg i j)
+  exact taylorSeries_sub x₀
+    ((Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap.contDiff.comp hf)
+    ((Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap.contDiff.comp hg)
 
 /-- Taking Taylor series entrywise preserves products of smooth matrix-valued functions. -/
 @[to_fun]
@@ -141,20 +141,24 @@ lemma taylorSeriesMatrix_mul (x₀ : SpaceTime) {f g : SpaceTime → Matrix κ �
     taylorSeriesMatrix x₀ (f * g) = taylorSeriesMatrix x₀ f * taylorSeriesMatrix x₀ g := by
   ext i j : 1
   simp only [taylorSeriesMatrix_apply, Pi.mul_apply, Matrix.mul_apply]
+  have hfi (k : κ) : ContDiff ℝ ∞ fun x => f x i k :=
+    (Matrix.entryLinearMap ℝ ℂ i k).toContinuousLinearMap.contDiff.comp hf
+  have hgj (k : κ) : ContDiff ℝ ∞ fun x => g x k j :=
+    (Matrix.entryLinearMap ℝ ℂ k j).toContinuousLinearMap.contDiff.comp hg
   rw [← Finset.sum_fn, taylorSeries_sum x₀ (Finset.univ : Finset κ) fun k _ =>
-    (contDiff_entry hf i k).mul (contDiff_entry hg k j)]
-  exact Finset.sum_congr rfl fun k _ =>
-    taylorSeries_mul x₀ (contDiff_entry hf i k) (contDiff_entry hg k j)
+    (hfi k).mul (hgj k)]
+  exact Finset.sum_congr rfl fun k _ => taylorSeries_mul x₀ (hfi k) (hgj k)
 
 /-- A spacetime derivative becomes an entrywise formal partial derivative. -/
 lemma taylorSeriesMatrix_deriv (x₀ : SpaceTime) (μ : Fin 1 ⊕ Fin 3)
     {f : SpaceTime → Matrix κ κ ℂ} (hf : ContDiff ℝ ∞ f) :
     taylorSeriesMatrix x₀ (∂_ μ f) = (taylorSeriesMatrix x₀ f).map (pderiv μ) := by
   ext i j : 1
-  rw [Matrix.map_apply, taylorSeriesMatrix_apply, taylorSeriesMatrix_apply,
-    ← taylorSeries_deriv x₀ μ (contDiff_entry hf i j)]
-  exact congrArg (taylorSeries x₀)
+  rw [Matrix.map_apply, taylorSeriesMatrix_apply, taylorSeriesMatrix_apply]
+  exact (congrArg (taylorSeries x₀)
     (deriv_clm_comp μ (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap
-      (hf.differentiable (by simp))).symm
+      (hf.differentiable (by simp))).symm).trans
+    (taylorSeries_deriv x₀ μ
+      ((Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap.contDiff.comp hf))
 
 end SpaceTimeAlgebra
