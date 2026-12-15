@@ -9,14 +9,42 @@ public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import Physlib.Meta.Informal.Basic
 /-!
-# The Standard Model Gauge Group
+# The Standard Model gauge group
 
-The standard model gauge group, `SU(3) x SU(2) x U(1)` and its quotients.
+The unquotiented Standard Model gauge group and its discrete central quotients.
 
-## References
+## i. Overview
 
-* Baez's Grand Unified Theories notes, cited throughout below. [ref: baez_guts_notes]
+The color, weak isospin and hypercharge factors form `SU(3) x SU(2) x U(1)`.
+Dividing out a chosen central subgroup gives the possible global forms of the Standard Model
+gauge group. The common quotient map records exactly which transformations are identified.
+The electromagnetic subgroup fixes a Higgs vacuum and remains unbroken.
 
+## ii. Key results
+
+- `StandardModel.GaugeGroupI`: the unquotiented product.
+- `StandardModel.GaugeGroupI.electromagnetismU1`: the electromagnetic subgroup embedding.
+- `StandardModel.GaugeGroup`: the group for a chosen central quotient.
+- `StandardModel.GaugeGroupQuot.quotientMap`: the common projection to these quotient groups.
+- `StandardModel.GaugeGroupQuot.mem_subgroup_iff_quotientMap_eq_one`: the kernel of the projection.
+
+## iii. Table of contents
+
+- A. The unquotiented gauge group
+- B. The sixth-roots quotient
+- C. The second-roots quotient
+- D. The third-roots quotient
+- E. Gauge groups from quotient choices
+- F. Lie group structures on the quotients
+- G. Gauge bundles and transformations
+
+## iv. References
+
+* J. C. Baez and J. Huerta, *The Algebra of Grand Unified Theories*, section 3.1, pp. 34-36.
+  https://math.ucr.edu/home/baez/guts.pdf#page=34 [ref: baez_guts_notes]
+* D. Tong, *Line Operators in the Standard Model*, sections 1 and 3.
+  pp. 1-2: https://arxiv.org/pdf/1705.01853#page=2;
+  pp. 7-8: https://arxiv.org/pdf/1705.01853#page=8 [ref: tong_line_operators_sm]
 -/
 
 @[expose] public section
@@ -30,12 +58,11 @@ open ComplexConjugate
 
 /-!
 
-## The unquotiented gauge group
+## A. The unquotiented gauge group
 
 -/
 
-/-- The global gauge group of the Standard Model with no discrete quotients.
-  The `I` in the Name is an indication of the statement that this has no discrete quotients. -/
+/-- The unquotiented Standard Model gauge group `SU(3) × SU(2) × U(1)`. -/
 abbrev GaugeGroupI : Type :=
   specialUnitaryGroup (Fin 3) ℂ × specialUnitaryGroup (Fin 2) ℂ × unitary ℂ
 
@@ -153,7 +180,7 @@ end GaugeGroupI
 
 /-!
 
-## The ℤ₆ quotient
+## B. The sixth-roots quotient
 
 -/
 
@@ -320,7 +347,7 @@ lemma gaugeGroupℤ₆Hom_toU1 (α : rootsOfUnity 6 ℂ) :
 standard model, i.e., the ℤ₆-subgroup of `GaugeGroupI` with elements `(α^2 * I₃, α^(-3) * I₂, α)`,
 where `α` is a sixth complex root of unity.
 
-See https://math.ucr.edu/home/baez/guts.pdf [ref: baez_guts_notes]
+See Baez and Huerta, section 3.1, pp. 34-36. [ref: baez_guts_notes]
 -/
 noncomputable def gaugeGroupℤ₆SubGroup : Subgroup GaugeGroupI :=
   gaugeGroupℤ₆Hom.range
@@ -346,7 +373,7 @@ instance gaugeGroupℤ₆SubGroup_normal : gaugeGroupℤ₆SubGroup.Normal where
 /-- The smallest possible gauge group of the Standard Model, i.e., the quotient of `GaugeGroupI` by
 the ℤ₆-subgroup `gaugeGroupℤ₆SubGroup`.
 
-See https://math.ucr.edu/home/baez/guts.pdf [ref: baez_guts_notes]
+See Baez and Huerta, section 3.1, p. 34. [ref: baez_guts_notes]
 -/
 def GaugeGroupℤ₆ : Type :=
   GaugeGroupI ⧸ gaugeGroupℤ₆SubGroup
@@ -369,7 +396,7 @@ end GaugeGroupℤ₆
 
 /-!
 
-## The ℤ₂ quotient
+## C. The second-roots quotient
 
 -/
 
@@ -427,7 +454,7 @@ lemma gaugeGroupℤ₂Hom_toU1 (α : rootsOfUnity 2 ℂ) :
 standard model, i.e., the ℤ₂-subgroup of `GaugeGroupI` derived from the ℤ₂ subgroup of
 `gaugeGroupℤ₆SubGroup`.
 
-See https://math.ucr.edu/home/baez/guts.pdf [ref: baez_guts_notes]
+See Tong, section 3, pp. 7-8. [ref: tong_line_operators_sm]
 -/
 noncomputable def gaugeGroupℤ₂SubGroup : Subgroup GaugeGroupI :=
   gaugeGroupℤ₂Hom.range
@@ -457,7 +484,7 @@ instance gaugeGroupℤ₂SubGroup_normal : gaugeGroupℤ₂SubGroup.Normal where
 /-- The gauge group of the Standard Model with a ℤ₂ quotient, i.e., the quotient of `GaugeGroupI` by
 the ℤ₂-subgroup `gaugeGroupℤ₂SubGroup`.
 
-See https://math.ucr.edu/home/baez/guts.pdf [ref: baez_guts_notes]
+See Tong, section 3, pp. 7-8. [ref: tong_line_operators_sm]
 -/
 def GaugeGroupℤ₂ : Type :=
   GaugeGroupI ⧸ gaugeGroupℤ₂SubGroup
@@ -480,7 +507,7 @@ end GaugeGroupℤ₂
 
 /-!
 
-## The ℤ₃ quotient
+## D. The third-roots quotient
 
 -/
 
@@ -538,7 +565,7 @@ lemma gaugeGroupℤ₃Hom_toU1 (α : rootsOfUnity 3 ℂ) :
 standard model, i.e., the ℤ₃-subgroup of `GaugeGroupI` derived from the ℤ₃ subgroup of
 `gaugeGroupℤ₆SubGroup`.
 
-See https://math.ucr.edu/home/baez/guts.pdf [ref: baez_guts_notes]
+See Tong, section 3, pp. 7-8. [ref: tong_line_operators_sm]
 -/
 noncomputable def gaugeGroupℤ₃SubGroup : Subgroup GaugeGroupI :=
   gaugeGroupℤ₃Hom.range
@@ -568,7 +595,7 @@ instance gaugeGroupℤ₃SubGroup_normal : gaugeGroupℤ₃SubGroup.Normal where
 /-- The gauge group of the Standard Model with a ℤ₃-quotient, i.e., the quotient of `GaugeGroupI` by
 the ℤ₃-subgroup `gaugeGroupℤ₃SubGroup`.
 
-See https://math.ucr.edu/home/baez/guts.pdf [ref: baez_guts_notes]
+See Tong, section 3, pp. 7-8. [ref: tong_line_operators_sm]
 -/
 def GaugeGroupℤ₃ : Type :=
   GaugeGroupI ⧸ gaugeGroupℤ₃SubGroup
@@ -591,7 +618,7 @@ end GaugeGroupℤ₃
 
 /-!
 
-## Gauge groups from quotient choices
+## E. Gauge groups from quotient choices
 
 -/
 
@@ -612,11 +639,9 @@ inductive GaugeGroupQuot : Type
   | I : GaugeGroupQuot
 deriving Fintype, DecidableEq
 
-/-- The (global) gauge group of the Standard Model given a choice of quotient, i.e., the map from
-`GaugeGroupQuot` to `Type` which gives the gauge group of the Standard Model for a given choice of
-quotient.
+/-- The Standard Model gauge group for a chosen discrete central quotient.
 
-See https://math.ucr.edu/home/baez/guts.pdf [ref: baez_guts_notes]
+See Tong, section 1, pp. 1-2. [ref: tong_line_operators_sm]
 -/
 def GaugeGroup : GaugeGroupQuot → Type
   | .ℤ₆ => GaugeGroupℤ₆
@@ -709,14 +734,12 @@ end GaugeGroupQuot
 
 /-!
 
-## Smoothness structure on the gauge group.
+## F. Lie group structures on the quotients
+
+The analytic structure on the unquotiented group is supplied in `GaugeGroup.Lie`;
+the structures on the discrete central quotients remain to be constructed.
 
 -/
-
-/-- The gauge group `GaugeGroupI` is a Lie group. -/
-informal_lemma gaugeGroupI_lie where
-  deps := [``GaugeGroupI]
-  tag := "6V2HL"
 
 /-- For every `q` in `GaugeGroupQuot` the group `GaugeGroup q` is a Lie group. -/
 informal_lemma gaugeGroup_lie where
@@ -725,7 +748,7 @@ informal_lemma gaugeGroup_lie where
 
 /-!
 
-## Gauge bundles and transformations
+## G. Gauge bundles and transformations
 
 -/
 
@@ -734,7 +757,8 @@ informal_definition gaugeBundleI where
   deps := [``GaugeGroupI, ``SpaceTime]
   tag := "6V2HX"
 
-/-- A global section of `gaugeBundleI`. -/
+/-- A gauge transformation of the trivial bundle, represented by a global section of
+  `gaugeBundleI` using its product trivialization. -/
 informal_definition gaugeTransformI where
   deps := [``gaugeBundleI]
   tag := "6V2H5"

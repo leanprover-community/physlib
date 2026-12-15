@@ -7,6 +7,7 @@ module
 
 public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Classical.NormalState
+public import Mathlib.Probability.Kernel.Deterministic
 public import Mathlib.Probability.Kernel.MeasurableIntegral
 
 /-!
@@ -25,14 +26,17 @@ A Markov kernel gives the normal channel that turns an observable `f` into its e
 `x ↦ ∫ f d(κ x)` after the change. Every normal channel arises this way from a unique Markov
 kernel.
 
+A normal channel is extreme exactly when its Markov kernel is deterministic.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.Classical.ofKernel` : the channel of a Markov kernel.
 - `ProbabilisticTheory.Classical.toKernel` : the Markov kernel of a normal channel.
 - `ProbabilisticTheory.Classical.kernelEquiv` : normal channels are Markov kernels.
-
 - `ProbabilisticTheory.Classical.isExtreme_iff_preservesSharp` : a normal classical channel is
   extreme exactly when it preserves sharp effects.
+- `ProbabilisticTheory.Classical.isExtreme_iff_isDeterministic` : an extreme normal channel has
+  a deterministic kernel and conversely.
 
 ## iii. Table of contents
 
@@ -40,6 +44,7 @@ kernel.
 - B. Markov kernels of normal channels
 - C. Normal channels are Markov kernels
 - D. Extreme channels preserve sharp effects
+- E. Extreme channels have deterministic kernels
 
 ## iv. References
 
@@ -201,5 +206,36 @@ lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} 
     DFunLike.congr_fun (ext_of_isNormal (isNormal_dirac_comap Ψ hΨ y)
       (isNormal_dirac_comap _ hΦ y) fun s =>
         DFunLike.congr_fun (apply_eq_of_mix ht0 ht1 (h _ (isSharp_indicator s))) y) f
+
+/-! ## E. Extreme channels have deterministic kernels -/
+
+/-- A normal channel that keeps sharp effects sharp gives every event probability zero or one, so
+its Markov kernel is deterministic. -/
+lemma isDeterministic_of_preservesSharp {Φ : Channel (measurable X) (measurable Y)}
+    (hΦ : Φ.IsNormal) (h : PreservesSharp Φ) : IsDeterministic (toKernel Φ hΦ) := by
+  refine (Kernel.isDeterministic_iff_isZeroOneMeasure _).mpr fun y ↦ ⟨fun s hs ↦ ?_⟩
+  have hy := isSharp_iff_forall_apply_eq_zero_or_one.mp (h _ (isSharp_indicator ⟨s, hs⟩)) y
+  rw [← Effect.coe_coe, Channel.coe_mapEffect] at hy
+  rw [toKernel_apply _ _ ⟨s, hs⟩]
+  rcases hy with hy | hy <;> simp [hy]
+
+/-- A normal channel with a deterministic Markov kernel sends events to events. -/
+lemma preservesSharp_of_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
+    (hΦ : Φ.IsNormal) (h : IsDeterministic (toKernel Φ hΦ)) : PreservesSharp Φ := by
+  intro e he
+  obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
+  obtain rfl : indicator s = e := congrArg Subtype.val hs
+  refine isSharp_iff_forall_apply_eq_zero_or_one.mpr fun y ↦ ?_
+  have hy : (toKernel Φ hΦ y).real s = Φ (indicator s) y :=
+    measureReal_distribution _ (isNormal_dirac_comap Φ hΦ y) s
+  rw [← Effect.coe_coe, Channel.coe_mapEffect]
+  rcases ((Kernel.isDeterministic_iff_isZeroOneMeasure _).mp h y).zero_one₀ s.2 with h0 | h1 <;>
+    simp [← hy, measureReal_def, *]
+
+/-- A normal classical channel is extreme exactly when its Markov kernel is deterministic. -/
+lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
+    (hΦ : Φ.IsNormal) : Φ.IsExtreme ↔ IsDeterministic (toKernel Φ hΦ) :=
+  (isExtreme_iff_preservesSharp hΦ).trans
+    ⟨isDeterministic_of_preservesSharp hΦ, preservesSharp_of_isDeterministic hΦ⟩
 
 end ProbabilisticTheory.Classical

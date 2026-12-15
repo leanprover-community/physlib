@@ -53,7 +53,8 @@ variable {ι : Type*} [Fintype ι]
 /-- Greater two-point function with the momentum delta function stripped off. -/
 def modeSum (u v : ι → ℂ) : ℂ := ∑ b, u b * conj (v b)
 
-/-- Reversing the operator ordering conjugates the contraction. -/
+/-- Swapping the same two mode rows conjugates the contraction. For independent particle
+and antiparticle modes, first check which rows occur in the reversed ordering. -/
 lemma modeSum_swap (u v : ι → ℂ) : modeSum v u = conj (modeSum u v) := by
   simp [modeSum, mul_comm]
 
