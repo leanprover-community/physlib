@@ -15,9 +15,9 @@ Contract the oscillator index while keeping the second field and time fixed.
 ## i. Overview
 
 A fixed oscillator row gives a constant linear combination of solutions.
-Taking the row of a field at another time gives a Wightman column. At equal
-times the two orderings agree for fields, while a momentum insertion gives
-the canonical jump.
+Taking the row of a field at another time gives a Wightman column. For canonically
+normalized modes, the two field orderings agree at equal times, while
+a momentum insertion gives the canonical jump.
 
 ## ii. Key results
 
