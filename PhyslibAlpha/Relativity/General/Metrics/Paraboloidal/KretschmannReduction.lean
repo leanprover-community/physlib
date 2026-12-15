@@ -65,7 +65,6 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-
 namespace Metrics.Paraboloidal
 
 namespace ParaboloidalMetric

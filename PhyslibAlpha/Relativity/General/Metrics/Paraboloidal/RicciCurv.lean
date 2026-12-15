@@ -60,6 +60,7 @@ survives, unlike in the spheroidal and hyperboloidal charts.
 * C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 8 (Sec. 8.4).
   [ref: mtw_1973_gravitation]
 * P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
+  [ref: morse_feshbach_1953]
 -/
 
 @[expose] public section
@@ -68,7 +69,6 @@ namespace GeneralRelativity
 
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
-
 
 namespace Metrics.Paraboloidal
 

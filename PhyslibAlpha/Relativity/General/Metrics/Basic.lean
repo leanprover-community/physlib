@@ -37,7 +37,9 @@ symbols `Γ^t_{tξ}` and `Γ^ξ_{ξξ}` share a profile up to sign, so one lemma
 
 The second are the profiles of the angular scales. `-r f(r)` is the `Γ^r_{θθ}` of any chart whose
 polar scale is `r²`, and `-sin θ cos θ` and `cos θ / sin θ` are the `Γ^φ_{φθ}` of any chart whose
-azimuthal scale is `r² sin²θ`.
+azimuthal scale is `r² sin²θ`. The coordinate-projection calculus supplies the derivative of a
+squared coordinate profile and the `C²` composition of a profile with a coordinate, so a chart
+that differentiates polynomial scales or checks `C²` regularity reads them from here.
 
 ## ii. Key results
 

@@ -52,6 +52,7 @@ no nonzero hypothesis is needed and the form matches the curvature components.
 ## iv. References
 
 * P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
+  [ref: morse_feshbach_1953]
 -/
 
 @[expose] public section
