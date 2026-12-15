@@ -332,24 +332,18 @@ lemma eventually_metricFn_ne (S : ParabolicMetric) {x : SpaceTime 3} (hx : x ∈
 lemma eventually_regular (S : ParabolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, y ∈ S.regular := by
-  have hf : ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0 :=
-    eventually_metricFn_ne S hx hcont
-  have hσ2 : ContinuousAt (fun y : SpaceTime 3 => radialCoord y ^ 2) x :=
-    (differentiableAt_coord (Sum.inr 0) x).continuousAt.pow 2
-  have hτ2 : ContinuousAt (fun y : SpaceTime 3 => polarAngle y ^ 2) x :=
-    (differentiableAt_coord (Sum.inr 1) x).continuousAt.pow 2
-  have hA : ∀ᶠ y in nhds x, S.scale y ≠ 0 := by
-    have h : ∀ᶠ y in nhds x, radialCoord y ^ 2 + polarAngle y ^ 2 ≠ 0 :=
-      (hσ2.add hτ2).eventually_ne (by simpa [scale] using hx.2.1)
-    filter_upwards [h] with y hy
-    simpa [scale] using hy
-  have hB : ∀ᶠ y in nhds x, S.axialScale y ≠ 0 := by
-    have h : ∀ᶠ y in nhds x, radialCoord y ^ 2 * polarAngle y ^ 2 ≠ 0 :=
-      (hσ2.mul hτ2).eventually_ne (by simpa [axialScale] using hx.2.2)
-    filter_upwards [h] with y hy
-    simpa [axialScale] using hy
-  filter_upwards [hf, hA, hB] with y h1 h2 h3
-  exact ⟨h1, h2, h3⟩
+  have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
+    (differentiableAt_coord (Sum.inr 0) x).continuousAt
+  have hP : ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x :=
+    (differentiableAt_coord (Sum.inr 1) x).continuousAt
+  refine StaticDiagonal.eventually_regular (components S) hx ?_
+  intro i
+  rcases i with _ | i
+  · exact (hcont.comp hR).neg
+  · fin_cases i
+    · exact (hcont.comp hR).inv₀ hx.1
+    · exact (hR.pow 2).add (hP.pow 2)
+    · exact (hR.pow 2).mul (hP.pow 2)
 
 /-- Neighbourhood equality between the computed Christoffel symbols and the table. -/
 lemma eventual_christoffel_eq (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
