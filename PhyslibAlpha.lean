@@ -818,6 +818,8 @@ public import PhyslibAlpha.QFT.Polarization
 public import PhyslibAlpha.QFT.Scalar.Graph
 public import PhyslibAlpha.QFT.Wick.Automorphism
 public import PhyslibAlpha.QFT.Wick.Contractions
+public import PhyslibAlpha.QFT.Wick.CutFlow
+public import PhyslibAlpha.QFT.Wick.CutParity
 public import PhyslibAlpha.QFT.Wick.DiagramSum
 public import PhyslibAlpha.QFT.Wick.FourPoint
 public import PhyslibAlpha.QFT.Wick.Graph
@@ -831,6 +833,7 @@ public import PhyslibAlpha.QFT.Wick.Relabel
 public import PhyslibAlpha.QFT.Wick.Star
 public import PhyslibAlpha.QFT.Wick.Statistics
 public import PhyslibAlpha.QFT.Wick.Symmetry
+public import PhyslibAlpha.QFT.Wick.TreeRouting
 public import PhyslibAlpha.QFT.Wick.Vacuum
 public import PhyslibAlpha.QFT.Wick.WickEquiv
 public import PhyslibAlpha.QFT.Wick.WickTerms
