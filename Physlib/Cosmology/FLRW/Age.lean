@@ -38,7 +38,7 @@ is asserted.
 
 ## iv. References
 
-* None.
+* D. Tong, Lectures on Cosmology, §1.3.1. [ref: tong_cosmology]
 
 -/
 
