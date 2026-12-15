@@ -33,7 +33,7 @@ composition of partial linear maps while having the domain implicitly accounted 
 ## iii. Table of contents
 
 - A. Inequalities
-- B. Zero smul
+- B. SMul
 - C. Finite sums
 - D. Restricted composition
 - E. Monoid
@@ -122,18 +122,24 @@ lemma sub_left_le_of_le (h : g₁ ≤ g₂) : f - g₁ ≤ f - g₂ :=
 end Inequalities
 
 /-!
-## B. Zero smul
+## B. SMul
 -/
 
 section
 
-variable {𝕜 : Type*} [Field 𝕜] [Module 𝕜 E] [Module 𝕜 F]
+variable {R : Type*} [CommRing R] [Module R E] [Module R F]
 
-lemma zero_smul_le (f : E →ₗ.[𝕜] F) : (0 : 𝕜) • f ≤ 0 := ⟨le_top, by simp⟩
+lemma zero_smul_le (f : E →ₗ.[R] F) : (0 : R) • f ≤ 0 := ⟨le_top, by simp⟩
 
 @[simp]
-lemma zero_smul_eq {f : E →ₗ.[𝕜] F} (h : f.domain = ⊤) : (0 : 𝕜) • f = 0 :=
+lemma zero_smul_eq {f : E →ₗ.[R] F} (h : f.domain = ⊤) : (0 : R) • f = 0 :=
   eq_of_le_of_domain_eq f.zero_smul_le h
+
+@[simp]
+lemma neg_smul (c : R) (f : E →ₗ.[R] F) : -c • f = -(c • f) := ext (by simp) (by simp)
+
+@[simp]
+lemma smul_neg (c : R) (f : E →ₗ.[R] F) : c • -f = -(c • f) := ext (by simp) (by simp)
 
 end
 
