@@ -179,6 +179,7 @@ public import Physlib.Mathematics.ForMathlib.Exponential
 public import Physlib.Mathematics.ForMathlib.FDerivCurry
 public import Physlib.Mathematics.ForMathlib.Fin
 public import Physlib.Mathematics.ForMathlib.Fin.Involutions
+public import Physlib.Mathematics.ForMathlib.Geometry.Manifold.Sphere
 public import Physlib.Mathematics.ForMathlib.HasTemperateGrowth
 public import Physlib.Mathematics.ForMathlib.Hermitian
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.Parseval
@@ -219,6 +220,7 @@ public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Basi
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.SpecialCases
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.KillingForm
 public import Physlib.Mathematics.Groups.SpecialUnitary.Manifold
+public import Physlib.Mathematics.Groups.Unitary.Manifold
 public import Physlib.Mathematics.InnerProductSpace.Adjoint
 public import Physlib.Mathematics.InnerProductSpace.Basic
 public import Physlib.Mathematics.InnerProductSpace.Calculus
@@ -306,6 +308,7 @@ public import Physlib.Particles.StandardModel.Fermions.QuarkDoublet
 public import Physlib.Particles.StandardModel.Fermions.UpSinglet
 public import Physlib.Particles.StandardModel.GaugeGroup.Basic
 public import Physlib.Particles.StandardModel.GaugeGroup.GlobalGaugeGroup
+public import Physlib.Particles.StandardModel.GaugeGroup.Lie
 public import Physlib.Particles.StandardModel.GaugeGroup.Unbroken
 public import Physlib.Particles.StandardModel.HiggsBoson.Basic
 public import Physlib.Particles.StandardModel.HiggsBoson.EffectivePotential
@@ -681,6 +684,8 @@ public import Physlib.SpaceAndTime.Space.EuclideanGroup.Action
 public import Physlib.SpaceAndTime.Space.EuclideanGroup.AffineGroup
 public import Physlib.SpaceAndTime.Space.EuclideanGroup.Basic
 public import Physlib.SpaceAndTime.Space.Integrals.Basic
+public import Physlib.SpaceAndTime.Space.Integrals.Hardy
+public import Physlib.SpaceAndTime.Space.Integrals.IntegrationByParts
 public import Physlib.SpaceAndTime.Space.Integrals.NormPow
 public import Physlib.SpaceAndTime.Space.Integrals.RadialAngularMeasure
 public import Physlib.SpaceAndTime.Space.IsDistBounded

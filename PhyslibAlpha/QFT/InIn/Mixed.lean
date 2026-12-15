@@ -19,7 +19,8 @@ The measure can include a real regulator.
 
 ## ii. Key results
 
-- `mixed_flip` changes the summed branch to conjugate the open amplitude.
+- `mixed_flip` proves conjugacy of the two open amplitudes when reversing
+  both branch labels conjugates the kernel.
 
 ## iii. Table of contents
 
