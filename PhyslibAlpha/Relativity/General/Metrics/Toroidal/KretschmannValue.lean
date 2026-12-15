@@ -114,6 +114,36 @@ lemma regular_mem_nhds (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
     ((continuousAt_scale S x hx).eventually_ne hx.2.1 |>.and
       ((continuousAt_axialScale S x hx).eventually_ne hx.2.2))
 
+/-- The regularity hypotheses shared by the four first-index blocks of the Kretschmann
+contraction: the chart region, the profile derivatives and the diagonal metric component
+regularity. -/
+private structure Regularity (S : ToroidalMetric) (x : SpaceTime 3) : Prop where
+  hx : x ∈ S.regular
+  hcont : ContinuousAt S.metricFn (xiCoord x)
+  hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s
+  hf : DifferentiableAt ℝ S.metricFn (xiCoord x)
+  hfderiv : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x)
+  hdom : S.toCoordinateMetric.domain ∈ nhds x
+  hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x
+
+/-- Collect the regularity data of the four Kretschmann blocks, deriving the chart domain and
+metric regularity once. -/
+private lemma regularityData (S : ToroidalMetric) (x : SpaceTime 3)
+    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (xiCoord x))
+    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
+    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
+    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
+    (hc2 : ContDiffAt ℝ 2 S.metricFn (xiCoord x)) : Regularity S x where
+  hx := hx
+  hcont := hcont
+  hd := hd
+  hf := hf
+  hfderiv := hf'
+  hdom := regular_mem_nhds S x hx hcont
+  hgC2 := by
+    intro i j
+    simpa only [toCoordinateMetric_gComp] using contDiffAt_two_gComp S x hx hc2 i j
+
 
 /-!
 
@@ -146,13 +176,7 @@ private lemma kretschmann_eq_weightedSq (S : ToroidalMetric) (x : SpaceTime 3) :
 /-- The block of the contraction whose first index is the time direction: the pairs `(t, ξ)`,
 `(t, η)` and `(t, φ)` survive in their two orientations, and `R_{t ρ μ ν}` vanishes unless the last
 pair is one of them. -/
-private lemma sum_rho_t (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
-    (hcont : ContinuousAt S.metricFn (xiCoord x))
-    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
-    (hdom : S.toCoordinateMetric.domain ∈ nhds x)
-    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
+private lemma sum_rho_t (S : ToroidalMetric) (x : SpaceTime 3) (h : Regularity S x) :
     (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
         weightedSq S x idxT σ μ ν) =
       2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR *
@@ -161,6 +185,7 @@ private lemma sum_rho_t (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
           S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxH) ^ 2 +
         (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
           S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxP) ^ 2) := by
+  obtain ⟨hx, hcont, hd, hf, hf', hdom, hgC2⟩ := h
   simp only [weightedSq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   simp only [
     sq_trrt S.toCoordinateMetric x, sq_trht S.toCoordinateMetric x,
@@ -174,6 +199,8 @@ private lemma sum_rho_t (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
     sq_tpht S.toCoordinateMetric x hdom hgC2, sq_tphr S.toCoordinateMetric x,
     sq_tppt S.toCoordinateMetric x, sq_tppr S.toCoordinateMetric x,
     sq_tpph S.toCoordinateMetric x, self_first S.toCoordinateMetric x hdom hgC2, self_last,
+    ginvComp_tt, ginvComp_xixi, ginvComp_etaeta, ginvComp_phiphi]
+  simp only [
     covariantRiemann_zero_txiteta S x hx hcont hd hf hf',
     covariantRiemann_zero_txitphi S x hx hcont hd hf hf',
     covariantRiemann_zero_txixieta S x hx hcont hd hf,
@@ -185,20 +212,13 @@ private lemma sum_rho_t (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
     covariantRiemann_zero_tetaetaphi S x hx hcont hd hf,
     covariantRiemann_zero_tphixieta S x hx hcont hd hf,
     covariantRiemann_zero_tphixiphi S x hx hcont hd hf,
-    covariantRiemann_zero_tphietaphi S x hx hcont hd hf, ginvComp_tt, ginvComp_xixi,
-    ginvComp_etaeta, ginvComp_phiphi]
+    covariantRiemann_zero_tphietaphi S x hx hcont hd hf]
   ring
 
 /-- The block whose first index is the radial direction `ξ`: the pairs `(ξ, t)`, `(ξ, η)` and
 `(ξ, φ)` survive in their two orientations, and, unlike the time block, the two orientations of the
 pair `(η, φ)` against `(ξ, φ)` survive as well, because the axial index `φ` repeats. -/
-private lemma sum_rho_xi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
-    (hcont : ContinuousAt S.metricFn (xiCoord x))
-    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
-    (hdom : S.toCoordinateMetric.domain ∈ nhds x)
-    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
+private lemma sum_rho_xi (S : ToroidalMetric) (x : SpaceTime 3) (h : Regularity S x) :
     (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
         weightedSq S x idxR σ μ ν) =
       2 * ((S.ginvComp x idxR idxR * S.ginvComp x idxT idxT *
@@ -211,6 +231,7 @@ private lemma sum_rho_xi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
           (S.ginvComp x idxP idxP) ^ 2 *
           S.toCoordinateMetric.covariantRiemannComp x idxR idxP
             idxH idxP ^ 2) := by
+  obtain ⟨hx, hcont, hd, hf, hf', hdom, hgC2⟩ := h
   simp only [weightedSq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   simp only [
     sq_rttr S.toCoordinateMetric x hdom hgC2, sq_rtth S.toCoordinateMetric x hdom hgC2,
@@ -229,6 +250,8 @@ private lemma sum_rho_xi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
     sq_rpht S.toCoordinateMetric x hdom hgC2, sq_rphr S.toCoordinateMetric x hdom hgC2,
     sq_rppt S.toCoordinateMetric x hdom hgC2, sq_rppr S.toCoordinateMetric x,
     sq_rpph S.toCoordinateMetric x, self_first S.toCoordinateMetric x hdom hgC2, self_last,
+    ginvComp_tt, ginvComp_xixi, ginvComp_etaeta, ginvComp_phiphi]
+  simp only [
     covariantRiemann_zero_txiteta S x hx hcont hd hf hf',
     covariantRiemann_zero_txitphi S x hx hcont hd hf hf',
     covariantRiemann_zero_txixieta S x hx hcont hd hf,
@@ -239,20 +262,13 @@ private lemma sum_rho_xi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
     covariantRiemann_zero_tphixieta S x hx hcont hd hf,
     covariantRiemann_zero_tphixiphi S x hx hcont hd hf,
     covariantRiemann_zero_xietaxiphi S x hx hcont hd hf,
-    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf, ginvComp_tt, ginvComp_xixi,
-    ginvComp_etaeta, ginvComp_phiphi]
+    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf]
   ring
 
 /-- The block whose first index is the angular direction `η`: the pairs `(η, t)`, `(η, ξ)` and
 `(η, φ)` survive in their two orientations, and the two orientations of `(ξ, φ)` against `(η, φ)`
 survive as well. -/
-private lemma sum_rho_eta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
-    (hcont : ContinuousAt S.metricFn (xiCoord x))
-    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
-    (hdom : S.toCoordinateMetric.domain ∈ nhds x)
-    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
+private lemma sum_rho_eta (S : ToroidalMetric) (x : SpaceTime 3) (h : Regularity S x) :
     (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
         weightedSq S x idxH σ μ ν) =
       2 * ((S.ginvComp x idxH idxH * S.ginvComp x idxT idxT *
@@ -265,6 +281,7 @@ private lemma sum_rho_eta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
           (S.ginvComp x idxP idxP) ^ 2 *
           S.toCoordinateMetric.covariantRiemannComp x idxR idxP
             idxH idxP ^ 2) := by
+  obtain ⟨hx, hcont, hd, hf, hf', hdom, hgC2⟩ := h
   simp only [weightedSq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   simp only [
     sq_httr S.toCoordinateMetric x hdom hgC2, sq_htth S.toCoordinateMetric x hdom hgC2,
@@ -285,6 +302,8 @@ private lemma sum_rho_eta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
     sq_hpht S.toCoordinateMetric x hdom hgC2, sq_hphr S.toCoordinateMetric x hdom hgC2,
     sq_hppt S.toCoordinateMetric x hdom hgC2, sq_hppr S.toCoordinateMetric x hdom hgC2,
     sq_hpph S.toCoordinateMetric x, self_first S.toCoordinateMetric x hdom hgC2, self_last,
+    ginvComp_tt, ginvComp_xixi, ginvComp_etaeta, ginvComp_phiphi]
+  simp only [
     covariantRiemann_zero_txiteta S x hx hcont hd hf hf',
     covariantRiemann_zero_txixieta S x hx hcont hd hf,
     covariantRiemann_zero_txietaphi S x hx hcont hd hf,
@@ -295,20 +314,13 @@ private lemma sum_rho_eta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
     covariantRiemann_zero_tphixieta S x hx hcont hd hf,
     covariantRiemann_zero_tphietaphi S x hx hcont hd hf,
     covariantRiemann_zero_xietaxiphi S x hx hcont hd hf,
-    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf, ginvComp_tt, ginvComp_xixi,
-    ginvComp_etaeta, ginvComp_phiphi]
+    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf]
   ring
 
 /-- The block whose first index is the axial direction `φ`: the pairs `(φ, t)`, `(φ, ξ)` and
 `(φ, η)` survive in their two orientations, and both `(ξ, φ)` and `(η, φ)` against a pair ending in
 `φ` survive, which is the second half of the eight orientations of `R_{ξφηφ}`. -/
-private lemma sum_rho_phi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
-    (hcont : ContinuousAt S.metricFn (xiCoord x))
-    (hd : ∀ᶠ s in nhds (xiCoord x), DifferentiableAt ℝ S.metricFn s)
-    (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
-    (hf' : DifferentiableAt ℝ (deriv S.metricFn) (xiCoord x))
-    (hdom : S.toCoordinateMetric.domain ∈ nhds x)
-    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x) :
+private lemma sum_rho_phi (S : ToroidalMetric) (x : SpaceTime 3) (h : Regularity S x) :
     (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
         weightedSq S x idxP σ μ ν) =
       2 * ((S.ginvComp x idxP idxP * S.ginvComp x idxT idxT *
@@ -321,6 +333,7 @@ private lemma sum_rho_phi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
           (S.ginvComp x idxP idxP) ^ 2 *
           S.toCoordinateMetric.covariantRiemannComp x idxR idxP
             idxH idxP ^ 2) := by
+  obtain ⟨hx, hcont, hd, hf, hf', hdom, hgC2⟩ := h
   simp only [weightedSq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   simp only [
     sq_pttr S.toCoordinateMetric x hdom hgC2, sq_ptth S.toCoordinateMetric x hdom hgC2,
@@ -342,6 +355,8 @@ private lemma sum_rho_phi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
     sq_phhp S.toCoordinateMetric x hdom hgC2, sq_phpt S.toCoordinateMetric x hdom hgC2,
     sq_phpr S.toCoordinateMetric x hdom hgC2, sq_phph S.toCoordinateMetric x hdom hgC2,
     self_first S.toCoordinateMetric x hdom hgC2, self_last,
+    ginvComp_tt, ginvComp_xixi, ginvComp_etaeta, ginvComp_phiphi]
+  simp only [
     covariantRiemann_zero_txitphi S x hx hcont hd hf hf',
     covariantRiemann_zero_txixiphi S x hx hcont hd hf,
     covariantRiemann_zero_txietaphi S x hx hcont hd hf,
@@ -352,8 +367,7 @@ private lemma sum_rho_phi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
     covariantRiemann_zero_tphixiphi S x hx hcont hd hf,
     covariantRiemann_zero_tphietaphi S x hx hcont hd hf,
     covariantRiemann_zero_xietaxiphi S x hx hcont hd hf,
-    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf, ginvComp_tt, ginvComp_xixi,
-    ginvComp_etaeta, ginvComp_phiphi]
+    covariantRiemann_zero_xietaetaphi S x hx hcont hd hf]
   ring
 
 /-- The Kretschmann scalar of the static toroidal metric as a sum of the seven nonvanishing
@@ -396,15 +410,11 @@ lemma kretschmann_eq_seven (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
         S.toCoordinateMetric.covariantRiemannComp x idxR idxP
           idxH idxP ^ 2) := by
 
-  have hdom : S.toCoordinateMetric.domain ∈ nhds x := regular_mem_nhds S x hx hcont
-  have hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x := by
-    intro i j
-    simpa only [toCoordinateMetric_gComp] using contDiffAt_two_gComp S x hx hc2 i j
+  have h : Regularity S x := regularityData S x hx hcont hd hf hf' hc2
   rw [kretschmann_eq_weightedSq S x]
   conv_lhs => rw [Fintype.sum_sum_type]
   simp only [Fin.sum_univ_one, Fin.sum_univ_three]
-  rw [sum_rho_t S x hx hcont hd hf hf' hdom hgC2, sum_rho_xi S x hx hcont hd hf hf' hdom hgC2,
-    sum_rho_eta S x hx hcont hd hf hf' hdom hgC2, sum_rho_phi S x hx hcont hd hf hf' hdom hgC2]
+  rw [sum_rho_t S x h, sum_rho_xi S x h, sum_rho_eta S x h, sum_rho_phi S x h]
   ring
 
 /-!
