@@ -382,6 +382,7 @@ public import Physlib.ProbabilisticTheory.LocalNet.Interaction.Sum
 public import Physlib.ProbabilisticTheory.LocalNet.QuasilocalOrder
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Measurement.BornRule
+public import Physlib.ProbabilisticTheory.Measurement.POVM
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
 public import Physlib.ProbabilisticTheory.OrderUnit.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Cone

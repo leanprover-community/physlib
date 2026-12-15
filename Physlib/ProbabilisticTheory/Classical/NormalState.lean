@@ -51,7 +51,7 @@ namespace ProbabilisticTheory.Classical
 
 open MeasureTheory
 
-variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {Q : ProbabilisticTheory}
 
 /-! ## A. States form a measurable space -/
 
@@ -134,9 +134,9 @@ lemma isLUB_approx {f : Observables (measurable X)} (hf : 0 ≤ f) :
     exact le_def.mp (monotone_approx f h) x
   · exact SimpleFunc.tendsto_realApprox (measurable_coe f) (by simpa using le_def.mp hf x)
 
-/-- States with the same probabilities of events agree on the approximations of an observable,
-which are finite combinations of indicators. -/
-lemma apply_approx_eq {φ ψ : State (measurable X)}
+/-- Channels that agree on the indicators of events agree on the approximations of an
+observable, which are finite combinations of indicators. -/
+lemma apply_approx_eq {φ ψ : Channel (measurable X) Q}
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s))
     (f : Observables (measurable X)) (n : ℕ) :
     φ (approx f n) = ψ (approx f n) := by
@@ -149,8 +149,9 @@ lemma apply_approx_eq {φ ψ : State (measurable X)}
     exact (g.sum_range_mul_indicator x).symm
   simp [hg, h]
 
-/-- Normal states that assign the same probabilities to all events are equal. -/
-lemma ext_of_isNormal {φ ψ : State (measurable X)} (hφ : φ.IsNormal) (hψ : ψ.IsNormal)
+/-- Normal channels that agree on the indicators of all events are equal. In particular normal
+states that assign the same probabilities to all events are equal. -/
+lemma ext_of_isNormal {φ ψ : Channel (measurable X) Q} (hφ : φ.IsNormal) (hψ : ψ.IsNormal)
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) : φ = ψ := by
   have hpos (f : Observables (measurable X)) (hf : 0 ≤ f) : φ f = ψ f :=
     (hφ _ _ (monotone_approx f) (isLUB_approx hf)).unique <| by
