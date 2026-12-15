@@ -286,6 +286,8 @@ public import PhyslibAlpha.Cosmology.Inflation.Massive.Schlafli.Real
 public import PhyslibAlpha.Cosmology.Inflation.Massive.Schlafli.Remainder
 public import PhyslibAlpha.Cosmology.Inflation.Massive.Schlafli.Saddle
 public import PhyslibAlpha.Cosmology.Inflation.Massive.Schlafli.Vacuum
+public import PhyslibAlpha.Cosmology.Inflation.Massive.Wightman
+public import PhyslibAlpha.Cosmology.Inflation.Massive.WightmanCoefficients
 public import PhyslibAlpha.Cosmology.Inflation.Massless
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Constraints
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Curvature
