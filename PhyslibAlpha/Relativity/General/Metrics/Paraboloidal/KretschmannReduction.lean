@@ -65,11 +65,6 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
--- The branches of `repeat first` below are tried on every goal of a component, so the linters
--- report the ones that do not apply to that particular component.
-set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace Metrics.Paraboloidal
 
@@ -220,26 +215,12 @@ lemma covariantRiemann_zero_tsigmattau (S : ParaboloidalMetric)
     repeat first
       | rw [deriv_christoffel_ttsigma_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
             (eventually_metricFn_ne S hx hcont)]
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
     repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tσtφ} = 0`: the index pairs `tσ|tφ` differ and every term of the mixed component carries a
@@ -260,26 +241,12 @@ lemma covariantRiemann_zero_tsigmatphi (S : ParaboloidalMetric)
     repeat first
       | rw [deriv_christoffel_ttsigma_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
             (eventually_metricFn_ne S hx hcont)]
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
     repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tσστ} = 0`: the index pairs `tσ|στ` differ and every term of the mixed component carries a
@@ -297,26 +264,11 @@ lemma covariantRiemann_zero_tsigmasigmatau (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tσσφ} = 0`: the index pairs `tσ|σφ` differ and every term of the mixed component carries a
@@ -334,26 +286,11 @@ lemma covariantRiemann_zero_tsigmasigmaphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tστφ} = 0`: the index pairs `tσ|τφ` differ and every term of the mixed component carries a
@@ -371,26 +308,11 @@ lemma covariantRiemann_zero_tsigmatauphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tτtφ} = 0`: the index pairs `tτ|tφ` differ and every term of the mixed component carries a
@@ -407,25 +329,11 @@ lemma covariantRiemann_zero_ttautphi (S : ParaboloidalMetric) (x : SpaceTime 3) 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tτστ} = 0`: the index pairs `tτ|στ` differ and every term of the mixed component carries a
@@ -443,26 +351,11 @@ lemma covariantRiemann_zero_ttausigmatau (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tτσφ} = 0`: the index pairs `tτ|σφ` differ and every term of the mixed component carries a
@@ -480,26 +373,11 @@ lemma covariantRiemann_zero_ttausigmaphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tττφ} = 0`: the index pairs `tτ|τφ` differ and every term of the mixed component carries a
@@ -517,26 +395,11 @@ lemma covariantRiemann_zero_ttautauphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tφστ} = 0`: the index pairs `tφ|στ` differ and every term of the mixed component carries a
@@ -554,26 +417,11 @@ lemma covariantRiemann_zero_tphisigmatau (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tφσφ} = 0`: the index pairs `tφ|σφ` differ and every term of the mixed component carries a
@@ -591,26 +439,11 @@ lemma covariantRiemann_zero_tphisigmaphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{tφτφ} = 0`: the index pairs `tφ|τφ` differ and every term of the mixed component carries a
@@ -628,26 +461,11 @@ lemma covariantRiemann_zero_tphitauphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_sigmatt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_ttsigma_symm S x 0]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{στσφ} = 0`: the index pairs `στ|σφ` differ and every term of the mixed component carries a
@@ -665,24 +483,11 @@ lemma covariantRiemann_zero_sigmatausigmaphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
-      | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
-    repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 /-- `R_{σττφ} = 0`: the index pairs `στ|τφ` differ and every term of the mixed component carries a
@@ -700,24 +505,13 @@ lemma covariantRiemann_zero_sigmatautauphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | rw [deriv_christoffel_tausigmatau_any S x hx]
-      | rw [deriv_christoffel_tautautau_any S x hx]
-      | rw [deriv_christoffel_tauphiphi_any S x hx]
       | rw [deriv_christoffel_sigmatautau_any S x hf]
-      | rw [deriv_christoffel_sigmaphiphi_any S x hf]
-      | rw [deriv_christoffel_phisigmaphi_any S x hx]
-      | rw [deriv_christoffel_phitauphi_any S x hx]
-      | rw [deriv_christoffel_tausigmatau_symm S x]
-      | rw [deriv_christoffel_phisigmaphi_symm S x]
-      | rw [deriv_christoffel_phitauphi_symm S x]
     repeat first
       | (rw [SpaceTime.deriv_congr_nhds _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
     simp (config := { failIfUnchanged := false }) [christoffel]
-    try field_simp [hx.1, hx.2.1, hx.2.2]
-    all_goals (try ring_nf)
   rw [hz, mul_zero]
 
 end ParaboloidalMetric
