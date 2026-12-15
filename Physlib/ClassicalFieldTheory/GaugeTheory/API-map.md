@@ -27,7 +27,11 @@ from spacetime to the gauge group. [23] Transporting the connection by a smooth 
 transformation U and restricting it again gives the transformation law A ↦ Ad_U A − (∂U) U⁻¹, an
 action of the smooth gauge transformations on potentials. [24] For a unitary gauge group A is
 anti-Hermitian, so a = −i A is Hermitian. [25] In terms of a the law reads
-a ↦ U a U⁻¹ + i (∂U) U⁻¹. [26]
+a ↦ U a U⁻¹ + i (∂U) U⁻¹. [26] On 4-dimensional spacetime, taking the Taylor series at a point maps
+smooth gauge transformations homomorphically to gauge jets and takes their right logarithmic
+derivative to the jet Maurer–Cartan form. [29] Taking the Taylor series of a smooth potential or
+trivial-bundle connection yields a Lie algebra jet and intertwines the geometric gauge action with
+the jet transformation law. [30]
 
 ### Local formulation
 
@@ -159,6 +163,13 @@ in a GitHub issue {5}.
 28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
    `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
    `StandardModel.gaugeGroupEquiv_val`
+29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/ConnectionJet.lean —
+   `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
+   `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
+30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/ConnectionJet.lean —
+   `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
+   `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
+   `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
 
 ## References
 
