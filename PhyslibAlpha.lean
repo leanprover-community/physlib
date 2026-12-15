@@ -276,6 +276,10 @@ public import PhyslibAlpha.Cosmology.Inflation.ConstantTurn.Basic
 public import PhyslibAlpha.Cosmology.Inflation.ConstantTurn.Power
 public import PhyslibAlpha.Cosmology.Inflation.Massive
 public import PhyslibAlpha.Cosmology.Inflation.Massive.Incoming
+public import PhyslibAlpha.Cosmology.Inflation.Massive.Schlafli.Boundary
+public import PhyslibAlpha.Cosmology.Inflation.Massive.Schlafli.Equation
+public import PhyslibAlpha.Cosmology.Inflation.Massive.Schlafli.Kernel
+public import PhyslibAlpha.Cosmology.Inflation.Massive.Schlafli.Real
 public import PhyslibAlpha.Cosmology.Inflation.Massless
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Constraints
 public import PhyslibAlpha.Cosmology.Inflation.Perturbations.Curvature
