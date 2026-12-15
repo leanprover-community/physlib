@@ -74,6 +74,17 @@ variable
   {U U₁ U₂ : H →ₗ.[ℂ] H'} {W : α → H →ₗ.[ℂ] H'}
   {V V₁ V₂ : H' →ₗ.[ℂ] H''}
 
+/-- `f : E →ₗ[𝕜] F` is continuous iff there exists `M > 0` s.t. `‖f x‖ ≤ M * ‖x‖` for all `x : E`.
+
+  This is a (convenient) immediate consequence of
+  `IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap`. -/
+lemma _root_.LinearMap.continuous_iff_bounded {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
+    [SeminormedAddCommGroup E] [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {f : E →ₗ[𝕜] F} : Continuous f ↔ ∃ M, 0 < M ∧ ∀ x : E, ‖f x‖ ≤ M * ‖x‖ := by
+  refine (and_congr_right_iff (a := IsLinearMap 𝕜 f)).mp ?_ f.isLinear
+  rw [← isBoundedLinearMap_iff]
+  exact IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap f
+
 /-!
 ## A. Definitions
 -/
@@ -93,21 +104,6 @@ lemma hasDenseDomain_def : U.HasDenseDomain ↔ Dense (U.domain : Set H) := Iff.
 
 lemma HasDenseDomain.closure (h : U.HasDenseDomain) : U.closure.HasDenseDomain :=
   h.mono U.le_closure.1
-
-lemma closure_domain_le_domain_closure (U : H →ₗ.[ℂ] H') : U.closure.domain ≤ U.domain.closure := by
-  by_cases h_cl : U.IsClosable
-  · intro ψ hψ
-    obtain ⟨φ, hψφ⟩ := h_cl.graph_closure_eq_closure_graph ▸ mem_domain_iff.mp hψ
-    obtain ⟨b, hb, hb'⟩ := mem_closure_iff_seq_limit.mp hψφ
-    refine mem_closure_iff_seq_limit.mpr
-      ⟨fun n ↦ (b n).1, fun n ↦ ?_, (nhds_prod_eq (x := ψ) (y := φ) ▸ hb').fst⟩
-    simp only [coe_toAddSubmonoid, SetLike.mem_coe, mem_graph_iff, Subtype.exists,
-      exists_and_left, exists_eq_left] at hb
-    exact (hb n).choose
-  · simp [closure_def' h_cl, closure_le.mp]
-
-lemma hasDenseDomain_iff_closure_hasDenseDomain : U.HasDenseDomain ↔ U.closure.HasDenseDomain :=
-  ⟨HasDenseDomain.closure, fun h ↦ dense_closure.mp (h.mono U.closure_domain_le_domain_closure)⟩
 
 lemma HasDenseDomain.neg (h : U.HasDenseDomain) : (-U).HasDenseDomain := h
 
@@ -161,6 +157,20 @@ lemma isClosable_of_exists_dense_formalAdjoint [CompleteSpace H] [CompleteSpace 
     mem_submodule_adjoint_adjoint_iff_mem_submoduleToLp_orthogonal_orthogonal,
     orthogonal_orthogonal_eq_closure, mem_submodule_iff_mem_submoduleToLp, submoduleToLp_closure]
 
+/-- Continuous operators are closable. -/
+lemma isClosable_of_continuous (h : Continuous U) : U.IsClosable := by
+  use U.graph.topologicalClosure.toLinearPMap
+  refine (toLinearPMap_graph_eq _ fun x hx hx₁ ↦ ?_).symm
+  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
+  rw [nhds_prod_eq] at hbx
+  refine norm_eq_zero.mp (tendsto_nhds_unique hbx.snd.norm ?_)
+  obtain ⟨M, hM, h_bound⟩ := LinearMap.continuous_iff_bounded.mp h
+  refine squeeze_zero (g := fun n ↦ M * ‖(b n).1‖) (fun _ ↦ norm_nonneg _) (fun n ↦ ?_) ?_
+  · obtain ⟨y, hy₁, hy₂⟩ := (mem_graph_iff _).mp (hb n)
+    simp only [← hy₁, ← hy₂]
+    exact h_bound y
+  · exact mul_zero M ▸ (norm_eq_zero.mpr hx₁) ▸ hbx.fst.norm.const_mul M
+
 /-- A zero LinearPMap (any domain) is closable. -/
 lemma isClosable_of_zero (h_zero : ⇑U = 0) : U.IsClosable := by
   use U.graph.topologicalClosure.toLinearPMap
@@ -194,6 +204,48 @@ lemma IsClosable.smul_iff {c : ℂ} (hc : c ≠ 0) : (c • U).IsClosable ↔ U.
 @[aesop safe apply]
 lemma IsClosable.neg (h : U.IsClosable) : (-U).IsClosable := by simpa using h.smul (-1)
 
+lemma closure_domain_le_domain_closure (U : H →ₗ.[ℂ] H') : U.closure.domain ≤ U.domain.closure := by
+  by_cases h_cl : U.IsClosable
+  · intro ψ hψ
+    obtain ⟨φ, hψφ⟩ := h_cl.graph_closure_eq_closure_graph ▸ mem_domain_iff.mp hψ
+    obtain ⟨b, hb, hb'⟩ := mem_closure_iff_seq_limit.mp hψφ
+    refine mem_closure_iff_seq_limit.mpr
+      ⟨fun n ↦ (b n).1, fun n ↦ ?_, (nhds_prod_eq (x := ψ) (y := φ) ▸ hb').fst⟩
+    simp only [coe_toAddSubmonoid, SetLike.mem_coe, mem_graph_iff, Subtype.exists,
+      exists_and_left, exists_eq_left] at hb
+    exact (hb n).choose
+  · simp [closure_def' h_cl, closure_le.mp]
+
+lemma hasDenseDomain_iff_closure_hasDenseDomain : U.HasDenseDomain ↔ U.closure.HasDenseDomain :=
+  ⟨HasDenseDomain.closure, fun h ↦ dense_closure.mp (h.mono U.closure_domain_le_domain_closure)⟩
+
+/-- A strengthening of `closure_domain_le_domain_closure` for continuous operators. -/
+lemma closure_domain_eq_domain_closure_of_continuous [CompleteSpace H'] (h : Continuous U) :
+    U.closure.domain = U.domain.closure := by
+  refine eq_of_le_of_ge U.closure_domain_le_domain_closure fun x hx ↦ ?_
+  obtain ⟨M, hM, h_bound⟩ := LinearMap.continuous_iff_bounded.mp h
+  obtain ⟨b, hb, hb'⟩ := mem_closure_iff_seq_limit.mp hx
+  simp only [coe_toAddSubmonoid, SetLike.mem_coe] at hb
+  let Ub : ℕ → H' := fun n ↦ U ⟨b n, hb n⟩
+  have hCS : CauchySeq Ub := by
+    refine Metric.cauchySeq_iff'.mpr fun ε hε ↦ ?_
+    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.mp hb'.cauchySeq (M⁻¹ * ε) (by positivity)
+    refine ⟨N, fun n hn ↦ ?_⟩
+    refine lt_of_le_of_lt ?_ ((lt_inv_mul_iff₀ hM).mp (hN n hn))
+    calc
+      _ = ‖Ub n - Ub N‖ := dist_eq_norm _ _
+      _ = ‖U (⟨b n, hb n⟩ - ⟨b N, hb N⟩)‖ := by simp [Ub, map_sub]
+      _ ≤ M * ‖b n - b N‖ := h_bound _
+      _ = M * dist (b n) (b N) := by rw [dist_eq_norm]
+  obtain ⟨y, hy⟩ := CompleteSpace.complete hCS
+  apply mem_domain_iff.mpr
+  rw [← (isClosable_of_continuous h).graph_closure_eq_closure_graph]
+  use y
+  refine mem_closure_iff_seq_limit.mpr ⟨fun n ↦ (b n, Ub n), fun n ↦ ?_, ?_⟩
+  · simp [hb n, Ub]
+  · rw [nhds_prod_eq]
+    exact Filter.Tendsto.prodMk hb' hy
+
 lemma closure_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U).closure = c • U.closure := by
   by_cases h : U.IsClosable
   · apply eq_of_eq_graph
@@ -214,6 +266,103 @@ lemma closure_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U).
         exact ⟨u.1, u.2, by simp_all, by simp [← hu']⟩
       · exact one_smul ℂ x₂ ▸ mul_inv_cancel₀ hc ▸ smul_smul c c⁻¹ x₂ ▸ hb₂.const_smul c
   · rw [closure_def' h, closure_def' <| (not_congr <| IsClosable.smul_iff hc).mpr h]
+
+/-- A continuous operator is closed iff its domain is closed. -/
+lemma isClosed_iff_isClosed_domain_of_continuous [CompleteSpace H'] (h : Continuous U) :
+    U.IsClosed ↔ _root_.IsClosed (U.domain : Set H) := by
+  rw [(isClosable_of_continuous h).isClosed_iff]
+  have h_domain := closure_domain_eq_domain_closure_of_continuous h
+  constructor <;> intro hcl
+  · exact hcl ▸ h_domain ▸ isClosed_closure
+  · refine (eq_of_le_of_domain_eq U.le_closure ?_).symm
+    exact h_domain ▸ hcl.submodule_topologicalClosure_eq.symm
+
+lemma IsClosed.isClosed_toFun_graph (hU : U.IsClosed) :
+    _root_.IsClosed (U.toFun.graph : Set (U.domain × H')) := by
+  refine isClosed_of_closure_subset fun ⟨x₁, x₂⟩ hx ↦ ?_
+  simp only [SetLike.mem_coe, LinearMap.mem_graph_iff, toFun_eq_coe]
+  suffices (↑x₁, x₂) ∈ U.graph.topologicalClosure by
+    simp_all [hU.isClosable.graph_closure_eq_closure_graph, hU.closure_eq]
+  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
+  apply mem_closure_iff_seq_limit.mpr
+  rw [nhds_prod_eq] at *
+  refine ⟨fun n ↦ (↑(b n).1, (b n).2), by simp_all,
+    Filter.Tendsto.prodMk (tendsto_subtype_rng.mp hbx.fst) hbx.snd⟩
+
+/-- The **closed graph theorem** for partial linear maps:
+  a closed operator with closed domain is continuous.
+
+  This follows immediately from `LinearMap.continuous_of_isClosed_graph`
+  and the completeness of `H` and `H'`. -/
+lemma IsClosed.continuous_of_isClosed_domain [CompleteSpace H] [CompleteSpace H']
+    (hU : U.IsClosed) (h : _root_.IsClosed (U.domain : Set H)) :
+    Continuous U := by
+  have : CompleteSpace U.domain := instCompleteSpaceSubtypeMemSubmoduleOfIsClosedCoe U.domain
+  exact LinearMap.continuous_of_isClosed_graph U.toFun hU.isClosed_toFun_graph
+
+/-- Closability is preserved upon adding a continuous operator. -/
+lemma IsClosable.add_continuous
+    (h₁ : U₁.IsClosable) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) :
+    (U₁ + U₂).IsClosable := by
+  use (U₁ + U₂).graph.topologicalClosure.toLinearPMap
+  refine (toLinearPMap_graph_eq _ fun ⟨x₁, x₂⟩ hx hx₁ ↦ ?_).symm
+  subst hx₁
+  refine graph_fst_eq_zero_snd U₁.closure ?_ rfl
+  rw [← h₁.graph_closure_eq_closure_graph]
+  apply mem_closure_iff_seq_limit.mpr
+  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
+  simp only [coe_toAddSubmonoid, SetLike.mem_coe, mem_graph_iff, add_domain, add_apply,
+    Subtype.exists, exists_and_left, exists_eq_left, nhds_prod_eq] at *
+  refine ⟨fun n ↦ ((b n).1, (b n).2 - U₂ ⟨(b n).1, h (hb n).choose.1⟩), fun n ↦ ?_, ?_⟩
+  · exact ⟨(hb n).choose.1, eq_sub_of_add_eq (hb n).choose_spec⟩
+  · refine Filter.Tendsto.prodMk hbx.fst ?_
+    refine sub_zero x₂ ▸ hbx.snd.sub ?_
+    exact map_zero U₂ ▸ (h₂.tendsto 0).comp (tendsto_subtype_rng.mpr hbx.fst)
+
+/-- Closability is preserved upon subtracting a continuous operator. -/
+lemma IsClosable.sub_continuous
+    (h₁ : U₁.IsClosable) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) : (U₁ - U₂).IsClosable :=
+  sub_eq_add_neg U₁ U₂ ▸ h₁.add_continuous h₂.neg h
+
+/-- Closedness is preserved upon adding a continuous operator. -/
+lemma IsClosed.add_continuous [CompleteSpace H']
+    (h₁ : U₁.IsClosed) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) : (U₁ + U₂).IsClosed := by
+  have hcl : (U₁ + U₂).IsClosable := h₁.isClosable.add_continuous h₂ h
+  refine hcl.isClosed_iff.mpr (eq_of_le_of_ge (le_of_le_graph ?_) (U₁ + U₂).le_closure)
+  rw [← hcl.graph_closure_eq_closure_graph]
+  intro ⟨x₁, x₂⟩ hx
+  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
+  simp only [coe_toAddSubmonoid, SetLike.mem_coe, mem_graph_iff, Subtype.exists, exists_and_left,
+    exists_eq_left, add_domain, inf_of_le_left h] at hb
+  rw [nhds_prod_eq] at hbx
+  have hb₁U₂ : ∀ n, (b n).1 ∈ U₂.domain := fun n ↦ h (hb n).choose
+  have hCS : CauchySeq fun n ↦ U₂ ⟨(b n).1, hb₁U₂ n⟩ := by
+    obtain ⟨M, hM, h_bound⟩ := LinearMap.continuous_iff_bounded.mp h₂
+    refine Metric.cauchySeq_iff'.mpr fun ε hε ↦ ?_
+    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.mp hbx.fst.cauchySeq (M⁻¹ * ε) (by positivity)
+    refine ⟨N, fun n hn ↦ ?_⟩
+    calc
+      _ = ‖U₂ (⟨(b n).1, hb₁U₂ n⟩ - ⟨(b N).1, hb₁U₂ N⟩)‖ := by rw [map_sub, dist_eq_norm]
+      _ ≤ M * ‖(b n).1 - (b N).1‖ := h_bound _
+      _ < ε := dist_eq_norm (b n).1 (b N).1 ▸ (lt_inv_mul_iff₀ hM).mp (hN n hn)
+  obtain ⟨y, hy⟩ := CompleteSpace.complete hCS
+  have hU₁ : (x₁, x₂ - y) ∈ U₁.graph := by
+    rw [← h₁.closure_eq, ← h₁.isClosable.graph_closure_eq_closure_graph]
+    apply mem_closure_iff_seq_limit.mpr
+    refine ⟨fun n ↦ ((b n).1, (b n).2 - U₂ ⟨(b n).1, hb₁U₂ n⟩), fun n ↦ ?_, ?_⟩
+    · simp_all [add_apply, eq_sub_iff_add_eq]
+    · rw [nhds_prod_eq]
+      exact hbx.fst.prodMk (hbx.snd.sub hy)
+  have hx₁ : x₁ ∈ U₁.domain := mem_domain_of_mem_graph hU₁
+  have hU₂y : U₂ ⟨x₁, h hx₁⟩ = y := by
+    refine tendsto_nhds_unique ((h₂.tendsto ⟨x₁, h hx₁⟩).comp ?_) (Filter.tendsto_map'_iff.mp hy)
+    exact tendsto_subtype_rng.mpr hbx.fst
+  simp_all [add_domain, add_apply]
+
+/-- Closedness is preserved upon subtracting a continuous operator. -/
+lemma IsClosed.sub_continuous [CompleteSpace H']
+    (h₁ : U₁.IsClosed) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) : (U₁ - U₂).IsClosed :=
+  sub_eq_add_neg U₁ U₂ ▸ h₁.add_continuous h₂.neg h
 
 /-!
 ### B.3. Adjoints
@@ -318,167 +467,12 @@ lemma adjoint_pow_le_pow_adjoint {n : ℕ} (h : (T ^ n).HasDenseDomain) : T† ^
     refine le_trans ?_ (adjoint_compRestricted_le_compRestricted_adjoint hTn h)
     exact pow_succ' T† n ▸ compRestricted_mono_right T† (ih hTn)
 
-end Adjoint
-
-/-!
-### B.4. Continuity / boundedness
--/
-
-/-- `f : E →ₗ[𝕜] F` is continuous iff there exists `M > 0` s.t. `‖f x‖ ≤ M * ‖x‖` for all `x : E`.
-
-  This is a (convenient) immediate consequence of
-  `IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap`. -/
-lemma _root_.LinearMap.continuous_iff_bounded {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
-    [SeminormedAddCommGroup E] [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
-    {f : E →ₗ[𝕜] F} : Continuous f ↔ ∃ M, 0 < M ∧ ∀ x : E, ‖f x‖ ≤ M * ‖x‖ := by
-  refine (and_congr_right_iff (a := IsLinearMap 𝕜 f)).mp ?_ f.isLinear
-  rw [← isBoundedLinearMap_iff]
-  exact IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap f
-
-/-- Continuous operators are closable. -/
-lemma isClosable_of_continuous (h : Continuous U) : U.IsClosable := by
-  use U.graph.topologicalClosure.toLinearPMap
-  refine (toLinearPMap_graph_eq _ fun x hx hx₁ ↦ ?_).symm
-  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
-  rw [nhds_prod_eq] at hbx
-  refine norm_eq_zero.mp (tendsto_nhds_unique hbx.snd.norm ?_)
-  obtain ⟨M, hM, h_bound⟩ := LinearMap.continuous_iff_bounded.mp h
-  refine squeeze_zero (g := fun n ↦ M * ‖(b n).1‖) (fun _ ↦ norm_nonneg _) (fun n ↦ ?_) ?_
-  · obtain ⟨y, hy₁, hy₂⟩ := (mem_graph_iff _).mp (hb n)
-    simp only [← hy₁, ← hy₂]
-    exact h_bound y
-  · exact mul_zero M ▸ (norm_eq_zero.mpr hx₁) ▸ hbx.fst.norm.const_mul M
-
-/-- A strengthening of `closure_domain_le_domain_closure` for continuous operators. -/
-lemma closure_domain_eq_domain_closure_of_continuous [CompleteSpace H'] (h : Continuous U) :
-    U.closure.domain = U.domain.closure := by
-  refine eq_of_le_of_ge U.closure_domain_le_domain_closure fun x hx ↦ ?_
-  obtain ⟨M, hM, h_bound⟩ := LinearMap.continuous_iff_bounded.mp h
-  obtain ⟨b, hb, hb'⟩ := mem_closure_iff_seq_limit.mp hx
-  simp only [coe_toAddSubmonoid, SetLike.mem_coe] at hb
-  let Ub : ℕ → H' := fun n ↦ U ⟨b n, hb n⟩
-  have hCS : CauchySeq Ub := by
-    refine Metric.cauchySeq_iff'.mpr fun ε hε ↦ ?_
-    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.mp hb'.cauchySeq (M⁻¹ * ε) (by positivity)
-    refine ⟨N, fun n hn ↦ ?_⟩
-    refine lt_of_le_of_lt ?_ ((lt_inv_mul_iff₀ hM).mp (hN n hn))
-    calc
-      _ = ‖Ub n - Ub N‖ := dist_eq_norm _ _
-      _ = ‖U (⟨b n, hb n⟩ - ⟨b N, hb N⟩)‖ := by simp [Ub, map_sub]
-      _ ≤ M * ‖b n - b N‖ := h_bound _
-      _ = M * dist (b n) (b N) := by rw [dist_eq_norm]
-  obtain ⟨y, hy⟩ := CompleteSpace.complete hCS
-  apply mem_domain_iff.mpr
-  rw [← (isClosable_of_continuous h).graph_closure_eq_closure_graph]
-  use y
-  refine mem_closure_iff_seq_limit.mpr ⟨fun n ↦ (b n, Ub n), fun n ↦ ?_, ?_⟩
-  · simp [hb n, Ub]
-  · rw [nhds_prod_eq]
-    exact Filter.Tendsto.prodMk hb' hy
-
-/-- A continuous operator is closed iff its domain is closed. -/
-lemma isClosed_iff_isClosed_domain_of_continuous [CompleteSpace H'] (h : Continuous U) :
-    U.IsClosed ↔ _root_.IsClosed (U.domain : Set H) := by
-  rw [(isClosable_of_continuous h).isClosed_iff]
-  have h_domain := closure_domain_eq_domain_closure_of_continuous h
-  constructor <;> intro hcl
-  · exact hcl ▸ h_domain ▸ isClosed_closure
-  · refine (eq_of_le_of_domain_eq U.le_closure ?_).symm
-    exact h_domain ▸ hcl.submodule_topologicalClosure_eq.symm
-
-lemma IsClosed.isClosed_toFun_graph (hU : U.IsClosed) :
-    _root_.IsClosed (U.toFun.graph : Set (U.domain × H')) := by
-  refine isClosed_of_closure_subset fun ⟨x₁, x₂⟩ hx ↦ ?_
-  simp only [SetLike.mem_coe, LinearMap.mem_graph_iff, toFun_eq_coe]
-  suffices (↑x₁, x₂) ∈ U.graph.topologicalClosure by
-    simp_all [hU.isClosable.graph_closure_eq_closure_graph, hU.closure_eq]
-  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
-  apply mem_closure_iff_seq_limit.mpr
-  rw [nhds_prod_eq] at *
-  refine ⟨fun n ↦ (↑(b n).1, (b n).2), by simp_all,
-    Filter.Tendsto.prodMk (tendsto_subtype_rng.mp hbx.fst) hbx.snd⟩
-
-/-- The **closed graph theorem** for partial linear maps:
-  a closed operator with closed domain is continuous.
-
-  This follows immediately from `LinearMap.continuous_of_isClosed_graph`
-  and the completeness of `H` and `H'`. -/
-lemma IsClosed.continuous_of_isClosed_domain [CompleteSpace H] [CompleteSpace H']
-    (hU : U.IsClosed) (h : _root_.IsClosed (U.domain : Set H)) :
-    Continuous U := by
-  have : CompleteSpace U.domain := instCompleteSpaceSubtypeMemSubmoduleOfIsClosedCoe U.domain
-  exact LinearMap.continuous_of_isClosed_graph U.toFun hU.isClosed_toFun_graph
-
-/-- Closability is preserved upon adding a continuous operator. -/
-lemma IsClosable.add_continuous
-    (h₁ : U₁.IsClosable) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) :
-    (U₁ + U₂).IsClosable := by
-  use (U₁ + U₂).graph.topologicalClosure.toLinearPMap
-  refine (toLinearPMap_graph_eq _ fun ⟨x₁, x₂⟩ hx hx₁ ↦ ?_).symm
-  subst hx₁
-  refine graph_fst_eq_zero_snd U₁.closure ?_ rfl
-  rw [← h₁.graph_closure_eq_closure_graph]
-  apply mem_closure_iff_seq_limit.mpr
-  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
-  simp only [coe_toAddSubmonoid, SetLike.mem_coe, mem_graph_iff, add_domain, add_apply,
-    Subtype.exists, exists_and_left, exists_eq_left, nhds_prod_eq] at *
-  refine ⟨fun n ↦ ((b n).1, (b n).2 - U₂ ⟨(b n).1, h (hb n).choose.1⟩), fun n ↦ ?_, ?_⟩
-  · exact ⟨(hb n).choose.1, eq_sub_of_add_eq (hb n).choose_spec⟩
-  · refine Filter.Tendsto.prodMk hbx.fst ?_
-    refine sub_zero x₂ ▸ hbx.snd.sub ?_
-    exact map_zero U₂ ▸ (h₂.tendsto 0).comp (tendsto_subtype_rng.mpr hbx.fst)
-
-/-- Closability is preserved upon subtracting a continuous operator. -/
-lemma IsClosable.sub_continuous
-    (h₁ : U₁.IsClosable) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) : (U₁ - U₂).IsClosable :=
-  sub_eq_add_neg U₁ U₂ ▸ h₁.add_continuous h₂.neg h
-
-/-- Closedness is preserved upon adding a continuous operator. -/
-lemma IsClosed.add_continuous [CompleteSpace H']
-    (h₁ : U₁.IsClosed) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) : (U₁ + U₂).IsClosed := by
-  have hcl : (U₁ + U₂).IsClosable := h₁.isClosable.add_continuous h₂ h
-  refine hcl.isClosed_iff.mpr (eq_of_le_of_ge (le_of_le_graph ?_) (U₁ + U₂).le_closure)
-  rw [← hcl.graph_closure_eq_closure_graph]
-  intro ⟨x₁, x₂⟩ hx
-  obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
-  simp only [coe_toAddSubmonoid, SetLike.mem_coe, mem_graph_iff, Subtype.exists, exists_and_left,
-    exists_eq_left, add_domain, inf_of_le_left h] at hb
-  rw [nhds_prod_eq] at hbx
-  have hb₁U₂ : ∀ n, (b n).1 ∈ U₂.domain := fun n ↦ h (hb n).choose
-  have hCS : CauchySeq fun n ↦ U₂ ⟨(b n).1, hb₁U₂ n⟩ := by
-    obtain ⟨M, hM, h_bound⟩ := LinearMap.continuous_iff_bounded.mp h₂
-    refine Metric.cauchySeq_iff'.mpr fun ε hε ↦ ?_
-    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.mp hbx.fst.cauchySeq (M⁻¹ * ε) (by positivity)
-    refine ⟨N, fun n hn ↦ ?_⟩
-    calc
-      _ = ‖U₂ (⟨(b n).1, hb₁U₂ n⟩ - ⟨(b N).1, hb₁U₂ N⟩)‖ := by rw [map_sub, dist_eq_norm]
-      _ ≤ M * ‖(b n).1 - (b N).1‖ := h_bound _
-      _ < ε := dist_eq_norm (b n).1 (b N).1 ▸ (lt_inv_mul_iff₀ hM).mp (hN n hn)
-  obtain ⟨y, hy⟩ := CompleteSpace.complete hCS
-  have hU₁ : (x₁, x₂ - y) ∈ U₁.graph := by
-    rw [← h₁.closure_eq, ← h₁.isClosable.graph_closure_eq_closure_graph]
-    apply mem_closure_iff_seq_limit.mpr
-    refine ⟨fun n ↦ ((b n).1, (b n).2 - U₂ ⟨(b n).1, hb₁U₂ n⟩), fun n ↦ ?_, ?_⟩
-    · simp_all [add_apply, eq_sub_iff_add_eq]
-    · rw [nhds_prod_eq]
-      exact hbx.fst.prodMk (hbx.snd.sub hy)
-  have hx₁ : x₁ ∈ U₁.domain := mem_domain_of_mem_graph hU₁
-  have hU₂y : U₂ ⟨x₁, h hx₁⟩ = y := by
-    refine tendsto_nhds_unique ((h₂.tendsto ⟨x₁, h hx₁⟩).comp ?_) (Filter.tendsto_map'_iff.mp hy)
-    exact tendsto_subtype_rng.mpr hbx.fst
-  simp_all [add_domain, add_apply]
-
-/-- Closedness is preserved upon subtracting a continuous operator. -/
-lemma IsClosed.sub_continuous [CompleteSpace H']
-    (h₁ : U₁.IsClosed) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) : (U₁ - U₂).IsClosed :=
-  sub_eq_add_neg U₁ U₂ ▸ h₁.add_continuous h₂.neg h
-
-lemma adjoint_domain_of_continuous [CompleteSpace H] (h : Continuous U) : U†.domain = ⊤ := by
+lemma adjoint_domain_of_continuous (h : Continuous U) : U†.domain = ⊤ := by
   ext
   simp only [mem_top, iff_true, mem_adjoint_domain_iff, LinearMap.coe_comp, coe_innerₛₗ_apply]
   exact Continuous.comp (by fun_prop) h
 
-lemma HasDenseDomain.adjoint_add_continuous [CompleteSpace H]
+lemma HasDenseDomain.adjoint_add_continuous
     (h₁ : T₁.HasDenseDomain) (h₂ : Continuous T₂) (h : T₁.domain ≤ T₂.domain) :
     (T₁ + T₂)† = T₁† + T₂† := by
   have h₂' : T₂†.domain = ⊤ := adjoint_domain_of_continuous h₂
@@ -501,11 +495,13 @@ lemma HasDenseDomain.adjoint_add_continuous [CompleteSpace H]
         adjoint_isFormalAdjoint h₁₂ ⟨x, h'⟩ ⟨y, ⟨y.2, h y.2⟩⟩,
         adjoint_isFormalAdjoint (h₁.mono h) ⟨x, h₂' ▸ mem_top⟩ ⟨y, h y.2⟩]
 
-lemma HasDenseDomain.adjoint_sub_continuous [CompleteSpace H]
+lemma HasDenseDomain.adjoint_sub_continuous
     (h₁ : T₁.HasDenseDomain) (h₂ : Continuous T₂) (h : T₁.domain ≤ T₂.domain) :
     (T₁ - T₂)† = T₁† - T₂† := by
   simp only [sub_eq_add_neg, ← adjoint_neg]
   exact h₁.adjoint_add_continuous (continuous_neg_iff.mpr h₂) h
+
+end Adjoint
 
 /-!
 ## C. Polarization identities
