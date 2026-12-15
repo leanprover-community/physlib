@@ -21,9 +21,12 @@ U(1) into SU(2); an element of SU(2) with vanishing upper-right entry is of this
 The unbroken gauge group SU(3) × U(1)_EM, color together with electromagnetism, is a group in its
 own right, included in the gauge group as (h, u) ↦ (h, diag(u³, ū³), u), with its projections
 computed explicitly. [13]
-The gauge groups are Lie groups. [11][TODO]
-The gauge bundle over spacetime and its global sections, the gauge transformations, are built
-from the full gauge group. [12][TODO]
+The full, unquotiented group is a real analytic Lie group. The regularity of a transformation can
+be checked through the color and weak matrix entries and the complex hypercharge phase, including
+on a chosen region of spacetime. [14] The quotient groups are Lie groups. [11][TODO]
+The gauge bundle over spacetime is the trivial bundle with the full gauge group as fiber.
+In its product trivialization, sections describe gauge transformations as group-valued fields.
+[12][TODO]
 
 ### Central subgroups and quotients
 
@@ -79,13 +82,16 @@ Model, together with its representations of the gauge group, forms a single stru
    `quotientMap_eq_iff`
 10. Physlib/Particles/StandardModel/Representations.lean — `repU1Map`, `repU1`,
    `fundamentalSU2`, `repU1_fundamentalSU2_commute`
-11. Physlib/Particles/StandardModel/GaugeGroup/Basic.lean — `gaugeGroupI_lie`, `gaugeGroup_lie`
+11. Physlib/Particles/StandardModel/GaugeGroup/Basic.lean — `gaugeGroup_lie`
 12. Physlib/Particles/StandardModel/GaugeGroup/Basic.lean — `gaugeBundleI`, `gaugeTransformI`
 13. Physlib/Particles/StandardModel/GaugeGroup/Unbroken.lean — `UnbrokenGaugeGroupI`, `incl`,
    `incl_toSU3`, `incl_toSU2`, `incl_toU1`
+14. Physlib/Particles/StandardModel/GaugeGroup/Lie.lean — `gaugeGroupI_lie`,
+   `GaugeGroupI.contMDiffOn_iff_components`, `GaugeGroupI.contMDiff_iff_components`
 
 ## References
 
-1. D. Tong, *Line Operators in the Standard Model*, JHEP 07 (2017) 104, arXiv:1705.01853,
-   https://arxiv.org/abs/1705.01853
+1. D. Tong, *Line Operators in the Standard Model*, JHEP 07 (2017) 104, sections 1 and 3,
+   pp. 1-2: https://arxiv.org/pdf/1705.01853#page=2;
+   pp. 7-8: https://arxiv.org/pdf/1705.01853#page=8 [ref: tong_line_operators_sm]
 2. Higgs field API map — Physlib/Particles/StandardModel/HiggsBoson/API-map.md
