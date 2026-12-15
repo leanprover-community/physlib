@@ -40,7 +40,7 @@ statement assumes `0 < t.val`.
 
 ## iv. References
 
-* None.
+* D. Tong, Lectures on Cosmology, §1.3.3, eq. (1.61). [ref: tong_cosmology]
 
 -/
 
