@@ -6,13 +6,13 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Christoffel
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Christoffel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
 
-# The complete Christoffel table of the static parabolic metric
+# The complete Christoffel table of the static paraboloidal metric
 
 All sixty-four Levi-Civita symbols of `g = -f(σ) dt² + f(σ)⁻¹ dσ² + (σ² + τ²) dτ² +
 σ²τ² dφ²`, as a single closed-form function.
@@ -21,8 +21,8 @@ All sixty-four Levi-Civita symbols of `g = -f(σ) dt² + f(σ)⁻¹ dσ² + (σ�
 
 The curvature components are built from the connection and from products of the connection with
 itself, so they need the vanishing entries of the connection as explicit zeros and not only the
-ten nonvanishing symbols of `Parabolic/Christoffel.lean`. This module records the whole table as a
-single function of the chart coordinates, and proves that the computed symbols of
+ten nonvanishing symbols of `Paraboloidal/Christoffel.lean`. This module records the whole table
+as a single function of the chart coordinates, and proves that the computed symbols of
 `toCoordinateMetric` agree with it at every regular point where the radial metric function is
 differentiable.
 
@@ -34,8 +34,8 @@ no derivative in the time or axial directions.
 
 ## ii. Key results
 
-- `ParabolicMetric.christoffel` : the closed-form table of all sixty-four symbols.
-- `ParabolicMetric.christoffel_eq` : agreement of the computed symbols with the table, and
+- `ParaboloidalMetric.christoffel` : the closed-form table of all sixty-four symbols.
+- `ParaboloidalMetric.christoffel_eq` : agreement of the computed symbols with the table, and
   `eventual_christoffel_eq` the same on a neighbourhood of a regular point.
 
 ## iii. Table of contents
@@ -58,9 +58,9 @@ open TensorSpecies Tensor realLorentzTensor
 open SpaceTime
 open scoped SpaceTime
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-!
 
@@ -73,9 +73,9 @@ index `φ` and one axial lower index collapse to `1/σ` and `1/τ`.
 
 -/
 
-/-- Closed-form table of all sixty-four Christoffel symbols of the static parabolic metric
+/-- Closed-form table of all sixty-four Christoffel symbols of the static paraboloidal metric
 `ds² = -f(σ) dt² + f(σ)⁻¹ dσ² + (σ² + τ²) dτ² + σ²τ² dφ²`. -/
-noncomputable def christoffel (S : ParabolicMetric) (x : SpaceTime 3)
+noncomputable def christoffel (S : ParaboloidalMetric) (x : SpaceTime 3)
     (k i j : Fin 1 ⊕ Fin 3) : ℝ :=
   if k = Sum.inl 0 then
     (if (i = Sum.inl 0 ∧ j = Sum.inr 0) ∨ (i = Sum.inr 0 ∧ j = Sum.inl 0) then
@@ -117,14 +117,14 @@ directions, so its derivative there is zero.
 
 /-- A scalar field that reads the chart only through the radial coordinate has vanishing derivative
 in every direction other than the radial one. -/
-lemma deriv_comp_radial_other (_S : ParabolicMetric) (x : SpaceTime 3) (φ : ℝ → ℝ) (φ' : ℝ)
+lemma deriv_comp_radial_other (_S : ParaboloidalMetric) (x : SpaceTime 3) (φ : ℝ → ℝ) (φ' : ℝ)
     (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) (hφ : HasDerivAt φ φ' (radialCoord x)) :
     ∂_ μ (fun y : SpaceTime 3 => φ (radialCoord y)) x = 0 := by
   simpa [radialCoord, hμ] using
     SpaceTime.deriv_comp_coord φ φ' (Sum.inr 0) x hφ μ
 
 /-- The negative profile has vanishing derivative off the radial direction. -/
-lemma deriv_neg_metricFn_other (S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+lemma deriv_neg_metricFn_other (S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (hμ : μ ≠ Sum.inr 0) (hd : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     ∂_ μ (fun y : SpaceTime 3 => -S.metricFn (radialCoord y)) x = 0 := by
   have h := deriv_comp_radial_other S x (fun s : ℝ => -1 * S.metricFn s)
@@ -132,7 +132,7 @@ lemma deriv_neg_metricFn_other (S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin
   simpa using h
 
 /-- The inverse profile has vanishing derivative off the radial direction. -/
-lemma deriv_inv_metricFn_other (S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+lemma deriv_inv_metricFn_other (S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (hμ : μ ≠ Sum.inr 0) (hd : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     ∂_ μ (fun y : SpaceTime 3 => (S.metricFn (radialCoord y))⁻¹) x = 0 := by
@@ -142,7 +142,7 @@ lemma deriv_inv_metricFn_other (S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin
   simpa using h
 
 /-- The negative profile differentiates to minus the derivative of the profile. -/
-lemma deriv_neg_metricFn_radial (S : ParabolicMetric) (x : SpaceTime 3)
+lemma deriv_neg_metricFn_radial (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hd : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => -S.metricFn (radialCoord y)) x =
       -deriv S.metricFn (radialCoord x) := by
@@ -157,7 +157,7 @@ lemma deriv_neg_metricFn_radial (S : ParabolicMetric) (x : SpaceTime 3)
       (Sum.inr 0) x h (Sum.inr 0)
 
 /-- The scale `A² = σ² + τ²` is constant along the time coordinate. -/
-lemma deriv_scale_time (_S : ParabolicMetric) (x : SpaceTime 3) (i : Fin 1) :
+lemma deriv_scale_time (_S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
     ∂_ (Sum.inl i) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x = 0 := by
   have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       (fun s t : ℝ => s ^ 2 + t ^ 2) (radialCoord y) (polarAngle y)) x := by
@@ -170,7 +170,7 @@ lemma deriv_scale_time (_S : ParabolicMetric) (x : SpaceTime 3) (i : Fin 1) :
       (by simp) hdiff (Sum.inl i)
 
 /-- The axial scale `B² = σ²τ²` is constant along the time coordinate. -/
-lemma deriv_axialScale_time (_S : ParabolicMetric) (x : SpaceTime 3) (i : Fin 1) :
+lemma deriv_axialScale_time (_S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
     ∂_ (Sum.inl i) (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x = 0 := by
   have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       (fun s t : ℝ => s ^ 2 * t ^ 2) (radialCoord y) (polarAngle y)) x := by
@@ -183,7 +183,7 @@ lemma deriv_axialScale_time (_S : ParabolicMetric) (x : SpaceTime 3) (i : Fin 1)
       (by simp) hdiff (Sum.inl i)
 
 /-- The inverse profile differentiates to minus the derivative over the profile squared. -/
-lemma deriv_inv_metricFn_radial (S : ParabolicMetric) (x : SpaceTime 3)
+lemma deriv_inv_metricFn_radial (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hd : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => (S.metricFn (radialCoord y))⁻¹) x =
@@ -194,7 +194,7 @@ lemma deriv_inv_metricFn_radial (S : ParabolicMetric) (x : SpaceTime 3)
       (hd.hasDerivAt.inv hf0) (Sum.inr 0)
 
 /-- The scale `A² = σ² + τ²` differentiates to `2σ` along the radial coordinate. -/
-lemma deriv_scale_radial (_S : ParabolicMetric) (x : SpaceTime 3) :
+lemma deriv_scale_radial (_S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x =
       radialCoord x * 2 := by
   have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
@@ -208,7 +208,7 @@ lemma deriv_scale_radial (_S : ParabolicMetric) (x : SpaceTime 3) :
       (by simp) hdiff (Sum.inr 0)
 
 /-- The axial scale `B² = σ²τ²` differentiates to `2στ²` along the radial coordinate. -/
-lemma deriv_axialScale_radial (_S : ParabolicMetric) (x : SpaceTime 3) :
+lemma deriv_axialScale_radial (_S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x =
       radialCoord x * 2 * polarAngle x ^ 2 := by
   have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
@@ -222,7 +222,7 @@ lemma deriv_axialScale_radial (_S : ParabolicMetric) (x : SpaceTime 3) :
       (by simp) hdiff (Sum.inr 0)
 
 /-- The scale `A² = σ² + τ²` differentiates to `2τ` along the axial coordinate. -/
-lemma deriv_scale_polar (_S : ParabolicMetric) (x : SpaceTime 3) :
+lemma deriv_scale_polar (_S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x =
       polarAngle x * 2 := by
   have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
@@ -236,7 +236,7 @@ lemma deriv_scale_polar (_S : ParabolicMetric) (x : SpaceTime 3) :
       (by simp) hdiff (Sum.inr 1)
 
 /-- The axial scale `B² = σ²τ²` differentiates to `2τσ²` along the axial coordinate. -/
-lemma deriv_axialScale_polar (_S : ParabolicMetric) (x : SpaceTime 3) :
+lemma deriv_axialScale_polar (_S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x =
       polarAngle x * 2 * radialCoord x ^ 2 := by
   have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
@@ -250,7 +250,7 @@ lemma deriv_axialScale_polar (_S : ParabolicMetric) (x : SpaceTime 3) :
       (by simp) hdiff (Sum.inr 1)
 
 /-- The scale `A² = σ² + τ²` is constant along every coordinate other than the two axial ones. -/
-lemma deriv_scale_other (_S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+lemma deriv_scale_other (_S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (h0 : μ ≠ Sum.inr 0) (h1 : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x = 0 := by
   have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
@@ -265,7 +265,7 @@ lemma deriv_scale_other (_S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕
 
 /-- The axial scale `B² = σ²τ²` is constant along every coordinate other than the two axial ones.
 -/
-lemma deriv_axialScale_other (_S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+lemma deriv_axialScale_other (_S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (h0 : μ ≠ Sum.inr 0) (h1 : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x = 0 := by
   have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
@@ -279,7 +279,7 @@ lemma deriv_axialScale_other (_S : ParabolicMetric) (x : SpaceTime 3) (μ : Fin 
       (by simp) hdiff μ
 
 /-- The computed Christoffel symbols agree with the closed-form table. -/
-lemma christoffel_eq (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma christoffel_eq (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hd : DifferentiableAt ℝ S.metricFn (radialCoord x)) (k i j : Fin 1 ⊕ Fin 3) :
     S.toCoordinateMetric.christoffel x k i j = S.christoffel x k i j := by
   have hf0 : S.metricFn (radialCoord x) ≠ 0 := hx.1
@@ -317,19 +317,19 @@ neighbourhood, so that the derivative of a vanishing entry can be taken.
 -/
 
 /-- The profile is eventually differentiable around a point where the radial coordinate is. -/
-lemma eventual_metricFn_diff (S : ParabolicMetric) {x : SpaceTime 3}
+lemma eventual_metricFn_diff (S : ParaboloidalMetric) {x : SpaceTime 3}
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s) :
     ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y) :=
   (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd
 
 /-- The profile is eventually nonzero around a regular point. -/
-lemma eventually_metricFn_ne (S : ParabolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
+lemma eventually_metricFn_ne (S : ParaboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0 :=
   (hcont.comp (differentiableAt_coord (Sum.inr 0) x).continuousAt).eventually_ne hx.1
 
 /-- Regularity holds on a neighbourhood of a regular point at which the profile is continuous. -/
-lemma eventually_regular (S : ParabolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
+lemma eventually_regular (S : ParaboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, y ∈ S.regular := by
   have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
@@ -346,7 +346,7 @@ lemma eventually_regular (S : ParabolicMetric) {x : SpaceTime 3} (hx : x ∈ S.r
     · exact (hR.pow 2).mul (hP.pow 2)
 
 /-- Neighbourhood equality between the computed Christoffel symbols and the table. -/
-lemma eventual_christoffel_eq (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma eventual_christoffel_eq (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (k i j : Fin 1 ⊕ Fin 3) :
@@ -356,8 +356,8 @@ lemma eventual_christoffel_eq (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
     eventual_metricFn_diff S hd] with y hy hydiff
   exact christoffel_eq S y hy hydiff k i j
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity

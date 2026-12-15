@@ -6,12 +6,12 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.EinsteinCurv
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.KretschmannValue
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.EinsteinCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.KretschmannValue
 
 /-!
 
-# The Reissner–Nordström profile in the static parabolic chart
+# The Reissner–Nordström profile in the static paraboloidal chart
 
 The profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the chart, with the derivatives that the
 curvature lemmas ask for and the vanishing of its off-diagonal components.
@@ -35,17 +35,17 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 
 ## ii. Key results
 
-- `ParabolicMetric.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the
+- `ParaboloidalMetric.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the
   chart.
 - `reissnerNordstromFn_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`.
 - `reissnerNordstromFn_deriv_deriv` : `f'' = -4M/r³ + 6Q²/r⁴` away from `r = 0`.
 - `reissnerNordstromFn_deriv_differentiableAt` : `f'` is differentiable away from `r = 0`.
 - `reissnerNordstromFn_contDiffAt` : `f` is `C²` away from `r = 0`.
-- `ParabolicMetric.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` off the pair `(σ, τ)`.
-- `ParabolicMetric.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` off the pair `(σ, τ)`.
-- `ParabolicMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann scalar for the
+- `ParaboloidalMetric.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` off the pair `(σ, τ)`.
+- `ParaboloidalMetric.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` off the pair `(σ, τ)`.
+- `ParaboloidalMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann scalar for the
   profile.
-- `ParabolicMetric.reissnerNordstrom_einstein_*` : the components of the Einstein tensor for the
+- `ParaboloidalMetric.reissnerNordstrom_einstein_*` : the components of the Einstein tensor for the
   profile.
 
 ## iii. Table of contents
@@ -71,9 +71,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-!
 
@@ -83,9 +83,9 @@ The charge enters through `Q²/r²`, so the profile agrees with Schwarzschild ex
 
 -/
 
-/-- The Reissner–Nordström profile `f(r) = 1 - 2M/r + Q²/r²` as static parabolic metric: the chart
-metric with radial metric function the profile. -/
-noncomputable def reissnerNordstrom (M Q : ℝ) : ParabolicMetric where
+/-- The Reissner–Nordström profile `f(r) = 1 - 2M/r + Q²/r²` as static paraboloidal metric: the
+chart metric with radial metric function the profile. -/
+noncomputable def reissnerNordstrom (M Q : ℝ) : ParaboloidalMetric where
 
   metricFn r := 1 - 2 * M / r + Q ^ 2 / r ^ 2
 
@@ -467,8 +467,8 @@ lemma reissnerNordstrom_einstein_tausigma (M Q : ℝ) (x : SpaceTime 3)
     (reissnerNordstromFn_eventually_differentiableAt M Q hr)
     (reissnerNordstromFn_differentiableAt M Q hr)]
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity

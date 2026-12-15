@@ -6,41 +6,42 @@ Authors: Alex Vergara Gil
 
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Kretschmann
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
 
-# The covariant Riemann components of the static parabolic chart
+# The covariant Riemann components of the static paraboloidal chart
 
 The six independent nonvanishing covariant components of the chart whose two index pairs agree, the
 two components that mix the axial indices, and the fourteen patterns of vanishing components.
 
 ## i. Overview
 
-A covariant component `R_{ρσμν}` of the static parabolic chart pairs the index set `{ρ, σ}` with the
-index set `{μ, ν}`. Because the metric is diagonal, the covariant component is the mixed component
-multiplied by the single diagonal entry `g_{ρρ}`, as recorded in
-`Parabolic/Kretschmann.lean`.
+A covariant component `R_{ρσμν}` of the static paraboloidal chart pairs the index set `{ρ, σ}`
+with the index set `{μ, ν}`. Because the metric is diagonal, the covariant component is the mixed
+component multiplied by the single diagonal entry `g_{ρρ}`, as recorded in
+`Paraboloidal/Kretschmann.lean`.
 
-The mixed components of `Parabolic/RiemannCurv.lean` are listed with the upper index first. The six
-components whose two pairs agree, `R_{tσtσ}`, `R_{tτtτ}`, `R_{tφtφ}`, `R_{στστ}`, `R_{σφσφ}` and
-`R_{τφτφ}`, are the lowering `g_{ρρ} R^ρ_{σμν}` of the mixed components, and section A evaluates
-them. The axial scale `A² = σ² + τ²` couples `σ` and `τ`, so two components whose pairs differ,
+The mixed components of `Paraboloidal/RiemannCurv.lean` are listed with the upper index first.
+The six components whose two pairs agree, `R_{tσtσ}`, `R_{tτtτ}`, `R_{tφtφ}`, `R_{στστ}`,
+`R_{σφσφ}` and `R_{τφτφ}`, are the lowering `g_{ρρ} R^ρ_{σμν}` of the mixed components, and
+section A evaluates them. The axial scale `A² = σ² + τ²` couples `σ` and `τ`, so two components
+whose pairs differ,
 `R_{σφτφ}` and `R_{τφσφ}`, do not vanish either; section B evaluates them. Every other component
 vanishes: section C records one representative for each of the fourteen pairs of distinct index
 pairs, in the orientation with the pairs increasing.
 
 ## ii. Key results
 
-- `ParabolicMetric.covariantRiemann_trtr`, `covariantRiemann_tthetathetat`,
+- `ParaboloidalMetric.covariantRiemann_trtr`, `covariantRiemann_tthetathetat`,
   `covariantRiemann_tphitphit`, `covariantRiemann_rthetar`, `covariantRiemann_rphirph`,
   `covariantRiemann_thetaphithetaphi` : the six components whose two index pairs agree.
-- `ParabolicMetric.covariantRiemann_rphietaphi` and `covariantRiemann_thetaphirphi` : the two
-  components whose pairs differ but which the parabolic scale keeps from vanishing.
-- `ParabolicMetric.covariantRiemann_zero_trtth` and its thirteen companions : the vanishing of one
-  representative per pair of distinct index pairs.
+- `ParaboloidalMetric.covariantRiemann_rphietaphi` and `covariantRiemann_thetaphirphi` : the two
+  components whose pairs differ but which the paraboloidal scale keeps from vanishing.
+- `ParaboloidalMetric.covariantRiemann_zero_trtth` and its thirteen companions : the vanishing of
+  one representative per pair of distinct index pairs.
 
 ## iii. Table of contents
 
@@ -68,9 +69,9 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unnecessarySeqFocus false
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-!
 
@@ -81,8 +82,8 @@ Each is the lowering of a mixed component with the diagonal metric:
 
 -/
 
-/-- `R_{tσtσ} = f''/2` for the static parabolic metric. -/
-lemma covariantRiemann_trtr (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R_{tσtσ} = f''/2` for the static paraboloidal metric. -/
+lemma covariantRiemann_trtr (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -92,8 +93,8 @@ lemma covariantRiemann_trtr (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [covariantRiemann_apply, riemann_ttrtr S x hx hcont hd hf hf', gComp_tt]
   field_simp [hx.1]
 
-/-- `R_{tτtτ} = f f' σ/2` for the static parabolic metric. -/
-lemma covariantRiemann_tthetathetat (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R_{tτtτ} = f f' σ/2` for the static paraboloidal metric. -/
+lemma covariantRiemann_tthetathetat (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -102,8 +103,8 @@ lemma covariantRiemann_tthetathetat (S : ParabolicMetric) (x : SpaceTime 3) (hx 
   rw [covariantRiemann_apply, riemann_tthetattheta S x hx hcont hd hf, gComp_tt]
   ring
 
-/-- `R_{tφtφ} = f f' στ²/2` for the static parabolic metric. -/
-lemma covariantRiemann_tphitphit (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R_{tφtφ} = f f' στ²/2` for the static paraboloidal metric. -/
+lemma covariantRiemann_tphitphit (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -113,8 +114,8 @@ lemma covariantRiemann_tphitphit (S : ParabolicMetric) (x : SpaceTime 3) (hx : x
   rw [covariantRiemann_apply, riemann_tphitphi S x hx hcont hd hf, gComp_tt]
   ring
 
-/-- `R_{στστ}` equals `-1 + σ²/A² - f' σ/(2f)` for the static parabolic metric. -/
-lemma covariantRiemann_rthetar (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R_{στστ}` equals `-1 + σ²/A² - f' σ/(2f)` for the static paraboloidal metric. -/
+lemma covariantRiemann_rthetar (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -126,8 +127,8 @@ lemma covariantRiemann_rthetar (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
   field_simp [hx.1]
   ring
 
-/-- `R_{σφσφ} = -f' στ²/(2f)` for the static parabolic metric. -/
-lemma covariantRiemann_rphirph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R_{σφσφ} = -f' στ²/(2f)` for the static paraboloidal metric. -/
+lemma covariantRiemann_rphirph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -139,8 +140,8 @@ lemma covariantRiemann_rphirph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
   field_simp [hx.1, hσ]
   ring
 
-/-- `R_{τφτφ}` equals `σ² - σ²τ² f - σ⁴/A²` for the static parabolic metric. -/
-lemma covariantRiemann_thetaphithetaphi (S : ParabolicMetric) (x : SpaceTime 3)
+/-- `R_{τφτφ}` equals `σ² - σ²τ² f - σ⁴/A²` for the static paraboloidal metric. -/
+lemma covariantRiemann_thetaphithetaphi (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -160,8 +161,8 @@ both carry `φ` in each pair survive the lowering.
 
 -/
 
-/-- `R_{σφτφ} = -στ + σ³τ/A²` for the static parabolic metric. -/
-lemma covariantRiemann_rphietaphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R_{σφτφ} = -στ + σ³τ/A²` for the static paraboloidal metric. -/
+lemma covariantRiemann_rphietaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -172,8 +173,8 @@ lemma covariantRiemann_rphietaphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : 
   field_simp [hx.1, hτ]
   ring
 
-/-- `R_{τφσφ} = -2στ³/A² + στ - σ³τ/A²` for the static parabolic metric. -/
-lemma covariantRiemann_thetaphirphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R_{τφσφ} = -2στ³/A² + στ - σ³τ/A²` for the static paraboloidal metric. -/
+lemma covariantRiemann_thetaphirphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -197,7 +198,7 @@ connection product carries such a symbol.
 
 /-- `R_{tσtτ} = 0`: the index pairs `tσ|tτ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trtth (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trtth (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -236,7 +237,7 @@ lemma covariantRiemann_zero_trtth (S : ParabolicMetric) (x : SpaceTime 3) (hx : 
 
 /-- `R_{tσtφ} = 0`: the index pairs `tσ|tφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trtph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trtph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -275,7 +276,7 @@ lemma covariantRiemann_zero_trtph (S : ParabolicMetric) (x : SpaceTime 3) (hx : 
 
 /-- `R_{tσστ} = 0`: the index pairs `tσ|στ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trrth (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trrth (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -311,7 +312,7 @@ lemma covariantRiemann_zero_trrth (S : ParabolicMetric) (x : SpaceTime 3) (hx : 
 
 /-- `R_{tσσφ} = 0`: the index pairs `tσ|σφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trrph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trrph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -347,7 +348,7 @@ lemma covariantRiemann_zero_trrph (S : ParabolicMetric) (x : SpaceTime 3) (hx : 
 
 /-- `R_{tστφ} = 0`: the index pairs `tσ|τφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trthph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trthph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -383,7 +384,7 @@ lemma covariantRiemann_zero_trthph (S : ParabolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tτtφ} = 0`: the index pairs `tτ|tφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tthtph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tthtph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -418,7 +419,7 @@ lemma covariantRiemann_zero_tthtph (S : ParabolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tτστ} = 0`: the index pairs `tτ|στ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tthrth (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tthrth (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -454,7 +455,7 @@ lemma covariantRiemann_zero_tthrth (S : ParabolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tτσφ} = 0`: the index pairs `tτ|σφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tthrph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tthrph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -490,7 +491,7 @@ lemma covariantRiemann_zero_tthrph (S : ParabolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tττφ} = 0`: the index pairs `tτ|τφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tththph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tththph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -526,7 +527,7 @@ lemma covariantRiemann_zero_tththph (S : ParabolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{tφστ} = 0`: the index pairs `tφ|στ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tphrth (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tphrth (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -562,7 +563,7 @@ lemma covariantRiemann_zero_tphrth (S : ParabolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tφσφ} = 0`: the index pairs `tφ|σφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tphrph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tphrph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -598,7 +599,7 @@ lemma covariantRiemann_zero_tphrph (S : ParabolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tφτφ} = 0`: the index pairs `tφ|τφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tphthph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tphthph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -634,7 +635,7 @@ lemma covariantRiemann_zero_tphthph (S : ParabolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{στσφ} = 0`: the index pairs `στ|σφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_rthrph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_rthrph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -668,7 +669,7 @@ lemma covariantRiemann_zero_rthrph (S : ParabolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{σττφ} = 0`: the index pairs `στ|τφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_rththph (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_rththph (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -700,8 +701,8 @@ lemma covariantRiemann_zero_rththph (S : ParabolicMetric) (x : SpaceTime 3) (hx 
     all_goals (try ring_nf)
   rw [hz, mul_zero]
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity

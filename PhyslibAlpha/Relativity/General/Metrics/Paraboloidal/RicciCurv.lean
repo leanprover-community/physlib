@@ -7,13 +7,13 @@ module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.RiemannCurv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
 
-# Ricci curvature of the static parabolic metric
+# Ricci curvature of the static paraboloidal metric
 
 The Ricci tensor of `g = -f(σ) dt² + f(σ)⁻¹ dσ² + (σ² + τ²) dτ² + σ²τ² dφ²`, and its Ricci
 scalar.
@@ -22,14 +22,15 @@ scalar.
 
 The Ricci tensor is the trace `Ric_{σν} = ∑ ρ, R^ρ_{σρν}` of the coordinate Riemann tensor, so a
 component combines two derivatives of the connection with a contraction of connection products. The
-derivatives are those of `Parabolic/ChristoffelDeriv.lean`, stated for an arbitrary direction, and
-the products are read off the table `christoffel`; a component is therefore evaluated by rewriting
+derivatives are those of `Paraboloidal/ChristoffelDeriv.lean`, stated for an arbitrary direction,
+and the products are read off the table `christoffel`; a component is therefore evaluated by
+rewriting
 every derivative in the trace and expanding the symbols, then normalizing the resulting expression
 in the profile, its derivatives, the radial coordinate `σ`, the angle `τ` and the scale
 `A² = σ² + τ²`. The normal form is the value stated below.
 
-The parabolic chart is not diagonal in its Ricci tensor. The scale `A² = σ² + τ²` couples the two
-parabolic coordinates, so `Ric_{στ}` does not vanish; the time-space pairs `(t, σ)`, `(t, τ)` and
+The paraboloidal chart is not diagonal in its Ricci tensor. The scale `A² = σ² + τ²` couples the two
+paraboloidal coordinates, so `Ric_{στ}` does not vanish; the time-space pairs `(t, σ)`, `(t, τ)` and
 `(t, φ)` vanish, as they must in a static chart, and so do `(σ, φ)` and `(τ, φ)`. The four diagonal
 components are the sums of the principal Riemann components that the trace over `ρ` selects, and
 the Ricci scalar is their contraction against the diagonal inverse metric.
@@ -40,12 +41,12 @@ survives, unlike in the spheroidal and hyperboloidal charts.
 
 ## ii. Key results
 
-- `ParabolicMetric.ricci_tt`, `ricci_sigmasigma`, `ricci_tautau`, `ricci_phiphi` : the four
+- `ParaboloidalMetric.ricci_tt`, `ricci_sigmasigma`, `ricci_tautau`, `ricci_phiphi` : the four
   diagonal components.
-- `ParabolicMetric.ricci_sigmatau`, `ricci_tausigma` : the two nonvanishing off-diagonal
+- `ParaboloidalMetric.ricci_sigmatau`, `ricci_tausigma` : the two nonvanishing off-diagonal
   components.
-- `ParabolicMetric.ricciComp_eq_zero_of_ne` : every other off-diagonal component vanishes.
-- `ParabolicMetric.ricciScalar_eq` : the Ricci scalar, the trace against the inverse metric.
+- `ParaboloidalMetric.ricciComp_eq_zero_of_ne` : every other off-diagonal component vanishes.
+- `ParaboloidalMetric.ricciScalar_eq` : the Ricci scalar, the trace against the inverse metric.
 
 ## iii. Table of contents
 
@@ -74,9 +75,9 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unnecessarySeqFocus false
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-!
 
@@ -86,7 +87,7 @@ namespace ParabolicMetric
 
 /-- The time-time component, the sum of the principal components `R^σ_{tσt}` and `R^φ_{tφt}`
 that the trace over `ρ` leaves. -/
-lemma ricci_tt    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tt    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -130,7 +131,7 @@ lemma ricci_tt    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
 
 /-- The radial component at `σ`, the sum of the principal components `R^t_{σtσ}` and
 `R^φ_{σφσ}`. -/
-lemma ricci_sigmasigma    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_sigmasigma    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -172,7 +173,7 @@ lemma ricci_sigmasigma    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
 
 /-- The angular component at `τ`, the sum of the principal components `R^t_{τtτ}`,
 `R^σ_{τστ}` and `R^φ_{τφτ}`. -/
-lemma ricci_tautau    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tautau    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -205,7 +206,7 @@ lemma ricci_tautau    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
 
 /-- The angular component at `φ`, the sum of the principal components `R^t_{φtφ}`,
 `R^σ_{φσφ}` and `R^τ_{φτφ}`. -/
-lemma ricci_phiphi    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_phiphi    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -245,8 +246,8 @@ lemma ricci_phiphi    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
 -/
 
 /-- The component `Ric_{στ}`. It does not vanish: the scale `A² = σ² + τ²` couples the two
-parabolic coordinates, so the parabolic Ricci tensor is not diagonal. -/
-lemma ricci_sigmatau    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+paraboloidal coordinates, so the paraboloidal Ricci tensor is not diagonal. -/
+lemma ricci_sigmatau    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -282,7 +283,7 @@ lemma ricci_sigmatau    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   ring_nf
 
 /-- The component `Ric_{τσ}`, the mirror of `ricci_sigmatau` in the index order of the trace. -/
-lemma ricci_tausigma    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tausigma    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -312,7 +313,7 @@ lemma ricci_tausigma    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   ring_nf
 
 /-- The component `Ric_{tσ}` vanishes. -/
-lemma ricci_tsigma_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tsigma_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -345,7 +346,7 @@ lemma ricci_tsigma_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{tτ}` vanishes. -/
-lemma ricci_ttau_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_ttau_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -372,7 +373,7 @@ lemma ricci_ttau_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ 
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{tφ}` vanishes. -/
-lemma ricci_tphi_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tphi_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -399,7 +400,7 @@ lemma ricci_tphi_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ 
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{σt}` vanishes. -/
-lemma ricci_sigmat_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_sigmat_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -432,7 +433,7 @@ lemma ricci_sigmat_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{τt}` vanishes. -/
-lemma ricci_taut_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_taut_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -459,7 +460,7 @@ lemma ricci_taut_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ 
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{φt}` vanishes. -/
-lemma ricci_phit_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_phit_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -486,7 +487,7 @@ lemma ricci_phit_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ 
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{σφ}` vanishes. -/
-lemma ricci_sigmaph_i_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_sigmaph_i_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -519,7 +520,7 @@ lemma ricci_sigmaph_i_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{φσ}` vanishes. -/
-lemma ricci_phisigma_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_phisigma_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -546,7 +547,7 @@ lemma ricci_phisigma_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x 
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{τφ}` vanishes. -/
-lemma ricci_tauphi_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tauphi_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -573,7 +574,7 @@ lemma ricci_tauphi_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{φτ}` vanishes. -/
-lemma ricci_phitau_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_phitau_eq_zero    (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -600,7 +601,7 @@ lemma ricci_phitau_eq_zero    (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- Every off-diagonal Ricci component vanishes, except for the pair `(σ, τ)` and its mirror. -/
-lemma ricciComp_eq_zero_of_ne (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricciComp_eq_zero_of_ne (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -634,7 +635,7 @@ lemma ricciComp_eq_zero_of_ne (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
 
 /-- The Ricci scalar, the trace of the Ricci tensor against the inverse metric. Only the four
 diagonal components contribute, as the inverse metric is diagonal. -/
-lemma ricciScalar_eq (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricciScalar_eq (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -681,8 +682,8 @@ lemma ricciScalar_eq (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
     ricci_tautau S x hx hcont hd hf, ricci_phiphi S x hx hcont hd hf]
   ring
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity

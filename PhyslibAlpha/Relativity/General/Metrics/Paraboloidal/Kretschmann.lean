@@ -6,15 +6,15 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Kretschmann
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.RiemannCurv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
 
-# Kretschmann scalar of the static parabolic chart
+# Kretschmann scalar of the static paraboloidal chart
 
-The fully contracted square of the Riemann tensor of a static parabolic metric, prepared for
+The fully contracted square of the Riemann tensor of a static paraboloidal metric, prepared for
 evaluation.
 
 ## i. Overview
@@ -24,23 +24,23 @@ Contracting the covariant Riemann components against their raised copy gives the
 a coordinate artefact. `CoordinateMetric.kretschmann` writes it as an outer sum over the four
 covariant indices and an inner sum over the four inverse-metric slots.
 
-For the static parabolic chart both sums collapse. Section A lowers the mixed Riemann components
+For the static paraboloidal chart both sums collapse. Section A lowers the mixed Riemann components
 once, using that the metric is diagonal, so that the covariant component is `g_{ρρ} R^ρ_{σμν}`.
 Section B collapses the inner sum: the inverse metric is diagonal, so it keeps exactly one term, and
 the scalar becomes a single sum over the four covariant indices whose summand is a diagonal weight
 times the square of a component.
 
 The value of the resulting sum in terms of the profile and its first two derivatives is in
-`Parabolic/KretschmannValue.lean`.
+`Paraboloidal/KretschmannValue.lean`.
 
 ## ii. Key results
 
-- `ParabolicMetric.kretschmann` : the Kretschmann scalar `K = R_{ρσμν} R^{ρσμν}` of the chart.
-- `ParabolicMetric.covariantRiemann_apply` : `R_{ρσμν} = g_{ρρ} R^ρ_{σμν}`, the lowering of the
+- `ParaboloidalMetric.kretschmann` : the Kretschmann scalar `K = R_{ρσμν} R^{ρσμν}` of the chart.
+- `ParaboloidalMetric.covariantRiemann_apply` : `R_{ρσμν} = g_{ρρ} R^ρ_{σμν}`, the lowering of the
   first index for a diagonal metric.
-- `ParabolicMetric.sum_ginvComp_mul_covariantRiemann` : the contraction against four inverse-metric
-  slots keeps only the diagonal term.
-- `ParabolicMetric.kretschmann_eq` : the scalar as
+- `ParaboloidalMetric.sum_ginvComp_mul_covariantRiemann` : the contraction against four
+  inverse-metric slots keeps only the diagonal term.
+- `ParaboloidalMetric.kretschmann_eq` : the scalar as
   `∑ ρ σ μ ν, g^{ρρ} g^{σσ} g^{μμ} g^{νν} R_{ρσμν}²`.
 
 ## iii. Table of contents
@@ -62,9 +62,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-!
 
@@ -77,7 +77,7 @@ metric keeps the single slot whose index matches.
 
 /-- For a diagonal metric the covariant Riemann component is `g_{ρρ} R^ρ_{σμν}`: the lowering sum
 keeps only the slot whose index matches the first index. -/
-lemma covariantRiemann_apply (S : ParabolicMetric) (x : SpaceTime 3)
+lemma covariantRiemann_apply (S : ParaboloidalMetric) (x : SpaceTime 3)
     (ρ σ μ ν : Fin 1 ⊕ Fin 3) :
     S.toCoordinateMetric.covariantRiemannComp x ρ σ μ ν =
       S.gComp x ρ ρ * S.toCoordinateMetric.riemannComp x ρ σ μ ν := by
@@ -101,12 +101,12 @@ so the raised copy collapses to the diagonal weight times the covariant componen
 
 /-- The Kretschmann scalar of the chart: the fully contracted square of the covariant Riemann
 tensor, `K = R_{ρσμν} R^{ρσμν}`, where the raised copy is taken with the inverse metric. -/
-noncomputable def kretschmann (S : ParabolicMetric) (x : SpaceTime 3) : ℝ :=
+noncomputable def kretschmann (S : ParaboloidalMetric) (x : SpaceTime 3) : ℝ :=
   CoordinateMetric.kretschmann S.toCoordinateMetric x
 
 /-- Contracting the covariant Riemann components against four inverse-metric slots keeps only the
 diagonal: every slot is evaluated at its own index. -/
-lemma sum_ginvComp_mul_covariantRiemann (S : ParabolicMetric) (x : SpaceTime 3)
+lemma sum_ginvComp_mul_covariantRiemann (S : ParaboloidalMetric) (x : SpaceTime 3)
     (a b c d : Fin 1 ⊕ Fin 3) :
     (∑ α : Fin 1 ⊕ Fin 3, ∑ β : Fin 1 ⊕ Fin 3, ∑ γ : Fin 1 ⊕ Fin 3,
         ∑ δ : Fin 1 ⊕ Fin 3,
@@ -142,7 +142,7 @@ lemma sum_ginvComp_mul_covariantRiemann (S : ParabolicMetric) (x : SpaceTime 3)
 /-- The Kretschmann scalar of the chart as a single sum over the four covariant indices: the
 diagonal inverse metric collapses the raised copy, so each covariant component appears squared and
 weighted by the four diagonal entries of the inverse metric at its indices. -/
-lemma kretschmann_eq (S : ParabolicMetric) (x : SpaceTime 3) :
+lemma kretschmann_eq (S : ParaboloidalMetric) (x : SpaceTime 3) :
     kretschmann S x =
       ∑ ρ : Fin 1 ⊕ Fin 3, ∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3,
         ∑ ν : Fin 1 ⊕ Fin 3,
@@ -155,8 +155,8 @@ lemma kretschmann_eq (S : ParabolicMetric) (x : SpaceTime 3) :
   rw [sum_ginvComp_mul_covariantRiemann]
   ring
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity

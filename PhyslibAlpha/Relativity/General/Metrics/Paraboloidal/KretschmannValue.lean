@@ -6,26 +6,26 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Kretschmann
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.KretschmannReduction
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.KretschmannReduction
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
 
-# Value of the Kretschmann scalar of the static parabolic metric
+# Value of the Kretschmann scalar of the static paraboloidal metric
 
 The Kretschmann scalar of `g = -f(σ) dt² + f(σ)⁻¹ dσ² + (σ² + τ²) dτ² + σ²τ² dφ²`, in terms of the
 profile and its first two derivatives.
 
 ## i. Overview
 
-`ParabolicMetric.kretschmann_eq` writes the scalar as a sum over the four covariant indices of a
+`ParaboloidalMetric.kretschmann_eq` writes the scalar as a sum over the four covariant indices of a
 diagonal weight times the square of a covariant Riemann component. The covariant components of the
-chart are the six values of `Parabolic/KretschmannReduction.lean` whose index pairs agree, together
-with the two axial components `R_{σφτφ}` and `R_{τφσφ}`; the fourteen patterns of that file are the
-only ones that vanish, and every other index quadruple repeats an index inside a pair.
+chart are the six values of `Paraboloidal/KretschmannReduction.lean` whose index pairs agree,
+together with the two axial components `R_{σφτφ}` and `R_{τφσφ}`; the fourteen patterns of that
+file are the only ones that vanish, and every other index quadruple repeats an index inside a pair.
 
 The two axial components are equal, because the curvature is symmetric under exchanging its two
 index pairs. The scalar therefore collects into seven weighted squares: the six components whose
@@ -40,11 +40,11 @@ collapses the sum to the seven weighted squares. Section C substitutes the seven
 
 ## ii. Key results
 
-- `ParabolicMetric.contDiffAt_two_gComp` : the metric components are twice continuously
+- `ParaboloidalMetric.contDiffAt_two_gComp` : the metric components are twice continuously
   differentiable at a regular point where the profile is.
-- `ParabolicMetric.kretschmann_eq_eight` : the Kretschmann scalar as a sum of the eight nonvanishing
-  components squared, weighted by the inverse metric.
-- `ParabolicMetric.kretschmann_value` : the same sum with the component values substituted.
+- `ParaboloidalMetric.kretschmann_eq_eight` : the Kretschmann scalar as a sum of the eight
+  nonvanishing components squared, weighted by the inverse metric.
+- `ParaboloidalMetric.kretschmann_value` : the same sum with the component values substituted.
 
 ## iii. Table of contents
 
@@ -66,9 +66,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-! The four chart directions, written short so that the statements below stay on one line. -/
 
@@ -82,18 +82,18 @@ local notation "idxP" => (Sum.inr 2 : Fin 1 ⊕ Fin 3)
 ## A. The regular chart and repeated indices
 
 The algebraic symmetries of `CoordinateMetric.covariantRiemannComp` ask for a `C²` metric on a
-neighbourhood of the point, and the parabolic chart is regular on `S.regular`.
+neighbourhood of the point, and the paraboloidal chart is regular on `S.regular`.
 
 -/
 
 /-- The regular chart of the metric is a neighbourhood of each of its points. -/
-lemma regular_mem_nhds (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma regular_mem_nhds (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : S.regular ∈ nhds x :=
   eventually_regular S hx hcont
 
 /-- The component functions of the metric are twice continuously differentiable at a regular point
 where the profile is. -/
-lemma contDiffAt_two_gComp (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma contDiffAt_two_gComp (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
   have hσ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x := by
@@ -133,11 +133,11 @@ lemma contDiffAt_two_gComp (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S
 
 -/
 
-/-- The Kretschmann scalar of the static parabolic metric as a sum of the seven nonvanishing
+/-- The Kretschmann scalar of the static paraboloidal metric as a sum of the seven nonvanishing
 covariant components squared: the six components whose index pairs agree enter in the four
 orientations of their indices and `R_{σφτφ}`, whose index pairs are distinct, in the eight
 orientations of its two pairs. -/
-lemma kretschmann_eq_eight (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma kretschmann_eq_eight (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -330,9 +330,9 @@ sq_trrt S.toCoordinateMetric x,
 
 -/
 
-/-- The Kretschmann scalar of the static parabolic metric, with the eight covariant components
+/-- The Kretschmann scalar of the static paraboloidal metric, with the eight covariant components
 replaced by their values. -/
-lemma kretschmann_value (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma kretschmann_value (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -372,8 +372,8 @@ lemma kretschmann_value (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   ring
 
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity

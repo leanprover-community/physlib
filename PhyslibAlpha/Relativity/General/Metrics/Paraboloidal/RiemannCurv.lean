@@ -5,42 +5,42 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Tables
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.ChristoffelDeriv
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Tables
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 
 /-!
 
-# Riemann components of the static parabolic metric
+# Riemann components of the static paraboloidal metric
 
 The Riemann components of `g = -f(σ) dt² + f(σ)⁻¹ dσ² + (σ² + τ²) dτ² + σ²τ² dφ²`, in closed
 form.
 
 ## i. Overview
 
-The parabolic chart shares its time and radial slots with every static diagonal metric, so the
+The paraboloidal chart shares its time and radial slots with every static diagonal metric, so the
 components `R^t_{σtσ}` and `R^σ_{tσt}` take the profile alone: they are `-f''/(2f)` and `f f''/2`.
-The axial directions pick up the parabolic scales `A² = σ² + τ²` and `B² = σ²τ²` and the axial
+The axial directions pick up the paraboloidal scales `A² = σ² + τ²` and `B² = σ²τ²` and the axial
 connection, which is where this chart differs from the spheroidal and hyperboloidal ones.
 
 Each component is computed from `CoordinateMetric.riemannComp_formula`. The derivative terms are
 either vanishing table entries, whose derivatives are zero by `SpaceTime.deriv_congr_nhds` together
 with `eventual_christoffel_eq`, or derivatives of the profile, which are the lemmas of
-`Parabolic/ChristoffelDeriv.lean`. The remaining contraction is expanded with
+`Paraboloidal/ChristoffelDeriv.lean`. The remaining contraction is expanded with
 `Fintype.sum_sum_type` and closed by `field_simp` and `ring`.
 
 ## ii. Key results
 
-- `ParabolicMetric.riemann_ttrtr` and `riemann_rtrt` : `R^t_{σtσ} = -f''/(2f)` and
+- `ParaboloidalMetric.riemann_ttrtr` and `riemann_rtrt` : `R^t_{σtσ} = -f''/(2f)` and
   `R^σ_{tσt} = f f''/2`.
-- `ParabolicMetric.riemann_thetathetat` and `riemann_tthetattheta` : the `τ` pair,
+- `ParaboloidalMetric.riemann_thetathetat` and `riemann_tthetattheta` : the `τ` pair,
   `f f' σ/(2A²)` and `-f'σ/2`.
-- `ParabolicMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
+- `ParaboloidalMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
   `f f'/(2σ)` and `-f'στ²/2`.
-- `ParabolicMetric.riemann_thetarthetar`, `riemann_rthetartheta`, `riemann_phirphir`,
+- `ParaboloidalMetric.riemann_thetarthetar`, `riemann_rthetartheta`, `riemann_phirphir`,
   `riemann_rphirphi`, `riemann_phithetaphitheta`, `riemann_thetaphithetaphi` : the six principal
   spatial components.
-- `ParabolicMetric.riemann_rphithetaphi` and `riemann_thetaphirphi` : the two components that mix
+- `ParaboloidalMetric.riemann_rphithetaphi` and `riemann_thetaphirphi` : the two components that mix
   the axial indices `τ` and `φ`, which do not vanish because the scale couples the axial
   coordinates.
 
@@ -72,9 +72,9 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unnecessarySeqFocus false
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-!
 
@@ -85,8 +85,8 @@ With `ρ = t`, `σ = σ`, `μ = t` and `ν = σ`, the only derivative term is th
 
 -/
 
-/-- `R^t_{σtσ} = -f''/(2f)` for the static parabolic metric. -/
-lemma riemann_ttrtr (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^t_{σtσ} = -f''/(2f)` for the static paraboloidal metric. -/
+lemma riemann_ttrtr (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -113,8 +113,8 @@ lemma riemann_ttrtr (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
   field_simp [hx.1]
   ring
 
-/-- `R^σ_{tσt} = f f''/2` for the static parabolic metric. -/
-lemma riemann_rtrt (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^σ_{tσt} = f f''/2` for the static paraboloidal metric. -/
+lemma riemann_rtrt (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -148,8 +148,8 @@ the profile cancels because `Γ^σ_{ττ} = -fσ`, leaving the scale `A² = σ²
 
 -/
 
-/-- `R^τ_{tτt} = f f' σ/(2A²)` for the static parabolic metric. -/
-lemma riemann_thetathetat (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^τ_{tτt} = f f' σ/(2A²)` for the static paraboloidal metric. -/
+lemma riemann_thetathetat (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -172,8 +172,8 @@ lemma riemann_thetathetat (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
   simp [christoffel]
   field_simp [hx.1, hx.2.1]
 
-/-- `R^t_{τtτ} = -f'σ/2` for the static parabolic metric. -/
-lemma riemann_tthetattheta (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^t_{τtτ} = -f'σ/2` for the static paraboloidal metric. -/
+lemma riemann_tthetattheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -205,8 +205,8 @@ With `ρ = φ` the same products survive as for `ρ = τ`, but here `Γ^σ_{φφ
 
 -/
 
-/-- `R^φ_{tφt} = f f'/(2σ)` for the static parabolic metric. -/
-lemma riemann_phiphit (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^φ_{tφt} = f f'/(2σ)` for the static paraboloidal metric. -/
+lemma riemann_phiphit (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -229,8 +229,8 @@ lemma riemann_phiphit (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
   have hσ : radialCoord x ≠ 0 := fun h0 => hx.2.2 (by simp [axialScale, h0])
   field_simp [hx.1, hσ]
 
-/-- `R^t_{φtφ} = -f'στ²/2` for the static parabolic metric. -/
-lemma riemann_tphitphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^t_{φtφ} = -f'στ²/2` for the static paraboloidal metric. -/
+lemma riemann_tphitphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -258,12 +258,12 @@ lemma riemann_tphitphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
 
 The principal spatial components are `R^σ_{τστ}`, `R^τ_{στσ}`, `R^σ_{φσφ}`, `R^φ_{σφσ}`,
 `R^τ_{φτφ}` and `R^φ_{τφτ}`; their derivative terms are the spatial derivatives of
-`Parabolic/ChristoffelDeriv.lean` and their values carry the scale `A² = σ² + τ²`.
+`Paraboloidal/ChristoffelDeriv.lean` and their values carry the scale `A² = σ² + τ²`.
 
 -/
 
-/-- `R^σ_{τστ}` for the static parabolic metric. -/
-lemma riemann_thetarthetar (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^σ_{τστ}` for the static paraboloidal metric. -/
+lemma riemann_thetarthetar (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -295,8 +295,8 @@ lemma riemann_thetarthetar (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S
   simp (config := { failIfUnchanged := false }) [christoffel]
   ring_nf
 
-/-- `R^τ_{στσ}` for the static parabolic metric. -/
-lemma riemann_rthetartheta (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^τ_{στσ}` for the static paraboloidal metric. -/
+lemma riemann_rthetartheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -326,8 +326,8 @@ lemma riemann_rthetartheta (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S
   simp (config := { failIfUnchanged := false }) [christoffel]
   ring_nf
 
-/-- `R^σ_{φσφ}` for the static parabolic metric. -/
-lemma riemann_phirphir (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^σ_{φσφ}` for the static paraboloidal metric. -/
+lemma riemann_phirphir (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -359,8 +359,8 @@ lemma riemann_phirphir (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
   simp (config := { failIfUnchanged := false }) [christoffel]
   ring_nf
 
-/-- `R^φ_{σφσ}` for the static parabolic metric. -/
-lemma riemann_rphirphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^φ_{σφσ}` for the static paraboloidal metric. -/
+lemma riemann_rphirphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -389,8 +389,8 @@ lemma riemann_rphirphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
   simp (config := { failIfUnchanged := false }) [christoffel]
   ring_nf
 
-/-- `R^τ_{φτφ}` for the static parabolic metric. -/
-lemma riemann_phithetaphitheta (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^τ_{φτφ}` for the static paraboloidal metric. -/
+lemma riemann_phithetaphitheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -420,8 +420,8 @@ lemma riemann_phithetaphitheta (S : ParabolicMetric) (x : SpaceTime 3) (hx : x �
   simp (config := { failIfUnchanged := false }) [christoffel]
   ring_nf
 
-/-- `R^φ_{τφτ}` for the static parabolic metric. -/
-lemma riemann_thetaphithetaphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+/-- `R^φ_{τφτ}` for the static paraboloidal metric. -/
+lemma riemann_thetaphithetaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -460,7 +460,7 @@ The scale `A² = σ² + τ²` couples the two axial coordinates, so two further 
 -/
 
 /-- `R^σ_{φτφ}`, the component that mixes the two axial indices in the upper slot `σ`. -/
-lemma riemann_rphithetaphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_rphithetaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -491,7 +491,7 @@ lemma riemann_rphithetaphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S
   ring_nf
 
 /-- `R^τ_{φσφ}`, the component that mixes the two axial indices in the upper slot `τ`. -/
-lemma riemann_thetaphirphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_thetaphirphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -521,8 +521,8 @@ lemma riemann_thetaphirphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S
   simp (config := { failIfUnchanged := false }) [christoffel]
   ring_nf
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity

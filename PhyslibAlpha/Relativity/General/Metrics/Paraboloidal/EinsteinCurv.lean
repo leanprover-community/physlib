@@ -6,12 +6,12 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.RicciCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.RicciCurv
 import Mathlib.Tactic.Ring
 
 /-!
 
-# Einstein tensor of the static parabolic metric
+# Einstein tensor of the static paraboloidal metric
 
 The trace reversal `G_{σν} = Ric_{σν} - (1/2) R g_{σν}` of the Ricci tensor of
 `g = -f(σ) dt² + f(σ)⁻¹ dσ² + (σ² + τ²) dτ² + σ²τ² dφ²`.
@@ -30,11 +30,11 @@ below are sums of terms in `f`, `f'`, `f''`, `σ`, `τ`, the scale `A² = σ² +
 
 ## ii. Key results
 
-- `ParabolicMetric.einstein_tt`, `einstein_sigmasigma`, `einstein_tautau`, `einstein_phiphi` : the
-  four diagonal components.
-- `ParabolicMetric.einstein_sigmatau`, `einstein_tausigma` : the two nonvanishing off-diagonal
+- `ParaboloidalMetric.einstein_tt`, `einstein_sigmasigma`, `einstein_tautau`,
+  `einstein_phiphi` : the four diagonal components.
+- `ParaboloidalMetric.einstein_sigmatau`, `einstein_tausigma` : the two nonvanishing off-diagonal
   components.
-- `ParabolicMetric.einsteinComp_eq_zero_of_ne` : every other off-diagonal component
+- `ParaboloidalMetric.einsteinComp_eq_zero_of_ne` : every other off-diagonal component
   vanishes.
 
 ## iii. Table of contents
@@ -56,9 +56,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-!
 
@@ -67,7 +67,7 @@ namespace ParabolicMetric
 -/
 
 /-- The time-time component of the Einstein tensor. -/
-lemma einstein_tt (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_tt (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -105,7 +105,7 @@ lemma einstein_tt (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
   ring_nf
 
 /-- The radial component at `σ` of the Einstein tensor. -/
-lemma einstein_sigmasigma (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_sigmasigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -144,7 +144,7 @@ lemma einstein_sigmasigma (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
   ring_nf
 
 /-- The angular component at `τ` of the Einstein tensor. -/
-lemma einstein_tautau (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_tautau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -183,7 +183,7 @@ lemma einstein_tautau (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
   ring_nf
 
 /-- The azimuthal component of the Einstein tensor. -/
-lemma einstein_phiphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_phiphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -232,7 +232,7 @@ lemma einstein_phiphi (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
 
 /-- The `(σ, τ)` component of the Einstein tensor, which is the Ricci component itself because
 `g_{στ}` vanishes. -/
-lemma einstein_sigmatau (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_sigmatau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -245,7 +245,7 @@ lemma einstein_sigmatau (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   simp [gComp, Sum.inr.injEq]
 
 /-- The `(τ, σ)` component of the Einstein tensor, the mirror of `einstein_sigmatau`. -/
-lemma einstein_tausigma (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_tausigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -261,7 +261,7 @@ lemma einstein_tausigma (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
 /-- Every off-diagonal Einstein component vanishes, except for the pair `(σ, τ)` and its mirror.
 The Ricci component vanishes by `ricciComp_eq_zero_of_ne` and the metric component by the diagonal
 shape of the chart. -/
-lemma einsteinComp_eq_zero_of_ne (S : ParabolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einsteinComp_eq_zero_of_ne (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -274,8 +274,8 @@ lemma einsteinComp_eq_zero_of_ne (S : ParabolicMetric) (x : SpaceTime 3) (hx : x
     toCoordinateMetric_gComp, gComp_off S x hσν]
   ring
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity

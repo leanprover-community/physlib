@@ -5,21 +5,21 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Parabolic.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
 
-# Coordinate derivatives of the static parabolic metric
+# Coordinate derivatives of the static paraboloidal metric
 
-The partial derivatives of the four nonvanishing parabolic components, recorded along each chart
+The partial derivatives of the four nonvanishing paraboloidal components, recorded along each chart
 direction.
 
 ## i. Overview
 
-Both scales of the parabolic chart are polynomials in the two coordinates, `A² = σ² + τ²` and
+Both scales of the paraboloidal chart are polynomials in the two coordinates, `A² = σ² + τ²` and
 `B² = σ²τ²`, so every derivative below is a polynomial derivative and no trigonometric identity
 enters. The static pair `g_tt = -f(σ)` and `g_σσ = f(σ)⁻¹` behaves as in every other chart of the
 family.
@@ -32,10 +32,10 @@ right-hand side would propagate into every one of them.
 
 - `Metrics.differentiableAt_coord` : every coordinate of the spacetime is differentiable,
   which is the statement about `σ` and `τ` here.
-- `ParabolicMetric.deriv_gComp_tt_radial`, `deriv_gComp_rr_radial` : the static pair.
-- `ParabolicMetric.deriv_gComp_thetatheta_radial`, `deriv_gComp_thetatheta_polar` : the derivatives
-  of `A² = σ² + τ²`, namely `2σ` and `2τ`.
-- `ParabolicMetric.deriv_gComp_phiphi_radial`, `deriv_gComp_phiphi_polar` : the derivatives of
+- `ParaboloidalMetric.deriv_gComp_tt_radial`, `deriv_gComp_rr_radial` : the static pair.
+- `ParaboloidalMetric.deriv_gComp_thetatheta_radial`, `deriv_gComp_thetatheta_polar` : the
+  derivatives of `A² = σ² + τ²`, namely `2σ` and `2τ`.
+- `ParaboloidalMetric.deriv_gComp_phiphi_radial`, `deriv_gComp_phiphi_polar` : the derivatives of
   `B² = σ²τ²`, namely `2στ²` and `2σ²τ`.
 
 ## iii. Table of contents
@@ -57,9 +57,9 @@ open TensorSpecies Tensor realLorentzTensor
 open SpaceTime
 open scoped SpaceTime
 
-namespace Metrics.Parabolic
+namespace Metrics.Paraboloidal
 
-namespace ParabolicMetric
+namespace ParaboloidalMetric
 
 /-!
 
@@ -121,7 +121,7 @@ The time-time and radial components are the ones every chart of the family share
 -/
 
 /-- The derivative of `g_tt` along the radial coordinate. -/
-lemma deriv_gComp_tt_radial (S : ParabolicMetric) {x : SpaceTime 3} (i : Fin 1)
+lemma deriv_gComp_tt_radial (S : ParaboloidalMetric) {x : SpaceTime 3} (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inl i) (Sum.inl i)) x =
       -(deriv S.metricFn (radialCoord x)) := by
@@ -132,7 +132,7 @@ lemma deriv_gComp_tt_radial (S : ParabolicMetric) {x : SpaceTime 3} (i : Fin 1)
     SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h (Sum.inr 0)
 
 /-- The derivative of `g_σσ` along the radial coordinate. -/
-lemma deriv_gComp_rr_radial (S : ParabolicMetric) {x : SpaceTime 3}
+lemma deriv_gComp_rr_radial (S : ParaboloidalMetric) {x : SpaceTime 3}
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 0) (Sum.inr 0)) x =
@@ -154,7 +154,7 @@ product rule.
 -/
 
 /-- `∂_σ (σ² + τ²) = 2σ`. -/
-lemma deriv_gComp_thetatheta_radial (S : ParabolicMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_thetatheta_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       2 * radialCoord x := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0)
@@ -167,7 +167,7 @@ lemma deriv_gComp_thetatheta_radial (S : ParabolicMetric) (x : SpaceTime 3) :
   rw [deriv_radial_sq, deriv_polar_sq_radial, add_zero]
 
 /-- `∂_τ (σ² + τ²) = 2τ`. -/
-lemma deriv_gComp_thetatheta_polar (S : ParabolicMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_thetatheta_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       2 * polarAngle x := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
@@ -180,7 +180,7 @@ lemma deriv_gComp_thetatheta_polar (S : ParabolicMetric) (x : SpaceTime 3) :
   rw [deriv_radial_sq_polar, deriv_polar_sq, zero_add]
 
 /-- `∂_σ (σ²τ²) = 2στ²`. -/
-lemma deriv_gComp_phiphi_radial (S : ParabolicMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_phiphi_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
       2 * radialCoord x * polarAngle x ^ 2 := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0)
@@ -194,7 +194,7 @@ lemma deriv_gComp_phiphi_radial (S : ParabolicMetric) (x : SpaceTime 3) :
   ring
 
 /-- `∂_τ (σ²τ²) = 2σ²τ`. -/
-lemma deriv_gComp_phiphi_polar (S : ParabolicMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_phiphi_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
       radialCoord x ^ 2 * (2 * polarAngle x) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
@@ -207,8 +207,8 @@ lemma deriv_gComp_phiphi_polar (S : ParabolicMetric) (x : SpaceTime 3) :
   rw [deriv_radial_sq_polar, deriv_polar_sq]
   ring
 
-end ParabolicMetric
+end ParaboloidalMetric
 
-end Metrics.Parabolic
+end Metrics.Paraboloidal
 
 end GeneralRelativity
