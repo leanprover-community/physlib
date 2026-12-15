@@ -1,25 +1,294 @@
 /-
 Copyright (c) 2025 Zhi Kai Pong. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Zhi Kai Pong
+Authors: Tong Liu, Zhi Kai Pong
 -/
 module
+
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 
 # Polarization
 
-In this file the real representation is used to develop representations of polarizations
-such as the polarization ellipse, Stokes parameters and the Poincaré sphere for monochromatic
-time-harmonic electromagnetic plane waves.
+Bundled Stokes vectors, physical cone instances, degree of polarization, and canonical
+classical polarization states.
 
-More general definitions that can be applied to a wider range of situations will be shown to
-be equivalent to the definitions in this file where appropriate.
+## i. Overview
 
-The material that was in this file has been moved to
-`Physlib.Electromagnetism.Vacuum.HarmonicWave` for better organization.
-This file is kept because there is still some material to be added here in the future.
+In this module we formalize classical Stokes vectors (`StokesVector`) with the physical
+admissibility constraints (`0 ≤ s0` and `s1 ^ 2 + s2 ^ 2 + s3 ^ 2 ≤ s0 ^ 2`) bundled
+directly into the type. Keeping these constraints in the structure prevents unphysical states
+from being constructed or propagated through algebraic operations.
+
+Because physically admissible Stokes vectors form a closed convex cone rather than a vector
+space, `StokesVector` carries `Zero`, `Add`, `AddCommMonoid`, `SMul ℝ≥0`, and
+`Module ℝ≥0` instances corresponding to incoherent beam superposition and nonnegative
+intensity scaling.
+
+## ii. Key results
+
+- `Optics.StokesVector` : Bundled Stokes vector with `s0_nonneg` and `stokes_ineq`.
+- `Optics.StokesVector.dot_le_mul_s0` : Cauchy–Schwarz bound on Stokes spatial components.
+- `Optics.StokesVector.instAddCommMonoid` : Incoherent superposition of Stokes vectors.
+- `Optics.StokesVector.instModuleNNReal` : Nonnegative intensity scaling cone structure.
+- `Optics.StokesVector.IsFullyPolarized` : Pure polarization boundary predicate.
+- `Optics.StokesVector.IsUnpolarized` : Zero-polarization axis predicate.
+- `Optics.StokesVector.degreeOfPolarization` : Degree of polarization with `0 ≤ DoP ≤ 1`.
+
+## iii. Table of contents
+
+- A. Bundled Stokes vectors
+- B. Incoherent superposition and scaling instances
+- C. Polarization predicates and degree of polarization
+- D. Canonical Stokes states
+
+## iv. References
+
+- M. Born and E. Wolf, *Principles of Optics*, 7th expanded ed., §10.9. [ref: born_wolf_optics]
+- D. H. Goldstein, *Polarized Light*, 3rd ed., Chapter 5. [ref: goldstein_polarized_light]
 
 -/
 
 @[expose] public section
+
+open scoped NNReal
+
+namespace Optics
+
+/-!
+
+## A. Bundled Stokes vectors
+
+-/
+
+/-- A physically admissible four-component Stokes vector `(s0, s1, s2, s3)`.
+
+The total intensity `s0` is nonnegative and dominates the Euclidean norm of `(s1, s2, s3)`. -/
+@[ext]
+structure StokesVector where
+  /-- Total intensity `S₀`. -/
+  s0 : ℝ
+  /-- Horizontal/vertical linear polarization difference `S₁`. -/
+  s1 : ℝ
+  /-- `+45° / -45°` diagonal linear polarization difference `S₂`. -/
+  s2 : ℝ
+  /-- Circular polarization component `S₃`. -/
+  s3 : ℝ
+  /-- Physical nonnegativity of total intensity `0 ≤ S₀`. -/
+  s0_nonneg : 0 ≤ s0
+  /-- Physical Poincaré-sphere bound `S₁² + S₂² + S₃² ≤ S₀²`. -/
+  stokes_ineq : s1 ^ 2 + s2 ^ 2 + s3 ^ 2 ≤ s0 ^ 2
+
+namespace StokesVector
+
+/-- Cauchy–Schwarz bound for the spatial Stokes parts of two admissible Stokes vectors. -/
+lemma dot_le_mul_s0 (u v : StokesVector) :
+    u.s1 * v.s1 + u.s2 * v.s2 + u.s3 * v.s3 ≤ u.s0 * v.s0 := by
+  refine le_of_sq_le_sq ?_ (mul_nonneg u.s0_nonneg v.s0_nonneg)
+  linarith [mul_le_mul u.stokes_ineq v.stokes_ineq (by positivity) (sq_nonneg u.s0),
+    sq_nonneg (u.s1 * v.s2 - u.s2 * v.s1),
+    sq_nonneg (u.s1 * v.s3 - u.s3 * v.s1),
+    sq_nonneg (u.s2 * v.s3 - u.s3 * v.s2)]
+
+/-!
+
+## B. Incoherent superposition and scaling instances
+
+-/
+
+instance : Zero StokesVector where
+  zero := ⟨0, 0, 0, 0, le_rfl, by norm_num⟩
+
+@[simp]
+lemma zero_s0 : (0 : StokesVector).s0 = 0 := rfl
+
+@[simp]
+lemma zero_s1 : (0 : StokesVector).s1 = 0 := rfl
+
+@[simp]
+lemma zero_s2 : (0 : StokesVector).s2 = 0 := rfl
+
+@[simp]
+lemma zero_s3 : (0 : StokesVector).s3 = 0 := rfl
+
+/-- A Stokes vector with zero total intensity is the dark state `0`. -/
+lemma s0_eq_zero_iff (s : StokesVector) : s.s0 = 0 ↔ s = 0 := by
+  constructor
+  · intro hs0
+    have hs : s.s1 ^ 2 + s.s2 ^ 2 + s.s3 ^ 2 ≤ 0 := by
+      simpa [hs0] using s.stokes_ineq
+    ext
+    · exact hs0
+    all_goals exact sq_eq_zero_iff.mp (by
+      linarith [sq_nonneg s.s1, sq_nonneg s.s2, sq_nonneg s.s3])
+  · rintro rfl
+    rfl
+
+instance : Add StokesVector where
+  add u v :=
+    { s0 := u.s0 + v.s0
+      s1 := u.s1 + v.s1
+      s2 := u.s2 + v.s2
+      s3 := u.s3 + v.s3
+      s0_nonneg := add_nonneg u.s0_nonneg v.s0_nonneg
+      stokes_ineq := by
+        linarith [u.stokes_ineq, v.stokes_ineq, dot_le_mul_s0 u v] }
+
+@[simp]
+lemma add_s0 (u v : StokesVector) : (u + v).s0 = u.s0 + v.s0 := rfl
+
+@[simp]
+lemma add_s1 (u v : StokesVector) : (u + v).s1 = u.s1 + v.s1 := rfl
+
+@[simp]
+lemma add_s2 (u v : StokesVector) : (u + v).s2 = u.s2 + v.s2 := rfl
+
+@[simp]
+lemma add_s3 (u v : StokesVector) : (u + v).s3 = u.s3 + v.s3 := rfl
+
+instance instAddCommMonoid : AddCommMonoid StokesVector where
+  add_assoc u v w := by ext <;> simp [add_assoc]
+  zero_add s := by ext <;> simp
+  add_zero s := by ext <;> simp
+  add_comm u v := by ext <;> simp [add_comm]
+  nsmul := nsmulRec
+
+instance : SMul ℝ≥0 StokesVector where
+  smul a s :=
+    { s0 := a * s.s0
+      s1 := a * s.s1
+      s2 := a * s.s2
+      s3 := a * s.s3
+      s0_nonneg := mul_nonneg a.coe_nonneg s.s0_nonneg
+      stokes_ineq := by
+        linarith [mul_le_mul_of_nonneg_left s.stokes_ineq (sq_nonneg (a : ℝ))] }
+
+@[simp]
+lemma smul_s0 (a : ℝ≥0) (s : StokesVector) : (a • s).s0 = a * s.s0 := rfl
+
+@[simp]
+lemma smul_s1 (a : ℝ≥0) (s : StokesVector) : (a • s).s1 = a * s.s1 := rfl
+
+@[simp]
+lemma smul_s2 (a : ℝ≥0) (s : StokesVector) : (a • s).s2 = a * s.s2 := rfl
+
+@[simp]
+lemma smul_s3 (a : ℝ≥0) (s : StokesVector) : (a • s).s3 = a * s.s3 := rfl
+
+instance instModuleNNReal : Module ℝ≥0 StokesVector where
+  one_smul s := by ext <;> simp
+  mul_smul a b s := by ext <;> simp [mul_assoc]
+  smul_zero a := by ext <;> simp
+  smul_add a u v := by ext <;> simp [mul_add]
+  add_smul a b s := by ext <;> simp [add_mul]
+  zero_smul s := by ext <;> simp
+
+/-!
+
+## C. Polarization predicates and degree of polarization
+
+-/
+
+/-- A nonzero Stokes vector lying on the boundary of the Poincaré cone. -/
+def IsFullyPolarized (s : StokesVector) : Prop :=
+  0 < s.s0 ∧ s.s1 ^ 2 + s.s2 ^ 2 + s.s3 ^ 2 = s.s0 ^ 2
+
+/-- A completely unpolarized Stokes vector `(s0, 0, 0, 0)`. -/
+def IsUnpolarized (s : StokesVector) : Prop :=
+  s.s1 = 0 ∧ s.s2 = 0 ∧ s.s3 = 0
+
+/-- The degree of polarization `√(s1² + s2² + s3²) / s0` (taking value `0` on the dark state). -/
+noncomputable def degreeOfPolarization (s : StokesVector) : ℝ :=
+  Real.sqrt (s.s1 ^ 2 + s.s2 ^ 2 + s.s3 ^ 2) / s.s0
+
+/-- The degree of polarization is always nonnegative. -/
+lemma degreeOfPolarization_nonneg (s : StokesVector) : 0 ≤ s.degreeOfPolarization :=
+  div_nonneg (Real.sqrt_nonneg _) s.s0_nonneg
+
+/-- The degree of polarization never exceeds `1`. -/
+lemma degreeOfPolarization_le_one (s : StokesVector) : s.degreeOfPolarization ≤ 1 := by
+  rcases eq_or_lt_of_le s.s0_nonneg with h0 | hpos
+  · simp [degreeOfPolarization, ← h0]
+  · rw [degreeOfPolarization, div_le_one hpos, Real.sqrt_le_left s.s0_nonneg]
+    exact s.stokes_ineq
+
+/-- Every fully polarized Stokes vector has degree of polarization `1`. -/
+lemma IsFullyPolarized.degreeOfPolarization_eq_one {s : StokesVector} (h : IsFullyPolarized s) :
+    s.degreeOfPolarization = 1 := by
+  rw [degreeOfPolarization, h.2, Real.sqrt_sq h.1.le, div_self h.1.ne']
+
+/-- Every unpolarized Stokes vector has degree of polarization `0`. -/
+lemma IsUnpolarized.degreeOfPolarization_eq_zero {s : StokesVector} (h : IsUnpolarized s) :
+    s.degreeOfPolarization = 0 := by
+  simp [degreeOfPolarization, h.1, h.2.1, h.2.2]
+
+/-- Rescaling a Stokes vector by a positive intensity preserves its degree of polarization. -/
+lemma degreeOfPolarization_smul {a : ℝ≥0} (ha : 0 < a) (s : StokesVector) :
+    (a • s).degreeOfPolarization = s.degreeOfPolarization := by
+  simp [degreeOfPolarization, mul_pow, ← mul_add, mul_div_mul_left, ha.ne']
+
+/-!
+
+## D. Canonical Stokes states
+
+-/
+
+/-- Unit-intensity horizontal linear polarization `(1, 1, 0, 0)`. -/
+def horizontal : StokesVector := ⟨1, 1, 0, 0, by norm_num, by norm_num⟩
+
+/-- Unit-intensity vertical linear polarization `(1, -1, 0, 0)`. -/
+def vertical : StokesVector := ⟨1, -1, 0, 0, by norm_num, by norm_num⟩
+
+/-- Unit-intensity `+45°` diagonal linear polarization `(1, 0, 1, 0)`. -/
+def diagonal : StokesVector := ⟨1, 0, 1, 0, by norm_num, by norm_num⟩
+
+/-- Unit-intensity `-45°` anti-diagonal linear polarization `(1, 0, -1, 0)`. -/
+def antiDiagonal : StokesVector := ⟨1, 0, -1, 0, by norm_num, by norm_num⟩
+
+/-- Unit-intensity circular state with `s3 = +1`. -/
+def rightCircular : StokesVector := ⟨1, 0, 0, 1, by norm_num, by norm_num⟩
+
+/-- Unit-intensity circular state with `s3 = -1`. -/
+def leftCircular : StokesVector := ⟨1, 0, 0, -1, by norm_num, by norm_num⟩
+
+/-- Unit-intensity completely unpolarized state `(1, 0, 0, 0)`. -/
+def unpolarized : StokesVector := ⟨1, 0, 0, 0, by norm_num, by norm_num⟩
+
+/-- `horizontal` is fully polarized. -/
+lemma isFullyPolarized_horizontal : IsFullyPolarized horizontal := by
+  simp only [IsFullyPolarized, horizontal]
+  norm_num
+
+/-- `vertical` is fully polarized. -/
+lemma isFullyPolarized_vertical : IsFullyPolarized vertical := by
+  simp only [IsFullyPolarized, vertical]
+  norm_num
+
+/-- `diagonal` is fully polarized. -/
+lemma isFullyPolarized_diagonal : IsFullyPolarized diagonal := by
+  simp only [IsFullyPolarized, diagonal]
+  norm_num
+
+/-- `antiDiagonal` is fully polarized. -/
+lemma isFullyPolarized_antiDiagonal : IsFullyPolarized antiDiagonal := by
+  simp only [IsFullyPolarized, antiDiagonal]
+  norm_num
+
+/-- `rightCircular` is fully polarized. -/
+lemma isFullyPolarized_rightCircular : IsFullyPolarized rightCircular := by
+  simp only [IsFullyPolarized, rightCircular]
+  norm_num
+
+/-- `leftCircular` is fully polarized. -/
+lemma isFullyPolarized_leftCircular : IsFullyPolarized leftCircular := by
+  simp only [IsFullyPolarized, leftCircular]
+  norm_num
+
+/-- `unpolarized` satisfies the `IsUnpolarized` predicate. -/
+lemma isUnpolarized_unpolarized : IsUnpolarized unpolarized :=
+  ⟨rfl, rfl, rfl⟩
+
+end StokesVector
+
+end Optics
