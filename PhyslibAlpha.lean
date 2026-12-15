@@ -279,11 +279,14 @@ public import PhyslibAlpha.LatticeQFT.WilsonLoop
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
 public import PhyslibAlpha.Mathematics.AlgebraRepresentation
 public import PhyslibAlpha.Mathematics.Analysis.DampedMoment
+public import PhyslibAlpha.Mathematics.Analysis.Green
+public import PhyslibAlpha.Mathematics.Analysis.GreenSum
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
 public import PhyslibAlpha.Mathematics.Analysis.RealBounds
 public import PhyslibAlpha.Mathematics.Analysis.SecondDifference
 public import PhyslibAlpha.Mathematics.Analysis.SoftLimit
+public import PhyslibAlpha.Mathematics.Analysis.VariationOfParameters
 public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import PhyslibAlpha.Mathematics.Calculus.IteratedFDerivBounds
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
