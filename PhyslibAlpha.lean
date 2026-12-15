@@ -786,6 +786,7 @@ public import PhyslibAlpha.QFT.InIn.Basic
 public import PhyslibAlpha.QFT.InIn.BoundaryLimit
 public import PhyslibAlpha.QFT.InIn.Contact
 public import PhyslibAlpha.QFT.InIn.ContactMoment
+public import PhyslibAlpha.QFT.InIn.ContactSoft
 public import PhyslibAlpha.QFT.InIn.Contour
 public import PhyslibAlpha.QFT.InIn.Convergence
 public import PhyslibAlpha.QFT.InIn.Exchange
@@ -794,6 +795,8 @@ public import PhyslibAlpha.QFT.InIn.Mixed
 public import PhyslibAlpha.QFT.InIn.MixedEquation
 public import PhyslibAlpha.QFT.InIn.OrderedSource
 public import PhyslibAlpha.QFT.InIn.Response
+public import PhyslibAlpha.QFT.InIn.TimeWindow
+public import PhyslibAlpha.QFT.InIn.TimeWindowSoft
 public import PhyslibAlpha.QFT.InIn.Transfer
 public import PhyslibAlpha.QFT.Wick.Automorphism
 public import PhyslibAlpha.QFT.Wick.Contractions
