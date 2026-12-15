@@ -486,6 +486,14 @@ theorem fluctuation_dissipation_theorem_finite
   exact CanonicalEnsemble.fluctuation_dissipation_energy_parametric kB 𝓒 T hT_pos
     (by simp_all only [NNReal.coe_pos, neg_neg, β₀]) h_diff_U_beta
 
+/-- The heat capacity of a finite canonical ensemble is non-negative at positive temperature.
+By the fluctuation-dissipation theorem it is the energy variance divided by `k_B T²`. -/
+lemma heatCapacity_nonneg
+    [MeasurableSingletonClass ι] [𝓒.IsFinite] (T : Temperature) (hT_pos : 0 < T.val) :
+    0 ≤ 𝓒.heatCapacity kB T := by
+  rw [fluctuation_dissipation_theorem_finite kB 𝓒 T hT_pos]
+  exact div_nonneg (energyVariance_nonneg kB 𝓒 T) (mul_nonneg kB.val_nonneg (sq_nonneg _))
+
 end FluctuationsFinite
 
 end CanonicalEnsemble
