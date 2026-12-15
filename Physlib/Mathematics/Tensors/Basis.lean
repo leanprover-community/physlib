@@ -312,7 +312,8 @@ lemma tensorBasis_repr_pure [Fintype ι] (f : Π i, V (c i))
   exact Basis.piTensorProduct_repr_tprod_apply _ _ _
 
 /-- Each index of a tensor transforms with the matrix of `Λ` on its own space. In components,
-`(Λ • T)^φ = ∑ ψ, (∏ i, M_i (φ i) (ψ i)) T^ψ`, where `M_i` is the matrix of `Λ` at the color `c i`. -/
+`(Λ • T)^φ = ∑ ψ, (∏ i, M_i (φ i) (ψ i)) T^ψ`, where `M_i` is the matrix of `Λ` at the color
+`c i`. -/
 lemma tensorBasis_repr_smul [∀ κ, Fintype (basisIdx κ)] [∀ κ, DecidableEq (basisIdx κ)]
     [Fintype ι] [DecidableEq ι] (Λ : G) (T : Tensor S c) (φ : Π i, basisIdx (c i).kind) :
     (B.tensorBasis c).repr (Λ • T) φ =
