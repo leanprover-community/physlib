@@ -136,7 +136,8 @@ lemma hasRankOneSum_polarFactor (T : TraceClass H) (b : HilbertBasis ι ℂ H) :
       ((CFC.sqrt (CFC.abs (toOperator T)) : H →L[ℂ] H) ∘ b) (toOperator T) := by
   have hS := (CFC.sqrt_nonneg (CFC.abs (toOperator T))).isSelfAdjoint.adjoint_eq
   have hs := (hasSum_norm_sqrt_abs_sq T b).summable
-  have h := HasRankOneSum.of_hilbertBasis b hs (S := CFC.sqrt (CFC.abs (toOperator T))) (by rwa [hS])
+  have h := HasRankOneSum.of_hilbertBasis b hs
+    (S := CFC.sqrt (CFC.abs (toOperator T))) (by rwa [hS])
   rw [hS, CFC.sqrt_mul_sqrt_self _ (CFC.abs_nonneg _)] at h
   have h' := h.mul_left (polarFactor (toOperator T))
   rwa [polarFactor_mul_abs] at h'
