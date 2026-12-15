@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Christoffel
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Christoffel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -21,7 +21,7 @@ a² cosh²μ sin²ν dφ²`, as a single closed-form function.
 
 The curvature components are built from the connection and from products of the connection with
 itself, so they need the vanishing entries of the connection as explicit zeros and not only the nine
-nonvanishing symbols of `Hyperbolic/Christoffel.lean`. This module records the whole table as a
+nonvanishing symbols of `Hyperboloidal/Christoffel.lean`. This module records the whole table as a
 single function of the chart coordinates, and proves that the computed symbols of
 `toCoordinateMetric` agree
 with it at every regular point where the radial metric function is differentiable.
@@ -34,8 +34,8 @@ entries with an upper time or upper radial index need `f ≠ 0`, and `a ≠ 0`, 
 
 ## ii. Key results
 
-- `HyperbolicMetric.christoffel` : the closed-form table of all sixty-four symbols.
-- `HyperbolicMetric.christoffel_eq` : agreement of the computed symbols with the table, and
+- `HyperboloidalMetric.christoffel` : the closed-form table of all sixty-four symbols.
+- `HyperboloidalMetric.christoffel_eq` : agreement of the computed symbols with the table, and
   `eventual_christoffel_eq` the same on a neighbourhood of a regular point.
 
 ## iii. Table of contents
@@ -57,9 +57,9 @@ open TensorSpecies Tensor realLorentzTensor
 open SpaceTime
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-!
 
@@ -73,7 +73,7 @@ with no denominator, and every other angular entry is a quotient by `A²` or by 
 
 /-- Closed-form table of all sixty-four Christoffel symbols of the static hyperboloidal metric
 `ds² = -f(μ) dt² + f(μ)⁻¹ dμ² + a²(cosh²μ - sin²ν) dν² + a² cosh²μ sin²ν dφ²`. -/
-noncomputable def christoffel (S : HyperbolicMetric) (x : SpaceTime 3)
+noncomputable def christoffel (S : HyperboloidalMetric) (x : SpaceTime 3)
     (k i j : Fin 1 ⊕ Fin 3) : ℝ :=
   if k = Sum.inl 0 then
     (if (i = Sum.inl 0 ∧ j = Sum.inr 0) ∨ (i = Sum.inr 0 ∧ j = Sum.inl 0) then
@@ -115,31 +115,31 @@ noncomputable def christoffel (S : HyperbolicMetric) (x : SpaceTime 3)
 -/
 
 /-- The focal parameter is nonzero on the regular chart, since the axial scale is nonzero there. -/
-lemma a_ne_zero (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular) : S.a ≠ 0 := by
+lemma a_ne_zero (S : HyperboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular) : S.a ≠ 0 := by
   intro h
   exact hx.2.2 (by simp [axialScale, h])
 
 /-- The angular coordinate avoids the polar axis on the regular chart. -/
-lemma sin_ne_zero (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular) :
+lemma sin_ne_zero (S : HyperboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular) :
     Real.sin (polarAngle x) ≠ 0 := by
   intro h
   exact hx.2.2 (by simp [axialScale, h])
 
 /-- The hyperboloidal radial coordinate keeps `cosh μ` nonzero. -/
-lemma cosh_ne_zero (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular) :
+lemma cosh_ne_zero (S : HyperboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular) :
     Real.cosh (radialCoord x) ≠ 0 := by
   intro h
   exact hx.2.2 (by simp [axialScale, h])
 
 /-- The scale `a²(cosh²μ - sin²ν)` is nonzero on the regular chart, in unfolded form. -/
-lemma cosh_sq_sub_sin_sq_ne_zero (S : HyperbolicMetric) {x : SpaceTime 3}
+lemma cosh_sq_sub_sin_sq_ne_zero (S : HyperboloidalMetric) {x : SpaceTime 3}
     (hx : x ∈ S.regular) :
     Real.cosh (radialCoord x) ^ 2 - Real.sin (polarAngle x) ^ 2 ≠ 0 := by
   intro h
   exact hx.2.1 (by simp [scale, h])
 
 /-- The regular chart is open wherever the radial metric function is continuous. -/
-lemma eventually_regular (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
+lemma eventually_regular (S : HyperboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : ∀ᶠ y in nhds x, y ∈ S.regular := by
   have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
     (differentiableAt_coord (Sum.inr 0) x).continuousAt
@@ -160,7 +160,7 @@ lemma eventually_regular (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.
 
 /-- Every coordinate Christoffel symbol of the static hyperboloidal metric agrees with the
 closed-form table at a regular point where the radial metric function is differentiable. -/
-lemma christoffel_eq (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma christoffel_eq (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) (k i j : Fin 1 ⊕ Fin 3) :
     S.toCoordinateMetric.christoffel x k i j = S.christoffel x k i j := by
   have ha : S.a ≠ 0 := a_ne_zero S hx
@@ -186,7 +186,7 @@ lemma christoffel_eq (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
 /-- Neighbourhood equality between the computed Christoffel symbols and the closed-form table,
 around any regular point at which the radial metric function is differentiable on a
 neighbourhood. -/
-lemma eventual_christoffel_eq (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma eventual_christoffel_eq (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (k i j : Fin 1 ⊕ Fin 3) :
@@ -196,8 +196,8 @@ lemma eventual_christoffel_eq (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x �
     (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd] with y hy hydiff
   exact christoffel_eq S y hy hydiff k i j
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

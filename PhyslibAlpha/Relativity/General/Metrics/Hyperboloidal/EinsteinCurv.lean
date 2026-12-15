@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.RicciCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.RicciCurv
 import Mathlib.Tactic.Ring
 
 /-!
@@ -32,10 +32,11 @@ scales `A⁻¹` and `B⁻¹`.
 
 ## ii. Key results
 
-- `HyperbolicMetric.einstein_tt`, `einstein_mumu`, `einstein_nunu`, `einstein_phiphi` : the four
+- `HyperboloidalMetric.einstein_tt`, `einstein_mumu`, `einstein_nunu`, `einstein_phiphi` : the four
   diagonal components.
-- `HyperbolicMetric.einstein_munu`, `einstein_numu` : the two nonvanishing off-diagonal components.
-- `HyperbolicMetric.einsteinComp_eq_zero_of_ne` : every other off-diagonal component
+- `HyperboloidalMetric.einstein_munu`, `einstein_numu` : the two nonvanishing off-diagonal
+  components.
+- `HyperboloidalMetric.einsteinComp_eq_zero_of_ne` : every other off-diagonal component
   vanishes.
 
 ## iii. Table of contents
@@ -57,9 +58,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-!
 
@@ -68,7 +69,7 @@ namespace HyperbolicMetric
 -/
 
 /-- The time-time component of the Einstein tensor. -/
-lemma einstein_tt (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_tt (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -123,7 +124,7 @@ lemma einstein_tt (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular
   ring_nf
 
 /-- The radial component of the Einstein tensor. -/
-lemma einstein_mumu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_mumu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -188,7 +189,7 @@ lemma einstein_mumu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   ring_nf
 
 /-- The angular component at `ν` of the Einstein tensor. -/
-lemma einstein_nunu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_nunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -257,7 +258,7 @@ lemma einstein_nunu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   ring_nf
 
 /-- The azimuthal component of the Einstein tensor. -/
-lemma einstein_phiphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_phiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -336,7 +337,7 @@ lemma einstein_phiphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
 
 /-- The `(μ, ν)` component of the Einstein tensor, which is the Ricci component itself because
 `g_{μν}` vanishes. -/
-lemma einstein_munu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_munu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -353,7 +354,7 @@ lemma einstein_munu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   simp [gComp, Sum.inr.injEq]
 
 /-- The `(ν, μ)` component of the Einstein tensor, the mirror of `einstein_munu`. -/
-lemma einstein_numu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einstein_numu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -373,7 +374,7 @@ lemma einstein_numu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
 /-- Every off-diagonal Einstein component vanishes, except for the pair `(μ, ν)` and its mirror.
 The Ricci component vanishes by `ricciComp_eq_zero_of_ne` and the metric component by the diagonal
 shape of the chart. -/
-lemma einsteinComp_eq_zero_of_ne (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma einsteinComp_eq_zero_of_ne (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -386,8 +387,8 @@ lemma einsteinComp_eq_zero_of_ne (S : HyperbolicMetric) (x : SpaceTime 3) (hx : 
     toCoordinateMetric_gComp, gComp_off S x hσν]
   ring
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.RiemannCurv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -22,11 +22,11 @@ a² cosh²μ sin²ν dφ²`, and its Ricci scalar.
 
 The Ricci tensor is the trace `Ric_{σν} = ∑ ρ, R^ρ_{σρν}` of the coordinate Riemann tensor, so a
 component combines two derivatives of the connection with a contraction of connection products. The
-derivatives are those of `Hyperbolic/ChristoffelDeriv.lean`, stated for an arbitrary direction, and
-the products are read off the table `christoffel`; a component is therefore evaluated by rewriting
-every derivative in the trace and expanding the symbols, then normalizing the resulting expression
-in the profile, its derivatives, the two scales and `cosh μ`, `sinh μ`, `sin ν`, `cos ν`; that
-normal form is the value stated below.
+derivatives are those of `Hyperboloidal/ChristoffelDeriv.lean`, stated for an arbitrary direction,
+and the products are read off the table `christoffel`; a component is therefore evaluated by
+rewriting every derivative in the trace and expanding the symbols, then normalizing the
+resulting expression in the profile, its derivatives, the two scales and `cosh μ`, `sinh μ`,
+`sin ν`, `cos ν`; that normal form is the value stated below.
 
 The hyperboloidal chart is not diagonal in its Ricci tensor. The scale `A² = a²(cosh²μ - sin²ν)`
 couples the two angular coordinates, so `Ric_{μν}` does not vanish; the time-space pairs `(t, μ)`,
@@ -40,11 +40,11 @@ follows that substitution.
 
 ## ii. Key results
 
-- `HyperbolicMetric.ricci_tt`, `ricci_mumu`, `ricci_nunu`, `ricci_phiphi` : the four diagonal
+- `HyperboloidalMetric.ricci_tt`, `ricci_mumu`, `ricci_nunu`, `ricci_phiphi` : the four diagonal
   components.
-- `HyperbolicMetric.ricci_munu`, `ricci_numu` : the two nonvanishing off-diagonal components.
-- `HyperbolicMetric.ricciComp_eq_zero_of_ne` : every other off-diagonal component vanishes.
-- `HyperbolicMetric.ricciScalar_eq` : the Ricci scalar, the trace against the inverse metric.
+- `HyperboloidalMetric.ricci_munu`, `ricci_numu` : the two nonvanishing off-diagonal components.
+- `HyperboloidalMetric.ricciComp_eq_zero_of_ne` : every other off-diagonal component vanishes.
+- `HyperboloidalMetric.ricciScalar_eq` : the Ricci scalar, the trace against the inverse metric.
 
 ## iii. Table of contents
 
@@ -67,9 +67,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-!
 
@@ -79,7 +79,7 @@ namespace HyperbolicMetric
 
 /-- The time-time component, the sum of the three principal components `R^μ_{tμt}`,
 `R^ν_{tνt}` and `R^φ_{tφt}` that the trace over `ρ` leaves. -/
-lemma ricci_tt (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tt (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -106,7 +106,7 @@ lemma ricci_tt (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
   ring_nf
 
 /-- The radial-radial component, carrying the three spatial components at `σ = μ`. -/
-lemma ricci_mumu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_mumu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -146,7 +146,7 @@ lemma ricci_mumu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
 
 /-- The angular component in the `ν` direction, carrying the three spatial components
 at `σ = ν`. -/
-lemma ricci_nunu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_nunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -182,7 +182,7 @@ lemma ricci_nunu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
 
 /-- The angular component in the `φ` direction, carrying the three spatial components
 at `σ = φ`. -/
-lemma ricci_phiphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_phiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -224,7 +224,7 @@ lemma ricci_phiphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
 
 /-- The component `Ric_{μν}`. It does not vanish: the scale `A² = a²(cosh²μ - sin²ν)` couples the
 two coordinates, so the hyperboloidal Ricci tensor is not diagonal. -/
-lemma ricci_munu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_munu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -255,7 +255,7 @@ lemma ricci_munu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
   ring_nf
 
 /-- The component `Ric_{νμ}`, the mirror of `ricci_munu` in the index order of the trace. -/
-lemma ricci_numu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_numu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -283,7 +283,7 @@ lemma ricci_numu (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
   ring_nf
 
 /-- The component `Ric_{tμ}` vanishes. -/
-lemma ricci_tmu_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tmu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -303,7 +303,7 @@ lemma ricci_tmu_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.r
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{μt}` vanishes. -/
-lemma ricci_mut_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_mut_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -326,7 +326,7 @@ lemma ricci_mut_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.r
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{tν}` vanishes. -/
-lemma ricci_tnu_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tnu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -341,7 +341,7 @@ lemma ricci_tnu_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.r
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{νt}` vanishes. -/
-lemma ricci_nut_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_nut_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -360,7 +360,7 @@ lemma ricci_nut_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.r
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{tφ}` vanishes. -/
-lemma ricci_tphi_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_tphi_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -375,7 +375,7 @@ lemma ricci_tphi_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{φt}` vanishes. -/
-lemma ricci_phit_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_phit_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -390,7 +390,7 @@ lemma ricci_phit_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{μφ}` vanishes. -/
-lemma ricci_muphi_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_muphi_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -413,7 +413,7 @@ lemma ricci_muphi_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{φμ}` vanishes. -/
-lemma ricci_phimu_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_phimu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -430,7 +430,7 @@ lemma ricci_phimu_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{νφ}` vanishes. -/
-lemma ricci_nuphi_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_nuphi_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -449,7 +449,7 @@ lemma ricci_nuphi_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- The component `Ric_{φν}` vanishes. -/
-lemma ricci_phinu_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricci_phinu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -466,7 +466,7 @@ lemma ricci_phinu_eq_zero (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S
   simp (config := { failIfUnchanged := false }) [christoffel]
 
 /-- Every off-diagonal Ricci component vanishes, except for the pair `(μ, ν)` and its mirror. -/
-lemma ricciComp_eq_zero_of_ne (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricciComp_eq_zero_of_ne (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -500,7 +500,7 @@ lemma ricciComp_eq_zero_of_ne (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x �
 
 /-- The Ricci scalar, the trace of the Ricci tensor against the inverse metric. Only the four
 diagonal components contribute, as the inverse metric is diagonal. -/
-lemma ricciScalar_eq (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma ricciScalar_eq (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -575,8 +575,8 @@ lemma ricciScalar_eq (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
     ricci_nunu S x hx hcont hd hf, ricci_phiphi S x hx hcont hd hf]
   ring
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

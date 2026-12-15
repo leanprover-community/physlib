@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Kretschmann
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.RiemannCurv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -31,16 +31,16 @@ the scalar becomes a single sum over the four covariant indices whose summand is
 times the square of a component.
 
 The value of the resulting sum in terms of the profile and its first two derivatives is in
-`Hyperbolic/KretschmannValue.lean`.
+`Hyperboloidal/KretschmannValue.lean`.
 
 ## ii. Key results
 
-- `HyperbolicMetric.kretschmann` : the Kretschmann scalar `K = R_{ρσμν} R^{ρσμν}` of the chart.
-- `HyperbolicMetric.covariantRiemann_apply` : `R_{ρσμν} = g_{ρρ} R^ρ_{σμν}`, the lowering of the
-  first index for a diagonal metric.
-- `HyperbolicMetric.sum_ginvComp_mul_covariantRiemann` : the contraction against four inverse-metric
-  slots keeps only the diagonal term.
-- `HyperbolicMetric.kretschmann_eq` : the scalar as
+- `HyperboloidalMetric.kretschmann` : the Kretschmann scalar `K = R_{ρσμν} R^{ρσμν}` of the chart.
+- `HyperboloidalMetric.covariantRiemann_apply` : `R_{ρσμν} = g_{ρρ} R^ρ_{σμν}`, the lowering
+  of the first index for a diagonal metric.
+- `HyperboloidalMetric.sum_ginvComp_mul_covariantRiemann` : the contraction against four
+  inverse-metric slots keeps only the diagonal term.
+- `HyperboloidalMetric.kretschmann_eq` : the scalar as
   `∑ ρ σ μ ν, g^{ρρ} g^{σσ} g^{μμ} g^{νν} R_{ρσμν}²`.
 
 ## iii. Table of contents
@@ -62,9 +62,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-!
 
@@ -77,7 +77,7 @@ metric keeps the single slot whose index matches.
 
 /-- For a diagonal metric the covariant Riemann component is `g_{ρρ} R^ρ_{σμν}`: the lowering sum
 keeps only the slot whose index matches the first index. -/
-lemma covariantRiemann_apply (S : HyperbolicMetric) (x : SpaceTime 3)
+lemma covariantRiemann_apply (S : HyperboloidalMetric) (x : SpaceTime 3)
     (ρ σ μ ν : Fin 1 ⊕ Fin 3) :
     S.toCoordinateMetric.covariantRiemannComp x ρ σ μ ν =
       S.gComp x ρ ρ * S.toCoordinateMetric.riemannComp x ρ σ μ ν := by
@@ -101,12 +101,12 @@ so the raised copy collapses to the diagonal weight times the covariant componen
 
 /-- The Kretschmann scalar of the chart: the fully contracted square of the covariant Riemann
 tensor, `K = R_{ρσμν} R^{ρσμν}`, where the raised copy is taken with the inverse metric. -/
-noncomputable def kretschmann (S : HyperbolicMetric) (x : SpaceTime 3) : ℝ :=
+noncomputable def kretschmann (S : HyperboloidalMetric) (x : SpaceTime 3) : ℝ :=
   CoordinateMetric.kretschmann S.toCoordinateMetric x
 
 /-- Contracting the covariant Riemann components against four inverse-metric slots keeps only the
 diagonal: every slot is evaluated at its own index. -/
-lemma sum_ginvComp_mul_covariantRiemann (S : HyperbolicMetric) (x : SpaceTime 3)
+lemma sum_ginvComp_mul_covariantRiemann (S : HyperboloidalMetric) (x : SpaceTime 3)
     (a b c d : Fin 1 ⊕ Fin 3) :
     (∑ α : Fin 1 ⊕ Fin 3, ∑ β : Fin 1 ⊕ Fin 3, ∑ γ : Fin 1 ⊕ Fin 3,
         ∑ δ : Fin 1 ⊕ Fin 3,
@@ -142,7 +142,7 @@ lemma sum_ginvComp_mul_covariantRiemann (S : HyperbolicMetric) (x : SpaceTime 3)
 /-- The Kretschmann scalar of the chart as a single sum over the four covariant indices: the
 diagonal inverse metric collapses the raised copy, so each covariant component appears squared and
 weighted by the four diagonal entries of the inverse metric at its indices. -/
-lemma kretschmann_eq (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma kretschmann_eq (S : HyperboloidalMetric) (x : SpaceTime 3) :
     kretschmann S x =
       ∑ ρ : Fin 1 ⊕ Fin 3, ∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3,
         ∑ ν : Fin 1 ⊕ Fin 3,
@@ -155,8 +155,8 @@ lemma kretschmann_eq (S : HyperbolicMetric) (x : SpaceTime 3) :
   rw [sum_ginvComp_mul_covariantRiemann]
   ring
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

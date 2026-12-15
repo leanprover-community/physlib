@@ -6,8 +6,8 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.EinsteinCurv
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.KretschmannValue
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.EinsteinCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.KretschmannValue
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -37,18 +37,18 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 
 ## ii. Key results
 
-- `HyperbolicMetric.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the
+- `HyperboloidalMetric.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the
   chart.
 - `reissnerNordstromFn_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`.
 - `reissnerNordstromFn_deriv_deriv` : `f'' = -4M/r³ + 6Q²/r⁴` away from `r = 0`.
 - `reissnerNordstromFn_deriv_differentiableAt` : `f'` is differentiable away from
   `r = 0`.
 - `reissnerNordstromFn_contDiffAt` : `f` is `C²` away from `r = 0`.
-- `HyperbolicMetric.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` off the pair `(μ, ν)`.
-- `HyperbolicMetric.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` off the pair `(μ, ν)`.
-- `HyperbolicMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann scalar for the
+- `HyperboloidalMetric.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` off the pair `(μ, ν)`.
+- `HyperboloidalMetric.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` off the pair `(μ, ν)`.
+- `HyperboloidalMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann scalar for the
   profile.
-- `HyperbolicMetric.reissnerNordstrom_einstein_*` : the components of the Einstein tensor for the
+- `HyperboloidalMetric.reissnerNordstrom_einstein_*` : the components of the Einstein tensor for the
   profile.
 
 ## iii. Table of contents
@@ -75,9 +75,9 @@ open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-!
 
@@ -89,7 +89,7 @@ The charge enters through `Q²/r²`, so the profile agrees with Schwarzschild ex
 
 /-- The Reissner–Nordström profile `f(r) = 1 - 2M/r + Q²/r²` as static hyperboloidal metric: the
 chart metric with radial metric function the profile. -/
-noncomputable def reissnerNordstrom (a M Q : ℝ) : HyperbolicMetric where
+noncomputable def reissnerNordstrom (a M Q : ℝ) : HyperboloidalMetric where
   a := a
 
   metricFn r := 1 - 2 * M / r + Q ^ 2 / r ^ 2
@@ -668,8 +668,8 @@ lemma reissnerNordstrom_einstein_numu (a M Q : ℝ) (x : SpaceTime 3)
     (reissnerNordstromFn_eventually_differentiableAt M Q hr)
     (reissnerNordstromFn_differentiableAt M Q hr)]
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

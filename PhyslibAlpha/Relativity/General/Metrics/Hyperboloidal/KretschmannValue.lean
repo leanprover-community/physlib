@@ -6,8 +6,8 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Kretschmann
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.KretschmannReduction
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.KretschmannReduction
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -21,10 +21,11 @@ a² cosh²μ sin²ν dφ²`, in terms of the profile and its first two derivativ
 
 ## i. Overview
 
-`HyperbolicMetric.kretschmann_eq` writes the scalar as a sum over the four covariant indices of a
+`HyperboloidalMetric.kretschmann_eq` writes the scalar as a sum over the four covariant indices of a
 diagonal weight times the square of a covariant Riemann component. The covariant components of the
-chart are the seven values of `Hyperbolic/KretschmannReduction.lean`, and the fourteen patterns of
-that file are the only ones that vanish; every other index quadruple repeats an index inside a pair.
+chart are the seven values of `Hyperboloidal/KretschmannReduction.lean`, and the fourteen
+patterns of that file are the only ones that vanish; every other index quadruple repeats an index
+inside a pair.
 
 The six components whose index pairs agree each enter in the four orientations of their indices,
 and the mixed component `R_{μφνφ}`, whose two pairs are distinct, enters in the eight orientations
@@ -39,11 +40,12 @@ collects the four back into the seven weighted squares. Section C substitutes th
 
 ## ii. Key results
 
-- `HyperbolicMetric.contDiffAt_two_gComp` : the metric components are twice continuously
+- `HyperboloidalMetric.contDiffAt_two_gComp` : the metric components are twice continuously
   differentiable at a regular point where the profile is.
-- `HyperbolicMetric.kretschmann_eq_seven` : the Kretschmann scalar as a sum of the seven
+- `HyperboloidalMetric.kretschmann_eq_seven` : the Kretschmann scalar as a sum of the seven
   nonvanishing components squared, weighted by the inverse metric.
-- `HyperbolicMetric.kretschmann_value` : the same sum with the seven component values substituted.
+- `HyperboloidalMetric.kretschmann_value` : the same sum with the seven component values
+  substituted.
 
 ## iii. Table of contents
 
@@ -65,9 +67,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-! The four chart directions, written short so that the statements below stay on one line. -/
 
@@ -86,13 +88,13 @@ neighbourhood of the point, and the hyperboloidal chart is regular on `S.regular
 -/
 
 /-- The regular chart of the metric is a neighbourhood of each of its points. -/
-lemma regular_mem_nhds (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma regular_mem_nhds (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : S.regular ∈ nhds x :=
   eventually_regular S hx hcont
 
 /-- The component functions of the metric are twice continuously differentiable at a regular point
 where the profile is. -/
-lemma contDiffAt_two_gComp (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma contDiffAt_two_gComp (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
   have hμ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x := by
@@ -141,7 +143,7 @@ lemma contDiffAt_two_gComp (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ 
 /-- The contribution of the time direction: each of the three components `R_{trtr}`, `R_{thth}`
 and `R_{tptp}` enters with its two orientations, so each square appears twice. -/
 private lemma kretschmann_row_t
-    (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -186,7 +188,7 @@ private lemma kretschmann_row_t
 /-- The contribution of the radial direction: `R_{trtr}`, `R_{rhrh}` and `R_{rprp}` enter with two
 orientations each, and `R_{rphp}` with the two orientations of its first pair. -/
 private lemma kretschmann_row_r
-    (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -239,7 +241,7 @@ private lemma kretschmann_row_r
 /-- The contribution of the angular direction: `R_{thth}`, `R_{rhrh}` and `R_{hphp}` enter with two
 orientations each, and `R_{rphp}` with the two orientations of its first pair. -/
 private lemma kretschmann_row_h
-    (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -294,7 +296,7 @@ private lemma kretschmann_row_h
 /-- The contribution of the azimuthal direction: `R_{tptp}`, `R_{rprp}` and `R_{hphp}` enter with
 two orientations each, and `R_{rphp}` with the four orientations of its two pairs. -/
 private lemma kretschmann_row_p
-    (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+    (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -351,7 +353,7 @@ private lemma kretschmann_row_p
 covariant components squared: the six components whose index pairs agree enter in the four
 orientations of their indices and `R_{μφνφ}`, whose index pairs are distinct, in the eight
 orientations of its two pairs. -/
-lemma kretschmann_eq_seven (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma kretschmann_eq_seven (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -406,7 +408,7 @@ lemma kretschmann_eq_seven (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ 
 /-- The Kretschmann scalar of the static hyperboloidal metric, with the seven covariant
           components
 replaced by their values. -/
-lemma kretschmann_value (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma kretschmann_value (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -473,8 +475,8 @@ lemma kretschmann_value (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.r
     covariantRiemann_thetaphithetaphi S x hx hcont hd hf,
     covariantRiemann_rphietaphi S x hx hcont hd hf]
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

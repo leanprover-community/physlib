@@ -6,8 +6,8 @@ Authors: Alex Vergara Gil
 
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Tables
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.ChristoffelDeriv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Tables
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 
@@ -29,7 +29,7 @@ hyperboloidal scales `A² = a²(cosh²μ - sin²ν)` and `B² = a² cosh²μ sin
 Each component is computed from `CoordinateMetric.riemannComp_formula`. The two derivative terms are
 either zero-valued table entries, whose derivatives vanish by `SpaceTime.deriv_congr_nhds` together
 with `eventual_christoffel_eq`, or derivatives of the profile, which are the lemmas of
-`Hyperbolic/ChristoffelDeriv.lean`. The remaining contraction is expanded with
+`Hyperboloidal/ChristoffelDeriv.lean`. The remaining contraction is expanded with
 `Fintype.sum_sum_type` and closed by `field_simp` and `ring`.
 
 The sign against the spheroidal chart is the one carried by `A²`: here `cosh²μ - sin²ν` replaces
@@ -37,15 +37,15 @@ The sign against the spheroidal chart is the one carried by `A²`: here `cosh²�
 
 ## ii. Key results
 
-- `HyperbolicMetric.riemann_ttrtr` and `riemann_rtrt` : `R^t_{μtμ} = -f''/(2f)` and
+- `HyperboloidalMetric.riemann_ttrtr` and `riemann_rtrt` : `R^t_{μtμ} = -f''/(2f)` and
   `R^μ_{tμt} = f f''/2`.
-- `HyperbolicMetric.riemann_thetathetat` and `riemann_tthetattheta` : the `ν` pair,
+- `HyperboloidalMetric.riemann_thetathetat` and `riemann_tthetattheta` : the `ν` pair,
   `a² f f' cosh μ sinh μ/(2A²)` and `-a² f' cosh μ sinh μ/2`.
-- `HyperbolicMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
+- `HyperboloidalMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
   `a² f f' cosh μ sinh μ sin²ν/(2B²)` and `-a² f' cosh μ sinh μ sin²ν/2`.
-- `HyperbolicMetric.riemann_thetarthetar`, `riemann_phirphir`, `riemann_rphirphi` : the spatial
+- `HyperboloidalMetric.riemann_thetarthetar`, `riemann_phirphir`, `riemann_rphirphi` : the spatial
   components `R^ν_{μνμ}`, `R^φ_{μφμ}` and `R^μ_{φμφ}`.
-- `HyperbolicMetric.riemann_rthetartheta`, `riemann_phithetaphitheta`,
+- `HyperboloidalMetric.riemann_rthetartheta`, `riemann_phithetaphitheta`,
   `riemann_thetaphithetaphi`, `riemann_rphietaphi` : the remaining spatial components, including
   the mixed `R^μ_{φνφ}`.
 
@@ -72,13 +72,13 @@ open TensorSpecies Tensor realLorentzTensor
 open SpaceTime
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-- The profile is eventually differentiable around a regular point whenever it is differentiable at
 the radial coordinate there. -/
-lemma eventual_metricFn_diff (S : HyperbolicMetric) {x : SpaceTime 3}
+lemma eventual_metricFn_diff (S : HyperboloidalMetric) {x : SpaceTime 3}
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s) :
     ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y) := by
   have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
@@ -87,7 +87,7 @@ lemma eventual_metricFn_diff (S : HyperbolicMetric) {x : SpaceTime 3}
 
 /-- The profile is eventually nonzero around a regular point, as it is continuous and nonzero
 there. -/
-lemma eventually_metricFn_ne (S : HyperbolicMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
+lemma eventually_metricFn_ne (S : HyperboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0 :=
   (hcont.comp (differentiableAt_coord (Sum.inr 0) x).continuousAt).eventually_ne hx.1
@@ -102,7 +102,7 @@ With `ρ = t`, `σ = μ`, `μ = t` and `ν = μ`, the only derivative term is th
 -/
 
 /-- `R^t_{μtμ} = -f''/(2f)` for the static hyperboloidal metric. -/
-lemma riemann_ttrtr (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_ttrtr (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -128,7 +128,7 @@ lemma riemann_ttrtr (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   simp [christoffel]; field_simp [a_ne_zero S hx, hx.1]; ring
 
 /-- `R^μ_{tμt} = f f''/2` for the static hyperboloidal metric. -/
-lemma riemann_rtrt (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_rtrt (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -161,7 +161,7 @@ product is `Γ^ν_{νμ} Γ^μ_{tt}`.
 -/
 
 /-- `R^ν_{tνt} = a² f f' cosh μ sinh μ/(2A²)` for the static hyperboloidal metric. -/
-lemma riemann_thetathetat (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_thetathetat (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -185,7 +185,7 @@ lemma riemann_thetathetat (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S
     cosh_sq_sub_sin_sq_ne_zero S hx]
 
 /-- `R^t_{νtν} = -a² f' cosh μ sinh μ/2` for the static hyperboloidal metric. -/
-lemma riemann_tthetattheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tthetattheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -217,7 +217,7 @@ product is `Γ^φ_{φμ} Γ^μ_{tt}`, which carries the axial scale `B²`.
 -/
 
 /-- `R^φ_{tφt} = a² f f' cosh μ sinh μ sin²ν/(2B²)` for the static hyperboloidal metric. -/
-lemma riemann_phiphit (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phiphit (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -242,7 +242,7 @@ lemma riemann_phiphit (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
     cosh_ne_zero S hx, sin_ne_zero S hx]
 
 /-- `R^t_{φtφ} = -a² f' cosh μ sinh μ sin²ν/2` for the static hyperboloidal metric. -/
-lemma riemann_tphitphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tphitphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -276,7 +276,7 @@ the products pair the angular symbols with `Γ^μ_{μμ}` and with each other.
 -/
 
 /-- `R^ν_{μνμ}` for the static hyperboloidal metric. -/
-lemma riemann_thetarthetar (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_thetarthetar (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -306,7 +306,7 @@ lemma riemann_thetarthetar (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ 
   ring
 
 /-- `R^φ_{μφμ}` for the static hyperboloidal metric. -/
-lemma riemann_phirphir (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phirphir (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -340,7 +340,7 @@ lemma riemann_phirphir (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   ring
 
 /-- `R^μ_{φμφ}` for the static hyperboloidal metric. -/
-lemma riemann_rphirphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_rphirphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -375,7 +375,7 @@ lemma riemann_rphirphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   ring
 
 /-- `R^μ_{νμν}` for the static hyperboloidal metric. -/
-lemma riemann_rthetartheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_rthetartheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -405,7 +405,7 @@ lemma riemann_rthetartheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ 
   ring
 
 /-- `R^φ_{νφν}` for the static hyperboloidal metric. -/
-lemma riemann_phithetaphitheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phithetaphitheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -446,7 +446,7 @@ lemma riemann_phithetaphitheta (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x 
   ring
 
 /-- `R^ν_{φνφ}` for the static hyperboloidal metric. -/
-lemma riemann_thetaphithetaphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_thetaphithetaphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -493,7 +493,7 @@ differentiates the vanishing symbol `Γ^μ_{νφ}`, and the two surviving produc
 -/
 
 /-- `R^μ_{φνφ}` for the static hyperboloidal metric. -/
-lemma riemann_rphietaphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_rphietaphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -522,8 +522,8 @@ lemma riemann_rphietaphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.
   simp [christoffel]
   ring
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

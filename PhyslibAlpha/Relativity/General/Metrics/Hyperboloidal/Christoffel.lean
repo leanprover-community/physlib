@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Derivatives
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Derivatives
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -31,14 +31,14 @@ rather than a sum, so `∂_ν log A²` carries a minus, and the whole set reduce
 
 ## ii. Key results
 
-- `HyperbolicMetric.christoffel_eq_diag`, `deriv_gComp_zero` : the reduction the proofs use.
-- `HyperbolicMetric.christoffel_ttr`, `christoffel_rtt`, `christoffel_rrr` : the static pair.
-- `HyperbolicMetric.christoffel_thetather`, `christoffel_thetathetatheta`: `∂_μ log A²` and
+- `HyperboloidalMetric.christoffel_eq_diag`, `deriv_gComp_zero` : the reduction the proofs use.
+- `HyperboloidalMetric.christoffel_ttr`, `christoffel_rtt`, `christoffel_rrr` : the static pair.
+- `HyperboloidalMetric.christoffel_thetather`, `christoffel_thetathetatheta`: `∂_μ log A²` and
   `∂_ν log A²`.
-- `HyperbolicMetric.christoffel_phiphir`, `christoffel_phiphitheta` : the two `∂ log B²`.
-- `HyperbolicMetric.christoffel_thetaphiphi` : `-½ (B²/A²) ∂_ν log B²`.
-- `HyperbolicMetric.christoffel_rthetatheta`, `christoffel_rphiphi` : the two with an upper radial
-  index.
+- `HyperboloidalMetric.christoffel_phiphir`, `christoffel_phiphitheta` : the two `∂ log B²`.
+- `HyperboloidalMetric.christoffel_thetaphiphi` : `-½ (B²/A²) ∂_ν log B²`.
+- `HyperboloidalMetric.christoffel_rthetatheta`, `christoffel_rphiphi` : the two with an upper
+  radial index.
 
 ## iii. Table of contents
 
@@ -59,9 +59,9 @@ namespace GeneralRelativity
 open TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-!
 
@@ -70,7 +70,7 @@ namespace HyperbolicMetric
 -/
 
 /-- The contraction of the Christoffel formula collapses to the diagonal term. -/
-lemma christoffel_eq_diag (S : HyperbolicMetric) (x : SpaceTime 3) (k i j : Fin 1 ⊕ Fin 3) :
+lemma christoffel_eq_diag (S : HyperboloidalMetric) (x : SpaceTime 3) (k i j : Fin 1 ⊕ Fin 3) :
     S.toCoordinateMetric.christoffel x k i j =
       (1 / 2) * (S.ginvComp x k k *
         (∂_ i (fun y => S.gComp y j k) x + ∂_ j (fun y => S.gComp y i k) x
@@ -82,14 +82,14 @@ lemma christoffel_eq_diag (S : HyperbolicMetric) (x : SpaceTime 3) (k i j : Fin 
     CoordinateMetric.christoffel_diag (C := S.toCoordinateMetric) x k i j hdiag
 
 /-- An off-diagonal component has vanishing derivative. -/
-lemma deriv_gComp_zero (S : HyperbolicMetric) (x : SpaceTime 3) (a b : Fin 1 ⊕ Fin 3)
+lemma deriv_gComp_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (a b : Fin 1 ⊕ Fin 3)
     (μ : Fin 1 ⊕ Fin 3) (h : a ≠ b) :
     ∂_ μ (fun y : SpaceTime 3 => S.gComp y a b) x = 0 := by
   rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall fun y => gComp_off S y h)]
   exact SpaceTime.deriv_const_at μ 0 x
 
 /-- `Γ^t_{tμ} = f'/(2f)`. -/
-lemma christoffel_ttr (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma christoffel_ttr (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     S.toCoordinateMetric.christoffel x (Sum.inl i) (Sum.inl i) (Sum.inr 0) =
@@ -102,7 +102,7 @@ lemma christoffel_ttr (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
   ring
 
 /-- `Γ^μ_{tt} = f f'/2`. -/
-lemma christoffel_rtt (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma christoffel_rtt (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inl i) (Sum.inl i) =
       S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) / 2 := by
@@ -112,7 +112,7 @@ lemma christoffel_rtt (S : HyperbolicMetric) (x : SpaceTime 3) (i : Fin 1)
   ring
 
 /-- `Γ^μ_{μμ} = -f'/(2f)`. -/
-lemma christoffel_rrr (S : HyperbolicMetric) (x : SpaceTime 3)
+lemma christoffel_rrr (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0) =
@@ -129,7 +129,7 @@ lemma christoffel_rrr (S : HyperbolicMetric) (x : SpaceTime 3)
 -/
 
 /-- `Γ^ν_{μν} = a² cosh μ sinh μ / A²`. -/
-lemma christoffel_thetather (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma christoffel_thetather (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       S.a ^ 2 * (Real.cosh (radialCoord x) * Real.sinh (radialCoord x)) / S.scale x := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)]
@@ -139,7 +139,7 @@ lemma christoffel_thetather (S : HyperbolicMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^ν_{νν} = -a² sin ν cos ν / A²`. -/
-lemma christoffel_thetathetatheta (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma christoffel_thetathetatheta (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 1) (Sum.inr 1) =
       -(S.a ^ 2 * (Real.sin (polarAngle x) * Real.cos (polarAngle x)) / S.scale x) := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 1) (Sum.inr 1)]
@@ -147,7 +147,7 @@ lemma christoffel_thetathetatheta (S : HyperbolicMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^ν_{φφ} = -a² cosh²μ sin ν cos ν / A²`. -/
-lemma christoffel_thetaphiphi (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma christoffel_thetaphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) =
       -(S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
         Real.cos (polarAngle x)) / S.scale x) := by
@@ -158,7 +158,7 @@ lemma christoffel_thetaphiphi (S : HyperbolicMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^μ_{νν} = -a² f cosh μ sinh μ`. -/
-lemma christoffel_rthetatheta (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma christoffel_rthetatheta (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) =
       -(S.a ^ 2 * S.metricFn (radialCoord x) * Real.cosh (radialCoord x) *
         Real.sinh (radialCoord x)) := by
@@ -168,7 +168,7 @@ lemma christoffel_rthetatheta (S : HyperbolicMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^μ_{φφ} = -a² f cosh μ sinh μ sin²ν`. -/
-lemma christoffel_rphiphi (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma christoffel_rphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) =
       -(S.a ^ 2 * S.metricFn (radialCoord x) * Real.cosh (radialCoord x) *
         Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2) := by
@@ -184,7 +184,7 @@ lemma christoffel_rphiphi (S : HyperbolicMetric) (x : SpaceTime 3) :
 -/
 
 /-- `Γ^φ_{μφ} = a² cosh μ sinh μ sin²ν / B²`, that is `coth μ`. -/
-lemma christoffel_phiphir (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma christoffel_phiphir (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       S.a ^ 2 * (Real.cosh (radialCoord x) * Real.sinh (radialCoord x) *
         Real.sin (polarAngle x) ^ 2) / S.axialScale x := by
@@ -194,7 +194,7 @@ lemma christoffel_phiphir (S : HyperbolicMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^φ_{νφ} = a² cosh²μ sin ν cos ν / B²`, that is `cot ν`. -/
-lemma christoffel_phiphitheta (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma christoffel_phiphitheta (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
         Real.cos (polarAngle x)) / S.axialScale x := by
@@ -203,8 +203,8 @@ lemma christoffel_phiphitheta (S : HyperbolicMetric) (x : SpaceTime 3) :
     deriv_gComp_zero S x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) (by simp), ginvComp_phiphi]
   ring
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

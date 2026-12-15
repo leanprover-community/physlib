@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Kretschmann
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -21,8 +21,8 @@ components whose two index pairs are distinct.
 
 A covariant component `R_{ρσμν}` of the static hyperboloidal chart pairs the index set `{ρ, σ}` with
 the index set `{μ, ν}`. The metric is diagonal, so the covariant component is the mixed component of
-`Hyperbolic/RiemannCurv.lean` multiplied by the single diagonal entry `g_{ρρ}`, as recorded in
-`Hyperbolic/Kretschmann.lean`.
+`Hyperboloidal/RiemannCurv.lean` multiplied by the single diagonal entry `g_{ρρ}`, as recorded in
+`Hyperboloidal/Kretschmann.lean`.
 
 Section A evaluates the seven nonvanishing components. For the time pair the profile cancels between
 `g_tt = -f` and the `f` in the denominator of the mixed component, and the value is stated in terms
@@ -34,14 +34,14 @@ of distinct index pairs, in the orientation with the pairs increasing.
 
 ## ii. Key results
 
-- `HyperbolicMetric.covariantRiemann_trtr`, `covariantRiemann_tthetathetat`,
+- `HyperboloidalMetric.covariantRiemann_trtr`, `covariantRiemann_tthetathetat`,
   `covariantRiemann_tphitphit` : the three components whose time slot is paired with each of the
   other directions.
-- `HyperbolicMetric.covariantRiemann_rthetar`, `covariantRiemann_rphirph`,
+- `HyperboloidalMetric.covariantRiemann_rthetar`, `covariantRiemann_rphirph`,
   `covariantRiemann_thetaphithetaphi`, `covariantRiemann_rphietaphi` : the four spatial components,
   including the mixed `R_{μφνφ}`.
-- `HyperbolicMetric.covariantRiemann_zero_trtth` and its thirteen companions : the vanishing of one
-  representative per pair of distinct index pairs.
+- `HyperboloidalMetric.covariantRiemann_zero_trtth` and its thirteen companions : the vanishing of
+  one representative per pair of distinct index pairs.
 
 ## iii. Table of contents
 
@@ -62,9 +62,9 @@ namespace GeneralRelativity
 open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-!
 
@@ -76,7 +76,7 @@ Each is the lowering of a mixed component with the diagonal metric:
 -/
 
 /-- `R_{tμtμ} = f''/2` for the static hyperboloidal metric. -/
-lemma covariantRiemann_trtr (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_trtr (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -87,7 +87,7 @@ lemma covariantRiemann_trtr (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈
   field_simp [hx.1]
 
 /-- `R_{tνtν} = a² f f' cosh μ sinh μ/2` for the static hyperboloidal metric. -/
-lemma covariantRiemann_tthetathetat (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_tthetathetat (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -98,7 +98,7 @@ lemma covariantRiemann_tthetathetat (S : HyperbolicMetric) (x : SpaceTime 3) (hx
   ring
 
 /-- `R_{tφtφ} = a² f f' cosh μ sinh μ sin²ν/2` for the static hyperboloidal metric. -/
-lemma covariantRiemann_tphitphit (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_tphitphit (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -110,7 +110,7 @@ lemma covariantRiemann_tphitphit (S : HyperbolicMetric) (x : SpaceTime 3) (hx : 
   ring
 
 /-- `R_{μνμν}` for the static hyperboloidal metric: the lowering of `R^μ_{νμν}`. -/
-lemma covariantRiemann_rthetar (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_rthetar (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -132,7 +132,7 @@ lemma covariantRiemann_rthetar (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x 
   ring
 
 /-- `R_{μφμφ}` for the static hyperboloidal metric: the lowering of `R^μ_{φμφ}`. -/
-lemma covariantRiemann_rphirph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_rphirph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -155,7 +155,7 @@ lemma covariantRiemann_rphirph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x 
   ring
 
 /-- `R_{νφνφ}` for the static hyperboloidal metric: the lowering of `R^ν_{φνφ}`. -/
-lemma covariantRiemann_thetaphithetaphi (S : HyperbolicMetric) (x : SpaceTime 3)
+lemma covariantRiemann_thetaphithetaphi (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -181,7 +181,7 @@ lemma covariantRiemann_thetaphithetaphi (S : HyperbolicMetric) (x : SpaceTime 3)
   rw [covariantRiemann_apply, riemann_thetaphithetaphi S x hx hcont hd hf, gComp_thetatheta]
 
 /-- `R_{μφνφ}` for the static hyperboloidal metric: the lowering of `R^μ_{φνφ}`. -/
-lemma covariantRiemann_rphietaphi (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_rphietaphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -214,7 +214,7 @@ connection product carries such a symbol.
 
 /-- `R_{tσtτ} = 0`: the index pairs `tσ|tτ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trtth (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trtth (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -239,7 +239,7 @@ lemma covariantRiemann_zero_trtth (S : HyperbolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tσtφ} = 0`: the index pairs `tσ|tφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trtph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trtph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -264,7 +264,7 @@ lemma covariantRiemann_zero_trtph (S : HyperbolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tσστ} = 0`: the index pairs `tσ|στ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trrth (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -285,7 +285,7 @@ lemma covariantRiemann_zero_trrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tσσφ} = 0`: the index pairs `tσ|σφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trrph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -306,7 +306,7 @@ lemma covariantRiemann_zero_trrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx :
 
 /-- `R_{tστφ} = 0`: the index pairs `tσ|τφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_trthph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_trthph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -327,7 +327,7 @@ lemma covariantRiemann_zero_trthph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{tτtφ} = 0`: the index pairs `tτ|tφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tthtph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tthtph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -348,7 +348,7 @@ lemma covariantRiemann_zero_tthtph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{tτστ} = 0`: the index pairs `tτ|στ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tthrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tthrth (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -369,7 +369,7 @@ lemma covariantRiemann_zero_tthrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{tτσφ} = 0`: the index pairs `tτ|σφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tthrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tthrph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -390,7 +390,7 @@ lemma covariantRiemann_zero_tthrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{tττφ} = 0`: the index pairs `tτ|τφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tththph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tththph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -411,7 +411,7 @@ lemma covariantRiemann_zero_tththph (S : HyperbolicMetric) (x : SpaceTime 3) (hx
 
 /-- `R_{tφστ} = 0`: the index pairs `tφ|στ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tphrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tphrth (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -432,7 +432,7 @@ lemma covariantRiemann_zero_tphrth (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{tφσφ} = 0`: the index pairs `tφ|σφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tphrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tphrph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -453,7 +453,7 @@ lemma covariantRiemann_zero_tphrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{tφτφ} = 0`: the index pairs `tφ|τφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_tphthph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_tphthph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -474,7 +474,7 @@ lemma covariantRiemann_zero_tphthph (S : HyperbolicMetric) (x : SpaceTime 3) (hx
 
 /-- `R_{στσφ} = 0`: the index pairs `στ|σφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_rthrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_rthrph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -495,7 +495,7 @@ lemma covariantRiemann_zero_rthrph (S : HyperbolicMetric) (x : SpaceTime 3) (hx 
 
 /-- `R_{σττφ} = 0`: the index pairs `στ|τφ` differ and every term of the mixed component carries a
 symbol the table has no entry for. -/
-lemma covariantRiemann_zero_rththph (S : HyperbolicMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma covariantRiemann_zero_rththph (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -517,8 +517,8 @@ lemma covariantRiemann_zero_rththph (S : HyperbolicMetric) (x : SpaceTime 3) (hx
   rw [hz, mul_zero]
 
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity

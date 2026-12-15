@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.Hyperbolic.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -27,12 +27,12 @@ one-sheeted hyperboloids rather than prolate spheroids and two-sheeted ones. Its
 
 ## ii. Key results
 
-- `HyperbolicMetric.deriv_cosh_sq`, `deriv_sin_sq` : the squared-hyperbolic and squared-circular
+- `HyperboloidalMetric.deriv_cosh_sq`, `deriv_sin_sq` : the squared-hyperbolic and squared-circular
   derivatives, and their vanishing along the other coordinate.
-- `HyperbolicMetric.deriv_gComp_tt_radial`, `deriv_gComp_rr_radial` : the static pair.
-- `HyperbolicMetric.deriv_gComp_thetatheta_radial`, `deriv_gComp_thetatheta_polar` : the two
+- `HyperboloidalMetric.deriv_gComp_tt_radial`, `deriv_gComp_rr_radial` : the static pair.
+- `HyperboloidalMetric.deriv_gComp_thetatheta_radial`, `deriv_gComp_thetatheta_polar` : the two
   derivatives of `A²`.
-- `HyperbolicMetric.deriv_gComp_phiphi_radial`, `deriv_gComp_phiphi_polar` : the two derivatives
+- `HyperboloidalMetric.deriv_gComp_phiphi_radial`, `deriv_gComp_phiphi_polar` : the two derivatives
   of `B²`.
 
 ## iii. Table of contents
@@ -55,9 +55,9 @@ open TensorSpecies Tensor realLorentzTensor
 open SpaceTime
 open scoped SpaceTime
 
-namespace Metrics.Hyperbolic
+namespace Metrics.Hyperboloidal
 
-namespace HyperbolicMetric
+namespace HyperboloidalMetric
 
 /-!
 
@@ -132,7 +132,7 @@ lemma deriv_sin_sq_radial (x : SpaceTime 3) :
 -/
 
 /-- The derivative of `g_tt` along the radial coordinate. -/
-lemma deriv_gComp_tt_radial (S : HyperbolicMetric) {x : SpaceTime 3} (i : Fin 1)
+lemma deriv_gComp_tt_radial (S : HyperboloidalMetric) {x : SpaceTime 3} (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inl i) (Sum.inl i)) x =
       -(deriv S.metricFn (radialCoord x)) := by
@@ -143,7 +143,7 @@ lemma deriv_gComp_tt_radial (S : HyperbolicMetric) {x : SpaceTime 3} (i : Fin 1)
     SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h (Sum.inr 0)
 
 /-- The derivative of `g_μμ` along the radial coordinate. -/
-lemma deriv_gComp_rr_radial (S : HyperbolicMetric) {x : SpaceTime 3}
+lemma deriv_gComp_rr_radial (S : HyperboloidalMetric) {x : SpaceTime 3}
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 0) (Sum.inr 0)) x =
@@ -165,7 +165,7 @@ sign of the minus in front of `sin²ν`.
 -/
 
 /-- `∂_μ A² = a²·2 cosh μ sinh μ`. -/
-lemma deriv_gComp_thetatheta_radial (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_thetatheta_radial (S : HyperboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       S.a ^ 2 * (2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x)) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0)
@@ -179,7 +179,7 @@ lemma deriv_gComp_thetatheta_radial (S : HyperbolicMetric) (x : SpaceTime 3) :
   rw [deriv_cosh_sq, deriv_sin_sq_radial, sub_zero]
 
 /-- `∂_ν A² = -a²·2 sin ν cos ν`. -/
-lemma deriv_gComp_thetatheta_polar (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_thetatheta_polar (S : HyperboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       S.a ^ 2 * (-(2 * Real.sin (polarAngle x) * Real.cos (polarAngle x))) := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
@@ -193,7 +193,7 @@ lemma deriv_gComp_thetatheta_polar (S : HyperbolicMetric) (x : SpaceTime 3) :
   rw [deriv_cosh_sq_polar, deriv_sin_sq, zero_sub]
 
 /-- `∂_μ B² = a²·2 cosh μ sinh μ sin²ν`. -/
-lemma deriv_gComp_phiphi_radial (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_phiphi_radial (S : HyperboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
       S.a ^ 2 * (2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) *
         Real.sin (polarAngle x) ^ 2) := by
@@ -208,7 +208,7 @@ lemma deriv_gComp_phiphi_radial (S : HyperbolicMetric) (x : SpaceTime 3) :
   ring
 
 /-- `∂_ν B² = a² cosh²μ·2 sin ν cos ν`. -/
-lemma deriv_gComp_phiphi_polar (S : HyperbolicMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_phiphi_polar (S : HyperboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 2) (Sum.inr 2)) x =
       S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 *
         (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x))) := by
@@ -226,7 +226,7 @@ lemma deriv_gComp_phiphi_polar (S : HyperbolicMetric) (x : SpaceTime 3) :
 
 ## D. Direction-generic derivatives
 
-The closed-form table of `Hyperbolic/Tables.lean` is proved by a case analysis over the index
+The closed-form table of `Hyperboloidal/Tables.lean` is proved by a case analysis over the index
 triple, so it needs each of `-f(μ)`, `f(μ)⁻¹`, `a²(cosh²μ - sin²ν)` and `a² cosh²μ sin²ν`
 differentiated in a generic direction, the result being supported on the coordinates the quantity
 depends on.
@@ -260,7 +260,7 @@ lemma deriv_sin_sq_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sin s ^ 2) _ (Sum.inr 1) x h μ
 
 /-- `∂_μ (-f(μ))` is `-f'` radially and vanishes otherwise. -/
-lemma deriv_neg_metricFn_any (S : HyperbolicMetric) (x : SpaceTime 3)
+lemma deriv_neg_metricFn_any (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => -(S.metricFn (radialCoord y))) x =
       -(deriv S.metricFn (radialCoord x)) * (if μ = Sum.inr 0 then 1 else 0) := by
@@ -270,7 +270,7 @@ lemma deriv_neg_metricFn_any (S : HyperbolicMetric) (x : SpaceTime 3)
     SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h μ
 
 /-- `∂_μ (-f(μ))` vanishes away from the radial direction. -/
-lemma deriv_neg_metricFn_ne (S : HyperbolicMetric) (x : SpaceTime 3)
+lemma deriv_neg_metricFn_ne (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) (μ : Fin 1 ⊕ Fin 3)
     (hμ : μ ≠ Sum.inr 0) :
     ∂_ μ (fun y : SpaceTime 3 => -(S.metricFn (radialCoord y))) x = 0 := by
@@ -278,7 +278,7 @@ lemma deriv_neg_metricFn_ne (S : HyperbolicMetric) (x : SpaceTime 3)
   simp [hμ]
 
 /-- `∂_μ (f(μ)⁻¹)` is `-f'/f²` radially and vanishes otherwise. -/
-lemma deriv_inv_metricFn_any (S : HyperbolicMetric) (x : SpaceTime 3)
+lemma deriv_inv_metricFn_any (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => (S.metricFn (radialCoord y))⁻¹) x =
@@ -291,7 +291,7 @@ lemma deriv_inv_metricFn_any (S : HyperbolicMetric) (x : SpaceTime 3)
     SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h μ
 
 /-- `∂_μ (f(μ)⁻¹)` vanishes away from the radial direction. -/
-lemma deriv_inv_metricFn_ne (S : HyperbolicMetric) (x : SpaceTime 3)
+lemma deriv_inv_metricFn_ne (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) :
     ∂_ μ (fun y : SpaceTime 3 => (S.metricFn (radialCoord y))⁻¹) x = 0 := by
@@ -299,7 +299,7 @@ lemma deriv_inv_metricFn_ne (S : HyperbolicMetric) (x : SpaceTime 3)
   simp [hμ]
 
 /-- `∂_μ a²(cosh²μ - sin²ν)` along the two chart directions and zero otherwise. -/
-lemma deriv_scale_any (S : HyperbolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+lemma deriv_scale_any (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.scale y) x =
       (if μ = Sum.inr 0 then
         S.a ^ 2 * (2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x))
@@ -318,14 +318,14 @@ lemma deriv_scale_any (S : HyperbolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ F
   split_ifs <;> simp_all
 
 /-- `∂_μ a²(cosh²μ - sin²ν)` vanishes away from the two chart directions. -/
-lemma deriv_scale_ne (S : HyperbolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+lemma deriv_scale_ne (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (hξ : μ ≠ Sum.inr 0) (hη : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 => S.scale y) x = 0 := by
   rw [deriv_scale_any S x μ]
   simp [hξ, hη]
 
 /-- `∂_μ a² cosh²μ sin²ν` along the two chart directions and zero otherwise. -/
-lemma deriv_axialScale_any (S : HyperbolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+lemma deriv_axialScale_any (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.axialScale y) x =
       (if μ = Sum.inr 0 then
         S.a ^ 2 * (2 * Real.cosh (radialCoord x) * Real.sinh (radialCoord x) *
@@ -346,14 +346,14 @@ lemma deriv_axialScale_any (S : HyperbolicMetric) (x : SpaceTime 3) (μ : Fin 1 
   split_ifs <;> simp_all
 
 /-- `∂_μ a² cosh²μ sin²ν` vanishes away from the two chart directions. -/
-lemma deriv_axialScale_ne (S : HyperbolicMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+lemma deriv_axialScale_ne (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (hξ : μ ≠ Sum.inr 0) (hη : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 => S.axialScale y) x = 0 := by
   rw [deriv_axialScale_any S x μ]
   simp [hξ, hη]
 
-end HyperbolicMetric
+end HyperboloidalMetric
 
-end Metrics.Hyperbolic
+end Metrics.Hyperboloidal
 
 end GeneralRelativity
