@@ -81,7 +81,8 @@ end HarmonicOscillator
 ```
 
 For when to use a `structure` rather than a `def` or an `abbrev`, see
-[Defining types: `def`, `structure` and `variable_alias`](DefiningTypes.md).
+[Defining types: `def`, `abbrev` and `structure`](DefiningTypes.md); for ambient spaces such as a
+Hilbert space, see [Ambient spaces and instances](DefiningInstances.md).
 
 <a id="placement-of-lemmas"></a>
 
