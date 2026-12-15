@@ -49,6 +49,9 @@ Results
   - B.4. Add/sub continuous
   - B.5. Closed graph theorem
 - C. Adjoints
+  - C.1. Zero / One
+  - C.2. Inequalities
+  - C.3. Add/sub continuous
 - D. Polarization identities
 - E. Orthogonal subspaces
 
@@ -408,26 +411,6 @@ section Adjoint
 
 variable [CompleteSpace H]
 
-@[simp]
-lemma adjoint_one : (1 : H →ₗ.[ℂ] H)† = 1 := by
-  ext x
-  · simp only [one_domain, mem_top, iff_true]
-    exact mem_adjoint_domain_of_exists _ ⟨x, fun _ ↦ rfl⟩
-  · exact adjoint_apply_eq dense_univ _ fun _ ↦ rfl
-
-/-- The adjoint of a zero operator (any domain) is zero (domain `⊤`). -/
-lemma adjoint_of_toFun_eq_zero (h_zero : ⇑U = 0) : U† = 0 := by
-  refine dExt ?_ fun x y hxy ↦ ?_
-  · ext
-    simp only [zero_domain, mem_top, iff_true]
-    exact (mem_adjoint_domain_iff _ _).mpr (continuous_of_const (by simp [h_zero]))
-  · by_cases h : U.HasDenseDomain
-    · exact adjoint_apply_eq h x (by simp [h_zero])
-    · exact adjoint_apply_of_not_dense h x
-
-@[simp]
-lemma adjoint_zero : (0 : H →ₗ.[ℂ] H')† = 0 := adjoint_of_toFun_eq_zero rfl
-
 variable (U) in
 @[simp]
 lemma adjoint_smul {c : ℂ} (hc : c ≠ 0) : (c • U)† = conj c • U† := by
@@ -443,6 +426,40 @@ lemma adjoint_smul {c : ℂ} (hc : c ≠ 0) : (c • U)† = conj c • U† := 
 variable (U) in
 @[simp]
 lemma adjoint_neg : (-U)† = -U† := by simpa using U.adjoint_smul (neg_ne_zero.mpr one_ne_zero)
+
+@[simp]
+lemma _root_.Continuous.adjoint_domain_eq_top (h : Continuous U) : U†.domain = ⊤ := by
+  ext x
+  simp only [mem_top, iff_true]
+  exact (innerSL ℂ x).continuous.comp h
+
+/-!
+### C.1. Zero / One
+-/
+
+/-- The adjoint of a zero operator (any domain) is zero (domain `⊤`). -/
+lemma adjoint_of_toFun_eq_zero (h_zero : ⇑U = 0) : U† = 0 := by
+  refine dExt ?_ fun x y hxy ↦ ?_
+  · ext
+    simp only [zero_domain, mem_top, iff_true]
+    exact (mem_adjoint_domain_iff _ _).mpr (continuous_of_const (by simp [h_zero]))
+  · by_cases h : U.HasDenseDomain
+    · exact adjoint_apply_eq h x (by simp [h_zero])
+    · exact adjoint_apply_of_not_dense h x
+
+@[simp]
+lemma adjoint_zero : (0 : H →ₗ.[ℂ] H')† = 0 := adjoint_of_toFun_eq_zero rfl
+
+@[simp]
+lemma adjoint_one : (1 : H →ₗ.[ℂ] H)† = 1 := by
+  ext x
+  · simp only [one_domain, mem_top, iff_true]
+    exact mem_adjoint_domain_of_exists _ ⟨x, fun _ ↦ rfl⟩
+  · exact adjoint_apply_eq dense_univ _ fun _ ↦ rfl
+
+/-!
+### C.2. Inequalities
+-/
 
 lemma adjoint_antitone (h₁₂ : U₁.HasDenseDomain ∨ ¬U₂.HasDenseDomain) (h_le : U₁ ≤ U₂) :
     U₂† ≤ U₁† := by
@@ -502,11 +519,9 @@ lemma adjoint_pow_le_pow_adjoint {n : ℕ} (h : (T ^ n).HasDenseDomain) : T† ^
     refine le_trans ?_ (adjoint_compRestricted_le_compRestricted_adjoint hTn h)
     exact pow_succ' T† n ▸ compRestricted_mono_right T† (ih hTn)
 
-@[simp]
-lemma _root_.Continuous.adjoint_domain_eq_top (h : Continuous U) : U†.domain = ⊤ := by
-  ext x
-  simp only [mem_top, iff_true]
-  exact (innerSL ℂ x).continuous.comp h
+/-!
+### C.3. Add/sub continuous
+-/
 
 lemma HasDenseDomain.adjoint_add_continuous
     (h₁ : T₁.HasDenseDomain) (h₂ : Continuous T₂) (h : T₁.domain ≤ T₂.domain) :
@@ -535,7 +550,7 @@ lemma HasDenseDomain.adjoint_sub_continuous
     (h₁ : T₁.HasDenseDomain) (h₂ : Continuous T₂) (h : T₁.domain ≤ T₂.domain) :
     (T₁ - T₂)† = T₁† - T₂† := by
   simp only [sub_eq_add_neg, ← adjoint_neg]
-  exact h₁.adjoint_add_continuous (continuous_neg_iff.mpr h₂) h
+  exact h₁.adjoint_add_continuous h₂.neg h
 
 end Adjoint
 
