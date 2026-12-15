@@ -77,7 +77,7 @@ open Submodule
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
-  {T T₁ T₂ : H →ₗ.[ℂ] H} {U U₁ U₂ : H →ₗ.[ℂ] H'}
+  {T : H →ₗ.[ℂ] H} {U U₁ U₂ : H →ₗ.[ℂ] H'}
 
 /-- A linear map `f : E →ₗ[𝕜] F` is continuous *if and only if*
   there exists `M > 0` s.t. `‖f x‖ ≤ M * ‖x‖` for all `x : E`.
@@ -524,31 +524,31 @@ lemma adjoint_pow_le_pow_adjoint {n : ℕ} (h : (T ^ n).HasDenseDomain) : T† ^
 -/
 
 lemma HasDenseDomain.adjoint_add_continuous
-    (h₁ : T₁.HasDenseDomain) (h₂ : Continuous T₂) (h : T₁.domain ≤ T₂.domain) :
-    (T₁ + T₂)† = T₁† + T₂† := by
-  have h₂' : T₂†.domain = ⊤ := h₂.adjoint_domain_eq_top
-  have h₁₂ : (T₁ + T₂).HasDenseDomain := h₁.mono <| by simp [add_domain, h]
+    (h₁ : U₁.HasDenseDomain) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) :
+    (U₁ + U₂)† = U₁† + U₂† := by
+  have h₂' : U₂†.domain = ⊤ := h₂.adjoint_domain_eq_top
+  have h₁₂ : (U₁ + U₂).HasDenseDomain := h₁.mono <| by simp [add_domain, h]
   refine (eq_of_le_of_domain_eq ?_ ?_).symm
   · exact adjoint_add_le_add_adjoint h₁₂
   · ext x
     simp only [add_domain, h₂', inf_top_eq]
     constructor <;> intro h'
     · apply mem_adjoint_domain_of_exists
-      use T₁† ⟨x, h'⟩ + T₂† ⟨x, h₂' ▸ mem_top⟩
+      use U₁† ⟨x, h'⟩ + U₂† ⟨x, h₂' ▸ mem_top⟩
       intro y
       simp [add_apply, inner_add_left, inner_add_right,
         adjoint_isFormalAdjoint h₁ ⟨x, h'⟩ ⟨y, y.2.1⟩,
         adjoint_isFormalAdjoint (h₁.mono h) ⟨x, h₂' ▸ mem_top⟩ ⟨y, y.2.2⟩]
     · apply mem_adjoint_domain_of_exists
-      use (T₁ + T₂)† ⟨x, h'⟩ - T₂† ⟨x, h₂' ▸ mem_top⟩
+      use (U₁ + U₂)† ⟨x, h'⟩ - U₂† ⟨x, h₂' ▸ mem_top⟩
       intro y
       simp [add_apply, inner_add_right, inner_sub_left,
         adjoint_isFormalAdjoint h₁₂ ⟨x, h'⟩ ⟨y, ⟨y.2, h y.2⟩⟩,
         adjoint_isFormalAdjoint (h₁.mono h) ⟨x, h₂' ▸ mem_top⟩ ⟨y, h y.2⟩]
 
 lemma HasDenseDomain.adjoint_sub_continuous
-    (h₁ : T₁.HasDenseDomain) (h₂ : Continuous T₂) (h : T₁.domain ≤ T₂.domain) :
-    (T₁ - T₂)† = T₁† - T₂† := by
+    (h₁ : U₁.HasDenseDomain) (h₂ : Continuous U₂) (h : U₁.domain ≤ U₂.domain) :
+    (U₁ - U₂)† = U₁† - U₂† := by
   simp only [sub_eq_add_neg, ← adjoint_neg]
   exact h₁.adjoint_add_continuous h₂.neg h
 
