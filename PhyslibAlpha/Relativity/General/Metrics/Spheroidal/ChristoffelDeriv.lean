@@ -35,15 +35,15 @@ the elementary factors `sinh ξ cosh ξ` and `sin η cos η`.
 
 ## ii. Key results
 
-- `SpheroidalMetric.deriv_christoffel_ttr`, `deriv_christoffel_rtt`, `deriv_christoffel_rrr` :
+- `SpheroidalMetric.deriv_christoffel_ttxi`, `deriv_christoffel_xitt`, `deriv_christoffel_xixixi` :
   `∂_ξ` of the three static symbols.
 - `SpheroidalMetric.deriv_christoffel_time` : the derivative along `t` of any symbol, which
   vanishes because no closed form depends on `t`.
-- `SpheroidalMetric.deriv_christoffel_thetather_symm`, `deriv_christoffel_phiphir_symm` : the same
+- `SpheroidalMetric.deriv_christoffel_etaxieta_symm`, `deriv_christoffel_phixiphi_symm` : the same
   derivative in the order of the lower index pair that the curvature formula produces.
-- `SpheroidalMetric.deriv_christoffel_thetather`, `deriv_christoffel_thetathetatheta`,
-  `deriv_christoffel_thetaphiphi`, `deriv_christoffel_rthetatheta`, `deriv_christoffel_rphiphi`,
-  `deriv_christoffel_phiphir`, `deriv_christoffel_phiphitheta` : the derivatives of the seven
+- `SpheroidalMetric.deriv_christoffel_etaxieta`, `deriv_christoffel_etaetaeta`,
+  `deriv_christoffel_etaphiphi`, `deriv_christoffel_xietaeta`, `deriv_christoffel_xiphiphi`,
+  `deriv_christoffel_phixiphi`, `deriv_christoffel_phietaphi` : the derivatives of the seven
   angular symbols, along both angular coordinates.
 
 ## iii. Table of contents
@@ -76,7 +76,7 @@ namespace SpheroidalMetric
 -/
 
 /-- `∂_μ Γ^t_{tξ} = d/dξ (f'/(2f)) [μ = ξ]`, in every direction `μ`. -/
-lemma deriv_christoffel_ttr_any (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_ttxi_any (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -95,10 +95,10 @@ lemma deriv_christoffel_ttr_any (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fi
           (radialCoord x) hf hf' hf0)
         μ
   · filter_upwards [hd, hz] with y hdy hzy
-    exact christoffel_ttr S y i hdy hzy
+    exact christoffel_ttxi S y i hdy hzy
 
 /-- `∂_ξ Γ^t_{tξ} = d/dξ (f'/(2f))`. -/
-lemma deriv_christoffel_ttr (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_ttxi (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -109,11 +109,11 @@ lemma deriv_christoffel_ttr (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
       (deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
           deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 := by
-  rw [deriv_christoffel_ttr_any S x i hf hf0 hf' hd hz (Sum.inr 0)]
+  rw [deriv_christoffel_ttxi_any S x i hf hf0 hf' hd hz (Sum.inr 0)]
   simp
 
 /-- `∂_μ Γ^ξ_{tt} = d/dξ (f f'/2) [μ = ξ]`, in every direction `μ`. -/
-lemma deriv_christoffel_rtt_any (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_xitt_any (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y))
@@ -130,10 +130,10 @@ lemma deriv_christoffel_rtt_any (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fi
         (GeneralRelativity.Metrics.hasDerivAt_metricFn_mul_derivFn_div_two S.metricFn
           (radialCoord x) hf hf') μ
   · filter_upwards [hd] with y hdy
-    exact christoffel_rtt S y i hdy
+    exact christoffel_xitt S y i hdy
 
 /-- `∂_ξ Γ^ξ_{tt} = d/dξ (f f'/2)`. -/
-lemma deriv_christoffel_rtt (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_xitt (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y)) :
@@ -141,11 +141,11 @@ lemma deriv_christoffel_rtt (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
         S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl i) (Sum.inl i)) x =
       (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
           S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 := by
-  rw [deriv_christoffel_rtt_any S x i hf hf' hd (Sum.inr 0)]
+  rw [deriv_christoffel_xitt_any S x i hf hf' hd (Sum.inr 0)]
   simp
 
 /-- `∂_μ Γ^ξ_{ξξ} = d/dξ (-f'/(2f)) [μ = ξ]`, in every direction `μ`. -/
-lemma deriv_christoffel_rrr_any (S : SpheroidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_xixixi_any (S : SpheroidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -164,10 +164,10 @@ lemma deriv_christoffel_rrr_any (S : SpheroidalMetric) (x : SpaceTime 3)
           (radialCoord x) hf hf' hf0)
         μ
   · filter_upwards [hd, hz] with y hdy hzy
-    exact christoffel_rrr S y hdy hzy
+    exact christoffel_xixixi S y hdy hzy
 
 /-- `∂_ξ Γ^ξ_{ξξ} = d/dξ (-f'/(2f))`. -/
-lemma deriv_christoffel_rrr (S : SpheroidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_xixixi (S : SpheroidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -178,7 +178,7 @@ lemma deriv_christoffel_rrr (S : SpheroidalMetric) (x : SpaceTime 3)
       (-(deriv (deriv S.metricFn) (radialCoord x)) * (2 * S.metricFn (radialCoord x)) -
           -(deriv S.metricFn (radialCoord x)) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 := by
-  rw [deriv_christoffel_rrr_any S x hf hf0 hf' hd hz (Sum.inr 0)]
+  rw [deriv_christoffel_xixixi_any S x hf hf0 hf' hd hz (Sum.inr 0)]
   simp
 
 /-!
@@ -236,7 +236,7 @@ lemma deriv_sin_cos_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     SpaceTime.deriv_comp_coord (fun p : ℝ => Real.sin p * Real.cos p) _ (Sum.inr 1) x hφ μ
 
 /-- `∂_μ Γ^η_{ξη}` for `Γ^η_{ξη} = a² sinh ξ cosh ξ/A²`. -/
-lemma deriv_christoffel_thetather (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_etaxieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -271,7 +271,7 @@ lemma deriv_christoffel_thetather (S : SpheroidalMetric) (x : SpaceTime 3) (hx :
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^η_{ηη}` for `Γ^η_{ηη} = a² sin η cos η/A²`. -/
-lemma deriv_christoffel_thetathetatheta (S : SpheroidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_etaetaeta (S : SpheroidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -306,7 +306,7 @@ lemma deriv_christoffel_thetathetatheta (S : SpheroidalMetric) (x : SpaceTime 3)
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^ξ_{ηη}` for `Γ^ξ_{ηη} = -a² f sinh ξ cosh ξ`. -/
-lemma deriv_christoffel_rthetatheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_xietaeta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -350,7 +350,7 @@ lemma deriv_christoffel_rthetatheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx
   · simp
 
 /-- `∂_μ Γ^η_{φφ}` for `Γ^η_{φφ} = -a² sinh²ξ sin η cos η/A²`. -/
-lemma deriv_christoffel_thetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_etaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -399,11 +399,12 @@ lemma deriv_christoffel_thetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y))
       (hf := (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2)
       (hg := differentiableAt_sin_cos x),
-    deriv_sinh_sq, deriv_sin_cos_any, deriv_scale_any]
+    deriv_sin_cos_any, deriv_scale_any]
+  simp only [deriv_sinh_sq_coord, radialCoord, polarAngle]
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^φ_{φξ}` for `Γ^φ_{φξ} = a² sinh ξ cosh ξ sin²η/B²`. -/
-lemma deriv_christoffel_phiphir (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_phixiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -452,11 +453,12 @@ lemma deriv_christoffel_phiphir (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2)
       (hf := differentiableAt_sinh_cosh x)
       (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
-    deriv_sinh_cosh_any, deriv_sin_sq, deriv_axialScale_any]
+    deriv_sinh_cosh_any, deriv_axialScale_any]
+  simp only [deriv_sin_sq_coord, polarAngle]
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^ξ_{φφ}` for `Γ^ξ_{φφ} = -a² f sinh ξ cosh ξ sin²η`. -/
-lemma deriv_christoffel_rphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_xiphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -507,11 +509,12 @@ lemma deriv_christoffel_rphiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2)
       (hf := differentiableAt_sinh_cosh x)
       (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
-    deriv_sinh_cosh_any, deriv_sin_sq, hf']
+    deriv_sinh_cosh_any, hf']
+  simp only [deriv_sin_sq_coord, polarAngle]
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^φ_{φη}` for `Γ^φ_{φη} = a² sinh²ξ sin η cos η/B²`. -/
-lemma deriv_christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_phietaphi (S : SpheroidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -561,12 +564,13 @@ lemma deriv_christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3)
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y))
       (hf := (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2)
       (hg := differentiableAt_sin_cos x),
-    deriv_sinh_sq, deriv_sin_cos_any, deriv_axialScale_any]
+    deriv_sin_cos_any, deriv_axialScale_any]
+  simp only [deriv_sinh_sq_coord, radialCoord, polarAngle]
   fin_cases μ <;> simp
 
 /-- The index order `Γ^t_{ξt}` of the trace differentiates as `Γ^t_{tξ}`, so the closed form of
-`deriv_christoffel_ttr_any` applies to it. -/
-lemma deriv_christoffel_ttr_symm (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
+`deriv_christoffel_ttxi_any` applies to it. -/
+lemma deriv_christoffel_ttxi_symm (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inl i) (Sum.inr 0) (Sum.inl i)) x =
@@ -577,8 +581,8 @@ lemma deriv_christoffel_ttr_symm (S : SpheroidalMetric) (x : SpaceTime 3) (i : F
       (Sum.inl i)))]
 
 /-- The index order `Γ^φ_{φη}` of the trace differentiates as the order `Γ^φ_{ηφ}` recorded in
-`deriv_christoffel_phiphitheta`. -/
-lemma deriv_christoffel_phiphitheta_symm (S : SpheroidalMetric) (x : SpaceTime 3)
+`deriv_christoffel_phietaphi`. -/
+lemma deriv_christoffel_phietaphi_symm (S : SpheroidalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 1)) x =
@@ -588,7 +592,7 @@ lemma deriv_christoffel_phiphitheta_symm (S : SpheroidalMetric) (x : SpaceTime 3
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
       (Sum.inr 1)))]
 
-lemma deriv_christoffel_thetather_symm (S : SpheroidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_etaxieta_symm (S : SpheroidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -608,9 +612,9 @@ lemma deriv_christoffel_thetather_symm (S : SpheroidalMetric) (x : SpaceTime 3)
   rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 1)
       (Sum.inr 1) (Sum.inr 0)))]
-  exact deriv_christoffel_thetather S x hx hcont hd μ
+  exact deriv_christoffel_etaxieta S x hx hcont hd μ
 
-lemma deriv_christoffel_phiphir_symm (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_phixiphi_symm (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -637,7 +641,7 @@ lemma deriv_christoffel_phiphir_symm (S : SpheroidalMetric) (x : SpaceTime 3) (h
   rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2)
       (Sum.inr 2) (Sum.inr 0)))]
-  exact deriv_christoffel_phiphir S x hx hcont hd μ
+  exact deriv_christoffel_phixiphi S x hx hcont hd μ
 
 end SpheroidalMetric
 

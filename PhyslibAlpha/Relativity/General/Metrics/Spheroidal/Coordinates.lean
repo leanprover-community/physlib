@@ -27,7 +27,8 @@ differentiates the components of `g` with.
 
 ## ii. Key results
 
-- `SpheroidalMetric.deriv_sinh_sq`, `deriv_sin_sq` : the derivatives of the two elementary factors.
+- `Metrics.deriv_sinh_sq_coord`, `deriv_sin_sq_coord` : the derivatives of the two elementary
+  factors.
 - `SpheroidalMetric.differentiableAt_scale`, `differentiableAt_axialScale`,
   `differentiableAt_sinh_cosh`, `differentiableAt_sin_cos` : their differentiability, which is the
   side-goal of every quotient below and of every Christoffel derivative.
@@ -72,41 +73,12 @@ variable {x : SpaceTime 3}
 
 ## A. The chart coordinates and their differentiability
 
-The spheroidal coordinates are the chart directions `Sum.inr 0` and `Sum.inr 1`, so their
-derivatives are the corresponding Kronecker symbols, and the elementary functions of each one are
-differentiable as functions of the point whenever they are differentiable as functions of `ℝ`.
+The spheroidal coordinates are the chart directions `Sum.inr 0` and `Sum.inr 1`, and the
+elementary functions of each one are differentiable as functions of the point whenever they are
+differentiable as functions of `ℝ`. Their derivative profiles `sinh²ξ` and `sin²η` are the shared
+lemmas `Metrics.deriv_sinh_sq_coord` and `Metrics.deriv_sin_sq_coord`.
 
 -/
-
--- TODO(dedup): duplicate of `StaticSphericalMetric.differentiable_radius`;
--- move to `Metrics/Basic.lean` once the chart branches merge.
-/-- The derivative of `sinh²ξ` in the direction `μ` is `2 sinh ξ cosh ξ` along `ξ`. -/
-lemma deriv_sinh_sq (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x =
-      2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
-        (if μ = Sum.inr 0 then 1 else 0) := by
-  have h : HasDerivAt (fun s : ℝ => Real.sinh s ^ 2)
-      (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) (radialCoord x) := by
-    have hd := (Real.hasDerivAt_sinh (radialCoord x)).pow 2
-    convert hd using 1
-    ring
-  simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2) _ (Sum.inr 0) x h μ
-
--- TODO(dedup): duplicate of `StaticSphericalMetric.deriv_sin_sq`;
--- move to `Metrics/Basic.lean` once the chart branches merge.
-/-- The derivative of `sin²η` in the direction `μ` is `2 sin η cos η` along `η`. -/
-lemma deriv_sin_sq (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x =
-      2 * Real.sin (polarAngle x) * Real.cos (polarAngle x) *
-        (if μ = Sum.inr 1 then 1 else 0) := by
-  have h : HasDerivAt (fun s : ℝ => Real.sin s ^ 2)
-      (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)) (polarAngle x) := by
-    have hd := (Real.hasDerivAt_sin (polarAngle x)).pow 2
-    convert hd using 1
-    ring
-  simpa [polarAngle] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sin s ^ 2) _ (Sum.inr 1) x h μ
 
 /-- The angular scale `a²(sinh²ξ + sin²η)` is differentiable as a function of the point. -/
 lemma differentiableAt_scale (S : SpheroidalMetric) (x : SpaceTime 3) :
@@ -232,7 +204,8 @@ lemma deriv_scale_radial (S : SpheroidalMetric) (x : SpaceTime 3) :
     Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) (Sum.inr 0) (S.a ^ 2)
     (hsinh.add hsin)]
   congr 1
-  rw [SpaceTime.deriv_add_at (Sum.inr 0) hsinh hsin, deriv_sinh_sq, deriv_sin_sq]
+  rw [SpaceTime.deriv_add_at (Sum.inr 0) hsinh hsin]
+  simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
   simp
 
 /-- `∂_η a²(sinh²ξ + sin²η) = a²·2 sin η cos η`. -/
@@ -248,7 +221,8 @@ lemma deriv_scale_polar (S : SpheroidalMetric) (x : SpaceTime 3) :
     Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) (Sum.inr 1) (S.a ^ 2)
     (hsinh.add hsin)]
   congr 1
-  rw [SpaceTime.deriv_add_at (Sum.inr 1) hsinh hsin, deriv_sinh_sq, deriv_sin_sq]
+  rw [SpaceTime.deriv_add_at (Sum.inr 1) hsinh hsin]
+  simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
   simp
 
 /-- `∂_ξ a² sinh²ξ sin²η = a²·2 sinh ξ cosh ξ sin²η`. -/
@@ -265,7 +239,8 @@ lemma deriv_axialScale_radial (S : SpheroidalMetric) (x : SpaceTime 3) :
     Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) (Sum.inr 0) (S.a ^ 2)
     (hsinh.mul hsin)]
   congr 1
-  rw [SpaceTime.deriv_mul_at (Sum.inr 0) hsinh hsin, deriv_sinh_sq, deriv_sin_sq]
+  rw [SpaceTime.deriv_mul_at (Sum.inr 0) hsinh hsin]
+  simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
   simp
 
 /-- `∂_η a² sinh²ξ sin²η = a² sinh²ξ·2 sin η cos η`. -/
@@ -282,7 +257,8 @@ lemma deriv_axialScale_polar (S : SpheroidalMetric) (x : SpaceTime 3) :
     Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) (Sum.inr 1) (S.a ^ 2)
     (hsinh.mul hsin)]
   congr 1
-  rw [SpaceTime.deriv_mul_at (Sum.inr 1) hsinh hsin, deriv_sinh_sq, deriv_sin_sq]
+  rw [SpaceTime.deriv_mul_at (Sum.inr 1) hsinh hsin]
+  simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
   simp
 
 /-!
@@ -378,9 +354,9 @@ lemma deriv_scale_ne (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fi
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
     (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
   have h1 : ∂_ μ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x = 0 := by
-    simpa [hξ] using deriv_sinh_sq (x := x) μ
+    simpa [radialCoord, hξ] using deriv_sinh_sq_coord (x := x) μ
   have h2 : ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x = 0 := by
-    simpa [hη] using deriv_sin_sq (x := x) μ
+    simpa [polarAngle, hη] using deriv_sin_sq_coord (x := x) μ
   have hA : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2) x = 0 := by
     rw [SpaceTime.deriv_const_mul_at (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) hsinh, h1, mul_zero]
@@ -403,9 +379,9 @@ lemma deriv_axialScale_ne (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 �
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
     (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
   have h1 : ∂_ μ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x = 0 := by
-    simpa [hξ] using deriv_sinh_sq (x := x) μ
+    simpa [radialCoord, hξ] using deriv_sinh_sq_coord (x := x) μ
   have h2 : ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x = 0 := by
-    simpa [hη] using deriv_sin_sq (x := x) μ
+    simpa [polarAngle, hη] using deriv_sin_sq_coord (x := x) μ
   have hA : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2) x = 0 := by
     rw [SpaceTime.deriv_const_mul_at (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) hsinh, h1, mul_zero]
@@ -464,14 +440,6 @@ the profile with `sinh ξ cosh ξ` or `sin η cos η`, and the second one differ
 again.
 
 -/
-
--- TODO(dedup): duplicate of `StaticSphericalMetric.differentiable_radius`;
--- move to `Metrics/Basic.lean` once the chart branches merge.
-/-- A `C²` profile read through the radial coordinate is `C²`. -/
-lemma contDiffAt_two_metricFn_radial (S : SpheroidalMetric) (x : SpaceTime 3)
-    (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
-    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-  hc2.comp x (contDiffAt_coord (Sum.inr 0) 2 x)
 
 /-- The common scale `a²(sinh²ξ + sin²η)` is `C²`. -/
 lemma contDiffAt_two_scale (S : SpheroidalMetric) (x : SpaceTime 3) :

@@ -33,11 +33,11 @@ with `eventual_christoffel_eq`, or derivatives of the profile, which are the lem
 
 ## ii. Key results
 
-- `SpheroidalMetric.riemann_ttrtr` and `riemann_rtrt` : `R^t_{ξtξ} = -f''/(2f)` and
+- `SpheroidalMetric.riemann_txitxi` and `riemann_xitxit` : `R^t_{ξtξ} = -f''/(2f)` and
   `R^ξ_{tξt} = f f''/2`.
-- `SpheroidalMetric.riemann_thetathetat` and `riemann_tthetattheta` : the `η` pair,
+- `SpheroidalMetric.riemann_etatetat` and `riemann_tetateta` : the `η` pair,
   `a² f f' sinh ξ cosh ξ/(2A²)` and `-a² f' sinh ξ cosh ξ/2`.
-- `SpheroidalMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
+- `SpheroidalMetric.riemann_phitphit` and `riemann_tphitphi` : the `φ` pair,
   `f f' cosh ξ/(2 sinh ξ)` and `-a² f' sinh ξ cosh ξ sin²η/2`.
 - `SpheroidalMetric.riemann_etaxietaxi`, `riemann_phixiphixi`, `riemann_xiphixiphi` : the spatial
   components `R^η_{ξηξ}`, `R^φ_{ξφξ}` and `R^ξ_{φξφ}`, which the angular part of the Ricci trace
@@ -102,7 +102,7 @@ With `ρ = t`, `σ = ξ`, `μ = t` and `ν = ξ`, the only derivative term is th
 -/
 
 /-- `R^t_{ξtξ} = -f''/(2f)` for the static spheroidal metric. -/
-lemma riemann_ttrtr (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_txitxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -119,7 +119,7 @@ lemma riemann_ttrtr (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
       (deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
           deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 :=
-    deriv_christoffel_ttr S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+    deriv_christoffel_ttxi S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
       (eventually_metricFn_ne S hx hcont)
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -128,7 +128,7 @@ lemma riemann_ttrtr (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   simp [christoffel]; field_simp [a_ne_zero S hx, hx.1]; ring
 
 /-- `R^ξ_{tξt} = f f''/2` for the static spheroidal metric. -/
-lemma riemann_rtrt (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_xitxit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -140,7 +140,7 @@ lemma riemann_rtrt (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regula
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
       (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
         S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 :=
-    deriv_christoffel_rtt S x 0 hf hf' (eventual_metricFn_diff S hd)
+    deriv_christoffel_xitt S x 0 hf hf' (eventual_metricFn_diff S hd)
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inl 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
@@ -161,7 +161,7 @@ product is `Γ^η_{ηξ} Γ^ξ_{tt}`.
 -/
 
 /-- `R^η_{tηt} = a² f f' sinh ξ cosh ξ/(2A²)` for the static spheroidal metric. -/
-lemma riemann_thetathetat (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_etatetat (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -185,7 +185,7 @@ lemma riemann_thetathetat (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S
     sinh_sq_add_sin_sq_ne_zero S hx]
 
 /-- `R^t_{ηtη} = -a² f' sinh ξ cosh ξ/2` for the static spheroidal metric. -/
-lemma riemann_tthetattheta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tetateta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -217,7 +217,7 @@ product is `Γ^φ_{φξ} Γ^ξ_{tt}`, which carries `coth ξ`.
 -/
 
 /-- `R^φ_{tφt} = f f' cosh ξ/(2 sinh ξ)` for the static spheroidal metric. -/
-lemma riemann_phiphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phitphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -296,7 +296,7 @@ lemma riemann_etaxietaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h1, deriv_christoffel_thetather_symm S x hx hcont hd (Sum.inr 0)]
+  rw [h1, deriv_christoffel_etaxieta_symm S x hx hcont hd (Sum.inr 0)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -330,7 +330,7 @@ lemma riemann_phixiphixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h1, deriv_christoffel_phiphir_symm S x hx hcont hd (Sum.inr 0)]
+  rw [h1, deriv_christoffel_phixiphi_symm S x hx hcont hd (Sum.inr 0)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -365,7 +365,7 @@ lemma riemann_xiphixiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h1, deriv_christoffel_rphiphi S x hx hcont hd (Sum.inr 0)]
+  rw [h1, deriv_christoffel_xiphiphi S x hx hcont hd (Sum.inr 0)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -398,7 +398,7 @@ lemma riemann_xietaxieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h2, deriv_christoffel_rthetatheta S x hx hcont hd (Sum.inr 0)]
+  rw [h2, deriv_christoffel_xietaeta S x hx hcont hd (Sum.inr 0)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -438,7 +438,7 @@ lemma riemann_phietaphieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [h2, SpaceTime.deriv_congr_nhds (Sum.inr 1) (Filter.Eventually.of_forall (fun y =>
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
       (Sum.inr 1)))]
-  rw [deriv_christoffel_phiphitheta S x hx hcont hd (Sum.inr 1)]
+  rw [deriv_christoffel_phietaphi S x hx hcont hd (Sum.inr 1)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -471,7 +471,7 @@ lemma riemann_etaphietaphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h2, deriv_christoffel_thetaphiphi S x hx hcont hd (Sum.inr 1)]
+  rw [h2, deriv_christoffel_etaphiphi S x hx hcont hd (Sum.inr 1)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -482,7 +482,7 @@ lemma riemann_etaphietaphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
 ## E. The component `R^ξ_{φηφ}`
 
 The last nonvanishing mixed component pairs the two angular directions. Its first derivative term is
-the angular derivative of `Γ^ξ_{φφ}`, which `deriv_christoffel_rphiphi` supplies, its second
+the angular derivative of `Γ^ξ_{φφ}`, which `deriv_christoffel_xiphiphi` supplies, its second
 differentiates the vanishing symbol `Γ^ξ_{ηφ}`, and the two surviving products are
 `Γ^ξ_{ηη}Γ^η_{φφ}` and `Γ^ξ_{φφ}Γ^φ_{ηφ}`.
 
@@ -511,7 +511,7 @@ lemma riemann_xiphietaphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [deriv_christoffel_rphiphi S x hx hcont hd (Sum.inr 1), h1]
+  rw [deriv_christoffel_xiphiphi S x hx hcont hd (Sum.inr 1), h1]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]

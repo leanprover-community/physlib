@@ -196,7 +196,7 @@ lemma einstein_xixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
       S.a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 *
       Real.sin (polarAngle x) ^ 4 * (S.axialScale x)⁻¹ ^ 2 := by
   rw [CoordinateMetric.einsteinComp_def, ricci_xixi S x hx hcont hd hf hf',
-    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_rr]
+    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_xixi]
   ring_nf
 
 /-- The angular component in the `η` direction of the Einstein tensor. -/
@@ -272,7 +272,7 @@ lemma einstein_etaeta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
       S.metricFn (radialCoord x) ^ 2 * S.scale x * (S.metricFn (radialCoord x))⁻¹ ^ 2 *
       _root_.deriv (_root_.deriv S.metricFn) (radialCoord x) * (1 / 4) := by
   rw [CoordinateMetric.einsteinComp_def, ricci_etaeta S x hx hcont hd hf,
-    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_thetatheta]
+    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_etaeta]
   ring_nf
 
 /-- The angular component in the `φ` direction of the Einstein tensor. -/

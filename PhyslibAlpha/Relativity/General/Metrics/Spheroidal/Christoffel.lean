@@ -23,7 +23,7 @@ The metric is diagonal, so the contraction in `Γ^k_{ij} = ½ g^{kl}(∂_i g_{jl
 ∂_l g_{ij})` keeps only the term `l = k`, which is what `christoffel_eq_diag` records.
 
 Every symbol is then one of two things. The symbols with an upper time or radial index see only the
-static pair `g_tt = -f(ξ)`, `g_ξξ = f(ξ)⁻¹` and are the ones any static diagonal `tt`/`rr` metric
+static pair `g_tt = -f(ξ)`, `g_ξξ = f(ξ)⁻¹` and are the ones any static diagonal `tt`/`ξξ` metric
 has. The remaining five are half-log-derivatives of the two scale functions
 `A² = a²(sinh²ξ + sin²η)` and `B² = a² sinh²ξ sin²η`: writing `∂_ξ log A² = 2 coth ξ`,
 `∂_η log A² = 2 cot η`, `∂_ξ log B² = 2 coth ξ` and `∂_η log B² = 2 cot η`, they are
@@ -39,13 +39,13 @@ curvature components use them in that form and the ratios would only be undone t
 
 - `SpheroidalMetric.christoffel_eq_diag` : the diagonal reduction of the Christoffel formula.
 - `SpheroidalMetric.deriv_gComp_zero` : off-diagonal components have vanishing derivative.
-- `SpheroidalMetric.christoffel_ttr`, `christoffel_rtt`, `christoffel_rrr` : `f'/(2f)`, `f f'/2`
-  and `-f'/(2f)`.
-- `SpheroidalMetric.christoffel_thetather`, `christoffel_thetathetatheta`,
-  `christoffel_thetaphiphi` : the three symbols with an upper angular index.
-- `SpheroidalMetric.christoffel_rthetatheta`, `christoffel_rphiphi` : their two companions with an
+- `SpheroidalMetric.christoffel_ttxi`, `christoffel_xitt`, `christoffel_xixixi` : `f'/(2f)`,
+  `f f'/2` and `-f'/(2f)`.
+- `SpheroidalMetric.christoffel_etaxieta`, `christoffel_etaetaeta`,
+  `christoffel_etaphiphi` : the three symbols with an upper angular index.
+- `SpheroidalMetric.christoffel_xietaeta`, `christoffel_xiphiphi` : their two companions with an
   upper radial index.
-- `SpheroidalMetric.christoffel_phiphir`, `christoffel_phiphitheta` : the two axial ones.
+- `SpheroidalMetric.christoffel_phixiphi`, `christoffel_phietaphi` : the two axial ones.
 
 ## iii. Table of contents
 
@@ -100,7 +100,7 @@ lemma deriv_gComp_zero (S : SpheroidalMetric) (x : SpaceTime 3) (a b : Fin 1 ⊕
   exact SpaceTime.deriv_const_at μ 0 x
 
 /-- `Γ^t_{tξ} = f'/(2f)`. -/
-lemma christoffel_ttr (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma christoffel_ttxi (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     S.toCoordinateMetric.christoffel x (Sum.inl i) (Sum.inl i) (Sum.inr 0) =
@@ -113,23 +113,23 @@ lemma christoffel_ttr (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
   ring
 
 /-- `Γ^ξ_{tt} = f f'/2`. -/
-lemma christoffel_rtt (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma christoffel_xitt (S : SpheroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inl i) (Sum.inl i) =
       S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) / 2 := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inl i) (Sum.inl i)]
   simp only [deriv_gComp_tt_radial (x := x) S i hf,
-    deriv_gComp_zero S x (Sum.inl i) (Sum.inr 0) (Sum.inl i) (by simp), ginvComp_rr]
+    deriv_gComp_zero S x (Sum.inl i) (Sum.inr 0) (Sum.inl i) (by simp), ginvComp_xixi]
   ring
 
 /-- `Γ^ξ_{ξξ} = -f'/(2f)`. -/
-lemma christoffel_rrr (S : SpheroidalMetric) (x : SpaceTime 3)
+lemma christoffel_xixixi (S : SpheroidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0) =
       -(deriv S.metricFn (radialCoord x)) / (2 * S.metricFn (radialCoord x)) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)]
-  simp only [deriv_gComp_rr_radial (x := x) S hf hf0, ginvComp_rr]
+  simp only [deriv_gComp_xixi_radial (x := x) S hf hf0, ginvComp_xixi]
   field_simp
   ring
 
@@ -143,52 +143,52 @@ index and, through the axial component, the two with an upper radial index.
 -/
 
 /-- `Γ^η_{ξη} = a² sinh ξ cosh ξ / A²`. -/
-lemma christoffel_thetather (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma christoffel_etaxieta (S : SpheroidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       S.a ^ 2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) / S.scale x := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_radial S x,
+  simp only [deriv_gComp_etaeta_radial S x,
     deriv_gComp_zero S x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) (by simp),
-    ginvComp_thetatheta, add_zero, sub_zero]
+    ginvComp_etaeta, add_zero, sub_zero]
   ring
 
 /-- `Γ^η_{ηη} = a² sin η cos η / A²`. -/
-lemma christoffel_thetathetatheta (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma christoffel_etaetaeta (S : SpheroidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 1) (Sum.inr 1) =
       S.a ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle x) / S.scale x := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 1) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_polar S x, ginvComp_thetatheta]
+  simp only [deriv_gComp_etaeta_polar S x, ginvComp_etaeta]
   ring
 
 /-- `Γ^η_{φφ} = -a² sinh²ξ sin η cos η / A²`. -/
-lemma christoffel_thetaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma christoffel_etaphiphi (S : SpheroidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) =
       -(S.a ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
         Real.cos (polarAngle x) / S.scale x) := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)]
   simp only [deriv_gComp_phiphi_polar S x,
-    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) (by simp), ginvComp_thetatheta]
+    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) (by simp), ginvComp_etaeta]
   ring
 
 /-- `Γ^ξ_{ηη} = -a² f sinh ξ cosh ξ`. -/
-lemma christoffel_rthetatheta (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma christoffel_xietaeta (S : SpheroidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) =
       -(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
         Real.cosh (radialCoord x)) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_radial S x,
+  simp only [deriv_gComp_etaeta_radial S x,
     deriv_gComp_zero S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) (by simp)
-    , ginvComp_rr]
+    , ginvComp_xixi]
   ring
 
 /-- `Γ^ξ_{φφ} = -a² f sinh ξ cosh ξ sin²η`. -/
-lemma christoffel_rphiphi (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma christoffel_xiphiphi (S : SpheroidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) =
       -(S.a ^ 2 * S.metricFn (radialCoord x) * Real.sinh (radialCoord x) *
         Real.cosh (radialCoord x) * Real.sin (polarAngle x) ^ 2) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)]
   simp only [deriv_gComp_phiphi_radial S x,
-    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) (by simp), ginvComp_rr]
+    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) (by simp), ginvComp_xixi]
   ring
 
 /-!
@@ -200,7 +200,7 @@ The axial component `B² = a² sinh²ξ sin²η` gives the two log-derivatives `
 -/
 
 /-- `Γ^φ_{ξφ} = a² sinh ξ cosh ξ sin²η / B²`, that is `coth ξ`. -/
-lemma christoffel_phiphir (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma christoffel_phixiphi (S : SpheroidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
         Real.sin (polarAngle x) ^ 2) / S.axialScale x := by
@@ -209,7 +209,7 @@ lemma christoffel_phiphir (S : SpheroidalMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^φ_{ηφ} = a² sinh²ξ sin η cos η / B²`, that is `cot η`. -/
-lemma christoffel_phiphitheta (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma christoffel_phietaphi (S : SpheroidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
         Real.cos (polarAngle x)) / S.axialScale x := by

@@ -26,10 +26,10 @@ here as they are stated there.
 
 ## ii. Key results
 
-- `SpheroidalMetric.deriv_gComp_tt`, `deriv_gComp_rr`, `deriv_gComp_thetatheta`,
+- `SpheroidalMetric.deriv_gComp_tt`, `deriv_gComp_xixi`, `deriv_gComp_etaeta`,
   `deriv_gComp_phiphi` : the derivative of each component, with the Kronecker symbol left in place.
-- `SpheroidalMetric.deriv_gComp_tt_radial`, `deriv_gComp_rr_radial`,
-  `deriv_gComp_thetatheta_radial`, `deriv_gComp_thetatheta_polar`, `deriv_gComp_phiphi_radial`,
+- `SpheroidalMetric.deriv_gComp_tt_radial`, `deriv_gComp_xixi_radial`,
+  `deriv_gComp_etaeta_radial`, `deriv_gComp_etaeta_polar`, `deriv_gComp_phiphi_radial`,
   `deriv_gComp_phiphi_polar` : the same with the direction fixed.
 - `SpheroidalMetric.contDiffAt_two_gComp` : the components are twice continuously differentiable on
   the regular chart.
@@ -82,7 +82,7 @@ lemma deriv_gComp_tt (S : SpheroidalMetric) (i : Fin 1) (μ : Fin 1 ⊕ Fin 3)
     SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h μ
 
 /-- The derivative of the radial component `f(ξ)⁻¹`. -/
-lemma deriv_gComp_rr (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3)
+lemma deriv_gComp_xixi (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     ∂_ μ (fun y : SpaceTime 3 => S.gComp y (Sum.inr 0) (Sum.inr 0)) x =
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) *
@@ -90,12 +90,12 @@ lemma deriv_gComp_rr (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3)
   have h : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) (radialCoord x) :=
     hf.hasDerivAt.inv hf0
-  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall fun y => gComp_rr S y)]
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall fun y => gComp_xixi S y)]
   simpa [radialCoord] using
     SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h μ
 
 /-- The derivative of the angular component `a²(sinh²ξ + sin²η)`. -/
-lemma deriv_gComp_thetatheta (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3) :
+lemma deriv_gComp_etaeta (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       S.a ^ 2 * (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
           (if μ = Sum.inr 0 then 1 else 0) +
@@ -105,13 +105,14 @@ lemma deriv_gComp_thetatheta (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3) :
     ((Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x))).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
     ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x))).pow 2
-  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall fun y => gComp_thetatheta S y)]
+  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall fun y => gComp_etaeta S y)]
   rw [show S.scale = fun y => S.a ^ 2 *
       (Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) from rfl]
   rw [SpaceTime.deriv_const_mul_at (f := fun y => Real.sinh (radialCoord y) ^ 2 +
     Real.sin (polarAngle y) ^ 2) μ (S.a ^ 2) (hsinh.add hsin)]
   congr 1
-  rw [SpaceTime.deriv_add_at μ hsinh hsin, deriv_sinh_sq, deriv_sin_sq]
+  rw [SpaceTime.deriv_add_at μ hsinh hsin]
+  simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
 
 /-- The derivative of the axial component `a² sinh²ξ sin²η`. -/
 lemma deriv_gComp_phiphi (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3) :
@@ -132,7 +133,8 @@ lemma deriv_gComp_phiphi (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3) :
   rw [SpaceTime.deriv_const_mul_at (f := fun y => Real.sinh (radialCoord y) ^ 2 *
     Real.sin (polarAngle y) ^ 2) μ (S.a ^ 2) (hsinh.mul hsin)]
   congr 1
-  rw [SpaceTime.deriv_mul_at μ hsinh hsin, deriv_sinh_sq, deriv_sin_sq]
+  rw [SpaceTime.deriv_mul_at μ hsinh hsin]
+  simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
 
 /-!
 
@@ -154,27 +156,27 @@ lemma deriv_gComp_tt_radial (S : SpheroidalMetric) {x : SpaceTime 3} (i : Fin 1)
   simp only [ite_true, mul_one]
 
 /-- The derivative of `g_ξξ` along the radial coordinate. -/
-lemma deriv_gComp_rr_radial (S : SpheroidalMetric) {x : SpaceTime 3}
+lemma deriv_gComp_xixi_radial (S : SpheroidalMetric) {x : SpaceTime 3}
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 0) (Sum.inr 0)) x =
       -(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2 := by
-  rw [deriv_gComp_rr (x := x) S (Sum.inr 0) hf hf0]
+  rw [deriv_gComp_xixi (x := x) S (Sum.inr 0) hf hf0]
   simp only [ite_true, mul_one]
 
 /-- The derivative of `g_ηη = a²(sinh²ξ + sin²η)` along the radial coordinate. -/
-lemma deriv_gComp_thetatheta_radial (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_etaeta_radial (S : SpheroidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       S.a ^ 2 * (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) := by
-  rw [deriv_gComp_thetatheta (x := x) S (Sum.inr 0)]
+  rw [deriv_gComp_etaeta (x := x) S (Sum.inr 0)]
   have h : ((Sum.inr 0 : Fin 1 ⊕ Fin 3) = Sum.inr 1) = False := by simp
   simp only [h, ite_true, ite_false, mul_one, mul_zero, add_zero]
 
 /-- The derivative of `g_ηη = a²(sinh²ξ + sin²η)` along the angular coordinate. -/
-lemma deriv_gComp_thetatheta_polar (S : SpheroidalMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_etaeta_polar (S : SpheroidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       S.a ^ 2 * (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)) := by
-  rw [deriv_gComp_thetatheta (x := x) S (Sum.inr 1)]
+  rw [deriv_gComp_etaeta (x := x) S (Sum.inr 1)]
   have h : ((Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp
   simp only [h, ite_false, ite_true, mul_one, mul_zero, zero_add]
 
@@ -210,8 +212,8 @@ regular chart. The two scales this rests on are `C²` in `Spheroidal/Coordinates
 lemma contDiffAt_two_gComp (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
-  have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    contDiffAt_two_metricFn_radial S x hc2
+  have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x := by
+    simpa only [radialCoord] using contDiffAt_two_comp_coord S.metricFn x (Sum.inr 0) hc2
   have hscale : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x :=
     contDiffAt_two_scale S x
   have haxial : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.axialScale y) x :=
