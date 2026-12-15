@@ -20,10 +20,14 @@ says how an upper index contracts with a lower one.
 ## i. Overview
 
 Each index of a tensor has a color (`Color.lean`). A species assigns to each color a vector space
-with an action of the group `G`. For real Lorentz tensors in `1 + d` dimensions, `G` is the Lorentz
-group, the vector space of an upper index `v^μ` is `Lorentz.Vector d` and that of a lower index
-`α_μ` is `Lorentz.CoVector d`, and the two contract by `u^μ α_μ` (`Lorentz.Vector.contract`). A
-tensor `T^μ_ν` of this species is an element of `Lorentz.Vector d ⊗ Lorentz.CoVector d`.
+with an action of the group `G`, and a contraction of upper with lower indices. It takes existing
+vector spaces, actions and contractions as they are, so their lemmas apply to its tensors.
+
+For real Lorentz tensors in `1 + d` dimensions, `G` is the Lorentz group. An upper index `v^μ` lives
+in `Lorentz.Vector d`, with the action `Lorentz.Vector.rep`, and a lower index `α_μ` in
+`Lorentz.CoVector d`, with `Lorentz.CoVector.rep`. They contract by `u^μ α_μ`, which is
+`Lorentz.Vector.contract`. A tensor `T^μ_ν` of this species is an element of
+`Lorentz.Vector d ⊗ Lorentz.CoVector d`.
 
 The vector spaces of a species are a family `V : Color K → Type`, and a species `S` stores
 - `S.rep c`, the action of `G` on `V c`, for each color `c`;
@@ -34,11 +38,11 @@ The vector spaces of a species are a family `V : Color K → Type`, and a specie
 From the pairings the file derives
 - `S.contr c : V c →ₗ[k] V c.dual →ₗ[k] k`, the contraction of every color with its dual,
   `S.contr c u α = u^μ α_μ`. It is the pairing with its two arguments separated, a bilinear map.
-  At `down` the two arguments are swapped (A.1).
+  At `down` the two arguments are swapped (B).
 - `S.toDual c : V c ≃ Module.Dual k (V c.dual)`, which reads a vector `u` as the linear form
-  `α ↦ u^μ α_μ`, so that Mathlib's linear algebra of dual spaces applies (B).
+  `α ↦ u^μ α_μ`, so that Mathlib's linear algebra of dual spaces applies (C).
 
-`S.cast` moves a vector between the vector spaces of two colors that are equal by a proof (C).
+`S.cast` moves a vector between the vector spaces of two colors that are equal by a proof (D).
 
 ## ii. Key results
 
@@ -55,9 +59,9 @@ From the pairings the file derives
 ## iii. Table of contents
 
 - A. Species
-  - A.1. The contraction of a color with its dual
-- B. The dual space
-- C. Casts
+- B. The contraction of a color with its dual
+- C. The dual space
+- D. Casts
 
 ## iv. References
 
@@ -75,52 +79,19 @@ namespace Tensor
 
 ## A. Species
 
-The vector spaces are a parameter `V` of the structure, as the factors are for Mathlib's
-`PiTensorProduct`, so lemmas on `Lorentz.Vector d` apply unchanged to the vectors of the real
-Lorentz tensors.
-
-A species stores only the independent data, the pairing of each kind. The contraction at every
-color, its symmetry and its perfectness at `down` are derived (A.1).
-
-The pairing is an intertwining map to the trivial representation, as the existing contractions
-such as `Lorentz.Vector.contract` are. So a concrete species stores them unchanged. Perfectness
-is a property of the bilinear map. So `isPerfPair` is stated on the curried pairing.
-
-A vector and a covector have different types only when `V` gives their colors different types,
-as `Lorentz.Vector d` and `Lorentz.CoVector d` are. Then a vector is rejected where a covector is
-expected, and `T^{μν}` where `T^μ_ν` is expected.
-
-Implementation note. A concrete species, such as the real Lorentz tensors, is an `abbrev`. So its
-action at `.up` is `Lorentz.Vector.rep`, and `simp` unfolds the species in a goal. The type of the
-contraction `S.contr c` is `V c →ₗ[k] V c.dual →ₗ[k] k`. It names only the vector spaces, not the
-action. So unfolding the species does not change it, and the general lemmas about `S.contr` apply
-at every species.
-
-A contraction stays `S.contr c u α` under `simp`, at every species. `contr_up` and `contr_down`
-turn it into the pairing at a written color. They are not `simp` lemmas and are used by name. For a
-concrete species the pairing is the contraction of its vector spaces, such as
-`Lorentz.Vector.contract`. If `simp` rewrote to the pairing, the general lemmas would no longer
-apply, and the existing vector spaces do not have a lemma for every case.
-
-Some `simp` lemmas of section B mark a term `no_index`, such as `S.toDual c` in `toDual_apply`.
-The type of the term contains `S.rep c`, which `simp` unfolds at a concrete species. Then the term
-no longer matches the lemma. With `no_index` the lemma still applies.
-
-The unification hints of `Color.lean` let Lean find `c` from `c.dual`. So a lemma about `c` and
-`c.dual` applies where only the dual color is written.
-
-`finite` and `isReflexive` take `S` explicitly, as their conclusions do not mention it.
+The vector spaces are a parameter `V`, and `pairing` has the type of the existing contractions.
+As `Lorentz.Vector d` and `Lorentz.CoVector d` differ, a covector is rejected where a vector is
+expected.
 
 -/
 
-/-- A tensor species on the vector spaces `V c` of the colors `c` gives a representation `rep c`
-of `G` on each, and for each kind `κ` the pairing `pairing κ` of `V ⟨κ, up⟩` with `V ⟨κ, down⟩`, an
-invariant perfect pairing. -/
+/-- A tensor species gives a representation of `G` on `V c` for each color `c`, and an invariant
+perfect pairing of the upper and lower spaces of each kind. -/
 structure Species (k : Type) [RCLike k] (G : Type) [Group G] (K : Type) (V : Color K → Type)
     [∀ c, AddCommGroup (V c)] [∀ c, Module k (V c)] where
   /-- The representation at an index of the color `c`. -/
   rep : (c : Color K) → Representation k G (V c)
-  /-- The pairing `u ⊗ α ↦ u^μ α_μ` of the upper and lower spaces of the kind `κ`, invariant. -/
+  /-- The invariant pairing `u ⊗ α ↦ u^μ α_μ` of the upper and lower spaces of the kind `κ`. -/
   pairing (κ : K) :
     ((rep ⟨κ, .up⟩).tprod (rep ⟨κ, .down⟩)).IntertwiningMap (Representation.trivial k G k)
   /-- The pairing is perfect. -/
@@ -137,11 +108,11 @@ variable {V : Color K → Type} [∀ c, AddCommGroup (V c)] [∀ c, Module k (V 
 
 /-!
 
-### A.1. The contraction of a color with its dual
+## B. The contraction of a color with its dual
 
-`S.contr ⟨κ, up⟩ u α = S.pairing κ (u ⊗ₜ α)` and `S.contr ⟨κ, down⟩ α u = S.pairing κ (u ⊗ₜ α)`.
-So the contraction is symmetric by definition, and perfect at `down` as the flip of the pairing.
-It is invariant because the pairing is.
+The contraction is built from the pairing. Its symmetry, invariance and perfectness follow from it.
+At the real Lorentz species, `S.contr .up u α` is `u^μ α_μ`, which is
+`Lorentz.Vector.contract (u ⊗ₜ α)`, and `S.contr .down α u` is the same number, `α_μ u^μ`.
 
 -/
 
@@ -151,8 +122,7 @@ noncomputable def contr : (c : Color K) → V c →ₗ[k] V c.dual →ₗ[k] k
   | ⟨κ, .up⟩ => curry (S.pairing κ).toLinearMap
   | ⟨κ, .down⟩ => (curry (S.pairing κ).toLinearMap).flip
 
-/-- The contraction at an upper color is the pairing. For a concrete species, it is the pairing
-of its existing vector spaces. -/
+/-- The contraction at an upper color is the pairing. -/
 lemma contr_up (κ : K) (u : V ⟨κ, .up⟩) (α : V ⟨κ, .down⟩) :
     S.contr ⟨κ, .up⟩ u α = S.pairing κ (u ⊗ₜ α) := rfl
 
@@ -179,16 +149,29 @@ lemma contr_invariant : ∀ (c : Color K) (g : G) (u : V c) (α : V c.dual),
   | ⟨κ, .down⟩, g, α, u =>
     Representation.IntertwiningMap.isIntertwining _ _ (S.pairing κ) g (u ⊗ₜ α)
 
+/-- Contracting `u` with `Λα` is contracting `Λ⁻¹u` with `α`. -/
+lemma contr_rep (c : Color K) (g : G) (u : V c) (α : V c.dual) :
+    S.contr c u (S.rep c.dual g α) = S.contr c (S.rep c g⁻¹ u) α := by
+  simpa using S.contr_invariant c g (S.rep c g⁻¹ u) α
+
+include S in
+/-- The vector space of a color is reflexive, by the perfect contraction with its dual. -/
+lemma isReflexive (c : Color K) : Module.IsReflexive k (V c) :=
+  .of_isPerfPair (S.contr c)
+
+include S in
+/-- The vector space of a color is finite-dimensional, as it is reflexive. -/
+lemma finite (c : Color K) : Module.Finite k (V c) :=
+  have := S.isReflexive c
+  inferInstance
+
 /-!
 
-## B. The dual space
+## C. The dual space
 
-`S.toDual c : V c ≃ Module.Dual k (V c.dual)` reads a vector `u` as the linear form `α ↦ u^μ α_μ`
-on the dual color. It is an equivalence because the contraction is perfect, and it commutes with
-the action of `G`. A Lorentz vector, for example, is the same as a linear form on covectors. So
-`u^μ α_μ` can be written `S.contr c u α` or `S.toDual c u α`. Lemmas use the first, and `simp`
-rewrites the second to it (`toDual_apply`). The perfect contraction also makes each vector space
-reflexive and finite-dimensional.
+`S.toDual c` is `S.contr c` as an equivalence. It reads a vector as a linear form on the dual
+color. A Lorentz vector, for example, gives a linear form on covectors. `simp` rewrites
+`S.toDual c u α` to `S.contr c u α` (`toDual_apply`).
 
 -/
 
@@ -216,27 +199,11 @@ lemma contr_toDual_symm_right (c : Color K) (u : V c) (f : Module.Dual k (V c)) 
     S.contr c u (no_index ((S.toDual c.dual).symm f)) = f u :=
   (S.contr_symm c _ _).trans (S.contr_toDual_symm_left c.dual f u)
 
-/-- Contracting `u` with `Λα` is contracting `Λ⁻¹u` with `α`. -/
-lemma contr_rep (c : Color K) (g : G) (u : V c) (α : V c.dual) :
-    S.contr c u (S.rep c.dual g α) = S.contr c (S.rep c g⁻¹ u) α := by
-  simpa using S.contr_invariant c g (S.rep c g⁻¹ u) α
-
-include S in
-/-- The vector space of a color is reflexive, by the perfect contraction with its dual. -/
-lemma isReflexive (c : Color K) : Module.IsReflexive k (V c) :=
-  .of_isPerfPair (S.contr c)
-
-include S in
-/-- The vector space of a color is finite-dimensional, as it is reflexive. -/
-lemma finite (c : Color K) : Module.Finite k (V c) :=
-  have := S.isReflexive c
-  inferInstance
-
 variable {S}
 
 /-!
 
-## C. Casts
+## D. Casts
 
 `S.cast p` moves a vector from `V a` to `V a'` along a proof `p : a = a'`, for colors equal only
 by a hypothesis, such as `c i = .up` for an index `i` of a tensor. Colors equal by computation, such
