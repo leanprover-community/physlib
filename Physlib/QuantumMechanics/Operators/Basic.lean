@@ -80,9 +80,9 @@ variable
 lemma _root_.LinearMap.continuous_iff_bounded {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
     [SeminormedAddCommGroup E] [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
     {f : E →ₗ[𝕜] F} : Continuous f ↔ ∃ M, 0 < M ∧ ∀ x : E, ‖f x‖ ≤ M * ‖x‖ := by
-  refine (and_congr_right_iff (a := IsLinearMap 𝕜 f)).mp ?_ f.isLinear
-  rw [← isBoundedLinearMap_iff]
-  exact IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap f
+  refine and_congr_right_iff.mp ?_ f.isLinear
+  apply (IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap f).trans
+  exact isBoundedLinearMap_iff
 
 /-!
 ## A. HasDenseDomain
@@ -299,8 +299,7 @@ lemma IsClosed.isClosed_toFun_graph (hU : U.IsClosed) :
   obtain ⟨b, hb, hbx⟩ := mem_closure_iff_seq_limit.mp hx
   apply mem_closure_iff_seq_limit.mpr
   rw [nhds_prod_eq] at *
-  refine ⟨fun n ↦ (↑(b n).1, (b n).2), by simp_all,
-    Filter.Tendsto.prodMk (tendsto_subtype_rng.mp hbx.fst) hbx.snd⟩
+  refine ⟨fun n ↦ ((b n).1, (b n).2), by simp_all, (tendsto_subtype_rng.mp hbx.fst).prodMk hbx.snd⟩
 
 /-- The **closed graph theorem** for partial linear maps:
   a closed operator with closed domain is continuous.
@@ -309,9 +308,8 @@ lemma IsClosed.isClosed_toFun_graph (hU : U.IsClosed) :
   and the completeness of `H` and `H'`. -/
 lemma IsClosed.continuous_of_isClosed_domain [CompleteSpace H] [CompleteSpace H']
     (hU : U.IsClosed) (h : _root_.IsClosed (U.domain : Set H)) :
-    Continuous U := by
-  have : CompleteSpace U.domain := instCompleteSpaceSubtypeMemSubmoduleOfIsClosedCoe U.domain
-  exact LinearMap.continuous_of_isClosed_graph U.toFun hU.isClosed_toFun_graph
+    Continuous U :=
+  U.toFun.continuous_of_isClosed_graph hU.isClosed_toFun_graph
 
 /-- Closability is preserved upon adding a continuous operator. -/
 lemma IsClosable.add_continuous
@@ -405,6 +403,7 @@ lemma adjoint_of_toFun_eq_zero (h_zero : ⇑U = 0) : U† = 0 := by
 @[simp]
 lemma adjoint_zero : (0 : H →ₗ.[ℂ] H')† = 0 := adjoint_of_toFun_eq_zero rfl
 
+variable (U) in
 @[simp]
 lemma adjoint_smul {c : ℂ} (hc : c ≠ 0) : (c • U)† = conj c • U† := by
   refine dExt ?_ fun x y hxy ↦ ?_
@@ -416,9 +415,9 @@ lemma adjoint_smul {c : ℂ} (hc : c ≠ 0) : (c • U)† = conj c • U† := 
       simp [inner_smul_left, inner_smul_right, adjoint_isFormalAdjoint h y w, hxy]
     · simp [adjoint_apply_of_not_dense h y, adjoint_apply_of_not_dense (smul_domain c U ▸ h) x]
 
+variable (U) in
 @[simp]
-lemma adjoint_neg : (-U)† = -U† := by
-  simpa using U.adjoint_smul (neg_ne_zero.mpr one_ne_zero)
+lemma adjoint_neg : (-U)† = -U† := by simpa using U.adjoint_smul (neg_ne_zero.mpr one_ne_zero)
 
 lemma adjoint_antitone (h₁₂ : U₁.HasDenseDomain ∨ ¬U₂.HasDenseDomain) (h_le : U₁ ≤ U₂) :
     U₂† ≤ U₁† := by
@@ -480,9 +479,9 @@ lemma adjoint_pow_le_pow_adjoint {n : ℕ} (h : (T ^ n).HasDenseDomain) : T† ^
 
 @[simp]
 lemma _root_.Continuous.adjoint_domain_eq_top (h : Continuous U) : U†.domain = ⊤ := by
-  ext
-  simp only [mem_top, iff_true, mem_adjoint_domain_iff, LinearMap.coe_comp, coe_innerₛₗ_apply]
-  exact Continuous.comp (by fun_prop) h
+  ext x
+  simp only [mem_top, iff_true]
+  exact (innerSL ℂ x).continuous.comp h
 
 lemma HasDenseDomain.adjoint_add_continuous
     (h₁ : T₁.HasDenseDomain) (h₂ : Continuous T₂) (h : T₁.domain ≤ T₂.domain) :
