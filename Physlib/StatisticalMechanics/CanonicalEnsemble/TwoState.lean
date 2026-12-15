@@ -123,6 +123,21 @@ lemma twoState_energyVariance_eq (E₀ E₁ : ℝ) (T : Temperature) :
   field_simp
   ring
 
+/-- The heat capacity of the two-state canonical ensemble in closed form: `k_B x² / cosh² x`,
+where `x` is half the energy gap divided by the thermal energy `k_B T`. As a function of
+temperature it has a peak, known as the Schottky anomaly.
+
+The temperature is taken positive, as required by the fluctuation-dissipation theorem, from
+which the result follows. -/
+lemma twoState_heatCapacity_eq (E₀ E₁ : ℝ) (T : Temperature) (hT : 0 < T.val) :
+    (twoState E₀ E₁).heatCapacity kB T =
+    (kB : ℝ) * (β kB T * (E₁ - E₀) / 2) ^ 2 / Real.cosh (β kB T * (E₁ - E₀) / 2) ^ 2 := by
+  rw [fluctuation_dissipation_theorem_finite kB _ T hT, twoState_energyVariance_eq]
+  have hT' : (T.val : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
+  rw [show (β kB T : ℝ) = 1 / ((kB : ℝ) * (T.val : ℝ)) from β_toReal kB T]
+  field_simp
+  ring
+
 /-- A simplification of the `entropy` of the two-state canonical ensemble.
 
 Since `β kB 0 = 0`, at `T = 0` the right-hand side evaluates to `kB * Real.log 2`.

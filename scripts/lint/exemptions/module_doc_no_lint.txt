@@ -139,7 +139,6 @@ Physlib/Particles/StandardModel/Fermions/LeptonDoublet.lean
 Physlib/Particles/StandardModel/Fermions/LeptonSinglet.lean
 Physlib/Particles/StandardModel/Fermions/QuarkDoublet.lean
 Physlib/Particles/StandardModel/Fermions/UpSinglet.lean
-Physlib/Particles/StandardModel/GaugeGroup/Basic.lean
 Physlib/Particles/StandardModel/HiggsBoson/Basic.lean
 Physlib/Particles/StandardModel/HiggsBoson/EffectivePotential.lean
 Physlib/Particles/StandardModel/Representations.lean
