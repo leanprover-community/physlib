@@ -404,7 +404,7 @@ Adding the six contributions of section A, with the four pairs `{t, θ}`, `{t, �
 
 /-- The Kretschmann scalar of the static spherical chart as a function of the profile and its
 first two derivatives: `K = f''² + 4 f'²/r² + 4 (1 - f)²/r⁴`. -/
-theorem kretschmann_value (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
+lemma kretschmann_value (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hf0 : S.metricFn (radius x) ≠ 0) (hc2 : ContDiffAt ℝ 2 S.metricFn (radius x)) :
     kretschmann S x =
       (deriv (deriv S.metricFn) (radius x)) ^ 2 +
