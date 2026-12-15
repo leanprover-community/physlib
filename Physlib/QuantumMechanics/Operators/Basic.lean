@@ -72,7 +72,8 @@ variable
   {U U₁ U₂ : H →ₗ.[ℂ] H'} {W : α → H →ₗ.[ℂ] H'}
   {V V₁ V₂ : H' →ₗ.[ℂ] H''}
 
-/-- `f : E →ₗ[𝕜] F` is continuous iff there exists `M > 0` s.t. `‖f x‖ ≤ M * ‖x‖` for all `x : E`.
+/-- A linear map `f : E →ₗ[𝕜] F` is continuous *if and only if*
+  there exists `M > 0` s.t. `‖f x‖ ≤ M * ‖x‖` for all `x : E`.
 
   This is a (convenient) immediate consequence of
   `IsBoundedLinearMap.isLinearMap_and_continuous_iff_isBoundedLinearMap`. -/
@@ -87,7 +88,7 @@ lemma _root_.LinearMap.continuous_iff_bounded {𝕜 E F : Type*} [NontriviallyNo
 ## A. HasDenseDomain
 -/
 
-/-- A LinearPMap `U` has dense domain iff `U.domain` is dense in `H`. -/
+/-- An operator `U` has dense domain if `U.domain` is dense in `H`. -/
 def HasDenseDomain (U : H →ₗ.[ℂ] H') : Prop := Dense (U.domain : Set H)
 
 lemma hasDenseDomain_def : U.HasDenseDomain ↔ Dense (U.domain : Set H) := Iff.rfl
@@ -124,16 +125,19 @@ lemma pow_hasDenseDomain_of_le
 ## B. Closures and closability
 -/
 
+/-- A closed operator is equal to its closure. -/
 lemma IsClosed.closure_eq (h : U.IsClosed) : U.closure = U :=
   eq_of_eq_graph (h.isClosable.graph_closure_eq_closure_graph ▸ h.submodule_topologicalClosure_eq)
 
+/-- A closable operator is closed *if and only if* it is equal to its closure. -/
 lemma IsClosable.isClosed_iff (h : U.IsClosable) : U.IsClosed ↔ U.closure = U :=
   ⟨IsClosed.closure_eq, fun h' ↦ h' ▸ h.closure_isClosed⟩
 
+/-- The closure of a densely defined operator is densely defined. -/
 lemma HasDenseDomain.closure (h : U.HasDenseDomain) : U.closure.HasDenseDomain :=
   h.mono U.le_closure.1
 
-/-- A LinearPMap with densely-defined formal adjoint is closable. -/
+/-- An operator with a densely defined formal adjoint is closable. -/
 lemma HasDenseDomain.isClosable_of_exists_dense_formalAdjoint [CompleteSpace H] [CompleteSpace H']
     (h : U.HasDenseDomain) (h_fadj : ∃ U' : H' →ₗ.[ℂ] H, U'.HasDenseDomain ∧ U'.IsFormalAdjoint U) :
     U.IsClosable := by
@@ -164,16 +168,17 @@ lemma _root_.Continuous.isClosable (h : Continuous U) : U.IsClosable := by
 lemma isClosable_of_isConst (h : Function.IsConst U) : U.IsClosable :=
   (continuous_of_const h).isClosable
 
-/-- The zero operator (domain `⊤`) is closable -/
+/-- The zero operator (domain `⊤`) is closable. -/
 lemma IsClosable.zero : (0 : H →ₗ.[ℂ] H').IsClosable := isClosable_of_isConst fun _ _ ↦ rfl
 
-/-- The identity operator (domain `⊤`) is closable -/
+/-- The identity operator (domain `⊤`) is closable. -/
 lemma IsClosable.one : (1 : H →ₗ.[ℂ] H).IsClosable := Continuous.isClosable (by fun_prop)
 
+/-- Closability is preserved under scalar multiplication. -/
 @[aesop safe apply]
 lemma IsClosable.smul (h : U.IsClosable) (c : ℂ) : (c • U).IsClosable := by
   rcases eq_zero_or_neZero c with (rfl | hc)
-  · exact .of_toFun_eq_zero (by simp)
+  · exact isClosable_of_isConst <| by simp [Function.IsConst]
   · use (c • U).graph.topologicalClosure.toLinearPMap
     refine (toLinearPMap_graph_eq _ fun x hx hx₁ ↦ ?_).symm
     rw [← smul_zero c, ← inv_smul_eq_iff₀ hc.ne]
@@ -191,6 +196,7 @@ lemma IsClosable.smul (h : U.IsClosable) (c : ℂ) : (c • U).IsClosable := by
 lemma IsClosable.smul_iff {c : ℂ} (hc : c ≠ 0) : (c • U).IsClosable ↔ U.IsClosable :=
   ⟨fun h ↦ one_smul ℂ U ▸ inv_mul_cancel₀ hc ▸ smul_smul c⁻¹ c U ▸ h.smul c⁻¹, fun h ↦ h.smul c⟩
 
+/-- Closability is preserved under negation. -/
 @[aesop safe apply]
 lemma IsClosable.neg (h : U.IsClosable) : (-U).IsClosable := by simpa using h.smul (-1)
 
@@ -206,6 +212,7 @@ lemma closure_domain_le_domain_closure : U.closure.domain ≤ U.domain.closure :
     exact (hb n).choose
   · simp [closure_def' h_cl, closure_le.mp]
 
+/-- An operator is densely defined *if and only if* its closure is. -/
 lemma hasDenseDomain_iff_closure_hasDenseDomain : U.HasDenseDomain ↔ U.closure.HasDenseDomain :=
   ⟨HasDenseDomain.closure, fun h ↦ dense_closure.mp (h.mono U.closure_domain_le_domain_closure)⟩
 
@@ -236,7 +243,8 @@ lemma _root_.Continuous.closure_domain_eq_domain_closure [CompleteSpace H'] (h :
   · rw [nhds_prod_eq]
     exact Filter.Tendsto.prodMk hb' hy
 
-lemma closure_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U).closure = c • U.closure := by
+variable (U) in
+lemma closure_smul {c : ℂ} (hc : c ≠ 0) : (c • U).closure = c • U.closure := by
   by_cases h : U.IsClosable
   · apply eq_of_eq_graph
     ext ⟨x₁, x₂⟩
@@ -257,7 +265,7 @@ lemma closure_smul (U : H →ₗ.[ℂ] H') {c : ℂ} (hc : c ≠ 0) : (c • U).
       · exact one_smul ℂ x₂ ▸ mul_inv_cancel₀ hc ▸ smul_smul c c⁻¹ x₂ ▸ hb₂.const_smul c
   · rw [closure_def' h, closure_def' <| (not_congr <| IsClosable.smul_iff hc).mpr h]
 
-/-- A continuous operator is closed iff its domain is closed. -/
+/-- A continuous operator is closed *if and only if* its domain is closed. -/
 lemma _root_.Continuous.isClosed_iff_isClosed_domain [CompleteSpace H'] (h : Continuous U) :
     U.IsClosed ↔ _root_.IsClosed (U.domain : Set H) := by
   rw [h.isClosable.isClosed_iff]
@@ -384,7 +392,7 @@ lemma adjoint_one : (1 : H →ₗ.[ℂ] H)† = 1 := by
     exact mem_adjoint_domain_of_exists _ ⟨x, fun _ ↦ rfl⟩
   · exact adjoint_apply_eq dense_univ _ fun _ ↦ rfl
 
-/-- The adjoint of a zero LinearPMap (any domain) is zero (domain `⊤`). -/
+/-- The adjoint of a zero operator (any domain) is zero (domain `⊤`). -/
 lemma adjoint_of_toFun_eq_zero (h_zero : ⇑U = 0) : U† = 0 := by
   refine dExt ?_ fun x y hxy ↦ ?_
   · ext
