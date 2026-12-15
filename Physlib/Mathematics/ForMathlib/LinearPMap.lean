@@ -136,10 +136,10 @@ lemma zero_smul_eq {f : E →ₗ.[R] F} (h : f.domain = ⊤) : (0 : R) • f = 0
   eq_of_le_of_domain_eq f.zero_smul_le h
 
 @[simp]
-lemma neg_smul (c : R) (f : E →ₗ.[R] F) : -c • f = -(c • f) := ext (by simp) (by simp)
+lemma neg_smul (c : R) (f : E →ₗ.[R] F) : -c • f = -(c • f) := ext rfl (by simp)
 
 @[simp]
-lemma smul_neg (c : R) (f : E →ₗ.[R] F) : c • -f = -(c • f) := ext (by simp) (by simp)
+lemma smul_neg (c : R) (f : E →ₗ.[R] F) : c • -f = -(c • f) := ext rfl (by simp)
 
 end
 
