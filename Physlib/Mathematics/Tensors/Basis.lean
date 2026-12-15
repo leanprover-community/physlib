@@ -33,19 +33,9 @@ read in several bases.
 A concrete species builds its dual bases with `DualBases.ofBases` from the bases of its existing
 vector spaces, such as `Lorentz.Vector.basis`.
 
-Implementation note. The goal is that the general lemmas about dual bases are stated once, in this
-file, and that `simp` applies them first. The lemmas of the concrete species apply after them.
-
-A concrete species defines its bases as an `abbrev` for `DualBases.ofBases S b b' h`. Here `b κ` and
-`b' κ` are its existing bases of the upper and lower spaces, and `h` is its lemma that their pairing
-is `δ_μ^ν`. There are three layers of `simp` lemmas. The general lemmas of sections A and B are
-stated on the basis vectors `B.basis c μ`. They turn the contraction of two basis vectors into
-`δ_μ^ν`, and the contraction of a vector `u` with a basis vector into its component in `B`,
-`(B.basis c).repr u μ`. The lemmas of section C are stated on `ofBases S b b' h` and turn its
-components and matrices into those in `b` and `b'`. The lemmas of a concrete species are stated on
-its existing bases, such as `Lorentz.Vector.basis`, and give the concrete components, such as `u μ`.
-`simp` opens the `abbrev` but not the `def` `ofBases`, so it keeps the basis vectors for the general
-lemmas.
+Implementation note. The general lemmas are stated once, here, and a concrete species reuses them.
+Its bases are an `abbrev` for `DualBases.ofBases`, a `def` that `simp` does not unfold. So `simp`
+applies the general lemmas before the lemmas of the species.
 
 ## ii. Key results
 
@@ -133,11 +123,9 @@ lemma contr_basis_up (κ : K) (μ ν : basisIdx κ) :
   · exact (B.dual κ).eval_of_ne h
 
 /-- The contraction of basis vectors is `δ_μ^ν`, at every color. -/
--- `high`, so that two basis vectors give `δ_μ^ν` before `contr_basis_right` and
--- `contr_basis_left` apply
+-- `high`, so that it applies before `contr_basis_right` and `contr_basis_left`
 @[simp high]
 lemma contr_basis : ∀ (c : Color K) (μ ν : basisIdx c.kind),
-    -- `no_index`, as `simp` does not match `c.dual` with a written color such as `.down`
     S.contr c (B.basis c μ) (no_index (B.basis c.dual ν)) = if μ = ν then 1 else 0
   | ⟨κ, .up⟩, μ, ν => B.contr_basis_up κ μ ν
   | ⟨κ, .down⟩, μ, ν => (B.contr_basis_up κ ν μ).trans (if_congr eq_comm rfl rfl)
@@ -181,7 +169,6 @@ variable [∀ κ, Finite (basisIdx κ)]
 for a vector. -/
 @[simp]
 lemma contr_basis_right (c : Color K) (u : V c) (ν : basisIdx c.kind) :
-    -- `no_index`, as `simp` does not match `c.dual` with a written color such as `.down`
     S.contr c u (no_index (B.basis c.dual ν)) = (B.basis c).repr u ν :=
   (S.contr_symm c _ _).trans <|
     (congrArg (fun b => b ν u) (B.basis_map_toDual c.dual)).trans ((B.basis c).dualBasis_apply ν u)
@@ -243,9 +230,7 @@ the lower spaces of a concrete species. Its bases are `b` and `b'` by `rfl`, so 
 be proved equal to the existing ones, such as `Lorentz.Vector.basis`. The general lemmas of sections
 A and B end with components and matrices in any dual bases `B`. The lemmas of this section turn
 these, for `B = ofBases S b b' h`, into components and matrices in `b` and `b'`. They are `simp`
-lemmas. `basis_ofBases_up` and `basis_ofBases_down` state the equality of the basis vectors. They
-are not `simp` lemmas, because `simp` would then rewrite the basis vectors before the general lemmas
-apply.
+lemmas.
 
 -/
 
