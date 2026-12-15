@@ -45,23 +45,23 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-! ## A. The trace norm -/
 
 noncomputable instance : NormedAddCommGroup (TraceClass H) :=
-  .induced _ _ traceFunctionalL traceFunctionalL_injective
+  .induced _ _ traceFunctionalCLM traceFunctionalCLM_injective
 
-noncomputable instance : NormedSpace ℂ (TraceClass H) := .induced ℂ _ _ traceFunctionalL
+noncomputable instance : NormedSpace ℂ (TraceClass H) := .induced ℂ _ _ traceFunctionalCLM
 
 /-- The functionals of the trace-class operators as a linear isometry. -/
 noncomputable def traceFunctionalₗᵢ : TraceClass H →ₗᵢ[ℂ] StrongDual ℂ (H →L[ℂ] H) :=
-  ⟨traceFunctionalL, fun _ ↦ rfl⟩
+  ⟨traceFunctionalCLM, fun _ ↦ rfl⟩
 
 /-- The trace norm bounds the trace of `A T`. -/
 lemma norm_trace_smul_le_norm (A : H →L[ℂ] H) (T : TraceClass H) :
     ‖trace (A • T)‖ ≤ ‖T‖ * ‖A‖ :=
-  (traceFunctionalL T).le_opNorm A
+  (traceFunctionalCLM T).le_opNorm A
 
 /-- The trace norm is the smallest bound of the functional. -/
 lemma norm_le_of_forall {T : TraceClass H} {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ A : H →L[ℂ] H, ‖trace (A • T)‖ ≤ C * ‖A‖) : ‖T‖ ≤ C :=
-  (traceFunctionalL T).opNorm_le_bound hC h
+  (traceFunctionalCLM T).opNorm_le_bound hC h
 
 /-- The trace norm is the trace of the absolute value. -/
 lemma norm_eq_trace_abs (T : TraceClass H) : ‖T‖ = (trace T.abs).re := by

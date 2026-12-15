@@ -82,14 +82,14 @@ lemma norm_trace_smul_le (A : H →L[ℂ] H) (T : TraceClass H) :
   ring
 
 /-- The continuous functional `A ↦ tr (A T)` on the bounded operators. -/
-noncomputable def traceFunctionalL : TraceClass H →ₗ[ℂ] StrongDual ℂ (H →L[ℂ] H) where
+noncomputable def traceFunctionalCLM : TraceClass H →ₗ[ℂ] StrongDual ℂ (H →L[ℂ] H) where
   toFun T := (traceFunctional T).mkContinuous (trace T.abs).re
     (by simpa [mul_comm] using (norm_trace_smul_le · T))
   map_add' S T := by ext A; simp
   map_smul' z T := by ext A; simp [smul_comm A z T]
 
-@[simp] lemma traceFunctionalL_apply (T : TraceClass H) (A : H →L[ℂ] H) :
-    traceFunctionalL T A = trace (A • T) := rfl
+@[simp] lemma traceFunctionalCLM_apply (T : TraceClass H) (A : H →L[ℂ] H) :
+    traceFunctionalCLM T A = trace (A • T) := rfl
 
 /-! ## B. The functional determines the operator -/
 
@@ -100,7 +100,7 @@ lemma traceFunctional_injective : Function.Injective (traceFunctional (H := H)) 
   simpa [trace_rankOne_smul] using DFunLike.congr_fun h (rankOne ℂ x y)
 
 /-- A trace-class operator is determined by its continuous functional. -/
-lemma traceFunctionalL_injective : Function.Injective (traceFunctionalL (H := H)) :=
+lemma traceFunctionalCLM_injective : Function.Injective (traceFunctionalCLM (H := H)) :=
   fun _ _ h ↦ traceFunctional_injective (LinearMap.ext fun A ↦ DFunLike.congr_fun h A)
 
 end ContinuousLinearMap.TraceClass
