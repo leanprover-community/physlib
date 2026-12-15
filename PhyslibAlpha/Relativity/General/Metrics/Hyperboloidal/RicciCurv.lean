@@ -96,7 +96,7 @@ lemma ricci_tt (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_rtt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
+    | rw [deriv_christoffel_mutt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -130,11 +130,11 @@ lemma ricci_mumu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-    | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-    | rw [deriv_christoffel_ttr_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_numunu_symm S x hx hcont hd]
+    | rw [deriv_christoffel_phimuphi_symm S x hx hcont hd]
+    | rw [deriv_christoffel_ttmu_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
-    | rw [deriv_christoffel_rrr_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_mumumu_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
@@ -168,10 +168,10 @@ lemma ricci_nunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-    | rw [deriv_christoffel_rthetatheta S x hx hcont hd]
-    | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_nununu S x hx hcont hd]
+    | rw [deriv_christoffel_mununu S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -206,8 +206,8 @@ lemma ricci_phiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetaphiphi S x hx hcont hd]
-    | rw [deriv_christoffel_rphiphi S x hx hcont hd]
+    | rw [deriv_christoffel_nuphiphi S x hx hcont hd]
+    | rw [deriv_christoffel_muphiphi S x hx hcont hd]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -240,11 +240,11 @@ lemma ricci_munu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-    | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-    | rw [deriv_christoffel_ttr_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_numunu_symm S x hx hcont hd]
+    | rw [deriv_christoffel_phimuphi_symm S x hx hcont hd]
+    | rw [deriv_christoffel_ttmu_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
-    | rw [deriv_christoffel_rrr_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_mumumu_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
@@ -270,10 +270,10 @@ lemma ricci_numu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather S x hx hcont hd]
-    | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-    | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_numunu S x hx hcont hd]
+    | rw [deriv_christoffel_nununu S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -292,9 +292,9 @@ lemma ricci_tmu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_ttr_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_ttmu_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
-    | rw [deriv_christoffel_ttr_symm S x 0]
+    | rw [deriv_christoffel_ttmu_symm S x 0]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -312,11 +312,11 @@ lemma ricci_mut_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-    | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-    | rw [deriv_christoffel_ttr_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_numunu_symm S x hx hcont hd]
+    | rw [deriv_christoffel_phimuphi_symm S x hx hcont hd]
+    | rw [deriv_christoffel_ttmu_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
-    | rw [deriv_christoffel_rrr_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_mumumu_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
@@ -349,9 +349,9 @@ lemma ricci_nut_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-    | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_nununu S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -399,11 +399,11 @@ lemma ricci_muphi_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_symm S x hx hcont hd]
-    | rw [deriv_christoffel_phiphir_symm S x hx hcont hd]
-    | rw [deriv_christoffel_ttr_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_numunu_symm S x hx hcont hd]
+    | rw [deriv_christoffel_phimuphi_symm S x hx hcont hd]
+    | rw [deriv_christoffel_ttmu_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
-    | rw [deriv_christoffel_rrr_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
+    | rw [deriv_christoffel_mumumu_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
@@ -421,7 +421,7 @@ lemma ricci_phimu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_phiphir S x hx hcont hd]
+    | rw [deriv_christoffel_phimuphi S x hx hcont hd]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -438,9 +438,9 @@ lemma ricci_nuphi_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetathetatheta S x hx hcont hd]
-    | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_nununu S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -457,7 +457,7 @@ lemma ricci_phinu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_phiphitheta S x hx hcont hd]
+    | rw [deriv_christoffel_phinuphi S x hx hcont hd]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -569,7 +569,7 @@ lemma ricciScalar_eq (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
     exact ginvComp_off S x hkl
   rw [CoordinateMetric.ricciScalar_eq_diag _ _ hdiag]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three,
-    toCoordinateMetric_ginvComp, ginvComp_tt, ginvComp_rr, ginvComp_thetatheta,
+    toCoordinateMetric_ginvComp, ginvComp_tt, ginvComp_mumu, ginvComp_nunu,
     ginvComp_phiphi]
   rw [ricci_tt S x hx hcont hd hf hf', ricci_mumu S x hx hcont hd hf hf',
     ricci_nunu S x hx hcont hd hf, ricci_phiphi S x hx hcont hd hf]

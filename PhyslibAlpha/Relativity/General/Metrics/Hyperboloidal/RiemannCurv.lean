@@ -37,16 +37,16 @@ The sign against the spheroidal chart is the one carried by `A²`: here `cosh²�
 
 ## ii. Key results
 
-- `HyperboloidalMetric.riemann_ttrtr` and `riemann_rtrt` : `R^t_{μtμ} = -f''/(2f)` and
+- `HyperboloidalMetric.riemann_tmutmu` and `riemann_mutmut` : `R^t_{μtμ} = -f''/(2f)` and
   `R^μ_{tμt} = f f''/2`.
-- `HyperboloidalMetric.riemann_thetathetat` and `riemann_tthetattheta` : the `ν` pair,
+- `HyperboloidalMetric.riemann_nutnut` and `riemann_tnutnu` : the `ν` pair,
   `a² f f' cosh μ sinh μ/(2A²)` and `-a² f' cosh μ sinh μ/2`.
-- `HyperboloidalMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
+- `HyperboloidalMetric.riemann_phitphit` and `riemann_tphitphi` : the `φ` pair,
   `a² f f' cosh μ sinh μ sin²ν/(2B²)` and `-a² f' cosh μ sinh μ sin²ν/2`.
-- `HyperboloidalMetric.riemann_thetarthetar`, `riemann_phirphir`, `riemann_rphirphi` : the spatial
+- `HyperboloidalMetric.riemann_numunumu`, `riemann_phimuphimu`, `riemann_muphimuphi` : the spatial
   components `R^ν_{μνμ}`, `R^φ_{μφμ}` and `R^μ_{φμφ}`.
-- `HyperboloidalMetric.riemann_rthetartheta`, `riemann_phithetaphitheta`,
-  `riemann_thetaphithetaphi`, `riemann_rphietaphi` : the remaining spatial components, including
+- `HyperboloidalMetric.riemann_munumunu`, `riemann_phinuphinu`,
+  `riemann_nuphinuphi`, `riemann_muphinuphi` : the remaining spatial components, including
   the mixed `R^μ_{φνφ}`.
 
 ## iii. Table of contents
@@ -102,7 +102,7 @@ With `ρ = t`, `σ = μ`, `μ = t` and `ν = μ`, the only derivative term is th
 -/
 
 /-- `R^t_{μtμ} = -f''/(2f)` for the static hyperboloidal metric. -/
-lemma riemann_ttrtr (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tmutmu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -119,7 +119,7 @@ lemma riemann_ttrtr (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
       (deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
           deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 :=
-    deriv_christoffel_ttr S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+    deriv_christoffel_ttmu S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
       (eventually_metricFn_ne S hx hcont)
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -128,7 +128,7 @@ lemma riemann_ttrtr (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   simp [christoffel]; field_simp [a_ne_zero S hx, hx.1]; ring
 
 /-- `R^μ_{tμt} = f f''/2` for the static hyperboloidal metric. -/
-lemma riemann_rtrt (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_mutmut (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -140,7 +140,7 @@ lemma riemann_rtrt (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
       (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
         S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 :=
-    deriv_christoffel_rtt S x 0 hf hf' (eventual_metricFn_diff S hd)
+    deriv_christoffel_mutt S x 0 hf hf' (eventual_metricFn_diff S hd)
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inl 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
@@ -161,7 +161,7 @@ product is `Γ^ν_{νμ} Γ^μ_{tt}`.
 -/
 
 /-- `R^ν_{tνt} = a² f f' cosh μ sinh μ/(2A²)` for the static hyperboloidal metric. -/
-lemma riemann_thetathetat (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_nutnut (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -185,7 +185,7 @@ lemma riemann_thetathetat (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
     cosh_sq_sub_sin_sq_ne_zero S hx]
 
 /-- `R^t_{νtν} = -a² f' cosh μ sinh μ/2` for the static hyperboloidal metric. -/
-lemma riemann_tthetattheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tnutnu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -217,7 +217,7 @@ product is `Γ^φ_{φμ} Γ^μ_{tt}`, which carries the axial scale `B²`.
 -/
 
 /-- `R^φ_{tφt} = a² f f' cosh μ sinh μ sin²ν/(2B²)` for the static hyperboloidal metric. -/
-lemma riemann_phiphit (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phitphit (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -276,7 +276,7 @@ the products pair the angular symbols with `Γ^μ_{μμ}` and with each other.
 -/
 
 /-- `R^ν_{μνμ}` for the static hyperboloidal metric. -/
-lemma riemann_thetarthetar (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_numunumu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -295,7 +295,7 @@ lemma riemann_thetarthetar (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h1, deriv_christoffel_thetather_symm S x hx hcont hd (Sum.inr 0)]
+  rw [h1, deriv_christoffel_numunu_symm S x hx hcont hd (Sum.inr 0)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -306,7 +306,7 @@ lemma riemann_thetarthetar (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
   ring
 
 /-- `R^φ_{μφμ}` for the static hyperboloidal metric. -/
-lemma riemann_phirphir (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phimuphimu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -329,7 +329,7 @@ lemma riemann_phirphir (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h1, deriv_christoffel_phiphir_symm S x hx hcont hd (Sum.inr 0)]
+  rw [h1, deriv_christoffel_phimuphi_symm S x hx hcont hd (Sum.inr 0)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -340,7 +340,7 @@ lemma riemann_phirphir (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S
   ring
 
 /-- `R^μ_{φμφ}` for the static hyperboloidal metric. -/
-lemma riemann_rphirphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_muphimuphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -364,7 +364,7 @@ lemma riemann_rphirphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h1, deriv_christoffel_rphiphi S x hx hcont hd (Sum.inr 0)]
+  rw [h1, deriv_christoffel_muphiphi S x hx hcont hd (Sum.inr 0)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -375,7 +375,7 @@ lemma riemann_rphirphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S
   ring
 
 /-- `R^μ_{νμν}` for the static hyperboloidal metric. -/
-lemma riemann_rthetartheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_munumunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -397,7 +397,7 @@ lemma riemann_rthetartheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h2, deriv_christoffel_rthetatheta S x hx hcont hd (Sum.inr 0)]
+  rw [h2, deriv_christoffel_mununu S x hx hcont hd (Sum.inr 0)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -405,7 +405,7 @@ lemma riemann_rthetartheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
   ring
 
 /-- `R^φ_{νφν}` for the static hyperboloidal metric. -/
-lemma riemann_phithetaphitheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phinuphinu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -438,7 +438,7 @@ lemma riemann_phithetaphitheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx :
   rw [h2, SpaceTime.deriv_congr_nhds (Sum.inr 1) (Filter.Eventually.of_forall (fun y =>
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
       (Sum.inr 1)))]
-  rw [deriv_christoffel_phiphitheta S x hx hcont hd (Sum.inr 1)]
+  rw [deriv_christoffel_phinuphi S x hx hcont hd (Sum.inr 1)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -446,7 +446,7 @@ lemma riemann_phithetaphitheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx :
   ring
 
 /-- `R^ν_{φνφ}` for the static hyperboloidal metric. -/
-lemma riemann_thetaphithetaphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_nuphinuphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -474,7 +474,7 @@ lemma riemann_thetaphithetaphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx :
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h2, deriv_christoffel_thetaphiphi S x hx hcont hd (Sum.inr 1)]
+  rw [h2, deriv_christoffel_nuphiphi S x hx hcont hd (Sum.inr 1)]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
@@ -486,14 +486,14 @@ lemma riemann_thetaphithetaphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx :
 ## E. The component `R^μ_{φνφ}`
 
 The last nonvanishing spatial component pairs the two angular directions. Its first derivative term
-is the angular derivative of `Γ^μ_{φφ}`, which `deriv_christoffel_rphiphi` supplies, its second
+is the angular derivative of `Γ^μ_{φφ}`, which `deriv_christoffel_muphiphi` supplies, its second
 differentiates the vanishing symbol `Γ^μ_{νφ}`, and the two surviving products are
 `Γ^μ_{νν}Γ^ν_{φφ}` and `Γ^μ_{φφ}Γ^φ_{φν}`.
 
 -/
 
 /-- `R^μ_{φνφ}` for the static hyperboloidal metric. -/
-lemma riemann_rphietaphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_muphinuphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -515,7 +515,7 @@ lemma riemann_rphietaphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈
     rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [deriv_christoffel_rphiphi S x hx hcont hd (Sum.inr 1), h1]
+  rw [deriv_christoffel_muphiphi S x hx hcont hd (Sum.inr 1), h1]
   simp only [christoffel_eq S x hx hf]
   rw [Fintype.sum_sum_type, Fin.sum_univ_one]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]

@@ -37,13 +37,14 @@ flips every `ν`-derivative of the angular symbols.
 
 ## ii. Key results
 
-- `HyperboloidalMetric.deriv_christoffel_ttr`, `deriv_christoffel_rtt`, `deriv_christoffel_rrr` :
-  `∂_μ` of the three static symbols, and the `_any` variants stated in every direction `μ`.
+- `HyperboloidalMetric.deriv_christoffel_ttmu`, `deriv_christoffel_mutt`,
+  `deriv_christoffel_mumumu` : `∂_μ` of the three static symbols, and the `_any` variants stated
+  in every direction `μ`.
 - `HyperboloidalMetric.deriv_christoffel_time` : the derivative along `t` of any symbol, which
   vanishes because no closed form depends on `t`.
-- `HyperboloidalMetric.deriv_christoffel_thetather`, `deriv_christoffel_thetathetatheta`,
-  `deriv_christoffel_thetaphiphi`, `deriv_christoffel_rthetatheta`, `deriv_christoffel_rphiphi`,
-  `deriv_christoffel_phiphir`, `deriv_christoffel_phiphitheta` : the derivatives of the seven
+- `HyperboloidalMetric.deriv_christoffel_numunu`, `deriv_christoffel_nununu`,
+  `deriv_christoffel_nuphiphi`, `deriv_christoffel_mununu`, `deriv_christoffel_muphiphi`,
+  `deriv_christoffel_phimuphi`, `deriv_christoffel_phinuphi` : the derivatives of the seven
   angular symbols, along both angular coordinates.
 
 ## iii. Table of contents
@@ -76,7 +77,7 @@ namespace HyperboloidalMetric
 -/
 
 /-- `∂_μ Γ^t_{tμ} = d/dμ (f'/(2f))` in every direction `μ`. -/
-lemma deriv_christoffel_ttr_any (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_ttmu_any (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -95,10 +96,10 @@ lemma deriv_christoffel_ttr_any (S : HyperboloidalMetric) (x : SpaceTime 3) (i :
           (radialCoord x) hf hf' hf0)
         μ
   · filter_upwards [hd, hz] with y hdy hzy
-    exact christoffel_ttr S y i hdy hzy
+    exact christoffel_ttmu S y i hdy hzy
 
 /-- `∂_ξ Γ^t_{tξ} = d/dξ (f'/(2f))`. -/
-lemma deriv_christoffel_ttr (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_ttmu (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -109,11 +110,11 @@ lemma deriv_christoffel_ttr (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin
       (deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
           deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 := by
-  rw [deriv_christoffel_ttr_any S x i hf hf0 hf' hd hz (Sum.inr 0)]
+  rw [deriv_christoffel_ttmu_any S x i hf hf0 hf' hd hz (Sum.inr 0)]
   simp
 
 /-- `∂_μ Γ^μ_{tt} = d/dμ (f f'/2)` in every direction `μ`. -/
-lemma deriv_christoffel_rtt_any (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_mutt_any (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y))
@@ -130,10 +131,10 @@ lemma deriv_christoffel_rtt_any (S : HyperboloidalMetric) (x : SpaceTime 3) (i :
         (GeneralRelativity.Metrics.hasDerivAt_metricFn_mul_derivFn_div_two S.metricFn
           (radialCoord x) hf hf') μ
   · filter_upwards [hd] with y hdy
-    exact christoffel_rtt S y i hdy
+    exact christoffel_mutt S y i hdy
 
 /-- `∂_ξ Γ^ξ_{tt} = d/dξ (f f'/2)`. -/
-lemma deriv_christoffel_rtt (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_mutt (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y)) :
@@ -141,11 +142,11 @@ lemma deriv_christoffel_rtt (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin
         S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl i) (Sum.inl i)) x =
       (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
           S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 := by
-  rw [deriv_christoffel_rtt_any S x i hf hf' hd (Sum.inr 0)]
+  rw [deriv_christoffel_mutt_any S x i hf hf' hd (Sum.inr 0)]
   simp
 
 /-- `∂_μ Γ^μ_{μμ} = d/dμ (-f'/(2f))` in every direction `μ`. -/
-lemma deriv_christoffel_rrr_any (S : HyperboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_mumumu_any (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -164,10 +165,10 @@ lemma deriv_christoffel_rrr_any (S : HyperboloidalMetric) (x : SpaceTime 3)
           (radialCoord x) hf hf' hf0)
         μ
   · filter_upwards [hd, hz] with y hdy hzy
-    exact christoffel_rrr S y hdy hzy
+    exact christoffel_mumumu S y hdy hzy
 
 /-- `∂_ξ Γ^ξ_{ξξ} = d/dξ (-f'/(2f))`. -/
-lemma deriv_christoffel_rrr (S : HyperboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_mumumu (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -178,7 +179,7 @@ lemma deriv_christoffel_rrr (S : HyperboloidalMetric) (x : SpaceTime 3)
       (-(deriv (deriv S.metricFn) (radialCoord x)) * (2 * S.metricFn (radialCoord x)) -
           -(deriv S.metricFn (radialCoord x)) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 := by
-  rw [deriv_christoffel_rrr_any S x hf hf0 hf' hd hz (Sum.inr 0)]
+  rw [deriv_christoffel_mumumu_any S x hf hf0 hf' hd hz (Sum.inr 0)]
   simp
 
 /-!
@@ -262,7 +263,7 @@ lemma deriv_sin_cos_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     SpaceTime.deriv_comp_coord (fun p : ℝ => Real.sin p * Real.cos p) _ (Sum.inr 1) x hφ μ
 
 /-- `∂_μ Γ^ν_{νμ}` for `Γ^ν_{νμ} = a² cosh μ sinh μ/A²`. -/
-lemma deriv_christoffel_thetather (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_numunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -297,7 +298,7 @@ lemma deriv_christoffel_thetather (S : HyperboloidalMetric) (x : SpaceTime 3) (h
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^ν_{νν}` for `Γ^ν_{νν} = -a² sin ν cos ν/A²`. -/
-lemma deriv_christoffel_thetathetatheta (S : HyperboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_nununu (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -334,7 +335,7 @@ lemma deriv_christoffel_thetathetatheta (S : HyperboloidalMetric) (x : SpaceTime
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^ν_{φφ}` for `Γ^ν_{φφ} = -a² cosh²μ sin ν cos ν/A²`. -/
-lemma deriv_christoffel_thetaphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_nuphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -380,11 +381,12 @@ lemma deriv_christoffel_thetaphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) 
       Real.cosh (radialCoord y) ^ 2)
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y))
       (hf := differentiableAt_cosh_sq x) (hg := differentiableAt_sin_cos x),
-    deriv_cosh_sq_any, deriv_sin_cos_any, deriv_scale_any]
+    deriv_sin_cos_any, deriv_scale_any]
+  simp only [deriv_cosh_sq_coord, radialCoord, polarAngle]
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^μ_{νν}` for `Γ^μ_{νν} = -a² f(μ) sinh μ cosh μ`. -/
-lemma deriv_christoffel_rthetatheta (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_mununu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -428,7 +430,7 @@ lemma deriv_christoffel_rthetatheta (S : HyperboloidalMetric) (x : SpaceTime 3) 
   · simp
 
 /-- `∂_μ Γ^μ_{φφ}` for `Γ^μ_{φφ} = -a² f(μ) sinh μ cosh μ sin²ν`. -/
-lemma deriv_christoffel_rphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_muphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -479,11 +481,12 @@ lemma deriv_christoffel_rphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx 
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2)
       (hf := differentiableAt_sinh_cosh x)
       (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
-    deriv_sinh_cosh_any, deriv_sin_sq_any, hf']
+    deriv_sinh_cosh_any, hf']
+  simp only [deriv_sin_sq_coord, polarAngle]
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^φ_{φμ}` for `Γ^φ_{φμ} = a² sinh μ cosh μ sin²ν/B²`. -/
-lemma deriv_christoffel_phiphir (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_phimuphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -533,11 +536,12 @@ lemma deriv_christoffel_phiphir (S : HyperboloidalMetric) (x : SpaceTime 3) (hx 
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2)
       (hf := differentiableAt_sinh_cosh x)
       (hg := (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2),
-    deriv_sinh_cosh_any, deriv_sin_sq_any, deriv_axialScale_any]
+    deriv_sinh_cosh_any, deriv_axialScale_any]
+  simp only [deriv_sin_sq_coord, polarAngle]
   fin_cases μ <;> simp
 
 /-- `∂_μ Γ^φ_{φν}` for `Γ^φ_{φν} = a² cosh²μ sin ν cos ν/B²`. -/
-lemma deriv_christoffel_phiphitheta (S : HyperboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_phinuphi (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -585,12 +589,13 @@ lemma deriv_christoffel_phiphitheta (S : HyperboloidalMetric) (x : SpaceTime 3)
       Real.cosh (radialCoord y) ^ 2)
       (g := fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y))
       (hf := differentiableAt_cosh_sq x) (hg := differentiableAt_sin_cos x),
-    deriv_cosh_sq_any, deriv_sin_cos_any, deriv_axialScale_any]
+    deriv_sin_cos_any, deriv_axialScale_any]
+  simp only [deriv_cosh_sq_coord, radialCoord, polarAngle]
   fin_cases μ <;> simp
 
 /-- The index order `Γ^t_{μt}` of the trace differentiates as `Γ^t_{tμ}`, so the closed form of
-`deriv_christoffel_ttr` applies to it. -/
-lemma deriv_christoffel_ttr_symm (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+`deriv_christoffel_ttmu` applies to it. -/
+lemma deriv_christoffel_ttmu_symm (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inl i) (Sum.inr 0) (Sum.inl i)) x =
@@ -600,7 +605,7 @@ lemma deriv_christoffel_ttr_symm (S : HyperboloidalMetric) (x : SpaceTime 3) (i 
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inl i) (Sum.inr 0)
       (Sum.inl i)))]
 
-lemma deriv_christoffel_thetather_symm (S : HyperboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_numunu_symm (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -620,9 +625,9 @@ lemma deriv_christoffel_thetather_symm (S : HyperboloidalMetric) (x : SpaceTime 
   rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 1)
       (Sum.inr 1) (Sum.inr 0)))]
-  exact deriv_christoffel_thetather S x hx hcont hd μ
+  exact deriv_christoffel_numunu S x hx hcont hd μ
 
-lemma deriv_christoffel_phiphir_symm (S : HyperboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_phimuphi_symm (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
@@ -650,11 +655,11 @@ lemma deriv_christoffel_phiphir_symm (S : HyperboloidalMetric) (x : SpaceTime 3)
   rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall (fun y =>
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2)
       (Sum.inr 2) (Sum.inr 0)))]
-  exact deriv_christoffel_phiphir S x hx hcont hd μ
+  exact deriv_christoffel_phimuphi S x hx hcont hd μ
 
 /-- The index order `Γ^φ_{φν}` of the trace is the order `Γ^φ_{νφ}` recorded in
-`deriv_christoffel_phiphitheta`. -/
-lemma deriv_christoffel_phiphitheta_symm (S : HyperboloidalMetric) (x : SpaceTime 3)
+`deriv_christoffel_phinuphi`. -/
+lemma deriv_christoffel_phinuphi_symm (S : HyperboloidalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 1)) x =

@@ -185,7 +185,7 @@ lemma einstein_mumu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
       S.a ^ 4 * Real.cosh (radialCoord x) ^ 2 * Real.sinh (radialCoord x) ^ 2 * Real.sin
       (polarAngle x) ^ 4 * (S.axialScale x)⁻¹ ^ 2 := by
   rw [CoordinateMetric.einsteinComp_def, ricci_mumu S x hx hcont hd hf hf',
-    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_rr]
+    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_mumu]
   ring_nf
 
 /-- The angular component at `ν` of the Einstein tensor. -/
@@ -254,7 +254,7 @@ lemma einstein_nunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
       + S.metricFn (radialCoord x) ^ 2 * S.scale x * (S.metricFn (radialCoord x))⁻¹ ^ 2 *
       _root_.deriv (_root_.deriv S.metricFn) (radialCoord x) * (1 / 4) := by
   rw [CoordinateMetric.einsteinComp_def, ricci_nunu S x hx hcont hd hf,
-    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_thetatheta]
+    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_nunu]
   ring_nf
 
 /-- The azimuthal component of the Einstein tensor. -/

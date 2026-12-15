@@ -74,8 +74,8 @@ namespace HyperboloidalMetric
 /-! The four chart directions, written short so that the statements below stay on one line. -/
 
 local notation "idxT" => (Sum.inl 0 : Fin 1 ⊕ Fin 3)
-local notation "idxR" => (Sum.inr 0 : Fin 1 ⊕ Fin 3)
-local notation "idxH" => (Sum.inr 1 : Fin 1 ⊕ Fin 3)
+local notation "idxMu" => (Sum.inr 0 : Fin 1 ⊕ Fin 3)
+local notation "idxNu" => (Sum.inr 1 : Fin 1 ⊕ Fin 3)
 local notation "idxP" => (Sum.inr 2 : Fin 1 ⊕ Fin 3)
 
 /-!
@@ -97,16 +97,12 @@ where the profile is. -/
 lemma contDiffAt_two_gComp (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
-  have hμ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x := by
-    have h : (fun y : SpaceTime 3 => radialCoord y) = fun y => y (Sum.inr 0) := rfl
-    rw [h]
-    exact (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
-  have hν : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polarAngle y) x := by
-    have h : (fun y : SpaceTime 3 => polarAngle y) = fun y => y (Sum.inr 1) := rfl
-    rw [h]
-    exact (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
+  have hμ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x :=
+    SpaceTime.contDiffAt_coord (Sum.inr 0) 2 x
+  have hν : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polarAngle y) x :=
+    SpaceTime.contDiffAt_coord (Sum.inr 1) 2 x
   have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    hc2.comp x hμ
+    contDiffAt_two_comp_coord S.metricFn x (Sum.inr 0) hc2
   have hcosh : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.cosh (radialCoord y)) x :=
     Real.contDiff_cosh.contDiffAt.comp x hμ
   have hsin : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sin (polarAngle y)) x :=
@@ -170,24 +166,24 @@ private lemma regularityData (S : HyperboloidalMetric) (x : SpaceTime 3)
 
 -/
 
-/-- The contribution of the time direction: each of the three components `R_{trtr}`, `R_{thth}`
-and `R_{tptp}` enters with its two orientations, so each square appears twice. -/
+/-- The contribution of the time direction: each of the three components `R_{tμtμ}`, `R_{tνtν}`
+and `R_{tφtφ}` enters with its two orientations, so each square appears twice. -/
 private lemma kretschmann_row_t (S : HyperboloidalMetric) (x : SpaceTime 3)
     (h : Regularity S x) :
     (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
         S.ginvComp x idxT idxT * S.ginvComp x σ σ * S.ginvComp x μ μ *
           S.ginvComp x ν ν * S.toCoordinateMetric.covariantRiemannComp x idxT σ μ ν ^ 2) =
-      2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR *
-            S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxR) ^ 2 +
-          (S.ginvComp x idxT idxT * S.ginvComp x idxH idxH *
-            S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxH) ^ 2 +
+      2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxMu idxMu *
+            S.toCoordinateMetric.covariantRiemannComp x idxT idxMu idxT idxMu) ^ 2 +
+          (S.ginvComp x idxT idxT * S.ginvComp x idxNu idxNu *
+            S.toCoordinateMetric.covariantRiemannComp x idxT idxNu idxT idxNu) ^ 2 +
           (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
             S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxP) ^ 2) := by
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   obtain ⟨hx, hcont, hd, hf, hf', hdom, hgC2⟩ := h
   simp only [
-    self_first S.toCoordinateMetric x hdom hgC2, self_last, ginvComp_tt, ginvComp_rr,
-    ginvComp_thetatheta, sq_trrt S.toCoordinateMetric x, sq_trht S.toCoordinateMetric x,
+    self_first S.toCoordinateMetric x hdom hgC2, self_last, ginvComp_tt, ginvComp_mumu,
+    ginvComp_nunu, sq_trrt S.toCoordinateMetric x, sq_trht S.toCoordinateMetric x,
     sq_trhr S.toCoordinateMetric x, sq_trpt S.toCoordinateMetric x, sq_trpr S.toCoordinateMetric x,
     sq_trph S.toCoordinateMetric x, sq_thtr S.toCoordinateMetric x hdom hgC2,
     sq_thrt S.toCoordinateMetric x hdom hgC2, sq_thht S.toCoordinateMetric x,
@@ -197,40 +193,41 @@ private lemma kretschmann_row_t (S : HyperboloidalMetric) (x : SpaceTime 3)
     sq_tpht S.toCoordinateMetric x hdom hgC2, sq_tphr S.toCoordinateMetric x,
     sq_tppt S.toCoordinateMetric x, sq_tppr S.toCoordinateMetric x, sq_tpph S.toCoordinateMetric x]
   simp only [
-    covariantRiemann_zero_trtth S x hx hcont hd hf hf',
-    covariantRiemann_zero_trtph S x hx hcont hd hf hf',
-    covariantRiemann_zero_trrth S x hx hcont hd hf, covariantRiemann_zero_trrph S x hx hcont hd hf,
-    covariantRiemann_zero_trthph S x hx hcont hd hf,
-    covariantRiemann_zero_tthtph S x hx hcont hd hf,
-    covariantRiemann_zero_tthrth S x hx hcont hd hf,
-    covariantRiemann_zero_tthrph S x hx hcont hd hf,
-    covariantRiemann_zero_tththph S x hx hcont hd hf,
-    covariantRiemann_zero_tphrth S x hx hcont hd hf,
-    covariantRiemann_zero_tphrph S x hx hcont hd hf,
-    covariantRiemann_zero_tphthph S x hx hcont hd hf]
+    covariantRiemann_zero_tmutnu S x hx hcont hd hf hf',
+    covariantRiemann_zero_tmutphi S x hx hcont hd hf hf',
+    covariantRiemann_zero_tmumunu S x hx hcont hd hf,
+    covariantRiemann_zero_tmumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tmunuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnutphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnumunu S x hx hcont hd hf,
+    covariantRiemann_zero_tnumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnunuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphimunu S x hx hcont hd hf,
+    covariantRiemann_zero_tphimuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphinuphi S x hx hcont hd hf]
   ring
 
-/-- The contribution of the radial direction: `R_{trtr}`, `R_{rhrh}` and `R_{rprp}` enter with two
-orientations each, and `R_{rphp}` with the two orientations of its first pair. -/
-private lemma kretschmann_row_r (S : HyperboloidalMetric) (x : SpaceTime 3)
+/-- The contribution of the radial direction: `R_{tμtμ}`, `R_{μνμν}` and `R_{μφμφ}` enter with two
+orientations each, and `R_{μφνφ}` with the two orientations of its first pair. -/
+private lemma kretschmann_row_mu (S : HyperboloidalMetric) (x : SpaceTime 3)
     (h : Regularity S x) :
     (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
-        S.ginvComp x idxR idxR * S.ginvComp x σ σ * S.ginvComp x μ μ *
-          S.ginvComp x ν ν * S.toCoordinateMetric.covariantRiemannComp x idxR σ μ ν ^ 2) =
-      2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR *
-            S.toCoordinateMetric.covariantRiemannComp x idxT idxR idxT idxR) ^ 2 +
-          (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
-            S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxH) ^ 2 +
-          (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP *
-            S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxP) ^ 2) +
-        2 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        S.ginvComp x idxMu idxMu * S.ginvComp x σ σ * S.ginvComp x μ μ *
+          S.ginvComp x ν ν * S.toCoordinateMetric.covariantRiemannComp x idxMu σ μ ν ^ 2) =
+      2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxMu idxMu *
+            S.toCoordinateMetric.covariantRiemannComp x idxT idxMu idxT idxMu) ^ 2 +
+          (S.ginvComp x idxMu idxMu * S.ginvComp x idxNu idxNu *
+            S.toCoordinateMetric.covariantRiemannComp x idxMu idxNu idxMu idxNu) ^ 2 +
+          (S.ginvComp x idxMu idxMu * S.ginvComp x idxP idxP *
+            S.toCoordinateMetric.covariantRiemannComp x idxMu idxP idxMu idxP) ^ 2) +
+        2 * (S.ginvComp x idxMu idxMu * S.ginvComp x idxNu idxNu *
           (S.ginvComp x idxP idxP) ^ 2 *
-            S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2) := by
+            S.toCoordinateMetric.covariantRiemannComp x idxMu idxP idxNu idxP ^ 2) := by
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   obtain ⟨hx, hcont, hd, hf, hf', hdom, hgC2⟩ := h
   simp only [
-    self_first S.toCoordinateMetric x hdom hgC2, self_last, ginvComp_tt, ginvComp_rr,
-    ginvComp_thetatheta, sq_rttr S.toCoordinateMetric x hdom hgC2,
+    self_first S.toCoordinateMetric x hdom hgC2, self_last, ginvComp_tt, ginvComp_mumu,
+    ginvComp_nunu, sq_rttr S.toCoordinateMetric x hdom hgC2,
     sq_rtth S.toCoordinateMetric x hdom hgC2, sq_rttp S.toCoordinateMetric x hdom hgC2,
     sq_rtrt S.toCoordinateMetric x hdom hgC2, sq_rtrh S.toCoordinateMetric x hdom hgC2,
     sq_rtrp S.toCoordinateMetric x hdom hgC2, sq_rtht S.toCoordinateMetric x hdom hgC2,
@@ -247,39 +244,40 @@ private lemma kretschmann_row_r (S : HyperboloidalMetric) (x : SpaceTime 3)
     sq_rphr S.toCoordinateMetric x hdom hgC2, sq_rppt S.toCoordinateMetric x hdom hgC2,
     sq_rppr S.toCoordinateMetric x, sq_rpph S.toCoordinateMetric x]
   simp only [
-    covariantRiemann_zero_trtth S x hx hcont hd hf hf',
-    covariantRiemann_zero_trtph S x hx hcont hd hf hf',
-    covariantRiemann_zero_trrth S x hx hcont hd hf, covariantRiemann_zero_trrph S x hx hcont hd hf,
-    covariantRiemann_zero_trthph S x hx hcont hd hf,
-    covariantRiemann_zero_tthrth S x hx hcont hd hf,
-    covariantRiemann_zero_tthrph S x hx hcont hd hf,
-    covariantRiemann_zero_tphrth S x hx hcont hd hf,
-    covariantRiemann_zero_tphrph S x hx hcont hd hf,
-    covariantRiemann_zero_rthrph S x hx hcont hd hf,
-    covariantRiemann_zero_rththph S x hx hcont hd hf]
+    covariantRiemann_zero_tmutnu S x hx hcont hd hf hf',
+    covariantRiemann_zero_tmutphi S x hx hcont hd hf hf',
+    covariantRiemann_zero_tmumunu S x hx hcont hd hf,
+    covariantRiemann_zero_tmumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tmunuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnumunu S x hx hcont hd hf,
+    covariantRiemann_zero_tnumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphimunu S x hx hcont hd hf,
+    covariantRiemann_zero_tphimuphi S x hx hcont hd hf,
+    covariantRiemann_zero_munumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_mununuphi S x hx hcont hd hf]
   ring
 
-/-- The contribution of the angular direction: `R_{thth}`, `R_{rhrh}` and `R_{hphp}` enter with two
-orientations each, and `R_{rphp}` with the two orientations of its first pair. -/
-private lemma kretschmann_row_h (S : HyperboloidalMetric) (x : SpaceTime 3)
+/-- The contribution of the angular direction: `R_{tνtν}`, `R_{μνμν}` and `R_{νφνφ}` enter with two
+orientations each, and `R_{μφνφ}` with the two orientations of its first pair. -/
+private lemma kretschmann_row_nu (S : HyperboloidalMetric) (x : SpaceTime 3)
     (h : Regularity S x) :
     (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
-        S.ginvComp x idxH idxH * S.ginvComp x σ σ * S.ginvComp x μ μ *
-          S.ginvComp x ν ν * S.toCoordinateMetric.covariantRiemannComp x idxH σ μ ν ^ 2) =
-      2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxH idxH *
-            S.toCoordinateMetric.covariantRiemannComp x idxT idxH idxT idxH) ^ 2 +
-          (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
-            S.toCoordinateMetric.covariantRiemannComp x idxR idxH idxR idxH) ^ 2 +
-          (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP *
-            S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxP) ^ 2) +
-        2 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        S.ginvComp x idxNu idxNu * S.ginvComp x σ σ * S.ginvComp x μ μ *
+          S.ginvComp x ν ν * S.toCoordinateMetric.covariantRiemannComp x idxNu σ μ ν ^ 2) =
+      2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxNu idxNu *
+            S.toCoordinateMetric.covariantRiemannComp x idxT idxNu idxT idxNu) ^ 2 +
+          (S.ginvComp x idxMu idxMu * S.ginvComp x idxNu idxNu *
+            S.toCoordinateMetric.covariantRiemannComp x idxMu idxNu idxMu idxNu) ^ 2 +
+          (S.ginvComp x idxNu idxNu * S.ginvComp x idxP idxP *
+            S.toCoordinateMetric.covariantRiemannComp x idxNu idxP idxNu idxP) ^ 2) +
+        2 * (S.ginvComp x idxMu idxMu * S.ginvComp x idxNu idxNu *
           (S.ginvComp x idxP idxP) ^ 2 *
-            S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2) := by
+            S.toCoordinateMetric.covariantRiemannComp x idxMu idxP idxNu idxP ^ 2) := by
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   obtain ⟨hx, hcont, hd, hf, hf', hdom, hgC2⟩ := h
   simp only [
-    self_first S.toCoordinateMetric x hdom hgC2, self_last, ginvComp_tt, ginvComp_rr,
-    ginvComp_thetatheta, sq_httr S.toCoordinateMetric x hdom hgC2,
+    self_first S.toCoordinateMetric x hdom hgC2, self_last, ginvComp_tt, ginvComp_mumu,
+    ginvComp_nunu, sq_httr S.toCoordinateMetric x hdom hgC2,
     sq_htth S.toCoordinateMetric x hdom hgC2, sq_http S.toCoordinateMetric x hdom hgC2,
     sq_htrt S.toCoordinateMetric x hdom hgC2, sq_htrh S.toCoordinateMetric x hdom hgC2,
     sq_htrp S.toCoordinateMetric x hdom hgC2, sq_htht S.toCoordinateMetric x hdom hgC2,
@@ -298,21 +296,21 @@ private lemma kretschmann_row_h (S : HyperboloidalMetric) (x : SpaceTime 3)
     sq_hphr S.toCoordinateMetric x hdom hgC2, sq_hppt S.toCoordinateMetric x hdom hgC2,
     sq_hppr S.toCoordinateMetric x hdom hgC2, sq_hpph S.toCoordinateMetric x]
   simp only [
-    covariantRiemann_zero_trtth S x hx hcont hd hf hf',
-    covariantRiemann_zero_trrth S x hx hcont hd hf,
-    covariantRiemann_zero_trthph S x hx hcont hd hf,
-    covariantRiemann_zero_tthtph S x hx hcont hd hf,
-    covariantRiemann_zero_tthrth S x hx hcont hd hf,
-    covariantRiemann_zero_tthrph S x hx hcont hd hf,
-    covariantRiemann_zero_tththph S x hx hcont hd hf,
-    covariantRiemann_zero_tphrth S x hx hcont hd hf,
-    covariantRiemann_zero_tphthph S x hx hcont hd hf,
-    covariantRiemann_zero_rthrph S x hx hcont hd hf,
-    covariantRiemann_zero_rththph S x hx hcont hd hf]
+    covariantRiemann_zero_tmutnu S x hx hcont hd hf hf',
+    covariantRiemann_zero_tmumunu S x hx hcont hd hf,
+    covariantRiemann_zero_tmunuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnutphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnumunu S x hx hcont hd hf,
+    covariantRiemann_zero_tnumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnunuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphimunu S x hx hcont hd hf,
+    covariantRiemann_zero_tphinuphi S x hx hcont hd hf,
+    covariantRiemann_zero_munumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_mununuphi S x hx hcont hd hf]
   ring
 
-/-- The contribution of the azimuthal direction: `R_{tptp}`, `R_{rprp}` and `R_{hphp}` enter with
-two orientations each, and `R_{rphp}` with the four orientations of its two pairs. -/
+/-- The contribution of the azimuthal direction: `R_{tφtφ}`, `R_{μφμφ}` and `R_{νφνφ}` enter with
+two orientations each, and `R_{μφνφ}` with the four orientations of its two pairs. -/
 private lemma kretschmann_row_p (S : HyperboloidalMetric) (x : SpaceTime 3)
     (h : Regularity S x) :
     (∑ σ : Fin 1 ⊕ Fin 3, ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
@@ -320,18 +318,18 @@ private lemma kretschmann_row_p (S : HyperboloidalMetric) (x : SpaceTime 3)
           S.ginvComp x ν ν * S.toCoordinateMetric.covariantRiemannComp x idxP σ μ ν ^ 2) =
       2 * ((S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
             S.toCoordinateMetric.covariantRiemannComp x idxT idxP idxT idxP) ^ 2 +
-          (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP *
-            S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxR idxP) ^ 2 +
-          (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP *
-            S.toCoordinateMetric.covariantRiemannComp x idxH idxP idxH idxP) ^ 2) +
-        4 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+          (S.ginvComp x idxMu idxMu * S.ginvComp x idxP idxP *
+            S.toCoordinateMetric.covariantRiemannComp x idxMu idxP idxMu idxP) ^ 2 +
+          (S.ginvComp x idxNu idxNu * S.ginvComp x idxP idxP *
+            S.toCoordinateMetric.covariantRiemannComp x idxNu idxP idxNu idxP) ^ 2) +
+        4 * (S.ginvComp x idxMu idxMu * S.ginvComp x idxNu idxNu *
           (S.ginvComp x idxP idxP) ^ 2 *
-            S.toCoordinateMetric.covariantRiemannComp x idxR idxP idxH idxP ^ 2) := by
+            S.toCoordinateMetric.covariantRiemannComp x idxMu idxP idxNu idxP ^ 2) := by
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   obtain ⟨hx, hcont, hd, hf, hf', hdom, hgC2⟩ := h
   simp only [
-    self_first S.toCoordinateMetric x hdom hgC2, self_last, ginvComp_tt, ginvComp_rr,
-    ginvComp_thetatheta, sq_pttr S.toCoordinateMetric x hdom hgC2,
+    self_first S.toCoordinateMetric x hdom hgC2, self_last, ginvComp_tt, ginvComp_mumu,
+    ginvComp_nunu, sq_pttr S.toCoordinateMetric x hdom hgC2,
     sq_ptth S.toCoordinateMetric x hdom hgC2, sq_pttp S.toCoordinateMetric x hdom hgC2,
     sq_ptrt S.toCoordinateMetric x hdom hgC2, sq_ptrh S.toCoordinateMetric x hdom hgC2,
     sq_ptrp S.toCoordinateMetric x hdom hgC2, sq_ptht S.toCoordinateMetric x hdom hgC2,
@@ -351,17 +349,17 @@ private lemma kretschmann_row_p (S : HyperboloidalMetric) (x : SpaceTime 3)
     sq_phpt S.toCoordinateMetric x hdom hgC2, sq_phpr S.toCoordinateMetric x hdom hgC2,
     sq_phph S.toCoordinateMetric x hdom hgC2]
   simp only [
-    covariantRiemann_zero_trtph S x hx hcont hd hf hf',
-    covariantRiemann_zero_trrph S x hx hcont hd hf,
-    covariantRiemann_zero_trthph S x hx hcont hd hf,
-    covariantRiemann_zero_tthtph S x hx hcont hd hf,
-    covariantRiemann_zero_tthrph S x hx hcont hd hf,
-    covariantRiemann_zero_tththph S x hx hcont hd hf,
-    covariantRiemann_zero_tphrth S x hx hcont hd hf,
-    covariantRiemann_zero_tphrph S x hx hcont hd hf,
-    covariantRiemann_zero_tphthph S x hx hcont hd hf,
-    covariantRiemann_zero_rthrph S x hx hcont hd hf,
-    covariantRiemann_zero_rththph S x hx hcont hd hf]
+    covariantRiemann_zero_tmutphi S x hx hcont hd hf hf',
+    covariantRiemann_zero_tmumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tmunuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnutphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tnunuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphimunu S x hx hcont hd hf,
+    covariantRiemann_zero_tphimuphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphinuphi S x hx hcont hd hf,
+    covariantRiemann_zero_munumuphi S x hx hcont hd hf,
+    covariantRiemann_zero_mununuphi S x hx hcont hd hf]
   ring
 
 /-- The Kretschmann scalar of the static hyperboloidal metric as a sum of the seven nonvanishing
@@ -376,37 +374,37 @@ lemma kretschmann_eq_seven (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     kretschmann S x =
       4 * ((S.ginvComp x idxT idxT *
-          S.ginvComp x idxR idxR *
-        S.toCoordinateMetric.covariantRiemannComp x idxT idxR
-          idxT idxR) ^ 2 +
+          S.ginvComp x idxMu idxMu *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxMu
+          idxT idxMu) ^ 2 +
         (S.ginvComp x idxT idxT *
-          S.ginvComp x idxH idxH *
-        S.toCoordinateMetric.covariantRiemannComp x idxT idxH
-          idxT idxH) ^ 2 +
+          S.ginvComp x idxNu idxNu *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxNu
+          idxT idxNu) ^ 2 +
         (S.ginvComp x idxT idxT *
           S.ginvComp x idxP idxP *
         S.toCoordinateMetric.covariantRiemannComp x idxT idxP
           idxT idxP) ^ 2 +
-        (S.ginvComp x idxR idxR *
-          S.ginvComp x idxH idxH *
-        S.toCoordinateMetric.covariantRiemannComp x idxR idxH
-          idxR idxH) ^ 2 +
-        (S.ginvComp x idxR idxR *
+        (S.ginvComp x idxMu idxMu *
+          S.ginvComp x idxNu idxNu *
+        S.toCoordinateMetric.covariantRiemannComp x idxMu idxNu
+          idxMu idxNu) ^ 2 +
+        (S.ginvComp x idxMu idxMu *
           S.ginvComp x idxP idxP *
-        S.toCoordinateMetric.covariantRiemannComp x idxR idxP
-          idxR idxP) ^ 2 +
-        (S.ginvComp x idxH idxH *
+        S.toCoordinateMetric.covariantRiemannComp x idxMu idxP
+          idxMu idxP) ^ 2 +
+        (S.ginvComp x idxNu idxNu *
           S.ginvComp x idxP idxP *
-        S.toCoordinateMetric.covariantRiemannComp x idxH idxP
-          idxH idxP) ^ 2) +
-      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        S.toCoordinateMetric.covariantRiemannComp x idxNu idxP
+          idxNu idxP) ^ 2) +
+      8 * (S.ginvComp x idxMu idxMu * S.ginvComp x idxNu idxNu *
         (S.ginvComp x idxP idxP) ^ 2 *
-        S.toCoordinateMetric.covariantRiemannComp x idxR idxP
-          idxH idxP ^ 2) := by
+        S.toCoordinateMetric.covariantRiemannComp x idxMu idxP
+          idxNu idxP ^ 2) := by
   have h := regularityData S x hx hcont hd hf hf' hc2
   rw [kretschmann_eq, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
-  rw [kretschmann_row_t S x h, kretschmann_row_r S x h,
-    kretschmann_row_h S x h, kretschmann_row_p S x h]
+  rw [kretschmann_row_t S x h, kretschmann_row_mu S x h,
+    kretschmann_row_nu S x h, kretschmann_row_p S x h]
   ring
 
 /-!
@@ -424,15 +422,15 @@ lemma kretschmann_value (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     kretschmann S x =
-      4 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR * (deriv (deriv S.metricFn)
+      4 * ((S.ginvComp x idxT idxT * S.ginvComp x idxMu idxMu * (deriv (deriv S.metricFn)
           (radialCoord x) / 2)) ^ 2 +
-        (S.ginvComp x idxT idxT * S.ginvComp x idxH idxH * (S.a ^ 2 * S.metricFn
+        (S.ginvComp x idxT idxT * S.ginvComp x idxNu idxNu * (S.a ^ 2 * S.metricFn
           (radialCoord x) * deriv S.metricFn (radialCoord x) * Real.cosh (radialCoord x) *
           Real.sinh (radialCoord x) / 2)) ^ 2 +
         (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP * (S.a ^ 2 * S.metricFn
           (radialCoord x) * deriv S.metricFn (radialCoord x) * Real.cosh (radialCoord x) *
           Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2 / 2)) ^ 2 +
-        (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH * ((-(S.a ^ 2 * (deriv S.metricFn
+        (S.ginvComp x idxMu idxMu * S.ginvComp x idxNu idxNu * ((-(S.a ^ 2 * (deriv S.metricFn
           (radialCoord x) * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) +
           S.metricFn (radialCoord x) * (Real.cosh (radialCoord x) ^ 2 + Real.sinh
           (radialCoord x) ^ 2))) + (-(-deriv S.metricFn (radialCoord x) / (2 * S.metricFn
@@ -441,7 +439,7 @@ lemma kretschmann_value (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
           Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * (S.a ^ 2 * Real.sinh
           (radialCoord x) * Real.cosh (radialCoord x) / S.scale x))) / S.metricFn
           (radialCoord x))) ^ 2 +
-        (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP * ((-(S.a ^ 2 * (deriv S.metricFn
+        (S.ginvComp x idxMu idxMu * S.ginvComp x idxP idxP * ((-(S.a ^ 2 * (deriv S.metricFn
           (radialCoord x) * (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
           Real.sin (polarAngle x) ^ 2) + S.metricFn (radialCoord x) * ((Real.cosh
           (radialCoord x) ^ 2 + Real.sinh (radialCoord x) ^ 2) * Real.sin (polarAngle x) ^
@@ -452,7 +450,7 @@ lemma kretschmann_value (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
           Real.sin (polarAngle x) ^ 2)) * (S.a ^ 2 * (Real.sinh (radialCoord x) * Real.cosh
           (radialCoord x) * Real.sin (polarAngle x) ^ 2) / S.axialScale x)) / S.metricFn
           (radialCoord x))) ^ 2 +
-        (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP * (S.scale x * (((-(S.a ^ 2 *
+        (S.ginvComp x idxNu idxNu * S.ginvComp x idxP idxP * (S.scale x * (((-(S.a ^ 2 *
           (Real.cosh (radialCoord x) ^ 2 * (Real.cos (polarAngle x) ^ 2 - Real.sin
           (polarAngle x) ^ 2)) * S.scale x) - S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 *
           (Real.sin (polarAngle x) * Real.cos (polarAngle x))) * (S.a ^ 2 * (2 * Real.sin
@@ -465,7 +463,7 @@ lemma kretschmann_value (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
           (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) * Real.cos (polarAngle
           x)) / S.scale x * (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin
           (polarAngle x) * Real.cos (polarAngle x)) / S.axialScale x)))) ^ 2) +
-      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+      8 * (S.ginvComp x idxMu idxMu * S.ginvComp x idxNu idxNu *
         (S.ginvComp x idxP idxP) ^ 2 * ((-(S.a ^ 2 * (S.metricFn (radialCoord x) *
           (Real.sinh (radialCoord x) * Real.cosh (radialCoord x) * (2 * Real.sin
           (polarAngle x) * Real.cos (polarAngle x))))) + (-(S.a ^ 2 * S.metricFn
@@ -476,13 +474,13 @@ lemma kretschmann_value (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
           2)) * (S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
           Real.cos (polarAngle x)) / S.axialScale x)) / S.metricFn (radialCoord x)) ^ 2) := by
   rw [kretschmann_eq_seven S x hx hcont hd hf hf' hc2]
-  simp only [covariantRiemann_trtr S x hx hcont hd hf hf',
-    covariantRiemann_tthetathetat S x hx hcont hd hf,
-    covariantRiemann_tphitphit S x hx hcont hd hf,
-    covariantRiemann_rthetar S x hx hcont hd hf,
-    covariantRiemann_rphirph S x hx hcont hd hf,
-    covariantRiemann_thetaphithetaphi S x hx hcont hd hf,
-    covariantRiemann_rphietaphi S x hx hcont hd hf]
+  simp only [covariantRiemann_tmutmu S x hx hcont hd hf hf',
+    covariantRiemann_tnutnu S x hx hcont hd hf,
+    covariantRiemann_tphitphi S x hx hcont hd hf,
+    covariantRiemann_munumunu S x hx hcont hd hf,
+    covariantRiemann_muphimuphi S x hx hcont hd hf,
+    covariantRiemann_nuphinuphi S x hx hcont hd hf,
+    covariantRiemann_muphinuphi S x hx hcont hd hf]
 
 end HyperboloidalMetric
 

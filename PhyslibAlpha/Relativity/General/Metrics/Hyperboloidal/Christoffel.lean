@@ -32,12 +32,13 @@ rather than a sum, so `∂_ν log A²` carries a minus, and the whole set reduce
 ## ii. Key results
 
 - `HyperboloidalMetric.christoffel_eq_diag`, `deriv_gComp_zero` : the reduction the proofs use.
-- `HyperboloidalMetric.christoffel_ttr`, `christoffel_rtt`, `christoffel_rrr` : the static pair.
-- `HyperboloidalMetric.christoffel_thetather`, `christoffel_thetathetatheta`: `∂_μ log A²` and
+- `HyperboloidalMetric.christoffel_ttmu`, `christoffel_mutt`, `christoffel_mumumu` :
+  the static pair.
+- `HyperboloidalMetric.christoffel_numunu`, `christoffel_nununu`: `∂_μ log A²` and
   `∂_ν log A²`.
-- `HyperboloidalMetric.christoffel_phiphir`, `christoffel_phiphitheta` : the two `∂ log B²`.
-- `HyperboloidalMetric.christoffel_thetaphiphi` : `-½ (B²/A²) ∂_ν log B²`.
-- `HyperboloidalMetric.christoffel_rthetatheta`, `christoffel_rphiphi` : the two with an upper
+- `HyperboloidalMetric.christoffel_phimuphi`, `christoffel_phinuphi` : the two `∂ log B²`.
+- `HyperboloidalMetric.christoffel_nuphiphi` : `-½ (B²/A²) ∂_ν log B²`.
+- `HyperboloidalMetric.christoffel_mununu`, `christoffel_muphiphi` : the two with an upper
   radial index.
 
 ## iii. Table of contents
@@ -89,7 +90,7 @@ lemma deriv_gComp_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (a b : Fin 1 
   exact SpaceTime.deriv_const_at μ 0 x
 
 /-- `Γ^t_{tμ} = f'/(2f)`. -/
-lemma christoffel_ttr (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma christoffel_ttmu (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     S.toCoordinateMetric.christoffel x (Sum.inl i) (Sum.inl i) (Sum.inr 0) =
@@ -102,23 +103,23 @@ lemma christoffel_ttr (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
   ring
 
 /-- `Γ^μ_{tt} = f f'/2`. -/
-lemma christoffel_rtt (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma christoffel_mutt (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inl i) (Sum.inl i) =
       S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) / 2 := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inl i) (Sum.inl i)]
   simp only [deriv_gComp_tt_radial (x := x) S i hf,
-    deriv_gComp_zero S x (Sum.inl i) (Sum.inr 0) (Sum.inl i) (by simp), ginvComp_rr]
+    deriv_gComp_zero S x (Sum.inl i) (Sum.inr 0) (Sum.inl i) (by simp), ginvComp_mumu]
   ring
 
 /-- `Γ^μ_{μμ} = -f'/(2f)`. -/
-lemma christoffel_rrr (S : HyperboloidalMetric) (x : SpaceTime 3)
+lemma christoffel_mumumu (S : HyperboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0) =
       -(deriv S.metricFn (radialCoord x)) / (2 * S.metricFn (radialCoord x)) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)]
-  simp only [deriv_gComp_rr_radial (x := x) S hf hf0, ginvComp_rr]
+  simp only [deriv_gComp_mumu_radial (x := x) S hf hf0, ginvComp_mumu]
   field_simp
   ring
 
@@ -129,52 +130,52 @@ lemma christoffel_rrr (S : HyperboloidalMetric) (x : SpaceTime 3)
 -/
 
 /-- `Γ^ν_{μν} = a² cosh μ sinh μ / A²`. -/
-lemma christoffel_thetather (S : HyperboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_numunu (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       S.a ^ 2 * (Real.cosh (radialCoord x) * Real.sinh (radialCoord x)) / S.scale x := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_radial S x,
+  simp only [deriv_gComp_nunu_radial S x,
     deriv_gComp_zero S x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) (by simp),
-     ginvComp_thetatheta]
+     ginvComp_nunu]
   ring
 
 /-- `Γ^ν_{νν} = -a² sin ν cos ν / A²`. -/
-lemma christoffel_thetathetatheta (S : HyperboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_nununu (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 1) (Sum.inr 1) =
       -(S.a ^ 2 * (Real.sin (polarAngle x) * Real.cos (polarAngle x)) / S.scale x) := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 1) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_polar S x, ginvComp_thetatheta]
+  simp only [deriv_gComp_nunu_polar S x, ginvComp_nunu]
   ring
 
 /-- `Γ^ν_{φφ} = -a² cosh²μ sin ν cos ν / A²`. -/
-lemma christoffel_thetaphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_nuphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) =
       -(S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
         Real.cos (polarAngle x)) / S.scale x) := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)]
   simp only [deriv_gComp_phiphi_polar S x,
     deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) (by simp),
-     ginvComp_thetatheta]
+     ginvComp_nunu]
   ring
 
 /-- `Γ^μ_{νν} = -a² f cosh μ sinh μ`. -/
-lemma christoffel_rthetatheta (S : HyperboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_mununu (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) =
       -(S.a ^ 2 * S.metricFn (radialCoord x) * Real.cosh (radialCoord x) *
         Real.sinh (radialCoord x)) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_radial S x,
-    deriv_gComp_zero S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) (by simp), ginvComp_rr]
+  simp only [deriv_gComp_nunu_radial S x,
+    deriv_gComp_zero S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) (by simp), ginvComp_mumu]
   ring
 
 /-- `Γ^μ_{φφ} = -a² f cosh μ sinh μ sin²ν`. -/
-lemma christoffel_rphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_muphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) =
       -(S.a ^ 2 * S.metricFn (radialCoord x) * Real.cosh (radialCoord x) *
         Real.sinh (radialCoord x) * Real.sin (polarAngle x) ^ 2) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)]
   simp only [deriv_gComp_phiphi_radial S x,
-    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) (by simp), ginvComp_rr]
+    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) (by simp), ginvComp_mumu]
   ring
 
 /-!
@@ -184,7 +185,7 @@ lemma christoffel_rphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
 -/
 
 /-- `Γ^φ_{μφ} = a² cosh μ sinh μ sin²ν / B²`, that is `coth μ`. -/
-lemma christoffel_phiphir (S : HyperboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_phimuphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       S.a ^ 2 * (Real.cosh (radialCoord x) * Real.sinh (radialCoord x) *
         Real.sin (polarAngle x) ^ 2) / S.axialScale x := by
@@ -194,7 +195,7 @@ lemma christoffel_phiphir (S : HyperboloidalMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^φ_{νφ} = a² cosh²μ sin ν cos ν / B²`, that is `cot ν`. -/
-lemma christoffel_phiphitheta (S : HyperboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_phinuphi (S : HyperboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       S.a ^ 2 * (Real.cosh (radialCoord x) ^ 2 * Real.sin (polarAngle x) *
         Real.cos (polarAngle x)) / S.axialScale x := by
