@@ -270,6 +270,7 @@ public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Basic
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Width
 public import PhyslibAlpha.Cosmology.FLRW.Basic
 public import PhyslibAlpha.Cosmology.FLRW.ChristoffelForFriedmann
+public import PhyslibAlpha.Cosmology.FLRW.FriedmannCurvature
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
