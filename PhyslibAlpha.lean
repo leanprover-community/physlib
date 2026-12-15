@@ -274,10 +274,12 @@ public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
 public import PhyslibAlpha.Mathematics.AlgebraRepresentation
+public import PhyslibAlpha.Mathematics.Analysis.LinearHamiltonianSystem
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
 public import PhyslibAlpha.Mathematics.Analysis.RealBounds
 public import PhyslibAlpha.Mathematics.Analysis.SecondDifference
+public import PhyslibAlpha.Mathematics.Analysis.SoftLimit
 public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import PhyslibAlpha.Mathematics.Calculus.IteratedFDerivBounds
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
@@ -773,6 +775,13 @@ public import PhyslibAlpha.ProbabilisticTheory.Weight.Extension
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
+public import PhyslibAlpha.QFT.Polarization
+public import PhyslibAlpha.QFT.Quadratic.Basic
+public import PhyslibAlpha.QFT.Quadratic.Canonical
+public import PhyslibAlpha.QFT.Quadratic.ModeMatrix
+public import PhyslibAlpha.QFT.Quadratic.OneMode
+public import PhyslibAlpha.QFT.Quadratic.Propagator
+public import PhyslibAlpha.QFT.Quadratic.RealLagrangian
 public import PhyslibAlpha.QFT.Wick.Automorphism
 public import PhyslibAlpha.QFT.Wick.Contractions
 public import PhyslibAlpha.QFT.Wick.DiagramSum
@@ -790,6 +799,8 @@ public import PhyslibAlpha.QFT.Wick.Vacuum
 public import PhyslibAlpha.QFT.Wick.WickEquiv
 public import PhyslibAlpha.QFT.Wick.WickTerms
 public import PhyslibAlpha.QFT.Wick.Word
+public import PhyslibAlpha.QFT.Wightman
+public import PhyslibAlpha.QFT.Wightman.Soft
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ClebschGordanCircuit
