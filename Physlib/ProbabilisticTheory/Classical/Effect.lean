@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.Mathematics.ForMathlib.SimpleFunc
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
 public import Physlib.ProbabilisticTheory.Classical.Measurable
 public import Mathlib.Order.Filter.IndicatorFunction
@@ -21,7 +22,8 @@ gives such an effect, its indicator. For a sequence of disjoint events the parti
 indicators increase to the indicator of the union. Every indicator is a sharp effect.
 
 The sharp effects are exactly the indicators. A sharp effect only takes the values `0` and `1`,
-so it is the indicator of the event on which it is `1`.
+so it is the indicator of the event on which it is `1`. Every observable is a uniform limit of
+finite combinations of indicators.
 
 ## ii. Key results
 
@@ -29,11 +31,14 @@ so it is the indicator of the event on which it is `1`.
 - `ProbabilisticTheory.Classical.isLUB_sum_indicator` : the partial sums of the indicators of
   disjoint events increase to the indicator of their union.
 - `ProbabilisticTheory.Classical.sharpEffectOrderIso` : the sharp effects are exactly the events.
+- `ProbabilisticTheory.Classical.dense_span_indicator` : the indicators span a dense subspace of
+  the observables.
 
 ## iii. Table of contents
 
 - A. Indicators of events
 - B. Sharp effects are events
+- C. Indicators span the observables
 
 ## iv. References
 
@@ -134,5 +139,29 @@ noncomputable def sharpEffectOrderIso : Event X ≃o {e : Effect (measurable X) 
 @[simp]
 lemma coe_sharpEffectOrderIso_apply (s : Event X) :
     (sharpEffectOrderIso s : Effect (measurable X)) = indicator s := rfl
+
+/-! ## C. Indicators span the observables -/
+
+/-- The indicators of events span a dense subspace of the observables. Rounding an observable down
+to multiples of `2⁻ⁿ` gives a finite combination of indicators within `2⁻ⁿ` of it. -/
+lemma dense_span_indicator : Dense (Submodule.span ℝ
+    (range fun s : Event X ↦ (indicator s : Observables (measurable X))) :
+      Set (Observables (measurable X))) := by
+  intro f
+  let g := MeasureTheory.SimpleFunc.dyadicApprox f (measurable_coe f) (exists_abs_le f)
+  let F n : Observables (measurable X) :=
+    ∑ y ∈ (g n).range, y • indicator ⟨g n ⁻¹' {y}, (g n).measurableSet_fiber y⟩
+  have hF n x : F n x = g n x := by
+    simpa [F, sum_apply] using (g n).sum_range_mul_indicator x
+  refine mem_closure_of_tendsto (f := F) (b := Filter.atTop) ?_ (.of_forall fun n ↦
+    Submodule.sum_mem _ fun y _ ↦ Submodule.smul_mem _ y (Submodule.subset_span ⟨_, rfl⟩))
+  refine tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦ ?_)
+    (tendsto_inv_atTop_zero.comp (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)))
+  have h x := abs_le.mp (MeasureTheory.SimpleFunc.abs_dyadicApprox_sub_le f (measurable_coe f)
+    (exists_abs_le f) n x)
+  change orderUnitNorm _ ≤ ((2 : ℝ) ^ n)⁻¹
+  refine orderUnitNorm_le_iff.mpr ⟨by positivity, le_def.mpr fun x ↦ ?_, le_def.mpr fun x ↦ ?_⟩
+  · simpa [hF] using (h x).1
+  · simpa [hF] using (h x).2
 
 end ProbabilisticTheory.Classical
