@@ -152,13 +152,11 @@ lemma taylorSeriesMatrix_mul (x₀ : SpaceTime) {f g : SpaceTime → Matrix κ �
 /-- A spacetime derivative becomes an entrywise formal partial derivative. -/
 lemma taylorSeriesMatrix_deriv (x₀ : SpaceTime) (μ : Fin 1 ⊕ Fin 3)
     {f : SpaceTime → Matrix κ κ ℂ} (hf : ContDiff ℝ ∞ f) :
-    taylorSeriesMatrix x₀ (∂_ μ f) = (taylorSeriesMatrix x₀ f).map (pderiv μ) := by
-  ext i j : 1
-  rw [Matrix.map_apply, taylorSeriesMatrix_apply, taylorSeriesMatrix_apply]
-  exact (congrArg (taylorSeries x₀)
-    (deriv_clm_comp μ (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap
-      (hf.differentiable (by simp))).symm).trans
-    (taylorSeries_deriv x₀ μ
-      ((Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap.contDiff.comp hf))
+    taylorSeriesMatrix x₀ (∂_ μ f) = (taylorSeriesMatrix x₀ f).map (pderiv μ) :=
+  matrix_ext_of_derivValueMatrix fun s => by
+    rw [← derivValueMatrix_cons, derivValueMatrix_taylorSeriesMatrix x₀ (μ ::ₘ s) hf]
+    exact (derivValueMatrix_taylorSeriesMatrix x₀ s
+      (contDiff_deriv μ f (by simpa using hf))).trans
+      (congrFun (iteratedDeriv_cons μ s hf).symm x₀)
 
 end SpaceTimeAlgebra
