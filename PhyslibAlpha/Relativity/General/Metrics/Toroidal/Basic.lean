@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Basic
 import Mathlib.Tactic.FieldSimp
 
 /-!
@@ -41,6 +42,8 @@ times `sinh²ξ`. The chart therefore stays regular exactly where `f(ξ)`, `cosh
   profile.
 - `ToroidalMetric.gComp`, `ToroidalMetric.ginvComp` : the covariant and contravariant
   components.
+- `ToroidalMetric.components` : the same diagonal entries as a `Metrics.StaticDiagonal`, which
+  supplies the symmetry, contraction and packaging lemmas shared by the static diagonal charts.
 - `ToroidalMetric.regular` : the chart on which the metric is nondegenerate, with
   `ToroidalMetric.eventually_regular` showing that a regular point has a regular neighbourhood.
 - `ToroidalMetric.scale_eq`, `ToroidalMetric.axialScale_eq` : the two chart scales as `a²` and
@@ -130,117 +133,119 @@ inverse metric. -/
 noncomputable def spatialDiagInv (S : ToroidalMetric) (x : SpaceTime 3) : Fin 3 → ℝ :=
   ![S.metricFn (xiCoord x), (S.scale x)⁻¹, (S.axialScale x)⁻¹]
 
-/-- Covariant metric component `g_{ξη}` of the static toroidal ansatz. -/
-noncomputable def gComp (S : ToroidalMetric) (x : SpaceTime 3)
-    (α β : Fin 1 ⊕ Fin 3) : ℝ :=
-  if α = β then Sum.elim (fun _ => -(S.metricFn (xiCoord x))) (fun i => spatialDiag S x i) α
-  else 0
-
-/-- Contravariant metric component `g^{αβ}` of the inverse static toroidal ansatz. -/
-noncomputable def ginvComp (S : ToroidalMetric) (x : SpaceTime 3)
-    (α β : Fin 1 ⊕ Fin 3) : ℝ :=
-  if α = β then
-    Sum.elim (fun _ => -(S.metricFn (xiCoord x))⁻¹) (fun i => spatialDiagInv S x i) α
-  else 0
-
 /-- The regular chart of a static toroidal metric: `f(ξ) ≠ 0` and both chart scales nonzero,
 where the metric and its inverse are defined and nondegenerate. -/
 def regular (S : ToroidalMetric) : Set (SpaceTime 3) :=
   {x | S.metricFn (xiCoord x) ≠ 0 ∧ S.scale x ≠ 0 ∧ S.axialScale x ≠ 0}
 
+/-- The components of the static toroidal metric as a static diagonal chart: the diagonal entries
+`-f(ξ)`, `f(ξ)⁻¹`, `a²(cosh ξ - cos η)⁻²` and `a² sinh²ξ (cosh ξ - cos η)⁻²`, with their
+reciprocals on `regular S`. -/
+noncomputable def components (S : ToroidalMetric) : Metrics.StaticDiagonal where
+  diag x μ := Sum.elim (fun _ => -(S.metricFn (xiCoord x))) (fun i => spatialDiag S x i) μ
+  diagInv x μ := Sum.elim (fun _ => -(S.metricFn (xiCoord x))⁻¹) (fun i => spatialDiagInv S x i) μ
+  regular := regular S
+  mem_regular x := by
+    constructor
+    · rintro ⟨hf, hs, ha⟩ i
+      rcases i with _ | i
+      · simpa [spatialDiag] using neg_ne_zero.mpr hf
+      · fin_cases i
+        · simpa [spatialDiag, spatialDiagInv] using inv_ne_zero hf
+        · simpa [spatialDiag, spatialDiagInv] using hs
+        · simpa [spatialDiag, spatialDiagInv] using ha
+    · intro h
+      refine ⟨?_, ?_, ?_⟩
+      · simpa [spatialDiag] using neg_ne_zero.mp (h (Sum.inl 0))
+      · simpa [spatialDiag] using h (Sum.inr 1)
+      · simpa [spatialDiag] using h (Sum.inr 2)
+  inv x hx i := by
+    rcases i with j | i
+    · fin_cases j
+      simp [spatialDiag]
+      field_simp [hx.1]
+    · fin_cases i
+      · simp [spatialDiag, spatialDiagInv]
+        field_simp [hx.1]
+      · simp [spatialDiag, spatialDiagInv]
+        field_simp [hx.2.1]
+      · simp [spatialDiag, spatialDiagInv]
+        field_simp [hx.2.2]
+
+/-- Covariant metric component `g_{ξη}` of the static toroidal ansatz. -/
+noncomputable def gComp (S : ToroidalMetric) (x : SpaceTime 3)
+    (α β : Fin 1 ⊕ Fin 3) : ℝ :=
+  (components S).gComp x α β
+
+/-- Contravariant metric component `g^{αβ}` of the inverse static toroidal ansatz. -/
+noncomputable def ginvComp (S : ToroidalMetric) (x : SpaceTime 3)
+    (α β : Fin 1 ⊕ Fin 3) : ℝ :=
+  (components S).ginvComp x α β
+
 @[simp]
 lemma gComp_tt (S : ToroidalMetric) (x : SpaceTime 3) (i : Fin 1) :
     S.gComp x (Sum.inl i) (Sum.inl i) = -(S.metricFn (xiCoord x)) := by
-  simp [gComp]
+  simp [gComp, StaticDiagonal.gComp, components]
 
 @[simp]
 lemma gComp_xixi (S : ToroidalMetric) (x : SpaceTime 3) :
     S.gComp x (Sum.inr 0) (Sum.inr 0) = (S.metricFn (xiCoord x))⁻¹ := by
-  simp [gComp, spatialDiag]
+  simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
 
 @[simp]
 lemma gComp_etaeta (S : ToroidalMetric) (x : SpaceTime 3) :
     S.gComp x (Sum.inr 1) (Sum.inr 1) = S.scale x := by
-  simp [gComp, spatialDiag]
+  simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
 
 @[simp]
 lemma gComp_phiphi (S : ToroidalMetric) (x : SpaceTime 3) :
     S.gComp x (Sum.inr 2) (Sum.inr 2) = S.axialScale x := by
-  simp [gComp, spatialDiag]
+  simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
 
 @[simp]
 lemma ginvComp_tt (S : ToroidalMetric) (x : SpaceTime 3) (i : Fin 1) :
     S.ginvComp x (Sum.inl i) (Sum.inl i) = -(S.metricFn (xiCoord x))⁻¹ := by
-  simp [ginvComp]
+  simp [ginvComp, StaticDiagonal.ginvComp, components]
 
 @[simp]
 lemma ginvComp_xixi (S : ToroidalMetric) (x : SpaceTime 3) :
     S.ginvComp x (Sum.inr 0) (Sum.inr 0) = S.metricFn (xiCoord x) := by
-  simp [ginvComp, spatialDiagInv]
+  simp [ginvComp, StaticDiagonal.ginvComp, components, spatialDiagInv]
 
 @[simp]
 lemma ginvComp_etaeta (S : ToroidalMetric) (x : SpaceTime 3) :
     S.ginvComp x (Sum.inr 1) (Sum.inr 1) = (S.scale x)⁻¹ := by
-  simp [ginvComp, spatialDiagInv]
+  simp [ginvComp, StaticDiagonal.ginvComp, components, spatialDiagInv]
 
 @[simp]
 lemma ginvComp_phiphi (S : ToroidalMetric) (x : SpaceTime 3) :
     S.ginvComp x (Sum.inr 2) (Sum.inr 2) = (S.axialScale x)⁻¹ := by
-  simp [ginvComp, spatialDiagInv]
+  simp [ginvComp, StaticDiagonal.ginvComp, components, spatialDiagInv]
 
 /-- Off-diagonal metric components vanish, so the metric is diagonal. -/
 @[simp]
 lemma gComp_off (S : ToroidalMetric) (x : SpaceTime 3) {α β : Fin 1 ⊕ Fin 3}
-    (h : α ≠ β) : S.gComp x α β = 0 := by
-  simp [gComp, h]
+    (h : α ≠ β) : S.gComp x α β = 0 :=
+  (components S).gComp_off x h
 
 /-- Off-diagonal inverse metric components vanish, so the inverse metric is diagonal. -/
 @[simp]
 lemma ginvComp_off (S : ToroidalMetric) (x : SpaceTime 3) {α β : Fin 1 ⊕ Fin 3}
-    (h : α ≠ β) : S.ginvComp x α β = 0 := by
-  simp [ginvComp, h]
+    (h : α ≠ β) : S.ginvComp x α β = 0 :=
+  (components S).ginvComp_off x h
 
 /-- The static toroidal components are symmetric, `g_{αβ} = g_{βα}`. -/
 lemma gComp_symm (S : ToroidalMetric) (x : SpaceTime 3) (α β : Fin 1 ⊕ Fin 3) :
-    S.gComp x α β = S.gComp x β α := by
-  by_cases h : α = β
-  · rw [h]
-  · rw [gComp_off S x h, gComp_off S x (Ne.symm h)]
+    S.gComp x α β = S.gComp x β α :=
+  (components S).gComp_symm x α β
 
 /-- On the regular chart the metric and its inverse contract to the Kronecker delta,
 `∑ ρ, g_{αρ} g^{ρβ} = δ_α^β`. -/
 lemma sum_gComp_mul_ginvComp (S : ToroidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (α β : Fin 1 ⊕ Fin 3) :
     (∑ ρ : Fin 1 ⊕ Fin 3, S.gComp x α ρ * S.ginvComp x ρ β) =
-      if α = β then 1 else 0 := by
-  by_cases h : α = β
-  · subst h
-    have hif : (if α = α then (1 : ℝ) else 0) = 1 := by simp
-    rw [hif, Finset.sum_eq_single α]
-    · rcases α with i | i
-      · simp only [gComp_tt, ginvComp_tt]
-        field_simp [hx.1]
-      · fin_cases i
-        · show S.gComp x (Sum.inr 0) (Sum.inr 0) * S.ginvComp x (Sum.inr 0) (Sum.inr 0) = 1
-          rw [gComp_xixi, ginvComp_xixi]
-          field_simp [hx.1]
-        · show S.gComp x (Sum.inr 1) (Sum.inr 1) * S.ginvComp x (Sum.inr 1) (Sum.inr 1) = 1
-          rw [gComp_etaeta, ginvComp_etaeta]
-          field_simp [hx.2.1]
-        · show S.gComp x (Sum.inr 2) (Sum.inr 2) * S.ginvComp x (Sum.inr 2) (Sum.inr 2) = 1
-          rw [gComp_phiphi, ginvComp_phiphi]
-          field_simp [hx.2.2]
-    · intro b _ hb
-      rw [gComp_off S x (fun hh => hb hh.symm), zero_mul]
-    · intro hmem
-      simp at hmem
-  · have hif : (if α = β then (1 : ℝ) else 0) = 0 := by simp [h]
-    rw [hif, Finset.sum_eq_zero]
-    intro ρ _
-    by_cases h1 : α = ρ
-    · subst h1
-      rw [ginvComp_off S x h, mul_zero]
-    · rw [gComp_off S x h1, zero_mul]
+      if α = β then 1 else 0 :=
+  (components S).sum_gComp_mul_ginvComp x hx α β
 
 /-!
 
@@ -284,20 +289,19 @@ lemma eventually_regular (S : ToroidalMetric) {x : SpaceTime 3} (hx : x ∈ S.re
     (Real.continuous_cosh.continuousAt.comp hr).sub (Real.continuous_cos.continuousAt.comp hp)
   have hsinh : ContinuousAt (fun y : SpaceTime 3 => Real.sinh (xiCoord y)) x :=
     Real.continuous_sinh.continuousAt.comp hr
-  have ha : S.a ≠ 0 := a_ne_zero S hx
-  filter_upwards [(hcont.comp hr).eventually_ne hx.1,
-    hDcont.eventually_ne (conformal_ne_zero S hx),
-    hsinh.eventually_ne (sinh_ne_zero S hx)] with y h1 h2 h3
-  refine ⟨h1, ?_, ?_⟩
-  · rw [scale_eq]
-    exact div_ne_zero (pow_ne_zero 2 ha) (pow_ne_zero 2 h2)
-  · rw [axialScale_eq]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 2 ha) (pow_ne_zero 2 h3)) (pow_ne_zero 2 h2)
+  have hD : Real.cosh (xiCoord x) - Real.cos (etaCoord x) ≠ 0 := conformal_ne_zero S hx
+  refine StaticDiagonal.eventually_regular (components S) hx ?_
+  intro i
+  rcases i with _ | i
+  · exact (hcont.comp hr).neg
+  · fin_cases i
+    · exact (hcont.comp hr).inv₀ hx.1
+    · exact continuousAt_const.div (hDcont.pow 2) (pow_ne_zero 2 hD)
+    · exact (continuousAt_const.mul (hsinh.pow 2)).div (hDcont.pow 2) (pow_ne_zero 2 hD)
 
 /-- The static toroidal metric as a `CoordinateMetric 3` on its regular chart. -/
 noncomputable def toCoordinateMetric (S : ToroidalMetric) : CoordinateMetric 3 :=
-  CoordinateMetric.ofComponents S.gComp S.ginvComp S.regular
-    (fun x α β => S.gComp_symm x α β) (fun x hx α β => S.sum_gComp_mul_ginvComp x hx α β)
+  (components S).toCoordinateMetric
 
 /-- The regular chart of the packaged coordinate metric is `S.regular`. -/
 @[simp]
@@ -308,13 +312,13 @@ lemma toCoordinateMetric_domain (S : ToroidalMetric) :
 @[simp]
 lemma toCoordinateMetric_gComp (S : ToroidalMetric) (x : SpaceTime 3)
     (α β : Fin 1 ⊕ Fin 3) : S.toCoordinateMetric.gComp x α β = S.gComp x α β :=
-  CoordinateMetric.ofComponents_gComp x α β
+  (components S).toCoordinateMetric_gComp x α β
 
 /-- The contravariant components of the packaged coordinate metric are `S.ginvComp`. -/
 @[simp]
 lemma toCoordinateMetric_ginvComp (S : ToroidalMetric) (x : SpaceTime 3)
     (α β : Fin 1 ⊕ Fin 3) : S.toCoordinateMetric.ginvComp x α β = S.ginvComp x α β :=
-  CoordinateMetric.ofComponents_ginvComp x α β
+  (components S).toCoordinateMetric_ginvComp x α β
 
 end ToroidalMetric
 

@@ -139,7 +139,7 @@ lemma deriv_gComp_etaeta_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 �
     ∂_ μ (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x = 0 := by
   have h : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) = fun y => S.scale y := by
     funext y
-    simp [gComp, spatialDiag]
+    simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
   rw [h]
   exact deriv_scale_ne S x μ hD hξ hη
 
@@ -151,7 +151,7 @@ lemma deriv_gComp_phiphi_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 �
   have h : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 2) (Sum.inr 2)) =
       fun y => S.axialScale y := by
     funext y
-    simp [gComp, spatialDiag]
+    simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
   rw [h]
   exact deriv_axialScale_ne S x μ hD hξ hη
 
@@ -164,7 +164,7 @@ lemma deriv_gComp_etaeta_xi (S : ToroidalMetric) (x : SpaceTime 3)
   have h : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) =
       fun y => S.scale y := by
     funext y
-    simp [gComp, spatialDiag]
+    simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
   rw [h]
   exact deriv_scale_xi S x hD
 
@@ -177,7 +177,7 @@ lemma deriv_gComp_etaeta_eta (S : ToroidalMetric) (x : SpaceTime 3)
   have h : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) =
       fun y => S.scale y := by
     funext y
-    simp [gComp, spatialDiag]
+    simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
   rw [h]
   exact deriv_scale_eta S x hD
 
@@ -191,7 +191,7 @@ lemma deriv_gComp_phiphi_xi (S : ToroidalMetric) (x : SpaceTime 3)
   have h : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 2) (Sum.inr 2)) =
       fun y => S.axialScale y := by
     funext y
-    simp [gComp, spatialDiag]
+    simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
   rw [h]
   exact deriv_axialScale_xi S x hD
 
@@ -204,7 +204,7 @@ lemma deriv_gComp_phiphi_eta (S : ToroidalMetric) (x : SpaceTime 3)
   have h : (fun y : SpaceTime 3 => S.gComp y (Sum.inr 2) (Sum.inr 2)) =
       fun y => S.axialScale y := by
     funext y
-    simp [gComp, spatialDiag]
+    simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
   rw [h]
   exact deriv_axialScale_eta S x hD
 
@@ -214,7 +214,7 @@ lemma deriv_gComp_zero (S : ToroidalMetric) (x : SpaceTime 3)
     ∂_ μ (fun y : SpaceTime 3 => S.gComp y α β) x = 0 := by
   have hf : (fun y : SpaceTime 3 => S.gComp y α β) = fun _ => 0 := by
     funext y
-    simp [gComp, h]
+    simp [gComp, StaticDiagonal.gComp, h]
   rw [hf]
   exact SpaceTime.deriv_const_at μ 0 x
 
@@ -353,7 +353,8 @@ lemma contDiffAt_two_gComp (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
     exact ContDiffAt.mul (ContDiffAt.mul contDiffAt_const (hsinh.pow 2)) (hD2.inv hD2ne)
   intro i j
   fin_cases i <;> fin_cases j <;>
-    simp only [gComp, spatialDiag, Sum.elim_inl, Sum.elim_inr, reduceIte, Fin.reduceFinMk,
+    simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inl,
+      Sum.elim_inr, reduceIte, Fin.reduceFinMk,
       Fin.isValue, Fin.reduceEq, Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
     first
