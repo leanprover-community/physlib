@@ -160,14 +160,15 @@ lemma _root_.Continuous.isClosable (h : Continuous U) : U.IsClosable := by
     exact h_bound y
   · exact mul_zero M ▸ (norm_eq_zero.mpr hx₁) ▸ hbx.fst.norm.const_mul M
 
-/-- A zero LinearPMap (any domain) is closable. -/
-lemma IsClosable.of_toFun_eq_zero (h_zero : ⇑U = 0) : U.IsClosable := by
-  use U.graph.topologicalClosure.toLinearPMap
-  refine (toLinearPMap_graph_eq _ fun x hx hx₁ ↦ ?_).symm
-  obtain ⟨b, hb, hb'⟩ := mem_closure_iff_seq_limit.mp hx
-  have hbn : ∀ n, (b n).snd = 0 := fun n ↦ by specialize hb n; simp_all
-  rw [nhds_prod_eq, Filter.tendsto_prod_iff'] at hb'
-  simp_all
+/-- Constant operators (any domain) are closable. -/
+lemma isClosable_of_isConst (h : Function.IsConst U) : U.IsClosable :=
+  (continuous_of_const h).isClosable
+
+/-- The zero operator (domain `⊤`) is closable -/
+lemma IsClosable.zero : (0 : H →ₗ.[ℂ] H').IsClosable := isClosable_of_isConst fun _ _ ↦ rfl
+
+/-- The identity operator (domain `⊤`) is closable -/
+lemma IsClosable.one : (1 : H →ₗ.[ℂ] H).IsClosable := Continuous.isClosable (by fun_prop)
 
 @[aesop safe apply]
 lemma IsClosable.smul (h : U.IsClosable) (c : ℂ) : (c • U).IsClosable := by
@@ -266,6 +267,21 @@ lemma _root_.Continuous.isClosed_iff_isClosed_domain [CompleteSpace H'] (h : Con
   · refine (eq_of_le_of_domain_eq U.le_closure ?_).symm
     exact h_domain ▸ hcl.submodule_topologicalClosure_eq.symm
 
+/-- The zero operator (domain `⊤`) is closed. -/
+lemma IsClosed.zero [CompleteSpace H'] : (0 : H →ₗ.[ℂ] H').IsClosed :=
+  (continuous_of_const fun _ _ ↦ rfl).isClosed_iff_isClosed_domain.mpr isClosed_univ
+
+@[simp]
+lemma closure_zero_eq [CompleteSpace H'] : (0 : H →ₗ.[ℂ] H').closure = 0 := IsClosed.zero.closure_eq
+
+/-- The identity operator (domain `⊤`) is closed. -/
+lemma IsClosed.one [CompleteSpace H] : (1 : H →ₗ.[ℂ] H).IsClosed :=
+  (Continuous.isClosed_iff_isClosed_domain <| by fun_prop).mpr isClosed_univ
+
+@[simp]
+lemma closure_one_eq [CompleteSpace H] : (1 : H →ₗ.[ℂ] H).closure = 1 := IsClosed.one.closure_eq
+
+/-- The graph of a closed operator `U` is a closed submodule of `U.domain × H'`. -/
 lemma IsClosed.isClosed_toFun_graph (hU : U.IsClosed) :
     _root_.IsClosed (U.toFun.graph : Set (U.domain × H')) := by
   refine isClosed_of_closure_subset fun ⟨x₁, x₂⟩ hx ↦ ?_
