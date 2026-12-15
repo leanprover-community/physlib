@@ -289,6 +289,7 @@ public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
 public import PhyslibAlpha.Mathematics.Analysis.RealBounds
 public import PhyslibAlpha.Mathematics.Analysis.SecondDifference
+public import PhyslibAlpha.Mathematics.Analysis.SoftDifference
 public import PhyslibAlpha.Mathematics.Analysis.SoftLimit
 public import PhyslibAlpha.Mathematics.Analysis.VariationOfParameters
 public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
@@ -788,6 +789,7 @@ public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
 public import PhyslibAlpha.QFT.InIn.Basic
 public import PhyslibAlpha.QFT.InIn.BoundaryLimit
+public import PhyslibAlpha.QFT.InIn.CoherentSignal
 public import PhyslibAlpha.QFT.InIn.Contact
 public import PhyslibAlpha.QFT.InIn.ContactMoment
 public import PhyslibAlpha.QFT.InIn.ContactSoft
