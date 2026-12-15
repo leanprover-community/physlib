@@ -23,7 +23,7 @@ Most operators of interest are densely defined, for which we introduce the prope
 An important class of operators in NRQM are those which are both densely defined and closable,
 which we refer to as *unbounded*. When `H = H'` operators may also be *normal*, *symmetric*,
 *self-adjoint* or *essentially self-adjoint*. For properties of these more narrow classes
-of operators see their resepctive files in `Physlib/QuantumMechanics/Operators/`. For the spectral
+of operators see their respective files in `Physlib/QuantumMechanics/Operators/`. For the spectral
 theory of various types of operators see `Physlib/QuantumMechanics/Operators/SpectralTheory/`.
 
 **Notes**
