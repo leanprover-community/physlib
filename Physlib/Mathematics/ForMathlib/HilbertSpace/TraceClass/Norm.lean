@@ -14,9 +14,8 @@ The trace norm of `T` is the norm of the functional `A ↦ tr (A T)` on the boun
 
 ## i. Overview
 
-A trace-class operator `T` defines a bounded functional `A ↦ tr (A T)` and different operators
-define different functionals. The trace norm is the norm of this functional. It is the trace of
-the absolute value of `T`. For a positive operator it is the trace.
+The functional `A ↦ tr (A T)` determines `T`, so its operator norm is a norm on the trace class.
+This norm equals `tr |T|`. For a positive operator it equals `tr T`.
 
 ## ii. Key results
 

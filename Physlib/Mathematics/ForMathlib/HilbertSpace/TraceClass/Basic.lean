@@ -27,16 +27,15 @@ basis.
 - `ContinuousLinearMap.IsTraceClass` : the trace-class operators.
 - `ContinuousLinearMap.HasRankOneSum.hasSum_inner` : the diagonal sum is the same in every basis.
 - `ContinuousLinearMap.IsTraceClass.add` : the sum of two trace-class operators is trace class.
-- `ContinuousLinearMap.isTraceClass_mul` : a condition for a product to be trace class.
+- `ContinuousLinearMap.IsTraceClass.mul` : a condition for a product to be trace class.
 
 ## iii. Table of contents
 
 - A. Trace-class operators
 - B. The diagonal sum does not depend on the basis
-- C. Sums of rank-one operators are trace class
-- D. Products with bounded operators and adjoints
-- E. The diagonal of a trace-class operator
-- F. Constructing trace-class operators
+- C. Products with bounded operators and adjoints
+- D. The diagonal of a trace-class operator
+- E. Constructing trace-class operators
 
 ## iv. References
 
@@ -91,24 +90,7 @@ lemma hasSum_inner (h : HasRankOneSum x y T) (b : HilbertBasis ι ℂ H) :
   refine ((Equiv.prodComm ι κ).hasSum_iff.mpr hs).prod_fiberwise fun i ↦ ?_
   simpa [inner_smul_right] using h.hasSum.mapL ((innerSL ℂ (b i)).comp (apply ℂ H (b i)))
 
-/-! ## C. Sums of rank-one operators are trace class -/
-
-/-- A sum `∑ |xₖ⟩⟨yₖ|` with finite `∑ ‖xₖ‖²` and `∑ ‖yₖ‖²` is trace class, even if there are
-uncountably many `k`. Only countably many `xₖ` are nonzero. -/
-lemma isTraceClass (h : HasRankOneSum x y T) : T.IsTraceClass := by
-  have := h.left.countable_support.to_subtype
-  obtain ⟨f, hf⟩ := exists_injective_nat (Function.support fun k ↦ ‖x k‖ ^ 2)
-  have hi := Subtype.val_injective (p := (· ∈ Function.support fun k ↦ ‖x k‖ ^ 2))
-  refine ⟨f.extend (x ∘ (↑)) 0, f.extend (y ∘ (↑)) 0, ?_, ?_, ?_⟩
-  · simpa [Function.apply_extend (fun v : H ↦ ‖v‖ ^ 2), Function.comp_def, Pi.zero_def] using
-      (summable_extend_zero hf).mpr (h.left.comp_injective hi)
-  · simpa [Function.apply_extend (fun v : H ↦ ‖v‖ ^ 2), Function.comp_def, Pi.zero_def] using
-      (summable_extend_zero hf).mpr (h.right.comp_injective hi)
-  · refine (hf.hasSum_iff (by simp +contextual [Function.extend_apply'])).mp ?_
-    simpa [Function.comp_def, hf.extend_apply] using
-      (hi.hasSum_iff (f := fun k ↦ rankOne ℂ (x k) (y k)) (by simp +contextual)).mpr h.hasSum
-
-/-! ## D. Products with bounded operators and adjoints -/
+/-! ## C. Products with bounded operators and adjoints -/
 
 /-- The product `A T` is the sum of the rank-one operators `|A xₙ⟩⟨yₙ|`. -/
 lemma mul_left (h : HasRankOneSum x y T) (A : H →L[ℂ] H) : HasRankOneSum (A ∘ x) y (A * T) where
@@ -134,36 +116,9 @@ lemma mul_right (h : HasRankOneSum x y T) (A : H →L[ℂ] H) :
 
 end HasRankOneSum
 
-namespace IsTraceClass
-
-variable {S T : H →L[ℂ] H}
-
-/-! ## E. The diagonal of a trace-class operator -/
-
-/-- The diagonal of a trace-class operator is summable in every Hilbert basis. -/
-lemma summable_inner (hT : T.IsTraceClass) (b : HilbertBasis ι ℂ H) :
-    Summable fun i ↦ ⟪b i, T (b i)⟫_ℂ := by
-  obtain ⟨_, _, h⟩ := hT
-  exact (h.hasSum_inner b).summable
-
-/-! ## F. Constructing trace-class operators -/
-
-/-- The sum of two trace-class operators is trace class. -/
-lemma add (hS : S.IsTraceClass) (hT : T.IsTraceClass) : (S + T).IsTraceClass := by
-  obtain ⟨x, y, hS⟩ := hS
-  obtain ⟨x', y', hT⟩ := hT
-  refine HasRankOneSum.isTraceClass (x := Sum.elim x x') (y := Sum.elim y y') ⟨?_, ?_, ?_⟩
-  · exact (hS.left.hasSum.sum (f := fun k ↦ ‖Sum.elim x x' k‖ ^ 2) hT.left.hasSum).summable
-  · exact (hS.right.hasSum.sum (f := fun k ↦ ‖Sum.elim y y' k‖ ^ 2) hT.right.hasSum).summable
-  · exact hS.hasSum.sum hT.hasSum
-
-end IsTraceClass
-
-variable [CompleteSpace H]
-
 /-- Inserting a Hilbert basis `bᵢ` writes the product `R S` as the sum of the rank-one operators
 `|R bᵢ⟩⟨S⋆ bᵢ|` when `∑ ‖R bᵢ‖²` and `∑ ‖S⋆ bᵢ‖²` are finite. -/
-lemma hasRankOneSum_mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
+lemma hasRankOneSum_mul [CompleteSpace H] {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
     (hR : Summable fun i ↦ ‖R (b i)‖ ^ 2) (hS : Summable fun i ↦ ‖S.adjoint (b i)‖ ^ 2) :
     HasRankOneSum (R ∘ b) (S.adjoint ∘ b) (R * S) := by
   have h : Summable fun i ↦ rankOne ℂ (R (b i)) (S.adjoint (b i)) := by
@@ -174,12 +129,54 @@ lemma hasRankOneSum_mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
   refine (h.hasSum.mapL (apply ℂ H v)).unique ?_
   simpa [adjoint_inner_left, HilbertBasis.repr_apply_apply] using (b.hasSum_repr (S v)).mapL R
 
+namespace IsTraceClass
+
+variable {S T : H →L[ℂ] H}
+
+/-! ## D. The diagonal of a trace-class operator -/
+
+/-- The diagonal of a trace-class operator is summable in every Hilbert basis. -/
+lemma summable_inner (hT : T.IsTraceClass) (b : HilbertBasis ι ℂ H) :
+    Summable fun i ↦ ⟪b i, T (b i)⟫_ℂ := by
+  obtain ⟨_, _, h⟩ := hT
+  exact (h.hasSum_inner b).summable
+
+/-! ## E. Constructing trace-class operators -/
+
+/-- A sum `∑ |xₖ⟩⟨yₖ|` with finite `∑ ‖xₖ‖²` and `∑ ‖yₖ‖²` is trace class, even if there are
+uncountably many `k`. Only countably many `xₖ` are nonzero. -/
+lemma of_hasSum {x y : κ → H} (hx : Summable fun k ↦ ‖x k‖ ^ 2)
+    (hy : Summable fun k ↦ ‖y k‖ ^ 2) (h : HasSum (fun k ↦ rankOne ℂ (x k) (y k)) T) :
+    T.IsTraceClass := by
+  have := hx.countable_support.to_subtype
+  obtain ⟨f, hf⟩ := exists_injective_nat (Function.support fun k ↦ ‖x k‖ ^ 2)
+  have hi := Subtype.val_injective (p := (· ∈ Function.support fun k ↦ ‖x k‖ ^ 2))
+  refine ⟨f.extend (x ∘ (↑)) 0, f.extend (y ∘ (↑)) 0, ?_, ?_, ?_⟩
+  · simpa [Function.apply_extend (fun v : H ↦ ‖v‖ ^ 2), Function.comp_def, Pi.zero_def] using
+      (summable_extend_zero hf).mpr (hx.comp_injective hi)
+  · simpa [Function.apply_extend (fun v : H ↦ ‖v‖ ^ 2), Function.comp_def, Pi.zero_def] using
+      (summable_extend_zero hf).mpr (hy.comp_injective hi)
+  · refine (hf.hasSum_iff (by simp +contextual [Function.extend_apply'])).mp ?_
+    simpa [Function.comp_def, hf.extend_apply] using
+      (hi.hasSum_iff (f := fun k ↦ rankOne ℂ (x k) (y k)) (by simp +contextual)).mpr h
+
+/-- The sum of two trace-class operators is trace class. -/
+lemma add (hS : S.IsTraceClass) (hT : T.IsTraceClass) : (S + T).IsTraceClass := by
+  obtain ⟨x, y, hS⟩ := hS
+  obtain ⟨x', y', hT⟩ := hT
+  refine of_hasSum (x := Sum.elim x x') (y := Sum.elim y y') ?_ ?_ (hS.hasSum.sum hT.hasSum)
+  · exact (hS.left.hasSum.sum (f := fun k ↦ ‖Sum.elim x x' k‖ ^ 2) hT.left.hasSum).summable
+  · exact (hS.right.hasSum.sum (f := fun k ↦ ‖Sum.elim y y' k‖ ^ 2) hT.right.hasSum).summable
+
+variable [CompleteSpace H]
+
 /-- The product `R S` is trace class if `∑ ‖R bᵢ‖²` and `∑ ‖S⋆ bᵢ‖²` are finite for a Hilbert
-basis `bᵢ`. -/
-lemma isTraceClass_mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
+basis `bᵢ`. It is the sum of the rank-one operators `|R bᵢ⟩⟨S⋆ bᵢ|`. -/
+lemma mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
     (hR : Summable fun i ↦ ‖R (b i)‖ ^ 2) (hS : Summable fun i ↦ ‖S.adjoint (b i)‖ ^ 2) :
     (R * S).IsTraceClass :=
-  (hasRankOneSum_mul b hR hS).isTraceClass
+  of_hasSum hR hS (hasRankOneSum_mul b hR hS).hasSum
 
+end IsTraceClass
 
 end ContinuousLinearMap

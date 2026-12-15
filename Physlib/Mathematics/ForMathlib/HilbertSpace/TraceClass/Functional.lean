@@ -15,21 +15,17 @@ A trace-class operator `T` assigns the value `tr (A T)` to every bounded operato
 
 ## i. Overview
 
-The polar decomposition `T = V |T|` bounds the functional by `‖tr (A T)‖ ≤ ‖A‖ tr |T|`, so it is
-continuous. Knowing a trace-class operator `T` is
-equivalent to knowing its functional `A ↦ tr (A T)`.
+Knowing a trace-class operator `T` is equivalent to knowing its functional `A ↦ tr (A T)`.
 
 ## ii. Key results
 
-- `ContinuousLinearMap.TraceClass.norm_trace_smul_le` : the bound `‖tr (A T)‖ ≤ ‖A‖ tr |T|`.
-- `ContinuousLinearMap.TraceClass.traceFunctional` : the continuous functional `A ↦ tr (A T)`.
+- `ContinuousLinearMap.TraceClass.traceFunctional` : the functional `A ↦ tr (A T)`.
 - `ContinuousLinearMap.TraceClass.traceFunctional_injective` : the functional determines `T`.
 
 ## iii. Table of contents
 
-- A. The bound of the functional
-- B. The functional of a trace-class operator
-- C. The functional determines the operator
+- A. The functional of a trace-class operator
+- B. The functional determines the operator
 
 ## iv. References
 
@@ -38,13 +34,12 @@ equivalent to knowing its functional `A ↦ tr (A T)`.
 @[expose] public section
 
 open InnerProductSpace
-open scoped InnerProductSpace
 
 namespace ContinuousLinearMap.TraceClass
 
-variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-! ## A. The bound of the functional -/
+/-! ## A. The functional of a trace-class operator -/
 
 /-- The trace of `A T` is at most `‖A‖` times the trace of `|T|`. The polar decomposition
 `T = V √|T| √|T|` writes `T` as the sum of the rank-one operators `|V √|T| bᵢ⟩⟨√|T| bᵢ|` over a
@@ -71,9 +66,7 @@ lemma norm_trace_smul_le (A : H →L[ℂ] H) (T : TraceClass H) :
   simp only [Function.comp_apply]
   ring
 
-/-! ## B. The functional of a trace-class operator -/
-
-/-- The continuous functional `A ↦ tr (A T)` on the bounded operators. -/
+/-- The linear functional `A ↦ tr (A T)` on the bounded operators. -/
 noncomputable def traceFunctional : TraceClass H →ₗ[ℂ] StrongDual ℂ (H →L[ℂ] H) where
   toFun T := (trace ∘ₗ (LinearMap.toSpanSingleton (H →L[ℂ] H) _ T).restrictScalars ℂ).mkContinuous
     (trace T.abs).re (by simpa [mul_comm] using (norm_trace_smul_le · T))
@@ -83,7 +76,7 @@ noncomputable def traceFunctional : TraceClass H →ₗ[ℂ] StrongDual ℂ (H �
 @[simp] lemma traceFunctional_apply (T : TraceClass H) (A : H →L[ℂ] H) :
     traceFunctional T A = trace (A • T) := rfl
 
-/-! ## C. The functional determines the operator -/
+/-! ## B. The functional determines the operator -/
 
 /-- A trace-class operator is determined by its functional. -/
 lemma traceFunctional_injective : Function.Injective (traceFunctional (H := H)) := by

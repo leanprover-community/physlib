@@ -21,17 +21,15 @@ exactly when the positive operator `|T|` is trace class.
 
 ## ii. Key results
 
-- `ContinuousLinearMap.isTraceClass_iff_summable_of_nonneg` : positive trace-class operators.
-- `ContinuousLinearMap.isTraceClass_abs_iff` : `|T|` is trace class exactly when `T` is.
-- `ContinuousLinearMap.isTraceClass_iff_summable_abs` : trace-class operators by the diagonal sum
+- `ContinuousLinearMap.IsTraceClass.iff_summable_of_nonneg` : positive trace-class operators.
+- `ContinuousLinearMap.IsTraceClass.abs_iff` : `|T|` is trace class exactly when `T` is.
+- `ContinuousLinearMap.IsTraceClass.iff_summable_abs` : trace-class operators by the diagonal sum
   of their absolute value.
-- `ContinuousLinearMap.TraceClass.abs` : the absolute value of a trace-class operator.
 
 ## iii. Table of contents
 
 - A. Positive operators
 - B. The absolute value
-- C. The absolute value in the trace class
 
 ## iv. References
 
@@ -42,7 +40,6 @@ exactly when the positive operator `|T|` is trace class.
 open scoped ComplexOrder InnerProductSpace
 
 namespace ContinuousLinearMap
-
 
 variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {T : H →L[ℂ] H}
@@ -59,19 +56,21 @@ lemma inner_apply_self_eq_norm_sqrt_sq (hT : 0 ≤ T) (v : H) :
         adjoint_inner_right (CFC.sqrt T) v (CFC.sqrt T v)
     _ = _ := by exact_mod_cast inner_self_eq_norm_sq_to_K (𝕜 := ℂ) _
 
+namespace IsTraceClass
+
 /-- A positive operator is trace class exactly when its diagonal sum is finite. -/
-lemma isTraceClass_iff_summable_of_nonneg (hT : 0 ≤ T) (b : HilbertBasis ι ℂ H) :
+lemma iff_summable_of_nonneg (hT : 0 ≤ T) (b : HilbertBasis ι ℂ H) :
     T.IsTraceClass ↔ Summable fun i ↦ ⟪b i, T (b i)⟫_ℂ := by
   refine ⟨fun ⟨_, _, h⟩ ↦ (h.hasSum_inner b).summable, fun h ↦ ?_⟩
   have hS := (CFC.sqrt_nonneg T).isSelfAdjoint.adjoint_eq
   simp only [inner_apply_self_eq_norm_sqrt_sq hT, Complex.summable_ofReal] at h
   rw [← CFC.sqrt_mul_sqrt_self T hT]
-  exact isTraceClass_mul b h (by rwa [hS])
+  exact mul b h (by rwa [hS])
 
 /-! ## B. The absolute value -/
 
 /-- The absolute value of an operator is trace class exactly when the operator is. -/
-lemma isTraceClass_abs_iff : (CFC.abs T).IsTraceClass ↔ T.IsTraceClass := by
+lemma abs_iff : (CFC.abs T).IsTraceClass ↔ T.IsTraceClass := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [← polarFactor_mul_abs T]
     exact (traceClassIdeal H).smul_mem _ h
@@ -79,11 +78,11 @@ lemma isTraceClass_abs_iff : (CFC.abs T).IsTraceClass ↔ T.IsTraceClass := by
     exact (traceClassIdeal H).smul_mem _ h
 
 /-- An operator is trace class exactly when the diagonal sum of its absolute value is finite. -/
-lemma isTraceClass_iff_summable_abs (b : HilbertBasis ι ℂ H) :
+lemma iff_summable_abs (b : HilbertBasis ι ℂ H) :
     T.IsTraceClass ↔ Summable fun i ↦ ⟪b i, CFC.abs T (b i)⟫_ℂ := by
-  rw [← isTraceClass_abs_iff, isTraceClass_iff_summable_of_nonneg (CFC.abs_nonneg T) b]
+  rw [← abs_iff, iff_summable_of_nonneg (CFC.abs_nonneg T) b]
 
-/-! ## C. The absolute value in the trace class -/
+end IsTraceClass
 
 /-- The absolute value of a trace-class operator as an element of the trace class. -/
 noncomputable def TraceClass.abs (A : TraceClass H) : TraceClass H :=
@@ -92,4 +91,5 @@ noncomputable def TraceClass.abs (A : TraceClass H) : TraceClass H :=
 @[simp] lemma TraceClass.toOperator_abs (A : TraceClass H) :
     TraceClass.toOperator A.abs = CFC.abs (TraceClass.toOperator A) :=
   star_polarFactor_mul_self _
+
 end ContinuousLinearMap
