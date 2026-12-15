@@ -803,6 +803,7 @@ public import PhyslibAlpha.QFT.InIn.Response
 public import PhyslibAlpha.QFT.InIn.TimeWindow
 public import PhyslibAlpha.QFT.InIn.TimeWindowSoft
 public import PhyslibAlpha.QFT.InIn.Transfer
+public import PhyslibAlpha.QFT.Polarization
 public import PhyslibAlpha.QFT.Wick.Automorphism
 public import PhyslibAlpha.QFT.Wick.Contractions
 public import PhyslibAlpha.QFT.Wick.DiagramSum
@@ -820,6 +821,8 @@ public import PhyslibAlpha.QFT.Wick.Vacuum
 public import PhyslibAlpha.QFT.Wick.WickEquiv
 public import PhyslibAlpha.QFT.Wick.WickTerms
 public import PhyslibAlpha.QFT.Wick.Word
+public import PhyslibAlpha.QFT.Wightman
+public import PhyslibAlpha.QFT.Wightman.Soft
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Addition
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Basic
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ClebschGordanCircuit
