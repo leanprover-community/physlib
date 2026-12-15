@@ -539,7 +539,7 @@ lemma inner_map_polarization (x y : T.domain) :
   ring
 
 /-- The analogue of `inner_map_polarization'` for LinearPMap. -/
-theorem inner_map_polarization' (x y : T.domain) :
+lemma inner_map_polarization' (x y : T.domain) :
     ⟪T x, y⟫_ℂ = (⟪T (x + y), ↑(x + y)⟫_ℂ - ⟪T (x - y), ↑(x - y)⟫_ℂ
       - I * ⟪T (x + I • y), ↑(x + I • y)⟫_ℂ + I * ⟪T (x - I • y), ↑(x - I • y)⟫_ℂ) / 4 := by
   simp only [map_add, coe_add, inner_add_right, inner_add_left, map_sub, AddSubgroupClass.coe_sub,
