@@ -24,9 +24,8 @@ The Ricci tensor is the trace `Ric_{σν} = ∑ ρ, R^ρ_{σρν}` of the coordi
 component combines two derivatives of the connection with a contraction of connection products. The
 derivatives are those of `Paraboloidal/ChristoffelDeriv.lean`, stated for an arbitrary direction,
 and the products are read off the table `christoffel`; a component is therefore evaluated by
-rewriting
-every derivative in the trace and expanding the symbols, then normalizing the resulting expression
-in the profile, its derivatives, the radial coordinate `σ`, the angle `τ` and the scale
+rewriting every derivative in the trace and expanding the symbols, then normalizing the resulting
+expression in the profile, its derivatives, the radial coordinate `σ`, the angle `τ` and the scale
 `A² = σ² + τ²`. The normal form is the value stated below.
 
 The paraboloidal chart is not diagonal in its Ricci tensor. The scale `A² = σ² + τ²` couples the two

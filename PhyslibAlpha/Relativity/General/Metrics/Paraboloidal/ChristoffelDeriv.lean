@@ -38,7 +38,7 @@ the same shape as the spheroidal chart's derivative layer.
 - `ParaboloidalMetric.deriv_christoffel_sigmatt` : `∂_σ Γ^σ_{tt}` is the derivative of `f f'/2`.
 - `ParaboloidalMetric.deriv_christoffel_sigmasigmasigma` : `∂_σ Γ^σ_{σσ}` is the derivative of
   `-f'/(2f)`.
-- `ParaboloidalMetric.deriv_christoffel_phisigmaphi` : `∂_σ Γ^φ_{στ} = -1/σ²`.
+- `ParaboloidalMetric.deriv_christoffel_phisigmaphi` : `∂_σ Γ^φ_{σφ} = -1/σ²`.
 - `ParaboloidalMetric.deriv_christoffel_phitauphi` : `∂_τ Γ^φ_{τφ} = -1/τ²`.
 - `ParaboloidalMetric.deriv_christoffel_sigmatautau` : `∂_σ Γ^σ_{ττ} = -(f'σ + f)`.
 - `ParaboloidalMetric.deriv_christoffel_sigmaphiphi` : `∂_σ Γ^σ_{φφ} = -(f'σ + f)τ²`.
@@ -198,7 +198,7 @@ agrees with the coordinate reciprocal and its radial derivative is the derivativ
 
 -/
 
-/-- `∂_μ Γ^φ_{φσ} = -1/σ²` in every direction `μ`. -/
+/-- `∂_μ Γ^φ_{σφ} = -1/σ²` in every direction `μ`. -/
 lemma deriv_christoffel_phisigmaphi_any (S : ParaboloidalMetric)
     (x : SpaceTime 3) (hx : x ∈ S.regular)
     (μ : Fin 1 ⊕ Fin 3) :
@@ -225,7 +225,7 @@ lemma deriv_christoffel_phisigmaphi_any (S : ParaboloidalMetric)
     SpaceTime.deriv_comp_coord (fun s : ℝ => s⁻¹) (-(radialCoord x ^ 2)⁻¹) (Sum.inr 0) x
       (hasDerivAt_inv hσ) μ
 
-/-- `∂_σ Γ^φ_{στ} = -1/σ²`. -/
+/-- `∂_σ Γ^φ_{σφ} = -1/σ²`. -/
 lemma deriv_christoffel_phisigmaphi (S : ParaboloidalMetric)
     (x : SpaceTime 3) (hx : x ∈ S.regular) :
     ∂_ (Sum.inr 0) (fun y =>
@@ -234,7 +234,7 @@ lemma deriv_christoffel_phisigmaphi (S : ParaboloidalMetric)
   rw [deriv_christoffel_phisigmaphi_any S x hx (Sum.inr 0)]
   simp
 
-/-- `∂_μ Γ^φ_{φτ} = -1/τ²` in every direction `μ`. -/
+/-- `∂_μ Γ^φ_{τφ} = -1/τ²` in every direction `μ`. -/
 lemma deriv_christoffel_phitauphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
@@ -520,7 +520,7 @@ lemma deriv_christoffel_tausigmatau_symm (S : ParaboloidalMetric) (x : SpaceTime
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 1) (Sum.inr 1)
       (Sum.inr 0)))]
 
-/-- The order `Γ^φ_{φσ}` of the trace differentiates as `Γ^φ_{σφ}`. -/
+/-- The order `Γ^φ_{σφ}` of the trace differentiates as `Γ^φ_{σφ}`. -/
 lemma deriv_christoffel_phisigmaphi_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
@@ -531,7 +531,7 @@ lemma deriv_christoffel_phisigmaphi_symm (S : ParaboloidalMetric) (x : SpaceTime
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
       (Sum.inr 0)))]
 
-/-- The order `Γ^φ_{φτ}` of the trace differentiates as `Γ^φ_{τφ}`. -/
+/-- The order `Γ^φ_{τφ}` of the trace differentiates as `Γ^φ_{τφ}`. -/
 lemma deriv_christoffel_phitauphi_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>

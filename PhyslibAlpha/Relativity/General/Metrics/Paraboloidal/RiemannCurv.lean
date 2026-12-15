@@ -75,8 +75,8 @@ namespace ParaboloidalMetric
 
 ## A. The components `R^t_{σtσ}` and `R^σ_{tσt}`
 
-With `ρ = t`, `σ = σ`, `μ = t` and `ν = σ`, the only derivative term is the radial derivative of
-`Γ^t_{tσ}`, and for `R^σ_{tσt}` that of `Γ^σ_{tt}`; the connection products supply `-f'²/2`.
+For `R^t_{σtσ}` the only derivative term is the radial derivative of `Γ^t_{tσ}`; for
+`R^σ_{tσt}` it is the radial derivative of `Γ^σ_{tt}`. The connection products supply `-f'²/2`.
 
 -/
 

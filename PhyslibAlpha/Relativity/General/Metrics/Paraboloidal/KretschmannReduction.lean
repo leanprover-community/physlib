@@ -27,7 +27,7 @@ component multiplied by the single diagonal entry `g_{ρρ}`, as recorded in
 The mixed components of `Paraboloidal/RiemannCurv.lean` are listed with the upper index first.
 The six components whose two pairs agree, `R_{tσtσ}`, `R_{tτtτ}`, `R_{tφtφ}`, `R_{στστ}`,
 `R_{σφσφ}` and `R_{τφτφ}`, are the lowering `g_{ρρ} R^ρ_{σμν}` of the mixed components, and
-section A evaluates them. The axial scale `A² = σ² + τ²` couples `σ` and `τ`, so two components
+section A evaluates them. The common scale `A² = σ² + τ²` couples `σ` and `τ`, so two components
 whose pairs differ,
 `R_{σφτφ}` and `R_{τφσφ}`, do not vanish either; section B evaluates them. Every other component
 vanishes: section C records one representative for each of the fourteen pairs of distinct index

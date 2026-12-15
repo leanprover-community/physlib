@@ -23,7 +23,7 @@ The metric is diagonal, so the contraction in `Γ^k_{ij} = ½ g^{kl}(∂_i g_{jl
 ∂_l g_{ij})` keeps only the term `l = k`. The static pair behaves as in every chart of the family,
 and the angular symbols are half-log-derivatives of the two polynomial scales
 `A² = σ² + τ²` and `B² = σ²τ²`: `Γ^τ_{στ} = ½ ∂_σ log A² = σ/A²`, `Γ^τ_{ττ} = ½ ∂_τ log A² = τ/A²`,
-`Γ^φ_{στ} = ½ ∂_σ log B² = 1/σ`, `Γ^φ_{τφ} = ½ ∂_τ log B² = 1/τ`, together with
+`Γ^φ_{σφ} = ½ ∂_σ log B² = 1/σ`, `Γ^φ_{τφ} = ½ ∂_τ log B² = 1/τ`, together with
 `Γ^τ_{φφ} = -½ (B²/A²) ∂_τ log B²` and the two with an upper radial index, `Γ^σ_{ττ}` and
 `Γ^σ_{φφ}`.
 
@@ -181,7 +181,7 @@ lemma christoffel_sigmaphiphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
 
 -/
 
-/-- `Γ^φ_{στ} = στ²/B²`, that is `1/σ`. -/
+/-- `Γ^φ_{σφ} = στ²/B²`, that is `1/σ`. -/
 lemma christoffel_phisigmaphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       radialCoord x * polarAngle x ^ 2 / S.axialScale x := by
@@ -207,7 +207,7 @@ derivatives take.
 
 -/
 
-/-- `Γ^φ_{στ} = 1/σ` on the regular chart. -/
+/-- `Γ^φ_{σφ} = 1/σ` on the regular chart. -/
 lemma christoffel_phisigmaphi_eq_inv (S : ParaboloidalMetric)
     (x : SpaceTime 3) (hx : x ∈ S.regular) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =

@@ -41,9 +41,8 @@ are differentiated once in `Metrics.deriv_sq_coord`, which this file reuses.
 
 ## iii. Table of contents
 
-- A. The coordinate projections
-- B. The static pair
-- C. The two scales
+- A. The static pair
+- B. The two scales
 
 ## iv. References
 
@@ -65,7 +64,7 @@ namespace ParaboloidalMetric
 
 /-!
 
-## B. The static pair
+## A. The static pair
 
 The time-time and radial components are the ones every chart of the family shares.
 
@@ -98,7 +97,7 @@ lemma deriv_gComp_sigmasigma_radial (S : ParaboloidalMetric) {x : SpaceTime 3}
 
 /-!
 
-## C. The two scales
+## B. The two scales
 
 `A² = σ² + τ²` is differentiated along each coordinate, and `B² = σ²τ²` follows from it by the
 product rule.

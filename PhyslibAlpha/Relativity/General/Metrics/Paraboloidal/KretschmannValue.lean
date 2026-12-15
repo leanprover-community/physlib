@@ -43,8 +43,8 @@ squares. Section C substitutes the seven values.
 
 - `ParaboloidalMetric.contDiffAt_two_gComp` : the metric components are twice continuously
   differentiable at a regular point where the profile is.
-- `ParaboloidalMetric.kretschmann_eq_eight` : the Kretschmann scalar as a sum of the eight
-  nonvanishing components squared, weighted by the inverse metric.
+- `ParaboloidalMetric.kretschmann_eq_eight` : the Kretschmann scalar as seven weighted squares of
+  the eight nonvanishing covariant components.
 - `ParaboloidalMetric.kretschmann_value` : the same sum with the component values substituted.
 
 ## iii. Table of contents
@@ -352,9 +352,9 @@ private lemma kretschmann_row_p (S : ParaboloidalMetric) (x : SpaceTime 3)
     covariantRiemann_zero_sigmatautauphi S x hx hcont hd hf]
   ring
 
-/-- The Kretschmann scalar of the static paraboloidal metric as a sum of the seven nonvanishing
-covariant components squared: the six components whose index pairs agree enter in the four
-orientations of their indices and `R_{σφτφ}`, whose index pairs are distinct, in the eight
+/-- The Kretschmann scalar of the static paraboloidal metric as seven weighted squares of the
+eight nonvanishing covariant components: the six components whose index pairs agree enter in the
+four orientations of their indices, and the axial component `R_{σφτφ}` enters in the eight
 orientations of its two pairs. -/
 lemma kretschmann_eq_eight (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
@@ -403,8 +403,8 @@ lemma kretschmann_eq_eight (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
 
 -/
 
-/-- The Kretschmann scalar of the static paraboloidal metric, with the eight covariant components
-replaced by their values. -/
+/-- The Kretschmann scalar of the static paraboloidal metric, with the seven component values
+substituted. -/
 lemma kretschmann_value (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
