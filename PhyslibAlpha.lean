@@ -278,7 +278,11 @@ public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
 public import PhyslibAlpha.Mathematics.AlgebraRepresentation
+public import PhyslibAlpha.Mathematics.Analysis.AbelAverage
 public import PhyslibAlpha.Mathematics.Analysis.DampedMoment
+public import PhyslibAlpha.Mathematics.Analysis.FinitePart
+public import PhyslibAlpha.Mathematics.Analysis.FinitePartCubic
+public import PhyslibAlpha.Mathematics.Analysis.FinitePartTaylor
 public import PhyslibAlpha.Mathematics.Analysis.Green
 public import PhyslibAlpha.Mathematics.Analysis.GreenSum
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
