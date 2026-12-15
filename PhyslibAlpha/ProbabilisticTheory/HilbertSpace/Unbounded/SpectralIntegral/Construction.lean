@@ -749,8 +749,7 @@ lemma maximalSpectralIntegral_hasDenseDomain (μS : WOTSpectralMeasure ℝ H) :
 
 lemma maximalSpectralIntegral_isClosable (μS : WOTSpectralMeasure ℝ H) :
     (maximalSpectralIntegral μS).IsClosable := by
-  apply LinearPMap.isClosable_of_exists_dense_formalAdjoint
-    (maximalSpectralIntegral_hasDenseDomain μS)
+  apply (maximalSpectralIntegral_hasDenseDomain μS).isClosable_of_exists_dense_formalAdjoint
   exact ⟨maximalSpectralIntegral μS,
     maximalSpectralIntegral_hasDenseDomain μS,
     LinearPMap.isSymmetric_def.mp (maximalSpectralIntegral_isSymmetric μS)⟩
