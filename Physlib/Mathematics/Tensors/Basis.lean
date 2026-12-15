@@ -18,7 +18,7 @@ components transform.
 
 A `Species.DualBases` for a species `S` chooses a basis `e_μ` of each upper space and its dual
 basis `e^ν` of each lower space, labelled by `basisIdx κ` at the kind `κ`. Dual means
-`e^ν(e_μ) = δ_μ^ν`. For real Lorentz tensors `e_μ` is `Lorentz.Vector.basis` and `e^ν` is
+`e^ν(e_μ) = δ_μ^ν`. For Lorentz vectors, `e_μ` is `Lorentz.Vector.basis` and `e^ν` is
 `Lorentz.CoVector.basis`, labelled by `Fin 1 ⊕ Fin d`.
 
 The components `u^μ` of a vector and `α_ν` of a covector are their coordinates
@@ -30,17 +30,15 @@ Under `Λ` an upper index transforms with `Λ` and a lower index with `(Λ⁻¹)
 Dual bases are an explicit argument, as a `Module.Basis` is in Mathlib, because one tensor can be
 read in several bases.
 
-A concrete species builds its dual bases with `DualBases.ofBases` from the bases of its existing
-vector spaces, such as `Lorentz.Vector.basis`.
-
-Implementation note. The general lemmas are stated once, here, and a concrete species reuses them.
-Its bases are an `abbrev` for `DualBases.ofBases`, a `def` that `simp` does not unfold. So `simp`
-applies the general lemmas before the lemmas of the species.
+A concrete species builds its dual bases in three steps.
+1. Take the bases of its existing vector spaces, such as `Lorentz.Vector.basis` and
+   `Lorentz.CoVector.basis`.
+2. Prove that they contract to `δ_μ^ν`.
+3. Define its dual bases as an `abbrev` for `DualBases.ofBases` of these bases.
 
 ## ii. Key results
 
 - `Species.DualBases` : dual bases of a species.
-- `Species.dualBases_of_contr` : bases with `e^ν(e_μ) = δ_μ^ν` are dual bases.
 - `DualBases.contr_basis` : the contraction of basis vectors is `δ_μ^ν`, at every color.
 - `DualBases.contr_eq_sum_repr` : `S.contr c u α = ∑ μ, u^μ α_μ`.
 - `DualBases.toMatrix_dual` : at a lower index `Λ` acts by `(Λ⁻¹)ᵀ`.
@@ -50,7 +48,8 @@ applies the general lemmas before the lemmas of the species.
   `DualBases.toMatrix_ofBases_down` : components and matrices in `ofBases` are those of the given
   bases.
 - `DualBases.tensorBasis` : the basis `e_μ ⊗ e^ν ⊗ …` of tensors.
-- `DualBases.tensorBasis_repr_smul_eq_ite` : `(Λ • T)^μ_ν = Λ^μ_σ (Λ⁻¹)^τ_ν T^σ_τ`.
+- `DualBases.tensorBasis_repr_smul` : each index of a tensor transforms with the matrix of `Λ` on
+  its own space.
 
 ## iii. Table of contents
 
@@ -201,22 +200,6 @@ lemma toMatrix_dual (c : Color K) (Λ : G) :
   rw [LinearMap.toMatrix_apply, Matrix.transpose_apply, LinearMap.toMatrix_apply,
     ← B.contr_basis_left c μ, S.contr_rep, B.contr_basis_right]
 
-/-- At an upper color the matrix of `Λ` is the vector matrix `Λ^μ_ν`. At a lower color it is
-`(Λ⁻¹)^ν_μ`, the vector matrix of `Λ⁻¹` with its indices swapped. This gives the transformation law
-of tensors in index notation. -/
-lemma toMatrix_rep_eq_ite (c : Color K) (Λ : G) (μ ν : basisIdx c.kind) :
-    LinearMap.toMatrix (B.basis c) (B.basis c) (S.rep c Λ) μ ν =
-      if c.variance = .up then
-        LinearMap.toMatrix (B.basis ⟨c.kind, .up⟩) (B.basis ⟨c.kind, .up⟩)
-          (S.rep ⟨c.kind, .up⟩ Λ) μ ν
-      else
-        LinearMap.toMatrix (B.basis ⟨c.kind, .up⟩) (B.basis ⟨c.kind, .up⟩)
-          (S.rep ⟨c.kind, .up⟩ Λ⁻¹) ν μ := by
-  obtain ⟨κ, v⟩ := c
-  cases v
-  · rfl
-  · exact congrFun (congrFun (B.toMatrix_dual ⟨κ, .up⟩ Λ) μ) ν
-
 end Components
 
 end
@@ -229,8 +212,7 @@ end
 the lower spaces of a concrete species. Its bases are `b` and `b'` by `rfl`, so no new bases have to
 be proved equal to the existing ones, such as `Lorentz.Vector.basis`. The general lemmas of sections
 A and B end with components and matrices in any dual bases `B`. The lemmas of this section turn
-these, for `B = ofBases S b b' h`, into components and matrices in `b` and `b'`. They are `simp`
-lemmas.
+these, for `B = ofBases S b b' h`, into components and matrices in `b` and `b'`.
 
 -/
 
@@ -330,8 +312,7 @@ lemma tensorBasis_repr_pure [Fintype ι] (f : Π i, V (c i))
   exact Basis.piTensorProduct_repr_tprod_apply _ _ _
 
 /-- Each index of a tensor transforms with the matrix of `Λ` on its own space. In components,
-`(Λ • T)^φ = ∑ ψ, (∏ i, M_i (φ i) (ψ i)) T^ψ`, where `M_i` is the matrix of `Λ` at the color `c i`.
-`tensorBasis_repr_smul_eq_ite` writes each `M_i` with the vector matrix, as in index notation. -/
+`(Λ • T)^φ = ∑ ψ, (∏ i, M_i (φ i) (ψ i)) T^ψ`, where `M_i` is the matrix of `Λ` at the color `c i`. -/
 lemma tensorBasis_repr_smul [∀ κ, Fintype (basisIdx κ)] [∀ κ, DecidableEq (basisIdx κ)]
     [Fintype ι] [DecidableEq ι] (Λ : G) (T : Tensor S c) (φ : Π i, basisIdx (c i).kind) :
     (B.tensorBasis c).repr (Λ • T) φ =
@@ -343,22 +324,6 @@ lemma tensorBasis_repr_smul [∀ κ, Fintype (basisIdx κ)] [∀ κ, DecidableEq
     ← LinearMap.toMatrix_mulVec_repr (Basis.piTensorProduct fun i => B.basis (c i))
       (Basis.piTensorProduct fun i => B.basis (c i))]
   simp [Matrix.mulVec, dotProduct, LinearMap.toMatrix_apply]
-
-/-- The components transform as `(Λ • T)^μ_ν = Λ^μ_σ (Λ⁻¹)^τ_ν T^σ_τ`. An upper index transforms
-with the vector matrix `Λ^μ_σ`, and a lower index with `(Λ⁻¹)^τ_ν`. This is `tensorBasis_repr_smul`
-in index notation. -/
-lemma tensorBasis_repr_smul_eq_ite [∀ κ, Fintype (basisIdx κ)] [∀ κ, DecidableEq (basisIdx κ)]
-    [Fintype ι] [DecidableEq ι] (Λ : G) (T : Tensor S c) (φ : Π i, basisIdx (c i).kind) :
-    (B.tensorBasis c).repr (Λ • T) φ =
-      ∑ ψ, (∏ i, if (c i).variance = .up then
-          LinearMap.toMatrix (B.basis ⟨(c i).kind, .up⟩) (B.basis ⟨(c i).kind, .up⟩)
-            (S.rep ⟨(c i).kind, .up⟩ Λ) (φ i) (ψ i)
-        else
-          LinearMap.toMatrix (B.basis ⟨(c i).kind, .up⟩) (B.basis ⟨(c i).kind, .up⟩)
-            (S.rep ⟨(c i).kind, .up⟩ Λ⁻¹) (ψ i) (φ i)) * (B.tensorBasis c).repr T ψ := by
-  rw [B.tensorBasis_repr_smul]
-  exact Finset.sum_congr rfl fun ψ _ => congrArg (· * _) <|
-    Finset.prod_congr rfl fun i _ => B.toMatrix_rep_eq_ite (c i) Λ (φ i) (ψ i)
 
 end DualBases
 
