@@ -34,6 +34,9 @@ vanishes identically.
   contracting `g_{ρα}` with `R^α_{σμν}`.
 - `CoordinateMetric.covariantRiemann_skew_first`, `CoordinateMetric.covariantRiemann_pair_symm` :
   first-pair antisymmetry and pair-exchange symmetry for regular `C²` metrics.
+- `CoordinateMetric.covariantRiemannComp_eq_gComp_mul_of_diagonal`,
+  `CoordinateMetric.sum_ginvComp_mul_covariantRiemannComp_of_diagonal` : lowering and raising
+  collapse to the diagonal term for a diagonal metric.
 - `CoordinateMetric.riemannComp_eq_sum_ginvComp_covariantRiemannComp` : raising the first index
   of the curvature with the inverse metric, `R^ρ_{σμν} = ∑ λ, g^{ρλ} R_{λσμν}`.
 - `CoordinateMetric.covariantRiemann_first_bianchi` : first (algebraic) Bianchi identity.
@@ -91,6 +94,54 @@ lemma covariantRiemannComp_formula {d : ℕ} (C : CoordinateMetric d)
     (x : SpaceTime d) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
     C.covariantRiemannComp x ρ σ μ ν = ∑ a, C.gComp x ρ a * C.riemannComp x a σ μ ν :=
   rfl
+
+/-- For a diagonal metric the lowering sum keeps only its own index, so the covariant
+component is `g_{ρρ} R^ρ_{σμν}`. -/
+lemma covariantRiemannComp_eq_gComp_mul_of_diagonal {d : ℕ} (C : CoordinateMetric d)
+    (x : SpaceTime d) (ρ σ μ ν : Fin 1 ⊕ Fin d)
+    (hdiag : ∀ i j, i ≠ j → C.gComp x i j = 0) :
+    C.covariantRiemannComp x ρ σ μ ν = C.gComp x ρ ρ * C.riemannComp x ρ σ μ ν := by
+  rw [covariantRiemannComp_formula, Finset.sum_eq_single ρ]
+  · intro b _ hb
+    rw [hdiag ρ b (Ne.symm hb), zero_mul]
+  · intro h
+    exact absurd (Finset.mem_univ ρ) h
+
+/-- Contracting the covariant components against four inverse-metric slots of a diagonal
+metric keeps only the diagonal term. -/
+lemma sum_ginvComp_mul_covariantRiemannComp_of_diagonal {d : ℕ} (C : CoordinateMetric d)
+    (x : SpaceTime d) (a b c e : Fin 1 ⊕ Fin d)
+    (hdiag : ∀ i j, i ≠ j → C.ginvComp x i j = 0) :
+    (∑ α : Fin 1 ⊕ Fin d, ∑ β : Fin 1 ⊕ Fin d, ∑ γ : Fin 1 ⊕ Fin d,
+        ∑ δ : Fin 1 ⊕ Fin d,
+          C.ginvComp x a α * C.ginvComp x b β * C.ginvComp x c γ * C.ginvComp x e δ *
+            C.covariantRiemannComp x α β γ δ) =
+      C.ginvComp x a a * C.ginvComp x b b * C.ginvComp x c c * C.ginvComp x e e *
+        C.covariantRiemannComp x a b c e := by
+  rw [Finset.sum_eq_single a]
+  · rw [Finset.sum_eq_single b]
+    · rw [Finset.sum_eq_single c]
+      · rw [Finset.sum_eq_single e]
+        · intro f _ hf
+          rw [hdiag e f (Ne.symm hf)]
+          simp
+        · intro h
+          exact absurd (Finset.mem_univ e) h
+      · intro f _ hf
+        rw [hdiag c f (Ne.symm hf)]
+        simp
+      · intro h
+        exact absurd (Finset.mem_univ c) h
+    · intro f _ hf
+      rw [hdiag b f (Ne.symm hf)]
+      simp
+    · intro h
+      exact absurd (Finset.mem_univ b) h
+  · intro f _ hf
+    rw [hdiag a f (Ne.symm hf)]
+    simp
+  · intro h
+    exact absurd (Finset.mem_univ a) h
 
 /-- Raising the first index of the covariant curvature with the inverse metric recovers the mixed
 components: `R^ρ_{σμν} = ∑ λ, g^{ρλ} R_{λσμν}`. -/
