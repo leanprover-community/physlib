@@ -7,7 +7,6 @@ module
 
 public import Physlib.Mathematics.InnerProductSpace.Submodule
 public import Physlib.Mathematics.ForMathlib.LinearPMap
-public import Physlib.Meta.TODO.Basic
 /-!
 
 # Unbounded operators
@@ -138,26 +137,6 @@ lemma HasDenseDomain.pow
 lemma pow_hasDenseDomain_of_le
     {n : ℕ} (h : (T ^ n).HasDenseDomain) {k : ℕ} (hle : k ≤ n) : (T ^ k).HasDenseDomain :=
   h.mono <| pow_sub_mul_pow T hle ▸ compRestricted_domain_le _ _
-
-/-- `U.rangeᗮ = U†.ker`
-
-  c.f. `LinearMap.orthogonal_range` and `ContinuousLinearMap.orthogonal_range` -/
-lemma HasDenseDomain.orthogonal_range [CompleteSpace H] (h : U.HasDenseDomain) :
-    U.toFun.rangeᗮ = U†.toFun.ker.map U†.domain.subtype := by
-  ext u
-  simp only [mem_orthogonal', Subtype.exists, mem_map, LinearMap.mem_ker, subtype_apply,
-    exists_and_right, exists_eq_right, toFun_eq_coe]
-  constructor
-  · intro h'
-    exact ⟨mem_adjoint_domain_of_exists u ⟨0, by simp [h']⟩, adjoint_apply_eq h _ (by simp [h'])⟩
-  · intro ⟨hu, hu'⟩ v ⟨x, hxv⟩
-    simp [← hxv, ← adjoint_isFormalAdjoint h ⟨u, hu⟩, hu']
-
-/-- `U†.kerᗮ = U.range.closure` -/
-lemma HasDenseDomain.orthogonal_adjoint_ker [CompleteSpace H] [CompleteSpace H']
-    (h : U.HasDenseDomain) :
-    (U†.toFun.ker.map U†.domain.subtype)ᗮ = U.toFun.range.closure :=
-  h.orthogonal_range ▸ orthogonal_orthogonal_eq_closure _
 
 /-!
 ### B.2. Closability
@@ -547,5 +526,29 @@ lemma inner_map_polarization' (x y : T.domain) :
     neg_mul, inner_smul_right, mul_add, mul_neg, ← mul_assoc, ← pow_two, I_sq, one_mul, neg_neg,
     sub_neg_eq_add, mul_sub]
   ring
+
+/-!
+## F. Orthogonal subspaces
+-/
+
+/-- `U.rangeᗮ = U†.ker`
+
+  c.f. `LinearMap.orthogonal_range` and `ContinuousLinearMap.orthogonal_range` -/
+lemma HasDenseDomain.orthogonal_range [CompleteSpace H] (h : U.HasDenseDomain) :
+    U.toFun.rangeᗮ = U†.toFun.ker.map U†.domain.subtype := by
+  ext u
+  simp only [mem_orthogonal', Subtype.exists, mem_map, LinearMap.mem_ker, subtype_apply,
+    exists_and_right, exists_eq_right, toFun_eq_coe]
+  constructor
+  · intro h'
+    exact ⟨mem_adjoint_domain_of_exists u ⟨0, by simp [h']⟩, adjoint_apply_eq h _ (by simp [h'])⟩
+  · intro ⟨hu, hu'⟩ v ⟨x, hxv⟩
+    simp [← hxv, ← adjoint_isFormalAdjoint h ⟨u, hu⟩, hu']
+
+/-- `U†.kerᗮ = U.range.closure` -/
+lemma HasDenseDomain.orthogonal_adjoint_ker [CompleteSpace H] [CompleteSpace H']
+    (h : U.HasDenseDomain) :
+    (U†.toFun.ker.map U†.domain.subtype)ᗮ = U.toFun.range.closure :=
+  h.orthogonal_range ▸ orthogonal_orthogonal_eq_closure _
 
 end LinearPMap

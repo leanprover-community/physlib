@@ -5,6 +5,7 @@ Authors: Gregory J. Loges
 -/
 module
 
+public import Physlib.Meta.TODO.Basic
 public import Physlib.QuantumMechanics.Operators.Basic
 /-!
 
