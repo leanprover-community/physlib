@@ -34,19 +34,20 @@ the same shape as the spheroidal chart's derivative layer.
 
 ## ii. Key results
 
-- `ParaboloidalMetric.deriv_christoffel_ttr` : `∂_σ Γ^t_{tσ}` is the derivative of `f'/(2f)`.
-- `ParaboloidalMetric.deriv_christoffel_rtt` : `∂_σ Γ^σ_{tt}` is the derivative of `f f'/2`.
-- `ParaboloidalMetric.deriv_christoffel_rrr` : `∂_σ Γ^σ_{σσ}` is the derivative of `-f'/(2f)`.
-- `ParaboloidalMetric.deriv_christoffel_phiphir` : `∂_σ Γ^φ_{στ} = -1/σ²`.
-- `ParaboloidalMetric.deriv_christoffel_phiphitheta` : `∂_τ Γ^φ_{τφ} = -1/τ²`.
-- `ParaboloidalMetric.deriv_christoffel_rthetatheta` : `∂_σ Γ^σ_{ττ} = -(f'σ + f)`.
-- `ParaboloidalMetric.deriv_christoffel_rphiphi` : `∂_σ Γ^σ_{φφ} = -(f'σ + f)τ²`.
+- `ParaboloidalMetric.deriv_christoffel_ttsigma` : `∂_σ Γ^t_{tσ}` is the derivative of `f'/(2f)`.
+- `ParaboloidalMetric.deriv_christoffel_sigmatt` : `∂_σ Γ^σ_{tt}` is the derivative of `f f'/2`.
+- `ParaboloidalMetric.deriv_christoffel_sigmasigmasigma` : `∂_σ Γ^σ_{σσ}` is the derivative of
+  `-f'/(2f)`.
+- `ParaboloidalMetric.deriv_christoffel_phisigmaphi` : `∂_σ Γ^φ_{στ} = -1/σ²`.
+- `ParaboloidalMetric.deriv_christoffel_phitauphi` : `∂_τ Γ^φ_{τφ} = -1/τ²`.
+- `ParaboloidalMetric.deriv_christoffel_sigmatautau` : `∂_σ Γ^σ_{ττ} = -(f'σ + f)`.
+- `ParaboloidalMetric.deriv_christoffel_sigmaphiphi` : `∂_σ Γ^σ_{φφ} = -(f'σ + f)τ²`.
 - The `_any` variants of the same seven lemmas state `∂_μ` in every direction `μ`, carrying the
   indicator `if μ = σ then 1 else 0` or `if μ = τ then 1 else 0` exactly as the Ricci trace needs
-  it. `deriv_christoffel_rphiphi_any` is the only one with two nonvanishing directions, since
+  it. `deriv_christoffel_sigmaphiphi_any` is the only one with two nonvanishing directions, since
   `Γ^σ_{φφ} = -fστ²` depends on both axial coordinates.
-- `ParaboloidalMetric.deriv_christoffel_thetather_any`, `deriv_christoffel_thetathetatheta_any` and
-  `deriv_christoffel_thetaphiphi_any` : the three symbols with upper index `τ`, which are quotients
+- `ParaboloidalMetric.deriv_christoffel_tausigmatau_any`, `deriv_christoffel_tautautau_any` and
+  `deriv_christoffel_tauphiphi_any` : the three symbols with upper index `τ`, which are quotients
   by the scale `A² = σ² + τ²`.
 - The four `_symm` lemmas restate the derivatives in the index order the Ricci trace uses.
 
@@ -81,7 +82,7 @@ namespace ParaboloidalMetric
 -/
 
 /-- `∂_μ Γ^t_{tσ} = d/dσ (f'/(2f))` in every direction `μ`. -/
-lemma deriv_christoffel_ttr_any (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_ttsigma_any (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -100,10 +101,10 @@ lemma deriv_christoffel_ttr_any (S : ParaboloidalMetric) (x : SpaceTime 3) (i : 
           hf hf' hf0)
         μ
   · filter_upwards [hd, hz] with y hdy hzy
-    exact christoffel_ttr S y i hdy hzy
+    exact christoffel_ttsigma S y i hdy hzy
 
 /-- `∂_σ Γ^t_{tσ} = d/dσ (f'/(2f))`. -/
-lemma deriv_christoffel_ttr (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_ttsigma (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -114,11 +115,11 @@ lemma deriv_christoffel_ttr (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 
       (deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
           deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 := by
-  rw [deriv_christoffel_ttr_any S x i hf hf0 hf' hd hz (Sum.inr 0)]
+  rw [deriv_christoffel_ttsigma_any S x i hf hf0 hf' hd hz (Sum.inr 0)]
   simp
 
 /-- `∂_μ Γ^μ_{tt} = d/dσ (f f'/2)` in every direction `μ`. -/
-lemma deriv_christoffel_rtt_any (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_sigmatt_any (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y))
@@ -136,10 +137,10 @@ lemma deriv_christoffel_rtt_any (S : ParaboloidalMetric) (x : SpaceTime 3) (i : 
           (radialCoord x) hf hf')
         μ
   · filter_upwards [hd] with y hdy
-    exact christoffel_rtt S y i hdy
+    exact christoffel_sigmatt S y i hdy
 
 /-- `∂_σ Γ^σ_{tt} = d/dσ (f f'/2)`. -/
-lemma deriv_christoffel_rtt (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_sigmatt (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hd : ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y)) :
@@ -147,11 +148,11 @@ lemma deriv_christoffel_rtt (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 
         S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl i) (Sum.inl i)) x =
       (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
           S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 := by
-  rw [deriv_christoffel_rtt_any S x i hf hf' hd (Sum.inr 0)]
+  rw [deriv_christoffel_sigmatt_any S x i hf hf' hd (Sum.inr 0)]
   simp
 
 /-- `∂_μ Γ^μ_{σσ} = d/dσ (-f'/(2f))` in every direction `μ`. -/
-lemma deriv_christoffel_rrr_any (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_sigmasigmasigma_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -170,10 +171,10 @@ lemma deriv_christoffel_rrr_any (S : ParaboloidalMetric) (x : SpaceTime 3)
           hf hf' hf0)
         μ
   · filter_upwards [hd, hz] with y hdy hzy
-    exact christoffel_rrr S y hdy hzy
+    exact christoffel_sigmasigmasigma S y hdy hzy
 
 /-- `∂_σ Γ^σ_{σσ} = d/dσ (-f'/(2f))`. -/
-lemma deriv_christoffel_rrr (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_sigmasigmasigma (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0)
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
@@ -184,7 +185,7 @@ lemma deriv_christoffel_rrr (S : ParaboloidalMetric) (x : SpaceTime 3)
       (-(deriv (deriv S.metricFn) (radialCoord x)) * (2 * S.metricFn (radialCoord x)) +
           deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 := by
-  rw [deriv_christoffel_rrr_any S x hf hf0 hf' hd hz (Sum.inr 0)]
+  rw [deriv_christoffel_sigmasigmasigma_any S x hf hf0 hf' hd hz (Sum.inr 0)]
   simp
 
 /-!
@@ -197,7 +198,8 @@ agrees with the coordinate reciprocal and its radial derivative is the derivativ
 -/
 
 /-- `∂_μ Γ^φ_{φσ} = -1/σ²` in every direction `μ`. -/
-lemma deriv_christoffel_phiphir_any (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma deriv_christoffel_phisigmaphi_any (S : ParaboloidalMetric)
+    (x : SpaceTime 3) (hx : x ∈ S.regular)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)) x =
@@ -213,7 +215,7 @@ lemma deriv_christoffel_phiphir_any (S : ParaboloidalMetric) (x : SpaceTime 3) (
     rw [axialScale]
     field_simp [hy, hy']
   rw [SpaceTime.deriv_congr_nhds μ
-    (Filter.Eventually.of_forall fun y => christoffel_phiphir S y)]
+    (Filter.Eventually.of_forall fun y => christoffel_phisigmaphi S y)]
   rw [show ∂_ μ (fun y : SpaceTime 3 =>
         radialCoord y * polarAngle y ^ 2 / S.axialScale y) x =
       ∂_ μ (fun y : SpaceTime 3 => (radialCoord y)⁻¹) x from
@@ -223,15 +225,16 @@ lemma deriv_christoffel_phiphir_any (S : ParaboloidalMetric) (x : SpaceTime 3) (
       (hasDerivAt_inv hσ) μ
 
 /-- `∂_σ Γ^φ_{στ} = -1/σ²`. -/
-lemma deriv_christoffel_phiphir (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
+lemma deriv_christoffel_phisigmaphi (S : ParaboloidalMetric)
+    (x : SpaceTime 3) (hx : x ∈ S.regular) :
     ∂_ (Sum.inr 0) (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)) x =
       -(radialCoord x ^ 2)⁻¹ := by
-  rw [deriv_christoffel_phiphir_any S x hx (Sum.inr 0)]
+  rw [deriv_christoffel_phisigmaphi_any S x hx (Sum.inr 0)]
   simp
 
 /-- `∂_μ Γ^φ_{φτ} = -1/τ²` in every direction `μ`. -/
-lemma deriv_christoffel_phiphitheta_any (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_phitauphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)) x =
@@ -247,7 +250,7 @@ lemma deriv_christoffel_phiphitheta_any (S : ParaboloidalMetric) (x : SpaceTime 
     rw [axialScale]
     field_simp [hy, hy']
   rw [SpaceTime.deriv_congr_nhds μ
-    (Filter.Eventually.of_forall fun y => christoffel_phiphitheta S y)]
+    (Filter.Eventually.of_forall fun y => christoffel_phitauphi S y)]
   rw [show ∂_ μ (fun y : SpaceTime 3 =>
         radialCoord y ^ 2 * polarAngle y / S.axialScale y) x =
       ∂_ μ (fun y : SpaceTime 3 => (polarAngle y)⁻¹) x from
@@ -257,23 +260,23 @@ lemma deriv_christoffel_phiphitheta_any (S : ParaboloidalMetric) (x : SpaceTime 
       (hasDerivAt_inv hτ) μ
 
 /-- `∂_τ Γ^φ_{τφ} = -1/τ²`. -/
-lemma deriv_christoffel_phiphitheta (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_phitauphi (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) :
     ∂_ (Sum.inr 1) (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)) x =
       -(polarAngle x ^ 2)⁻¹ := by
-  rw [deriv_christoffel_phiphitheta_any S x hx (Sum.inr 1)]
+  rw [deriv_christoffel_phitauphi_any S x hx (Sum.inr 1)]
   simp
 
 /-- `∂_μ Γ^σ_{ττ} = -(f'σ + f) [μ = σ]` in every direction `μ`. -/
-lemma deriv_christoffel_rthetatheta_any (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_sigmatautau_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) x =
       (-(deriv S.metricFn (radialCoord x) * radialCoord x + S.metricFn (radialCoord x))) *
         (if μ = Sum.inr 0 then 1 else 0) := by
   rw [SpaceTime.deriv_congr_nhds μ
-    (Filter.Eventually.of_forall fun y => christoffel_rthetatheta S y)]
+    (Filter.Eventually.of_forall fun y => christoffel_sigmatautau S y)]
   have hd : HasDerivAt (S.metricFn * id) _ (radialCoord x) :=
     hf.hasDerivAt.mul (hasDerivAt_id (radialCoord x))
   simpa [radialCoord] using
@@ -281,16 +284,16 @@ lemma deriv_christoffel_rthetatheta_any (S : ParaboloidalMetric) (x : SpaceTime 
       (hd.const_mul (-1)) μ
 
 /-- `∂_σ Γ^σ_{ττ} = -(f'σ + f)`. -/
-lemma deriv_christoffel_rthetatheta (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_sigmatautau (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     ∂_ (Sum.inr 0) (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)) x =
       -(deriv S.metricFn (radialCoord x) * radialCoord x + S.metricFn (radialCoord x)) := by
-  rw [deriv_christoffel_rthetatheta_any S x hf (Sum.inr 0)]
+  rw [deriv_christoffel_sigmatautau_any S x hf (Sum.inr 0)]
   simp
 
 /-- `∂_μ Γ^σ_{φφ}` in every direction `μ`: `-(f'σ + f)τ²` along `σ` and `-2fστ` along `τ`. -/
-lemma deriv_christoffel_rphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_sigmaphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)) x =
@@ -299,7 +302,7 @@ lemma deriv_christoffel_rphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
         (-(2 * S.metricFn (radialCoord x) * radialCoord x * polarAngle x)) *
           (if μ = Sum.inr 1 then 1 else 0) := by
   rw [SpaceTime.deriv_congr_nhds μ
-    (Filter.Eventually.of_forall fun y => christoffel_rphiphi S y)]
+    (Filter.Eventually.of_forall fun y => christoffel_sigmaphiphi S y)]
   have hfun : (fun y : SpaceTime 3 =>
         -(S.metricFn (radialCoord y) * radialCoord y * polarAngle y ^ 2)) =
       fun y => -(S.metricFn (radialCoord y) * radialCoord y) * polarAngle y ^ 2 := by
@@ -335,13 +338,13 @@ lemma deriv_christoffel_rphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
   ring
 
 /-- `∂_σ Γ^σ_{φφ} = -(f'σ + f)τ²`. -/
-lemma deriv_christoffel_rphiphi (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_sigmaphiphi (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     ∂_ (Sum.inr 0) (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)) x =
       -(deriv S.metricFn (radialCoord x) * radialCoord x + S.metricFn (radialCoord x)) *
         polarAngle x ^ 2 := by
-  rw [deriv_christoffel_rphiphi_any S x hf (Sum.inr 0)]
+  rw [deriv_christoffel_sigmaphiphi_any S x hf (Sum.inr 0)]
   simp
 
 /-!
@@ -368,7 +371,7 @@ lemma deriv_scale_any (S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕
     · simpa [scale] using deriv_scale_other S x (Sum.inr 2) (by simp) (by simp)
 
 /-- `∂_μ Γ^τ_{στ}`: `(τ² - σ²)/A⁴` along `σ` and `-2στ/A⁴` along `τ`. -/
-lemma deriv_christoffel_thetather_any (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_tausigmatau_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)) x =
@@ -384,7 +387,7 @@ lemma deriv_christoffel_thetather_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
       ((differentiableAt_coord (Sum.inr 1) x).pow 2)
   rw [SpaceTime.deriv_congr_nhds μ
-    (Filter.Eventually.of_forall fun y => christoffel_thetather S y)]
+    (Filter.Eventually.of_forall fun y => christoffel_tausigmatau S y)]
   rw [SpaceTime.deriv_div_at μ
     (show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x from
       differentiableAt_coord (Sum.inr 0) x) hscale hA]
@@ -400,7 +403,7 @@ lemma deriv_christoffel_thetather_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     ring
 
 /-- `∂_μ Γ^τ_{ττ}`: `-2στ/A⁴` along `σ` and `(σ² - τ²)/A⁴` along `τ`. -/
-lemma deriv_christoffel_thetathetatheta_any (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_tautautau_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 1)) x =
@@ -416,7 +419,7 @@ lemma deriv_christoffel_thetathetatheta_any (S : ParaboloidalMetric) (x : SpaceT
     exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
       ((differentiableAt_coord (Sum.inr 1) x).pow 2)
   rw [SpaceTime.deriv_congr_nhds μ
-    (Filter.Eventually.of_forall fun y => christoffel_thetathetatheta S y)]
+    (Filter.Eventually.of_forall fun y => christoffel_tautautau S y)]
   rw [SpaceTime.deriv_div_at μ
     (show DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x from
       differentiableAt_coord (Sum.inr 1) x) hscale hA]
@@ -432,7 +435,7 @@ lemma deriv_christoffel_thetathetatheta_any (S : ParaboloidalMetric) (x : SpaceT
     ring
 
 /-- `∂_μ Γ^τ_{φφ}`: `-2στ³/A⁴` along `σ` and `-σ²(σ² - τ²)/A⁴` along `τ`. -/
-lemma deriv_christoffel_thetaphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_tauphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) x =
@@ -451,7 +454,7 @@ lemma deriv_christoffel_thetaphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 
       S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)) =ᶠ[nhds x]
       fun y => -(radialCoord y ^ 2 * polarAngle y) / S.scale y := by
     filter_upwards with y
-    rw [christoffel_thetaphiphi S y]
+    rw [christoffel_tauphiphi S y]
     ring
   rw [SpaceTime.deriv_congr_nhds μ hcf]
   rw [SpaceTime.deriv_div_at μ (by
@@ -495,7 +498,7 @@ symmetric in its two lower indices, so those derivatives agree.
 -/
 
 /-- The order `Γ^t_{μt}` of the trace differentiates as `Γ^t_{tμ}`. -/
-lemma deriv_christoffel_ttr_symm (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma deriv_christoffel_ttsigma_symm (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inl i) (Sum.inr 0) (Sum.inl i)) x =
@@ -506,7 +509,7 @@ lemma deriv_christoffel_ttr_symm (S : ParaboloidalMetric) (x : SpaceTime 3) (i :
       (Sum.inl i)))]
 
 /-- The order `Γ^τ_{τσ}` of the trace differentiates as `Γ^τ_{στ}`. -/
-lemma deriv_christoffel_thetather_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_tausigmatau_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 0)) x =
@@ -517,7 +520,7 @@ lemma deriv_christoffel_thetather_symm (S : ParaboloidalMetric) (x : SpaceTime 3
       (Sum.inr 0)))]
 
 /-- The order `Γ^φ_{φσ}` of the trace differentiates as `Γ^φ_{σφ}`. -/
-lemma deriv_christoffel_phiphir_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_phisigmaphi_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 0)) x =
@@ -528,7 +531,7 @@ lemma deriv_christoffel_phiphir_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
       (Sum.inr 0)))]
 
 /-- The order `Γ^φ_{φτ}` of the trace differentiates as `Γ^φ_{τφ}`. -/
-lemma deriv_christoffel_phiphitheta_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma deriv_christoffel_phitauphi_symm (S : ParaboloidalMetric) (x : SpaceTime 3)
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y =>
         S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inr 1)) x =

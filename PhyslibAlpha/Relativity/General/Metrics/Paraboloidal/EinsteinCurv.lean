@@ -140,7 +140,7 @@ lemma einstein_sigmasigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈
       (radialCoord x))⁻¹ ^ 2 * _root_.deriv S.metricFn (radialCoord x) ^ 2 * (1 / 4) -
       (S.scale x)⁻¹ ^ 2 * polarAngle x ^ 2 := by
   rw [CoordinateMetric.einsteinComp_def, ricci_sigmasigma S x hx hcont hd hf hf',
-    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_rr]
+    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_sigmasigma]
   ring_nf
 
 /-- The angular component at `τ` of the Einstein tensor. -/
@@ -179,7 +179,7 @@ lemma einstein_tautau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.r
       / 4) + S.scale x * (S.scale x)⁻¹ ^ 2 * polarAngle x * (polarAngle x)⁻¹ * (-1 / 2) +
       (S.scale x)⁻¹ * polarAngle x * (polarAngle x)⁻¹ := by
   rw [CoordinateMetric.einsteinComp_def, ricci_tautau S x hx hcont hd hf,
-    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_thetatheta]
+    ricciScalar_eq S x hx hcont hd hf hf', toCoordinateMetric_gComp, gComp_tautau]
   ring_nf
 
 /-- The azimuthal component of the Einstein tensor. -/

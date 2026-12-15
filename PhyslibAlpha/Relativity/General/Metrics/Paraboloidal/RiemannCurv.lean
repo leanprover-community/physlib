@@ -31,17 +31,17 @@ with `eventual_christoffel_eq`, or derivatives of the profile, which are the lem
 
 ## ii. Key results
 
-- `ParaboloidalMetric.riemann_ttrtr` and `riemann_rtrt` : `R^t_{σtσ} = -f''/(2f)` and
+- `ParaboloidalMetric.riemann_tsigmatsigma` and `riemann_sigmatsigmat` : `R^t_{σtσ} = -f''/(2f)` and
   `R^σ_{tσt} = f f''/2`.
-- `ParaboloidalMetric.riemann_thetathetat` and `riemann_tthetattheta` : the `τ` pair,
+- `ParaboloidalMetric.riemann_tauttaut` and `riemann_ttauttau` : the `τ` pair,
   `f f' σ/(2A²)` and `-f'σ/2`.
-- `ParaboloidalMetric.riemann_phiphit` and `riemann_tphitphi` : the `φ` pair,
+- `ParaboloidalMetric.riemann_phitphit` and `riemann_tphitphi` : the `φ` pair,
   `f f'/(2σ)` and `-f'στ²/2`.
-- `ParaboloidalMetric.riemann_thetarthetar`, `riemann_rthetartheta`, `riemann_phirphir`,
-  `riemann_rphirphi`, `riemann_phithetaphitheta`, `riemann_thetaphithetaphi` : the six principal
-  spatial components.
-- `ParaboloidalMetric.riemann_rphithetaphi` and `riemann_thetaphirphi` : the two components that mix
-  the axial indices `τ` and `φ`, which do not vanish because the scale couples the axial
+- `ParaboloidalMetric.riemann_sigmatausigmatau`, `riemann_tausigmatausigma`,
+  `riemann_sigmaphisigmaphi`, `riemann_phisigmaphisigma`, `riemann_tauphitauphi`,
+  `riemann_phitauphitau` : the six principal spatial components.
+- `ParaboloidalMetric.riemann_sigmaphitauphi` and `riemann_tauphisigmaphi` : the two components
+  that mix the axial indices `τ` and `φ`, which do not vanish because the scale couples the axial
   coordinates.
 
 ## iii. Table of contents
@@ -86,7 +86,7 @@ With `ρ = t`, `σ = σ`, `μ = t` and `ν = σ`, the only derivative term is th
 -/
 
 /-- `R^t_{σtσ} = -f''/(2f)` for the static paraboloidal metric. -/
-lemma riemann_ttrtr (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tsigmatsigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -103,7 +103,7 @@ lemma riemann_ttrtr (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
       (deriv (deriv S.metricFn) (radialCoord x) * (2 * S.metricFn (radialCoord x)) -
           deriv S.metricFn (radialCoord x) * (2 * deriv S.metricFn (radialCoord x))) /
         (2 * S.metricFn (radialCoord x)) ^ 2 :=
-    deriv_christoffel_ttr S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
+    deriv_christoffel_ttsigma S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
       (eventually_metricFn_ne S hx hcont)
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -114,7 +114,7 @@ lemma riemann_ttrtr (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
   ring
 
 /-- `R^σ_{tσt} = f f''/2` for the static paraboloidal metric. -/
-lemma riemann_rtrt (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_sigmatsigmat (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
@@ -126,7 +126,7 @@ lemma riemann_rtrt (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inl 0) (Sum.inl 0)) x =
       (deriv S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) +
           S.metricFn (radialCoord x) * deriv (deriv S.metricFn) (radialCoord x)) / 2 :=
-    deriv_christoffel_rtt S x 0 hf hf' (eventual_metricFn_diff S hd)
+    deriv_christoffel_sigmatt S x 0 hf hf' (eventual_metricFn_diff S hd)
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inl 0)) x = 0 := by
     rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
@@ -149,7 +149,7 @@ the profile cancels because `Γ^σ_{ττ} = -fσ`, leaving the scale `A² = σ²
 -/
 
 /-- `R^τ_{tτt} = f f' σ/(2A²)` for the static paraboloidal metric. -/
-lemma riemann_thetathetat (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tauttaut (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -173,7 +173,7 @@ lemma riemann_thetathetat (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈
   field_simp [hx.1, hx.2.1]
 
 /-- `R^t_{τtτ} = -f'σ/2` for the static paraboloidal metric. -/
-lemma riemann_tthetattheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_ttauttau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -206,7 +206,7 @@ With `ρ = φ` the same products survive as for `ρ = τ`, but here `Γ^σ_{φφ
 -/
 
 /-- `R^φ_{tφt} = f f'/(2σ)` for the static paraboloidal metric. -/
-lemma riemann_phiphit (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phitphit (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -263,7 +263,7 @@ The principal spatial components are `R^σ_{τστ}`, `R^τ_{στσ}`, `R^σ_{φ
 -/
 
 /-- `R^σ_{τστ}` for the static paraboloidal metric. -/
-lemma riemann_thetarthetar (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_sigmatausigmatau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -276,17 +276,17 @@ lemma riemann_thetarthetar (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.riemannComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_any S x hx]
-    | rw [deriv_christoffel_thetathetatheta_any S x hx]
-    | rw [deriv_christoffel_thetaphiphi_any S x hx]
-    | rw [deriv_christoffel_rthetatheta_any S x hf]
-    | rw [deriv_christoffel_rphiphi_any S x hf]
-    | rw [deriv_christoffel_phiphir_any S x hx]
-    | rw [deriv_christoffel_phiphitheta_any S x hx]
-    | rw [deriv_christoffel_ttr_symm S x 0]
-    | rw [deriv_christoffel_thetather_symm S x]
-    | rw [deriv_christoffel_phiphir_symm S x]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_tausigmatau_any S x hx]
+    | rw [deriv_christoffel_tautautau_any S x hx]
+    | rw [deriv_christoffel_tauphiphi_any S x hx]
+    | rw [deriv_christoffel_sigmatautau_any S x hf]
+    | rw [deriv_christoffel_sigmaphiphi_any S x hf]
+    | rw [deriv_christoffel_phisigmaphi_any S x hx]
+    | rw [deriv_christoffel_phitauphi_any S x hx]
+    | rw [deriv_christoffel_ttsigma_symm S x 0]
+    | rw [deriv_christoffel_tausigmatau_symm S x]
+    | rw [deriv_christoffel_phisigmaphi_symm S x]
+    | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -296,7 +296,7 @@ lemma riemann_thetarthetar (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   ring_nf
 
 /-- `R^τ_{στσ}` for the static paraboloidal metric. -/
-lemma riemann_rthetartheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tausigmatausigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -307,17 +307,17 @@ lemma riemann_rthetartheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.riemannComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_any S x hx]
-    | rw [deriv_christoffel_thetathetatheta_any S x hx]
-    | rw [deriv_christoffel_thetaphiphi_any S x hx]
-    | rw [deriv_christoffel_rthetatheta_any S x hf]
-    | rw [deriv_christoffel_rphiphi_any S x hf]
-    | rw [deriv_christoffel_phiphir_any S x hx]
-    | rw [deriv_christoffel_phiphitheta_any S x hx]
-    | rw [deriv_christoffel_ttr_symm S x 0]
-    | rw [deriv_christoffel_thetather_symm S x]
-    | rw [deriv_christoffel_phiphir_symm S x]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_tausigmatau_any S x hx]
+    | rw [deriv_christoffel_tautautau_any S x hx]
+    | rw [deriv_christoffel_tauphiphi_any S x hx]
+    | rw [deriv_christoffel_sigmatautau_any S x hf]
+    | rw [deriv_christoffel_sigmaphiphi_any S x hf]
+    | rw [deriv_christoffel_phisigmaphi_any S x hx]
+    | rw [deriv_christoffel_phitauphi_any S x hx]
+    | rw [deriv_christoffel_ttsigma_symm S x 0]
+    | rw [deriv_christoffel_tausigmatau_symm S x]
+    | rw [deriv_christoffel_phisigmaphi_symm S x]
+    | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -327,7 +327,7 @@ lemma riemann_rthetartheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   ring_nf
 
 /-- `R^σ_{φσφ}` for the static paraboloidal metric. -/
-lemma riemann_phirphir (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_sigmaphisigmaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -340,17 +340,17 @@ lemma riemann_phirphir (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_any S x hx]
-    | rw [deriv_christoffel_thetathetatheta_any S x hx]
-    | rw [deriv_christoffel_thetaphiphi_any S x hx]
-    | rw [deriv_christoffel_rthetatheta_any S x hf]
-    | rw [deriv_christoffel_rphiphi_any S x hf]
-    | rw [deriv_christoffel_phiphir_any S x hx]
-    | rw [deriv_christoffel_phiphitheta_any S x hx]
-    | rw [deriv_christoffel_ttr_symm S x 0]
-    | rw [deriv_christoffel_thetather_symm S x]
-    | rw [deriv_christoffel_phiphir_symm S x]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_tausigmatau_any S x hx]
+    | rw [deriv_christoffel_tautautau_any S x hx]
+    | rw [deriv_christoffel_tauphiphi_any S x hx]
+    | rw [deriv_christoffel_sigmatautau_any S x hf]
+    | rw [deriv_christoffel_sigmaphiphi_any S x hf]
+    | rw [deriv_christoffel_phisigmaphi_any S x hx]
+    | rw [deriv_christoffel_phitauphi_any S x hx]
+    | rw [deriv_christoffel_ttsigma_symm S x 0]
+    | rw [deriv_christoffel_tausigmatau_symm S x]
+    | rw [deriv_christoffel_phisigmaphi_symm S x]
+    | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -360,7 +360,7 @@ lemma riemann_phirphir (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   ring_nf
 
 /-- `R^φ_{σφσ}` for the static paraboloidal metric. -/
-lemma riemann_rphirphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phisigmaphisigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -370,17 +370,17 @@ lemma riemann_rphirphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_any S x hx]
-    | rw [deriv_christoffel_thetathetatheta_any S x hx]
-    | rw [deriv_christoffel_thetaphiphi_any S x hx]
-    | rw [deriv_christoffel_rthetatheta_any S x hf]
-    | rw [deriv_christoffel_rphiphi_any S x hf]
-    | rw [deriv_christoffel_phiphir_any S x hx]
-    | rw [deriv_christoffel_phiphitheta_any S x hx]
-    | rw [deriv_christoffel_ttr_symm S x 0]
-    | rw [deriv_christoffel_thetather_symm S x]
-    | rw [deriv_christoffel_phiphir_symm S x]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_tausigmatau_any S x hx]
+    | rw [deriv_christoffel_tautautau_any S x hx]
+    | rw [deriv_christoffel_tauphiphi_any S x hx]
+    | rw [deriv_christoffel_sigmatautau_any S x hf]
+    | rw [deriv_christoffel_sigmaphiphi_any S x hf]
+    | rw [deriv_christoffel_phisigmaphi_any S x hx]
+    | rw [deriv_christoffel_phitauphi_any S x hx]
+    | rw [deriv_christoffel_ttsigma_symm S x 0]
+    | rw [deriv_christoffel_tausigmatau_symm S x]
+    | rw [deriv_christoffel_phisigmaphi_symm S x]
+    | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -390,7 +390,7 @@ lemma riemann_rphirphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   ring_nf
 
 /-- `R^τ_{φτφ}` for the static paraboloidal metric. -/
-lemma riemann_phithetaphitheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tauphitauphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -401,17 +401,17 @@ lemma riemann_phithetaphitheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : 
   rw [CoordinateMetric.riemannComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_any S x hx]
-    | rw [deriv_christoffel_thetathetatheta_any S x hx]
-    | rw [deriv_christoffel_thetaphiphi_any S x hx]
-    | rw [deriv_christoffel_rthetatheta_any S x hf]
-    | rw [deriv_christoffel_rphiphi_any S x hf]
-    | rw [deriv_christoffel_phiphir_any S x hx]
-    | rw [deriv_christoffel_phiphitheta_any S x hx]
-    | rw [deriv_christoffel_ttr_symm S x 0]
-    | rw [deriv_christoffel_thetather_symm S x]
-    | rw [deriv_christoffel_phiphir_symm S x]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_tausigmatau_any S x hx]
+    | rw [deriv_christoffel_tautautau_any S x hx]
+    | rw [deriv_christoffel_tauphiphi_any S x hx]
+    | rw [deriv_christoffel_sigmatautau_any S x hf]
+    | rw [deriv_christoffel_sigmaphiphi_any S x hf]
+    | rw [deriv_christoffel_phisigmaphi_any S x hx]
+    | rw [deriv_christoffel_phitauphi_any S x hx]
+    | rw [deriv_christoffel_ttsigma_symm S x 0]
+    | rw [deriv_christoffel_tausigmatau_symm S x]
+    | rw [deriv_christoffel_phisigmaphi_symm S x]
+    | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -421,7 +421,7 @@ lemma riemann_phithetaphitheta (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : 
   ring_nf
 
 /-- `R^φ_{τφτ}` for the static paraboloidal metric. -/
-lemma riemann_thetaphithetaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_phitauphitau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -431,17 +431,17 @@ lemma riemann_thetaphithetaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : 
   rw [CoordinateMetric.riemannComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_any S x hx]
-    | rw [deriv_christoffel_thetathetatheta_any S x hx]
-    | rw [deriv_christoffel_thetaphiphi_any S x hx]
-    | rw [deriv_christoffel_rthetatheta_any S x hf]
-    | rw [deriv_christoffel_rphiphi_any S x hf]
-    | rw [deriv_christoffel_phiphir_any S x hx]
-    | rw [deriv_christoffel_phiphitheta_any S x hx]
-    | rw [deriv_christoffel_ttr_symm S x 0]
-    | rw [deriv_christoffel_thetather_symm S x]
-    | rw [deriv_christoffel_phiphir_symm S x]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_tausigmatau_any S x hx]
+    | rw [deriv_christoffel_tautautau_any S x hx]
+    | rw [deriv_christoffel_tauphiphi_any S x hx]
+    | rw [deriv_christoffel_sigmatautau_any S x hf]
+    | rw [deriv_christoffel_sigmaphiphi_any S x hf]
+    | rw [deriv_christoffel_phisigmaphi_any S x hx]
+    | rw [deriv_christoffel_phitauphi_any S x hx]
+    | rw [deriv_christoffel_ttsigma_symm S x 0]
+    | rw [deriv_christoffel_tausigmatau_symm S x]
+    | rw [deriv_christoffel_phisigmaphi_symm S x]
+    | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -460,7 +460,7 @@ The scale `A² = σ² + τ²` couples the two axial coordinates, so two further 
 -/
 
 /-- `R^σ_{φτφ}`, the component that mixes the two axial indices in the upper slot `σ`. -/
-lemma riemann_rphithetaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_sigmaphitauphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -471,17 +471,17 @@ lemma riemann_rphithetaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.riemannComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_any S x hx]
-    | rw [deriv_christoffel_thetathetatheta_any S x hx]
-    | rw [deriv_christoffel_thetaphiphi_any S x hx]
-    | rw [deriv_christoffel_rthetatheta_any S x hf]
-    | rw [deriv_christoffel_rphiphi_any S x hf]
-    | rw [deriv_christoffel_phiphir_any S x hx]
-    | rw [deriv_christoffel_phiphitheta_any S x hx]
-    | rw [deriv_christoffel_ttr_symm S x 0]
-    | rw [deriv_christoffel_thetather_symm S x]
-    | rw [deriv_christoffel_phiphir_symm S x]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_tausigmatau_any S x hx]
+    | rw [deriv_christoffel_tautautau_any S x hx]
+    | rw [deriv_christoffel_tauphiphi_any S x hx]
+    | rw [deriv_christoffel_sigmatautau_any S x hf]
+    | rw [deriv_christoffel_sigmaphiphi_any S x hf]
+    | rw [deriv_christoffel_phisigmaphi_any S x hx]
+    | rw [deriv_christoffel_phitauphi_any S x hx]
+    | rw [deriv_christoffel_ttsigma_symm S x 0]
+    | rw [deriv_christoffel_tausigmatau_symm S x]
+    | rw [deriv_christoffel_phisigmaphi_symm S x]
+    | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
@@ -491,7 +491,7 @@ lemma riemann_rphithetaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   ring_nf
 
 /-- `R^τ_{φσφ}`, the component that mixes the two axial indices in the upper slot `τ`. -/
-lemma riemann_thetaphirphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma riemann_tauphisigmaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x))
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
@@ -502,17 +502,17 @@ lemma riemann_thetaphirphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.riemannComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | rw [deriv_christoffel_thetather_any S x hx]
-    | rw [deriv_christoffel_thetathetatheta_any S x hx]
-    | rw [deriv_christoffel_thetaphiphi_any S x hx]
-    | rw [deriv_christoffel_rthetatheta_any S x hf]
-    | rw [deriv_christoffel_rphiphi_any S x hf]
-    | rw [deriv_christoffel_phiphir_any S x hx]
-    | rw [deriv_christoffel_phiphitheta_any S x hx]
-    | rw [deriv_christoffel_ttr_symm S x 0]
-    | rw [deriv_christoffel_thetather_symm S x]
-    | rw [deriv_christoffel_phiphir_symm S x]
-    | rw [deriv_christoffel_phiphitheta_symm S x]
+    | rw [deriv_christoffel_tausigmatau_any S x hx]
+    | rw [deriv_christoffel_tautautau_any S x hx]
+    | rw [deriv_christoffel_tauphiphi_any S x hx]
+    | rw [deriv_christoffel_sigmatautau_any S x hf]
+    | rw [deriv_christoffel_sigmaphiphi_any S x hf]
+    | rw [deriv_christoffel_phisigmaphi_any S x hx]
+    | rw [deriv_christoffel_phitauphi_any S x hx]
+    | rw [deriv_christoffel_ttsigma_symm S x 0]
+    | rw [deriv_christoffel_tausigmatau_symm S x]
+    | rw [deriv_christoffel_phisigmaphi_symm S x]
+    | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
     | (rw [SpaceTime.deriv_congr_nhds _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];

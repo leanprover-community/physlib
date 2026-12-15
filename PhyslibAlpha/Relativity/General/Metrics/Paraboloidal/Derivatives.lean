@@ -33,8 +33,8 @@ are differentiated once in `Metrics.deriv_sq_coord`, which this file reuses.
 
 - `Metrics.differentiableAt_coord` : every coordinate of the spacetime is differentiable,
   which is the statement about `σ` and `τ` here.
-- `ParaboloidalMetric.deriv_gComp_tt_radial`, `deriv_gComp_rr_radial` : the static pair.
-- `ParaboloidalMetric.deriv_gComp_thetatheta_radial`, `deriv_gComp_thetatheta_polar` : the
+- `ParaboloidalMetric.deriv_gComp_tt_radial`, `deriv_gComp_sigmasigma_radial` : the static pair.
+- `ParaboloidalMetric.deriv_gComp_tautau_radial`, `deriv_gComp_tautau_polar` : the
   derivatives of `A² = σ² + τ²`, namely `2σ` and `2τ`.
 - `ParaboloidalMetric.deriv_gComp_phiphi_radial`, `deriv_gComp_phiphi_polar` : the derivatives of
   `B² = σ²τ²`, namely `2στ²` and `2σ²τ`.
@@ -82,12 +82,13 @@ lemma deriv_gComp_tt_radial (S : ParaboloidalMetric) {x : SpaceTime 3} (i : Fin 
     SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h (Sum.inr 0)
 
 /-- The derivative of `g_σσ` along the radial coordinate. -/
-lemma deriv_gComp_rr_radial (S : ParaboloidalMetric) {x : SpaceTime 3}
+lemma deriv_gComp_sigmasigma_radial (S : ParaboloidalMetric) {x : SpaceTime 3}
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 0) (Sum.inr 0)) x =
       -(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2 := by
-  rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (Filter.Eventually.of_forall fun y => gComp_rr S y)]
+  rw [SpaceTime.deriv_congr_nhds (Sum.inr 0)
+    (Filter.Eventually.of_forall fun y => gComp_sigmasigma S y)]
   have h : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) (radialCoord x) :=
     hf.hasDerivAt.inv hf0
@@ -104,11 +105,11 @@ product rule.
 -/
 
 /-- `∂_σ (σ² + τ²) = 2σ`. -/
-lemma deriv_gComp_thetatheta_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_tautau_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       2 * radialCoord x := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 0)
-    (Filter.Eventually.of_forall fun y => gComp_thetatheta S y)]
+    (Filter.Eventually.of_forall fun y => gComp_tautau S y)]
   rw [show S.scale = fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2 from rfl]
   rw [SpaceTime.deriv_add_at (μ := Sum.inr 0)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)
@@ -117,11 +118,11 @@ lemma deriv_gComp_thetatheta_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
   simp [deriv_sq_coord, radialCoord, polarAngle]
 
 /-- `∂_τ (σ² + τ²) = 2τ`. -/
-lemma deriv_gComp_thetatheta_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma deriv_gComp_tautau_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 1) (Sum.inr 1)) x =
       2 * polarAngle x := by
   rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
-    (Filter.Eventually.of_forall fun y => gComp_thetatheta S y)]
+    (Filter.Eventually.of_forall fun y => gComp_tautau S y)]
   rw [show S.scale = fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2 from rfl]
   rw [SpaceTime.deriv_add_at (μ := Sum.inr 1)
     (f := fun y : SpaceTime 3 => radialCoord y ^ 2)

@@ -155,12 +155,12 @@ lemma gComp_tt (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
   simp [gComp, StaticDiagonal.gComp, components]
 
 @[simp]
-lemma gComp_rr (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma gComp_sigmasigma (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.gComp x (Sum.inr 0) (Sum.inr 0) = (S.metricFn (radialCoord x))⁻¹ := by
   simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
 
 @[simp]
-lemma gComp_thetatheta (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma gComp_tautau (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.gComp x (Sum.inr 1) (Sum.inr 1) = S.scale x := by
   simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
 
@@ -175,12 +175,12 @@ lemma ginvComp_tt (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
   simp [ginvComp, StaticDiagonal.ginvComp, components]
 
 @[simp]
-lemma ginvComp_rr (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma ginvComp_sigmasigma (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.ginvComp x (Sum.inr 0) (Sum.inr 0) = S.metricFn (radialCoord x) := by
   simp [ginvComp, StaticDiagonal.ginvComp, components, spatialDiagInv]
 
 @[simp]
-lemma ginvComp_thetatheta (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma ginvComp_tautau (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.ginvComp x (Sum.inr 1) (Sum.inr 1) = (S.scale x)⁻¹ := by
   simp [ginvComp, StaticDiagonal.ginvComp, components, spatialDiagInv]
 

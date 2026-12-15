@@ -332,18 +332,18 @@ lemma eventually_metricFn_ne (S : ParaboloidalMetric) {x : SpaceTime 3} (hx : x 
 lemma eventually_regular (S : ParaboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, y ∈ S.regular := by
-  have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
+  have hσ : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
     (differentiableAt_coord (Sum.inr 0) x).continuousAt
-  have hP : ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x :=
+  have hτ : ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x :=
     (differentiableAt_coord (Sum.inr 1) x).continuousAt
   refine StaticDiagonal.eventually_regular (components S) hx ?_
   intro i
   rcases i with _ | i
-  · exact (hcont.comp hR).neg
+  · exact (hcont.comp hσ).neg
   · fin_cases i
-    · exact (hcont.comp hR).inv₀ hx.1
-    · exact (hR.pow 2).add (hP.pow 2)
-    · exact (hR.pow 2).mul (hP.pow 2)
+    · exact (hcont.comp hσ).inv₀ hx.1
+    · exact (hσ.pow 2).add (hτ.pow 2)
+    · exact (hσ.pow 2).mul (hτ.pow 2)
 
 /-- Neighbourhood equality between the computed Christoffel symbols and the table. -/
 lemma eventual_christoffel_eq (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)

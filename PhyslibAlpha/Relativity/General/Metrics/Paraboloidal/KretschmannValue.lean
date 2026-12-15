@@ -73,8 +73,8 @@ namespace ParaboloidalMetric
 /-! The four chart directions, written short so that the statements below stay on one line. -/
 
 local notation "idxT" => (Sum.inl 0 : Fin 1 ⊕ Fin 3)
-local notation "idxR" => (Sum.inr 0 : Fin 1 ⊕ Fin 3)
-local notation "idxH" => (Sum.inr 1 : Fin 1 ⊕ Fin 3)
+local notation "idxSigma" => (Sum.inr 0 : Fin 1 ⊕ Fin 3)
+local notation "idxTau" => (Sum.inr 1 : Fin 1 ⊕ Fin 3)
 local notation "idxP" => (Sum.inr 2 : Fin 1 ⊕ Fin 3)
 
 /-!
@@ -137,33 +137,33 @@ lemma kretschmann_eq_eight (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     kretschmann S x =
       4 * ((S.ginvComp x idxT idxT *
-          S.ginvComp x idxR idxR *
-        S.toCoordinateMetric.covariantRiemannComp x idxT idxR
-          idxT idxR) ^ 2 +
+          S.ginvComp x idxSigma idxSigma *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxSigma
+          idxT idxSigma) ^ 2 +
         (S.ginvComp x idxT idxT *
-          S.ginvComp x idxH idxH *
-        S.toCoordinateMetric.covariantRiemannComp x idxT idxH
-          idxT idxH) ^ 2 +
+          S.ginvComp x idxTau idxTau *
+        S.toCoordinateMetric.covariantRiemannComp x idxT idxTau
+          idxT idxTau) ^ 2 +
         (S.ginvComp x idxT idxT *
           S.ginvComp x idxP idxP *
         S.toCoordinateMetric.covariantRiemannComp x idxT idxP
           idxT idxP) ^ 2 +
-        (S.ginvComp x idxR idxR *
-          S.ginvComp x idxH idxH *
-        S.toCoordinateMetric.covariantRiemannComp x idxR idxH
-          idxR idxH) ^ 2 +
-        (S.ginvComp x idxR idxR *
+        (S.ginvComp x idxSigma idxSigma *
+          S.ginvComp x idxTau idxTau *
+        S.toCoordinateMetric.covariantRiemannComp x idxSigma idxTau
+          idxSigma idxTau) ^ 2 +
+        (S.ginvComp x idxSigma idxSigma *
           S.ginvComp x idxP idxP *
-        S.toCoordinateMetric.covariantRiemannComp x idxR idxP
-          idxR idxP) ^ 2 +
-        (S.ginvComp x idxH idxH *
+        S.toCoordinateMetric.covariantRiemannComp x idxSigma idxP
+          idxSigma idxP) ^ 2 +
+        (S.ginvComp x idxTau idxTau *
           S.ginvComp x idxP idxP *
-        S.toCoordinateMetric.covariantRiemannComp x idxH idxP
-          idxH idxP) ^ 2) +
-      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        S.toCoordinateMetric.covariantRiemannComp x idxTau idxP
+          idxTau idxP) ^ 2) +
+      8 * (S.ginvComp x idxSigma idxSigma * S.ginvComp x idxTau idxTau *
         (S.ginvComp x idxP idxP) ^ 2 *
-        S.toCoordinateMetric.covariantRiemannComp x idxR idxP
-          idxH idxP ^ 2) := by
+        S.toCoordinateMetric.covariantRiemannComp x idxSigma idxP
+          idxTau idxP ^ 2) := by
   have hdom : S.toCoordinateMetric.domain ∈ nhds x := regular_mem_nhds S x hx hcont
   have hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => S.toCoordinateMetric.gComp y i j) x := by
     intro i j
@@ -296,23 +296,23 @@ sq_trrt S.toCoordinateMetric x,
     sq_phph S.toCoordinateMetric x hdom hgC2,
     self_first S.toCoordinateMetric x hdom hgC2,
     self_last,
-    covariantRiemann_zero_trtth S x hx hcont hd hf hf',
-    covariantRiemann_zero_trtph S x hx hcont hd hf hf',
-    covariantRiemann_zero_trrth S x hx hcont hd hf,
-    covariantRiemann_zero_trrph S x hx hcont hd hf,
-    covariantRiemann_zero_trthph S x hx hcont hd hf,
-    covariantRiemann_zero_tthtph S x hx hcont hd hf,
-    covariantRiemann_zero_tthrth S x hx hcont hd hf,
-    covariantRiemann_zero_tthrph S x hx hcont hd hf,
-    covariantRiemann_zero_tththph S x hx hcont hd hf,
-    covariantRiemann_zero_tphrth S x hx hcont hd hf,
-    covariantRiemann_zero_tphrph S x hx hcont hd hf,
-    covariantRiemann_zero_tphthph S x hx hcont hd hf,
-    covariantRiemann_zero_rthrph S x hx hcont hd hf,
-    covariantRiemann_zero_rththph S x hx hcont hd hf,
+    covariantRiemann_zero_tsigmattau S x hx hcont hd hf hf',
+    covariantRiemann_zero_tsigmatphi S x hx hcont hd hf hf',
+    covariantRiemann_zero_tsigmasigmatau S x hx hcont hd hf,
+    covariantRiemann_zero_tsigmasigmaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tsigmatauphi S x hx hcont hd hf,
+    covariantRiemann_zero_ttautphi S x hx hcont hd hf,
+    covariantRiemann_zero_ttausigmatau S x hx hcont hd hf,
+    covariantRiemann_zero_ttausigmaphi S x hx hcont hd hf,
+    covariantRiemann_zero_ttautauphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphisigmatau S x hx hcont hd hf,
+    covariantRiemann_zero_tphisigmaphi S x hx hcont hd hf,
+    covariantRiemann_zero_tphitauphi S x hx hcont hd hf,
+    covariantRiemann_zero_sigmatausigmaphi S x hx hcont hd hf,
+    covariantRiemann_zero_sigmatautauphi S x hx hcont hd hf,
     ginvComp_tt,
-    ginvComp_rr,
-    ginvComp_thetatheta,
+    ginvComp_sigmasigma,
+    ginvComp_tautau,
     ginvComp_phiphi]
   ring
 
@@ -331,36 +331,36 @@ lemma kretschmann_value (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S
     (hf' : DifferentiableAt ℝ (deriv S.metricFn) (radialCoord x))
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     kretschmann S x =
-      4 * ((S.ginvComp x idxT idxT * S.ginvComp x idxR idxR *
+      4 * ((S.ginvComp x idxT idxT * S.ginvComp x idxSigma idxSigma *
           deriv (deriv S.metricFn) (radialCoord x) / 2) ^ 2 +
-        (S.ginvComp x idxT idxT * S.ginvComp x idxH idxH *
+        (S.ginvComp x idxT idxT * S.ginvComp x idxTau idxTau *
           S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
             radialCoord x / 2) ^ 2 +
         (S.ginvComp x idxT idxT * S.ginvComp x idxP idxP *
           S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) *
             radialCoord x * polarAngle x ^ 2 / 2) ^ 2 +
-        (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+        (S.ginvComp x idxSigma idxSigma * S.ginvComp x idxTau idxTau *
           (-1 + radialCoord x ^ 2 * (S.scale x)⁻¹ -
             deriv S.metricFn (radialCoord x) * radialCoord x *
               (S.metricFn (radialCoord x))⁻¹ * (1 / 2))) ^ 2 +
-        (S.ginvComp x idxR idxR * S.ginvComp x idxP idxP *
+        (S.ginvComp x idxSigma idxSigma * S.ginvComp x idxP idxP *
           -(deriv S.metricFn (radialCoord x) * radialCoord x * polarAngle x ^ 2 /
             (2 * S.metricFn (radialCoord x)))) ^ 2 +
-        (S.ginvComp x idxH idxH * S.ginvComp x idxP idxP *
+        (S.ginvComp x idxTau idxTau * S.ginvComp x idxP idxP *
           (radialCoord x ^ 2 - radialCoord x ^ 2 * polarAngle x ^ 2 *
             S.metricFn (radialCoord x) - radialCoord x ^ 4 * (S.scale x)⁻¹)) ^ 2) +
-      8 * (S.ginvComp x idxR idxR * S.ginvComp x idxH idxH *
+      8 * (S.ginvComp x idxSigma idxSigma * S.ginvComp x idxTau idxTau *
         (S.ginvComp x idxP idxP) ^ 2 *
         (-(radialCoord x * polarAngle x) +
           radialCoord x ^ 3 * polarAngle x * (S.scale x)⁻¹) ^ 2) := by
   rw [kretschmann_eq_eight S x hx hcont hd hf hf' hc2]
-  simp only [covariantRiemann_trtr S x hx hcont hd hf hf',
-    covariantRiemann_tthetathetat S x hx hcont hd hf,
-    covariantRiemann_tphitphit S x hx hcont hd hf,
-    covariantRiemann_rthetar S x hx hcont hd hf,
-    covariantRiemann_rphirph S x hx hcont hd hf,
-    covariantRiemann_thetaphithetaphi S x hx hcont hd hf,
-    covariantRiemann_rphietaphi S x hx hcont hd hf]
+  simp only [covariantRiemann_tsigmatsigma S x hx hcont hd hf hf',
+    covariantRiemann_ttauttau S x hx hcont hd hf,
+    covariantRiemann_tphitphi S x hx hcont hd hf,
+    covariantRiemann_sigmatausigmatau S x hx hcont hd hf,
+    covariantRiemann_sigmaphisigmaphi S x hx hcont hd hf,
+    covariantRiemann_tauphitauphi S x hx hcont hd hf,
+    covariantRiemann_sigmaphitauphi S x hx hcont hd hf]
   ring
 
 

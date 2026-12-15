@@ -33,12 +33,13 @@ no nonzero hypothesis is needed and the form matches the curvature components.
 ## ii. Key results
 
 - `ParaboloidalMetric.christoffel_eq_diag`, `deriv_gComp_zero` : the reduction the proofs use.
-- `ParaboloidalMetric.christoffel_ttr`, `christoffel_rtt`, `christoffel_rrr` : the static pair.
-- `ParaboloidalMetric.christoffel_thetather`, `christoffel_thetathetatheta` : `σ/A²` and `τ/A²`.
-- `ParaboloidalMetric.christoffel_phiphir`, `christoffel_phiphitheta` : `στ²/B²` and `σ²τ/B²`.
-- `ParaboloidalMetric.christoffel_thetaphiphi` : `-σ²τ/A²`.
-- `ParaboloidalMetric.christoffel_rthetatheta`, `christoffel_rphiphi` : `-fσ` and `-fστ²`.
-- `ParaboloidalMetric.christoffel_phiphir_eq_inv`, `christoffel_phiphitheta_eq_inv` : the axial
+- `ParaboloidalMetric.christoffel_ttsigma`, `christoffel_sigmatt`,
+  `christoffel_sigmasigmasigma` : the static pair.
+- `ParaboloidalMetric.christoffel_tausigmatau`, `christoffel_tautautau` : `σ/A²` and `τ/A²`.
+- `ParaboloidalMetric.christoffel_phisigmaphi`, `christoffel_phitauphi` : `στ²/B²` and `σ²τ/B²`.
+- `ParaboloidalMetric.christoffel_tauphiphi` : `-σ²τ/A²`.
+- `ParaboloidalMetric.christoffel_sigmatautau`, `christoffel_sigmaphiphi` : `-fσ` and `-fστ²`.
+- `ParaboloidalMetric.christoffel_phisigmaphi_eq_inv`, `christoffel_phitauphi_eq_inv` : the axial
   symbols as `1/σ` and `1/τ` on the regular chart.
 
 ## iii. Table of contents
@@ -90,7 +91,7 @@ lemma deriv_gComp_zero (S : ParaboloidalMetric) (x : SpaceTime 3) (a b : Fin 1 �
   exact SpaceTime.deriv_const_at μ 0 x
 
 /-- `Γ^t_{tσ} = f'/(2f)`. -/
-lemma christoffel_ttr (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma christoffel_ttsigma (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     S.toCoordinateMetric.christoffel x (Sum.inl i) (Sum.inl i) (Sum.inr 0) =
@@ -103,23 +104,23 @@ lemma christoffel_ttr (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
   ring
 
 /-- `Γ^σ_{tt} = f f'/2`. -/
-lemma christoffel_rtt (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
+lemma christoffel_sigmatt (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x)) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inl i) (Sum.inl i) =
       S.metricFn (radialCoord x) * deriv S.metricFn (radialCoord x) / 2 := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inl i) (Sum.inl i)]
   simp only [deriv_gComp_tt_radial (x := x) S i hf,
-    deriv_gComp_zero S x (Sum.inl i) (Sum.inr 0) (Sum.inl i) (by simp), ginvComp_rr]
+    deriv_gComp_zero S x (Sum.inl i) (Sum.inr 0) (Sum.inl i) (by simp), ginvComp_sigmasigma]
   ring
 
 /-- `Γ^σ_{σσ} = -f'/(2f)`. -/
-lemma christoffel_rrr (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma christoffel_sigmasigmasigma (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radialCoord x))
     (hf0 : S.metricFn (radialCoord x) ≠ 0) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0) =
       -(deriv S.metricFn (radialCoord x)) / (2 * S.metricFn (radialCoord x)) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)]
-  simp only [deriv_gComp_rr_radial (x := x) S hf hf0, ginvComp_rr]
+  simp only [deriv_gComp_sigmasigma_radial (x := x) S hf hf0, ginvComp_sigmasigma]
   field_simp
   ring
 
@@ -130,47 +131,47 @@ lemma christoffel_rrr (S : ParaboloidalMetric) (x : SpaceTime 3)
 -/
 
 /-- `Γ^τ_{στ} = σ/A²`. -/
-lemma christoffel_thetather (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_tausigmatau (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) =
       radialCoord x / S.scale x := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_radial S x,
-    deriv_gComp_zero S x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) (by simp), ginvComp_thetatheta]
+  simp only [deriv_gComp_tautau_radial S x,
+    deriv_gComp_zero S x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) (by simp), ginvComp_tautau]
   ring
 
 /-- `Γ^τ_{ττ} = τ/A²`. -/
-lemma christoffel_thetathetatheta (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_tautautau (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 1) (Sum.inr 1) =
       polarAngle x / S.scale x := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 1) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_polar S x, ginvComp_thetatheta]
+  simp only [deriv_gComp_tautau_polar S x, ginvComp_tautau]
   ring
 
 /-- `Γ^τ_{φφ} = -σ²τ/A²`. -/
-lemma christoffel_thetaphiphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_tauphiphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2) =
       -(radialCoord x ^ 2 * polarAngle x / S.scale x) := by
   rw [christoffel_eq_diag S x (Sum.inr 1) (Sum.inr 2) (Sum.inr 2)]
   simp only [deriv_gComp_phiphi_polar S x,
-    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) (by simp), ginvComp_thetatheta]
+    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) (by simp), ginvComp_tautau]
   ring
 
 /-- `Γ^σ_{ττ} = -fσ`. -/
-lemma christoffel_rthetatheta (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_sigmatautau (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1) =
       -(S.metricFn (radialCoord x) * radialCoord x) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 1) (Sum.inr 1)]
-  simp only [deriv_gComp_thetatheta_radial S x,
-    deriv_gComp_zero S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) (by simp), ginvComp_rr]
+  simp only [deriv_gComp_tautau_radial S x,
+    deriv_gComp_zero S x (Sum.inr 1) (Sum.inr 0) (Sum.inr 1) (by simp), ginvComp_sigmasigma]
   ring
 
 /-- `Γ^σ_{φφ} = -fστ²`. -/
-lemma christoffel_rphiphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_sigmaphiphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2) =
       -(S.metricFn (radialCoord x) * radialCoord x * polarAngle x ^ 2) := by
   rw [christoffel_eq_diag S x (Sum.inr 0) (Sum.inr 2) (Sum.inr 2)]
   simp only [deriv_gComp_phiphi_radial S x,
-    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) (by simp), ginvComp_rr]
+    deriv_gComp_zero S x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) (by simp), ginvComp_sigmasigma]
   ring
 
 /-!
@@ -180,7 +181,7 @@ lemma christoffel_rphiphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
 -/
 
 /-- `Γ^φ_{στ} = στ²/B²`, that is `1/σ`. -/
-lemma christoffel_phiphir (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_phisigmaphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       radialCoord x * polarAngle x ^ 2 / S.axialScale x := by
   rw [christoffel_eq_diag S x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2)]
@@ -188,7 +189,7 @@ lemma christoffel_phiphir (S : ParaboloidalMetric) (x : SpaceTime 3) :
   ring
 
 /-- `Γ^φ_{τφ} = σ²τ/B²`, that is `1/τ`. -/
-lemma christoffel_phiphitheta (S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma christoffel_phitauphi (S : ParaboloidalMetric) (x : SpaceTime 3) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       radialCoord x ^ 2 * polarAngle x / S.axialScale x := by
   rw [christoffel_eq_diag S x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2)]
@@ -206,20 +207,21 @@ derivatives take.
 -/
 
 /-- `Γ^φ_{στ} = 1/σ` on the regular chart. -/
-lemma christoffel_phiphir_eq_inv (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular) :
+lemma christoffel_phisigmaphi_eq_inv (S : ParaboloidalMetric)
+    (x : SpaceTime 3) (hx : x ∈ S.regular) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 0) (Sum.inr 2) =
       (radialCoord x)⁻¹ := by
   have hσ : radialCoord x ≠ 0 := fun h0 => hx.2.2 (by simp [axialScale, h0])
-  rw [christoffel_phiphir, div_eq_iff hx.2.2, axialScale]
+  rw [christoffel_phisigmaphi, div_eq_iff hx.2.2, axialScale]
   field_simp [hσ]
 
 /-- `Γ^φ_{τφ} = 1/τ` on the regular chart. -/
-lemma christoffel_phiphitheta_eq_inv (S : ParaboloidalMetric) (x : SpaceTime 3)
+lemma christoffel_phitauphi_eq_inv (S : ParaboloidalMetric) (x : SpaceTime 3)
     (hx : x ∈ S.regular) :
     S.toCoordinateMetric.christoffel x (Sum.inr 2) (Sum.inr 1) (Sum.inr 2) =
       (polarAngle x)⁻¹ := by
   have hτ : polarAngle x ≠ 0 := fun h0 => hx.2.2 (by simp [axialScale, h0])
-  rw [christoffel_phiphitheta, div_eq_iff hx.2.2, axialScale]
+  rw [christoffel_phitauphi, div_eq_iff hx.2.2, axialScale]
   field_simp [hτ]
 
 end ParaboloidalMetric
