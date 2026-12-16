@@ -6,9 +6,13 @@ Authors: Alex Vergara Gil
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Physlib.Relativity.MinkowskiMatrix
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
+public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
+public import PhyslibAlpha.Relativity.Modified.Common.RestAether
+public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -30,7 +34,11 @@ In an orthonormal frame where `g = η = diag(1, -1, -1, -1)` and `U = ∂_t`, th
 `diag(e^{2φ}, -e^{-2φ}, -e^{-2φ}, -e^{-2φ})`. This module encodes that configuration on
 `SpaceTime 3` as a `CoordinateMetric 3`, proves that `T.metric` remains symmetric and Lorentzian
 (`g̃_{00} > 0`, `g̃_{ii} < 0`) for every scalar field `φ : SpaceTime 3 → ℝ`, preserves the
-conformal spatial metric `e^{-2φ} δ`, and admits an explicit two-sided inverse.
+conformal spatial metric `e^{-2φ} δ`, and admits an explicit two-sided inverse. It also gives the
+component form of the disformal law, the determinant and volume element `e^{-2φ}`, and the
+rest-frame spatial projector acting on the scalar gradient. In the quasi-static weak-field limit
+the scalar equation has the Bekenstein–Milgrom form, and the spherical point-mass scalar field
+follows from the shared standard interpolating function.
 
 ## ii. Key results
 
@@ -41,12 +49,23 @@ conformal spatial metric `e^{-2φ} δ`, and admits an explicit two-sided inverse
 - `tevesActionDensity`, `tevesScalarResidual`, `IsTeVeSSolution` : the TeVeS action density,
   its scalar equation residual, and a point at which it and the shared
   `modifiedEinsteinResidual` hold.
+- `restAetherComp`, `metricComp_disformal` : the rest-frame aether components and the component
+  form of `g̃ = e^{-2φ}(η - U ⊗ U) + e^{2φ} U ⊗ U`.
+- `TeVeSMetric.det_gMatrix`, `TeVeSMetric.volumeDensity_eq_sqrt` : determinant `-e^{-4φ}` and
+  volume density `e^{-2φ}` of the physical metric.
+- `spatialProjectorComp`, `projectedGradSq`, `tevesActionDensity_restFrame` : the projected scalar
+  kinetic term and the action density in the aether rest frame.
+- `tevesScalarEquationResidual`, `tevesStandardScalarAcceleration_relation`,
+  `tevesPointMassScalarField_flux` : the nonlinear weak-field scalar equation, its explicit
+  standard-interpolant field strength, and the spherical point-mass flux.
 
 ## iii. Table of contents
 
 - A. The TeVeS physical metric and its inverse
 - B. Signature, spatial rescaling, and inverse
 - C. The TeVeS action and field equations at a point
+- D. Disformal components, determinant, and projected scalar gradient
+- E. The nonlinear scalar equation and spherical point-mass field
 
 ## iv. References
 
@@ -217,9 +236,10 @@ residuals rather than derived. The modified Einstein residual is the shared
 
 /-- The TeVeS action density at a point:
 `R / (16 π G) - (1/2) (g^{μν} - U^μ U^ν) ∂_μ φ ∂_ν φ - V`, with the projected kinetic term and the
-scalar potential `V` supplied. The matter coupling to the disformal metric is not included. -/
-noncomputable def tevesActionDensity (G R gradPhiSq V : ℝ) : ℝ :=
-  R / (16 * Real.pi * G) - gradPhiSq / 2 - V
+scalar potential `V` supplied and `G` the gravitational constant. The matter coupling to the
+disformal metric is not included. -/
+noncomputable def tevesActionDensity (G : GravitationalConstant) (R gradPhiSq V : ℝ) : ℝ :=
+  R / (16 * Real.pi * (G : ℝ)) - gradPhiSq / 2 - V
 
 /-- The TeVeS scalar equation in one frame component: the aether-projected d'Alembertian of the
 scalar equals the supplied source. -/
@@ -232,11 +252,322 @@ lemma tevesScalarResidual_eq_zero_iff (projBox source : ℝ) :
   rw [tevesScalarResidual, sub_eq_zero]
 
 /-- A point at which the TeVeS field equations hold. -/
-structure IsTeVeSSolution (G Ecouple T projBox source : ℝ) : Prop where
+structure IsTeVeSSolution (G : GravitationalConstant) (Ecouple T projBox source : ℝ) : Prop where
   /-- The modified Einstein equation holds. -/
   einstein_eq : modifiedEinsteinResidual G Ecouple T = 0
   /-- The scalar equation holds. -/
   scalar_eq : tevesScalarResidual projBox source = 0
+
+/-!
+## D. Disformal components, determinant, and projected scalar gradient
+
+The rest-frame aether is `U = ∂_t`. Writing `η` for the flat Einstein metric, the disformal
+physical metric has components `e^{-2φ}(η_{μν} - U_μ U_ν) + e^{2φ} U_μ U_ν`. Its determinant and
+volume density reduce to exponentials, and the projector `q^{μν} = η^{μν} - U^μ U^ν` projects the
+scalar gradient onto the spatial hypersurface.
+-/
+
+/-- Coordinate components of the rest-frame aether `U = ∂_t`. -/
+def restAetherComp (μ : Fin 1 ⊕ Fin 3) : ℝ :=
+  if μ = Sum.inl 0 then 1 else 0
+
+/-- The components `restAetherComp` agree with the shared rest-frame aether vector. -/
+lemma restAetherComp_eq_minkowskiRestAether (μ : Fin 1 ⊕ Fin 3) :
+    restAetherComp μ = minkowskiRestAether μ := by
+  simp [restAetherComp, minkowskiRestAether, Lorentz.Vector.basis_apply, eq_comm]
+
+/-- Component form of the TeVeS disformal law in the rest frame:
+`g̃_{μν} = e^{-2φ} (η_{μν} - U_μ U_ν) + e^{2φ} U_μ U_ν`. -/
+lemma metricComp_disformal (T : TeVeSMetric) (x : SpaceTime 3)
+    (μ ν : Fin 1 ⊕ Fin 3) :
+    metricComp T x μ ν =
+      Real.exp (-2 * T.φ x) * (minkowskiMatrix μ ν - restAetherComp μ * restAetherComp ν) +
+        Real.exp (2 * T.φ x) * restAetherComp μ * restAetherComp ν := by
+  rcases μ with i | i <;> rcases ν with j | j <;> fin_cases i <;> fin_cases j <;>
+    simp [metricComp, restAetherComp]
+
+/-- The covariant physical metric matrix is diagonal in the rest frame. -/
+lemma TeVeSMetric.gMatrix_eq_diagonal (T : TeVeSMetric) (x : SpaceTime 3) :
+    T.metric.gMatrix x = Matrix.diagonal (fun μ => metricComp T x μ μ) := by
+  ext μ ν
+  by_cases h : μ = ν
+  · subst ν
+    simp [CoordinateMetric.gMatrix]
+  · simp [CoordinateMetric.gMatrix, h, metricComp]
+
+/-- Determinant of the TeVeS physical metric matrix: `det g̃ = -e^{-4φ}`. -/
+lemma TeVeSMetric.det_gMatrix (T : TeVeSMetric) (x : SpaceTime 3) :
+    (T.metric.gMatrix x).det = -Real.exp (-4 * T.φ x) := by
+  rw [TeVeSMetric.gMatrix_eq_diagonal, Matrix.det_diagonal]
+  have ht : metricComp T x (Sum.inl 0) (Sum.inl 0) = Real.exp (2 * T.φ x) := by
+    simp [metricComp]
+  have hs : ∀ i : Fin 3, metricComp T x (Sum.inr i) (Sum.inr i) =
+      -Real.exp (-2 * T.φ x) := by
+    intro i
+    simp [metricComp]
+  rw [Fintype.prod_sum_type, Fin.prod_univ_one, ht]
+  simp only [Fin.prod_univ_three, hs]
+  have hexp3 : (Real.exp (-2 * T.φ x)) ^ 3 = Real.exp (-6 * T.φ x) := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    ring
+  have hcube : (-Real.exp (-2 * T.φ x) : ℝ) ^ 3 = -Real.exp (-6 * T.φ x) := by
+    rw [show (-Real.exp (-2 * T.φ x) : ℝ) ^ 3 =
+      -(Real.exp (-2 * T.φ x)) ^ 3 by ring, hexp3]
+  have hprod : (-Real.exp (-2 * T.φ x)) * (-Real.exp (-2 * T.φ x)) *
+      (-Real.exp (-2 * T.φ x)) = -Real.exp (-6 * T.φ x) := by
+    calc
+      (-Real.exp (-2 * T.φ x)) * (-Real.exp (-2 * T.φ x)) *
+          (-Real.exp (-2 * T.φ x)) = (-Real.exp (-2 * T.φ x) : ℝ) ^ 3 := by ring
+      _ = -Real.exp (-6 * T.φ x) := hcube
+  rw [hprod]
+  have hexp : Real.exp (2 * T.φ x) * Real.exp (-6 * T.φ x) =
+      Real.exp (-4 * T.φ x) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rw [mul_neg, hexp]
+
+/-- The TeVeS physical volume density `√(-det g̃) = e^{-2φ}` in the aether rest frame. -/
+noncomputable def TeVeSMetric.volumeDensity (T : TeVeSMetric) (x : SpaceTime 3) : ℝ :=
+  Real.exp (-2 * T.φ x)
+
+/-- The square of the TeVeS volume density is `-det g̃`. -/
+lemma TeVeSMetric.volumeDensity_sq (T : TeVeSMetric) (x : SpaceTime 3) :
+    T.volumeDensity x ^ 2 = -(T.metric.gMatrix x).det := by
+  have hexp : Real.exp (-2 * T.φ x) * Real.exp (-2 * T.φ x) =
+      Real.exp (-4 * T.φ x) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rw [TeVeSMetric.volumeDensity, sq, hexp, TeVeSMetric.det_gMatrix]
+  ring
+
+/-- The TeVeS volume density is the square root of `-det g̃`. -/
+lemma TeVeSMetric.volumeDensity_eq_sqrt (T : TeVeSMetric) (x : SpaceTime 3) :
+    T.volumeDensity x = Real.sqrt (-(T.metric.gMatrix x).det) := by
+  calc
+    T.volumeDensity x = Real.sqrt ((T.volumeDensity x) ^ 2) :=
+      (Real.sqrt_sq (by
+        rw [TeVeSMetric.volumeDensity]
+        exact (Real.exp_pos _).le)).symm
+    _ = Real.sqrt (-(T.metric.gMatrix x).det) := by
+      rw [TeVeSMetric.volumeDensity_sq]
+
+/-- The rest-frame spatial projector `q^{μν} = η^{μν} - U^μ U^ν` acting on scalar gradients. -/
+def spatialProjectorComp (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  minkowskiMatrix μ ν - restAetherComp μ * restAetherComp ν
+
+/-- The spatial projector is symmetric. -/
+lemma spatialProjectorComp_symm (μ ν : Fin 1 ⊕ Fin 3) :
+    spatialProjectorComp μ ν = spatialProjectorComp ν μ := by
+  rcases μ with i | i <;> rcases ν with j | j <;> fin_cases i <;> fin_cases j <;>
+    simp [spatialProjectorComp, restAetherComp]
+
+/-- The spatial projector annihilates the rest-frame aether. -/
+lemma spatialProjectorComp_apply_restAether (μ : Fin 1 ⊕ Fin 3) :
+    (∑ ν : Fin 1 ⊕ Fin 3, spatialProjectorComp μ ν * restAetherComp ν) = 0 := by
+  rcases μ with i | i <;> fin_cases i <;>
+    simp [spatialProjectorComp, restAetherComp]
+
+/-- The projected scalar kinetic invariant `q^{μν} ∂_μ φ ∂_ν φ` in the rest frame. -/
+noncomputable def projectedGradSq (dphi : Fin 1 ⊕ Fin 3 → ℝ) : ℝ :=
+  ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+    spatialProjectorComp μ ν * dphi μ * dphi ν
+
+/-- In the rest frame the projected scalar kinetic invariant is `-|∇φ|²`. -/
+lemma projectedGradSq_eq (dphi : Fin 1 ⊕ Fin 3 → ℝ) :
+    projectedGradSq dphi = -∑ i : Fin 3, dphi (Sum.inr i) ^ 2 := by
+  simp [projectedGradSq, spatialProjectorComp, restAetherComp, Fintype.sum_sum_type,
+    Fin.sum_univ_three]
+  ring
+
+/-- The TeVeS action density in the aether rest frame, expressed through the spatial gradient
+of the scalar field. -/
+lemma tevesActionDensity_restFrame (G : GravitationalConstant) (R V : ℝ)
+    (dphi : Fin 1 ⊕ Fin 3 → ℝ) :
+    tevesActionDensity G R (projectedGradSq dphi) V =
+      R / (16 * Real.pi * (G : ℝ)) + (∑ i : Fin 3, dphi (Sum.inr i) ^ 2) / 2 - V := by
+  rw [tevesActionDensity, projectedGradSq_eq]
+  ring
+
+/-!
+## E. The nonlinear scalar equation and spherical point-mass field
+
+In the quasi-static weak-field limit the TeVeS scalar equation has the Bekenstein–Milgrom form
+`div (μ (|∇φ| / a₀) ∇φ) = 4 π G ρ`. The interpolating function and the divergence are supplied;
+the residual and the standard-interpolant spherical field make the shared MOND interpolant
+available to TeVeS.
+-/
+
+/-- The TeVeS scalar field equation `div (μ (|∇φ| / a₀) ∇φ) = 4 π G ρ` written as a residual, with
+the interpolating-function divergence supplied. -/
+noncomputable def tevesScalarEquationResidual
+    (G : GravitationalConstant) (rho divMuGrad : ℝ) : ℝ :=
+  divMuGrad - 4 * Real.pi * (G : ℝ) * rho
+
+/-- The TeVeS scalar equation holds exactly when the scalar divergence equals `4 π G ρ`. -/
+lemma tevesScalarEquationResidual_eq_zero_iff
+    (G : GravitationalConstant) (rho divMuGrad : ℝ) :
+    tevesScalarEquationResidual G rho divMuGrad = 0 ↔
+      divMuGrad = 4 * Real.pi * (G : ℝ) * rho := by
+  rw [tevesScalarEquationResidual, sub_eq_zero]
+
+/-- Explicit solution of `standardMu (g / a₀) * g = g_N` for the spherical scalar field strength
+`g = √((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`. -/
+noncomputable def tevesStandardScalarAcceleration (a0 gN : ℝ) : ℝ :=
+  Real.sqrt ((gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2)
+
+/-- The explicit standard-interpolant scalar field strength is nonnegative. -/
+lemma tevesStandardScalarAcceleration_nonneg (a0 gN : ℝ) :
+    0 ≤ tevesStandardScalarAcceleration a0 gN :=
+  Real.sqrt_nonneg _
+
+/-- The square of the explicit scalar field strength. -/
+lemma tevesStandardScalarAcceleration_sq (a0 gN : ℝ) :
+    tevesStandardScalarAcceleration a0 gN ^ 2 =
+      (gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2 := by
+  unfold tevesStandardScalarAcceleration
+  rw [Real.sq_sqrt]
+  positivity
+
+/-- The explicit scalar field strength satisfies the quartic
+`g⁴ = g_N² (a₀² + g²)` associated with the standard interpolating function. -/
+lemma tevesStandardScalarAcceleration_fourth (a0 gN : ℝ) :
+    tevesStandardScalarAcceleration a0 gN ^ 4 =
+      gN ^ 2 * (a0 ^ 2 + tevesStandardScalarAcceleration a0 gN ^ 2) := by
+  have hsq := tevesStandardScalarAcceleration_sq a0 gN
+  have hroot : Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2) ^ 2 =
+      gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2 := Real.sq_sqrt (by positivity)
+  rw [show tevesStandardScalarAcceleration a0 gN ^ 4 =
+      (tevesStandardScalarAcceleration a0 gN ^ 2) ^ 2 by ring, hsq]
+  nlinarith [hroot]
+
+/-- The squared scalar field strength equals `g_N √(a₀² + g²)`, the square-root form of
+the standard-interpolant field equation. -/
+lemma tevesStandardScalarAcceleration_sq_eq_mul_sqrt {a0 gN : ℝ} (hgN : 0 ≤ gN) :
+    tevesStandardScalarAcceleration a0 gN ^ 2 =
+      gN * Real.sqrt (a0 ^ 2 + tevesStandardScalarAcceleration a0 gN ^ 2) := by
+  have hfourth := tevesStandardScalarAcceleration_fourth a0 gN
+  have htake : Real.sqrt ((tevesStandardScalarAcceleration a0 gN ^ 2) ^ 2) =
+      Real.sqrt (gN ^ 2 * (a0 ^ 2 + tevesStandardScalarAcceleration a0 gN ^ 2)) := by
+    rw [show (tevesStandardScalarAcceleration a0 gN ^ 2) ^ 2 =
+      tevesStandardScalarAcceleration a0 gN ^ 4 by ring, hfourth]
+  rw [Real.sqrt_sq (sq_nonneg _), Real.sqrt_mul (sq_nonneg gN), Real.sqrt_sq hgN] at htake
+  exact htake
+
+/-- The explicit scalar field strength solves the standard-interpolant scalar equation:
+`standardMu (g / a₀) * g = g_N`. -/
+lemma tevesStandardScalarAcceleration_relation {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 ≤ gN) :
+    standardMu (tevesStandardScalarAcceleration a0 gN / a0) *
+      tevesStandardScalarAcceleration a0 gN = gN := by
+  set g := tevesStandardScalarAcceleration a0 gN
+  have hsq := tevesStandardScalarAcceleration_sq_eq_mul_sqrt (a0 := a0) hgN
+  have hsqrtpos : 0 < Real.sqrt (a0 ^ 2 + g ^ 2) := by
+    apply Real.sqrt_pos.mpr
+    have : 0 < a0 ^ 2 := by positivity
+    nlinarith [sq_nonneg g]
+  have hmu : standardMu (g / a0) * g =
+      g ^ 2 / Real.sqrt (a0 ^ 2 + g ^ 2) := by
+    have hrewrite : (1 : ℝ) + (g / a0) ^ 2 = (a0 ^ 2 + g ^ 2) / a0 ^ 2 := by
+      field_simp [ha0.ne']
+    have hsqrt : Real.sqrt (1 + (g / a0) ^ 2) =
+        Real.sqrt (a0 ^ 2 + g ^ 2) / a0 := by
+      rw [hrewrite, Real.sqrt_div (by positivity : 0 ≤ a0 ^ 2 + g ^ 2),
+        Real.sqrt_sq ha0.le]
+    simp only [standardMu]
+    rw [hsqrt]
+    field_simp [ha0.ne', hsqrtpos.ne']
+  calc
+    standardMu (g / a0) * g = g ^ 2 / Real.sqrt (a0 ^ 2 + g ^ 2) := hmu
+    _ = gN := by
+      rw [div_eq_iff hsqrtpos.ne']
+      exact hsq
+
+/-- For positive `a₀` and `g_N`, the explicit scalar field strength is positive. -/
+lemma tevesStandardScalarAcceleration_pos {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 < gN) :
+    0 < tevesStandardScalarAcceleration a0 gN := by
+  rcases lt_or_eq_of_le (tevesStandardScalarAcceleration_nonneg a0 gN) with h | h
+  · exact h
+  · exfalso
+    have hrel := tevesStandardScalarAcceleration_relation ha0 hgN.le
+    rw [← h] at hrel
+    simp at hrel
+    linarith
+
+/-- The explicit scalar field strength is at least the Newtonian source `g_N`. -/
+lemma tevesStandardScalarAcceleration_ge_newtonian {a0 gN : ℝ} (ha0 : 0 < a0)
+    (hgN : 0 ≤ gN) :
+    gN ≤ tevesStandardScalarAcceleration a0 gN := by
+  rcases eq_or_lt_of_le hgN with h | h
+  · rw [← h]
+    simp [tevesStandardScalarAcceleration]
+  · have hgpos := tevesStandardScalarAcceleration_pos ha0 h
+    have hrel := tevesStandardScalarAcceleration_relation ha0 hgN
+    have hmu := (standardMu_bounds (div_pos hgpos ha0)).2
+    calc
+      gN = standardMu (tevesStandardScalarAcceleration a0 gN / a0) *
+          tevesStandardScalarAcceleration a0 gN := hrel.symm
+      _ ≤ tevesStandardScalarAcceleration a0 gN := by
+        simpa using (mul_lt_mul_of_pos_right hmu hgpos).le
+
+/-- Deep-MOND lower bound for the scalar field strength: `a₀ g_N ≤ g²`. -/
+lemma tevesStandardScalarAcceleration_deep_bound {a0 gN : ℝ} (ha0 : 0 ≤ a0)
+    (hgN : 0 ≤ gN) :
+    a0 * gN ≤ tevesStandardScalarAcceleration a0 gN ^ 2 := by
+  rw [tevesStandardScalarAcceleration_sq_eq_mul_sqrt hgN]
+  have hle : a0 ≤ Real.sqrt (a0 ^ 2 + tevesStandardScalarAcceleration a0 gN ^ 2) := by
+    rw [Real.le_sqrt ha0 (by positivity)]
+    nlinarith [sq_nonneg (tevesStandardScalarAcceleration a0 gN)]
+  calc
+    a0 * gN = gN * a0 := by ring
+    _ ≤ gN * Real.sqrt (a0 ^ 2 + tevesStandardScalarAcceleration a0 gN ^ 2) :=
+        mul_le_mul_of_nonneg_left hle hgN
+
+/-- The spherical point-mass scalar field strength obtained from the standard interpolating
+function: `standardMu (g / a₀) g = G M / r²`. -/
+noncomputable def tevesPointMassScalarField
+    (G : GravitationalConstant) (M a0 r : ℝ) : ℝ :=
+  tevesStandardScalarAcceleration a0 ((G : ℝ) * M / r ^ 2)
+
+/-- The point-mass scalar field strength is nonnegative. -/
+lemma tevesPointMassScalarField_nonneg (G : GravitationalConstant) (M a0 r : ℝ) :
+    0 ≤ tevesPointMassScalarField G M a0 r :=
+  tevesStandardScalarAcceleration_nonneg _ _
+
+/-- The spherical point-mass scalar field satisfies the standard-interpolant scalar equation
+at every nonzero radius. -/
+lemma tevesPointMassScalarField_relation {G : GravitationalConstant} {M a0 r : ℝ}
+    (ha0 : 0 < a0) (hGM : 0 ≤ (G : ℝ) * M) (hr : r ≠ 0) :
+    standardMu (tevesPointMassScalarField G M a0 r / a0) *
+      tevesPointMassScalarField G M a0 r = (G : ℝ) * M / r ^ 2 := by
+  have hr2 : 0 < r ^ 2 := sq_pos_of_ne_zero hr
+  unfold tevesPointMassScalarField
+  exact tevesStandardScalarAcceleration_relation ha0 (div_nonneg hGM hr2.le)
+
+/-- The enclosed spherical scalar flux `r² μ(g / a₀) g` of the point-mass field is constant
+and equals `G M`. -/
+lemma tevesPointMassScalarField_flux {G : GravitationalConstant} {M a0 r : ℝ}
+    (ha0 : 0 < a0) (hGM : 0 ≤ (G : ℝ) * M) (hr : r ≠ 0) :
+    r ^ 2 * (standardMu (tevesPointMassScalarField G M a0 r / a0) *
+      tevesPointMassScalarField G M a0 r) = (G : ℝ) * M := by
+  rw [tevesPointMassScalarField_relation ha0 hGM hr]
+  have hr2 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr
+  field_simp [hr2]
+
+/-- The point-mass scalar field is at least the Newtonian `G M / r²`. -/
+lemma tevesPointMassScalarField_ge_newtonian {G : GravitationalConstant} {M a0 r : ℝ}
+    (ha0 : 0 < a0) (hGM : 0 ≤ (G : ℝ) * M) :
+    (G : ℝ) * M / r ^ 2 ≤ tevesPointMassScalarField G M a0 r := by
+  unfold tevesPointMassScalarField
+  exact tevesStandardScalarAcceleration_ge_newtonian ha0 (div_nonneg hGM (sq_nonneg r))
+
+/-- Deep-MOND lower bound for the point-mass scalar field: `a₀ (G M / r²) ≤ g²`. -/
+lemma tevesPointMassScalarField_deep_bound {G : GravitationalConstant} {M a0 r : ℝ}
+    (ha0 : 0 ≤ a0) (hGM : 0 ≤ (G : ℝ) * M) :
+    a0 * ((G : ℝ) * M / r ^ 2) ≤ tevesPointMassScalarField G M a0 r ^ 2 := by
+  unfold tevesPointMassScalarField
+  exact tevesStandardScalarAcceleration_deep_bound ha0 (div_nonneg hGM (sq_nonneg r))
 
 end TeVeS
 
