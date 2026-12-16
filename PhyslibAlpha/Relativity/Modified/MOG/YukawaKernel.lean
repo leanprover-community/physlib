@@ -30,7 +30,9 @@ The screened radial Poisson identities satisfied by the Yukawa kernel and the MO
 
 The Yukawa kernel `e^{-μr}/r` is the Green function of the screened radial Poisson operator
 `∂_r² + 2/r ∂_r - μ²` away from the origin. The same radial equation holds for the MOG
-potential, yielding the second-derivative identity used for the weak-field curvature.
+potential, yielding the second-derivative identity used for the weak-field curvature. The
+Yukawa kernel also gives the static point-source profile of a massive Proca vector potential in
+the radial reduction.
 
 ## ii. Key results
 
@@ -39,10 +41,13 @@ potential, yielding the second-derivative identity used for the weak-field curva
 - `MOGTheory.radialLaplacian_yukawaKernel`, `MOGTheory.radialLaplacian_potential` : the screened
   Poisson identities.
 - `MOGTheory.deriv_deriv_potential` : the resulting second radial derivative of the potential.
+- `MOGTheory.procaPointSourceProfile`, `MOGTheory.radialProca_pointSourceProfile` : the static
+  point-source Proca profile and its homogeneous radial Proca equation.
 
 ## iii. Table of contents
 
 - A. The Yukawa kernel and the radial field equation
+- B. The static Proca point-source profile
 
 ## iv. References
 
@@ -80,6 +85,16 @@ potential satisfies the same radial screened equation.
 `∂_r² f + (2 / r) ∂_r f`. -/
 noncomputable def radialLaplacian (f : ℝ → ℝ) (r : ℝ) : ℝ :=
   deriv (deriv f) r + (2 / r) * deriv f r
+
+/-- The radial Laplacian is linear under multiplication by a constant. -/
+@[simp] lemma radialLaplacian_const_mul (q : ℝ) (f : ℝ → ℝ) (r : ℝ) :
+    radialLaplacian (fun s : ℝ => q * f s) r = q * radialLaplacian f r := by
+  have hderiv : deriv (fun s : ℝ => q * f s) = fun s : ℝ => q * deriv f s :=
+    deriv_const_mul_field' (u := q) (v := f)
+  unfold radialLaplacian
+  rw [hderiv]
+  simp only [deriv_const_mul_field]
+  ring
 
 /-- The Yukawa kernel `e^{-μr}/r` of a `MOGTheory`. -/
 noncomputable def MOGTheory.yukawaKernel (T : MOGTheory) (r : ℝ) : ℝ :=
@@ -215,6 +230,29 @@ lemma MOGTheory.deriv_deriv_potential (T : MOGTheory) (G : GravitationalConstant
   have h := T.radialLaplacian_potential G M r hr
   rw [radialLaplacian, ← T.acceleration_eq_deriv_potential G M r hr] at h
   linarith
+
+/-!
+## B. The static Proca point-source profile
+
+The temporal component `φ_0 = q e^{-μr}/r` of a static massive vector potential satisfies the
+radial Proca equation `-Δ φ_0 + μ² φ_0 = 0` away from the origin, with the radial laplacian
+`Δ = ∂_r² + (2/r) ∂_r`. It is the screened Coulomb profile of the STVG vector field.
+-/
+
+/-- The static point-source profile `q e^{-μr}/r` of a massive STVG vector potential, normalized by
+the charge `q`. -/
+noncomputable def MOGTheory.procaPointSourceProfile (T : MOGTheory) (q r : ℝ) : ℝ :=
+  q * T.yukawaKernel r
+
+/-- The static point-source Proca profile satisfies the homogeneous radial Proca equation away
+from the origin: `-Δ (q e^{-μr}/r) + μ² q e^{-μr}/r = 0`. -/
+lemma MOGTheory.radialProca_pointSourceProfile (T : MOGTheory) (q : ℝ) {r : ℝ}
+    (hr : r ≠ 0) :
+    -radialLaplacian (fun s : ℝ => T.procaPointSourceProfile q s) r +
+      T.μ ^ 2 * T.procaPointSourceProfile q r = 0 := by
+  simp only [MOGTheory.procaPointSourceProfile]
+  rw [radialLaplacian_const_mul, T.radialLaplacian_yukawaKernel hr]
+  ring
 
 end MOG
 
