@@ -12,30 +12,31 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Jet
 /-!
 # Jets of smooth gauge transformations and connections
 
-The bridge from smooth gauge transformations and trivial-bundle connections on 4D spacetime to
-gauge jets, Lie algebra jets, and the jet Maurer–Cartan form.
+Taking Taylor series at a point sends smooth gauge transformations to gauge jets and smooth
+connections to Lie algebra jets.
 
 ## i. Overview
 
-On 4-dimensional Minkowski spacetime (`SpaceTime = SpaceTime 3`), taking the entrywise Taylor
-series at a base point `x₀` maps the geometric bundle formulation into the algebraic jet
-formulation.
+Jets are formal power series in the four spacetime coordinates, so this file works on
+`SpaceTime 3`, written `SpaceTime`. Throughout, `x₀` is a base point and `J(f)` is the
+entrywise Taylor series at `x₀` of a smooth matrix-valued function `f`.
 
-For a smooth local gauge transformation `U : G.smoothLocalGaugeTransforms 3`, its entrywise
-Taylor series at `x₀` is an invertible matrix of jets whose value at the base point is `U x₀ ∈ G`
-and whose formal Maurer–Cartan form `(∂_μ J(U)) J(U)⁻¹` is the Taylor series of the right
-logarithmic derivative `(∂_μ U) U⁻¹`. Since the latter takes values in the closed real subspace
-`G.lieAlgebra`, all of its iterated derivatives at `x₀` remain in `G.lieAlgebra`, placing `J(U)`
-in `G.gaugeJetGroup`. This defines a group homomorphism `GlobalGaugeGroup.gaugeJetAt x₀` from
-smooth local gauge transformations to gauge jets, taking the geometric right logarithmic
-derivative directly to `GlobalGaugeGroup.maurerCartan`.
+Let `U : G.smoothLocalGaugeTransforms 3`. Since Taylor series preserve products, `J(U)` is
+invertible with inverse `J(U⁻¹)`, and its value at the base point is `U x₀ ∈ G`. Its formal
+Maurer–Cartan form `ω_μ(J(U)) = (∂_μ J(U)) J(U)⁻¹` is the Taylor series of the right
+logarithmic derivative `(∂_μ U) U⁻¹`. That derivative takes values in the closed real subspace
+`G.lieAlgebra`, so all its iterated derivatives at `x₀` do too, and `J(U)` is a gauge jet.
+This gives a group homomorphism `GlobalGaugeGroup.gaugeJetAt x₀`. Two smooth gauge
+transformations have the same jet exactly when their values and all their derivatives agree
+at `x₀`.
 
-Likewise, evaluating a smooth gauge potential `A : G.GaugePotential 3` (or the potential of a
-trivial-bundle connection `c : G.TrivialConnection 3`) along the coordinate basis vector `e_μ`
-and taking its Taylor series at `x₀` yields a Lie algebra jet `A.jetAt x₀ μ : G.jetLieSubalgebra`.
-Under the gauge action `U • A`, this map intertwines the geometric transformation law
-`Ad(U) A − (dU) U⁻¹` with the jet transformation law `Ad_{J(U)} A_μ − ω_μ(J(U))`, and in the
-Hermitian physics convention `a = −i A` with `J(U) a_μ J(U)⁻¹ + i ω_μ(J(U))`.
+For a smooth gauge potential `A : G.GaugePotential 3`, write `A_μ` for its value on the
+coordinate basis vector `e_μ`. The Taylor series `J(A_μ)` is a Lie algebra jet,
+`A.jetAt x₀ μ`. The jet of a trivial-bundle connection is the jet of its potential on the
+identity section. Taking jets intertwines the two gauge transformation laws: the jet of
+`U A_μ U⁻¹ − (∂_μ U) U⁻¹` is `J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U))`. In the physics convention
+`a = −i A`, which is Hermitian when `G` is unitary, the law reads
+`J(a_μ) ↦ J(U) J(a_μ) J(U)⁻¹ + i ω_μ(J(U))`.
 
 ## ii. Key results
 
