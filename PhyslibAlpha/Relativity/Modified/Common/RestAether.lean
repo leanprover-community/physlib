@@ -16,9 +16,10 @@ modified-gravity theories that choose a preferred rest frame.
 
 ## i. Overview
 
-In the `+---` convention the preferred rest frame selects the timelike standard basis vector of
-`Lorentz.Vector 3`. It has only its time component nonvanishing and unit Minkowski norm, which is
-the normalization used by Einstein–Aether and TeVeS when writing their rest-frame configurations.
+In the `+---` convention the preferred rest frame selects the timelike standard basis vector
+`Lorentz.Vector.basis (Sum.inl 0)` of `Lorentz.Vector 3`. It has only its time component
+nonvanishing and unit Minkowski norm, which is the normalization used by Einstein–Aether and TeVeS
+when writing their rest-frame configurations.
 
 ## ii. Key results
 
@@ -54,15 +55,16 @@ The rest-frame aether is the temporal standard basis vector of `Lorentz.Vector 3
 
 -/
 
-/-- The rest-frame aether four-velocity `u^a = (1, 0, 0, 0)` as a `Lorentz.Vector 3`. -/
-def minkowskiRestAether : Lorentz.Vector 3 :=
-  ⟨fun μ => if μ = Sum.inl 0 then 1 else 0⟩
+/-- The rest-frame aether four-velocity `u^a = (1, 0, 0, 0)` as the timelike standard basis vector
+`Lorentz.Vector.basis (Sum.inl 0)` of `Lorentz.Vector 3`. -/
+noncomputable def minkowskiRestAether : Lorentz.Vector 3 :=
+  Lorentz.Vector.basis (Sum.inl 0)
 
 /-- The rest-frame aether has unit Minkowski norm in the `+---` convention. -/
 lemma minkowskiRestAether_norm :
     Lorentz.Vector.minkowskiProductMap minkowskiRestAether minkowskiRestAether = 1 := by
-  rw [Lorentz.Vector.minkowskiProductMap_toCoord]
-  simp [minkowskiRestAether]
+  rw [minkowskiRestAether, Lorentz.Vector.minkowskiProductMap_toCoord]
+  simp [Lorentz.Vector.basis_apply]
 
 end Common
 

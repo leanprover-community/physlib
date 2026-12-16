@@ -6,8 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.NormNum
+public import Physlib.Relativity.MinkowskiMatrix
 import Mathlib.Tactic.Ring
 
 /-!
@@ -19,11 +18,12 @@ the modified-gravity theories that work in a flat frame.
 
 ## i. Overview
 
-A flat-frame theory needs the diagonal entries of the Minkowski metric and the trace of the
-identity in the spacetime index set `Fin 1 ⊕ Fin d`, where the timelike direction is `Sum.inl 0`
-and the spatial directions are `Sum.inr i`. The entries are `+1` in the time direction and `-1`
-in each spatial direction, so every diagonal entry squares to `1` and the sum of squares is the
-spacetime dimension `1 + d`.
+A flat-frame theory needs the diagonal entries of the Minkowski metric and the sum of their
+squares over the spacetime index set `Fin 1 ⊕ Fin d`, where the timelike direction is `Sum.inl 0`
+and the spatial directions are `Sum.inr i`. The entries are the diagonal components of the
+Minkowski matrix `minkowskiMatrix` of `Physlib.Relativity.MinkowskiMatrix`, namely `+1` in the time
+direction and `-1` in each spatial direction. Every diagonal entry squares to `1`, and the sum of
+squares is the spacetime dimension `1 + d`.
 
 ## ii. Key results
 
@@ -59,20 +59,20 @@ finite sums over the index set therefore reduce to the dimension count.
 
 -/
 
-/-- Diagonal Minkowski entries `η^{μμ}` in the `+---` convention. -/
+/-- Diagonal Minkowski entries `η^{μμ}` in the `+---` convention, the diagonal components of
+`minkowskiMatrix`. -/
 def minkowskiDiag {d : ℕ} (μ : Fin 1 ⊕ Fin d) : ℝ :=
-  if μ = Sum.inl 0 then 1 else -1
+  minkowskiMatrix μ μ
 
 /-- Every diagonal Minkowski entry squares to `1`. -/
 @[simp] lemma minkowskiDiag_sq {d : ℕ} (μ : Fin 1 ⊕ Fin d) :
-    minkowskiDiag μ * minkowskiDiag μ = 1 := by
-  unfold minkowskiDiag
-  split_ifs <;> norm_num
+    minkowskiDiag μ * minkowskiDiag μ = 1 :=
+  minkowskiMatrix.η_apply_mul_η_apply_diag μ
 
 /-- The sum of squared diagonal Minkowski entries is the spacetime dimension `d + 1`. -/
 lemma sum_minkowskiDiag_sq (d : ℕ) :
     (∑ μ : Fin 1 ⊕ Fin d, minkowskiDiag μ * minkowskiDiag μ) = (d : ℝ) + 1 := by
-  simp [minkowskiDiag, Fintype.sum_sum_type]
+  simp [minkowskiDiag_sq]
   ring
 
 end Common

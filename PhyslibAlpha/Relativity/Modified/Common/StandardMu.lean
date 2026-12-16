@@ -32,8 +32,8 @@ their separate limiting and bound properties against it.
 ## iv. References
 
 * Mordehai Milgrom, *A Modification of the Newtonian Dynamics as a Possible Alternative to the
-  Hidden Mass Hypothesis*, *The Astrophysical Journal* 270, pp. 365-370 (1983), Sec. II.
-  [ref: Milgrom1983a]
+  Hidden Mass Hypothesis*, *The Astrophysical Journal* 270, pp. 365-370 (1983), Sec. II
+  (https://doi.org/10.1086/161130). [ref: Milgrom1983a]
 -/
 
 @[expose] public section
