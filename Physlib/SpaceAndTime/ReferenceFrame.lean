@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.GramMatrix
 public import Physlib.Mathematics.ForMathlib.IsConst
+public import Physlib.Mathematics.PositiveReal
 public import Physlib.SpaceAndTime.Space.Basic
 public import Physlib.SpaceAndTime.Time.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -163,7 +164,7 @@ instance : Module ℝ frame.Vector :=
   AddEquiv.module ℝ { componentEquiv with map_add' _ _ := rfl }
 
 /-- Scalar multiplication by a positive real. -/
-instance : SMul {x : ℝ // 0 < x} frame.Vector where
+instance : SMul ℝ+ frame.Vector where
   smul c x := c.val • x
 
 /-- Linear equivalence between frame vectors and coordinate components. -/

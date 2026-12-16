@@ -779,6 +779,9 @@ public import PhyslibAlpha.ProbabilisticTheory.Weight.Extension
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
+public import PhyslibAlpha.QFT.Euclidean.DiracTwoDimension.Basic
+public import PhyslibAlpha.QFT.Euclidean.DiracTwoDimension.CliffordAlgebra
+public import PhyslibAlpha.QFT.Euclidean.DiracTwoDimension.GammaMatrices
 public import PhyslibAlpha.QFT.Wick.Automorphism
 public import PhyslibAlpha.QFT.Wick.Contractions
 public import PhyslibAlpha.QFT.Wick.DiagramSum
