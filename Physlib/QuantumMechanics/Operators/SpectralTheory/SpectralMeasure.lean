@@ -1,36 +1,47 @@
 /-
 Copyright (c) 2026 Gregory J. Loges. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Gregory J. Loges
+Authors: Tom Ole Diem, Gregory J. Loges
 -/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Mathlib.MeasureTheory.VectorMeasure.Basic
+public import Mathlib.Topology.Algebra.Module.Spaces.PointwiseConvergenceCLM
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.HilbertBasis
 /-!
 
 # Spectral measures
 
 ## i. Overview
 
-A spectral measure `μS` on a measurable space `α` is a σ-additive function `Set α → H →L[ℂ] H`
-such that each set is mapped to a star projection on `H`, the empty set and non-measurable sets are
-mapped to zero, and `univ` is mapped to the identity.
-This is implemented as a structure extending `VectorMeasure α (H →L[ℂ] H)` with additional fields
-constraining `μS A` to be a star projection for each set `A` and `μS univ = 1`.
+A spectral measure `μS` on a measurable space `α` is a strongly σ-additive function
+`Set α → H →L[ℂ] H` such that each set is mapped to a star projection on `H`, the empty set and
+non-measurable sets are mapped to zero, and `univ` is mapped to the identity.
+This is implemented as a structure extending `VectorMeasure α (H →Lₚₜ[ℂ] H)` with additional
+fields constraining `μS A` to be a star projection for each set `A` and `μS univ = 1`.
 
-For each `x : H` there is an associated measure `μₓ` given by `μₓ A = ‖μS A x‖² = ⟪x, μS A x⟫ ≤ 1`.
+For each `x : H` there is an associated measure `μₓ` given by
+`μₓ A = ‖μS A x‖² = ⟪x, μS A x⟫ ≤ ‖x‖²`.
+
+Every Hilbert basis gives a spectral measure on its index set, for example the number states of
+the harmonic oscillator.
 
 ## ii. Key results
 
 - `SpectralMeasure` : A star projection-valued measure.
 - `comp_eq_of_inter` : For a spectral measure `μS` and measurable sets `A` and `B`,
     the composition `μS A ∘ μS B = μS (A ∩ B)`.
+- `measure` : The measure `μₓ` of a vector `x`.
+- `ofHilbertBasis` : The spectral measure of a Hilbert basis.
 
 ## iii. Table of contents
 
 - A. Definition
 - B. Composition
+- C. The measure of a vector
+- D. The spectral measure of a Hilbert basis
 
 ## iv. References
 
@@ -42,8 +53,10 @@ For each `x : H` there is an associated measure `μₓ` given by `μₓ A = ‖�
 noncomputable section
 
 open ContinuousLinearMap
+open Function
 open MeasureTheory
 open Set
+open scoped InnerProductSpace
 
 instance (H : Type*) [SeminormedAddCommGroup H] [InnerProductSpace ℂ H] :
     HasUniqueDiv (H →L[ℂ] H) where
@@ -55,34 +68,52 @@ instance (H : Type*) [SeminormedAddCommGroup H] [InnerProductSpace ℂ H] :
 ## A. Definition
 -/
 
-/-- A _spectral measure_ on a measurable space `α` is a σ-additive function `Set α → H →L[ℂ] H`
-  such that each set is mapped to a star projection on `H`, the empty set and non-measurable sets
-  are mapped to zero, and `univ` is mapped to the identity. -/
+/-- A _spectral measure_ on a measurable space `α` is a strongly σ-additive function
+  `Set α → H →L[ℂ] H` such that each set is mapped to a star projection on `H`, the empty set and
+  non-measurable sets are mapped to zero, and `univ` is mapped to the identity. -/
 structure SpectralMeasure
     (α : Type*) [MeasurableSpace α]
     (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    extends VectorMeasure α (H →L[ℂ] H) where
-  isStarProjection' : ∀ A, IsStarProjection (measureOf' A)
-  univ' : measureOf' univ = 1
+    extends VectorMeasure α (H →Lₚₜ[ℂ] H) where
+  isStarProjection' : ∀ A, IsStarProjection ((toUniformConvergenceCLM _ _ _).symm (measureOf' A))
+  univ' : (toUniformConvergenceCLM _ _ _).symm (measureOf' univ) = 1
 
 namespace SpectralMeasure
 
 variable {α : Type*} [MeasurableSpace α]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {ι : Type*} [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
 variable (μS : SpectralMeasure α H)
 
 attribute [coe] toVectorMeasure
 
-instance instCoeVectorMeasure : Coe (SpectralMeasure α H) (VectorMeasure α (H →L[ℂ] H)) :=
+instance instCoeVectorMeasure : Coe (SpectralMeasure α H) (VectorMeasure α (H →Lₚₜ[ℂ] H)) :=
   ⟨toVectorMeasure⟩
 
-instance instCoeFun : CoeFun (SpectralMeasure α H) fun _ ↦ Set α → H →L[ℂ] H :=
-  ⟨fun μS ↦ ⇑μS.toVectorMeasure⟩
+/-- The projection of a set. -/
+def toFun (A : Set α) : H →L[ℂ] H := (toUniformConvergenceCLM _ _ _).symm (μS.toVectorMeasure A)
+
+instance instCoeFun : CoeFun (SpectralMeasure α H) fun _ ↦ Set α → H →L[ℂ] H := ⟨toFun⟩
 
 lemma isStarProjection (A : Set α) : IsStarProjection (μS A) := μS.isStarProjection' A
 
 @[simp]
 lemma univ : μS univ = 1 := μS.univ'
+
+@[simp]
+lemma empty : μS ∅ = 0 := by simp [toFun]
+
+lemma not_measurable {A : Set α} (hA : ¬MeasurableSet A) : μS A = 0 := by
+  simp [toFun, VectorMeasure.not_measurable _ hA]
+
+lemma of_union {A B : Set α} (h : Disjoint A B) (hA : MeasurableSet A) (hB : MeasurableSet B) :
+    μS (A ∪ B) = μS A + μS B := by
+  simp [toFun, VectorMeasure.of_union h hA hB]
+
+/-- The projections of disjoint sets add up at every vector. -/
+lemma hasSum_apply {A : ℕ → Set α} (hA : ∀ n, MeasurableSet (A n)) (h : Pairwise (Disjoint on A))
+    (x : H) : HasSum (fun n ↦ μS (A n) x) (μS (⋃ n, A n) x) :=
+  (μS.m_iUnion hA h).mapL (PointwiseConvergenceCLM.evalCLM _ H x)
 
 /-!
 ## B. Composition
@@ -111,7 +142,84 @@ lemma comp_eq_of_inter {A B : Set α} (hA : MeasurableSet A) (hB : MeasurableSet
 lemma commute (A B : Set α) : Commute (μS A) (μS B) := by
   by_cases hAB : MeasurableSet A ∧ MeasurableSet B
   · simp [commute_iff_eq, mul_def, comp_eq_of_inter, hAB, inter_comm]
-  · rcases not_and_or.mp hAB with hA | hB <;> simp [*]
+  · rcases not_and_or.mp hAB with hA | hB <;> simp [μS.not_measurable, *]
+
+/-!
+## C. The measure of a vector
+-/
+
+/-- The squared norms `‖μS A x‖²` add up over disjoint sets. -/
+lemma hasSum_norm_sq (x : H) {A : ℕ → Set α} (hA : ∀ n, MeasurableSet (A n))
+    (h : Pairwise (Disjoint on A)) :
+    HasSum (fun n ↦ ‖μS (A n) x‖ ^ 2) (‖μS (⋃ n, A n) x‖ ^ 2) := by
+  have hB (B : Set α) : ‖μS B x‖ ^ 2 = RCLike.re ⟪x, μS B x⟫_ℂ := by
+    simp [apply_norm_sq_eq_inner_adjoint_right, ← star_eq_adjoint, ← mul_def,
+      (μS.isStarProjection B).isSelfAdjoint.star_eq, (μS.isStarProjection B).isIdempotentElem.eq]
+  simpa [hB] using ((μS.hasSum_apply hA h x).mapL (innerSL ℂ x)).mapL RCLike.reCLM
+
+lemma ofReal_norm_sq_iUnion (x : H) ⦃A : ℕ → Set α⦄ (hA : ∀ n, MeasurableSet (A n))
+    (h : Pairwise (Disjoint on A)) :
+    ENNReal.ofReal (‖μS (⋃ n, A n) x‖ ^ 2) = ∑' n, ENNReal.ofReal (‖μS (A n) x‖ ^ 2) := by
+  rw [← (μS.hasSum_norm_sq x hA h).tsum_eq,
+    ENNReal.ofReal_tsum_of_nonneg (by intro; positivity) (μS.hasSum_norm_sq x hA h).summable]
+
+/-- The measure `A ↦ ‖μS A x‖²` of a vector `x`. -/
+def measure (x : H) : Measure α :=
+  Measure.ofMeasurable (fun A _ ↦ ENNReal.ofReal (‖μS A x‖ ^ 2)) (by simp)
+    (μS.ofReal_norm_sq_iUnion x)
+
+@[simp]
+lemma measure_apply (x : H) {A : Set α} (hA : MeasurableSet A) :
+    μS.measure x A = ENNReal.ofReal (‖μS A x‖ ^ 2) :=
+  Measure.ofMeasurable_apply _ hA
+
+instance (x : H) : IsFiniteMeasure (μS.measure x) :=
+  ⟨by simp⟩
+
+@[simp]
+lemma measure_real_apply (x : H) {A : Set α} (hA : MeasurableSet A) :
+    (μS.measure x).real A = ‖μS A x‖ ^ 2 := by
+  simp [measureReal_def, hA]
+
+/-- The measure of `x` has total mass `‖x‖²`. -/
+lemma measure_real_univ (x : H) : (μS.measure x).real Set.univ = ‖x‖ ^ 2 := by
+  simp
+
+/-- The measure of a unit vector is a probability measure. -/
+lemma isProbabilityMeasure_measure {x : H} (hx : ‖x‖ = 1) :
+    IsProbabilityMeasure (μS.measure x) := by
+  simp [isProbabilityMeasure_iff_real, hx]
+
+/-!
+## D. The spectral measure of a Hilbert basis
+-/
+
+/-- The spectral measure of a Hilbert basis `bᵢ`. It sends a set `A` of indices to the projection
+  onto the closed span of the `bᵢ` with `i ∈ A`. -/
+def ofHilbertBasis (b : HilbertBasis ι ℂ H) : SpectralMeasure ι H where
+  measureOf' A := toUniformConvergenceCLM _ _ _
+    (Submodule.span ℂ (b '' A)).topologicalClosure.starProjection
+  empty' := by simp
+  not_measurable' A hA := (hA (.of_discrete)).elim
+  m_iUnion' A _ h := by
+    refine PointwiseConvergenceCLM.tendsto_iff_forall_tendsto.mpr ?_
+    intro x
+    simp only [sum_apply]
+    exact ((Set.unionEqSigmaOfDisjoint h).symm.hasSum_iff.mpr
+      (b.hasSum_starProjection (⋃ n, A n) x)).sigma (by intro n; exact b.hasSum_starProjection _ x)
+  isStarProjection' A := by simp
+  univ' := by simp [b.dense_span, Submodule.starProjection_top']
+
+/-- A single index projects onto the basis vector `bᵢ`. -/
+@[simp]
+lemma ofHilbertBasis_singleton_apply (b : HilbertBasis ι ℂ H) (i : ι) (x : H) :
+    ofHilbertBasis b {i} x = ⟪b i, x⟫_ℂ • b i :=
+  ((b.hasSum_starProjection {i} x).unique (hasSum_fintype _)).trans (by simp)
+
+/-- The measure of `x` gives `{i}` the mass `|⟪bᵢ, x⟫|²`. -/
+lemma measure_ofHilbertBasis_singleton (b : HilbertBasis ι ℂ H) (i : ι) (x : H) :
+    ((ofHilbertBasis b).measure x).real {i} = ‖⟪b i, x⟫_ℂ‖ ^ 2 := by
+  simp [norm_smul, b.orthonormal.1 i]
 
 end SpectralMeasure
 
