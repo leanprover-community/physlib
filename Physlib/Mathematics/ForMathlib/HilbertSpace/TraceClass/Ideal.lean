@@ -29,8 +29,7 @@ trace-class operators have their own type, since their natural norm is not the o
 
 - A. The left ideal
 - B. The space of trace-class operators
-- C. Right multiplication
-- D. Adjoints
+- C. Adjoints and right multiplication
 
 ## iv. References
 
@@ -86,20 +85,9 @@ def ofOperator (T : H →L[ℂ] H) (hT : T.IsTraceClass) : TraceClass H :=
 @[simp] lemma toOperator_ofOperator (T : H →L[ℂ] H) (hT : T.IsTraceClass) :
     toOperator (ofOperator T hT) = T := rfl
 
-/-! ## C. Right multiplication -/
+/-! ## C. Adjoints and right multiplication -/
 
 variable [CompleteSpace H]
-
-/-- Multiplication by a bounded operator on the right. -/
-def mulRight (A : H →L[ℂ] H) (T : TraceClass H) : TraceClass H :=
-  ofOperator (toOperator T * A) <| by
-    obtain ⟨_, _, h⟩ := T.isTraceClass
-    exact ⟨_, _, h.mul_right A⟩
-
-@[simp] lemma toOperator_mulRight (A : H →L[ℂ] H) (T : TraceClass H) :
-    toOperator (mulRight A T) = toOperator T * A := rfl
-
-/-! ## D. Adjoints -/
 
 noncomputable instance : StarAddMonoid (TraceClass H) where
   star T := ofOperator (star (toOperator T)) T.isTraceClass.star
@@ -110,6 +98,15 @@ noncomputable instance : StarAddMonoid (TraceClass H) where
 
 instance : StarModule ℂ (TraceClass H) where
   star_smul _ _ := toOperator_injective (star_smul _ _)
+
+/-- Multiplication by a bounded operator on the right. -/
+def mulRight (A : H →L[ℂ] H) (T : TraceClass H) : TraceClass H :=
+  ofOperator (toOperator T * A) <| by
+    obtain ⟨_, _, h⟩ := T.isTraceClass
+    exact ⟨_, _, h.mul_right A⟩
+
+@[simp] lemma toOperator_mulRight (A : H →L[ℂ] H) (T : TraceClass H) :
+    toOperator (mulRight A T) = toOperator T * A := rfl
 
 end TraceClass
 

@@ -14,21 +14,19 @@ The trace class is complete in the trace norm.
 
 ## i. Overview
 
-The trace norm is the sum of the diagonal entries of the absolute value. Each finite part of this
-sum is continuous in the operator norm. So if trace-class operators with trace norm at most `C`
-converge in the operator norm, then the limit is trace class with trace norm at most `C`. A Cauchy
-sequence in the trace norm converges in the operator norm. Applying this bound to its differences
-shows that it converges in the trace norm.
+A Cauchy sequence in the trace norm also converges in the operator norm. A bound on the trace norm
+survives such a limit. So the limit is trace class and the sequence converges to it in the trace
+norm.
 
 ## ii. Key results
 
-- `ContinuousLinearMap.TraceClass.exists_norm_le_of_tendsto` : the trace norm is lower
-  semicontinuous in the operator norm.
+- `ContinuousLinearMap.TraceClass.exists_norm_le_of_tendsto` : a bound on the trace norm survives
+  limits in the operator norm.
 - `ContinuousLinearMap.TraceClass.instCompleteSpace` : the trace class is complete.
 
 ## iii. Table of contents
 
-- A. Lower semicontinuity
+- A. Limits in the operator norm
 - B. Completeness
 
 ## iv. References
@@ -47,7 +45,7 @@ namespace ContinuousLinearMap.TraceClass
 
 variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-! ## A. Lower semicontinuity -/
+/-! ## A. Limits in the operator norm -/
 
 /-- The trace norm is the sum of the diagonal entries of the absolute value. -/
 lemma hasSum_norm (T : TraceClass H) (b : HilbertBasis ι ℂ H) :
@@ -66,9 +64,10 @@ lemma exists_norm_le_of_tendsto {u : ι → TraceClass H} {l : Filter ι} [l.NeB
       Continuous fun B : H →L[ℂ] H ↦ ∑ i ∈ s, (⟪b i, CFC.abs B (b i)⟫_ℂ).re := by
     have := CFC.continuous_abs (A := H →L[ℂ] H)
     fun_prop
-  have hfin (s : Finset w) : ∑ i ∈ s, (⟪b i, CFC.abs A (b i)⟫_ℂ).re ≤ C :=
-    le_of_tendsto (((hcont s).tendsto A).comp hA)
-      (hC.mono fun i ↦ (sum_le_hasSum s (fun j _ ↦ h0 _ j) (hasSum_norm (u i) b)).trans)
+  have hfin (s : Finset w) : ∑ i ∈ s, (⟪b i, CFC.abs A (b i)⟫_ℂ).re ≤ C := by
+    refine le_of_tendsto (((hcont s).tendsto A).comp hA) ?_
+    filter_upwards [hC] with i hi
+    exact (sum_le_hasSum s (fun j _ ↦ h0 _ j) (hasSum_norm (u i) b)).trans hi
   have hT : A.IsTraceClass := by
     refine (IsTraceClass.iff_summable_abs b).mpr ?_
     refine (Complex.summable_ofReal.mpr (summable_of_sum_le (h0 A) hfin)).congr ?_
@@ -78,32 +77,23 @@ lemma exists_norm_le_of_tendsto {u : ι → TraceClass H} {l : Filter ι} [l.NeB
 
 /-! ## B. Completeness -/
 
-/-- The tail of a Cauchy sequence is close to its operator-norm limit in the trace norm. -/
-lemma exists_norm_sub_le {u : ℕ → TraceClass H} (hu : CauchySeq u) {A : H →L[ℂ] H}
-    (hA : Tendsto (toOperator ∘ u) atTop (𝓝 A)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ N, ∀ n ≥ N, ∃ T : TraceClass H, toOperator T = A - toOperator (u n) ∧ ‖T‖ ≤ ε := by
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hu ε hε
-  refine ⟨N, ?_⟩
-  intro n hn
-  refine exists_norm_le_of_tendsto (u := (u · - u n)) (l := atTop) ?_ ?_
-  · simpa [Function.comp_def] using hA.sub_const (toOperator (u n))
-  · filter_upwards [eventually_ge_atTop N] with m hm
-    simpa [dist_eq_norm] using (hN m hm n hn).le
-
+/-- The trace class is complete in the trace norm. -/
 instance instCompleteSpace : CompleteSpace (TraceClass H) := by
   refine Metric.complete_of_cauchySeq_tendsto ?_
   intro u hu
-  obtain ⟨A, hA⟩ := cauchySeq_tendsto_of_complete
-    (toOperatorL.uniformContinuous.comp_cauchySeq hu)
-  obtain ⟨N, hN⟩ := exists_norm_sub_le hu hA one_pos
-  obtain ⟨T, hT, _⟩ := hN N le_rfl
-  refine ⟨T + u N, Metric.tendsto_atTop.mpr ?_⟩
+  obtain ⟨A, hA⟩ := cauchySeq_tendsto_of_complete (toOperatorL.uniformContinuous.comp_cauchySeq hu)
+  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hu.isBounded_range
+  obtain ⟨T, rfl, -⟩ := exists_norm_le_of_tendsto hA (.of_forall (Set.forall_mem_range.mp hC))
+  refine ⟨T, Metric.nhds_basis_closedBall.tendsto_right_iff.mpr ?_⟩
   intro ε hε
-  obtain ⟨M, hM⟩ := exists_norm_sub_le hu hA (half_pos hε)
-  refine ⟨M, ?_⟩
-  intro n hn
-  obtain ⟨S, hS, hSε⟩ := hM n hn
-  rw [dist_comm, dist_eq_norm, show T + u N - u n = S from toOperator_injective (by simp [hT, hS])]
-  exact hSε.trans_lt (half_lt_self hε)
+  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hu ε hε
+  filter_upwards [eventually_ge_atTop N] with n hn
+  have hm : ∀ᶠ m in atTop, ‖u m - u n‖ ≤ ε := by
+    filter_upwards [eventually_ge_atTop N] with m hm
+    simpa [dist_eq_norm] using (hN m hm n hn).le
+  obtain ⟨S, hS, hSε⟩ := exists_norm_le_of_tendsto
+    (by simpa [Function.comp_def] using hA.sub_const (toOperator (u n))) hm
+  rwa [Metric.mem_closedBall, dist_comm, dist_eq_norm,
+    show T - u n = S from toOperator_injective (by simp [hS])]
 
 end ContinuousLinearMap.TraceClass

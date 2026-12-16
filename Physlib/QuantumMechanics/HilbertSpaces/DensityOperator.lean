@@ -6,7 +6,6 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
@@ -67,6 +66,14 @@ abbrev DensityOperator := {ρ : TraceClass H // 0 ≤ ρ.toOperator ∧ ρ.trace
 
 namespace DensityOperator
 
+/-- The density operators are a closed subset of the trace class. -/
+lemma isClosed : IsClosed {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} :=
+  (isClosed_Ici.preimage TraceClass.toOperatorL.continuous).inter
+    (isClosed_singleton.preimage TraceClass.continuous_trace)
+
+/-- The density operators are complete in the trace norm. -/
+instance : CompleteSpace (DensityOperator H) := isClosed.completeSpace_coe
+
 /-- A positive operator is a density operator if its diagonal entries in a Hilbert basis sum to
 one. -/
 def ofOperator {ρ : 𝓑(H)} (hρ : 0 ≤ ρ) (b : HilbertBasis ι ℂ H)
@@ -77,15 +84,6 @@ def ofOperator {ρ : 𝓑(H)} (hρ : 0 ≤ ρ) (b : HilbertBasis ι ℂ H)
 /-- A density operator has trace norm one. -/
 @[simp] lemma norm_eq_one (ρ : DensityOperator H) : ‖ρ.1‖ = 1 := by
   rw [TraceClass.norm_eq_trace_of_nonneg ρ.2.1, ρ.2.2, Complex.one_re]
-
-/-- The density operators are a closed subset of the trace class. -/
-lemma isClosed : IsClosed {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} :=
-  (isClosed_le (f := fun _ : TraceClass H ↦ (0 : 𝓑(H))) continuous_const
-    TraceClass.toOperatorL.continuous).inter
-    (isClosed_eq TraceClass.continuous_trace continuous_const)
-
-/-- The density operators are complete in the trace norm. -/
-instance : CompleteSpace (DensityOperator H) := isClosed.completeSpace_coe
 
 /-! ## B. The state of a density operator -/
 

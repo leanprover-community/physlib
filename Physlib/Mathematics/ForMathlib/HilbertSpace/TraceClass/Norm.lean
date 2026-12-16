@@ -26,14 +26,13 @@ operator `A` on either side increases it by at most the factor `‖A‖`.
 - `ContinuousLinearMap.TraceClass.norm_eq_trace_abs` : the trace norm is the trace of `|T|`.
 - `ContinuousLinearMap.TraceClass.continuous_trace` : the trace is continuous in the trace norm.
 - `ContinuousLinearMap.TraceClass.norm_toOperator_le` : the operator norm is at most the trace norm.
-- `ContinuousLinearMap.TraceClass.norm_operator_smul_le` : the estimate `‖A T‖ ≤ ‖A‖ ‖T‖`.
-- `ContinuousLinearMap.TraceClass.norm_mulRight_le` : the estimate `‖T A‖ ≤ ‖T‖ ‖A‖`.
+- `ContinuousLinearMap.TraceClass.norm_mulRight_le` : the estimate `‖T A‖ ≤ ‖T‖ ‖A‖`. The
+  estimate `‖A T‖ ≤ ‖A‖ ‖T‖` is `norm_smul_le`.
 
 ## iii. Table of contents
 
 - A. The trace norm
 - B. Comparison with the operator norm
-- C. Adjoints and products
 
 ## iv. References
 
@@ -60,6 +59,27 @@ noncomputable instance : NormedSpace ℂ (TraceClass H) := .induced ℂ _ _ trac
 
 /-- The trace norm of `T` is the norm of its functional. -/
 @[simp] lemma norm_traceFunctional (T : TraceClass H) : ‖traceFunctional T‖ = ‖T‖ := rfl
+
+instance : NormedStarGroup (TraceClass H) where
+  norm_star_le T := by
+    refine (traceFunctional (star T)).opNorm_le_bound (norm_nonneg T) ?_
+    intro A
+    have h : A • star T = star (mulRight (star A) T) := toOperator_injective (by simp)
+    simpa [h, trace_mulRight] using (traceFunctional T).le_opNorm (star A)
+
+instance : IsBoundedSMul (H →L[ℂ] H) (TraceClass H) := by
+  refine .of_norm_smul_le ?_
+  intro A T
+  refine (traceFunctional (A • T)).opNorm_le_bound (by positivity) ?_
+  intro B
+  calc ‖trace ((B * A) • T)‖ ≤ ‖T‖ * ‖B * A‖ := by simpa using (traceFunctional T).le_opNorm _
+    _ ≤ ‖T‖ * (‖B‖ * ‖A‖) := by gcongr; exact norm_mul_le B A
+    _ = ‖A‖ * ‖T‖ * ‖B‖ := by ring
+
+/-- Multiplication on the right increases the trace norm by at most the operator norm. -/
+lemma norm_mulRight_le (A : H →L[ℂ] H) (T : TraceClass H) : ‖mulRight A T‖ ≤ ‖T‖ * ‖A‖ := by
+  have h : star (mulRight A T) = star A • star T := toOperator_injective (by simp)
+  simpa only [← h, norm_star, mul_comm] using norm_smul_le (star A) (star T)
 
 /-- The functional of a trace-class operator is an isometry in the trace norm. -/
 lemma isometry_traceFunctional : Isometry (traceFunctional (H := H)) :=
@@ -113,28 +133,5 @@ noncomputable def toOperatorL : TraceClass H →L[ℂ] H →L[ℂ] H :=
   (toOperator.restrictScalars ℂ).mkContinuous 1 (by simpa using norm_toOperator_le)
 
 @[simp] lemma toOperatorL_apply (T : TraceClass H) : toOperatorL T = toOperator T := rfl
-
-/-! ## C. Adjoints and products -/
-
-instance : NormedStarGroup (TraceClass H) where
-  norm_star_le T := by
-    refine norm_le_of_forall (norm_nonneg T) ?_
-    intro A
-    have h : A • star T = star (mulRight (star A) T) := toOperator_injective (by simp)
-    rw [h, trace_star, norm_star, trace_mulRight, ← norm_star A]
-    exact norm_trace_smul_le_norm (star A) T
-
-/-- Multiplication on the left increases the trace norm by at most the operator norm. -/
-lemma norm_operator_smul_le (A : H →L[ℂ] H) (T : TraceClass H) : ‖A • T‖ ≤ ‖A‖ * ‖T‖ := by
-  refine norm_le_of_forall (by positivity) ?_
-  intro B
-  rw [smul_smul]
-  exact (norm_trace_smul_le_norm _ T).trans ((mul_le_mul_of_nonneg_left (norm_mul_le B A)
-    (norm_nonneg T)).trans_eq (by ring))
-
-/-- Multiplication on the right increases the trace norm by at most the operator norm. -/
-lemma norm_mulRight_le (A : H →L[ℂ] H) (T : TraceClass H) : ‖mulRight A T‖ ≤ ‖T‖ * ‖A‖ := by
-  have h : star (mulRight A T) = star A • star T := toOperator_injective (by simp)
-  simpa only [← h, norm_star, mul_comm] using norm_operator_smul_le (star A) (star T)
 
 end ContinuousLinearMap.TraceClass
