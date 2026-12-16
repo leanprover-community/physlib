@@ -84,6 +84,8 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.LorentzC
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.OfMatrixRep
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Pi
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Prod
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalConnection.Basic
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalConnection.GaugeTransform
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.CausalPropagator
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Localization
@@ -320,6 +322,8 @@ public import PhyslibAlpha.Mathematics.Fourier.LinearChange
 public import PhyslibAlpha.Mathematics.Fourier.Marginal
 public import PhyslibAlpha.Mathematics.Fourier.SchwartzDecay
 public import PhyslibAlpha.Mathematics.GeneralizedKronecker
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.Adjoint
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.PrincipalBundle.Basic
 public import PhyslibAlpha.Mathematics.Geometry.Simplex
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Fourier
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Polar

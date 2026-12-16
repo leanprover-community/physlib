@@ -16,8 +16,13 @@ is `SU(3) × SU(2) × U(1)`.
 
 Geometrically, a gauge theory is described in terms of a principal bundle with the gauge group G
 as its fiber, whose gauge transformations are the continuous, fiber-preserving maps of the bundle
-that commute with the right action of G. [19] Gauge transformations form a group. [20] The gauge
-field is a connection on the principal bundle. [TODO]
+that commute with the right action of G. [19] Gauge transformations form a group. [20] For a
+smooth principal bundle whose structure group is a Lie group, the total space is a smooth manifold
+carrying fundamental vertical vector fields [29], and the gauge field is a principal connection —
+a smooth Lie-algebra-valued one-form on the total space whose kernel defines a right-invariant
+horizontal distribution, and whose pullback along a smooth section yields a local gauge potential
+transforming by A ↦ Ad_{u⁻¹} A + u^* θ_L under a change of section σ ↦ σ · u. [30] Smooth gauge
+transformations form a group acting on principal connections by inverse pullback. [31]
 
 Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
 group. [21] On the trivial bundle a connection is determined by its restriction to the identity
@@ -159,6 +164,16 @@ in a GitHub issue {5}.
 28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
    `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
    `StandardModel.gaugeGroupEquiv_val`
+29. PhyslibAlpha/Mathematics/Geometry/Manifold/PrincipalBundle/Basic.lean —
+   `ContMDiffPrincipalBundle`, `ContMDiffPrincipalBundle.isManifold`,
+   `ContMDiffPrincipalBundle.fundamentalVectorField`
+30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalConnection/Basic.lean —
+   `PrincipalConnection`, `PrincipalConnection.horizontalSubspace`,
+   `PrincipalConnection.pullbackPotential`, `PrincipalConnection.pullbackPotential_smul`,
+   `PrincipalConnection.trivial`
+31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalConnection/GaugeTransform.lean —
+   `SmoothGaugeTransform`, `SmoothGaugeTransform.instGroup`,
+   `SmoothGaugeTransform.instMulActionPrincipalConnection`
 
 ## References
 
