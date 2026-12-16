@@ -9,9 +9,9 @@ public import Physlib.Mathematics.ForMathlib.SimpleFunc
 public import Physlib.ProbabilisticTheory.Classical.Measurable
 
 /-!
-# Simple observables
+# Approximation of classical observables
 
-Observables with finitely many values approximate every observable.
+Positive classical observables admit increasing approximations with finitely many values.
 
 ## i. Overview
 
@@ -20,8 +20,9 @@ many values.
 
 ## ii. Key results
 
-- `ProbabilisticTheory.Classical.approx` : increasing approximations with finitely many values.
-- `ProbabilisticTheory.Classical.isLUB_approx` : a positive observable is their supremum.
+- `ProbabilisticTheory.Classical.approxObservables` : increasing approximations with finitely
+  many values.
+- `ProbabilisticTheory.Classical.isLUB_approxObservables` : a positive observable is their supremum.
 
 ## iii. Table of contents
 
@@ -44,22 +45,24 @@ variable {X : Type*} [MeasurableSpace X]
 /-! ## A. Increasing approximations -/
 
 /-- The increasing approximation of an observable by observables with finitely many values. -/
-noncomputable def approx (f : Observables (measurable X)) (n : ℕ) : Observables (measurable X) :=
+noncomputable def approxObservables (f : Observables (measurable X)) (n : ℕ) :
+    Observables (measurable X) :=
   ofFun (SimpleFunc.realApprox f n) (SimpleFunc.realApprox f n).measurable
     ((SimpleFunc.realApprox f n).map abs).exists_forall_le
 
-lemma monotone_approx (f : Observables (measurable X)) : Monotone (approx f) := by
+lemma monotone_approxObservables (f : Observables (measurable X)) :
+    Monotone (approxObservables f) := by
   intro m n h
   exact le_def.mpr (SimpleFunc.monotone_realApprox f h)
 
 /-- A positive observable is the supremum of its increasing approximations. -/
-lemma isLUB_approx {f : Observables (measurable X)} (hf : 0 ≤ f) :
-    IsLUB (Set.range (approx f)) f := by
+lemma isLUB_approxObservables {f : Observables (measurable X)} (hf : 0 ≤ f) :
+    IsLUB (Set.range (approxObservables f)) f := by
   apply isLUB_range_of_apply
   intro x
   apply isLUB_of_tendsto_atTop
   · intro m n h
-    exact le_def.mp (monotone_approx f h) x
+    exact le_def.mp (monotone_approxObservables f h) x
   · exact SimpleFunc.tendsto_realApprox (measurable_coe f) (by simpa using le_def.mp hf x)
 
 end ProbabilisticTheory.Classical

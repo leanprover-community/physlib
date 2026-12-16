@@ -5,8 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.ProbabilisticTheory.Classical.ApproxObservables
 public import Physlib.ProbabilisticTheory.Classical.Effect
-public import Physlib.ProbabilisticTheory.Classical.SimpleObservable
 
 /-!
 # Channels of classical systems
@@ -45,12 +45,12 @@ variable {X : Type*} [MeasurableSpace X] {Q : ProbabilisticTheory}
 
 /-- Channels that agree on the indicators of events agree on the approximations of an
 observable, which are finite combinations of indicators. -/
-lemma apply_approx_eq {φ ψ : Channel (measurable X) Q}
+lemma apply_approxObservables_eq {φ ψ : Channel (measurable X) Q}
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s))
     (f : Observables (measurable X)) (n : ℕ) :
-    φ (approx f n) = ψ (approx f n) := by
+    φ (approxObservables f n) = ψ (approxObservables f n) := by
   set g := SimpleFunc.realApprox f n
-  have hg : approx f n = ∑ y ∈ g.range,
+  have hg : approxObservables f n = ∑ y ∈ g.range,
       y • (indicator ⟨g ⁻¹' {y}, g.measurableSet_preimage _⟩ : Observables (measurable X)) := by
     apply DFunLike.ext
     intro x
@@ -62,9 +62,9 @@ lemma apply_approx_eq {φ ψ : Channel (measurable X) Q}
 lemma ext_of_isNormal {φ ψ : Channel (measurable X) Q} (hφ : φ.IsNormal) (hψ : ψ.IsNormal)
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) : φ = ψ := by
   have hpos (f : Observables (measurable X)) (hf : 0 ≤ f) : φ f = ψ f :=
-    (hφ _ _ (monotone_approx f) (isLUB_approx hf)).unique <| by
-      simpa only [Function.comp_def, apply_approx_eq h] using
-        hψ _ _ (monotone_approx f) (isLUB_approx hf)
+    (hφ _ _ (monotone_approxObservables f) (isLUB_approxObservables hf)).unique <| by
+      simpa only [Function.comp_def, apply_approxObservables_eq h] using
+        hψ _ _ (monotone_approxObservables f) (isLUB_approxObservables hf)
   ext f
   obtain ⟨p, q, rfl⟩ := PosCone.exists_sub f
   rw [map_sub, map_sub, hpos p p.2, hpos q q.2]
