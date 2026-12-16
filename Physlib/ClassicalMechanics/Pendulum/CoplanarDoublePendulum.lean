@@ -20,7 +20,9 @@ along the second string.
 
 ## ii. Key results
 
-- `ConfigurationSpace` is a pair of simple pendulum configurations, one for each string.
+- `ConfigurationSpace.toSpace` gives the two positions subject to the string length constraints.
+- `ConfigurationSpace.toSpace_injective` shows that they determine the configuration when both
+  strings have nonzero length.
 
 ## iii. Table of contents
 
@@ -57,6 +59,35 @@ $$
 modulo a full turn. The first string starts at the fixed pivot and the second at the first bob. -/
 abbrev ConfigurationSpace :=
   SimplePendulum.ConfigurationSpace × SimplePendulum.ConfigurationSpace
+
+namespace ConfigurationSpace
+
+/-- The positions of the two bobs for string lengths `ℓ₁` and `ℓ₂`, with the pivot at the origin. -/
+def toSpace (ℓ₁ ℓ₂ : ℝ) (q : ConfigurationSpace) : Space 2 × Space 2 :=
+  let r₁ := q.1.toSpace ℓ₁
+  (r₁, r₁ + q.2.toSpace ℓ₂)
+
+/-- The first bob stays one string length from the pivot. -/
+@[simp]
+lemma norm_toSpace_fst (ℓ₁ ℓ₂ : ℝ) (q : ConfigurationSpace) :
+    ‖(toSpace ℓ₁ ℓ₂ q).1‖ = |ℓ₁| :=
+  q.1.toSpace_norm ℓ₁
+
+/-- The distance between the bobs is the length of the second string. -/
+@[simp]
+lemma norm_toSpace_snd_sub_fst (ℓ₁ ℓ₂ : ℝ) (q : ConfigurationSpace) :
+    ‖(toSpace ℓ₁ ℓ₂ q).2 - (toSpace ℓ₁ ℓ₂ q).1‖ = |ℓ₂| := by
+  simp [toSpace]
+
+/-- For nonzero string lengths, the two bob positions determine both string angles. -/
+lemma toSpace_injective {ℓ₁ ℓ₂ : ℝ} (h₁ : ℓ₁ ≠ 0) (h₂ : ℓ₂ ≠ 0) :
+    Function.Injective (toSpace ℓ₁ ℓ₂) := by
+  intro p q h
+  refine Prod.ext (SimplePendulum.ConfigurationSpace.toSpace_injective h₁ (congrArg Prod.fst h))
+    (SimplePendulum.ConfigurationSpace.toSpace_injective h₂ ?_)
+  simpa [toSpace] using congrArg (fun r => r.2 - r.1) h
+
+end ConfigurationSpace
 
 /-!
 ## B. Relation to the Lagrangian
