@@ -79,13 +79,11 @@ pure-gauge field has vanishing field strength. [14]
 On four-dimensional spacetime, taking the Taylor series at x defines a group homomorphism J
 from the smooth gauge transformations of the geometric formulation to G_J. The jet J(U) has
 value U(x) at x and Maurer–Cartan form ω_μ(J(U)) = J((∂_μ U) U⁻¹). [29]
-Two smooth gauge transformations have the same jet exactly when their values and all their
-derivatives agree at x. [30]
 
 Each component A_μ of a smooth gauge potential gives a Lie algebra jet J(A_μ). Transforming
 the potential by U and then taking its jet gives the same result as transforming the jet by
 J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). The same law holds for a connection on the
-trivial bundle via its potential on the identity section. [31]
+trivial bundle via its potential on the identity section. [30]
 
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
@@ -174,8 +172,6 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
    `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
 30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
-   `GlobalGaugeGroup.gaugeJetAt_eq_iff`
-31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
    `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
    `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
    `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
