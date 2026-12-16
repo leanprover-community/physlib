@@ -34,6 +34,11 @@ vanishes identically.
   contracting `g_{ρα}` with `R^α_{σμν}`.
 - `CoordinateMetric.covariantRiemann_skew_first`, `CoordinateMetric.covariantRiemann_pair_symm` :
   first-pair antisymmetry and pair-exchange symmetry for regular `C²` metrics.
+- `CoordinateMetric.covariantRiemannComp_eq_gComp_mul_of_diagonal`,
+  `CoordinateMetric.sum_ginvComp_mul_covariantRiemannComp_of_diagonal` : lowering and raising
+  collapse to the diagonal term for a diagonal metric.
+- `CoordinateMetric.riemannComp_eq_sum_ginvComp_covariantRiemannComp` : raising the first index
+  of the curvature with the inverse metric, `R^ρ_{σμν} = ∑ λ, g^{ρλ} R_{λσμν}`.
 - `CoordinateMetric.covariantRiemann_first_bianchi` : first (algebraic) Bianchi identity.
 - `CoordinateMetric.covariantRiemann_const` : vanishing covariant curvature tensor for a locally
   constant metric.
@@ -89,6 +94,63 @@ lemma covariantRiemannComp_formula {d : ℕ} (C : CoordinateMetric d)
     (x : SpaceTime d) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
     C.covariantRiemannComp x ρ σ μ ν = ∑ a, C.gComp x ρ a * C.riemannComp x a σ μ ν :=
   rfl
+
+/-- For a diagonal metric the lowering sum keeps only its own index, so the covariant
+component is `g_{ρρ} R^ρ_{σμν}`. -/
+lemma covariantRiemannComp_eq_gComp_mul_of_diagonal {d : ℕ} (C : CoordinateMetric d)
+    (x : SpaceTime d) (ρ σ μ ν : Fin 1 ⊕ Fin d)
+    (hdiag : ∀ i j, i ≠ j → C.gComp x i j = 0) :
+    C.covariantRiemannComp x ρ σ μ ν = C.gComp x ρ ρ * C.riemannComp x ρ σ μ ν := by
+  rw [covariantRiemannComp_formula, Finset.sum_eq_single ρ]
+  · intro b _ hb
+    rw [hdiag ρ b (Ne.symm hb), zero_mul]
+  · intro h
+    exact absurd (Finset.mem_univ ρ) h
+
+/-- Contracting the covariant components against four inverse-metric slots of a diagonal
+metric keeps only the diagonal term. -/
+lemma sum_ginvComp_mul_covariantRiemannComp_of_diagonal {d : ℕ} (C : CoordinateMetric d)
+    (x : SpaceTime d) (a b c e : Fin 1 ⊕ Fin d)
+    (hdiag : ∀ i j, i ≠ j → C.ginvComp x i j = 0) :
+    (∑ α : Fin 1 ⊕ Fin d, ∑ β : Fin 1 ⊕ Fin d, ∑ γ : Fin 1 ⊕ Fin d,
+        ∑ δ : Fin 1 ⊕ Fin d,
+          C.ginvComp x a α * C.ginvComp x b β * C.ginvComp x c γ * C.ginvComp x e δ *
+            C.covariantRiemannComp x α β γ δ) =
+      C.ginvComp x a a * C.ginvComp x b b * C.ginvComp x c c * C.ginvComp x e e *
+        C.covariantRiemannComp x a b c e := by
+  rw [Finset.sum_eq_single a]
+  · rw [Finset.sum_eq_single b]
+    · rw [Finset.sum_eq_single c]
+      · rw [Finset.sum_eq_single e]
+        · intro f _ hf
+          rw [hdiag e f (Ne.symm hf)]
+          simp
+        · intro h
+          exact absurd (Finset.mem_univ e) h
+      · intro f _ hf
+        rw [hdiag c f (Ne.symm hf)]
+        simp
+      · intro h
+        exact absurd (Finset.mem_univ c) h
+    · intro f _ hf
+      rw [hdiag b f (Ne.symm hf)]
+      simp
+    · intro h
+      exact absurd (Finset.mem_univ b) h
+  · intro f _ hf
+    rw [hdiag a f (Ne.symm hf)]
+    simp
+  · intro h
+    exact absurd (Finset.mem_univ a) h
+
+/-- Raising the first index of the covariant curvature with the inverse metric recovers the mixed
+components: `R^ρ_{σμν} = ∑ λ, g^{ρλ} R_{λσμν}`. -/
+lemma riemannComp_eq_sum_ginvComp_covariantRiemannComp {d : ℕ} (C : CoordinateMetric d)
+    {x : SpaceTime d} (hx : x ∈ C.domain) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    C.riemannComp x ρ σ μ ν =
+      ∑ l, C.ginvComp x ρ l * C.covariantRiemannComp x l σ μ ν := by
+  simp only [covariantRiemannComp_formula]
+  exact (C.contract_ginvComp_gComp hx ρ (fun a => C.riemannComp x a σ μ ν)).symm
 
 /-- Standard-basis components of `covariantRiemann` equal `covariantRiemannComp`. -/
 @[simp]
@@ -178,7 +240,7 @@ antisymmetry and pair-exchange symmetry follows from the algebraic first Bianchi
 private lemma sum_swap {d : ℕ} (w : (Fin 1 ⊕ Fin d) → ℝ)
     (A B : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) :
     (∑ β, ∑ γ, A β γ * B γ β * w γ) = ∑ β, w β * ∑ γ, B β γ * A γ β := by
-  rw [Finset.sum_comm]
+  rw [Finset.sum_comm (β := ℝ)]
   refine Finset.sum_congr rfl fun β _ => ?_
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun γ _ => by ring
@@ -188,7 +250,7 @@ private lemma sum_cross {d : ℕ} {C : CoordinateMetric d} {x : SpaceTime d}
     (A B : (Fin 1 ⊕ Fin d) → ℝ) :
     (∑ β, ∑ γ, A β * B γ * C.gComp x β γ) =
       ∑ β, ∑ γ, B β * A γ * C.gComp x γ β := by
-  rw [Finset.sum_comm]
+  rw [Finset.sum_comm (β := ℝ)]
   exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by
     rw [C.gComp_symm x γ β]; ring
 
@@ -257,6 +319,16 @@ lemma covariantRiemann_pair_symm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTi
     (C.covariantRiemann_skew_first hdom hgC2)
     (C.covariantRiemann_skew_last x)
     (C.covariantRiemann_first_bianchi x)
+
+/-- Pair-exchange symmetry of the covariant curvature in components: `R_{ρσμν} = R_{μνρσ}` for a
+regular `C²` metric. -/
+lemma covariantRiemannComp_pair_symm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hdom : C.domain ∈ nhds x)
+    (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x) (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    C.covariantRiemannComp x ρ σ μ ν = C.covariantRiemannComp x μ ν ρ σ := by
+  have h := RiemannTensor.basis_repr_pair_symm (C.covariantRiemann x)
+    (C.covariantRiemann_pair_symm hdom hgC2) ρ σ μ ν
+  simpa [C.covariantRiemann_basis_repr_apply] using h
 
 end CoordinateMetric
 

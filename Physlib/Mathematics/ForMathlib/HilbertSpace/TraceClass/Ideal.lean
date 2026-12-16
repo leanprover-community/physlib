@@ -29,6 +29,7 @@ norm.
 
 - A. The left ideal
 - B. The space of trace-class operators
+- C. Right multiplication
 
 ## iv. References
 
@@ -83,6 +84,19 @@ def ofOperator (T : H →L[ℂ] H) (hT : T.IsTraceClass) : TraceClass H :=
 
 @[simp] lemma toOperator_ofOperator (T : H →L[ℂ] H) (hT : T.IsTraceClass) :
     toOperator (ofOperator T hT) = T := rfl
+
+/-! ## C. Right multiplication -/
+
+variable [CompleteSpace H]
+
+/-- Multiplication by a bounded operator on the right. -/
+def mulRight (A : H →L[ℂ] H) (T : TraceClass H) : TraceClass H :=
+  ofOperator (toOperator T * A) <| by
+    obtain ⟨_, _, h⟩ := T.isTraceClass
+    exact ⟨_, _, h.mul_right A⟩
+
+@[simp] lemma toOperator_mulRight (A : H →L[ℂ] H) (T : TraceClass H) :
+    toOperator (mulRight A T) = toOperator T * A := rfl
 
 end TraceClass
 

@@ -99,6 +99,45 @@ lemma twoState_meanEnergy_eq (E₀ E₁ : ℝ) (T : Temperature) :
   simp [Fin.sum_univ_two, twoState_probability_fst, twoState_probability_snd]
   ring
 
+/-- The energy variance of the two-state canonical ensemble in closed form.
+
+Since `β kB 0 = 0`, at `T = 0` the right-hand side is `(E₁ - E₀) ^ 2 / 4`,
+the same value as in the infinite-temperature limit. -/
+lemma twoState_energyVariance_eq (E₀ E₁ : ℝ) (T : Temperature) :
+    (twoState E₀ E₁).energyVariance kB T =
+    (E₁ - E₀) ^ 2 / (4 * Real.cosh (β kB T * (E₁ - E₀) / 2) ^ 2) := by
+  rw [energyVariance_of_fintype]
+  simp only [Fin.sum_univ_two, twoState_energy_fst, twoState_energy_snd,
+    twoState_probability_fst, twoState_probability_snd, twoState_meanEnergy_eq]
+  set x := β kB T * (E₁ - E₀) / 2
+  have hcosh : Real.cosh x ≠ 0 := (Real.cosh_pos x).ne'
+  have hcoshSq : 1 - Real.tanh x ^ 2 = 1 / Real.cosh x ^ 2 := by
+    rw [Real.tanh_eq_sinh_div_cosh, div_pow]
+    field_simp [hcosh]
+    exact Real.cosh_sq_sub_sinh_sq x
+  have hRHS : (E₁ - E₀) ^ 2 / (4 * Real.cosh x ^ 2) =
+      (E₁ - E₀) ^ 2 / 4 * (1 - Real.tanh x ^ 2) := by
+    rw [hcoshSq]
+    field_simp [hcosh]
+  rw [hRHS]
+  field_simp
+  ring
+
+/-- The heat capacity of the two-state canonical ensemble in closed form: `k_B x² / cosh² x`,
+where `x` is half the energy gap divided by the thermal energy `k_B T`. As a function of
+temperature it has a peak, known as the Schottky anomaly.
+
+The temperature is taken positive, as required by the fluctuation-dissipation theorem, from
+which the result follows. -/
+lemma twoState_heatCapacity_eq (E₀ E₁ : ℝ) (T : Temperature) (hT : 0 < T.val) :
+    (twoState E₀ E₁).heatCapacity kB T =
+    (kB : ℝ) * (β kB T * (E₁ - E₀) / 2) ^ 2 / Real.cosh (β kB T * (E₁ - E₀) / 2) ^ 2 := by
+  rw [fluctuation_dissipation_theorem_finite kB _ T hT, twoState_energyVariance_eq]
+  have hT' : (T.val : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
+  rw [show (β kB T : ℝ) = 1 / ((kB : ℝ) * (T.val : ℝ)) from β_toReal kB T]
+  field_simp
+  ring
+
 /-- A simplification of the `entropy` of the two-state canonical ensemble.
 
 Since `β kB 0 = 0`, at `T = 0` the right-hand side evaluates to `kB * Real.log 2`.

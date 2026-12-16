@@ -21,6 +21,8 @@ A probability distribution `μ` on the configuration space gives the normal stat
 
 ## ii. Key results
 
+- `ProbabilisticTheory.Classical.measurable_state_iff` : states carry the measurable structure in
+  which every expectation value depends measurably on the state.
 - `ProbabilisticTheory.Classical.ofDistribution` : the state of a probability distribution.
 - `ProbabilisticTheory.Classical.ext_of_isNormal` : normal states are determined by the
   probabilities of events.
@@ -31,12 +33,15 @@ A probability distribution `μ` on the configuration space gives the normal stat
 
 ## iii. Table of contents
 
-- A. States of probability distributions
-- B. Normal states are determined by events
-- C. Probability distributions of normal states
-- D. Normal states are probability distributions
+- A. States form a measurable space
+- B. States of probability distributions
+- C. Normal states are determined by events
+- D. Probability distributions of normal states
+- E. Normal states are probability distributions
 
 ## iv. References
+
+* None.
 
 -/
 
@@ -46,9 +51,22 @@ namespace ProbabilisticTheory.Classical
 
 open MeasureTheory
 
-variable {X : Type*} [MeasurableSpace X]
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
-/-! ## A. States of probability distributions -/
+/-! ## A. States form a measurable space -/
+
+/-- The measurable structure on states in which every expectation value depends measurably on the
+state. -/
+noncomputable instance : MeasurableSpace (State (measurable X)) :=
+  .comap DFunLike.coe MeasurableSpace.pi
+
+/-- A family of states is measurable exactly when every expectation value depends measurably on
+the parameter. -/
+lemma measurable_state_iff {g : Y → State (measurable X)} :
+    Measurable g ↔ ∀ f : Observables (measurable X), Measurable fun y ↦ g y f :=
+  measurable_comap_iff.trans measurable_pi_iff
+
+/-! ## B. States of probability distributions -/
 
 /-- Every observable is integrable for a finite measure on configurations. -/
 lemma integrable (f : Observables (measurable X)) (μ : Measure X) [IsFiniteMeasure μ] :
@@ -95,7 +113,7 @@ lemma isNormal_ofDistribution : (ofDistribution μ).IsNormal := by
     (integral_tendsto_of_tendsto_of_monotone hint (integrable g μ) (.of_forall hmono)
       (.of_forall hlim))
 
-/-! ## B. Normal states are determined by events -/
+/-! ## C. Normal states are determined by events -/
 
 /-- The increasing approximation of an observable by observables with finitely many values. -/
 noncomputable def approx (f : Observables (measurable X)) (n : ℕ) : Observables (measurable X) :=
@@ -142,7 +160,7 @@ lemma ext_of_isNormal {φ ψ : State (measurable X)} (hφ : φ.IsNormal) (hψ : 
   obtain ⟨p, q, rfl⟩ := PosCone.exists_sub f
   rw [map_sub, map_sub, hpos p p.2, hpos q q.2]
 
-/-! ## C. Probability distributions of normal states -/
+/-! ## D. Probability distributions of normal states -/
 
 variable (ω : State (measurable X)) (hω : ω.IsNormal)
 
@@ -183,7 +201,7 @@ lemma measureReal_distribution (s : Event X) :
   rw [measureReal_def, distribution_apply ω hω s,
     ENNReal.toReal_ofReal (map_nonneg ω (indicator s).2.1)]
 
-/-! ## D. Normal states are probability distributions -/
+/-! ## E. Normal states are probability distributions -/
 
 /-- A normal state is the average over its distribution. -/
 lemma ofDistribution_distribution : ofDistribution (distribution ω hω) = ω := by

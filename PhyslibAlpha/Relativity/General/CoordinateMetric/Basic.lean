@@ -9,8 +9,10 @@ public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Units.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.LinearCombination
 
 /-!
 
@@ -41,12 +43,23 @@ differentiability from `g`.
   contraction.
 - `CoordinateMetric.const`, `CoordinateMetric.minkowski` : constant metric fields and the
   `(1 + d)`-dimensional flat Minkowski metric built from `η' d` and `η d`.
+- `CoordinateMetric.ofComponents` : a coordinate metric from component functions `g_{μν}` and
+  `g^{μν}`, with `CoordinateMetric.covTensorOfComp`, `CoordinateMetric.contraTensorOfComp` and
+  their standard-basis evaluation lemmas.
 - `CoordinateMetric.ginv_symm`, `CoordinateMetric.ginvComp_symm` : symmetry of the inverse metric
   on the regular domain.
+- `CoordinateMetric.deriv_ginvComp` : the derivative `∂_μ g^{kl}` of the inverse metric components,
+  in terms of `∂_μ g_{ρn}`.
 - `CoordinateMetric.ginvComp_differentiableAt` : differentiability of inverse metric components at
   interior points of the regular domain.
 - `CoordinateMetric.sum_g_mul_ginv`, `CoordinateMetric.sum_ginv_mul_g` : Kronecker-delta
   contraction identities on the regular domain.
+- `CoordinateMetric.sum_ginvComp_mul_gComp` : the trace of the metric,
+  `∑ μ ν, g^{μν} g_{μν} = 1 + d`.
+- `CoordinateMetric.transpose_ginvMatrix`, `CoordinateMetric.ginvMatrix_mul_gMatrix` : symmetry of
+  the inverse metric matrix and both matrix inverse relations on the regular domain.
+- `CoordinateMetric.contract_ginvComp_gComp` : recovering a vector from its metric-lowered
+  components by raising the index with the inverse metric.
 
 ## iii. Table of contents
 
@@ -54,6 +67,7 @@ differentiability from `g`.
   - A.1. Metric components and matrix representation
   - A.2. Constant and Minkowski metrics
   - A.3. Inverse metric symmetry, differentiability, and contractions
+  - A.4. Metrics from component functions
 
 ## iv. References
 
@@ -264,6 +278,21 @@ noncomputable def minkowski (d : ℕ := 3) : CoordinateMetric d :=
       simpa [Matrix.mul_apply, Matrix.one_apply] using
         congrFun (congrFun (minkowskiMatrix.sq (d := d)) (b 0)) (b 1))
 
+/-- The inverse Minkowski metric has the same components at every chart point, `minkowski` being a
+constant field. -/
+lemma minkowski_ginvComp_eq {d : ℕ} (x y : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    (minkowski d).ginvComp y μ ν = (minkowski d).ginvComp x μ ν :=
+  rfl
+
+/-- The Minkowski metric field is the same at every chart point, `minkowski` being a constant
+field. -/
+lemma minkowski_g_eq {d : ℕ} (x y : SpaceTime d) : (minkowski d).g y = (minkowski d).g x :=
+  rfl
+
+/-- The Minkowski metric is regular on the whole spacetime: its chart domain is everything. -/
+@[simp] lemma minkowski_domain {d : ℕ} : (minkowski d).domain = Set.univ :=
+  rfl
+
 /-!
 
 ### A.3. Inverse metric symmetry, differentiability, and contractions
@@ -296,11 +325,76 @@ lemma sum_ginv_mul_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : 
   rw [contr_ginv_g_basis_repr, realLorentzTensor.unitTensor_repr_apply] at h
   simpa [gComp, ginvComp] using h
 
+/-- The inverse-metric contraction of the metric components is the spacetime dimension:
+`∑ μ ν, g^{μν} g_{μν} = 1 + d`, the trace of the metric. -/
+lemma sum_ginvComp_mul_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) :
+    (∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.ginvComp x μ ν * C.gComp x μ ν) = (d : ℝ) + 1 := by
+  have hdelta : ∀ μ : Fin 1 ⊕ Fin d,
+      (∑ ν : Fin 1 ⊕ Fin d, C.ginvComp x μ ν * C.gComp x μ ν) = 1 := by
+    intro μ
+    have hcongr : (∑ ν : Fin 1 ⊕ Fin d, C.ginvComp x μ ν * C.gComp x μ ν) =
+        ∑ ν : Fin 1 ⊕ Fin d, C.ginvComp x μ ν * C.gComp x ν μ := by
+      refine Finset.sum_congr rfl fun ν _ => ?_
+      rw [C.gComp_symm x μ ν]
+    rw [hcongr]
+    simpa using C.sum_ginv_mul_g hx μ μ
+  calc (∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+        C.ginvComp x μ ν * C.gComp x μ ν)
+      = ∑ _μ : Fin 1 ⊕ Fin d, (1 : ℝ) := by
+        refine Finset.sum_congr rfl fun μ _ => hdelta μ
+    _ = (d : ℝ) + 1 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
+          Fintype.card_fin, nsmul_eq_mul, mul_one]
+        push_cast
+        ring
+
 /-- Matrix product `gMatrix * ginvMatrix = 1` on the regular domain. -/
 lemma gMatrix_mul_ginvMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hx : x ∈ C.domain) : C.gMatrix x * C.ginvMatrix x = 1 := by
   ext μ ν
   simpa [gMatrix, ginvMatrix, Matrix.mul_apply, Matrix.one_apply] using C.sum_g_mul_ginv hx μ ν
+
+/-- The inverse metric matrix is symmetric on the regular domain. -/
+lemma transpose_ginvMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) : Matrix.transpose (C.ginvMatrix x) = C.ginvMatrix x := by
+  have ht : Matrix.transpose (C.gMatrix x) = C.gMatrix x := by
+    ext a b
+    exact C.gComp_symm x b a
+  have htrans : Matrix.transpose (C.ginvMatrix x) * C.gMatrix x = 1 := by
+    have h := congrArg Matrix.transpose (C.gMatrix_mul_ginvMatrix hx)
+    rwa [Matrix.transpose_mul, Matrix.transpose_one, ht] at h
+  calc Matrix.transpose (C.ginvMatrix x)
+      = Matrix.transpose (C.ginvMatrix x) * (C.gMatrix x * C.ginvMatrix x) := by
+        rw [C.gMatrix_mul_ginvMatrix hx, Matrix.mul_one]
+    _ = (Matrix.transpose (C.ginvMatrix x) * C.gMatrix x) * C.ginvMatrix x := by
+        rw [Matrix.mul_assoc]
+    _ = C.ginvMatrix x := by rw [htrans, Matrix.one_mul]
+
+/-- Multiplying the inverse metric matrix by the metric matrix gives the identity on the regular
+domain. -/
+lemma ginvMatrix_mul_gMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) : C.ginvMatrix x * C.gMatrix x = 1 := by
+  ext μ ν
+  simpa [ginvMatrix, gMatrix, Matrix.mul_apply, Matrix.one_apply] using C.sum_ginv_mul_g hx μ ν
+
+/-- Lowering the index of `v` with the metric and raising it again with the inverse metric,
+written as a product of matrices and vectors: `∑ l, g^{ρl} (∑ a, g_{la} v^a)`. -/
+lemma sum_ginvComp_mul_gComp_eq_mulVec {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
+    (v : Fin 1 ⊕ Fin d → ℝ) (ρ : Fin 1 ⊕ Fin d) :
+    (∑ l, C.ginvComp x ρ l * (∑ a, C.gComp x l a * v a)) =
+      Matrix.mulVec (C.ginvMatrix x) (Matrix.mulVec (C.gMatrix x) v) ρ := by
+  simp [Matrix.mulVec, dotProduct, ginvMatrix, gMatrix]
+
+/-- Lowering the components of `v` with the metric and raising them again with the inverse metric
+returns `v`: `∑ l, g^{ρl} (∑ a, g_{la} v^a) = v^ρ`. This is the component form of
+`g^{ρl} g_{la} = δ^ρ_a`. -/
+lemma contract_ginvComp_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) (ρ : Fin 1 ⊕ Fin d) (v : Fin 1 ⊕ Fin d → ℝ) :
+    (∑ l, C.ginvComp x ρ l * (∑ a, C.gComp x l a * v a)) = v ρ := by
+  rw [C.sum_ginvComp_mul_gComp_eq_mulVec x v ρ, Matrix.mulVec_mulVec,
+    C.ginvMatrix_mul_gMatrix hx, Matrix.one_mulVec]
 
 /-- On the regular domain, the inverse metric matrix equals the matrix inverse of `gMatrix`. -/
 lemma ginvMatrix_eq_inv {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain) :
@@ -310,21 +404,8 @@ lemma ginvMatrix_eq_inv {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx
 /-- On the regular domain of a symmetric coordinate metric, the inverse metric components are
 symmetric: `g^{μν} = g^{νμ}`. -/
 lemma ginvComp_symm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain)
-    (μ ν : Fin 1 ⊕ Fin d) : C.ginvComp x μ ν = C.ginvComp x ν μ := by
-  have ht : Matrix.transpose (C.gMatrix x) = C.gMatrix x := by
-    ext a b
-    exact C.gComp_symm x b a
-  have htrans : Matrix.transpose (C.ginvMatrix x) * C.gMatrix x = 1 := by
-    have h := congrArg Matrix.transpose (C.gMatrix_mul_ginvMatrix hx)
-    rwa [Matrix.transpose_mul, Matrix.transpose_one, ht] at h
-  have hsq : Matrix.transpose (C.ginvMatrix x) = C.ginvMatrix x := by
-    calc Matrix.transpose (C.ginvMatrix x)
-        = Matrix.transpose (C.ginvMatrix x) * (C.gMatrix x * C.ginvMatrix x) := by
-          rw [C.gMatrix_mul_ginvMatrix hx, Matrix.mul_one]
-      _ = (Matrix.transpose (C.ginvMatrix x) * C.gMatrix x) * C.ginvMatrix x := by
-          rw [Matrix.mul_assoc]
-      _ = C.ginvMatrix x := by rw [htrans, Matrix.one_mul]
-  exact congrFun (congrFun hsq ν) μ
+    (μ ν : Fin 1 ⊕ Fin d) : C.ginvComp x μ ν = C.ginvComp x ν μ :=
+  congrFun (congrFun (C.transpose_ginvMatrix hx) ν) μ
 
 /-- Symmetry of the inverse metric tensor on the regular domain: `g^{μν} = g^{νμ}`. -/
 lemma ginv_symm {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain) :
@@ -347,6 +428,176 @@ lemma ginvComp_differentiableAt {d : ℕ} (C : CoordinateMetric d) {x : SpaceTim
   have heq : (fun y => C.ginvComp y a b) =ᶠ[nhds x] fun y => (C.gMatrix y)⁻¹ a b :=
     Filter.Eventually.mono hdom fun y hy => congrFun (congrFun (C.ginvMatrix_eq_inv hy) a) b
   exact DifferentiableAt.congr_of_eventuallyEq (DifferentiableAt.matrix_inv hgD hdet_ne a b) heq
+
+open SpaceTime in
+/-- Derivative of the inverse metric components, the companion of metric compatibility:
+differentiating the left-inverse contraction `∑ ρ, g^{kρ} g_{ρl} = δ^k_l` and raising the free
+index gives `∂_μ g^{kl} = -∑ ρ n, g^{kρ} g^{nl} ∂_μ g_{ρn}`. -/
+lemma deriv_ginvComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hdom : C.domain ∈ nhds x)
+    (hgD : ∀ a b, DifferentiableAt ℝ (fun y => C.gComp y a b) x)
+    (μ k l : Fin 1 ⊕ Fin d) :
+    ∂_ μ (fun y => C.ginvComp y k l) x =
+      -∑ ρ, ∑ n, C.ginvComp x k ρ * C.ginvComp x n l *
+        ∂_ μ (fun y => C.gComp y ρ n) x := by
+  have hx : x ∈ C.domain := mem_of_mem_nhds hdom
+  have hgid : ∀ a b, DifferentiableAt ℝ (fun y => C.ginvComp y a b) x :=
+    fun a b => C.ginvComp_differentiableAt hdom hgD a b
+  have key : ∀ m : Fin 1 ⊕ Fin d,
+      (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m)
+        = -∑ ρ, C.ginvComp x k ρ * ∂_ μ (fun y => C.gComp y ρ m) x := by
+    intro m
+    have h0 : ∂_ μ (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m) x = 0 := by
+      have hc : ∂_ μ (fun _ : SpaceTime d => (if k = m then (1 : ℝ) else 0)) x = 0 :=
+        SpaceTime.deriv_const_at μ ((if k = m then (1 : ℝ) else 0)) x
+      have hev : (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m)
+          =ᶠ[nhds x] fun _ : SpaceTime d => (if k = m then (1 : ℝ) else 0) :=
+        Filter.Eventually.mono hdom fun y hy => C.sum_ginv_mul_g hy k m
+      exact (SpaceTime.deriv_congr_nhds μ hev).trans hc
+    have hs : ∂_ μ (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m) x =
+        ∑ ρ, (∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m
+          + C.ginvComp x k ρ * ∂_ μ (fun y => C.gComp y ρ m) x) := by
+      rw [SpaceTime.deriv_sum_at μ (fun ρ y => C.ginvComp y k ρ * C.gComp y ρ m)
+        fun ρ => (hgid k ρ).mul (hgD ρ m)]
+      exact Finset.sum_congr rfl fun ρ _ => SpaceTime.deriv_mul_at μ (hgid k ρ) (hgD ρ m)
+    rw [hs, Finset.sum_add_distrib] at h0
+    linarith
+  have hcollapse : (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x *
+      (∑ m, C.gComp x ρ m * C.ginvComp x m l)) = ∂_ μ (fun y => C.ginvComp y k l) x := by
+    have hstep : (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x *
+        (∑ m, C.gComp x ρ m * C.ginvComp x m l))
+        = ∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x * (if ρ = l then (1 : ℝ) else 0) :=
+      Finset.sum_congr rfl fun ρ _ => by rw [C.sum_g_mul_ginv hx ρ l]
+    rw [hstep]
+    simp
+  rw [← hcollapse]
+  have hswap : (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x *
+        (∑ m, C.gComp x ρ m * C.ginvComp x m l))
+      = ∑ m, (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m) *
+          C.ginvComp x m l := by
+    simp only [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun ρ _ => by ring
+  rw [hswap]
+  have step : ∀ m : Fin 1 ⊕ Fin d,
+      (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m) * C.ginvComp x m l
+        = -∑ ρ, C.ginvComp x k ρ * ∂_ μ (fun y => C.gComp y ρ m) x * C.ginvComp x m l := by
+    intro m
+    rw [key m, neg_mul, Finset.sum_mul]
+  simp only [step]
+  rw [Finset.sum_neg_distrib]
+  congr 1
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  refine Finset.sum_congr rfl fun m _ => ?_
+  ring
+
+/-!
+
+### A.4. Metrics from component functions
+
+Physical metrics are usually given by their components in a coordinate chart. The constructors below
+turn component functions into the tensor fields of a `CoordinateMetric`, so a solution such as the
+static spherically symmetric metric is specified by `g_{μν}(x)` and `g^{μν}(x)` alone, and its
+chart, symmetry and inverse data follow from the component identities.
+
+-/
+
+/-- The covariant `(0, 2)` tensor with the standard-basis components `f`. -/
+noncomputable def covTensorOfComp {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) :
+    ℝT[d, .down, .down] :=
+  ∑ b : ComponentIdx (S := realLorentzTensor d) ![Color.down, Color.down],
+    f (b 0) (b 1) • Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down] b
+
+/-- The standard-basis components of `covTensorOfComp f` are `f`. -/
+@[simp]
+lemma covTensorOfComp_basis_repr {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
+    (b : ComponentIdx (S := realLorentzTensor d) ![Color.down, Color.down]) :
+    (Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down]).repr
+        (covTensorOfComp f) b = f (b 0) (b 1) := by
+  rw [covTensorOfComp,
+    (Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down]).repr_sum_self]
+
+/-- The contravariant `(2, 0)` tensor with the standard-basis components `f`. -/
+noncomputable def contraTensorOfComp {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) :
+    ℝT[d, .up, .up] :=
+  ∑ b : ComponentIdx (S := realLorentzTensor d) ![Color.up, Color.up],
+    f (b 0) (b 1) • Tensor.basis (S := realLorentzTensor d) ![Color.up, Color.up] b
+
+/-- The standard-basis components of `contraTensorOfComp f` are `f`. -/
+@[simp]
+lemma contraTensorOfComp_basis_repr {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
+    (b : ComponentIdx (S := realLorentzTensor d) ![Color.up, Color.up]) :
+    (Tensor.basis (S := realLorentzTensor d) ![Color.up, Color.up]).repr
+        (contraTensorOfComp f) b = f (b 0) (b 1) := by
+  rw [contraTensorOfComp,
+    (Tensor.basis (S := realLorentzTensor d) ![Color.up, Color.up]).repr_sum_self]
+
+/-- Component-symmetric data give a symmetric covariant tensor: `f_{μν} = f_{νμ}` implies
+`{covTensorOfComp f | μ ν = covTensorOfComp f | ν μ}ᵀ`. -/
+lemma covTensorOfComp_symm {d : ℕ} (f : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
+    (hf : ∀ μ ν, f μ ν = f ν μ) :
+    {covTensorOfComp f | μ ν = covTensorOfComp f | ν μ}ᵀ := by
+  apply (Tensor.basis (S := realLorentzTensor d) ![Color.down, Color.down]).repr.injective
+  ext b
+  simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
+    covTensorOfComp_basis_repr]
+  exact hf (b 0) (b 1)
+
+/-- A coordinate metric on a chart `domain` from its component functions: symmetry of the covariant
+components and the Kronecker-delta contraction `∑ ρ, g_{μρ} g^{ρν} = δ_μ^ν` on `domain`, which
+also gives the right-inverse contraction and hence invertibility of the metric there. -/
+noncomputable def ofComponents {d : ℕ}
+    (g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) (domain : Set (SpaceTime d))
+    (hg : ∀ x μ ν, g x μ ν = g x ν μ)
+    (hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0) :
+    CoordinateMetric d :=
+  ofInvLeft (fun x => covTensorOfComp (g x)) (fun x => contraTensorOfComp (ginv x)) domain
+    (fun x => covTensorOfComp_symm (g x) (hg x))
+    (fun x hx => by
+      apply (Tensor.basis _).repr.injective
+      ext b
+      rw [contr_g_ginv_basis_repr]
+      simp only [covTensorOfComp_basis_repr, contraTensorOfComp_basis_repr,
+        realLorentzTensor.unitTensor_repr_apply]
+      exact hinv x hx (b 0) (b 1))
+
+/-- The metric field of `ofComponents` has the prescribed covariant components. -/
+@[simp]
+lemma ofComponents_g {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ}
+    {domain : Set (SpaceTime d)} {hg : ∀ x μ ν, g x μ ν = g x ν μ}
+    {hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0} (x : SpaceTime d) :
+    (ofComponents g ginv domain hg hinv).g x = covTensorOfComp (g x) := rfl
+
+/-- The inverse metric field of `ofComponents` has the prescribed contravariant components. -/
+@[simp]
+lemma ofComponents_ginv {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ}
+    {domain : Set (SpaceTime d)} {hg : ∀ x μ ν, g x μ ν = g x ν μ}
+    {hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0} (x : SpaceTime d) :
+    (ofComponents g ginv domain hg hinv).ginv x = contraTensorOfComp (ginv x) := rfl
+
+/-- The covariant components of `ofComponents` are the prescribed `g_{μν}`. -/
+@[simp]
+lemma ofComponents_gComp {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ}
+    {domain : Set (SpaceTime d)} {hg : ∀ x μ ν, g x μ ν = g x ν μ}
+    {hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0} (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    (ofComponents g ginv domain hg hinv).gComp x μ ν = g x μ ν := by
+  simp [gComp]
+
+/-- The contravariant components of `ofComponents` are the prescribed `g^{μν}`. -/
+@[simp]
+lemma ofComponents_ginvComp {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ}
+    {domain : Set (SpaceTime d)} {hg : ∀ x μ ν, g x μ ν = g x ν μ}
+    {hinv : ∀ x ∈ domain, ∀ μ ν, ∑ ρ : Fin 1 ⊕ Fin d, g x μ ρ * ginv x ρ ν =
+      if μ = ν then 1 else 0} (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    (ofComponents g ginv domain hg hinv).ginvComp x μ ν = ginv x μ ν := by
+  simp [ginvComp]
 
 end CoordinateMetric
 

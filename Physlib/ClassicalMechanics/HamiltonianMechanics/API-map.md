@@ -41,7 +41,7 @@ H(p, q) = p²/(2m) + k q²/2, which is smooth on the whole phase space. [12] Tak
 mass m and a radial potential V smooth at positive radii gives the central-force Hamiltonian
 H(p, q) = ‖p‖²/(2m) + V(‖q‖), smooth on the open domain U = {(p, q) | q ≠ 0}. [14] Using the
 Euclidean inner product to identify momenta with vectors, both are Hamiltonian systems obtained
-by the preceding construction. [TODO]
+by the preceding construction. [19][22]
 
 The Legendre map sends a velocity v to its conjugate momentum p = ∂L/∂v. If this map has a smooth
 inverse over time and configuration space, the Hamiltonian H(t, p, q) = p(v) − L(t, q, v), with
@@ -144,6 +144,8 @@ the momentum p = m v. [TODO]
 21. Physlib/ClassicalMechanics/HamiltonianMechanics/PoissonBracket.lean —
     `poissonBracket_position_momentum`, `poissonBracket_position_position`,
     `poissonBracket_momentum_momentum`
+22. Physlib/ClassicalMechanics/HarmonicOscillator/Basic.lean —
+    `HarmonicOscillator.toHamiltonianSystem`
 
 ## References
 

@@ -6,7 +6,6 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 /-!
 
 # Distributions which are constant in time
