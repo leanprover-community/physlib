@@ -34,6 +34,8 @@ intensity scaling.
 - `Optics.StokesVector.instModuleNNReal` : Nonnegative intensity scaling cone structure.
 - `Optics.StokesVector.IsFullyPolarized` : Pure polarization boundary predicate.
 - `Optics.StokesVector.IsUnpolarized` : Zero-polarization axis predicate.
+- `Optics.StokesVector.IsOrthogonal` : Orthogonal pure polarization states.
+- `Optics.StokesVector.isUnpolarized_add_iff` : Exact cancellation criterion for pure beams.
 - `Optics.StokesVector.degreeOfPolarization` : Degree of polarization with `0 ≤ DoP ≤ 1`.
 
 ## iii. Table of contents
@@ -228,6 +230,55 @@ lemma degreeOfPolarization_smul {a : ℝ≥0} (ha : 0 < a) (s : StokesVector) :
     (a • s).degreeOfPolarization = s.degreeOfPolarization := by
   simp [degreeOfPolarization, mul_pow, ← mul_add, mul_div_mul_left, ha.ne']
 
+/-- Two fully polarized beams are orthogonal when their normalized Stokes vectors
+are antipodal on the Poincaré sphere. Here normalization divides the three spatial
+components by the positive intensity of each beam. -/
+def IsOrthogonal (u v : StokesVector) : Prop :=
+  IsFullyPolarized u ∧ IsFullyPolarized v ∧
+    u.s1 * v.s1 + u.s2 * v.s2 + u.s3 * v.s3 = -(u.s0 * v.s0)
+
+lemma IsOrthogonal.symm {u v : StokesVector} (h : IsOrthogonal u v) : IsOrthogonal v u :=
+  ⟨h.2.1, h.1, by simpa only [mul_comm] using h.2.2⟩
+
+/-- In the incoherent sum of orthogonal beams, the squared polarized intensity
+is the squared difference of the incident intensities. -/
+lemma IsOrthogonal.polarizedIntensity_sq_add {u v : StokesVector} (h : IsOrthogonal u v) :
+    (u + v).s1 ^ 2 + (u + v).s2 ^ 2 + (u + v).s3 ^ 2 = (u.s0 - v.s0) ^ 2 := by
+  simp only [add_s1, add_s2, add_s3]
+  linarith only [h.1.2, h.2.1.2, h.2.2]
+
+/-- The degree of polarization of an incoherent sum of orthogonal beams is the
+absolute intensity difference divided by the total intensity. -/
+lemma IsOrthogonal.degreeOfPolarization_add {u v : StokesVector} (h : IsOrthogonal u v) :
+    (u + v).degreeOfPolarization = |u.s0 - v.s0| / (u.s0 + v.s0) := by
+  rw [degreeOfPolarization, h.polarizedIntensity_sq_add, Real.sqrt_sq_eq_abs, add_s0]
+
+/-- An incoherent sum of equally intense orthogonal beams is unpolarized. -/
+lemma IsOrthogonal.isUnpolarized_add {u v : StokesVector} (h : IsOrthogonal u v)
+    (hs0 : u.s0 = v.s0) : IsUnpolarized (u + v) := by
+  have hs := h.polarizedIntensity_sq_add
+  rw [hs0, sub_self, zero_pow (by decide : 2 ≠ 0)] at hs
+  refine ⟨?_, ?_, ?_⟩
+  all_goals exact sq_eq_zero_iff.mp (by
+    linarith [sq_nonneg (u + v).s1, sq_nonneg (u + v).s2, sq_nonneg (u + v).s3])
+
+/-- The incoherent sum of two fully polarized beams is unpolarized if and only if
+the beams are orthogonally polarized and have equal intensity. -/
+lemma isUnpolarized_add_iff {u v : StokesVector} (hu : IsFullyPolarized u)
+    (hv : IsFullyPolarized v) :
+    IsUnpolarized (u + v) ↔ IsOrthogonal u v ∧ u.s0 = v.s0 := by
+  constructor
+  · intro h
+    simp only [IsUnpolarized, add_s1, add_s2, add_s3, add_eq_zero_iff_eq_neg] at h
+    have hsq := hu.2
+    rw [h.1, h.2.1, h.2.2, neg_sq, neg_sq, neg_sq, hv.2] at hsq
+    have heq := (sq_eq_sq₀ hu.1.le hv.1.le).mp hsq.symm
+    refine ⟨⟨hu, hv, ?_⟩, heq⟩
+    rw [h.1, h.2.1, h.2.2, heq]
+    linarith only [hv.2]
+  · rintro ⟨h, heq⟩
+    exact h.isUnpolarized_add heq
+
 /-!
 
 ## D. Canonical Stokes states
@@ -288,6 +339,16 @@ lemma isFullyPolarized_leftCircular : IsFullyPolarized leftCircular := by
 /-- `unpolarized` satisfies the `IsUnpolarized` predicate. -/
 lemma isUnpolarized_unpolarized : IsUnpolarized unpolarized :=
   ⟨rfl, rfl, rfl⟩
+
+lemma isOrthogonal_horizontal_vertical : IsOrthogonal horizontal vertical :=
+  ⟨isFullyPolarized_horizontal, isFullyPolarized_vertical, by norm_num [horizontal, vertical]⟩
+
+lemma isOrthogonal_diagonal_antiDiagonal : IsOrthogonal diagonal antiDiagonal :=
+  ⟨isFullyPolarized_diagonal, isFullyPolarized_antiDiagonal, by norm_num [diagonal, antiDiagonal]⟩
+
+lemma isOrthogonal_rightCircular_leftCircular : IsOrthogonal rightCircular leftCircular :=
+  ⟨isFullyPolarized_rightCircular, isFullyPolarized_leftCircular,
+    by norm_num [rightCircular, leftCircular]⟩
 
 end StokesVector
 
