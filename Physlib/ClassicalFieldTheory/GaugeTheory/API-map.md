@@ -20,9 +20,10 @@ that commute with the right action of G. [19] Gauge transformations form a group
 smooth principal bundle whose structure group is a Lie group, the total space is a smooth manifold
 carrying fundamental vertical vector fields [29], and the gauge field is a principal connection —
 a smooth Lie-algebra-valued one-form on the total space whose kernel defines a right-invariant
-horizontal distribution, and whose pullback along a smooth section yields a local gauge potential
-transforming by A ↦ Ad_{u⁻¹} A + u^* θ_L under a change of section σ ↦ σ · u. [30] Smooth gauge
-transformations form a group acting on principal connections by inverse pullback. [31]
+horizontal distribution, and which on the trivial bundle corresponds bijectively to smooth
+Lie-algebra-valued one-forms on the base. [30] The smooth gauge transformations form a subgroup
+acting on principal connections by inverse pullback, transforming local gauge potentials along any
+smooth section by A ↦ Ad_U A − U^* θ_R. [31]
 
 Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
 group. [21] On the trivial bundle a connection is determined by its restriction to the identity
@@ -141,10 +142,10 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.SU.groupEquiv`
 18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Prod.lean — `GlobalGaugeGroup.prod`,
    `GlobalGaugeGroup.mem_prod_iff`, `GlobalGaugeGroup.prodGroupEquiv`
-19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform`
-20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform.instGroup`
+19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform`
+20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform.instGroup`
 21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
    `GlobalGaugeGroup.TrivialBundle`
 22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
@@ -170,10 +171,13 @@ in a GitHub issue {5}.
 30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalConnection/Basic.lean —
    `PrincipalConnection`, `PrincipalConnection.horizontalSubspace`,
    `PrincipalConnection.pullbackPotential`, `PrincipalConnection.pullbackPotential_smul`,
+   `PrincipalConnection.GaugePotential`, `PrincipalConnection.trivialPotentialEquiv`,
    `PrincipalConnection.trivial`
 31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalConnection/GaugeTransform.lean —
-   `SmoothGaugeTransform`, `SmoothGaugeTransform.instGroup`,
-   `SmoothGaugeTransform.instMulActionPrincipalConnection`
+   `PrincipalConnection.smoothGaugeTransforms`, `PrincipalConnection.smoothTrivialEquiv`,
+   `PrincipalConnection.instMulActionSmoothGaugeTransforms`,
+   `PrincipalConnection.pullbackPotential_smul_gauge`,
+   `PrincipalConnection.GaugePotential.smul_form`
 
 ## References
 
