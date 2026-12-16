@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.ProbabilisticTheory.Classical.Channel
 public import Physlib.ProbabilisticTheory.Classical.Dirac
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
