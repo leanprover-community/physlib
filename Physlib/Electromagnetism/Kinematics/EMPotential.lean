@@ -7,7 +7,6 @@ module
 
 public import Physlib.Mathematics.VariationalCalculus.HasVarAdjDeriv
 public import Physlib.SpaceAndTime.SpaceTime.TimeSlice
-public import Physlib.Mathematics.Calculus.ParametricIntegration
 /-!
 
 # The Electromagnetic Potential
@@ -243,9 +242,6 @@ noncomputable def ofElectromagneticField (c : SpeedOfLight)
   let A := fun t (x : Space) => - ∫ u in 0..(1 : ℝ), (u • basis.repr x) ⨯ₑ₃ B t (u • x) ∂(volume)
   let φ := fun t (x : Space) => - ∫ u in (0 : ℝ)..1, ⟪E t (u • x), basis.repr x⟫_ℝ ∂(volume)
   ofPotentials c φ A
-
-TODO "Write lemmas for the various properties (e.g. the electric field) of
-  the electromagnetic potential from the various constructors."
 
 /-!
 

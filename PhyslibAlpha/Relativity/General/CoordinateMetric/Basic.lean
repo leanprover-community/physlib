@@ -9,8 +9,10 @@ public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Units.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.LinearCombination
 
 /-!
 
@@ -46,6 +48,8 @@ differentiability from `g`.
   their standard-basis evaluation lemmas.
 - `CoordinateMetric.ginv_symm`, `CoordinateMetric.ginvComp_symm` : symmetry of the inverse metric
   on the regular domain.
+- `CoordinateMetric.deriv_ginvComp` : the derivative `∂_μ g^{kl}` of the inverse metric components,
+  in terms of `∂_μ g_{ρn}`.
 - `CoordinateMetric.ginvComp_differentiableAt` : differentiability of inverse metric components at
   interior points of the regular domain.
 - `CoordinateMetric.sum_g_mul_ginv`, `CoordinateMetric.sum_ginv_mul_g` : Kronecker-delta
@@ -280,6 +284,15 @@ lemma minkowski_ginvComp_eq {d : ℕ} (x y : SpaceTime d) (μ ν : Fin 1 ⊕ Fin
     (minkowski d).ginvComp y μ ν = (minkowski d).ginvComp x μ ν :=
   rfl
 
+/-- The Minkowski metric field is the same at every chart point, `minkowski` being a constant
+field. -/
+lemma minkowski_g_eq {d : ℕ} (x y : SpaceTime d) : (minkowski d).g y = (minkowski d).g x :=
+  rfl
+
+/-- The Minkowski metric is regular on the whole spacetime: its chart domain is everything. -/
+@[simp] lemma minkowski_domain {d : ℕ} : (minkowski d).domain = Set.univ :=
+  rfl
+
 /-!
 
 ### A.3. Inverse metric symmetry, differentiability, and contractions
@@ -415,6 +428,71 @@ lemma ginvComp_differentiableAt {d : ℕ} (C : CoordinateMetric d) {x : SpaceTim
   have heq : (fun y => C.ginvComp y a b) =ᶠ[nhds x] fun y => (C.gMatrix y)⁻¹ a b :=
     Filter.Eventually.mono hdom fun y hy => congrFun (congrFun (C.ginvMatrix_eq_inv hy) a) b
   exact DifferentiableAt.congr_of_eventuallyEq (DifferentiableAt.matrix_inv hgD hdet_ne a b) heq
+
+open SpaceTime in
+/-- Derivative of the inverse metric components, the companion of metric compatibility:
+differentiating the left-inverse contraction `∑ ρ, g^{kρ} g_{ρl} = δ^k_l` and raising the free
+index gives `∂_μ g^{kl} = -∑ ρ n, g^{kρ} g^{nl} ∂_μ g_{ρn}`. -/
+lemma deriv_ginvComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hdom : C.domain ∈ nhds x)
+    (hgD : ∀ a b, DifferentiableAt ℝ (fun y => C.gComp y a b) x)
+    (μ k l : Fin 1 ⊕ Fin d) :
+    ∂_ μ (fun y => C.ginvComp y k l) x =
+      -∑ ρ, ∑ n, C.ginvComp x k ρ * C.ginvComp x n l *
+        ∂_ μ (fun y => C.gComp y ρ n) x := by
+  have hx : x ∈ C.domain := mem_of_mem_nhds hdom
+  have hgid : ∀ a b, DifferentiableAt ℝ (fun y => C.ginvComp y a b) x :=
+    fun a b => C.ginvComp_differentiableAt hdom hgD a b
+  have key : ∀ m : Fin 1 ⊕ Fin d,
+      (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m)
+        = -∑ ρ, C.ginvComp x k ρ * ∂_ μ (fun y => C.gComp y ρ m) x := by
+    intro m
+    have h0 : ∂_ μ (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m) x = 0 := by
+      have hc : ∂_ μ (fun _ : SpaceTime d => (if k = m then (1 : ℝ) else 0)) x = 0 :=
+        SpaceTime.deriv_const_at μ ((if k = m then (1 : ℝ) else 0)) x
+      have hev : (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m)
+          =ᶠ[nhds x] fun _ : SpaceTime d => (if k = m then (1 : ℝ) else 0) :=
+        Filter.Eventually.mono hdom fun y hy => C.sum_ginv_mul_g hy k m
+      exact (SpaceTime.deriv_congr_nhds μ hev).trans hc
+    have hs : ∂_ μ (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m) x =
+        ∑ ρ, (∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m
+          + C.ginvComp x k ρ * ∂_ μ (fun y => C.gComp y ρ m) x) := by
+      rw [SpaceTime.deriv_sum_at μ (fun ρ y => C.ginvComp y k ρ * C.gComp y ρ m)
+        fun ρ => (hgid k ρ).mul (hgD ρ m)]
+      exact Finset.sum_congr rfl fun ρ _ => SpaceTime.deriv_mul_at μ (hgid k ρ) (hgD ρ m)
+    rw [hs, Finset.sum_add_distrib] at h0
+    linarith
+  have hcollapse : (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x *
+      (∑ m, C.gComp x ρ m * C.ginvComp x m l)) = ∂_ μ (fun y => C.ginvComp y k l) x := by
+    have hstep : (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x *
+        (∑ m, C.gComp x ρ m * C.ginvComp x m l))
+        = ∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x * (if ρ = l then (1 : ℝ) else 0) :=
+      Finset.sum_congr rfl fun ρ _ => by rw [C.sum_g_mul_ginv hx ρ l]
+    rw [hstep]
+    simp
+  rw [← hcollapse]
+  have hswap : (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x *
+        (∑ m, C.gComp x ρ m * C.ginvComp x m l))
+      = ∑ m, (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m) *
+          C.ginvComp x m l := by
+    simp only [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun ρ _ => by ring
+  rw [hswap]
+  have step : ∀ m : Fin 1 ⊕ Fin d,
+      (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m) * C.ginvComp x m l
+        = -∑ ρ, C.ginvComp x k ρ * ∂_ μ (fun y => C.gComp y ρ m) x * C.ginvComp x m l := by
+    intro m
+    rw [key m, neg_mul, Finset.sum_mul]
+  simp only [step]
+  rw [Finset.sum_neg_distrib]
+  congr 1
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  refine Finset.sum_congr rfl fun m _ => ?_
+  ring
 
 /-!
 

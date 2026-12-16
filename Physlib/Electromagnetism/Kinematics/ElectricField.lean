@@ -22,12 +22,15 @@ In this module we define the electric field, and prove lemmas about it.
 ## ii. Key results
 
 - `electricField` : The electric field from the electromagnetic potential.
+- `ofPotentials_electricField` : The potentials `φ` and `A` give the electric field
+  `E = - ∇ φ - ∂ₜ A`.
 - `electricField_eq_toFieldStrength_eval` : The electric field expressed in terms of the
   components of the field strength tensor.
 
 ## iii. Table of contents
 
 - A. Definition of the Electric Field
+  - A.1. Relation to constructors
 - B. Relation to the field strength tensor
 - C. Smoothness of the electric field
 - D. Differentiability of the electric field
@@ -74,7 +77,7 @@ lemma electricField_eq {c : SpeedOfLight} (A : ElectromagneticPotential d) :
 
 /-!
 
-## B. Relation to constructors
+### A.1. Relation to constructors
 
 -/
 
@@ -85,6 +88,45 @@ lemma ofScalarPotential_electricField {d} (c : SpeedOfLight)
     (ofScalarPotential c φ).electricField c = fun t x => - ∇ (φ t) x := by
   funext t x
   simp [electricField]
+
+/-- A static scalar potential produces the static electric field `E = -∇φ`. -/
+@[simp]
+lemma ofStaticScalarPotential_electricField {d} (c : SpeedOfLight) (φ : Space d → ℝ) :
+    (ofStaticScalarPotential c φ).electricField c = fun _ x => - ∇ φ x := by
+  simp [ofStaticScalarPotential]
+
+/-- A vector-only potential produces the electric field `E = -∂ₜA`. -/
+@[simp]
+lemma ofVectorPotential_electricField {d} (c : SpeedOfLight)
+    (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
+    (ofVectorPotential c A).electricField c = fun t x => - ∂ₜ (fun t => A t x) t := by
+  funext t x
+  simp [electricField]
+
+/-- A static vector potential produces no electric field. -/
+@[simp]
+lemma ofStaticVectorPotential_electricField {d} (c : SpeedOfLight)
+    (A : Space d → EuclideanSpace ℝ (Fin d)) :
+    (ofStaticVectorPotential c A).electricField c = 0 := by
+  funext t x
+  simp [ofStaticVectorPotential]
+
+/-- The potentials `φ` and `A` produce the electric field `E = -∇φ - ∂ₜA`. -/
+@[simp]
+lemma ofPotentials_electricField {d} (c : SpeedOfLight) (φ : Time → Space d → ℝ)
+    (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
+    (ofPotentials c φ A).electricField c =
+      fun t x => - ∇ (φ t) x - ∂ₜ (fun t => A t x) t := by
+  funext t x
+  simp [electricField]
+
+/-- Static potentials `φ` and `A` produce the static electric field `E = -∇φ`. -/
+@[simp]
+lemma ofStaticPotentials_electricField {d} (c : SpeedOfLight) (φ : Space d → ℝ)
+    (A : Space d → EuclideanSpace ℝ (Fin d)) :
+    (ofStaticPotentials c φ A).electricField c = fun _ x => - ∇ φ x := by
+  funext t x
+  simp [ofStaticPotentials_eq_ofPotentials]
 
 open MeasureTheory Matrix Space InnerProductSpace Time in
 /-- The electric field of the electromagnetic potential created from the electric field

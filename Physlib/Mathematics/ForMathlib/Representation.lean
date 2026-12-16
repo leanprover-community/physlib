@@ -27,19 +27,18 @@ acts by `v^μ ↦ Λ^μ_σ v^σ`, and the covectors, where it acts by `α_ν ↦
 `piTprod ρ Λ` sends the pure tensor `v ⊗ α` to `Λv ⊗ Λα` (`piTprod_tprod`), so
 `(ΛT)^μ_ν = Λ^μ_σ (Λ⁻¹)^τ_ν T^σ_τ`.
 
-An invariant perfect pairing of `ρ` with `σ` gives an equivalence of `ρ` with the dual of `σ`,
-`IntertwiningMap.toDualEquiv` (B). For Lorentz vectors and covectors it reads `u^μ` as the linear
-form `α_μ ↦ u^μ α_μ`.
+`Representation.Equiv.ofPerfPair` is the equivalence of `ρ` with the representation on the linear
+forms on `W`, `σ.dual`, given by a perfect pairing of `ρ` with `σ` that is invariant under `G` (B).
+For Lorentz vectors and covectors it reads `u^μ` as the linear form `α_μ ↦ u^μ α_μ`.
 
-For a family of representations `ρ i`, an equality `i = j` moves a vector of `M i` to `M j` without
-changing it, `Representation.Equiv.cast` (C).
+`Representation.Equiv.cast` moves a vector of `M i` to `M j` without changing it, for a family of
+representations `ρ i` and an equality `i = j` (C).
 
 ## ii. Key results
 
 - `Representation.piTprod` : the representation on `⨂[k] i, M i` of a family of representations.
-- `Representation.IntertwiningMap.flip` : an intertwining map on `ρ ⊗ σ` as one on `σ ⊗ ρ`.
-- `Representation.IntertwiningMap.toDualEquiv` : an invariant perfect pairing as an equivalence
-  with a dual representation.
+- `Representation.Equiv.ofPerfPair` : an invariant perfect pairing as an equivalence with a dual
+  representation.
 - `Representation.Equiv.cast` : Mathlib's `LinearEquiv.cast` as an equivalence of representations.
 
 ## iii. Table of contents
@@ -93,44 +92,23 @@ end Representation
 
 ## B. Invariant pairings
 
-`B.flip` swaps the two factors of an invariant map `B` on `ρ ⊗ σ`. An invariant perfect pairing `B`
-of `ρ` with `σ` reads a vector of `ρ` as a linear form on `σ`, `B.toDualEquiv`. For the pairing
-`u^μ α_μ` of Lorentz vectors with covectors, it sends `u^μ` to the linear form `α_μ ↦ u^μ α_μ`.
+A perfect pairing `B` of `ρ` with `σ`, invariant under `G`, reads a vector of `ρ` as a linear form
+on `σ`, `Representation.Equiv.ofPerfPair B hB`. For the pairing `u^μ α_μ` of Lorentz vectors with
+covectors, it sends `u^μ` to the linear form `α_μ ↦ u^μ α_μ`.
 
 -/
 
 namespace Representation
 
-variable {k G V W U : Type*} [CommSemiring k] [Group G] [AddCommMonoid V] [Module k V]
-  [AddCommMonoid W] [Module k W] [AddCommMonoid U] [Module k U] {ρ : Representation k G V}
-  {σ : Representation k G W} {τ : Representation k G U}
-
-/-- The intertwining map `B` with the two factors of its tensor product swapped,
-`w ⊗ v ↦ B (v ⊗ w)`. -/
-noncomputable def IntertwiningMap.flip (B : (ρ.tprod σ).IntertwiningMap τ) :
-    (σ.tprod ρ).IntertwiningMap τ :=
-  B.comp (Representation.TensorProduct.comm σ ρ).toIntertwiningMap
-
-/-- `B.flip (w ⊗ v)` is `B (v ⊗ w)`. -/
-@[simp]
-lemma IntertwiningMap.flip_tmul (B : (ρ.tprod σ).IntertwiningMap τ) (w : W) (v : V) :
-    B.flip (w ⊗ₜ v) = B (v ⊗ₜ w) :=
-  rfl
-
-/-- Currying `B.flip` gives the flip of the curried `B`. -/
-lemma IntertwiningMap.curry_flip (B : (ρ.tprod σ).IntertwiningMap (trivial k G k)) :
-    TensorProduct.curry B.flip.toLinearMap = (TensorProduct.curry B.toLinearMap).flip :=
-  LinearMap.ext₂ fun _ _ => rfl
+variable {k G V W : Type*} [CommSemiring k] [Group G] [AddCommMonoid V] [Module k V]
+  [AddCommMonoid W] [Module k W] {ρ : Representation k G V} {σ : Representation k G W}
 
 /-- A perfect pairing `B` of `ρ` with `σ`, invariant under `G`, as the equivalence
-`v ↦ (w ↦ B (v ⊗ w))` of `ρ` with the dual of `σ`. -/
-noncomputable def IntertwiningMap.toDualEquiv (B : (ρ.tprod σ).IntertwiningMap (trivial k G k))
-    [(TensorProduct.curry B.toLinearMap).IsPerfPair] : ρ.Equiv σ.dual :=
-  .mk (TensorProduct.curry B.toLinearMap).toPerfPair fun g => LinearMap.ext fun v =>
-    LinearMap.ext fun w => by
-      have h := IntertwiningMap.isIntertwining _ _ B g (v ⊗ₜ σ g⁻¹ w)
-      simp only [tprod_apply, TensorProduct.map_tmul, trivial_apply] at h
-      simpa [Module.Dual.transpose_apply, ← mul_apply_eq_comp, ← map_mul] using h
+`v ↦ (w ↦ B v w)` of `ρ` with `σ.dual`, the representation on the linear forms on `W`. -/
+noncomputable def Equiv.ofPerfPair (B : V →ₗ[k] W →ₗ[k] k) [B.IsPerfPair]
+    (hB : ∀ g v w, B (ρ g v) (σ g w) = B v w) : ρ.Equiv σ.dual :=
+  .mk B.toPerfPair fun g => LinearMap.ext fun v => LinearMap.ext fun w => by
+    simpa [Module.Dual.transpose_apply, ← mul_apply_eq_comp, ← map_mul] using hB g v (σ g⁻¹ w)
 
 end Representation
 

@@ -139,29 +139,12 @@ lemma iteratedPDeriv_pderiv (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin
   | cons ν s ih =>
       rw [iteratedPDeriv_cons, iteratedPDeriv_cons, pderiv_comm, ih]
 
-
-/-- Iterated formal derivatives preserve complex scalar multiplication. -/
-lemma iteratedPDeriv_smul (s : Multiset (Fin 1 ⊕ Fin 3)) (c : ℂ)
-    (f : SpaceTimeAlgebra) :
-    iteratedPDeriv s (c • f) = c • iteratedPDeriv s f := by
-  induction s using Multiset.induction_on generalizing f with
-  | empty => rfl
-  | cons μ s ih => rw [iteratedPDeriv_cons, iteratedPDeriv_cons, Derivation.map_smul, ih]
-
 /-- Iterated formal derivatives commute with negation. -/
 lemma iteratedPDeriv_neg (s : Multiset (Fin 1 ⊕ Fin 3)) (f : SpaceTimeAlgebra) :
     iteratedPDeriv s (-f) = -iteratedPDeriv s f := by
   induction s using Multiset.induction_on generalizing f with
   | empty => rfl
   | cons μ s ih => rw [iteratedPDeriv_cons, iteratedPDeriv_cons, map_neg, ih]
-
-/-- The iterated formal derivative of the zero jet vanishes. -/
-@[simp]
-lemma iteratedPDeriv_zero_apply (s : Multiset (Fin 1 ⊕ Fin 3)) :
-    iteratedPDeriv s (0 : SpaceTimeAlgebra) = 0 := by
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | cons μ t ih => rw [iteratedPDeriv_cons, map_zero, ih]
 
 /-- The iterated formal derivative of a finite sum. -/
 lemma iteratedPDeriv_sum {κ : Type*} (s : Multiset (Fin 1 ⊕ Fin 3)) (t : Finset κ)

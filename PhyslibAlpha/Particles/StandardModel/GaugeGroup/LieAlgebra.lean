@@ -236,30 +236,16 @@ lemma adjointRep_gaugeAlgebraEquiv (g : GaugeGroupI) (a : GaugeAlgebra) :
     globalGaugeGroup.adjointRep (gaugeGroupEquiv g) (gaugeAlgebraEquiv a) =
       gaugeAlgebraEquiv (GaugeAlgebra.adjointMap g a) := by
   refine Subtype.ext ?_
-  rw [globalGaugeGroup.adjointRep_val]
-  have hinv := gaugeGroupEquiv_val g⁻¹
-  rw [map_inv, InvMemClass.coe_inv] at hinv
-  have h1 := gaugeGroupEquiv_val g
+  rw [globalGaugeGroup.adjointRep_val, gaugeGroupEquiv_inv_val, gaugeGroupEquiv_val]
+  have hu : (g.toU1 : ℂ) * star (g.toU1 : ℂ) = 1 := Unitary.mul_star_self_of_mem g.toU1.2
   simp only [gaugeAlgebraEquiv_coe, GaugeAlgebra.adjointMap_toSU3Matrix,
-    GaugeAlgebra.adjointMap_toSU2Matrix, GaugeAlgebra.adjointMap_toU1Value]
-  rw [hinv, h1]
-  have e3 : ((g⁻¹.1 : Matrix.specialUnitaryGroup (Fin 3) ℂ) : Matrix (Fin 3) (Fin 3) ℂ) =
-      star (g.1 : Matrix (Fin 3) (Fin 3) ℂ) := rfl
-  have e2 : ((g⁻¹.2.1 : Matrix.specialUnitaryGroup (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) =
-      star (g.2.1 : Matrix (Fin 2) (Fin 2) ℂ) := rfl
-  have e1 : ((g⁻¹.2.2 : unitary ℂ) : ℂ) = star (g.2.2 : ℂ) := by
-    rfl
-  rw [e3, e2, e1]
-  have hu : (g.2.2 : ℂ) * star (g.2.2 : ℂ) = 1 := by
-    simpa using Unitary.mul_star_self_of_mem g.2.2.2
-  simp only [fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add,
-    GaugeGroupI.toSU3, GaugeGroupI.toSU2]
+    GaugeAlgebra.adjointMap_toSU2Matrix, GaugeAlgebra.adjointMap_toU1Value, fromBlocks_multiply,
+    Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
   congr 2
-  · rw [mul_smul_comm, smul_mul_assoc]; rfl
-  · rw [mul_smul_comm, smul_mul_assoc]; rfl
-  · rw [mul_smul_comm, smul_mul_assoc, ← map_mul, ← map_mul]
-    congr 2
-    rw [mul_comm (g.2.2 : ℂ), mul_assoc, hu, mul_one]
+  · rw [mul_smul_comm, smul_mul_assoc]
+  · rw [mul_smul_comm, smul_mul_assoc]
+  · rw [mul_smul_comm, smul_mul_assoc, ← map_mul, ← map_mul, mul_comm (g.toU1 : ℂ), mul_assoc,
+      hu, mul_one]
 
 /-- The dual of the adjoint action of the global gauge group on a functional of the form
   `φ ∘ gaugeAlgebraEquiv⁻¹` is the transport of the dual of `GaugeAlgebra.adjointMap`. -/

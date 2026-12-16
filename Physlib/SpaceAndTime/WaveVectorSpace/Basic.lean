@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Physlib.Mathematics.KroneckerDelta.Basic
+public import Physlib.Units.Basic
 /-!
 
 # Wave Vector Space
@@ -32,6 +33,7 @@ see `Physlib.SpaceAndTime.Space.Basic` for a discussion of the (dis)advantages o
 
 - `WaveVectorSpace d` : the space of wave vectors in `Space d`
 - `instModuleReal` : `WaveVectorSpace d` is a module over `ℝ`
+- `instCarriesDimension` : wavevectors have units of inverse-length
 - `instInnerProductSpaceReal` : `WaveVectorSpace d` is a real inner product space
 - `equivEuclideanSpace` : the linear isometric equivalence between `WaveVectorSpace d` and `ℝᵈ`
 
@@ -44,8 +46,9 @@ see `Physlib.SpaceAndTime.Space.Basic` for a discussion of the (dis)advantages o
   - B.3. Zero
   - B.4. Additive commutative group
   - B.5. Module over `ℝ`
-  - B.6. Inner product space
-  - B.7. Measurable space
+  - B.6. CarriesDimension
+  - B.7. Inner product space
+  - B.8. Measurable space
 - C. Linear isometric equivalence with `ℝᵈ`
   - C.1. Standard basis
   - C.2. Coordinate functions
@@ -170,7 +173,15 @@ instance instModuleReal : Module ℝ (WaveVectorSpace d) where
   zero_smul _ := by ext; simp
 
 /-!
-### B.6. Inner product space
+### B.6. CarriesDimension
+-/
+
+/-- Wavevectors are dimensionful with units of inverse-length. -/
+instance instCarriesDimension : CarriesDimension (WaveVectorSpace d) where
+  d := Dimension.L𝓭⁻¹
+
+/-!
+### B.7. Inner product space
 -/
 
 section InnerProduct
@@ -210,7 +221,7 @@ lemma norm_sq_eq (k : WaveVectorSpace d) : ‖k‖ ^ 2 = ∑ i, k i ^ 2 := by
 end InnerProduct
 
 /-!
-### B.7. Measurable space
+### B.8. Measurable space
 -/
 
 noncomputable instance : MeasurableSpace (WaveVectorSpace d) := borel (WaveVectorSpace d)

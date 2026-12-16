@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -28,10 +29,10 @@ denominators with `r ≠ 0`, `f(r) ≠ 0` and `sin θ ≠ 0` from the regularity
 
 ## ii. Key results
 
-- `StaticSphericalMetric.christoffel` : the closed-form table of all sixty-four symbols.
-- `StaticSphericalMetric.christoffel_eq` : agreement of the computed symbols with the table at a
+- `Metrics.Spherical.christoffel` : the closed-form table of all sixty-four symbols.
+- `Metrics.Spherical.christoffel_eq` : agreement of the computed symbols with the table at a
   regular point.
-- `StaticSphericalMetric.eventual_christoffel_eq` : the same agreement on a neighbourhood.
+- `Metrics.Spherical.eventual_christoffel_eq` : the same agreement on a neighbourhood.
 
 ## iii. Table of contents
 
@@ -54,8 +55,6 @@ open SpaceTime TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime
 
 namespace Metrics.Spherical
-
-namespace StaticSphericalMetric
 
 /-!
 
@@ -95,17 +94,17 @@ noncomputable def christoffel (S : StaticSphericalMetric) (x : SpaceTime 3)
 
 /-- Every coordinate Christoffel symbol of the static spherical metric agrees with the closed-form
 table at a regular point where the radial metric function is differentiable. -/
-lemma christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
+lemma christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (hf0 : S.metricFn (radius x) ≠ 0)
     (k i j : Fin 1 ⊕ Fin 3) :
-    S.toCoordinateMetric.christoffel x k i j = S.christoffel x k i j := by
+    (toCoordinateMetric S).christoffel x k i j = christoffel S x k i j := by
   rw [CoordinateMetric.christoffel_diag _ x k i j fun l hl => by
     rw [toCoordinateMetric_ginvComp]
     exact ginvComp_off S x (Ne.symm hl)]
   fin_cases k <;> fin_cases i <;> fin_cases j
   all_goals
     simp only [christoffel, toCoordinateMetric_gComp, toCoordinateMetric_ginvComp,
-      gComp, spatialDiag,
+      gComp, StaticDiagonal.gComp, components, spatialDiag,
       deriv_neg_metricFn_radius S x hf, deriv_inv_metricFn_radius S x hf hf0,
       deriv_radius_sq, deriv_radius_sq_sin_sq,
       ginvComp_tt, ginvComp_rr, ginvComp_thetatheta, ginvComp_phiphi,
@@ -121,15 +120,13 @@ lemma christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ S
 around any regular point at which the radial metric function is differentiable on a neighbourhood.
 -/
 lemma eventual_christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3)
-    (hx : x ∈ S.regular) (hcont : ContinuousAt S.metricFn (radius x))
+    (hx : x ∈ regular S) (hcont : ContinuousAt S.metricFn (radius x))
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s) (k i j : Fin 1 ⊕ Fin 3) :
-    (fun y => S.toCoordinateMetric.christoffel y k i j)
-      =ᶠ[nhds x] fun y => S.christoffel y k i j := by
+    (fun y => (toCoordinateMetric S).christoffel y k i j)
+      =ᶠ[nhds x] fun y => christoffel S y k i j := by
   filter_upwards [eventually_regular S hx hcont,
-    (differentiable_radius x).continuousAt.tendsto.eventually hd] with y hy hydiff
+    (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd] with y hy hydiff
   exact christoffel_eq S y hy hydiff hy.2.1 k i j
-
-end StaticSphericalMetric
 
 end Metrics.Spherical
 

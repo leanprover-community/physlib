@@ -93,7 +93,8 @@ equations whose cosmic fluid is made of matter and radiation obeying their scali
 times of its interval, and with radiation–matter and matter–Λ equality scale factors. A further
 fluid, such as dark energy, whose density has diluted by a factor g between the two times adds
 the term Ω_x g to E(x)². [15] The age
-of the universe is t₀ = H₀⁻¹ ∫₀¹ dx / (x E(x)). [16]
+of the universe is t₀ = H₀⁻¹ ∫₀¹ dx / (x E(x)); it is 2 / (3 H₀) for matter alone and
+1 / (2 H₀) for radiation alone. [16]
 
 ### Energy conditions and acceleration
 
@@ -171,7 +172,8 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
    `FLRW.FriedmannSolution.sq_hubbleConstant_eq_reducedHubble`,
    `FLRW.FriedmannSolution.hubbleConstant_eq_reducedHubble`,
    `equalityScaleFactorRadiationMatter`, `equalityScaleFactorMatterLambda`
-16. Physlib/Cosmology/FLRW/Age.lean — `age`, `age_eq`
+16. Physlib/Cosmology/FLRW/Age.lean — `age`, `age_eq`, `age_reducedHubble_einsteinDeSitter`,
+   `age_reducedHubble_radiation`
 17. Physlib/Cosmology/FLRW/DeSitter.lean — `FLRW.deSitter`, `FLRW.friedmannSolution_deSitter`
 18. Physlib/Cosmology/FLRW/Basic.lean — `FLRW.FriedmannEquation.cosmologicalConstantDensity`,
    `FLRW.FriedmannEquation.cosmologicalConstantPressure`, `CosmicFluid.addCosmologicalConstant`
