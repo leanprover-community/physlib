@@ -20,14 +20,11 @@ Knowing a trace-class operator `T` is equivalent to knowing its functional `A �
 
 - `ContinuousLinearMap.TraceClass.traceFunctional` : the functional `A ↦ tr (A T)`.
 - `ContinuousLinearMap.TraceClass.traceFunctional_injective` : the functional determines `T`.
-- `ContinuousLinearMap.TraceClass.isometry_traceFunctional` : the trace norm is the norm of the
-  functional.
 
 ## iii. Table of contents
 
 - A. The functional of a trace-class operator
 - B. The functional determines the operator
-- C. The trace norm
 
 ## iv. References
 
@@ -60,19 +57,5 @@ lemma traceFunctional_injective : Function.Injective (traceFunctional (H := H)) 
   intro S T h
   refine toOperator_injective (ContinuousLinearMap.ext fun x => ext_inner_left ℂ fun y => ?_)
   simpa [trace_rankOne_smul] using DFunLike.congr_fun h (rankOne ℂ x y)
-
-/-! ## C. The trace norm -/
-
-noncomputable instance : NormedAddCommGroup (TraceClass H) :=
-  .induced _ _ traceFunctional traceFunctional_injective
-
-noncomputable instance : NormedSpace ℂ (TraceClass H) := .induced ℂ _ _ traceFunctional
-
-/-- The trace norm of `T` is the norm of its functional. -/
-@[simp] lemma norm_traceFunctional (T : TraceClass H) : ‖traceFunctional T‖ = ‖T‖ := rfl
-
-/-- The functional of a trace-class operator is an isometry in the trace norm. -/
-lemma isometry_traceFunctional : Isometry (traceFunctional (H := H)) :=
-  AddMonoidHomClass.isometry_of_norm _ norm_traceFunctional
 
 end ContinuousLinearMap.TraceClass

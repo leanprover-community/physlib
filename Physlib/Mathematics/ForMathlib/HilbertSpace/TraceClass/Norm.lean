@@ -19,6 +19,7 @@ This norm equals `tr |T|`. For a positive operator it equals `tr T`.
 
 ## ii. Key results
 
+- `ContinuousLinearMap.TraceClass.isometry_traceFunctional` : the trace functional is an isometry.
 - `ContinuousLinearMap.TraceClass.norm_eq_trace_abs` : the trace norm is the trace of `|T|`.
 - `ContinuousLinearMap.TraceClass.continuous_trace` : the trace is continuous in the trace norm.
 
@@ -43,6 +44,18 @@ namespace ContinuousLinearMap.TraceClass
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-! ## A. The trace norm -/
+
+noncomputable instance : NormedAddCommGroup (TraceClass H) :=
+  .induced _ _ traceFunctional traceFunctional_injective
+
+noncomputable instance : NormedSpace ℂ (TraceClass H) := .induced ℂ _ _ traceFunctional
+
+/-- The trace norm of `T` is the norm of its functional. -/
+@[simp] lemma norm_traceFunctional (T : TraceClass H) : ‖traceFunctional T‖ = ‖T‖ := rfl
+
+/-- The functional of a trace-class operator is an isometry in the trace norm. -/
+lemma isometry_traceFunctional : Isometry (traceFunctional (H := H)) :=
+  AddMonoidHomClass.isometry_of_norm _ norm_traceFunctional
 
 /-- The trace norm bounds the trace of `A T`. -/
 lemma norm_trace_smul_le_norm (A : H →L[ℂ] H) (T : TraceClass H) :
