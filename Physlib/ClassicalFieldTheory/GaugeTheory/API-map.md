@@ -20,10 +20,9 @@ that commute with the right action of G. [19] Gauge transformations form a group
 smooth principal bundle whose structure group is a Lie group, the total space is a smooth manifold
 carrying fundamental vertical vector fields [29], and the gauge field is a principal connection —
 a smooth Lie-algebra-valued one-form on the total space whose kernel defines a right-invariant
-horizontal distribution, and which on the trivial bundle corresponds bijectively to smooth
-Lie-algebra-valued one-forms on the base. [30] The smooth gauge transformations form a subgroup
-acting on principal connections by inverse pullback, transforming local gauge potentials along any
-smooth section by A ↦ Ad_U A − U^* θ_R. [31]
+horizontal distribution. [30] The smooth gauge transformations form a subgroup acting on principal
+connections by inverse pullback, transforming local gauge potentials along any smooth section by
+A ↦ Ad_U A − U^* θ_R. [31]
 
 Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
 group. [21] On the trivial bundle a connection is determined by its restriction to the identity
@@ -168,16 +167,14 @@ in a GitHub issue {5}.
 29. PhyslibAlpha/Mathematics/Geometry/Manifold/PrincipalBundle/Basic.lean —
    `ContMDiffPrincipalBundle`, `ContMDiffPrincipalBundle.isManifold`,
    `ContMDiffPrincipalBundle.fundamentalVectorField`
-30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalConnection/Basic.lean —
+30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Connection.lean —
    `PrincipalConnection`, `PrincipalConnection.horizontalSubspace`,
    `PrincipalConnection.pullbackPotential`, `PrincipalConnection.pullbackPotential_smul`,
-   `PrincipalConnection.GaugePotential`, `PrincipalConnection.trivialPotentialEquiv`,
    `PrincipalConnection.trivial`
-31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalConnection/GaugeTransform.lean —
-   `PrincipalConnection.smoothGaugeTransforms`, `PrincipalConnection.smoothTrivialEquiv`,
+31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeAction.lean —
+   `PrincipalConnection.smoothGaugeTransforms`,
    `PrincipalConnection.instMulActionSmoothGaugeTransforms`,
-   `PrincipalConnection.pullbackPotential_smul_gauge`,
-   `PrincipalConnection.GaugePotential.smul_form`
+   `PrincipalConnection.pullbackPotential_smul_gauge`
 
 ## References
 

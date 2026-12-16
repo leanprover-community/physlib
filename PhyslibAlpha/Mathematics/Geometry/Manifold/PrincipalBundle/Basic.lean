@@ -46,7 +46,7 @@ right translation by `GroupLieAlgebra.adjoint IG g⁻¹`.
   `G`-bundle are `C^n`.
 - `ContMDiffPrincipalBundle.chartedSpace` and `ContMDiffPrincipalBundle.isManifold` : the `C^n`
   manifold structure on `TotalSpace G P` modelled on `IB.prod IG`.
-- `ContMDiffPrincipalBundle.contMDiffWithinAt_iff` : a map into `TotalSpace G P` is `C^n` iff its
+- `ContMDiffPrincipalBundle.contMDiffAt_iff` : a map into `TotalSpace G P` is `C^n` iff its
   base projection and fiber coordinate in an atlas trivialization are `C^n`.
 - `ContMDiffPrincipalBundle.contMDiff_proj`, `ContMDiffPrincipalBundle.contMDiff_rightAction`,
   and `ContMDiffPrincipalBundle.contMDiff_division` : smoothness of the projection, right action,
@@ -119,32 +119,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
 
-omit [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P] in
-/-- A `C^n` principal bundle is `C^m` for every `m ≤ n`. -/
-lemma of_le {m n : ℕ∞ω} (hmn : m ≤ n) [h : ContMDiffPrincipalBundle IB IG n G P] :
-    ContMDiffPrincipalBundle IB IG m G P :=
-  ⟨fun e e' _ _ => (h.contMDiffOn_coordChange_one e e').of_le hmn⟩
-
-instance {a : ℕ∞ω} [ContMDiffPrincipalBundle IB IG ∞ G P] [h : ENat.LEInfty a] :
-    ContMDiffPrincipalBundle IB IG a G P :=
-  of_le h.out
-
-instance {a : ℕ∞ω} [ContMDiffPrincipalBundle IB IG ω G P] :
-    ContMDiffPrincipalBundle IB IG a G P :=
-  of_le le_top
-
 section CoordChange
 
 variable [ContMDiffPrincipalBundle IB IG n G P]
-
-omit [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P] in
-lemma contMDiffAt_coordChange_one {e e' : Trivialization G (π G P)}
-    [MemTrivializationAtlas e] [MemTrivializationAtlas e'] {b : B}
-    (hb : b ∈ e.baseSet) (hb' : b ∈ e'.baseSet) :
-    ContMDiffAt IB IG n (fun x : B => e.coordChange e' x 1) b :=
-  (ContMDiffPrincipalBundle.contMDiffOn_coordChange_one
-    (IB := IB) (IG := IG) (n := n) e e').contMDiffAt <|
-    (e.open_baseSet.inter e'.open_baseSet).mem_nhds ⟨hb, hb'⟩
 
 /-- In a `C^n` principal bundle with a `C^n` Lie structure group, the coordinate change between two
 atlas trivializations is `C^n` on their overlap. -/
@@ -195,18 +172,6 @@ section Manifold
 charts of `B × G`. -/
 scoped instance chartedSpace : ChartedSpace (ModelProd HB HG) (TotalSpace G P) :=
   ChartedSpace.comp (ModelProd HB HG) (B × G) (TotalSpace G P)
-
-omit [Group G] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P] in
-lemma chartAt_eq (p : TotalSpace G P) :
-    chartAt (ModelProd HB HG) p =
-      (trivializationAt G P p.proj).toOpenPartialHomeomorph ≫ₕ
-        (chartAt HB p.proj).prod (chartAt HG (trivializationAt G P p.proj p).2) := by
-  change chartAt (B × G) p ≫ₕ chartAt (ModelProd HB HG) (chartAt (B × G) p p) = _
-  rw [FiberBundle.chartedSpace'_chartAt, prodChartedSpace_chartAt]
-  have hfst : ((trivializationAt G P p.proj).toOpenPartialHomeomorph p).1 = p.proj :=
-    (trivializationAt G P p.proj).coe_fst' (mem_baseSet_trivializationAt G P p.proj)
-  rw [hfst]
-  rfl
 
 /-- The total space of a `C^n` principal `G`-bundle over a `C^n` manifold `B` with `C^n` Lie
 structure group `G` is naturally a `C^n` manifold modelled on `IB.prod IG`. -/
@@ -343,46 +308,8 @@ lemma contMDiffOn_trivialization_symm [IsManifold IB n B] [LieGroup IG n G]
   · change p = (chartAt (ModelProd HB HG) p).symm (chartAt (ModelProd HB HG) p p)
     exact ((chartAt (ModelProd HB HG) p).left_inv (mem_chart_source (ModelProd HB HG) p)).symm
 
-/-- A map into `TotalSpace G P` is `C^n` within `s` at `x₀` if and only if its base projection
-and its fiber coordinate in an atlas trivialization containing `f x₀` are `C^n`. -/
-lemma contMDiffWithinAt_iff [IsManifold IB n B] [LieGroup IG n G]
-    [ContMDiffPrincipalBundle IB IG n G P]
-    {e : Trivialization G (π G P)} [MemTrivializationAtlas e]
-    {f : M → TotalSpace G P} {s : Set M} {x₀ : M} (he : f x₀ ∈ e.source) :
-    ContMDiffWithinAt IM (IB.prod IG) n f s x₀ ↔
-      ContMDiffWithinAt IM IB n (fun x => (f x).proj) s x₀ ∧
-      ContMDiffWithinAt IM IG n (fun x => (e (f x)).2) s x₀ := by
-  constructor
-  · intro hf
-    have he_at : ContMDiffAt (IB.prod IG) (IB.prod IG) n e.toOpenPartialHomeomorph (f x₀) :=
-      (contMDiffOn_trivialization (IB := IB) (IG := IG) (n := n) e).contMDiffAt
-        (e.open_source.mem_nhds he)
-    have hcomp := he_at.comp_contMDiffWithinAt x₀ hf
-    refine ⟨?_, contMDiffAt_snd.comp_contMDiffWithinAt x₀ hcomp⟩
-    refine (contMDiffAt_fst.comp_contMDiffWithinAt x₀ hcomp).congr_of_eventuallyEq ?_ ?_
-    · filter_upwards [hf.continuousWithinAt (e.open_source.mem_nhds he)] with x hx
-      exact (e.coe_fst hx).symm
-    · exact (e.coe_fst he).symm
-  · rintro ⟨hproj, hsnd⟩
-    have hpair : ContMDiffWithinAt IM (IB.prod IG) n (fun x => ((f x).proj, (e (f x)).2)) s x₀ :=
-      hproj.prodMk hsnd
-    have hsymm : ContMDiffAt (IB.prod IG) (IB.prod IG) n e.toOpenPartialHomeomorph.symm
-        ((f x₀).proj, (e (f x₀)).2) :=
-      (contMDiffOn_trivialization_symm (IB := IB) (IG := IG) (n := n) e).contMDiffAt <|
-        e.open_target.mem_nhds (e.mem_target.2 (e.mem_source.1 he))
-    refine (hsymm.comp_contMDiffWithinAt x₀ hpair).congr_of_eventuallyEq ?_ ?_
-    · filter_upwards [hproj.continuousWithinAt (e.open_baseSet.mem_nhds (e.mem_source.1 he))]
-        with x hx
-      have hfx : f x ∈ e.source := e.mem_source.2 hx
-      have hpair_eq : ((f x).proj, (e (f x)).2) = e.toOpenPartialHomeomorph (f x) :=
-        Prod.ext (e.coe_fst hfx).symm rfl
-      change f x = e.toOpenPartialHomeomorph.symm ((f x).proj, (e (f x)).2)
-      rw [hpair_eq, e.toOpenPartialHomeomorph.left_inv hfx]
-    · have hpair_eq : ((f x₀).proj, (e (f x₀)).2) = e.toOpenPartialHomeomorph (f x₀) :=
-        Prod.ext (e.coe_fst he).symm rfl
-      change f x₀ = e.toOpenPartialHomeomorph.symm ((f x₀).proj, (e (f x₀)).2)
-      rw [hpair_eq, e.toOpenPartialHomeomorph.left_inv he]
-
+/-- A map into `TotalSpace G P` is `C^n` at `x₀` if and only if its base projection and its fiber
+coordinate in an atlas trivialization containing `f x₀` are `C^n`. -/
 lemma contMDiffAt_iff [IsManifold IB n B] [LieGroup IG n G]
     [ContMDiffPrincipalBundle IB IG n G P]
     {e : Trivialization G (π G P)} [MemTrivializationAtlas e]
@@ -390,8 +317,26 @@ lemma contMDiffAt_iff [IsManifold IB n B] [LieGroup IG n G]
     ContMDiffAt IM (IB.prod IG) n f x₀ ↔
       ContMDiffAt IM IB n (fun x => (f x).proj) x₀ ∧
       ContMDiffAt IM IG n (fun x => (e (f x)).2) x₀ := by
-  simpa [← contMDiffWithinAt_univ] using
-    contMDiffWithinAt_iff (IM := IM) (IB := IB) (IG := IG) (n := n) (s := univ) he
+  constructor
+  · intro hf
+    have hcomp := ((contMDiffOn_trivialization (IB := IB) (IG := IG) (n := n) e).contMDiffAt
+      (e.open_source.mem_nhds he)).comp x₀ hf
+    refine ⟨?_, contMDiffAt_snd.comp x₀ hcomp⟩
+    refine (contMDiffAt_fst.comp x₀ hcomp).congr_of_eventuallyEq ?_
+    filter_upwards [hf.continuousAt (e.open_source.mem_nhds he)] with x hx
+    exact (e.coe_fst hx).symm
+  · rintro ⟨hproj, hsnd⟩
+    have hsymm : ContMDiffAt (IB.prod IG) (IB.prod IG) n e.toOpenPartialHomeomorph.symm
+        ((f x₀).proj, (e (f x₀)).2) :=
+      (contMDiffOn_trivialization_symm (IB := IB) (IG := IG) (n := n) e).contMDiffAt <|
+        e.open_target.mem_nhds (e.mem_target.2 (e.mem_source.1 he))
+    refine (hsymm.comp x₀ (hproj.prodMk hsnd)).congr_of_eventuallyEq ?_
+    filter_upwards [hproj.continuousAt (e.open_baseSet.mem_nhds (e.mem_source.1 he))] with x hx
+    have hfx : f x ∈ e.source := e.mem_source.2 hx
+    have hpair_eq : ((f x).proj, (e (f x)).2) = e.toOpenPartialHomeomorph (f x) :=
+      Prod.ext (e.coe_fst hfx).symm rfl
+    change f x = e.toOpenPartialHomeomorph.symm ((f x).proj, (e (f x)).2)
+    rw [hpair_eq, e.toOpenPartialHomeomorph.left_inv hfx]
 
 /-- The bundle projection `π G P : TotalSpace G P → B` is `C^n`. -/
 lemma contMDiff_proj [IsManifold IB n B] [LieGroup IG n G]

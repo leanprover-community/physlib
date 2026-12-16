@@ -155,24 +155,6 @@ lemma adjoint_mul_apply (hn : n ≠ 0) (g h : G) (X : GroupLieAlgebra I G) :
     adjoint I (g * h) X = adjoint I g (adjoint I h X) := by
   rw [adjoint_mul I hn g h, ContinuousLinearMap.comp_apply]
 
-/-- `Ad_{g⁻¹} ∘ Ad_g = id`. -/
-lemma adjoint_inv_comp_adjoint (hn : n ≠ 0) (g : G) :
-    (adjoint I g⁻¹).comp (adjoint I g) = ContinuousLinearMap.id 𝕜 (GroupLieAlgebra I G) := by
-  rw [← adjoint_mul I hn g⁻¹ g, inv_mul_cancel, adjoint_one I hn]
-
-/-- `Ad_g ∘ Ad_{g⁻¹} = id`. -/
-lemma adjoint_comp_adjoint_inv (hn : n ≠ 0) (g : G) :
-    (adjoint I g).comp (adjoint I g⁻¹) = ContinuousLinearMap.id 𝕜 (GroupLieAlgebra I G) := by
-  rw [← adjoint_mul I hn g g⁻¹, mul_inv_cancel, adjoint_one I hn]
-
-lemma adjoint_inv_adjoint (hn : n ≠ 0) (g : G) (X : GroupLieAlgebra I G) :
-    adjoint I g⁻¹ (adjoint I g X) = X := by
-  rw [← adjoint_mul_apply I hn, inv_mul_cancel, adjoint_one I hn, ContinuousLinearMap.id_apply]
-
-lemma adjoint_adjoint_inv (hn : n ≠ 0) (g : G) (X : GroupLieAlgebra I G) :
-    adjoint I g (adjoint I g⁻¹ X) = X := by
-  rw [← adjoint_mul_apply I hn, mul_inv_cancel, adjoint_one I hn, ContinuousLinearMap.id_apply]
-
 /-!
 ## B. The left Maurer–Cartan form
 -/
@@ -187,16 +169,6 @@ noncomputable def leftMaurerCartan (g : G) : TangentSpace I g →L[𝕜] GroupLi
 lemma leftMaurerCartan_apply (g : G) (v : TangentSpace I g) :
     leftMaurerCartan I g v =
       tangentSpaceCast I (g⁻¹ * g) (1 : G) (mfderiv I I (g⁻¹ * ·) g v) := rfl
-
-/-- At the identity, the left Maurer–Cartan form is the identity map on `GroupLieAlgebra I G`. -/
-lemma leftMaurerCartan_one (hn : n ≠ 0) :
-    leftMaurerCartan I (1 : G) = ContinuousLinearMap.id 𝕜 (GroupLieAlgebra I G) := by
-  have heq : ((1 : G)⁻¹ * ·) = id := by ext h; simp
-  have h1 : HasMFDerivAt I I id (1 : G) (ContinuousLinearMap.id 𝕜 (TangentSpace I (1 : G))) :=
-    hasMFDerivAt_id (I := I) (1 : G)
-  have h2 := (mdifferentiableAt_mul_left I hn (1 : G)⁻¹ (1 : G)).hasMFDerivAt.congr_of_eventuallyEq
-    (Filter.EventuallyEq.of_eq heq.symm)
-  exact h2.mfderiv.symm.trans h1.mfderiv
 
 /-- Left-translating `X ∈ 𝔤` to `T_g G` and applying `θ_L` recovers `X`. -/
 lemma leftMaurerCartan_mfderiv_mul_left (hn : n ≠ 0) (g : G) (X : GroupLieAlgebra I G) :
@@ -283,16 +255,6 @@ lemma rightMaurerCartan_apply (g : G) (v : TangentSpace I g) :
 section RightMaurerCartan
 
 variable {n : ℕ∞ω} [LieGroup I n G]
-
-/-- At the identity, the right Maurer–Cartan form is the identity map on `GroupLieAlgebra I G`. -/
-lemma rightMaurerCartan_one (hn : n ≠ 0) :
-    rightMaurerCartan I (1 : G) = ContinuousLinearMap.id 𝕜 (GroupLieAlgebra I G) := by
-  have heq : (· * (1 : G)⁻¹) = id := by ext h; simp
-  have h1 : HasMFDerivAt I I id (1 : G) (ContinuousLinearMap.id 𝕜 (TangentSpace I (1 : G))) :=
-    hasMFDerivAt_id (I := I) (1 : G)
-  have h2 := (mdifferentiableAt_mul_right I hn (1 : G)⁻¹ (1 : G)).hasMFDerivAt.congr_of_eventuallyEq
-    (Filter.EventuallyEq.of_eq heq.symm)
-  exact h2.mfderiv.symm.trans h1.mfderiv
 
 /-- The right Maurer–Cartan form is the adjoint conjugate of the left Maurer–Cartan form:
 `θ_R(g)(v) = Ad_g(θ_L(g)(v))`. -/
@@ -410,66 +372,5 @@ lemma contMDiff_leftMaurerCartan [LieGroup I ∞ G] :
   have hsnd : ((equivTangentBundleProd I G I G).symm (⟨v.proj, 0⟩, v)).snd.2 = v.snd := rfl
   rw [hfst, hsnd, map_zero, zero_add]
   exact heq_of_eqRec_eq (by rw [inv_mul_cancel]) rfl
-
-set_option backward.isDefEq.respectTransparency false in
-/-- For a smooth Lie group, applying `adjoint I g` to a smooth family of Lie algebra vectors
-gives a smooth map into `TangentBundle I G` over `1`. -/
-lemma contMDiff_adjoint_apply [LieGroup I ∞ G]
-    {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM]
-    {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners 𝕜 EM HM}
-    {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
-    {g : M → G} {X : M → GroupLieAlgebra I G}
-    (hg : ContMDiff IM I ∞ g)
-    (hX : ContMDiff IM I.tangent ∞ (fun x => TotalSpace.mk' E (1 : G) (X x))) :
-    ContMDiff IM I.tangent ∞ (fun x => TotalSpace.mk' E (1 : G) (adjoint I (g x) (X x))) := by
-  have hconj : ContMDiff (I.prod I) I ∞ (fun p : G × G => p.1 * p.2 * p.1⁻¹) :=
-    (contMDiff_fst.mul contMDiff_snd).mul ((contMDiff_inv (I := I) (n := ∞)).comp contMDiff_fst)
-  let F₁ : M → TangentBundle I G × TangentBundle I G :=
-    fun x => (TotalSpace.mk' E (g x) 0, TotalSpace.mk' E (1 : G) (X x))
-  have hF₁ : ContMDiff IM (I.tangent.prod I.tangent) ∞ F₁ :=
-    ((contMDiff_zeroSection 𝕜 (TangentSpace I)).comp hg).prodMk hX
-  let F₂ : TangentBundle I G × TangentBundle I G → TangentBundle (I.prod I) (G × G) :=
-    (equivTangentBundleProd I G I G).symm
-  have hF₂ : ContMDiff (I.tangent.prod I.tangent) (I.prod I).tangent ∞ F₂ :=
-    contMDiff_equivTangentBundleProd_symm
-  let F₃ : TangentBundle (I.prod I) (G × G) → TangentBundle I G :=
-    tangentMap (I.prod I) I (fun p : G × G => p.1 * p.2 * p.1⁻¹)
-  have hF₃ : ContMDiff (I.prod I).tangent I.tangent ∞ F₃ :=
-    hconj.contMDiff_tangentMap le_rfl
-  refine (hF₃.comp (hF₂.comp hF₁)).congr fun x => ?_
-  have hmd : MDifferentiableAt (I.prod I) I (fun p : G × G => p.1 * p.2 * p.1⁻¹) (g x, 1) :=
-    hconj.contMDiffAt.mdifferentiableAt (by simp)
-  have hg1 : g x * 1 * (g x)⁻¹ = 1 := by simp
-  refine TotalSpace.ext hg1.symm ?_
-  dsimp only [Function.comp_apply, F₃, F₂, F₁, tangentMap]
-  change adjoint I (g x) (X x) ≍
-    mfderiv (I.prod I) I (fun p : G × G => p.1 * p.2 * p.1⁻¹) (g x, 1)
-      ((equivTangentBundleProd I G I G).symm (⟨g x, 0⟩, ⟨(1 : G), X x⟩)).snd
-  rw [mfderiv_prod_eq_add_apply hmd]
-  have hfst : ((equivTangentBundleProd I G I G).symm
-      (⟨g x, 0⟩, ⟨(1 : G), X x⟩)).snd.1 = 0 := rfl
-  have hsnd : ((equivTangentBundleProd I G I G).symm
-      (⟨g x, 0⟩, ⟨(1 : G), X x⟩)).snd.2 = X x := rfl
-  rw [hfst, hsnd, map_zero, zero_add]
-  exact heq_of_eqRec_eq (by rw [hg1]) rfl
-
-/-- The pointwise sum of two smooth families of vectors in `GroupLieAlgebra I G` is smooth as a
-map into `TangentBundle I G` over `1`. -/
-lemma contMDiff_mk_one_add [LieGroup I ∞ G]
-    {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM]
-    {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners 𝕜 EM HM}
-    {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
-    {X Y : M → GroupLieAlgebra I G}
-    (hX : ContMDiff IM I.tangent ∞ (fun x => TotalSpace.mk' E (1 : G) (X x)))
-    (hY : ContMDiff IM I.tangent ∞ (fun x => TotalSpace.mk' E (1 : G) (Y x))) :
-    ContMDiff IM I.tangent ∞ (fun x => TotalSpace.mk' E (1 : G) (X x + Y x)) := by
-  intro x₀
-  have h1 := mem_baseSet_trivializationAt E (TangentSpace I) (1 : G)
-  have hX' := (contMDiffAt_totalSpace_iff (IM := IM) (IB := I)).1 (hX x₀)
-  have hY' := (contMDiffAt_totalSpace_iff (IM := IM) (IB := I)).1 (hY x₀)
-  rw [contMDiffAt_totalSpace_iff]
-  refine ⟨contMDiffAt_const, (hX'.2.add hY'.2).congr_of_eventuallyEq (Filter.Eventually.of_forall
-    fun x => ?_)⟩
-  exact ((trivializationAt E (TangentSpace I) (1 : G)).linear 𝕜 h1).map_add (X x) (Y x)
 
 end GroupLieAlgebra
