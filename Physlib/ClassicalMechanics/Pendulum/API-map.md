@@ -5,10 +5,8 @@
 A pendulum is a mass swinging under gravity on a string or a rod. Its configuration is fixed by the
 angles it makes and, when the support can move, by the position of the support, so its configuration
 space is naturally a product of circles and lines in the sense of the general configuration space of
-a mechanical system. This map covers two pendulum problems: the sliding pendulum, whose
-configuration is the support position together with the string angle, and the simple pendulum,
-whose configuration is a single angle taken modulo a full turn and whose dynamics are recorded in
-full separately.
+a mechanical system. A simple pendulum needs one angle, a sliding pendulum also needs the support
+position, and a coplanar double pendulum needs two angles.
 
 ## Content (Alpha)
 
@@ -22,6 +20,9 @@ of the simple pendulum is a function of the lifted angle and angular velocity, a
 differentiable lift it agrees with the constrained Lagrangian of the bob moving in physical space.
 [5][6]
 
+A configuration of the coplanar double pendulum {2} consists of two string angles measured
+from the downward vertical, each taken modulo a full turn. [7]
+
 ## Lean References
 
 1. Physlib/ClassicalMechanics/Pendulum/SlidingPendulum.lean — `ConfigurationSpace`
@@ -31,6 +32,7 @@ differentiable lift it agrees with the constrained Lagrangian of the bob moving 
    `SimplePendulum.Trajectory.ofLift`
 5. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Basic.lean — `SimplePendulum.lagrangian`
 6. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Geometric/PhysicalSpace.lean — `SimplePendulum.lagrangian_eq_space`
+7. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.ConfigurationSpace`
 
 ## References
 

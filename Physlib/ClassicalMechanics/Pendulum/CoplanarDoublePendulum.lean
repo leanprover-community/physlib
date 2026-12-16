@@ -5,30 +5,44 @@ Authors: Shlok Vaibhav Singh
 -/
 module
 
-public import Physlib.Meta.Informal.Basic
+public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Geometric.Basic
 /-!
-# Coplanar Double Pendulum
-### Tag: LnL_1.5.1
-## Source:
-* Textbook: Landau and Lifshitz, Mechanics, 3rd Edition
-* Chapter: 1 The Equations of motion
-* Section: 5 The Lagrangian for a system of particles
-* Problem: 1 Coplanar Double Pendulum
+# Coplanar double pendulum
 
-Description: This problem involves:
-a) identifying the appropriate Degrees of Freedom or generalized coordinates
-and their relation to cartesian coordinates
+Two angles determine the positions of the two bobs in a vertical plane.
 
-b) and using them to write down the Lagrangian for
+## i. Overview
 
-a coplanar double pendulum made up of two
-point masses $m_1$ and $m_2$. Mass $m_1$ is attached to the pivot and $m_2$ is attached
-to $m_1$ via strings of length $l_1$ and $l_2$ respectively.
+The first string hangs from a fixed pivot and the second starts at the first bob. We measure
+both angles from the downward vertical, so each string contributes the displacement of a
+simple pendulum. Subtracting the first bob's position from the second recovers the displacement
+along the second string.
 
-Solution:
+## ii. Key results
 
-The Cartesian coordinates $(x_1, y_1)$ for mass $m_1$ and $(x_2, y_2)$ for mass $m_2$ can be
-expressed in terms of the two angles $\phi_1$ and $\phi_2$ made by the strings with the vertical:
+- `ConfigurationSpace` is a pair of simple pendulum configurations, one for each string.
+
+## iii. Table of contents
+
+- A. Configuration space
+- B. Relation to the Lagrangian
+
+## iv. References
+
+* Landau & Lifshitz, Mechanics, 3rd ed., §5, Problem 1 (`LnL_1.5.1`). [ref: landau_mechanics]
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace ClassicalMechanics.CoplanarDoublePendulum
+
+/-!
+## A. Configuration space
+
+With the pivot at the origin and the vertical axis pointing upwards, the positions of masses
+$m_1$ and $m_2$ in terms of the string lengths $l_1$, $l_2$ and angles $\phi_1$, $\phi_2$ are
 $$
 \begin{aligned}
 x_1 &= l_1\sin\phi_1\\
@@ -37,13 +51,19 @@ x_2 &= l_1\sin\phi_1 + l_2\sin\phi_2\\
 y_2 &= -l_1\cos\phi_1 - l_2\cos\phi_2
 \end{aligned}
 $$
+-/
 
-b) The Lagrangian is obtained by writing down the kinetic and potential energies
-first in terms of cartesian coordinates and their time derivates and then substituting
-the coordinates and derivatives with transformations obtained in a) :
+/-- A configuration consists of the two string angles from the downward vertical, each taken
+modulo a full turn. The first string starts at the fixed pivot and the second at the first bob. -/
+abbrev ConfigurationSpace :=
+  SimplePendulum.ConfigurationSpace × SimplePendulum.ConfigurationSpace
 
-$$\mathcal{L} = T_1 + T_2 - V_1 - V_2$$ where $T$ denotes the kinetic energy and $V$
-the potential energy
+/-!
+## B. Relation to the Lagrangian
+
+The following calculation gives the physical motivation for the position map. It has yet to
+be formalized. Differentiating the positions gives the velocities. Taking the pivot as the
+zero of gravitational potential energy, the kinetic and potential energies are
 $$
 \begin{aligned}
 T_1 &= \tfrac{1}{2}m_1(\dot{x}_1^2 + \dot{y}_1^2) = \tfrac{1}{2}m_1 l_1^2\dot{\phi}_1^2\\
@@ -55,27 +75,14 @@ V_2 &= m_2 g y_2 = -m_2 g\bigl(l_1\cos\phi_1 + l_2\cos\phi_2\bigr)
 \end{aligned}
 $$
 
-so that the Lagrangian becomes:
-    $$
+Combining these terms gives the Lagrangian $\mathcal{L} = T_1 + T_2 - V_1 - V_2$.
+$$
 \mathcal{L} = \tfrac{1}{2}(m_1 + m_2)l_1^2\dot{\phi}_1^2 + \tfrac{1}{2}m_2 l_2^2\dot{\phi}_2^2+
   m_2 l_1 l_2\dot{\phi}_1\dot{\phi}_2\cos(\phi_1 - \phi_2)+
   (m_1 + m_2)g l_1\cos\phi_1 + m_2 g l_2\cos\phi_2
 $$
 -/
 
-@[expose] public section
+end ClassicalMechanics.CoplanarDoublePendulum
 
-namespace ClassicalMechanics
-
-namespace CoplanarDoublePendulum
-
-/-- The configuration space of the coplaner double pendulum.
-
-  Formal type: Type
-  -/
-informal_definition ConfigurationSpace where
-  deps := []
-  tag := "CM-DP-config"
-
-end CoplanarDoublePendulum
-end ClassicalMechanics
+end
