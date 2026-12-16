@@ -15,9 +15,9 @@ A measurement turns states into probability distributions of outcomes.
 
 ## i. Overview
 
-A measurement `M` with outcomes in `X` is a normal channel from the classical system on `X`. An
-event `s` has the effect `M 𝟙ₛ`, whose expectation value is the probability of `s`. A measurement
-is projective when its effects are sharp.
+A measurement with outcomes in `X` is a normal channel from the classical system on `X`. The
+effect of an event is the observable assigned to its indicator. A measurement is projective when
+its effects are sharp.
 
 ## ii. Key results
 
@@ -65,7 +65,7 @@ lemma toChannel_injective : Injective (toChannel : P.Measurement X → _) := by
 
 /-! ## B. The effect of an event -/
 
-/-- The effect `M 𝟙ₛ` of an event `s`. -/
+/-- The effect of an event is the observable assigned to its indicator. -/
 noncomputable def effect (s : Event X) : P.Effect :=
   M.toChannel.mapEffect (indicator s)
 

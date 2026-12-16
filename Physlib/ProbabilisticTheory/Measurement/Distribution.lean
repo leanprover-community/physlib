@@ -8,20 +8,19 @@ module
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 
 /-!
-# The Born rule
+# Outcome distributions
 
-In a normal state `ω` the outcomes of a measurement `M` have a distribution `μ`.
+In a normal state a measurement has a probability distribution of outcomes.
 
 ## i. Overview
 
-The Born rule `μ(s) = ω(M.effect s)` gives the probability of an event. For a density operator `ρ`
-and a POVM `E` it reads `μ(s) = tr(ρ E(s))`.
+The probability of an event is the expectation value of its effect.
 
 ## ii. Key results
 
 - `ProbabilisticTheory.Measurement.distribution` : the distribution of outcomes.
-- `ProbabilisticTheory.Measurement.measureReal_distribution` : the Born rule.
-- `ProbabilisticTheory.Measurement.integral_distribution` : averages are expectation values.
+- `ProbabilisticTheory.Measurement.measureReal_distribution` : the probability of an event is the
+  expectation value of its effect.
 
 ## iii. Table of contents
 
@@ -48,12 +47,12 @@ variable {P : ProbabilisticTheory} {X : Type*} [MeasurableSpace X] (M : P.Measur
 noncomputable def distribution : ProbabilityMeasure X :=
   distributionEquiv ⟨ω.comap M.toChannel, M.isNormal.comp hω⟩
 
-/-- The Born rule `μ(s) = ω(M.effect s)`. -/
+/-- The probability of an event is the expectation value of its effect. -/
 lemma measureReal_distribution (s : Event X) :
     (M.distribution ω hω : Measure X).real s = ω (M.effect s) :=
   Classical.measureReal_distribution (ω.comap M.toChannel) (M.isNormal.comp hω) s
 
-/-- The average of `f` over the outcomes is `ω(M f)`. -/
+/-- The average of a function of the outcome is the expectation value of its observable. -/
 lemma integral_distribution (f : Observables (measurable X)) :
     ∫ x, f x ∂(M.distribution ω hω : Measure X) = ω (M.toChannel f) :=
   DFunLike.congr_fun (ofDistribution_distribution (ω.comap M.toChannel) (M.isNormal.comp hω)) f
