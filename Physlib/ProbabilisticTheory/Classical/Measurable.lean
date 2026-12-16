@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.Mathematics.ForMathlib.SimpleFunc
 public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.RCLike
 
@@ -20,7 +21,8 @@ functions. They form the classical theory `measurable X`. Its events are the mea
 configurations.
 
 Countably many observables bounded above have a pointwise supremum, which is again an
-observable. Their least upper bound is exactly this pointwise supremum.
+observable. Their least upper bound is exactly this pointwise supremum. Every positive observable
+is the supremum of an increasing sequence of observables with finitely many values.
 
 ## ii. Key results
 
@@ -31,11 +33,14 @@ observable. Their least upper bound is exactly this pointwise supremum.
 - `ProbabilisticTheory.Classical.ofFun` : a bounded measurable real function as an observable.
 - `ProbabilisticTheory.Classical.isLUB_range_apply` : the least upper bound of countably many
   observables is their pointwise supremum.
+- `ProbabilisticTheory.Classical.isLUB_approx` : a positive observable is the supremum of
+  observables with finitely many values.
 
 ## iii. Table of contents
 
 - A. Observables of a measurable space
 - B. Suprema of countable families
+- C. Approximation by observables with finitely many values
 
 ## iv. References
 
@@ -43,7 +48,7 @@ observable. Their least upper bound is exactly this pointwise supremum.
 
 @[expose] public section
 
-open Set
+open Set MeasureTheory
 
 namespace ProbabilisticTheory.Classical
 
@@ -105,5 +110,26 @@ lemma isLUB_range_apply {f : ι → Observables (measurable X)} {g : Observables
     (h : IsLUB (range f) g) (x : X) : IsLUB (range (f · x)) (g x) := by
   obtain ⟨s, hs⟩ := exists_isLUB_range_apply fun n ↦ h.1 ⟨n, rfl⟩
   exact h.unique (isLUB_range_of_apply hs) ▸ hs x
+
+/-! ## C. Approximation by observables with finitely many values -/
+
+/-- The increasing approximation of an observable by observables with finitely many values. -/
+noncomputable def approx (f : Observables (measurable X)) (n : ℕ) : Observables (measurable X) :=
+  ofFun (SimpleFunc.realApprox f n) (SimpleFunc.realApprox f n).measurable
+    ((SimpleFunc.realApprox f n).map abs).exists_forall_le
+
+lemma monotone_approx (f : Observables (measurable X)) : Monotone (approx f) := by
+  intro m n h
+  exact le_def.mpr (SimpleFunc.monotone_realApprox f h)
+
+/-- A positive observable is the supremum of its increasing approximations. -/
+lemma isLUB_approx {f : Observables (measurable X)} (hf : 0 ≤ f) :
+    IsLUB (Set.range (approx f)) f := by
+  apply isLUB_range_of_apply
+  intro x
+  apply isLUB_of_tendsto_atTop
+  · intro m n h
+    exact le_def.mp (monotone_approx f h) x
+  · exact SimpleFunc.tendsto_realApprox (measurable_coe f) (by simpa using le_def.mp hf x)
 
 end ProbabilisticTheory.Classical

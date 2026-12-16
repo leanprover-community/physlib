@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.SimpleFunc
 public import Physlib.ProbabilisticTheory.Classical.Effect
 
 /-!
@@ -15,9 +14,8 @@ A normal channel from a classical system is determined by the indicators of even
 
 ## i. Overview
 
-Every positive observable is the supremum of an increasing sequence of observables with finitely
-many values. These are combinations of indicators. A normal channel preserves the supremum, so it
-is determined by the indicators.
+Every positive observable is the supremum of an increasing sequence of finite combinations of
+indicators. A normal channel preserves this supremum, so it is determined by the indicators.
 
 ## ii. Key results
 
@@ -26,8 +24,7 @@ is determined by the indicators.
 
 ## iii. Table of contents
 
-- A. Approximation by simple observables
-- B. Normal channels are determined by events
+- A. Normal channels are determined by events
 
 ## iv. References
 
@@ -43,28 +40,7 @@ open MeasureTheory
 
 variable {X : Type*} [MeasurableSpace X] {Q : ProbabilisticTheory}
 
-/-! ## A. Approximation by simple observables -/
-
-/-- The increasing approximation of an observable by observables with finitely many values. -/
-noncomputable def approx (f : Observables (measurable X)) (n : ℕ) : Observables (measurable X) :=
-  ofFun (SimpleFunc.realApprox f n) (SimpleFunc.realApprox f n).measurable
-    ((SimpleFunc.realApprox f n).map abs).exists_forall_le
-
-lemma monotone_approx (f : Observables (measurable X)) : Monotone (approx f) := by
-  intro m n h
-  exact le_def.mpr (SimpleFunc.monotone_realApprox f h)
-
-/-- A positive observable is the supremum of its increasing approximations. -/
-lemma isLUB_approx {f : Observables (measurable X)} (hf : 0 ≤ f) :
-    IsLUB (Set.range (approx f)) f := by
-  apply isLUB_range_of_apply
-  intro x
-  apply isLUB_of_tendsto_atTop
-  · intro m n h
-    exact le_def.mp (monotone_approx f h) x
-  · exact SimpleFunc.tendsto_realApprox (measurable_coe f) (by simpa using le_def.mp hf x)
-
-/-! ## B. Normal channels are determined by events -/
+/-! ## A. Normal channels are determined by events -/
 
 /-- Channels that agree on the indicators of events agree on the approximations of an
 observable, which are finite combinations of indicators. -/
