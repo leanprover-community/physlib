@@ -16,11 +16,10 @@ Two twins start at the same point `startPoint` in spacetime.
 Twin A travels at constant speed to the spacetime point `endPoint`,
 whilst twin B makes a detour through the spacetime `twinBMid` and then to `endPoint`.
 
-In this file, we assume that both twins travel at constant speed,
-and that the acceleration of Twin B is instantaneous.
+Each leg of the trip is inertial. Twin B changes velocity instantaneously at `twinBMid`.
 
-The conclusion of this scenario is that Twin A will be older than Twin B when they meet at
-`endPoint`. This is something we show here with an explicit example.
+At reunion, Twin A's clock has recorded at least as much elapsed time as Twin B's.
+In the example below, Twin B's detour makes their elapsed time strictly shorter.
 
 The origin of the twin paradox dates back to Paul Langevin in 1911.
 
@@ -141,7 +140,7 @@ lemma ageGap_nonneg : 0 ≤ T.ageGap := by
 - Twin A starts at `0` and travels at constant
   speed to `[15, 0, 0, 0]`.
 - Twin B starts at `0` and travels at constant speed to
-  `[7.5, 6, 0, 0]` and then at (different) constant speed to `[15, 0, 0, 0]`. -/
+  `[7.5, 6, 0, 0]` and then returns at the same speed to `[15, 0, 0, 0]`. -/
 def example1 : InstantaneousTwinParadox where
   startPoint := 0
   endPoint := ⟨fun
@@ -197,9 +196,6 @@ lemma example1_ageGap_ne_zero : example1.ageGap ≠ 0 := by
   norm_num
 
 end InstantaneousTwinParadox
-
-TODO "Do the twin paradox with a non-instantaneous acceleration. This should be done
-  in a different module."
 
 end SpecialRelativity
 
