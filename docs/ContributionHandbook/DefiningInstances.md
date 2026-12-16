@@ -2,13 +2,12 @@
 
 [Defining types](DefiningTypes.md) covers a new type built on an existing mathematical type. A
 physical ambient space is different: it is a type characterised by the type classes
-(instances) it carries. This page covers how to state those assumptions, and how to treat
-theories built on an ambient space.
+(instances) it carries. This page covers how to state those assumptions. Theories built on an
+ambient space are covered in [Defining types](DefiningTypes.md#do-not-bundle).
 
 ## Contents
 
 1. [Physical ambient spaces: `variable_alias`](#variable-alias)
-2. [Theories on an ambient space: do not bundle](#do-not-bundle)
 
 <a id="variable-alias"></a>
 
@@ -59,39 +58,3 @@ The discussions that led to this design are in the Zulip threads
 [Quantum Hilbert space type](https://leanprover.zulipchat.com/#narrow/channel/479953-Physlib/topic/Quantum.20Hilbert.20space.20type)
 and
 [def, structure, etc... in physics](https://leanprover.zulipchat.com/#narrow/channel/479953-Physlib/topic/def.2C.20structure.2C.20etc.2E.2E.2E.20in.20physics).
-
-<a id="do-not-bundle"></a>
-
-## 2. Theories on an ambient space: do not bundle
-
-Many theories consist of an ambient space with extra data, such as a configuration space with a
-Lagrangian. To study an individual theory, keep the ambient space and the data separate:
-
-```lean
-variable? [ConfigurationSpace X]
-
-def Lagrangian : Type := X → X → ℝ
-
-def HarmonicOscillator.lagrangian : Lagrangian HarmonicOscillator.ConfigurationSpace := ...
-```
-
-and study the dynamics through `HarmonicOscillator.lagrangian`. Do not bundle the space and the
-data together:
-
-```lean
-structure LagrangianTheory where
-  X : Type
-  [inst : ConfigurationSpace X]
-  lagrangian : X → X → ℝ
-
-def HarmonicOscillator : LagrangianTheory := ...
-```
-
-Bundling the ambient space into a structure makes it much harder to add, compare or compose
-objects on the same space, which physics does all the time, for example in perturbation theory.
-Bundling also does not give the advantages it is sometimes assumed to. It is not a deep
-embedding of an axiomatic system, so it has the same limitations as the unbundled approach; for
-example, it does not separate a theory's axioms from the mathematics it imports.
-
-Use a bundled structure only when the question is about the whole space of such theories, not
-about an individual theory.

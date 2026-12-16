@@ -12,7 +12,8 @@ ongoing refactor.
 2. [`def`: a physics name for a mathematical type](#def)
 3. [`abbrev`: only when every instance carries the meaning](#abbrev)
 4. [`structure`: when the underlying type does not always carry the meaning](#structure)
-5. [What Lean does with each](#what-lean-does)
+5. [Theories on an ambient space: do not bundle](#do-not-bundle)
+6. [What Lean does with each](#what-lean-does)
 
 <a id="quick-guide"></a>
 
@@ -34,7 +35,8 @@ For a new type built on an existing mathematical type, ask two questions.
 Physical ambient spaces, such as a Hilbert space, a configuration space or a phase space, are a
 different case. They are not a new type built on an old one: they are characterised by the type
 classes (instances) they carry. They are covered in
-[Ambient spaces and instances](DefiningInstances.md), together with theories built on them.
+[Ambient spaces and instances](DefiningInstances.md). How to treat a theory built on such a
+space is in [section 5](#do-not-bundle).
 
 <a id="def"></a>
 
@@ -132,9 +134,45 @@ chosen. It is given only the structure that needs no origin, `AddTorsor ℝ Time
 that every instance and basic lemma must be given explicitly, and that is usually the point:
 each one is a decision about the physics.
 
+<a id="do-not-bundle"></a>
+
+## 5. Theories on an ambient space: do not bundle
+
+Many theories consist of an ambient space with extra data, such as a configuration space with a
+Lagrangian. To study an individual theory, keep the ambient space and the data separate:
+
+```lean
+variable? [ConfigurationSpace X]
+
+def Lagrangian : Type := X → X → ℝ
+
+def HarmonicOscillator.lagrangian : Lagrangian HarmonicOscillator.ConfigurationSpace := ...
+```
+
+and study the dynamics through `HarmonicOscillator.lagrangian`. Do not bundle the space and the
+data together:
+
+```lean
+structure LagrangianTheory where
+  X : Type
+  [inst : ConfigurationSpace X]
+  lagrangian : X → X → ℝ
+
+def HarmonicOscillator : LagrangianTheory := ...
+```
+
+Bundling the ambient space into a structure makes it much harder to add, compare or compose
+objects on the same space, which physics does all the time, for example in perturbation theory.
+Bundling also does not give the advantages it is sometimes assumed to. It is not a deep
+embedding of an axiomatic system, so it has the same limitations as the unbundled approach; for
+example, it does not separate a theory's axioms from the mathematics it imports.
+
+Use a bundled structure only when the question is about the whole space of such theories, not
+about an individual theory.
+
 <a id="what-lean-does"></a>
 
-## 5. What Lean does with each
+## 6. What Lean does with each
 
 Lean unfolds an `abbrev` automatically, so a type defined with it behaves exactly like the type
 it stands for, with all of its instances; see [`abbrev`](#abbrev) for when that is allowed.
