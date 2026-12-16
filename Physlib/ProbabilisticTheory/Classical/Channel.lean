@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Classical.Effect
+public import Physlib.ProbabilisticTheory.Classical.SimpleObservable
 
 /-!
 # Channels of classical systems

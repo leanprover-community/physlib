@@ -371,6 +371,7 @@ public import Physlib.ProbabilisticTheory.Classical.NormalChannel
 public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Physlib.ProbabilisticTheory.Classical.PureState
 public import Physlib.ProbabilisticTheory.Classical.Reversible
+public import Physlib.ProbabilisticTheory.Classical.SimpleObservable
 public import Physlib.ProbabilisticTheory.Classical.Simplex
 public import Physlib.ProbabilisticTheory.Effect.Basic
 public import Physlib.ProbabilisticTheory.Effect.Complement
