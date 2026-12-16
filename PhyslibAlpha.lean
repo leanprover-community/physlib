@@ -239,7 +239,6 @@ public import PhyslibAlpha.CondensedMatter.Crystal.Symmetry
 public import PhyslibAlpha.CondensedMatter.IsingModel.Basic
 public import PhyslibAlpha.CondensedMatter.IsingModel.CanonicalEnsemble
 public import PhyslibAlpha.CondensedMatter.IsingModel.Examples
-public import PhyslibAlpha.CondensedMatter.IsingModel.Triangle
 public import PhyslibAlpha.CondensedMatter.QuasiLocal.Gibbs
 public import PhyslibAlpha.CondensedMatter.QuasiLocal.GibbsSymmetry
 public import PhyslibAlpha.CondensedMatter.QuasiLocal.Instances
