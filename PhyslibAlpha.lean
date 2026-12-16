@@ -1020,6 +1020,7 @@ public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
 public import PhyslibAlpha.Relativity.Modified.MOG.Basic
 public import PhyslibAlpha.Relativity.Modified.MOG.Christoffel
+public import PhyslibAlpha.Relativity.Modified.MOG.EinsteinCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.RicciCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.RiemannCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.WeakFieldDerivatives
