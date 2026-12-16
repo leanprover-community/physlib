@@ -8,10 +8,10 @@ module
 public import Mathlib.Geometry.Manifold.GroupLieAlgebra
 
 /-!
-# Adjoint representation and left Maurer–Cartan form of a Lie group
+# Adjoint representation and Maurer–Cartan forms of a Lie group
 
-The adjoint action of a Lie group on its Lie algebra `GroupLieAlgebra I G` and the left
-Maurer–Cartan form translating tangent vectors back to the identity.
+The adjoint action of a Lie group on its Lie algebra `GroupLieAlgebra I G` and the left and right
+Maurer–Cartan forms translating tangent vectors back to the identity.
 
 ## i. Overview
 
@@ -26,9 +26,13 @@ The left Maurer–Cartan form `GroupLieAlgebra.leftMaurerCartan I g : TangentSpa
 GroupLieAlgebra I G` is the derivative at `g` of left translation `h ↦ g⁻¹ * h`. It is the
 left inverse of `mfderiv I I (g * ·) 1`, transforms under right translation by `h` via
 `adjoint I h⁻¹`, and satisfies the product rule
-`θ_L (g * h) (d(mul) (v, w)) = adjoint I h⁻¹ (θ_L g v) + θ_L h w`. Both `adjoint` and
-`leftMaurerCartan` are `C^m` as maps into the tangent bundle `TangentBundle I G` whenever `G`
-is a `C^(m + 1)` Lie group.
+`θ_L (g * h) (d(mul) (v, w)) = adjoint I h⁻¹ (θ_L g v) + θ_L h w`.
+
+The right Maurer–Cartan form `GroupLieAlgebra.rightMaurerCartan I g : TangentSpace I g →L[𝕜]
+GroupLieAlgebra I G` is the derivative at `g` of right translation `h ↦ h * g⁻¹`, generalizing
+the matrix right logarithmic derivative `(∂U) U⁻¹`. It satisfies
+`θ_R g v = adjoint I g (θ_L g v)`, `θ_L g⁻¹ (d(inv) v) = - θ_R g v`, and the cocycle law
+`θ_R (g * h) (d(mul) (v, w)) = θ_R g v + adjoint I g (θ_R h w)`.
 
 ## ii. Key results
 
@@ -43,6 +47,11 @@ is a `C^(m + 1)` Lie group.
   Maurer–Cartan form by `adjoint I h⁻¹`.
 - `GroupLieAlgebra.leftMaurerCartan_mfderiv_mul` : the product rule for `leftMaurerCartan` on
   `G × G`.
+- `GroupLieAlgebra.rightMaurerCartan` : the right Maurer–Cartan form
+  `T_g G →L[𝕜] GroupLieAlgebra I G`.
+- `GroupLieAlgebra.rightMaurerCartan_eq_adjoint_leftMaurerCartan` : `θ_R g = Ad_g ∘ θ_L g`.
+- `GroupLieAlgebra.leftMaurerCartan_mfderiv_inv` : `θ_L(g⁻¹)(d(inv) v) = - θ_R(g)(v)`.
+- `GroupLieAlgebra.rightMaurerCartan_mfderiv_mul` : the cocycle law for `rightMaurerCartan`.
 - `GroupLieAlgebra.contMDiff_leftMaurerCartan` : smoothness of the left Maurer–Cartan form on
   `TangentBundle I G`.
 
@@ -50,7 +59,8 @@ is a `C^(m + 1)` Lie group.
 
 - A. The adjoint representation
 - B. The left Maurer–Cartan form
-- C. Smoothness on the tangent bundle
+- C. The right Maurer–Cartan form
+- D. Smoothness on the tangent bundle
 
 ## iv. References
 
@@ -255,12 +265,119 @@ lemma leftMaurerCartan_mfderiv_mul (hn : n ≠ 0) (g h : G)
 end Algebraic
 
 /-!
-## C. Smoothness on the tangent bundle
+## C. The right Maurer–Cartan form
+-/
+
+/-- The right Maurer–Cartan form `θ_R` at `g : G`: the derivative at `g` of right translation
+`h ↦ h * g⁻¹`, mapping `T_g G` continuously and linearly to `GroupLieAlgebra I G`. For a matrix
+Lie group this is the right logarithmic derivative `(∂U) U⁻¹`. -/
+noncomputable def rightMaurerCartan (g : G) : TangentSpace I g →L[𝕜] GroupLieAlgebra I G :=
+  (tangentSpaceCast I (g * g⁻¹) (1 : G) :
+      TangentSpace I (g * g⁻¹) →L[𝕜] TangentSpace I (1 : G)).comp
+    (mfderiv I I (· * g⁻¹) g)
+
+lemma rightMaurerCartan_apply (g : G) (v : TangentSpace I g) :
+    rightMaurerCartan I g v =
+      tangentSpaceCast I (g * g⁻¹) (1 : G) (mfderiv I I (· * g⁻¹) g v) := rfl
+
+section RightMaurerCartan
+
+variable {n : ℕ∞ω} [LieGroup I n G]
+
+/-- At the identity, the right Maurer–Cartan form is the identity map on `GroupLieAlgebra I G`. -/
+lemma rightMaurerCartan_one (hn : n ≠ 0) :
+    rightMaurerCartan I (1 : G) = ContinuousLinearMap.id 𝕜 (GroupLieAlgebra I G) := by
+  have heq : (· * (1 : G)⁻¹) = id := by ext h; simp
+  have h1 : HasMFDerivAt I I id (1 : G) (ContinuousLinearMap.id 𝕜 (TangentSpace I (1 : G))) :=
+    hasMFDerivAt_id (I := I) (1 : G)
+  have h2 := (mdifferentiableAt_mul_right I hn (1 : G)⁻¹ (1 : G)).hasMFDerivAt.congr_of_eventuallyEq
+    (Filter.EventuallyEq.of_eq heq.symm)
+  exact h2.mfderiv.symm.trans h1.mfderiv
+
+/-- The right Maurer–Cartan form is the adjoint conjugate of the left Maurer–Cartan form:
+`θ_R(g)(v) = Ad_g(θ_L(g)(v))`. -/
+lemma rightMaurerCartan_eq_adjoint_leftMaurerCartan (hn : n ≠ 0) (g : G) (v : TangentSpace I g) :
+    rightMaurerCartan I g v = adjoint I g (leftMaurerCartan I g v) := by
+  have heq : (· * g⁻¹) = (fun y => g * y * g⁻¹) ∘ (g⁻¹ * ·) := by
+    ext x; simp [mul_assoc]
+  have hL := (mdifferentiableAt_mul_right I hn g⁻¹ g).hasMFDerivAt
+  have hR := (mdifferentiableAt_conj I hn g (g⁻¹ * g)).hasMFDerivAt.comp g
+    (mdifferentiableAt_mul_left I hn g⁻¹ g).hasMFDerivAt
+  have huniq := (hL.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq heq.symm)).mfderiv.symm.trans
+    hR.mfderiv
+  have huniqV := congrArg (fun L => L v) huniq
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at huniqV
+  have hcast := congrArg (tangentSpaceCast I (g * (g⁻¹ * g) * g⁻¹) 1) huniqV
+  have hgg : g⁻¹ * g = 1 := inv_mul_cancel g
+  rw [rightMaurerCartan_apply, adjoint_apply, leftMaurerCartan_apply]
+  refine hcast.trans ?_
+  clear huniq huniqV hcast
+  generalize mfderiv I I (g⁻¹ * ·) g v = w
+  revert w
+  generalize g⁻¹ * g = u at hgg ⊢
+  subst hgg
+  intro w
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Inverting a group element relates the left and right Maurer–Cartan forms with a minus sign:
+`θ_L(g⁻¹)(d(inv)_g v) = - θ_R(g)(v)`. -/
+lemma leftMaurerCartan_mfderiv_inv (hn : n ≠ 0) (g : G) (v : TangentSpace I g) :
+    leftMaurerCartan I g⁻¹ (mfderiv I I Inv.inv g v) = - rightMaurerCartan I g v := by
+  have hinv : MDifferentiableAt I I (fun x : G => x⁻¹) g :=
+    (contMDiff_inv (I := I) (n := n)).contMDiffAt.mdifferentiableAt hn
+  have hpair : MDifferentiableAt I (I.prod I) (fun x : G => (x, x⁻¹)) g :=
+    (mdifferentiableAt_id (I := I)).prodMk hinv
+  have hmul : MDifferentiableAt (I.prod I) I (fun p : G × G => p.1 * p.2) (g, g⁻¹) :=
+    (contMDiff_mul I n).contMDiffAt.mdifferentiableAt hn
+  have hconst : ((fun p : G × G => p.1 * p.2) ∘ fun x : G => (x, x⁻¹)) = fun _ => (1 : G) := by
+    ext x; simp
+  have hcomp := hmul.hasMFDerivAt.comp g hpair.hasMFDerivAt
+  have huniq := (hcomp.congr_of_eventuallyEq
+    (Filter.EventuallyEq.of_eq hconst.symm)).mfderiv.symm.trans
+    (hasMFDerivAt_const (1 : G) g).mfderiv
+  have hzero : mfderiv (I.prod I) I (fun p : G × G => p.1 * p.2) (g, g⁻¹)
+      (mfderiv I (I.prod I) (fun x : G => (x, x⁻¹)) g v) = 0 := by
+    have h0 := congrArg (fun L => L v) huniq
+    simp only [ContinuousLinearMap.comp_apply, zero_apply, ContinuousLinearEquiv.coe_coe] at h0
+    exact (tangentSpaceCast I (g * g⁻¹) (1 : G)).injective (h0.trans (map_zero _).symm)
+  have hmc : leftMaurerCartan I (g * g⁻¹)
+      (mfderiv (I.prod I) I (fun p : G × G => p.1 * p.2) (g, g⁻¹)
+        (mfderiv I (I.prod I) (fun x : G => (x, x⁻¹)) g v)) = 0 := by
+    rw [hzero, map_zero]
+  rw [leftMaurerCartan_mfderiv_mul I hn g g⁻¹, inv_inv] at hmc
+  have hprod := mfderiv_prodMk (mdifferentiableAt_id (I := I) (x := g)) hinv
+  have h1 : (mfderiv I (I.prod I) (fun x : G => (x, x⁻¹)) g v).1 = v :=
+    (congrArg (fun L => (L v).1) hprod).trans (by rw [mfderiv_id]; rfl)
+  have h2 : (mfderiv I (I.prod I) (fun x : G => (x, x⁻¹)) g v).2 =
+      mfderiv I I Inv.inv g v :=
+    congrArg (fun L => (L v).2) hprod
+  rw [h1, h2, ← rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn g v] at hmc
+  exact eq_neg_of_add_eq_zero_right hmc
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Cocycle law for the right Maurer–Cartan form:**
+`θ_R(g * h)(d(mul)(v, w)) = θ_R(g)(v) + Ad_g(θ_R(h)(w))`. -/
+lemma rightMaurerCartan_mfderiv_mul (hn : n ≠ 0) (g h : G)
+    (vw : TangentSpace (I.prod I) (g, h)) :
+    rightMaurerCartan I (g * h)
+        (mfderiv (I.prod I) I (fun p : G × G => p.1 * p.2) (g, h) vw) =
+      rightMaurerCartan I g vw.1 + adjoint I g (rightMaurerCartan I h vw.2) := by
+  rw [rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn,
+    leftMaurerCartan_mfderiv_mul I hn, map_add,
+    ← adjoint_mul_apply I hn, mul_inv_cancel_right,
+    ← rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn,
+    adjoint_mul_apply I hn, ← rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn]
+
+end RightMaurerCartan
+
+/-!
+## D. Smoothness on the tangent bundle
 -/
 
 set_option backward.isDefEq.respectTransparency false in
 /-- For a smooth Lie group, the left Maurer–Cartan form is smooth as a map
-`TangentBundle I G → TangentBundle I G` landing in the fibre over `1`. -/
+`TangentBundle I G → TangentBundle I G` landing in the fiber over `1`. -/
 lemma contMDiff_leftMaurerCartan [LieGroup I ∞ G] :
     ContMDiff I.tangent I.tangent ∞
       (fun v : TangentBundle I G =>
@@ -335,5 +452,24 @@ lemma contMDiff_adjoint_apply [LieGroup I ∞ G]
       (⟨g x, 0⟩, ⟨(1 : G), X x⟩)).snd.2 = X x := rfl
   rw [hfst, hsnd, map_zero, zero_add]
   exact heq_of_eqRec_eq (by rw [hg1]) rfl
+
+/-- The pointwise sum of two smooth families of vectors in `GroupLieAlgebra I G` is smooth as a
+map into `TangentBundle I G` over `1`. -/
+lemma contMDiff_mk_one_add [LieGroup I ∞ G]
+    {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM]
+    {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners 𝕜 EM HM}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
+    {X Y : M → GroupLieAlgebra I G}
+    (hX : ContMDiff IM I.tangent ∞ (fun x => TotalSpace.mk' E (1 : G) (X x)))
+    (hY : ContMDiff IM I.tangent ∞ (fun x => TotalSpace.mk' E (1 : G) (Y x))) :
+    ContMDiff IM I.tangent ∞ (fun x => TotalSpace.mk' E (1 : G) (X x + Y x)) := by
+  intro x₀
+  have h1 := mem_baseSet_trivializationAt E (TangentSpace I) (1 : G)
+  have hX' := (contMDiffAt_totalSpace_iff (IM := IM) (IB := I)).1 (hX x₀)
+  have hY' := (contMDiffAt_totalSpace_iff (IM := IM) (IB := I)).1 (hY x₀)
+  rw [contMDiffAt_totalSpace_iff]
+  refine ⟨contMDiffAt_const, (hX'.2.add hY'.2).congr_of_eventuallyEq (Filter.Eventually.of_forall
+    fun x => ?_)⟩
+  exact ((trivializationAt E (TangentSpace I) (1 : G)).linear 𝕜 h1).map_add (X x) (Y x)
 
 end GroupLieAlgebra

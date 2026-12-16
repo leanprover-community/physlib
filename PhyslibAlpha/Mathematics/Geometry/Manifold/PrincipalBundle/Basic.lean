@@ -32,7 +32,7 @@ transition function `c` and `C^n` group multiplication, `TotalSpace G P` inherit
 `IsManifold (IB.prod IG) n` structure.
 
 With this manifold structure, a map into `TotalSpace G P` is `C^n` exactly when its base
-projection and its fibre coordinate in an atlas trivialization are `C^n`. Consequently the bundle
+projection and its fiber coordinate in an atlas trivialization are `C^n`. Consequently the bundle
 projection, the right `G`-action, and the division map are all `C^n`, and the trivial principal
 bundle `Bundle.Trivial B G` is `C^n`. For each `p : TotalSpace G P`, differentiating the orbit map
 `g ↦ p <• g` at `1 : G` produces the fundamental vertical vector field
@@ -47,7 +47,7 @@ right translation by `GroupLieAlgebra.adjoint IG g⁻¹`.
 - `ContMDiffPrincipalBundle.chartedSpace` and `ContMDiffPrincipalBundle.isManifold` : the `C^n`
   manifold structure on `TotalSpace G P` modelled on `IB.prod IG`.
 - `ContMDiffPrincipalBundle.contMDiffWithinAt_iff` : a map into `TotalSpace G P` is `C^n` iff its
-  base projection and fibre coordinate in an atlas trivialization are `C^n`.
+  base projection and fiber coordinate in an atlas trivialization are `C^n`.
 - `ContMDiffPrincipalBundle.contMDiff_proj`, `ContMDiffPrincipalBundle.contMDiff_rightAction`,
   and `ContMDiffPrincipalBundle.contMDiff_division` : smoothness of the projection, right action,
   and division map.
@@ -344,7 +344,7 @@ lemma contMDiffOn_trivialization_symm [IsManifold IB n B] [LieGroup IG n G]
     exact ((chartAt (ModelProd HB HG) p).left_inv (mem_chart_source (ModelProd HB HG) p)).symm
 
 /-- A map into `TotalSpace G P` is `C^n` within `s` at `x₀` if and only if its base projection
-and its fibre coordinate in an atlas trivialization containing `f x₀` are `C^n`. -/
+and its fiber coordinate in an atlas trivialization containing `f x₀` are `C^n`. -/
 lemma contMDiffWithinAt_iff [IsManifold IB n B] [LieGroup IG n G]
     [ContMDiffPrincipalBundle IB IG n G P]
     {e : Trivialization G (π G P)} [MemTrivializationAtlas e]
