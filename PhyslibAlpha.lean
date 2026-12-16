@@ -881,6 +881,7 @@ public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
+public import PhyslibAlpha.Relativity.General.InitialData.ReducedWave3D
 public import PhyslibAlpha.Relativity.General.InitialData.WaveCauchy
 public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy
 public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy3D
