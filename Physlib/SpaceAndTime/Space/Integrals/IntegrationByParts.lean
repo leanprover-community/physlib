@@ -6,8 +6,6 @@ Authors: Daniel Leonforte, Emil Kuban
 module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
-public import Physlib.Mathematics.ForMathlib.HasTemperateGrowth
-public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 
 /-!
 

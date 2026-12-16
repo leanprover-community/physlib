@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import Mathlib.LinearAlgebra.Trace
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
 import Mathlib.Analysis.InnerProductSpace.Trace
 

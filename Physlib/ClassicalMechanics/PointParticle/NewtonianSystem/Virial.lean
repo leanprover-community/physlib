@@ -7,7 +7,6 @@ module
 
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEnergy
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Tactic.Ring
 
 /-!
 # The instantaneous virial identity

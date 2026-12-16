@@ -7,7 +7,6 @@ module
 
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Tactic.Ring
 
 /-!
 # Kinetic energy of a Newtonian system
