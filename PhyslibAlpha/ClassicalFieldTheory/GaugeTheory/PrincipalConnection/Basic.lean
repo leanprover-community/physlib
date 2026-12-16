@@ -39,9 +39,14 @@ Pulling `c` back along a smooth section `σ : B → TotalSpace G P` gives the lo
 `c.pullbackPotential σ`, a smooth Lie-algebra-valued one-form on `B`. Changing the section by a
 smooth group-valued map `u : B → G` via `σ' b = σ b <• u b` transforms the potential by
 `A' = Ad_{u⁻¹} A + u^* θ_L`, where `θ_L` is the left Maurer–Cartan form
-(`PrincipalConnection.pullbackPotential_smul`). On the trivial bundle `Bundle.Trivial B G`, the
-pullback of `θ_L` along the fibre projection defines the canonical flat connection
-`PrincipalConnection.trivial IB IG G B`, whose potential on the identity section vanishes.
+(`PrincipalConnection.pullbackPotential_smul`).
+
+On the trivial bundle `Bundle.Trivial B G`, restriction to the identity section `b ↦ ⟨b, 1⟩` gives
+an equivalence `PrincipalConnection.trivialPotentialEquiv` between smooth principal connections and
+smooth Lie-algebra-valued one-forms `PrincipalConnection.GaugePotential IB IG G B` (generalizing
+`GlobalGaugeGroup.TrivialConnection.potentialEquiv` to an arbitrary base manifold and Lie group).
+In particular, the zero potential yields the canonical flat connection
+`PrincipalConnection.trivial IB IG G B`.
 
 ## ii. Key results
 
@@ -54,6 +59,9 @@ pullback of `θ_L` along the fibre projection defines the canonical flat connect
   connection along a smooth section `σ : B → TotalSpace G P`.
 - `PrincipalConnection.pullbackPotential_smul` : transformation law of local gauge potentials
   under changing section by a smooth map `u : B → G`.
+- `PrincipalConnection.GaugePotential` and `PrincipalConnection.trivialPotentialEquiv` :
+  equivalence between smooth connections on `Bundle.Trivial B G` and smooth Lie-algebra-valued
+  one-forms on `B`.
 - `PrincipalConnection.trivial` : the canonical flat connection on `Bundle.Trivial B G`.
 
 ## iii. Table of contents
@@ -62,11 +70,12 @@ pullback of `θ_L` along the fibre projection defines the canonical flat connect
 - B. Horizontal distribution and tangent splitting
 - C. Pullback along smooth equivariant bundle maps
 - D. Local gauge potentials and section changes
-- E. The canonical flat connection on the trivial bundle
+- E. Equivalence with smooth gauge potentials on the trivial bundle
 
 ## iv. References
 
-* None.
+* D. Bleecker, *Gauge Theory and Variational Principles*, Addison-Wesley, 1981,
+  Chapter 2, §2.2; Chapter 3, §3.2. [ref: bleecker_1981]
 -/
 
 @[expose] public section
@@ -349,12 +358,33 @@ lemma pullbackPotential_smul (c : PrincipalConnection IB IG G P)
   rw [h1, h2, pullbackPotential_apply]
 
 /-!
-## E. The canonical flat connection on the trivial bundle
+## E. Equivalence with smooth gauge potentials on the trivial bundle
 -/
 
 section Trivial
 
 variable (IB IG G B)
+
+/-- A smooth `GroupLieAlgebra IG G`-valued one-form on the base manifold `B`: a local gauge
+potential. -/
+@[ext] structure GaugePotential where
+  /-- The Lie-algebra-valued linear map at each base point. -/
+  form : ∀ b : B, TangentSpace IB b →L[ℝ] GroupLieAlgebra IG G
+  /-- Smoothness on the tangent bundle `TB`. -/
+  smooth : ContMDiff IB.tangent IG.tangent ∞
+    (fun v : TangentBundle IB B => TotalSpace.mk' EG (1 : G) (form v.proj v.snd))
+
+/-- The zero gauge potential on `B`. -/
+noncomputable instance instZeroGaugePotential : Zero (GaugePotential IB IG G B) where
+  zero :=
+    { form := fun _ => 0
+      smooth := by
+        simpa only [zero_apply] using
+          (contMDiff_const : ContMDiff IB.tangent IG.tangent ∞
+            (fun _ : TangentBundle IB B => (TotalSpace.mk' EG (1 : G) 0 : TangentBundle IG G))) }
+
+@[simp]
+lemma GaugePotential.zero_form (b : B) : (0 : GaugePotential IB IG G B).form b = 0 := rfl
 
 lemma contMDiff_trivialSnd :
     ContMDiff (IB.prod IG) IG ∞
@@ -362,7 +392,7 @@ lemma contMDiff_trivialSnd :
   contMDiff_snd.comp (contMDiff_trivialToProd (IB := IB) (IG := IG) (n := ∞))
 
 /-- The canonical flat connection on the trivial principal bundle `Bundle.Trivial B G`, defined
-as the pullback of the left Maurer–Cartan form `θ_L` along the fibre projection. -/
+as the pullback of the left Maurer–Cartan form `θ_L` along the fiber projection. -/
 noncomputable def trivial : PrincipalConnection IB IG G (Bundle.Trivial B G) where
   form p := (leftMaurerCartan IG (TotalSpace.toProd B G p).2).comp
     (mfderiv (IB.prod IG) IG (fun q : TotalSpace G (Bundle.Trivial B G) =>
@@ -461,6 +491,189 @@ lemma pullbackPotential_trivial_one (b : B) :
       (fun x : B => (TotalSpace.mk' G x (1 : G) : TotalSpace G (Bundle.Trivial B G))) =
       fun _ => (1 : G) := rfl
   rw [← mfderiv_comp_apply b hsnd hsec v, hcomp_eq, mfderiv_const, zero_apply, map_zero]
+
+variable {IB IG G B}
+
+/-- Restrict a principal connection on `Bundle.Trivial B G` to the identity section `b ↦ ⟨b, 1⟩`. -/
+noncomputable def potential (c : PrincipalConnection IB IG G (Bundle.Trivial B G)) :
+    GaugePotential IB IG G B where
+  form := c.pullbackPotential (fun b => TotalSpace.mk' G b (1 : G))
+  smooth := c.contMDiff_pullbackPotential <|
+    (contMDiff_trivialOfProd (IB := IB) (IG := IG) (n := ∞)).comp
+      (contMDiff_id.prodMk contMDiff_const)
+
+@[simp]
+lemma potential_form_apply (c : PrincipalConnection IB IG G (Bundle.Trivial B G))
+    (b : B) (v : TangentSpace IB b) :
+    c.potential.form b v =
+      c.form ⟨b, 1⟩ (mfderiv IB (IB.prod IG)
+        (fun x : B => (TotalSpace.mk' G x (1 : G) : TotalSpace G (Bundle.Trivial B G))) b v) :=
+  rfl
+
+/-- Reconstruct a smooth principal connection on `Bundle.Trivial B G` from a smooth gauge
+potential `A` on `B`: `ω_{(b, g)} = Ad_{g⁻¹} (π^* A) + θ_L`. -/
+noncomputable def GaugePotential.connection (A : GaugePotential IB IG G B) :
+    PrincipalConnection IB IG G (Bundle.Trivial B G) where
+  form p :=
+    (adjoint IG (TotalSpace.toProd B G p).2⁻¹).comp
+        ((A.form p.proj).comp (mfderiv (IB.prod IG) IB (π G (Bundle.Trivial B G)) p)) +
+      (trivial IB IG G B).form p
+  vertical p X := by
+    simp only [add_apply, ContinuousLinearMap.comp_apply,
+      mfderiv_proj_fundamentalVectorField IB IG (n := ∞) (by simp), map_zero, zero_add,
+      (trivial IB IG G B).vertical]
+  equivariant p g v := by
+    simp only [add_apply, ContinuousLinearMap.comp_apply, map_add,
+      (trivial IB IG G B).equivariant]
+    congr 1
+    have hproj_eq : (π G (Bundle.Trivial B G)) ∘ (· <• g) = π G (Bundle.Trivial B G) := by
+      funext q; exact TotalSpace.proj_smul (op g) q
+    have hR : MDifferentiableAt (IB.prod IG) (IB.prod IG) (· <• g) p :=
+      (contMDiff_rightTranslation (IB := IB) (IG := IG) (n := ∞) g).contMDiffAt.mdifferentiableAt
+        (by simp)
+    have hπ_pg : MDifferentiableAt (IB.prod IG) IB (π G (Bundle.Trivial B G)) (p <• g) :=
+      (contMDiff_proj (IB := IB) (IG := IG) (n := ∞) (P := Bundle.Trivial B G)).contMDiffAt
+        |>.mdifferentiableAt (by simp)
+    have hcomp : mfderiv (IB.prod IG) IB (π G (Bundle.Trivial B G)) (p <• g)
+        (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v) =
+        mfderiv (IB.prod IG) IB (π G (Bundle.Trivial B G)) p v := by
+      rw [← mfderiv_comp_apply p hπ_pg hR v, hproj_eq]
+    rw [hcomp]
+    change adjoint IG ((TotalSpace.toProd B G p).2 * g)⁻¹ (A.form (p <• g).proj _) = _
+    rw [TotalSpace.proj_smul, mul_inv_rev, adjoint_mul_apply IG (n := ∞) (by simp)]
+  smooth := by
+    have hproj_tan : ContMDiff (IB.prod IG).tangent IB.tangent ∞
+        (tangentMap (IB.prod IG) IB (π G (Bundle.Trivial B G))) :=
+      (contMDiff_proj (IB := IB) (IG := IG) (n := ∞) (P := Bundle.Trivial B G)).contMDiff_tangentMap
+        le_rfl
+    have hg_inv : ContMDiff (IB.prod IG).tangent IG ∞
+        (fun v : TangentBundle (IB.prod IG) (TotalSpace G (Bundle.Trivial B G)) =>
+          (TotalSpace.toProd B G v.proj).2⁻¹) :=
+      (contMDiff_inv (I := IG) (n := ∞)).comp
+        ((contMDiff_trivialSnd IB IG G B).comp
+          (contMDiff_proj (TangentSpace (IB.prod IG))))
+    exact contMDiff_mk_one_add IG (contMDiff_adjoint_apply IG hg_inv (A.smooth.comp hproj_tan))
+      (trivial IB IG G B).smooth
+
+/-- Restricting the reconstructed connection to the identity section returns the potential. -/
+@[simp]
+lemma GaugePotential.potential_connection (A : GaugePotential IB IG G B) :
+    A.connection.potential = A := by
+  ext b v
+  have htriv : (trivial IB IG G B).pullbackPotential
+      (fun x : B => (TotalSpace.mk' G x (1 : G) : TotalSpace G (Bundle.Trivial B G))) b v = 0 := by
+    rw [pullbackPotential_trivial_one, zero_apply]
+  have hsec : MDifferentiableAt IB (IB.prod IG)
+      (fun x : B => (TotalSpace.mk' G x (1 : G) : TotalSpace G (Bundle.Trivial B G))) b :=
+    ((contMDiff_trivialOfProd (IB := IB) (IG := IG) (n := ∞)).comp
+      (contMDiff_id.prodMk contMDiff_const)).contMDiffAt.mdifferentiableAt (by simp)
+  have hπ : MDifferentiableAt (IB.prod IG) IB (π G (Bundle.Trivial B G)) ⟨b, 1⟩ :=
+    (contMDiff_proj (IB := IB) (IG := IG) (n := ∞) (P := Bundle.Trivial B G)).contMDiffAt
+      |>.mdifferentiableAt (by simp)
+  have hπ_sec : (π G (Bundle.Trivial B G)) ∘
+      (fun x : B => (TotalSpace.mk' G x (1 : G) : TotalSpace G (Bundle.Trivial B G))) = id := rfl
+  simp only [potential_form_apply, GaugePotential.connection, add_apply,
+    ContinuousLinearMap.comp_apply]
+  have h1 : mfderiv (IB.prod IG) IB (π G (Bundle.Trivial B G)) ⟨b, 1⟩
+      (mfderiv IB (IB.prod IG)
+        (fun x : B => (TotalSpace.mk' G x (1 : G) : TotalSpace G (Bundle.Trivial B G))) b v) =
+      v := by
+    rw [← mfderiv_comp_apply b hπ hsec v, hπ_sec, mfderiv_id, ContinuousLinearMap.id_apply]
+  rw [h1]
+  have h2 : (trivial IB IG G B).form ⟨b, 1⟩
+      (mfderiv IB (IB.prod IG)
+        (fun x : B => (TotalSpace.mk' G x (1 : G) : TotalSpace G (Bundle.Trivial B G))) b v) = 0 :=
+    htriv
+  rw [h2, add_zero]
+  change adjoint IG (1 : G)⁻¹ (A.form b v) = A.form b v
+  rw [inv_one, adjoint_one IG (n := ∞) (by simp), ContinuousLinearMap.id_apply]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Every smooth principal connection on `Bundle.Trivial B G` is reconstructed from its potential
+on the identity section. -/
+@[simp]
+lemma connection_potential (c : PrincipalConnection IB IG G (Bundle.Trivial B G)) :
+    c.potential.connection = c := by
+  ext p v
+  let σ : B → TotalSpace G (Bundle.Trivial B G) := fun x => TotalSpace.mk' G x (1 : G)
+  let snd : TotalSpace G (Bundle.Trivial B G) → G := fun q => (TotalSpace.toProd B G q).2
+  have hσ : ContMDiff IB (IB.prod IG) ∞ σ :=
+    (contMDiff_trivialOfProd (IB := IB) (IG := IG) (n := ∞)).comp
+      (contMDiff_id.prodMk contMDiff_const)
+  have hπ : ContMDiff (IB.prod IG) IB ∞ (π G (Bundle.Trivial B G)) :=
+    contMDiff_proj (IB := IB) (IG := IG) (n := ∞) (P := Bundle.Trivial B G)
+  have hsnd : ContMDiff (IB.prod IG) IG ∞ snd := contMDiff_trivialSnd IB IG G B
+  have hact : MDifferentiableAt ((IB.prod IG).prod IG) (IB.prod IG)
+      (fun z : TotalSpace G (Bundle.Trivial B G) × G => z.1 <• z.2) (σ p.proj, snd p) :=
+    (contMDiff_rightAction (IB := IB) (IG := IG) (n := ∞) (P := Bundle.Trivial B G)).contMDiffAt
+      |>.mdifferentiableAt (by simp)
+  have hσπ : MDifferentiableAt (IB.prod IG) (IB.prod IG) (σ ∘ π G (Bundle.Trivial B G)) p :=
+    (hσ.comp hπ).contMDiffAt.mdifferentiableAt (by simp)
+  have hsnd_at : MDifferentiableAt (IB.prod IG) IG snd p :=
+    hsnd.contMDiffAt.mdifferentiableAt (by simp)
+  have hpair : MDifferentiableAt (IB.prod IG) ((IB.prod IG).prod IG)
+      (fun q => (σ q.proj, snd q)) p := hσπ.prodMk hsnd_at
+  have hid : (fun z : TotalSpace G (Bundle.Trivial B G) × G => z.1 <• z.2) ∘
+      (fun q => (σ q.proj, snd q)) = id := by
+    funext ⟨b, g⟩; exact TotalSpace.ext rfl (heq_of_eq (one_mul g))
+  have hv_eq : tangentSpaceCast (IB.prod IG) (σ p.proj <• snd p) p
+      (mfderiv ((IB.prod IG).prod IG) (IB.prod IG)
+        (fun z : TotalSpace G (Bundle.Trivial B G) × G => z.1 <• z.2) (σ p.proj, snd p)
+        (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ q.proj, snd q)) p v)) = v := by
+    have hcomp := hact.hasMFDerivAt.comp p hpair.hasMFDerivAt
+    have huniq := (hcomp.congr_of_eventuallyEq
+      (Filter.EventuallyEq.of_eq hid.symm)).mfderiv.symm.trans
+      (hasMFDerivAt_id (I := IB.prod IG) p).mfderiv
+    have h0 := congrArg (fun L => L v) huniq
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at h0
+    exact h0
+  have hp_eq : σ p.proj <• snd p = p := TotalSpace.ext rfl (heq_of_eq (one_mul p.snd))
+  have hprod := mfderiv_prodMk hσπ hsnd_at
+  have h1 : (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ q.proj, snd q)) p v).1 =
+      mfderiv IB (IB.prod IG) σ p.proj (mfderiv (IB.prod IG) IB (π G (Bundle.Trivial B G)) p v) :=
+    (congrArg (fun L => (L v).1) hprod).trans
+      (mfderiv_comp_apply p (hσ.contMDiffAt.mdifferentiableAt (by simp))
+        (hπ.contMDiffAt.mdifferentiableAt (by simp)) v)
+  have h2 : (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ q.proj, snd q)) p v).2 =
+      mfderiv (IB.prod IG) IG snd p v :=
+    congrArg (fun L => (L v).2) hprod
+  have hdecomp := mfderiv_rightAction_apply IB IG (n := ∞) (by simp) (σ p.proj) (snd p)
+    (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ q.proj, snd q)) p v)
+  have hstep : c.form (σ p.proj <• snd p)
+      (mfderiv ((IB.prod IG).prod IG) (IB.prod IG)
+        (fun z : TotalSpace G (Bundle.Trivial B G) × G => z.1 <• z.2) (σ p.proj, snd p)
+        (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ q.proj, snd q)) p v)) =
+      c.potential.connection.form p v := by
+    rw [hdecomp, map_add, c.equivariant, c.vertical, h1, h2]
+    rfl
+  rw [← hstep]
+  conv_rhs => rw [← hv_eq]
+  clear hstep hv_eq hdecomp h1 h2 hprod
+  generalize mfderiv ((IB.prod IG).prod IG) (IB.prod IG)
+      (fun z : TotalSpace G (Bundle.Trivial B G) × G => z.1 <• z.2) (σ p.proj, snd p)
+      (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ q.proj, snd q)) p v) = w
+  revert w
+  generalize σ p.proj <• snd p = q at hp_eq ⊢
+  subst hp_eq
+  intro w
+  rfl
+
+/-- Smooth principal connections on the trivial bundle `Bundle.Trivial B G` correspond bijectively
+to smooth Lie-algebra-valued one-forms on `B` via restriction to the identity section. -/
+noncomputable def trivialPotentialEquiv :
+    PrincipalConnection IB IG G (Bundle.Trivial B G) ≃ GaugePotential IB IG G B where
+  toFun := potential
+  invFun := GaugePotential.connection
+  left_inv := connection_potential
+  right_inv := GaugePotential.potential_connection
+
+@[simp]
+lemma trivialPotentialEquiv_apply (c : PrincipalConnection IB IG G (Bundle.Trivial B G)) :
+    trivialPotentialEquiv c = c.potential := rfl
+
+@[simp]
+lemma trivialPotentialEquiv_symm_apply (A : GaugePotential IB IG G B) :
+    trivialPotentialEquiv.symm A = A.connection := rfl
 
 end Trivial
 
