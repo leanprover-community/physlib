@@ -11,8 +11,10 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
+public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
 public import PhyslibAlpha.Relativity.Modified.Common.RestAether
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -38,7 +40,10 @@ conformal spatial metric `e^{-2φ} δ`, and admits an explicit two-sided inverse
 component form of the disformal law, the determinant and volume element `e^{-2φ}`, and the
 rest-frame spatial projector acting on the scalar gradient. In the quasi-static weak-field limit
 the scalar equation has the Bekenstein–Milgrom form, and the spherical point-mass scalar field
-follows from the shared standard interpolating function.
+follows from the shared standard interpolating function. The final section adds the flat-frame
+aether kinetic sector: the unit-timelike normalization, the aether field strength, a general
+scalar free function, and the resulting full action density, which reduces to the earlier scalar
+action density in the rest frame with the quadratic free function `F(k) = -k/2`.
 
 ## ii. Key results
 
@@ -58,6 +63,13 @@ follows from the shared standard interpolating function.
 - `tevesScalarEquationResidual`, `tevesStandardScalarAcceleration_relation`,
   `tevesPointMassScalarField_flux` : the nonlinear weak-field scalar equation, its explicit
   standard-interpolant field strength, and the spherical point-mass flux.
+- `aetherNorm`, `IsUnitTimelikeAether`, `aetherFieldStrength`,
+  `aetherFieldStrengthSquared` : the aether normalization, unit-timelike constraint and field
+  strength, with the rest-frame aether satisfying the constraint and having vanishing field
+  strength.
+- `tevesFreeActionDensity`, `tevesFullActionDensity`,
+  `tevesFullActionDensity_quadratic_restAether` : the scalar free-function action and the full
+  action including the aether kinetic term, reducing to `tevesActionDensity` in the rest frame.
 
 ## iii. Table of contents
 
@@ -66,6 +78,7 @@ follows from the shared standard interpolating function.
 - C. The TeVeS action and field equations at a point
 - D. Disformal components, determinant, and projected scalar gradient
 - E. The nonlinear scalar equation and spherical point-mass field
+- F. The aether kinetic sector and general scalar free function
 
 ## iv. References
 
@@ -87,6 +100,7 @@ namespace TeVeS
 
 open CoordinateMetric
 open GeneralRelativity.Modified.Common
+open scoped SpaceTime
 
 /-!
 ## A. The TeVeS physical metric and its inverse
@@ -568,6 +582,88 @@ lemma tevesPointMassScalarField_deep_bound {G : GravitationalConstant} {M a0 r :
     a0 * ((G : ℝ) * M / r ^ 2) ≤ tevesPointMassScalarField G M a0 r ^ 2 := by
   unfold tevesPointMassScalarField
   exact tevesStandardScalarAcceleration_deep_bound ha0 (div_nonneg hGM (sq_nonneg r))
+
+/-!
+## F. The aether kinetic sector and general scalar free function
+
+The rest-frame aether is unit timelike, `η^{μν} U_μ U_ν = 1`, and a general unit timelike aether
+has field strength `F_{μν} = ∂_μ U_ν - ∂_ν U_μ`. In the flat frame the kinetic invariant
+`F^{μν}F_{μν}` enters the TeVeS action with coefficient `K`, while the scalar sector carries a
+general free function `F(k)` of the projected gradient invariant `k = q^{μν} ∂_μ φ ∂_ν φ`. Setting
+`F(k) = -k/2` and using the constant rest-frame aether, whose field strength vanishes, reduces the
+action density to `tevesActionDensity`.
+-/
+
+/-- The Minkowski norm squared `η^{μν} U_μ U_ν` of an aether covector `U`. -/
+def aetherNorm (U : Fin 1 ⊕ Fin 3 → ℝ) : ℝ :=
+  ∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * U μ * U μ
+
+/-- The unit-timelike normalization `η^{μν} U_μ U_ν = 1` of an aether vector. -/
+def IsUnitTimelikeAether (U : Fin 1 ⊕ Fin 3 → ℝ) : Prop :=
+  aetherNorm U = 1
+
+/-- The rest-frame aether `U = ∂_t` is unit timelike. -/
+lemma restAether_isUnitTimelike : IsUnitTimelikeAether restAetherComp := by
+  simp only [IsUnitTimelikeAether, aetherNorm, restAetherComp, minkowskiDiag,
+    Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three,
+    minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, ↓reduceIte]
+  norm_num
+
+/-- The flat-frame aether field strength `F_{μν} = ∂_μ U_ν - ∂_ν U_μ`. -/
+noncomputable def aetherFieldStrength (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  ∂_ μ (fun y => U y ν) x - ∂_ ν (fun y => U y μ) x
+
+/-- The constant rest-frame aether field `U = ∂_t`. -/
+noncomputable def restAetherField : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ :=
+  fun _ => restAetherComp
+
+/-- The constant rest-frame aether has vanishing field strength. -/
+lemma restAetherField_strength (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
+    aetherFieldStrength restAetherField x μ ν = 0 := by
+  simp [aetherFieldStrength, restAetherField, SpaceTime.deriv_eq]
+
+/-- The aether kinetic invariant `F_{μν}F^{μν}` in a flat frame. -/
+noncomputable def aetherFieldStrengthSquared (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) : ℝ :=
+  ∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+    minkowskiDiag μ * minkowskiDiag ν *
+      aetherFieldStrength U x μ ν * aetherFieldStrength U x μ ν
+
+/-- The constant rest-frame aether has vanishing kinetic invariant. -/
+lemma restAetherField_strengthSquared (x : SpaceTime 3) :
+    aetherFieldStrengthSquared restAetherField x = 0 := by
+  simp [aetherFieldStrengthSquared, restAetherField_strength]
+
+/-- The TeVeS scalar action density with a general scalar free function `F` evaluated at
+`k = q^{μν} ∂_μ φ ∂_ν φ`: `R / (16 π G) + F k - V`. -/
+noncomputable def tevesFreeActionDensity (G : GravitationalConstant) (F : ℝ → ℝ)
+    (R V k : ℝ) : ℝ :=
+  R / (16 * Real.pi * (G : ℝ)) + F k - V
+
+/-- With the quadratic free function `F(k) = -k/2`, the free scalar action density is the earlier
+`tevesActionDensity`. -/
+lemma tevesFreeActionDensity_eq_actionDensity (G : GravitationalConstant) (R V k : ℝ) :
+    tevesFreeActionDensity G (fun k => -k / 2) R V k = tevesActionDensity G R k V := by
+  unfold tevesFreeActionDensity tevesActionDensity
+  ring
+
+/-- The TeVeS action density with the aether kinetic term `-K F² / (16 π G)`: the scalar free
+function `F` and the aether kinetic coefficient `K` are supplied as data. -/
+noncomputable def tevesFullActionDensity (G : GravitationalConstant) (F : ℝ → ℝ)
+    (R V K k aetherSq : ℝ) : ℝ :=
+  tevesFreeActionDensity G F R V k - K * aetherSq / (16 * Real.pi * (G : ℝ))
+
+/-- In the constant rest-frame aether, with the quadratic scalar free function, the full TeVeS
+action density reduces to `tevesActionDensity`. -/
+lemma tevesFullActionDensity_quadratic_restAether (G : GravitationalConstant) (R V K k : ℝ)
+    (x : SpaceTime 3) :
+    tevesFullActionDensity G (fun k => -k / 2) R V K k
+        (aetherFieldStrengthSquared restAetherField x) =
+      tevesActionDensity G R k V := by
+  rw [tevesFullActionDensity, restAetherField_strengthSquared,
+    tevesFreeActionDensity_eq_actionDensity]
+  ring
 
 end TeVeS
 
