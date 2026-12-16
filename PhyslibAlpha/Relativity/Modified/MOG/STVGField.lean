@@ -35,10 +35,14 @@ as residuals, and its massive-vector stress-energy tensor is symmetric with trac
   flat STVG field equations.
 - `STVGField.vectorStressEnergy`, `STVGField.vectorStressEnergy_trace` : the massive-vector
   stress-energy tensor and its trace.
+- `STVGField.scalarStressEnergy`, `STVGField.scalarStressEnergy_trace`,
+  `STVGField.totalStressEnergy`, `STVGField.totalStressEnergy_trace` : the scalar stress-energy,
+  the total vector-plus-scalar stress-energy, and their traces.
 
 ## iii. Table of contents
 
 - A. The STVG field
+- B. Scalar and total stress-energy
 
 ## iv. References
 
@@ -253,6 +257,69 @@ lemma constantField_isProcaSolution (c : Lorentz.CoVector 3) (x : SpaceTime 3) :
   intro ν
   rw [STVGField.procaFieldResidual, constantField_flatDivergence]
   simp [constantField]
+
+/-!
+## B. Scalar and total stress-energy
+
+The scalar kinetic and potential terms of the STVG action carry a canonical stress-energy tensor
+`T^φ_{μν} = ∂_μ μ ∂_ν μ - η_{μν}((∂μ)²/2 + V(μ))`. It is symmetric, with trace
+`-(∂μ)² - 4 V(μ)`, and adding it to the massive-vector stress-energy gives the total stress-energy
+of the flat STVG field.
+-/
+
+/-- The scalar-field stress-energy tensor in the flat `+---` STVG frame:
+`T^φ_{μν} = ∂_μ μ ∂_ν μ - η_{μν} ((∂μ)² / 2 + V(μ))`. -/
+noncomputable def STVGField.scalarStressEnergy (V : ℝ → ℝ) (F : STVGField)
+    (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  SpaceTime.deriv μ F.scalar x * SpaceTime.deriv ν F.scalar x
+    - (if μ = ν then minkowskiDiag μ else 0) *
+      (F.scalarGradientSquared x / 2 + V (F.scalar x))
+
+/-- The scalar-field stress-energy tensor is symmetric, `T^φ_{μν} = T^φ_{νμ}`. -/
+lemma STVGField.scalarStressEnergy_symm (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3)
+    (μ ν : Fin 1 ⊕ Fin 3) :
+    F.scalarStressEnergy V x μ ν = F.scalarStressEnergy V x ν μ := by
+  unfold STVGField.scalarStressEnergy
+  have hif : (if μ = ν then minkowskiDiag μ else 0) =
+      (if ν = μ then minkowskiDiag ν else 0) := by
+    by_cases h : μ = ν
+    · subst ν
+      rfl
+    · simp [h, Ne.symm h]
+  rw [hif]
+  ring
+
+/-- The trace of the scalar-field stress-energy tensor is
+`η^{μν} T^φ_{μν} = -(∂μ)² - 4 V(μ)`. -/
+lemma STVGField.scalarStressEnergy_trace (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3) :
+    (∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * F.scalarStressEnergy V x μ μ) =
+      -F.scalarGradientSquared x - 4 * V (F.scalar x) := by
+  simp only [STVGField.scalarStressEnergy, STVGField.scalarGradientSquared,
+    minkowskiScalarGradientSquared, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three,
+    minkowskiDiag, minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, ↓reduceIte]
+  ring
+
+/-- The total flat STVG stress-energy tensor: the massive-vector stress-energy plus the scalar
+stress-energy with scalar potential `V`. -/
+noncomputable def STVGField.totalStressEnergy (V : ℝ → ℝ) (F : STVGField)
+    (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  F.vectorStressEnergy x μ ν + F.scalarStressEnergy V x μ ν
+
+/-- The total STVG stress-energy tensor is symmetric. -/
+lemma STVGField.totalStressEnergy_symm (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3)
+    (μ ν : Fin 1 ⊕ Fin 3) :
+    F.totalStressEnergy V x μ ν = F.totalStressEnergy V x ν μ := by
+  unfold STVGField.totalStressEnergy
+  rw [F.vectorStressEnergy_symm x μ ν, F.scalarStressEnergy_symm V x μ ν]
+
+/-- The trace of the total STVG stress-energy tensor:
+`-μ² φ_μ φ^μ - (∂μ)² - 4 V(μ)`. -/
+lemma STVGField.totalStressEnergy_trace (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3) :
+    (∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * F.totalStressEnergy V x μ μ) =
+      -F.scalar x ^ 2 * F.phiSquared x - F.scalarGradientSquared x - 4 * V (F.scalar x) := by
+  simp only [STVGField.totalStressEnergy, mul_add, Finset.sum_add_distrib]
+  rw [F.vectorStressEnergy_trace x, F.scalarStressEnergy_trace V x]
+  ring
 
 end MOG
 
