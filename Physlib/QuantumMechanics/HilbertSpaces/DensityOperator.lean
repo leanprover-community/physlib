@@ -18,8 +18,7 @@ The positive trace-class operators of trace one on the Hilbert space of a quantu
 ## i. Overview
 
 A density operator of a quantum system is a positive trace-class operator of trace one on its
-Hilbert space. The Hilbert space can have any dimension. A sequence of density operators that is
-Cauchy in the trace norm converges to a density operator.
+Hilbert space. The Hilbert space can have any dimension.
 
 The state of a density operator `ρ` assigns the value `tr (ρ A)` to a bounded operator `A`.
 Different density operators give different states.
