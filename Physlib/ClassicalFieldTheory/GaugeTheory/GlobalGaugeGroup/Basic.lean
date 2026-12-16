@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Topology.Algebra.Star.Unitary
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Analysis.Complex.Basic
