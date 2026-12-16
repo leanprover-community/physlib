@@ -10,6 +10,7 @@ public import Physlib.Relativity.MinkowskiMatrix
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
 public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
 public import PhyslibAlpha.Relativity.Modified.Common.RestAether
@@ -37,43 +38,55 @@ In an orthonormal frame where `g = η = diag(1, -1, -1, -1)` and `U = ∂_t`, th
 `SpaceTime 3` as a `CoordinateMetric 3`, proves that `T.metric` remains symmetric and Lorentzian
 (`g̃_{00} > 0`, `g̃_{ii} < 0`) for every scalar field `φ : SpaceTime 3 → ℝ`, preserves the
 conformal spatial metric `e^{-2φ} δ`, and admits an explicit two-sided inverse. It also gives the
-component form of the disformal law, the determinant and volume element `e^{-2φ}`, and the
-rest-frame spatial projector acting on the scalar gradient. In the quasi-static weak-field limit
-the scalar equation has the Bekenstein–Milgrom form, and the spherical point-mass scalar field
-follows from the shared standard interpolating function. The final section adds the flat-frame
-aether kinetic sector: the unit-timelike normalization, the aether field strength, a general
-scalar free function, and the resulting full action density, which reduces to the earlier scalar
-action density in the rest frame with the quadratic free function `F(k) = -k/2`.
+component form of the disformal law, the volume density `e^{-2φ}`, and the rest-frame spatial
+projector acting on the scalar gradient. The physical metric, its inverse,
+the scalar gradient, the spatial projector and the flat-frame aether potential, field strength,
+field-equation residual and stress-energy are also packaged as real Lorentz tensor fields. In the
+quasi-static weak-field limit the scalar equation has the Bekenstein–Milgrom form, and the spherical
+point-mass scalar field follows from the shared standard interpolating function. The final section
+adds the flat-frame aether kinetic sector: the unit-timelike normalization, the aether field
+strength, a general scalar free function, and the resulting full action density, which reduces to
+the earlier scalar action density in the rest frame with the quadratic free function
+`F(k) = -k/2`.
 
 ## ii. Key results
 
-- `TeVeSMetric`, `TeVeSMetric.metric`, `TeVeSMetric.metricInv` : TeVeS disformal metric data,
-  physical metric as a `CoordinateMetric 3`, and inverse in the aether rest frame.
-- `TeVeSMetric.symm`, `TeVeSMetric.lorentzian`, `TeVeSMetric.spatial` : symmetry, preserved
-  Lorentzian signature, and spatial conformal rescaling.
+- `TeVeSMetric`, `TeVeSMetric.metric`, `TeVeSMetric.metricTensor`, `TeVeSMetric.metricInv` :
+  TeVeS disformal metric data, physical metric as a `CoordinateMetric 3`, and the covariant
+  metric and contravariant inverse as real Lorentz tensor fields.
+- `TeVeSMetric.symm`, `TeVeSMetric.metricTensor_symm`, `TeVeSMetric.lorentzian`,
+  `TeVeSMetric.spatial` : symmetry, preserved Lorentzian signature, and spatial conformal
+  rescaling.
+- `scalarGradientTensor`, `TeVeSMetric.scalarGradientTensor`, `spatialProjectorTensor` :
+  tensor-valued scalar gradients and the rest-frame spatial projector.
 - `tevesActionDensity`, `tevesScalarResidual`, `IsTeVeSSolution` : the TeVeS action density,
   its scalar equation residual, and a point at which it and the shared
   `modifiedEinsteinResidual` hold.
 - `restAetherComp`, `metricComp_disformal` : the rest-frame aether components and the component
   form of `g̃ = e^{-2φ}(η - U ⊗ U) + e^{2φ} U ⊗ U`.
-- `TeVeSMetric.det_gMatrix`, `TeVeSMetric.volumeDensity_eq_sqrt` : determinant `-e^{-4φ}` and
-  volume density `e^{-2φ}` of the physical metric.
+- `TeVeSMetric.volumeDensity`, `TeVeSMetric.volumeDensity_sq` : volume density `e^{-2φ}` of the
+  physical metric and its square `e^{-4φ}`.
 - `spatialProjectorComp`, `projectedGradSq`, `tevesActionDensity_restFrame` : the projected scalar
   kinetic term and the action density in the aether rest frame.
 - `tevesScalarEquationResidual`, `tevesStandardScalarAcceleration_relation`,
   `tevesPointMassScalarField_flux` : the nonlinear weak-field scalar equation, its explicit
   standard-interpolant field strength, and the spherical point-mass flux.
-- `aetherNorm`, `IsUnitTimelikeAether`, `aetherFieldStrength`,
-  `aetherFieldStrengthSquared` : the aether normalization, unit-timelike constraint and field
-  strength, with the rest-frame aether satisfying the constraint and having vanishing field
-  strength.
+- `aetherNorm`, `IsUnitTimelikeAether`, `aetherTensor`, `aetherFieldStrength`,
+  `aetherFieldStrengthTensor`, `aetherFieldStrengthSquared` : the aether normalization,
+  unit-timelike constraint, covector potential, component and tensor field strength, with the
+  rest-frame aether satisfying the constraint and having vanishing field strength.
 - `tevesFreeActionDensity`, `tevesFullActionDensity`,
   `tevesFullActionDensity_quadratic_restAether` : the scalar free-function action and the full
   action including the aether kinetic term, reducing to `tevesActionDensity` in the rest frame.
-- `aetherFieldStrength_antisymm`, `aetherFieldResidual`, `restAetherField_isAetherSolution` :
-  antisymmetry and the flat-frame source-free aether field equation, solved by the rest-frame field.
-- `aetherStressEnergy`, `aetherStressEnergy_trace` : the aether kinetic stress-energy tensor,
-  its symmetry, and its vanishing trace.
+- `aetherFieldStrength_antisymm`, `aetherFieldStrengthTensor_antisymm`, `aetherFieldResidual`,
+  `aetherFieldResidualTensor`, `restAetherField_isAetherSolution` : antisymmetry and the flat-frame
+  source-free aether field equation, solved by the rest-frame field.
+- `aetherStressEnergy`, `aetherStressEnergyTensor`, `aetherStressEnergyTensor_symm`,
+  `aetherStressEnergy_trace` : the component and tensor aether stress-energy, its symmetry, and
+  its vanishing trace.
+- `TeVeSMetric.quadraticForm`, `TeVeSMetric.null_iff`,
+  `TeVeSMetric.coordinateLightSpeedSq` : the TeVeS null cone and coordinate light speed
+  `e^{2φ}` of the disformal physical metric.
 
 ## iii. Table of contents
 
@@ -84,6 +97,7 @@ action density in the rest frame with the quadratic free function `F(k) = -k/2`.
 - E. The nonlinear scalar equation and spherical point-mass field
 - F. The aether kinetic sector and general scalar free function
 - G. Aether field equation and stress-energy
+- H. Null structure and coordinate light speed
 
 ## iv. References
 
@@ -104,8 +118,10 @@ namespace Modified
 namespace TeVeS
 
 open CoordinateMetric
+open Metrics.Conformal
 open GeneralRelativity.Modified.Common
-open scoped SpaceTime
+open TensorSpecies Tensor realLorentzTensor
+open scoped SpaceTime realLorentzTensor
 
 /-!
 ## A. The TeVeS physical metric and its inverse
@@ -182,6 +198,11 @@ noncomputable def TeVeSMetric.metric (T : TeVeSMetric) : CoordinateMetric 3 :=
         rw [Finset.sum_congr rfl (fun ρ _ => hzero ρ), Finset.sum_const_zero]
         simp [hμν])
 
+/-- The covariant TeVeS physical metric `g̃_{μν}` as a real Lorentz tensor field. -/
+noncomputable def TeVeSMetric.metricTensor (T : TeVeSMetric) (x : SpaceTime 3) :
+    ℝT[3, .down, .down] :=
+  T.metric.g x
+
 /-- The inverse TeVeS physical metric `g̃⁻¹` as a tensor field on `SpaceTime 3`. -/
 noncomputable def TeVeSMetric.metricInv (T : TeVeSMetric) (x : SpaceTime 3) :
     ℝT[3, .up, .up] :=
@@ -199,11 +220,32 @@ noncomputable def TeVeSMetric.metricInv (T : TeVeSMetric) (x : SpaceTime 3) :
     T.metric.ginvComp x μ ν = metricInvComp T x μ ν := by
   simp [TeVeSMetric.metric]
 
+/-- Standard-basis components of `TeVeSMetric.metricTensor` are `metricComp`. -/
+@[simp] lemma TeVeSMetric.metricTensor_basis_repr_apply (T : TeVeSMetric) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down, .down]).repr (T.metricTensor x) b =
+      metricComp T x (b 0) (b 1) := by
+  simp only [TeVeSMetric.metricTensor, CoordinateMetric.g_basis_repr_apply,
+    TeVeSMetric.metric_gComp]
+
+/-- Standard-basis components of `TeVeSMetric.metricInv` are `metricInvComp`. -/
+@[simp] lemma TeVeSMetric.metricInv_basis_repr_apply (T : TeVeSMetric) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.up, .up]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.up, .up]).repr (T.metricInv x) b =
+      metricInvComp T x (b 0) (b 1) := by
+  rw [TeVeSMetric.metricInv, CoordinateMetric.ginv_basis_repr_apply]
+  exact TeVeSMetric.metric_ginvComp T x (b 0) (b 1)
+
 /-- Symmetry of the TeVeS physical metric components. -/
 lemma TeVeSMetric.symm (T : TeVeSMetric) (x : SpaceTime 3)
     (μ ν : Fin 1 ⊕ Fin 3) :
     T.metric.gComp x μ ν = T.metric.gComp x ν μ :=
   T.metric.gComp_symm x μ ν
+
+/-- The TeVeS physical metric tensor is symmetric in its two indices. -/
+lemma TeVeSMetric.metricTensor_symm (T : TeVeSMetric) (x : SpaceTime 3) :
+    {T.metricTensor x | μ ν = T.metricTensor x | ν μ}ᵀ :=
+  T.metric.symm x
 
 /-!
 ## B. Signature, spatial rescaling, and inverse
@@ -228,20 +270,6 @@ lemma TeVeSMetric.lorentzian (T : TeVeSMetric) (x : SpaceTime 3) :
 lemma TeVeSMetric.spatial (T : TeVeSMetric) (x : SpaceTime 3) (i : Fin 3) :
     T.metric.gComp x (Sum.inr i) (Sum.inr i) = -Real.exp (-2 * T.φ x) := by
   simp [metricComp]
-
-/-- `T.metric.gMatrix x * T.metric.ginvMatrix x = 1`. -/
-lemma TeVeSMetric.inv_mul (T : TeVeSMetric) (x : SpaceTime 3) :
-    T.metric.gMatrix x * T.metric.ginvMatrix x = 1 :=
-  T.metric.gMatrix_mul_ginvMatrix (x := x) (by
-    change x ∈ (Set.univ : Set (SpaceTime 3))
-    trivial)
-
-/-- `T.metric.gMatrix x * T.metric.ginvMatrix x = 1`. -/
-lemma TeVeSMetric.mul_inv (T : TeVeSMetric) (x : SpaceTime 3) :
-    T.metric.ginvMatrix x * T.metric.gMatrix x = 1 :=
-  T.metric.ginvMatrix_mul_gMatrix (x := x) (by
-    change x ∈ (Set.univ : Set (SpaceTime 3))
-    trivial)
 
 /-!
 ## C. The TeVeS action and field equations at a point
@@ -305,77 +333,34 @@ lemma metricComp_disformal (T : TeVeSMetric) (x : SpaceTime 3)
   rcases μ with i | i <;> rcases ν with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [metricComp, restAetherComp]
 
-/-- The covariant physical metric matrix is diagonal in the rest frame. -/
-lemma TeVeSMetric.gMatrix_eq_diagonal (T : TeVeSMetric) (x : SpaceTime 3) :
-    T.metric.gMatrix x = Matrix.diagonal (fun μ => metricComp T x μ μ) := by
-  ext μ ν
-  by_cases h : μ = ν
-  · subst ν
-    simp [CoordinateMetric.gMatrix]
-  · simp [CoordinateMetric.gMatrix, h, metricComp]
-
-/-- Determinant of the TeVeS physical metric matrix: `det g̃ = -e^{-4φ}`. -/
-lemma TeVeSMetric.det_gMatrix (T : TeVeSMetric) (x : SpaceTime 3) :
-    (T.metric.gMatrix x).det = -Real.exp (-4 * T.φ x) := by
-  rw [TeVeSMetric.gMatrix_eq_diagonal, Matrix.det_diagonal]
-  have ht : metricComp T x (Sum.inl 0) (Sum.inl 0) = Real.exp (2 * T.φ x) := by
-    simp [metricComp]
-  have hs : ∀ i : Fin 3, metricComp T x (Sum.inr i) (Sum.inr i) =
-      -Real.exp (-2 * T.φ x) := by
-    intro i
-    simp [metricComp]
-  rw [Fintype.prod_sum_type, Fin.prod_univ_one, ht]
-  simp only [Fin.prod_univ_three, hs]
-  have hexp3 : (Real.exp (-2 * T.φ x)) ^ 3 = Real.exp (-6 * T.φ x) := by
-    rw [← Real.exp_nat_mul]
-    congr 1
-    ring
-  have hcube : (-Real.exp (-2 * T.φ x) : ℝ) ^ 3 = -Real.exp (-6 * T.φ x) := by
-    rw [show (-Real.exp (-2 * T.φ x) : ℝ) ^ 3 =
-      -(Real.exp (-2 * T.φ x)) ^ 3 by ring, hexp3]
-  have hprod : (-Real.exp (-2 * T.φ x)) * (-Real.exp (-2 * T.φ x)) *
-      (-Real.exp (-2 * T.φ x)) = -Real.exp (-6 * T.φ x) := by
-    calc
-      (-Real.exp (-2 * T.φ x)) * (-Real.exp (-2 * T.φ x)) *
-          (-Real.exp (-2 * T.φ x)) = (-Real.exp (-2 * T.φ x) : ℝ) ^ 3 := by ring
-      _ = -Real.exp (-6 * T.φ x) := hcube
-  rw [hprod]
-  have hexp : Real.exp (2 * T.φ x) * Real.exp (-6 * T.φ x) =
-      Real.exp (-4 * T.φ x) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  rw [mul_neg, hexp]
-
-/-- The TeVeS physical volume density `√(-det g̃) = e^{-2φ}` in the aether rest frame. -/
+/-- The TeVeS physical volume density `e^{-2φ}` in the aether rest frame. -/
 noncomputable def TeVeSMetric.volumeDensity (T : TeVeSMetric) (x : SpaceTime 3) : ℝ :=
   Real.exp (-2 * T.φ x)
 
-/-- The square of the TeVeS volume density is `-det g̃`. -/
+/-- The square of the TeVeS volume density is `e^{-4φ}`. -/
 lemma TeVeSMetric.volumeDensity_sq (T : TeVeSMetric) (x : SpaceTime 3) :
-    T.volumeDensity x ^ 2 = -(T.metric.gMatrix x).det := by
+    T.volumeDensity x ^ 2 = Real.exp (-4 * T.φ x) := by
   have hexp : Real.exp (-2 * T.φ x) * Real.exp (-2 * T.φ x) =
       Real.exp (-4 * T.φ x) := by
     rw [← Real.exp_add]
     congr 1
     ring
-  rw [TeVeSMetric.volumeDensity, sq, hexp, TeVeSMetric.det_gMatrix]
-  ring
-
-/-- The TeVeS volume density is the square root of `-det g̃`. -/
-lemma TeVeSMetric.volumeDensity_eq_sqrt (T : TeVeSMetric) (x : SpaceTime 3) :
-    T.volumeDensity x = Real.sqrt (-(T.metric.gMatrix x).det) := by
-  calc
-    T.volumeDensity x = Real.sqrt ((T.volumeDensity x) ^ 2) :=
-      (Real.sqrt_sq (by
-        rw [TeVeSMetric.volumeDensity]
-        exact (Real.exp_pos _).le)).symm
-    _ = Real.sqrt (-(T.metric.gMatrix x).det) := by
-      rw [TeVeSMetric.volumeDensity_sq]
+  rw [TeVeSMetric.volumeDensity, sq, hexp]
 
 /-- The rest-frame spatial projector `q^{μν} = η^{μν} - U^μ U^ν` acting on scalar gradients. -/
 def spatialProjectorComp (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
   minkowskiMatrix μ ν - restAetherComp μ * restAetherComp ν
+
+/-- The rest-frame spatial projector as a contravariant `(2, 0)` real Lorentz tensor. -/
+noncomputable def spatialProjectorTensor : ℝT[3, .up, .up] :=
+  CoordinateMetric.contraTensorOfComp spatialProjectorComp
+
+/-- Standard-basis components of `spatialProjectorTensor` are `spatialProjectorComp`. -/
+@[simp] lemma spatialProjectorTensor_basis_repr_apply
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.up, .up]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.up, .up]).repr spatialProjectorTensor b =
+      spatialProjectorComp (b 0) (b 1) := by
+  simp [spatialProjectorTensor]
 
 /-- The spatial projector is symmetric. -/
 lemma spatialProjectorComp_symm (μ ν : Fin 1 ⊕ Fin 3) :
@@ -383,11 +368,36 @@ lemma spatialProjectorComp_symm (μ ν : Fin 1 ⊕ Fin 3) :
   rcases μ with i | i <;> rcases ν with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [spatialProjectorComp, restAetherComp]
 
+/-- The spatial projector tensor is symmetric in its two indices. -/
+lemma spatialProjectorTensor_symm :
+    {spatialProjectorTensor | μ ν = spatialProjectorTensor | ν μ}ᵀ := by
+  apply (Tensor.basis (S := realLorentzTensor 3) ![.up, .up]).repr.injective
+  ext b
+  simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
+    spatialProjectorTensor_basis_repr_apply]
+  exact spatialProjectorComp_symm (b 0) (b 1)
+
 /-- The spatial projector annihilates the rest-frame aether. -/
 lemma spatialProjectorComp_apply_restAether (μ : Fin 1 ⊕ Fin 3) :
     (∑ ν : Fin 1 ⊕ Fin 3, spatialProjectorComp μ ν * restAetherComp ν) = 0 := by
   rcases μ with i | i <;> fin_cases i <;>
     simp [spatialProjectorComp, restAetherComp]
+
+/-- The gradient `∂_μ f` of a scalar field as a lower-index real Lorentz tensor. -/
+noncomputable def scalarGradientTensor (f : SpaceTime 3 → ℝ) (x : SpaceTime 3) : ℝT[3, .down] :=
+  Tensor.ofComponents (S := realLorentzTensor 3) ![.down] fun b => SpaceTime.deriv (b 0) f x
+
+/-- Standard-basis components of `scalarGradientTensor` are the partial derivatives. -/
+@[simp] lemma scalarGradientTensor_basis_repr_apply (f : SpaceTime 3 → ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down]).repr (scalarGradientTensor f x) b =
+      SpaceTime.deriv (b 0) f x := by
+  rw [← Tensor.componentMap_eq_repr, scalarGradientTensor, Tensor.componentMap_ofComponents]
+
+/-- The TeVeS scalar gradient `∂_μ φ` as a lower-index real Lorentz tensor. -/
+noncomputable def TeVeSMetric.scalarGradientTensor (T : TeVeSMetric) (x : SpaceTime 3) :
+    ℝT[3, .down] :=
+  _root_.GeneralRelativity.Modified.TeVeS.scalarGradientTensor T.φ x
 
 /-- The projected scalar kinetic invariant `q^{μν} ∂_μ φ ∂_ν φ` in the rest frame. -/
 noncomputable def projectedGradSq (dphi : Fin 1 ⊕ Fin 3 → ℝ) : ℝ :=
@@ -607,6 +617,18 @@ def aetherNorm (U : Fin 1 ⊕ Fin 3 → ℝ) : ℝ :=
 def IsUnitTimelikeAether (U : Fin 1 ⊕ Fin 3 → ℝ) : Prop :=
   aetherNorm U = 1
 
+/-- The aether covector field `U_μ` as a lower-index real Lorentz tensor. -/
+noncomputable def aetherTensor (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x : SpaceTime 3) :
+    ℝT[3, .down] :=
+  Tensor.ofComponents (S := realLorentzTensor 3) ![.down] fun b => U x (b 0)
+
+/-- Standard-basis components of `aetherTensor` are the aether covector components. -/
+@[simp] lemma aetherTensor_basis_repr_apply (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) (b : ComponentIdx (S := realLorentzTensor 3) ![.down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down]).repr (aetherTensor U x) b =
+      U x (b 0) := by
+  rw [← Tensor.componentMap_eq_repr, aetherTensor, Tensor.componentMap_ofComponents]
+
 /-- The rest-frame aether `U = ∂_t` is unit timelike. -/
 lemma restAether_isUnitTimelike : IsUnitTimelikeAether restAetherComp := by
   simp only [IsUnitTimelikeAether, aetherNorm, restAetherComp, minkowskiDiag,
@@ -618,6 +640,21 @@ lemma restAether_isUnitTimelike : IsUnitTimelikeAether restAetherComp := by
 noncomputable def aetherFieldStrength (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
     (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
   ∂_ μ (fun y => U y ν) x - ∂_ ν (fun y => U y μ) x
+
+/-- The flat-frame aether field strength as a covariant `(0, 2)` real Lorentz tensor. -/
+noncomputable def aetherFieldStrengthTensor (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) : ℝT[3, .down, .down] :=
+  CoordinateMetric.covTensorOfComp (aetherFieldStrength U x)
+
+/-- Standard-basis components of `aetherFieldStrengthTensor` are the aether field-strength
+components. -/
+@[simp] lemma aetherFieldStrengthTensor_basis_repr_apply
+    (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down, .down]).repr
+        (aetherFieldStrengthTensor U x) b =
+      aetherFieldStrength U x (b 0) (b 1) := by
+  simp [aetherFieldStrengthTensor]
 
 /-- The constant rest-frame aether field `U = ∂_t`. -/
 noncomputable def restAetherField : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ :=
@@ -686,6 +723,18 @@ lemma aetherFieldStrength_antisymm (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
   simp only [aetherFieldStrength]
   ring
 
+/-- The tensor-valued aether field strength is antisymmetric in its two indices,
+`F_{μν} = -F_{νμ}`. -/
+lemma aetherFieldStrengthTensor_antisymm (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) :
+    {aetherFieldStrengthTensor U x | μ ν =
+      -(aetherFieldStrengthTensor U x | ν μ)}ᵀ := by
+  apply (Tensor.basis _).repr.injective
+  ext b
+  simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
+    aetherFieldStrengthTensor_basis_repr_apply, realLorentzTensor.basisIdxCongr_apply]
+  exact aetherFieldStrength_antisymm U x (b 0) (b 1)
+
 /-- Diagonal aether field-strength components vanish, `F_{μμ} = 0`. -/
 lemma aetherFieldStrength_diag (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
     (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -697,6 +746,22 @@ noncomputable def aetherFieldResidual (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → �
     (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3) : ℝ :=
   ∑ μ : Fin 1 ⊕ Fin 3,
     minkowskiDiag μ * ∂_ μ (fun y => aetherFieldStrength U y μ ν) x
+
+/-- The aether field-equation residual as a lower-index real Lorentz tensor. -/
+noncomputable def aetherFieldResidualTensor (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) : ℝT[3, .down] :=
+  Tensor.ofComponents (S := realLorentzTensor 3) ![.down]
+    fun b => aetherFieldResidual U x (b 0)
+
+/-- Standard-basis components of `aetherFieldResidualTensor` are the residual components. -/
+@[simp] lemma aetherFieldResidualTensor_basis_repr_apply
+    (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down]).repr
+        (aetherFieldResidualTensor U x) b =
+      aetherFieldResidual U x (b 0) := by
+  rw [← Tensor.componentMap_eq_repr, aetherFieldResidualTensor,
+    Tensor.componentMap_ofComponents]
 
 /-- A field configuration solves the flat-frame source-free aether equation at `x`. -/
 def IsAetherSolution (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x : SpaceTime 3) : Prop :=
@@ -718,6 +783,21 @@ noncomputable def aetherStressEnergy (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → �
     - (1 / 4) * (if μ = ν then minkowskiDiag μ else 0) *
         aetherFieldStrengthSquared U x
 
+/-- The aether kinetic stress-energy tensor as a covariant `(0, 2)` real Lorentz tensor. -/
+noncomputable def aetherStressEnergyTensor (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) : ℝT[3, .down, .down] :=
+  CoordinateMetric.covTensorOfComp (aetherStressEnergy U x)
+
+/-- Standard-basis components of `aetherStressEnergyTensor` are the aether stress-energy
+components. -/
+@[simp] lemma aetherStressEnergyTensor_basis_repr_apply
+    (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down, .down]).repr
+        (aetherStressEnergyTensor U x) b =
+      aetherStressEnergy U x (b 0) (b 1) := by
+  simp [aetherStressEnergyTensor]
+
 /-- The aether stress-energy tensor is symmetric. -/
 lemma aetherStressEnergy_symm (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
     (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
@@ -736,6 +816,12 @@ lemma aetherStressEnergy_symm (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
     ring
   · simp only [h, Ne.symm h, ite_false]
 
+/-- The aether stress-energy tensor is symmetric in its two indices. -/
+lemma aetherStressEnergyTensor_symm (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) :
+    {aetherStressEnergyTensor U x | μ ν = aetherStressEnergyTensor U x | ν μ}ᵀ :=
+  CoordinateMetric.covTensorOfComp_symm _ (aetherStressEnergy_symm U x)
+
 /-- The aether kinetic stress-energy tensor is traceless in four dimensions. -/
 lemma aetherStressEnergy_trace (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x : SpaceTime 3) :
     (∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * aetherStressEnergy U x μ μ) = 0 := by
@@ -743,6 +829,86 @@ lemma aetherStressEnergy_trace (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x 
     Fin.sum_univ_one, Fin.sum_univ_three, minkowskiDiag, minkowskiMatrix.inl_0_inl_0,
     minkowskiMatrix.inr_i_inr_i, ↓reduceIte]
   ring
+
+/-!
+## H. Null structure and coordinate light speed
+
+The TeVeS physical metric is not conformal to `η` in the presence of a nonconstant scalar field:
+its null cone satisfies `e^{2φ} (v^t)² = e^{-2φ} |v|²`, so the coordinate light speed is `e^{2φ}`
+in the aether rest frame. This contrasts with Nordström's conformal `φ² η`, where the null cone is
+unchanged.
+-/
+
+/-- The metric quadratic form of the TeVeS physical metric in the aether rest frame:
+`e^{2φ} (v^t)² - e^{-2φ} |v|²`. -/
+lemma TeVeSMetric.quadraticForm (T : TeVeSMetric) (x : SpaceTime 3)
+    (v : Fin 1 ⊕ Fin 3 → ℝ) :
+    (∑ μ : Fin 1 ⊕ Fin 3, ∑ ν : Fin 1 ⊕ Fin 3,
+        T.metric.gComp x μ ν * v μ * v ν) =
+      Real.exp (2 * T.φ x) * v (Sum.inl 0) ^ 2 -
+        Real.exp (-2 * T.φ x) * (∑ i : Fin 3, v (Sum.inr i) ^ 2) := by
+  simp [TeVeSMetric.metric_gComp, metricComp, Fintype.sum_sum_type,
+    Fin.sum_univ_three]
+  ring
+
+/-- Null vectors of the TeVeS physical metric in the aether rest frame satisfy
+`e^{2φ} (v^t)² = e^{-2φ} |v|²`. -/
+lemma TeVeSMetric.null_iff (T : TeVeSMetric) (x : SpaceTime 3)
+    (v : Fin 1 ⊕ Fin 3 → ℝ) :
+    IsNullVector T.metric x v ↔
+      Real.exp (2 * T.φ x) * v (Sum.inl 0) ^ 2 =
+        Real.exp (-2 * T.φ x) * (∑ i : Fin 3, v (Sum.inr i) ^ 2) := by
+  unfold IsNullVector
+  rw [TeVeSMetric.quadraticForm T x v]
+  constructor <;> intro h <;> linarith
+
+/-- The coordinate light speed squared `e^{2φ}` of the TeVeS physical metric in the aether rest
+frame. -/
+noncomputable def tevesCoordinateLightSpeedSq (T : TeVeSMetric) (x : SpaceTime 3) : ℝ :=
+  Real.exp (4 * T.φ x)
+
+/-- The coordinate light speed squared is positive. -/
+lemma tevesCoordinateLightSpeedSq_pos (T : TeVeSMetric) (x : SpaceTime 3) :
+    0 < tevesCoordinateLightSpeedSq T x :=
+  Real.exp_pos _
+
+/-- For a null vector of the TeVeS physical metric, the spatial norm squared equals
+`e^{4φ} (v^t)²`. -/
+lemma TeVeSMetric.null_spatial_sq (T : TeVeSMetric) (x : SpaceTime 3)
+    (v : Fin 1 ⊕ Fin 3 → ℝ) (hv : IsNullVector T.metric x v) :
+    (∑ i : Fin 3, v (Sum.inr i) ^ 2) =
+      tevesCoordinateLightSpeedSq T x * v (Sum.inl 0) ^ 2 := by
+  have h := (TeVeSMetric.null_iff T x v).mp hv
+  unfold tevesCoordinateLightSpeedSq
+  have hratio : Real.exp (2 * T.φ x) / Real.exp (-2 * T.φ x) =
+      Real.exp (4 * T.φ x) := by
+    rw [← Real.exp_sub]
+    congr 1
+    ring
+  have hpos : Real.exp (-2 * T.φ x) ≠ 0 := (Real.exp_pos _).ne'
+  calc
+    (∑ i : Fin 3, v (Sum.inr i) ^ 2)
+        = (Real.exp (-2 * T.φ x) * (∑ i : Fin 3, v (Sum.inr i) ^ 2)) /
+            Real.exp (-2 * T.φ x) := by
+          field_simp [hpos]
+    _ = (Real.exp (2 * T.φ x) * v (Sum.inl 0) ^ 2) /
+            Real.exp (-2 * T.φ x) := by
+          rw [h]
+    _ = (Real.exp (2 * T.φ x) / Real.exp (-2 * T.φ x)) *
+            v (Sum.inl 0) ^ 2 := by
+          ring
+    _ = Real.exp (4 * T.φ x) * v (Sum.inl 0) ^ 2 := by
+          rw [hratio]
+
+/-- For a null vector with nonzero time component, the ratio `|v|² / (v^t)²` is the coordinate
+light speed squared `e^{4φ}`. -/
+lemma TeVeSMetric.coordinateLightSpeedSq (T : TeVeSMetric) (x : SpaceTime 3)
+    (v : Fin 1 ⊕ Fin 3 → ℝ) (hv : IsNullVector T.metric x v)
+    (h0 : v (Sum.inl 0) ≠ 0) :
+    (∑ i : Fin 3, v (Sum.inr i) ^ 2) / v (Sum.inl 0) ^ 2 =
+      tevesCoordinateLightSpeedSq T x := by
+  rw [TeVeSMetric.null_spatial_sq T x v hv]
+  field_simp [pow_ne_zero 2 h0]
 
 end TeVeS
 
