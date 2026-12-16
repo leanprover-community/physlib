@@ -81,9 +81,12 @@ noncomputable def povm : P.POVM X where
     (isLUB_indicator_iUnion hs)
 
 /-- A measurement is determined by its POVM. -/
-lemma povm_injective : Injective (povm : P.Measurement X → P.POVM X) := fun M N h ↦
-  toChannel_injective <| ext_of_isNormal M.isNormal N.isNormal fun s ↦
-    congrArg Subtype.val (congrFun (congrArg POVM.effect h) s)
+lemma povm_injective : Injective (povm : P.Measurement X → P.POVM X) := by
+  intro M N h
+  apply toChannel_injective
+  apply ext_of_isNormal M.isNormal N.isNormal
+  intro s
+  exact congrArg Subtype.val (congrFun (POVM.ext_iff.mp h) s)
 
 /-- The PVM of a projective measurement. -/
 noncomputable def pvm (hM : M.IsProjective) : P.PVM X := ⟨M.povm, hM⟩

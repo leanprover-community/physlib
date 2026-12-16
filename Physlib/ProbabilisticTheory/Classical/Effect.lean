@@ -76,17 +76,21 @@ lemma indicator_union {s t : Event X} (h : Disjoint (s : Set X) t) :
   DFunLike.ext _ _ (by simp [Set.indicator_union_of_disjoint h])
 
 /-- A larger event has a larger indicator. -/
-lemma monotone_indicator : Monotone (indicator : Event X → Effect (measurable X)) :=
-  fun _ _ hst ↦ le_def.mpr (Set.indicator_le_indicator_of_subset hst (by simp))
+lemma monotone_indicator : Monotone (indicator : Event X → Effect (measurable X)) := by
+  intro s t hst
+  exact le_def.mpr (Set.indicator_le_indicator_of_subset hst (by simp))
 
 /-- The indicators of increasing events increase to the indicator of their union. -/
 lemma isLUB_indicator_iUnion {s : ℕ → Event X} (hs : Monotone s) :
     IsLUB (range (Subtype.val ∘ indicator ∘ s)) (indicator (Event.iUnion s) : Observables _) := by
-  refine isLUB_range_of_apply fun x ↦ ?_
-  simpa [Function.comp_def] using isLUB_of_tendsto_atTop
-    (fun m n hmn ↦ le_def.mp (monotone_indicator (hs hmn)) x)
-    ((Monotone.tendsto_indicator (Subtype.val ∘ s) ((Subtype.mono_coe _).comp hs) 1 x).mono_right
-      (pure_le_nhds _))
+  apply isLUB_range_of_apply
+  intro x
+  apply isLUB_of_tendsto_atTop
+  · intro m n hmn
+    exact le_def.mp (monotone_indicator (hs hmn)) x
+  · simpa [Function.comp_def] using
+      (Monotone.tendsto_indicator (Subtype.val ∘ s) ((Subtype.mono_coe _).comp hs) 1 x).mono_right
+        (pure_le_nhds _)
 
 /-- In each configuration the indicators of countably many disjoint events sum to the indicator
 of their union. -/
