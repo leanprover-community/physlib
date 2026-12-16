@@ -209,7 +209,7 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
    `FLRW.transverseComovingDistance_of_curvature_eq_zero`,
    `FLRW.transverseComovingDistance_of_curvature_neg`, `FLRW.particleHorizon`,
    `FLRW.eventHorizon`, `FLRW.particleHorizon_einsteinDeSitter`
-30. Physlib/Cosmology/FLRW/LambdaCDM.lean — `lambdaCDMScaleFactor`,
+30. Physlib/Cosmology/FLRW/Solutions.lean — `lambdaCDMScaleFactor`,
    `deriv_lambdaCDMScaleFactor`, `hubbleConstant_lambdaCDMScaleFactor`,
    `lambdaCDMScaleFactor_firstOrderFriedmann`
 

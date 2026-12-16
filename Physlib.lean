@@ -93,7 +93,6 @@ public import Physlib.Cosmology.FLRW.DensityParameters
 public import Physlib.Cosmology.FLRW.Distances
 public import Physlib.Cosmology.FLRW.EnergyConditions
 public import Physlib.Cosmology.FLRW.FriedmannSolution
-public import Physlib.Cosmology.FLRW.LambdaCDM
 public import Physlib.Cosmology.FLRW.MatterContent
 public import Physlib.Cosmology.FLRW.ReducedHubble
 public import Physlib.Cosmology.FLRW.Solutions
