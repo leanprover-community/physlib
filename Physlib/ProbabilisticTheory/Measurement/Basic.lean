@@ -16,8 +16,8 @@ A measurement turns states into probability distributions of outcomes.
 ## i. Overview
 
 A measurement with outcomes in `X` is a normal channel from the classical system on `X`. The
-effect of an event is the observable assigned to its indicator. A measurement is projective when
-its effects are sharp.
+effect of an event `s` is the observable whose expectation value in a state is the probability
+that the outcome lies in `s`. A measurement is projective when its effects are sharp.
 
 ## ii. Key results
 
@@ -25,7 +25,6 @@ its effects are sharp.
 - `ProbabilisticTheory.Measurement.effect` : the effect of an event.
 - `ProbabilisticTheory.Measurement.IsProjective` : projective measurements.
 - `ProbabilisticTheory.Measurement.map` : measuring after a channel.
-- `ProbabilisticTheory.Measurement.outcome` : reading off a classical configuration.
 
 ## iii. Table of contents
 
@@ -65,7 +64,8 @@ lemma toChannel_injective : Injective (toChannel : P.Measurement X → _) := by
 
 /-! ## B. The effect of an event -/
 
-/-- The effect of an event is the observable assigned to its indicator. -/
+/-- The effect of an event `s` is the observable whose expectation value in a state is the
+probability that the outcome lies in `s`. -/
 noncomputable def effect (s : Event X) : P.Effect :=
   M.toChannel.mapEffect (indicator s)
 
@@ -84,15 +84,6 @@ noncomputable def map (φ : Channel P Q) (hφ : φ.IsNormal) : Q.Measurement X w
 
 lemma coe_effect_map (φ : Channel P Q) (hφ : φ.IsNormal) (s : Event X) :
     ((M.map φ hφ).effect s : Q.Observables) = φ (M.effect s) := rfl
-
-variable (X) in
-/-- Reading off the configuration of a classical system. -/
-noncomputable def outcome : (measurable X).Measurement X where
-  toChannel := .id _
-  isNormal _ _ _ h := h
-
-@[simp]
-lemma effect_outcome (s : Event X) : (outcome X).effect s = indicator s := rfl
 
 end Measurement
 

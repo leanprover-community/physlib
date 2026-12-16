@@ -57,8 +57,4 @@ lemma integral_distribution (f : Observables (measurable X)) :
     ∫ x, f x ∂(M.distribution ω hω : Measure X) = ω (M.toChannel f) :=
   DFunLike.congr_fun (ofDistribution_distribution (ω.comap M.toChannel) (M.isNormal.comp hω)) f
 
-/-- Reading off a classical configuration gives its distribution. -/
-lemma distribution_outcome (ω : State (measurable X)) (hω : ω.IsNormal) :
-    (outcome X).distribution ω hω = distributionEquiv ⟨ω, hω⟩ := rfl
-
 end ProbabilisticTheory.Measurement
