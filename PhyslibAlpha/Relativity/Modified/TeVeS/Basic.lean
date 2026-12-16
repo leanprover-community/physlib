@@ -70,6 +70,10 @@ action density in the rest frame with the quadratic free function `F(k) = -k/2`.
 - `tevesFreeActionDensity`, `tevesFullActionDensity`,
   `tevesFullActionDensity_quadratic_restAether` : the scalar free-function action and the full
   action including the aether kinetic term, reducing to `tevesActionDensity` in the rest frame.
+- `aetherFieldStrength_antisymm`, `aetherFieldResidual`, `restAetherField_isAetherSolution` :
+  antisymmetry and the flat-frame source-free aether field equation, solved by the rest-frame field.
+- `aetherStressEnergy`, `aetherStressEnergy_trace` : the aether kinetic stress-energy tensor,
+  its symmetry, and its vanishing trace.
 
 ## iii. Table of contents
 
@@ -79,6 +83,7 @@ action density in the rest frame with the quadratic free function `F(k) = -k/2`.
 - D. Disformal components, determinant, and projected scalar gradient
 - E. The nonlinear scalar equation and spherical point-mass field
 - F. The aether kinetic sector and general scalar free function
+- G. Aether field equation and stress-energy
 
 ## iv. References
 
@@ -663,6 +668,80 @@ lemma tevesFullActionDensity_quadratic_restAether (G : GravitationalConstant) (R
       tevesActionDensity G R k V := by
   rw [tevesFullActionDensity, restAetherField_strengthSquared,
     tevesFreeActionDensity_eq_actionDensity]
+  ring
+
+/-!
+## G. Aether field equation and stress-energy
+
+The flat-frame aether field strength is antisymmetric and diagonal-free. Its divergence-free
+field equation `∂_μ F^{μν} = 0` is satisfied by the constant rest-frame aether, and its kinetic
+stress-energy tensor `T^U_{μν} = F_{μρ} F_ν^ρ - ¼ η_{μν} F_{ρσ}F^{ρσ}` is symmetric and
+traceless in four dimensions.
+-/
+
+/-- Antisymmetry of the aether field strength, `F_{μν} = -F_{νμ}`. -/
+lemma aetherFieldStrength_antisymm (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
+    aetherFieldStrength U x μ ν = -aetherFieldStrength U x ν μ := by
+  simp only [aetherFieldStrength]
+  ring
+
+/-- Diagonal aether field-strength components vanish, `F_{μμ} = 0`. -/
+lemma aetherFieldStrength_diag (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    aetherFieldStrength U x μ μ = 0 := by
+  simp [aetherFieldStrength]
+
+/-- The flat-frame aether field equation residual `∂_μ F^{μν}`. -/
+noncomputable def aetherFieldResidual (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  ∑ μ : Fin 1 ⊕ Fin 3,
+    minkowskiDiag μ * ∂_ μ (fun y => aetherFieldStrength U y μ ν) x
+
+/-- A field configuration solves the flat-frame source-free aether equation at `x`. -/
+def IsAetherSolution (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x : SpaceTime 3) : Prop :=
+  ∀ ν, aetherFieldResidual U x ν = 0
+
+/-- The constant rest-frame aether solves the source-free aether field equation. -/
+lemma restAetherField_isAetherSolution (x : SpaceTime 3) :
+    IsAetherSolution restAetherField x := by
+  intro ν
+  simp only [aetherFieldResidual, restAetherField_strength]
+  simp [SpaceTime.deriv_eq]
+
+/-- The aether kinetic stress-energy tensor in the flat `+---` frame:
+`T^U_{μν} = ∑_ρ η^{ρρ} F_{μρ} F_{νρ} - ¼ η_{μν} F^{ρσ} F_{ρσ}`. -/
+noncomputable def aetherStressEnergy (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+  (∑ ρ : Fin 1 ⊕ Fin 3,
+      minkowskiDiag ρ * aetherFieldStrength U x μ ρ * aetherFieldStrength U x ν ρ)
+    - (1 / 4) * (if μ = ν then minkowskiDiag μ else 0) *
+        aetherFieldStrengthSquared U x
+
+/-- The aether stress-energy tensor is symmetric. -/
+lemma aetherStressEnergy_symm (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ)
+    (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
+    aetherStressEnergy U x μ ν = aetherStressEnergy U x ν μ := by
+  unfold aetherStressEnergy
+  have hsum :
+      (∑ ρ : Fin 1 ⊕ Fin 3,
+        minkowskiDiag ρ * aetherFieldStrength U x μ ρ * aetherFieldStrength U x ν ρ) =
+      (∑ ρ : Fin 1 ⊕ Fin 3,
+        minkowskiDiag ρ * aetherFieldStrength U x ν ρ * aetherFieldStrength U x μ ρ) := by
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    ring
+  rw [hsum]
+  by_cases h : μ = ν
+  · subst ν
+    ring
+  · simp only [h, Ne.symm h, ite_false]
+
+/-- The aether kinetic stress-energy tensor is traceless in four dimensions. -/
+lemma aetherStressEnergy_trace (U : SpaceTime 3 → Fin 1 ⊕ Fin 3 → ℝ) (x : SpaceTime 3) :
+    (∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * aetherStressEnergy U x μ μ) = 0 := by
+  simp only [aetherStressEnergy, aetherFieldStrengthSquared, Fintype.sum_sum_type,
+    Fin.sum_univ_one, Fin.sum_univ_three, minkowskiDiag, minkowskiMatrix.inl_0_inl_0,
+    minkowskiMatrix.inr_i_inr_i, ↓reduceIte]
   ring
 
 end TeVeS
