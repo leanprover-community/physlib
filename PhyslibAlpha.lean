@@ -883,6 +883,7 @@ public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.InitialData.WaveCauchy
 public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy
+public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy3D
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
