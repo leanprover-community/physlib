@@ -14,8 +14,9 @@ The effects of a measurement form a POVM, which determines the measurement.
 
 ## i. Overview
 
-A POVM assigns an effect to every event. It is normalized, additive and continuous from below. A
-PVM is a POVM with sharp effects, such as the spectral projections of an observable.
+A POVM assigns an effect to every event. The certain event has the unit effect and the effects of
+countably many disjoint events add up. A PVM is a POVM with sharp effects, such as the spectral
+projections of an observable.
 
 ## ii. Key results
 
