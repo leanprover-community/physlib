@@ -92,6 +92,32 @@ lemma isLUB_indicator_iUnion {s : ℕ → Event X} (hs : Monotone s) :
       (Monotone.tendsto_indicator (Subtype.val ∘ s) ((Subtype.mono_coe _).comp hs) 1 x).mono_right
         (pure_le_nhds _)
 
+/-- Let the observables `f n` increase to `g`. Up to an error `ε` they differ from `g` only on
+events that shrink to the impossible event. -/
+lemma exists_event_sub_le {f : ℕ → Observables (measurable X)} {g : Observables (measurable X)}
+    (hf : Monotone f) (hg : IsLUB (range f) g) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (s : ℕ → Event X) (K : ℝ), Monotone s ∧ Event.iUnion s = ⊤ ∧ 0 < K ∧
+      ∀ n, g - f n ≤ ε • 1 + K • (1 - indicator (s n)) := by
+  obtain ⟨C, hC⟩ := exists_abs_le (g - f 0)
+  let s (n : ℕ) : Event X :=
+    ⟨{x | g x - ε ≤ f n x}, measurableSet_le ((measurable_coe g).sub_const ε) (measurable_coe _)⟩
+  refine ⟨s, |C| + 1, ?_, Subtype.ext (eq_univ_of_forall ?_), by positivity, ?_⟩
+  · intro m n hmn x hx
+    exact hx.trans (le_def.mp (hf hmn) x)
+  · intro x
+    obtain ⟨_, ⟨n, rfl⟩, h, -⟩ := (isLUB_range_apply hg x).exists_between (sub_lt_self _ hε)
+    exact mem_iUnion.mpr ⟨n, h.le⟩
+  · intro n
+    refine le_def.mpr ?_
+    intro x
+    by_cases hx : x ∈ (s n : Set X)
+    · simpa [hx, add_comm] using sub_le_iff_le_add.mp hx
+    · have h := (le_abs_self _).trans (hC x)
+      rw [sub_apply] at h
+      simp only [sub_apply, add_apply, smul_apply, one_apply, coe_indicator,
+        indicator_of_notMem hx, smul_eq_mul]
+      linarith [le_abs_self C, le_def.mp (hf (Nat.zero_le n)) x]
+
 /-- In each configuration the indicators of countably many disjoint events sum to the indicator
 of their union. -/
 lemma hasSum_indicator {ι : Type*} [Countable ι] {s : ι → Event X}
