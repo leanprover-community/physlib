@@ -20,9 +20,12 @@ between departure and reunion.
 
 ## ii. Key results
 
-- `SpaceTime.properTimeAlong_le_properTime` bounds the time recorded along a future-directed curve.
-- `SpaceTime.properTimeAlong_eq_properTime_iff` characterizes equality by the straight segment.
-- `SpecialRelativity.smoothTwinWorldline_properTime_lt` gives strict inequality in a smooth example.
+- `SpaceTime.properTime_le_properTimeBetween` bounds proper time on C¹ future-directed causal
+  curves by the time on the straight segment between their timelike-separated endpoints.
+- `SpaceTime.properTime_eq_properTimeBetween_iff` gives equality exactly when the curve traverses
+  that segment in order.
+- `SpecialRelativity.smoothTwinWorldline_properTime_lt` gives strict inequality
+  in a smooth out-and-back trip.
 
 ## iii. Table of contents
 
@@ -53,18 +56,18 @@ namespace SpaceTime
 
 /-- The inertial worldline maximizes proper time among continuously differentiable
 future-directed causal curves with the same timelike-separated endpoints. -/
-lemma properTimeAlong_le_properTime {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d}
+lemma properTime_le_properTimeBetween {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d}
     (hab : a < b) (hγ : ∀ t ∈ Icc a b, HasDerivWithinAt γ (v t) (Icc a b) t)
     (hv : ContinuousOn v (Icc a b)) (hfuture : ∀ t ∈ Icc a b, causallyFollows 0 (v t))
     (hend : γ b ∈ interiorFutureLightCone (γ a)) :
-    properTimeAlong γ a b ≤ properTime (γ a) (γ b) :=
+    properTime γ a b ≤ properTimeBetween (γ a) (γ b) :=
   (comparison hab hγ hv hfuture hend).1
 where
   minkowskiProduct_eq_iff_nonneg_smul {d : ℕ} {u v : SpaceTime d}
       (hu : causallyFollows 0 u) (hune : u ≠ 0) (hv : causallyFollows 0 v) :
-      minkowskiProduct u v = properTime 0 u * properTime 0 v ↔
+      minkowskiProduct u v = properTimeRate u * properTimeRate v ↔
         ∃ r : ℝ, 0 ≤ r ∧ v = r • u := by
-    simp only [properTime, sub_zero, minkowskiProduct_eq_iff_of_causallyFollows hu hv]
+    simp only [properTimeRate, minkowskiProduct_eq_iff_of_causallyFollows hu hv]
     constructor
     · rintro ⟨r, hr, h | h⟩
       · exact ⟨r, hr, h⟩
@@ -79,24 +82,25 @@ where
       (hv : ContinuousOn v (Icc a b))
       (hD : 0 ≤ minkowskiProduct (γ b - γ a) (γ b - γ a)) :
       let D := γ b - γ a
-      (∫ t in a..b, minkowskiProduct D (v t) - properTime 0 D * properTime 0 (v t)) =
-        properTime 0 D * (properTime 0 D - ∫ t in a..b, properTime 0 (v t)) := by
+      (∫ t in a..b, minkowskiProduct D (v t) - properTimeRate D * properTimeRate (v t)) =
+        properTimeRate D * (properTimeRate D - ∫ t in a..b, properTimeRate (v t)) := by
     let D := γ b - γ a
     have hdisplacement : (∫ t in a..b, v t) = D :=
       intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab
         (fun t ht => (hγ t ht).continuousWithinAt)
         (fun t ht => (hγ t ⟨ht.1.le, ht.2.le⟩).hasDerivAt (Icc_mem_nhds ht.1 ht.2))
         (hv.intervalIntegrable_of_Icc hab)
-    have hsq : properTime 0 D * properTime 0 D = minkowskiProduct D D := by
-      simpa only [properTime, sub_zero] using Real.mul_self_sqrt hD
+    have hsq : properTimeRate D * properTimeRate D = minkowskiProduct D D := by
+      simpa only [properTimeRate] using Real.mul_self_sqrt hD
     have hM : IntervalIntegrable (fun t => minkowskiProduct D (v t)) volume a b :=
       ((minkowskiProduct D).continuous.comp_continuousOn hv).intervalIntegrable_of_Icc hab
-    have hV := continuous_properTime_zero.comp_continuousOn hv
-    have hτ : IntervalIntegrable (fun t => properTime 0 D * properTime 0 (v t)) volume a b :=
+    have hV := continuous_properTimeRate.comp_continuousOn hv
+    have hτ : IntervalIntegrable (fun t => properTimeRate D * properTimeRate (v t)) volume a b :=
       (continuousOn_const.mul hV).intervalIntegrable_of_Icc hab
     calc
       _ = (∫ t in a..b, minkowskiProduct D (v t)) -
-          (∫ t in a..b, properTime 0 D * properTime 0 (v t)) := intervalIntegral.integral_sub hM hτ
+          (∫ t in a..b, properTimeRate D * properTimeRate (v t)) :=
+            intervalIntegral.integral_sub hM hτ
       _ = _ := by
         rw [(minkowskiProduct D).intervalIntegral_comp_comm (hv.intervalIntegrable_of_Icc hab),
           hdisplacement, intervalIntegral.integral_const_mul, mul_sub, hsq]
@@ -105,34 +109,34 @@ where
       (hab : a < b) (hγ : ∀ t ∈ Icc a b, HasDerivWithinAt γ (v t) (Icc a b) t)
       (hv : ContinuousOn v (Icc a b)) (hfuture : ∀ t ∈ Icc a b, causallyFollows 0 (v t))
       (hend : γ b ∈ interiorFutureLightCone (γ a)) :
-      properTimeAlong γ a b ≤ properTime (γ a) (γ b) ∧
-      (properTimeAlong γ a b = properTime (γ a) (γ b) ↔
+      properTime γ a b ≤ properTimeBetween (γ a) (γ b) ∧
+      (properTime γ a b = properTimeBetween (γ a) (γ b) ↔
         ∀ t ∈ Icc a b, ∃ r : ℝ, 0 ≤ r ∧ v t = r • (γ b - γ a)) := by
     let D := γ b - γ a
-    let gap : ℝ → ℝ := fun t => minkowskiProduct D (v t) - properTime 0 D * properTime 0 (v t)
+    let gap : ℝ → ℝ := fun t => minkowskiProduct D (v t) - properTimeRate D * properTimeRate (v t)
     have hD := causallyFollows_zero_sub (Or.inl hend)
     have hDpos := (timeLike_iff_norm_sq_pos D).mp hend.1
     have hDne : D ≠ 0 := by
       intro h
       simp [h] at hDpos
-    have hpos : 0 < properTime 0 D :=
-      properTime_pos_ofTimeLike 0 D (by simpa only [sub_zero] using hend.1)
-    have hτ : properTime 0 D = properTime (γ a) (γ b) := by simp [properTime, D]
-    have hV := continuous_properTime_zero.comp_continuousOn hv
+    have hpos : 0 < properTimeRate D := Real.sqrt_pos_of_pos hDpos
+    have hτ : properTimeRate D = properTimeBetween (γ a) (γ b) :=
+      (properTimeBetween_eq_sqrt (γ a) (γ b)).symm
+    have hV := continuous_properTimeRate.comp_continuousOn hv
     have hM := (minkowskiProduct D).continuous.comp_continuousOn hv
     have hgc : ContinuousOn gap (Icc a b) := hM.sub (continuousOn_const.mul hV)
     have hgn : ∀ t ∈ Icc a b, 0 ≤ gap t := fun t ht => sub_nonneg.mpr (by
-      simpa only [properTime, sub_zero] using
+      simpa only [properTimeRate] using
         sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows hD (hfuture t ht))
     have hG : (∫ t in a..b, gap t) =
-        properTime 0 D * (properTime 0 D - ∫ t in a..b, properTime 0 (v t)) :=
+        properTimeRate D * (properTimeRate D - ∫ t in a..b, properTimeRate (v t)) :=
       integral_properTime_gap hab.le hγ hv hDpos.le
-    rw [properTimeAlong_eq_integral hab hγ, ← hτ]
+    rw [properTime_eq_integral hab hγ, ← hτ]
     refine ⟨?_, ?_⟩
     · have hg := intervalIntegral.integral_nonneg (μ := volume) hab.le hgn
       rw [hG] at hg
       exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hg hpos)
-    · have heq : (∫ t in a..b, properTime 0 (v t)) = properTime 0 D ↔
+    · have heq : (∫ t in a..b, properTimeRate (v t)) = properTimeRate D ↔
           (∫ t in a..b, gap t) = 0 := by
         rw [hG, mul_eq_zero, or_iff_right hpos.ne', sub_eq_zero, eq_comm]
       rw [heq]
@@ -156,24 +160,24 @@ where
 
 /-- Equality holds exactly when each tangent lies on the future ray of the endpoint displacement.
 This allows the rate at which the parameter traces the straight worldline to vary. -/
-lemma properTimeAlong_eq_properTime_iff_tangent {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d}
+lemma properTime_eq_properTimeBetween_iff_tangent {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d}
     (hab : a < b) (hγ : ∀ t ∈ Icc a b, HasDerivWithinAt γ (v t) (Icc a b) t)
     (hv : ContinuousOn v (Icc a b)) (hfuture : ∀ t ∈ Icc a b, causallyFollows 0 (v t))
     (hend : γ b ∈ interiorFutureLightCone (γ a)) :
-    properTimeAlong γ a b = properTime (γ a) (γ b) ↔
+    properTime γ a b = properTimeBetween (γ a) (γ b) ↔
       ∀ t ∈ Icc a b, ∃ r : ℝ, 0 ≤ r ∧ v t = r • (γ b - γ a) :=
-  (properTimeAlong_le_properTime.comparison hab hγ hv hfuture hend).2
+  (properTime_le_properTimeBetween.comparison hab hγ hv hfuture hend).2
 
 /-- Equality holds exactly when the worldline traverses the straight segment in order.
 A clock can follow the inertial worldline even when its parameter is not affine. -/
-lemma properTimeAlong_eq_properTime_iff {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d}
+lemma properTime_eq_properTimeBetween_iff {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d}
     (hab : a < b) (hγ : ∀ t ∈ Icc a b, HasDerivWithinAt γ (v t) (Icc a b) t)
     (hv : ContinuousOn v (Icc a b)) (hfuture : ∀ t ∈ Icc a b, causallyFollows 0 (v t))
     (hend : γ b ∈ interiorFutureLightCone (γ a)) :
-    properTimeAlong γ a b = properTime (γ a) (γ b) ↔
+    properTime γ a b = properTimeBetween (γ a) (γ b) ↔
       ∃ s : ℝ → ℝ, MonotoneOn s (Icc a b) ∧ s a = 0 ∧ s b = 1 ∧
         EqOn γ (fun t => γ a + s t • (γ b - γ a)) (Icc a b) := by
-  rw [properTimeAlong_eq_properTime_iff_tangent hab hγ hv hfuture hend]
+  rw [properTime_eq_properTimeBetween_iff_tangent hab hγ hv hfuture hend]
   let D := γ b - γ a
   let L : SpaceTime d →L[ℝ] ℝ := (minkowskiProduct D D)⁻¹ • minkowskiProduct D
   let s (t : ℝ) := L (γ t - γ a)
@@ -224,78 +228,80 @@ end SpaceTime
 ## B. Smooth out-and-back trip
 
 In coordinates with `c = 1`, the inertial twin stays at the spatial origin. During `0 ≤ t ≤ 1`,
-the travelling twin reverses direction halfway through the trip and returns to that origin.
+the travelling twin moves along one spatial axis, turns halfway through and returns to the origin.
 -/
 
 namespace SpecialRelativity
 
 open SpaceTime
 
-/-- The travelling twin's worldline with time coordinate `t` and position `t * (1 - t) / 2`. -/
-def smoothTwinWorldline (t : ℝ) : SpaceTime 1 :=
-  t • Lorentz.Vector.basis (Sum.inl 0) + (t * (1 - t) / 2) • Lorentz.Vector.basis (Sum.inr 0)
+/-- The travelling twin has time coordinate `t` and position `t * (1 - t) / 2` along axis `i`. -/
+def smoothTwinWorldline {d : ℕ} (i : Fin d) (t : ℝ) : SpaceTime d :=
+  t • Lorentz.Vector.basis (Sum.inl 0) + (t * (1 - t) / 2) • Lorentz.Vector.basis (Sum.inr i)
 
 /-- The out-and-back trip is smooth, including through its turnaround. -/
-lemma contDiff_smoothTwinWorldline : ContDiff ℝ ∞ smoothTwinWorldline := by
+lemma contDiff_smoothTwinWorldline {d : ℕ} (i : Fin d) :
+    ContDiff ℝ ∞ (smoothTwinWorldline i) := by
   unfold smoothTwinWorldline
   fun_prop
 
 /-- The derivative of the travelling twin's worldline with respect to inertial coordinate time. -/
-private def smoothTwinVelocity (t : ℝ) : SpaceTime 1 :=
-  Lorentz.Vector.basis (Sum.inl 0) + ((1 - 2 * t) / 2) • Lorentz.Vector.basis (Sum.inr 0)
+private def smoothTwinVelocity {d : ℕ} (i : Fin d) (t : ℝ) : SpaceTime d :=
+  Lorentz.Vector.basis (Sum.inl 0) + ((1 - 2 * t) / 2) • Lorentz.Vector.basis (Sum.inr i)
 
-private lemma hasDerivAt_smoothTwinWorldline (t : ℝ) :
-    HasDerivAt smoothTwinWorldline (smoothTwinVelocity t) t := by
+private lemma hasDerivAt_smoothTwinWorldline {d : ℕ} (i : Fin d) (t : ℝ) :
+    HasDerivAt (smoothTwinWorldline i) (smoothTwinVelocity i t) t := by
   have h : HasDerivAt (fun x : ℝ => x * (1 - x) / 2) ((1 - 2 * t) / 2) t := by
     convert ((hasDerivAt_id t).mul ((hasDerivAt_const t (1 : ℝ)).sub
       (hasDerivAt_id t))).div_const 2 using 1 <;> simp [id]; ring
-  have hpath : smoothTwinWorldline = (fun s : ℝ => s • Lorentz.Vector.basis (Sum.inl 0)) +
-      (fun s : ℝ => (s * (1 - s) / 2) • Lorentz.Vector.basis (Sum.inr 0)) := by
+  have hpath : smoothTwinWorldline i = (fun s : ℝ => s • Lorentz.Vector.basis (Sum.inl 0)) +
+      (fun s : ℝ => (s * (1 - s) / 2) • Lorentz.Vector.basis (Sum.inr i)) := by
     funext s
     simp only [smoothTwinWorldline, Pi.add_apply]
   rw [hpath]
   simpa only [smoothTwinVelocity, id, one_smul] using
     ((hasDerivAt_id t).smul_const (Lorentz.Vector.basis (Sum.inl 0))).add
-      (h.smul_const (Lorentz.Vector.basis (Sum.inr 0)))
+      (h.smul_const (Lorentz.Vector.basis (Sum.inr i)))
 
-private lemma smoothTwinVelocity_mem_interiorFutureLightCone {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
-    smoothTwinVelocity t ∈ interiorFutureLightCone 0 := by
+private lemma smoothTwinVelocity_mem_interiorFutureLightCone {d : ℕ} (i : Fin d)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : smoothTwinVelocity i t ∈ interiorFutureLightCone 0 := by
   have hs : |(1 - 2 * t) / 2| ≤ 1 / 2 := abs_le.mpr ⟨by linarith [ht.2], by linarith [ht.1]⟩
   have hsq : ((1 - 2 * t) / 2) ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
     exact sq_le_sq.mpr (by simpa using hs)
   rw [interiorFutureLightCone, mem_ofPred_eq, sub_zero, timeLike_iff_norm_sq_pos]
   constructor
-  · rw [minkowskiProduct_toCoord, Fin.sum_univ_one]
-    simp [smoothTwinVelocity, Lorentz.Vector.basis_apply, ← pow_two]
+  · rw [minkowskiProduct_toCoord]
+    simp [smoothTwinVelocity, Lorentz.Vector.basis_apply, mul_ite, ite_mul]
     nlinarith
   · simp [smoothTwinVelocity, Lorentz.Vector.basis_apply]
 
-private lemma smoothTwinWorldline_displacement :
-    smoothTwinWorldline 1 - smoothTwinWorldline 0 = Lorentz.Vector.basis (Sum.inl 0) := by
+private lemma smoothTwinWorldline_displacement {d : ℕ} (i : Fin d) :
+    smoothTwinWorldline i 1 - smoothTwinWorldline i 0 = Lorentz.Vector.basis (Sum.inl 0) := by
   simp [smoothTwinWorldline]
 
 /-- The travelling twin's clock records less elapsed time than the clock at rest. -/
-lemma smoothTwinWorldline_properTime_lt :
-    properTimeAlong smoothTwinWorldline 0 1 <
-      properTime (smoothTwinWorldline 0) (smoothTwinWorldline 1) := by
+lemma smoothTwinWorldline_properTime_lt {d : ℕ} (i : Fin d) :
+    properTime (smoothTwinWorldline i) 0 1 <
+      properTimeBetween (smoothTwinWorldline i 0) (smoothTwinWorldline i 1) := by
   have hab : (0 : ℝ) < 1 := zero_lt_one
-  have hγ : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt smoothTwinWorldline (smoothTwinVelocity t)
-      (Icc 0 1) t := fun t _ => (hasDerivAt_smoothTwinWorldline t).hasDerivWithinAt
-  have hv : ContinuousOn smoothTwinVelocity (Icc 0 1) := by
+  have hγ : ∀ t ∈ Icc (0 : ℝ) 1,
+      HasDerivWithinAt (smoothTwinWorldline i) (smoothTwinVelocity i t) (Icc 0 1) t :=
+    fun t _ => (hasDerivAt_smoothTwinWorldline i t).hasDerivWithinAt
+  have hv : ContinuousOn (smoothTwinVelocity i) (Icc 0 1) := by
     unfold smoothTwinVelocity
     fun_prop
-  have hf : ∀ t ∈ Icc (0 : ℝ) 1, causallyFollows 0 (smoothTwinVelocity t) :=
-    fun _ ht => Or.inl (smoothTwinVelocity_mem_interiorFutureLightCone ht)
-  have hend : smoothTwinWorldline 1 ∈ interiorFutureLightCone (smoothTwinWorldline 0) := by
+  have hf : ∀ t ∈ Icc (0 : ℝ) 1, causallyFollows 0 (smoothTwinVelocity i t) :=
+    fun _ ht => Or.inl (smoothTwinVelocity_mem_interiorFutureLightCone i ht)
+  have hend : smoothTwinWorldline i 1 ∈ interiorFutureLightCone (smoothTwinWorldline i 0) := by
     rw [interiorFutureLightCone, mem_ofPred_eq, smoothTwinWorldline_displacement]
     simp [timeLike_iff_norm_sq_pos, minkowskiProduct_toCoord,
       Lorentz.Vector.basis_apply]
-  apply lt_of_le_of_ne (properTimeAlong_le_properTime hab hγ hv hf hend)
+  apply lt_of_le_of_ne (properTime_le_properTimeBetween hab hγ hv hf hend)
   intro heq
-  obtain ⟨r, _, hr⟩ := (properTimeAlong_eq_properTime_iff_tangent hab hγ hv hf hend).mp heq 0
+  obtain ⟨r, _, hr⟩ := (properTime_eq_properTimeBetween_iff_tangent hab hγ hv hf hend).mp heq 0
     ⟨le_rfl, hab.le⟩
   rw [smoothTwinWorldline_displacement] at hr
-  have hc := congrArg (fun v : SpaceTime 1 => v (Sum.inr 0)) hr
+  have hc := congrArg (fun v : SpaceTime d => v (Sum.inr i)) hr
   norm_num [smoothTwinVelocity, Lorentz.Vector.basis_apply] at hc
 
 end SpecialRelativity

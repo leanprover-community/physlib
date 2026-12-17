@@ -54,13 +54,13 @@ open SpaceTime
 
 /-- The proper time experienced by twin A travelling at constant speed
   from `T.startPoint` to `T.endPoint`. -/
-def properTimeTwinA : ℝ := SpaceTime.properTime T.startPoint T.endPoint
+def properTimeTwinA : ℝ := SpaceTime.properTimeBetween T.startPoint T.endPoint
 
 /-- The proper time experienced by twin B travelling at constant speed
   from `T.startPoint` to `T.twinBMid`, and then from `T.twinBMid`
   to `T.endPoint`. -/
-def properTimeTwinB : ℝ := SpaceTime.properTime T.startPoint T.twinBMid +
-  SpaceTime.properTime T.twinBMid T.endPoint
+def properTimeTwinB : ℝ := SpaceTime.properTimeBetween T.startPoint T.twinBMid +
+  SpaceTime.properTimeBetween T.twinBMid T.endPoint
 
 /-- The proper time of twin A minus the proper time of twin B. -/
 def ageGap : ℝ := T.properTimeTwinA - T.properTimeTwinB
@@ -74,7 +74,8 @@ lemma ageGap_eq :
         + √⟪T.endPoint - T.twinBMid, T.endPoint - T.twinBMid⟫ₘ) := by
   have hsum : T.endPoint - T.startPoint
       = (T.twinBMid - T.startPoint) + (T.endPoint - T.twinBMid) := by abel
-  unfold ageGap properTimeTwinA properTimeTwinB properTime
+  unfold ageGap properTimeTwinA properTimeTwinB
+  simp only [properTimeBetween_eq_sqrt]
   rw [hsum]
 
 /-- The age gap vanishes if and only if the turning point of Twin B lies on the straight
@@ -179,11 +180,12 @@ def example1 : InstantaneousTwinParadox where
 
 @[simp]
 lemma example1_properTimeTwinA : example1.properTimeTwinA = 15 := by
-  simp [properTimeTwinA, example1, properTime, minkowskiProduct_toCoord]
+  simp [properTimeTwinA, example1, properTimeBetween_eq_sqrt, minkowskiProduct_toCoord]
 
 @[simp]
 lemma example1_properTimeTwinB : example1.properTimeTwinB = 9 := by
-  simp [properTimeTwinB, properTime, example1, minkowskiProduct_toCoord, Fin.sum_univ_three]
+  simp [properTimeTwinB, properTimeBetween_eq_sqrt, example1, minkowskiProduct_toCoord,
+    Fin.sum_univ_three]
   norm_num [show √81 = 9 from sqrt_eq_cases.mpr (by norm_num),
     show √4 = 2 from sqrt_eq_cases.mpr (by norm_num)]
 

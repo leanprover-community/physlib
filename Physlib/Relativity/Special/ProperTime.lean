@@ -11,25 +11,24 @@ public import Physlib.Relativity.Causality.TimeLike
 /-!
 # Proper time in Minkowski spacetime
 
-Elapsed time along straight segments and parametrized worldlines.
+Elapsed time recorded by a clock along its worldline.
 
 ## i. Overview
 
-A clock measures elapsed time along its worldline. The integral below allows us to compare
-clock readings even when the motion varies along the path. For straight motion it recovers
-the proper time calculated from the two endpoints.
+In units with `c = 1`, integrating the Minkowski length of the tangent gives elapsed clock time.
+For a straight worldline, the integral depends only on the two endpoint events.
 
 ## ii. Key results
 
-- `SpaceTime.properTimeAlong`: proper time along a curve.
-- `SpaceTime.properTimeAlong_affine`: proper time along the straight segment.
-- `SpaceTime.properTimeAlong_reparametrization`:
-  invariance under a nondecreasing C¹ change of parameter.
+- `SpaceTime.properTime` gives the elapsed time along a worldline.
+- `SpaceTime.properTime_reparametrization` preserves proper time on a C¹ worldline under a
+  nondecreasing C¹ change of parameter with distinct endpoint values.
+- `SpaceTime.properTimeBetween_eq_sqrt` gives the endpoint formula for a straight segment.
 
 ## iii. Table of contents
 
-- A. Proper time between events
-- B. Proper time along a curve
+- A. Proper time along a worldline
+- B. Proper time along a straight segment
 
 ## iv. References
 
@@ -42,103 +41,45 @@ noncomputable section
 
 namespace SpaceTime
 
-open Manifold
-open Matrix
-open Real
-open ComplexConjugate
-open Lorentz
-open Vector Set
+open Real Lorentz Vector Set
 
 /-!
-## A. Proper time between events
+## A. Proper time along a worldline
 -/
 
-/-- The proper time along the straight segment between `p` and `q`.
-For spacelike separation the function returns zero. -/
-def properTime {d : ℕ} (q p : SpaceTime d) : ℝ :=
-  √⟪p - q, p - q⟫ₘ
+/-- The proper time gained per unit of curve parameter for a timelike tangent in units
+with `c = 1`. Lightlike and spacelike tangents give zero. -/
+def properTimeRate {d : ℕ} (v : SpaceTime d) : ℝ :=
+  √⟪v, v⟫ₘ
 
-lemma properTime_pos_ofTimeLike {d : ℕ} (q p : SpaceTime d)
-    (h : causalCharacter (p - q) = .timeLike) :
-    0 < properTime q p := by
-  rw [properTime]
-  refine sqrt_pos_of_pos ?_
-  exact (timeLike_iff_norm_sq_pos (p - q)).mp h
+lemma continuous_properTimeRate {d : ℕ} : Continuous (properTimeRate (d := d)) :=
+  Real.continuous_sqrt.comp (minkowskiProduct.continuous.clm_apply continuous_id)
 
-lemma properTime_zero_ofLightLike {d : ℕ} (q p : SpaceTime d)
-    (h : causalCharacter (p - q) = .lightLike) :
-    properTime q p = 0 := by
-  rw [properTime]
-  rw [lightLike_iff_norm_sq_zero] at h
-  simp only [h, sqrt_zero]
-
-lemma properTime_zero_ofSpaceLike {d : ℕ} (q p : SpaceTime d)
-    (h : causalCharacter (p - q) = .spaceLike) :
-    properTime q p = 0 := by
-  rw [properTime]
-  rw [spaceLike_iff_norm_sq_neg] at h
-  exact sqrt_eq_zero'.mpr (le_of_lt h)
-
-lemma continuous_properTime_zero {d : ℕ} : Continuous (properTime (0 : SpaceTime d)) := by
-  show Continuous (fun v : SpaceTime d => properTime 0 v)
-  rw [show (fun v : SpaceTime d => properTime 0 v) =
-    (Real.sqrt ∘ fun v => minkowskiProduct v v) from by
-      funext v
-      simp [properTime]]
-  exact Real.continuous_sqrt.comp (minkowskiProduct.continuous.clm_apply continuous_id)
-
-/-- Scaling a displacement by a nonnegative factor scales its proper time by that factor. -/
-lemma properTime_zero_smul {d : ℕ} {r : ℝ} (hr : 0 ≤ r) (v : SpaceTime d) :
-    properTime 0 (r • v) = r * properTime 0 v := by
-  simpa only [properTime, sub_zero] using sqrt_minkowskiProduct_smul_self hr v
-
-/-!
-## B. Proper time along a curve
-
-On a future-directed timelike worldline, the Minkowski length of the tangent gives the
-proper time gained per unit of the curve parameter. Its integral gives the elapsed time in the
-units of `properTime`. The derivative uses only the trajectory between the two readings.
-A lightlike tangent contributes zero.
--/
-
-/-- Integrate the proper-time rate along a worldline on the ordered interval `[a, b]`. -/
-def properTimeAlong {d : ℕ} (γ : ℝ → SpaceTime d) (a b : ℝ) : ℝ :=
-  ∫ t in a..b, properTime 0 (derivWithin γ (Icc a b) t)
+/-- Integrate the proper-time rate on `[a, b]`. For a C¹ future-directed timelike worldline
+with `a ≤ b`, this gives the elapsed time in units with `c = 1`.
+Reversed bounds or a nonintegrable rate give zero. -/
+def properTime {d : ℕ} (γ : ℝ → SpaceTime d) (a b : ℝ) : ℝ :=
+  ∫ t in a..b, properTimeRate (derivWithin γ (Icc a b) t)
 
 /-- Use a supplied derivative of the worldline with respect to its parameter in the integral. -/
-lemma properTimeAlong_eq_integral {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d}
+lemma properTime_eq_integral {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d}
     (hab : a < b) (hγ : ∀ t ∈ Icc a b, HasDerivWithinAt γ (v t) (Icc a b) t) :
-    properTimeAlong γ a b = ∫ t in a..b, properTime 0 (v t) := by
-  rw [properTimeAlong]
+    properTime γ a b = ∫ t in a..b, properTimeRate (v t) := by
+  rw [properTime]
   apply intervalIntegral.integral_congr
   rw [uIcc_of_le hab.le]
   intro t ht
-  exact congrArg (properTime 0) ((hγ t ht).derivWithin (uniqueDiffOn_Icc hab t ht))
-
-/-- Integrating along the straight segment recovers the proper time between its endpoints. -/
-lemma properTimeAlong_affine {d : ℕ} {a b : ℝ} (hab : a < b) (p q : SpaceTime d) :
-    properTimeAlong (fun t => p + ((t - a) / (b - a)) • (q - p)) a b = properTime p q := by
-  have hder (t : ℝ) :
-      HasDerivAt (fun x => (x - a) / (b - a)) (b - a)⁻¹ t := by
-    simpa [div_eq_mul_inv] using ((hasDerivAt_id t).sub_const a).mul_const ((b - a)⁻¹)
-  have hpath (t : ℝ) :
-      HasDerivWithinAt (fun x => p + ((x - a) / (b - a)) • (q - p))
-        ((b - a)⁻¹ • (q - p)) (Icc a b) t := by
-    exact (((hder t).smul_const (q - p)).const_add p).hasDerivWithinAt
-  rw [properTimeAlong_eq_integral hab (fun t _ => hpath t),
-    intervalIntegral.integral_const, properTime_zero_smul (by positivity), smul_eq_mul,
-    ← _root_.mul_assoc, mul_inv_cancel₀ (sub_ne_zero.mpr hab.ne'), one_mul]
-  simp [properTime]
+  exact congrArg properTimeRate ((hγ t ht).derivWithin (uniqueDiffOn_Icc hab t ht))
 
 /-- A C¹ worldline has the same proper time under a nondecreasing C¹ change of parameter with
 distinct endpoint values. -/
-lemma properTimeAlong_reparametrization {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d} {φ w : ℝ → ℝ}
+lemma properTime_reparametrization {d : ℕ} {a b : ℝ} {γ v : ℝ → SpaceTime d} {φ w : ℝ → ℝ}
     (hab : a < b) (hφab : φ a < φ b)
     (hφ : ∀ t ∈ Icc a b, HasDerivWithinAt φ (w t) (Icc a b) t)
     (hw : ContinuousOn w (Icc a b)) (hw₀ : ∀ t ∈ Icc a b, 0 ≤ w t)
     (hγ : ∀ s ∈ Icc (φ a) (φ b), HasDerivWithinAt γ (v s) (Icc (φ a) (φ b)) s)
     (hv : ContinuousOn v (Icc (φ a) (φ b))) :
-    properTimeAlong (γ ∘ φ) a b = properTimeAlong γ (φ a) (φ b) := by
+    properTime (γ ∘ φ) a b = properTime γ (φ a) (φ b) := by
   have hc : ContinuousOn φ (Icc a b) := fun t ht => (hφ t ht).continuousWithinAt
   have hm : MonotoneOn φ (Icc a b) :=
     monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc a b) hc
@@ -146,18 +87,19 @@ lemma properTimeAlong_reparametrization {d : ℕ} {a b : ℝ} {γ v : ℝ → Sp
       (fun t ht => hw₀ t (interior_subset ht))
   have hmap : MapsTo φ (Icc a b) (Icc (φ a) (φ b)) := fun t ht =>
     ⟨hm ⟨le_rfl, hab.le⟩ ht ht.1, hm ht ⟨hab.le, le_rfl⟩ ht.2⟩
-  rw [properTimeAlong_eq_integral hab (v := fun t => w t • v (φ t))
+  rw [properTime_eq_integral hab (v := fun t => w t • v (φ t))
       (fun t ht => (hγ (φ t) (hmap ht)).scomp t (hφ t ht) hmap),
-    properTimeAlong_eq_integral hφab hγ]
+    properTime_eq_integral hφab hγ]
   calc
-    _ = ∫ t in a..b, (properTime 0 ∘ v ∘ φ) t * w t := by
+    _ = ∫ t in a..b, (properTimeRate ∘ v ∘ φ) t * w t := by
       apply intervalIntegral.integral_congr
       rw [uIcc_of_le hab.le]
       intro t ht
-      simp only [Function.comp_apply, properTime_zero_smul (hw₀ t ht), _root_.mul_comm]
+      simp only [Function.comp_apply, properTimeRate,
+        sqrt_minkowskiProduct_smul_self (hw₀ t ht), _root_.mul_comm]
     _ = _ := by
       refine intervalIntegral.integral_comp_mul_deriv'' (f := φ) (f' := w)
-        (g := fun t => properTime 0 (v t)) ?_ ?_ ?_ ?_
+        (g := fun t => properTimeRate (v t)) ?_ ?_ ?_ ?_
       · simpa only [uIcc_of_le hab.le] using hc
       · intro t ht
         rw [min_eq_left hab.le, max_eq_right hab.le] at ht
@@ -165,9 +107,59 @@ lemma properTimeAlong_reparametrization {d : ℕ} {a b : ℝ} {γ v : ℝ → Sp
           (Icc_mem_nhds ht.1 ht.2)).hasDerivWithinAt
       · simpa only [uIcc_of_le hab.le] using hw
       · rw [uIcc_of_le hab.le]
-        exact (continuous_properTime_zero.comp_continuousOn hv).mono (image_subset_iff.mpr hmap)
+        exact (continuous_properTimeRate.comp_continuousOn hv).mono (image_subset_iff.mpr hmap)
 
-TODO "Prove additivity of `properTimeAlong` for piecewise C¹ worldlines."
+TODO "Prove additivity of `properTime` for piecewise C¹ worldlines."
+
+/-!
+## B. Proper time along a straight segment
+-/
+
+/-- Proper time in units with `c = 1` along the straight segment from event `p` to event `q`.
+Lightlike and spacelike separations give zero. -/
+def properTimeBetween {d : ℕ} (p q : SpaceTime d) : ℝ :=
+  properTime (fun t => p + t • (q - p)) 0 1
+
+/-- Along a straight segment, proper time is the Minkowski length of the displacement. -/
+lemma properTimeBetween_eq_sqrt {d : ℕ} (p q : SpaceTime d) :
+    properTimeBetween p q = √⟪q - p, q - p⟫ₘ := by
+  have hpath (t : ℝ) :
+      HasDerivWithinAt (fun x : ℝ => p + x • (q - p)) (q - p) (Icc 0 1) t := by
+    simpa only [id, one_smul] using
+      (((hasDerivAt_id t).smul_const (q - p)).const_add p).hasDerivWithinAt
+  rw [properTimeBetween, properTime_eq_integral zero_lt_one (fun t _ => hpath t),
+    intervalIntegral.integral_const]
+  simp [properTimeRate]
+
+/-- An affine parametrization of the straight segment gives the same proper time on any
+nondegenerate ordered interval. -/
+lemma properTime_affine {d : ℕ} {a b : ℝ} (hab : a < b) (p q : SpaceTime d) :
+    properTime (fun t => p + ((t - a) / (b - a)) • (q - p)) a b = properTimeBetween p q := by
+  have hder (t : ℝ) :
+      HasDerivAt (fun x => (x - a) / (b - a)) (b - a)⁻¹ t := by
+    simpa [div_eq_mul_inv] using ((hasDerivAt_id t).sub_const a).mul_const ((b - a)⁻¹)
+  have hpath (t : ℝ) :
+      HasDerivWithinAt (fun x => p + ((x - a) / (b - a)) • (q - p))
+        ((b - a)⁻¹ • (q - p)) (Icc a b) t := by
+    exact (((hder t).smul_const (q - p)).const_add p).hasDerivWithinAt
+  rw [properTime_eq_integral hab (fun t _ => hpath t), intervalIntegral.integral_const,
+    properTimeRate, sqrt_minkowskiProduct_smul_self (by positivity), smul_eq_mul,
+    ← _root_.mul_assoc, mul_inv_cancel₀ (sub_ne_zero.mpr hab.ne'), one_mul,
+    properTimeBetween_eq_sqrt]
+
+lemma properTimeBetween_pos_ofTimeLike {d : ℕ} (p q : SpaceTime d)
+    (h : causalCharacter (q - p) = .timeLike) : 0 < properTimeBetween p q := by
+  rw [properTimeBetween_eq_sqrt]
+  exact sqrt_pos_of_pos ((timeLike_iff_norm_sq_pos (q - p)).mp h)
+
+lemma properTimeBetween_zero_ofLightLike {d : ℕ} (p q : SpaceTime d)
+    (h : causalCharacter (q - p) = .lightLike) : properTimeBetween p q = 0 := by
+  rw [properTimeBetween_eq_sqrt, (lightLike_iff_norm_sq_zero _).mp h, sqrt_zero]
+
+lemma properTimeBetween_zero_ofSpaceLike {d : ℕ} (p q : SpaceTime d)
+    (h : causalCharacter (q - p) = .spaceLike) : properTimeBetween p q = 0 := by
+  rw [properTimeBetween_eq_sqrt]
+  exact sqrt_eq_zero'.mpr (le_of_lt ((spaceLike_iff_norm_sq_neg _).mp h))
 
 end SpaceTime
 
