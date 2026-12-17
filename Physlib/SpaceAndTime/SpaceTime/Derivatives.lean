@@ -7,6 +7,8 @@ module
 
 public import Physlib.SpaceAndTime.SpaceTime.LorentzAction
 public import Physlib.Relativity.Tensors.RealTensor.CoVector.Tensorial
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
 public import Physlib.SpaceAndTime.Time.Derivatives
@@ -33,6 +35,7 @@ distributions on `SpaceTime d`.
   derivative on `Time`.
 - `iteratedDeriv` : Iterated derivatives along a multiset of coordinates.
 - `iteratedDeriv_mul` : The all-orders Leibniz rule for iterated derivatives.
+- `iteratedDeriv_tsum` : Termwise iterated differentiation of uniformly bounded smooth series.
 - `derivOfTempDist` : The derivative of a tempered distribution on `SpaceTime d` along the
   `μ` coordinate.
 - `derivOfTempDist_commute` : Derivatives of tempered distributions on `SpaceTime d` commute.
@@ -72,6 +75,7 @@ open Complex
 open ComplexConjugate
 open TensorSpecies
 open Physlib
+open scoped ContDiff
 /-!
 
 ## A. Derivatives of functions on `SpaceTime d`
@@ -183,6 +187,21 @@ lemma deriv_coord {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) :
   simp [coordCLM]
   split_ifs <;> rfl
 
+/-- Spacetime derivatives agree on a neighbourhood where two functions agree. -/
+lemma deriv_eventuallyEq {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → M} {x : SpaceTime d}
+    (h : f =ᶠ[nhds x] g) :
+    ∂_ μ f =ᶠ[nhds x] ∂_ μ g := by
+  filter_upwards [h.fderiv (𝕜 := ℝ)] with y hy
+  simp only [deriv_eq, hy]
+
+/-- Shifting the argument by a constant commutes with spacetime differentiation. -/
+lemma deriv_comp_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → M) (x₀ : SpaceTime d) :
+    ∂_ μ (fun x => f (x - x₀)) = fun x => ∂_ μ f (x - x₀) := by
+  ext x
+  simp [deriv_eq, fderiv_comp_sub]
+
 /-!
 
 ### A.3. Linearity of the derivative
@@ -226,6 +245,18 @@ lemma deriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
   rw [deriv_eq, L.fderiv_comp_left (hf x)]
   rfl
 
+/-- A spacetime derivative commutes with an infinite sum under a uniform summable bound on
+  first Fréchet derivatives and pointwise summability at `0`. -/
+lemma deriv_tsum {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [CompleteSpace M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {G : ℕ → SpaceTime d → M} {u : ℕ → ℝ} (hu : Summable u)
+    (hG : ∀ k, Differentiable ℝ (G k)) (hf' : ∀ k x, ‖fderiv ℝ (G k) x‖ ≤ u k)
+    (hG0 : Summable fun k => G k 0) (x : SpaceTime d) :
+    ∂_ μ (fun y => ∑' k, G k y) x = ∑' k, ∂_ μ (G k) x := by
+  simp only [deriv_eq]
+  rw [fderiv_tsum_apply hu hG hf' hG0 x]
+  exact (ContinuousLinearMap.apply ℝ M (Lorentz.Vector.basis μ)).map_tsum
+    (.of_norm_bounded hu fun k => hf' k x)
+
 attribute [-simp] Fintype.sum_sum_type
 
 /-!
@@ -250,6 +281,21 @@ lemma differentiable_deriv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     Differentiable ℝ (∂_ μ f) :=
   (contDiff_deriv μ f (n := 1) (by norm_cast)).differentiable one_ne_zero
 
+/-- The `j`-th iterated Fréchet derivative of `∂_ μ f` is bounded by the evaluation norm of
+  `Lorentz.Vector.basis μ` times the `(j + 1)`-th iterated Fréchet derivative of `f`. -/
+lemma norm_iteratedFDeriv_deriv_le {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} (hf : ContDiff ℝ ∞ f) (j : ℕ)
+    (x : SpaceTime d) :
+    ‖iteratedFDeriv ℝ j (∂_ μ f) x‖ ≤
+      ‖ContinuousLinearMap.apply ℝ M (Lorentz.Vector.basis μ)‖ *
+        ‖iteratedFDeriv ℝ (j + 1) f x‖ := by
+  have hf' : ContDiff ℝ ∞ (fderiv ℝ f) := hf.fderiv_right (m := ∞) (by simp)
+  have hcomp :=
+    (ContinuousLinearMap.apply ℝ M (Lorentz.Vector.basis μ)).norm_iteratedFDeriv_comp_left
+      (f := fderiv ℝ f) (x := x) (n := j) hf'.contDiffAt (by simp)
+  simpa only [Function.comp_def, ContinuousLinearMap.apply_apply, ← deriv_eq,
+    norm_iteratedFDeriv_fderiv] using hcomp
+
 /-!
 
 ### A.5. Derivatives commute
@@ -269,8 +315,6 @@ lemma deriv_commute {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : �
   rw [IsSymmSndFDerivAt.eq]
   · exact hf.contDiffAt.isSymmSndFDerivAt (by simp [minSmoothness_of_isRCLikeNormedField])
   all_goals fun_prop
-
-open scoped ContDiff
 
 /-- For a smooth function, iterated derivatives along a list of directions do not depend on the
   order of the list. -/
@@ -472,6 +516,86 @@ lemma iteratedDeriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace �
     rw [iteratedDeriv_cons μ s (L.contDiff.comp hf), iteratedDeriv_cons μ s hf,
       deriv_clm_comp μ L (hf.differentiable (by simp)),
       ih (contDiff_deriv μ f (by simpa using hf))]
+
+@[simp]
+lemma iteratedDeriv_const_zero {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) :
+    iteratedDeriv s (0 : SpaceTime d → M) = 0 := by
+  unfold iteratedDeriv
+  induction s.toList with
+  | nil => rfl
+  | cons μ l ih =>
+    have h0 : ∂_ μ (0 : SpaceTime d → M) = 0 := by
+      ext x
+      simp [deriv_eq]
+    simp only [List.foldl_cons, h0, ih]
+
+/-- Iterated derivatives of smooth functions distribute over finite sums. -/
+lemma iteratedDeriv_sum {ι M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) (I : Finset ι) {f : ι → SpaceTime d → M}
+    (hf : ∀ i ∈ I, ContDiff ℝ ∞ (f i)) :
+    iteratedDeriv s (fun x => ∑ i ∈ I, f i x) = fun x => ∑ i ∈ I, iteratedDeriv s (f i) x := by
+  classical
+  induction I using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact iteratedDeriv_const_zero s
+  | insert a J ha ih =>
+    have hsum : (fun x => ∑ i ∈ insert a J, f i x) = f a + fun x => ∑ i ∈ J, f i x := by
+      ext x
+      simp [Finset.sum_insert ha]
+    rw [hsum, iteratedDeriv_add s (hf a (Finset.mem_insert_self a J))
+      (ContDiff.sum fun i hi => hf i (Finset.mem_insert_of_mem hi)),
+      ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))]
+    ext x
+    simp [Finset.sum_insert ha]
+
+/-- Iterated spacetime derivatives agree on a neighbourhood where two functions agree. -/
+lemma iteratedDeriv_eventuallyEq {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) {f g : SpaceTime d → M} {x : SpaceTime d}
+    (h : f =ᶠ[nhds x] g) :
+    iteratedDeriv s f =ᶠ[nhds x] iteratedDeriv s g := by
+  unfold iteratedDeriv
+  induction s.toList generalizing f g with
+  | nil => exact h
+  | cons μ l ih => exact ih (deriv_eventuallyEq μ h)
+
+/-- Shifting the argument by a constant commutes with iterated spacetime differentiation. -/
+lemma iteratedDeriv_comp_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) (f : SpaceTime d → M) (x₀ : SpaceTime d) :
+    iteratedDeriv s (fun x => f (x - x₀)) = fun x => iteratedDeriv s f (x - x₀) := by
+  unfold iteratedDeriv
+  induction s.toList generalizing f with
+  | nil => rfl
+  | cons μ l ih =>
+    simp only [List.foldl_cons, deriv_comp_sub]
+    exact ih (∂_ μ f)
+
+/-- Iterated spacetime derivatives commute with an infinite sum of smooth functions when each
+  order of iterated Fréchet derivative has a uniform summable bound. -/
+lemma iteratedDeriv_tsum {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [CompleteSpace M]
+    {d : ℕ} (s : Multiset (Fin 1 ⊕ Fin d)) {G : ℕ → SpaceTime d → M}
+    (hG : ∀ k, ContDiff ℝ ∞ (G k))
+    (hb : ∀ j : ℕ, ∃ u : ℕ → ℝ, Summable u ∧ ∀ k x, ‖iteratedFDeriv ℝ j (G k) x‖ ≤ u k)
+    (x : SpaceTime d) :
+    iteratedDeriv s (fun y => ∑' k, G k y) x = ∑' k, iteratedDeriv s (G k) x := by
+  unfold iteratedDeriv
+  induction s.toList generalizing G with
+  | nil => rfl
+  | cons μ l ih =>
+    obtain ⟨u₀, hu₀, hb₀⟩ := hb 0
+    obtain ⟨u₁, hu₁, hb₁⟩ := hb 1
+    have hstep : ∂_ μ (fun y => ∑' k, G k y) = fun y => ∑' k, ∂_ μ (G k) y := by
+      ext y
+      refine deriv_tsum μ hu₁ (fun k => (hG k).differentiable (by simp))
+        (fun k z => by simpa only [norm_iteratedFDeriv_one] using hb₁ k z)
+        (.of_norm_bounded hu₀ fun k => by simpa only [norm_iteratedFDeriv_zero] using hb₀ k 0) y
+    simp only [List.foldl_cons, hstep]
+    refine ih (fun k => contDiff_deriv μ (G k) (by simpa using hG k)) fun j => ?_
+    obtain ⟨u, hu, hbu⟩ := hb (j + 1)
+    refine ⟨fun k => ‖ContinuousLinearMap.apply ℝ M (Lorentz.Vector.basis μ)‖ * u k,
+      hu.mul_left _, fun k z => (norm_iteratedFDeriv_deriv_le μ (hG k) j z).trans
+        (mul_le_mul_of_nonneg_left (hbu k z) (ContinuousLinearMap.opNorm_nonneg _))⟩
 
 /-!
 
