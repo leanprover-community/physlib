@@ -18,9 +18,9 @@ differentiable and smooth local gauge transformations and their right logarithmi
 ## i. Overview
 
 Minkowski spacetime `SpaceTime d` is contractible, so every principal `G`-bundle over it is
-isomorphic to the canonical trivial bundle `G.TrivialBundle d := Bundle.Trivial (SpaceTime d)
-G.toSubgroup`. By `GaugeTheory.GaugeTransform.trivialEquiv`, its continuous gauge transformations
-correspond to continuous maps `U : C(SpaceTime d, G.toSubgroup)` under pointwise multiplication.
+isomorphic to the canonical trivial bundle `G.TrivialBundle d`. By
+`GaugeTheory.GaugeTransform.trivialEquiv`, its continuous gauge transformations correspond to
+continuous maps `U : C(SpaceTime d, G.toSubgroup)` under pointwise multiplication.
 
 Those differentiable as maps into matrices form a subgroup,
 `GlobalGaugeGroup.differentiableLocalGaugeTransforms`. For these, the right logarithmic
