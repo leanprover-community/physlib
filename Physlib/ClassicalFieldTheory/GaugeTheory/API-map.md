@@ -159,8 +159,8 @@ in a GitHub issue {5}.
 22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialConnection`, `GlobalGaugeGroup.GaugePotential`,
    `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
-23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`, `GlobalGaugeGroup.GaugeTransform.trivialEquiv`
+23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform.ofContinuousMap`, `GaugeTheory.GaugeTransform.trivialEquiv`
 24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialConnection.smul_form`,
    `GlobalGaugeGroup.TrivialConnection.potential_smul`, `GlobalGaugeGroup.GaugePotential.smul_form`

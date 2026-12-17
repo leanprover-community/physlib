@@ -5,44 +5,34 @@ Authors: Andrea Palessandro
 -/
 module
 
+public import Mathlib.Topology.ContinuousMap.Algebra
+public import Mathlib.Topology.FiberBundle.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeTransform
 /-!
-# Gauge transformations for global gauge groups
+# Local gauge transformations for global gauge groups
 
-Specialization of principal-bundle gauge transformations (`GaugeTheory.GaugeTransform`) to a
-global gauge group `G`, together with differentiable and smooth local gauge transformations on
-Minkowski spacetime and their right logarithmic derivative.
+The trivial principal bundle over Minkowski spacetime for a global gauge group `G`, together with
+differentiable and smooth local gauge transformations and their right logarithmic derivative.
 
 ## i. Overview
 
-For a global gauge group `G : GlobalGaugeGroup κ`, a gauge transformation of a principal
-`G.toSubgroup`-bundle `P → B` is an instance of `GaugeTheory.GaugeTransform G.toSubgroup P`,
-written `G.GaugeTransform P`. All general bundle properties (correspondence with continuous
-adjoint-equivariant maps, group structure, and homeomorphism action on the total space) are
-inherited directly from `GaugeTheory.GaugeTransform`.
-
 Minkowski spacetime `SpaceTime d` is contractible, so every principal `G`-bundle over it is
 isomorphic to the canonical trivial bundle `G.TrivialBundle d := Bundle.Trivial (SpaceTime d)
-G.toSubgroup` (which is principal by `TauCeti.PrincipalBundle.trivial`). On `G.TrivialBundle d`,
-`GlobalGaugeGroup.GaugeTransform.trivialEquiv` specializes `GaugeTheory.GaugeTransform.trivialEquiv`
-to identify gauge transformations with continuous maps `U : C(SpaceTime d, G.toSubgroup)` under
-pointwise multiplication. Those differentiable as maps into matrices form a subgroup,
+G.toSubgroup`. By `GaugeTheory.GaugeTransform.trivialEquiv`, its continuous gauge transformations
+correspond to continuous maps `U : C(SpaceTime d, G.toSubgroup)` under pointwise multiplication.
+
+Those differentiable as maps into matrices form a subgroup,
 `GlobalGaugeGroup.differentiableLocalGaugeTransforms`. For these, the right logarithmic
 derivative `(∂_v U) U⁻¹`, the term by which `U` shifts a gauge field, takes values in the Lie
 algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
-`∂(U V) (U V)⁻¹ = (∂U) U⁻¹ + U ((∂V) V⁻¹) U⁻¹`.
+`∂(U V) (U V)⁻¹ = (∂U) U⁻¹ + U ((∂V) V⁻¹) U⁻¹`. Those smooth as maps into matrices form the
+subgroup `GlobalGaugeGroup.smoothLocalGaugeTransforms`.
 
 ## ii. Key results
 
-- `GlobalGaugeGroup.GaugeTransform` : abbreviation for `GaugeTheory.GaugeTransform G.toSubgroup P`.
 - `GlobalGaugeGroup.TrivialBundle` : the canonical trivial principal `G`-bundle over spacetime.
-- `GlobalGaugeGroup.GaugeTransform.ofContinuousMap` and
-  `GlobalGaugeGroup.GaugeTransform.trivialEquiv` : the group isomorphism between gauge
-  transformations of `G.TrivialBundle d` and continuous local gauge transformations
-  `C(SpaceTime d, G.toSubgroup)`.
 - `GlobalGaugeGroup.differentiableLocalGaugeTransforms` : the subgroup of local gauge
   transformations that are differentiable as maps into matrices.
 - `GlobalGaugeGroup.rightLogDeriv` : the right logarithmic derivative `(∂_v U) U⁻¹`, valued in
@@ -55,10 +45,9 @@ algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
 
 ## iii. Table of contents
 
-- A. Gauge transformations of a principal bundle
-- B. The trivial principal bundle over spacetime
-- C. Differentiable local gauge transformations
-- D. Smooth local gauge transformations
+- A. The trivial principal bundle over spacetime
+- B. Differentiable local gauge transformations
+- C. Smooth local gauge transformations
 
 ## iv. References
 
@@ -69,8 +58,7 @@ algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
 
 @[expose] public section
 
-open Bundle TauCeti
-open scoped RightActions
+open Bundle
 
 namespace GlobalGaugeGroup
 
@@ -78,21 +66,7 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ]
 
 /-!
 
-## A. Gauge transformations of a principal bundle
-
--/
-
-/-- A gauge transformation of a principal `G`-bundle `P → B` for a global gauge group `G`,
-specializing `GaugeTheory.GaugeTransform`. -/
-abbrev GaugeTransform (G : GlobalGaugeGroup κ) {B : Type*} [TopologicalSpace B]
-    (P : B → Type*) [TopologicalSpace (TotalSpace G.toSubgroup P)]
-    [∀ b, TopologicalSpace (P b)] [FiberBundle G.toSubgroup P]
-    [∀ b, MulAction G.toSubgroupᵐᵒᵖ (P b)] [PrincipalBundle G.toSubgroup P] : Type _ :=
-  GaugeTheory.GaugeTransform G.toSubgroup P
-
-/-!
-
-## B. The trivial principal bundle over spacetime
+## A. The trivial principal bundle over spacetime
 
 -/
 
@@ -101,28 +75,9 @@ abbrev GaugeTransform (G : GlobalGaugeGroup κ) {B : Type*} [TopologicalSpace B]
 abbrev TrivialBundle (G : GlobalGaugeGroup κ) (d : ℕ) : SpaceTime d → Type :=
   Bundle.Trivial (SpaceTime d) G.toSubgroup
 
-namespace GaugeTransform
-
-variable {G : GlobalGaugeGroup κ} {d : ℕ}
-
-/-- The gauge transformation of the trivial principal bundle determined by a continuous local
-  gauge transformation `U : C(SpaceTime d, G.toSubgroup)`, acting by left multiplication
-  `(x, p) ↦ (x, U x * p)` in each fiber. -/
-noncomputable abbrev ofContinuousMap (U : C(SpaceTime d, G.toSubgroup)) :
-    G.GaugeTransform (G.TrivialBundle d) :=
-  GaugeTheory.GaugeTransform.ofContinuousMap U
-
-/-- The group isomorphism between gauge transformations of the trivial principal bundle over
-  spacetime and continuous local gauge transformations `C(SpaceTime d, G.toSubgroup)`. -/
-noncomputable abbrev trivialEquiv :
-    G.GaugeTransform (G.TrivialBundle d) ≃* C(SpaceTime d, G.toSubgroup) :=
-  GaugeTheory.GaugeTransform.trivialEquiv
-
-end GaugeTransform
-
 /-!
 
-## C. Differentiable local gauge transformations
+## B. Differentiable local gauge transformations
 
 -/
 
@@ -199,7 +154,7 @@ end Differentiable
 
 /-!
 
-## D. Smooth local gauge transformations
+## C. Smooth local gauge transformations
 
 -/
 
