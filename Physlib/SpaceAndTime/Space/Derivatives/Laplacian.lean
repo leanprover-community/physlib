@@ -6,6 +6,7 @@ Authors: Philippe Kevorkian, Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
 module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Div
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 /-!
 
 # The Laplacian operator on `Space d`
@@ -36,6 +37,7 @@ functions defined on `Space d`.
   - C.1. Laplacian of constant distributions
   - C.2. The Laplacian of a distribution on a test function
 - D. Composition with a linear isometry
+- E. Laplacian of Schwartz maps
 
 ## iv. References
 
@@ -182,5 +184,19 @@ lemma laplacianVec_comp_linearIsometryEquiv {d : ℕ} (f : Space d → Euclidean
     Δᵥ (fun y => f (R y)) x = Δᵥ f (R x) := by
   ext i
   exact laplacian_comp_linearIsometryEquiv (fun y => f y i) R x (hf i)
+
+/-!
+
+## E. Laplacian of Schwartz maps
+
+-/
+
+open SchwartzMap LineDeriv in
+/-- The Laplacian of a Schwartz map on `Space d` is the sum of its second space derivatives. -/
+lemma laplacian_schwartzMap_apply {d : ℕ} (ψ : 𝓢(Space d, ℂ)) (x : Space d) :
+    Laplacian.laplacian ψ x = ∑ i, ∂[i] (∂[i] ψ) x := by
+  rw [SchwartzMap.laplacian_eq_sum Space.basis]
+  simp
+  rfl
 
 end Space

@@ -694,6 +694,7 @@ public import Physlib.SpaceAndTime.Space.Integrals.Basic
 public import Physlib.SpaceAndTime.Space.Integrals.CoulombBound
 public import Physlib.SpaceAndTime.Space.Integrals.Hardy
 public import Physlib.SpaceAndTime.Space.Integrals.IntegrationByParts
+public import Physlib.SpaceAndTime.Space.Integrals.Laplacian
 public import Physlib.SpaceAndTime.Space.Integrals.NormPow
 public import Physlib.SpaceAndTime.Space.Integrals.RadialAngularMeasure
 public import Physlib.SpaceAndTime.Space.IsDistBounded
