@@ -16,8 +16,13 @@ is `SU(3) × SU(2) × U(1)`.
 
 Geometrically, a gauge theory is described in terms of a principal bundle with the gauge group G
 as its fiber, whose gauge transformations are the continuous, fiber-preserving maps of the bundle
-that commute with the right action of G. [19] Gauge transformations form a group. [20] The gauge
-field is a connection on the principal bundle. [TODO]
+that commute with the right action of G. [19] Gauge transformations form a group. [20] For a
+smooth principal bundle whose structure group is a Lie group, the total space is a smooth manifold
+carrying fundamental vertical vector fields [31], and the gauge field is a principal connection —
+a smooth Lie-algebra-valued one-form on the total space whose kernel defines a right-invariant
+horizontal distribution. [32] The smooth gauge transformations form a subgroup acting on principal
+connections by inverse pullback, transforming local gauge potentials along any smooth section by
+A ↦ Ad_U A − U^* θ_R. [33]
 
 Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
 group. [21] On the trivial bundle a connection is determined by its restriction to the identity
@@ -145,17 +150,17 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.SU.groupEquiv`
 18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Prod.lean — `GlobalGaugeGroup.prod`,
    `GlobalGaugeGroup.mem_prod_iff`, `GlobalGaugeGroup.prodGroupEquiv`
-19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform`
-20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform.instGroup`
-21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
+19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform`
+20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform.instGroup`
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LocalGaugeTransform.lean —
    `GlobalGaugeGroup.TrivialBundle`
 22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialConnection`, `GlobalGaugeGroup.GaugePotential`,
    `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
-23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`, `GlobalGaugeGroup.GaugeTransform.trivialEquiv`
+23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform.ofContinuousMap`, `GaugeTheory.GaugeTransform.trivialEquiv`
 24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialConnection.smul_form`,
    `GlobalGaugeGroup.TrivialConnection.potential_smul`, `GlobalGaugeGroup.GaugePotential.smul_form`
@@ -175,6 +180,20 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
    `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
    `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
+31. PhyslibAlpha/Mathematics/TauCeti/Geometry/Manifold/FiberBundle/Principal.lean —
+   `TauCeti.PrincipalBundle.contMDiffFiberBundle_iff`,
+   `TauCeti.PrincipalBundle.contMDiff_op_smul`,
+   `TauCeti.PrincipalBundle.ker_mfderiv_proj_eq_range_mfderiv_totalSpaceMk_smul_one`
+32. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Connection.lean —
+   `GaugeTheory.PrincipalConnection.fundamentalVectorField`, `GaugeTheory.PrincipalConnection`,
+   `GaugeTheory.PrincipalConnection.horizontalSubspace`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential_smul`,
+   `GaugeTheory.PrincipalConnection.trivial`
+33. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeAction.lean —
+   `GaugeTheory.smoothGaugeTransforms`,
+   `GaugeTheory.PrincipalConnection.instMulActionSmoothGaugeTransforms`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential_smul_gauge`
 
 ## References
 
