@@ -183,7 +183,7 @@ lemma deriv_cosh_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     convert hd using 1
     ring
   exact SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cosh s ^ 2) _ (Sum.inr 0) x h μ
-  
+
 /-- The derivative of a profile of the radial coordinate `Sum.inr 0`. -/
 lemma deriv_sinh_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => Real.sinh (y (Sum.inr 0)) ^ 2) x =
