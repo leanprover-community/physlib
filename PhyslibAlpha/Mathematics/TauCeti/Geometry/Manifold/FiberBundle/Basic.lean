@@ -485,26 +485,26 @@ noncomputable def diffeomorphOfCoordEq :
       have h := hb ((e b).symm w); rwa [Equiv.apply_symm_apply] at h
 
 /-- On each fibre, `diffeomorphOfCoordEq` applies the given fibre equivalence. -/
-@[simp] theorem diffeomorphOfCoordEq_apply (z : TotalSpace F E) :
+@[simp] lemma diffeomorphOfCoordEq_apply (z : TotalSpace F E) :
     diffeomorphOfCoordEq (n := n) (IB := IB) (IF := IF) e hcoord (homeomorph F E z) =
       homeomorph F E' ⟨z.proj, e z.proj z.2⟩ :=
   fiberwiseMap_homeomorph (fun b ↦ e b) z
 
 /-- On each fibre, the inverse of `diffeomorphOfCoordEq` applies the inverse fibre equivalence. -/
-@[simp] theorem diffeomorphOfCoordEq_symm_apply (z : TotalSpace F E') :
+@[simp] lemma diffeomorphOfCoordEq_symm_apply (z : TotalSpace F E') :
     (diffeomorphOfCoordEq (n := n) (IB := IB) (IF := IF) e hcoord).symm (homeomorph F E' z) =
       homeomorph F E ⟨z.proj, (e z.proj).symm z.2⟩ :=
   fiberwiseMap_homeomorph (fun b ↦ (e b).symm) z
 
 /-- Reading `diffeomorphOfCoordEq` back in the original total space evaluates `e` on the fibre. -/
-@[simp] theorem homeomorph_symm_diffeomorphOfCoordEq_apply (x : ManifoldTotalSpace F E) :
+@[simp] lemma homeomorph_symm_diffeomorphOfCoordEq_apply (x : ManifoldTotalSpace F E) :
     (homeomorph F E').symm (diffeomorphOfCoordEq (n := n) (IB := IB) (IF := IF) e hcoord x) =
       ⟨((homeomorph F E).symm x).proj, e _ ((homeomorph F E).symm x).2⟩ :=
   homeomorph_symm_fiberwiseMap (fun b ↦ e b) x
 
 /-- Reading the inverse of `diffeomorphOfCoordEq` back in the original total space evaluates
 `e.symm`. -/
-@[simp] theorem homeomorph_symm_diffeomorphOfCoordEq_symm_apply (x : ManifoldTotalSpace F E') :
+@[simp] lemma homeomorph_symm_diffeomorphOfCoordEq_symm_apply (x : ManifoldTotalSpace F E') :
     (homeomorph F E).symm ((diffeomorphOfCoordEq (n := n) (IB := IB) (IF := IF) e hcoord).symm x) =
       ⟨((homeomorph F E').symm x).proj, (e _).symm ((homeomorph F E').symm x).2⟩ :=
   homeomorph_symm_fiberwiseMap (fun b ↦ (e b).symm) x
