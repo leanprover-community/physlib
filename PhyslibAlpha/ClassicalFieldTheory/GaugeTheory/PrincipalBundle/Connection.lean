@@ -20,10 +20,10 @@ charted total space `TauCeti.ManifoldTotalSpace G P`.
 In the geometric formulation of gauge theory, a gauge field on a smooth principal `G`-bundle
 `P → B` (with base a smooth real manifold `B`, structure group a smooth real Lie group `G`, and
 charted total space `TauCeti.ManifoldTotalSpace G P`) is a principal connection
-(`PrincipalConnection IB IG G P`).
+(`GaugeTheory.PrincipalConnection IB IG G P`).
 
 Differentiating the orbit map `g ↦ p <• g` at `1 : G` gives the fundamental vertical vector field
-`PrincipalConnection.fundamentalVectorField IB IG p : GroupLieAlgebra IG G →L[ℝ]
+`GaugeTheory.PrincipalConnection.fundamentalVectorField IB IG p : GroupLieAlgebra IG G →L[ℝ]
 TangentSpace (IB.prod IG) p`, which is vertical and right-equivariant. A principal connection `c`
 is a smooth `GroupLieAlgebra IG G`-valued one-form on `ManifoldTotalSpace G P` reproducing
 generators on fundamental vertical vector fields (`c.form p (X#_p) = X`) and transforming by
@@ -36,24 +36,28 @@ complementing the vertical directions: every tangent vector `v` splits as
 Pulling `c` back along a smooth section `σ : B → ManifoldTotalSpace G P` gives the local gauge
 potential `c.pullbackPotential σ`. Changing the section by a smooth map `u : B → G` via
 `σ' b = σ b <• u b` transforms the potential by `A' = Ad_{u⁻¹} A + u^* θ_L`, where `θ_L` is the
-left Maurer–Cartan form (`PrincipalConnection.pullbackPotential_smul`). On the trivial bundle
-`Bundle.Trivial B G`, pulling back `θ_L` along the fiber projection defines the canonical flat
-connection `PrincipalConnection.trivial IB IG G B`.
+left Maurer–Cartan form (`GaugeTheory.PrincipalConnection.pullbackPotential_smul`). On the trivial
+bundle `Bundle.Trivial B G`, pulling back `θ_L` along the fiber projection defines the canonical
+flat connection `GaugeTheory.PrincipalConnection.trivial IB IG G B`.
 
 ## ii. Key results
 
-- `PrincipalConnection.fundamentalVectorField` : the fundamental vertical vector field `X ↦ X#_p`
-  on `TauCeti.ManifoldTotalSpace G P`.
-- `PrincipalConnection.mfderiv_rightAction_apply` : differential of the right action
+- `GaugeTheory.PrincipalConnection.fundamentalVectorField` : the fundamental vertical vector field
+  `X ↦ X#_p` on `TauCeti.ManifoldTotalSpace G P`.
+- `GaugeTheory.PrincipalConnection.mfderiv_rightAction_apply` : differential of the right action
   `(p, g) ↦ p <• g`.
-- `PrincipalConnection` : a smooth principal connection one-form on a smooth principal `G`-bundle.
-- `PrincipalConnection.horizontalSubspace` and `PrincipalConnection.horizontalPart` : the
-  right-invariant horizontal distribution and horizontal-vertical splitting of `T_p P`.
-- `PrincipalConnection.pullback` : pullback of a principal connection along a smooth
+- `GaugeTheory.PrincipalConnection` : a smooth principal connection one-form on a smooth principal
+  `G`-bundle.
+- `GaugeTheory.PrincipalConnection.horizontalSubspace` and
+  `GaugeTheory.PrincipalConnection.horizontalPart` : the right-invariant horizontal distribution
+  and horizontal-vertical splitting of `T_p P`.
+- `GaugeTheory.PrincipalConnection.pullback` : pullback of a principal connection along a smooth
   `G`-equivariant map of the total space.
-- `PrincipalConnection.pullbackPotential` and `PrincipalConnection.pullbackPotential_smul` :
-  local gauge potentials and their section-change transformation law.
-- `PrincipalConnection.trivial` : the canonical flat connection on `Bundle.Trivial B G`.
+- `GaugeTheory.PrincipalConnection.pullbackPotential` and
+  `GaugeTheory.PrincipalConnection.pullbackPotential_smul` : local gauge potentials and their
+  section-change transformation law.
+- `GaugeTheory.PrincipalConnection.trivial` : the canonical flat connection on
+  `Bundle.Trivial B G`.
 
 ## iii. Table of contents
 
@@ -74,6 +78,8 @@ connection `PrincipalConnection.trivial IB IG G B`.
 
 open Bundle GroupLieAlgebra MulOpposite TauCeti
 open scoped ContDiff Manifold RightActions
+
+namespace GaugeTheory
 
 /-!
 ## A. Fundamental vertical vector fields
@@ -590,3 +596,5 @@ lemma pullbackPotential_trivial_one (b : B) :
 end Trivial
 
 end PrincipalConnection
+
+end GaugeTheory

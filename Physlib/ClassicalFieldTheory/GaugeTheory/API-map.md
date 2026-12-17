@@ -185,13 +185,15 @@ in a GitHub issue {5}.
    `TauCeti.PrincipalBundle.contMDiff_op_smul`,
    `TauCeti.PrincipalBundle.ker_mfderiv_proj_eq_range_mfderiv_totalSpaceMk_smul_one`
 32. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Connection.lean —
-   `PrincipalConnection.fundamentalVectorField`, `PrincipalConnection`,
-   `PrincipalConnection.horizontalSubspace`, `PrincipalConnection.pullbackPotential`,
-   `PrincipalConnection.pullbackPotential_smul`, `PrincipalConnection.trivial`
+   `GaugeTheory.PrincipalConnection.fundamentalVectorField`, `GaugeTheory.PrincipalConnection`,
+   `GaugeTheory.PrincipalConnection.horizontalSubspace`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential_smul`,
+   `GaugeTheory.PrincipalConnection.trivial`
 33. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeAction.lean —
-   `PrincipalConnection.smoothGaugeTransforms`,
-   `PrincipalConnection.instMulActionSmoothGaugeTransforms`,
-   `PrincipalConnection.pullbackPotential_smul_gauge`
+   `GaugeTheory.smoothGaugeTransforms`,
+   `GaugeTheory.PrincipalConnection.instMulActionSmoothGaugeTransforms`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential_smul_gauge`
 
 ## References
 
