@@ -174,6 +174,21 @@ lemma partitionZ_eq (hV : 0 < V) (hβ : 0 < β) :
         Nat.cast_ofNat]
       ring_nf
 
+/-- The internal energy of an ideal gas, `U = 3 n / (2 β)`, which is `(3/2) n T` at `β = 1 / T`.
+  Each of the `3 n` momentum components contributes `1 / (2 β)`, as expected from equipartition,
+  and `U` does not depend on the volume. -/
+lemma internalU_eq (hV : 0 < V) (hβ : 0 < β) :
+    IdealGas.internalU (n,V) β = 3 * n / (2 * β) := by
+  have h : (fun β' ↦ Real.log (IdealGas.partitionZ (n,V) β')) =ᶠ[nhds β]
+      fun β' ↦ n * Real.log V + 3 * n / 2 * (Real.log (2 * Real.pi) - Real.log β') := by
+    filter_upwards [lt_mem_nhds hβ] with b hb
+    rw [partitionZ_eq n hV hb, Real.log_mul (by positivity) (by positivity), Real.log_pow,
+      Real.log_rpow (by positivity), Real.log_div (by positivity) hb.ne']
+  have hderiv := (((Real.hasDerivAt_log hβ.ne').const_sub (Real.log (2 * Real.pi))).const_mul
+    (3 * n / 2 : ℝ)).const_add (n * Real.log V)
+  rw [internalU, h.deriv_eq, hderiv.deriv]
+  field_simp
+
 /-- The Helmholtz Free Energy A for an ideal gas. -/
 lemma helmholtzA_eq (hV : 0 < V) (hT : 0 < T) : IdealGas.helmholtzA (n,V) T =
     -n * T * (Real.log V + (3/2) * Real.log (2 * Real.pi * T)) := by
@@ -181,6 +196,22 @@ lemma helmholtzA_eq (hV : 0 < V) (hT : 0 < T) : IdealGas.helmholtzA (n,V) T =
     Real.log_pow, Real.log_rpow, one_div, div_inv_eq_mul]
   ring_nf
   all_goals positivity
+
+/-- The entropy of an ideal gas, `S = n (log V + (3/2) log (2 π T) + 3/2)`.
+
+  This differs from the Sackur-Tetrode entropy in two ways. The particles are distinguishable, so
+  the partition function has no factor `1 / n!`, and `S` is not extensive. The phase-space volume
+  is not divided by a power of Planck's constant, which shifts `S` by a constant per particle. -/
+lemma entropyS_eq (hV : 0 < V) (hT : 0 < T) : IdealGas.entropyS (n,V) T =
+    n * (Real.log V + (3/2) * Real.log (2 * Real.pi * T) + 3/2) := by
+  have h : IdealGas.helmholtzA (n,V) =ᶠ[nhds T]
+      fun T' ↦ -n * T' * (Real.log V + (3/2) * Real.log (2 * Real.pi * T')) := by
+    filter_upwards [lt_mem_nhds hT] with t ht using helmholtzA_eq n hV ht
+  have hlog := ((((hasDerivAt_id' T).const_mul (2 * Real.pi)).log (by positivity)).const_mul
+    (3/2 : ℝ)).const_add (Real.log V)
+  rw [entropyS, h.deriv_eq, (((hasDerivAt_id' T).const_mul (-n : ℝ)).fun_mul hlog).deriv]
+  field_simp
+  ring
 
 lemma ZIntegrable (hV : 0 < V) (hβ : 0 < β) : IdealGas.ZIntegrable (n,V) β := by
   have hZpos : 0 < partitionZ IdealGas (n, V) β := by
