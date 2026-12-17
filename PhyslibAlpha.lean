@@ -156,6 +156,12 @@ public import PhyslibAlpha.ClassicalMechanics.CentralForce.AngularMomentum
 public import PhyslibAlpha.ClassicalMechanics.CentralForce.Basic
 public import PhyslibAlpha.ClassicalMechanics.CentralForce.ConservedQuantities
 public import PhyslibAlpha.ClassicalMechanics.CentralForce.LiouvilleIntegrable
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Energy
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.KineticEnergy
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.LorentzForce
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Momentum
 public import PhyslibAlpha.ClassicalMechanics.CoupledSpringPotential
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Basic
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
