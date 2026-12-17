@@ -88,12 +88,14 @@ For a solution of the Friedmann equations, the first-order equation is the closu
 Ω + Ω_Λ + Ω_K = 1 at the times of its interval at which H ≠ 0. [6]
 
 The standard cosmological model has reduced Hubble function
-E(x)² = Ω_Λ + Ω_m x⁻³ + Ω_r x⁻⁴ + Ω_K x⁻², with H = H₀ E(a / a₀) for a solution of the Friedmann
+E(x)² = Ω_Λ + Ω_m x⁻³ + Ω_r x⁻⁴ + Ω_K x⁻², or Ω_Λ + Ω_m (1 + z)³ + Ω_r (1 + z)⁴ + Ω_K (1 + z)² in
+the redshift z with x = 1 / (1 + z), with H = H₀ E(a / a₀) for a solution of the Friedmann
 equations whose cosmic fluid is made of matter and radiation obeying their scaling laws between two
 times of its interval, and with radiation–matter and matter–Λ equality scale factors. A further
 fluid, such as dark energy, whose density has diluted by a factor g between the two times adds
 the term Ω_x g to E(x)². [15] The age
-of the universe is t₀ = H₀⁻¹ ∫₀¹ dx / (x E(x)). [16]
+of the universe is t₀ = H₀⁻¹ ∫₀¹ dx / (x E(x)); it is 2 / (3 H₀) for matter alone and
+1 / (2 H₀) for radiation alone. [16]
 
 ### Energy conditions and acceleration
 
@@ -165,13 +167,14 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 14. Physlib/Cosmology/FLRW/DensityParameters.lean — `FLRW.criticalDensity`,
    `FLRW.densityParameter`, `FLRW.curvatureDensityParameter`, `FLRW.lambdaDensityParameter`,
    `FLRW.lambdaDensityParameter_eq_densityParameter`, `FLRW.densityParameter_addCosmologicalConstant`
-15. Physlib/Cosmology/FLRW/ReducedHubble.lean — `reducedHubble`,
+15. Physlib/Cosmology/FLRW/ReducedHubble.lean — `reducedHubble`, `reducedHubble_one_div_one_add`,
    `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters`,
    `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters_add`,
    `FLRW.FriedmannSolution.sq_hubbleConstant_eq_reducedHubble`,
    `FLRW.FriedmannSolution.hubbleConstant_eq_reducedHubble`,
    `equalityScaleFactorRadiationMatter`, `equalityScaleFactorMatterLambda`
-16. Physlib/Cosmology/FLRW/Age.lean — `age`, `age_eq`
+16. Physlib/Cosmology/FLRW/Age.lean — `age`, `age_eq`, `age_reducedHubble_einsteinDeSitter`,
+   `age_reducedHubble_radiation`
 17. Physlib/Cosmology/FLRW/DeSitter.lean — `FLRW.deSitter`, `FLRW.friedmannSolution_deSitter`
 18. Physlib/Cosmology/FLRW/Basic.lean — `FLRW.FriedmannEquation.cosmologicalConstantDensity`,
    `FLRW.FriedmannEquation.cosmologicalConstantPressure`, `CosmicFluid.addCosmologicalConstant`

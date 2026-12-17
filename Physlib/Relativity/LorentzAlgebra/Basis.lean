@@ -6,7 +6,6 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Physlib.Relativity.LorentzAlgebra.Basic
 public import Physlib.Relativity.LorentzGroup.Boosts.Basic
 

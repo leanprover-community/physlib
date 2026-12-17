@@ -7,7 +7,6 @@ module
 
 public import Physlib.Mathematics.VariationalCalculus.HasVarAdjDeriv
 public import Physlib.SpaceAndTime.SpaceTime.TimeSlice
-public import Physlib.Mathematics.Calculus.ParametricIntegration
 /-!
 
 # The Electromagnetic Potential
