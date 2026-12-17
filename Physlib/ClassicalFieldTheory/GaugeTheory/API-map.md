@@ -18,11 +18,11 @@ Geometrically, a gauge theory is described in terms of a principal bundle with t
 as its fiber, whose gauge transformations are the continuous, fiber-preserving maps of the bundle
 that commute with the right action of G. [19] Gauge transformations form a group. [20] For a
 smooth principal bundle whose structure group is a Lie group, the total space is a smooth manifold
-carrying fundamental vertical vector fields [29], and the gauge field is a principal connection —
+carrying fundamental vertical vector fields [31], and the gauge field is a principal connection —
 a smooth Lie-algebra-valued one-form on the total space whose kernel defines a right-invariant
-horizontal distribution. [30] The smooth gauge transformations form a subgroup acting on principal
+horizontal distribution. [32] The smooth gauge transformations form a subgroup acting on principal
 connections by inverse pullback, transforming local gauge potentials along any smooth section by
-A ↦ Ad_U A − U^* θ_R. [31]
+A ↦ Ad_U A − U^* θ_R. [33]
 
 Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
 group. [21] On the trivial bundle a connection is determined by its restriction to the identity
@@ -80,6 +80,15 @@ When a gauge field transforms, the right Maurer–Cartan form ω_μ = (∂_μ U)
 inhomogeneous term. Its cocycle law describes how that term combines under successive gauge
 transformations. [13] Its structure equation ∂_μ ω_ν − ∂_ν ω_μ = [ω_μ, ω_ν] says that a
 pure-gauge field has vanishing field strength. [14]
+
+On four-dimensional spacetime, taking the Taylor series at x defines a group homomorphism J
+from the smooth gauge transformations of the geometric formulation to G_J. The jet J(U) has
+value U(x) at x and Maurer–Cartan form ω_μ(J(U)) = J((∂_μ U) U⁻¹). [29]
+
+Each component A_μ of a smooth gauge potential gives a Lie algebra jet J(A_μ). Transforming
+the potential by U and then taking its jet gives the same result as transforming the jet by
+J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). The same law holds for a connection on the
+trivial bundle via its potential on the identity section. [30]
 
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
@@ -164,14 +173,21 @@ in a GitHub issue {5}.
 28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
    `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
    `StandardModel.gaugeGroupEquiv_val`
-29. PhyslibAlpha/Mathematics/Geometry/Manifold/PrincipalBundle/Basic.lean —
+29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
+   `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
+   `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
+30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
+   `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
+   `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
+   `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
+31. PhyslibAlpha/Mathematics/Geometry/Manifold/PrincipalBundle/Basic.lean —
    `ContMDiffPrincipalBundle`, `ContMDiffPrincipalBundle.isManifold`,
    `ContMDiffPrincipalBundle.fundamentalVectorField`
-30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Connection.lean —
+32. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Connection.lean —
    `PrincipalConnection`, `PrincipalConnection.horizontalSubspace`,
    `PrincipalConnection.pullbackPotential`, `PrincipalConnection.pullbackPotential_smul`,
    `PrincipalConnection.trivial`
-31. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeAction.lean —
+33. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeAction.lean —
    `PrincipalConnection.smoothGaugeTransforms`,
    `PrincipalConnection.instMulActionSmoothGaugeTransforms`,
    `PrincipalConnection.pullbackPotential_smul_gauge`
@@ -179,9 +195,8 @@ in a GitHub issue {5}.
 ## References
 
 1. Electromagnetic Potential API map — Physlib/Electromagnetism/Kinematics/API-map.md
-2. Wikipedia, Mathematical descriptions of the electromagnetic field, Gauge freedom,
-   https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom
+2. Wikipedia, Mathematical descriptions of the electromagnetic field, [Gauge freedom](https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom)
 3. Standard Model gauge group API map — Physlib/Particles/StandardModel/GaugeGroup/API-map.md
-4. Wikipedia, Gauge theory, https://en.wikipedia.org/wiki/Gauge_theory
-5. Physlib GitHub issue #859, https://github.com/leanprover-community/physlib/issues/859
-6. Physlib GitHub issue #1978, https://github.com/leanprover-community/physlib/issues/1978
+4. Wikipedia, Gauge theory, <https://en.wikipedia.org/wiki/Gauge_theory>
+5. Physlib GitHub issue #859, <https://github.com/leanprover-community/physlib/issues/859>
+6. Physlib GitHub issue #1978, <https://github.com/leanprover-community/physlib/issues/1978>

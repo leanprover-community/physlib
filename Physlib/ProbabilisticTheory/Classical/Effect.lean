@@ -70,6 +70,28 @@ noncomputable def indicator (s : Event X) : Effect (measurable X) :=
 @[simp] lemma indicator_top : indicator (⊤ : Event X) = 1 :=
   Subtype.ext (DFunLike.ext _ _ fun x ↦ by simp)
 
+/-- The indicators of disjoint events add up to the indicator of their union. -/
+lemma indicator_union {s t : Event X} (h : Disjoint (s : Set X) t) :
+    (indicator (s ∪ t) : Observables (measurable X)) = indicator s + indicator t :=
+  DFunLike.ext _ _ (by simp [Set.indicator_union_of_disjoint h])
+
+/-- A larger event has a larger indicator. -/
+lemma monotone_indicator : Monotone (indicator : Event X → Effect (measurable X)) := by
+  intro s t hst
+  exact le_def.mpr (Set.indicator_le_indicator_of_subset hst (by simp))
+
+/-- The indicators of increasing events increase to the indicator of their union. -/
+lemma isLUB_indicator_iUnion {s : ℕ → Event X} (hs : Monotone s) :
+    IsLUB (range (Subtype.val ∘ indicator ∘ s)) (indicator (Event.iUnion s) : Observables _) := by
+  apply isLUB_range_of_apply
+  intro x
+  apply isLUB_of_tendsto_atTop
+  · intro m n hmn
+    exact le_def.mp (monotone_indicator (hs hmn)) x
+  · simpa [Function.comp_def] using
+      (Monotone.tendsto_indicator (Subtype.val ∘ s) ((Subtype.mono_coe _).comp hs) 1 x).mono_right
+        (pure_le_nhds _)
+
 /-- In each configuration the indicators of countably many disjoint events sum to the indicator
 of their union. -/
 lemma hasSum_indicator {ι : Type*} [Countable ι] {s : ι → Event X}

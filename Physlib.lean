@@ -186,6 +186,7 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.Parseval
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.PolarDecomposition
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Basic
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Functional
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
@@ -207,6 +208,7 @@ public import Physlib.Mathematics.ForMathlib.Representation
 public import Physlib.Mathematics.ForMathlib.SchurTriangulation
 public import Physlib.Mathematics.ForMathlib.SesquilinearForm
 public import Physlib.Mathematics.ForMathlib.SimpleFunc
+public import Physlib.Mathematics.ForMathlib.SpecialOrthogonal
 public import Physlib.Mathematics.ForMathlib.TestFunction
 public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
@@ -362,7 +364,9 @@ public import Physlib.ProbabilisticTheory.Channel.Covariant
 public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.Channel.Reversible
+public import Physlib.ProbabilisticTheory.Classical.ApproxObservables
 public import Physlib.ProbabilisticTheory.Classical.Basic
+public import Physlib.ProbabilisticTheory.Classical.Channel
 public import Physlib.ProbabilisticTheory.Classical.CompletelyPositive
 public import Physlib.ProbabilisticTheory.Classical.Dirac
 public import Physlib.ProbabilisticTheory.Classical.Effect
@@ -382,6 +386,9 @@ public import Physlib.ProbabilisticTheory.LocalNet.Basic
 public import Physlib.ProbabilisticTheory.LocalNet.Interaction.Basic
 public import Physlib.ProbabilisticTheory.LocalNet.Interaction.Sum
 public import Physlib.ProbabilisticTheory.LocalNet.QuasilocalOrder
+public import Physlib.ProbabilisticTheory.Measurement.Basic
+public import Physlib.ProbabilisticTheory.Measurement.Distribution
+public import Physlib.ProbabilisticTheory.Measurement.POVM
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
 public import Physlib.ProbabilisticTheory.OrderUnit.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Cone
@@ -583,6 +590,7 @@ public import Physlib.Relativity.LorentzGroup.Boosts.Generalized
 public import Physlib.Relativity.LorentzGroup.Orthochronous.Basic
 public import Physlib.Relativity.LorentzGroup.Proper
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
+public import Physlib.Relativity.LorentzGroup.Restricted.Connected
 public import Physlib.Relativity.LorentzGroup.Restricted.FromBoostRotation
 public import Physlib.Relativity.LorentzGroup.Restricted.UnitaryRepresentation
 public import Physlib.Relativity.LorentzGroup.Rotations

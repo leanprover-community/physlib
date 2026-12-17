@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
-public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 
@@ -28,6 +28,8 @@ Different density operators give different states.
 - `QuantumMechanics.DensityOperator` : the density operators.
 - `QuantumMechanics.DensityOperator.ofOperator` : a positive operator whose diagonal entries sum to
   one is a density operator.
+- `QuantumMechanics.DensityOperator.isClosed` : the density operators are closed in the trace
+  class, so they are complete.
 - `QuantumMechanics.DensityOperator.toState` : the state of a density operator.
 - `QuantumMechanics.DensityOperator.toState_injective` : different density operators give
   different states.
@@ -62,6 +64,14 @@ variable (H) in
 abbrev DensityOperator := {ρ : TraceClass H // 0 ≤ ρ.toOperator ∧ ρ.trace = 1}
 
 namespace DensityOperator
+
+/-- The density operators are a closed subset of the trace class. -/
+lemma isClosed : IsClosed {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} :=
+  (isClosed_Ici.preimage TraceClass.toOperatorL.continuous).inter
+    (isClosed_singleton.preimage TraceClass.continuous_trace)
+
+/-- The density operators are complete in the trace norm. -/
+instance : CompleteSpace (DensityOperator H) := isClosed.completeSpace_coe
 
 /-- A positive operator is a density operator if its diagonal entries in a Hilbert basis sum to
 one. -/
