@@ -26,6 +26,8 @@ radiation and matter at `a_eq = Ω_r / Ω_m`, matter and cosmological constant a
 ## ii. Key results
 
 - `reducedHubble`: the reduced Hubble function of the standard model.
+- `reducedHubble_one_div_one_add`: in terms of the redshift `z`, with `x = 1 / (1 + z)`,
+  `E = √(Ω_Λ + Ω_m (1 + z)³ + Ω_r (1 + z)⁴ + Ω_K (1 + z)²)`.
 - `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters`: the normalised Friedmann
   equation `H² = H₀² (Ω_Λ + Ω_m x⁻³ + Ω_r x⁻⁴ + Ω_K x⁻²)` with `x = a / a₀`.
 - `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters_add`: the same with a further
@@ -67,6 +69,20 @@ open Real Time
   reference time, each diluted by its own power of `x`. -/
 noncomputable def reducedHubble (ΩΛ Ωm Ωr ΩK x : ℝ) : ℝ :=
   √(ΩΛ + Ωm * x ^ (-3 : ℝ) + Ωr * x ^ (-4 : ℝ) + ΩK * x ^ (-2 : ℝ))
+
+/-- The reduced Hubble function in terms of the redshift `z`: at the scale factor
+  `x = 1 / (1 + z)` it is `E = √(Ω_Λ + Ω_m (1 + z)³ + Ω_r (1 + z)⁴ + Ω_K (1 + z)²)`. -/
+lemma reducedHubble_one_div_one_add (ΩΛ Ωm Ωr ΩK : ℝ) {z : ℝ} (hz : -1 < z) :
+    reducedHubble ΩΛ Ωm Ωr ΩK (1 / (1 + z)) =
+      √(ΩΛ + Ωm * (1 + z) ^ 3 + Ωr * (1 + z) ^ 4 + ΩK * (1 + z) ^ 2) := by
+  have h : ∀ n : ℕ, (1 / (1 + z)) ^ (-(n : ℝ)) = (1 + z) ^ n := fun n => by
+    rw [one_div, Real.inv_rpow (by linarith), Real.rpow_neg (by linarith), inv_inv,
+      Real.rpow_natCast]
+  have h3 := h 3
+  have h4 := h 4
+  have h2 := h 2
+  push_cast at h3 h4 h2
+  rw [reducedHubble, h3, h4, h2]
 
 /-!
 
