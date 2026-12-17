@@ -6,7 +6,6 @@ Authors: Philippe Kevorkian, Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
 module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Div
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 /-!
 
 # The Laplacian operator on `Space d`
@@ -27,6 +26,8 @@ functions defined on `Space d`.
   isometry of `Space d`.
 - `laplacianVec_comp_linearIsometryEquiv` : The vector Laplacian commutes with composition by a
   linear isometry of `Space d`.
+- `laplacian_eq_sum_deriv_deriv` : The Laplacian of Mathlib of a function on `Space d` is the sum
+  of its second space derivatives.
 
 ## iii. Table of contents
 
@@ -37,7 +38,7 @@ functions defined on `Space d`.
   - C.1. Laplacian of constant distributions
   - C.2. The Laplacian of a distribution on a test function
 - D. Composition with a linear isometry
-- E. Laplacian of Schwartz maps
+- E. The Laplacian of Mathlib in terms of space derivatives
 
 ## iv. References
 
@@ -187,16 +188,19 @@ lemma laplacianVec_comp_linearIsometryEquiv {d : ℕ} (f : Space d → Euclidean
 
 /-!
 
-## E. Laplacian of Schwartz maps
+## E. The Laplacian of Mathlib in terms of space derivatives
 
 -/
 
-open SchwartzMap LineDeriv in
-/-- The Laplacian of a Schwartz map on `Space d` is the sum of its second space derivatives. -/
-lemma laplacian_schwartzMap_apply {d : ℕ} (ψ : 𝓢(Space d, ℂ)) (x : Space d) :
-    Laplacian.laplacian ψ x = ∑ i, ∂[i] (∂[i] ψ) x := by
-  rw [SchwartzMap.laplacian_eq_sum Space.basis]
-  simp
-  rfl
+/-- The Laplacian of Mathlib of a function on `Space d` is the sum of its second space
+  derivatives at every point where the derivative of `f` is differentiable. -/
+lemma laplacian_eq_sum_deriv_deriv {d : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : Space d → F) (x : Space d) (hf : DifferentiableAt ℝ (fderiv ℝ f) x) :
+    Laplacian.laplacian f x = ∑ i, ∂[i] (∂[i] f) x := by
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f basis]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [deriv_eq, show ∂[i] f = fun z => fderiv ℝ f z (basis i) from funext (deriv_eq _ _),
+    fderiv_clm_apply hf (differentiableAt_const _)]
+  simp [iteratedFDeriv_two_apply]
 
 end Space

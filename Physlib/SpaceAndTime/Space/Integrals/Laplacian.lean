@@ -89,7 +89,11 @@ lemma sum_integral_norm_deriv_sq_eq {f : Space d → ℂ} (hf : ContDiff ℝ 2 f
 
 lemma sum_integral_norm_deriv_sq_eq_schwartzMap (ψ : 𝓢(Space d, ℂ)) :
     ∑ i, ∫ x, ‖∂[i] ψ x‖ ^ 2 = -(∫ x, (starRingEnd ℂ) (ψ x) * Δ ψ x).re := by
-  simp_rw [laplacian_schwartzMap_apply]
+  have hΔ (x : Space d) : Δ ψ x = ∑ i, ∂[i] (∂[i] ψ) x := by
+    rw [SchwartzMap.laplacian_apply]
+    exact laplacian_eq_sum_deriv_deriv _ x
+      (((ψ.smooth 2).fderiv_right (m := 1) le_rfl).differentiable (by simp) x)
+  simp_rw [hΔ]
   exact sum_integral_norm_deriv_sq_eq (ψ.smooth 2)
     (integrable_norm_sq_deriv_schwartzMap · ψ)
     (fun i => Function.HasTemperateGrowth.integrable_mul_schwartzMap (by fun_prop)
