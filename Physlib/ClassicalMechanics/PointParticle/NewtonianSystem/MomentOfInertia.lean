@@ -7,7 +7,6 @@ module
 
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Virial
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Tactic.Ring
 
 /-!
 # Moment of inertia about the origin

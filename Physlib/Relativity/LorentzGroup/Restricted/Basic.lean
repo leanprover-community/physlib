@@ -5,7 +5,6 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Meta.Informal.SemiFormal
 public import Physlib.Relativity.LorentzGroup.Orthochronous.Basic
 /-!
 # The Restricted Lorentz Group
@@ -57,10 +56,6 @@ lemma restricted_normal_subgroup {d : ℕ} : (restricted d).Normal := by
   exact ⟨fun R hR Λ => ⟨h_proper hR.1, h_ortho hR.2⟩⟩
 
 open TopologicalSpace
-
-/-- The restricted Lorentz group is connected. -/
-semiformal_result "FXNL5" restricted_isConnected {d : ℕ} :
-  IsConnected (restricted d : Set (LorentzGroup d))
 
 /-- Given the hypothesis that the restricted Lorentz group is connected,
   the proof that the restricted lorentz group is equal to the connected component of the

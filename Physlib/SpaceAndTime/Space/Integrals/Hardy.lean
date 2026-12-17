@@ -7,7 +7,6 @@ module
 
 public import Physlib.SpaceAndTime.Space.Norm.Regularized
 public import Physlib.SpaceAndTime.Space.Integrals.IntegrationByParts
-public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 /-!
 
 # The Hardy inequality

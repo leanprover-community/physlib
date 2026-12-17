@@ -5,10 +5,12 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -49,6 +51,11 @@ azimuthal scale is `r² sin²θ`.
   of a chart whose angular scale is `r²`.
 - `GeneralRelativity.Metrics.deriv_neg_sin_mul_cos`, `deriv_cot` : the derivatives of the
   polar profiles `-sin θ cos θ` and `cot θ` of a chart whose angular scale is `r² sin²θ`.
+- `GeneralRelativity.Metrics.deriv_sinh_sq_coord`, `deriv_sin_sq_coord` : the derivatives of the
+  coordinate profiles `sinh²` and `sin²` shared by every chart with those radial and polar
+  slots.
+- `GeneralRelativity.Metrics.contDiffAt_two_comp_coord` : a `C²` profile read through a
+  coordinate is `C²`.
 - `GeneralRelativity.Metrics.StaticDiagonal` : the diagonal entries of a static diagonal chart and
 their reciprocals on its regular chart, with the components `StaticDiagonal.gComp` and
 `StaticDiagonal.ginvComp`, the Kronecker-delta contraction and `StaticDiagonal.toCoordinateMetric`
@@ -69,6 +76,8 @@ that every such chart shares.
 namespace GeneralRelativity
 
 namespace Metrics
+
+open scoped SpaceTime
 
 /-!
 
@@ -158,6 +167,36 @@ lemma deriv_cot (θ : ℝ) (h : Real.sin θ ≠ 0) :
     deriv_fun_div, Real.deriv_cos', neg_mul, Real.deriv_sin]
   field_simp [h]
   nlinarith [Real.sin_sq_add_cos_sq θ]
+
+/-- The derivative of a profile of the radial coordinate `Sum.inr 0`. -/
+lemma deriv_sinh_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => Real.sinh (y (Sum.inr 0)) ^ 2) x =
+      2 * Real.sinh (x (Sum.inr 0)) * Real.cosh (x (Sum.inr 0)) *
+        (if μ = Sum.inr 0 then 1 else 0) := by
+  have h : HasDerivAt (fun s : ℝ => Real.sinh s ^ 2)
+      (2 * Real.sinh (x (Sum.inr 0)) * Real.cosh (x (Sum.inr 0))) (x (Sum.inr 0)) := by
+    have hd := (Real.hasDerivAt_sinh (x (Sum.inr 0))).pow 2
+    convert hd using 1
+    ring
+  exact SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2) _ (Sum.inr 0) x h μ
+
+/-- The derivative of a profile of the polar coordinate `Sum.inr 1`. -/
+lemma deriv_sin_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => Real.sin (y (Sum.inr 1)) ^ 2) x =
+      2 * Real.sin (x (Sum.inr 1)) * Real.cos (x (Sum.inr 1)) *
+        (if μ = Sum.inr 1 then 1 else 0) := by
+  have h : HasDerivAt (fun s : ℝ => Real.sin s ^ 2)
+      (2 * Real.sin (x (Sum.inr 1)) * Real.cos (x (Sum.inr 1))) (x (Sum.inr 1)) := by
+    have hd := (Real.hasDerivAt_sin (x (Sum.inr 1))).pow 2
+    convert hd using 1
+    ring
+  exact SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sin s ^ 2) _ (Sum.inr 1) x h μ
+
+/-- A `C²` profile read through one coordinate is `C²`. -/
+lemma contDiffAt_two_comp_coord (f : ℝ → ℝ) (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3)
+    (hc2 : ContDiffAt ℝ 2 f (x ν)) :
+    ContDiffAt ℝ 2 (fun y : SpaceTime 3 => f (y ν)) x :=
+  hc2.comp x (SpaceTime.contDiffAt_coord ν 2 x)
 
 /-!
 

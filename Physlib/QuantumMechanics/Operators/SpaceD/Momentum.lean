@@ -8,8 +8,6 @@ module
 public import Physlib.QuantumMechanics.Operators.Symmetric
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.SchwartzSubmodule
 public import Physlib.QuantumMechanics.PlanckConstant
-public import Physlib.SpaceAndTime.Space.Derivatives.Basic
-public import Physlib.Mathematics.ForMathlib.HasTemperateGrowth
 public import Physlib.SpaceAndTime.Space.Integrals.IntegrationByParts
 import Mathlib.Analysis.Calculus.FDeriv.Star
 /-!
