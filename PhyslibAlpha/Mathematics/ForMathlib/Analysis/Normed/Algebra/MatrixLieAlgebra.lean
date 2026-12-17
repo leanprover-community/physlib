@@ -5,7 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.LieProductFormula
+public import Physlib.Mathematics.ForMathlib.LieProductFormula
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
@@ -77,11 +77,8 @@ lemma exp_add_mem_of_isClosed {H : Subgroup (GeneralLinearGroup κ ℂ)}
     (hX : ∀ t : ℝ, exp (t • X) ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ))
     (hY : ∀ t : ℝ, exp (t • Y) ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ)) :
     exp (X + Y) ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ) := by
-  rcases isEmpty_or_nonempty κ with hκ | hκ
-  · exact ⟨1, Matrix.ext fun i => isEmptyElim i⟩
   let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
-  have _ : NormOneClass (Matrix κ κ ℂ) := Matrix.linfty_opNormOneClass
   choose g₁ hg₁ using fun n : ℕ => hX (n : ℝ)⁻¹
   choose g₂ hg₂ using fun n : ℕ => hY (n : ℝ)⁻¹
   beta_reduce at hg₁ hg₂
@@ -225,12 +222,8 @@ lemma mem_range_of_tendsto_of_isUnit (hH : IsClosed (H : Set (GeneralLinearGroup
 lemma mem_lieAlgebraOfIsClosed_of_hasDerivAt {γ : ℝ → Matrix κ κ ℂ} {X : Matrix κ κ ℂ}
     (hγH : ∀ᶠ s in 𝓝 0, γ s ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ))
     (h1 : γ 0 = 1) (hγ : HasDerivAt γ X 0) : X ∈ lieAlgebraOfIsClosed H hH := by
-  rcases isEmpty_or_nonempty κ with hκ | hκ
-  · rw [Subsingleton.elim X 0]
-    exact Submodule.zero_mem _
   let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
-  have _ : NormOneClass (Matrix κ κ ℂ) := Matrix.linfty_opNormOneClass
   intro t
   have hs : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * t) atTop (𝓝 0) := by
     simpa using tendsto_inv_atTop_nhds_zero_nat.mul_const t

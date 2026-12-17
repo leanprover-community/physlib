@@ -141,19 +141,9 @@ lemma derivRepFun_smul (r : ℝ) (X : G.lieAlgebra) :
   `exp (t dρ(X) + t dρ(Y))`. -/
 lemma derivRepFun_add (X Y : G.lieAlgebra) :
     derivRepFun ρ (X + Y) = derivRepFun ρ X + derivRepFun ρ Y := by
-  rcases subsingleton_or_nontrivial W with hV | hV
-  · exact Subsingleton.elim _ _
-  rcases isEmpty_or_nonempty κ with hκ | hκ
-  · -- The group is trivial, so the derivative vanishes.
-    have h0 (W : G.lieAlgebra) : derivRepFun ρ W = 0 :=
-      derivRepFun_eq ρ fun t => by
-        rw [Subsingleton.elim (G.oneParameterSubgroup W t) 1, map_one, Units.val_one,
-          smul_zero, exp_zero]
-    rw [h0, h0, h0, add_zero]
   refine derivRepFun_eq ρ fun t => ?_
   let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
-  have _ : NormOneClass (Matrix κ κ ℂ) := Matrix.linfty_opNormOneClass
   set g : ℕ → G.toSubgroup := fun n =>
     (G.oneParameterSubgroup X ((n : ℝ)⁻¹ * t) * G.oneParameterSubgroup Y ((n : ℝ)⁻¹ * t)) ^ n
   -- The products `g n` converge in the group to `exp (t (X + Y))`.
