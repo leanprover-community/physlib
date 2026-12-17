@@ -177,6 +177,11 @@ lemma mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
     (R * S).IsTraceClass :=
   of_hasSum hR hS (HasRankOneSum.of_hilbertBasis b hR hS).hasSum
 
+/-- The adjoint of a trace-class operator is trace class. -/
+lemma star (hT : T.IsTraceClass) : (star T).IsTraceClass := by
+  obtain ⟨x, y, h⟩ := hT
+  exact ⟨y, x, h.star⟩
+
 end IsTraceClass
 
 end ContinuousLinearMap
