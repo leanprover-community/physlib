@@ -208,6 +208,7 @@ public import Physlib.Mathematics.ForMathlib.Representation
 public import Physlib.Mathematics.ForMathlib.SchurTriangulation
 public import Physlib.Mathematics.ForMathlib.SesquilinearForm
 public import Physlib.Mathematics.ForMathlib.SimpleFunc
+public import Physlib.Mathematics.ForMathlib.SpecialOrthogonal
 public import Physlib.Mathematics.ForMathlib.TestFunction
 public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
@@ -589,6 +590,7 @@ public import Physlib.Relativity.LorentzGroup.Boosts.Generalized
 public import Physlib.Relativity.LorentzGroup.Orthochronous.Basic
 public import Physlib.Relativity.LorentzGroup.Proper
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
+public import Physlib.Relativity.LorentzGroup.Restricted.Connected
 public import Physlib.Relativity.LorentzGroup.Restricted.FromBoostRotation
 public import Physlib.Relativity.LorentzGroup.Restricted.UnitaryRepresentation
 public import Physlib.Relativity.LorentzGroup.Rotations
