@@ -40,9 +40,12 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-! ## A. The functional of a trace-class operator -/
 
-/-- The linear functional `A ↦ tr (A T)` on the bounded operators. -/
-noncomputable def traceFunctional (T : TraceClass H) : (H →L[ℂ] H) →ₗ[ℂ] ℂ :=
-  trace ∘ₗ (LinearMap.toSpanSingleton (H →L[ℂ] H) _ T).restrictScalars ℂ
+/-- The continuous linear functional `A ↦ tr (A T)` on the bounded operators. -/
+noncomputable def traceFunctional : TraceClass H →ₗ[ℂ] StrongDual ℂ (H →L[ℂ] H) where
+  toFun T := (trace ∘ₗ (LinearMap.toSpanSingleton (H →L[ℂ] H) _ T).restrictScalars ℂ).mkContinuous
+    (trace T.abs).re (by simpa using (norm_trace_smul_le · T))
+  map_add' S T := by ext A; simp
+  map_smul' z T := by ext A; simp [smul_comm A z T]
 
 @[simp] lemma traceFunctional_apply (T : TraceClass H) (A : H →L[ℂ] H) :
     traceFunctional T A = trace (A • T) := rfl

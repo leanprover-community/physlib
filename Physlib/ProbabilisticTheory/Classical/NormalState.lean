@@ -5,8 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.ProbabilisticTheory.Classical.Channel
 public import Physlib.ProbabilisticTheory.Classical.Dirac
-public import Physlib.Mathematics.ForMathlib.SimpleFunc
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 /-!
@@ -24,8 +24,6 @@ A probability distribution `μ` on the configuration space gives the normal stat
 - `ProbabilisticTheory.Classical.measurable_state_iff` : states carry the measurable structure in
   which every expectation value depends measurably on the state.
 - `ProbabilisticTheory.Classical.ofDistribution` : the state of a probability distribution.
-- `ProbabilisticTheory.Classical.ext_of_isNormal` : normal states are determined by the
-  probabilities of events.
 - `ProbabilisticTheory.Classical.distribution` : the probability distribution of a normal
   state.
 - `ProbabilisticTheory.Classical.distributionEquiv` : normal states are probability
@@ -35,9 +33,8 @@ A probability distribution `μ` on the configuration space gives the normal stat
 
 - A. States form a measurable space
 - B. States of probability distributions
-- C. Normal states are determined by events
-- D. Probability distributions of normal states
-- E. Normal states are probability distributions
+- C. Probability distributions of normal states
+- D. Normal states are probability distributions
 
 ## iv. References
 
@@ -113,54 +110,7 @@ lemma isNormal_ofDistribution : (ofDistribution μ).IsNormal := by
     (integral_tendsto_of_tendsto_of_monotone hint (integrable g μ) (.of_forall hmono)
       (.of_forall hlim))
 
-/-! ## C. Normal states are determined by events -/
-
-/-- The increasing approximation of an observable by observables with finitely many values. -/
-noncomputable def approx (f : Observables (measurable X)) (n : ℕ) : Observables (measurable X) :=
-  ofFun (SimpleFunc.realApprox f n) (SimpleFunc.realApprox f n).measurable
-    ((SimpleFunc.realApprox f n).map abs).exists_forall_le
-
-lemma monotone_approx (f : Observables (measurable X)) : Monotone (approx f) := by
-  intro m n h
-  exact le_def.mpr (SimpleFunc.monotone_realApprox f h)
-
-/-- A positive observable is the supremum of its increasing approximations. -/
-lemma isLUB_approx {f : Observables (measurable X)} (hf : 0 ≤ f) :
-    IsLUB (Set.range (approx f)) f := by
-  apply isLUB_range_of_apply
-  intro x
-  apply isLUB_of_tendsto_atTop
-  · intro m n h
-    exact le_def.mp (monotone_approx f h) x
-  · exact SimpleFunc.tendsto_realApprox (measurable_coe f) (by simpa using le_def.mp hf x)
-
-/-- States with the same probabilities of events agree on the approximations of an observable,
-which are finite combinations of indicators. -/
-lemma apply_approx_eq {φ ψ : State (measurable X)}
-    (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s))
-    (f : Observables (measurable X)) (n : ℕ) :
-    φ (approx f n) = ψ (approx f n) := by
-  set g := SimpleFunc.realApprox f n
-  have hg : approx f n = ∑ y ∈ g.range,
-      y • (indicator ⟨g ⁻¹' {y}, g.measurableSet_preimage _⟩ : Observables (measurable X)) := by
-    apply DFunLike.ext
-    intro x
-    simp only [sum_apply, smul_apply, coe_indicator]
-    exact (g.sum_range_mul_indicator x).symm
-  simp [hg, h]
-
-/-- Normal states that assign the same probabilities to all events are equal. -/
-lemma ext_of_isNormal {φ ψ : State (measurable X)} (hφ : φ.IsNormal) (hψ : ψ.IsNormal)
-    (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) : φ = ψ := by
-  have hpos (f : Observables (measurable X)) (hf : 0 ≤ f) : φ f = ψ f :=
-    (hφ _ _ (monotone_approx f) (isLUB_approx hf)).unique <| by
-      simpa only [Function.comp_def, apply_approx_eq h] using
-        hψ _ _ (monotone_approx f) (isLUB_approx hf)
-  ext f
-  obtain ⟨p, q, rfl⟩ := PosCone.exists_sub f
-  rw [map_sub, map_sub, hpos p p.2, hpos q q.2]
-
-/-! ## D. Probability distributions of normal states -/
+/-! ## C. Probability distributions of normal states -/
 
 variable (ω : State (measurable X)) (hω : ω.IsNormal)
 
@@ -201,7 +151,7 @@ lemma measureReal_distribution (s : Event X) :
   rw [measureReal_def, distribution_apply ω hω s,
     ENNReal.toReal_ofReal (map_nonneg ω (indicator s).2.1)]
 
-/-! ## E. Normal states are probability distributions -/
+/-! ## D. Normal states are probability distributions -/
 
 /-- A normal state is the average over its distribution. -/
 lemma ofDistribution_distribution : ofDistribution (distribution ω hω) = ω := by
