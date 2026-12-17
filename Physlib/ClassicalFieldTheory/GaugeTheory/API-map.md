@@ -76,6 +76,15 @@ inhomogeneous term. Its cocycle law describes how that term combines under succe
 transformations. [13] Its structure equation ∂_μ ω_ν − ∂_ν ω_μ = [ω_μ, ω_ν] says that a
 pure-gauge field has vanishing field strength. [14]
 
+On four-dimensional spacetime, taking the Taylor series at x defines a group homomorphism J
+from the smooth gauge transformations of the geometric formulation to G_J. The jet J(U) has
+value U(x) at x and Maurer–Cartan form ω_μ(J(U)) = J((∂_μ U) U⁻¹). [29]
+
+Each component A_μ of a smooth gauge potential gives a Lie algebra jet J(A_μ). Transforming
+the potential by U and then taking its jet gives the same result as transforming the jet by
+J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). The same law holds for a connection on the
+trivial bundle via its potential on the identity section. [30]
+
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
 smooth local gauge transformations, modulo agreement of all derivatives at x, with the gauge
@@ -159,13 +168,19 @@ in a GitHub issue {5}.
 28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
    `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
    `StandardModel.gaugeGroupEquiv_val`
+29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
+   `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
+   `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
+30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
+   `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
+   `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
+   `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
 
 ## References
 
 1. Electromagnetic Potential API map — Physlib/Electromagnetism/Kinematics/API-map.md
-2. Wikipedia, Mathematical descriptions of the electromagnetic field, Gauge freedom,
-   https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom
+2. Wikipedia, Mathematical descriptions of the electromagnetic field, [Gauge freedom](https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom)
 3. Standard Model gauge group API map — Physlib/Particles/StandardModel/GaugeGroup/API-map.md
-4. Wikipedia, Gauge theory, https://en.wikipedia.org/wiki/Gauge_theory
-5. Physlib GitHub issue #859, https://github.com/leanprover-community/physlib/issues/859
-6. Physlib GitHub issue #1978, https://github.com/leanprover-community/physlib/issues/1978
+4. Wikipedia, Gauge theory, <https://en.wikipedia.org/wiki/Gauge_theory>
+5. Physlib GitHub issue #859, <https://github.com/leanprover-community/physlib/issues/859>
+6. Physlib GitHub issue #1978, <https://github.com/leanprover-community/physlib/issues/1978>
