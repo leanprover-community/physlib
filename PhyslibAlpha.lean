@@ -160,9 +160,12 @@ public import PhyslibAlpha.ClassicalMechanics.CentralForce.LiouvilleIntegrable
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Energy
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.KineticEnergy
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.LorentzForce
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Momentum
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Trajectory
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
 public import PhyslibAlpha.ClassicalMechanics.CoupledSpringPotential
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Basic
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
@@ -961,6 +964,7 @@ public import PhyslibAlpha.Relativity.Special.ChargedParticle.Energy
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.EquationOfMotion
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.FourVelocity
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.UniformMagneticField
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Basic
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Pre
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Units.Pre
@@ -971,6 +975,7 @@ public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Tensorial
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Line
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Ring
@@ -989,3 +994,4 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialLaplacian
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSlice
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock
+public import PhyslibAlpha.SpaceAndTime.Time.Derivatives

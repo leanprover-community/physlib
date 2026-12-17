@@ -7,7 +7,7 @@ module
 
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Deriv
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
-public import Physlib.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 
@@ -138,17 +138,6 @@ lemma fourVelocity_injective : Function.Injective (s.fourVelocity c) := fun p p'
 
 -/
 
-/-- A scalar factor of the first argument moves out of the cross product. -/
-private lemma smul_cross (a : ℝ) (v w : EuclideanSpace ℝ (Fin 3)) :
-    (a • v) ⨯ₑ₃ w = a • (v ⨯ₑ₃ w) := by
-  cases v using WithLp.rec with | _ v =>
-  cases w using WithLp.rec with | _ w =>
-  simp [WithLp.equiv_apply, WithLp.equiv_symm_apply]
-
-/-- The cross product is perpendicular to its first argument. -/
-private lemma inner_cross_left (v w : EuclideanSpace ℝ (Fin 3)) : ⟪v ⨯ₑ₃ w, v⟫_ℝ = 0 := by
-  rw [real_inner_comm, Space.inner_self_cross]
-
 /-- For a momentum `p` that depends on the time of the frame, the four-velocity changes at the
 rate `(⟪dq/dt, v⟫ / (m c²), (dq/dt) / (m c))`, where `v` is the velocity. -/
 lemma hasDerivAt_fourVelocity {p : ℝ → EuclideanSpace ℝ (Fin 3)} {p' : EuclideanSpace ℝ (Fin 3)}
@@ -192,10 +181,10 @@ lemma hasDerivAt_fourVelocity_lorentzForce {p : ℝ → EuclideanSpace ℝ (Fin 
     rw [smul_add, ← ContinuousLinearMap.map_smul, ← ContinuousLinearMap.map_smul, smul_eq_mul]
   rw [hlin, hlin]
   congr 2
-  · rw [real_inner_smul_left, inner_add_left, inner_cross_left, add_zero,
+  · rw [real_inner_smul_left, inner_add_left, Space.inner_cross_left_self, add_zero,
       relativisticVelocity, real_inner_smul_right, real_inner_smul_right]
     field_simp
-  · simp only [relativisticVelocity, smul_cross]
+  · simp only [relativisticVelocity, Space.cross_smul_left]
     match_scalars <;> field_simp
 
 end ChargedParticle

@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.EquationOfMotion
-import Mathlib.Analysis.Calculus.MeanValue
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The relativistic energy of a charged particle
@@ -77,14 +77,6 @@ lemma relativisticEnergy_eq (s : ChargedParticle) (c : SpeedOfLight) (φ : Space
 
 -/
 
-/-- A function of time with zero derivative is constant. -/
-private lemma eq_of_deriv_eq_zero {W : Time → ℝ} (hW : Differentiable ℝ W)
-    (h : ∀ t, ∂ₜ W t = 0) (t t' : Time) : W t = W t' := by
-  refine is_const_of_fderiv_eq_zero (𝕜 := ℝ) hW (fun t => ?_) t t'
-  ext y
-  rw [y.eq_one_smul, map_smul, ← Time.deriv_eq, h]
-  simp
-
 namespace IsRelativisticTrajectory
 
 variable {s : ChargedParticle} {c : SpeedOfLight} {B : Time → Space → EuclideanSpace ℝ (Fin 3)}
@@ -117,7 +109,7 @@ lemma relativisticEnergy_conserved {φ : Space → ℝ}
   have hE : Differentiable ℝ fun t => s.relativisticEnergy c φ (x t) (p t) := by
     simp only [relativisticEnergy_eq]
     exact (hK.add hV).add_const _
-  exact eq_of_deriv_eq_zero hE (h.deriv_relativisticEnergy hφ) t t'
+  exact Time.eq_of_deriv_eq_zero hE (h.deriv_relativisticEnergy hφ) t t'
 
 end IsRelativisticTrajectory
 
