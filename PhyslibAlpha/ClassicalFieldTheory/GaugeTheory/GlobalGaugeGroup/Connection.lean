@@ -6,7 +6,6 @@ Authors: Andrea Palessandro
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LocalGaugeTransform
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeTransform
 
 /-!
 # Connections on the trivial gauge bundle
@@ -63,7 +62,7 @@ derivative; the unscaled `(dU) U⁻¹` is the quantity modeled on jets by
 
 @[expose] public section
 
-open Bundle GaugeTheory
+open Bundle
 open scoped ContDiff Matrix.Norms.Operator RightActions
 
 namespace GlobalGaugeGroup
@@ -185,7 +184,7 @@ local notation "R[" U "]" => rightLogDeriv (G.toDifferentiableLocalGaugeTransfor
   shift and evaluates the original connection at the preimage. -/
 noncomputable instance : SMul (G.smoothLocalGaugeTransforms d) (G.TrivialConnection d) where
   smul U c :=
-    { form := fun z => (c.form (GaugeTransform.ofContinuousMap (U⁻¹).1 z)).comp
+    { form := fun z => (c.form (G.toGaugeTransform d U⁻¹ z)).comp
         ((LinearMap.fst ℝ _ _).prod (LinearMap.snd ℝ _ _ -
           ((G.adjointLinear z.snd⁻¹).comp (R[U] z.proj)).comp (LinearMap.fst ℝ _ _)))
       vertical := fun z X => by simp [c.vertical]
@@ -193,7 +192,7 @@ noncomputable instance : SMul (G.smoothLocalGaugeTransforms d) (G.TrivialConnect
         simp only [LinearMap.comp_apply, LinearMap.prod_apply, Function.prod_apply,
           LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.sub_apply, adjointLinear_apply,
           TotalSpace.proj_smul, TotalSpace.snd_smul, op_smul_eq_mul,
-          (GaugeTransform.ofContinuousMap (U⁻¹).1).map_op_smul, ← c.equivariant, mul_inv_rev,
+          (G.toGaugeTransform d U⁻¹).map_op_smul, ← c.equivariant, mul_inv_rev,
           adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
       smooth := fun x v g X hx hv hg hX => by
         have hi : ContDiff ℝ ∞ fun x => (((U⁻¹).1 x).1 : Matrix κ κ ℂ) := U⁻¹.2
@@ -214,7 +213,7 @@ lemma TrivialConnection.smul_form_apply (U : G.smoothLocalGaugeTransforms d)
 lemma TrivialConnection.smul_form (U : G.smoothLocalGaugeTransforms d)
     (c : G.TrivialConnection d) (z : TotalSpace G.toSubgroup (G.TrivialBundle d))
     (v : SpaceTime d) (X : G.lieAlgebra) :
-    (U • c).form (GaugeTransform.ofContinuousMap U.1 z)
+    (U • c).form (G.toGaugeTransform d U z)
       (v, X + G.adjoint (U.1 z.proj * z.snd)⁻¹ (R[U] z.proj v)) = c.form z (v, X) := by
   obtain ⟨x, g⟩ := z
   simp

@@ -5,11 +5,10 @@ Authors: Andrea Palessandro
 -/
 module
 
-public import Mathlib.Topology.ContinuousMap.Algebra
-public import Mathlib.Topology.FiberBundle.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeTransform
 /-!
 # Local gauge transformations for global gauge groups
 
@@ -28,7 +27,9 @@ Those differentiable as maps into matrices form a subgroup,
 derivative `(∂_v U) U⁻¹`, the term by which `U` shifts a gauge field, takes values in the Lie
 algebra (`GlobalGaugeGroup.rightLogDeriv`) and obeys the cocycle law
 `∂(U V) (U V)⁻¹ = (∂U) U⁻¹ + U ((∂V) V⁻¹) U⁻¹`. Those smooth as maps into matrices form the
-subgroup `GlobalGaugeGroup.smoothLocalGaugeTransforms`.
+subgroup `GlobalGaugeGroup.smoothLocalGaugeTransforms`, which embeds into the geometric gauge
+group `GaugeTheory.GaugeTransform G.toSubgroup (G.TrivialBundle d)` via
+`GlobalGaugeGroup.toGaugeTransform`.
 
 ## ii. Key results
 
@@ -40,6 +41,8 @@ subgroup `GlobalGaugeGroup.smoothLocalGaugeTransforms`.
 - `GlobalGaugeGroup.rightLogDeriv_mul` : its cocycle law.
 - `GlobalGaugeGroup.smoothLocalGaugeTransforms` : the subgroup of local gauge transformations
   that are smooth as maps into matrices.
+- `GlobalGaugeGroup.toGaugeTransform` : the injective group homomorphism sending a smooth local
+  gauge transformation to its bundle automorphism of `G.TrivialBundle d`.
 - `GlobalGaugeGroup.contDiff_rightLogDeriv` : for a smooth gauge transformation, the right
   logarithmic derivative is smooth in the spacetime point and direction.
 
@@ -58,7 +61,7 @@ subgroup `GlobalGaugeGroup.smoothLocalGaugeTransforms`.
 
 @[expose] public section
 
-open Bundle
+open Bundle GaugeTheory
 
 namespace GlobalGaugeGroup
 
@@ -182,6 +185,26 @@ def smoothLocalGaugeTransforms : Subgroup C(SpaceTime d, G.toSubgroup) where
     simp only [Set.mem_ofPred_eq, ContinuousMap.one_apply, OneMemClass.coe_one, Units.val_one]
     exact contDiff_const
   inv_mem' {U} hU := contDiff_val_inv (g := U) hU
+
+variable (G d) in
+/-- The embedding of smooth local gauge transformations into continuous gauge transformations of
+  the trivial bundle `G.TrivialBundle d`, sending `U` to `(x, g) ↦ (x, U x * g)`. -/
+noncomputable def toGaugeTransform :
+    G.smoothLocalGaugeTransforms d →*
+      GaugeTransform G.toSubgroup (G.TrivialBundle d) :=
+  GaugeTransform.trivialEquiv.symm.toMonoidHom.comp (G.smoothLocalGaugeTransforms d).subtype
+
+@[simp]
+lemma toGaugeTransform_apply (U : G.smoothLocalGaugeTransforms d)
+    (x : SpaceTime d) (g : G.toSubgroup) :
+    G.toGaugeTransform d U (⟨x, g⟩ : TotalSpace G.toSubgroup (G.TrivialBundle d)) =
+      ⟨x, U.1 x * g⟩ := rfl
+
+/-- Distinct smooth local gauge transformations induce distinct bundle automorphisms of
+  `G.TrivialBundle d`. -/
+lemma toGaugeTransform_injective :
+    Function.Injective (G.toGaugeTransform d) :=
+  GaugeTransform.trivialEquiv.symm.injective.comp Subtype.val_injective
 
 variable (G d) in
 /-- The inclusion of smooth local gauge transformations into the differentiable subgroup. -/
