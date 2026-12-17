@@ -145,17 +145,17 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.SU.groupEquiv`
 18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Prod.lean — `GlobalGaugeGroup.prod`,
    `GlobalGaugeGroup.mem_prod_iff`, `GlobalGaugeGroup.prodGroupEquiv`
-19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform`
-20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform.instGroup`
-21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
+19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform`
+20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform.instGroup`
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LocalGaugeTransform.lean —
    `GlobalGaugeGroup.TrivialBundle`
 22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialConnection`, `GlobalGaugeGroup.GaugePotential`,
    `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
-23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`, `GlobalGaugeGroup.GaugeTransform.trivialEquiv`
+23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform.ofContinuousMap`, `GaugeTheory.GaugeTransform.trivialEquiv`
 24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialConnection.smul_form`,
    `GlobalGaugeGroup.TrivialConnection.potential_smul`, `GlobalGaugeGroup.GaugePotential.smul_form`

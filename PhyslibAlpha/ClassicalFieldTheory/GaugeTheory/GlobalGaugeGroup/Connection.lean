@@ -5,7 +5,8 @@ Authors: Andrea Palessandro
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.GaugeTransformation
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LocalGaugeTransform
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeTransform
 
 /-!
 # Connections on the trivial gauge bundle
@@ -62,7 +63,7 @@ derivative; the unscaled `(dU) U⁻¹` is the quantity modeled on jets by
 
 @[expose] public section
 
-open Bundle
+open Bundle GaugeTheory
 open scoped ContDiff Matrix.Norms.Operator RightActions
 
 namespace GlobalGaugeGroup
