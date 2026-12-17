@@ -5,11 +5,9 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Comp
-public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Physlib.Mathematics.ForMathlib.Exponential
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-public import Mathlib.Analysis.SpecialFunctions.Exponential
 /-!
 # The Lie product formula
 
@@ -103,9 +101,6 @@ since the order of the factors does not matter to first order.
 lemma tendsto_exp_mul_exp_pow (X Y : 𝔸) :
     Tendsto (fun n : ℕ => (exp ((n : ℝ)⁻¹ • X) * exp ((n : ℝ)⁻¹ • Y)) ^ n) atTop
       (𝓝 (exp (X + Y))) := by
-  have hd := (hasDerivAt_exp_smul_const (𝕂 := ℝ) X 0).mul
-    (hasDerivAt_exp_smul_const (𝕂 := ℝ) Y 0)
-  simp only [zero_smul, exp_zero, one_mul, mul_one] at hd
-  simpa using tendsto_pow_of_hasDerivAt (by simp) hd 1
+  simpa using tendsto_pow_of_hasDerivAt (by simp) (hasDerivAt_exp_smul_mul_exp_smul_zero X Y) 1
 
 end NormedSpace

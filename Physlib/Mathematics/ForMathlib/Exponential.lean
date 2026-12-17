@@ -21,15 +21,23 @@ In a complete normed algebra the `n`-th derivative of `t ↦ exp (t x)` is `exp 
 continuous linear map `L` the values `L (xⁿ)` are the moments of `x` under `L`. They are the
 derivatives at `0` of `t ↦ L (exp (t x))`.
 
+The derivative at `0` of `t ↦ exp (t • x) * exp (t • y)` is `x + y`. The derivative at `0` of the
+conjugate `t ↦ exp (t • x) * y * exp (-(t • x))` is the commutator `x * y - y * x`.
+
 ## ii. Key results
 
 - `iteratedDeriv_exp_smul_const` : the `n`-th derivative of `t ↦ exp (t x)` is `exp (t x) xⁿ`.
 - `ContinuousLinearMap.iteratedDeriv_comp_exp_smul_const_zero` : the derivatives at `0` of
   `t ↦ L (exp (t x))` are the moments `L (xⁿ)`.
+- `hasDerivAt_exp_smul_mul_exp_smul_zero` : the derivative at `0` of
+  `t ↦ exp (t • x) * exp (t • y)` is `x + y`.
+- `hasDerivAt_exp_smul_mul_mul_exp_neg_smul_zero` : the derivative at `0` of
+  `t ↦ exp (t • x) * y * exp (-(t • x))` is `x * y - y * x`.
 
 ## iii. Table of contents
 
 - A. Iterated derivatives of the exponential
+- B. Derivatives of products of exponentials
 
 ## iv. References
 
@@ -73,3 +81,17 @@ lemma iteratedDeriv_comp_exp_smul_const_zero (L : 𝔸 →L[𝕂] F) (x : 𝔸) 
   rw [L.iteratedDeriv_comp_exp_smul_const, zero_smul, NormedSpace.exp_zero, one_mul]
 
 end ContinuousLinearMap
+
+/-! ## B. Derivatives of products of exponentials -/
+
+/-- The derivative at `0` of `t ↦ exp (t • x) * exp (t • y)` is `x + y`. -/
+lemma hasDerivAt_exp_smul_mul_exp_smul_zero (x y : 𝔸) :
+    HasDerivAt (fun t : 𝕂 ↦ NormedSpace.exp (t • x) * NormedSpace.exp (t • y)) (x + y) 0 := by
+  simpa using (hasDerivAt_exp_smul_const x (0 : 𝕂)).fun_mul (hasDerivAt_exp_smul_const y (0 : 𝕂))
+
+/-- The derivative at `0` of `t ↦ exp (t • x) * y * exp (-(t • x))` is `x * y - y * x`. -/
+lemma hasDerivAt_exp_smul_mul_mul_exp_neg_smul_zero (x y : 𝔸) :
+    HasDerivAt (fun t : 𝕂 ↦ NormedSpace.exp (t • x) * y * NormedSpace.exp (-(t • x)))
+      (x * y - y * x) 0 := by
+  simpa [sub_eq_add_neg] using ((hasDerivAt_exp_smul_const x (0 : 𝕂)).mul_const y).fun_mul
+    (hasDerivAt_exp_smul_const (-x) (0 : 𝕂))
