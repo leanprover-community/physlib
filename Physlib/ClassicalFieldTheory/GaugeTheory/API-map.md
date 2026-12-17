@@ -180,13 +180,14 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
    `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
    `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
-31. PhyslibAlpha/Mathematics/Geometry/Manifold/PrincipalBundle/Basic.lean —
-   `ContMDiffPrincipalBundle`, `ContMDiffPrincipalBundle.isManifold`,
-   `ContMDiffPrincipalBundle.fundamentalVectorField`
+31. PhyslibAlpha/Mathematics/TauCeti/Geometry/Manifold/FiberBundle/Principal.lean —
+   `TauCeti.PrincipalBundle.contMDiffFiberBundle_iff`,
+   `TauCeti.PrincipalBundle.contMDiff_op_smul`,
+   `TauCeti.PrincipalBundle.ker_mfderiv_proj_eq_range_mfderiv_totalSpaceMk_smul_one`
 32. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Connection.lean —
-   `PrincipalConnection`, `PrincipalConnection.horizontalSubspace`,
-   `PrincipalConnection.pullbackPotential`, `PrincipalConnection.pullbackPotential_smul`,
-   `PrincipalConnection.trivial`
+   `PrincipalConnection.fundamentalVectorField`, `PrincipalConnection`,
+   `PrincipalConnection.horizontalSubspace`, `PrincipalConnection.pullbackPotential`,
+   `PrincipalConnection.pullbackPotential_smul`, `PrincipalConnection.trivial`
 33. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeAction.lean —
    `PrincipalConnection.smoothGaugeTransforms`,
    `PrincipalConnection.instMulActionSmoothGaugeTransforms`,

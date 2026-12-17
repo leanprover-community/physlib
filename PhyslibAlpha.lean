@@ -331,7 +331,6 @@ public import PhyslibAlpha.Mathematics.Fourier.Marginal
 public import PhyslibAlpha.Mathematics.Fourier.SchwartzDecay
 public import PhyslibAlpha.Mathematics.GeneralizedKronecker
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.Adjoint
-public import PhyslibAlpha.Mathematics.Geometry.Manifold.PrincipalBundle.Basic
 public import PhyslibAlpha.Mathematics.Geometry.Simplex
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Fourier
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Polar
@@ -431,6 +430,9 @@ public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Kernel.
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Limits
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Normalize
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.PontryaginMeasure
+public import PhyslibAlpha.Mathematics.TauCeti.Geometry.Manifold.ContMDiff.Groupoid
+public import PhyslibAlpha.Mathematics.TauCeti.Geometry.Manifold.FiberBundle.Basic
+public import PhyslibAlpha.Mathematics.TauCeti.Geometry.Manifold.FiberBundle.Principal
 public import PhyslibAlpha.Mathematics.TauCeti.LinearAlgebra.Dimension.Submodule
 public import PhyslibAlpha.Mathematics.TauCeti.LinearAlgebra.Matrix.PosSemidef
 public import PhyslibAlpha.Mathematics.TauCeti.MeasureTheory.Function.StronglyMeasurable.InnerRegular
