@@ -12,7 +12,6 @@ public import QuantumInfo.ForMathlib.Isometry
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Topology.TietzeExtension
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 

@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic

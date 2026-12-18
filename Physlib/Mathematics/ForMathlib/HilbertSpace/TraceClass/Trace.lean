@@ -5,8 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.StarOrder
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
 import Mathlib.Analysis.InnerProductSpace.Trace
 

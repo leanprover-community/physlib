@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Complex.HasPrimitives
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.WithTop
-public import Mathlib.Order.CompletePartialOrder
 
 @[expose] public section
 
