@@ -516,13 +516,13 @@ lemma support_one : (1 : HermitianMat n 𝕜).support = ⊤ := by
 lemma ker_orthogonal_eq_support : A.kerᗮ = A.support := by
   rw [ker, support]
   convert ContinuousLinearMap.orthogonal_ker A.lin
-  simp
+  simp [(ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr A.isSymmetric).adjoint_eq]
 
 @[simp]
 lemma support_orthogonal_eq_range : A.supportᗮ = A.ker := by
   rw [ker, support]
   convert! ContinuousLinearMap.orthogonal_range A.lin
-  simp
+  exact (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr A.isSymmetric).adjoint_eq.symm
 
 end eigenspace
 

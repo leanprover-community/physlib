@@ -847,7 +847,7 @@ lemma derivOfTensor_toTensor_basis_repr
   · intro b' _ hb
     simp only [ite_eq_right_iff]
     intro hx
-    exact absurd (CoVector.indexEquiv.symm_apply_eq.mp hx) hb
+    exact absurd (CoVector.indexEquiv.eq_symm_apply.mp hx).symm hb
   · simp
 
 /-- The expansion of `tensorDeriv` in terms of the tensor basis vector. -/
@@ -947,7 +947,7 @@ lemma derivOfDistTensor_toTensor_basis_repr {M : Type} [NormedAddCommGroup M]
   · intro b' _ hb
     simp only [ite_eq_right_iff]
     intro hx
-    exact absurd (CoVector.indexEquiv.symm_apply_eq.mp hx) hb
+    exact absurd (CoVector.indexEquiv.eq_symm_apply.mp hx).symm hb
   · simp
 
 end SpaceTime

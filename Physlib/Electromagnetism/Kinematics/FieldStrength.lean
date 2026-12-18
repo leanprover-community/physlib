@@ -153,7 +153,7 @@ lemma toFieldStrength_eq_sum_basis {d} {A : ElectromagneticPotential d}
   simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finsupp.coe_smul,
     Finset.sum_apply, Pi.smul_apply, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self,
     Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel,
-    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_const_zero]
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.sum_const_zero]
   simp only [prod_basis_of_map_reindex Vector.basis_eq_map_tensor_basis
         Vector.basis_eq_map_tensor_basis,
     toFieldStrength_eq_sub_tensorDeriv hA, ← deriv_eq_tensorDeriv _ hA, map_sub, Basis.repr_reindex,

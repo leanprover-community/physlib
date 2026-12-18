@@ -433,6 +433,7 @@ The optimizer is `H_hat = σ^γ (σ^γ ρ σ^γ)^{α−1} σ^γ`.
 -/
 theorem traceFunctional_eq_iSup_f_alpha (hα : 1 < α) (ρ σ : MState d) (hker : σ.M.ker ≤ ρ.M.ker) :
     Q̃_ α(ρ‖σ) = ⨆ (H : {H : HermitianMat d ℂ // 0 ≤ H}), f_alpha α H.1 ρ σ := by
+  haveI : Nonempty {H : HermitianMat d ℂ // 0 ≤ H} := ⟨⟨0, le_rfl⟩⟩
   rw [@ciSup_eq_of_forall_le_of_forall_lt_exists_gt]
   · intro i
     rw [← f_alpha_at_optimizer hα ρ σ]
@@ -533,6 +534,7 @@ lemma iSup_f_alpha_jointly_convex (hα : 1 < α)
     (hker : ∀ i, (σs i).M.ker ≤ (ρs i).M.ker) :
     (⨆ (H : {H : HermitianMat d ℂ // 0 ≤ H}), f_alpha α H.1 ρ_mix σ_mix) ≤
       ∑ i, w i * (⨆ (H : {H : HermitianMat d ℂ // 0 ≤ H}), f_alpha α H.1 (ρs i) (σs i)) := by
+  haveI : Nonempty {H : HermitianMat d ℂ // 0 ≤ H} := ⟨⟨0, le_rfl⟩⟩
   apply ciSup_le
   intro H
   have h_sum : f_alpha α H.1 ρ_mix σ_mix ≤ ∑ i, w i * (f_alpha α H.1 (ρs i) (σs i)) := by
@@ -635,14 +637,6 @@ private lemma twirlingU_conj_entry (X : HermitianMat dB ℂ) (σ : Equiv.Perm dB
   simp [Matrix.mul_apply, Matrix.diagonal]
   simp [Finset.sum_ite]
   rw [Finset.sum_eq_single (σ q)]
-  · simp_all only [conj_apply_mat, implies_true, Equiv.symm_apply_apply, ↓reduceIte]
-    split
-    next h =>
-      simp_all only [map_neg, map_one, mul_neg, mul_one, neg_neg]
-      split
-      next h_1 => simp_all only [neg_neg]
-      next h_1 => simp_all only [Bool.not_eq_true]
-    next h => simp_all only [Bool.not_eq_true, map_one, mul_one]
   · aesop
   · simp
 
@@ -908,7 +902,7 @@ lemma conj_kron_one_entry (M : Matrix (dA × dB) (dA × dB) ℂ)
   · simp
   · simp
   simp
-  intro a b rfl
+  intro b
   left
   apply Finset.sum_bij (fun x _ => x.2)
   · simp

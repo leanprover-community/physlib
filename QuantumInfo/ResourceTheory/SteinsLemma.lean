@@ -102,7 +102,7 @@ private theorem Lemma6 {m : ℕ} (hm : 0 < m) (ρ σf : MState (H i)) (σₘ : M
           --TODO: should be `bound`, ideally
           simp
           intro h
-          have := congrArg Subtype.val h
+          have := congrArg Nonneg.val h
           simp at this
           linarith
         finiteness
@@ -1775,7 +1775,7 @@ theorem Lemma7 (ρ : MState (H i)) {ε : Prob} (hε : 0 < ε ∧ ε < 1) (σ : (
     · have : ε'.val < 1 := hε'₂.trans hε.2
       rcases ε' with ⟨ε', hε'₁, hε'₂⟩
       simp only [Prob.toNNReal, Prob.coe_one_minus, ENNReal.coe_eq_zero]
-      rw [Subtype.ext_iff, val_eq_coe, val_eq_coe, coe_zero]
+      rw [Nonneg.ext_iff, val_eq_coe, val_eq_coe, coe_zero]
       simp [toReal]
       linarith
 

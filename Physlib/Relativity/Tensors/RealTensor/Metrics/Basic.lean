@@ -114,7 +114,7 @@ lemma coMetric_repr_apply_eq_minkowskiMatrix {d : ℕ}
     Pi.smul_apply, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self, Finsupp.single_apply,
     smul_eq_mul]
   rw [Finset.sum_eq_single (b 0)] <;>
-    simp +contextual [minkowskiMatrix.as_diagonal, Matrix.diagonal_apply]
+    simp +contextual [minkowskiMatrix.as_diagonal, Matrix.diagonal_apply, eq_comm]
 
 lemma contrMetric_repr_apply_eq_minkowskiMatrix {d : ℕ}
     (b : ComponentIdx (S := realLorentzTensor d) ![Color.up, Color.up]) :
@@ -130,7 +130,7 @@ lemma contrMetric_repr_apply_eq_minkowskiMatrix {d : ℕ}
     Pi.smul_apply, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self, Finsupp.single_apply,
     smul_eq_mul]
   rw [Finset.sum_eq_single (b 0)] <;>
-    simp +contextual [minkowskiMatrix.as_diagonal, Matrix.diagonal_apply]
+    simp +contextual [minkowskiMatrix.as_diagonal, Matrix.diagonal_apply, eq_comm]
 
 /-- The component matrix of either real Lorentz metric tensor is the Minkowski matrix. -/
 lemma metricTensor_repr_apply_eq_minkowskiMatrix {d : ℕ} (c : Color)

@@ -38,7 +38,7 @@ set_option backward.isDefEq.respectTransparency false in
 lemma zero_rank_eq_zero {A : Matrix n n 𝕜} [Fintype n] (hA : A.rank = 0) : A = 0 := by
   have h : ∀ v, A.mulVecLin v = 0 := by
     intro v
-    rw [rank, Module.finrank_zero_iff] at hA
+    rw [← finrank_range_mulVecLin, Module.finrank_zero_iff] at hA
     have := hA.elim ⟨A.mulVecLin v, ⟨v, rfl⟩⟩ ⟨0, ⟨0, by rw [mulVecLin_apply, mulVec_zero]⟩⟩
     simpa only [Subtype.mk.injEq] using this
   rw [← LinearEquiv.map_eq_zero_iff toLin']
@@ -869,19 +869,20 @@ lemma cfc_diagonal (g : d → ℝ) (f : ℝ → ℝ) :
         congr_arg (· x x) ·.exists_left_inv.choose_spec
       )⟩
     · simp
-    · simp [diagonal, ← Matrix.ext_iff, Matrix.mul_apply]
-      intro x y i j
-      split_ifs with h
-      · subst h; simp
-      · rfl
+    · intro x y
+      rw [diagonal_mul_diagonal]
+      simp
     · simp
-    · simp [diagonal, funext_iff]
-      intro x y i j
-      split_ifs with h
-      · simp
-      · simp
+    · intro x y
+      rw [diagonal_add]
+      simp
     · simp [← ext_iff, diagonal]
       exact fun r i j ↦ rfl
+    · intro r x
+      rw [← diagonal_smul]
+      congr 1
+      ext i
+      simp [RCLike.real_smul_eq_coe_mul]
     · simp [← ext_iff, diagonal]
       grind [RCLike.conj_ofReal]
   · dsimp [diagonal]

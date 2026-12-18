@@ -341,7 +341,7 @@ lemma generalizedBoost_continuous_fst (u : Velocity d) : Continuous (generalized
 
 lemma id_joined_generalizedBoost (u v : Velocity d) : Joined 1 (generalizedBoost u v) := by
   obtain ⟨f, _⟩ := Velocity.isPathConnected.joinedIn u trivial v trivial
-  use ContinuousMap.comp ⟨generalizedBoost u, by fun_prop⟩ f
+  use ContinuousMap.comp ⟨generalizedBoost u, by fun_prop⟩ f.toContinuousMap
   · simp
   · simp
 

@@ -241,11 +241,10 @@ lemma dense_top (hμ : μ ≤ volume) [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCo
       let s (n : ℕ) : Space d → ℂ := fun x ↦ b n x * ξ x
       let σ (n : ℕ) : SpaceDHilbertSpace d μ := by
         refine mk (f := s n) ?_
-        refine lt_of_le_of_lt ?_ (memHS_coe ξ)
-        exact eLpNorm_mono_eNorm
+        exact (memHS_coe ξ).of_le_eNorm
           ((continuous_ofReal.comp (b n).continuous).aestronglyMeasurable.mul
             ξ.val.aestronglyMeasurable)
-          (enorm_bump_mul_le_enorm (b n) ξ)
+          (ae_of_all _ (enorm_bump_mul_le_enorm (b n) ξ))
       have hψ_ae (n : ℕ) : ψ n =ᵐ[μ] f n := (schwartzEquiv_symm_coe_ae ⟨ψ n, hψ n⟩).symm
       have hφ_ae (n : ℕ) : φ n =ᵐ[μ] g n := schwartzEquiv_coe_ae (g n)
       have hσ_ae (n : ℕ) : σ n =ᵐ[μ] s n := coeFn_mk _

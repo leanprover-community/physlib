@@ -201,18 +201,18 @@ lemma crossToEnd_basis_repr_eq_sum_fin {nA nB : ℕ} {cA : Fin (nA + 1) → C}
   conv_lhs => rw [← (basis cA).sum_repr t1, ← (basis cB).sum_repr t2]
   simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, crossToEnd_basis,
     Finsupp.coe_finsetSum, Finsupp.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-    Module.Basis.repr_self, Finsupp.single_apply, Equiv.symm_apply_eq, Prod.ext_iff, Finset.mul_sum]
+    Module.Basis.repr_self, Finsupp.single_apply, Equiv.eq_symm_apply, Prod.ext_iff, Finset.mul_sum]
   -- Split each summed index at its contracted slot and keep the term matching `φ`.
   rw [Finset.sum_comm, ← (ComponentIdx.insert i).sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun x₁ _ => ?_
   simp only [ComponentIdx.insert_apply_succAbove, ComponentIdx.insert_apply_self, mul_ite, mul_one,
     mul_zero, ite_and]
   rw [Finset.sum_eq_single φ.prod.1
-    (fun p _ hp => Finset.sum_eq_zero fun x _ => by simp [hp]) (by simp)]
+    (fun p _ hp => Finset.sum_eq_zero fun x _ => by simp [hp.symm]) (by simp)]
   rw [← (ComponentIdx.insert j).sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun x₂ _ => ?_
   simp only [ComponentIdx.insert_apply_succAbove, ComponentIdx.insert_apply_self, ite_true]
-  rw [Finset.sum_eq_single φ.prod.2 (fun p _ hp => by simp [hp]) (by simp)]
+  rw [Finset.sum_eq_single φ.prod.2 (fun p _ hp => by simp [hp.symm]) (by simp)]
   simp only [ite_true]
   ring
 

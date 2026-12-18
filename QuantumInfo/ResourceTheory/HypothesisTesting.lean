@@ -461,10 +461,9 @@ theorem Ref81Lem5 (ρ σ : MState d) (ε : Prob) (hε : ε < 1) (α : ℝ) (hα 
   rw [ite_eq_right (show 1 - ε ≠ 0 by simpa [Subtype.ext_iff, Prob.coe_sub] using h₂.ne')]
 
   --Turn the ENNReal problem into a Real problem
-  have hα₂ : Subtype.mk _ pf2 ≠ 0 := by
-    change ¬(_ = Subtype.mk 0 _)
-    simp
-    linarith
+  have hα₂ : (⟨α - 1, pf2⟩ : ℝ≥0) ≠ 0 := by
+    rw [ne_eq, ← NNReal.coe_eq_zero]
+    exact (sub_pos.mpr hα).ne'
   rw [← ENNReal.coe_mul, ← ENNReal.coe_div hα₂, ← ENNReal.coe_add, ENNReal.coe_le_coe]
   clear hα₂
   simp only [← coe_le_coe, NNReal.coe_add, NNReal.coe_div, NNReal.coe_mul]

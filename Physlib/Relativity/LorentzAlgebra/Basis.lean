@@ -334,8 +334,8 @@ lemma basis_repr_boost (A : lorentzAlgebra) (i : Fin 3) :
   have h := congrArg (Finsupp.lapply (0, i) ∘ₗ basis.repr.toLinearMap) (eq_sum_generators A)
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Finsupp.lapply_apply, map_add, map_sum,
     map_smul, smul_eq_mul, ← basis_boost, ← basis_rotation, Module.Basis.repr_self,
-    Finsupp.single_apply, Prod.mk.injEq, one_ne_zero, false_and, ↓reduceIte,
-    mul_zero, Finset.sum_const_zero, add_zero, true_and, mul_ite, mul_one, Finset.sum_ite_eq',
+    Finsupp.single_apply, Prod.mk.injEq, zero_ne_one, false_and, ↓reduceIte,
+    mul_zero, Finset.sum_const_zero, add_zero, true_and, mul_ite, mul_one, Finset.sum_ite_eq,
     Finset.mem_univ] at h
   exact h
 
@@ -346,8 +346,8 @@ lemma basis_repr_rotation (A : lorentzAlgebra) (i : Fin 3) :
   have h := congrArg (Finsupp.lapply (1, i) ∘ₗ basis.repr.toLinearMap) (eq_sum_generators A)
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Finsupp.lapply_apply, map_add, map_sum,
     map_smul, smul_eq_mul, ← basis_boost, ← basis_rotation, Module.Basis.repr_self,
-    Finsupp.single_apply, Prod.mk.injEq, zero_ne_one, false_and, ↓reduceIte,
-    mul_zero, Finset.sum_const_zero, zero_add, true_and, mul_ite, mul_one, Finset.sum_ite_eq',
+    Finsupp.single_apply, Prod.mk.injEq, one_ne_zero, false_and, ↓reduceIte,
+    mul_zero, Finset.sum_const_zero, zero_add, true_and, mul_ite, mul_one, Finset.sum_ite_eq,
     Finset.mem_univ] at h
   exact h
 

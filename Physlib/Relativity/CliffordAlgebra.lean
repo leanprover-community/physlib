@@ -5,6 +5,7 @@ Authors: Philippe Kevorkian, Joseph Tooby-Smith
 -/
 module
 
+public import Mathlib.Data.Matrix.Reflection
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 public import Physlib.Relativity.Fermions.Dirac.GammaMatrices

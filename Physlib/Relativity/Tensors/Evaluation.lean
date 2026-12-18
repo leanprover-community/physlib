@@ -58,7 +58,7 @@ lemma evalPCoeff_update_succAbove (i : Fin (n + 1)) [inst : DecidableEq (Fin (n 
 
 lemma evalPCoeff_basisVector (i : Fin (n + 1)) (φ : basisIdx (c i)) (b' : ComponentIdx (S := S) c) :
     evalPCoeff i φ (Pure.basisVector c b') = if b' i = φ then (1 : k) else 0 := by
-  simp [evalPCoeff, basisVector, Finsupp.single_apply]
+  simp [evalPCoeff, basisVector, Finsupp.single_apply, eq_comm]
 
 /-!
 

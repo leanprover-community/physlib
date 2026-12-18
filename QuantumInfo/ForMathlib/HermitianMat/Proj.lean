@@ -281,12 +281,12 @@ set_option backward.isDefEq.respectTransparency false in
 lemma projLE_le_one : {A ≤ₚ B} ≤ 1 := by
   --The whole `rw` line is a defeq, i.e. `change _root_.cfc _ (B - A).mat ≤ 1` works too.
   --TODO better API.
-  open MatrixOrder in
+  open ComplexOrder MatrixOrder in
   rw [← Subtype.coe_le_coe, val_eq_coe, selfAdjoint.val_one]
   apply cfc_le_one (f := fun x ↦ if 0 ≤ x then 1 else 0)
   intros; split <;> norm_num
 
-open MatrixOrder in
+open ComplexOrder MatrixOrder in
 lemma projLE_mul_nonneg : 0 ≤ {A ≤ₚ B}.mat * (B - A).mat := by
   rw [projLE_def]
   nth_rewrite 2 [← cfc_id (B - A)]
@@ -294,7 +294,7 @@ lemma projLE_mul_nonneg : 0 ≤ {A ≤ₚ B}.mat * (B - A).mat := by
   apply cfc_nonneg
   aesop
 
-open MatrixOrder in
+open ComplexOrder MatrixOrder in
 lemma projLE_mul_le : {A ≤ₚ B}.mat * A.mat ≤ {A ≤ₚ B}.mat * B.mat := by
   rw [← sub_nonneg, ← mul_sub_left_distrib]
   exact projLE_mul_nonneg A B

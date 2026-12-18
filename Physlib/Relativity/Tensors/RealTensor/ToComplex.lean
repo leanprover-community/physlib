@@ -199,7 +199,7 @@ lemma toComplex_repr {n} {c : Fin n → realLorentzTensor.Color}
   rw [toComplex_eq_sum_basis, map_sum]
   simp only [← Complex.coe_smul, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply,
     Finsupp.smul_apply, Basis.repr_self, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
-    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Equiv.symm_apply_apply]
+    mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Equiv.symm_apply_apply]
 
 /-- `toComplex` sends basis elements to basis elements. -/
 @[simp]
@@ -331,13 +331,13 @@ lemma toComplexPure_component {c : Fin n → Color} (p : Pure realLorentzTensor 
       Lorentz.ComplexVector.basis i) (φ x) = _
     simp only [map_sum, ← Complex.coe_smul, map_smul, Basis.repr_self, Finsupp.coe_finsetSum,
       Finset.sum_apply, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
-      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+      mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rfl
   · change Lorentz.ComplexCoVector.basis.repr (∑ i, ((Lorentz.coBasis 3).repr px i) •
       Lorentz.ComplexCoVector.basis i) (φ x) = _
     simp only [map_sum, ← Complex.coe_smul, map_smul, Basis.repr_self, Finsupp.coe_finsetSum,
       Finset.sum_apply, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
-      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+      mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rfl
 
 lemma actionP_toComplexPure {n : ℕ} (c : Fin n → Color) (p : Pure realLorentzTensor c)
@@ -677,7 +677,7 @@ lemma toComplex_evalP_basisVector {n : ℕ} {c : Fin (n + 1) → realLorentzTens
   · -- evalPCoeff: real and complex match; then tensor equality
     simp only [Pure.evalPCoeff, Pure.basisVector, Basis.repr_self, Finsupp.single_apply,
       ComponentIdx.complexify_apply, evalIdxToComplex]
-    · by_cases h : b' i = b
+    · by_cases h : b = b' i
       · simp [h]
         have hdrop' : (Pure.basisVector (colorToComplex ∘ c) (ComponentIdx.complexify b')).drop i =
           Pure.basisVector (colorToComplex ∘ (c ∘ i.succAbove))
