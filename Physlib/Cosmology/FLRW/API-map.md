@@ -48,7 +48,10 @@ of the density parameters. [6] The de Sitter model at all times, and the Milne m
 Big Bang, each filled with the empty fluid, solve the Friedmann equations. [17][7] The flat
 power-law models, filled with their fluid, solve the Friedmann equations on t > 0 for the matching
 equation of state. [25] The radiation-dominated and Einstein–de Sitter models are the cases n = 1/2
-and n = 2/3, and after their Big Bang they too solve the Friedmann equations. [26][27]
+and n = 2/3, and after their Big Bang they too solve the Friedmann equations. [26][27] The flat
+ΛCDM scale factor a = A sinh^(2/3)((3/2) √(Λ/3) c t), of dust and a positive cosmological
+constant, has H = √(Λ/3) c coth((3/2) √(Λ/3) c t) and solves the first-order Friedmann equation with
+the dust density ρ = Λ c² A³ / (8πG a³) on t > 0. [30]
 
 ### Hubble and deceleration parameters
 
@@ -219,6 +222,9 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
    `FLRW.transverseComovingDistance_of_curvature_eq_zero`,
    `FLRW.transverseComovingDistance_of_curvature_neg`, `FLRW.particleHorizon`,
    `FLRW.eventHorizon`, `FLRW.particleHorizon_einsteinDeSitter`
+30. Physlib/Cosmology/FLRW/Solutions.lean — `lambdaCDMScaleFactor`,
+   `deriv_lambdaCDMScaleFactor`, `hubbleConstant_lambdaCDMScaleFactor`,
+   `lambdaCDMScaleFactor_firstOrderFriedmann`
 
 ## References
 
