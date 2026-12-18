@@ -742,7 +742,7 @@ public import Physlib.StatisticalMechanics.BoltzmannConstant
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Basic
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Finite
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Lemmas
-public import Physlib.StatisticalMechanics.CanonicalEnsemble.Paramagnet
+public import Physlib.StatisticalMechanics.CanonicalEnsemble.SpecificCases.Paramagnet
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.SpecificCases.TwoState
 public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.Basic
 public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.IdealGas
