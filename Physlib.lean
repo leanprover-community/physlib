@@ -1,5 +1,6 @@
 module
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
