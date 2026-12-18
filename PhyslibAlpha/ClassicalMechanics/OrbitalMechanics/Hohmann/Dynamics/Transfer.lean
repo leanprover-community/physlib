@@ -17,9 +17,12 @@ The incoming circle, transfer ellipse and outgoing circle share the burn positio
 
 Each coast is defined on all real times. The flight uses them on successive intervals, with the
 positions matched at the two impulses and velocities allowed to jump.
+For a rendezvous at the second impulse, the outer target must start ahead of the departure
+point because it travels less than half a revolution during the transfer.
 
 ## ii. Key results
 
+- `outgoingPhase_mem_Ioo` bounds the target's phase at departure strictly between zero and π.
 - `junction_velocity_jumps` gives the main result of this module.
 
 ## iii. Table of contents
@@ -72,6 +75,21 @@ lemma outgoing_angle (p : Parameters) :
     circularRate p.mu p.r₂*p.transferTime + outgoingPhase p = Real.pi := by
   unfold outgoingPhase
   ring
+
+/-- For an outward Hohmann rendezvous, the target on the outer circle starts ahead of the
+departure point by less than half a revolution. -/
+lemma outgoingPhase_mem_Ioo (p : Parameters) : outgoingPhase p ∈ Set.Ioo 0 Real.pi := by
+  have ha : p.a < p.r₂ := add_div_two_lt_right.mpr p.outward
+  have hrate : circularRate p.mu p.r₂ < p.n :=
+    Real.sqrt_lt_sqrt (div_pos p.mu_pos (pow_pos p.r₂_pos 3)).le
+      (div_lt_div_of_pos_left p.mu_pos (pow_pos p.a_pos 3)
+        (pow_lt_pow_left₀ ha p.a_pos.le (by decide)))
+  have hangle : circularRate p.mu p.r₂ * p.transferTime < Real.pi := calc
+    _ < p.n * p.transferTime := mul_lt_mul_of_pos_right hrate p.transferTime_pos
+    _ = Real.pi := mul_div_cancel₀ _ p.n_ne
+  exact ⟨sub_pos.mpr hangle,
+    sub_lt_self _ (mul_pos (circularRate_pos p.mu_pos p.r₂_pos) p.transferTime_pos)⟩
+
 @[simp] lemma outgoing_arrival (p : Parameters) :
     outgoing p p.transferTime = pack (-p.r₂) 0 := by
   simp [outgoing, circularPosition, outgoing_angle, pack]
