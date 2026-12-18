@@ -68,6 +68,7 @@ public import Physlib.ClassicalMechanics.RigidBody.Motion
 public import Physlib.ClassicalMechanics.RigidBody.SolidSphere
 public import Physlib.ClassicalMechanics.Scattering.RigidSphere
 public import Physlib.ClassicalMechanics.Vibrations.LinearTriatomic.Basic
+public import Physlib.ClassicalMechanics.Vibrations.LinearTriatomic.Dynamics
 public import Physlib.ClassicalMechanics.Vibrations.LinearTriatomic.Trajectory
 public import Physlib.ClassicalMechanics.WaveEquation.Basic
 public import Physlib.ClassicalMechanics.WaveEquation.HarmonicWave
