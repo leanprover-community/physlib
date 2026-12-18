@@ -3089,4 +3089,3 @@ neumann
 transvection
 transvections
 wigner
-te
