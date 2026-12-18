@@ -10,6 +10,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.DistributionSources
 public import PhyslibAlpha.Mathematics.Distribution.SchwartzDensity
 public import PhyslibAlpha.Mathematics.Fourier.SchwartzDecay
 public import Mathlib.Analysis.Complex.OperatorNorm
+public import Mathlib.Analysis.LocallyConvex.HahnBanach
 
 /-!
 

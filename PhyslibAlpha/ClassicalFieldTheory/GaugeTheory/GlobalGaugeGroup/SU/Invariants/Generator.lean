@@ -348,7 +348,7 @@ lemma basis_repr_generator (a : GellMann.Index N) (i j : Fin N) :
   · intro b _ hb
     rw [Module.Basis.tensorProduct_repr_tmul_apply]
     change _ * (adjBasis N).repr (adjBasis N b) a = 0
-    rw [Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hb, mul_zero]
+    rw [Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hb.symm, mul_zero]
   · simp
 
 end suTensor

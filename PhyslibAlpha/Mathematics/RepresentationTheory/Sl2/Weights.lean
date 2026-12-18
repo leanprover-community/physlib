@@ -70,8 +70,8 @@ omit [LieModule K L M] in
 lemma repr_apply_diag {ι : Type*} (b : Module.Basis ι K M) (T : Module.End K M)
     (μ : ι → K) (hT : ∀ j, T (b j) = μ j • b j) (i : ι) (w : M) :
     b.repr (T w) i = μ i * b.repr w i := by
-  have key : (Finsupp.lapply i ∘ₗ b.repr.toLinearMap) ∘ₗ T =
-      μ i • (Finsupp.lapply i ∘ₗ b.repr.toLinearMap) := by
+  have key : (FunLike.evalLinearMap K _ i ∘ₗ b.repr.toLinearMap) ∘ₗ T =
+      μ i • (FunLike.evalLinearMap K _ i ∘ₗ b.repr.toLinearMap) := by
     refine b.ext fun j => ?_
     by_cases hji : j = i <;> simp [hT, hji]
   simpa using congrArg (fun S => S w) key
@@ -107,7 +107,8 @@ lemma weightSpace_eq_bot_of_ne {n : K} (hn : ∀ i : Fin (N + 1), (N : K) - 2 * 
 /-- The weight space of a weight of the string has dimension at most one. -/
 lemma weightSpace_finrank_le_one_of_eq {n : K} (i₀ : Fin (N + 1))
     (hi₀ : (N : K) - 2 * (i₀ : ℕ) = n) : Module.finrank K (weightSpace (M := M) t n) ≤ 1 := by
-  have hinj : Function.Injective ((Finsupp.lapply i₀ ∘ₗ (stringBasis P).repr.toLinearMap) ∘ₗ
+  have hinj : Function.Injective
+      ((FunLike.evalLinearMap K _ i₀ ∘ₗ (stringBasis P).repr.toLinearMap) ∘ₗ
       (weightSpace (M := M) t n).subtype) := by
     rw [injective_iff_map_eq_zero]
     intro w hw0

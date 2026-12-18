@@ -135,7 +135,7 @@ instance realSpectralMeasure_isProbabilityMeasure (ω : 𝓢[ℂ, A]) (a : Obser
 lemma realSpectralMeasure_compl_spectrum (ω : 𝓢[ℂ, A]) (a : Observable A) :
     realSpectralMeasure ω a (spectrum ℝ (a : A))ᶜ = 0 := by
   have hmeas : MeasurableSet (spectrum ℝ (a : A))ᶜ :=
-    (spectrum.isClosed (a : A)).measurableSet.compl
+    (spectrum.isClosed ℝ (a : A)).measurableSet.compl
   show Measure.map Subtype.val (spectralMeasure ω a) (spectrum ℝ (a : A))ᶜ = 0
   rw [Measure.map_apply measurable_subtype_coe hmeas]
   convert measure_empty (μ := spectralMeasure ω a)
@@ -148,7 +148,7 @@ lemma realSpectralMeasure_integral (ω : 𝓢[ℂ, A]) (a : Observable A) (f : �
     ω.onObservables ⟨cfc f (a : A), cfc_predicate f (a : A)⟩ =
       ∫ y, f y ∂(realSpectralMeasure ω a) := by
   have hemb : MeasurableEmbedding (Subtype.val : spectrum ℝ (a : A) → ℝ) :=
-    MeasurableEmbedding.subtype_coe (spectrum.isClosed (a : A)).measurableSet
+    MeasurableEmbedding.subtype_coe (spectrum.isClosed ℝ (a : A)).measurableSet
   have hmap : (∫ y, f y ∂(realSpectralMeasure ω a)) =
       (∫ x, f (x : ℝ) ∂(spectralMeasure ω a)) :=
     hemb.integral_map f
@@ -185,7 +185,7 @@ lemma comap_integral_eq (ω : 𝓢[ℂ, A]) (a : Observable A) (μ : Measure ℝ
     (∫ x, g x ∂(μ.comap (Subtype.val : spectrum ℝ (a : A) → ℝ))) =
       ∫ x, g x ∂(spectralMeasure ω a) := by
   have hemb : MeasurableEmbedding (Subtype.val : spectrum ℝ (a : A) → ℝ) :=
-    MeasurableEmbedding.subtype_coe (spectrum.isClosed (a : A)).measurableSet
+    MeasurableEmbedding.subtype_coe (spectrum.isClosed ℝ (a : A)).measurableSet
   obtain ⟨f, hf, hfg⟩ := exists_continuousOn_extend a g
   have hfy : (∫ y, f y ∂μ) =
       ∫ x, f (x : ℝ) ∂(μ.comap (Subtype.val : spectrum ℝ (a : A) → ℝ)) := by
@@ -218,7 +218,7 @@ lemma realSpectralMeasure_unique (ω : 𝓢[ℂ, A]) (a : Observable A) (μ : Me
     (hrep : ∀ f : ℝ → ℝ, ContinuousOn f (spectrum ℝ (a : A)) →
       ω.onObservables ⟨cfc f (a : A), cfc_predicate f (a : A)⟩ = ((∫ y, f y ∂μ : ℝ))) :
     μ = realSpectralMeasure ω a := by
-  have hmeas : MeasurableSet (spectrum ℝ (a : A)) := (spectrum.isClosed (a : A)).measurableSet
+  have hmeas : MeasurableSet (spectrum ℝ (a : A)) := (spectrum.isClosed ℝ (a : A)).measurableSet
   have hemb : MeasurableEmbedding (Subtype.val : spectrum ℝ (a : A) → ℝ) :=
     MeasurableEmbedding.subtype_coe hmeas
   have hcomap_map :

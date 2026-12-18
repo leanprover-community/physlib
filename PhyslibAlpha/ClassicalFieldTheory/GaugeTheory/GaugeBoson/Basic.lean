@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
+public import Mathlib.RingTheory.TensorProduct.Finite
 /-!
 # The gauge-boson field of a gauge theory
 

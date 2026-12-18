@@ -448,9 +448,9 @@ example : coherentState 0 = fun n => ite (n = 0) 1 0 := by
 
 /-- The coherent state belongs to `ℓ²(ℂ)`. -/
 def coherentState_ℓ2 (α : ℂ) : lp (fun _ : ℕ => ℂ) 2 := {
-  val := coherentState α
-  property := by
-    simp only [lp, Memℓp, OfNat.ofNat_ne_zero, ↓reduceIte, ENNReal.ofNat_ne_top, Summable,
+  toFun := coherentState α
+  memℓp' := by
+    simp only [Memℓp, OfNat.ofNat_ne_zero, ↓reduceIte, ENNReal.ofNat_ne_top, Summable,
       ENNReal.toReal_ofNat, Real.rpow_ofNat]
     use (‖Complex.exp (-↑‖α‖ ^ 2 / 2)^2 * Complex.exp (‖α‖^2)‖)
     suffices HasSum (fun i : ℕ ↦ ( ‖α‖ ^ i

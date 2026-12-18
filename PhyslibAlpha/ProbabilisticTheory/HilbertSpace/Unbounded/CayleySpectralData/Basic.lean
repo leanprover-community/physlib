@@ -252,7 +252,7 @@ lemma cfcSpectralMeasure_ambient_reconstruction
         id x y = ⟪y, U x⟫_ℂ := by
   unfold QuantumMechanics.WOTSpectralMeasure.complexWeakIntegral
   rw [QuantumMechanics.WOTSpectralMeasure.scalarMeasure_map]
-  rw [(MeasurableEmbedding.subtype_coe (spectrum.isClosed
+  rw [(MeasurableEmbedding.subtype_coe (spectrum.isClosed ℂ
       U).measurableSet).integral_map_vectorMeasure]
   change (cfcSpectralMeasure U hU).complexWeakIntegral
       (fun z : spectrum ℂ U => (z.1 : ℂ)) x y = ⟪y, U x⟫_ℂ
@@ -338,7 +338,7 @@ lemma cayleyBoundedSpectralMeasure_reconstruction
         id x y = _
   unfold QuantumMechanics.WOTSpectralMeasure.complexWeakIntegral
   rw [QuantumMechanics.WOTSpectralMeasure.scalarMeasure_map]
-  rw [(MeasurableEmbedding.subtype_coe (spectrum.isClosed
+  rw [(MeasurableEmbedding.subtype_coe (spectrum.isClosed ℂ
       U).measurableSet).integral_map_vectorMeasure]
   change (cfcSpectralMeasure U hU).complexWeakIntegral
       (fun z : spectrum ℂ U => (z.1 : ℂ)) x y = ⟪y, U x⟫_ℂ
@@ -466,7 +466,7 @@ lemma cayleyBoundedOperator_one_eigenspace_eq_bot
     change (T + Complex.I • 1) x₀ = x
     exact hx₀
   have hinv₀ : (T + Complex.I • 1).inverse xi = x₀ :=
-    LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) hxy
+    LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) xi.2 x₀.2 hxy
   have hy : (T + Complex.I • 1) y = x := by
     have heq : y = x₀ := Subtype.ext hinv₀
     rw [heq]

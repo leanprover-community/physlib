@@ -247,7 +247,7 @@ lemma contDiff_fourier_slice_joint (n : ℕ) :
             funext q; exact fourierIntegrand_eq_zero F f hR (not_le.1 hy) q
           rw [hz]
           have h0 : iteratedFDeriv ℝ k (0 : ℝ × E → F) p = 0 := by
-            rw [show (0 : ℝ × E → F) = fun _ => 0 from rfl, iteratedFDeriv_fun_zero]; rfl
+            rw [show (0 : ℝ × E → F) = fun _ => 0 from rfl, iteratedFDeriv_fun_zero]
           rw [h0, norm_zero]
           exact Set.indicator_nonneg (fun _ _ => le_max_right _ _) _
   have : (fun p : ℝ × E => 𝓕 (slice F f p.1) p.2) =

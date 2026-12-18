@@ -192,7 +192,7 @@ lemma bind₁_diagCartan_hyperchargeEigen (u : unitary ℂ) (k : Fin 6) :
     (apply Complex.ext <;>
       simp [Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.mul_re,
         Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-        Complex.conj_re, Complex.conj_im] <;> ring)
+        Complex.conj_re, Complex.conj_im, MvPolynomial.bind₁_X_right] <;> ring)
 
 open MvPolynomial in
 /-- Conjugation identity for the residual `U(1)`. -/
@@ -208,7 +208,7 @@ lemma bind₁_diagRes_hyperchargeEigen (c : unitary ℂ) (k : Fin 6) :
     (apply Complex.ext <;>
       simp [Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.mul_re,
         Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-        Complex.conj_re, Complex.conj_im] <;> ring)
+        Complex.conj_re, Complex.conj_im, MvPolynomial.bind₁_X_right] <;> ring)
 
 /-- The Cartan hypercharges of `z, z̄, w₀, w̄₀, w₁, w̄₁`. -/
 def cartanCharge : Fin 6 → ℤ := ![1, -1, 1, -1, -1, 1]
@@ -373,12 +373,12 @@ lemma monomial_mem_adjoin_neutralBilinear (m : Fin 6 →₀ ℕ)
       have hle : Finsupp.single i 1 + Finsupp.single j 1 ≤ m := by
         intro k
         rw [Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply]
-        by_cases h1 : i = k
-        · by_cases h2 : j = k
-          · exact absurd (h1.trans h2.symm) hij
+        by_cases h1 : k = i
+        · by_cases h2 : k = j
+          · exact absurd (h1.symm.trans h2) hij
           · rw [ite_eq_left h1, ite_eq_right h2]; subst h1
             simpa using Nat.one_le_iff_ne_zero.mpr hmi
-        · by_cases h2 : j = k
+        · by_cases h2 : k = j
           · rw [ite_eq_right h1, ite_eq_left h2]; subst h2
             simpa using Nat.one_le_iff_ne_zero.mpr hmj
           · rw [ite_eq_right h1, ite_eq_right h2]; simp
