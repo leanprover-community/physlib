@@ -138,6 +138,11 @@ variable {n m 𝕜 : Type*} [Fintype n] [Fintype m] [RCLike 𝕜]
 lemma trace_eq_re_trace (A : HermitianMat n 𝕜) : A.trace = RCLike.re A.mat.trace := by
   rfl
 
+@[fun_prop]
+lemma trace_Continuous : Continuous (HermitianMat.trace : HermitianMat n 𝕜 → ℝ) := by
+  rw [funext (trace_eq_re_trace (n := n) (𝕜 := 𝕜))]
+  fun_prop
+
 @[simp]
 lemma trace_one [DecidableEq n] : (1 : HermitianMat n 𝕜).trace = Fintype.card n := by
   simp [trace_eq_re_trace]
@@ -198,6 +203,9 @@ variable (A B : HermitianMat (m × n) α)
 lemma traceLeft_mat : A.traceLeft.mat = A.mat.traceLeft := by
   rfl
 
+lemma traceLeft_apply (i j : n) : A.traceLeft i j = ∑ k, A (k, i) (k, j) := by
+  rfl
+
 @[simp]
 lemma traceLeft_add : (A + B).traceLeft = A.traceLeft + B.traceLeft := by
   ext1; simp
@@ -215,6 +223,9 @@ variable (A B : HermitianMat (n × m) α)
 @[simp]
 lemma traceRight_mat :
     (traceRight A).mat = A.mat.traceRight := by
+  rfl
+
+lemma traceRight_apply (i j : n) : A.traceRight i j = ∑ k, A (i, k) (j, k) := by
   rfl
 
 @[simp]
@@ -270,6 +281,17 @@ lemma traceRight_kron [Fintype n] : (A ⊗ₖ B).traceRight = B.trace • A := b
   ext : 2
   simp only [HermitianMat.traceRight, Matrix.traceRight, kronecker_mat, mat_mk]
   simp [Matrix.trace, RCLike.real_smul_eq_coe_mul, ← Finset.mul_sum, mul_comm]
+
+variable [DecidableEq m] [DecidableEq n]
+
+lemma one_traceRight [Fintype n] :
+    (1 : HermitianMat (m × n) 𝕜).traceRight = (Fintype.card n : ℝ) • 1 := by
+  conv_lhs => rw [← kronecker_one_one]
+  rw [traceRight_kron, trace_one]
+
+lemma traceRight_add_smul_one [Fintype n] (A : HermitianMat (m × n) 𝕜) (ε : ℝ) :
+    (A + ε • 1).traceRight = A.traceRight + (ε * Fintype.card n) • 1 := by
+  rw [traceRight_add, traceRight_smul, one_traceRight, smul_smul]
 
 end kron
 end partialTrace

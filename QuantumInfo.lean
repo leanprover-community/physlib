@@ -12,6 +12,7 @@ public import QuantumInfo.Channels.CPTP
 public import QuantumInfo.Channels.DegradableOrder
 public import QuantumInfo.Channels.Dual
 public import QuantumInfo.Channels.MatrixMap
+public import QuantumInfo.Channels.OpMap
 public import QuantumInfo.Channels.Pinching
 public import QuantumInfo.Channels.Unbundled
 public import QuantumInfo.ClassicalInfo.Capacity
@@ -41,6 +42,7 @@ public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.LownerHeinzTheo
 public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.OperatorGeometricMean
 public import QuantumInfo.ForMathlib.HermitianMat
 public import QuantumInfo.ForMathlib.HermitianMat.Basic
+public import QuantumInfo.ForMathlib.HermitianMat.BlockDiag
 public import QuantumInfo.ForMathlib.HermitianMat.CFC
 public import QuantumInfo.ForMathlib.HermitianMat.CompoundMatrix
 public import QuantumInfo.ForMathlib.HermitianMat.Inner
@@ -56,7 +58,9 @@ public import QuantumInfo.ForMathlib.HermitianMat.Rpow
 public import QuantumInfo.ForMathlib.HermitianMat.Schatten
 public import QuantumInfo.ForMathlib.HermitianMat.Sqrt
 public import QuantumInfo.ForMathlib.HermitianMat.Trace
+public import QuantumInfo.ForMathlib.HermitianMat.TraceNorm
 public import QuantumInfo.ForMathlib.HermitianMat.Unitary
+public import QuantumInfo.ForMathlib.HermitianOp
 public import QuantumInfo.ForMathlib.IsMaximalSelfAdjoint
 public import QuantumInfo.ForMathlib.Isometry
 public import QuantumInfo.ForMathlib.LimSupInf
@@ -66,7 +70,9 @@ public import QuantumInfo.ForMathlib.Matrix
 public import QuantumInfo.ForMathlib.MatrixNorm.TraceNorm
 public import QuantumInfo.ForMathlib.Minimax
 public import QuantumInfo.ForMathlib.Misc
+public import QuantumInfo.ForMathlib.PartialTrace
 public import QuantumInfo.ForMathlib.SionMinimax
+public import QuantumInfo.ForMathlib.StdBasis
 public import QuantumInfo.ForMathlib.Superadditive
 public import QuantumInfo.ForMathlib.Tactic.Commutes
 public import QuantumInfo.ForMathlib.Tactic.Commutes.Attribute
@@ -86,3 +92,4 @@ public import QuantumInfo.States.Pure.BargmannInvariant
 public import QuantumInfo.States.Pure.BlochSphere
 public import QuantumInfo.States.Pure.Braket
 public import QuantumInfo.States.Pure.Qubit
+public import QuantumInfo.StdBasisState
