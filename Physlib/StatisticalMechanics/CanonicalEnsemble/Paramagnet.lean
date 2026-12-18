@@ -5,7 +5,7 @@ Authors: Melvin Thu
 -/
 module
 
-public import Physlib.StatisticalMechanics.CanonicalEnsemble.TwoState
+public import Physlib.StatisticalMechanics.CanonicalEnsemble.SpecificCases.TwoState
 /-!
 
 # The ideal spin-1/2 paramagnet
