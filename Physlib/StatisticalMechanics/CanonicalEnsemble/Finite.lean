@@ -272,6 +272,20 @@ lemma entropy_nonneg [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
   rw [shannonEntropy, neg_mul, neg_nonneg]
   exact mul_nonpos_iff.2 <| Or.inl ⟨kB.val_pos.le, hsum⟩
 
+/-- The entropy of a finite canonical ensemble with `N` microstates is at most `kB log N`, which is
+  the entropy of `N` equally likely microstates. This is Jensen's inequality for the logarithm. -/
+lemma shannonEntropy_le_log_card [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
+    (T : Temperature) : 𝓒.shannonEntropy kB T ≤ kB * log (Fintype.card ι) := by
+  have hpos := probability_pos kB 𝓒 T
+  have hjensen := strictConcaveOn_log_Ioi.concaveOn.le_map_sum (t := Finset.univ)
+    (p := fun i => (𝓒.probability kB T i)⁻¹) (fun i _ => (hpos i).le)
+    (sum_probability_eq_one kB 𝓒 T) (fun i _ => inv_pos.2 (hpos i))
+  simp only [smul_eq_mul, log_inv, mul_neg, Finset.sum_neg_distrib,
+    mul_inv_cancel₀ (hpos _).ne', Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    mul_one] at hjensen
+  rw [shannonEntropy, neg_mul, ← mul_neg]
+  exact mul_le_mul_of_nonneg_left hjensen kB.val_pos.le
+
 lemma shannonEntropy_eq_differentialEntropy
     [MeasurableSingletonClass ι] [IsFinite 𝓒] (T : Temperature) :
     𝓒.shannonEntropy kB T = 𝓒.differentialEntropy kB T := by
@@ -485,6 +499,14 @@ theorem fluctuation_dissipation_theorem_finite
   have h_Var_eq_neg_dUdβ := derivWithin_meanEnergy_Beta_eq_neg_variance kB 𝓒 T hT_pos
   exact CanonicalEnsemble.fluctuation_dissipation_energy_parametric kB 𝓒 T hT_pos
     (by simp_all only [NNReal.coe_pos, neg_neg, β₀]) h_diff_U_beta
+
+/-- The heat capacity of a finite canonical ensemble is non-negative at positive temperature.
+By the fluctuation-dissipation theorem it is the energy variance divided by `k_B T²`. -/
+lemma heatCapacity_nonneg
+    [MeasurableSingletonClass ι] [𝓒.IsFinite] (T : Temperature) (hT_pos : 0 < T.val) :
+    0 ≤ 𝓒.heatCapacity kB T := by
+  rw [fluctuation_dissipation_theorem_finite kB 𝓒 T hT_pos]
+  exact div_nonneg (energyVariance_nonneg kB 𝓒 T) (mul_nonneg kB.val_nonneg (sq_nonneg _))
 
 end FluctuationsFinite
 
