@@ -100,6 +100,20 @@ It is best to avoid complicated compound sentences with many distinct parts. Rea
 Here x and y run over a real vector space V, the classical phase space (or, in field theory, the space of test functions), and Π is an antisymmetric bilinear form on it, the symplectic form.
 ```
 
+Colons often join several distinct parts into one sentence in the same way. Avoid this. For example, also avoid sentences like these:
+
+```quote
+The parallel-axis theorem: the inertia tensor about a point `p` is the inertia tensor about the centre of mass `c` plus the inertia tensor about `p` of a point particle carrying the total mass of the body and sitting at `c`, that is `M (|c − p|² 1 − (c − p) ⊗ (c − p))`.
+```
+
+```quote
+The frequency of a transition from `n₂` up to `n₁`, with `n₂ < n₁`, is negative when `2 ≤ d` and `k ≠ 0`: the transition absorbs a photon.
+```
+
+```quote
+Conjugation is an involution: conjugating twice returns the original tensor, up to the `bar_involution` recolouring (the identity permutation `permT`).
+```
+
 <a id="lemma-one-sentence"></a>
 
 ## 8. Documentation for lemmas as one simple sentence
