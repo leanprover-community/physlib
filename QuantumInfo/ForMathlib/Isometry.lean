@@ -289,7 +289,7 @@ lemma Matrix.commute_euclideanLin (hAB : Commute A B) :
   ext v i
   convert congr(($hAB).mulVec (WithLp.ofLp v) i) using 0
   simp only [mul_apply_eq_comp, ← Matrix.mulVec_mulVec];
-  simp only [ofLp_toLpLin, toLin'_apply, mulVec_mulVec]
+  simp only [ofLp_toLpLin, mulVec_mulVec]
 
 section commute_module
 open Module.End

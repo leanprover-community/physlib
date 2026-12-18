@@ -143,14 +143,14 @@ instance : BorelSpace (stateSpace E) := ⟨rfl⟩
 /-- Each expectation value depends continuously on the state. -/
 @[fun_prop]
 lemma continuous_apply (A : E) : Continuous fun ω : stateSpace E => toState ω A :=
-  (WeakDual.eval_continuous A).comp continuous_subtype_val
+  (WeakDual.continuous_eval continuous_id A).comp continuous_subtypeVal
 
 /-- States converge weak-star exactly when every expectation value converges. -/
 lemma tendsto_iff_forall_apply_tendsto {ι : Type*} {f : ι → stateSpace E} {l : Filter ι}
     {ω : stateSpace E} :
     Tendsto f l (𝓝 ω) ↔ ∀ A : E, Tendsto (fun i => toState (f i) A) l (𝓝 (toState ω A)) := by
   rw [Topology.IsEmbedding.subtypeVal.tendsto_nhds_iff,
-    tendsto_iff_forall_eval_tendsto_topDualPairing]
+    WeakDual.tendsto_iff_forall_eval_tendsto]
   rfl
 
 end StateSpace
@@ -165,9 +165,9 @@ lemma isClosed_stateSpace : IsClosed (stateSpace E) := by
   have h : stateSpace E = {f | f 1 = 1} ∩ ⋂ A : E, ⋂ _ : 0 ≤ A, {f | 0 ≤ f A} := by
     ext; simp [stateSpace]
   rw [h]
-  exact (isClosed_eq (WeakDual.eval_continuous _) continuous_const).inter <|
+  exact (isClosed_eq (WeakDual.continuous_eval continuous_id _) continuous_const).inter <|
     isClosed_iInter fun A => isClosed_iInter fun _ =>
-      isClosed_le continuous_const (WeakDual.eval_continuous _)
+      isClosed_le continuous_const (WeakDual.continuous_eval continuous_id _)
 
 lemma stateSpace_subset_closedBall :
     stateSpace E ⊆ WeakDual.toStrongDual ⁻¹' Metric.closedBall 0 1 := fun f hf =>

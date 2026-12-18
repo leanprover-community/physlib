@@ -542,7 +542,7 @@ lemma Continuous_negLog : Continuous negLog := by
     · filter_upwards [self_mem_nhdsWithin] with x hx using negLog_eq_ofReal_neg_log hx
     · rw [← negLog_eq_ofReal_neg_log hp]
       apply ENNReal.continuous_ofReal.continuousAt.tendsto.comp
-      exact (continuous_subtype_val.continuousWithinAt.tendsto.log hp.ne').neg
+      exact (continuous_subtypeVal.continuousWithinAt.tendsto.log hp.ne').neg
   rw [continuous_iff_continuousAt]
   rintro ⟨p, ⟨_, _⟩⟩
   rcases lt_trichotomy p 0 with h | rfl | h

@@ -332,7 +332,7 @@ lemma LeftHandedWeyl.contr_metric :
   rw [LeftHandedWeyl.metric_apply_one, DualLeftHandedWeyl.metric_apply_one]
   rw [LeftHandedWeyl.metricVal_expand_tmul', DualLeftHandedWeyl.metricVal_expand_tmul]
   simp only [Fin.isValue, tmul_sub, sub_tmul, map_sub, assoc_tmul, LinearMap.lTensor_tmul,
-    LinearEquiv.coe_coe, assoc_symm_tmul, LinearMap.rTensor_tmul,
+    LinearEquiv.coe_toLinearMap, assoc_symm_tmul, LinearMap.rTensor_tmul,
     Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.lTensor_tmul, lid_tmul, tmul_smul,
     map_smul, comm_tmul]
   simp only [LeftHandedWeyl.contr_basis]
@@ -352,7 +352,7 @@ lemma DualLeftHandedWeyl.contr_metric :
   rw [LeftHandedWeyl.metric_apply_one, DualLeftHandedWeyl.metric_apply_one]
   rw [LeftHandedWeyl.metricVal_expand_tmul', DualLeftHandedWeyl.metricVal_expand_tmul]
   simp only [Fin.isValue, tmul_sub, sub_tmul, map_sub, assoc_tmul, LinearMap.lTensor_tmul,
-    LinearEquiv.coe_coe, assoc_symm_tmul, LinearMap.rTensor_tmul,
+    LinearEquiv.coe_toLinearMap, assoc_symm_tmul, LinearMap.rTensor_tmul,
     Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.lTensor_tmul, lid_tmul, tmul_smul,
     map_smul, comm_tmul]
   simp only [DualLeftHandedWeyl.contr_basis]
@@ -371,7 +371,7 @@ lemma RightHandedWeyl.contr_metric :
   rw [RightHandedWeyl.metric_apply_one, DualRightHandedWeyl.metric_apply_one]
   rw [RightHandedWeyl.metricVal_expand_tmul', DualRightHandedWeyl.metricVal_expand_tmul]
   simp only [Fin.isValue, tmul_sub, sub_tmul, map_sub, assoc_tmul, LinearMap.lTensor_tmul,
-    LinearEquiv.coe_coe, assoc_symm_tmul, LinearMap.rTensor_tmul,
+    LinearEquiv.coe_toLinearMap, assoc_symm_tmul, LinearMap.rTensor_tmul,
     Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.lTensor_tmul, lid_tmul, tmul_smul,
     map_smul, comm_tmul]
   simp only [RightHandedWeyl.contr_basis]
@@ -392,7 +392,7 @@ lemma DualRightHandedWeyl.contr_metric :
   rw [RightHandedWeyl.metric_apply_one, DualRightHandedWeyl.metric_apply_one]
   rw [RightHandedWeyl.metricVal_expand_tmul', DualRightHandedWeyl.metricVal_expand_tmul]
   simp only [Fin.isValue, tmul_sub, sub_tmul, map_sub, assoc_tmul, LinearMap.lTensor_tmul,
-    LinearEquiv.coe_coe, assoc_symm_tmul, LinearMap.rTensor_tmul,
+    LinearEquiv.coe_toLinearMap, assoc_symm_tmul, LinearMap.rTensor_tmul,
     Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.lTensor_tmul, lid_tmul, tmul_smul,
     map_smul, comm_tmul]
   simp only [DualRightHandedWeyl.contr_basis]

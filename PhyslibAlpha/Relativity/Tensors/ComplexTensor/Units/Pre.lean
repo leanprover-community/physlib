@@ -97,7 +97,7 @@ lemma ComplexCoVector.invariants_tprod_eq_span_unitVal :
     (fun v => ⟨contrCoToMatrix v * minkowskiMatrix.map ofRealHom,
       by simp [Matrix.mul_assoc, LorentzGroup.minkowskiMatrix_map_mul_self]⟩)
     fun g Y => by
-      simp only [LinearMap.comp_apply, LinearMap.mulRight_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, LinearMap.mulRight_apply, LinearEquiv.coe_toLinearMap,
         Representation.tprod_apply, contrCoToMatrix_ρ_symm,
         LorentzGroup.toComplex_mul_mul_minkowskiMatrix_map_mul_inv]
   simpa [LorentzGroup.minkowskiMatrix_map_mul_self, ComplexCoVector.unitVal] using h
@@ -118,7 +118,7 @@ lemma ComplexVector.invariants_tprod_eq_span_unitVal :
     (fun v => ⟨minkowskiMatrix.map ofRealHom * coContrToMatrix v,
       by simp [LorentzGroup.minkowskiMatrix_map_mul_minkowskiMatrix_map_mul]⟩)
     fun g Y => by
-      simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_toLinearMap,
         Representation.tprod_apply, coContrToMatrix_ρ_symm,
         LorentzGroup.inv_toComplex_transpose_mul_minkowskiMatrix_map_mul_mul]
   simpa [LorentzGroup.minkowskiMatrix_map_mul_self, ComplexVector.unitVal] using h

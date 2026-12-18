@@ -237,7 +237,7 @@ theorem stdBasisMatrix_iff_eq (i j : m) {c : 𝕜} (hc : 0 < c) : (single i j c)
           ring
         rw [Fintype.sum_eq_single ⟨i, i⟩]
         · simp [mul_assoc]
-        · simpa [mul_assoc] using h₀
+        · simp [mul_assoc]
       · rw [mul_comm, ←mul_assoc]
         have hpos : 0 ≤ (x i) * star (x i) := by simp only [RCLike.star_def,
           RCLike.mul_conj, RCLike.ofReal_nonneg, norm_nonneg, pow_nonneg]
@@ -317,10 +317,11 @@ lemma toLin_ker_eq_bot (hA : A.PosDef) : LinearMap.ker A.toLin' = ⊥ := by
   ext v
   rw [Matrix.posDef_iff_dotProduct_mulVec] at hA
   have := @hA.right v
-  grind [mulVec_zero, dotProduct_zero, LinearMap.mem_ker, toLin'_apply, Submodule.mem_bot]
+  grind [mulVec_zero, dotProduct_zero, LinearMap.mem_ker, toLin'_apply', mulVecLin_apply,
+    Submodule.mem_bot]
 
 lemma of_toLin_ker_eq_bot (hA : LinearMap.ker A.toLin' = ⊥) (hA₂ : A.PosSemidef) : A.PosDef := by
-  rwa [hA₂.posDef_iff_isUnit, ← Matrix.isUnit_toLin'_iff, LinearMap.isUnit_iff_ker_eq_bot]
+  rwa [hA₂.posDef_iff_isUnit, ← Matrix.isUnit_mulVecLin_iff, LinearMap.isUnit_iff_ker_eq_bot]
 
 lemma ker_range_antitone {d : Type*} [Fintype d] [DecidableEq d] {A B : Matrix d d ℂ}
   (hA : A.IsHermitian) (hB : B.IsHermitian) :

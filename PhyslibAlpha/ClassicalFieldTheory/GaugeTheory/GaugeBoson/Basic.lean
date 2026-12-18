@@ -139,7 +139,7 @@ noncomputable def repLorentzGroup : Representation ℝ SL(2,ℂ) (GaugeBoson G) 
     simp [Module.End.one_eq_id]
   map_mul' Λ₁ Λ₂ := by
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       mul_apply_eq_comp, LinearEquiv.apply_symm_apply, map_mul]
     congr 1
     rw [← LinearMap.comp_apply, ← TensorProduct.map_comp, LinearMap.id_comp]
@@ -163,7 +163,7 @@ noncomputable def repValue {G₀ : Type} [Monoid G₀] (ρ : Representation ℝ 
     simp [Module.End.one_eq_id]
   map_mul' g₁ g₂ := by
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       mul_apply_eq_comp, LinearEquiv.apply_symm_apply, map_mul]
     congr 1
     rw [← LinearMap.comp_apply, ← TensorProduct.map_comp, LinearMap.id_comp]

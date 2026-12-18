@@ -205,7 +205,7 @@ lemma hasDerivAt_solution_time {μ : ℝ} (a t : ℝ) (x : E) :
   have hK' : ∀ (ξ : E) s, ‖sourceHat F f ξ s‖ ≤ |K| * (1 + ‖ξ‖) ^ (-(N : ℝ)) :=
     fun ξ s => (hK s ξ).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
   have hchar : Continuous fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       (continuous_id.inner continuous_const))
   have hnorm : ∀ (ξ : E) (v : F), ‖(𝐞 (inner ℝ ξ x) : ℂ) • v‖ = ‖v‖ := fun ξ v => by
     rw [norm_smul, Circle.norm_coe, one_mul]
@@ -262,7 +262,7 @@ lemma hasDerivAt_solution_time1 {μ : ℝ} (hμ : 0 ≤ μ) (a t : ℝ) (x : E) 
   have hK' : ∀ (ξ : E) s, ‖sourceHat F f ξ s‖ ≤ |K| * (1 + ‖ξ‖) ^ (-((d + 3 : ℕ) : ℝ)) :=
     fun ξ s => (hK s ξ).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
   have hchar : Continuous fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       (continuous_id.inner continuous_const))
   have hnorm : ∀ (ξ : E) (v : F), ‖(𝐞 (inner ℝ ξ x) : ℂ) • v‖ = ‖v‖ := fun ξ v => by
     rw [norm_smul, Circle.norm_coe, one_mul]
@@ -438,7 +438,7 @@ lemma solution_equation {μ : ℝ} (hμ : 0 ≤ μ) {a : ℝ}
   rw [hdd, hsp, hlap, solution_eq F f ha hat.le x]
   -- integrability of the three pieces
   have hchar : Continuous fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       (continuous_id.inner continuous_const))
   have hnorm : ∀ (ξ : E) (v : F), ‖(𝐞 (inner ℝ ξ x) : ℂ) • v‖ = ‖v‖ := fun ξ v => by
     rw [norm_smul, Circle.norm_coe, one_mul]

@@ -200,7 +200,7 @@ lemma crossToEnd_basis_repr_eq_sum_fin {nA nB : ℕ} {cA : Fin (nA + 1) → C}
   -- Expand both tensors in their bases and evaluate each term by `crossToEnd_basis`.
   conv_lhs => rw [← (basis cA).sum_repr t1, ← (basis cB).sum_repr t2]
   simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, crossToEnd_basis,
-    Finsupp.coe_finsetSum, Finsupp.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+    FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
     Module.Basis.repr_self, Finsupp.single_apply, Equiv.eq_symm_apply, Prod.ext_iff, Finset.mul_sum]
   -- Split each summed index at its contracted slot and keep the term matching `φ`.
   rw [Finset.sum_comm, ← (ComponentIdx.insert i).sum_comp, Fintype.sum_prod_type]
@@ -419,7 +419,7 @@ lemma crossToEnd_assoc_rankTwo {nA : ℕ}
       -- index-map hypotheses are dropped first: `grind` ingests the local context, and leaving
       -- them in costs it more than twice the elaboration time.
       clear happend_swap_val happend_castAdd_cast happend_natAdd_cast hcast_castAdd hcast_natAdd
-      grind (splits := 20)
+      grind (branches := 20)
   · intro r t ht; simp only [map_smul, ht]
   · intro t1 t2 h1 h2; simp only [map_add, h1, h2]
 

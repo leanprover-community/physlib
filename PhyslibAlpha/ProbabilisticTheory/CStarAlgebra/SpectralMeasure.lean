@@ -129,7 +129,7 @@ noncomputable def realSpectralMeasure (ω : 𝓢[ℂ, A]) (a : Observable A) : M
 
 instance realSpectralMeasure_isProbabilityMeasure (ω : 𝓢[ℂ, A]) (a : Observable A) :
     IsProbabilityMeasure (realSpectralMeasure ω a) :=
-  (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).mpr inferInstance
+  (Measure.isProbabilityMeasure_map_iff measurable_subtypeVal.aemeasurable).mpr inferInstance
 
 /-- `μ_{ω,a}` is concentrated on `a`'s spectrum. -/
 lemma realSpectralMeasure_compl_spectrum (ω : 𝓢[ℂ, A]) (a : Observable A) :
@@ -137,7 +137,7 @@ lemma realSpectralMeasure_compl_spectrum (ω : 𝓢[ℂ, A]) (a : Observable A) 
   have hmeas : MeasurableSet (spectrum ℝ (a : A))ᶜ :=
     (spectrum.isClosed ℝ (a : A)).measurableSet.compl
   show Measure.map Subtype.val (spectralMeasure ω a) (spectrum ℝ (a : A))ᶜ = 0
-  rw [Measure.map_apply measurable_subtype_coe hmeas]
+  rw [Measure.map_apply measurable_subtypeVal hmeas]
   convert measure_empty (μ := spectralMeasure ω a)
   ext x
   simp
@@ -148,7 +148,7 @@ lemma realSpectralMeasure_integral (ω : 𝓢[ℂ, A]) (a : Observable A) (f : �
     ω.onObservables ⟨cfc f (a : A), cfc_predicate f (a : A)⟩ =
       ∫ y, f y ∂(realSpectralMeasure ω a) := by
   have hemb : MeasurableEmbedding (Subtype.val : spectrum ℝ (a : A) → ℝ) :=
-    MeasurableEmbedding.subtype_coe (spectrum.isClosed ℝ (a : A)).measurableSet
+    MeasurableEmbedding.subtypeVal (spectrum.isClosed ℝ (a : A)).measurableSet
   have hmap : (∫ y, f y ∂(realSpectralMeasure ω a)) =
       (∫ x, f (x : ℝ) ∂(spectralMeasure ω a)) :=
     hemb.integral_map f
@@ -185,7 +185,7 @@ lemma comap_integral_eq (ω : 𝓢[ℂ, A]) (a : Observable A) (μ : Measure ℝ
     (∫ x, g x ∂(μ.comap (Subtype.val : spectrum ℝ (a : A) → ℝ))) =
       ∫ x, g x ∂(spectralMeasure ω a) := by
   have hemb : MeasurableEmbedding (Subtype.val : spectrum ℝ (a : A) → ℝ) :=
-    MeasurableEmbedding.subtype_coe (spectrum.isClosed ℝ (a : A)).measurableSet
+    MeasurableEmbedding.subtypeVal (spectrum.isClosed ℝ (a : A)).measurableSet
   obtain ⟨f, hf, hfg⟩ := exists_continuousOn_extend a g
   have hfy : (∫ y, f y ∂μ) =
       ∫ x, f (x : ℝ) ∂(μ.comap (Subtype.val : spectrum ℝ (a : A) → ℝ)) := by
@@ -220,10 +220,10 @@ lemma realSpectralMeasure_unique (ω : 𝓢[ℂ, A]) (a : Observable A) (μ : Me
     μ = realSpectralMeasure ω a := by
   have hmeas : MeasurableSet (spectrum ℝ (a : A)) := (spectrum.isClosed ℝ (a : A)).measurableSet
   have hemb : MeasurableEmbedding (Subtype.val : spectrum ℝ (a : A) → ℝ) :=
-    MeasurableEmbedding.subtype_coe hmeas
+    MeasurableEmbedding.subtypeVal hmeas
   have hcomap_map :
       Measure.map Subtype.val (μ.comap (Subtype.val : spectrum ℝ (a : A) → ℝ)) = μ := by
-    rw [map_comap_subtype_coe hmeas]
+    rw [map_comap_subtypeVal hmeas]
     exact Measure.restrict_eq_self_of_ae_mem hsupp
   have hfin : IsFiniteMeasure (μ.comap (Subtype.val : spectrum ℝ (a : A) → ℝ)) := by
     constructor
@@ -268,12 +268,12 @@ noncomputable def eigenEffect (a : Observable A) {x : spectrum ℝ (a : A)}
     by
       have h0 : (0 : C(spectrum ℝ (a : A), ℝ)) ≤ eigenIndicator a hx :=
         ContinuousMap.le_def.mpr fun y => by
-          simp only [ContinuousMap.zero_apply, eigenIndicator_apply, Set.indicator_apply,
+          simp only [_root_.zero_apply, eigenIndicator_apply, Set.indicator_apply,
             Pi.one_apply]
           split <;> norm_num
       have h1 : eigenIndicator a hx ≤ (1 : C(spectrum ℝ (a : A), ℝ)) :=
         ContinuousMap.le_def.mpr fun y => by
-          simp only [ContinuousMap.one_apply, eigenIndicator_apply, Set.indicator_apply,
+          simp only [one_apply, eigenIndicator_apply, Set.indicator_apply,
             Pi.one_apply]
           split <;> norm_num
       refine ⟨?_, ?_⟩
@@ -289,7 +289,7 @@ lemma eigenIndicator_mul_self (a : Observable A) {x : spectrum ℝ (a : A)}
     (hx : IsClopen ({x} : Set (spectrum ℝ (a : A)))) :
     eigenIndicator a hx * eigenIndicator a hx = eigenIndicator a hx := by
   ext y
-  simp only [ContinuousMap.mul_apply, eigenIndicator_apply, Set.indicator_apply, Pi.one_apply]
+  simp only [_root_.mul_apply, eigenIndicator_apply, Set.indicator_apply, Pi.one_apply]
   split <;> ring
 
 /-- `eigenEffect` is idempotent: `cfcHom` is an algebra homomorphism, and the indicator function
@@ -327,7 +327,7 @@ lemma eigenMeasurement_true (ω : 𝓢[ℂ, A]) (a : Observable A)
       from rfl,
     spectralMeasure_integral ω a (eigenIndicator a hx),
     show realSpectralMeasure ω a = Measure.map Subtype.val (spectralMeasure ω a) from rfl,
-    map_measureReal_apply measurable_subtype_coe hmeas]
+    map_measureReal_apply measurable_subtypeVal hmeas]
   have hpre : (Subtype.val : spectrum ℝ (a : A) → ℝ) ⁻¹' ({(x : ℝ)} : Set ℝ) = {x} := by
     ext y; simp [Subtype.ext_iff]
   rw [hpre]

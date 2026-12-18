@@ -129,7 +129,7 @@ lemma predualPairing_weakStar_continuous (ξ : WStarAlgebraStructure.Predual A) 
       (inferInstance : TopologicalSpace (WeakDual ℂ (WStarAlgebraStructure.Predual A))),
         inferInstance]
       (fun z : WeakDual ℂ (WStarAlgebraStructure.Predual A) => z ξ) :=
-    WeakBilin.eval_continuous _ _
+    WeakDual.continuous_eval continuous_id ξ
   exact @Continuous.comp A (WeakDual ℂ (WStarAlgebraStructure.Predual A)) ℂ
     (TopologicalSpace.induced (fun a => StrongDual.toWeakDual (toDual a)) inferInstance)
     inferInstance inferInstance _ _ heval hmap
@@ -158,7 +158,7 @@ lemma tendsto_weakStar_iff_forall_predualPairing_tendsto
       (𝓝 (StrongDual.toWeakDual (toDual a))) ↔
     ∀ ξ : WStarAlgebraStructure.Predual A,
       Tendsto (fun i => (toDual (f i)) ξ) l (𝓝 ((toDual a) ξ))
-  exact tendsto_iff_forall_eval_tendsto_topDualPairing
+  exact WeakDual.tendsto_iff_forall_eval_tendsto
     (𝕜 := ℂ) (E := WStarAlgebraStructure.Predual A) (l := l)
     (f := fun i => StrongDual.toWeakDual (toDual (f i)))
     (x := StrongDual.toWeakDual (toDual a))

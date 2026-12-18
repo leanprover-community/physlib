@@ -62,7 +62,7 @@ lemma ball_integral_profile {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ 
     refine Integrable.of_bound (C := R ^ 2 * M) ?_ ?_
     · refine Continuous.aestronglyMeasurable ?_
       have hc : Continuous fun p : Sph × ℝ => p.1.1 i :=
-        (Space.eval_continuous i).comp (continuous_subtype_val.comp continuous_fst)
+        (Space.eval_continuous i).comp (continuous_subtypeVal.comp continuous_fst)
       exact (continuous_snd.pow 2).smul (hh.comp (continuous_snd.mul hc))
     · have hae : ∀ᵐ p : Sph × ℝ ∂(sphereMeasure.prod (volume.restrict (Set.Ioo 0 R))),
           p.2 ∈ Set.Ioo 0 R :=
@@ -92,7 +92,7 @@ lemma continuous_sphereProfile {F : Type*} [NormedAddCommGroup F] [NormedSpace �
     Continuous (sphereProfile i h) := by
   have hc : Continuous (Function.uncurry fun (r : ℝ) (n : Sph) => h (r * (n.1 i))) := by
     have hcoord : Continuous fun p : ℝ × Sph => p.2.1 i :=
-      (Space.eval_continuous i).comp (continuous_subtype_val.comp continuous_snd)
+      (Space.eval_continuous i).comp (continuous_subtypeVal.comp continuous_snd)
     exact hh.comp (continuous_fst.mul hcoord)
   have hcpt : IsCompact (Set.univ : Set Sph) := isCompact_univ_iff.mpr
     (isCompact_iff_compactSpace.mp (isCompact_sphere (0 : Space 3) 1))
@@ -201,9 +201,9 @@ noncomputable def sphereEquiv (U : Space 3 ≃ₗᵢ[ℝ] Space 3) : Sph ≃ₜ 
   left_inv n := by ext; simp
   right_inv n := by ext; simp
   continuous_toFun := by
-    exact Continuous.subtype_mk (U.continuous.comp continuous_subtype_val) _
+    exact Continuous.subtype_mk (U.continuous.comp continuous_subtypeVal) _
   continuous_invFun := by
-    exact Continuous.subtype_mk (U.symm.continuous.comp continuous_subtype_val) _
+    exact Continuous.subtype_mk (U.symm.continuous.comp continuous_subtypeVal) _
 
 lemma sphereEquiv_coe (U : Space 3 ≃ₗᵢ[ℝ] Space 3) (n : Sph) :
     ((sphereEquiv U n : Sph) : Space 3) = U n.1 := rfl

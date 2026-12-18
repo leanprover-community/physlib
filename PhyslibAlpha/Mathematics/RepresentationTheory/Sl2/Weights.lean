@@ -92,7 +92,7 @@ lemma string_coord_eq_zero {n : K} {w : M} (hw : w ∈ weightSpace (M := M) t n)
     rw [stringBasis, Module.Basis.mk_apply, LieModule.toEnd_apply_apply]
     exact P.lie_h_pow_toEnd_f j
   have h1 := repr_apply_diag (stringBasis P) _ _ hT i w
-  rw [(Module.End.mem_eigenspace_iff.mp hw), map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+  rw [(Module.End.mem_eigenspace_iff.mp hw), map_smul, smul_apply, smul_eq_mul] at h1
   exact (mul_eq_zero.mp (by linear_combination h1 : (n - ((N : K) - 2 * (i : ℕ))) *
     (stringBasis P).repr w i = 0)).resolve_left (sub_ne_zero.mpr hi.symm)
 

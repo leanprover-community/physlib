@@ -277,7 +277,7 @@ lemma contrT_evalT {n : ℕ} {c : Fin (n + 1 + 1 + 1) → C}
       apply Fin.val_injective
       simp only [Fin.succSuccAbove, Fin.succAbove, Fin.predPredAbove, Fin.lt_def,
         Fin.val_castSucc, Fin.val_succ, apply_ite Fin.val, apply_dite Fin.val]
-      grind (splits := 60)
+      grind
     have hk : (k.succAbove i).succSuccAbove (k.succAbove j)
         ((k.succAbove i).predPredAbove (k.succAbove j) (by simp [hij.1]) k (by simp)) = k := by simp
     have hcond : (ComponentIdx.dropPair (k.succAbove i) (k.succAbove j) b

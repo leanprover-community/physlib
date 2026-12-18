@@ -310,7 +310,7 @@ lemma deriv_commute {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : �
   show fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis ν)) x (Lorentz.Vector.basis μ) =
     fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis μ)) x (Lorentz.Vector.basis ν)
   rw [fderiv_clm_apply, fderiv_clm_apply]
-  simp only [fderiv_fun_const, Pi.ofNat_apply, ContinuousLinearMap.comp_zero, zero_add,
+  simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
     ContinuousLinearMap.flip_apply]
   rw [IsSymmSndFDerivAt.eq]
   · exact hf.contDiffAt.isSymmSndFDerivAt (by simp [minSmoothness_of_isRCLikeNormedField])
@@ -394,7 +394,7 @@ lemma deriv_sum_inr {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ
   change _ = (toTimeAndSpace c).symm ((fderiv ℝ ((toTimeAndSpace c x).1, ·) (toTimeAndSpace c x).2)
     (Space.basis i))
   rw [DifferentiableAt.fderiv_prodMk]
-  simp only [fderiv_fun_const, Pi.zero_apply, fderiv_fun_id, ContinuousLinearMap.prod_apply,
+  simp only [fderiv_fun_const, fderiv_fun_id, ContinuousLinearMap.prod_apply,
     _root_.zero_apply, ContinuousLinearMap.coe_id', id_eq]
   trans (toTimeAndSpace c).symm (0, Space.basis i)
   · rw [← toTimeAndSpace_basis_inr (c := c)]
@@ -424,7 +424,7 @@ lemma deriv_sum_inl {d : ℕ} {M : Type} [NormedAddCommGroup M]
   simp only [Fin.isValue, Prod.mk.eta, toTimeAndSpace_symm_fderiv, ContinuousLinearMap.coe_comp,
     ContinuousLinearEquiv.coe_coe, Function.comp_apply]
   rw [DifferentiableAt.fderiv_prodMk]
-  simp only [Fin.isValue, fderiv_fun_id, fderiv_fun_const, Pi.zero_apply,
+  simp only [Fin.isValue, fderiv_fun_id, fderiv_fun_const,
     ContinuousLinearMap.prod_apply, ContinuousLinearMap.coe_id', id_eq,
     _root_.zero_apply]
   rw [← map_smul]

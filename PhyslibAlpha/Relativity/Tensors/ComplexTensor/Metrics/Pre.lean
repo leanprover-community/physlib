@@ -368,7 +368,7 @@ lemma ComplexVector.invariants_tprod_eq_span_metricVal :
       ℂ ∙ ComplexVector.metricVal :=
   invariants_eq_span_map_minkowskiMatrix contrContrToMatrix.symm.toLinearMap
     contrContrToMatrix.symm.surjective fun g Y => by
-      simp only [LinearEquiv.coe_coe, Representation.tprod_apply, contrContrToMatrix_ρ_symm]
+      simp only [LinearEquiv.coe_toLinearMap, Representation.tprod_apply, contrContrToMatrix_ρ_symm]
 
 /-!
 
@@ -388,7 +388,7 @@ lemma ComplexCoVector.invariants_tprod_eq_span_metricVal :
       by simp [Matrix.mul_assoc, LorentzGroup.minkowskiMatrix_map_mul_self,
         LorentzGroup.minkowskiMatrix_map_mul_minkowskiMatrix_map_mul]⟩)
     fun g Y => by
-      simp only [LinearMap.comp_apply, LinearMap.mulLeftRight_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, LinearMap.mulLeftRight_apply, LinearEquiv.coe_toLinearMap,
         Representation.tprod_apply, coCoToMatrix_ρ_symm,
         LorentzGroup.inv_toComplex_transpose_mul_conj_minkowskiMatrix_map]
   simpa [LorentzGroup.minkowskiMatrix_map_mul_self, ComplexCoVector.metricVal] using h

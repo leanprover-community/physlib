@@ -54,7 +54,7 @@ noncomputable def projector (S : Submodule 𝕜 (EuclideanSpace 𝕜 n)) : Hermi
 lemma projector_add_orthogonal : projector S + projector Sᗮ = 1 := by
   ext i j; rw [mat_add, mat_one, Matrix.add_apply, Matrix.one_apply]
   simp only [projector, mat_mk, LinearMap.toMatrix_apply]
-  rw [← Finsupp.add_apply, ← LinearEquiv.map_add]
+  rw [← add_apply, ← LinearEquiv.map_add]
   simp
 
 lemma projector_nonneg : 0 ≤ projector S := by

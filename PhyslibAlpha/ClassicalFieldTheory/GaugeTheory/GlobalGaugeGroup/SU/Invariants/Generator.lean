@@ -282,12 +282,12 @@ lemma invariants_tprod_eq_span_generatorVal :
       have h := adjContract_map ((fundRep N).tprod (antiFundRep N)) g x A
       rw [show TensorProduct.map (adjRep N g) (((fundRep N).tprod (antiFundRep N)) g) x = x
         from hx g] at h
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, h]
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h]
       exact pairMatrix_map g _
   refine Submodule.mem_span_singleton.2 ⟨μ, (adjContract N _).injective (LinearMap.ext fun A =>
     (pairMatrix N).injective ?_)⟩
   have h := LinearMap.congr_fun hμ A
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.smul_apply] at h
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.smul_apply] at h
   rw [map_smul, LinearMap.smul_apply, adjContract_generatorVal, map_smul, pairMatrix_adjToPair, h]
 
 /-!
@@ -321,11 +321,11 @@ lemma dualBasis_adjBasis (a : GellMann.Index N) :
   have h := LinearMap.BilinForm.apply_dualBasis_right (traceForm_nondegenerate N)
     (traceForm_isSymm N) (adjBasis N) c a
   rw [traceForm_apply, adjMat_adjBasis] at h
-  rw [adjBasis_repr_apply, h, map_smul, Finsupp.smul_apply, Module.Basis.repr_self,
+  rw [adjBasis_repr_apply, h, map_smul, smul_apply, Module.Basis.repr_self,
     Finsupp.single_apply, smul_eq_mul]
   by_cases hca : c = a
   · simp [hca]
-  · simp [hca, Ne.symm hca]
+  · simp [hca]
 
 /-- The generator tensor as a sum over the Gell-Mann basis, with the matrices `λ_a / 2` in its
   second factor. -/
@@ -338,7 +338,7 @@ lemma generatorVal_eq_sum : generatorVal N
 lemma basis_repr_generator (a : GellMann.Index N) (i j : Fin N) :
     (Tensor.basis _).repr (generator N) (fun | 0 => a | 1 => i | 2 => j)
       = GellMann.matrix a i j / 2 := by
-  rw [generator, fromTripleT_basis_repr, generatorVal_eq_sum, map_sum, Finsupp.coe_finsetSum,
+  rw [generator, fromTripleT_basis_repr, generatorVal_eq_sum, map_sum, FunLike.coe_sum,
     Finset.sum_apply, Finset.sum_eq_single a]
   · rw [Module.Basis.tensorProduct_repr_tmul_apply]
     change pairMatrix N (adjToPair N _) i j * (adjBasis N).repr (adjBasis N a) a = _

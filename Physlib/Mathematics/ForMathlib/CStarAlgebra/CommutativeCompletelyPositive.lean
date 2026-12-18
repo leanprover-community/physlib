@@ -197,7 +197,7 @@ lemma exists_sum_smul_approx (M : CStarMatrix n n B) {ε : ℝ} (hε : 0 < ε) :
   have heval : G N χ = ∑ i ∈ s, w i χ • G M i := by
     have ha (i : characterSpace ℂ B) : χ (a i) = (w i χ : ℂ) :=
       DFunLike.congr_fun (e.apply_symm_apply _) χ
-    simp only [N, map_sum, ContinuousMap.sum_apply]
+    simp only [N, map_sum, sum_apply]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     ext j k
     change χ (G M i j k • a i) = (w i χ • G M i) j k

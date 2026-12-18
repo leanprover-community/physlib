@@ -127,7 +127,7 @@ lemma exists_toVector_toLorentzGroup_eq (u : Velocity 3) :
   have hx : x ^ 2 = u.1 (Sum.inl 0) - u.1 (Sum.inr 2) := Real.sq_sqrt hz.le
   have hx0 : 0 < x := Real.sqrt_pos.mpr hz
   let M : SL(2, ℂ) := ⟨!![(x : ℂ), 0; ⟨-u.1 (Sum.inr 0) / x, -u.1 (Sum.inr 1) / x⟩, (x : ℂ)⁻¹],
-    by rw [det_fin_two_of]; field_simp; simp [hx0.ne']⟩
+    by rw [det_fin_two_of]; field_simp; simp⟩
   refine ⟨M, ?_⟩
   rw [LorentzGroup.toVector_eq_fun]
   ext μ

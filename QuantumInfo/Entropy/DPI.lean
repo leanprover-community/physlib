@@ -306,7 +306,7 @@ lemma supportProj_mul_of_ker_le {A B : HermitianMat d ℂ}
     (hker : A.ker ≤ B.ker) :
     A.supportProj.mat * B.mat = B.mat := by
   contrapose! hker
-  simp_all [IsConcreteLE.le_iff]
+  simp_all [IsMemLE.le_iff_mem_imp_mem]
   -- Since $B$ is not in the kernel of $A$, there exists some $x \in \ker(A)$ such that $Bx \neq 0$.
   obtain ⟨x, hx⟩ : ∃ x : EuclideanSpace ℂ d, A.mat *ᵥ x = 0 ∧ B.mat *ᵥ x ≠ 0 := by
     contrapose! hker
@@ -433,7 +433,7 @@ The optimizer is `H_hat = σ^γ (σ^γ ρ σ^γ)^{α−1} σ^γ`.
 -/
 theorem traceFunctional_eq_iSup_f_alpha (hα : 1 < α) (ρ σ : MState d) (hker : σ.M.ker ≤ ρ.M.ker) :
     Q̃_ α(ρ‖σ) = ⨆ (H : {H : HermitianMat d ℂ // 0 ≤ H}), f_alpha α H.1 ρ σ := by
-  haveI : Nonempty {H : HermitianMat d ℂ // 0 ≤ H} := ⟨⟨0, le_rfl⟩⟩
+  have : Nonempty {H : HermitianMat d ℂ // 0 ≤ H} := ⟨⟨0, le_rfl⟩⟩
   rw [@ciSup_eq_of_forall_le_of_forall_lt_exists_gt]
   · intro i
     rw [← f_alpha_at_optimizer hα ρ σ]
@@ -534,7 +534,7 @@ lemma iSup_f_alpha_jointly_convex (hα : 1 < α)
     (hker : ∀ i, (σs i).M.ker ≤ (ρs i).M.ker) :
     (⨆ (H : {H : HermitianMat d ℂ // 0 ≤ H}), f_alpha α H.1 ρ_mix σ_mix) ≤
       ∑ i, w i * (⨆ (H : {H : HermitianMat d ℂ // 0 ≤ H}), f_alpha α H.1 (ρs i) (σs i)) := by
-  haveI : Nonempty {H : HermitianMat d ℂ // 0 ≤ H} := ⟨⟨0, le_rfl⟩⟩
+  have : Nonempty {H : HermitianMat d ℂ // 0 ≤ H} := ⟨⟨0, le_rfl⟩⟩
   apply ciSup_le
   intro H
   have h_sum : f_alpha α H.1 ρ_mix σ_mix ≤ ∑ i, w i * (f_alpha α H.1 (ρs i) (σs i)) := by
@@ -1256,7 +1256,7 @@ lemma sandwichedRenyiEntropy_conj_unitary (hα : 0 < α) (ρ σ : MState d)
         simp_all [mul_assoc, Finset.sum_mul]
         intro x; rw [Finset.sum_comm]; simp_all [← Finset.mul_sum]
     simp [hk, MState.uConj]
-    constructor <;> intro h <;> simp_all [IsConcreteLE.le_iff]
+    constructor <;> intro h <;> simp_all [IsMemLE.le_iff_mem_imp_mem]
     · exact fun x hx => ⟨x, h hx, rfl⟩
     · intro x hx
       obtain ⟨y, hy, hy'⟩ := h x hx

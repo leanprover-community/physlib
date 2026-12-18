@@ -762,7 +762,7 @@ private lemma σ₁_c_identity {n : ℕ} (hn : 0 < n) :
   simp only [σ₁_c]
   simp only [neg_mul, show ((max n 1 : ℕ) : ℝ) = n from mod_cast (max_eq_left hn)]
   simp only [Real.exp_add, mul_add, neg_add_rev, mul_assoc, h]
-  simp [Real.exp_neg, Real.exp_log, Real.exp_log (mineig_pos i), Real.exp_nat_mul]
+  simp [Real.exp_neg, Real.exp_log, Real.exp_log (mineig_pos i), Real.exp_natCast_mul]
 
 lemma σ₁_c_littleO : (fun n : ℕ ↦ σ₁_c i n + Real.log 3) =o[Filter.atTop] (fun x ↦ (x : ℝ)) := by
   apply Asymptotics.IsLittleO.add

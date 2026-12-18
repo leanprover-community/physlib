@@ -72,7 +72,7 @@ lemma sphericalIntegral_fourier_integral (f : 𝓢(Space 3, ℂ)) (r : ℝ) (ξ 
       exact (continuous_phase.comp h1).mul
         (f.continuous.comp (continuous_fst.add
           ((continuous_const : Continuous fun _ : Space 3 × Sph => r).smul
-            (continuous_subtype_val.comp continuous_snd))))
+            (continuous_subtypeVal.comp continuous_snd))))
     have hnorm : ∀ (x : Space 3) (n : Sph),
         ‖phase (inner ℝ x ξ) * f (x + r • n.1)‖ = ‖f (x + r • n.1)‖ := fun x n => by
       rw [norm_mul, norm_phase, one_mul]
@@ -132,7 +132,7 @@ lemma integrable_translate_prod (f : 𝓢(Space 3, ℂ)) (r : ℝ) :
   have hcont : Continuous (Function.uncurry fun (x : Space 3) (n : Sph) => f (x + r • n.1)) :=
     f.continuous.comp (continuous_fst.add
       ((continuous_const : Continuous fun _ : Space 3 × Sph => r).smul
-        (continuous_subtype_val.comp continuous_snd)))
+        (continuous_subtypeVal.comp continuous_snd)))
   rw [integrable_prod_iff' hcont.aestronglyMeasurable]
   refine ⟨Filter.Eventually.of_forall fun n => ?_, ?_⟩
   · exact f.integrable.comp_add_right (r • n.1)

@@ -1376,7 +1376,7 @@ theorem PosDef_mix {d : Type*} [Fintype d] [DecidableEq d] {σ₁ σ₂ : MState
 /-- If one state is positive definite and the mixture is nondegenerate, their mixture is also positive definite. -/
 theorem PosDef_mix_of_ne_zero {d : Type*} [Fintype d] [DecidableEq d] {σ₁ σ₂ : MState d}
     (hσ₁ : σ₁.m.PosDef) (p : Prob) (hp : p ≠ 0) : (p [σ₁ ↔ σ₂]).m.PosDef := by
-  rw [← zero_lt_iff] at hp
+  rw [← pos_iff_ne_zero] at hp
   exact (hσ₁.smul hp).add_posSemidef (σ₂.psd.rsmul (1 - p).zero_le)
 
 /-- If the second state is positive definite and the mixture is nondegenerate, their mixture is also positive definite. -/

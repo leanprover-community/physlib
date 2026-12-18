@@ -101,7 +101,7 @@ lemma hasDerivAt_fourier_slice (ξ : E) (s : ℝ) :
   obtain ⟨R, hR0, hR⟩ := exists_radius F (dt F f)
   obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv F (dt F f) 0
   have hchar : Continuous fun y : E => (𝐞 (-inner ℝ y ξ) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       ((continuous_id.inner continuous_const).neg))
   have hnorm : ∀ (y : E) (v : F), ‖(𝐞 (-inner ℝ y ξ) : ℂ) • v‖ = ‖v‖ := fun y v => by
     rw [norm_smul, Circle.norm_coe, one_mul]

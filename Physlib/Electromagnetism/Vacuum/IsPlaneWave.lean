@@ -270,7 +270,7 @@ lemma magneticFieldMatrix_space_deriv {d : ℕ}
   rw [fderiv_comp _ (magneticFunction_differentiable P hA (i, j)).differentiableAt (by fun_prop),
     fderiv_fun_sub (by fun_prop) (by fun_prop)]
   simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, fderiv_eq_smul_deriv, smul_eq_mul,
-    one_mul, mul_eq_mul_right_iff, fderiv_fun_const, Pi.zero_apply, sub_zero]
+    one_mul, mul_eq_mul_right_iff, fderiv_fun_const, sub_zero]
   rw [← Space.deriv_eq_fderiv_basis]
   simp only [deriv_inner_left, true_or]
 
