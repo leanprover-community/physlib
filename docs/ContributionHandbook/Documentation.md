@@ -11,6 +11,7 @@ Clear documentation makes it easier for people to navigate Physlib, to extend th
 5. [Follow the module documentation structure](#module-documentation-structure)
 6. [Notation in the documentation](#notation-in-documentation)
 7. [Avoid complicated compound sentences](#compound-sentences)
+8. [Documentation for lemmas as one simple sentence](#lemma-one-sentence)
 
 <a id="write-for-a-physicist"></a>
 
@@ -97,4 +98,41 @@ It is best to avoid complicated compound sentences with many distinct parts. Rea
 
 ```quote
 Here x and y run over a real vector space V, the classical phase space (or, in field theory, the space of test functions), and Π is an antisymmetric bilinear form on it, the symplectic form.
+```
+
+<a id="lemma-one-sentence"></a>
+
+## 8. Documentation for lemmas as one simple sentence
+
+In an ideal case, the documentation for a lemma should be one simple physics-oriented sentence where each variable or term introduced has its clear physical meaning elucidated. Not every lemma needs documentation.
+
+Good examples of this include:
+
+```quote
+The mechanical energy vanishes exactly when both displacement and velocity vanish.
+```
+
+```quote
+Any two smooth solutions of the damped equation of motion with the same initial position and velocity are equal.
+```
+
+Bad examples of this include:
+
+```quote
+A free particle satisfying the equation of motion conserves kinetic energy.
+
+The proof follows the standard argument from classical mechanics:
+Newton's second law implies that the acceleration vanishes, which in
+turn implies that the velocity is constant. Since the kinetic energy
+depends only on the square of the velocity, it follows that the kinetic
+energy is constant in time.
+```
+
+```quote
+`(s, τ) ↦ h (s, τ +ᵥ t₀)` is smooth.
+```
+
+```quote
+Adiabatic relation in logarithmic form: If S(Ua,Va,N) = S(Ub,Vb,N) with N fixed,
+then c * log (Ua/Ub) + log (Va/Vb) = 0.
 ```
