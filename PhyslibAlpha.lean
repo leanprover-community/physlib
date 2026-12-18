@@ -285,6 +285,11 @@ public import PhyslibAlpha.Cosmology.FLRW.PerfectFluidStressEnergy
 public import PhyslibAlpha.Cosmology.FLRW.Perturbation
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
+public import PhyslibAlpha.KineticTheory.Maxwellian.BiMaxwellian
+public import PhyslibAlpha.KineticTheory.Maxwellian.SpeedMoments
+public import PhyslibAlpha.KineticTheory.Maxwellian.VelocityEnsemble
+public import PhyslibAlpha.KineticTheory.ThermalSpeed
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Basic
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Gaussian
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Moments
