@@ -10,22 +10,24 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.Shape
 
 /-!
-# The cost of a finite bielliptic transfer
+# Cost and flight time of a finite bielliptic transfer
 
-A third burn can reduce total impulse for a finite radius ratio.
+A third burn can reduce total impulse at the cost of a longer flight.
 
 ## i. Overview
 
-In normalized units the radii are 1, 64 and 16. Rational bounds on three square roots certify a
-strict margin greater than 9/1000 in the summed speed changes.
+Each of the two coasts takes longer than the direct Hohmann transfer. In the example with
+normalized radii 1, 64 and 16, rational bounds on three square roots certify a saving greater
+than 9/1000 in the summed speed changes.
 
 ## ii. Key results
 
-- `Bielliptic.finite_bielliptic_saves_deltaV` gives the main result of this module.
+- `Bielliptic.two_mul_hohmannTime_lt_time` bounds the flight time for all admissible radii.
+- `Bielliptic.finite_bielliptic_saves_deltaV` gives a strict saving in the example.
 
 ## iii. Table of contents
 
-- A. The three-burn cost and its strict margin
+- A. Flight time and cost of the three-burn transfer
 
 ## iv. References
 
@@ -37,7 +39,7 @@ strict margin greater than 9/1000 in the summed speed changes.
 namespace ClassicalMechanics.HohmannOptimality
 
 /-!
-## A. The three-burn cost and its strict margin
+## A. Flight time and cost of the three-burn transfer
 -/
 namespace Bielliptic
 
@@ -85,6 +87,18 @@ lemma time_pos (p : Parameters) : 0 < time p := by
   have hB : 0 < p.B := lt_trans hR p.R_lt_B
   unfold time
   positivity
+
+/-- A bielliptic transfer takes more than twice as long as the direct Hohmann transfer.
+Each coast follows half an ellipse with a larger semi-major axis than the direct transfer. -/
+lemma two_mul_hohmannTime_lt_time (p : Parameters) : 2 * hohmannTime p.R < time p := by
+  have hR : 0 < p.R := zero_lt_one.trans p.one_lt_R
+  have longer {s : ℝ} (hs : 1 + p.R < s) :
+      Real.sqrt (((1 + p.R) / 2) ^ 3) < Real.sqrt ((s / 2) ^ 3) := by
+    gcongr
+  rw [hohmannTime, time, two_mul, ← mul_add]
+  apply mul_lt_mul_of_pos_left _ Real.pi_pos
+  exact add_lt_add (longer (add_lt_add_right p.R_lt_B 1))
+    (longer (add_lt_add p.one_lt_R p.R_lt_B))
 
 /-- Concrete finite-radius witness. -/
 def «example» : Parameters := ⟨16,64,by norm_num,by norm_num⟩
