@@ -35,7 +35,7 @@ intensity scaling.
 - `Optics.StokesVector.IsFullyPolarized` : Pure polarization boundary predicate.
 - `Optics.StokesVector.IsUnpolarized` : Zero-polarization axis predicate.
 - `Optics.StokesVector.IsOrthogonal` : Orthogonal pure polarization states.
-- `Optics.StokesVector.IsOrthogonal.isFullyPolarized` : Orthogonality implies both beams are fully polarized.
+- `Optics.StokesVector.IsOrthogonal.isFullyPolarized` : Orthogonality implies full polarization.
 - `Optics.StokesVector.isUnpolarized_add_iff` : Exact cancellation criterion for pure beams.
 - `Optics.StokesVector.degreeOfPolarization` : Degree of polarization with `0 ≤ DoP ≤ 1`.
 
