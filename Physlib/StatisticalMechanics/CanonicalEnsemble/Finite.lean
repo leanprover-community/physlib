@@ -272,6 +272,20 @@ lemma entropy_nonneg [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
   rw [shannonEntropy, neg_mul, neg_nonneg]
   exact mul_nonpos_iff.2 <| Or.inl ⟨kB.val_pos.le, hsum⟩
 
+/-- The entropy of a finite canonical ensemble with `N` microstates is at most `kB log N`, which is
+  the entropy of `N` equally likely microstates. This is Jensen's inequality for the logarithm. -/
+lemma shannonEntropy_le_log_card [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
+    (T : Temperature) : 𝓒.shannonEntropy kB T ≤ kB * log (Fintype.card ι) := by
+  have hpos := probability_pos kB 𝓒 T
+  have hjensen := strictConcaveOn_log_Ioi.concaveOn.le_map_sum (t := Finset.univ)
+    (p := fun i => (𝓒.probability kB T i)⁻¹) (fun i _ => (hpos i).le)
+    (sum_probability_eq_one kB 𝓒 T) (fun i _ => inv_pos.2 (hpos i))
+  simp only [smul_eq_mul, log_inv, mul_neg, Finset.sum_neg_distrib,
+    mul_inv_cancel₀ (hpos _).ne', Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    mul_one] at hjensen
+  rw [shannonEntropy, neg_mul, ← mul_neg]
+  exact mul_le_mul_of_nonneg_left hjensen kB.val_pos.le
+
 lemma shannonEntropy_eq_differentialEntropy
     [MeasurableSingletonClass ι] [IsFinite 𝓒] (T : Temperature) :
     𝓒.shannonEntropy kB T = 𝓒.differentialEntropy kB T := by
