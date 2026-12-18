@@ -263,7 +263,7 @@ lemma transmittanceP_nonneg : 0 ≤ g.transmittanceP := by
   positivity
 
 /-- Energy conservation for s-polarized light: `R_s + T_s = 1`. -/
-theorem reflectanceS_add_transmittanceS : g.reflectanceS + g.transmittanceS = 1 := by
+lemma reflectanceS_add_transmittanceS : g.reflectanceS + g.transmittanceS = 1 := by
   unfold reflectanceS transmittanceS rS tS denomS
   have hden := g.denomS_ne_zero
   unfold denomS at hden
@@ -272,7 +272,7 @@ theorem reflectanceS_add_transmittanceS : g.reflectanceS + g.transmittanceS = 1 
   ring
 
 /-- Energy conservation for p-polarized light: `R_p + T_p = 1`. -/
-theorem reflectanceP_add_transmittanceP : g.reflectanceP + g.transmittanceP = 1 := by
+lemma reflectanceP_add_transmittanceP : g.reflectanceP + g.transmittanceP = 1 := by
   unfold reflectanceP transmittanceP rP tP denomP
   have hden := g.denomP_ne_zero
   unfold denomP at hden
@@ -358,7 +358,7 @@ lemma tP_eq_one_of_matched (hn : I.n₁ = I.n₂) (hθ : g.θ₁ = g.θ₂) : g.
 
 /-- Brewster's condition: when reflected and transmitted rays are orthogonal (`θ₁ + θ₂ = π / 2`),
 p-polarized amplitude reflection `r_p` vanishes and transmittance equals `1`. -/
-theorem rP_eq_zero_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) : g.rP = 0 := by
+lemma rP_eq_zero_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) : g.rP = 0 := by
   have hθ₂ : g.θ₂ = Real.pi / 2 - g.θ₁ := by linarith
   have hθ₁ : g.θ₁ = Real.pi / 2 - g.θ₂ := by linarith
   have hcos₂ : Real.cos g.θ₂ = Real.sin g.θ₁ := by
@@ -372,11 +372,13 @@ theorem rP_eq_zero_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) : g.rP 
     linarith [g.snell]
   simp [rP, hnum]
 
-theorem reflectanceP_eq_zero_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) :
+/-- At Brewster's condition `θ₁ + θ₂ = π / 2`, p-polarized reflectance vanishes. -/
+lemma reflectanceP_eq_zero_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) :
     g.reflectanceP = 0 := by
   simp [reflectanceP, g.rP_eq_zero_of_brewster hbrew]
 
-theorem transmittanceP_eq_one_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) :
+/-- At Brewster's condition `θ₁ + θ₂ = π / 2`, p-polarized transmittance equals `1`. -/
+lemma transmittanceP_eq_one_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) :
     g.transmittanceP = 1 := by
   linarith [g.reflectanceP_add_transmittanceP, g.reflectanceP_eq_zero_of_brewster hbrew]
 
