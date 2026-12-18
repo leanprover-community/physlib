@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 
-# The one-dimensional wave Cauchy problem
+# The one-dimensional d'Alembert solution
 
 ## i. Overview
 
@@ -20,13 +20,12 @@ This file formalises the classical d'Alembert solution of the wave equation
 
   ∂ₜ² u = ∂ₓ² u,     u(0, x) = f x,     ∂ₜ u(0, x) = g x.
 
-It is a complete, elementary existence theorem for a linear hyperbolic PDE,
-with the solution given by an explicit formula.  It is deliberately a *model*:
-it is the prototype of the wave-gauge reduced Einstein equations, not the
-Einstein equations themselves.  Its role is to put a genuine PDE Cauchy layer
-underneath the Cauchy-problem programme, alongside the pointwise constraint
-formalisation and the local geodesic ODE theorem.  No uniqueness theorem is
-claimed here.
+It gives an elementary existence theorem for a linear hyperbolic equation, with
+the solution written in explicit form.  It is a *model* for the wave-gauge
+reduced Einstein equations, not the Einstein equations themselves.  Its role is
+to provide an explicit PDE Cauchy layer alongside the pointwise constraint and
+local geodesic work.  Uniqueness on a finite interval is proved in
+`WaveSolution1D` by the energy method.
 
 ## ii. Key results
 
@@ -55,6 +54,11 @@ namespace GeneralRelativity.InitialData
 with initial position `f` and initial velocity `g`. -/
 noncomputable def dAlembert (f g : ℝ → ℝ) (t x : ℝ) : ℝ :=
   (f (x + t) + f (x - t)) / 2 + (1 / 2) * ∫ s in (x - t)..(x + t), g s
+
+/-- The d'Alembert formula evaluated at `(t, x)`. -/
+lemma dAlembert_apply (f g : ℝ → ℝ) (t x : ℝ) :
+    dAlembert f g t x =
+      (f (x + t) + f (x - t)) / 2 + (1 / 2) * ∫ s in (x - t)..(x + t), g s := rfl
 
 /-- The derivative in time of the integral term in the d'Alembert formula. -/
 lemma hasDerivAt_integral_shift_t (g : ℝ → ℝ) (hg : Continuous g) (t x : ℝ) :
@@ -119,7 +123,7 @@ lemma hasDerivAt_dAlembert_t (f g f' : ℝ → ℝ)
     (hf : ∀ y, HasDerivAt f (f' y) y) (hg : Continuous g) (t x : ℝ) :
     HasDerivAt (fun t : ℝ => dAlembert f g t x)
       ((f' (x + t) - f' (x - t)) / 2 + (g (x + t) + g (x - t)) / 2) t := by
-  unfold dAlembert
+  simp only [dAlembert_apply]
   have h1 : HasDerivAt (fun t : ℝ => f (x + t)) (f' (x + t)) t :=
     (hf (x + t)).comp_const_add x t
   have h2 : HasDerivAt (fun t : ℝ => f (x - t)) (-f' (x - t)) t :=
@@ -138,7 +142,7 @@ lemma hasDerivAt_dAlembert_x (f g f' : ℝ → ℝ)
     (hf : ∀ y, HasDerivAt f (f' y) y) (hg : Continuous g) (t x : ℝ) :
     HasDerivAt (fun x : ℝ => dAlembert f g t x)
       ((f' (x + t) + f' (x - t)) / 2 + (g (x + t) - g (x - t)) / 2) x := by
-  unfold dAlembert
+  simp only [dAlembert_apply]
   have h1 : HasDerivAt (fun x : ℝ => f (x + t)) (f' (x + t)) x :=
     (hf (x + t)).comp_add_const x t
   have h2 : HasDerivAt (fun x : ℝ => f (x - t)) (f' (x - t)) x :=
@@ -154,8 +158,7 @@ lemma hasDerivAt_dAlembert_x (f g f' : ℝ → ℝ)
 
 /-- Initial position of the d'Alembert formula. -/
 lemma dAlembert_zero (f g : ℝ → ℝ) (x : ℝ) : dAlembert f g 0 x = f x := by
-  unfold dAlembert
-  simp
+  simp [dAlembert_apply]
 
 /-- Initial velocity of the d'Alembert formula. -/
 lemma hasDerivAt_dAlembert_zero (f g f' : ℝ → ℝ)
@@ -166,7 +169,7 @@ lemma hasDerivAt_dAlembert_zero (f g f' : ℝ → ℝ)
   simp
 
 /-- Time derivative of the first time derivative of the d'Alembert formula. -/
-lemma hasDerivAt_waveT (f' g f'' g' : ℝ → ℝ)
+lemma hasDerivAt_deriv_dAlembert_t (f' g f'' g' : ℝ → ℝ)
     (hf' : ∀ y, HasDerivAt f' (f'' y) y)
     (hg' : ∀ y, HasDerivAt g (g' y) y) (t x : ℝ) :
     HasDerivAt
@@ -185,7 +188,7 @@ lemma hasDerivAt_waveT (f' g f'' g' : ℝ → ℝ)
   ring
 
 /-- Space derivative of the first space derivative of the d'Alembert formula. -/
-lemma hasDerivAt_waveX (f' g f'' g' : ℝ → ℝ)
+lemma hasDerivAt_deriv_dAlembert_x (f' g f'' g' : ℝ → ℝ)
     (hf' : ∀ y, HasDerivAt f' (f'' y) y)
     (hg' : ∀ y, HasDerivAt g (g' y) y) (t x : ℝ) :
     HasDerivAt
@@ -222,8 +225,8 @@ lemma dAlembert_wave_equation (f g f' f'' g' : ℝ → ℝ)
     funext x
     exact (hasDerivAt_dAlembert_x f g f' hf hgc t x).deriv
   rw [ht, hx]
-  rw [(hasDerivAt_waveT f' g f'' g' hf' hg t x).deriv,
-    (hasDerivAt_waveX f' g f'' g' hf' hg t x).deriv]
+  rw [(hasDerivAt_deriv_dAlembert_t f' g f'' g' hf' hg t x).deriv,
+    (hasDerivAt_deriv_dAlembert_x f' g f'' g' hf' hg t x).deriv]
 
 /-- The d'Alembert formula gives the prescribed Cauchy data. -/
 lemma dAlembert_cauchy_data (f g f' : ℝ → ℝ)

@@ -881,10 +881,12 @@ public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
-public import PhyslibAlpha.Relativity.General.InitialData.ReducedWave3D
-public import PhyslibAlpha.Relativity.General.InitialData.WaveCauchy
+public import PhyslibAlpha.Relativity.General.InitialData.DAlembert
+public import PhyslibAlpha.Relativity.General.InitialData.PlaneWave3D
 public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy
 public import PhyslibAlpha.Relativity.General.InitialData.WaveEnergy3D
+public import PhyslibAlpha.Relativity.General.InitialData.WaveSolution1D
+public import PhyslibAlpha.Relativity.General.InitialData.WaveSolution3D
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel

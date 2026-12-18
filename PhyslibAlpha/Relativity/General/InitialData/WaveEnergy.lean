@@ -25,23 +25,19 @@ problem.  It defines the conserved energy
 and proves its time derivative by differentiating under the interval integral.
 For a solution of `u_tt = u_xx` with vanishing time derivative at the endpoints,
 integration by parts makes this derivative zero, so the energy is conserved.
-The energy identity then yields uniqueness for the initial-value problem on
-`[0, L]`.
+The energy identity also gives the zero-energy results used for uniqueness in
+`WaveSolution1D`.
 
 ## ii. Key results
 
 - `waveEnergy` : the one-dimensional wave energy on `[0, L]`.
 - `hasDerivAt_waveEnergy` : its time derivative from differentiating under the integral.
 - `waveEnergy_eq_initial` : conservation for a solution satisfying the wave equation.
-- `WaveSolutionOn` : the regularity used by the energy method.
-- `WaveSolutionOn.sub` : the difference of two regular solutions is a regular solution.
-- `wave_unique_of_same_data`
 
 ## iii. Table of contents
 
 - A. The one-dimensional wave energy
 - B. Zero data and conservation
-- C. Uniqueness for the one-dimensional problem
 
 ## iv. References
 
@@ -69,6 +65,20 @@ noncomputable def waveEnergyDerivIntegrand
     (ut ux utt uxt : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   2 * ut t x * utt t x + 2 * ux t x * uxt t x
 
+/-- The energy density evaluated at `(t, x)`. -/
+lemma waveEnergyIntegrand_apply (ut ux : ℝ → ℝ → ℝ) (t x : ℝ) :
+    waveEnergyIntegrand ut ux t x = ut t x ^ 2 + ux t x ^ 2 := rfl
+
+/-- The energy integral written out explicitly. -/
+lemma waveEnergy_apply (ut ux : ℝ → ℝ → ℝ) (L t : ℝ) :
+    waveEnergy ut ux L t =
+      (1 / 2) * ∫ x in (0 : ℝ)..L, waveEnergyIntegrand ut ux t x := rfl
+
+/-- The differentiated energy density evaluated at `(t, x)`. -/
+lemma waveEnergyDerivIntegrand_apply (ut ux utt uxt : ℝ → ℝ → ℝ) (t x : ℝ) :
+    waveEnergyDerivIntegrand ut ux utt uxt t x =
+      2 * ut t x * utt t x + 2 * ux t x * uxt t x := rfl
+
 /-- The energy density at fixed time is continuous when `ut` and `ux` are jointly continuous. -/
 lemma continuous_waveEnergyIntegrand_section
     (ut ux : ℝ → ℝ → ℝ) (hut : Continuous (Function.uncurry ut))
@@ -78,7 +88,7 @@ lemma continuous_waveEnergyIntegrand_section
     hut.comp (continuous_const.prodMk continuous_id)
   have h2 : Continuous (fun x : ℝ => ux t x) :=
     hux.comp (continuous_const.prodMk continuous_id)
-  unfold waveEnergyIntegrand
+  simp only [waveEnergyIntegrand_apply]
   exact (h1.pow 2).add (h2.pow 2)
 
 /-- The differentiated energy density at fixed time is continuous when its four fields
@@ -98,7 +108,7 @@ lemma continuous_waveEnergyDerivIntegrand_section
     hutt.comp (continuous_const.prodMk continuous_id)
   have h_uxt : Continuous (fun x : ℝ => uxt t x) :=
     huxt.comp (continuous_const.prodMk continuous_id)
-  unfold waveEnergyDerivIntegrand
+  simp only [waveEnergyDerivIntegrand_apply]
   exact ((continuous_const.mul h_ut).mul h_utt).add
     ((continuous_const.mul h_ux).mul h_uxt)
 
@@ -108,7 +118,7 @@ lemma hasDerivAt_waveEnergyIntegrand (ut ux utt uxt : ℝ → ℝ → ℝ)
     (hux : ∀ t x, HasDerivAt (fun t : ℝ => ux t x) (uxt t x) t) (t x : ℝ) :
     HasDerivAt (fun t : ℝ => waveEnergyIntegrand ut ux t x)
       (waveEnergyDerivIntegrand ut ux utt uxt t x) t := by
-  unfold waveEnergyIntegrand waveEnergyDerivIntegrand
+  simp only [waveEnergyIntegrand_apply, waveEnergyDerivIntegrand_apply]
   have h1 : HasDerivAt (fun t : ℝ => ut t x ^ 2) (2 * ut t x * utt t x) t := by
     have h := (hut t x).mul (hut t x)
     convert h using 1
@@ -203,7 +213,7 @@ lemma waveEnergyDerivIntegral_eq_zero
   have hfactor : (fun x : ℝ => waveEnergyDerivIntegrand ut ux utt uxt t x) =
       fun x : ℝ => 2 * (ut t x * utt t x + ux t x * uxt t x) := by
     funext x
-    unfold waveEnergyDerivIntegrand
+    simp only [waveEnergyDerivIntegrand_apply]
     ring
   calc
     (∫ x in (0 : ℝ)..L, waveEnergyDerivIntegrand ut ux utt uxt t x)
@@ -295,8 +305,7 @@ lemma waveEnergy_eq_initial
 lemma waveEnergy_eq_zero_initial (ut ux : ℝ → ℝ → ℝ) (L : ℝ)
     (hut0 : ∀ x, ut 0 x = 0) (hux0 : ∀ x, ux 0 x = 0) :
     waveEnergy ut ux L 0 = 0 := by
-  unfold waveEnergy waveEnergyIntegrand
-  simp [hut0, hux0]
+  simp [waveEnergy_apply, waveEnergyIntegrand_apply, hut0, hux0]
 
 /-- If the energy vanishes, then both first derivatives vanish pointwise on the
 half-open interval.  This is the step from the integral identity to pointwise
@@ -308,17 +317,17 @@ lemma eq_zero_of_waveEnergy_eq_zero (ut ux : ℝ → ℝ → ℝ) {L t : ℝ}
     ∀ x ∈ Set.Ioc 0 L, ut t x = 0 ∧ ux t x = 0 := by
   have hInt : (∫ x in (0 : ℝ)..L, waveEnergyIntegrand ut ux t x) = 0 := by
     have h := hE
-    unfold waveEnergy at h
+    simp only [waveEnergy_apply] at h
     exact (mul_eq_zero.mp h).resolve_left (by norm_num)
   have hcont : Continuous (fun x : ℝ => waveEnergyIntegrand ut ux t x) := by
-    unfold waveEnergyIntegrand
+    simp only [waveEnergyIntegrand_apply]
     exact (hut_cont.pow 2).add (hux_cont.pow 2)
   have hfi : IntervalIntegrable (fun x : ℝ => waveEnergyIntegrand ut ux t x)
       volume (0 : ℝ) L :=
     hcont.intervalIntegrable (0 : ℝ) L
   have hnonneg : ∀ x, 0 ≤ waveEnergyIntegrand ut ux t x := by
     intro x
-    unfold waveEnergyIntegrand
+    simp only [waveEnergyIntegrand_apply]
     nlinarith [sq_nonneg (ut t x), sq_nonneg (ux t x)]
   have hAE : (fun x : ℝ => waveEnergyIntegrand ut ux t x) =ᵐ[
       volume.restrict (Set.Ioc 0 L)] 0 :=
@@ -328,7 +337,7 @@ lemma eq_zero_of_waveEnergy_eq_zero (ut ux : ℝ → ℝ → ℝ) {L t : ℝ}
     Measure.eqOn_Ioc_of_ae_eq (μ := volume) hAE hcont.continuousOn continuousOn_const
   intro x hx
   have hx0 : waveEnergyIntegrand ut ux t x = 0 := hEq hx
-  unfold waveEnergyIntegrand at hx0
+  simp only [waveEnergyIntegrand_apply] at hx0
   constructor
   · have h1 : ut t x ^ 2 = 0 := by
       nlinarith [sq_nonneg (ut t x), sq_nonneg (ux t x)]
@@ -336,228 +345,5 @@ lemma eq_zero_of_waveEnergy_eq_zero (ut ux : ℝ → ℝ → ℝ) {L t : ℝ}
   · have h2 : ux t x ^ 2 = 0 := by
       nlinarith [sq_nonneg (ut t x), sq_nonneg (ux t x)]
     exact sq_eq_zero_iff.mp h2
-
-/-- If the time derivative vanishes at every time, the field is constant in
-time at that spatial point. -/
-lemma u_eq_initial_of_ut_zero (u ut : ℝ → ℝ → ℝ) (x : ℝ)
-    (hu_t : ∀ s, HasDerivAt (fun s : ℝ => u s x) (ut s x) s)
-    (hut0 : ∀ s, ut s x = 0) :
-    ∀ t, u t x = u 0 x := by
-  have hderiv : ∀ s, deriv (fun s : ℝ => u s x) s = 0 := by
-    intro s
-    rw [(hu_t s).deriv, hut0 s]
-  exact fun t => is_const_of_deriv_eq_zero
-    (fun s => (hu_t s).differentiableAt) hderiv t 0
-
-/-- Interior zero-data uniqueness for the one-dimensional wave equation, proved
-by the energy method.  The hypotheses bundle the differentiability, continuity,
-mixed-partial symmetry and homogeneous Dirichlet data used by the energy
-identity; these are regularity assumptions, not additional physical premises. -/
-lemma wave_zero_of_zero_data (u ut ux utt uxt utx uxx : ℝ → ℝ → ℝ)
-    (L M : ℝ) (hL : 0 < L)
-    (hu_t : ∀ s x, HasDerivAt (fun s : ℝ => u s x) (ut s x) s)
-    (hut : ∀ s x, HasDerivAt (fun s : ℝ => ut s x) (utt s x) s)
-    (hux : ∀ s x, HasDerivAt (fun s : ℝ => ux s x) (uxt s x) s)
-    (hut_x : ∀ s x, HasDerivAt (fun x : ℝ => ut s x) (utx s x) x)
-    (hux_x : ∀ s x, HasDerivAt (fun x : ℝ => ux s x) (uxx s x) x)
-    (hut_cont : Continuous (Function.uncurry ut))
-    (hux_cont : Continuous (Function.uncurry ux))
-    (hutt_cont : Continuous (Function.uncurry utt))
-    (huxt_cont : Continuous (Function.uncurry uxt))
-    (hutx_cont : Continuous (Function.uncurry utx))
-    (huxx_cont : Continuous (Function.uncurry uxx))
-    (hbound : ∀ s x, ‖waveEnergyDerivIntegrand ut ux utt uxt s x‖ ≤ M)
-    (hwave : ∀ s x, utt s x = uxx s x)
-    (hmixed : ∀ s x, uxt s x = utx s x)
-    (hbc0 : ∀ s, ut s 0 = 0) (hbcL : ∀ s, ut s L = 0)
-    (hinit : ∀ x, u 0 x = 0) (hvel : ∀ x, ut 0 x = 0)
-    (hux0 : ∀ x, ux 0 x = 0) :
-    ∀ t x, x ∈ Set.Ioo 0 L → u t x = 0 := by
-  intro t x hx
-  have hE0 : waveEnergy ut ux L 0 = 0 :=
-    waveEnergy_eq_zero_initial ut ux L hvel hux0
-  have hEconst : ∀ s, waveEnergy ut ux L s = waveEnergy ut ux L 0 :=
-    waveEnergy_eq_initial ut ux utt uxt utx uxx L M hut hux hut_x hux_x
-      hut_cont hux_cont hutt_cont huxt_cont hutx_cont huxx_cont hbound hwave hmixed hbc0 hbcL
-  have hsec_ut : ∀ s, Continuous (fun x : ℝ => ut s x) := fun s =>
-    hut_cont.comp (continuous_const.prodMk continuous_id)
-  have hsec_ux : ∀ s, Continuous (fun x : ℝ => ux s x) := fun s =>
-    hux_cont.comp (continuous_const.prodMk continuous_id)
-  have hzero : ∀ s, ut s x = 0 := by
-    intro s
-    have hEs : waveEnergy ut ux L s = 0 := by rw [hEconst s, hE0]
-    exact (eq_zero_of_waveEnergy_eq_zero ut ux (hsec_ut s) (hsec_ux s) hL hEs
-      x ⟨hx.1, le_of_lt hx.2⟩).1
-  have hconst := u_eq_initial_of_ut_zero u ut x (fun s => hu_t s x) hzero t
-  rw [hconst, hinit x]
-
-/-- Zero-data uniqueness on the closed interval.  The interior is covered by
-the energy argument; the endpoints follow from the homogeneous Dirichlet
-boundary values. -/
-lemma wave_zero_of_zero_data_Icc
-    (u ut ux utt uxt utx uxx : ℝ → ℝ → ℝ)
-    (L M : ℝ) (hL : 0 < L)
-    (hu_t : ∀ s x, HasDerivAt (fun s : ℝ => u s x) (ut s x) s)
-    (hut : ∀ s x, HasDerivAt (fun s : ℝ => ut s x) (utt s x) s)
-    (hux : ∀ s x, HasDerivAt (fun s : ℝ => ux s x) (uxt s x) s)
-    (hut_x : ∀ s x, HasDerivAt (fun x : ℝ => ut s x) (utx s x) x)
-    (hux_x : ∀ s x, HasDerivAt (fun x : ℝ => ux s x) (uxx s x) x)
-    (hut_cont : Continuous (Function.uncurry ut))
-    (hux_cont : Continuous (Function.uncurry ux))
-    (hutt_cont : Continuous (Function.uncurry utt))
-    (huxt_cont : Continuous (Function.uncurry uxt))
-    (hutx_cont : Continuous (Function.uncurry utx))
-    (huxx_cont : Continuous (Function.uncurry uxx))
-    (hbound : ∀ s x, ‖waveEnergyDerivIntegrand ut ux utt uxt s x‖ ≤ M)
-    (hwave : ∀ s x, utt s x = uxx s x)
-    (hmixed : ∀ s x, uxt s x = utx s x)
-    (hbc0 : ∀ s, ut s 0 = 0) (hbcL : ∀ s, ut s L = 0)
-    (hinit : ∀ x, u 0 x = 0) (hvel : ∀ x, ut 0 x = 0)
-    (hux0 : ∀ x, ux 0 x = 0)
-    (hdir0 : ∀ s, u s 0 = 0) (hdirL : ∀ s, u s L = 0) :
-    ∀ t x, x ∈ Set.Icc 0 L → u t x = 0 := by
-  intro t x hx
-  rcases eq_or_lt_of_le hx.1 with hx0 | hx0
-  · have hx0' : x = 0 := hx0.symm
-    rw [hx0']
-    exact hdir0 t
-  rcases eq_or_lt_of_le hx.2 with hxL | hxL
-  · rw [hxL]
-    exact hdirL t
-  · exact wave_zero_of_zero_data u ut ux utt uxt utx uxx L M hL
-      hu_t hut hux hut_x hux_x hut_cont hux_cont hutt_cont huxt_cont hutx_cont
-      huxx_cont hbound hwave hmixed hbc0 hbcL hinit hvel hux0 t x ⟨hx0, hxL⟩
-
-/-! ## C. Uniqueness for the one-dimensional problem -/
-
-/-- A regular solution of the one-dimensional wave equation on `[0, L]`, with
-the derivative fields and vanishing time derivative at the endpoints used by the
-energy method.  The bound `M` is a regularity bound on the differentiated energy
-density. -/
-structure WaveSolutionOn
-    (u ut ux utt uxt utx uxx : ℝ → ℝ → ℝ) (L M : ℝ) : Prop where
-  hu_t : ∀ s x, HasDerivAt (fun s : ℝ => u s x) (ut s x) s
-  hut : ∀ s x, HasDerivAt (fun s : ℝ => ut s x) (utt s x) s
-  hux : ∀ s x, HasDerivAt (fun s : ℝ => ux s x) (uxt s x) s
-  hut_x : ∀ s x, HasDerivAt (fun x : ℝ => ut s x) (utx s x) x
-  hux_x : ∀ s x, HasDerivAt (fun x : ℝ => ux s x) (uxx s x) x
-  hut_cont : Continuous (Function.uncurry ut)
-  hux_cont : Continuous (Function.uncurry ux)
-  hutt_cont : Continuous (Function.uncurry utt)
-  huxt_cont : Continuous (Function.uncurry uxt)
-  hutx_cont : Continuous (Function.uncurry utx)
-  huxx_cont : Continuous (Function.uncurry uxx)
-  hbound : ∀ s x, ‖waveEnergyDerivIntegrand ut ux utt uxt s x‖ ≤ M
-  hwave : ∀ s x, utt s x = uxx s x
-  hmixed : ∀ s x, uxt s x = utx s x
-  hbc0 : ∀ s, ut s 0 = 0
-  hbcL : ∀ s, ut s L = 0
-
-/-- The difference of two regular solutions is a regular solution of the same
-problem, with the difference of the derivative fields and the difference bound
-`Mw` on the differentiated energy density. -/
-lemma WaveSolutionOn.sub
-    (u ut ux utt uxt utx uxx v vt vx vtt vxt vtx vxx : ℝ → ℝ → ℝ) (L Mu Mv Mw : ℝ)
-    (S : WaveSolutionOn u ut ux utt uxt utx uxx L Mu)
-    (T : WaveSolutionOn v vt vx vtt vxt vtx vxx L Mv)
-    (hboundw : ∀ s x, ‖waveEnergyDerivIntegrand
-      (fun s x => ut s x - vt s x)
-      (fun s x => ux s x - vx s x)
-      (fun s x => utt s x - vtt s x)
-      (fun s x => uxt s x - vxt s x) s x‖ ≤ Mw) :
-    WaveSolutionOn
-      (fun s x => u s x - v s x) (fun s x => ut s x - vt s x)
-      (fun s x => ux s x - vx s x) (fun s x => utt s x - vtt s x)
-      (fun s x => uxt s x - vxt s x) (fun s x => utx s x - vtx s x)
-      (fun s x => uxx s x - vxx s x) L Mw := by
-  refine {
-    hu_t := ?_
-    hut := ?_
-    hux := ?_
-    hut_x := ?_
-    hux_x := ?_
-    hut_cont := ?_
-    hux_cont := ?_
-    hutt_cont := ?_
-    huxt_cont := ?_
-    hutx_cont := ?_
-    huxx_cont := ?_
-    hbound := ?_
-    hwave := ?_
-    hmixed := ?_
-    hbc0 := ?_
-    hbcL := ?_ }
-  · intro s x; convert (S.hu_t s x).sub (T.hu_t s x) using 1
-  · intro s x; convert (S.hut s x).sub (T.hut s x) using 1
-  · intro s x; convert (S.hux s x).sub (T.hux s x) using 1
-  · intro s x; convert (S.hut_x s x).sub (T.hut_x s x) using 1
-  · intro s x; convert (S.hux_x s x).sub (T.hux_x s x) using 1
-  · convert S.hut_cont.sub T.hut_cont using 1; funext p; simp [Function.uncurry, Pi.sub_apply]
-  · convert S.hux_cont.sub T.hux_cont using 1; funext p; simp [Function.uncurry, Pi.sub_apply]
-  · convert S.hutt_cont.sub T.hutt_cont using 1; funext p; simp [Function.uncurry, Pi.sub_apply]
-  · convert S.huxt_cont.sub T.huxt_cont using 1; funext p; simp [Function.uncurry, Pi.sub_apply]
-  · convert S.hutx_cont.sub T.hutx_cont using 1; funext p; simp [Function.uncurry, Pi.sub_apply]
-  · convert S.huxx_cont.sub T.huxx_cont using 1; funext p; simp [Function.uncurry, Pi.sub_apply]
-  · exact hboundw
-  · intro s x
-    simp [(S.hwave s x), (T.hwave s x)]
-  · intro s x
-    simp [(S.hmixed s x), (T.hmixed s x)]
-  · intro s
-    simp [(S.hbc0 s), (T.hbc0 s)]
-  · intro s
-    simp [(S.hbcL s), (T.hbcL s)]
-
-/-- **General-data uniqueness for the 1D wave Cauchy problem.**  Two regular
-solutions with the same initial position, velocity and spatial derivative, and
-the same Dirichlet boundary values, agree on the closed interval. -/
-lemma wave_unique_of_same_data
-    (u ut ux utt uxt utx uxx v vt vx vtt vxt vtx vxx : ℝ → ℝ → ℝ)
-    (L Mu Mv Mw : ℝ) (hL : 0 < L)
-    (S : WaveSolutionOn u ut ux utt uxt utx uxx L Mu)
-    (T : WaveSolutionOn v vt vx vtt vxt vtx vxx L Mv)
-    (hboundw : ∀ s x, ‖waveEnergyDerivIntegrand
-      (fun s x => ut s x - vt s x)
-      (fun s x => ux s x - vx s x)
-      (fun s x => utt s x - vtt s x)
-      (fun s x => uxt s x - vxt s x) s x‖ ≤ Mw)
-    (hinit : ∀ x, u 0 x = v 0 x)
-    (hvel : ∀ x, ut 0 x = vt 0 x)
-    (hux0 : ∀ x, ux 0 x = vx 0 x)
-    (hbd0 : ∀ s, u s 0 = v s 0) (hbdL : ∀ s, u s L = v s L) :
-    ∀ t x, x ∈ Set.Icc 0 L → u t x = v t x := by
-  let w : ℝ → ℝ → ℝ := fun s x => u s x - v s x
-  let wt : ℝ → ℝ → ℝ := fun s x => ut s x - vt s x
-  let wx : ℝ → ℝ → ℝ := fun s x => ux s x - vx s x
-  let wtt : ℝ → ℝ → ℝ := fun s x => utt s x - vtt s x
-  let wxt : ℝ → ℝ → ℝ := fun s x => uxt s x - vxt s x
-  let wtx : ℝ → ℝ → ℝ := fun s x => utx s x - vtx s x
-  let wxx : ℝ → ℝ → ℝ := fun s x => uxx s x - vxx s x
-
-  have hW : WaveSolutionOn w wt wx wtt wxt wtx wxx L Mw :=
-    WaveSolutionOn.sub u ut ux utt uxt utx uxx v vt vx vtt vxt vtx vxx L Mu Mv Mw S T hboundw
-  have hinitw : ∀ x, w 0 x = 0 := by
-    intro x
-    simp [w, hinit x]
-  have hvelw : ∀ x, wt 0 x = 0 := by
-    intro x
-    simp [wt, hvel x]
-  have hux0w : ∀ x, wx 0 x = 0 := by
-    intro x
-    simp [wx, hux0 x]
-  have hbd0w : ∀ s, w s 0 = 0 := by
-    intro s
-    simp [w, hbd0 s]
-  have hbdLw : ∀ s, w s L = 0 := by
-    intro s
-    simp [w, hbdL s]
-
-  have hzero := wave_zero_of_zero_data_Icc w wt wx wtt wxt wtx wxx L Mw hL
-    hW.hu_t hW.hut hW.hux hW.hut_x hW.hux_x
-    hW.hut_cont hW.hux_cont hW.hutt_cont hW.huxt_cont hW.hutx_cont hW.huxx_cont
-    hW.hbound hW.hwave hW.hmixed hW.hbc0 hW.hbcL hinitw hvelw hux0w hbd0w hbdLw
-  intro t x hx
-  have h := hzero t x hx
-  simpa [w] using sub_eq_zero.mp h
 
 end GeneralRelativity.InitialData

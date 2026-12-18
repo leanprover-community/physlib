@@ -8,23 +8,24 @@ module
 
 public import PhyslibAlpha.Mathematics.Calculus.CoordDeriv
 public import PhyslibAlpha.Relativity.General.Cauchy.SpaceChart
-public import PhyslibAlpha.Relativity.General.InitialData.WaveCauchy
+public import PhyslibAlpha.Relativity.General.InitialData.DAlembert
 
 /-!
 
-# A 3D linear reduced-wave existence model
+# A three-dimensional plane-wave model
 
 ## i. Overview
 
-This file is a scoped stepping stone, not a quasilinear Einstein existence
-theorem.  It embeds the one-dimensional d'Alembert solution into three spatial
+This file is a scoped model, not a quasilinear Einstein existence theorem.  It
+embeds the one-dimensional d'Alembert solution of `DAlembert` into three spatial
 dimensions by making it depend only on the first coordinate.  The resulting
 field solves the linear constant-coefficient 3D wave equation
 
   ∂ₜ² u = ∑ᵢ ∂ᵢ² u
 
 with Cauchy data constant in the transverse directions.  The spatial operator
-is the explicit sum of coordinate second derivatives.
+is the explicit sum of coordinate second derivatives.  This scalar model is
+distinct from the tensor gravitational plane wave of `Metrics.Linearized.PlaneWave`.
 
 No gauge, quasilinearity, constraint propagation, or manifold statement is
 claimed here.
@@ -32,7 +33,7 @@ claimed here.
 ## ii. Key results
 
 - `planeWave3D` : the d'Alembert solution embedded in three dimensions along one axis.
-- `spatialLaplacian3D_planeWave3D` : its coordinate Laplacian reduces to the
+- `coordLaplacian_planeWave3D` : its coordinate Laplacian reduces to the
   one-dimensional second derivative.
 - `planeWave3D_wave_equation` : it solves `∂ₜ² u = Δu` in three spatial dimensions.
 
@@ -52,19 +53,14 @@ open GeneralRelativity.CoordinateCurvature
 
 namespace GeneralRelativity.InitialData
 
-/-- The second derivative along one coordinate direction. -/
-noncomputable def coordDeriv2 (u : SpaceChart → ℝ) (i : Fin 3) (x : SpaceChart) : ℝ :=
-  coordDeriv i (coordDeriv i u) x
-
-/-- The coordinate Laplacian on `SpaceChart`, as the sum of second coordinate
-derivatives. -/
-noncomputable def spatialLaplacian3D (u : SpaceChart → ℝ) (x : SpaceChart) : ℝ :=
-  ∑ i : Fin 3, coordDeriv2 u i x
-
 /-- The d'Alembert solution embedded in three dimensions, depending only on
 `x 0`. -/
 noncomputable def planeWave3D (f g : ℝ → ℝ) (t : ℝ) (x : SpaceChart) : ℝ :=
   dAlembert f g t (x 0)
+
+/-- The embedded d'Alembert field evaluated at a point. -/
+lemma planeWave3D_apply (f g : ℝ → ℝ) (t : ℝ) (x : SpaceChart) :
+    planeWave3D f g t x = dAlembert f g t (x 0) := rfl
 
 /-- The first coordinate derivative of the embedded d'Alembert field. -/
 lemma coordDeriv_planeWave3D_zero
@@ -93,16 +89,16 @@ lemma coordDeriv_planeWave3D_succ
   simp [planeWave3D, Function.update_of_ne h0]
 
 /-- The second coordinate derivative in the distinguished direction. -/
-lemma coordDeriv2_planeWave3D_zero
+lemma coordDerivSecond_planeWave3D_zero
     (f g f' f'' g' : ℝ → ℝ)
     (hf : ∀ y, HasDerivAt f (f' y) y)
     (hf' : ∀ y, HasDerivAt f' (f'' y) y)
     (hg : ∀ y, HasDerivAt g (g' y) y)
     (hgc : Continuous g) (t : ℝ) (x : SpaceChart) :
-    coordDeriv2 (planeWave3D f g t) 0 x =
+    coordDerivSecond 0 (planeWave3D f g t) x =
       (f'' (x 0 + t) + f'' (x 0 - t)) / 2 +
         (g' (x 0 + t) - g' (x 0 - t)) / 2 := by
-  unfold coordDeriv2
+  rw [coordDerivSecond_apply]
   have hfun : coordDeriv 0 (planeWave3D f g t) =
       fun y : SpaceChart =>
         (f' (y 0 + t) + f' (y 0 - t)) / 2 +
@@ -111,7 +107,7 @@ lemma coordDeriv2_planeWave3D_zero
     exact coordDeriv_planeWave3D_zero f g f' hf hgc t y
   rw [hfun]
   rw [coordDeriv_eq_deriv_update]
-  have h := hasDerivAt_waveX f' g f'' g' hf' hg t (x 0)
+  have h := hasDerivAt_deriv_dAlembert_x f' g f'' g' hf' hg t (x 0)
   have hfun2 :
       (fun s : ℝ =>
         (f' (Function.update x 0 s 0 + t) + f' (Function.update x 0 s 0 - t)) / 2 +
@@ -125,10 +121,10 @@ lemma coordDeriv2_planeWave3D_zero
 
 /-- A transverse second coordinate derivative of the embedded d'Alembert field
 vanishes. -/
-lemma coordDeriv2_planeWave3D_succ
+lemma coordDerivSecond_planeWave3D_succ
     (f g : ℝ → ℝ) (t : ℝ) (x : SpaceChart) (j : Fin 2) :
-    coordDeriv2 (planeWave3D f g t) (Fin.succ j) x = 0 := by
-  unfold coordDeriv2
+    coordDerivSecond (Fin.succ j) (planeWave3D f g t) x = 0 := by
+  rw [coordDerivSecond_apply]
   have hfun : coordDeriv (Fin.succ j) (planeWave3D f g t) = fun _ : SpaceChart => 0 := by
     funext y
     exact coordDeriv_planeWave3D_succ f g t y j
@@ -136,22 +132,22 @@ lemma coordDeriv2_planeWave3D_succ
   exact coordDeriv_const (Fin.succ j) 0 x
 
 /-- The coordinate Laplacian of the embedded d'Alembert field. -/
-lemma spatialLaplacian3D_planeWave3D
+lemma coordLaplacian_planeWave3D
     (f g f' f'' g' : ℝ → ℝ)
     (hf : ∀ y, HasDerivAt f (f' y) y)
     (hf' : ∀ y, HasDerivAt f' (f'' y) y)
     (hg : ∀ y, HasDerivAt g (g' y) y)
     (hgc : Continuous g) (t : ℝ) (x : SpaceChart) :
-    spatialLaplacian3D (planeWave3D f g t) x =
+    coordLaplacian (planeWave3D f g t) x =
       (f'' (x 0 + t) + f'' (x 0 - t)) / 2 +
         (g' (x 0 + t) - g' (x 0 - t)) / 2 := by
-  unfold spatialLaplacian3D
+  rw [coordLaplacian_apply]
   rw [Fin.sum_univ_three]
-  rw [coordDeriv2_planeWave3D_zero f g f' f'' g' hf hf' hg hgc t x]
-  have h1 : coordDeriv2 (planeWave3D f g t) 1 x = 0 := by
-    simpa using coordDeriv2_planeWave3D_succ f g t x 0
-  have h2 : coordDeriv2 (planeWave3D f g t) 2 x = 0 := by
-    simpa using coordDeriv2_planeWave3D_succ f g t x 1
+  rw [coordDerivSecond_planeWave3D_zero f g f' f'' g' hf hf' hg hgc t x]
+  have h1 : coordDerivSecond 1 (planeWave3D f g t) x = 0 := by
+    simpa using coordDerivSecond_planeWave3D_succ f g t x 0
+  have h2 : coordDerivSecond 2 (planeWave3D f g t) x = 0 := by
+    simpa using coordDerivSecond_planeWave3D_succ f g t x 1
   rw [h1, h2]
   ring
 
@@ -164,9 +160,9 @@ lemma planeWave3D_wave_equation
     (hg : ∀ y, HasDerivAt g (g' y) y)
     (hgc : Continuous g) (t : ℝ) (x : SpaceChart) :
     deriv (fun t : ℝ => deriv (fun t : ℝ => planeWave3D f g t x) t) t =
-      spatialLaplacian3D (planeWave3D f g t) x := by
-  rw [spatialLaplacian3D_planeWave3D f g f' f'' g' hf hf' hg hgc t x]
-  unfold planeWave3D
+      coordLaplacian (planeWave3D f g t) x := by
+  rw [coordLaplacian_planeWave3D f g f' f'' g' hf hf' hg hgc t x]
+  simp only [planeWave3D_apply]
   have htime : (fun s : ℝ => deriv (fun s : ℝ => dAlembert f g s (x 0)) s) =
       fun s : ℝ =>
         (f' (x 0 + s) - f' (x 0 - s)) / 2 +
@@ -174,20 +170,20 @@ lemma planeWave3D_wave_equation
     funext s
     exact (hasDerivAt_dAlembert_t f g f' hf hgc s (x 0)).deriv
   rw [htime]
-  rw [(hasDerivAt_waveT f' g f'' g' hf' hg t (x 0)).deriv]
+  rw [(hasDerivAt_deriv_dAlembert_t f' g f'' g' hf' hg t (x 0)).deriv]
 
 /-- The embedded field has the prescribed initial position. -/
 lemma planeWave3D_zero (f g : ℝ → ℝ) (x : SpaceChart) :
     planeWave3D f g 0 x = f (x 0) := by
-  simp [planeWave3D, dAlembert_zero]
+  simp [planeWave3D_apply, dAlembert_zero]
 
 /-- The embedded field has the prescribed initial velocity. -/
 lemma hasDerivAt_planeWave3D_zero
     (f g f' : ℝ → ℝ) (hf : ∀ y, HasDerivAt f (f' y) y)
     (hg : Continuous g) (x : SpaceChart) :
     HasDerivAt (fun t : ℝ => planeWave3D f g t x) (g (x 0)) 0 := by
-  unfold planeWave3D
-  exact hasDerivAt_dAlembert_zero f g f' hf hg (x 0)
+  simpa only [planeWave3D_apply] using
+    hasDerivAt_dAlembert_zero f g f' hf hg (x 0)
 
 /-- The scoped 3D model satisfies both prescribed Cauchy data. -/
 lemma planeWave3D_cauchy_data
