@@ -198,7 +198,8 @@ lemma tangential_E_p : Real.cos g.θ₁ * (1 - g.rP) = Real.cos g.θ₂ * g.tP :
   unfold rP tP denomP
   have hden := g.denomP_ne_zero
   unfold denomP at hden
-  field_simp
+  apply mul_right_cancel₀ hden
+  rw [mul_assoc, sub_mul, one_mul, div_mul_cancel₀ _ hden, mul_assoc, div_mul_cancel₀ _ hden]
   ring
 
 lemma tS_pos : 0 < g.tS := by
@@ -329,7 +330,7 @@ lemma rP_normal_eq_neg_rS_normal (I : PlanarDielectricInterface) :
 lemma reflectanceP_normal_eq_reflectanceS_normal (I : PlanarDielectricInterface) :
     (PlanarDielectricInterface.normalIncidence I).reflectanceP =
       (PlanarDielectricInterface.normalIncidence I).reflectanceS := by
-  simp [reflectanceP, reflectanceS, rP_normal_eq_neg_rS_normal]
+  rw [reflectanceP, reflectanceS, rP_normal_eq_neg_rS_normal, neg_sq]
 
 /-- Index-matched transparency: when `n₁ = n₂` and `θ₁ = θ₂`, reflection vanishes and
 transmission is unity for both polarizations. -/
@@ -344,7 +345,7 @@ lemma tS_eq_one_of_matched (hn : I.n₁ = I.n₂) (hθ : g.θ₁ = g.θ₂) : g.
   have hden := g.denomS_ne_zero
   unfold denomS at hden
   rw [hn, hθ] at hden ⊢
-  field_simp
+  rw [div_eq_one_iff_eq hden]
   ring
 
 lemma tP_eq_one_of_matched (hn : I.n₁ = I.n₂) (hθ : g.θ₁ = g.θ₂) : g.tP = 1 := by
@@ -352,7 +353,7 @@ lemma tP_eq_one_of_matched (hn : I.n₁ = I.n₂) (hθ : g.θ₁ = g.θ₂) : g.
   have hden := g.denomP_ne_zero
   unfold denomP at hden
   rw [hn, hθ] at hden ⊢
-  field_simp
+  rw [div_eq_one_iff_eq hden]
   ring
 
 /-- Brewster's condition: when reflected and transmitted rays are orthogonal (`θ₁ + θ₂ = π / 2`),
