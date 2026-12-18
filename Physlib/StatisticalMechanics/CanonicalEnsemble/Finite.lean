@@ -264,6 +264,39 @@ lemma sum_probability_eq_one
   simp_rw [probability, ← Finset.sum_div, ← mathematicalPartitionFunction_of_fintype]
   exact div_self hZne
 
+/-- For any distribution `p` on the microstates with `∑ᵢ pᵢ = 1`,
+`∑ᵢ pᵢ log qᵢ = -β ∑ᵢ Eᵢ pᵢ - log Z`, where `qᵢ` is the canonical probability of microstate `i`,
+`Eᵢ` its energy and `Z` the partition function. -/
+lemma sum_mul_log_probability [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
+    (T : Temperature) (p : ι → ℝ) (hp1 : ∑ i, p i = 1) :
+    ∑ i, p i * log (𝓒.probability kB T i) =
+      -(T.β kB : ℝ) * ∑ i, 𝓒.energy i * p i - log (𝓒.mathematicalPartitionFunction kB T) := by
+  simp_rw [log_probability, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hp1, one_mul,
+    Finset.mul_sum]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- Gibbs' inequality: for any probability distribution `p` on the microstates,
+`∑ᵢ pᵢ log qᵢ ≤ ∑ᵢ pᵢ log pᵢ`, where `qᵢ` is the canonical probability of microstate `i`. -/
+lemma sum_mul_log_probability_le [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
+    (T : Temperature) (p : ι → ℝ) (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1) :
+    ∑ i, p i * log (𝓒.probability kB T i) ≤ ∑ i, p i * log (p i) := by
+  have hq := probability_pos kB 𝓒 T
+  have key (i : ι) : p i * log (𝓒.probability kB T i) - p i * log (p i) ≤
+      𝓒.probability kB T i - p i := by
+    rcases (hp0 i).eq_or_lt with h | h
+    · rw [← h]
+      simpa using (hq i).le
+    · rw [← mul_sub, ← log_div (hq i).ne' h.ne']
+      calc p i * log (𝓒.probability kB T i / p i)
+          ≤ p i * (𝓒.probability kB T i / p i - 1) :=
+            mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos (div_pos (hq i) h)) h.le
+        _ = 𝓒.probability kB T i - p i := by field_simp
+  have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => key i
+  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, sum_probability_eq_one, hp1,
+    sub_self] at hsum
+  linarith
+
 /-- The entropy of a finite canonical ensemble (Shannon entropy) is non-negative. -/
 lemma entropy_nonneg [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι] (T : Temperature) :
     0 ≤ 𝓒.shannonEntropy kB T := by
@@ -495,42 +528,6 @@ end FluctuationsFinite
 section MaximumEntropy
 
 variable [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
-
-/-- The average of the logarithm of the canonical probability, taken over any probability
-distribution `p` on the microstates, depends on `p` only through its mean energy: it equals
-`-β ∑ᵢ Eᵢ pᵢ - log Z`. Here `pᵢ` is the probability that `p` gives to microstate `i`, `Eᵢ` is the
-energy of microstate `i`, `β = 1 / (k_B T)` is the inverse temperature at temperature `T`, with
-`k_B` Boltzmann's constant, and `Z` is the partition function. The identity also holds at `T = 0`,
-where `β = 0`. -/
-lemma sum_mul_log_probability (T : Temperature) (p : ι → ℝ) (hp1 : ∑ i, p i = 1) :
-    ∑ i, p i * log (𝓒.probability kB T i) =
-      -(T.β kB : ℝ) * ∑ i, 𝓒.energy i * p i - log (𝓒.mathematicalPartitionFunction kB T) := by
-  simp_rw [log_probability, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hp1, one_mul,
-    Finset.mul_sum]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => by ring
-
-/-- Gibbs' inequality for the canonical distribution: for any probability distribution `p` on the
-microstates, `∑ᵢ pᵢ log qᵢ ≤ ∑ᵢ pᵢ log pᵢ`, where `pᵢ` is the probability that `p` gives to
-microstate `i` and `qᵢ` is the canonical probability of microstate `i` at temperature `T`. -/
-lemma sum_mul_log_probability_le (T : Temperature) (p : ι → ℝ) (hp0 : ∀ i, 0 ≤ p i)
-    (hp1 : ∑ i, p i = 1) :
-    ∑ i, p i * log (𝓒.probability kB T i) ≤ ∑ i, p i * log (p i) := by
-  have hq := probability_pos kB 𝓒 T
-  have key (i : ι) : p i * log (𝓒.probability kB T i) - p i * log (p i) ≤
-      𝓒.probability kB T i - p i := by
-    rcases (hp0 i).eq_or_lt with h | h
-    · rw [← h]
-      simpa using (hq i).le
-    · rw [← mul_sub, ← log_div (hq i).ne' h.ne']
-      calc p i * log (𝓒.probability kB T i / p i)
-          ≤ p i * (𝓒.probability kB T i / p i - 1) :=
-            mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos (div_pos (hq i) h)) h.le
-        _ = 𝓒.probability kB T i - p i := by field_simp
-  have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => key i
-  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, sum_probability_eq_one, hp1,
-    sub_self] at hsum
-  linarith
 
 /-- The maximum entropy principle: among all probability distributions `p` on the microstates
 with the same mean energy as the canonical ensemble at temperature `T`, the canonical
