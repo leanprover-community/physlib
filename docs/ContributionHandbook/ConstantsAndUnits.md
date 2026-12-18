@@ -2,6 +2,13 @@
 
 Constants and units are used throughout physics. On this page, we go through how to use them and when to use them. This is really about semantics. Using them keeps the physics meaning in the code so that a reader can see what a quantity really is. Units can also help check and catch mistakes with proofs of dimensional correctness.
 
+## Contents
+
+1. [Use Physlib's constants](#use-physlib-constants)
+2. [Natural units](#natural-units)
+3. [Give types the `CarriesDimension` instance](#types-with-dimensions)
+4. [Prove results are dimensionally correct](#dimensional-correctness)
+
 <a id="use-physlib-constants"></a>
 
 ## 1. Use Physlib's constants
@@ -27,9 +34,9 @@ Textbooks often work in natural units, setting constants such as the speed of li
 
 <a id="types-with-dimensions"></a>
 
-## 3. Give types the `CarriesDimension` instances
+## 3. Give types the `CarriesDimension` instance
 
-You should give a type that has a specific constant dimension. The correct `CarriesDimension` instances. This allows us to write theorems and make proofs about dimensional correctness.
+You should give a type that has a specific constant dimension the appropriate `CarriesDimension` instance. This allows us to write theorems and make proofs about dimensional correctness.
 
 <a id="dimensional-correctness"></a>
 
