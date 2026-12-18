@@ -17,8 +17,8 @@ Lagrangian in the `Dynamics` module; for a smooth trajectory they are Newton's s
 `mᵢ ẍᵢ = Fᵢ` for each atom.
 
 A normal mode is a configuration `v`, the shape of the mode, at which the force is `-ω² mᵢ vᵢ`
-on each atom; the trajectory `A cos (ω t + φ) v` then solves the equations of motion. There are three
-longitudinal normal modes: a uniform translation with frequency zero, the symmetric stretch
+on each atom; the trajectory `A cos (ω t + φ) v` then solves the equations of motion. There are
+three longitudinal normal modes: a uniform translation with frequency zero, the symmetric stretch
 `(1, 0, -1)` with `ω² = k / m`, in which the end atoms move in and out together about the fixed
 centre, and the asymmetric stretch `(1, -2m / M, 1)` with `ω² = k (2m + M) / (m M)`, in which the
 end atoms move one way and the centre the other.
