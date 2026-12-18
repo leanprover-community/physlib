@@ -246,7 +246,8 @@ lemma force_eq (q : ConfigurationSpace) :
 lemma gradient_lagrangian_position_eq (t : Time) (x v : EuclideanSpace ℝ (Fin 3)) :
     gradient (fun y => S.lagrangian t y v) x = (S.force (ConfigurationSpace.ofVal x)).val := by
   have h : (fun y => S.lagrangian t y v) = fun y =>
-      (-1) * S.potentialEnergy (ConfigurationSpace.ofVal y) + S.kineticEnergy (Velocity.ofVal v) := by
+      (-1) * S.potentialEnergy (ConfigurationSpace.ofVal y) +
+        S.kineticEnergy (Velocity.ofVal v) := by
     funext y; simp [lagrangian]; ring
   rw [h, gradient_add_const, ((S.hasGradientAt_potentialEnergy x).const_mul (-1)).gradient,
     force_eq]
