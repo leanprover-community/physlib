@@ -289,7 +289,6 @@ Physlib/Relativity/PauliMatrices/SelfAdjoint.lean
 Physlib/Relativity/SL2C/AxisRotations.lean
 Physlib/Relativity/SL2C/Basic.lean
 Physlib/Relativity/SL2C/SelfAdjoint.lean
-Physlib/Relativity/Special/ProperTime.lean
 Physlib/Relativity/Special/TwinParadox/Basic.lean
 Physlib/Relativity/Tensors/Basic.lean
 Physlib/Relativity/Tensors/ComplexTensor/Basic.lean
