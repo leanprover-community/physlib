@@ -35,6 +35,7 @@ intensity scaling.
 - `Optics.StokesVector.IsFullyPolarized` : Pure polarization boundary predicate.
 - `Optics.StokesVector.IsUnpolarized` : Zero-polarization axis predicate.
 - `Optics.StokesVector.IsOrthogonal` : Orthogonal pure polarization states.
+- `Optics.StokesVector.IsOrthogonal.isFullyPolarized` : Orthogonality implies both beams are fully polarized.
 - `Optics.StokesVector.isUnpolarized_add_iff` : Exact cancellation criterion for pure beams.
 - `Optics.StokesVector.degreeOfPolarization` : Degree of polarization with `0 ≤ DoP ≤ 1`.
 
@@ -230,22 +231,65 @@ lemma degreeOfPolarization_smul {a : ℝ≥0} (ha : 0 < a) (s : StokesVector) :
     (a • s).degreeOfPolarization = s.degreeOfPolarization := by
   simp [degreeOfPolarization, mul_pow, ← mul_add, mul_div_mul_left, ha.ne']
 
-/-- Two fully polarized beams are orthogonal when their normalized Stokes vectors
-are antipodal on the Poincaré sphere. Here normalization divides the three spatial
-components by the positive intensity of each beam. -/
+/-- Two nonzero beams are orthogonal when their normalized Stokes vectors are antipodal on
+the Poincaré sphere. Here normalization divides the three spatial components by the
+positive intensity of each beam. -/
 def IsOrthogonal (u v : StokesVector) : Prop :=
-  IsFullyPolarized u ∧ IsFullyPolarized v ∧
+  0 < u.s0 ∧ 0 < v.s0 ∧
     u.s1 * v.s1 + u.s2 * v.s2 + u.s3 * v.s3 = -(u.s0 * v.s0)
 
 lemma IsOrthogonal.symm {u v : StokesVector} (h : IsOrthogonal u v) : IsOrthogonal v u :=
   ⟨h.2.1, h.1, by simpa only [mul_comm] using h.2.2⟩
 
+/-- Orthogonal Stokes vectors are necessarily fully polarized. -/
+lemma IsOrthogonal.isFullyPolarized {u v : StokesVector} (h : IsOrthogonal u v) :
+    IsFullyPolarized u ∧ IsFullyPolarized v := by
+  have hu_nonneg : 0 ≤ u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2 :=
+    add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)
+  have hv_nonneg : 0 ≤ v.s1 ^ 2 + v.s2 ^ 2 + v.s3 ^ 2 :=
+    add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)
+  have hdot : (u.s1 * v.s1 + u.s2 * v.s2 + u.s3 * v.s3) ^ 2 = u.s0 ^ 2 * v.s0 ^ 2 := by
+    rw [h.2.2, neg_sq, mul_pow]
+  have hlag :
+      (u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2) * (v.s1 ^ 2 + v.s2 ^ 2 + v.s3 ^ 2) =
+        (u.s1 * v.s1 + u.s2 * v.s2 + u.s3 * v.s3) ^ 2 +
+          (u.s1 * v.s2 - u.s2 * v.s1) ^ 2 +
+          (u.s1 * v.s3 - u.s3 * v.s1) ^ 2 +
+          (u.s2 * v.s3 - u.s3 * v.s2) ^ 2 := by
+    ring
+  have hcs : u.s0 ^ 2 * v.s0 ^ 2 ≤
+      (u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2) * (v.s1 ^ 2 + v.s2 ^ 2 + v.s3 ^ 2) := by
+    linarith [hlag, hdot, sq_nonneg (u.s1 * v.s2 - u.s2 * v.s1),
+      sq_nonneg (u.s1 * v.s3 - u.s3 * v.s1),
+      sq_nonneg (u.s2 * v.s3 - u.s3 * v.s2)]
+  have hprod_le : (u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2) * (v.s1 ^ 2 + v.s2 ^ 2 + v.s3 ^ 2) ≤
+      u.s0 ^ 2 * v.s0 ^ 2 :=
+    mul_le_mul u.stokes_ineq v.stokes_ineq hv_nonneg (sq_nonneg u.s0)
+  have hprod_eq : (u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2) * (v.s1 ^ 2 + v.s2 ^ 2 + v.s3 ^ 2) =
+      u.s0 ^ 2 * v.s0 ^ 2 := le_antisymm hprod_le hcs
+  have hu_sq : u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2 = u.s0 ^ 2 := by
+    by_contra hne
+    have hlt : u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2 < u.s0 ^ 2 := lt_of_le_of_ne u.stokes_ineq hne
+    have : (u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2) * (v.s1 ^ 2 + v.s2 ^ 2 + v.s3 ^ 2) <
+        u.s0 ^ 2 * v.s0 ^ 2 := by
+      calc
+        (u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2) * (v.s1 ^ 2 + v.s2 ^ 2 + v.s3 ^ 2)
+            ≤ (u.s1 ^ 2 + u.s2 ^ 2 + u.s3 ^ 2) * v.s0 ^ 2 :=
+              mul_le_mul_of_nonneg_left v.stokes_ineq hu_nonneg
+        _ < u.s0 ^ 2 * v.s0 ^ 2 := mul_lt_mul_of_pos_right hlt (sq_pos_of_pos h.2.1)
+    linarith
+  have hv_sq : v.s1 ^ 2 + v.s2 ^ 2 + v.s3 ^ 2 = v.s0 ^ 2 := by
+    rw [hu_sq] at hprod_eq
+    exact mul_left_cancel₀ (sq_pos_of_pos h.1).ne' hprod_eq
+  exact ⟨⟨h.1, hu_sq⟩, ⟨h.2.1, hv_sq⟩⟩
+
 /-- In the incoherent sum of orthogonal beams, the squared polarized intensity
 is the squared difference of the incident intensities. -/
 lemma IsOrthogonal.polarizedIntensity_sq_add {u v : StokesVector} (h : IsOrthogonal u v) :
     (u + v).s1 ^ 2 + (u + v).s2 ^ 2 + (u + v).s3 ^ 2 = (u.s0 - v.s0) ^ 2 := by
+  have hfp := h.isFullyPolarized
   simp only [add_s1, add_s2, add_s3]
-  linarith only [h.1.2, h.2.1.2, h.2.2]
+  linarith only [hfp.1.2, hfp.2.2, h.2.2]
 
 /-- The degree of polarization of an incoherent sum of orthogonal beams is the
 absolute intensity difference divided by the total intensity. -/
@@ -273,7 +317,7 @@ lemma isUnpolarized_add_iff {u v : StokesVector} (hu : IsFullyPolarized u)
     have hsq := hu.2
     rw [h.1, h.2.1, h.2.2, neg_sq, neg_sq, neg_sq, hv.2] at hsq
     have heq := (sq_eq_sq₀ hu.1.le hv.1.le).mp hsq.symm
-    refine ⟨⟨hu, hv, ?_⟩, heq⟩
+    refine ⟨⟨hu.1, hv.1, ?_⟩, heq⟩
     rw [h.1, h.2.1, h.2.2, heq]
     linarith only [hv.2]
   · rintro ⟨h, heq⟩
@@ -341,13 +385,15 @@ lemma isUnpolarized_unpolarized : IsUnpolarized unpolarized :=
   ⟨rfl, rfl, rfl⟩
 
 lemma isOrthogonal_horizontal_vertical : IsOrthogonal horizontal vertical :=
-  ⟨isFullyPolarized_horizontal, isFullyPolarized_vertical, by norm_num [horizontal, vertical]⟩
+  ⟨isFullyPolarized_horizontal.1, isFullyPolarized_vertical.1,
+    by norm_num [horizontal, vertical]⟩
 
 lemma isOrthogonal_diagonal_antiDiagonal : IsOrthogonal diagonal antiDiagonal :=
-  ⟨isFullyPolarized_diagonal, isFullyPolarized_antiDiagonal, by norm_num [diagonal, antiDiagonal]⟩
+  ⟨isFullyPolarized_diagonal.1, isFullyPolarized_antiDiagonal.1,
+    by norm_num [diagonal, antiDiagonal]⟩
 
 lemma isOrthogonal_rightCircular_leftCircular : IsOrthogonal rightCircular leftCircular :=
-  ⟨isFullyPolarized_rightCircular, isFullyPolarized_leftCircular,
+  ⟨isFullyPolarized_rightCircular.1, isFullyPolarized_leftCircular.1,
     by norm_num [rightCircular, leftCircular]⟩
 
 end StokesVector
