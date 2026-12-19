@@ -19,7 +19,6 @@ Physlib/ClassicalMechanics/RigidBody/KineticEnergy.lean
 Physlib/ClassicalMechanics/RigidBody/Motion.lean
 Physlib/ClassicalMechanics/RigidBody/SolidSphere.lean
 Physlib/ClassicalMechanics/Scattering/RigidSphere.lean
-Physlib/ClassicalMechanics/Vibrations/LinearTriatomic.lean
 Physlib/ClassicalMechanics/WaveEquation/HarmonicWave.lean
 Physlib/CondensedMatter/BandTheory/Basic.lean
 Physlib/CondensedMatter/Basic.lean
