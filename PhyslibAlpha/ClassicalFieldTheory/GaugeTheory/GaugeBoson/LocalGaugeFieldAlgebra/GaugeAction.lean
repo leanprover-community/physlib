@@ -310,7 +310,7 @@ lemma maurerCartanBosonCoeff_mul (U V : G.gaugeJetGroup) (s : Multiset (Fin 1 âŠ
         = TensorProduct.map LinearMap.id (G.adjointCoeff U p)
             ((GaugeBoson.valLinEquiv G) (maurerCartanBosonCoeff G V q)) from by
         rw [GaugeBoson.adjointTransport]
-        simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+        simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
           LinearEquiv.apply_symm_apply],
       hE, map_sum]
     exact Finset.sum_congr rfl fun Î¼ _ => by

@@ -46,7 +46,7 @@ lemma pauliCo_contr_pauliContr :
     rw [permT_basis_repr_symm_apply]
     rw [_root_.map_smul]
     simp only [Nat.reduceAdd, Nat.succ_eq_add_one, Fin.isValue, Fin.succAbove_zero,
-      Function.comp_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+      Function.comp_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     rw (transparency := .instances) [prodT_basis_repr_apply]
     simp only [Nat.reduceAdd, Nat.succ_eq_add_one, Fin.isValue, Fin.succAbove_zero,
       Function.comp_apply]
@@ -201,9 +201,9 @@ lemma pauliContr_mul_pauliContrDown_mul_pauliContr : ({
   apply (Tensor.basis _).repr.injective
   ext b
   rw [ofGaussianInt_basis_repr_apply, permT_basis_repr_symm_apply]
-  simp only [map_add, Finsupp.coe_add, Pi.add_apply]
-  simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
-    map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, ofGaussianInt_basis_repr_apply]
+  simp only [map_add, FunLike.coe_add, Pi.add_apply]
+  simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
+    map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ofGaussianInt_basis_repr_apply]
   conv_rhs => arg 2; rw [show ∀ a : GaussianInt, Complex.I * GaussianInt.toComplex a =
     GaussianInt.toComplex (⟨0, 1⟩ * a) from fun a => by simp [GaussianInt.toComplex_def']]
   apply (show ∀ a b c d e : GaussianInt, a = b + -c + d + e → GaussianInt.toComplex a =
@@ -232,9 +232,9 @@ lemma pauliContrDown_mul_pauliContr_mul_pauliContrDown : ({
   apply (Tensor.basis _).repr.injective
   ext b
   rw [ofGaussianInt_basis_repr_apply, permT_basis_repr_symm_apply]
-  simp only [map_add, Finsupp.coe_add, Pi.add_apply]
-  simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
-    map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, ofGaussianInt_basis_repr_apply]
+  simp only [map_add, FunLike.coe_add, Pi.add_apply]
+  simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
+    map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ofGaussianInt_basis_repr_apply]
   conv_rhs => arg 2; rw [show ∀ a : GaussianInt, -Complex.I * GaussianInt.toComplex a =
     GaussianInt.toComplex (-⟨0, 1⟩ * a) from fun a => by simp [GaussianInt.toComplex_def']]
   apply (show ∀ a b c d e : GaussianInt, a = b + -c + d + e → GaussianInt.toComplex a =

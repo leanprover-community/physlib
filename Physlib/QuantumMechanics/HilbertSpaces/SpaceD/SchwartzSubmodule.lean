@@ -68,7 +68,7 @@ abbrev SchwartzSubmodule (d : ℕ) (μ : Measure (Space d) := volume) [μ.HasTem
 def schwartzEquiv
     {d : ℕ} (μ : Measure (Space d)) [μ.HasTemperateGrowth] [μ.IsOpenPosMeasure] :
     𝓢(Space d, ℂ) ≃ₗ[ℂ] SchwartzSubmodule d μ :=
-  LinearEquiv.ofInjective (schwartzIncl μ).toLinearMap (injective_toLp 2 μ)
+  LinearEquiv.ofInjective (schwartzIncl μ).toLinearMap (injective_toLp two_ne_zero μ)
 
 namespace SchwartzSubmodule
 
@@ -85,7 +85,7 @@ instance : CoeFun (SchwartzSubmodule d μ) fun _ ↦ Space d → ℂ := ⟨fun �
 set_option backward.isDefEq.respectTransparency false in
 lemma schwartzEquiv_apply_coe : ↑(schwartzEquiv μ f) = schwartzIncl μ f := by simp [schwartzEquiv]
 
-lemma schwartzEquiv_coe_ae : schwartzEquiv μ f =ᵐ[μ] f := coeFn_toLp f 2 μ
+lemma schwartzEquiv_coe_ae : schwartzEquiv μ f =ᵐ[μ] f := coeFn_toLp f two_ne_zero μ
 
 lemma schwartzEquiv_symm_coe_ae : (schwartzEquiv μ).symm ψ =ᵐ[μ] ψ := by
   nth_rw 2 [← (schwartzEquiv μ).apply_symm_apply ψ]

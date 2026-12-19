@@ -192,7 +192,8 @@ variable [CompleteSpace E]
 
 /-- The Fourier transform between Schwartz spaces as a continuous linear equivalence. -/
 def fourierSchwartzEquiv : 𝓢(Space d, E) ≃L[𝕜] 𝓢(WaveVectorSpace d, E) :=
-  .equivOfInverse' (fourierSchwartz a b 𝕜) (fourierSchwartzInv a b 𝕜) (by ext; simp) (by ext; simp)
+  .ofContinuousLinearMap (fourierSchwartz a b 𝕜) (fourierSchwartzInv a b 𝕜) (by ext; simp)
+    (by ext; simp)
 
 lemma fourierSchwartzEquiv_apply : fourierSchwartzEquiv a b 𝕜 f = fourierSchwartz a b 𝕜 f := rfl
 

@@ -5,6 +5,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
+public import Physlib.QFT.QED.AnomalyCancellation.LowDim.Two
+public import Physlib.QFT.QED.AnomalyCancellation.VectorLike
 public import PhyslibAlpha.Particles.QED.FermionStatistics
 public import PhyslibAlpha.Particles.QED.GaugeInvariance
 public import PhyslibAlpha.Particles.QED.FieldStrength
@@ -27,8 +29,8 @@ The current is gauge invariant (`gaugeAction_diracCurrent`) — the electron
 and its conjugate carry opposite charges, so the phases cancel — which is
 what makes it a physically meaningful source for the photon.
 
-This file contains no definitions, only theorems about the fields of
-`PhyslibAlpha.Particles.QED.Fields` and the Lagrangian of `PhyslibAlpha.Particles.QED.Lagrangian`.
+The same opposite charges, expressed in the left-handed Weyl convention,
+cancel the mixed gravitational and cubic U(1) anomalies.
 
 ## ii. Key results
 
@@ -36,12 +38,14 @@ This file contains no definitions, only theorems about the fields of
   the Dirac kinetic term is the free kinetic term plus `- e J^μ A_μ`.
 - `JetAlgebra.gaugeAction_diracCurrent` : the Dirac current is gauge
   invariant.
+- `electronCharges_isSolution` : the two Weyl charges solve the pure U(1) anomaly equations.
 
 ## iii. Table of contents
 
 - A. The minimal-coupling decomposition of the kinetic term
 - B. Gauge invariance of the Dirac current
 - C. Noether: conservation of the Dirac current on-shell
+- D. Anomaly cancellation for the Dirac electron
 
 ## iv. References
 
@@ -52,10 +56,6 @@ electromagnetic current coupling is
 -/
 
 @[expose] public section
-
-/-! TODO: Connect the QED matter content to `Physlib.QFT.QED.AnomalyCancellation`: the electron -/
-/-! TODO: spectrum is vector-like (charges `±1`), so it satisfies the gravitational and cubic -/
-/-! TODO: anomaly cancellation conditions. -/
 
 namespace QED
 
@@ -246,5 +246,41 @@ lemma current_conservation (e m : ℝ) :
   abel
 
 end JetAlgebra
+
+/-!
+
+## D. Anomaly cancellation for the Dirac electron
+
+The phases `ū` and `u` in `Electron.JetAlgebra.gaugeActionGenerator` correspond to
+charges `-1` and `+1`. We count Weyl species, so spinor components and derivatives
+do not give additional entries.
+
+-/
+
+/-- In the left-handed Weyl convention the Dirac electron contributes its left-handed
+component and the charge conjugate of its right-handed component, in units of `e`. -/
+def electronCharges : Fin 2 → ℚ := ![-1, 1]
+
+/-- The electron spectrum satisfies both the mixed gravitational and cubic U(1)
+anomaly cancellation conditions. For two Weyl fermions the linear condition suffices. -/
+lemma electronCharges_isSolution : (PureU1 2).IsSolution electronCharges := by
+  have h : ∀ i, (PureU1 2).linearACCs i electronCharges = 0 := by
+    intro i
+    change Fin 1 at i
+    rw [Subsingleton.elim i 0]
+    change ∑ j : Fin 2, electronCharges j = 0
+    rw [Fin.sum_univ_two]
+    change (-1 : ℚ) + 1 = 0
+    exact neg_add_cancel 1
+  exact ⟨PureU1.Two.equiv ⟨electronCharges, h⟩, rfl⟩
+
+/-- The two Weyl charges of the electron form a vector-like pair. -/
+lemma electronCharges_vectorLike : PureU1.VectorLikeEven (n := 1) electronCharges := by
+  obtain ⟨S, hS⟩ := electronCharges_isSolution
+  intro i
+  rw [← hS, Subsingleton.elim i 0]
+  have h := pureU1_linear (PureU1.sortAFL S.toLinSols)
+  have hpair := (Fin.sum_univ_two fun j => PureU1.sort S.val j).symm.trans h
+  exact eq_neg_of_add_eq_zero_left hpair
 
 end QED

@@ -318,6 +318,22 @@ lemma sum_mul_siteGradient_eq_sum_mul_linkDivergence (α : L.Link → ℝ) (lam 
       ∑ s : L.Site, lam s * L.linkDivergence α s :=
   GraphDivergence.sum_link_mul_difference L.linkSource L.linkTarget α lam
 
+/-- Additivity of the discrete site divergence `L.linkDivergence` on link fields. -/
+lemma linkDivergence_add (α β : L.Link → ℝ) (s : L.Site) :
+    L.linkDivergence (α + β) s = L.linkDivergence α s + L.linkDivergence β s := by
+  let δ : L.Site → ℝ := Pi.single s (1 : ℝ)
+  have h1 := L.sum_mul_siteGradient_eq_sum_mul_linkDivergence (α + β) δ
+  have h2 := L.sum_mul_siteGradient_eq_sum_mul_linkDivergence α δ
+  have h3 := L.sum_mul_siteGradient_eq_sum_mul_linkDivergence β δ
+  have hsum :
+      (∑ ℓ : L.Link, (α + β) ℓ * L.siteGradient δ ℓ) =
+        (∑ ℓ : L.Link, α ℓ * L.siteGradient δ ℓ) +
+          ∑ ℓ : L.Link, β ℓ * L.siteGradient δ ℓ := by
+    simp [Pi.add_apply, add_mul, Finset.sum_add_distrib]
+  rw [hsum] at h1
+  simp [δ, Pi.single_apply] at h1 h2 h3
+  linarith
+
 /-!
 
 ## C. U(1) link transporters, gauge transformations, and plaquette Wilson loops

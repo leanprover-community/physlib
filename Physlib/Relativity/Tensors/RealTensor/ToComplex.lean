@@ -169,14 +169,14 @@ noncomputable def toComplex {n} {c : Fin n → realLorentzTensor.Color} :
   toFun v := ∑ i, (Tensor.basis (S := realLorentzTensor) c).repr v i •
     Tensor.basis (S := complexLorentzTensor) (colorToComplex ∘ c) i.complexify
   map_smul' c v := by
-    simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, Complex.ofRealHom_eq_coe]
+    simp only [map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, Complex.ofRealHom_eq_coe]
     rw [Finset.smul_sum]
     congr
     funext i
     rw [← smul_smul]
     rfl
   map_add' c v := by
-    simp only [map_add, Finsupp.coe_add, Pi.add_apply]
+    simp only [map_add, FunLike.coe_add, Pi.add_apply]
     rw [← Finset.sum_add_distrib]
     congr
     funext i
@@ -197,9 +197,9 @@ lemma toComplex_repr {n} {c : Fin n → realLorentzTensor.Color}
       (toComplex v) i.complexify =
     ↑((Tensor.basis (S := realLorentzTensor) c).repr v i) := by
   rw [toComplex_eq_sum_basis, map_sum]
-  simp only [← Complex.coe_smul, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply,
-    Finsupp.smul_apply, Basis.repr_self, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
-    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Equiv.symm_apply_apply]
+  simp only [← Complex.coe_smul, map_smul, FunLike.coe_sum, Finset.sum_apply,
+    smul_apply, Basis.repr_self, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
+    mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Equiv.symm_apply_apply]
 
 /-- `toComplex` sends basis elements to basis elements. -/
 @[simp]
@@ -260,26 +260,26 @@ noncomputable def toComplexVector (c : realLorentzTensor.Color) :
   map_add' v1 v2 := by
     match c with
     | Color.up =>
-      simp only [map_add, Finsupp.coe_add, Pi.add_apply, ← Finset.sum_add_distrib]
+      simp only [map_add, FunLike.coe_add, Pi.add_apply, ← Finset.sum_add_distrib]
       congr
       funext x
       rw [add_smul]
     | Color.down =>
-      simp only [map_add, Finsupp.coe_add, Pi.add_apply, ← Finset.sum_add_distrib]
+      simp only [map_add, FunLike.coe_add, Pi.add_apply, ← Finset.sum_add_distrib]
       congr
       funext x
       rw [add_smul]
   map_smul' r v := by
     match c with
     | Color.up =>
-      simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+      simp only [map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
         Complex.ofRealHom_eq_coe, Complex.coe_smul]
       rw [Finset.smul_sum]
       congr
       funext x
       rw [← smul_smul]
     | Color.down =>
-      simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+      simp only [map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
         Complex.ofRealHom_eq_coe, Complex.coe_smul]
       rw [Finset.smul_sum]
       congr
@@ -329,15 +329,15 @@ lemma toComplexPure_component {c : Fin n → Color} (p : Pure realLorentzTensor 
   cases cx
   · change Lorentz.ComplexVector.basis.repr (∑ i, ((Lorentz.contrBasis 3).repr px i) •
       Lorentz.ComplexVector.basis i) (φ x) = _
-    simp only [map_sum, ← Complex.coe_smul, map_smul, Basis.repr_self, Finsupp.coe_finsetSum,
-      Finset.sum_apply, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
-      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    simp only [map_sum, ← Complex.coe_smul, map_smul, Basis.repr_self, FunLike.coe_sum,
+      Finset.sum_apply, smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
+      mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rfl
   · change Lorentz.ComplexCoVector.basis.repr (∑ i, ((Lorentz.coBasis 3).repr px i) •
       Lorentz.ComplexCoVector.basis i) (φ x) = _
-    simp only [map_sum, ← Complex.coe_smul, map_smul, Basis.repr_self, Finsupp.coe_finsetSum,
-      Finset.sum_apply, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
-      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    simp only [map_sum, ← Complex.coe_smul, map_smul, Basis.repr_self, FunLike.coe_sum,
+      Finset.sum_apply, smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
+      mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rfl
 
 lemma actionP_toComplexPure {n : ℕ} (c : Fin n → Color) (p : Pure realLorentzTensor c)
@@ -677,7 +677,7 @@ lemma toComplex_evalP_basisVector {n : ℕ} {c : Fin (n + 1) → realLorentzTens
   · -- evalPCoeff: real and complex match; then tensor equality
     simp only [Pure.evalPCoeff, Pure.basisVector, Basis.repr_self, Finsupp.single_apply,
       ComponentIdx.complexify_apply, evalIdxToComplex]
-    · by_cases h : b' i = b
+    · by_cases h : b = b' i
       · simp [h]
         have hdrop' : (Pure.basisVector (colorToComplex ∘ c) (ComponentIdx.complexify b')).drop i =
           Pure.basisVector (colorToComplex ∘ (c ∘ i.succAbove))

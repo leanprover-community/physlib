@@ -57,11 +57,11 @@ lemma coeff_aeval_diag {σ R : Type*} [CommRing R] (d : σ → R) (f : MvPolynom
   induction f using MvPolynomial.induction_on generalizing m with
   | C a =>
     rw [aeval_C, MvPolynomial.algebraMap_eq, coeff_C]
-    by_cases hm : (0 : σ →₀ ℕ) = m
+    by_cases hm : m = 0
     · subst hm; simp
     · rw [ite_eq_right hm, mul_zero]
   | add p q hp hq =>
-    simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp m, hq m, mul_add]
+    simp only [map_add, AddMonoidAlgebra.coeff_add, add_apply, hp m, hq m, mul_add]
   | mul_X p i hp =>
     rw [map_mul, aeval_X]
     have hrw : (aeval (fun i => C (d i) * X i) p) * (C (d i) * X i)

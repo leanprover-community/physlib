@@ -312,7 +312,7 @@ lemma magneticField_curl_eq_magneticFieldMatrix{c : SpeedOfLight} (A : Electroma
     _root_.neg_apply, sub_neg_eq_add, Fin.sum_univ_three]
   fin_cases i <;>
   · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceAdd, zero_add,
-    magneticFieldMatrix_diag_eq_zero, fderiv_fun_const, Pi.ofNat_apply,
+    magneticFieldMatrix_diag_eq_zero, fderiv_fun_const,
     _root_.zero_apply, add_zero]
     conv_lhs =>
       enter [1, 1, 1, 2, x]

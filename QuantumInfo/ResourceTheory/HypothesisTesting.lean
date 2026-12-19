@@ -147,7 +147,7 @@ theorem exists_min' (ρ : MState d) (ε : Prob) (S : Set (MState d)):
       apply Continuous.continuousOn
       simp_rw [← iSup_subtype'', subtype_val_iSup' (ι := S)]
       refine Continuous.subtype_mk ?_ _
-      refine Continuous.comp (g := fun T ↦ ⨆ (i : S), i.val.exp_val T) ?_ continuous_subtype_val
+      refine Continuous.comp (g := fun T ↦ ⨆ (i : S), i.val.exp_val T) ?_ continuous_subtypeVal
       convert! h with T
       rw [← sSup_image' (s := S) (f := fun i ↦ i.exp_val T)]
       rw [← sSup_image' (s := (MState.M '' S)) (f := fun i ↦ i.innerₗ T)]
@@ -461,10 +461,9 @@ theorem Ref81Lem5 (ρ σ : MState d) (ε : Prob) (hε : ε < 1) (α : ℝ) (hα 
   rw [ite_eq_right (show 1 - ε ≠ 0 by simpa [Subtype.ext_iff, Prob.coe_sub] using h₂.ne')]
 
   --Turn the ENNReal problem into a Real problem
-  have hα₂ : Subtype.mk _ pf2 ≠ 0 := by
-    change ¬(_ = Subtype.mk 0 _)
-    simp
-    linarith
+  have hα₂ : (⟨α - 1, pf2⟩ : ℝ≥0) ≠ 0 := by
+    rw [ne_eq, ← NNReal.coe_eq_zero]
+    exact (sub_pos.mpr hα).ne'
   rw [← ENNReal.coe_mul, ← ENNReal.coe_div hα₂, ← ENNReal.coe_add, ENNReal.coe_le_coe]
   clear hα₂
   simp only [← coe_le_coe, NNReal.coe_add, NNReal.coe_div, NNReal.coe_mul]
@@ -500,7 +499,7 @@ theorem Ref81Lem5 (ρ σ : MState d) (ε : Prob) (hε : ε < 1) (α : ℝ) (hα 
 
   have hp : 0 < p := show (0 : ℝ) < p by simp [p, hε]
 
-  replace h : 0 < ε := zero_lt_iff.mpr h
+  replace h : 0 < ε := pos_iff_ne_zero.mpr h
   trans (Real.log (p ^ α * q ^ (1 - α)) - Real.log (1 - ε.val) * α) / (α - 1)
   · rw [Real.log_mul]
     rotate_left

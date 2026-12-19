@@ -65,7 +65,7 @@ variable {d : ℕ} (Ω : Set (Space d)) (μ : Measure (Space d)) [μ.HasTemperat
   everywhere. The projection only forgets the values of `f` outside `Ω`. -/
 lemma subspaceProjection_schwartzIncl_coe_ae (f : 𝓢(Space d, ℂ)) :
     subspaceProjection Ω μ (schwartzIncl μ f) =ᵐ[μ.restrict Ω] f :=
-  (subspaceProjection_apply Ω _).trans ((coeFn_toLp f 2 μ).filter_mono ae_restrict_le)
+  (subspaceProjection_apply Ω _).trans ((coeFn_toLp f two_ne_zero μ).filter_mono ae_restrict_le)
 
 namespace DirichletSubmoduleOn
 

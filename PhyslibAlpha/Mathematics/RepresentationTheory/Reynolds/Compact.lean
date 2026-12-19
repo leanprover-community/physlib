@@ -225,12 +225,12 @@ lemma conj_sub_one_mem_span
     ContinuousLinearMap.coeLM ℂ
   have hL1 : L 1 = 1 := LinearMap.ext fun w => by
     simp only [L, LinearMap.comp_apply, LinearEquiv.conj_apply, ContinuousLinearMap.coeLM_apply,
-      ContinuousLinearMap.toLinearMap_one, LinearEquiv.coe_coe,
+      ContinuousLinearMap.toLinearMap_one, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_symm, LinearEquiv.symm_apply_apply, one_apply_eq_self]
   have hLρ (h : H) : L (coordRep W h) = W.toRepresentation h := LinearMap.ext fun w => by
     simp only [L, LinearMap.comp_apply, LinearEquiv.conj_apply, ContinuousLinearMap.coeLM_apply,
-      ContinuousLinearMap.coe_coe, coordRep_apply, LinearEquiv.coe_coe, LinearEquiv.symm_symm,
-      LinearEquiv.symm_apply_apply]
+      ContinuousLinearMap.coe_coe, coordRep_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.symm_symm, LinearEquiv.symm_apply_apply]
   have hcomp : L ∘ (fun h => coordRep W h - 1) = fun h => W.toRepresentation h - 1 := by
     funext h
     simp only [Function.comp_apply, map_sub, hLρ, hL1]
@@ -263,7 +263,7 @@ lemma exists_isReynolds_of_compactSpace [TopologicalSpace H] [IsTopologicalGroup
     rw [mem_invariants]
     intro g
     simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, Function.comp_apply,
-      ContinuousLinearMap.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_symm]
+      ContinuousLinearMap.coe_coe, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_symm]
     rw [toRepresentation_apply_equivFun_symm, ← ContinuousLinearMap.comp_apply, hP']
   obtain ⟨r, hr, -⟩ := exists_isReynolds_of_sub_one_mem_span W
     (conj_sub_one_mem_span W (integral_sub_one_mem_span μ hint)) hinv

@@ -200,15 +200,15 @@ lemma mem_regularityDomain_iff {T : H →ₗ.[ℂ] H} {z : ℂ} :
     obtain ⟨y, hy⟩ := hx
     specialize h_bound ⟨y, y.2.1⟩
     simp_all [le_inv_mul_iff₀, sub_apply,
-      inverse_apply_eq (toFun_ker_eq_bot_iff.mp h_ker) (y := ⟨x, hx⟩) hy]
+      inverse_apply_eq (toFun_ker_eq_bot_iff.mp h_ker) hx y.2 hy]
   · intro ⟨h_ker, h_cont⟩
     obtain ⟨c, hc, h_bound⟩ := LinearMap.continuous_iff_bounded.mp h_cont
     refine ⟨c⁻¹, inv_pos.mpr hc, fun x ↦ ?_⟩
     apply (inv_mul_le_iff₀ hc).mpr
     have hx : ↑x ∈ (T - z • 1).domain := by simp [sub_domain]
     specialize h_bound ⟨(T - z • 1) ⟨x, hx⟩, by simp [inverse_domain]⟩
-    simp only [toFun_eq_coe,
-      inverse_apply_eq (toFun_ker_eq_bot_iff.mp h_ker) (x := ⟨x, hx⟩), norm_coe] at h_bound
+    simp only [toFun_eq_coe, inverse_apply_eq (toFun_ker_eq_bot_iff.mp h_ker)
+      (by simp [inverse_domain]) hx rfl] at h_bound
     simp_all [sub_apply]
 
 /-- The regularity domain of `T` contains open balls with radii controlled by the lower bounds. -/

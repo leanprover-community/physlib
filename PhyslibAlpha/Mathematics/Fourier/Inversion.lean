@@ -67,7 +67,7 @@ lemma integral_char_mul_fourier (g : 𝓢(ℝ, ℂ)) (y : ℝ) :
 lemma integrable_char_mul_fourier (g : 𝓢(ℝ, ℂ)) (y : ℝ) :
     Integrable fun ξ : ℝ => (𝐞 (y * ξ) : ℂ) * 𝓕 g ξ := by
   have hc : Continuous fun ξ : ℝ => (𝐞 (y * ξ) : ℂ) * 𝓕 g ξ :=
-    (continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    (continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       (continuous_const.mul continuous_id))).mul (𝓕 g).continuous
   refine (𝓕 g).integrable.norm.mono' hc.aestronglyMeasurable
     (Filter.Eventually.of_forall fun ξ => ?_)

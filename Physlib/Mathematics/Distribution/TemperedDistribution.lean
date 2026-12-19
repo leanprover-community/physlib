@@ -591,7 +591,7 @@ private lemma integral_boundedContinuous_eq_of_forall_schwartz_integral_eq
     rintro u ⟨η, rfl⟩
     dsimp [S, L]
     have hηρ : (L η : E → ℂ) =ᵐ[ρ] η := by
-      simpa [L] using SchwartzMap.coeFn_toLp η (1 : ℝ≥0∞) ρ
+      simpa [L] using SchwartzMap.coeFn_toLp η (p := 1) one_ne_zero ρ
     have hημ : (L η : E → ℂ) =ᵐ[μ] η :=
       (Measure.absolutelyContinuous_of_le (Measure.le_add_right le_rfl)) hηρ
     have hην : (L η : E → ℂ) =ᵐ[ν] η :=

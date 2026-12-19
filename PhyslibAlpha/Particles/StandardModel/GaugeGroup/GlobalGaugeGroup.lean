@@ -147,7 +147,7 @@ lemma u1Phase_eq (g : globalGaugeGroup.toSubgroup) :
 /-- The matrix of an element of the global gauge group depends continuously on it. -/
 lemma continuous_globalGaugeGroup_val :
     Continuous fun g : globalGaugeGroup.toSubgroup => ((g : GL (Fin 3 ⊕ (Fin 2 ⊕ Fin 1)) ℂ) : 𝕄) :=
-  Units.continuous_val.comp continuous_subtype_val
+  Units.continuous_val.comp continuous_subtypeVal
 
 /-- The `SU(3)` block depends continuously on the gauge transformation. -/
 lemma continuous_su3Block : Continuous fun g => su3Block g :=

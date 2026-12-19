@@ -555,18 +555,18 @@ lemma prodT_basis_repr_apply {n m : ℕ} {c : Fin n → C} {c1 : Fin m → C}
     · intro p p1
       simp only [prodT_pure, basis_repr_pure, Pure.prodP_component]
     · intro r t hp p
-      simp only [basis_repr_pure, map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul] at hp ⊢
+      simp only [basis_repr_pure, map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul] at hp ⊢
       rw [hp]
       ring
     · intro t1 t2 hp1 hp2 p
-      simp only [map_add, Finsupp.coe_add, Pi.add_apply, hp1, basis_repr_pure, hp2]
+      simp only [map_add, FunLike.coe_add, Pi.add_apply, hp1, basis_repr_pure, hp2]
       ring_nf
   · intro r t hp
-    simp only [map_smul, LinearMap.smul_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul] at hp ⊢
+    simp only [map_smul, LinearMap.smul_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul] at hp ⊢
     rw [hp]
     ring
   · intro t1 t2 hp1 hp2
-    simp only [map_add, LinearMap.add_apply, Finsupp.coe_add, Pi.add_apply, hp1, hp2]
+    simp only [map_add, LinearMap.add_apply, FunLike.coe_add, Pi.add_apply, hp1, hp2]
     ring_nf
 /-!
 

@@ -58,7 +58,7 @@ open PhyslibAlpha.ProbabilisticTheory PhyslibAlpha.ProbabilisticTheory.QuasiLoca
 
 section Bounded
 
-open scoped Matrix.Norms.L2Operator MatrixOrder
+open scoped Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
 /-- In a matrix algebra every `a* a` lies below a multiple of the identity by a sum of
 squares. -/

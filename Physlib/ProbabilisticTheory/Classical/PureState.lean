@@ -113,7 +113,7 @@ noncomputable def configurationEquiv :
   measurable_invFun := by
     intro s hs
     convert (measurable_state_iff.mp measurable_id _).comp
-      measurable_subtype_coe (measurableSet_singleton 1) using 1
+      measurable_subtypeVal (measurableSet_singleton 1) using 1
     ext ω
     change (exists_eq_dirac_of_isPure ω.2.1 ω.2.2).choose ∈ s ↔
       ω.1 (indicator ⟨s, hs⟩) ∈ ({1} : Set ℝ)

@@ -62,7 +62,7 @@ lemma sphericalShell_injective (d : ℕ) : Function.Injective (sphericalShell d)
   simp [sphericalShell] at h
   grind
 
-lemma sphericalShell_continuous (d : ℕ) : Continuous (sphericalShell d) := continuous_subtype_val
+lemma sphericalShell_continuous (d : ℕ) : Continuous (sphericalShell d) := continuous_subtypeVal
 
 lemma sphericalShell_measurableEmbedding (d : ℕ) : MeasurableEmbedding (sphericalShell d) := by
   apply Continuous.measurableEmbedding

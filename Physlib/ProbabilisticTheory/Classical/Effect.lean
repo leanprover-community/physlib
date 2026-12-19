@@ -89,8 +89,8 @@ lemma isLUB_indicator_iUnion {s : ℕ → Event X} (hs : Monotone s) :
   · intro m n hmn
     exact le_def.mp (monotone_indicator (hs hmn)) x
   · simpa [Function.comp_def] using
-      (Monotone.tendsto_indicator (Subtype.val ∘ s) ((Subtype.mono_coe _).comp hs) 1 x).mono_right
-        (pure_le_nhds _)
+      (Monotone.tendsto_indicator (Subtype.val ∘ s) ((Subtype.val_monotone _).comp hs) 1
+        x).mono_right (pure_le_nhds _)
 
 /-- In each configuration the indicators of countably many disjoint events sum to the indicator
 of their union. -/
