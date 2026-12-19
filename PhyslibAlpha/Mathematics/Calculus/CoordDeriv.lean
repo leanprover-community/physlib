@@ -36,6 +36,9 @@ derivatives and Schwarz symmetry.
 
 - `CoordinateCurvature.coordDeriv` : coordinate partial derivative `∂_μ f(x)`, Mathlib's line
   derivative along the coordinate direction `Pi.single μ 1`.
+- `CoordinateCurvature.coordDerivSecond` : second coordinate derivative along one axis.
+- `CoordinateCurvature.coordLaplacian` : coordinate Laplacian, the sum of second coordinate
+  derivatives.
 - `CoordinateCurvature.coordDeriv_eq_deriv_update` : the coordinate derivative as the derivative
   of the single-variable slice.
 - `CoordinateCurvature.coordDeriv_eq_fderiv` : directional Fréchet-derivative form.
@@ -81,6 +84,23 @@ along the coordinate direction `Pi.single μ 1`, i.e. the derivative of the sing
 `s ↦ f (Function.update x μ s)` at `x μ`. -/
 noncomputable def coordDeriv {n : ℕ} (μ : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   lineDeriv ℝ f x (Pi.single μ 1)
+
+/-- The second coordinate derivative along axis `μ`: the coordinate derivative of
+`coordDeriv μ f`. -/
+noncomputable def coordDerivSecond {n : ℕ} (μ : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
+  coordDeriv μ (coordDeriv μ f) x
+
+/-- The coordinate Laplacian, the sum of the second coordinate derivatives over all axes. -/
+noncomputable def coordLaplacian {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
+  ∑ μ : Fin n, coordDerivSecond μ f x
+
+/-- The second coordinate derivative written as a nested coordinate derivative. -/
+lemma coordDerivSecond_apply {n : ℕ} (μ : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
+    coordDerivSecond μ f x = coordDeriv μ (coordDeriv μ f) x := rfl
+
+/-- The coordinate Laplacian written as a finite sum of second coordinate derivatives. -/
+lemma coordLaplacian_apply {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
+    coordLaplacian f x = ∑ μ : Fin n, coordDerivSecond μ f x := rfl
 
 /-- The coordinate derivative is the derivative of the single-variable slice
 `s ↦ f (Function.update x μ s)` at `x μ`. -/
