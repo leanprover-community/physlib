@@ -54,8 +54,8 @@ namespace GlobalGaugeGroup
 variable {B : Type} [Ring B] [Algebra ℂ B]
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {G : GlobalGaugeGroup κ}
 variable {V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-variable {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
-variable {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V}
+variable {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
+variable {act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V}
 variable {repLorentz : Representation ℂ SL(2,ℂ) B}
   (hA : GaugeBoson.LorentzTransformsAsGaugeField repLorentz A)
   (hmul : ∀ (Λ : SL(2,ℂ)) (b₁ b₂ : B), repLorentz Λ (b₁ * b₂) = repLorentz Λ b₁ * repLorentz Λ b₂)
@@ -94,7 +94,7 @@ lemma repLorentz_eq_lorentzMix (Λ : SL(2,ℂ)) (f g : Multiset (Fin 1 ⊕ Fin 3
 include hA in
 /-- The Lorentz law of the gauge-field symbols, in the multiset form. -/
 lemma repLorentz_apply_mix (Λ : SL(2,ℂ))
-    (x : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (χ : Module.Dual ℝ G.lieSubalgebra) :
+    (x : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (χ : Module.Dual ℝ G.lieAlgebra) :
     repLorentz Λ (A x μ χ) = lorentzMix Λ (fun t => ∑ a, L[Λ] a μ • A t a χ) x 0 :=
   repLorentz_eq_lorentzMix Λ (fun x => A x μ χ) (fun t => ∑ a, L[Λ] a μ • A t a χ)
     (fun n l => hA Λ n l μ χ) x
@@ -114,7 +114,7 @@ include hA hmul in
   direction of the gauge field mixes by its own column, the derivative slots by
   `lorentzMix`, and the right-hand families are replaced by their transforms. -/
 lemma repLorentz_sum_derivConv (Λ : SL(2,ℂ)) (ρ : Fin 1 ⊕ Fin 3)
-    {ι κ : Type} [Fintype ι] [Fintype κ] (bg : Module.Basis ι ℝ G.lieSubalgebra) (coef : ι → κ → ℂ)
+    {ι κ : Type} [Fintype ι] [Fintype κ] (bg : Module.Basis ι ℝ G.lieAlgebra) (coef : ι → κ → ℂ)
     (g g' : κ → Multiset (Fin 1 ⊕ Fin 3) → B)
     (hg : ∀ k y, repLorentz Λ (g k y) = lorentzMix Λ (g' k) y 0)
     (s : Multiset (Fin 1 ⊕ Fin 3)) :
@@ -142,8 +142,8 @@ lemma repLorentz_sum_derivConv (Λ : SL(2,ℂ)) (ρ : Fin 1 ⊕ Fin 3)
 
 /-- The action of families expanded in bases of the gauge algebra and the value space. -/
 lemma actionFam_apply_eq_sum {ι κ : Type} [Fintype ι] [Fintype κ]
-    (bg : Module.Basis ι ℝ G.lieSubalgebra) (bv : Module.Basis κ ℂ V)
-    (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) (g : Module.Dual ℂ V →ₗ[ℂ] B)
+    (bg : Module.Basis ι ℝ G.lieAlgebra) (bv : Module.Basis κ ℂ V)
+    (f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) (g : Module.Dual ℂ V →ₗ[ℂ] B)
     (φ : Module.Dual ℂ V) :
     actionFam act f g φ =
       ∑ j, ∑ k, φ (act (bg j) (bv k)) • (f (bg.coord j) * g (bv.coord k)) := by
@@ -153,7 +153,7 @@ lemma actionFam_apply_eq_sum {ι κ : Type} [Fintype ι] [Fintype κ]
 
 /-- The derived action family expanded in bases. -/
 lemma actionFamConv_eq_sum {ι κ : Type} [Fintype ι] [Fintype κ]
-    (bg : Module.Basis ι ℝ G.lieSubalgebra) (bv : Module.Basis κ ℂ V)
+    (bg : Module.Basis ι ℝ G.lieAlgebra) (bv : Module.Basis κ ℂ V)
     (ρ : Fin 1 ⊕ Fin 3) (Fm : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℂ V) :
     actionFamConv A act ρ Fm s φ = ∑ j, ∑ k, φ (act (bg j) (bv k)) •
@@ -168,7 +168,7 @@ lemma actionFamConv_sum_fam {ι : Type} [Fintype ι] (ρ : Fin 1 ⊕ Fin 3) (c :
     actionFamConv A act ρ (fun t => ∑ i, c i • H i t) s φ =
       ∑ i, c i • actionFamConv A act ρ (H i) s φ := by
   classical
-  simp only [actionFamConv_eq_sum (Module.finBasis ℝ G.lieSubalgebra) (Module.finBasis ℂ V),
+  simp only [actionFamConv_eq_sum (Module.finBasis ℝ G.lieAlgebra) (Module.finBasis ℂ V),
     LinearMap.sum_apply, LinearMap.smul_apply]
   exact sum_derivConv_sum_fam _ _ _ _ s
 
@@ -183,7 +183,7 @@ lemma repLorentz_actionFamConv (Λ : SL(2,ℂ)) (ρ : Fin 1 ⊕ Fin 3)
     repLorentz Λ (actionFamConv A act ρ Fm s φ) =
       ∑ a, L[Λ] a ρ • lorentzMix Λ (fun t => actionFamConv A act a Fm' t φ) s 0 := by
   classical
-  set bg := Module.finBasis ℝ G.lieSubalgebra
+  set bg := Module.finBasis ℝ G.lieAlgebra
   set bv := Module.finBasis ℂ V
   simp only [actionFamConv_eq_sum bg bv]
   exact repLorentz_sum_derivConv hA hmul Λ ρ bg (fun j k => φ (act (bg j) (bv k)))
@@ -193,8 +193,8 @@ omit [FiniteDimensional ℂ V] in
 /-- The twist of the value index past the gauge action. An endomorphism commuting with
   the gauge action may be moved from the dual basis onto the dual vector. -/
 lemma dual_twist {κ : Type} [Fintype κ] (bv : Module.Basis κ ℂ V) (T : V →ₗ[ℂ] V)
-    (hT : ∀ (c : G.lieSubalgebra) (v : V), act c (T v) = T (act c v))
-    (ψ : Module.Dual ℂ V →ₗ[ℂ] B) (c : G.lieSubalgebra) (φ : Module.Dual ℂ V) :
+    (hT : ∀ (c : G.lieAlgebra) (v : V), act c (T v) = T (act c v))
+    (ψ : Module.Dual ℂ V →ₗ[ℂ] B) (c : G.lieAlgebra) (φ : Module.Dual ℂ V) :
     ∑ k, φ (act c (bv k)) • ψ (T.dualMap (bv.coord k)) =
       ∑ k, (T.dualMap φ) (act c (bv k)) • ψ (bv.coord k) := by
   simp only [← map_smul, ← map_sum]
@@ -207,17 +207,17 @@ lemma dual_twist {κ : Type} [Fintype κ] (bv : Module.Basis κ ℂ V) (T : V �
 /-- The contragredient action may be pulled out of an action of families, provided the
   gauge action commutes with it on the value space. -/
 lemma actionFam_comp_dual (T : V →ₗ[ℂ] V)
-    (hT : ∀ (c : G.lieSubalgebra) (v : V), act c (T v) = T (act c v))
-    (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) (g : Module.Dual ℂ V →ₗ[ℂ] B)
+    (hT : ∀ (c : G.lieAlgebra) (v : V), act c (T v) = T (act c v))
+    (f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) (g : Module.Dual ℂ V →ₗ[ℂ] B)
     (φ : Module.Dual ℂ V) :
     actionFam act f (g ∘ₗ T.dualMap) φ = actionFam act f g (T.dualMap φ) := by
   classical
-  simp only [actionFam_apply_eq_sum (Module.finBasis ℝ G.lieSubalgebra) (Module.finBasis ℂ V),
+  simp only [actionFam_apply_eq_sum (Module.finBasis ℝ G.lieAlgebra) (Module.finBasis ℂ V),
     LinearMap.comp_apply, ← mul_smul_comm, ← Finset.mul_sum, dual_twist _ T hT g]
 
 /-- The contragredient action may be pulled out of a derived action family. -/
 lemma actionFamConv_comp_dual (T : V →ₗ[ℂ] V)
-    (hT : ∀ (c : G.lieSubalgebra) (v : V), act c (T v) = T (act c v)) (ρ : Fin 1 ⊕ Fin 3)
+    (hT : ∀ (c : G.lieAlgebra) (v : V), act c (T v) = T (act c v)) (ρ : Fin 1 ⊕ Fin 3)
     (K : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℂ V) :
     actionFamConv A act ρ (fun t => K t ∘ₗ T.dualMap) s φ =
@@ -236,7 +236,7 @@ include hA hmul in
   covariant slots mix by their own columns and the multiset of plain derivative slots
   mixes by `lorentzMix`, while the value index transforms contragrediently. -/
 lemma repLorentz_covDerivIter {rep : Representation ℂ SL(2,ℂ) V}
-    (hcomm : ∀ (c : G.lieSubalgebra) (Λ : SL(2,ℂ)) (v : V), act c (rep Λ v) = rep Λ (act c v))
+    (hcomm : ∀ (c : G.lieAlgebra) (Λ : SL(2,ℂ)) (v : V), act c (rep Λ v) = rep Λ (act c v))
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (hF : IsLorentzDerivTransforms repLorentz rep F) (Λ : SL(2,ℂ))
     (n : ℕ) (l : Fin n → (Fin 1 ⊕ Fin 3)) (s : Multiset (Fin 1 ⊕ Fin 3))
@@ -258,7 +258,7 @@ include hA hmul in
   the Lorentz law of the gauge field, and the commutation of the infinitesimal gauge
   action with the Lorentz action on the value space. -/
 lemma isLorentzCovDerivTransforms_covDerivIter {rep : Representation ℂ SL(2,ℂ) V}
-    (hcomm : ∀ (c : G.lieSubalgebra) (Λ : SL(2,ℂ)) (v : V), act c (rep Λ v) = rep Λ (act c v))
+    (hcomm : ∀ (c : G.lieAlgebra) (Λ : SL(2,ℂ)) (v : V), act c (rep Λ v) = rep Λ (act c v))
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (hF : IsLorentzDerivTransforms repLorentz rep F) :
     IsLorentzCovDerivTransforms repLorentz rep (fun {n} l => covDerivIter A act F n l 0) := by
@@ -270,8 +270,8 @@ omit [FiniteDimensional ℂ V] in
 /-- Conjugation preserves the commutation of the gauge action with the Lorentz action,
   since both are read on the conjugate module through the same underlying maps. -/
 lemma actionConj_comm_repConj (rep : Representation ℂ SL(2,ℂ) V)
-    (hcomm : ∀ (c : G.lieSubalgebra) (Λ : SL(2,ℂ)) (v : V), act c (rep Λ v) = rep Λ (act c v))
-    (c : G.lieSubalgebra) (Λ : SL(2,ℂ)) (v : ConjModule V) :
+    (hcomm : ∀ (c : G.lieAlgebra) (Λ : SL(2,ℂ)) (v : V), act c (rep Λ v) = rep Λ (act c v))
+    (c : G.lieAlgebra) (Λ : SL(2,ℂ)) (v : ConjModule V) :
     actionConj act c (rep.conj Λ v) =
       rep.conj Λ (actionConj act c v) :=
   congrArg (conjEquiv (k := ℂ) (M := V)) (hcomm c Λ _)
@@ -280,7 +280,7 @@ include hA hmul in
 /-- The Lorentz law of the covariant tower of a conjugate family, from the commutation of
   the gauge action with the Lorentz action of the unconjugated species. -/
 lemma isLorentzCovDerivTransforms_covDerivIter_conj {rep : Representation ℂ SL(2,ℂ) V}
-    (hcomm : ∀ (c : G.lieSubalgebra) (Λ : SL(2,ℂ)) (v : V), act c (rep Λ v) = rep Λ (act c v))
+    (hcomm : ∀ (c : G.lieAlgebra) (Λ : SL(2,ℂ)) (v : V), act c (rep Λ v) = rep Λ (act c v))
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ (ConjModule V) →ₗ[ℂ] B)
     (hF : IsLorentzDerivTransforms repLorentz rep.conj F) :
     IsLorentzCovDerivTransforms repLorentz rep.conj

@@ -85,7 +85,7 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
 -/
 
 /-- Evaluation of a Lie algebra jet at the base point, the entrywise constant coefficient. -/
-noncomputable def evalLie : G.jetLieSubalgebra →ₗ⁅ℝ⁆ G.lieSubalgebra where
+noncomputable def evalLie : G.jetLieSubalgebra →ₗ⁅ℝ⁆ G.lieAlgebra where
   toFun A := ⟨(constantCoeff : SpaceTimeAlgebra →+* ℂ).mapMatrix A.1, A.2 0⟩
   map_add' A B := Subtype.ext (map_add _ _ _)
   map_smul' r A := Subtype.ext (Matrix.ext fun i j => constantCoeff_real_smul r _)
@@ -99,7 +99,7 @@ lemma evalLie_val (A : G.jetLieSubalgebra) :
     (G.evalLie A).1 = (constantCoeff : SpaceTimeAlgebra →+* ℂ).mapMatrix A.1 := rfl
 
 /-- A constant Lie algebra element as a Lie algebra jet, the entrywise constant embedding. -/
-noncomputable def ofConstantLie : G.lieSubalgebra →ₗ⁅ℝ⁆ G.jetLieSubalgebra where
+noncomputable def ofConstantLie : G.lieAlgebra →ₗ⁅ℝ⁆ G.jetLieSubalgebra where
   toFun a := ⟨(C : ℂ →+* SpaceTimeAlgebra).mapMatrix a.1, G.mapMatrix_C_mem_jetLieAlgebra a.2⟩
   map_add' a b := Subtype.ext (map_add _ _ _)
   map_smul' r a := Subtype.ext (Matrix.ext fun i j => C_real_smul r _)
@@ -109,12 +109,12 @@ noncomputable def ofConstantLie : G.lieSubalgebra →ₗ⁅ℝ⁆ G.jetLieSubalg
     rfl)
 
 @[simp]
-lemma ofConstantLie_val (a : G.lieSubalgebra) :
+lemma ofConstantLie_val (a : G.lieAlgebra) :
     (G.ofConstantLie a).1 = (C : ℂ →+* SpaceTimeAlgebra).mapMatrix a.1 := rfl
 
 /-- Evaluating the constant Lie algebra jet of `a` at the base point gives back `a`. -/
 @[simp]
-lemma evalLie_ofConstantLie (a : G.lieSubalgebra) : G.evalLie (G.ofConstantLie a) = a :=
+lemma evalLie_ofConstantLie (a : G.lieAlgebra) : G.evalLie (G.ofConstantLie a) = a :=
   Subtype.ext (Matrix.ext fun i j => by
     simp [RingHom.mapMatrix_apply, Matrix.map_apply, constantCoeff_C])
 
@@ -157,7 +157,7 @@ lemma derivJ_bracket (μ : Fin 1 ⊕ Fin 3) (A B : G.jetLieSubalgebra) :
 
 /-- A constant Lie algebra jet has vanishing derivative. -/
 @[simp]
-lemma derivJ_ofConstantLie (μ : Fin 1 ⊕ Fin 3) (a : G.lieSubalgebra) :
+lemma derivJ_ofConstantLie (μ : Fin 1 ⊕ Fin 3) (a : G.lieAlgebra) :
     G.derivJ μ (G.ofConstantLie a) = 0 :=
   Subtype.ext (map_pderiv_mapMatrix_C μ a.1)
 
@@ -294,7 +294,7 @@ lemma evalLie_iteratedDerivJ_val (s : Multiset (Fin 1 ⊕ Fin 3)) (A : G.jetLieS
 
 /-- Every iterated derivative of a constant Lie algebra jet vanishes. -/
 lemma iteratedDerivJ_ofConstantLie_of_ne_zero {p : Multiset (Fin 1 ⊕ Fin 3)} (hp : p ≠ 0)
-    (a : G.lieSubalgebra) : G.iteratedDerivJ p (G.ofConstantLie a) = 0 := by
+    (a : G.lieAlgebra) : G.iteratedDerivJ p (G.ofConstantLie a) = 0 := by
   induction p using Multiset.induction_on with
   | empty => exact absurd rfl hp
   | cons μ t ih =>
@@ -339,18 +339,13 @@ lemma adjointJ_val (U : G.gaugeJetGroup) (A : G.jetLieSubalgebra) :
     (G.adjointJ U A).1 = U.1.1 * A.1 * (U.1⁻¹).1 := rfl
 
 /-- The adjoint action `a ↦ g a g⁻¹` of the group on its Lie algebra. -/
-noncomputable def adjointRep : Representation ℝ G.toSubgroup G.lieSubalgebra where
-  toFun g :=
-    { toFun a := ⟨g.1.1 * a.1 * (g.1⁻¹).1,
-        conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed') g a.2⟩
-      map_add' a b := Subtype.ext (by simp [mul_add, add_mul])
-      map_smul' r a := Subtype.ext (by simp) }
-  map_one' := LinearMap.ext fun a => Subtype.ext (by simp)
-  map_mul' g h := LinearMap.ext fun a => Subtype.ext (by
-    simp [_root_.mul_inv_rev, mul_assoc])
+noncomputable def adjointRep : Representation ℝ G.toSubgroup G.lieAlgebra where
+  toFun := G.adjointLinear
+  map_one' := LinearMap.ext adjoint_one
+  map_mul' g h := LinearMap.ext (adjoint_mul g h)
 
 @[simp]
-lemma adjointRep_val (g : G.toSubgroup) (a : G.lieSubalgebra) :
+lemma adjointRep_val (g : G.toSubgroup) (a : G.lieAlgebra) :
     (G.adjointRep g a).1 = g.1.1 * a.1 * (g.1⁻¹).1 := rfl
 
 /-- The adjoint action of a gauge jet is by Lie algebra automorphisms. -/
@@ -378,7 +373,7 @@ lemma evalLie_adjointJ (U : G.gaugeJetGroup) (A : G.jetLieSubalgebra) :
 
 /-- At the base point, the adjoint action of a gauge jet on a constant is the adjoint action of
   its value. -/
-lemma evalLie_adjointJ_ofConstantLie (U : G.gaugeJetGroup) (a : G.lieSubalgebra) :
+lemma evalLie_adjointJ_ofConstantLie (U : G.gaugeJetGroup) (a : G.lieAlgebra) :
     G.evalLie (G.adjointJ U (G.ofConstantLie a)) = G.adjointRep (G.evalGaugeJet U) a := by
   rw [G.evalLie_adjointJ, G.evalLie_ofConstantLie]
 
@@ -437,7 +432,7 @@ lemma maurerCartan_inv_adjointJ (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3) :
 /-- One derivative of the adjoint action on a constant is the bracket with the Maurer–Cartan
   form, the Leibniz rule `derivJ_adjointJ` with the constant's derivative killed. -/
 lemma derivJ_adjointJ_ofConstantLie (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3)
-    (a : G.lieSubalgebra) :
+    (a : G.lieAlgebra) :
     G.derivJ μ (G.adjointJ U (G.ofConstantLie a)) =
       ⁅G.maurerCartan U μ, G.adjointJ U (G.ofConstantLie a)⁆ := by
   rw [G.derivJ_adjointJ, G.derivJ_ofConstantLie, map_zero, zero_add]
@@ -490,7 +485,7 @@ lemma ext_of_evalLie_iteratedDerivJ {A B : G.jetLieSubalgebra}
 
 /-- Every family of Taylor data in the Lie algebra is the family of base-point values of the
   iterated derivatives of a Lie algebra jet. -/
-lemma exists_evalLie_iteratedDerivJ_eq (c : Multiset (Fin 1 ⊕ Fin 3) → G.lieSubalgebra) :
+lemma exists_evalLie_iteratedDerivJ_eq (c : Multiset (Fin 1 ⊕ Fin 3) → G.lieAlgebra) :
     ∃ A : G.jetLieSubalgebra, ∀ s, G.evalLie (G.iteratedDerivJ s A) = c s :=
   ⟨⟨taylorMatrix fun s => (c s).1, G.taylorMatrix_mem_jetLieAlgebra fun s => (c s).2⟩,
     fun s => Subtype.ext (by

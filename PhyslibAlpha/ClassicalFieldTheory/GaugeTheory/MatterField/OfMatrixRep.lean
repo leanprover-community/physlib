@@ -132,16 +132,16 @@ variable (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ)
 /-- The derivative of a continuous matrix representation `ρ` of the global gauge group. It is the
   matrix by which an element `c` of the Lie algebra acts, with
   `ρ (exp (t c)) = exp (t derivMat ρ c)`. -/
-noncomputable def derivMat (c : G.lieSubalgebra) : Matrix ι ι ℂ :=
+noncomputable def derivMat (c : G.lieAlgebra) : Matrix ι ι ℂ :=
   Classical.choose (matrixCLM_surjective (derivRep (clmRep ρ) c))
 
-lemma matrixCLM_derivMat (c : G.lieSubalgebra) :
+lemma matrixCLM_derivMat (c : G.lieAlgebra) :
     matrixCLM (derivMat ρ c) = derivRep (clmRep ρ) c :=
   Classical.choose_spec (matrixCLM_surjective (derivRep (clmRep ρ) c))
 
 /-- The matrix representation maps the one-parameter subgroup of a generator `c` to the
   exponential of its derivative, `ρ (exp (t c)) = exp (t derivMat ρ c)`. -/
-lemma apply_eq_exp_derivMat {c : G.lieSubalgebra} {t : ℝ} {g : G.toSubgroup}
+lemma apply_eq_exp_derivMat {c : G.lieAlgebra} {t : ℝ} {g : G.toSubgroup}
     (hg : ((g : GL κ ℂ) : Matrix κ κ ℂ) = exp (t • (c : Matrix κ κ ℂ))) :
     ((ρ g : (Matrix ι ι ℂ)ˣ) : Matrix ι ι ℂ) = exp (t • derivMat ρ c) := by
   refine matrixCLM_injective ?_
@@ -150,7 +150,7 @@ lemma apply_eq_exp_derivMat {c : G.lieSubalgebra} {t : ℝ} {g : G.toSubgroup}
 
 /-- The derivative of a matrix representation at `c` is the unique matrix `Z` with
   `ρ (exp (t c)) = exp (t Z)` for all `t`. -/
-lemma derivMat_eq_of {c : G.lieSubalgebra} {Z : Matrix ι ι ℂ}
+lemma derivMat_eq_of {c : G.lieAlgebra} {Z : Matrix ι ι ℂ}
     (hZ : ∀ (t : ℝ) (g : G.toSubgroup),
       ((g : GL κ ℂ) : Matrix κ κ ℂ) = exp (t • (c : Matrix κ κ ℂ)) →
         ((ρ g : (Matrix ι ι ℂ)ˣ) : Matrix ι ι ℂ) = exp (t • Z)) :
@@ -184,7 +184,7 @@ noncomputable def trivial : G.toSubgroup →ₜ* (Matrix (Fin 1) (Fin 1) ℂ)ˣ 
   ⟨1, continuous_const⟩
 
 /-- The derivative of the trivial representation is zero. -/
-lemma derivMat_trivial (c : G.lieSubalgebra) : derivMat (trivial (G := G)) c = 0 :=
+lemma derivMat_trivial (c : G.lieAlgebra) : derivMat (trivial (G := G)) c = 0 :=
   derivMat_eq_of _ fun t _ _ => by
     show (1 : Matrix (Fin 1) (Fin 1) ℂ) = exp (t • (0 : Matrix (Fin 1) (Fin 1) ℂ))
     rw [smul_zero, exp_zero]
@@ -227,7 +227,7 @@ lemma kron_val (ρ₁ : G.toSubgroup →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ) (ρ₂ 
 /-- The derivative of the Kronecker product of two representations is the Kronecker sum of
   their derivatives. -/
 lemma derivMat_kron (ρ₁ : G.toSubgroup →ₜ* (Matrix ι₁ ι₁ ℂ)ˣ)
-    (ρ₂ : G.toSubgroup →ₜ* (Matrix ι₂ ι₂ ℂ)ˣ) (c : G.lieSubalgebra) :
+    (ρ₂ : G.toSubgroup →ₜ* (Matrix ι₂ ι₂ ℂ)ˣ) (c : G.lieAlgebra) :
     derivMat (kron ρ₁ ρ₂) c =
       derivMat ρ₁ c ⊗ₖ (1 : Matrix ι₂ ι₂ ℂ) + (1 : Matrix ι₁ ι₁ ℂ) ⊗ₖ derivMat ρ₂ c := by
   refine derivMat_eq_of _ fun t g hg => ?_
@@ -275,7 +275,7 @@ lemma charge_val (n : ℤ) (χ : G.toSubgroup →ₜ* ℂˣ) (ρ : G.toSubgroup 
 /-- The derivative of the charge twist. If `z` is the derivative of the character `χ` at `c`,
   that is `χ (exp (t c)) = exp (t z)`, the derivative of the twist is `dρ + (n z) 1`. -/
 lemma derivMat_charge (n : ℤ) (χ : G.toSubgroup →ₜ* ℂˣ) (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ)
-    {c : G.lieSubalgebra} {z : ℂ}
+    {c : G.lieAlgebra} {z : ℂ}
     (hχ : ∀ (t : ℝ) (g : G.toSubgroup),
       ((g : GL κ ℂ) : Matrix κ κ ℂ) = exp (t • (c : Matrix κ κ ℂ)) →
         ((χ g : ℂˣ) : ℂ) = Complex.exp (t * z)) :
@@ -427,7 +427,7 @@ variable (ρ : G.toSubgroup →ₜ* (Matrix ι ι ℂ)ˣ) (repL : Representation
 set_option backward.isDefEq.respectTransparency false in
 /-- The Lie algebra representation of the matter field of a matrix representation is the
   derivative of the matrix representation, acting on the internal index. -/
-lemma lieAlgebraRep_ofMatrixRep (c : G.lieSubalgebra) :
+lemma lieAlgebraRep_ofMatrixRep (c : G.lieAlgebra) :
     lieAlgebraRep (ofMatrixRep e ρ repL w σ) c = valEndCLM e (derivMat ρ c) := by
   let _ : NormedAlgebra ℚ (V →L[ℂ] V) := .restrictScalars ℚ ℝ _
   refine lieAlgebraRep_eq_of _ fun t g hg => ?_
@@ -438,7 +438,7 @@ lemma lieAlgebraRep_ofMatrixRep (c : G.lieSubalgebra) :
 
 /-- The action of the Lie algebra on the matter field of a matrix representation is the
   derivative of the representation, acting on the internal index. -/
-lemma ofMatrixRep_repAlgebra (c : G.lieSubalgebra) :
+lemma ofMatrixRep_repAlgebra (c : G.lieAlgebra) :
     (ofMatrixRep e ρ repL w σ).repAlgebra c = valEnd e (derivMat ρ c) := by
   rw [repAlgebra_apply]
   exact congrArg ContinuousLinearMap.toLinearMap (lieAlgebraRep_ofMatrixRep e ρ repL w σ c)

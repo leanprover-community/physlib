@@ -25,7 +25,7 @@ These are `repCoeff rep U x`, and their transposes to the dual of `V` are
 `repDualCoeff rep U x`, the analogue of `adjointDualCoeff` for a general representation.
 
 The covariant derivative `∇_ρ F = ∂_ρ F + A_ρ · F` needs the infinitesimal action
-`act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V` of the gauge algebra on `V`, the physicists'
+`act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V` of the gauge algebra on `V`, the physicists'
 `i dρ(T^a)`. Here it is an argument. For a matter field it is the derivative of the group
 representation, `MatterField.repAlgebra`. The derived action `A_ρ · F` is the Leibniz
 convolution of the action of the gauge-field symbols on the matter symbols, and
@@ -79,7 +79,7 @@ open GaugeBoson (dualPairEquiv dualPairEquiv_tmul symm_comp_left massWeightEigen
   mul_mem_massWeightEigenspace anticommuteSubmodule mul_mem_anticommuteSubmodule)
 
 variable {repGauge : Representation ℂ G.gaugeJetGroup B}
-variable {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+variable {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
 
 /-!
 
@@ -139,7 +139,7 @@ lemma repCoeff_zero_mul (rep : Representation ℂ G.gaugeJetGroup (SpaceTimeAlge
 
 The covariant derivative `∇_ρ F = [∂_ρ F] + A_ρ · F` requires the infinitesimal
 action of the gauge algebra on the value space, the physicists' `i dρ(T^a)`. Here it is an
-argument `act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V`, real-linear in the algebra slot (the
+argument `act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V`, real-linear in the algebra slot (the
 gauge algebra is a real Lie algebra) and complex-linear in the value slot, matching
 the complex duals indexing the matter families. For a matter field it is
 `MatterField.repAlgebra`, the derivative of the group representation.
@@ -148,14 +148,14 @@ the complex duals indexing the matter families. For a matter field it is
 
 section Action
 
-variable {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V}
+variable {act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V}
 
 /-- The action of an adjoint-valued field on a matter field at the tensor level. It is
   multiplication in `B` on the first factors and the ℂ-linear infinitesimal action `act`
   of the gauge algebra on `V` on the second factors, so that on pure tensors
   `(b₁ ⊗ c) · (b₂ ⊗ v) = (b₁ b₂) ⊗ act c v`. -/
-noncomputable def tensorAction (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) :
-    (B ⊗[ℝ] G.lieSubalgebra) →ₗ[ℝ] (B ⊗[ℂ] V) →ₗ[ℂ] B ⊗[ℂ] V :=
+noncomputable def tensorAction (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V) :
+    (B ⊗[ℝ] G.lieAlgebra) →ₗ[ℝ] (B ⊗[ℂ] V) →ₗ[ℂ] B ⊗[ℂ] V :=
   TensorProduct.lift
     { toFun := fun b₁ =>
         { toFun := fun c => TensorProduct.map (LinearMap.mulLeft ℂ b₁) (act c)
@@ -169,12 +169,12 @@ noncomputable def tensorAction (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] 
         simp [TensorProduct.smul_tmul'] }
 
 @[simp]
-lemma tensorAction_tmul (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) (b₁ b₂ : B)
-    (c : G.lieSubalgebra) (v : V) :
+lemma tensorAction_tmul (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V) (b₁ b₂ : B)
+    (c : G.lieAlgebra) (v : V) :
     tensorAction act (b₁ ⊗ₜ[ℝ] c) (b₂ ⊗ₜ[ℂ] v) = (b₁ * b₂) ⊗ₜ[ℂ] act c v := rfl
 
-lemma tensorAction_map_left (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) (Φ : B →ₗ[ℂ] B)
-    (hΦ : ∀ b₁ b₂, Φ (b₁ * b₂) = Φ b₁ * Φ b₂) (s : B ⊗[ℝ] G.lieSubalgebra)
+lemma tensorAction_map_left (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V) (Φ : B →ₗ[ℂ] B)
+    (hΦ : ∀ b₁ b₂, Φ (b₁ * b₂) = Φ b₁ * Φ b₂) (s : B ⊗[ℝ] G.lieAlgebra)
     (t : B ⊗[ℂ] V) :
     tensorAction act ((TensorProduct.map (Φ.restrictScalars ℝ) LinearMap.id) s)
         ((TensorProduct.map Φ LinearMap.id) t) =
@@ -188,7 +188,7 @@ lemma tensorAction_map_left (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) 
           rw [hx, hy]
   | add x y hx hy => simp [hx, hy]
 
-lemma tensorAction_one_left (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) (c : G.lieSubalgebra)
+lemma tensorAction_one_left (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V) (c : G.lieAlgebra)
     (t : B ⊗[ℂ] V) :
     tensorAction act ((1 : B) ⊗ₜ[ℝ] c) t =
       (TensorProduct.map LinearMap.id (act c)) t := by
@@ -197,14 +197,14 @@ lemma tensorAction_one_left (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) 
   | add x y hx hy => simp [hx, hy]
 
 /-- `tensorAction` under an antidiagonal pair of transport families. If the
-  `V`-transports intertwine `act` with the `G.lieSubalgebra`-transports as an
+  `V`-transports intertwine `act` with the `G.lieAlgebra`-transports as an
   antidiagonal convolution, so do `id ⊗ ·` over `tensorAction`. -/
-lemma tensorAction_map_right_antidiagonal (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
-    (Tg : Multiset (Fin 1 ⊕ Fin 3) → G.lieSubalgebra →ₗ[ℝ] G.lieSubalgebra)
+lemma tensorAction_map_right_antidiagonal (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (Tg : Multiset (Fin 1 ⊕ Fin 3) → G.lieAlgebra →ₗ[ℝ] G.lieAlgebra)
     (Tv : Multiset (Fin 1 ⊕ Fin 3) → V →ₗ[ℂ] V) (x : Multiset (Fin 1 ⊕ Fin 3))
-    (hT : ∀ (c : G.lieSubalgebra) (w : V), Tv x (act c w) =
+    (hT : ∀ (c : G.lieAlgebra) (w : V), Tv x (act c w) =
       (x.antidiagonal.map fun p => act (Tg p.1 c) (Tv p.2 w)).sum)
-    (s : B ⊗[ℝ] G.lieSubalgebra) (t : B ⊗[ℂ] V) :
+    (s : B ⊗[ℝ] G.lieAlgebra) (t : B ⊗[ℂ] V) :
     (x.antidiagonal.map fun p =>
       tensorAction act ((TensorProduct.map LinearMap.id (Tg p.1)) s)
         ((TensorProduct.map LinearMap.id (Tv p.2)) t)).sum =
@@ -278,17 +278,17 @@ lemma symm_comp_right_C (T : V →ₗ[ℂ] V) (g : Module.Dual ℂ V →ₗ[ℂ]
   infinitesimal action `act`. Both are assembled into fields, acted on by `tensorAction`
   and read back out as components. This is the physicists' `f^a (T_a)^i_j g^j` with `T = act`,
   basis-free. -/
-noncomputable def actionFam (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
-    (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) (g : Module.Dual ℂ V →ₗ[ℂ] B) :
+noncomputable def actionFam (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) (g : Module.Dual ℂ V →ₗ[ℂ] B) :
     Module.Dual ℂ V →ₗ[ℂ] B :=
   dualPairEquivC (tensorAction act (dualPairEquiv.symm f) (dualPairEquivC.symm g))
 
-lemma actionFam_add_left (f₁ f₂ : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+lemma actionFam_add_left (f₁ f₂ : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (g : Module.Dual ℂ V →ₗ[ℂ] B) :
     actionFam act (f₁ + f₂) g = actionFam act f₁ g + actionFam act f₂ g := by
   simp only [actionFam, map_add, LinearMap.add_apply]
 
-lemma actionFam_add_right (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+lemma actionFam_add_right (f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (g₁ g₂ : Module.Dual ℂ V →ₗ[ℂ] B) :
     actionFam act f (g₁ + g₂) = actionFam act f g₁ + actionFam act f g₂ := by
   simp only [actionFam, map_add]
@@ -297,18 +297,18 @@ lemma actionFam_zero_left (g : Module.Dual ℂ V →ₗ[ℂ] B) :
     actionFam act 0 g = 0 := by
   simp [actionFam]
 
-lemma actionFam_zero_right (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) :
+lemma actionFam_zero_right (f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) :
     actionFam act f 0 = 0 := by
   simp [actionFam]
 
-lemma actionFam_sum_left (S : Multiset (Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B))
+lemma actionFam_sum_left (S : Multiset (Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B))
     (g : Module.Dual ℂ V →ₗ[ℂ] B) :
     actionFam act S.sum g = (S.map fun f => actionFam act f g).sum := by
   induction S using Multiset.induction_on with
   | empty => simp [actionFam_zero_left]
   | cons f S ih => simp [actionFam_add_left, ih]
 
-lemma actionFam_sum_right (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+lemma actionFam_sum_right (f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (S : Multiset (Module.Dual ℂ V →ₗ[ℂ] B)) :
     actionFam act f S.sum = (S.map fun g => actionFam act f g).sum := by
   induction S using Multiset.induction_on with
@@ -323,9 +323,9 @@ lemma actionFam_sum_right (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
 lemma repGauge_actionFam
     (U : G.gaugeJetGroup)
     (hmul : ∀ b₁ b₂ : B, repGauge U (b₁ * b₂) = repGauge U b₁ * repGauge U b₂)
-    {f f' : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
-    {g g' : Module.Dual ℂ V →ₗ[ℂ] B} {cf : G.lieSubalgebra}
-    (hf : ∀ ψ : Module.Dual ℝ G.lieSubalgebra,
+    {f f' : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
+    {g g' : Module.Dual ℂ V →ₗ[ℂ] B} {cf : G.lieAlgebra}
+    (hf : ∀ ψ : Module.Dual ℝ G.lieAlgebra,
       repGauge U (f ψ) = f' ψ + algebraMap ℂ B (ψ cf))
     (hg : ∀ ψ : Module.Dual ℂ V, repGauge U (g ψ) = g' ψ)
     (φ : Module.Dual ℂ V) :
@@ -333,9 +333,9 @@ lemma repGauge_actionFam
       actionFam act f' g' φ + g' (φ ∘ₗ act cf) := by
   set Φ : B →ₗ[ℂ] B := repGauge U with hΦdef
   have hΦmul : ∀ b₁ b₂ : B, Φ (b₁ * b₂) = Φ b₁ * Φ b₂ := hmul
-  set s : B ⊗[ℝ] G.lieSubalgebra := dualPairEquiv.symm f with hs
+  set s : B ⊗[ℝ] G.lieAlgebra := dualPairEquiv.symm f with hs
   set t : B ⊗[ℂ] V := dualPairEquivC.symm g with ht
-  set s' : B ⊗[ℝ] G.lieSubalgebra := dualPairEquiv.symm f' with hs'
+  set s' : B ⊗[ℝ] G.lieAlgebra := dualPairEquiv.symm f' with hs'
   set t' : B ⊗[ℂ] V := dualPairEquivC.symm g' with ht'
   have hfm : (TensorProduct.map (Φ.restrictScalars ℝ) LinearMap.id) s
       = s' + (1 : B) ⊗ₜ[ℝ] cf := by
@@ -370,8 +370,8 @@ lemma repGauge_actionFam
   gauge field on a matter family, given by the Leibniz convolution of the derivative
   symbols over the multiset antidiagonal — the matter analogue of `GaugeBoson.bracketFamConv`. -/
 noncomputable def actionFamConv
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) (ρ : Fin 1 ⊕ Fin 3)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V) (ρ : Fin 1 ⊕ Fin 3)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (s : Multiset (Fin 1 ⊕ Fin 3)) : Module.Dual ℂ V →ₗ[ℂ] B :=
   (s.antidiagonal.map fun p => actionFam act (A p.1 ρ) (F p.2)).sum
@@ -382,16 +382,16 @@ noncomputable def actionFamConv
   factor of `i` absorbed into `act` (as it is in the gauge-algebra bracket), this is
   `∂_ρ F + i A_ρ^a T_a F` in the `D = ∂ + i A` convention. -/
 noncomputable def covDerivAction
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) : Module.Dual ℂ V →ₗ[ℂ] B :=
   F (ρ ::ₘ s) + actionFamConv A act ρ F s
 
 @[simp]
 lemma covDerivAction_apply
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℂ V) :
     covDerivAction A act F ρ s φ = F (ρ ::ₘ s) φ + actionFamConv A act ρ F s φ := rfl
@@ -403,8 +403,8 @@ lemma covDerivAction_apply
   family of derivative symbols; the physical iterated covariant derivative is its
   value at the empty multiset. -/
 noncomputable def covDerivIter
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B) :
     (n : ℕ) → (Fin n → (Fin 1 ⊕ Fin 3)) →
       Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B
@@ -412,13 +412,13 @@ noncomputable def covDerivIter
   | n + 1, l => covDerivAction A act (covDerivIter A act F n fun i => l i.succ) (l 0)
 
 @[simp]
-lemma covDerivIter_zero (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma covDerivIter_zero (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (l : Fin 0 → (Fin 1 ⊕ Fin 3)) :
     covDerivIter A act F 0 l = F := rfl
 
 @[simp]
-lemma covDerivIter_succ (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma covDerivIter_succ (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     {n : ℕ} (l : Fin (n + 1) → (Fin 1 ⊕ Fin 3)) :
     covDerivIter A act F (n + 1) l =
@@ -439,8 +439,8 @@ which lies in the algebra generated by the symbols but not in their linear span.
 /-- Decomposition of an assembled adjoint-indexed family along a basis of the gauge
   algebra, as the components against the dual basis, tensored with the basis vectors. -/
 lemma dualPairEquiv_symm_eq_sum {ι : Type*} [Fintype ι]
-    (bW : Module.Basis ι ℝ G.lieSubalgebra)
-    (g : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) :
+    (bW : Module.Basis ι ℝ G.lieAlgebra)
+    (g : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) :
     dualPairEquiv.symm g = ∑ i, g (bW.coord i) ⊗ₜ[ℝ] bW i := by
   apply dualPairEquiv.injective
   rw [LinearEquiv.apply_symm_apply]
@@ -486,11 +486,11 @@ lemma dualPairEquivC_symm_eq_sum {ι : Type*} [Fintype ι] (bW : Module.Basis ι
 
 /-- The value of an action of families lies in any subalgebra containing the values
   of both families, since the action is a finite sum of products of components. -/
-lemma actionFam_apply_mem {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V} {P : Subalgebra ℂ B}
-    {f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B} {g : Module.Dual ℂ V →ₗ[ℂ] B}
+lemma actionFam_apply_mem {act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V} {P : Subalgebra ℂ B}
+    {f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B} {g : Module.Dual ℂ V →ₗ[ℂ] B}
     (hf : ∀ ψ, f ψ ∈ P) (hg : ∀ χ, g χ ∈ P) (φ : Module.Dual ℂ V) :
     actionFam act f g φ ∈ P := by
-  rw [actionFam, dualPairEquiv_symm_eq_sum (Module.finBasis ℝ G.lieSubalgebra) f,
+  rw [actionFam, dualPairEquiv_symm_eq_sum (Module.finBasis ℝ G.lieAlgebra) f,
     dualPairEquivC_symm_eq_sum (Module.finBasis ℂ V) g]
   simp only [map_sum, LinearMap.sum_apply, tensorAction_tmul, dualPairEquivC_tmul]
   refine sum_mem fun i _ => sum_mem fun j _ => ?_
@@ -529,7 +529,7 @@ private lemma ofFn_add_eq_ofFn_succ_add_cons {n : ℕ} (l : Fin (n + 1) → (Fin
 /-- One step of the unitriangular expansion. The difference between a covariant symbol with
   `n + 1` directions and the plain symbol of the same total order is the difference one step
   lower plus the derived action of the gauge field on the lower tower. -/
-lemma covDerivIter_succ_sub (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma covDerivIter_succ_sub (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     {n : ℕ} (l : Fin (n + 1) → (Fin 1 ⊕ Fin 3)) (s : Multiset (Fin 1 ⊕ Fin 3))
     (φ : Module.Dual ℂ V) :
@@ -544,14 +544,14 @@ lemma covDerivIter_succ_sub (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
   derivative symbols of a matter family differ by an element of the subalgebra
   generated by the gauge-field symbols and the strictly lower-order matter symbols.
   Stated at every derivative multiset `s`, as needed for the induction. -/
-lemma covDerivIter_sub_mem (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma covDerivIter_sub_mem (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (n : ℕ) (l : Fin n → (Fin 1 ⊕ Fin 3)) (s : Multiset (Fin 1 ⊕ Fin 3))
     (φ : Module.Dual ℂ V) :
     covDerivIter A act F n l s φ - F (List.ofFn l + s) φ ∈
       Algebra.adjoin ℂ
         ({b : B | ∃ (u : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-            (ψ : Module.Dual ℝ G.lieSubalgebra), b = A u μ ψ} ∪
+            (ψ : Module.Dual ℝ G.lieAlgebra), b = A u μ ψ} ∪
           {b : B | ∃ (t : Multiset (Fin 1 ⊕ Fin 3)) (χ : Module.Dual ℂ V),
             t.card < n + s.card ∧ b = F t χ}) := by
   induction n generalizing s φ with
@@ -585,13 +585,13 @@ lemma covDerivIter_sub_mem (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
 
 /-- Every derivative symbol of the covariant tower is a polynomial in the gauge-field
   symbols and the matter symbols. -/
-lemma covDerivIter_mem_adjoin_symbols (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma covDerivIter_mem_adjoin_symbols (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (n : ℕ) (l : Fin n → (Fin 1 ⊕ Fin 3)) (s : Multiset (Fin 1 ⊕ Fin 3))
     (φ : Module.Dual ℂ V) :
     covDerivIter A act F n l s φ ∈ Algebra.adjoin ℂ
       ({b : B | ∃ (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-          (ψ : Module.Dual ℝ G.lieSubalgebra), b = A s μ ψ} ∪
+          (ψ : Module.Dual ℝ G.lieAlgebra), b = A s μ ψ} ∪
         {b : B | ∃ (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℂ V),
           b = F s φ}) := by
   induction n generalizing s φ with
@@ -611,16 +611,16 @@ lemma covDerivIter_mem_adjoin_symbols (act : G.lieSubalgebra →ₗ[ℝ] V →�
   field together with the matter family's covariant derivative tower. The
   correction `∇_ρ − ∂_ρ` is the derived action of the gauge field — a sum of products
   of symbols, absorbed by the algebra structure. -/
-lemma adjoin_symbols_eq_adjoin_covDerivIter (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma adjoin_symbols_eq_adjoin_covDerivIter (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B) :
     Algebra.adjoin ℂ
       ({b : B | ∃ (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-          (ψ : Module.Dual ℝ G.lieSubalgebra), b = A s μ ψ} ∪
+          (ψ : Module.Dual ℝ G.lieAlgebra), b = A s μ ψ} ∪
         {b : B | ∃ (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℂ V),
           b = F s φ}) =
     Algebra.adjoin ℂ
       ({b : B | ∃ (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-          (ψ : Module.Dual ℝ G.lieSubalgebra), b = A s μ ψ} ∪
+          (ψ : Module.Dual ℝ G.lieAlgebra), b = A s μ ψ} ∪
         {b : B | ∃ (n : ℕ) (l : Fin n → (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℂ V),
           b = covDerivIter A act F n l 0 φ}) := by
   refine le_antisymm (Algebra.adjoin_le ?_) (Algebra.adjoin_le ?_)
@@ -632,7 +632,7 @@ lemma adjoin_symbols_eq_adjoin_covDerivIter (act : G.lieSubalgebra →ₗ[ℝ] V
           s.card ≤ n →
           F s φ ∈ Algebra.adjoin ℂ
             ({b : B | ∃ (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-                (ψ : Module.Dual ℝ G.lieSubalgebra), b = A s μ ψ} ∪
+                (ψ : Module.Dual ℝ G.lieAlgebra), b = A s μ ψ} ∪
               {b : B | ∃ (n : ℕ) (l : Fin n → (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℂ V),
                 b = covDerivIter A act F n l 0 φ}) := by
         intro n
@@ -664,7 +664,7 @@ lemma adjoin_symbols_eq_adjoin_covDerivIter (act : G.lieSubalgebra →ₗ[ℝ] V
 /-- A derivative symbol of a matter family lies in every subalgebra containing the gauge-field
 symbols and the covariant tower of the family. This is the span lemma
 `adjoin_symbols_eq_adjoin_covDerivIter` read as a membership statement. -/
-lemma apply_mem_of_covDerivIter_mem (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma apply_mem_of_covDerivIter_mem (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B) {P : Subalgebra ℂ B}
     (hA : ∀ s μ ψ, A s μ ψ ∈ P)
     (hF : ∀ n (l : Fin n → (Fin 1 ⊕ Fin 3)) φ, covDerivIter A act F n l 0 φ ∈ P)
@@ -695,23 +695,23 @@ include hΦ
 
 /-- The action of an adjoint-indexed family on a matter family is natural in the
   algebra. -/
-lemma actionFam_map (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
-    (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+lemma actionFam_map (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (g : Module.Dual ℂ V →ₗ[ℂ] B) :
     actionFam act (Φ.restrictScalars ℝ ∘ₗ f) (Φ ∘ₗ g) = Φ ∘ₗ actionFam act f g := by
   refine LinearMap.ext fun φ => ?_
   rw [actionFam, actionFam,
-    dualPairEquiv_symm_eq_sum (Module.finBasis ℝ G.lieSubalgebra) (Φ.restrictScalars ℝ ∘ₗ f),
+    dualPairEquiv_symm_eq_sum (Module.finBasis ℝ G.lieAlgebra) (Φ.restrictScalars ℝ ∘ₗ f),
     dualPairEquivC_symm_eq_sum (Module.finBasis ℂ V) (Φ ∘ₗ g),
-    dualPairEquiv_symm_eq_sum (Module.finBasis ℝ G.lieSubalgebra) f,
+    dualPairEquiv_symm_eq_sum (Module.finBasis ℝ G.lieAlgebra) f,
     dualPairEquivC_symm_eq_sum (Module.finBasis ℂ V) g]
   simp only [map_sum, LinearMap.sum_apply, tensorAction_tmul, dualPairEquivC_tmul,
     LinearMap.comp_apply, LinearMap.coe_restrictScalars, map_smul, hΦ]
 
 /-- The derived action family is natural in the algebra. -/
 lemma actionFamConv_map
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) (ρ : Fin 1 ⊕ Fin 3)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V) (ρ : Fin 1 ⊕ Fin 3)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (s : Multiset (Fin 1 ⊕ Fin 3)) :
     actionFamConv (fun p σ => Φ.restrictScalars ℝ ∘ₗ A p σ) act ρ (fun p => Φ ∘ₗ F p) s
@@ -727,8 +727,8 @@ lemma actionFamConv_map
 
 /-- The covariant derivative of a matter family is natural in the algebra. -/
 lemma covDerivAction_map
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) :
     covDerivAction (fun p σ => Φ.restrictScalars ℝ ∘ₗ A p σ) act (fun p => Φ ∘ₗ F p) ρ s
@@ -739,8 +739,8 @@ lemma covDerivAction_map
   image of the tower is the tower of the image families, at every ordered tuple of
   directions and every derivative multiset. -/
 lemma covDerivIter_map
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B)
     (n : ℕ) (l : Fin n → (Fin 1 ⊕ Fin 3)) :
     covDerivIter (fun p σ => Φ.restrictScalars ℝ ∘ₗ A p σ) act (fun p => Φ ∘ₗ F p) n l
@@ -770,11 +770,11 @@ the mass weight, and anticommutation with a fixed element.
 
 /-- The action pairing of two families lands in any submodule containing the products of
   their components, since expanded in bases it is a finite sum of scalar multiples of them. -/
-lemma actionFam_apply_mem_submodule {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V}
-    {M : Submodule ℂ B} {f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+lemma actionFam_apply_mem_submodule {act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V}
+    {M : Submodule ℂ B} {f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
     {g : Module.Dual ℂ V →ₗ[ℂ] B} (hfg : ∀ ψ χ, f ψ * g χ ∈ M) (φ : Module.Dual ℂ V) :
     actionFam act f g φ ∈ M := by
-  rw [actionFam, dualPairEquiv_symm_eq_sum (Module.finBasis ℝ G.lieSubalgebra) f,
+  rw [actionFam, dualPairEquiv_symm_eq_sum (Module.finBasis ℝ G.lieAlgebra) f,
     dualPairEquivC_symm_eq_sum (Module.finBasis ℂ V) g]
   simp only [map_sum, LinearMap.sum_apply, tensorAction_tmul, dualPairEquivC_tmul]
   exact sum_mem fun i _ => sum_mem fun j _ => M.smul_mem _ (hfg _ _)
@@ -784,10 +784,10 @@ lemma actionFam_apply_mem_submodule {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[
   multiset `t`, then the `n`-fold covariant derivative has weight `c + 2 * n + 2 * |s|` at
   `s`. Each covariant derivative costs two units, whether it lands on the derivative index or
   brings down a gauge-field factor. -/
-lemma covDerivIter_mem_massWeightEigenspace (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma covDerivIter_mem_massWeightEigenspace (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B) (P : B →ₐ[ℂ] Polynomial B)
     (c : ℕ)
-    (hA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieSubalgebra),
+    (hA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieAlgebra),
       A p μ ψ ∈ massWeightEigenspace P (2 * (1 + Multiset.card p)))
     (hF : ∀ (t : Multiset (Fin 1 ⊕ Fin 3)) (χ : Module.Dual ℂ V),
       F t χ ∈ massWeightEigenspace P (c + 2 * Multiset.card t))
@@ -819,10 +819,10 @@ lemma covDerivIter_mem_massWeightEigenspace (act : G.lieSubalgebra →ₗ[ℝ] V
 /-- Anything commuting with every gauge-field symbol and anticommuting with every bare symbol
   of the family anticommutes with every symbol of its covariant tower, since each term of the
   tower is a product of gauge-field symbols with a single bare symbol. -/
-lemma covDerivIter_mem_anticommuteSubmodule (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+lemma covDerivIter_mem_anticommuteSubmodule (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℂ V →ₗ[ℂ] B) {x : B}
     (hxA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-      (ψ : Module.Dual ℝ G.lieSubalgebra), Commute x (A p μ ψ))
+      (ψ : Module.Dual ℝ G.lieAlgebra), Commute x (A p μ ψ))
     (hxF : ∀ (t : Multiset (Fin 1 ⊕ Fin 3)) (χ : Module.Dual ℂ V),
       F t χ ∈ anticommuteSubmodule x) :
     ∀ (n : ℕ) (l : Fin n → (Fin 1 ⊕ Fin 3)) (s : Multiset (Fin 1 ⊕ Fin 3))

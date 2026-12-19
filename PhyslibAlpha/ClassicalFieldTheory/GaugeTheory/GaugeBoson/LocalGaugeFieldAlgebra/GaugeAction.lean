@@ -81,7 +81,7 @@ noncomputable def adjointTransport (U : G.gaugeJetGroup) (p : Multiset (Fin 1 �
     (valLinEquiv G).toLinearMap
 
 lemma adjointTransport_mk_tmul (U : G.gaugeJetGroup) (p : Multiset (Fin 1 ⊕ Fin 3))
-    (v : Lorentz.CoVector) (a : G.lieSubalgebra) :
+    (v : Lorentz.CoVector) (a : G.lieAlgebra) :
     adjointTransport G U p ⟨v ⊗ₜ[ℝ] a⟩ = ⟨v ⊗ₜ[ℝ] G.adjointCoeff U p a⟩ := rfl
 
 /-- The adjoint transport at the identity. Only the base point survives. -/
@@ -95,7 +95,7 @@ lemma adjointTransport_one (p : Multiset (Fin 1 ⊕ Fin 3)) :
   · rw [ite_eq_right hp, ite_eq_right hp]
     refine LinearMap.ext fun v => ?_
     rw [show TensorProduct.map (LinearMap.id (M := Lorentz.CoVector))
-        (0 : G.lieSubalgebra →ₗ[ℝ] G.lieSubalgebra) = 0 from by
+        (0 : G.lieAlgebra →ₗ[ℝ] G.lieAlgebra) = 0 from by
       refine TensorProduct.ext' fun x a => ?_
       rw [TensorProduct.map_tmul, LinearMap.zero_apply, TensorProduct.tmul_zero]
       rfl]
@@ -131,7 +131,7 @@ lemma adjointTransport_mul (U V : G.gaugeJetGroup) (p : Multiset (Fin 1 ⊕ Fin 
   transported adjoint index. The spacetime slot is untouched. -/
 lemma dualMap_adjointTransport_componentDual (U : G.gaugeJetGroup)
     (p : Multiset (Fin 1 ⊕ Fin 3)) (ω : Module.Dual ℝ Lorentz.CoVector)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     (adjointTransport G U p).dualMap ((componentDual G) ω φ)
       = (componentDual G) ω (φ ∘ₗ G.adjointCoeff U p) := by
   refine LinearMap.ext fun v => ?_
@@ -470,7 +470,7 @@ lemma repJet_algebraMap (U : G.gaugeJetGroup) (r : ℝ) :
 /-- The component covector at `μ` picks the `μ`-th Maurer–Cartan Taylor coefficient out
   of the shift. -/
 lemma componentDual_dualBasis_maurerCartanBosonCoeff (W : G.gaugeJetGroup)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     (GaugeBoson.componentDual G) (Lorentz.CoVector.basis.dualBasis μ) φ
         (maurerCartanBosonCoeff G W s)
       = φ (G.evalLie (G.iteratedDerivJ s
@@ -495,7 +495,7 @@ lemma componentDual_dualBasis_maurerCartanBosonCoeff (W : G.gaugeJetGroup)
   Leibniz convolution of the adjoint Taylor coefficients of `U⁻¹` against lower
   generators, plus the Taylor coefficient of the Maurer–Cartan form of `U⁻¹`. -/
 lemma repJet_iteratedJetDeriv_ofA (U : G.gaugeJetGroup)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     repJet G U ((iteratedJetDeriv G) s ((ofA G) μ φ))
       = (s.antidiagonal.map fun p =>
           (iteratedJetDeriv G) p.2 ((ofA G) μ (G.adjointDualCoeff U⁻¹ p.1 φ))).sum
@@ -575,7 +575,7 @@ lemma one_tmul_algebraMap (r : ℝ) :
 /-- The transformation law of the derivative generators on the complexification, in the
   form of `GaugeBoson.TransformsAsGaugeField`. -/
 lemma complexRepJet_iteratedD_one_tmul_ofA (U : G.gaugeJetGroup)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     complexRepJet G U (Lorentz.iteratedD (complexJetDeriv G) complexJetDeriv_comm s
         ((1 : ℂ) ⊗ₜ[ℝ] (ofA G) μ φ))
       = (s.antidiagonal.map fun p =>

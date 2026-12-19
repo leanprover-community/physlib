@@ -233,7 +233,7 @@ lemma iteratedJetDeriv_ι (s : Multiset (Fin 1 ⊕ Fin 3)) (a : SpaceTimeDerivAl
 /-- The derivative generator `∂_s A_μ^φ` is the iterated derivative of the gauge-field
   component function. -/
 lemma iteratedJetDeriv_ofA (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     (iteratedJetDeriv G) s ((ofA G) μ φ)
       = SymmetricAlgebra.ι ℝ _
           (SpaceTimeDerivAlgebraℝ.basisMultiset s ⊗ₜ[ℝ]
@@ -252,15 +252,15 @@ lemma iteratedJetDeriv_ofA (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 
 lemma adjoin_iteratedJetDeriv_eq_top :
     Algebra.adjoin ℝ
       (⋃ s : Multiset (Fin 1 ⊕ Fin 3), ⋃ μ : Fin 1 ⊕ Fin 3,
-        Set.range (fun φ : Module.Dual ℝ G.lieSubalgebra => (iteratedJetDeriv G) s ((ofA G) μ φ)))
+        Set.range (fun φ : Module.Dual ℝ G.lieAlgebra => (iteratedJetDeriv G) s ((ofA G) μ φ)))
       = (⊤ : Subalgebra ℝ (LocalGaugeFieldAlgebra G)) := by
   set S : Set (LocalGaugeFieldAlgebra G) :=
     ⋃ s : Multiset (Fin 1 ⊕ Fin 3), ⋃ μ : Fin 1 ⊕ Fin 3,
-      Set.range (fun φ : Module.Dual ℝ G.lieSubalgebra => (iteratedJetDeriv G) s ((ofA G) μ φ))
+      Set.range (fun φ : Module.Dual ℝ G.lieAlgebra => (iteratedJetDeriv G) s ((ofA G) μ φ))
     with hS
   /- The derivative generators lie in the adjoined set. -/
   have hgen : ∀ (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-      (φ : Module.Dual ℝ G.lieSubalgebra),
+      (φ : Module.Dual ℝ G.lieAlgebra),
       SymmetricAlgebra.ι ℝ _ (SpaceTimeDerivAlgebraℝ.basisMultiset s ⊗ₜ[ℝ]
         (GaugeBoson.componentDual G) (Lorentz.CoVector.basis.dualBasis μ) φ)
         ∈ Algebra.adjoin ℝ S := by
@@ -277,7 +277,7 @@ lemma adjoin_iteratedJetDeriv_eq_top :
         = ∑ μ, SpaceTimeDerivAlgebraℝ.basisMultiset s ⊗ₜ[ℝ]
             (GaugeBoson.componentDual G) (Lorentz.CoVector.basis.dualBasis μ)
               (ψ ∘ₗ (GaugeBoson.valLinEquiv G).symm.toLinearMap ∘ₗ
-                TensorProduct.mk ℝ Lorentz.CoVector G.lieSubalgebra
+                TensorProduct.mk ℝ Lorentz.CoVector G.lieAlgebra
                   (Lorentz.CoVector.basis μ)) from by
       conv_lhs => rw [GaugeBoson.dual_eq_sum_componentDual ψ]
       rw [TensorProduct.tmul_sum], map_sum]

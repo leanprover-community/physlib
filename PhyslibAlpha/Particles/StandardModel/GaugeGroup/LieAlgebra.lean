@@ -114,7 +114,7 @@ homomorphism to the commutator bracket.
 
 /-- The Lie algebra homomorphism from the gauge algebra to the Lie algebra of the global gauge
   group, sending `c` to `diag(i c₃, i c₂, i c₁)`. -/
-noncomputable def gaugeAlgebraHom : GaugeAlgebra →ₗ⁅ℝ⁆ globalGaugeGroup.lieSubalgebra where
+noncomputable def gaugeAlgebraHom : GaugeAlgebra →ₗ⁅ℝ⁆ globalGaugeGroup.lieAlgebra where
   toFun c := ⟨gaugeAlgebraToMatrix c, gaugeAlgebraToMatrix_mem c⟩
   map_add' a b := Subtype.ext (map_add gaugeAlgebraToMatrix a b)
   map_smul' r a := Subtype.ext (map_smul gaugeAlgebraToMatrix r a)
@@ -173,14 +173,14 @@ lemma gaugeAlgebraHom_surjective : Function.Surjective gaugeAlgebraHom := by
 
 /-- The Lie algebra isomorphism from the gauge algebra of the Standard Model to the Lie algebra
   of its global gauge group, sending `c` to `diag(i c₃, i c₂, i c₁)`. -/
-noncomputable def gaugeAlgebraEquiv : GaugeAlgebra ≃ₗ⁅ℝ⁆ globalGaugeGroup.lieSubalgebra :=
+noncomputable def gaugeAlgebraEquiv : GaugeAlgebra ≃ₗ⁅ℝ⁆ globalGaugeGroup.lieAlgebra :=
   LieEquiv.ofBijective gaugeAlgebraHom ⟨gaugeAlgebraHom_injective, gaugeAlgebraHom_surjective⟩
 
 /-- The underlying matrix of the image of `c` under `gaugeAlgebraEquiv` is
   `diag(i c₃, i c₂, i c₁)`. -/
 @[simp]
 lemma gaugeAlgebraEquiv_coe (c : GaugeAlgebra) :
-    ((gaugeAlgebraEquiv c : globalGaugeGroup.lieSubalgebra) : 𝕄) =
+    ((gaugeAlgebraEquiv c : globalGaugeGroup.lieAlgebra) : 𝕄) =
       fromBlocks (Complex.I • c.toSU3Matrix) 0 0
         (fromBlocks (Complex.I • c.toSU2Matrix) 0 0
           (Complex.I • scalar (Fin 1) c.toU1Value)) := rfl
@@ -212,9 +212,9 @@ lemma derivMat_su2Fund_gaugeAlgebraEquiv (c : GaugeAlgebra) :
 lemma hypercharge_exp_gaugeAlgebraEquiv (c : GaugeAlgebra) (t : ℝ)
     (g : globalGaugeGroup.toSubgroup)
     (hg : ((g : GL (Fin 3 ⊕ (Fin 2 ⊕ Fin 1)) ℂ) : 𝕄) =
-      NormedSpace.exp (t • ((gaugeAlgebraEquiv c : globalGaugeGroup.lieSubalgebra) : 𝕄))) :
+      NormedSpace.exp (t • ((gaugeAlgebraEquiv c : globalGaugeGroup.lieAlgebra) : 𝕄))) :
     ((hypercharge g : ℂˣ) : ℂ) = Complex.exp (t * (Complex.I * c.toU1Value)) := by
-  have h : ((gaugeAlgebraEquiv c : globalGaugeGroup.lieSubalgebra) : 𝕄).toBlocks₂₂.toBlocks₂₂
+  have h : ((gaugeAlgebraEquiv c : globalGaugeGroup.lieAlgebra) : 𝕄).toBlocks₂₂.toBlocks₂₂
       0 0 = Complex.I * c.toU1Value := by
     rw [gaugeAlgebraEquiv_coe]
     simp
@@ -252,9 +252,9 @@ lemma adjointRep_gaugeAlgebraEquiv (g : GaugeGroupI) (a : GaugeAlgebra) :
 lemma dualMap_adjointRep_comp_symm (g : GaugeGroupI)
     (φ : Module.Dual ℝ GaugeAlgebra) :
     (globalGaugeGroup.adjointRep (gaugeGroupEquiv g)).dualMap
-        (φ ∘ₗ (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieSubalgebra →ₗ[ℝ] GaugeAlgebra)) =
+        (φ ∘ₗ (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieAlgebra →ₗ[ℝ] GaugeAlgebra)) =
       ((GaugeAlgebra.adjointMap g).dualMap φ) ∘ₗ
-        (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieSubalgebra →ₗ[ℝ] GaugeAlgebra) := by
+        (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieAlgebra →ₗ[ℝ] GaugeAlgebra) := by
   refine LinearMap.ext fun x => ?_
   obtain ⟨a, rfl⟩ := gaugeAlgebraEquiv.surjective x
   simp [LinearMap.dualMap_apply, adjointRep_gaugeAlgebraEquiv]
@@ -262,7 +262,7 @@ lemma dualMap_adjointRep_comp_symm (g : GaugeGroupI)
 /-- A functional on the gauge algebra `GaugeAlgebra`, transported along `gaugeAlgebraEquiv` to
   one on the Lie algebra of the global gauge group. -/
 noncomputable abbrev gaugeDualToLie (φ : Module.Dual ℝ GaugeAlgebra) :
-    Module.Dual ℝ globalGaugeGroup.lieSubalgebra :=
-  LinearMap.dualMap (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieSubalgebra →ₗ[ℝ] GaugeAlgebra) φ
+    Module.Dual ℝ globalGaugeGroup.lieAlgebra :=
+  LinearMap.dualMap (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieAlgebra →ₗ[ℝ] GaugeAlgebra) φ
 
 end StandardModel

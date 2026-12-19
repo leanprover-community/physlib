@@ -62,7 +62,7 @@ namespace GaugeBoson
 section RealScalars
 
 variable [Module ℝ B] [SMulCommClass ℝ B B] [IsScalarTower ℝ B B]
-  {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+  {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
 
 /-!
 
@@ -74,23 +74,23 @@ variable [Module ℝ B] [SMulCommClass ℝ B B] [IsScalarTower ℝ B B]
   `μ ∈ s` of the symbols `∂_{s−μ} A_μ^φ`, so that the direction of the gauge field is
   symmetrized into the derivative multiset. -/
 noncomputable def symmetrizedDeriv (s : Multiset (Fin 1 ⊕ Fin 3))
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (φ : Module.Dual ℝ G.lieSubalgebra) : B :=
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (φ : Module.Dual ℝ G.lieAlgebra) : B :=
   ((1/(s.card : ℝ) : ℝ) • (s.map fun μ => A (s - {μ}) μ φ).sum)
 
 omit [SMulCommClass ℝ B B] [IsScalarTower ℝ B B] in
 @[simp]
 lemma symmetrizedDeriv_singleton (μ : Fin 1 ⊕ Fin 3)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (φ : Module.Dual ℝ G.lieSubalgebra) : symmetrizedDeriv ({μ}) A φ = A 0 μ φ := by
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (φ : Module.Dual ℝ G.lieAlgebra) : symmetrizedDeriv ({μ}) A φ = A 0 μ φ := by
   simp [symmetrizedDeriv]
 
 omit [SMulCommClass ℝ B B] [IsScalarTower ℝ B B] in
 /-- The symmetrization defect of a symbol, the average of its differences with the symbols
   in which one derivative direction has been exchanged with the field direction. -/
 lemma deriv_sub_symmetrizedDeriv_eq_sum (s : Multiset (Fin 1 ⊕ Fin 3))
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (φ : Module.Dual ℝ G.lieSubalgebra) (μ : Fin 1 ⊕ Fin 3) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (φ : Module.Dual ℝ G.lieAlgebra) (μ : Fin 1 ⊕ Fin 3) :
     A s μ φ - symmetrizedDeriv (μ ::ₘ s) A φ =
       ((1/(s.card + 1 : ℝ)) • ((s.map fun ν => A s μ φ - A (μ ::ₘ s - {ν}) ν φ).sum)) := by
   have hn1 : (s.card : ℝ) + 1 ≠ 0 := by positivity
@@ -103,8 +103,8 @@ lemma deriv_sub_symmetrizedDeriv_eq_sum (s : Multiset (Fin 1 ⊕ Fin 3))
 
 /-- The symmetrized symbols are linear in the dual index. -/
 noncomputable def symmetrizedDerivₗ (s : Multiset (Fin 1 ⊕ Fin 3))
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B where
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) :
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B where
   toFun φ := symmetrizedDeriv s A φ
   map_add' φ ψ := by
     simp only [symmetrizedDeriv, map_add]
@@ -117,8 +117,8 @@ noncomputable def symmetrizedDerivₗ (s : Multiset (Fin 1 ⊕ Fin 3))
 
 omit [SMulCommClass ℝ B B] [IsScalarTower ℝ B B] in
 /-- The expansion of a symmetrized symbol in a basis of the gauge algebra. -/
-lemma symmetrizedDeriv_eq_sum_coord {ι : Type} [Fintype ι] (bv : Module.Basis ι ℝ G.lieSubalgebra)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+lemma symmetrizedDeriv_eq_sum_coord {ι : Type} [Fintype ι] (bv : Module.Basis ι ℝ G.lieAlgebra)
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     symmetrizedDeriv s A φ = ∑ j, φ (bv j) • symmetrizedDeriv s A (bv.coord j) := by
   have hdual : ∑ j, φ (bv j) • bv.coord j = φ := by
     refine LinearMap.ext fun v => ?_
@@ -143,32 +143,32 @@ symbols `∂_p A_μ`, the symmetrized symbols `sym(∂_r A)`, and the covariant 
 variable (A) in
 /-- The derivative symbols `∂_p A_μ^φ` with at most `n` derivatives. -/
 abbrev symbolsLE (n : ℕ) : Set B :=
-  {b | ∃ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+  {b | ∃ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
     p.card ≤ n ∧ b = A p μ φ}
 
 variable (A) in
 /-- All derivative symbols `∂_p A_μ^φ`. -/
 abbrev symbols : Set B :=
-  {b | ∃ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+  {b | ∃ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
     b = A p μ φ}
 
 variable (A) in
 /-- The symmetrized symbols `sym(∂_r A)^φ` with at least one and at most `n` derivatives. -/
 abbrev symSymbolsLE (n : ℕ) : Set B :=
-  {b | ∃ (r : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra),
+  {b | ∃ (r : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra),
     r ≠ 0 ∧ r.card ≤ n ∧ b = symmetrizedDeriv r A φ}
 
 variable (A) in
 /-- The covariant derivatives `𝒟_l F_{ν λ}^φ` of the field strength with fewer than `n`
   derivatives. -/
 abbrev towerLT (n : ℕ) : Set B :=
-  {b | ∃ (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+  {b | ∃ (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
     l.length < n ∧ b = iteratedCovDerivAdjoint A l (fieldStrength A ν lam) 0 φ}
 
 variable (A) in
 /-- All covariant derivatives `𝒟_l F_{ν λ}^φ` of the field strength. -/
 abbrev tower : Set B :=
-  {b | ∃ (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+  {b | ∃ (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
     b = iteratedCovDerivAdjoint A l (fieldStrength A ν lam) 0 φ}
 
 omit [SMulCommClass ℝ B B] [IsScalarTower ℝ B B] in
@@ -199,7 +199,7 @@ end RealScalars
 section ComplexScalars
 
 variable [Algebra ℂ B]
-  {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+  {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
 
 /-- Symbol subalgebras are monotone in the order bound. -/
 lemma adjoin_symbols_mono {n m : ℕ} (hnm : n ≤ m) :
@@ -209,7 +209,7 @@ lemma adjoin_symbols_mono {n m : ℕ} (hnm : n ≤ m) :
 /-- A symmetrized symbol with `r` derivatives is a polynomial in the symbols with fewer
   than `r` derivatives. -/
 lemma symmetrizedDeriv_mem_adjoin_symbolsLE (r : Multiset (Fin 1 ⊕ Fin 3))
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     symmetrizedDeriv r A φ ∈ Algebra.adjoin ℂ (symbolsLE A (r.card - 1)) := by
   rw [symmetrizedDeriv, ← algebraMap_smul ℂ ((1 : ℝ)/(r.card : ℝ))]
   refine Subalgebra.smul_mem _ (multiset_sum_mem _ fun x hx => ?_) _
@@ -233,9 +233,9 @@ which stay inside the symbol subalgebras by construction.
 
 /-- The bracket of two component families whose components are order-`n` symbol
   polynomials is again an order-`n` symbol polynomial, componentwise. -/
-lemma bracketFam_mem_adjoin_symbols {n : ℕ} {f g : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+lemma bracketFam_mem_adjoin_symbols {n : ℕ} {f g : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
     (hf : ∀ ψ, f ψ ∈ Algebra.adjoin ℂ (symbolsLE A n))
-    (hg : ∀ ψ, g ψ ∈ Algebra.adjoin ℂ (symbolsLE A n)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (hg : ∀ ψ, g ψ ∈ Algebra.adjoin ℂ (symbolsLE A n)) (φ : Module.Dual ℝ G.lieAlgebra) :
     bracketFam f g φ ∈ Algebra.adjoin ℂ (symbolsLE A n) := by
   rw [bracketFam_apply_eq_sum]
   refine Subalgebra.sum_mem _ fun j _ => Subalgebra.sum_mem _ fun k _ => ?_
@@ -245,7 +245,7 @@ lemma bracketFam_mem_adjoin_symbols {n : ℕ} {f g : Module.Dual ℝ G.lieSubalg
 /-- Every derivative symbol of the field strength is a symbol polynomial of order
   one higher than the number of derivatives. -/
 lemma fieldStrength_mem_adjoin_symbols (q : Multiset (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     fieldStrength A ν lam q φ ∈ Algebra.adjoin ℂ (symbolsLE A (q.card + 1)) := by
   rw [fieldStrength_apply]
   refine add_mem (sub_mem ?_ ?_) ?_
@@ -258,7 +258,7 @@ lemma fieldStrength_mem_adjoin_symbols (q : Multiset (Fin 1 ⊕ Fin 3)) (ν lam 
   derivative multiset `s`, as needed for the induction, since the covariant derivative shifts
   the family index. -/
 lemma iteratedCovDerivAdjoint_sub_mem (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     iteratedCovDerivAdjoint A l (fieldStrength A ν lam) s φ -
         fieldStrength A ν lam (Multiset.ofList l + s) φ ∈
       Algebra.adjoin ℂ (symbolsLE A (l.length + s.card)) := by
@@ -301,7 +301,7 @@ lemma iteratedCovDerivAdjoint_sub_mem (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin
 /-- The underived covariant field-strength tower consists of polynomials in the
   gauge-field symbols. -/
 lemma iteratedCovDerivAdjoint_fieldStrength_mem_adjoin_symbols
-    (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     iteratedCovDerivAdjoint A l (fieldStrength A ν lam) 0 φ ∈ Algebra.adjoin ℂ (symbols A) := by
   rw [show iteratedCovDerivAdjoint A l (fieldStrength A ν lam) 0 φ =
       (iteratedCovDerivAdjoint A l (fieldStrength A ν lam) 0 φ -
@@ -315,7 +315,7 @@ lemma iteratedCovDerivAdjoint_fieldStrength_mem_adjoin_symbols
   lies in the subalgebra generated by its symmetrization, the covariant derivatives of the
   field strength of order `n`, and the symbols of order at most `n`. -/
 lemma symbol_mem_symFieldAdjoin_sup (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     A s μ φ ∈ Algebra.adjoin ℂ (symSymbolsLE A (s.card + 1) ∪ towerLT A s.card) ⊔
       Algebra.adjoin ℂ (symbolsLE A (s.card - 1)) := by
   rw [sub_eq_iff_eq_add.mp (deriv_sub_symmetrizedDeriv_eq_sum s A φ μ)]
@@ -336,7 +336,7 @@ lemma symbol_mem_symFieldAdjoin_sup (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1
     · rw [Multiset.erase_cons_tail _ h.symm]
   have hpair : A s μ φ - A (μ ::ₘ s - {ν}) ν φ =
       fieldStrength A ν μ (s - {ν}) φ - commutatorFam A ν μ (s - {ν}) φ := by
-    have h := congrArg (fun f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B => f φ)
+    have h := congrArg (fun f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B => f φ)
       (pair_eq_fieldStrength_sub_commutatorFam A ν μ (s - {ν}))
     simp only [LinearMap.sub_apply] at h
     rw [← h, hνs, hμs]
@@ -367,7 +367,7 @@ lemma symbolAdjoin_eq_symFieldAdjoin (n : ℕ) :
   refine le_antisymm ?_ (Algebra.adjoin_le ?_)
   · -- symbols are generated by symmetrized symbols and the covariant tower
     have main : ∀ m, ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-        (φ : Module.Dual ℝ G.lieSubalgebra), p.card ≤ m → m ≤ n →
+        (φ : Module.Dual ℝ G.lieAlgebra), p.card ≤ m → m ≤ n →
         A p μ φ ∈ Algebra.adjoin ℂ (symSymbolsLE A (n + 1) ∪ towerLT A n) := by
       intro m
       induction m using Nat.strong_induction_on with

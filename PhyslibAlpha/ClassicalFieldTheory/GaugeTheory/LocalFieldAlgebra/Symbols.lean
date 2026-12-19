@@ -81,7 +81,7 @@ variable {T}
 
 @[simp]
 lemma gaugeField_apply (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     T.gaugeField s μ φ = T.includeConnection (LocalGaugeFieldAlgebra.gaugeField G s μ φ) := rfl
 
 /-- The gauge-field symbols of `J(T)` transform as a gauge field under the jet gauge group,

@@ -154,7 +154,7 @@ lemma bosonMatterField_repLorentz_apply (w : ℕ)
 
 /-- The gauge algebra acts on a bosonic configuration species by species. -/
 lemma bosonMatterField_repAlgebra_apply (w : ℕ)
-    (h : ∀ i, (T.boson i).massWeight = w) (c : G.lieSubalgebra) (v : T.BosonModule)
+    (h : ∀ i, (T.boson i).massWeight = w) (c : G.lieAlgebra) (v : T.BosonModule)
     (i : T.BosonSpecies) :
     (T.bosonMatterField w h).repAlgebra c v i = (T.boson i).repAlgebra c (v i) := by
   unfold bosonMatterField
@@ -183,7 +183,7 @@ lemma bosonMatterField_repLorentz_inclBosonValue (w : ℕ)
   bosonic matter field, for the same reason. The gauge algebra does not mix the
   species. -/
 lemma bosonMatterField_repAlgebra_inclBosonValue (w : ℕ)
-    (h : ∀ i, (T.boson i).massWeight = w) (c : G.lieSubalgebra) (i : T.BosonSpecies)
+    (h : ∀ i, (T.boson i).massWeight = w) (c : G.lieAlgebra) (i : T.BosonSpecies)
     (x : T.BosonValue i) :
     (T.bosonMatterField w h).repAlgebra c (T.inclBosonValue i x)
       = T.inclBosonValue i ((T.boson i).repAlgebra c x) :=
