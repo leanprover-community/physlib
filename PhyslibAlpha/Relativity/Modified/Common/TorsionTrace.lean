@@ -51,12 +51,15 @@ namespace Common
 
 ## A. Definition
 
-The torsion trace contracts the first and third indices of the connection array.
+The torsion trace contracts the first and third indices of the connection array. The coefficient
+function stores the connection components `T^k_{ij}` in a chosen frame; the trace contracts the
+first and third slots, so `T m i m` is the `(m, i, m)` component.
 
 -/
 
 /-- Torsion vector trace `T_i = T^m_{im}` of an affine connection on the `(1 + d)`-dimensional
-Lorentz index set `Fin 1 ⊕ Fin d`. -/
+Lorentz index set `Fin 1 ⊕ Fin d`. The argument `T` is the frame-component array `T^k_{ij}` of
+the connection. -/
 def torsionTrace {d : ℕ}
     (T : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
     (i : Fin 1 ⊕ Fin d) : ℝ :=

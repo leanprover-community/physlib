@@ -58,7 +58,9 @@ open scoped SpaceTime
 
 -/
 
-/-- `Γ^t_{tr} = Φ'/(1 + 2 Φ)` for the weak-field MOG metric. -/
+/-- The time-time-radial component of the weak-field MOG Christoffel symbol:
+`Γ^t_{tr} = Φ'/(1 + 2 Φ)`, where `Φ` is the MOG potential and `Φ'` is its radial derivative
+(the inward radial acceleration). -/
 lemma MOGTheory.weakField_christoffel_ttr (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).christoffel x
@@ -71,7 +73,9 @@ lemma MOGTheory.weakField_christoffel_ttr (T : MOGTheory) (G : GravitationalCons
   have hf0 : T.weakFieldMetricFn G M (radius x) ≠ 0 := hx.2.1
   field_simp [hf0]
 
-/-- `Γ^r_{tt} = (1 + 2 Φ) Φ'` for the weak-field MOG metric. -/
+/-- The radial-time-time component of the weak-field MOG Christoffel symbol:
+`Γ^r_{tt} = (1 + 2 Φ) Φ'`, where `Φ` is the MOG potential and `Φ'` is its radial derivative
+(the inward radial acceleration). -/
 lemma MOGTheory.weakField_christoffel_rtt (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).christoffel x
@@ -83,7 +87,9 @@ lemma MOGTheory.weakField_christoffel_rtt (T : MOGTheory) (G : GravitationalCons
   simp only [MOGTheory.weakFieldMetric_metricFn]
   ring
 
-/-- `Γ^r_{rr} = -Φ'/(1 + 2 Φ)` for the weak-field MOG metric. -/
+/-- The radial-radial-radial component of the weak-field MOG Christoffel symbol:
+`Γ^r_{rr} = -Φ'/(1 + 2 Φ)`, where `Φ` is the MOG potential and `Φ'` is its radial derivative
+(the inward radial acceleration). -/
 lemma MOGTheory.weakField_christoffel_rrr (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).christoffel x
@@ -96,7 +102,8 @@ lemma MOGTheory.weakField_christoffel_rrr (T : MOGTheory) (G : GravitationalCons
   have hf0 : T.weakFieldMetricFn G M (radius x) ≠ 0 := hx.2.1
   field_simp [hf0]
 
-/-- `Γ^r_{θθ} = -r (1 + 2 Φ)` for the weak-field MOG metric. -/
+/-- The radial-theta-theta component of the weak-field MOG Christoffel symbol:
+`Γ^r_{θθ} = -r (1 + 2 Φ)`, where `r` is the radial coordinate and `Φ` is the MOG potential. -/
 lemma MOGTheory.weakField_christoffel_rthetatheta (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -105,7 +112,9 @@ lemma MOGTheory.weakField_christoffel_rthetatheta (T : MOGTheory)
       -(radius x * T.weakFieldMetricFn G M (radius x)) :=
   christoffel_rthetatheta (T.weakFieldMetric G M) x hx
 
-/-- `Γ^r_{φφ} = -r (1 + 2 Φ) sin²θ` for the weak-field MOG metric. -/
+/-- The radial-phi-phi component of the weak-field MOG Christoffel symbol:
+`Γ^r_{φφ} = -r (1 + 2 Φ) sin²θ`, where `r` is the radial coordinate, `θ` the polar angle and
+`Φ` the MOG potential. -/
 lemma MOGTheory.weakField_christoffel_rphiphi (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3) :
     (toCoordinateMetric (T.weakFieldMetric G M)).christoffel x
@@ -113,7 +122,8 @@ lemma MOGTheory.weakField_christoffel_rphiphi (T : MOGTheory)
       -(radius x * T.weakFieldMetricFn G M (radius x) * Real.sin (polar x) ^ 2) :=
   christoffel_rphiphi (T.weakFieldMetric G M) x
 
-/-- `Γ^θ_{rθ} = 1/r` for the weak-field MOG metric. -/
+/-- The theta-radial-theta component of the weak-field MOG Christoffel symbol:
+`Γ^θ_{rθ} = 1/r`, where `r` is the radial coordinate. -/
 lemma MOGTheory.weakField_christoffel_thetathetar (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -122,7 +132,8 @@ lemma MOGTheory.weakField_christoffel_thetathetar (T : MOGTheory)
       1 / radius x :=
   christoffel_thetathetar (T.weakFieldMetric G M) x hx
 
-/-- `Γ^θ_{φφ} = -sin θ cos θ` for the weak-field MOG metric. -/
+/-- The theta-phi-phi component of the weak-field MOG Christoffel symbol:
+`Γ^θ_{φφ} = -sin θ cos θ`, where `θ` is the polar angle. -/
 lemma MOGTheory.weakField_christoffel_thetaphiphi (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -131,7 +142,8 @@ lemma MOGTheory.weakField_christoffel_thetaphiphi (T : MOGTheory)
       -(Real.sin (polar x) * Real.cos (polar x)) :=
   christoffel_thetaphiphi (T.weakFieldMetric G M) x hx
 
-/-- `Γ^φ_{rφ} = 1/r` for the weak-field MOG metric. -/
+/-- The phi-radial-phi component of the weak-field MOG Christoffel symbol:
+`Γ^φ_{rφ} = 1/r`, where `r` is the radial coordinate. -/
 lemma MOGTheory.weakField_christoffel_phiphir (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -140,7 +152,8 @@ lemma MOGTheory.weakField_christoffel_phiphir (T : MOGTheory)
       1 / radius x :=
   christoffel_phiphir (T.weakFieldMetric G M) x hx
 
-/-- `Γ^φ_{θφ} = cos θ / sin θ` for the weak-field MOG metric. -/
+/-- The phi-theta-phi component of the weak-field MOG Christoffel symbol:
+`Γ^φ_{θφ} = cos θ / sin θ`, where `θ` is the polar angle. -/
 lemma MOGTheory.weakField_christoffel_phiphitheta (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :

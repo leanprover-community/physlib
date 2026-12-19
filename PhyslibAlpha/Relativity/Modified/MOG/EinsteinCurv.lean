@@ -57,7 +57,9 @@ open scoped SpaceTime
 
 -/
 
-/-- `G_{tt} = -2 (1 + 2 Φ) (Φ + r Φ')/r²` for the weak-field MOG metric. -/
+/-- The time-time Einstein component of the weak-field MOG metric:
+`G_{tt} = -2 (1 + 2 Φ) (Φ + r Φ')/r²`, where `Φ` is the MOG potential, `Φ'` its radial
+derivative and `r` the radial coordinate. -/
 lemma MOGTheory.weakField_einstein_tt (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).einsteinComp x (Sum.inl 0) (Sum.inl 0) =
@@ -69,11 +71,13 @@ lemma MOGTheory.weakField_einstein_tt (T : MOGTheory) (G : GravitationalConstant
       (T.weakFieldMetric_eventually_differentiableAt G M hx) hf hx.2.1
       (T.weakFieldMetric_deriv_differentiableAt G M hx),
     T.weakFieldMetric_deriv G M hx]
-  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn]
+  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn_eq_potential]
   field_simp [hx.1]
   ring
 
-/-- `G_{rr} = 2 (Φ + r Φ')/(r² (1 + 2 Φ))` for the weak-field MOG metric. -/
+/-- The radial-radial Einstein component of the weak-field MOG metric:
+`G_{rr} = 2 (Φ + r Φ')/(r² (1 + 2 Φ))`, where `Φ` is the MOG potential, `Φ'` its radial
+derivative and `r` the radial coordinate. -/
 lemma MOGTheory.weakField_einstein_rr (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).einsteinComp x (Sum.inr 0) (Sum.inr 0) =
@@ -85,11 +89,13 @@ lemma MOGTheory.weakField_einstein_rr (T : MOGTheory) (G : GravitationalConstant
       (T.weakFieldMetric_eventually_differentiableAt G M hx) hf hx.2.1
       (T.weakFieldMetric_deriv_differentiableAt G M hx),
     T.weakFieldMetric_deriv G M hx]
-  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn]
+  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn_eq_potential]
   field_simp [hx.1, hf0]
   ring
 
-/-- `G_{θθ} = r² μ² α G M e^{-μr}/r = r μ² α G M e^{-μr}` for the weak-field MOG metric. -/
+/-- The theta-theta Einstein component of the weak-field MOG metric:
+`G_{θθ} = r² μ² α G M e^{-μr}/r = r μ² α G M e^{-μr}`, where `α`, `μ`, `G`, `M`, `r` are
+the coupling, inverse range, gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_einstein_thetatheta (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).einsteinComp x (Sum.inr 1) (Sum.inr 1) =
@@ -102,7 +108,9 @@ lemma MOGTheory.weakField_einstein_thetatheta (T : MOGTheory) (G : Gravitational
   field_simp [hx.1]
   ring
 
-/-- `G_{φφ} = r² μ² α G M e^{-μr} sin²θ / r` for the weak-field MOG metric. -/
+/-- The phi-phi Einstein component of the weak-field MOG metric:
+`G_{φφ} = r² μ² α G M e^{-μr} sin²θ / r`, where `α`, `μ`, `G`, `M`, `r` are the coupling,
+inverse range, gravitational constant, mass and radius, and `θ` is the polar angle. -/
 lemma MOGTheory.weakField_einstein_phiphi (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).einsteinComp x (Sum.inr 2) (Sum.inr 2) =

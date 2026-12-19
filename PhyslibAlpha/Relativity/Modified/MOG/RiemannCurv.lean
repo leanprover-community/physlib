@@ -90,7 +90,10 @@ private lemma MOGTheory.weakFieldMetric_deriv_mul_deriv (T : MOGTheory)
 
 -/
 
-/-- `R^t_{rtr} = (2 Φ'/r - μ² α G M e^{-μr}/r) / (1 + 2 Φ)` for the weak-field MOG metric. -/
+/-- The time-radial-time-radial component of the weak-field MOG Riemann tensor:
+`R^t_{rtr} = (2 Φ'/r - μ² α G M e^{-μr}/r) / (1 + 2 Φ)`, where `Φ` is the MOG potential,
+`Φ'` its radial derivative, and `α`, `μ`, `G`, `M`, `r` are the coupling, inverse range,
+gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_riemann_ttrtr (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).riemannComp x
@@ -108,7 +111,10 @@ lemma MOGTheory.weakField_riemann_ttrtr (T : MOGTheory) (G : GravitationalConsta
   field_simp [hf0]
   ring
 
-/-- `R^r_{ttr} = -(1 + 2 Φ) (μ² α G M e^{-μr}/r - 2 Φ'/r)` for the weak-field MOG metric. -/
+/-- The radial-time-time-radial component of the weak-field MOG Riemann tensor:
+`R^r_{ttr} = -(1 + 2 Φ) (μ² α G M e^{-μr}/r - 2 Φ'/r)`, where `Φ` is the MOG potential,
+`Φ'` its radial derivative, and `α`, `μ`, `G`, `M`, `r` are the coupling, inverse range,
+gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_riemann_rttr (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).riemannComp x
@@ -125,7 +131,9 @@ lemma MOGTheory.weakField_riemann_rttr (T : MOGTheory) (G : GravitationalConstan
   field_simp [hf0]
   ring
 
-/-- `R^r_{θθr} = r Φ'` for the weak-field MOG metric. -/
+/-- The radial-theta-theta-radial component of the weak-field MOG Riemann tensor:
+`R^r_{θθr} = r Φ'`, where `r` is the radial coordinate and `Φ'` is the radial derivative of
+the MOG potential. -/
 lemma MOGTheory.weakField_riemann_rthetathetar (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -138,7 +146,9 @@ lemma MOGTheory.weakField_riemann_rthetathetar (T : MOGTheory)
     T.weakFieldMetric_deriv G M hx]
   ring
 
-/-- `R^r_{φφr} = r Φ' sin²θ` for the weak-field MOG metric. -/
+/-- The radial-phi-phi-radial component of the weak-field MOG Riemann tensor:
+`R^r_{φφr} = r Φ' sin²θ`, where `r` is the radial coordinate, `θ` the polar angle and `Φ'`
+the radial derivative of the MOG potential. -/
 lemma MOGTheory.weakField_riemann_rphiphiphir (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -151,7 +161,9 @@ lemma MOGTheory.weakField_riemann_rphiphiphir (T : MOGTheory)
     T.weakFieldMetric_deriv G M hx]
   ring
 
-/-- `R^θ_{tθt} = -(1 + 2 Φ) Φ'/r` for the weak-field MOG metric. -/
+/-- The theta-time-theta-time component of the weak-field MOG Riemann tensor:
+`R^θ_{tθt} = -(1 + 2 Φ) Φ'/r`, where `Φ` is the MOG potential, `Φ'` its radial derivative and
+`r` the radial coordinate. -/
 lemma MOGTheory.weakField_riemann_thetathetat (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -165,7 +177,9 @@ lemma MOGTheory.weakField_riemann_thetathetat (T : MOGTheory)
   simp only [MOGTheory.weakFieldMetric_metricFn]
   ring
 
-/-- `R^φ_{tφt} = -(1 + 2 Φ) Φ'/r` for the weak-field MOG metric. -/
+/-- The phi-time-phi-time component of the weak-field MOG Riemann tensor:
+`R^φ_{tφt} = -(1 + 2 Φ) Φ'/r`, where `Φ` is the MOG potential, `Φ'` its radial derivative and
+`r` the radial coordinate. -/
 lemma MOGTheory.weakField_riemann_phiphit (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).riemannComp x
@@ -178,7 +192,8 @@ lemma MOGTheory.weakField_riemann_phiphit (T : MOGTheory) (G : GravitationalCons
   simp only [MOGTheory.weakFieldMetric_metricFn]
   ring
 
-/-- `R^θ_{φθφ} = -2 Φ sin²θ` for the weak-field MOG metric. -/
+/-- The theta-phi-theta-phi component of the weak-field MOG Riemann tensor:
+`R^θ_{φθφ} = -2 Φ sin²θ`, where `Φ` is the MOG potential and `θ` the polar angle. -/
 lemma MOGTheory.weakField_riemann_thetaphiphitheta (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -188,7 +203,7 @@ lemma MOGTheory.weakField_riemann_thetaphiphitheta (T : MOGTheory)
   have hf := T.weakFieldMetric_differentiableAt G M hx
   rw [riemann_thetaphi_thetaphi (T.weakFieldMetric G M) x hx hf.continuousAt
       (T.weakFieldMetric_eventually_differentiableAt G M hx) hf hx.2.1]
-  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn]
+  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn_eq_potential]
   ring
 
 end MOG

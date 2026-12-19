@@ -60,7 +60,9 @@ open scoped SpaceTime
 
 -/
 
-/-- `Ric_{tt} = (1 + 2 Φ) μ² α G M e^{-μr}/r` for the weak-field MOG metric. -/
+/-- The time-time Ricci component of the weak-field MOG metric:
+`Ric_{tt} = (1 + 2 Φ) μ² α G M e^{-μr}/r`, where `Φ` is the MOG potential and `α`, `μ`, `G`,
+`M`, `r` are the coupling, inverse range, gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_ricci_tt (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).ricciComp x (Sum.inl 0) (Sum.inl 0) =
@@ -76,7 +78,9 @@ lemma MOGTheory.weakField_ricci_tt (T : MOGTheory) (G : GravitationalConstant)
   field_simp [hx.1, hf0]
   ring
 
-/-- `Ric_{rr} = -μ² α G M e^{-μr}/(r (1 + 2 Φ))` for the weak-field MOG metric. -/
+/-- The radial-radial Ricci component of the weak-field MOG metric:
+`Ric_{rr} = -μ² α G M e^{-μr}/(r (1 + 2 Φ))`, where `Φ` is the MOG potential and `α`, `μ`, `G`,
+`M`, `r` are the coupling, inverse range, gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_ricci_rr (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).ricciComp x (Sum.inr 0) (Sum.inr 0) =
@@ -92,7 +96,9 @@ lemma MOGTheory.weakField_ricci_rr (T : MOGTheory) (G : GravitationalConstant)
   field_simp [hx.1, hf0]
   ring
 
-/-- `Ric_{θθ} = -2 (Φ + r Φ')` for the weak-field MOG metric. -/
+/-- The theta-theta Ricci component of the weak-field MOG metric:
+`Ric_{θθ} = -2 (Φ + r Φ')`, where `Φ` is the MOG potential, `Φ'` its radial derivative and `r`
+the radial coordinate. -/
 lemma MOGTheory.weakField_ricci_thetatheta (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -103,10 +109,12 @@ lemma MOGTheory.weakField_ricci_thetatheta (T : MOGTheory)
   rw [ricci_thetatheta (T.weakFieldMetric G M) x hx hf.continuousAt
       (T.weakFieldMetric_eventually_differentiableAt G M hx) hf hx.2.1,
     T.weakFieldMetric_deriv G M hx]
-  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn]
+  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn_eq_potential]
   ring
 
-/-- `Ric_{φφ} = -2 (Φ + r Φ') sin²θ` for the weak-field MOG metric. -/
+/-- The phi-phi Ricci component of the weak-field MOG metric:
+`Ric_{φφ} = -2 (Φ + r Φ') sin²θ`, where `Φ` is the MOG potential, `Φ'` its radial derivative,
+`r` the radial coordinate and `θ` the polar angle. -/
 lemma MOGTheory.weakField_ricci_phiphi (T : MOGTheory)
     (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (T.weakFieldMetric G M)) :
@@ -117,7 +125,7 @@ lemma MOGTheory.weakField_ricci_phiphi (T : MOGTheory)
   rw [ricci_phiphi (T.weakFieldMetric G M) x hx hf.continuousAt
       (T.weakFieldMetric_eventually_differentiableAt G M hx) hf hx.2.1,
     T.weakFieldMetric_deriv G M hx]
-  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn]
+  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn_eq_potential]
   ring
 
 /-- Every off-diagonal Ricci component of the weak-field MOG metric vanishes. -/
@@ -131,7 +139,9 @@ lemma MOGTheory.weakField_ricciComp_eq_zero_of_ne (T : MOGTheory)
     (T.weakFieldMetric_deriv_differentiableAt G M hx) hσν
 
 /-- The Ricci scalar of the weak-field MOG metric:
-`R = -2 μ² α G M e^{-μr}/r - 4 Φ'/r - 4 Φ/r²`. -/
+`R = -2 μ² α G M e^{-μr}/r - 4 Φ'/r - 4 Φ/r²`, where `Φ` is the MOG potential, `Φ'` its
+radial derivative and `α`, `μ`, `G`, `M`, `r` are the coupling, inverse range, gravitational
+constant, mass and radius. -/
 lemma MOGTheory.weakField_ricciScalar (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).ricciScalar x =
@@ -143,7 +153,7 @@ lemma MOGTheory.weakField_ricciScalar (T : MOGTheory) (G : GravitationalConstant
       (T.weakFieldMetric_eventually_differentiableAt G M hx) hf hx.2.1
       (T.weakFieldMetric_deriv_differentiableAt G M hx),
     T.weakFieldMetric_deriv_deriv G M hx, T.weakFieldMetric_deriv G M hx]
-  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn]
+  simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn_eq_potential]
   field_simp [hx.1]
   ring
 

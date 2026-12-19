@@ -18,13 +18,14 @@ geometric and natural unit systems in which `c = G = k_B = 1`.
 
 ## i. Overview
 
-Newton's universal gravitational constant `G` has dimension `L³ M⁻¹ T⁻²` (`L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ *
-T𝓭⁻¹ * T𝓭⁻¹`) and CODATA 2022 recommended SI value `6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻²`. Because the
-dimensions of `c` (`L T⁻¹`), `G` (`L³ M⁻¹ T⁻²`), and `k_B` (`M L² T⁻² Θ⁻¹`) are linearly
-independent in the `(L, T, M, Θ)` base space, `exists_units_c_G_kB_eq_one` parallels
-`Physlib.Units.Constants.exists_units_constants_eq_one` by constructing systems of units in which
-`c`, `G`, and `k_B` simultaneously take the numerical value `1`. Section F records the instance of
-one and the gravitational constant as a dimensioned quantity.
+Newton's universal gravitational constant `G` has dimension `L³ M⁻¹ T⁻²`
+(`L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹`). Its CODATA 2022 recommended SI value is
+`6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻²`. The dimensions of `c` (`L T⁻¹`), `G` (`L³ M⁻¹ T⁻²`), and `k_B`
+(`M L² T⁻² Θ⁻¹`) are linearly independent in the `(L, T, M, Θ)` base space. Thus
+`exists_units_c_G_kB_eq_one` parallels `Physlib.Units.Constants.exists_units_constants_eq_one`
+by constructing systems of units in which `c`, `G`, and `k_B` simultaneously take the numerical
+value `1`. Section F records the instance of one and the gravitational constant as a dimensioned
+quantity.
 
 ## ii. Key results
 
