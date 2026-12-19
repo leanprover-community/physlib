@@ -35,6 +35,8 @@ The main results proved in this file are:
   correction terms from the general theory vanish under the `IsFinite` assumptions.
 - The **fluctuation-dissipation theorem** in the form `C_V = Var(E) / (k_B T²)`, which connects the
   heat capacity `C_V` to the variance of energy fluctuations, is formally proven for these systems.
+- The **maximum entropy principle**: the canonical distribution has the largest entropy among all
+  distributions with the same mean energy.
 
 This file also confirms that the `IsFinite` property is preserved under the composition of
 systems (addition, `nsmul`, and `congr`).
@@ -261,6 +263,39 @@ lemma sum_probability_eq_one
     (mathematicalPartitionFunction_pos_finite kB 𝓒 T).ne'
   simp_rw [probability, ← Finset.sum_div, ← mathematicalPartitionFunction_of_fintype]
   exact div_self hZne
+
+/-- For any distribution `p` on the microstates with `∑ᵢ pᵢ = 1`,
+`∑ᵢ pᵢ log qᵢ = -β ∑ᵢ Eᵢ pᵢ - log Z`, where `qᵢ` is the canonical probability of microstate `i`,
+`Eᵢ` its energy and `Z` the partition function. -/
+lemma sum_mul_log_probability [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
+    (T : Temperature) (p : ι → ℝ) (hp1 : ∑ i, p i = 1) :
+    ∑ i, p i * log (𝓒.probability kB T i) =
+      -(T.β kB : ℝ) * ∑ i, 𝓒.energy i * p i - log (𝓒.mathematicalPartitionFunction kB T) := by
+  simp_rw [log_probability, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hp1, one_mul,
+    Finset.mul_sum]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- Gibbs' inequality: for any probability distribution `p` on the microstates,
+`∑ᵢ pᵢ log qᵢ ≤ ∑ᵢ pᵢ log pᵢ`, where `qᵢ` is the canonical probability of microstate `i`. -/
+lemma sum_mul_log_probability_le [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
+    (T : Temperature) (p : ι → ℝ) (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1) :
+    ∑ i, p i * log (𝓒.probability kB T i) ≤ ∑ i, p i * log (p i) := by
+  have hq := probability_pos kB 𝓒 T
+  have key (i : ι) : p i * log (𝓒.probability kB T i) - p i * log (p i) ≤
+      𝓒.probability kB T i - p i := by
+    rcases (hp0 i).eq_or_lt with h | h
+    · rw [← h]
+      simpa using (hq i).le
+    · rw [← mul_sub, ← log_div (hq i).ne' h.ne']
+      calc p i * log (𝓒.probability kB T i / p i)
+          ≤ p i * (𝓒.probability kB T i / p i - 1) :=
+            mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos (div_pos (hq i) h)) h.le
+        _ = 𝓒.probability kB T i - p i := by field_simp
+  have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => key i
+  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, sum_probability_eq_one, hp1,
+    sub_self] at hsum
+  linarith
 
 /-- The entropy of a finite canonical ensemble (Shannon entropy) is non-negative. -/
 lemma entropy_nonneg [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι] (T : Temperature) :
@@ -509,5 +544,27 @@ lemma heatCapacity_nonneg
   exact div_nonneg (energyVariance_nonneg kB 𝓒 T) (mul_nonneg kB.val_nonneg (sq_nonneg _))
 
 end FluctuationsFinite
+
+/-! ## The maximum entropy principle -/
+
+section MaximumEntropy
+
+variable [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι]
+
+/-- The maximum entropy principle: among all probability distributions `p` on the microstates
+with the same mean energy as the canonical ensemble at temperature `T`, the canonical
+distribution has the largest entropy `-k_B ∑ᵢ pᵢ log pᵢ`, where `pᵢ` is the probability that `p`
+gives to microstate `i` and `k_B` is Boltzmann's constant. This includes `T = 0`, where `β = 0`
+and the canonical distribution is uniform. -/
+theorem maximum_entropy_principle (T : Temperature) (p : ι → ℝ) (hp0 : ∀ i, 0 ≤ p i)
+    (hp1 : ∑ i, p i = 1) (hE : ∑ i, 𝓒.energy i * p i = 𝓒.meanEnergy kB T) :
+    -(kB : ℝ) * ∑ i, p i * log (p i) ≤ 𝓒.shannonEntropy kB T := by
+  have h := mul_le_mul_of_nonneg_left (sum_mul_log_probability_le kB 𝓒 T p hp0 hp1) kB.val_pos.le
+  rw [sum_mul_log_probability kB 𝓒 T p hp1, hE] at h
+  rw [shannonEntropy_eq_differentialEntropy,
+    differentialEntropy_eq_kB_beta_meanEnergy_add_kB_log_mathZ kB 𝓒 T .of_finite]
+  linarith
+
+end MaximumEntropy
 
 end CanonicalEnsemble
