@@ -483,6 +483,9 @@ public import Physlib.QFT.QED.AnomalyCancellation.VectorLike
 public import Physlib.QuantumMechanics.Blackbody.PlancksLaw
 public import Physlib.QuantumMechanics.FiniteTarget
 public import Physlib.QuantumMechanics.FreeParticle.Basic
+public import Physlib.QuantumMechanics.HamiltonianOp.Basic
+public import Physlib.QuantumMechanics.HamiltonianOp.Equiv
+public import Physlib.QuantumMechanics.HamiltonianOp.WithHamiltonian
 public import Physlib.QuantumMechanics.HarmonicOscillator.Basic
 public import Physlib.QuantumMechanics.HarmonicOscillator.Eigenstates
 public import Physlib.QuantumMechanics.HarmonicOscillator.LadderOperators
