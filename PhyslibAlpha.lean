@@ -286,6 +286,7 @@ public import PhyslibAlpha.Cosmology.FLRW.Perturbation
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.Basic
+public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.HodgeDecomposition
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.SpanningTree
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
