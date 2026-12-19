@@ -6,28 +6,29 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.MeasureTheory.Function.SimpleFunc
 
 /-!
-# Real simple approximations
+# Dyadic approximations
 
-A nonnegative measurable real function is the increasing limit of simple functions. Every simple
-function is a finite combination of indicators of its level sets.
+A bounded measurable real function is approximated by rounding its values down to multiples of
+`2⁻ⁿ`. Every simple function is a finite combination of indicators of its level sets.
 
 ## i. Overview
 
-`realApprox` applies `ENNReal.toReal` to Mathlib's `SimpleFunc.eapprox` of `ENNReal.ofReal ∘ f`.
+The dyadic approximations increase with `n` and lie within `2⁻ⁿ` of the function.
 
 ## ii. Key results
 
-- `MeasureTheory.SimpleFunc.realApprox` : increasing real simple approximations.
-- `MeasureTheory.SimpleFunc.tendsto_realApprox` : they converge to the function.
+- `MeasureTheory.SimpleFunc.dyadicApprox` : the function rounded down to multiples of `2⁻ⁿ`.
+- `MeasureTheory.SimpleFunc.monotone_dyadicApprox` : the approximations increase.
 - `MeasureTheory.SimpleFunc.sum_range_mul_indicator` : a simple function is a finite
   combination of indicators of its level sets.
 
 ## iii. Table of contents
 
-- A. Increasing approximations
+- A. Dyadic approximations
 - B. Level sets
 
 ## iv. References
@@ -42,22 +43,47 @@ namespace MeasureTheory.SimpleFunc
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-! ## A. Increasing approximations -/
+/-! ## A. Dyadic approximations -/
 
-/-- The increasing real simple approximations of a function, the real parts of `eapprox`. -/
-noncomputable def realApprox (f : α → ℝ) (n : ℕ) : SimpleFunc α ℝ :=
-  (eapprox (ENNReal.ofReal ∘ f) n).map ENNReal.toReal
+/-- A bounded measurable function rounded down to multiples of `2⁻ⁿ`. -/
+noncomputable def dyadicApprox (f : α → ℝ) (hf : Measurable f) (hb : ∃ C, ∀ x, |f x| ≤ C)
+    (n : ℕ) : SimpleFunc α ℝ :=
+  ((2 : ℝ) ^ n)⁻¹ • .map Int.cast
+    { toFun x := ⌊2 ^ n * f x⌋
+      measurableSet_fiber' k := (hf.const_mul _).floor (measurableSet_singleton k)
+      finite_range' := by
+        obtain ⟨C, hC⟩ := hb
+        refine (Set.finite_Icc ⌊2 ^ n * -C⌋ ⌊2 ^ n * C⌋).subset (Set.range_subset_iff.mpr ?_)
+        intro x
+        exact ⟨Int.floor_mono (by gcongr; exact (abs_le.mp (hC x)).1),
+          Int.floor_mono (by gcongr; exact (abs_le.mp (hC x)).2)⟩ }
 
-lemma monotone_realApprox (f : α → ℝ) : Monotone (realApprox f) := by
-  intro m n hmn x
-  exact ENNReal.toReal_mono (eapprox_lt_top _ n x).ne (monotone_eapprox _ hmn x)
+variable {f : α → ℝ} {hf : Measurable f} {hb : ∃ C, ∀ x, |f x| ≤ C}
 
-/-- The real simple approximations of a nonnegative measurable function converge to it. -/
-lemma tendsto_realApprox {f : α → ℝ} (hf : Measurable f) {x : α} (h0 : 0 ≤ f x) :
-    Tendsto (realApprox f · x) atTop (𝓝 (f x)) := by
-  simpa [realApprox, Function.comp_def, ENNReal.toReal_ofReal h0] using
-    (ENNReal.continuousAt_toReal ENNReal.ofReal_ne_top).tendsto.comp
-      (tendsto_eapprox hf.ennreal_ofReal x)
+lemma dyadicApprox_apply (n : ℕ) (x : α) :
+    dyadicApprox f hf hb n x = (2 ^ n)⁻¹ * ⌊2 ^ n * f x⌋ := rfl
+
+/-- The dyadic approximation misses the function by `2⁻ⁿ` times a fractional part. -/
+lemma sub_dyadicApprox (n : ℕ) (x : α) :
+    f x - dyadicApprox f hf hb n x = (2 ^ n)⁻¹ * Int.fract (2 ^ n * f x) := by
+  rw [dyadicApprox_apply, Int.fract, mul_sub, inv_mul_cancel_left₀ (by positivity)]
+
+/-- The dyadic approximations of a nonnegative value are nonnegative. -/
+lemma dyadicApprox_nonneg (n : ℕ) {x : α} (hx : 0 ≤ f x) : 0 ≤ dyadicApprox f hf hb n x := by
+  have h : 0 ≤ ⌊2 ^ n * f x⌋ := Int.floor_nonneg.mpr (by positivity)
+  rw [dyadicApprox_apply]
+  positivity
+
+variable (hf hb) in
+/-- The dyadic approximations increase, since `⌊t⌋ + ⌊t⌋ ≤ ⌊t + t⌋`. -/
+lemma monotone_dyadicApprox : Monotone (dyadicApprox f hf hb) := by
+  refine monotone_nat_of_le_succ ?_
+  intro n x
+  have h := Int.le_floor_add (2 ^ n * f x) (2 ^ n * f x)
+  rw [← two_mul, ← two_mul, ← mul_assoc] at h
+  rw [dyadicApprox_apply, dyadicApprox_apply, le_inv_mul_iff₀ (by positivity), pow_succ',
+    mul_assoc, mul_inv_cancel_left₀ (by positivity)]
+  exact_mod_cast h
 
 /-! ## B. Level sets -/
 

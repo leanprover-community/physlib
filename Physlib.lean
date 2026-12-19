@@ -353,6 +353,7 @@ public import Physlib.ProbabilisticTheory.CStarAlgebra.Commutator
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Moment
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Norm
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
@@ -389,6 +390,7 @@ public import Physlib.ProbabilisticTheory.LocalNet.QuasilocalOrder
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Measurement.Distribution
 public import Physlib.ProbabilisticTheory.Measurement.POVM
+public import Physlib.ProbabilisticTheory.Measurement.POVMChannel
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
 public import Physlib.ProbabilisticTheory.OrderUnit.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Cone

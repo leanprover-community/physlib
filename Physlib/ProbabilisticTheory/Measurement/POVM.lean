@@ -47,6 +47,7 @@ variable (P : ProbabilisticTheory) (X : Type*) [MeasurableSpace X]
 /-! ## A. Positive operator-valued measures -/
 
 /-- A positive operator-valued measure assigns an effect to every event. -/
+@[ext]
 structure POVM where
   /-- The effect of an event. -/
   effect : Event X → P.Effect
@@ -60,6 +61,7 @@ structure POVM where
     IsLUB (Set.range (Subtype.val ∘ effect ∘ s)) (effect (Event.iUnion s))
 
 /-- A projection-valued measure is a POVM with sharp effects. -/
+@[ext]
 structure PVM extends P.POVM X where
   /-- Every event has a sharp effect. -/
   isSharp (s : Event X) : Effect.IsSharp (effect s)
