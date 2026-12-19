@@ -96,7 +96,7 @@ transposes the coefficient matrix, and conjugating stars it.
 lemma repLorentzGroup_apply_basis (Λ : SL(2,ℂ)) (α : Fin 2) :
     repLorentzGroup Λ (basis α) = ∑ β, star (Λ.1 β α) • basis β := by
   simp only [basis, Module.Basis.map_apply, repLorentzGroup, MonoidHom.coe_mk,
-    OneHom.coe_mk, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    OneHom.coe_mk, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     LinearEquiv.apply_symm_apply, Fermion.RightHandedWeyl.rep_apply_basis,
     Matrix.map_apply, map_sum, map_smul]
 

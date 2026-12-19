@@ -647,7 +647,7 @@ lemma adjoin_symbols_eq_adjoin_covDerivIter (act : G.lieSubalgebra →ₗ[ℝ] V
                 F (List.ofFn L.get + 0) φ) from by
             rw [add_zero, hofFn, hL]; abel]
           refine sub_mem (Algebra.subset_adjoin (Or.inr ⟨L.length, L.get, φ, rfl⟩)) ?_
-          refine IsConcreteLE.le_iff.mp (Algebra.adjoin_le ?_)
+          refine IsMemLE.le_iff_mem_imp_mem.mp (Algebra.adjoin_le ?_)
             (covDerivIter_sub_mem act F L.length L.get 0 φ)
           rintro b (⟨u, μ, ψ, rfl⟩ | ⟨t, χ, htc, rfl⟩)
           · exact Algebra.subset_adjoin (Or.inl ⟨u, μ, ψ, rfl⟩)

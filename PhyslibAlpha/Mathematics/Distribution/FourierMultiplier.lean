@@ -149,7 +149,7 @@ lemma hasDerivAt_multiplierFamily (a : 𝓢(E, F)) (x : E) (gfam gfam' : ℝ →
     HasDerivAt (fun r => SchwartzMap.fourierMultiplierCLM F (gfam r) a x)
       (SchwartzMap.fourierMultiplierCLM F (gfam' τ) a x) τ := by
   have hchar : Continuous fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       (continuous_id.inner continuous_const))
   have hnorm : ∀ (ξ : E) (v : F), ‖(𝐞 (inner ℝ ξ x) : ℂ) • v‖ = ‖v‖ := fun ξ v => by
     rw [norm_smul, Circle.norm_coe, one_mul]
@@ -211,7 +211,7 @@ lemma continuous_multiplierFamily_apply (a : 𝓢(E, F)) (g : ℝ → E → ℂ)
   · refine Filter.Eventually.of_forall fun p => Continuous.aestronglyMeasurable ?_
     have h2 : Continuous fun ξ : E => g p.1 ξ := hg.comp (continuous_const.prodMk continuous_id)
     have hc : Continuous fun ξ : E => (𝐞 (inner ℝ ξ p.2) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         (continuous_id.inner continuous_const))
     exact hc.smul (h2.smul (𝓕 a).continuous)
   · have : ∀ᶠ p in nhds p₀, |p.1| < |p₀.1| + 1 :=
@@ -224,7 +224,7 @@ lemma continuous_multiplierFamily_apply (a : 𝓢(E, F)) (g : ℝ → E → ℂ)
     have h2 : Continuous fun p : ℝ × E => g p.1 ξ :=
       (hg.comp (continuous_id.prodMk continuous_const)).comp continuous_fst
     have hc : Continuous fun p : ℝ × E => (𝐞 (inner ℝ ξ p.2) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         (continuous_const.inner continuous_snd))
     exact (hc.smul (h2.smul continuous_const)).continuousAt
 end
@@ -267,7 +267,7 @@ lemma integrable_fourier_integrand {g : E → ℂ} (hg : g.HasTemperateGrowth) (
     MeasureTheory.Integrable (fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) • (g ξ • 𝓕 a ξ))
       MeasureTheory.volume := by
   have hchar : Continuous fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       (continuous_id.inner continuous_const))
   have := (SchwartzMap.smulLeftCLM F g (𝓕 a)).integrable (μ := MeasureTheory.volume)
   refine this.norm.mono' (hchar.smul (hg.1.continuous.smul (𝓕 a).continuous)).aestronglyMeasurable

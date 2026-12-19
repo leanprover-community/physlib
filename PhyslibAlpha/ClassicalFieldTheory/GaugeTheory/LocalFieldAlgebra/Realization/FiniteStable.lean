@@ -308,7 +308,7 @@ lemma repGaugeLorentz_comp_inr (hC : T.GaugeLorentzCommute) :
 lemma continuous_toLorentzGroup_apply (b a : Fin 1 ⊕ Fin 3) :
     Continuous fun Λ : SL(2,ℂ) => L[Λ] b a := by
   simp only [SL2C.toLorentzGroup_eq_trace]
-  have hΛ : Continuous fun Λ : SL(2,ℂ) => (Λ : Matrix (Fin 2) (Fin 2) ℂ) := continuous_subtype_val
+  have hΛ : Continuous fun Λ : SL(2,ℂ) => (Λ : Matrix (Fin 2) (Fin 2) ℂ) := continuous_subtypeVal
   exact ((continuous_const.matrix_mul ((hΛ.matrix_mul continuous_const).matrix_mul
     hΛ.matrix_conjTranspose)).matrix_trace).div_const 2
 
@@ -329,10 +329,10 @@ lemma continuousCoeff_adjointRep : ContinuousCoeff fun g : G.toSubgroup => G.adj
     rfl
   simp only [h]
   have hv : Continuous fun g : G.toSubgroup => ((g : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) :=
-    Units.continuous_val.comp continuous_subtype_val
+    Units.continuous_val.comp continuous_subtypeVal
   have hi : Continuous fun g : G.toSubgroup =>
       (((g : GeneralLinearGroup κ ℂ)⁻¹ : GeneralLinearGroup κ ℂ) : Matrix κ κ ℂ) :=
-    Units.continuous_coe_inv.comp continuous_subtype_val
+    Units.continuous_coe_inv.comp continuous_subtypeVal
   exact F.continuous_of_finiteDimensional.comp ((hv.matrix_mul continuous_const).matrix_mul hi)
 
 /-- The field-strength tower is real-linear in its adjoint index. -/

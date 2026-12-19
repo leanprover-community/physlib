@@ -123,7 +123,7 @@ lemma charValue_one (ψ : characterSpace ℂ (family π).algebra) : charValue π
 
 lemma continuous_charValue (g : Multiplicative G) :
     Continuous fun ψ : characterSpace ℂ (family π).algebra => charValue π ψ g :=
-  (WeakDual.eval_continuous (elem π g)).comp continuous_subtype_val
+  (WeakDual.continuous_eval continuous_id (elem π g)).comp continuous_subtypeVal
 
 variable [TopologicalSpace G] [DiscreteTopology G]
 

@@ -88,7 +88,7 @@ lemma toTensor_symm_basis {d : ℕ} (μ : Fin 1 ⊕ Fin d) :
     basis μ := by
   ext i
   simp [Tensor.basis_apply, toTensor_symm_pure, Pure.basisVector, Finsupp.single_apply,
-    indexEquiv]
+    indexEquiv, eq_comm]
 
 lemma toTensor_basis_eq_tensor_basis {d : ℕ} (μ : Fin 1 ⊕ Fin d) :
     toTensor (basis μ) = Tensor.basis ![Color.up] (indexEquiv.symm μ) := by

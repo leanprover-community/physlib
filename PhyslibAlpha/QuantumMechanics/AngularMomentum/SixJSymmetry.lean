@@ -528,7 +528,7 @@ lemma tripleForm_normVec_stateB (hbc : 0 < b + c) (k₃ : Fin (min b c + 1)) (k�
         (assocEmbed hbc k₃ (normVec a α' ⊗ₜ normVec _ ν)) =
           if α = α' then cgCoefficient b c k₃ ν β γ else 0 := fun α' hα' ν => by
     rw [assocEmbed, LinearMap.comp_apply, LinearMap.lTensor_tmul, embed_normVec,
-      LinearEquiv.coe_coe, ← TensorProduct.assoc_symm_tmul, tripleForm_assoc_symm,
+      LinearEquiv.coe_toLinearMap, ← TensorProduct.assoc_symm_tmul, tripleForm_assoc_symm,
       invForm_normVec hα (Nat.lt_succ_iff.mp (Finset.mem_range.mp hα')), cgCoefficient]
     split_ifs <;> simp
   rw [stateB, coupledVec_eq_sum, map_sum, map_sum, Finset.sum_eq_single α]

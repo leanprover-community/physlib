@@ -129,7 +129,7 @@ lemma sineEvolution_mass_cos {r : ℝ} (hr : 0 ≤ r) (m : ℝ) (g : 𝓢(E, ℂ
       (𝐞 (inner ℝ ξ x) : ℂ) *
         ((w u : ℂ) * ((Real.cos (2 * Real.pi * ‖ξ‖ * u) : ℂ) * 𝓕 g ξ))) := by
     have h1 : Continuous fun q : E × ℝ => (𝐞 (inner ℝ q.1 x) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         ((continuous_id.inner continuous_const).comp continuous_fst))
     have h2 : Continuous fun q : E × ℝ => (Real.cos (2 * Real.pi * ‖q.1‖ * q.2) : ℂ) :=
       Complex.continuous_ofReal.comp (Real.continuous_cos.comp
@@ -193,7 +193,7 @@ lemma hasDerivAt_sineEvolution_zero (g : 𝓢(E, ℂ)) (x : E) (u₀ : ℝ) :
   have hcF : ∀ u, Continuous (F u) := fun u => by
     simp only [hF, multiplier, dispersion_zero]
     have h1 : Continuous fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         (continuous_id.inner continuous_const))
     have h2 : Continuous fun ξ : E => (Real.sincPropagator u (2 * Real.pi * ‖ξ‖) : ℂ) :=
       Complex.continuous_ofReal.comp (Real.continuous_sincPropagator.comp
@@ -202,7 +202,7 @@ lemma hasDerivAt_sineEvolution_zero (g : 𝓢(E, ℂ)) (x : E) (u₀ : ℝ) :
   have hcF' : ∀ u, Continuous (F' u) := fun u => by
     simp only [hF']
     have h1 : Continuous fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         (continuous_id.inner continuous_const))
     have h2 : Continuous fun ξ : E => (Real.cos (2 * Real.pi * ‖ξ‖ * u) : ℂ) :=
       Complex.continuous_ofReal.comp (Real.continuous_cos.comp
@@ -245,7 +245,7 @@ lemma continuous_cosineFourier (g : 𝓢(E, ℂ)) (x : E) : Continuous fun u => 
   refine continuous_of_dominated (bound := fun ξ => ‖𝓕 g ξ‖) (fun u => ?_) (fun u => ?_)
     (𝓕 g).integrable.norm ?_
   · have h1 : Continuous fun ξ : E => (𝐞 (inner ℝ ξ x) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         (continuous_id.inner continuous_const))
     have h2 : Continuous fun ξ : E => (Real.cos (2 * Real.pi * ‖ξ‖ * u) : ℂ) :=
       Complex.continuous_ofReal.comp (Real.continuous_cos.comp

@@ -118,12 +118,12 @@ lemma matterField_repLorentz_eq (Λ : SL(2,ℂ)) :
       tensorEquiv.symm.toLinearMap =
       (LinearMap.id : HiggsVec →ₗ[ℂ] HiggsVec) ∘ₗ tensorEquiv.symm.toLinearMap :=
     TensorProduct.ext' fun s w => by
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         MatrixRep.repLorentz_apply_symm_tmul]
       simp
   refine LinearMap.ext fun (v : HiggsVec) => ?_
   have h' := LinearMap.congr_fun h (tensorEquiv v)
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h'
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h'
   exact h'
 
 /-- The action of the gauge group on the matter field of the Higgs, through

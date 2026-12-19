@@ -148,11 +148,11 @@ lemma unitTensor_pair_basis_repr [HasContrDualBases S] (c : C) (J y : basisIdx c
     · rw [ite_eq_left (by funext i; fin_cases i; rfl), one_mul]
       exact congrArg _ (by funext i; fin_cases i <;> rfl)
     · intro x _ hx
-      rw [ite_eq_right fun h => hx (congrFun h 0).symm, zero_mul]
+      rw [ite_eq_right fun h => hx (congrFun h 0), zero_mul]
     · exact fun h => absurd (Finset.mem_univ J) h
   · by_cases h : J = y
     · rw [ite_eq_left h, ite_eq_left (by subst h; funext i; fin_cases i; rfl)]
-    · rw [ite_eq_right h, ite_eq_right fun hc => h (congrFun hc 0)]
+    · rw [ite_eq_right h, ite_eq_right fun hc => h (congrFun hc 0).symm]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- `unitTensor_pair_basis_repr` at an arbitrary component index. -/

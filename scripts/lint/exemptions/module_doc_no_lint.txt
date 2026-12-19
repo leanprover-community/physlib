@@ -362,7 +362,7 @@ Physlib/SpaceAndTime/Time/TimeUnit.lean
 Physlib/StatisticalMechanics/CanonicalEnsemble/Basic.lean
 Physlib/StatisticalMechanics/CanonicalEnsemble/Finite.lean
 Physlib/StatisticalMechanics/CanonicalEnsemble/Lemmas.lean
-Physlib/StatisticalMechanics/CanonicalEnsemble/TwoState.lean
+Physlib/StatisticalMechanics/CanonicalEnsemble/SpecificCases/TwoState.lean
 Physlib/StatisticalMechanics/MicroCanonicalEnsemble/Basic.lean
 Physlib/StatisticalMechanics/MicroCanonicalEnsemble/IdealGas.lean
 Physlib/StatisticalMechanics/MicroCanonicalEnsemble/ThermoQuantities.lean

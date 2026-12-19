@@ -464,11 +464,11 @@ lemma energyEigenstate_orthogonal :
   -- Each term of the overlap is a power of the `N`-th root of unity `ω`.
   have hterm (n : ℕ) : (starRingEnd ℂ) (Complex.exp (Complex.I * k1 * n * T.a)) *
       Complex.exp (Complex.I * k2 * n * T.a) = ω ^ n := by
-    rw [← Complex.exp_conj, ← Complex.exp_add, hω_def, ← Complex.exp_nat_mul]
+    rw [← Complex.exp_conj, ← Complex.exp_add, hω_def, ← Complex.exp_natCast_mul]
     simp only [map_mul, Complex.conj_I, Complex.conj_ofReal, Complex.conj_natCast]
     ring_nf
   have hω_pow : ω ^ T.N = 1 := by
-    rw [hω_def, ← Complex.exp_nat_mul, show (T.N : ℂ) * (Complex.I * (k2 - k1) * T.a) =
+    rw [hω_def, ← Complex.exp_natCast_mul, show (T.N : ℂ) * (Complex.I * (k2 - k1) * T.a) =
       Complex.I * k2 * (1 : ℕ) * T.N * T.a - Complex.I * k1 * (1 : ℕ) * T.N * T.a by
         push_cast; ring,
       Complex.exp_sub, T.quantaWaveNumber_exp_N 1 k2, T.quantaWaveNumber_exp_N 1 k1, div_one]

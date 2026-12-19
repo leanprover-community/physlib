@@ -108,7 +108,7 @@ lemma toReal_mul (x y : Prob) : (x * y : Prob) = (x : ℝ) * (y : ℝ) := by
   fun p ↦ ⟨p.val, zero_le_coe⟩
 
 @[simp]
-lemma toNNReal_mk : toNNReal { val := x, property := hx} = { val := x, property := hx.1 } :=
+lemma toNNReal_mk : toNNReal { val := x, property := hx} = { val := x, val_nonneg := hx.1 } :=
   rfl
 
 instance : Coe Prob ℝ≥0 := ⟨toNNReal⟩
@@ -119,7 +119,7 @@ instance canLiftNN : CanLift ℝ≥0 Prob toNNReal fun r => r ≤ 1 :=
 protected lemma eq_iff_nnreal (n m : Prob) : (n : ℝ≥0) = (m : ℝ≥0) ↔ n = m := by
   obtain ⟨n,hn⟩ := n
   obtain ⟨m,hn⟩ := m
-  simp only [toNNReal_mk, Subtype.mk.injEq, NNReal]
+  simp only [toNNReal_mk, Nonneg.mk.injEq, Subtype.mk.injEq, NNReal]
 
 @[simp, norm_cast]
 lemma toNNReal_zero : (0 : Prob) = (0 : ℝ≥0) :=
@@ -509,7 +509,7 @@ lemma zero_lt_negLog {p : Prob} : 0 < —log p ↔ p ≠ 1 := by
   constructor <;> intro h₂ <;> contrapose! h₂
   · simp [h₂]; rfl
   simp only [nonpos_iff_eq_zero, ENNReal.coe_eq_zero] at h₂
-  rw [Subtype.ext_iff] at h₂
+  rw [Nonneg.ext_iff] at h₂
   simp only [NNReal.val_eq_coe, NNReal.coe_zero, neg_eq_zero, Real.log_eq_zero,
     Set.Icc.coe_eq_zero, Set.Icc.coe_eq_one] at h₂
   rcases h₂ with h₂|h₂|h₂
@@ -542,7 +542,7 @@ lemma Continuous_negLog : Continuous negLog := by
     · filter_upwards [self_mem_nhdsWithin] with x hx using negLog_eq_ofReal_neg_log hx
     · rw [← negLog_eq_ofReal_neg_log hp]
       apply ENNReal.continuous_ofReal.continuousAt.tendsto.comp
-      exact (continuous_subtype_val.continuousWithinAt.tendsto.log hp.ne').neg
+      exact (continuous_subtypeVal.continuousWithinAt.tendsto.log hp.ne').neg
   rw [continuous_iff_continuousAt]
   rintro ⟨p, ⟨_, _⟩⟩
   rcases lt_trichotomy p 0 with h | rfl | h

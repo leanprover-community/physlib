@@ -106,7 +106,7 @@ lemma sineEvolution_of_kernel {μ r : ℝ} (hμ : 0 ≤ μ) (hr : 0 ≤ r) (w : 
   have hcont : Continuous (Function.uncurry fun (ξ : ℝ) (u : ℝ) => (𝐞 (x * ξ) : ℂ) *
       ((w u : ℂ) * (Real.cos (2 * Real.pi * ξ * u) : ℂ) * 𝓕 g ξ)) := by
     have h1 : Continuous fun q : ℝ × ℝ => (𝐞 (x * q.1) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         (continuous_const.mul continuous_fst))
     have h2 : Continuous fun q : ℝ × ℝ => (Real.cos (2 * Real.pi * q.1 * q.2) : ℂ) :=
       Complex.continuous_ofReal.comp (Real.continuous_cos.comp
