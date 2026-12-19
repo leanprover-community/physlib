@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Algebra.Ring.TransferInstance
+public import Mathlib.Algebra.Algebra.TransferInstance
 
 /-!
 
@@ -20,19 +20,22 @@ Jones vectors, their intensity, and the linear action of optical elements.
 A Jones vector records the complex amplitudes of the electric field in a fixed pair
 of transverse directions, modeled as a structure wrapping `EuclideanSpace ℂ (Fin 2)`.
 Its vector space and Hilbert space structures are transferred along `equivEuclidean`,
-and the intensity is the squared Euclidean norm `‖v.val‖ ^ 2`.
+and the intensity is the squared norm `‖v‖ ^ 2`.
 
-A Jones matrix wraps `Matrix (Fin 2) (Fin 2) ℂ`, inheriting its `Ring` structure along
-`equivMatrix`, and acts on `JonesVector` as a left `JonesMatrix`-module (`J • v`).
+A Jones matrix wraps `Matrix (Fin 2) (Fin 2) ℂ`, inheriting its `Ring` and `Algebra ℂ`
+structures along `equivMatrix`, and acts on `JonesVector` as a left `JonesMatrix`-module
+(`J • v`).
 
 ## ii. Key results
 
 - `Optics.JonesVector` : A two-component complex Jones vector over `EuclideanSpace ℂ (Fin 2)`.
 - `Optics.JonesVector.equivEuclidean` : Equivalence with `EuclideanSpace ℂ (Fin 2)`.
-- `Optics.JonesVector.intensity` : Total intensity `‖v.val‖ ^ 2` of a Jones vector.
+- `Optics.JonesVector.intensity` : Total intensity `‖v‖ ^ 2` of a Jones vector.
 - `Optics.JonesVector.intensity_nonneg` : Nonnegativity of the intensity.
-- `Optics.JonesMatrix` : A `2 × 2` complex Jones matrix with transferred `Ring` structure.
+- `Optics.JonesMatrix` : A `2 × 2` complex Jones matrix with transferred `Ring` and `Algebra ℂ`.
 - `Optics.JonesMatrix.equivMatrix` : Equivalence with `Matrix (Fin 2) (Fin 2) ℂ`.
+- `Optics.JonesMatrix.ringEquivMatrix` : Ring equivalence with `Matrix (Fin 2) (Fin 2) ℂ`.
+- `Optics.JonesMatrix.algEquivMatrix` : `ℂ`-algebra equivalence with `Matrix (Fin 2) (Fin 2) ℂ`.
 - `Optics.JonesMatrix.instModuleJonesMatrix` : Linear module action `J • v` on `JonesVector`.
 
 ## iii. Table of contents
@@ -75,13 +78,19 @@ def equivEuclidean : JonesVector ≃ EuclideanSpace ℂ (Fin 2) where
   left_inv _ := rfl
   right_inv _ := rfl
 
-noncomputable instance : AddCommGroup JonesVector := equivEuclidean.addCommGroup
+instance : AddCommGroup JonesVector := equivEuclidean.addCommGroup
 
-noncomputable instance : Module ℂ JonesVector :=
+instance : Module ℂ JonesVector :=
   AddEquiv.module ℂ { equivEuclidean with map_add' := fun _ _ => rfl }
 
 @[simp]
 lemma val_add (u v : JonesVector) : (u + v).val = u.val + v.val := rfl
+
+@[simp]
+lemma val_neg (v : JonesVector) : (-v).val = -v.val := rfl
+
+@[simp]
+lemma val_sub (u v : JonesVector) : (u - v).val = u.val - v.val := rfl
 
 @[simp]
 lemma val_smul (c : ℂ) (v : JonesVector) : (c • v).val = c • v.val := rfl
@@ -90,7 +99,7 @@ lemma val_smul (c : ℂ) (v : JonesVector) : (c • v).val = c • v.val := rfl
 lemma val_zero : (0 : JonesVector).val = 0 := rfl
 
 /-- The `ℂ`-linear equivalence between `JonesVector` and `EuclideanSpace ℂ (Fin 2)`. -/
-noncomputable def linearEquivEuclidean : JonesVector ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
+def linearEquivEuclidean : JonesVector ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   { equivEuclidean with
     map_add' := fun _ _ => rfl
     map_smul' := fun _ _ => rfl }
@@ -113,13 +122,13 @@ instance : FiniteDimensional ℂ JonesVector :=
 instance : CompleteSpace JonesVector := FiniteDimensional.completeSpace ℂ _
 
 /-- The linear isometry equivalence between `JonesVector` and `EuclideanSpace ℂ (Fin 2)`. -/
-noncomputable def isometryEquivEuclidean : JonesVector ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) where
+def isometryEquivEuclidean : JonesVector ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) where
   toLinearEquiv := linearEquivEuclidean
   norm_map' _ := rfl
 
-/-- Total intensity `‖v.val‖ ^ 2` of a Jones vector. -/
+/-- Total intensity `‖v‖ ^ 2` of a Jones vector. -/
 noncomputable def intensity (v : JonesVector) : ℝ :=
-  ‖v.val‖ ^ 2
+  ‖v‖ ^ 2
 
 /-- The intensity of a Jones vector is nonnegative. -/
 lemma intensity_nonneg (v : JonesVector) : 0 ≤ v.intensity :=
@@ -148,58 +157,65 @@ def equivMatrix : JonesMatrix ≃ Matrix (Fin 2) (Fin 2) ℂ where
   left_inv _ := rfl
   right_inv _ := rfl
 
-noncomputable instance : Ring JonesMatrix := equivMatrix.ring
+instance : Ring JonesMatrix := equivMatrix.ring
+
+instance : Algebra ℂ JonesMatrix := equivMatrix.algebra ℂ
 
 @[simp]
-lemma zero_mat : (0 : JonesMatrix).mat = 0 := rfl
+lemma mat_zero : (0 : JonesMatrix).mat = 0 := rfl
 
 @[simp]
-lemma one_mat : (1 : JonesMatrix).mat = 1 := rfl
+lemma mat_one : (1 : JonesMatrix).mat = 1 := rfl
 
 @[simp]
-lemma add_mat (A B : JonesMatrix) : (A + B).mat = A.mat + B.mat := rfl
+lemma mat_add (A B : JonesMatrix) : (A + B).mat = A.mat + B.mat := rfl
 
 @[simp]
-lemma mul_mat (A B : JonesMatrix) : (A * B).mat = A.mat * B.mat := rfl
-
-noncomputable instance : SMul JonesMatrix JonesVector where
-  smul J v := ⟨WithLp.toLp 2 (J.mat *ᵥ v.val.ofLp)⟩
+lemma mat_neg (A : JonesMatrix) : (-A).mat = -A.mat := rfl
 
 @[simp]
-lemma smul_val (J : JonesMatrix) (v : JonesVector) :
-    (J • v).val = WithLp.toLp 2 (J.mat *ᵥ v.val.ofLp) := rfl
+lemma mat_sub (A B : JonesMatrix) : (A - B).mat = A.mat - B.mat := rfl
 
-noncomputable instance instModuleJonesMatrix : Module JonesMatrix JonesVector where
-  one_smul v := by
-    apply JonesVector.ext
-    ext i
-    simp [smul_val, one_mat, Matrix.one_mulVec]
-  mul_smul A B v := by
-    apply JonesVector.ext
-    ext i
-    simp [smul_val, mul_mat, Matrix.mulVec_mulVec]
-  smul_zero A := by
-    apply JonesVector.ext
-    ext i
-    simp [smul_val, JonesVector.val_zero, Matrix.mulVec_zero]
-  smul_add A u v := by
-    apply JonesVector.ext
-    ext i
-    simp [smul_val, JonesVector.val_add, Matrix.mulVec_add]
-  add_smul A B v := by
-    apply JonesVector.ext
-    ext i
-    simp [smul_val, add_mat, Matrix.add_mulVec, JonesVector.val_add]
-  zero_smul v := by
-    apply JonesVector.ext
-    ext i
-    simp [smul_val, zero_mat, Matrix.zero_mulVec, JonesVector.val_zero]
+@[simp]
+lemma mat_smul (c : ℂ) (A : JonesMatrix) : (c • A).mat = c • A.mat := rfl
+
+@[simp]
+lemma mat_mul (A B : JonesMatrix) : (A * B).mat = A.mat * B.mat := rfl
+
+/-- The ring equivalence between `JonesMatrix` and `Matrix (Fin 2) (Fin 2) ℂ`. -/
+def ringEquivMatrix : JonesMatrix ≃+* Matrix (Fin 2) (Fin 2) ℂ where
+  toEquiv := equivMatrix
+  map_mul' _ _ := rfl
+  map_add' _ _ := rfl
+
+/-- The `ℂ`-algebra equivalence between `JonesMatrix` and `Matrix (Fin 2) (Fin 2) ℂ`. -/
+def algEquivMatrix : JonesMatrix ≃ₐ[ℂ] Matrix (Fin 2) (Fin 2) ℂ where
+  toRingEquiv := ringEquivMatrix
+  commutes' _ := rfl
+
+instance : SMul JonesMatrix JonesVector where
+  smul J v := ⟨J.mat • v.val⟩
+
+@[simp]
+lemma val_smul (J : JonesMatrix) (v : JonesVector) :
+    (J • v).val = J.mat • v.val := rfl
+
+instance instModuleJonesMatrix : Module JonesMatrix JonesVector where
+  one_smul v := by apply JonesVector.ext; exact one_smul _ _
+  mul_smul A B v := by apply JonesVector.ext; exact mul_smul _ _ _
+  smul_zero A := by apply JonesVector.ext; exact smul_zero _
+  smul_add A u v := by apply JonesVector.ext; exact smul_add _ _ _
+  add_smul A B v := by apply JonesVector.ext; exact add_smul _ _ _
+  zero_smul v := by apply JonesVector.ext; exact zero_smul _ _
 
 instance instSMulCommClassComplex : SMulCommClass ℂ JonesMatrix JonesVector where
-  smul_comm c J v := by
-    apply JonesVector.ext
-    ext i
-    simp [smul_val, JonesVector.val_smul, Matrix.mulVec_smul]
+  smul_comm c J v := by apply JonesVector.ext; exact smul_comm c J.mat v.val
+
+instance instSMulCommClassJonesMatrix : SMulCommClass JonesMatrix ℂ JonesVector where
+  smul_comm J c v := by apply JonesVector.ext; exact smul_comm J.mat c v.val
+
+instance instIsScalarTowerComplex : IsScalarTower ℂ JonesMatrix JonesVector where
+  smul_assoc c J v := by apply JonesVector.ext; exact smul_assoc c J.mat v.val
 
 end JonesMatrix
 
