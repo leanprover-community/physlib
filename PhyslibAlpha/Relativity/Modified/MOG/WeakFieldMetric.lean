@@ -75,6 +75,10 @@ noncomputable def MOGTheory.weakFieldMetricFn (T : MOGTheory) (G : Gravitational
     (M : ℝ) : ℝ → ℝ :=
   fun r => 1 + 2 * T.potential G M r
 
+/-- The weak-field MOG metric function in terms of the MOG potential: `1 + 2 Φ`. -/
+lemma MOGTheory.weakFieldMetricFn_eq_potential (T : MOGTheory) (G : GravitationalConstant)
+    (M r : ℝ) : T.weakFieldMetricFn G M r = 1 + 2 * T.potential G M r := rfl
+
 /-- The weak-field static spherical metric of MOG as a `StaticSphericalMetric`. -/
 noncomputable def MOGTheory.weakFieldMetric (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) : Metrics.Spherical.StaticSphericalMetric :=
@@ -91,23 +95,23 @@ lemma MOGTheory.weakFieldMetricFn_eq (T : MOGTheory) (G : GravitationalConstant)
     (M r : ℝ) :
     T.weakFieldMetricFn G M r =
       1 - 2 * ((G.val * M) / r) * T.yukawaEnhancementFactor r := by
-  simp only [MOGTheory.weakFieldMetricFn, MOGTheory.potential]
+  simp only [MOGTheory.weakFieldMetricFn_eq_potential, MOGTheory.potential]
   ring
 
 /-- At `α = 0`, the weak-field MOG metric function reduces to the weak-field Schwarzschild
 profile `1 - 2 G M / r`. -/
 lemma MOGTheory.weakFieldMetricFn_alpha_zero (G : GravitationalConstant) (μ M r : ℝ) :
     (⟨0, μ⟩ : MOGTheory).weakFieldMetricFn G M r = 1 - 2 * (G.val * M) / r := by
-  simp [MOGTheory.weakFieldMetricFn, MOGTheory.potential,
-    MOGTheory.yukawaEnhancementFactor]
+  simp only [MOGTheory.weakFieldMetricFn_eq_potential, MOGTheory.potential,
+    MOGTheory.yukawaEnhancementFactor, zero_mul]
   ring
 
 /-- At `μ = 0`, the weak-field MOG metric function reduces to the weak-field Schwarzschild
 profile `1 - 2 G M / r`. -/
 lemma MOGTheory.weakFieldMetricFn_mu_zero (G : GravitationalConstant) (α M r : ℝ) :
     (⟨α, 0⟩ : MOGTheory).weakFieldMetricFn G M r = 1 - 2 * (G.val * M) / r := by
-  simp [MOGTheory.weakFieldMetricFn, MOGTheory.potential,
-    MOGTheory.yukawaEnhancementFactor]
+  simp only [MOGTheory.weakFieldMetricFn_eq_potential, MOGTheory.potential,
+    MOGTheory.yukawaEnhancementFactor, zero_mul, neg_zero, Real.exp_zero]
   ring
 
 /-- For nonnegative `T.μ`, the weak-field MOG metric function tends to `1` at spatial infinity: the
@@ -121,7 +125,7 @@ lemma MOGTheory.weakFieldMetricFn_tendsto_one (T : MOGTheory) (G : Gravitational
   have hconst : Filter.Tendsto (fun _ : ℝ => (1 : ℝ)) Filter.atTop (nhds 1) :=
     tendsto_const_nhds
   have h := hconst.add h2
-  simpa [MOGTheory.weakFieldMetricFn] using h
+  simpa only [MOGTheory.weakFieldMetricFn_eq_potential, mul_zero, add_zero] using h
 
 /-- For nonnegative `T.μ`, the weak-field MOG metric function is eventually positive, so the
 weak-field chart is regular at sufficiently large radius away from the polar axis. -/

@@ -72,7 +72,7 @@ lemma MOGTheory.weakFieldMetricFn_hasDerivAt (T : MOGTheory) (G : GravitationalC
     ((T.hasDerivAt_potential G M r hr).const_mul 2)
   convert h using 1
   · funext s
-    simp [MOGTheory.weakFieldMetricFn]
+    simp only [MOGTheory.weakFieldMetricFn_eq_potential, Pi.add_apply]
   · simp only [MOGTheory.acceleration]
     ring
 
