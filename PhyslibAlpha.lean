@@ -956,6 +956,11 @@ public import PhyslibAlpha.Relativity.Poincare.Distributions
 public import PhyslibAlpha.Relativity.Poincare.Fields
 public import PhyslibAlpha.Relativity.SL2C.AxisRotations
 public import PhyslibAlpha.Relativity.SL2C.Basic
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.BoostedMomentum
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.Energy
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.EquationOfMotion
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.FourVelocity
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Basic
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Pre
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Units.Pre
