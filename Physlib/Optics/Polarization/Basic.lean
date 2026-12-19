@@ -239,9 +239,8 @@ lemma degreeOfPolarization_smul {a : ℝ≥0} (ha : 0 < a) (s : StokesVector) :
     (a • s).degreeOfPolarization = s.degreeOfPolarization := by
   simp [degreeOfPolarization, mul_pow, ← mul_add, mul_div_mul_left, ha.ne']
 
-/-- Two nonzero beams are orthogonal when their normalized Stokes vectors are antipodal on
-the Poincaré sphere. Here normalization divides the three spatial components by the
-positive intensity of each beam. -/
+/-- Two nonzero beams are orthogonally polarized when their spatial Stokes components
+satisfy `u.s1 * v.s1 + u.s2 * v.s2 + u.s3 * v.s3 = -(u.s0 * v.s0)`. -/
 structure IsOrthogonal (u v : StokesVector) : Prop where
   /-- Positivity of the first beam's total intensity `0 < u.s0`. -/
   left_s0_pos : 0 < u.s0
@@ -285,11 +284,9 @@ lemma IsOrthogonal.degreeOfPolarization_add {u v : StokesVector} (h : IsOrthogon
 /-- An incoherent sum of equally intense orthogonal beams is unpolarized. -/
 lemma IsOrthogonal.isUnpolarized_add {u v : StokesVector} (h : IsOrthogonal u v)
     (hs0 : u.s0 = v.s0) : IsUnpolarized (u + v) := by
-  have hs := h.polarizedIntensity_sq_add
-  rw [hs0, sub_self, zero_pow (by decide : 2 ≠ 0)] at hs
-  refine ⟨?_, ?_, ?_⟩ <;>
-    exact sq_eq_zero_iff.mp (by
-      linarith [sq_nonneg (u + v).s1, sq_nonneg (u + v).s2, sq_nonneg (u + v).s3])
+  have hs : (u + v).s1 ^ 2 + (u + v).s2 ^ 2 + (u + v).s3 ^ 2 = 0 := by
+    rw [h.polarizedIntensity_sq_add, hs0, sub_self, zero_pow two_ne_zero]
+  constructor <;> nlinarith only [hs]
 
 /-- The incoherent sum of two fully polarized beams is unpolarized if and only if
 the beams are orthogonally polarized and have equal intensity. -/
@@ -297,15 +294,12 @@ lemma isUnpolarized_add_iff {u v : StokesVector} (hu : IsFullyPolarized u)
     (hv : IsFullyPolarized v) :
     IsUnpolarized (u + v) ↔ IsOrthogonal u v ∧ u.s0 = v.s0 := by
   constructor
-  · intro h
-    have h1 : u.s1 = -v.s1 := add_eq_zero_iff_eq_neg.mp h.s1_eq_zero
-    have h2 : u.s2 = -v.s2 := add_eq_zero_iff_eq_neg.mp h.s2_eq_zero
-    have h3 : u.s3 = -v.s3 := add_eq_zero_iff_eq_neg.mp h.s3_eq_zero
-    have hsq : v.s0 ^ 2 = u.s0 ^ 2 := by
-      have := hu.stokes_eq
-      rw [h1, h2, h3, neg_sq, neg_sq, neg_sq, hv.stokes_eq] at this
-      exact this
-    have heq : u.s0 = v.s0 := (sq_eq_sq₀ hu.s0_pos.le hv.s0_pos.le).mp hsq.symm
+  · rintro ⟨h1, h2, h3⟩
+    simp only [add_s1, add_s2, add_s3, add_eq_zero_iff_eq_neg] at h1 h2 h3
+    have hsq : u.s0 ^ 2 = v.s0 ^ 2 := by
+      rw [← hu.stokes_eq, ← hv.stokes_eq, h1, h2, h3]
+      ring
+    have heq : u.s0 = v.s0 := (sq_eq_sq₀ u.s0_nonneg v.s0_nonneg).mp hsq
     refine ⟨⟨hu.s0_pos, hv.s0_pos, ?_⟩, heq⟩
     rw [h1, h2, h3, heq]
     linarith only [hv.stokes_eq]
@@ -341,27 +335,27 @@ def unpolarized : StokesVector := ⟨1, 0, 0, 0, by norm_num, by norm_num⟩
 
 /-- `horizontal` is fully polarized. -/
 lemma isFullyPolarized_horizontal : IsFullyPolarized horizontal := by
-  refine ⟨?_, ?_⟩ <;> simp only [horizontal] <;> norm_num
+  constructor <;> norm_num [horizontal]
 
 /-- `vertical` is fully polarized. -/
 lemma isFullyPolarized_vertical : IsFullyPolarized vertical := by
-  refine ⟨?_, ?_⟩ <;> simp only [vertical] <;> norm_num
+  constructor <;> norm_num [vertical]
 
 /-- `diagonal` is fully polarized. -/
 lemma isFullyPolarized_diagonal : IsFullyPolarized diagonal := by
-  refine ⟨?_, ?_⟩ <;> simp only [diagonal] <;> norm_num
+  constructor <;> norm_num [diagonal]
 
 /-- `antiDiagonal` is fully polarized. -/
 lemma isFullyPolarized_antiDiagonal : IsFullyPolarized antiDiagonal := by
-  refine ⟨?_, ?_⟩ <;> simp only [antiDiagonal] <;> norm_num
+  constructor <;> norm_num [antiDiagonal]
 
 /-- `rightCircular` is fully polarized. -/
 lemma isFullyPolarized_rightCircular : IsFullyPolarized rightCircular := by
-  refine ⟨?_, ?_⟩ <;> simp only [rightCircular] <;> norm_num
+  constructor <;> norm_num [rightCircular]
 
 /-- `leftCircular` is fully polarized. -/
 lemma isFullyPolarized_leftCircular : IsFullyPolarized leftCircular := by
-  refine ⟨?_, ?_⟩ <;> simp only [leftCircular] <;> norm_num
+  constructor <;> norm_num [leftCircular]
 
 /-- `unpolarized` satisfies the `IsUnpolarized` predicate. -/
 lemma isUnpolarized_unpolarized : IsUnpolarized unpolarized :=
