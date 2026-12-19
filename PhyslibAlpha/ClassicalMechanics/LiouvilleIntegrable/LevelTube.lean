@@ -47,18 +47,36 @@ namespace ClassicalMechanics.LiouvilleIntegrableOn
 ## A. Inversion around a compact set
 
 -/
+
+/-- A regular map between spaces of equal dimension has an invertible derivative. -/
+lemma equiv_derivative {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [FiniteDimensional ℝ F] (he : Module.finrank ℝ E = Module.finrank ℝ F)
+    {f : E → F} {p : E} (hs : ContDiffAt ℝ ∞ f p)
+    (hd : Function.Injective (fderiv ℝ f p)) :
+    ∃ e : E ≃L[ℝ] F, HasFDerivAt f (e : E →L[ℝ] F) p := by
+  have h := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank he).mp
+    (show Function.Injective (fderiv ℝ f p).toLinearMap from hd)
+  exact ⟨ContinuousLinearEquiv.ofBijective (fderiv ℝ f p)
+    (LinearMap.ker_eq_bot.mpr hd) (LinearMap.range_eq_top.mpr h),
+    (hs.differentiableAt (by simp)).hasFDerivAt⟩
+
+/-- A local left inverse of a smooth regular map in equal dimensions is smooth. -/
+lemma smooth_left_inverse {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {f g : E → E} {p : E} (hs : ContDiffAt ℝ ∞ f p)
+    (hd : Function.Injective (fderiv ℝ f p)) (hl : ∀ᶠ q in 𝓝 p, g (f q) = q) :
+    ContDiffAt ℝ ∞ g (f p) := by
+  obtain ⟨e, he⟩ := equiv_derivative rfl hs hd
+  exact (hs.to_localInverse he (by simp)).congr_of_eventuallyEq
+    ((hs.hasStrictFDerivAt he (by simp)).localInverse_unique hl)
+
 private lemma compact_inverse {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {K : Set E} (hk : IsCompact K) {f : E → E}
     (hi : InjOn f K) (hs : ∀ x ∈ K, ContDiffAt ℝ ∞ f x)
     (hd : ∀ x ∈ K, Function.Injective (fderiv ℝ f x)) :
     ∃ g : E → E, ∀ x ∈ K, ContDiffAt ℝ ∞ g (f x) ∧
       (∀ᶠ y in 𝓝 (f x), f (g y) = y) ∧ (∀ᶠ z in 𝓝 x, g (f z) = z) := by
-  have hstrict (x) (hx : x ∈ K) : ∃ e : E ≃L[ℝ] E, HasFDerivAt f (e : E →L[ℝ] E) x := by
-    have hb := LinearMap.injective_iff_surjective.mp
-      (show Function.Injective (fderiv ℝ f x).toLinearMap from hd x hx)
-    exact ⟨ContinuousLinearEquiv.ofBijective (fderiv ℝ f x) (LinearMap.ker_eq_bot.mpr (hd x hx))
-      (LinearMap.range_eq_top.mpr hb),
-      ((hs x hx).differentiableAt (by simp)).hasFDerivAt⟩
+  have hstrict (x) (hx : x ∈ K) := equiv_derivative rfl (hs x hx) (hd x hx)
   let W := {p : E × E | f p.1 = f p.2 → p.1 = p.2}
   have hw : K ×ˢ K ⊆ interior W := by
     rintro ⟨x, y⟩ ⟨hx, hy⟩
@@ -216,13 +234,7 @@ private lemma smooth_inverse_near {E : Type*} [NormedAddCommGroup E] [NormedSpac
     change ContinuousLinearMap.id ℝ E a = ContinuousLinearMap.id ℝ E b
     rw [he]
     simp [hab]
-  have hb := LinearMap.injective_iff_surjective.mp
-    (show Function.Injective (fderiv ℝ f (g y)).toLinearMap from hinj)
-  let e := ContinuousLinearEquiv.ofBijective (fderiv ℝ f (g y))
-    (LinearMap.ker_eq_bot.mpr hinj) (LinearMap.range_eq_top.mpr hb)
-  have de : HasFDerivAt f (e : E →L[ℝ] E) (g y) := df
-  exact hright ▸ (hy.to_localInverse de (by simp)).congr_of_eventuallyEq
-    ((hy.hasStrictFDerivAt de (by simp)).localInverse_unique hleft)
+  exact hright ▸ smooth_left_inverse hy hinj hleft
 
 include hc in
 private lemma extend_inverse (a : Bool) :

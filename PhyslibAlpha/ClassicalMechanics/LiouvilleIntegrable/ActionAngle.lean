@@ -69,10 +69,8 @@ private lemma open_image {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
     (hi : ∀ x ∈ S, Function.Injective (fderiv ℝ f x)) : IsOpen (f '' S) := by
   apply isOpen_iff_mem_nhds.mpr
   rintro _ ⟨x, hx, rfl⟩
-  have h := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank he).mp
-    (show Function.Injective (fderiv ℝ f x).toLinearMap from hi x hx)
-  rw [← ((hs x hx).hasStrictFDerivAt_fderiv (by simp)).map_nhds_eq_of_surj
-    (LinearMap.range_eq_top.mpr h)]
+  obtain ⟨e, hd⟩ := equiv_derivative he (hs x hx) (hi x hx)
+  rw [← ((hs x hx).hasStrictFDerivAt hd (by simp)).map_nhds_eq_of_equiv]
   exact image_mem_map (ho.mem_nhds hx)
 
 private lemma smooth_inv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -80,14 +78,8 @@ private lemma smooth_inv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → E} (hi : InjOn f S) {p : E} (hp : p ∈ S)
     (hs : ContDiffAt ℝ ∞ f p) (hd : Function.Injective (fderiv ℝ f p)) :
     ContDiffAt ℝ ∞ (Function.invFunOn f S) (f p) := by
-  have h := LinearMap.injective_iff_surjective.mp
-    (show Function.Injective (fderiv ℝ f p).toLinearMap from hd)
-  let e := ContinuousLinearEquiv.ofBijective (fderiv ℝ f p)
-    (LinearMap.ker_eq_bot.mpr hd) (LinearMap.range_eq_top.mpr h)
-  have de : HasFDerivAt f (e : E →L[ℝ] E) p := (hs.differentiableAt (by simp)).hasFDerivAt
-  exact (hs.to_localInverse de (by simp)).congr_of_eventuallyEq
-    ((hs.hasStrictFDerivAt de (by simp)).localInverse_unique
-      ((ho.eventually_mem hp).mono fun _ hq => hi.leftInvOn_invFunOn hq))
+  exact smooth_left_inverse hs hd
+    ((ho.eventually_mem hp).mono fun _ hq => hi.leftInvOn_invFunOn hq)
 
 variable {U : Set Phase(d)} {H : Coord(d) → Coord(d) → ℝ}
   {LI : LiouvilleIntegrableOn U H} {x : Phase(d)} {c : Fin d → ℝ}
@@ -429,13 +421,8 @@ lemma hamilton_eq :
 lemma local_coordinates {p : Cylinder} (hp : p.1 ∈ C.base) :
     ∃ g : Phase(d) → Cylinder, ContDiffAt ℝ ∞ g (C.chart p) ∧
       (∀ᶠ q in 𝓝 p, g (C.chart q) = q) ∧ (∀ᶠ z in 𝓝 (C.chart p), C.chart (g z) = z) := by
-  have h := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank dim_eq).mp
-    (show Function.Injective (fderiv ℝ C.chart p).toLinearMap from C.regular p hp)
-  let e := ContinuousLinearEquiv.ofBijective (fderiv ℝ C.chart p)
-    (LinearMap.ker_eq_bot.mpr (C.regular p hp)) (LinearMap.range_eq_top.mpr h)
   have hs := C.smooth p hp
-  have hd : HasFDerivAt C.chart (e : Cylinder →L[ℝ] Phase(d)) p :=
-    (hs.differentiableAt (by simp)).hasFDerivAt
+  obtain ⟨e, hd⟩ := equiv_derivative dim_eq hs (C.regular p hp)
   have ht := hs.hasStrictFDerivAt hd (by simp)
   exact ⟨_, hs.to_localInverse hd (by simp), ht.eventually_left_inverse,
     ht.eventually_right_inverse⟩
