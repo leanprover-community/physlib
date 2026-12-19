@@ -11,6 +11,7 @@ Clear documentation makes it easier for people to navigate Physlib, to extend th
 5. [Follow the module documentation structure](#module-documentation-structure)
 6. [Notation in the documentation](#notation-in-documentation)
 7. [Avoid complicated compound sentences](#compound-sentences)
+8. [Documentation for lemmas as one simple sentence](#lemma-one-sentence)
 
 <a id="write-for-a-physicist"></a>
 
@@ -97,4 +98,55 @@ It is best to avoid complicated compound sentences with many distinct parts. Rea
 
 ```quote
 Here x and y run over a real vector space V, the classical phase space (or, in field theory, the space of test functions), and Π is an antisymmetric bilinear form on it, the symplectic form.
+```
+
+Colons often join several distinct parts into one sentence in the same way. Avoid this. For example, also avoid sentences like these:
+
+```quote
+The parallel-axis theorem: the inertia tensor about a point `p` is the inertia tensor about the centre of mass `c` plus the inertia tensor about `p` of a point particle carrying the total mass of the body and sitting at `c`, that is `M (|c − p|² 1 − (c − p) ⊗ (c − p))`.
+```
+
+```quote
+The frequency of a transition from `n₂` up to `n₁`, with `n₂ < n₁`, is negative when `2 ≤ d` and `k ≠ 0`: the transition absorbs a photon.
+```
+
+```quote
+Conjugation is an involution: conjugating twice returns the original tensor, up to the `bar_involution` recolouring (the identity permutation `permT`).
+```
+
+<a id="lemma-one-sentence"></a>
+
+## 8. Documentation for lemmas as one simple sentence
+
+In an ideal case, the documentation for a lemma should be one simple physics-oriented sentence where each variable or term introduced has its clear physical meaning elucidated. Not every lemma needs documentation.
+
+Good examples of this include:
+
+```quote
+The mechanical energy vanishes exactly when both displacement and velocity vanish.
+```
+
+```quote
+Any two smooth solutions of the damped equation of motion with the same initial position and velocity are equal.
+```
+
+Bad examples of this include:
+
+```quote
+A free particle satisfying the equation of motion conserves kinetic energy.
+
+The proof follows the standard argument from classical mechanics:
+Newton's second law implies that the acceleration vanishes, which in
+turn implies that the velocity is constant. Since the kinetic energy
+depends only on the square of the velocity, it follows that the kinetic
+energy is constant in time.
+```
+
+```quote
+`(s, τ) ↦ h (s, τ +ᵥ t₀)` is smooth.
+```
+
+```quote
+Adiabatic relation in logarithmic form: If S(Ua,Va,N) = S(Ub,Vb,N) with N fixed,
+then c * log (Ua/Ub) + log (Va/Vb) = 0.
 ```
