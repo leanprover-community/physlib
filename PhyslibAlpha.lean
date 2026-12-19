@@ -285,6 +285,9 @@ public import PhyslibAlpha.Cosmology.FLRW.PerfectFluidStressEnergy
 public import PhyslibAlpha.Cosmology.FLRW.Perturbation
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
+public import PhyslibAlpha.KineticTheory.VelocityDistribution.Basic
+public import PhyslibAlpha.KineticTheory.VelocityDistribution.Gaussian
+public import PhyslibAlpha.KineticTheory.VelocityDistribution.Moments
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.Basic
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.HodgeDecomposition
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.SpanningTree
