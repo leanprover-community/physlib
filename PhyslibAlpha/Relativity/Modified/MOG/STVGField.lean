@@ -17,15 +17,14 @@ import Mathlib.Tactic.Ring
 
 # The flat STVG massive vector and scalar fields
 
-The flat STVG fields, field strength, gauge invariance, Proca and scalar residuals,
-stress-energy and constant solutions.
+The flat STVG fields, field strength, gauge invariance, Proca and scalar residuals, and
+constant solutions.
 
 ## i. Overview
 
 An `STVGField` carries the massive covector potential `φ_μ` (`Lorentz.CoVector 3`) and scalar mass
-field in flat coordinates.
-Its antisymmetric field strength is gauge invariant, its Proca and scalar equations are recorded
-as residuals, and its massive-vector stress-energy tensor is symmetric with trace `-μ² φ_μ φ^μ`.
+field in flat coordinates. Its antisymmetric field strength is gauge invariant, and its Proca and
+scalar equations are recorded as residuals.
 
 ## ii. Key results
 
@@ -33,11 +32,6 @@ as residuals, and its massive-vector stress-energy tensor is symmetric with trac
   strength and gauge transformations.
 - `STVGField.procaFieldResidual`, `STVGField.scalarFieldResidual`, `STVGField.IsSolution` : the
   flat STVG field equations.
-- `STVGField.vectorStressEnergy`, `STVGField.vectorStressEnergy_trace` : the massive-vector
-  stress-energy tensor and its trace.
-- `STVGField.scalarStressEnergy`, `STVGField.scalarStressEnergy_trace`,
-  `STVGField.totalStressEnergy`, `STVGField.totalStressEnergy_trace` : the scalar stress-energy,
-  the total vector-plus-scalar stress-energy, and their traces.
 - `STVGField.procaFieldResidual_gauge`, `STVGField.procaFieldResidual_gauge_of_scalar_zero` :
   the gauge transformation law of the Proca residual and its gauge invariance in the massless
   (`μ = 0`) limit.
@@ -45,8 +39,7 @@ as residuals, and its massive-vector stress-energy tensor is symmetric with trac
 ## iii. Table of contents
 
 - A. The STVG field
-- B. Scalar and total stress-energy
-- C. Gauge behaviour of the Proca equation
+- B. Gauge behaviour of the Proca equation
 
 ## iv. References
 
@@ -146,46 +139,6 @@ noncomputable def STVGField.fieldStrengthSquared (F : STVGField) (x : SpaceTime 
     minkowskiDiag μ * minkowskiDiag ν *
       F.fieldStrength x μ ν * F.fieldStrength x μ ν
 
-/-- The massive-vector stress-energy tensor in lower indices in the flat `+---` STVG frame:
-`T_{μν} = B_{μρ} B_ν^ρ - ¼ η_{μν} B_{ρσ} B^{ρσ}
-+ μ² (φ_μ φ_ν - ½ η_{μν} φ_ρ φ^ρ)`. -/
-noncomputable def STVGField.vectorStressEnergy (F : STVGField) (x : SpaceTime 3)
-    (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
-  (∑ ρ : Fin 1 ⊕ Fin 3, minkowskiDiag ρ * F.fieldStrength x μ ρ *
-      F.fieldStrength x ν ρ)
-    - (1 / 4) * (if μ = ν then minkowskiDiag μ else 0) * F.fieldStrengthSquared x
-    + F.scalar x ^ 2 *
-      (F.vector x μ * F.vector x ν
-        - (1 / 2) * (if μ = ν then minkowskiDiag μ else 0) * F.phiSquared x)
-
-/-- The massive-vector stress-energy tensor is symmetric, `T_{μν} = T_{νμ}`. -/
-lemma STVGField.vectorStressEnergy_symm (F : STVGField) (x : SpaceTime 3)
-    (μ ν : Fin 1 ⊕ Fin 3) :
-    F.vectorStressEnergy x μ ν = F.vectorStressEnergy x ν μ := by
-  have hsum :
-      (∑ ρ : Fin 1 ⊕ Fin 3, minkowskiDiag ρ * F.fieldStrength x μ ρ *
-        F.fieldStrength x ν ρ) =
-      (∑ ρ : Fin 1 ⊕ Fin 3, minkowskiDiag ρ * F.fieldStrength x ν ρ *
-        F.fieldStrength x μ ρ) := by
-    refine Finset.sum_congr rfl fun ρ _ => ?_
-    ring
-  rw [STVGField.vectorStressEnergy, STVGField.vectorStressEnergy, hsum]
-  by_cases h : μ = ν
-  · subst ν
-    ring
-  · simp only [h, Ne.symm h, ite_false]
-    ring
-
-/-- The trace `η^{μν} T_{μν} = ∑ μ, η^{μμ} T_{μμ}` of the massive-vector stress-energy tensor is
-`-μ² φ_μ φ^μ`, the trace of a massive Proca field on shell. -/
-lemma STVGField.vectorStressEnergy_trace (F : STVGField) (x : SpaceTime 3) :
-    (∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * F.vectorStressEnergy x μ μ) =
-      -F.scalar x ^ 2 * F.phiSquared x := by
-  simp only [STVGField.vectorStressEnergy, STVGField.fieldStrengthSquared, STVGField.phiSquared,
-    Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three, minkowskiDiag,
-    minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, ↓reduceIte]
-  ring
-
 /-- The flat d'Alembertian `∂_0² - ∇² f = ∑ μ, η^{μμ} ∂_μ ∂_μ f` of a scalar field. -/
 noncomputable def flatDalembertian (f : SpaceTime 3 → ℝ) (x : SpaceTime 3) : ℝ :=
   ∑ μ : Fin 1 ⊕ Fin 3,
@@ -210,7 +163,7 @@ noncomputable def STVGField.scalarFieldResidual (V' : ℝ → ℝ) (F : STVGFiel
 `R / (16 π G) - B² / 4 + μ² φ² / 2 - (∂μ)² / 2 - V(μ)`. -/
 noncomputable def STVGField.actionDensity (F : STVGField) (G : GravitationalConstant)
     (R : ℝ) (V : ℝ → ℝ) (x : SpaceTime 3) : ℝ :=
-  R / (16 * Real.pi * G.val) - F.fieldStrengthSquared x / 4
+  R / (16 * Real.pi * (G : ℝ)) - F.fieldStrengthSquared x / 4
     + F.scalar x ^ 2 * F.phiSquared x / 2 - F.scalarGradientSquared x / 2
     - V (F.scalar x)
 
@@ -219,7 +172,7 @@ kinetic and potential terms are passed as its potential argument. -/
 lemma STVGField.actionDensity_eq_stvgActionDensity (F : STVGField)
     (G : GravitationalConstant) (R : ℝ) (V : ℝ → ℝ) (x : SpaceTime 3) :
     F.actionDensity G R V x =
-      stvgActionDensity G.val R (F.fieldStrengthSquared x) (F.phiSquared x) (F.scalar x)
+      stvgActionDensity G R (F.fieldStrengthSquared x) (F.phiSquared x) (F.scalar x)
         (F.scalarGradientSquared x / 2 + V (F.scalar x)) := by
   simp only [STVGField.actionDensity, stvgActionDensity]
   ring
@@ -263,75 +216,28 @@ lemma constantField_isProcaSolution (c : Lorentz.CoVector 3) (x : SpaceTime 3) :
   simp [constantField]
 
 /-!
-## B. Scalar and total stress-energy
-
-The scalar kinetic and potential terms of the STVG action carry a canonical stress-energy tensor
-`T^φ_{μν} = ∂_μ μ ∂_ν μ - η_{μν}((∂μ)²/2 + V(μ))`. It is symmetric, with trace
-`-(∂μ)² - 4 V(μ)`, and adding it to the massive-vector stress-energy gives the total stress-energy
-of the flat STVG field.
--/
-
-/-- The scalar-field stress-energy tensor in the flat `+---` STVG frame:
-`T^φ_{μν} = ∂_μ μ ∂_ν μ - η_{μν} ((∂μ)² / 2 + V(μ))`. -/
-noncomputable def STVGField.scalarStressEnergy (V : ℝ → ℝ) (F : STVGField)
-    (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
-  SpaceTime.deriv μ F.scalar x * SpaceTime.deriv ν F.scalar x
-    - (if μ = ν then minkowskiDiag μ else 0) *
-      (F.scalarGradientSquared x / 2 + V (F.scalar x))
-
-/-- The scalar-field stress-energy tensor is symmetric, `T^φ_{μν} = T^φ_{νμ}`. -/
-lemma STVGField.scalarStressEnergy_symm (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3)
-    (μ ν : Fin 1 ⊕ Fin 3) :
-    F.scalarStressEnergy V x μ ν = F.scalarStressEnergy V x ν μ := by
-  unfold STVGField.scalarStressEnergy
-  have hif : (if μ = ν then minkowskiDiag μ else 0) =
-      (if ν = μ then minkowskiDiag ν else 0) := by
-    by_cases h : μ = ν
-    · subst ν
-      rfl
-    · simp [h, Ne.symm h]
-  rw [hif]
-  ring
-
-/-- The trace of the scalar-field stress-energy tensor is
-`η^{μν} T^φ_{μν} = -(∂μ)² - 4 V(μ)`. -/
-lemma STVGField.scalarStressEnergy_trace (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3) :
-    (∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * F.scalarStressEnergy V x μ μ) =
-      -F.scalarGradientSquared x - 4 * V (F.scalar x) := by
-  simp only [STVGField.scalarStressEnergy, STVGField.scalarGradientSquared,
-    minkowskiScalarGradientSquared, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three,
-    minkowskiDiag, minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, ↓reduceIte]
-  ring
-
-/-- The total flat STVG stress-energy tensor: the massive-vector stress-energy plus the scalar
-stress-energy with scalar potential `V`. -/
-noncomputable def STVGField.totalStressEnergy (V : ℝ → ℝ) (F : STVGField)
-    (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
-  F.vectorStressEnergy x μ ν + F.scalarStressEnergy V x μ ν
-
-/-- The total STVG stress-energy tensor is symmetric. -/
-lemma STVGField.totalStressEnergy_symm (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3)
-    (μ ν : Fin 1 ⊕ Fin 3) :
-    F.totalStressEnergy V x μ ν = F.totalStressEnergy V x ν μ := by
-  unfold STVGField.totalStressEnergy
-  rw [F.vectorStressEnergy_symm x μ ν, F.scalarStressEnergy_symm V x μ ν]
-
-/-- The trace of the total STVG stress-energy tensor:
-`-μ² φ_μ φ^μ - (∂μ)² - 4 V(μ)`. -/
-lemma STVGField.totalStressEnergy_trace (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3) :
-    (∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * F.totalStressEnergy V x μ μ) =
-      -F.scalar x ^ 2 * F.phiSquared x - F.scalarGradientSquared x - 4 * V (F.scalar x) := by
-  simp only [STVGField.totalStressEnergy, mul_add, Finset.sum_add_distrib]
-  rw [F.vectorStressEnergy_trace x, F.scalarStressEnergy_trace V x]
-  ring
-
-/-!
-## C. Gauge behaviour of the Proca equation
+## B. Gauge behaviour of the Proca equation
 
 Under a gauge transformation `φ_μ ↦ φ_μ + ∂_μ χ` the field strength and its divergence are
 unchanged, so the Proca residual shifts by the mass term `μ² ∂_ν χ`. It is therefore invariant at
 zero mass, recovering the gauge invariance of the Maxwell equation.
 -/
+
+/-- The flat divergence of the field strength is unchanged by a gauge transformation generated
+by a `C²` function `χ`. -/
+lemma STVGField.flatDivergence_gauge (F : STVGField) (χ : SpaceTime 3 → ℝ)
+    (hφ : ∀ μ, Differentiable ℝ (fun y => F.vector y μ))
+    (hχ : ContDiff ℝ 2 χ) (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3) :
+    (F.gaugeTransform χ).flatDivergence x ν = F.flatDivergence x ν := by
+  have hstrength : ∀ ρ : Fin 1 ⊕ Fin 3,
+      (fun y => (F.gaugeTransform χ).fieldStrength y ρ ν) =
+        fun y => F.fieldStrength y ρ ν := by
+    intro ρ
+    funext y
+    exact F.fieldStrength_gauge χ (fun μ => hφ μ y) hχ.contDiffAt ρ ν
+  simp only [STVGField.flatDivergence]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  rw [hstrength ρ]
 
 /-- Under a gauge transformation generated by a `C²` function `χ`, the Proca residual shifts by
 the scalar mass squared times the derivative of the gauge function:
@@ -341,18 +247,8 @@ lemma STVGField.procaFieldResidual_gauge (F : STVGField) (χ : SpaceTime 3 → �
     (hχ : ContDiff ℝ 2 χ) (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3) :
     (F.gaugeTransform χ).procaFieldResidual x ν =
       F.procaFieldResidual x ν + F.scalar x ^ 2 * ∂_ ν χ x := by
-  have hstrength : ∀ ρ : Fin 1 ⊕ Fin 3,
-      (fun y => (F.gaugeTransform χ).fieldStrength y ρ ν) =
-        fun y => F.fieldStrength y ρ ν := by
-    intro ρ
-    funext y
-    exact F.fieldStrength_gauge χ (fun μ => hφ μ y) hχ.contDiffAt ρ ν
-  have hdiv : (F.gaugeTransform χ).flatDivergence x ν = F.flatDivergence x ν := by
-    unfold STVGField.flatDivergence
-    refine Finset.sum_congr rfl fun ρ _ => ?_
-    rw [hstrength ρ]
-  unfold STVGField.procaFieldResidual
-  rw [hdiv]
+  simp only [STVGField.procaFieldResidual]
+  rw [F.flatDivergence_gauge χ hφ hχ x ν]
   simp only [STVGField.gaugeTransform]
   ring
 

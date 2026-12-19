@@ -14,27 +14,24 @@ import Mathlib.Tactic.Ring
 
 /-!
 
-# The MOG action and field equations at a point
+# The MOG action and Proca residual at a point
 
-The pointwise STVG action density, Proca and modified Einstein residuals, and their solutions.
+The pointwise STVG action density and Proca field-equation residual.
 
 ## i. Overview
 
-The gravitational action combines the Einstein term with a Proca mass term and a scalar
-potential. Its field equations are recorded as residuals with the stress contributions supplied
-as data; the modified Einstein component is the shared `modifiedEinsteinResidual` from
-`Modified/Common/EinsteinResidual`, and the flat Minkowski diagonal is the shared `minkowskiDiag`
-from `Modified/Common/MinkowskiDiag`.
+The gravitational sector combines the Einstein term with a Proca mass term and a scalar
+potential. The Proca equation is recorded as a residual with the divergence of the field strength
+and the vector component supplied as data.
 
 ## ii. Key results
 
-- `stvgActionDensity`, `procaResidual` : the action density and the Proca residual.
-- `IsMogSolution` : a solution point at which the Proca equation and the shared
-  `modifiedEinsteinResidual` hold.
+- `stvgActionDensity`, `pointwiseProcaResidual` : the action density and the Proca residual at a
+  point.
 
 ## iii. Table of contents
 
-- A. The STVG action and field equations at a point
+- A. The STVG action and Proca residual at a point
 
 ## iv. References
 
@@ -55,42 +52,23 @@ namespace MOG
 
 open GeneralRelativity.Modified.Common
 
-
-
-/-!
-
-## A. The STVG action and field equations at a point
-
-The gravitational sector combines the Einstein term with a Proca mass term and a scalar potential.
-Varying it gives the Proca equation for the massive vector and a modified Einstein equation whose
-vector and scalar stress contributions are supplied as data, so the equations are stated as
-residuals rather than derived. The modified Einstein residual is the shared
-`modifiedEinsteinResidual` from `Modified/Common/EinsteinResidual`.
-
--/
+/-! ## A. The STVG action and Proca residual at a point -/
 
 /-- The gravitational sector of the STVG action density at a point:
-`R / (16 π G) - B² / 4 + μ² φ² / 2 - V`, with `G` the running coupling, `B²` the squared field
-strength, `φ² = φ_μ φ^μ` and `V` the scalar potential. The matter coupling is not included. -/
-noncomputable def stvgActionDensity (G R B2 phiSq mu V : ℝ) : ℝ :=
-  R / (16 * Real.pi * G) - B2 / 4 + mu ^ 2 * phiSq / 2 - V
+`R / (16 π G) - B² / 4 + μ² φ² / 2 - V`, with `G` the gravitational constant, `B²` the squared
+field strength, `φ² = φ_μ φ^μ` and `V` the scalar potential. The matter coupling is not included. -/
+noncomputable def stvgActionDensity (G : GravitationalConstant) (R B2 phiSq mu V : ℝ) : ℝ :=
+  R / (16 * Real.pi * (G : ℝ)) - B2 / 4 + mu ^ 2 * phiSq / 2 - V
 
 /-- The Proca field equation `div B + μ² φ = 0` in one frame component, with the divergence of the
 field strength and the vector component supplied. -/
-noncomputable def procaResidual (divB mu phiComp : ℝ) : ℝ :=
+noncomputable def pointwiseProcaResidual (divB mu phiComp : ℝ) : ℝ :=
   divB + mu ^ 2 * phiComp
 
-/-- At zero mass the Proca equation is the Maxwell equation `div B = 0`. -/
-lemma procaResidual_mu_zero_eq_zero_iff (divB phiComp : ℝ) :
-    procaResidual divB 0 phiComp = 0 ↔ divB = 0 := by
-  simp [procaResidual]
-
-/-- A point at which the STVG field equations hold, with gravitational constant `G`. -/
-structure IsMogSolution (G : GravitationalConstant) (Ecouple T divB mu phiComp : ℝ) : Prop where
-  /-- The modified Einstein equation holds. -/
-  einstein_eq : modifiedEinsteinResidual G Ecouple T = 0
-  /-- The Proca equation holds. -/
-  proca_eq : procaResidual divB mu phiComp = 0
+/-- At zero mass the pointwise Proca equation is the Maxwell equation `div B = 0`. -/
+lemma pointwiseProcaResidual_mu_zero_eq_zero_iff (divB phiComp : ℝ) :
+    pointwiseProcaResidual divB 0 phiComp = 0 ↔ divB = 0 := by
+  simp [pointwiseProcaResidual]
 
 end MOG
 

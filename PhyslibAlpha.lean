@@ -1021,10 +1021,12 @@ public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
 public import PhyslibAlpha.Relativity.Modified.MOG.Basic
 public import PhyslibAlpha.Relativity.Modified.MOG.Christoffel
 public import PhyslibAlpha.Relativity.Modified.MOG.EinsteinCurv
+public import PhyslibAlpha.Relativity.Modified.MOG.MOGSolution
 public import PhyslibAlpha.Relativity.Modified.MOG.RicciCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.RiemannCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.STVGAction
 public import PhyslibAlpha.Relativity.Modified.MOG.STVGField
+public import PhyslibAlpha.Relativity.Modified.MOG.STVGStressEnergy
 public import PhyslibAlpha.Relativity.Modified.MOG.WeakFieldDerivatives
 public import PhyslibAlpha.Relativity.Modified.MOG.WeakFieldMetric
 public import PhyslibAlpha.Relativity.Modified.MOG.YukawaKernel
