@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.EinsteinCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.RicciCurv
 import Mathlib.Tactic.FieldSimp
@@ -19,10 +20,12 @@ The diagonal Einstein components and off-diagonal vanishing of the weak-field MO
 ## i. Overview
 
 Combining the Ricci components and Ricci scalar of the weak-field MOG metric gives the four
-diagonal Einstein components and the vanishing of all off-diagonal components.
+diagonal Einstein components and the vanishing of all off-diagonal components. The all-covariant
+Einstein tensor is packaged as a real Lorentz tensor.
 
 ## ii. Key results
 
+- `MOGTheory.weakFieldEinsteinTensor` : the all-covariant weak-field MOG Einstein tensor.
 - `MOGTheory.weakField_einstein_*`, `MOGTheory.weakField_einsteinComp_eq_zero_of_ne` : the
   diagonal Einstein components and off-diagonal vanishing.
 
@@ -48,7 +51,8 @@ namespace GeneralRelativity.Modified
 namespace MOG
 
 open SpaceTime Metrics.Spherical
-open scoped SpaceTime
+open TensorSpecies Tensor realLorentzTensor
+open scoped SpaceTime realLorentzTensor
 
 
 /-!
@@ -56,6 +60,23 @@ open scoped SpaceTime
 ## A. Einstein tensor
 
 -/
+
+/-- The all-covariant `(0, 2)` weak-field MOG Einstein tensor `G_{σν}`. -/
+noncomputable def MOGTheory.weakFieldEinsteinTensor (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3) : ℝT[3, .down, .down] :=
+  CoordinateMetric.covTensorOfComp
+    (fun σ ν => (T.weakFieldCoordinateMetric G M).einsteinComp x σ ν)
+
+/-- Standard-basis components of `MOGTheory.weakFieldEinsteinTensor` are the coordinate Einstein
+components. -/
+@[simp]
+lemma MOGTheory.weakFieldEinsteinTensor_basis_repr_apply (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down, .down]).repr
+        (T.weakFieldEinsteinTensor G M x) b =
+      (T.weakFieldCoordinateMetric G M).einsteinComp x (b 0) (b 1) := by
+  simp [MOGTheory.weakFieldEinsteinTensor]
 
 /-- The time-time Einstein component of the weak-field MOG metric:
 `G_{tt} = -2 (1 + 2 Φ) (Φ + r Φ')/r²`, where `Φ` is the MOG potential, `Φ'` its radial

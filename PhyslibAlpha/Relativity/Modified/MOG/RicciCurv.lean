@@ -5,6 +5,8 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.RiemannCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.WeakFieldDerivatives
@@ -21,10 +23,12 @@ The diagonal Ricci components, off-diagonal vanishing and Ricci scalar of the we
 
 Contracting the mixed Riemann components of the weak-field MOG metric gives its diagonal
 Ricci components, the vanishing of off-diagonal components, and the Ricci scalar in terms of the
-potential, acceleration and screened Yukawa correction.
+potential, acceleration and screened Yukawa correction. The all-covariant Ricci tensor is packaged
+as a real Lorentz tensor.
 
 ## ii. Key results
 
+- `MOGTheory.weakFieldRicciTensor` : the all-covariant weak-field MOG Ricci tensor.
 - `MOGTheory.weakField_ricci_*`, `MOGTheory.weakField_ricciComp_eq_zero_of_ne` : the Ricci
   components and off-diagonal vanishing.
 - `MOGTheory.weakField_ricciScalar` : the Ricci scalar.
@@ -51,7 +55,8 @@ namespace GeneralRelativity.Modified
 namespace MOG
 
 open SpaceTime Metrics.Spherical
-open scoped SpaceTime
+open TensorSpecies Tensor realLorentzTensor
+open scoped SpaceTime realLorentzTensor
 
 
 /-!
@@ -59,6 +64,23 @@ open scoped SpaceTime
 ## A. Ricci tensor and Ricci scalar
 
 -/
+
+/-- The all-covariant `(0, 2)` weak-field MOG Ricci tensor `Ric_{σν}`. -/
+noncomputable def MOGTheory.weakFieldRicciTensor (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3) : ℝT[3, .down, .down] :=
+  CoordinateMetric.covTensorOfComp
+    (fun σ ν => (T.weakFieldCoordinateMetric G M).ricciComp x σ ν)
+
+/-- Standard-basis components of `MOGTheory.weakFieldRicciTensor` are the coordinate Ricci
+components. -/
+@[simp]
+lemma MOGTheory.weakFieldRicciTensor_basis_repr_apply (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down, .down]).repr
+        (T.weakFieldRicciTensor G M x) b =
+      (T.weakFieldCoordinateMetric G M).ricciComp x (b 0) (b 1) := by
+  simp [MOGTheory.weakFieldRicciTensor]
 
 /-- The time-time Ricci component of the weak-field MOG metric:
 `Ric_{tt} = (1 + 2 Φ) μ² α G M e^{-μr}/r`, where `Φ` is the MOG potential and `α`, `μ`, `G`,

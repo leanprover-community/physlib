@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.CoVector.Basic
-public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
 public import PhyslibAlpha.Relativity.Modified.MOG.STVGAction
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
@@ -23,13 +23,18 @@ constant solutions.
 ## i. Overview
 
 An `STVGField` carries the massive covector potential `φ_μ` (`Lorentz.CoVector 3`) and scalar mass
-field in flat coordinates. Its antisymmetric field strength is gauge invariant, and its Proca and
-scalar equations are recorded as residuals.
+field in flat coordinates. Its antisymmetric field strength is a covariant `(0, 2)` real Lorentz
+tensor, its divergence and Proca residual are lower-index real Lorentz tensors, and its scalar
+gradient is a lower-index real Lorentz tensor. The field strength is gauge invariant, and the
+Proca and scalar equations are recorded as residuals.
 
 ## ii. Key results
 
-- `STVGField`, `STVGField.fieldStrength`, `STVGField.gaugeTransform` : the field, its field
-  strength and gauge transformations.
+- `STVGField`, `STVGField.vectorTensor`, `STVGField.fieldStrengthTensor`,
+  `STVGField.gaugeTransform` : the field, its lower-index potential, its tensor field strength
+  and gauge transformations.
+- `STVGField.flatDivergenceTensor`, `STVGField.procaFieldResidualTensor` : the tensor-valued
+  divergence and Proca residual.
 - `STVGField.procaFieldResidual`, `STVGField.scalarFieldResidual`, `STVGField.IsSolution` : the
   flat STVG field equations.
 - `STVGField.procaFieldResidual_gauge`, `STVGField.procaFieldResidual_gauge_of_scalar_zero` :
@@ -58,9 +63,10 @@ namespace GeneralRelativity.Modified
 
 namespace MOG
 
-open SpaceTime Metrics.Spherical
+open SpaceTime
 open GeneralRelativity.Modified.Common
-open scoped SpaceTime
+open TensorSpecies Tensor realLorentzTensor
+open scoped SpaceTime realLorentzTensor
 
 
 /-!
@@ -77,10 +83,37 @@ structure STVGField where
   /-- The scalar mass field `μ` of the STVG theory at each spacetime point. -/
   scalar : SpaceTime 3 → ℝ
 
+/-- The massive covector potential as a lower-index real Lorentz tensor `φ_μ`. -/
+noncomputable def STVGField.vectorTensor (F : STVGField) (x : SpaceTime 3) : ℝT[3, .down] :=
+  Tensor.ofComponents (S := realLorentzTensor 3) ![.down] fun b => F.vector x (b 0)
+
+/-- Standard-basis components of `STVGField.vectorTensor` are the covector components. -/
+@[simp]
+lemma STVGField.vectorTensor_basis_repr_apply (F : STVGField) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down]).repr (F.vectorTensor x) b =
+      F.vector x (b 0) := by
+  rw [← Tensor.componentMap_eq_repr, STVGField.vectorTensor, Tensor.componentMap_ofComponents]
+
 /-- The vector field strength `B_{μν} = ∂_μ φ_ν - ∂_ν φ_μ` of an `STVGField`. -/
 noncomputable def STVGField.fieldStrength (F : STVGField) (x : SpaceTime 3)
     (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
   ∂_ μ (fun y => F.vector y ν) x - ∂_ ν (fun y => F.vector y μ) x
+
+/-- The field strength as a covariant `(0, 2)` real Lorentz tensor `B_{μν}`. -/
+noncomputable def STVGField.fieldStrengthTensor (F : STVGField) (x : SpaceTime 3) :
+    ℝT[3, .down, .down] :=
+  CoordinateMetric.covTensorOfComp (F.fieldStrength x)
+
+/-- Standard-basis components of `STVGField.fieldStrengthTensor` are the field-strength
+components. -/
+@[simp]
+lemma STVGField.fieldStrengthTensor_basis_repr_apply (F : STVGField) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down, .down]).repr
+        (F.fieldStrengthTensor x) b =
+      F.fieldStrength x (b 0) (b 1) := by
+  simp [STVGField.fieldStrengthTensor]
 
 /-- The field strength is antisymmetric in its two indices, `B_{μν} = -B_{νμ}`. -/
 lemma STVGField.fieldStrength_antisymm (F : STVGField) (x : SpaceTime 3)
@@ -88,6 +121,16 @@ lemma STVGField.fieldStrength_antisymm (F : STVGField) (x : SpaceTime 3)
     F.fieldStrength x μ ν = -F.fieldStrength x ν μ := by
   simp only [STVGField.fieldStrength]
   ring
+
+/-- The tensor-valued field strength is antisymmetric in its two indices,
+`B_{μν} = -B_{νμ}`. -/
+lemma STVGField.fieldStrengthTensor_antisymm (F : STVGField) (x : SpaceTime 3) :
+    {F.fieldStrengthTensor x | μ ν = -(F.fieldStrengthTensor x | ν μ)}ᵀ := by
+  apply (Tensor.basis _).repr.injective
+  ext b
+  simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
+    STVGField.fieldStrengthTensor_basis_repr_apply, realLorentzTensor.basisIdxCongr_apply]
+  exact F.fieldStrength_antisymm x (b 0) (b 1)
 
 /-- Diagonal field-strength components vanish, `B_{μμ} = 0`. -/
 lemma STVGField.fieldStrength_diag (F : STVGField) (x : SpaceTime 3)
@@ -123,11 +166,43 @@ noncomputable def STVGField.flatDivergence (F : STVGField) (x : SpaceTime 3)
   ∑ μ : Fin 1 ⊕ Fin 3,
     minkowskiDiag μ * ∂_ μ (fun y => F.fieldStrength y μ ν) x
 
+/-- The flat divergence as a lower-index real Lorentz tensor. -/
+noncomputable def STVGField.flatDivergenceTensor (F : STVGField) (x : SpaceTime 3) :
+    ℝT[3, .down] :=
+  Tensor.ofComponents (S := realLorentzTensor 3) ![.down] fun b => F.flatDivergence x (b 0)
+
+/-- Standard-basis components of `STVGField.flatDivergenceTensor` are the divergence
+components. -/
+@[simp]
+lemma STVGField.flatDivergenceTensor_basis_repr_apply (F : STVGField) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down]).repr
+        (F.flatDivergenceTensor x) b =
+      F.flatDivergence x (b 0) := by
+  rw [← Tensor.componentMap_eq_repr, STVGField.flatDivergenceTensor,
+    Tensor.componentMap_ofComponents]
+
 /-- The lower-index Proca residual `∑ μ, η^{μμ} ∂_μ B_{μν} + μ(x)² φ_ν(x)` of an `STVGField`.
 Multiplying by `η^{νν}` gives the standard `∂_μ B^{μν} + μ² φ^ν = 0`. -/
 noncomputable def STVGField.procaFieldResidual (F : STVGField) (x : SpaceTime 3)
     (ν : Fin 1 ⊕ Fin 3) : ℝ :=
   F.flatDivergence x ν + F.scalar x ^ 2 * F.vector x ν
+
+/-- The lower-index Proca residual as a real Lorentz tensor. -/
+noncomputable def STVGField.procaFieldResidualTensor (F : STVGField) (x : SpaceTime 3) :
+    ℝT[3, .down] :=
+  Tensor.ofComponents (S := realLorentzTensor 3) ![.down] fun b => F.procaFieldResidual x (b 0)
+
+/-- Standard-basis components of `STVGField.procaFieldResidualTensor` are the Proca residual
+components. -/
+@[simp]
+lemma STVGField.procaFieldResidualTensor_basis_repr_apply (F : STVGField) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down]).repr
+        (F.procaFieldResidualTensor x) b =
+      F.procaFieldResidual x (b 0) := by
+  rw [← Tensor.componentMap_eq_repr, STVGField.procaFieldResidualTensor,
+    Tensor.componentMap_ofComponents]
 
 /-- The Minkowski norm squared `φ_μ φ^μ = ∑ μ, η^{μμ} φ_μ²` of the vector potential. -/
 noncomputable def STVGField.phiSquared (F : STVGField) (x : SpaceTime 3) : ℝ :=
@@ -144,11 +219,28 @@ noncomputable def flatDalembertian (f : SpaceTime 3 → ℝ) (x : SpaceTime 3) :
   ∑ μ : Fin 1 ⊕ Fin 3,
     minkowskiDiag μ * SpaceTime.deriv μ (SpaceTime.deriv μ f) x
 
+/-- The gradient `∂_μ f` of a scalar field as a lower-index real Lorentz tensor. -/
+noncomputable def scalarGradientTensor (f : SpaceTime 3 → ℝ) (x : SpaceTime 3) : ℝT[3, .down] :=
+  Tensor.ofComponents (S := realLorentzTensor 3) ![.down] fun b => SpaceTime.deriv (b 0) f x
+
+/-- Standard-basis components of `scalarGradientTensor` are the partial derivatives. -/
+@[simp]
+lemma scalarGradientTensor_basis_repr_apply (f : SpaceTime 3 → ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down]).repr (scalarGradientTensor f x) b =
+      SpaceTime.deriv (b 0) f x := by
+  rw [← Tensor.componentMap_eq_repr, scalarGradientTensor, Tensor.componentMap_ofComponents]
+
 /-- The squared gradient `(∂μ)² = ∑ μ, η^{μμ} (∂_ μ μ)²` of a scalar field in the flat STVG
 frame. -/
 noncomputable def minkowskiScalarGradientSquared (f : SpaceTime 3 → ℝ) (x : SpaceTime 3) : ℝ :=
   ∑ μ : Fin 1 ⊕ Fin 3,
     minkowskiDiag μ * (SpaceTime.deriv μ f x) ^ 2
+
+/-- The scalar field gradient of an `STVGField` as a lower-index real Lorentz tensor. -/
+noncomputable def STVGField.scalarGradientTensor (F : STVGField) (x : SpaceTime 3) :
+    ℝT[3, .down] :=
+  _root_.GeneralRelativity.Modified.MOG.scalarGradientTensor F.scalar x
 
 /-- The squared gradient of the scalar field of an `STVGField`. -/
 noncomputable def STVGField.scalarGradientSquared (F : STVGField) (x : SpaceTime 3) : ℝ :=

@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 public import PhyslibAlpha.Relativity.Modified.MOG.WeakFieldDerivatives
 import Mathlib.Tactic.FieldSimp
@@ -20,10 +21,13 @@ The nine nonvanishing Christoffel symbols of the weak-field MOG metric.
 
 The weak-field metric is diagonal and static, so its Levi-Civita connection has nine
 nonvanishing symbols. Substituting `f' = 2 Φ'` into the static spherical Christoffel table gives
-them in terms of the MOG potential and acceleration.
+them in terms of the MOG potential and acceleration. The connection coefficients are also packaged
+as a mixed-index `(1, 2)` real Lorentz tensor for tensor-level contractions.
 
 ## ii. Key results
 
+- `MOGTheory.weakFieldChristoffelTensor` : the weak-field MOG Christoffel table as an
+  `ℝT[3, .up, .down, .down]` tensor.
 - `MOGTheory.weakField_christoffel_*` : the nine nonvanishing symbols in terms of `Φ`, `Φ'`
   and the radial coordinate.
 
@@ -49,7 +53,8 @@ namespace GeneralRelativity.Modified
 namespace MOG
 
 open SpaceTime Metrics.Spherical
-open scoped SpaceTime
+open TensorSpecies Tensor realLorentzTensor
+open scoped SpaceTime realLorentzTensor
 
 
 /-!
@@ -57,6 +62,24 @@ open scoped SpaceTime
 ## A. Christoffel symbols
 
 -/
+
+/-- The weak-field MOG Christoffel symbols as a mixed-index `(1, 2)` real Lorentz tensor. -/
+noncomputable def MOGTheory.weakFieldChristoffelTensor (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3) :
+    ℝT[3, .up, .down, .down] :=
+  Tensor.ofComponents (S := realLorentzTensor 3) ![.up, .down, .down]
+    fun b => (T.weakFieldCoordinateMetric G M).christoffel x (b 0) (b 1) (b 2)
+
+/-- Standard-basis components of `MOGTheory.weakFieldChristoffelTensor` are the weak-field
+Christoffel symbols. -/
+lemma MOGTheory.weakFieldChristoffelTensor_basis_repr_apply (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.up, .down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.up, .down, .down]).repr
+        (T.weakFieldChristoffelTensor G M x) b =
+      (T.weakFieldCoordinateMetric G M).christoffel x (b 0) (b 1) (b 2) := by
+  rw [← Tensor.componentMap_eq_repr, MOGTheory.weakFieldChristoffelTensor,
+    Tensor.componentMap_ofComponents]
 
 /-- The time-time-radial component of the weak-field MOG Christoffel symbol:
 `Γ^t_{tr} = Φ'/(1 + 2 Φ)`, where `Φ` is the MOG potential and `Φ'` is its radial derivative

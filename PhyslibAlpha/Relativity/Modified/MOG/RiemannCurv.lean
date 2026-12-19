@@ -5,6 +5,8 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.CovariantRiemann
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RiemannCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.WeakFieldDerivatives
 import Mathlib.Tactic.FieldSimp
@@ -20,10 +22,13 @@ The seven independent mixed Riemann components of the weak-field MOG metric.
 
 Substituting the derivative and second-derivative identities of the weak-field metric into
 the static spherical Riemann components expresses them in terms of the MOG potential,
-acceleration and screened Yukawa correction.
+acceleration and screened Yukawa correction. The curvature is packaged both as the mixed-index
+`(1, 3)` real Lorentz tensor `R^ρ_{σμν}` and as the all-covariant `(0, 4)` tensor `R_{ρσμν}`.
 
 ## ii. Key results
 
+- `MOGTheory.weakFieldRiemannTensor`, `MOGTheory.weakFieldCovariantRiemannTensor` : the
+  mixed-index and covariant weak-field MOG Riemann tensors.
 - `MOGTheory.weakField_riemann_*` : the seven independent Riemann components.
 
 ## iii. Table of contents
@@ -48,7 +53,8 @@ namespace GeneralRelativity.Modified
 namespace MOG
 
 open SpaceTime Metrics.Spherical
-open scoped SpaceTime
+open TensorSpecies Tensor realLorentzTensor
+open scoped SpaceTime realLorentzTensor
 
 
 /-- The derivative of `f f'/2` for the weak-field metric function, using its second derivative. -/
@@ -89,6 +95,41 @@ private lemma MOGTheory.weakFieldMetric_deriv_mul_deriv (T : MOGTheory)
 ## A. Riemann components
 
 -/
+
+/-- The mixed-index `(1, 3)` weak-field MOG Riemann tensor `R^ρ_{σμν}`. -/
+noncomputable def MOGTheory.weakFieldRiemannTensor (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3) :
+    ℝT[3, .up, .down, .down, .down] :=
+  (T.weakFieldCoordinateMetric G M).riemann x
+
+/-- Standard-basis components of `MOGTheory.weakFieldRiemannTensor` are the coordinate Riemann
+components. -/
+@[simp]
+lemma MOGTheory.weakFieldRiemannTensor_basis_repr_apply (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.up, .down, .down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.up, .down, .down, .down]).repr
+        (T.weakFieldRiemannTensor G M x) b =
+      (T.weakFieldCoordinateMetric G M).riemannComp x (b 0) (b 1) (b 2) (b 3) := by
+  simp [MOGTheory.weakFieldRiemannTensor]
+
+/-- The all-covariant `(0, 4)` weak-field MOG Riemann tensor `R_{ρσμν}`. -/
+noncomputable def MOGTheory.weakFieldCovariantRiemannTensor (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3) :
+    ℝT[3, .down, .down, .down, .down] :=
+  (T.weakFieldCoordinateMetric G M).covariantRiemann x
+
+/-- Standard-basis components of `MOGTheory.weakFieldCovariantRiemannTensor` are the covariant
+coordinate Riemann components. -/
+@[simp]
+lemma MOGTheory.weakFieldCovariantRiemannTensor_basis_repr_apply (T : MOGTheory)
+    (G : GravitationalConstant) (M : ℝ) (x : SpaceTime 3)
+    (b : ComponentIdx (S := realLorentzTensor 3) ![.down, .down, .down, .down]) :
+    (Tensor.basis (S := realLorentzTensor 3) ![.down, .down, .down, .down]).repr
+        (T.weakFieldCovariantRiemannTensor G M x) b =
+      (T.weakFieldCoordinateMetric G M).covariantRiemannComp x
+        (b 0) (b 1) (b 2) (b 3) := by
+  simp [MOGTheory.weakFieldCovariantRiemannTensor]
 
 /-- The time-radial-time-radial component of the weak-field MOG Riemann tensor:
 `R^t_{rtr} = (2 Φ'/r - μ² α G M e^{-μr}/r) / (1 + 2 Φ)`, where `Φ` is the MOG potential,
