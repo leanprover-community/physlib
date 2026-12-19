@@ -46,9 +46,15 @@ temperature unit, and the other units, among them the nanokelvin, microkelvin, m
 the absolute Fahrenheit-sized degree, are obtained from it by rescaling. [13]
 
 The temperature manifold is diffeomorphic to the nonnegative reals, and a temperature unit is a
-translationally invariant metric on it. [TODO] A temperature value converts between two
-temperature units. [TODO] Degrees Celsius and degrees Fahrenheit, as ordinarily used, are
-scales whose zero is offset from absolute zero, and they convert to absolute scales. [TODO]
+translationally invariant metric on it. [TODO] An absolute temperature value converts between two
+temperature units by multiplying by their unit ratio; conversions through an intermediate unit
+compose. [15] A temperature scale records both the size of one degree and the reading assigned to
+absolute zero. Kelvin and Rankine assign zero to absolute zero, using degree sizes of one kelvin
+and 5/9 kelvin respectively. {4} Celsius assigns -273.15 and ordinary Fahrenheit assigns -459.67.
+A scale reading converts affinely to any other scale, these conversions compose, and a
+reading at or above absolute zero remains so after conversion. [16]
+The resulting Celsius-kelvin and Fahrenheit-kelvin conversions agree with the exact conventional
+formulas. [16]{3}
 
 ## Lean References
 
@@ -83,6 +89,17 @@ scales whose zero is offset from absolute zero, and they convert to absolute sca
    `microkelvin`, `millikelvin`, `absoluteFahrenheit`
 14. Physlib/StatisticalMechanics/BoltzmannConstant.lean — `BoltzmannConstant`,
    `BoltzmannConstant.val_pos`
+15. Physlib/Thermodynamics/Temperature/Scales.lean — `TemperatureUnit.convert`,
+    `TemperatureUnit.convert_val`, `TemperatureUnit.convert_self`,
+    `TemperatureUnit.convert_convert`
+16. Physlib/Thermodynamics/Temperature/Scales.lean — `TemperatureScale`,
+    `TemperatureScale.kelvin`, `TemperatureScale.rankine`, `TemperatureScale.celsiusOffset`,
+    `TemperatureScale.fahrenheitOffset`, `TemperatureScale.fahrenheitOffset_eq`,
+    `TemperatureScale.celsius`, `TemperatureScale.fahrenheit`, `TemperatureScale.convert`,
+    `TemperatureScale.convert_self`, `TemperatureScale.convert_convert`,
+    `TemperatureScale.absoluteZero_le_convert`, `TemperatureScale.convert_celsius_kelvin`,
+    `TemperatureScale.convert_kelvin_celsius`, `TemperatureScale.convert_fahrenheit_kelvin`,
+    `TemperatureScale.convert_kelvin_fahrenheit`
 
 ## References
 
@@ -90,3 +107,7 @@ scales whose zero is offset from absolute zero, and they convert to absolute sca
    *Physical Review* 103 (1956), 20-28.
 2. L. D. Landau and E. M. Lifshitz, *Statistical Physics, Part 1*, §9 (temperature) and §31 (the
    Gibbs distribution).
+3. NIST, *SI Units – Temperature*, Temperature Conversion (Exact),
+   https://www.nist.gov/pml/owm/si-units-temperature
+4. NIST, *Guide to the SI*, Appendix B.9, Temperature and Temperature Interval,
+   https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9
