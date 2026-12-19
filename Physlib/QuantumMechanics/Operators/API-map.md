@@ -116,7 +116,7 @@ Hall {1}. The uncertainty bounds go back to Robertson {9} and Schrödinger {10}.
 ## Lean References
 
 1. Physlib/QuantumMechanics/Operators/Basic.lean — `HasDenseDomain`,
-   `isClosable_of_continuous`, `IsClosed.continuous_of_isClosed_domain`
+   `Continuous.isClosable`, `IsClosed.continuous_of_isClosed_domain`
 2. Physlib/QuantumMechanics/Operators/Basic.lean — `adjoint_smul`, `adjoint_neg`,
    `adjoint_antitone`, `adjoint_add_le_add_adjoint`,
    `adjoint_compRestricted_le_compRestricted_adjoint`

@@ -291,15 +291,19 @@ lemma cayleyPMap_eq_continuousLinearMapToPMap {T : H →ₗ.[ℂ] H}
         exact hres.2.1
       have hdom : (1 - (2 * Complex.I) •
           (T - (-Complex.I) • 1).inverse).domain = ⊤ := by
-        simp [LinearPMap.sub_domain, hinvdom]
+        simp only [LinearPMap.sub_domain, LinearPMap.one_domain, LinearPMap.smul_domain, hinvdom,
+          Std.le_refl, inf_of_le_left]
       have hdom' : (continuousLinearMapToPMap
           (cayleyContinuousLinearMap T hT)).domain = ⊤ := rfl
       apply LinearPMap.ext (hdom.trans hdom'.symm)
       intro x hx hx'
-      simp only [LinearPMap.sub_apply, LinearPMap.smul_apply, continuousLinearMapToPMap]
-      simp [cayleyContinuousLinearMap,
-        topDomainToContinuousLinearMap_apply (T - (-Complex.I) • 1).inverse
-          hinvdom hres.2.2 x]
+      simp only [LinearPMap.sub_apply, LinearPMap.one_domain, LinearPMap.one_coe,
+        LinearEquiv.coe_coe, Submodule.topEquiv_apply, LinearPMap.smul_domain,
+        LinearPMap.smul_apply, cayleyContinuousLinearMap, continuousLinearMapToPMap,
+        ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one,
+        ContinuousLinearMap.toLinearMap_smul, LinearPMap.mk_apply, LinearMap.coe_comp, comp_apply,
+        LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply, ContinuousLinearMap.coe_coe,
+        topDomainToContinuousLinearMap_apply (T - (-Complex.I) • 1).inverse hinvdom hres.2.2 x]
 
 lemma cayleyContinuousLinearMap_norm_shift {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) (y : T.domain) :
@@ -337,7 +341,8 @@ lemma cayleyContinuousLinearMap_apply_of_mem_range {T : H →ₗ.[ℂ] H}
     (z := Complex.I) (by norm_num)
   have hker' : (T - Complex.I • 1).toFun.ker = ⊥ := hres'.1
   have hminusdom : (T - (-Complex.I) • 1).domain = T.domain := by
-    simp [LinearPMap.sub_domain]
+    simp only [LinearPMap.sub_domain, LinearPMap.smul_domain, LinearPMap.one_domain, le_top,
+      inf_of_le_left]
   have hplusdom : (T + Complex.I • 1).domain = T.domain := by
     simp [LinearPMap.add_domain]
   have hyT : (y : H) ∈ T.domain := by
@@ -387,7 +392,7 @@ lemma cayleyContinuousLinearMap_norm_map {T : H →ₗ.[ℂ] H}
     simp [LinearPMap.add_domain]
   let yp : (T + Complex.I • 1).domain :=
     ⟨(y : H), by rw [hplusdom]; exact (show (y : H) ∈ T.domain from by
-      simpa [LinearPMap.sub_domain] using y.property)⟩
+      simpa [LinearPMap.sub_domain, ← LinearPMap.neg_smul] using y.property)⟩
   have hyp : (T + Complex.I • 1) yp = x := by
     simpa [LinearPMap.sub_apply, LinearPMap.add_apply, LinearPMap.smul_apply] using hy
   rw [cayleyContinuousLinearMap_apply_of_mem_range hT yp x hyp]

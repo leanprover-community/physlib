@@ -97,8 +97,8 @@ lemma stoneCandidateGenerator_gardingVectorAt_iteratedKernel
     congr 1
     funext u
     push_cast
-    rw [neg_smul]
-  rw [hneg, smul_neg, neg_smul, neg_neg]
+    rw [_root_.neg_smul]
+  rw [hneg, _root_.smul_neg, _root_.neg_smul, neg_neg]
 
 /-!
 
