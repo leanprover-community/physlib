@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.ForMathlib.LpStarOrder
-public import Physlib.ProbabilisticTheory.CStarAlgebra.Basic
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Norm
 public import Physlib.ProbabilisticTheory.Effect.Basic
 
 /-!
@@ -33,11 +33,14 @@ systems.
   and `1`.
 - `ProbabilisticTheory.Classical.isLUB_range_of_apply` : the pointwise supremum of a family of
   observables is their least upper bound.
+- `ProbabilisticTheory.Classical.norm_le_iff` : the norm of an observable is its largest absolute
+  value.
 
 ## iii. Table of contents
 
 - A. The classical theory
 - B. Values of observables
+- C. The norm of an observable
 
 ## iv. References
 
@@ -64,6 +67,9 @@ namespace ProbabilisticTheory.Classical
 
 variable {X : Type*} {S : StarSubalgebra ℂ (lp (fun _ : X ↦ ℂ) ∞)}
   [IsClosed (S : Set (lp (fun _ : X ↦ ℂ) ∞))]
+
+/-- The observables of a classical system are complete. -/
+instance : CompleteSpace (Observables (classical S)) := instCompleteSpaceObservables (𝒜 := S)
 
 /-! ## B. Values of observables -/
 
@@ -151,5 +157,13 @@ lemma isLUB_range_of_apply {ι : Type*} {f : ι → Observables (classical S)}
     (h : ∀ x, IsLUB (range (f · x)) (g x)) : IsLUB (range f) g :=
   ⟨forall_mem_range.mpr fun i ↦ le_def.mpr fun x ↦ (h x).1 ⟨i, rfl⟩,
     fun _ hu ↦ le_def.mpr fun x ↦ (h x).2 (forall_mem_range.mpr fun i ↦ le_def.mp (hu ⟨i, rfl⟩) x)⟩
+
+/-! ## C. The norm of an observable -/
+
+/-- The norm of an observable is its largest absolute value. -/
+lemma norm_le_iff {f : Observables (classical S)} {r : ℝ} (hr : 0 ≤ r) :
+    ‖f‖ ≤ r ↔ ∀ x, |f x| ≤ r := by
+  refine orderUnitNorm_le_iff.trans ?_
+  simp [hr, le_def, abs_le, forall_and]
 
 end ProbabilisticTheory.Classical

@@ -353,6 +353,7 @@ public import Physlib.ProbabilisticTheory.CStarAlgebra.Commutator
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Moment
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Norm
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
