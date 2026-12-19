@@ -123,10 +123,28 @@ structure WaveSolution3D (F : WaveField3D) (I : Box (Fin 3)) (M : ℝ) : Prop wh
   hdiv_int : ∀ s, IntegrableOn
     (fun x => ∑ i, waveFlux3DDeriv F.ut F.grad F.derivUt F.derivGrad s x (Pi.single i 1) i)
     (Box.Icc I)
-  hut_face_upper : ∀ (s : ℝ) (i : Fin 3) (y : Fin 2 → ℝ),
-    F.ut s (i.insertNth (I.upper i) y) = 0
-  hut_face_lower : ∀ (s : ℝ) (i : Fin 3) (y : Fin 2 → ℝ),
-    F.ut s (i.insertNth (I.lower i) y) = 0
+
+/-- The normal derivative vanishes on the upper face of the box, by differentiating the
+homogeneous Dirichlet boundary condition in time. -/
+lemma WaveSolution3D.ut_face_upper {F : WaveField3D} {I : Box (Fin 3)} {M : ℝ}
+    (S : WaveSolution3D F I M) (s : ℝ) (i : Fin 3) (y : Fin 2 → ℝ) :
+    F.ut s (i.insertNth (I.upper i) y) = 0 := by
+  have hconst : HasDerivAt (fun s' : ℝ => F.u s' (i.insertNth (I.upper i) y)) 0 s := by
+    have hfun : (fun s' : ℝ => F.u s' (i.insertNth (I.upper i) y)) = fun _ => (0 : ℝ) :=
+      funext fun t => S.hu_face_upper t i y
+    simpa [hfun] using hasDerivAt_const s (0 : ℝ)
+  exact (S.hu_t s (i.insertNth (I.upper i) y)).unique hconst
+
+/-- The normal derivative vanishes on the lower face of the box, by differentiating the
+homogeneous Dirichlet boundary condition in time. -/
+lemma WaveSolution3D.ut_face_lower {F : WaveField3D} {I : Box (Fin 3)} {M : ℝ}
+    (S : WaveSolution3D F I M) (s : ℝ) (i : Fin 3) (y : Fin 2 → ℝ) :
+    F.ut s (i.insertNth (I.lower i) y) = 0 := by
+  have hconst : HasDerivAt (fun s' : ℝ => F.u s' (i.insertNth (I.lower i) y)) 0 s := by
+    have hfun : (fun s' : ℝ => F.u s' (i.insertNth (I.lower i) y)) = fun _ => (0 : ℝ) :=
+      funext fun t => S.hu_face_lower t i y
+    simpa [hfun] using hasDerivAt_const s (0 : ℝ)
+  exact (S.hu_t s (i.insertNth (I.lower i) y)).unique hconst
 
 /-- **Zero-data uniqueness in 3D.**  A regular wave solution with zero initial
 position, velocity and gradient, and homogeneous Dirichlet data for the field,
@@ -142,7 +160,7 @@ lemma wave_zero_of_zero_data3D
     waveEnergy3D_eq_initial_of_wave F.ut F.utt F.grad F.gradt F.derivUt F.derivGrad F.laplacian I M
       S.hut S.hgrad S.hut_cont S.hgrad_cont S.hutt_cont S.hgradt_cont S.hbound
       S.hut_spatial S.hgrad_spatial S.hlaplacian S.hgradut S.hwave S.hdiv_int
-      S.hut_face_upper S.hut_face_lower
+      S.ut_face_upper S.ut_face_lower
   have hE0 : waveEnergy3D F.ut F.grad I 0 = 0 :=
     waveEnergy3D_eq_zero_initial F.ut F.grad I hvel hgrad0
   have hzero_ut : ∀ t x, x ∈ Box.Ioo I → F.ut t x = 0 := by
@@ -222,9 +240,7 @@ lemma WaveSolution3D.sub
     hlaplacian := ?_
     hgradut := ?_
     hwave := ?_
-    hdiv_int := ?_
-    hut_face_upper := ?_
-    hut_face_lower := ?_ }
+    hdiv_int := ?_ }
   · intro s x; exact (S.hu_t s x).sub (T.hu_t s x)
   · intro s i y; simp [(S.hu_face_upper s i y), (T.hu_face_upper s i y)]
   · intro s i y; simp [(S.hu_face_lower s i y), (T.hu_face_lower s i y)]
@@ -245,8 +261,6 @@ lemma WaveSolution3D.sub
       congrArg₂ (fun a b => a - b) (S.hgradut t x i) (T.hgradut t x i)
   · intro t x; simp [(S.hwave t x), (T.hwave t x)]
   · exact hdivw
-  · intro s i y; simp [(S.hut_face_upper s i y), (T.hut_face_upper s i y)]
-  · intro s i y; simp [(S.hut_face_lower s i y), (T.hut_face_lower s i y)]
 
 /-- **General-data uniqueness in 3D.**  Two regular wave solutions with the same
 initial position, velocity and spatial gradient, and the same homogeneous
