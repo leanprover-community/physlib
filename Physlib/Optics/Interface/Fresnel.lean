@@ -67,7 +67,9 @@ namespace Interface
 /-- A planar interface separating two homogeneous, isotropic, nonmagnetic lossless media with
 positive real refractive indices `n₁` (incident side) and `n₂` (transmitted side). -/
 structure PlanarDielectricInterface where
+  /-- Incident-medium refractive index. -/
   n₁ : ℝ
+  /-- Transmitted-medium refractive index. -/
   n₂ : ℝ
   hn₁ : 0 < n₁
   hn₂ : 0 < n₂
@@ -75,7 +77,9 @@ structure PlanarDielectricInterface where
 /-- Propagating-wave incidence and transmission angles `(θ₁, θ₂)` across a planar dielectric
 interface `I`, satisfying Snell's law with `cos θ₁, cos θ₂ > 0`. -/
 structure SnellGeometry (I : PlanarDielectricInterface) where
+  /-- Incidence angle relative to the interface normal. -/
   θ₁ : ℝ
+  /-- Transmission angle relative to the interface normal. -/
   θ₂ : ℝ
   hcos₁ : 0 < Real.cos θ₁
   hcos₂ : 0 < Real.cos θ₂
