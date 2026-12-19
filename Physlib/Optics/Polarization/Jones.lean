@@ -191,7 +191,7 @@ def ringEquivMatrix : JonesMatrix ≃+* Matrix (Fin 2) (Fin 2) ℂ where
 /-- The `ℂ`-algebra equivalence between `JonesMatrix` and `Matrix (Fin 2) (Fin 2) ℂ`. -/
 def algEquivMatrix : JonesMatrix ≃ₐ[ℂ] Matrix (Fin 2) (Fin 2) ℂ where
   toRingEquiv := ringEquivMatrix
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 instance : SMul JonesMatrix JonesVector where
   smul J v := ⟨J.mat • v.val⟩
