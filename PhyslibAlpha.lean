@@ -984,3 +984,4 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialLaplacian
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSlice
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock
+public import PhyslibAlpha.Thermodynamics.Temperature.PositiveTemperature
