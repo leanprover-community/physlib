@@ -308,7 +308,7 @@ lemma velocity_mem_levelKernel (hx : x ∈ U) (i : Fin d) :
   exact LI.involutive j i x hx
 
 /-- A vector tangent to all constraints and in the span of their gradients must vanish. -/
-private lemma gradients_disjoint_levelKernel (hx : x ∈ U) :
+lemma gradients_disjoint_levelKernel (hx : x ∈ U) :
     Disjoint (Submodule.span ℝ (Set.range fun i =>
       (gradient (fun p => LI.f i p x.2) x.1, gradient (LI.f i x.1) x.2))) (LI.levelKernel x) := by
   refine Submodule.disjoint_def.mpr fun v hv hker => ?_
