@@ -55,9 +55,11 @@ representation. [12]
 ### Spectral measures and the spectral theorem
 
 A spectral measure is a vector measure valued in the bounded operators whose values are star
-projections and which sends the whole outcome space to the identity. [13] The projections of two
-measurable sets compose to the projection of their intersection, disjoint sets give orthogonal
-projections, and all of them commute. [14]
+projections and which sends the whole outcome space to the identity. Its projections add over
+countably many disjoint sets at every vector. [13] The projections of two measurable sets compose
+to the projection of their intersection, disjoint sets give orthogonal projections, and all of
+them commute. The squared norms `‖μS A x‖²` form the measure of a vector `x`, and a Hilbert basis
+gives a spectral measure on its index set. [14]
 
 Every self-adjoint operator is the integral of the identity against a spectral measure supported on
 its spectrum; equivalently, it is unitarily equivalent to multiplication by a real function on an L²
@@ -101,9 +103,9 @@ of the measure); for a continuous multiplier it is the closure of the range. [15
    `residualSpectrum_eq_empty`
 12. Physlib/QuantumMechanics/Operators/SpectralTheory/SelfAdjoint.lean — `unitaryConj_isSelfAdjoint`
 13. Physlib/QuantumMechanics/Operators/SpectralTheory/SpectralMeasure.lean — `SpectralMeasure`,
-   `isStarProjection`, `univ`
+   `isStarProjection`, `univ`, `hasSum_apply`
 14. Physlib/QuantumMechanics/Operators/SpectralTheory/SpectralMeasure.lean — `comp_self`,
-   `comp_of_disjoint`, `comp_eq_of_inter`, `commute`
+   `comp_of_disjoint`, `comp_eq_of_inter`, `commute`, `measure`, `ofHilbertBasis`
 15. Physlib/QuantumMechanics/Operators/SpectralTheory/Multiplication.lean — `mulOperator_spectrum_eq_support_map`,
    `mulOperator_spectrum_subset_support_map`, `mulOperator_spectrum_eq_closure_range`
 

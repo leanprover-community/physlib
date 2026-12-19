@@ -21,8 +21,8 @@ A spectral measure of an unbounded self-adjoint operator is a projection-valued 
 countably additive in the weak operator topology, that is, on each pair of vectors.
 `WOTSpectralMeasure` is such a measure, valued in `H →WOT[ℂ] H`. Its values are commuting
 projections, orthogonal on disjoint sets and multiplicative on intersections. A spectral measure
-that is countably additive in norm is in particular a weak spectral measure, and weak spectral
-measures push forward along measurable maps.
+that is countably additive in the strong operator topology is in particular a weak spectral
+measure, and weak spectral measures push forward along measurable maps.
 
 ## ii. Key results
 
@@ -30,13 +30,13 @@ measures push forward along measurable maps.
   topology.
 - `WOTSpectralMeasure.comp_eq_of_inter` : `μ A μ B = μ (A ∩ B)`.
 - `WOTSpectralMeasure.map` : the pushforward along a measurable map.
-- `SpectralMeasure.toWOT` : a norm-additive spectral measure as a weak spectral measure.
+- `SpectralMeasure.toWOT` : a spectral measure as a weak spectral measure.
 
 ## iii. Table of contents
 
 - A. The structure and its basic algebra
 - B. Pushforward along a measurable map
-- C. Coming from a norm-continuous `SpectralMeasure`
+- C. Coming from a `SpectralMeasure`
 
 ## iv. References
 
@@ -193,7 +193,7 @@ end WOTSpectralMeasure
 end QuantumMechanics
 
 /-!
-## C. Coming from a norm-continuous `SpectralMeasure`
+## C. Coming from a `SpectralMeasure`
 -/
 
 end PhyslibAlpha.ProbabilisticTheory
@@ -208,17 +208,17 @@ open QuantumMechanics
 variable {α : Type*} [MeasurableSpace α]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Forgetting norm σ-additivity and retaining weak-operator σ-additivity. -/
-def toWOTMap : (H →L[ℂ] H) →+ (H →WOT[ℂ] H) :=
-  { toFun := ContinuousLinearMapWOT.ofCLM
+/-- Forgetting strong-operator σ-additivity and retaining weak-operator σ-additivity. -/
+def toWOTMap : (H →Lₚₜ[ℂ] H) →+ (H →WOT[ℂ] H) :=
+  { toFun T := ContinuousLinearMapWOT.ofCLM ((toUniformConvergenceCLM _ _ _).symm T)
     map_zero' := by simp
     map_add' := by intro S T; simp }
 
 omit [CompleteSpace H] in
 lemma continuous_toWOTMap : Continuous (toWOTMap (H := H)) := by
-  change Continuous (ContinuousLinearMapWOT.ofCLM :
-    (H →L[ℂ] H) → (H →WOT[ℂ] H))
-  exact ContinuousLinearMapWOT.continuous_ofCLM
+  refine ContinuousLinearMapWOT.continuous_of_dual_apply_continuous ?_
+  intro x y
+  exact y.cont.comp (continuous_eval_const (F := H →Lₚₜ[ℂ] H) x)
 
 /-- A `SpectralMeasure`, viewed in the weak-operator-topology type `H →WOT[ℂ] H`. -/
 def toWOT (μS : SpectralMeasure α H) : WOTSpectralMeasure α H where
