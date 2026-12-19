@@ -155,7 +155,8 @@ lemma mem_nhdsSet : C.chart '' (C.base ×ˢ univ) ∈ 𝓝ˢ (connectedComponent
 private lemma open_lift : IsOpenMap (fun p : C.base × Times => C.chart (p.1, p.2)) := by
   intro V hV
   let j : C.base × Times → Cylinder := Prod.map Subtype.val id
-  have ho : IsOpen (j '' V) := (C.isOpen.isOpenMap_subtype_val.prodMap IsOpenMap.id) V hV
+  have ho : IsOpen (j '' V) :=
+    (C.isOpen.isOpenEmbedding_subtypeVal.isOpenMap.prodMap IsOpenMap.id) V hV
   change IsOpen ((C.chart ∘ j) '' V)
   rw [image_comp]
   apply isOpen_iff_mem_nhds.mpr

@@ -423,7 +423,8 @@ lemma jointFlow_image_mem_nhds (y : connectedComponentIn (LI.jointLevel c) x)
     (LI.hasStrictFDerivAt_integralMap hz) (LI.range_integralDifferential hz)
     (LI.range_orbitDifferential hz) (fun _ => (hval _).trans (hval _).symm) hV
   simp only [LI.jointFlow_zero] at h
-  filter_upwards [continuous_subtype_val.continuousAt.preimage_mem_nhds h] with z hz'
+  filter_upwards [Topology.IsEmbedding.subtypeVal.continuous.continuousAt.preimage_mem_nhds h]
+    with z hz'
   obtain ⟨t, ht, he⟩ := hz' ((hval z).trans (hval y).symm)
   exact ⟨t, ht, Subtype.ext he⟩
 
@@ -523,7 +524,8 @@ lemma discrete_periods (y : connectedComponentIn (LI.jointLevel c) x) :
   obtain ⟨V, hv, hinj⟩ := LI.injOn_orbit hc y
   rw [discreteTopology_iff_isOpen_singleton_zero, isOpen_iff_mem_nhds]
   rintro t (rfl : t = 0)
-  filter_upwards [continuous_subtype_val.continuousAt.preimage_mem_nhds hv] with u hu
+  filter_upwards [Topology.IsEmbedding.subtypeVal.continuous.continuousAt.preimage_mem_nhds hv]
+    with u hu
   exact Subtype.ext (hinj hu (mem_of_mem_nhds hv)
     (u.property.trans (LI.jointFlow_zero hc y).symm))
 
