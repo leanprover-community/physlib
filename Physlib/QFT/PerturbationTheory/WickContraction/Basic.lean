@@ -45,7 +45,7 @@ lemma card_zero_iff_empty (c : WickContraction n) : c.1.card = 0 ↔ c = empty :
 
 lemma exists_pair_of_not_eq_empty (c : WickContraction n) (h : c ≠ empty) :
     ∃ i j, {i, j} ∈ c.1 := by
-  obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr fun hc => h (Subtype.ext hc)
+  obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp fun hc => h (Subtype.ext hc)
   obtain ⟨i, j, -, rfl⟩ := Finset.card_eq_two.mp (c.2.1 a ha)
   exact ⟨i, j, ha⟩
 
@@ -402,8 +402,7 @@ def sigmaContractedEquiv : (a : c.1) × a ≃ {x : Fin n // (c.getDual? x).isSom
         simp only [Finset.coe_mem, Finset.inter_insert_of_mem, Finset.mem_insert, Finset.mem_inter,
           Finset.mem_singleton, not_or, not_and, not_forall, Decidable.not_not]
         exact ⟨i, fun x ↦ (x rfl).elim⟩
-      simp_all only [or_false, disjoint_self, Finset.bot_eq_empty, Finset.insert_ne_empty,
-        not_false_eq_true]
+      simp_all only [or_false, disjoint_self, Finset.bot_eq_empty]
       exact Subtype.ext (id (Eq.symm hc))
     · simp
   right_inv := by

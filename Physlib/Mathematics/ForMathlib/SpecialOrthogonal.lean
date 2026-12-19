@@ -88,8 +88,8 @@ lemma continuousOn_reflection_orthogonal_span_singleton :
     (g := fun v : F => (innerSL ℝ v).smulRight v) ?_ ?_)
   · exact continuousOn_const.div (continuous_norm.pow 2).continuousOn
       fun v hv => pow_ne_zero 2 (norm_ne_zero_iff.mpr hv)
-  · have h : Continuous fun v : F => ContinuousLinearMap.smulRightL ℝ F F (innerSL ℝ v) v :=
-      (ContinuousLinearMap.smulRightL ℝ F F).continuous₂.comp
+  · have h : Continuous fun v : F => ContinuousLinearMap.smulRightL ℝ ℝ ℝ F F (innerSL ℝ v) v :=
+      (ContinuousLinearMap.smulRightL ℝ ℝ ℝ F F).continuous₂.comp
         ((innerSL ℝ).continuous.prodMk continuous_id)
     exact h.continuousOn
 

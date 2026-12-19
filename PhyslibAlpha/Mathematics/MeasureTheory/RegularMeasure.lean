@@ -97,8 +97,8 @@ lemma Regular.map_of_continuous {β : Type*} [TopologicalSpace β] [MeasurableSp
 /-- An inner regular measure stays inner regular on a measurable subset. -/
 lemma InnerRegular.comap_subtype [InnerRegular μ] {s : Set α} (hs : MeasurableSet s) :
     InnerRegular (μ.comap ((↑) : s → α)) :=
-  ⟨InnerRegular.innerRegular.comap (MeasurableEmbedding.subtype_coe hs)
-    (fun _ hU => (MeasurableEmbedding.subtype_coe hs).measurableSet_image' hU)
+  ⟨InnerRegular.innerRegular.comap (MeasurableEmbedding.subtypeVal hs)
+    (fun _ hU => (MeasurableEmbedding.subtypeVal hs).measurableSet_image' hU)
     (fun _ hK hKc => Topology.IsInducing.subtypeVal.isCompact_preimage' hKc hK)⟩
 
 end MeasureTheory.Measure

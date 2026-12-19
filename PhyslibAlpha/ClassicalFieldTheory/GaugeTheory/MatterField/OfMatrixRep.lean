@@ -282,7 +282,7 @@ lemma derivMat_charge (n : ℤ) (χ : G.toSubgroup →ₜ* ℂˣ) (ρ : G.toSubg
     derivMat (charge n χ ρ) c = derivMat ρ c + ((n : ℂ) * z) • (1 : Matrix ι ι ℂ) := by
   refine derivMat_eq_of _ fun t g hg => ?_
   rw [charge_val, Units.val_zpow_eq_zpow_val, hχ t g hg, apply_eq_exp_derivMat ρ hg,
-    ← Complex.exp_int_mul, smul_add, ← smul_assoc, exp_add_smul_one, Complex.real_smul]
+    ← Complex.exp_intCast_mul, smul_add, ← smul_assoc, exp_add_smul_one, Complex.real_smul]
   congr 2
   ring
 
@@ -319,7 +319,8 @@ lemma valEnd_apply (B : Matrix ι ι ℂ) (d : V) :
 /-- A matrix on the internal index acts on a pure tensor through its action on the vector. -/
 lemma valEnd_apply_symm_tmul (B : Matrix ι ι ℂ) (s : S) (v : ι → ℂ) :
     valEnd e B (e.symm (s ⊗ₜ[ℂ] v)) = e.symm (s ⊗ₜ[ℂ] (B.mulVec v)) := by
-  rw [valEnd_apply, LinearEquiv.apply_symm_apply, LinearMap.lTensor_tmul, Matrix.toLin'_apply]
+  rw [valEnd_apply, LinearEquiv.apply_symm_apply, LinearMap.lTensor_tmul, Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply]
 
 lemma valEnd_add (A B : Matrix ι ι ℂ) : valEnd e (A + B) = valEnd e A + valEnd e B :=
   map_add (valEndAlgHom e) A B

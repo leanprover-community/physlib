@@ -422,15 +422,14 @@ variable {N}
 /-- The matrix of `g` on the fundamental color is `g`. -/
 lemma toMatrix_fundRep (g : SU N) :
     LinearMap.toMatrix (Pi.basisFun ℂ (Fin N)) (Pi.basisFun ℂ (Fin N)) (fundRep N g) = g.1 := by
-  rw [LinearMap.toMatrix_eq_toMatrix', ← LinearMap.toMatrix'_toLin' g.1, Matrix.toLin'_apply']
+  rw [LinearMap.toMatrix_eq_toMatrix', ← Matrix.toMatrix'_mulVecLin g.1]
   rfl
 
 /-- The matrix of `g` on the anti-fundamental color is `(g⁻¹)ᵀ`. -/
 lemma toMatrix_antiFundRep (g : SU N) :
     LinearMap.toMatrix (Pi.basisFun ℂ (Fin N)) (Pi.basisFun ℂ (Fin N)) (antiFundRep N g)
       = (g⁻¹).1ᵀ := by
-  rw [LinearMap.toMatrix_eq_toMatrix', ← LinearMap.toMatrix'_toLin' (g⁻¹).1ᵀ,
-    Matrix.toLin'_apply']
+  rw [LinearMap.toMatrix_eq_toMatrix', ← Matrix.toMatrix'_mulVecLin (g⁻¹).1ᵀ]
   rfl
 
 /-!

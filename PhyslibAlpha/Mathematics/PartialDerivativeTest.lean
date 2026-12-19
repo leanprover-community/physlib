@@ -166,9 +166,9 @@ noncomputable def QuadraticMap.toMultilinearMapHalfPolarBilin
       intro m
       apply And.intro
       · intro x y
-        exact Distrib.left_distrib 2⁻¹ _ _
+        exact left_distrib 2⁻¹ _ _
       · intro x y
-        exact Distrib.left_distrib 2⁻¹ _ _
+        exact left_distrib 2⁻¹ _ _
     map_update_smul' := by
       simp +decide only [one_div, Fin.isValue, update_apply, smul_eq_mul, Fin.forall_fin_two,
         ↓reduceIte, map_smul, one_ne_zero, LinearMap.smul_apply, zero_ne_one, forall_const,

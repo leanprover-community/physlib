@@ -111,7 +111,7 @@ lemma stdBasis_coord_apply (y : GaugeAlgebra) (a : Fin 8 ⊕ Fin 3 ⊕ Fin 1) :
   rw [map_sum]
   simp only [map_smul, smul_eq_mul, Module.Basis.coord_apply, Module.Basis.repr_self,
     Finsupp.single_apply, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq' Finset.univ a fun b => stdCoeff y b]
+  rw [Finset.sum_ite_eq Finset.univ a fun b => stdCoeff y b]
   simp
 
 /-!

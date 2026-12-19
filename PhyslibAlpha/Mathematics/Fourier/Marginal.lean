@@ -77,7 +77,7 @@ lemma fourier_marginal {φ : WithLp 2 (E × F) → ℂ} (hφ : Integrable φ) (�
   rw [integral_withLp_prod]
   have hint := integrable_withLp_prod hφ
   have hc : Continuous fun p : E × F => (𝐞 (-inner ℝ p.1 ξ) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       ((continuous_fst.inner continuous_const).neg))
   have hint2 : Integrable (fun p : E × F => (𝐞 (-inner ℝ p.1 ξ) : ℂ) •
       φ (WithLp.toLp 2 p)) := by

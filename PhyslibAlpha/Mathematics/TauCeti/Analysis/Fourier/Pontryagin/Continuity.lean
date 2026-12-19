@@ -91,7 +91,7 @@ lemma _root_.MeasureTheory.FiniteMeasure.continuous_pontryaginMeasureTransform
             -- PontryaginDual is the continuous-monoid-hom type with its compact-open topology.
             change Continuous (fun p : (Multiplicative G →ₜ* Circle) × Multiplicative G => p.1 p.2)
             exact continuous_eval
-        exact (LipschitzWith.subtype_val (Submonoid.unitSphere ℂ).carrier).continuous.comp
+        exact (LipschitzWith.subtypeVal (Submonoid.unitSphere ℂ).carrier).continuous.comp
           (h.comp (continuous_snd.prodMk
             (continuous_ofAdd.comp continuous_fst)))
       · exact (PontryaginDual.continuous_coe_eval_const (Multiplicative.ofAdd g)).comp

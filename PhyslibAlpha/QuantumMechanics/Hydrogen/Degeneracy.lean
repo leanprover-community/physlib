@@ -104,7 +104,7 @@ lemma polyLaplacian_isHomogeneous {d l : ℕ} {P : MvPolynomial (Fin d) ℝ}
 lemma pderiv_eq_zero_of_isHomogeneous_zero {d : ℕ} {Q : MvPolynomial (Fin d) ℝ}
     (hQ : Q.IsHomogeneous 0) (i : Fin d) : pderiv i Q = 0 := by
   ext m
-  rw [coeff_pderiv, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+  rw [coeff_pderiv, AddMonoidAlgebra.coeff_zero, FunLike.coe_zero, Pi.zero_apply]
   by_contra h
   have := hQ (left_ne_zero_of_mul h)
   simp only [map_add, Nat.add_eq_zero_iff] at this
@@ -134,7 +134,7 @@ lemma fischerWeight_add_single (m : Fin d →₀ ℕ) (i : Fin d) :
     Finset.prod_congr rfl fun j hj => by
       simp [(Finset.ne_of_mem_erase hj).symm]
   rw [h]
-  simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_eq_same, Nat.factorial_succ]
+  simp only [FunLike.coe_add, Pi.add_apply, Finsupp.single_eq_same, Nat.factorial_succ]
   push_cast
   ring
 
@@ -158,7 +158,7 @@ lemma fischer_add_left (P P' Q : MvPolynomial (Fin d) ℝ) :
     fischer_eq_sum (S := S) (by intro m; simp +contextual [S]),
     fischer_eq_sum (S := S) (by intro m; simp +contextual [S]), ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun m _ => ?_
-  simp only [AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply]
+  simp only [AddMonoidAlgebra.coeff_add, FunLike.coe_add, Pi.add_apply]
   ring
 
 lemma fischer_sum_left {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial (Fin d) ℝ)

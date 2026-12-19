@@ -139,7 +139,7 @@ lemma leviCivita_antisymm : {ε4 | μ ν ρ σ = - (ε4 | ν μ ρ σ)}ᵀ := by
   apply (Tensor.basis _).repr.injective
   ext b
   rw [permT_basis_repr_symm_apply, leviCivita_eq_ofInt, TensorInt.basis_repr_apply,
-    map_neg, Finsupp.neg_apply, TensorInt.basis_repr_apply, ← Int.cast_neg]
+    map_neg, neg_apply, TensorInt.basis_repr_apply, ← Int.cast_neg]
   congr 1
   rw [← generalizedKroneckerDelta_swap _ _ (Fin.zero_ne_one (n := 2))]
   congr 1
@@ -152,7 +152,7 @@ lemma leviCivita_antisymm_mid : {ε4 | μ ν ρ σ = - (ε4 | μ ρ ν σ)}ᵀ :
   apply (Tensor.basis _).repr.injective
   ext b
   rw [permT_basis_repr_symm_apply, leviCivita_eq_ofInt, TensorInt.basis_repr_apply,
-    map_neg, Finsupp.neg_apply, TensorInt.basis_repr_apply, ← Int.cast_neg]
+    map_neg, neg_apply, TensorInt.basis_repr_apply, ← Int.cast_neg]
   congr 1
   rw [← generalizedKroneckerDelta_swap _ _ (show (1 : Fin 4) ≠ 2 by decide)]
   congr 1
@@ -165,7 +165,7 @@ lemma leviCivita_antisymm_last : {ε4 | μ ν ρ σ = - (ε4 | μ ν σ ρ)}ᵀ 
   apply (Tensor.basis _).repr.injective
   ext b
   rw [permT_basis_repr_symm_apply, leviCivita_eq_ofInt, TensorInt.basis_repr_apply,
-    map_neg, Finsupp.neg_apply, TensorInt.basis_repr_apply, ← Int.cast_neg]
+    map_neg, neg_apply, TensorInt.basis_repr_apply, ← Int.cast_neg]
   congr 1
   rw [← generalizedKroneckerDelta_swap _ _ (show (2 : Fin 4) ≠ 3 by decide)]
   congr 1

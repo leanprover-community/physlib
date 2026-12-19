@@ -95,8 +95,8 @@ lemma notMem_vars_of_forall_aeval_add_eq (Q : MvPolynomial I R) (j : I)
     (hQ : ∀ r : R, aeval (fun i => X i + C (if i = j then r else 0)) Q = Q) :
     j ∉ Q.vars := by
   intro hjv
-  have h2 := vars_bind₁ (fun i => if i = j then 0 else X i) Q
-    (by rw [show bind₁ (fun i => if i = j then (0 : MvPolynomial I R) else X i) Q =
+  have h2 := vars_aeval (fun i => if i = j then 0 else X i) Q
+    (by rw [show aeval (fun i => if i = j then (0 : MvPolynomial I R) else X i) Q =
         aeval (fun i => if i = j then 0 else X i) Q from rfl,
       aeval_update_zero_eq_of_forall_aeval_add_eq Q j hQ]
         exact hjv)
