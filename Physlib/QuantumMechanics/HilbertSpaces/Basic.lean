@@ -89,17 +89,17 @@ TODO "Restate `QuantumSystem` as a Hilbert space of states, given via `QuantumHi
 
 -/
 
-/-- The bounded operators `𝓑(H)` on a Hilbert space `H`. -/
-scoped notation "𝓑(" H ")" => H →L[ℂ] H
-
 variable? (H K : Type*) [QuantumHilbertSpace H] [QuantumHilbertSpace K] =>
   (H K : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
 /-- The bounded operators on a Hilbert space are a W⋆-algebra with the trace class as predual. -/
-instance instWStarAlgebra : WStarAlgebra 𝓑(H) where
+instance instWStarAlgebra : WStarAlgebra (H →L[ℂ] H) where
   exists_predual := ⟨_, _, _, inferInstance,
     ⟨ContinuousLinearMap.TraceClass.predualEquiv.symm.trans ContinuousLinearMap.adjoint⟩⟩
+
+/-- The bounded operators `𝓑(H)` on a Hilbert space `H`. -/
+scoped notation "𝓑(" H ")" => H →L[ℂ] H
 
 /-- The quantum theory whose observables are the self-adjoint bounded operators on the Hilbert
 space `H`. -/
