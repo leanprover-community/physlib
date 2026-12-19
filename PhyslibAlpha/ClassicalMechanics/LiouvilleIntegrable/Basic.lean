@@ -33,7 +33,8 @@ generically. Without density the empty domain would make every Hamiltonian integ
 The first integrals give local transverse coordinates on the regular domain. Their
 Hamiltonian velocities form a basis of the common kernel of the differentials. Compact
 connected components of joint levels trap every Hamiltonian trajectory meeting them.
-The global torus and action-angle conclusions remain open here.
+The invariant torus and its linear motion are constructed in
+`PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.InvariantTorus`.
 
 With one degree of freedom the conditions collapse: the Hamiltonian is the only conserved quantity,
 involution is automatic, and independence says only that the gradient of the Hamiltonian does not
@@ -84,8 +85,8 @@ namespace ClassicalMechanics
 open Time
 open scoped ContDiff Manifold
 
-TODO "Formalize the conclusion of the Liouville–Arnold theorem (action-angle coordinates,
-    invariant tori)."
+TODO "Construct canonical action-angle coordinates on a neighbourhood of a compact regular
+    component, extending the single-torus result in InvariantTorus."
 
 /-!
 
