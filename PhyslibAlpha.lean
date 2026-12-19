@@ -164,6 +164,7 @@ public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.KineticEnergy
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.LorentzForce
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Momentum
 public import PhyslibAlpha.ClassicalMechanics.CoupledSpringPotential
+public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.ActionAngle
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Basic
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Commutation
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Flow

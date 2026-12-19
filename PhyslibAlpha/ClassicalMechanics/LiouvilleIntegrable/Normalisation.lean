@@ -10,6 +10,8 @@ public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.GeneratingFunc
 /-!
 # Normalisation of the actions and angles
 
+The normalised angles have a common period lattice on nearby levels.
+
 ## i. Overview
 
 Choose a basis of the period lattice. Extend the action integrals linearly in
@@ -376,7 +378,8 @@ lemma periodic_bijective (P : AddSubgroup Times) (hq : CompactSpace (Times ⧸ P
     exact (ht.eventually (Metric.ball_mem_nhds I (show (0 : ℝ) < 1/2 by norm_num))).and
       (ht.eventually hid.eventually_nhds) |>.mono fun q hq =>
         ⟨by simpa [Metric.mem_ball, dist_eq_norm] using hq.1, hq.2⟩
-  obtain ⟨V, _, ho, _, hv, hu, hw'⟩ := generalized_tube_lemma isCompact_singleton hk isOpen_interior hw
+  obtain ⟨V, _, ho, _, hv, hu, hw'⟩ :=
+    generalized_tube_lemma isCompact_singleton hk isOpen_interior hw
   filter_upwards [ho.eventually_mem (hv rfl), hs] with b hb hs'
   let g := fun s => f (b, s)
   have hg (t) : HasFDerivAt g (D (b, t)) t := hd (b, t) (hs' t).1

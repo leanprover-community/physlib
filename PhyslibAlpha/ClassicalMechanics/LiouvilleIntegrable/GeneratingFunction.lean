@@ -11,6 +11,8 @@ public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.LevelTube
 /-!
 # A generating function on the covering space of the tori
 
+Integration of the canonical one-form gives the action of each cycle.
+
 ## i. Overview
 
 The canonical one-form evaluates a displacement against momentum. Its exterior

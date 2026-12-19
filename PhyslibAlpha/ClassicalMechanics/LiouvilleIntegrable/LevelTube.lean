@@ -9,6 +9,8 @@ public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.InvariantTorus
 /-!
 # A smooth family of nearby joint levels
 
+A compact regular component extends to a smooth family of embedded tori.
+
 ## i. Overview
 
 Use the gradients of the first integrals as a frame transverse to the compact

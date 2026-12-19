@@ -35,6 +35,8 @@ Hamiltonian velocities form a basis of the common kernel of the differentials. C
 connected components of joint levels trap every Hamiltonian trajectory meeting them.
 The invariant torus and its linear motion are constructed in
 `PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.InvariantTorus`.
+The Liouville–Arnold theorem, including canonical coordinates on a neighbourhood of
+the component, is proved in `PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.ActionAngle`.
 
 With one degree of freedom the conditions collapse: the Hamiltonian is the only conserved quantity,
 involution is automatic, and independence says only that the gradient of the Hamiltonian does not
@@ -84,9 +86,6 @@ namespace ClassicalMechanics
 
 open Time
 open scoped ContDiff Manifold
-
-TODO "Construct canonical action-angle coordinates on a neighbourhood of a compact regular
-    component, extending the single-torus result in InvariantTorus."
 
 /-!
 
