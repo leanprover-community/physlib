@@ -167,6 +167,7 @@ public import PhyslibAlpha.ClassicalMechanics.CoupledSpringPotential
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Basic
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Commutation
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Flow
+public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.GeneratingFunction
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.InvariantTorus
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.LevelTube
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
