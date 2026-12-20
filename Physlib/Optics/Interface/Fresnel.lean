@@ -44,6 +44,7 @@ conservation `R + T = 1` and `[0, 1]` bounds for both polarizations.
 ## iii. Table of contents
 
 - A. Planar dielectric interface, Snell geometry, and polarization mode
+  - A.1. Internal denominator positivity helpers
 - B. Fresnel amplitude coefficients and Maxwell boundary-condition identities
 - C. Reflectance, transmittance, and energy conservation
 
@@ -96,7 +97,11 @@ namespace SnellGeometry
 
 variable {I : PlanarDielectricInterface} (g : SnellGeometry I)
 
-/-! ### Internal denominator positivity helpers -/
+/-!
+
+### A.1. Internal denominator positivity helpers
+
+-/
 
 private lemma denomS_pos : 0 < I.n₁ * Real.cos g.θ₁ + I.n₂ * Real.cos g.θ₂ := by
   have hn₁ := I.hn₁
