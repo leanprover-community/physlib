@@ -35,6 +35,8 @@ conditions for a saving in either direction. The bounds leave the intermediate r
 
 ## iv. References
 
+- [ref: hohmann_curtis_2014], Section 6.4. Curtis gives the radius-ratio thresholds 11.94
+  and 15.58; the results here prove the weaker sufficient conditions `R ≤ 11` and `R ≥ 16`.
 -/
 
 @[expose] public noncomputable section
