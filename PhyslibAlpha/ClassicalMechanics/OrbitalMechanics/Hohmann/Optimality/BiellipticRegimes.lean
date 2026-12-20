@@ -257,7 +257,8 @@ private lemma gap_mono_strict {r x y : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hx : 0
     gap r x < gap r y := by
   have hy := hx.trans hxy.le
   unfold gap
-  refine add_lt_add_of_le_of_lt (sub_le_sub (add_le_add (root_sub_le hr hr₁.le hx hxy.le) le_rfl) le_rfl) ?_
+  refine add_lt_add_of_le_of_lt
+    (sub_le_sub (add_le_add (root_sub_le hr hr₁.le hx hxy.le) le_rfl) le_rfl) ?_
   rw [div_lt_div_iff₀ (by positivity) (by positivity)]
   have ha : 0 < 2 - √(1 + r) ^ 2 := by rw [Real.sq_sqrt (by positivity)]; linarith
   have hb : √(1 + x) < √(1 + y) := by gcongr
