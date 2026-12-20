@@ -33,7 +33,7 @@ Kato–Rellich theorem requires for the hydrogen Hamiltonian.
 
 ## iv. References
 
-- M. Reed, B. Simon, *Methods of Modern Mathematical Physics II*, Section X.2.
+- M. Reed, B. Simon, *Methods of Modern Mathematical Physics II*, Section X.2. [ref: Reed1975]
 
 -/
 
