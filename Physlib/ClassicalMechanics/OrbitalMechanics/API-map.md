@@ -2,12 +2,14 @@
 
 ## Abstract (Alpha)
 
-A body of mass m orbits a central body of mass M under Newtonian gravity with constant G. On a
-circular orbit of radius r the speed is fixed by the gravitational parameter G M alone,
-v² = G M / r, and equals the radius times the angular rate. When both bodies move about their common
-barycentre the period follows Kepler's third law with the total mass, P² G (M + m) = 4π² r³, and the
-reflex speed of the central body about the barycentre is the radial-velocity semi-amplitude that
-reveals a planet on an edge-on circular orbit. The specific orbital energy v² / 2 − G M / r is
+A body of mass m orbits a central body of mass M under Newtonian gravity with constant G.
+For a test body on a Kepler ellipse or hyperbola, the vis-viva equation relates the speed to
+the current radius and the signed semi-major axis. On a circular orbit of radius r it reduces to
+v² = G M / r, and the speed equals the radius times the angular rate. When both bodies move about
+their common barycentre the period follows Kepler's third law with the total mass,
+P² G (M + m) = 4π² r³, and the reflex speed of the central body about the barycentre is the
+radial-velocity semi-amplitude that reveals a planet on an edge-on circular orbit. The specific
+orbital energy v² / 2 − G M / r is
 negative on a circular orbit, where it equals half the potential energy per unit mass, and vanishes
 at the escape speed √(2 G M / r), which exceeds the circular speed by a factor √2.
 
@@ -43,11 +45,21 @@ the escape speed and is bound. [8]
 
 ### General orbits
 
-On an orbit of semi-major axis a the vis-viva equation gives v² = G M (2 / r − 1 / a) {1}. [TODO]
+Let r be the distance to the focus and θ the true anomaly. If the polar equation
+r (1 + e cos θ) = p holds near the time of interest, differentiating it gives
+p ṙ = h e sin θ, where e is the eccentricity, p the semi-latus rectum and h = r² θ̇
+the specific angular momentum. [9]
+
+For a test body with r > 0 and p > 0, assume h² = G M p and p = a (1 − e²). Then the
+radial and transverse velocities give the vis-viva equation
+v² = ṙ² + (r θ̇)² = G M (2 / r − 1 / a). The signed semi-major axis a is positive for
+ellipses (including circles) and negative for hyperbolas. The finite-axis formula excludes
+parabolas. [10]
+
 The two-body problem reduces to the motion of a single body of reduced mass M m / (M + m) in the
 relative coordinate {1}. [TODO] In a planar binary, the relative displacement sweeps out equal
 signed areas in equal times within a collision-free interval. Its areal rate is half the signed
-angular momentum per unit reduced mass. [9] Bound nonradial orbits are ellipses with the centre of
+angular momentum per unit reduced mass. [11] Bound nonradial orbits are ellipses with the centre of
 force at a focus, and their squared periods are proportional to a³ {1}. [TODO]
 
 ## Lean References
@@ -69,7 +81,10 @@ force at a focus, and their squared periods are proportional to a³ {1}. [TODO]
 8. Physlib/ClassicalMechanics/OrbitalMechanics/VisViva.lean —
    `VisViva.speedEscape_eq_sqrt_two_mul_speedCircular`,
    `VisViva.speedEscape_sq_eq_two_mul_speedCircular_sq`, `VisViva.speedCircular_lt_speedEscape`
-9. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
+9. Physlib/ClassicalMechanics/OrbitalMechanics/VisViva.lean —
+   `VisViva.radial_velocity_of_conic`
+10. Physlib/ClassicalMechanics/OrbitalMechanics/VisViva.lean — `VisViva.vis_viva`
+11. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
    `binarySignedSweptArea_eq_of_gravity`, `binarySignedSweptArea_eq_of_eq_duration`
 
 ## References
