@@ -8,7 +8,7 @@ module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Physlib.ClassicalMechanics.OrbitalMechanics.VisViva
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.KeplerEllipse
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.KeplerPeriod
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Tactic.Module
@@ -29,6 +29,8 @@ In two dimensions the signed specific angular momentum remains constant on colli
 intervals. The relative position then sweeps out equal signed areas in equal times.
 If the specific energy is negative and the angular momentum is nonzero at the start,
 the relative position lies on a fixed ellipse with one focus at zero displacement.
+If the bodies stay separated for all time, the square of the least positive period of
+this displacement is proportional to the cube of the semi-major axis.
 Take the first particle to be a star and the second a companion, such as a planet. The star then
 moves about the center of mass on a reflex orbit, a copy of the relative orbit reversed and scaled
 by the companion's share of the total mass. Divided by the distance from the observer to the
@@ -43,6 +45,7 @@ circular orbit it equals the astrometric signature that astrometric planet searc
 - `hasDerivAt_deriv_relativePosition_of_gravity` gives the relative acceleration.
 - `binary_kepler_first_law` gives the two-focus description of the relative orbit.
 - `binarySignedSweptArea_eq_of_eq_duration` gives Kepler's second law for a planar binary.
+- `binary_kepler_third_law` gives the least period in terms of the semi-major axis.
 - `reflexPosition_eq_neg_smul_relativePosition` gives the star's reflex displacement from the
   relative displacement.
 - `norm_reflexPosition` gives the size of the reflex displacement.
@@ -58,6 +61,7 @@ circular orbit it equals the astrometric signature that astrometric planet searc
 - C. Planar binary motion
   - C.1. Kepler's first law
   - C.2. Kepler's second law
+  - C.3. Kepler's third law
 - D. Astrometric reflex motion
 
 ## iv. References
@@ -305,6 +309,46 @@ lemma binarySignedSweptArea_eq_of_eq_duration {a b u v u' v' : ℝ}
     system.binarySignedSweptArea e u v = system.binarySignedSweptArea e u' v' := by
   rw [system.binarySignedSweptArea_eq_of_gravity e G hi he hsep hu hv,
     system.binarySignedSweptArea_eq_of_gravity e G hi he hsep hu' hv', hduration]
+
+/-!
+### C.3. Kepler's third law
+-/
+
+/-- Kepler's third law for a collision-free planar binary with negative initial specific
+energy and nonzero initial angular momentum. The least positive period `T` of the relative
+displacement satisfies `T² G (M + m) = 4π² a³`. On that cycle the sum of distances to
+the two foci is `2 a`, so the axis in the period law is the geometric semi-major axis. -/
+theorem binary_kepler_third_law (hG : 0 < G) (hsep : ∀ t, (e 1).pos t ≠ (e 0).pos t)
+    (hbound : system.binarySpecificEnergy e G 0 < 0)
+    (hnr : system.binarySpecificAngularMomentum e 0 ≠ 0) :
+    let r := fun s => (e 1).pos s - (e 0).pos s
+    let μ := G * ((e 0).mass.val + (e 1).mass.val)
+    let a := μ / (-2 * system.binarySpecificEnergy e G 0)
+    ∃ T : ℝ, IsLeast {P : ℝ | 0 < P ∧ Function.Periodic r P} T ∧
+      T ^ 2 * μ = 4 * Real.pi ^ 2 * a ^ 3 ∧
+      ∃ F : system.Vector, ‖F‖ < 2 * a ∧ ∀ t ∈ Icc 0 T, ‖r t‖ + ‖r t - F‖ = 2 * a := by
+  let r := fun s => (e 1).pos s - (e 0).pos s
+  let μ := G * ((e 0).mass.val + (e 1).mass.val)
+  have hr (t : ℝ) : DifferentiableAt ℝ r t :=
+    ((e 1).1.pos_twice_differentiable.1 t).sub ((e 0).1.pos_twice_differentiable.1 t)
+  have h : Kepler.IsBoundOrbit μ r (deriv r) :=
+    ⟨mul_pos hG (add_pos (e 0).mass.property (e 1).mass.property),
+      fun t => sub_ne_zero.mpr (hsep t), fun t => (hr t).hasDerivAt,
+      fun t => system.hasDerivAt_deriv_relativePosition_of_gravity e G hi he (hsep t), hbound⟩
+  have hv : deriv r 0 ≠ 0 := by
+    intro hz
+    have hL := system.binarySpecificAngularMomentum_sq e 0
+    change system.binarySpecificAngularMomentum e 0 ^ 2 =
+      Kepler.specificAngularMomentumSq (r 0) (deriv r 0) at hL
+    simp [hz, Kepler.specificAngularMomentumSq, hnr] at hL
+  obtain ⟨T, hT, hlaw⟩ := h.period_law hv
+  refine ⟨T, hT, hlaw, ?_⟩
+  have hfocus := system.binary_kepler_first_law e G hG hi he hT.1.1.le
+    (fun t _ => hsep t) hbound hnr
+  have haxis : 2 * (μ / (-2 * system.binarySpecificEnergy e G 0)) =
+      μ / (-system.binarySpecificEnergy e G 0) := by ring
+  rw [haxis]
+  exact hfocus
 
 end Planar
 
