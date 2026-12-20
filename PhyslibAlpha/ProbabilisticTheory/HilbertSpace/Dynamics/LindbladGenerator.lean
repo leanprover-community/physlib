@@ -45,7 +45,8 @@ real part `-½ ∑ k, ‖α k - β k‖ ^ 2` for the eigenvalues `α k`, `β k` 
 
 ## iv. References
 
-* None.
+- G. Lindblad, *On the generators of quantum dynamical semigroups*, Communications in
+  Mathematical Physics 48 (1976) 119–130. [ref: Lindblad1976]
 
 -/
 
@@ -124,6 +125,7 @@ noncomputable def lindbladDrift (ℏ : ℝ) (Hm : Observable (H →L[ℂ] H)) (L
     H →L[ℂ] H :=
   G ℏ Hm - (2⁻¹ : ℂ) • ∑ k, star (L k) * L k
 
+/-- The generator is `a ↦ K⋆ a + a K + ∑ k, L k⋆ a L k` for the drift `K`. -/
 lemma lindbladGenerator_eq (ℏ : ℝ) (Hm : Observable (H →L[ℂ] H)) (L : ι → H →L[ℂ] H) :
     lindbladGenerator ℏ Hm L = mul ℂ (H →L[ℂ] H) (star (lindbladDrift ℏ Hm L)) +
       (mul ℂ (H →L[ℂ] H)).flip (lindbladDrift ℏ Hm L) + finiteNoiseJump L := by
