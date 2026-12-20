@@ -26,6 +26,8 @@ semi-definite.
 ## ii. Key results
 
 - `integral_rpow_mul_exp_neg_mul_norm_sq` : the inverse norm as a superposition of Gaussians.
+- `sqrt_pi_mul_integral_mul_mul_inv_norm_sub` : the quadratic form of the inverse-norm kernel as a
+  superposition of Gaussian quadratic forms.
 - `integral_mul_mul_inv_norm_sub_nonneg` : the inverse-norm kernel is positive semi-definite.
 
 ## iii. Table of contents
@@ -125,7 +127,7 @@ lemma sqrt_pi_mul_integral_mul_mul_inv_norm_sub (ρ : 𝓢(Space 3, ℝ)) :
           |ρ p.1 * ρ p.2| * (s ^ (-(1 / 2 : ℝ)) * Real.exp (-(s * ‖p.1 - p.2‖ ^ 2))) := by
         intro s hs
         simp [H, abs_mul, abs_of_nonneg (Real.rpow_nonneg (le_of_lt hs) _)]
-      change _ = ∫ s in Ioi (0 : ℝ), ‖H p s‖
+      simp only [Function.uncurry_apply_pair]
       rw [setIntegral_congr_fun measurableSet_Ioi hn, integral_const_mul, hinner p hp]
       simp only [Real.norm_eq_abs, abs_mul, abs_inv, abs_norm]
       ring
