@@ -205,6 +205,7 @@ public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimalit
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.PlanarState
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.PublicStatement
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.Shape
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.KeplerEllipse
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.LagrangeEquilateral
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
 public import PhyslibAlpha.CondensedMatter.Bloch.Algebraic
