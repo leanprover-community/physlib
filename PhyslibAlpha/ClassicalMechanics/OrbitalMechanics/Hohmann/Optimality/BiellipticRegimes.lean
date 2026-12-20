@@ -27,6 +27,7 @@ equality with the bi-parabolic limit.
 - `Bielliptic.cost_lt_hohmannCost_of_cubic` includes equality at the cubic threshold.
 - `Bielliptic.cost_lt_hohmannCost_of_sixteen_le` proves a saving for every `B > R ≥ 16`.
 - `Bielliptic.forall_hohmannCost_lt_cost_iff` characterises when Hohmann always saves impulse.
+- `Bielliptic.hohmannCost_le_biparabolicCost_iff` gives the lower threshold as a cubic.
 - `Bielliptic.hohmannCost_lt_cost_of_le_eleven` proves the reverse inequality for `1 < R ≤ 11`.
 
 ## iii. Table of contents
@@ -36,6 +37,8 @@ equality with the bi-parabolic limit.
 - C. The cubic threshold for bielliptic savings
   - C.1. Necessity of the cubic condition
 - D. Cost comparison at small radius ratios
+  - D.1. The exact lower threshold
+  - D.2. A sufficient integer bound
 
 ## iv. References
 
@@ -396,6 +399,61 @@ theorem forall_hohmannCost_lt_cost_iff {R : ℝ} (h : 1 < R) :
     obtain ⟨k, hk, he⟩ := cost_gap p
     rw [← sub_pos, he]
     exact mul_pos hk (((gap_zero_nonneg_iff h).mpr hc).trans_lt hg)
+
+/-!
+### D.1. The exact lower threshold
+-/
+
+private lemma cost_comparison_radicals {R : ℝ} (h : 1 < R) :
+    hohmannCost R ≤ biparabolicCost R ↔
+      R - 1 ≤ √(1 + R) * (√R + 1 - √2) := by
+  have hR := zero_lt_one.trans h
+  have ht := Real.sq_sqrt hR.le
+  have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have he : (biparabolicCost R - hohmannCost R) * (√R * √(1 + R)) =
+      √2 * (√(1 + R) * (√R + 1 - √2) - (R - 1)) := by
+    rw [biparabolicCost, hohmannCost_eq_burns h, hohmannPeri, Real.sqrt_div (by positivity),
+      Real.sqrt_mul (by norm_num)]
+    field_simp
+    ring_nf
+    rw [ht, hs]
+    ring
+  rw [← sub_nonneg, ← mul_nonneg_iff_of_pos_right (by positivity : 0 < √R * √(1 + R)),
+    he, mul_nonneg_iff_of_pos_left (by positivity), sub_nonneg]
+
+private lemma first_squaring {R : ℝ} (h : 1 < R) :
+    R - 1 ≤ √(1 + R) * (√R + 1 - √2) ↔
+      (R + 1) * √R ≤ (1 + 2 * √2) * R - 1 := by
+  have hR := zero_lt_one.trans h
+  have ht := Real.sq_sqrt hR.le
+  have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have ht₁ : 1 < √R := by rw [Real.lt_sqrt (by norm_num)]; simpa
+  have hs₁ : 1 < √(2 : ℝ) := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+  have hb : 0 < √R + 1 - √2 := by nlinarith
+  rw [← sq_le_sq₀ (sub_nonneg.mpr h.le) (by positivity), mul_pow,
+    Real.sq_sqrt (by positivity), ← sub_nonneg, ← sub_nonneg (a := (1 + 2 * √2) * R - 1)]
+  have he : (1 + R) * (√R + 1 - √2) ^ 2 - (R - 1) ^ 2 =
+      2 * (√2 - 1) * ((1 + 2 * √2) * R - 1 - (R + 1) * √R) := by
+    ring_nf
+    rw [hs, ht]
+    ring
+  rw [he, mul_nonneg_iff_of_pos_left (mul_pos (by norm_num) (sub_pos.mpr hs₁))]
+
+/-- The lower threshold for an outward transfer is determined by a cubic over ℚ(√2). -/
+lemma hohmannCost_le_biparabolicCost_iff {R : ℝ} (h : 1 < R) :
+    hohmannCost R ≤ biparabolicCost R ↔
+      R ^ 3 - (7 + 4 * √2) * R ^ 2 + (3 + 4 * √2) * R - 1 ≤ 0 := by
+  have hR := zero_lt_one.trans h
+  have hb : 0 ≤ (1 + 2 * √2) * R - 1 := by
+    linarith [mul_nonneg (Real.sqrt_nonneg 2) hR.le]
+  rw [cost_comparison_radicals h, first_squaring h, ← sq_le_sq₀ (by positivity) hb,
+    mul_pow, Real.sq_sqrt hR.le]
+  have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  constructor <;> intro he <;> linarith only [he, congrArg (fun z => z * R ^ 2) hs]
+
+/-!
+### D.2. A sufficient integer bound
+-/
 
 private lemma root_sum_bound {r : ℝ} (hr : 1 / 11 ≤ r) (hr₁ : r ≤ 1) :
     2 / 3 + r / 2 < √r + √(r + r) := by
