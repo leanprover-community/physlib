@@ -16,9 +16,8 @@ Compare the three burns of a bielliptic transfer with a direct Hohmann transfer.
 
 The common apocentre radius `B` ranges from the target radius `R` to infinity. Using its
 reciprocal as the variable puts both the Hohmann and bi-parabolic limits at finite endpoints.
-After removing a positive factor from the cost difference, the two endpoints give sufficient
-conditions for a saving in either direction. Continuity at the Hohmann endpoint makes the
-upper threshold exact.
+Strict monotonicity of the sign factor gives exact criteria at both endpoints, including
+equality with the bi-parabolic limit.
 
 ## ii. Key results
 
@@ -27,6 +26,7 @@ upper threshold exact.
 - `Bielliptic.forall_cost_lt_hohmannCost_iff` characterises when all apocentres save impulse.
 - `Bielliptic.cost_lt_hohmannCost_of_cubic` includes equality at the cubic threshold.
 - `Bielliptic.cost_lt_hohmannCost_of_sixteen_le` proves a saving for every `B > R ≥ 16`.
+- `Bielliptic.forall_hohmannCost_lt_cost_iff` characterises when Hohmann always saves impulse.
 - `Bielliptic.hohmannCost_lt_cost_of_le_eleven` proves the reverse inequality for `1 < R ≤ 11`.
 
 ## iii. Table of contents
@@ -243,16 +243,6 @@ private lemma root_sub_le {r x y : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1)
   have := sub_nonneg.mpr hr₁
   gcongr
 
-private lemma gap_mono {r x y : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) (hx : 0 ≤ x) (hxy : x ≤ y) :
-    gap r x ≤ gap r y := by
-  have hy := hx.trans hxy
-  unfold gap
-  refine add_le_add (sub_le_sub (add_le_add (root_sub_le hr hr₁ hx hxy) le_rfl) le_rfl) ?_
-  rw [div_le_div_iff₀ (by positivity) (by positivity)]
-  have ha : 0 ≤ 2 - √(1 + r) ^ 2 := by rw [Real.sq_sqrt (by positivity)]; linarith
-  have hb : √(1 + x) ≤ √(1 + y) := by gcongr
-  linarith only [mul_nonneg ha (sub_nonneg.mpr hb)]
-
 private lemma gap_mono_strict {r x y : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hx : 0 ≤ x) (hxy : x < y) :
     gap r x < gap r y := by
   have hy := hx.trans hxy.le
@@ -373,6 +363,40 @@ The cost need not be monotone in the apocentre radius. The sign factor is smalle
 `x = 0`, where elementary bounds on the square roots suffice for the comparison.
 -/
 
+private lemma gap_zero_nonneg_iff {R : ℝ} (h : 1 < R) :
+    0 ≤ gap (1 / R) 0 ↔ hohmannCost R ≤ biparabolicCost R := by
+  have hR := zero_lt_one.trans h
+  have hr : 0 < 1 / R := by positivity
+  have ha : √(1 + 0) < √(1 + 1 / R) := by gcongr
+  have hl : biparabolicCost R = √2 * reducedCost (1 / R) 0 - 1 - 1 / √R := by
+    simp only [biparabolicCost, reducedCost, sub_zero, add_zero, Real.sqrt_one, div_one,
+      Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1)]
+    ring
+  rw [hl, hohmannCost_eq_reduced h, sub_le_sub_iff_right, sub_le_sub_iff_right,
+    mul_le_mul_iff_right₀ (by positivity), ← sub_nonneg (a := reducedCost (1 / R) 0),
+    reducedCost_sub le_rfl hr,
+    mul_nonneg_iff_of_pos_left (by positivity)]
+
+/-- Hohmann beats every finite outward bielliptic transfer exactly when it costs
+at most as much as the bi-parabolic limit. -/
+theorem forall_hohmannCost_lt_cost_iff {R : ℝ} (h : 1 < R) :
+    (∀ p : Parameters, p.R = R → hohmannCost p.R < cost p) ↔
+      hohmannCost R ≤ biparabolicCost R := by
+  constructor
+  · intro hall
+    apply ge_of_tendsto (tendsto_costOf_atTop h)
+    filter_upwards [eventually_gt_atTop R] with B hB
+    exact (hall ⟨R, B, h, hB⟩ rfl).le
+  · intro hc p hp
+    subst R
+    have hR := zero_lt_one.trans h
+    have hB := hR.trans p.R_lt_B
+    have hr : 1 / p.R < 1 := by rw [div_lt_iff₀ hR]; simpa using h
+    have hg := gap_mono_strict (by positivity) hr le_rfl (by positivity : 0 < 1 / p.B)
+    obtain ⟨k, hk, he⟩ := cost_gap p
+    rw [← sub_pos, he]
+    exact mul_pos hk (((gap_zero_nonneg_iff h).mpr hc).trans_lt hg)
+
 private lemma root_sum_bound {r : ℝ} (hr : 1 / 11 ≤ r) (hr₁ : r ≤ 1) :
     2 / 3 + r / 2 < √r + √(r + r) := by
   have hr₀ : 0 ≤ r := by linarith
@@ -408,13 +432,11 @@ private lemma gap_zero_pos {r : ℝ} (hr : 1 / 11 ≤ r) (hr₁ : r ≤ 1) : 0 <
 than every outward bielliptic transfer. -/
 theorem hohmannCost_lt_cost_of_le_eleven (p : Parameters) (h : p.R ≤ 11) :
     hohmannCost p.R < cost p := by
-  have hR := zero_lt_one.trans p.one_lt_R
-  have hB := hR.trans p.R_lt_B
-  have hr := one_div_le_one_div_of_le hR h
-  have hr₁ : 1 / p.R ≤ 1 := by rw [div_le_iff₀ hR]; simpa using p.one_lt_R.le
-  have hg := gap_mono (by positivity) hr₁ le_rfl (by positivity : 0 ≤ 1 / p.B)
-  obtain ⟨k, hk, he⟩ := cost_gap p
-  rw [← sub_pos, he]
-  exact mul_pos hk ((gap_zero_pos hr hr₁).trans_le hg)
+  have hr := one_div_le_one_div_of_le (zero_lt_one.trans p.one_lt_R) h
+  have hr₁ : 1 / p.R ≤ 1 := by
+    rw [div_le_iff₀ (zero_lt_one.trans p.one_lt_R)]
+    simpa using p.one_lt_R.le
+  exact (forall_hohmannCost_lt_cost_iff p.one_lt_R).mpr
+    ((gap_zero_nonneg_iff p.one_lt_R).mp (gap_zero_pos hr hr₁).le) p rfl
 
 end ClassicalMechanics.HohmannOptimality.Bielliptic
