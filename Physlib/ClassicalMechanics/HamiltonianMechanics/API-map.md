@@ -80,8 +80,10 @@ pairwise Poisson-commute and whose phase-space gradients are linearly independen
 has zero time derivative along a differentiable Hamiltonian trajectory at times when the state
 lies in U. [10] With one degree of freedom, the Hamiltonian alone gives integrability on any open
 dense domain where it is smooth and its phase-space gradient is nonzero. [11] The Liouville–Arnold
-theorem identifies compact connected regular common level sets as invariant tori and supplies
-local action–angle coordinates {6}. [TODO]
+theorem identifies each compact connected component of a regular joint level with a product
+of d circles. [24] Canonical action–angle coordinates cover an open neighbourhood of the
+whole torus. [25][26] For every differentiable Hamiltonian trajectory through this neighbourhood,
+the actions stay fixed and the angles advance at constant rates {6}. [26]
 
 ### Existing examples and their connections
 
@@ -148,6 +150,13 @@ the momentum p = m v. [TODO]
     `HarmonicOscillator.toHamiltonianSystem`
 23. Physlib/ClassicalMechanics/HamiltonianMechanics/PoissonBracket.lean —
     `hamiltonian_eq_along_trajectory`
+24. PhyslibAlpha/ClassicalMechanics/LiouvilleIntegrable/InvariantTorus.lean —
+    `LiouvilleIntegrableOn.standard_torus`
+25. PhyslibAlpha/ClassicalMechanics/LiouvilleIntegrable/ActionAngleChart.lean —
+    `LiouvilleIntegrableOn.liouville_arnold`
+26. PhyslibAlpha/ClassicalMechanics/LiouvilleIntegrable/QuotientChart.lean —
+    `LiouvilleIntegrableOn.ActionAngleChart.symplectic_quotient`,
+    `LiouvilleIntegrableOn.ActionAngleChart.unique_linear_motion`
 
 ## References
 
