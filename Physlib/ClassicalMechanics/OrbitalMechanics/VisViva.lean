@@ -7,13 +7,19 @@ Authors: Hannah Dawe, Jessica Syafaq Muthmaina
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Vis viva for circular orbits and the escape speed
+# Vis-viva equation and escape speed
 The vis-viva equation relates the speed of an orbiting body to its position
 and the mass of the central body.
 
 ## i. Overview
+
+For a Kepler conic with semi-latus rectum `p`, eccentricity `e` and signed semi-major axis `a`,
+the polar equation gives the radial velocity by differentiation. Combining it with the transverse
+velocity and the relation `h² = G M p` for specific angular momentum `h` gives the vis-viva
+equation. This argument assumes the conic shape and works for either direction of motion.
 
 The circular-orbit case of the vis-viva equation gives the speed from the radius and the
 gravitational parameter. It also relates the speed to the positive angular rate.
@@ -32,6 +38,9 @@ half the potential energy per unit mass, and vanishes at the escape speed `√(2
 is `√2` times the circular speed at the same radius.
 
 ## ii. Key results
+
+- `VisViva.vis_viva` gives the squared speed `G M (2 / r - 1 / a)` on a Kepler conic with a
+  finite semi-major axis.
 
 - `VisViva.speedCircular_sq` gives the squared speed of a circular orbit.
 - `VisViva.speedCircular_eq_radius_mul_angularRate` expresses the speed using the angular rate.
@@ -58,6 +67,7 @@ is `√2` times the circular speed at the same radius.
   - D.1. The specific orbital energy
   - D.2. The escape speed
   - D.3. Relation to the circular speed
+- E. Vis-viva equation for Kepler orbits
 
 ## iv. References
 
@@ -75,7 +85,7 @@ namespace ClassicalMechanics
 ### A.1. System parameters
 -/
 
-/-- System parameters for the vis-viva equation in circular orbital mechanics. -/
+/-- System parameters for the vis-viva equation in orbital mechanics. -/
 structure VisViva where
   /-- Gravitational constant. -/
   G : ℝ
@@ -246,6 +256,49 @@ lemma speedCircular_lt_speedEscape (sys : VisViva) (cfg : ConfigurationSpace) (h
     show 2 * sys.G * sys.M / cfg.r = 2 * (sys.G * sys.M / cfg.r) by ring]
   have h : 0 < sys.G * sys.M / cfg.r := by positivity
   linarith
+
+/-!
+## E. Vis-viva equation for Kepler orbits
+-/
+
+open Filter Topology
+
+/-- On a conic of eccentricity `e` and semi-latus rectum `p`, the radial velocity `vᵣ` times
+`p` equals the specific angular momentum times `e sin θ`. The polar equation need only hold
+near the time `t`, with true anomaly `θ` and angular rate `ω`. -/
+lemma radial_velocity_of_conic {r θ : ℝ → ℝ} {t vᵣ ω p e : ℝ}
+    (hr : HasDerivAt r vᵣ t) (hθ : HasDerivAt θ ω t)
+    (horbit : (fun s ↦ r s * (1 + e * Real.cos (θ s))) =ᶠ[𝓝 t] fun _ ↦ p) :
+    p * vᵣ = r t ^ 2 * ω * (e * Real.sin (θ t)) := by
+  have hd := (hr.mul ((hθ.cos.const_mul e).const_add 1)).congr_of_eventuallyEq horbit.symm
+  have hzero := hd.unique (hasDerivAt_const t p)
+  linear_combination r t * hzero - vᵣ * horbit.eq_of_nhds
+
+/-- The vis-viva equation for a nonparabolic Kepler orbit. The squared speed is the sum of
+the squared radial and transverse velocities. The semi-latus rectum `p` fixes the magnitude
+of the specific angular momentum, and the signed semi-major axis `a` is positive for an
+ellipse and negative for a hyperbola. -/
+theorem vis_viva (sys : VisViva) {r θ : ℝ → ℝ} {t vᵣ ω p e a : ℝ}
+    (hr : HasDerivAt r vᵣ t) (hθ : HasDerivAt θ ω t) (hr₀ : 0 < r t) (hp : 0 < p)
+    (horbit : (fun s ↦ r s * (1 + e * Real.cos (θ s))) =ᶠ[𝓝 t] fun _ ↦ p)
+    (haxis : p = a * (1 - e ^ 2))
+    (hmom : (r t ^ 2 * ω) ^ 2 = sys.G * sys.M * p) :
+    vᵣ ^ 2 + (r t * ω) ^ 2 = sys.G * sys.M * (2 / r t - 1 / a) := by
+  have ha : a ≠ 0 := left_ne_zero_of_mul (haxis ▸ hp.ne' : a * (1 - e ^ 2) ≠ 0)
+  have hpolar : 1 + e * Real.cos (θ t) = p / r t :=
+    (eq_div_iff hr₀.ne').2 ((mul_comm _ _).trans horbit.eq_of_nhds)
+  have he : 1 - e ^ 2 = p / a := (eq_div_iff ha).2 ((mul_comm _ _).trans haxis.symm)
+  apply mul_left_cancel₀ (pow_ne_zero 2 hp.ne')
+  calc
+    _ = (p * vᵣ) ^ 2 + (r t ^ 2 * ω * (1 + e * Real.cos (θ t))) ^ 2 := by
+      rw [← horbit.eq_of_nhds]
+      ring
+    _ = (r t ^ 2 * ω) ^ 2 * (2 * (1 + e * Real.cos (θ t)) - (1 - e ^ 2)) := by
+      rw [radial_velocity_of_conic hr hθ horbit]
+      linear_combination (r t ^ 2 * ω) ^ 2 * e ^ 2 * Real.sin_sq_add_cos_sq (θ t)
+    _ = _ := by
+      rw [hmom, hpolar, he]
+      field_simp
 
 end VisViva
 end ClassicalMechanics
