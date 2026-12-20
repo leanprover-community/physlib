@@ -34,6 +34,7 @@ For `G ≥ 0` the interaction energy of a density with itself is nonpositive.
 - `interactionEnergy_translateSchwartz` : invariance under a common translation.
 - `interactionEnergy_self_nonpos` : the interaction energy of a density with itself is
   nonpositive.
+- `interactionEnergy_add_self_le_two_mul` : `W(ρ₁, ρ₁) + W(ρ₂, ρ₂) ≤ 2 W(ρ₁, ρ₂)` for `G ≥ 0`.
 
 ## iii. Table of contents
 
