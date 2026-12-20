@@ -47,12 +47,14 @@ variable {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [CompleteSpace R]
 /-! ## A. Powers of multiplication operators -/
 
 omit [CompleteSpace R] in
+/-- The -th power of left multiplication by  is left multiplication by . -/
 lemma mul_pow_eq (K : R) (n : ℕ) : mul ℂ R K ^ n = mul ℂ R (K ^ n) := by
   induction n with
   | zero => ext a; simp
   | succ n ih => ext a; simp [pow_succ, ih, mul_assoc]
 
 omit [CompleteSpace R] in
+/-- The -th power of right multiplication by  is right multiplication by . -/
 lemma flip_mul_pow_eq (K : R) (n : ℕ) : (mul ℂ R).flip K ^ n = (mul ℂ R).flip (K ^ n) := by
   induction n with
   | zero => ext a; simp
@@ -66,12 +68,14 @@ lemma flip_mul_pow_eq (K : R) (n : ℕ) : (mul ℂ R).flip K ^ n = (mul ℂ R).f
 
 /-! ## B. Exponentials of multiplication operators -/
 
+/-- The exponential of left multiplication by  is left multiplication by . -/
 lemma exp_mul_left (K : R) : NormedSpace.exp (mul ℂ R K) = mul ℂ R (NormedSpace.exp K) := by
   ext a
   refine ((apply ℂ R a).hasSum (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) (mul ℂ R K))).unique ?_
   simpa [mul_pow_eq] using
     ((mul ℂ R).flip a).hasSum (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) K)
 
+/-- The exponential of right multiplication by  is right multiplication by . -/
 lemma exp_mul_right (K : R) :
     NormedSpace.exp ((mul ℂ R).flip K) = (mul ℂ R).flip (NormedSpace.exp K) := by
   ext a
