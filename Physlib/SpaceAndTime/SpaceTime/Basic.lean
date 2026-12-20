@@ -216,9 +216,9 @@ def space {d : ℕ} : SpaceTime d →L[ℝ] Space d where
 
 -/
 
-lemma space_toCoord_symm {d : ℕ} (f : Fin 1 ⊕ Fin d → ℝ) :
-    space f = fun i => f (Sum.inr i) := by
-  funext i
+lemma space_toCoord_symm {d : ℕ} (f : SpaceTime d) :
+    space f = ⟨fun i => f (Sum.inr i)⟩ := by
+  ext i
   simp [space]
 
 /-!
@@ -266,7 +266,7 @@ def time {d : ℕ} (c : SpeedOfLight := 1) : SpaceTime d →ₗ[ℝ] Time where
 -/
 
 @[simp]
-lemma time_val_toCoord_symm {d : ℕ} (c : SpeedOfLight) (f : Fin 1 ⊕ Fin d → ℝ) :
+lemma time_val_toCoord_symm {d : ℕ} (c : SpeedOfLight) (f : SpaceTime d) :
     (time c f).val = f (Sum.inl 0) / c := by
   simp [time, Lorentz.Vector.timeComponent]
 
@@ -281,13 +281,13 @@ lemma time_val_toCoord_symm {d : ℕ} (c : SpeedOfLight) (f : Fin 1 ⊕ Fin d �
 def toTimeAndSpace {d : ℕ} (c : SpeedOfLight := 1) : SpaceTime d ≃L[ℝ] Time × Space d :=
   LinearEquiv.toContinuousLinearEquiv {
     toFun x := (x.time c, x.space)
-    invFun tx := (fun i =>
+    invFun tx := ⟨fun i =>
       match i with
       | Sum.inl _ => c * tx.1.val
-      | Sum.inr i => tx.2 i)
+      | Sum.inr i => tx.2 i⟩
     left_inv x := by
       simp only [time, LinearMap.coe_mk, AddHom.coe_mk, space]
-      funext i
+      ext i
       match i with
       | Sum.inl 0 =>
         simp [Lorentz.Vector.timeComponent]
@@ -321,7 +321,8 @@ lemma space_toTimeAndSpace_symm {d : ℕ} {c : SpeedOfLight} (t : Time) (s : Spa
 @[simp]
 lemma time_toTimeAndSpace_symm {d : ℕ} {c : SpeedOfLight} (t : Time) (s : Space d) :
     ((toTimeAndSpace c).symm (t, s)).time c = t := by
-  simp [time, toTimeAndSpace]
+  ext
+  simp [time, toTimeAndSpace, Lorentz.Vector.timeComponent]
 
 @[simp]
 lemma toTimeAndSpace_symm_apply_inl {d : ℕ} {c : SpeedOfLight} (t : Time) (s : Space d) :
@@ -429,30 +430,30 @@ lemma timeSpaceBasis_apply_inr {d : ℕ} (c : SpeedOfLight) (i : Fin d) :
 of `(c, 0, 0, ....)` and keeping all other components the same. -/
 def timeSpaceBasisEquiv {d : ℕ} (c : SpeedOfLight) :
     SpaceTime d ≃L[ℝ] SpaceTime d where
-  toFun x := fun μ =>
+  toFun x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => c.val * x (Sum.inl 0)
-    | Sum.inr i => x (Sum.inr i)
-  invFun x := fun μ =>
+    | Sum.inr i => x (Sum.inr i)⟩
+  invFun x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => (1 / c.val) * x (Sum.inl 0)
-    | Sum.inr i => x (Sum.inr i)
+    | Sum.inr i => x (Sum.inr i)⟩
   left_inv x := by
-    funext μ
+    ext μ
     match μ with
     | Sum.inl 0 =>
       field_simp
     | Sum.inr i =>
       rfl
   right_inv x := by
-    funext μ
+    ext μ
     match μ with
     | Sum.inl 0 =>
       field_simp
     | Sum.inr i =>
       rfl
   map_add' x y := by
-    funext μ
+    ext μ
     match μ with
     | Sum.inl 0 =>
       simp only [Fin.isValue, Lorentz.Vector.apply_add]
@@ -460,7 +461,7 @@ def timeSpaceBasisEquiv {d : ℕ} (c : SpeedOfLight) :
     | Sum.inr i =>
       simp
   map_smul' c x := by
-    funext μ
+    ext μ
     match μ with
     | Sum.inl 0 =>
       simp only [Fin.isValue, Lorentz.Vector.apply_smul, RingHom.id_apply]
@@ -521,11 +522,11 @@ lemma timeSpaceBasis_eq_map_basis {d : ℕ} (c : SpeedOfLight) :
   match μ with
   | Sum.inl 0 =>
     simp [timeSpaceBasisEquiv]
-    funext ν
+    ext ν
     rcases ν with _ | j <;> simp [Fin.fin_one_eq_zero]
   | Sum.inr i =>
     simp [timeSpaceBasisEquiv]
-    funext ν
+    ext ν
     rcases ν with _ | j <;> simp [Fin.fin_one_eq_zero]
 
 /-!

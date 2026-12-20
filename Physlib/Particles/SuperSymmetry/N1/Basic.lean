@@ -167,7 +167,7 @@ def deltaBil₂ (b : Basis ι ℂ M) (b' : Basis ι ℂ N) : M →ₗ[ℂ] N →
 /-- `deltaBil₂ b b' x y = ∑_I (b x)_I (b' y)_I`. -/
 lemma deltaBil₂_apply (b : Basis ι ℂ M) (b' : Basis ι ℂ N) (x : M) (y : N) :
     deltaBil₂ b b' x y = ∑ I, b.equivFun x I * b'.equivFun y I := by
-  rw [deltaBil₂, LinearMap.compl₂_apply, LinearEquiv.coe_coe]
+  rw [deltaBil₂, LinearMap.compl₂_apply, LinearEquiv.coe_toLinearMap]
   conv_lhs => rw [← b'.sum_equivFun y]
   simp_rw [map_sum, map_smul, Basis.equiv_apply, Equiv.refl_apply, Basis.toDual_eq_equivFun,
     smul_eq_mul]
@@ -339,9 +339,10 @@ lemma toScalar_conjScalar (t : (chiralTensor (ι := ι)).Tensor ![]) :
   rw [conjScalar, toScalar_permT]
   rw [toScalar_eq_repr, toScalar_eq_repr]
   change componentMap (S := (chiralTensor (ι := ι)).toTensorSpecies)
-      ((chiralTensor (ι := ι)).bar ∘ ![]) ((chiralTensor (ι := ι)).conjT t) (fun j => Fin.elim0 j) =
+      (fun i => (chiralTensor (ι := ι)).bar (![] i)) ((chiralTensor (ι := ι)).conjT t)
+      (fun j => Fin.elim0 j) =
     star ((basis (S := (chiralTensor (ι := ι)).toTensorSpecies) ![]).repr t (fun j => Fin.elim0 j))
-  erw [ConjTensorSpecies.componentMap_conjT (S := chiralTensor (ι := ι))]
+  rw [ConjTensorSpecies.componentMap_conjT (S := chiralTensor (ι := ι))]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -354,8 +355,9 @@ lemma repr_conjChiralCovector
       star ((basis (S := (chiralTensor (ι := ι)).toTensorSpecies) ![chiralDown]).repr t ![I]) := by
   rw [conjChiralCovector, permT_basis_repr_symm_apply]
   change componentMap (S := (chiralTensor (ι := ι)).toTensorSpecies)
-      ((chiralTensor (ι := ι)).bar ∘ ![chiralDown]) ((chiralTensor (ι := ι)).conjT t) _ = _
-  erw [ConjTensorSpecies.componentMap_conjT (S := chiralTensor (ι := ι))]
+      (fun i => (chiralTensor (ι := ι)).bar (![chiralDown] i)) ((chiralTensor (ι := ι)).conjT t)
+      _ = _
+  rw [ConjTensorSpecies.componentMap_conjT (S := chiralTensor (ι := ι))]
   apply congrArg star
   apply congrArg (fun idx => componentMap (S := (chiralTensor (ι := ι)).toTensorSpecies)
     ![chiralDown] t idx)

@@ -1,0 +1,34 @@
+# Records a review, or an inline review comment, so that `labels_from_comment.yml`
+# can apply any labels it contains.
+#
+# A review event on a PR from a fork only receives a read-only token, so this
+# workflow cannot add labels itself.  It does nothing but record, in its run name,
+# which review or review comment triggered it.  Its completion triggers
+# `labels_from_comment.yml`, which runs with a write token, fetches the body from
+# the GitHub API and applies the labels.
+#
+# This covers the summary of a review of any type (comment, approve, request
+# changes) and every inline comment of a review.
+
+name: Label PR based on Review
+
+# Parsed by `labels_from_comment.yml`; keep the format in sync with it.
+run-name: >-
+  Review labels: PR ${{ github.event.pull_request.number }}
+  ${{ github.event_name == 'pull_request_review' && 'review' || 'comment' }}
+  ${{ github.event_name == 'pull_request_review' && github.event.review.id || github.event.comment.id }}
+
+on:
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Record the review event
+      run: echo "Labels are applied by labels_from_comment.yml"

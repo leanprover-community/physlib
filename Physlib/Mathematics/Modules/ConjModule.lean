@@ -80,7 +80,7 @@ noncomputable def starFinsupp : (ι →₀ k) ≃ₛₗ[starRingEnd k] (ι →�
   map_add' f g := by ext i; simp [Finsupp.mapRange_apply, star_add]
   map_smul' r f := by
     ext i
-    simp only [Finsupp.mapRange_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+    simp only [Finsupp.mapRange_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
       starRingEnd_apply, star_mul']
   left_inv f := by ext i; simp [Finsupp.mapRange_apply]
   right_inv f := by ext i; simp [Finsupp.mapRange_apply]

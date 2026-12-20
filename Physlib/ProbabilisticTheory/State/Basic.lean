@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.Channel.Basic
+public import Physlib.ProbabilisticTheory.Channel.Convex
 
 /-!
 # States
@@ -16,16 +16,20 @@ A state assigns each observable its expectation value. It is a channel into the 
 positive (`0 ≤ A ⟹ 0 ≤ ω A`) and normalized so the certain outcome reads `ω 1 = 1`. In quantum
 mechanics, `ω A = tr(ρA)` for a density matrix `ρ`.
 
+A state is pure when it is no genuine mixture of two other states.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.State` : normalized real expectation functionals on observables.
 - `ProbabilisticTheory.State.comap` : pull back a state by evaluating observables through a
   channel.
+- `ProbabilisticTheory.State.IsPure` : a state which is no genuine mixture of two other states.
 
 ## iii. Table of contents
 
 - A. States
 - B. Transporting states along channels
+- C. Pure states
 
 ## iv. References
 
@@ -73,5 +77,14 @@ def comap (ω : Q.State) (f : Channel P Q) : P.State := ω.comp f
 @[simp]
 lemma comap_apply (ω : Q.State) (f : Channel P Q) (x : P.Observables) :
     ω.comap f x = ω (f x) := rfl
+
+/-!
+
+## C. Pure states
+
+-/
+
+/-- A state is pure when it is no genuine mixture of two other states. -/
+abbrev IsPure (ω : P.State) : Prop := Channel.IsExtreme ω
 
 end ProbabilisticTheory.State

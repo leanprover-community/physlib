@@ -96,8 +96,8 @@ lemma toFieldStrength_eq_deriv {d} (A : ElectromagneticPotential d) (x : SpaceTi
 lemma toFieldStrength_eq_tensorDeriv {d} {A : ElectromagneticPotential d}
     (hA : Differentiable ℝ A) (x : SpaceTime d) :
     toFieldStrength A x =
-    Tensorial.toTensor.symm (permT id IsReindexing.auto {(η d | μ μ' ⊗ tensorDeriv A x | μ' ν)
-    + - (η d | ν ν' ⊗ tensorDeriv A x | ν' μ)}ᵀ) := by
+    Tensorial.toTensor.symm (permT id IsReindexing.auto {(η d | μ μ' ⊗ derivOfTensor A x | μ' ν)
+    + - (η d | ν ν' ⊗ derivOfTensor A x | ν' μ)}ᵀ) := by
   rw [toFieldStrength_eq_deriv, deriv_eq_tensorDeriv _ hA]
 
 lemma toFieldStrength_eq_add {d} (A : ElectromagneticPotential d) (x : SpaceTime d) :
@@ -111,9 +111,9 @@ lemma toFieldStrength_eq_add {d} (A : ElectromagneticPotential d) (x : SpaceTime
 lemma toFieldStrength_eq_sub_tensorDeriv {d} {A : ElectromagneticPotential d}
     (hA : Differentiable ℝ A) (x : SpaceTime d) :
     toFieldStrength A x =
-    Tensorial.toTensor.symm (permT id IsReindexing.auto {η d | μ μ' ⊗ tensorDeriv A x | μ' ν}ᵀ)
+    Tensorial.toTensor.symm (permT id IsReindexing.auto {η d | μ μ' ⊗ derivOfTensor A x | μ' ν}ᵀ)
     - Tensorial.toTensor.symm (permT ![1, 0] IsReindexing.auto
-    {η d | μ μ' ⊗ tensorDeriv A x | μ' ν}ᵀ) := by
+    {η d | μ μ' ⊗ derivOfTensor A x | μ' ν}ᵀ) := by
   simp only [toFieldStrength_eq_tensorDeriv hA, map_add, map_neg, sub_eq_add_neg, permT_permT]
   rfl
 
@@ -150,15 +150,15 @@ lemma toFieldStrength_eq_sum_basis {d} {A : ElectromagneticPotential d}
       Lorentz.Vector.basis μ ⊗ₜ Lorentz.Vector.basis ν := by
   apply (Lorentz.Vector.basis.tensorProduct Lorentz.Vector.basis).repr.injective
   ext ⟨μ, ν⟩
-  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finsupp.coe_smul,
+  simp only [map_sum, map_smul, FunLike.coe_sum, FunLike.coe_smul,
     Finset.sum_apply, Pi.smul_apply, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self,
     Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel,
-    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_const_zero]
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.sum_const_zero]
   simp only [prod_basis_of_map_reindex Vector.basis_eq_map_tensor_basis
         Vector.basis_eq_map_tensor_basis,
     toFieldStrength_eq_sub_tensorDeriv hA, ← deriv_eq_tensorDeriv _ hA, map_sub, Basis.repr_reindex,
     Basis.map_repr, LinearEquiv.symm_symm, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
-    Finsupp.coe_sub, Pi.sub_apply, Finsupp.equivMapDomain_apply, permT_basis_repr_symm_apply,
+    FunLike.coe_sub, Pi.sub_apply, Finsupp.equivMapDomain_apply, permT_basis_repr_symm_apply,
     Function.comp_apply, contrT_basis_repr_apply_eq_fin, prodT_basis_repr_apply,
     contrMetric_repr_apply_eq_minkowskiMatrix,
     prod_tensor_basis_eq_map_reindex CoVector.basis_eq_map_tensor_basis
@@ -265,7 +265,7 @@ lemma toFieldStrength_eval_apply {d} (A : ElectromagneticPotential d)
     toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ =
     ∑ κ, (η μ κ * ∂_ κ A x ν - η ν κ * ∂_ κ A x μ) := by
   rw [toFieldStrength_eval_eq_tensor_basis_repr, toTensor_toFieldStrength]
-  simp only [map_sub, Finsupp.coe_sub, Pi.sub_apply, Tensor.permT_basis_repr_symm_apply,
+  simp only [map_sub, FunLike.coe_sub, Pi.sub_apply, Tensor.permT_basis_repr_symm_apply,
     contrT_basis_repr_apply_eq_fin, Tensor.prodT_basis_repr_apply,
     contrMetric_repr_apply_eq_minkowskiMatrix, toTensor_deriv_basis_repr_apply,
     ← Finset.sum_sub_distrib]
@@ -345,7 +345,7 @@ lemma toFieldStrength_antisymmetric {d} (A : ElectromagneticPotential d) (x : Sp
     {A.toFieldStrength x | μ ν = - (A.toFieldStrength x | ν μ)}ᵀ := by
   apply (Tensor.basis _).repr.injective
   ext b
-  simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
+  simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
     toFieldStrength_tensor_basis_repr_eq_eval]
   rw [toFieldStrength_eval_antisymm]
   rfl
@@ -373,7 +373,7 @@ lemma toFieldStrength_eval_equivariant {d} (A : ElectromagneticPotential d)
     rw [Lorentz.Vector.smul_eq_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun ρ _ => by ring
   | add F1 F2 h1 h2 =>
-    simp only [smul_add, map_add, Finsupp.coe_add, Pi.add_apply, h1, h2, ← Finset.sum_add_distrib]
+    simp only [smul_add, map_add, FunLike.coe_add, Pi.add_apply, h1, h2, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun κ _ => Finset.sum_congr rfl fun ρ _ => by ring
 
 /-- This lemma expresses the component form of the transformed field strength
@@ -413,7 +413,7 @@ lemma toFieldStrength_add {d} (A1 A2 : ElectromagneticPotential d)
   apply Tensorial.toTensor.injective
   apply (Tensor.basis _).repr.injective
   ext b
-  simp only [map_add, Finsupp.coe_add, Pi.add_apply, toFieldStrength_tensor_basis_repr_eq_eval]
+  simp only [map_add, FunLike.coe_add, Pi.add_apply, toFieldStrength_tensor_basis_repr_eq_eval]
   exact toFieldStrength_eval_add A1 A2 x hA1 hA2 _ _
 
 lemma toFieldStrength_eval_smul {d} (c : ℝ) (A : ElectromagneticPotential d)
@@ -432,7 +432,7 @@ lemma toFieldStrength_smul {d} (c : ℝ) (A : ElectromagneticPotential d)
   apply Tensorial.toTensor.injective
   apply (Tensor.basis _).repr.injective
   ext b
-  simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+  simp only [map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
     toFieldStrength_tensor_basis_repr_eq_eval]
   exact toFieldStrength_eval_smul c A x hA _ _
 

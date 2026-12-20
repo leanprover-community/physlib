@@ -1,12 +1,11 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joseph Tooby-Smith
+Authors: Nikolai Kashcheev, Joseph Tooby-Smith
 -/
 module
 
 public import Physlib.Relativity.Special.ProperTime
-public import Physlib.Relativity.Causality.CausallyFollows
 /-!
 # Twin Paradox
 
@@ -16,6 +15,7 @@ Two twins start at the same point `startPoint` in spacetime.
 Twin A travels at constant speed to the spacetime point `endPoint`,
 whilst twin B makes a detour through the spacetime `twinBMid` and then to `endPoint`.
 
+Events are expressed in Lorentz coordinates with time coordinate `ct`.
 In this file, we assume that both twins travel at constant speed,
 and that the acceleration of Twin B is instantaneous.
 
@@ -50,47 +50,49 @@ structure InstantaneousTwinParadox where
   endPoint_causallyFollows_twinBMid : causallyFollows twinBMid endPoint
 
 namespace InstantaneousTwinParadox
-variable (T: InstantaneousTwinParadox)
+variable (T : InstantaneousTwinParadox) (c : SpeedOfLight)
 open SpaceTime
 
 /-- The proper time experienced by twin A travelling at constant speed
   from `T.startPoint` to `T.endPoint`. -/
-def properTimeTwinA : ℝ := SpaceTime.properTime T.startPoint T.endPoint
+def properTimeTwinA : ℝ := SpaceTime.properTimeBetween c T.startPoint T.endPoint
 
 /-- The proper time experienced by twin B travelling at constant speed
   from `T.startPoint` to `T.twinBMid`, and then from `T.twinBMid`
   to `T.endPoint`. -/
-def properTimeTwinB : ℝ := SpaceTime.properTime T.startPoint T.twinBMid +
-  SpaceTime.properTime T.twinBMid T.endPoint
+def properTimeTwinB : ℝ := SpaceTime.properTimeBetween c T.startPoint T.twinBMid +
+  SpaceTime.properTimeBetween c T.twinBMid T.endPoint
 
 /-- The proper time of twin A minus the proper time of twin B. -/
-def ageGap : ℝ := T.properTimeTwinA - T.properTimeTwinB
+def ageGap : ℝ := T.properTimeTwinA c - T.properTimeTwinB c
 
 /-- The age gap in terms of the two legs of Twin B, `u = twinBMid - startPoint` and
-  `v = endPoint - twinBMid`: `ageGap = √⟪u + v, u + v⟫ₘ - (√⟪u, u⟫ₘ + √⟪v, v⟫ₘ)`. -/
+  `v = endPoint - twinBMid`: `ageGap c = (√⟪u + v, u + v⟫ₘ - (√⟪u, u⟫ₘ + √⟪v, v⟫ₘ)) / c`. -/
 lemma ageGap_eq :
-    T.ageGap = √⟪(T.twinBMid - T.startPoint) + (T.endPoint - T.twinBMid),
+    T.ageGap c = (√⟪(T.twinBMid - T.startPoint) + (T.endPoint - T.twinBMid),
       (T.twinBMid - T.startPoint) + (T.endPoint - T.twinBMid)⟫ₘ
       - (√⟪T.twinBMid - T.startPoint, T.twinBMid - T.startPoint⟫ₘ
-        + √⟪T.endPoint - T.twinBMid, T.endPoint - T.twinBMid⟫ₘ) := by
+        + √⟪T.endPoint - T.twinBMid, T.endPoint - T.twinBMid⟫ₘ)) / (c : ℝ) := by
   have hsum : T.endPoint - T.startPoint
       = (T.twinBMid - T.startPoint) + (T.endPoint - T.twinBMid) := by abel
-  unfold ageGap properTimeTwinA properTimeTwinB properTime
+  unfold ageGap properTimeTwinA properTimeTwinB
+  simp only [properTimeBetween_eq_sqrt]
   rw [hsum]
+  ring
 
 /-- The age gap vanishes if and only if the turning point of Twin B lies on the straight
   worldline of Twin A between the start and end points: Twin B does not turn. This is the
   equality case of the reverse triangle inequality (`sqrt_add_eq_iff_of_causallyFollows`,
   `minkowskiProduct_eq_iff_of_causallyFollows`).
   -/
-lemma ageGap_eq_zero_iff : T.ageGap = 0 ↔
+lemma ageGap_eq_zero_iff : T.ageGap c = 0 ↔
     ∃ μ ∈ Set.Icc (0 : ℝ) 1, T.twinBMid = T.startPoint + μ • (T.endPoint - T.startPoint) := by
   have hu := causallyFollows_zero_sub T.twinBMid_causallyFollows_startPoint
   have hv := causallyFollows_zero_sub T.endPoint_causallyFollows_twinBMid
   have hsum : T.endPoint - T.startPoint
       = (T.twinBMid - T.startPoint) + (T.endPoint - T.twinBMid) := by abel
-  rw [ageGap_eq, sub_eq_zero, sqrt_add_eq_iff_of_causallyFollows hu hv,
-    minkowskiProduct_eq_iff_of_causallyFollows hu hv]
+  rw [ageGap_eq, div_eq_zero_iff, or_iff_left c.val_ne_zero, sub_eq_zero,
+    sqrt_add_eq_iff_of_causallyFollows hu hv, minkowskiProduct_eq_iff_of_causallyFollows hu hv]
   constructor
   · rintro ⟨l, hl, h | h⟩
     · refine ⟨1 / (1 + l), ⟨by positivity, ?_⟩, ?_⟩
@@ -124,12 +126,12 @@ lemma ageGap_eq_zero_iff : T.ageGap = 0 ↔
 /-- In the twin paradox with instantaneous acceleration, Twin A is always at least as old as
   Twin B: the age gap is nonnegative. This is the reverse triangle inequality of Minkowski space
   (`sqrt_add_sqrt_le_sqrt_add_of_causallyFollows`) applied to the two legs of Twin B. -/
-lemma ageGap_nonneg : 0 ≤ T.ageGap := by
+lemma ageGap_nonneg : 0 ≤ T.ageGap c := by
   have hu := causallyFollows_zero_sub T.twinBMid_causallyFollows_startPoint
   have hv := causallyFollows_zero_sub T.endPoint_causallyFollows_twinBMid
   have h := sqrt_add_sqrt_le_sqrt_add_of_causallyFollows hu hv
   rw [ageGap_eq]
-  linarith
+  exact div_nonneg (sub_nonneg.mpr h) c.val_nonneg
 
 /-!
 
@@ -144,13 +146,13 @@ lemma ageGap_nonneg : 0 ≤ T.ageGap := by
   `[7.5, 6, 0, 0]` and then at (different) constant speed to `[15, 0, 0, 0]`. -/
 def example1 : InstantaneousTwinParadox where
   startPoint := 0
-  endPoint := (fun
+  endPoint := ⟨fun
     | Sum.inl 0 => 15
-    | Sum.inr i => 0)
-  twinBMid := (fun
+    | Sum.inr i => 0⟩
+  twinBMid := ⟨fun
     | Sum.inl 0 => 7.5
     | Sum.inr 0 => 6
-    | Sum.inr i => 0)
+    | Sum.inr i => 0⟩
   endPoint_causallyFollows_startPoint := by
     simp [causallyFollows]
     left
@@ -179,27 +181,27 @@ def example1 : InstantaneousTwinParadox where
     norm_num
 
 @[simp]
-lemma example1_properTimeTwinA : example1.properTimeTwinA = 15 := by
-  simp [properTimeTwinA, example1, properTime, minkowskiProduct_toCoord]
+lemma example1_properTimeTwinA : example1.properTimeTwinA c = 15 / (c : ℝ) := by
+  simp [properTimeTwinA, example1, properTimeBetween_eq_sqrt, minkowskiProduct_toCoord]
 
 @[simp]
-lemma example1_properTimeTwinB : example1.properTimeTwinB = 9 := by
-  simp [properTimeTwinB, properTime, example1, minkowskiProduct_toCoord, Fin.sum_univ_three]
+lemma example1_properTimeTwinB : example1.properTimeTwinB c = 9 / (c : ℝ) := by
+  simp [properTimeTwinB, properTimeBetween_eq_sqrt, example1, minkowskiProduct_toCoord,
+    Fin.sum_univ_three]
   norm_num [show √81 = 9 from sqrt_eq_cases.mpr (by norm_num),
     show √4 = 2 from sqrt_eq_cases.mpr (by norm_num)]
+  ring
 
-lemma example1_ageGap : example1.ageGap = 6 := by
-  norm_num [ageGap]
+lemma example1_ageGap : example1.ageGap c = 6 / (c : ℝ) := by
+  simp only [ageGap, example1_properTimeTwinA, example1_properTimeTwinB]
+  ring
 
 /-- The example above has a nonzero age gap. -/
-lemma example1_ageGap_ne_zero : example1.ageGap ≠ 0 := by
+lemma example1_ageGap_ne_zero : example1.ageGap c ≠ 0 := by
   rw [example1_ageGap]
-  norm_num
+  exact div_ne_zero (by norm_num) c.val_ne_zero
 
 end InstantaneousTwinParadox
-
-TODO "Do the twin paradox with a non-instantaneous acceleration. This should be done
-  in a different module."
 
 end SpecialRelativity
 

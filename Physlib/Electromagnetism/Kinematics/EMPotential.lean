@@ -7,7 +7,6 @@ module
 
 public import Physlib.Mathematics.VariationalCalculus.HasVarAdjDeriv
 public import Physlib.SpaceAndTime.SpaceTime.TimeSlice
-public import Physlib.Mathematics.Calculus.ParametricIntegration
 /-!
 
 # The Electromagnetic Potential
@@ -180,10 +179,10 @@ lemma smul_apply {d} (r : ℝ) (A : ElectromagneticPotential d) (x : SpaceTime d
   the vector potential is set to zero. -/
 noncomputable def ofScalarPotential {d} (c : SpeedOfLight)
     (ϕ : Time → Space d → ℝ) : ElectromagneticPotential d where
-  val x μ :=
+  val x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => ((timeSlice c).symm ϕ x) / c
-    | Sum.inr _ => 0
+    | Sum.inr _ => 0⟩
 
 /-- The creation of an electromagnetic potential from a static scalar potential. -/
 noncomputable def ofStaticScalarPotential {d} (c : SpeedOfLight)
@@ -195,10 +194,10 @@ noncomputable def ofStaticScalarPotential {d} (c : SpeedOfLight)
 noncomputable def ofVectorPotential {d} (c : SpeedOfLight)
     (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
     ElectromagneticPotential d where
-  val x μ :=
+  val x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => 0
-    | Sum.inr i => (timeSlice c).symm A x i
+    | Sum.inr i => (timeSlice c).symm A x i⟩
 
 /-- The creation of an electromagnetic potential from a static vector potential. -/
 noncomputable def ofStaticVectorPotential {d} (c : SpeedOfLight)
@@ -209,10 +208,10 @@ noncomputable def ofStaticVectorPotential {d} (c : SpeedOfLight)
 noncomputable def ofPotentials {d} (c : SpeedOfLight) (ϕ : Time → Space d → ℝ)
     (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
     ElectromagneticPotential d where
-  val x μ :=
+  val x := ⟨fun μ =>
     match μ with
     | Sum.inl 0 => ((timeSlice c).symm ϕ x) / c
-    | Sum.inr i => (timeSlice c).symm A x i
+    | Sum.inr i => (timeSlice c).symm A x i⟩
 
 lemma ofPotentials_eq_add {d} (c : SpeedOfLight) (ϕ : Time → Space d → ℝ)
     (A : Time → Space d → EuclideanSpace ℝ (Fin d)) :
@@ -243,9 +242,6 @@ noncomputable def ofElectromagneticField (c : SpeedOfLight)
   let A := fun t (x : Space) => - ∫ u in 0..(1 : ℝ), (u • basis.repr x) ⨯ₑ₃ B t (u • x) ∂(volume)
   let φ := fun t (x : Space) => - ∫ u in (0 : ℝ)..1, ⟪E t (u • x), basis.repr x⟫_ℝ ∂(volume)
   ofPotentials c φ A
-
-TODO "Write lemmas for the various properties (e.g. the electric field) of
-  the electromagnetic potential from the various constructors."
 
 /-!
 
@@ -305,17 +301,17 @@ lemma contDiff_action {d} (Λ : LorentzGroup d) (A : ElectromagneticPotential d)
   exact (ContinuousLinearMap.contDiff (Lorentz.Vector.actionCLM Λ)).comp
     (hA.comp (ContinuousLinearMap.contDiff (Lorentz.Vector.actionCLM Λ⁻¹)))
 
+/-- The derivative `∂_ μ A` of a smooth potential is differentiable. -/
 @[fun_prop]
-lemma differentiable_deriv_component_of_smooth {d} {A : ElectromagneticPotential d}
-    (hA : ContDiff ℝ ∞ A) (μ ν : Fin 1 ⊕ Fin d) :
-    Differentiable ℝ (fun x => ∂_ μ A x ν) := by
+lemma differentiable_spaceTimeDeriv_of_smooth {d} {A : ElectromagneticPotential d}
+    (hA : ContDiff ℝ ∞ A) (μ : Fin 1 ⊕ Fin d) : Differentiable ℝ (∂_ μ A) := by
   have h : ContDiff ℝ 2 A := hA.of_le ENat.LEInfty.out
   fun_prop
 
+/-- The derivative `∂_ μ A` of a smooth potential is `C^n`. -/
 @[fun_prop]
-lemma contDiff_deriv_component_of_smooth {n : ℕ} {d} {A : ElectromagneticPotential d}
-    (hA : ContDiff ℝ ∞ A) (μ ν : Fin 1 ⊕ Fin d) :
-    ContDiff ℝ n (fun x => ∂_ μ A x ν) := by
+lemma contDiff_spaceTimeDeriv_of_smooth {n : ℕ} {d} {A : ElectromagneticPotential d}
+    (hA : ContDiff ℝ ∞ A) (μ : Fin 1 ⊕ Fin d) : ContDiff ℝ n (∂_ μ A) := by
   have h : ContDiff ℝ (n + 1) A := hA.of_le (mod_cast le_top)
   fun_prop
 
@@ -551,8 +547,8 @@ noncomputable def deriv {d} (A : ElectromagneticPotential d) :
 
 lemma deriv_eq_tensorDeriv {d} (A : ElectromagneticPotential d)
     (hA : Differentiable ℝ A) (x : SpaceTime d) :
-    A.deriv x = tensorDeriv A.val x := by
-  rw [deriv, tensorDeriv_eq_sum_tensor_basis (by fun_prop)]
+    A.deriv x = derivOfTensor A.val x := by
+  rw [deriv, derivOfTensor_eq_sum_tensor_basis (by fun_prop)]
   /- Match the basis sum. -/
   let e : ComponentIdx (Fin.append ![Color.down] ![Color.up])
       ≃ (Fin 1 ⊕ Fin d) × (Fin 1 ⊕ Fin d) := ComponentIdx.prod.trans <|
@@ -586,7 +582,7 @@ as taking the derivative and then applying the Lorentz transformation to the res
 lemma deriv_equivariant {d} {x : SpaceTime d} (A : ElectromagneticPotential d)
     (Λ : LorentzGroup d)
     (hf : Differentiable ℝ A) : deriv (Λ • A) x = Λ • (deriv A (Λ⁻¹ • x)) := by
-  rw [deriv_eq_tensorDeriv, deriv_eq_tensorDeriv, action_val, tensorDeriv_equivariant]
+  rw [deriv_eq_tensorDeriv, deriv_eq_tensorDeriv, action_val, derivOfTensor_equivariant]
   all_goals fun_prop
 
 /-!
@@ -602,11 +598,11 @@ open Tensorial
 /-- Evaluation of the tensor components of `∂_ μ A x ν`. -/
 lemma tensorDeriv_eval_eq {d} {A : ElectromagneticPotential d} (hA : Differentiable ℝ A)
     (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
-    toScalar {tensorDeriv A.val x | [μ] [ν]}ᵀ = ∂_ μ A x ν := by
+    toScalar {derivOfTensor A.val x | [μ] [ν]}ᵀ = ∂_ μ A x ν := by
   trans (Lorentz.CoVector.basis.tensorProduct Lorentz.Vector.basis).repr (deriv A x) (μ, ν); swap
   · simp [deriv, Basis.tensorProduct_repr_tmul_apply, Finsupp.single_apply]
   rw [deriv_eq_tensorDeriv _ hA]
-  generalize (tensorDeriv A.val x) = t
+  generalize (derivOfTensor A.val x) = t
   obtain ⟨t, rfl⟩ := toTensor.symm.surjective t
   induction' t using Tensor.induction_on_basis with b a t h t1 t2 h1 h2
   · simp only [LinearEquiv.apply_symm_apply, basis_apply, evalT_pure, Pure.evalP, map_smul,
@@ -624,10 +620,10 @@ lemma tensorDeriv_eval_eq {d} {A : ElectromagneticPotential d} (hA : Differentia
       simp
     simp [Pure.basisVector, h1, Finsupp.single_apply]
     by_cases hμ : b 0 = μ <;> by_cases hν : b 1 = ν <;>
-    simp_all [Equiv.eq_symm_apply, show e b = (b 0, b 1) from rfl]
-  · simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply]
-  · simp only [map_smul, h, smul_eq_mul, Finsupp.coe_smul, Pi.smul_apply]
-  · simp only [map_add, h1, h2, Finsupp.coe_add, Pi.add_apply]
+    simp_all [Equiv.eq_symm_apply, show e b = (b 0, b 1) from rfl, eq_comm]
+  · simp only [map_zero, FunLike.coe_zero, Pi.zero_apply]
+  · simp only [map_smul, h, smul_eq_mul, FunLike.coe_smul, Pi.smul_apply]
+  · simp only [map_add, h1, h2, FunLike.coe_add, Pi.add_apply]
 
 @[simp]
 lemma deriv_basis_repr_apply {d} {μν : (Fin 1 ⊕ Fin d) × (Fin 1 ⊕ Fin d)}

@@ -253,13 +253,13 @@ representation-level engine: once the theorem is proved for a multiplication mod
 constructor gives it for every unitarily equivalent self-adjoint operator. -/
 lemma unitaryConj {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
     [CompleteSpace H'] (D : SelfAdjointSpectralTheorem T μS) (u : H ≃ₗᵢ[ℂ] H') :
-    SelfAdjointSpectralTheorem (LinearPMap.unitaryConj u T)
+    SelfAdjointSpectralTheorem (u.unitaryConj T)
       (WOTSpectralMeasure.unitaryConjSpectralMeasure u μS) where
-  isSelfAdjoint := LinearPMap.unitaryConj_isSelfAdjoint u D.isSelfAdjoint
+  isSelfAdjoint := LinearPMap.unitaryConj_isSelfAdjoint D.isSelfAdjoint u
   reconstruction := by
     intro x
     let x' : T.domain :=
-      ⟨u.symm (x : H'), (LinearPMap.mem_unitaryConj_domain_iff u T).mp x.2⟩
+      ⟨u.symm (x : H'), u.mem_unitaryConj_domain_iff.mp x.2⟩
     refine ⟨?_, ?_⟩
     · intro y
       rw [WOTSpectralMeasure.unitaryConjSpectralMeasure_scalarMeasure]
@@ -267,8 +267,8 @@ lemma unitaryConj {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H'
     · intro y
       have h := (D.reconstruction x').2 (u.symm y)
       calc
-        ⟪y, LinearPMap.unitaryConj u T x⟫_ℂ = ⟪u.symm y, T x'⟫_ℂ := by
-          rw [LinearPMap.unitaryConj_apply]
+        ⟪y, u.unitaryConj T x⟫_ℂ = ⟪u.symm y, T x'⟫_ℂ := by
+          rw [u.unitaryConj_map_apply]
           exact (u.symm.inner_map_eq_flip _ _).symm
         _ = μS.weakIntegral id (x' : H) (u.symm y) := h
         _ = (WOTSpectralMeasure.unitaryConjSpectralMeasure u μS).weakIntegral
@@ -290,15 +290,15 @@ square-moment domain equivariant as well. -/
 lemma unitaryConj {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
     [CompleteSpace H'] (D : DomainAwareSelfAdjointSpectralTheorem T μS)
     (u : H ≃ₗᵢ[ℂ] H') :
-    DomainAwareSelfAdjointSpectralTheorem (LinearPMap.unitaryConj u T)
+    DomainAwareSelfAdjointSpectralTheorem (u.unitaryConj T)
       (WOTSpectralMeasure.unitaryConjSpectralMeasure u μS) where
   toSelfAdjointSpectralTheorem := D.toSelfAdjointSpectralTheorem.unitaryConj u
   domain_eq_squareMoment := by
     ext x
-    change x ∈ (LinearPMap.unitaryConj u T).domain ↔
+    change x ∈ (u.unitaryConj T).domain ↔
       x ∈ spectralSquareMomentDomain
         (WOTSpectralMeasure.unitaryConjSpectralMeasure u μS)
-    rw [LinearPMap.mem_unitaryConj_domain_iff]
+    rw [u.mem_unitaryConj_domain_iff]
     change u.symm x ∈ T.domain ↔
       Integrable (fun r : ℝ ↦ r ^ 2)
         ((WOTSpectralMeasure.unitaryConjSpectralMeasure u μS).diagonalMeasure x)

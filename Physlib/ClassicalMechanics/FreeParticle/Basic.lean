@@ -6,7 +6,6 @@ Authors: Pranav Magdum
 module
 
 public import Physlib.SpaceAndTime.Time.Derivatives
-public import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # The Free Particle
 

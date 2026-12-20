@@ -78,7 +78,7 @@ lemma cfcScalarMeasure_integral_spectrum_coe
   have hf : Integrable (fun z : spectrum ℂ U => (z.1 : ℂ))
       (cfcScalarMeasure U hU v) := by
     rw [← integrableOn_univ]
-    exact continuous_subtype_val.continuousOn.integrableOn_compact isCompact_univ
+    exact continuous_subtypeVal.continuousOn.integrableOn_compact isCompact_univ
   have hre : ∫ z, (z.1).re ∂cfcScalarMeasure U hU v =
       RCLike.re ⟪v, cfcRealOperator U hU (spectrumRealPart U) v⟫_ℂ := by
     simpa [spectrumRealPart] using
@@ -227,7 +227,7 @@ noncomputable def cayleyBoundedSpectralMeasure (T : H →ₗ.[ℂ] H) (hT : IsSe
     QuantumMechanics.WOTSpectralMeasure ℂ H :=
   let U := cayleyBoundedOperator T hT
   (cfcSpectralMeasure U (cayleyBoundedOperator_isStarNormal T hT)).map
-    (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe
+    (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal
 
 lemma cfcSpectralMeasure_reconstruction_coe
     (U : H →L[ℂ] H) (hU : IsStarNormal U) (x y : H) :
@@ -248,11 +248,11 @@ pushforward and does not impose any unitary or Cayley support hypothesis.
 lemma cfcSpectralMeasure_ambient_reconstruction
     (U : H →L[ℂ] H) (hU : IsStarNormal U) (x y : H) :
     ((cfcSpectralMeasure U hU).map
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe).complexWeakIntegral
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal).complexWeakIntegral
         id x y = ⟪y, U x⟫_ℂ := by
   unfold QuantumMechanics.WOTSpectralMeasure.complexWeakIntegral
   rw [QuantumMechanics.WOTSpectralMeasure.scalarMeasure_map]
-  rw [(MeasurableEmbedding.subtype_coe (spectrum.isClosed
+  rw [(MeasurableEmbedding.subtypeVal (spectrum.isClosed ℂ
       U).measurableSet).integral_map_vectorMeasure]
   change (cfcSpectralMeasure U hU).complexWeakIntegral
       (fun z : spectrum ℂ U => (z.1 : ℂ)) x y = ⟪y, U x⟫_ℂ
@@ -264,7 +264,7 @@ noncomputable def cfcBoundedNormalSpectralData
     (U : H →L[ℂ] H) (hU : IsStarNormal U) :
     QuantumMechanics.WOTSpectralMeasure.BoundedNormalSpectralData U where
   spectralMeasure := (cfcSpectralMeasure U hU).map
-    (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe
+    (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal
   reconstruction := cfcSpectralMeasure_ambient_reconstruction U hU
 
 /-! A unitary with no spectral mass at `1` is now the exact input expected by the Cayley inverse.
@@ -305,20 +305,20 @@ noncomputable def cfcBoundedUnitarySpectralData
       · intro hz
         exact hz.1
     change (cfcSpectralMeasure U hU).map
-        (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe S =
+        (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal S =
       (cfcSpectralMeasure U hU).map
-        (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe
+        (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal
           (S ∩ {z | ‖z‖ = 1 ∧ z ≠ 1})
     calc
       _ = (cfcSpectralMeasure U hU)
           ((fun z : spectrum ℂ U => (z : ℂ)) ⁻¹' S) :=
         (cfcSpectralMeasure U hU).map_apply
-          (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe hS
+          (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal hS
       _ = (cfcSpectralMeasure U hU)
           ((fun z : spectrum ℂ U => (z : ℂ)) ⁻¹'
             (S ∩ {z | ‖z‖ = 1 ∧ z ≠ 1})) := congrArg _ hpre
       _ = _ := ((cfcSpectralMeasure U hU).map_apply
-          (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe (hS.inter
+          (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal (hS.inter
             ((measurableSet_eq_fun measurable_norm measurable_const).inter
               (measurableSet_singleton (1 : ℂ)).compl))).symm
   exact {
@@ -334,11 +334,11 @@ lemma cayleyBoundedSpectralMeasure_reconstruction
   let U := cayleyBoundedOperator T hT
   let hU : IsStarNormal U := cayleyBoundedOperator_isStarNormal T hT
   change ((cfcSpectralMeasure U hU).map
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe).complexWeakIntegral
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal).complexWeakIntegral
         id x y = _
   unfold QuantumMechanics.WOTSpectralMeasure.complexWeakIntegral
   rw [QuantumMechanics.WOTSpectralMeasure.scalarMeasure_map]
-  rw [(MeasurableEmbedding.subtype_coe (spectrum.isClosed
+  rw [(MeasurableEmbedding.subtypeVal (spectrum.isClosed ℂ
       U).measurableSet).integral_map_vectorMeasure]
   change (cfcSpectralMeasure U hU).complexWeakIntegral
       (fun z : spectrum ℂ U => (z.1 : ℂ)) x y = ⟪y, U x⟫_ℂ
@@ -357,7 +357,7 @@ lemma cayleyBoundedSpectralMeasure_scalarMeasure_isFinite
       (polarizedCfcScalarMeasure (hU := hU) U x y).variation := hp
   change IsFiniteMeasure
     (((cfcSpectralMeasure U hU).map
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe).scalarMeasure x y).variation
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal).scalarMeasure x y).variation
   rw [QuantumMechanics.WOTSpectralMeasure.scalarMeasure_map]
   rw [cfcSpectralMeasure_scalarMeasure]
   infer_instance
@@ -413,18 +413,18 @@ lemma cayleyBoundedSpectralMeasure_support_unit_circle
   let hU : IsStarNormal U := cayleyBoundedOperator_isStarNormal T hT
   have hu : U ∈ unitary (H →L[ℂ] H) := cayleyBoundedOperator_mem_unitary T hT
   change (cfcSpectralMeasure U hU).map
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe S =
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal S =
     (cfcSpectralMeasure U hU).map
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe (S ∩ {z | ‖z‖ = 1})
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal (S ∩ {z | ‖z‖ = 1})
   change (cfcSpectralMeasure U hU).map
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe S =
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal S =
     (cfcSpectralMeasure U hU).map
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal
         (S ∩ (fun z : ℂ => ‖z‖) ⁻¹' ({1} : Set ℝ))
   rw [(cfcSpectralMeasure U hU).map_apply
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe hS,
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal hS,
     (cfcSpectralMeasure U hU).map_apply
-      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe
+      (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal
       (hS.inter (((isClosed_singleton : IsClosed ({1} : Set ℝ)).preimage
         continuous_norm).measurableSet))]
   congr 1
@@ -466,7 +466,7 @@ lemma cayleyBoundedOperator_one_eigenspace_eq_bot
     change (T + Complex.I • 1) x₀ = x
     exact hx₀
   have hinv₀ : (T + Complex.I • 1).inverse xi = x₀ :=
-    LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) hxy
+    LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) xi.2 x₀.2 hxy
   have hy : (T + Complex.I • 1) y = x := by
     have heq : y = x₀ := Subtype.ext hinv₀
     rw [heq]
@@ -590,7 +590,7 @@ lemma cayleyBoundedSpectralMeasure_singleton_one
         (polarizedCfcScalarMeasure (hU := hU) U x y).variation := hp
     change IsFiniteMeasure
       (((cfcSpectralMeasure U hU).map
-        (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtype_coe).scalarMeasure x y).variation
+        (fun z : spectrum ℂ U => (z : ℂ)) measurable_subtypeVal).scalarMeasure x y).variation
     rw [QuantumMechanics.WOTSpectralMeasure.scalarMeasure_map]
     rw [cfcSpectralMeasure_scalarMeasure]
     infer_instance

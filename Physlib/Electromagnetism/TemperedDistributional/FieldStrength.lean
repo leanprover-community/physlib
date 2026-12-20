@@ -66,15 +66,15 @@ attribute [-simp] Nat.succ_eq_add_one
 noncomputable def fieldStrengthAux {d} (A : TempDistElectromagneticPotential d)
     (ε : 𝓢(SpaceTime d, ℝ)) : Lorentz.Vector d ⊗[ℝ] Lorentz.Vector d :=
   Tensorial.toTensor.symm
-      (permT id (IsReindexing.auto) {(η d | μ μ' ⊗ distTensorDeriv A ε | μ' ν) + -
-      (η d | ν ν' ⊗ distTensorDeriv A ε | ν' μ)}ᵀ)
+      (permT id (IsReindexing.auto) {(η d | μ μ' ⊗ derivOfDistTensor A ε | μ' ν) + -
+      (η d | ν ν' ⊗ derivOfDistTensor A ε | ν' μ)}ᵀ)
 
 lemma fieldStrengthAux_eq_add {d} (A : TempDistElectromagneticPotential d) (ε : 𝓢(SpaceTime d, ℝ)) :
     fieldStrengthAux A ε =
     Tensorial.toTensor.symm
-      (permT id (IsReindexing.auto) {(η d | μ μ' ⊗ distTensorDeriv A ε | μ' ν)}ᵀ)
+      (permT id (IsReindexing.auto) {(η d | μ μ' ⊗ derivOfDistTensor A ε | μ' ν)}ᵀ)
     - Tensorial.toTensor.symm (permT ![1, 0] (IsReindexing.auto)
-      {(η d | μ μ' ⊗ distTensorDeriv A ε | μ' ν)}ᵀ) := by
+      {(η d | μ μ' ⊗ derivOfDistTensor A ε | μ' ν)}ᵀ) := by
   rw [fieldStrengthAux]
   simp only [map_add, map_neg]
   rw [sub_eq_add_neg]
@@ -86,9 +86,9 @@ lemma fieldStrengthAux_eq_add {d} (A : TempDistElectromagneticPotential d) (ε :
 lemma toTensor_fieldStrengthAux {d} (A : TempDistElectromagneticPotential d)
     (ε : 𝓢(SpaceTime d, ℝ)) :
     Tensorial.toTensor (fieldStrengthAux A ε) =
-    (permT id (IsReindexing.auto) {(η d | μ μ' ⊗ distTensorDeriv A ε | μ' ν)}ᵀ)
+    (permT id (IsReindexing.auto) {(η d | μ μ' ⊗ derivOfDistTensor A ε | μ' ν)}ᵀ)
     - (permT ![1, 0] (IsReindexing.auto)
-      {(η d | μ μ' ⊗ distTensorDeriv A ε | μ' ν)}ᵀ) := by
+      {(η d | μ μ' ⊗ derivOfDistTensor A ε | μ' ν)}ᵀ) := by
   rw [fieldStrengthAux_eq_add]
   simp
 
@@ -96,10 +96,10 @@ lemma toTensor_fieldStrengthAux_basis_repr {d} (A : TempDistElectromagneticPoten
     (ε : 𝓢(SpaceTime d, ℝ))
     (b : ComponentIdx (S := realLorentzTensor d) (Fin.append ![Color.up] ![Color.up])) :
     (Tensor.basis _).repr (Tensorial.toTensor (fieldStrengthAux A ε)) b =
-    ∑ κ, (η (b 0) κ * SpaceTime.distDeriv κ A ε (b 1) -
-      η (b 1) κ * SpaceTime.distDeriv κ A ε (b 0)) := by
+    ∑ κ, (η (b 0) κ * derivOfTempDist κ A ε (b 1) -
+      η (b 1) κ * derivOfTempDist κ A ε (b 0)) := by
   rw [toTensor_fieldStrengthAux]
-  simp only [map_sub, Finsupp.coe_sub, Pi.sub_apply]
+  simp only [map_sub, FunLike.coe_sub, Pi.sub_apply]
   rw [Tensor.permT_basis_repr_symm_apply, contrT_basis_repr_apply_eq_fin]
   conv_lhs =>
     enter [1, 2, n]
@@ -109,7 +109,7 @@ lemma toTensor_fieldStrengthAux_basis_repr {d} (A : TempDistElectromagneticPoten
   conv_lhs =>
     enter [1, 2, n, 2]
     rw [toTensor_distTensorDeriv_basis_repr_apply]
-    change distDeriv n A ε (b 1)
+    change derivOfTempDist n A ε (b 1)
   rw [Tensor.permT_basis_repr_symm_apply, contrT_basis_repr_apply_eq_fin]
   conv_lhs =>
     enter [2, 2, n]
@@ -119,7 +119,7 @@ lemma toTensor_fieldStrengthAux_basis_repr {d} (A : TempDistElectromagneticPoten
   conv_lhs =>
     enter [2, 2, n, 2]
     rw [toTensor_distTensorDeriv_basis_repr_apply]
-    change distDeriv n A ε (b 0)
+    change derivOfTempDist n A ε (b 0)
   rw [← Finset.sum_sub_distrib]
 
 lemma fieldStrengthAux_tensor_basis_eq_basis {d} (A : TempDistElectromagneticPotential d)
@@ -147,7 +147,7 @@ lemma fieldStrengthAux_tensor_basis_eq_basis {d} (A : TempDistElectromagneticPot
 lemma fieldStrengthAux_basis_repr_apply {d} {μν : (Fin 1 ⊕ Fin d) × (Fin 1 ⊕ Fin d)}
     (A : TempDistElectromagneticPotential d) (ε : 𝓢(SpaceTime d, ℝ)) :
     (Lorentz.Vector.basis.tensorProduct Lorentz.Vector.basis).repr (A.fieldStrengthAux ε) μν =
-    ∑ κ, ((η μν.1 κ * distDeriv κ A ε μν.2) - η μν.2 κ * distDeriv κ A ε μν.1) := by
+    ∑ κ, ((η μν.1 κ * derivOfTempDist κ A ε μν.2) - η μν.2 κ * derivOfTempDist κ A ε μν.1) := by
   match μν with
   | (μ, ν) =>
   trans (Tensor.basis _).repr (Tensorial.toTensor (A.fieldStrengthAux ε))
@@ -158,7 +158,8 @@ lemma fieldStrengthAux_basis_repr_apply {d} {μν : (Fin 1 ⊕ Fin d) × (Fin 1 
 lemma fieldStrengthAux_basis_repr_apply_eq_single {d} {μν : (Fin 1 ⊕ Fin d) × (Fin 1 ⊕ Fin d)}
     (A : TempDistElectromagneticPotential d) (ε : 𝓢(SpaceTime d, ℝ)) :
     (Lorentz.Vector.basis.tensorProduct Lorentz.Vector.basis).repr (A.fieldStrengthAux ε) μν =
-    ((η μν.1 μν.1 * distDeriv μν.1 A ε μν.2) - η μν.2 μν.2 * distDeriv μν.2 A ε μν.1) := by
+    ((η μν.1 μν.1 * derivOfTempDist μν.1 A ε μν.2)
+      - η μν.2 μν.2 * derivOfTempDist μν.2 A ε μν.1) := by
   rw [fieldStrengthAux_basis_repr_apply]
   simp only [Finset.sum_sub_distrib]
   rw [Finset.sum_eq_single μν.1, Finset.sum_eq_single μν.2]
@@ -176,14 +177,13 @@ lemma fieldStrengthAux_basis_repr_apply_eq_single {d} {μν : (Fin 1 ⊕ Fin d) 
 lemma fieldStrengthAux_eq_basis {d} (A : TempDistElectromagneticPotential d)
     (ε : 𝓢(SpaceTime d, ℝ)) :
     (A.fieldStrengthAux ε) = ∑ μ, ∑ ν,
-      ((η μ μ * distDeriv μ A ε ν) - η ν ν * distDeriv ν A ε μ)
+      ((η μ μ * derivOfTempDist μ A ε ν) - η ν ν * derivOfTempDist ν A ε μ)
       • Lorentz.Vector.basis μ ⊗ₜ[ℝ] Lorentz.Vector.basis ν := by
   apply (Lorentz.Vector.basis.tensorProduct Lorentz.Vector.basis).repr.injective
   ext b
   match b with
   | (μ, ν) =>
-  simp [map_sum, map_smul, Finsupp.coe_finsetSum, Finsupp.coe_smul, Finset.sum_apply,
-    Pi.smul_apply, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self, smul_eq_mul]
+  simp [map_sum, map_smul, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self, smul_eq_mul]
   simp [Finsupp.single_apply]
   rw [fieldStrengthAux_basis_repr_apply_eq_single]
 
@@ -218,7 +218,7 @@ noncomputable def fieldStrength {d} :
     ext μν
     simp only [ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
       fieldStrengthAux_basis_repr_apply_eq_single, map_add, add_apply,
-      Lorentz.Vector.apply_add, Finsupp.coe_add, Pi.add_apply]
+      Lorentz.Vector.apply_add]
     ring
   map_smul' c A := by
     ext ε
@@ -226,7 +226,7 @@ noncomputable def fieldStrength {d} :
     ext μν
     simp only [ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
       fieldStrengthAux_basis_repr_apply_eq_single, map_smul, FunLike.coe_smul,
-      Pi.smul_apply, Lorentz.Vector.apply_smul, Real.ringHom_apply, Finsupp.coe_smul, smul_eq_mul]
+      Pi.smul_apply, Lorentz.Vector.apply_smul, Real.ringHom_apply, FunLike.coe_smul, smul_eq_mul]
     ring
 
 lemma fieldStrength_eq_fieldStrengthAux {d} (A : TempDistElectromagneticPotential d)
@@ -241,7 +241,7 @@ lemma fieldStrength_eq_fieldStrengthAux {d} (A : TempDistElectromagneticPotentia
 lemma fieldStrength_eq_basis {d} (A : TempDistElectromagneticPotential d)
     (ε : 𝓢(SpaceTime d, ℝ)) :
     A.fieldStrength ε = ∑ μ, ∑ ν,
-      ((η μ μ * distDeriv μ A ε ν) - η ν ν * distDeriv ν A ε μ)
+      ((η μ μ * derivOfTempDist μ A ε ν) - η ν ν * derivOfTempDist ν A ε μ)
       • Lorentz.Vector.basis μ ⊗ₜ[ℝ] Lorentz.Vector.basis ν := by
   rw [fieldStrength]
   exact fieldStrengthAux_eq_basis A ε
@@ -249,7 +249,8 @@ lemma fieldStrength_eq_basis {d} (A : TempDistElectromagneticPotential d)
 lemma fieldStrength_basis_repr_eq_single {d} {μν : (Fin 1 ⊕ Fin d) × (Fin 1 ⊕ Fin d)}
     (A : TempDistElectromagneticPotential d) (ε : 𝓢(SpaceTime d, ℝ)) :
     (Lorentz.Vector.basis.tensorProduct Lorentz.Vector.basis).repr (A.fieldStrength ε) μν =
-    ((η μν.1 μν.1 * distDeriv μν.1 A ε μν.2) - η μν.2 μν.2 * distDeriv μν.2 A ε μν.1) := by
+    ((η μν.1 μν.1 * derivOfTempDist μν.1 A ε μν.2)
+      - η μν.2 μν.2 * derivOfTempDist μν.2 A ε μν.1) := by
   rw [fieldStrength]
   exact fieldStrengthAux_basis_repr_apply_eq_single A ε
 
@@ -265,8 +266,8 @@ lemma fieldStrength_diag_zero {d} (A : TempDistElectromagneticPotential d)
 lemma distDeriv_fieldStrength_diag_zero {d} (A : TempDistElectromagneticPotential d)
     (ε : 𝓢(SpaceTime d, ℝ)) (μ ν : Fin 1 ⊕ Fin d) :
     (Lorentz.Vector.basis.tensorProduct Lorentz.Vector.basis).repr
-    (distDeriv ν A.fieldStrength ε) (μ, μ) = 0 := by
-  rw [SpaceTime.distDeriv_apply']
+    (derivOfTempDist ν A.fieldStrength ε) (μ, μ) = 0 := by
+  rw [derivOfTempDist_apply']
   simp
 
 lemma fieldStrength_antisymmetric_basis {d} (A : TempDistElectromagneticPotential d)
@@ -288,7 +289,7 @@ lemma fieldStrength_equivariant {d} (A : TempDistElectromagneticPotential d)
     (Λ • A).fieldStrength = Λ • A.fieldStrength := by
   ext ε
   rw [fieldStrength_eq_fieldStrengthAux, lorentzGroup_smul_dist_apply]
-  rw [fieldStrengthAux_eq_add, distTensorDeriv_equivariant, lorentzGroup_smul_dist_apply,
+  rw [fieldStrengthAux_eq_add, derivOfDistTensor_equivariant, lorentzGroup_smul_dist_apply,
     ← actionT_contrMetric Λ]
   generalize ((schwartzAction Λ⁻¹) ε) = ε'
   rw [fieldStrength_eq_fieldStrengthAux, fieldStrengthAux_eq_add]

@@ -41,7 +41,7 @@ H(p, q) = p²/(2m) + k q²/2, which is smooth on the whole phase space. [12] Tak
 mass m and a radial potential V smooth at positive radii gives the central-force Hamiltonian
 H(p, q) = ‖p‖²/(2m) + V(‖q‖), smooth on the open domain U = {(p, q) | q ≠ 0}. [14] Using the
 Euclidean inner product to identify momenta with vectors, both are Hamiltonian systems obtained
-by the preceding construction. [TODO]
+by the preceding construction. [19][22]
 
 The Legendre map sends a velocity v to its conjugate momentum p = ∂L/∂v. If this map has a smooth
 inverse over time and configuration space, the Hamiltonian H(t, p, q) = p(v) − L(t, q, v), with
@@ -54,8 +54,10 @@ The coordinate Poisson bracket is {f, g} = ⟨∇qf, ∇ₚg⟩ − ⟨∇ₚf, 
 bilinear and satisfies the Leibniz rule, with the differentiability assumptions needed for the
 gradient rules. [5] Along a differentiable solution of Hamilton's equations, a time-independent
 observable differentiable at the current state satisfies d f(p(t), q(t))/dt = {f, H(t)}(p(t), q(t)).
-[6] The canonical coordinate relations are {qᵢ, pⱼ} = δᵢⱼ, {qᵢ, qⱼ} = {pᵢ, pⱼ} = 0, and smooth
-observables satisfy the Jacobi identity. [TODO]
+[6] For a Euclidean phase space indexed by finitely many coordinates with decidable equality,
+the canonical relations {qᵢ, pⱼ} = δᵢⱼ and {qᵢ, qⱼ} = {pᵢ, pⱼ} = 0 hold at every point,
+with momentum as the first phase-space argument and position second. [21] For sufficiently smooth
+observables, the Jacobi identity holds. [TODO]
 
 ### Symmetries and conserved quantities
 
@@ -63,7 +65,7 @@ For a time-independent differentiable observable along a differentiable Hamilton
 a vanishing Poisson bracket with the Hamiltonian implies zero time derivative. [6] A smooth
 autonomous Hamiltonian Poisson-commutes with itself and has zero time derivative along its
 Hamiltonian trajectories. [5][6] These quantities are constant on connected time intervals,
-giving energy conservation in the autonomous case. [20]
+giving energy conservation in the autonomous case. [20][23]
 
 On a finite-dimensional real symplectic vector space, an affine infinitesimally symplectic Lie
 algebra action has a moment map whose components generate the action's vector fields through
@@ -139,6 +141,13 @@ the momentum p = m v. [TODO]
 19. PhyslibAlpha/ClassicalMechanics/CentralForce/Basic.lean — `CentralForce.toHamiltonianSystem`
 20. Physlib/ClassicalMechanics/HamiltonianMechanics/PoissonBracket.lean —
     `observable_eq_of_poissonBracket_eq_zero`
+21. Physlib/ClassicalMechanics/HamiltonianMechanics/PoissonBracket.lean —
+    `poissonBracket_position_momentum`, `poissonBracket_position_position`,
+    `poissonBracket_momentum_momentum`
+22. Physlib/ClassicalMechanics/HarmonicOscillator/Basic.lean —
+    `HarmonicOscillator.toHamiltonianSystem`
+23. Physlib/ClassicalMechanics/HamiltonianMechanics/PoissonBracket.lean —
+    `hamiltonian_eq_along_trajectory`
 
 ## References
 

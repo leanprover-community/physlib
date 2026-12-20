@@ -46,7 +46,7 @@ of its two factors. [19]
 
 The dual of the left-handed representation is the representation on the dual left-handed
 spinors. [20] The dual of the right-handed representation is the representation on the dual
-right-handed spinors, equivariantly for SL(2, ℂ). [22][TODO] Pairwise tensor products of the
+right-handed spinors, equivariantly for SL(2, ℂ). [22] Pairwise tensor products of the
 Weyl types are 2 × 2 complex matrices, equivariantly for the action of SL(2, ℂ). [21] The
 right-handed representation is the complex conjugate of the left-handed one. [TODO]
 
@@ -118,8 +118,9 @@ left-handed Weyl fermion to a right-handed one. [TODO]
    `dualLeftdualLeftToMatrix_ρ`, `leftDualLeftToMatrix_ρ`, `dualLeftLeftToMatrix_ρ`,
    `rightRightToMatrix_ρ`, `dualRightDualRightToMatrix_ρ`, `rightDualRightToMatrix_ρ`,
    `dualRightRightToMatrix_ρ`, `dualLeftDualRightToMatrix_ρ`, `leftRightToMatrix_ρ`
-22. Physlib/Relativity/Fermions/Weyl/Duals.lean — `RightHandedWeyl.dualEquiv`,
-   `RightHandedWeyl.dualEquiv_equivariant`
+22. Physlib/Relativity/Fermions/Weyl/Duals.lean — `RightHandedWeyl.dual`,
+   `DualRightHandedWeyl.dual`, `RightHandedWeyl.dualEquiv`, `RightHandedWeyl.dual_hom_apply`,
+   `DualRightHandedWeyl.dual_hom_apply`, `RightHandedWeyl.dualEquiv_equivariant`
 23. Physlib/Relativity/Fermions/Weyl/LeftHanded.lean — `finrank_eq_two`, `eq_zero_of_rep_eq_smul`,
    `eq_bot_or_eq_top_of_rep_mem`, `end_eq_smul_id_of_commute_rep`
 24. Physlib/Relativity/Fermions/Weyl/RightHanded.lean — `finrank_eq_two`, `eq_zero_of_rep_eq_smul`,

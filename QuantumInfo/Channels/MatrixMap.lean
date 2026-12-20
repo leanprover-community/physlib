@@ -154,15 +154,6 @@ lemma exists_kraus (Φ : MatrixMap A B R) :
       (fun y : K => (M₀ y * Matrix.single i₁ i₂ (1 : R) * (N₀ y).conjTranspose) j₁ j₂)
   rw [hsum_reindex, Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
   simp [M₀, N₀, Matrix.mul_apply, Matrix.single, ite_and]
-  rw [Finset.sum_eq_single i₂]
-  · rw [Finset.sum_eq_single j₂]
-    · simp
-    · intro b hb hbj
-      simp [hbj, star_zero]
-    · simp
-  · intro a ha ha_ne
-    simp [ha_ne, star_zero]
-  · simp
 
 end kraus_exists
 

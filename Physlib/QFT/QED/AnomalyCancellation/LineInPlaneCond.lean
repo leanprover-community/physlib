@@ -54,7 +54,7 @@ lemma lineInPlaneCond_eq_last' {S : (PureU1 (n.succ.succ)).LinSols} (hS : LineIn
     (h : ¬ (S.val ((Fin.last n).castSucc))^2 = (S.val ((Fin.last n).succ))^2) :
     (2 - n) * S.val (Fin.last (n + 1)) =
     - (2 - n)* S.val (Fin.castSucc (Fin.last n)) := by
-  erw [sq_eq_sq_iff_eq_or_eq_neg] at h
+  rw [sq_eq_sq_iff_eq_or_eq_neg] at h
   rw [LineInPlaneCond] at hS
   simp only [LineInPlaneProp] at hS
   simp only [Nat.succ_eq_add_one, Fin.succ_last, not_or] at h

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Nikolai Kashcheev, Zhi Kai Pong, Joseph Tooby-Smith
+Authors: Nikolai Kashcheev, Zhi Kai Pong, Morgan Tang, Joseph Tooby-Smith
 -/
 module
 
@@ -9,6 +9,7 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
 public import Physlib.SpaceAndTime.Space.Module
 public import Physlib.SpaceAndTime.Time.InnerProductSpace
 public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 /-!
@@ -33,6 +34,9 @@ In this module we define and prove basic lemmas about derivatives of functions o
   real-valued curve `f : Time → ℝ`, stated at `t : Time` through the curve `τ ↦ f ⟨τ⟩` on `ℝ`.
 - `deriv_comp_neg` and `deriv_deriv_comp_neg` : The first and second time derivatives under the
   reversal of time `t ↦ -t`.
+- `deriv_inner` : Product rule for `Time.deriv` of the real inner product.
+- `eq_of_deriv_eq_zero_on` : A function with zero time derivative on an open preconnected set is
+  constant there.
 
 ## iii. Table of contents
 
@@ -265,6 +269,17 @@ lemma deriv_div {c g : Time → ℝ}
   field_simp
   ring
 
+/-- Product rule for `Time.deriv` of the real inner product of two differentiable curves. -/
+lemma deriv_inner [NormedAddCommGroup M] [InnerProductSpace ℝ M]
+    {f g : Time → M} (hf : DifferentiableAt ℝ f t) (hg : DifferentiableAt ℝ g t) :
+    ∂ₜ (fun s => inner ℝ (f s) (g s)) t =
+      inner ℝ (∂ₜ f t) (g t) + inner ℝ (f t) (∂ₜ g t) := by
+  have h := hf.hasFDerivAt.inner ℝ hg.hasFDerivAt
+  rw [Time.deriv_eq, Time.deriv_eq, Time.deriv_eq, h.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
+    fderivInnerCLM_apply]
+  ring
+
 /-!
 
 ## C. Derivative of constant functions
@@ -276,6 +291,16 @@ lemma deriv_const [NormedAddCommGroup M] [NormedSpace ℝ M] (m : M) :
     ∂ₜ (fun _ => m) t = 0 := by
   rw [deriv]
   simp
+
+/-- A function `Time → M` whose time derivative vanishes on an open preconnected set `S` is
+  constant on `S`. -/
+lemma eq_of_deriv_eq_zero_on [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → M}
+    {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S) (hf : DifferentiableOn ℝ f S)
+    (h0 : ∀ s ∈ S, ∂ₜ f s = 0) {t t₀ : Time} (ht : t ∈ S) (ht₀ : t₀ ∈ S) : f t = f t₀ := by
+  refine hS.is_const_of_fderiv_eq_zero hS' hf (fun s hs => ?_) ht ht₀
+  ext1 v
+  rw [eq_one_smul v, map_smul, ← deriv_eq, h0 s hs, smul_zero]
+  rfl
 
 /-- A trajectory constant at a point of a torsor has zero derivative. -/
 @[simp]

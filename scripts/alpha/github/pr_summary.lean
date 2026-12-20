@@ -55,8 +55,13 @@ the namespaces it opens, uncoloured, and any it gains (`+ namespace added`) or l
 (`- namespace removed`). A pull-request which writes a
 result with `theorem` gets a call-out above the block, since Physlib reserves `theorem` for
 named results of the physics literature and `theorem_lint` requires each to be listed in
-`scripts/lint/exemptions/Theorems.txt`. Section G shows the whole output for four small
+`scripts/lint/exemptions/Theorems.txt`. Section G shows the whole output for five small
 pull-requests.
+
+The file names, namespaces and signatures in the summary are text the author of the pull-request
+chose, and the workflow posts the summary under its own name. They are therefore shown and
+never rendered: `plain` puts each on one line and takes the back-ticks out of it, so that it
+cannot end the code span or the block it is in.
 
 **How it works.** `summarise` is a pure function from the text of the three `git diff` outputs
 and of the changed `.lean` files to the Markdown, and `gitSummary` is the only thing which runs
@@ -116,6 +121,7 @@ only in a clone or a fork do not resolve.
 - `PRSummary.declDiff` classifies each declaration as added, removed, moved or restated.
 - `PRSummary.namespacesOf` reads the namespaces a `.lean` file opens.
 - `PRSummary.diffBlock` lists the changes in the format of leaff.
+- `PRSummary.plain` keeps text of the pull-request inside the code span or block it is shown in.
 - `PRSummary.git` is the only function which runs a command.
 
 ## iii. Table of contents
@@ -140,6 +146,7 @@ only in a clone or a fork do not resolve.
   - G.2. A renamed file, a removed file, and declarations moving between them
   - G.3. A theorem, with the theorems file changed
   - G.4. Nothing changed
+  - G.5. Names which try to leave the block
 
 ## iv. References
 
@@ -178,8 +185,18 @@ def plural (n : Nat) (noun : String) : String :=
 def tally (items : Array (Nat × String)) : String :=
   ", ".intercalate ((items.filter (·.1 > 0)).map (fun (n, label) => s!"{n} {label}")).toList
 
+/-- `s` on one line and without back-ticks: a back-tick becomes `'`, and a control character
+or a line separator becomes a space. Nothing in the result ends a code span, or a line of a
+fenced block, so Markdown shows it and renders none of it. -/
+def plain (s : String) : String :=
+  s.map fun c =>
+    if c == '`' then '\''
+    else if c.val < 32 || (127 ≤ c.val && c.val < 160) || c.val == 0x2028 || c.val == 0x2029
+      then ' '
+    else c
+
 /-- `s` as a Markdown code span, or an em dash if `s` is empty. -/
-def code (s : String) : String := if s.isEmpty then "—" else s!"`{s}`"
+def code (s : String) : String := if s.isEmpty then "—" else s!"`{plain s}`"
 
 /-- The first `limit` of `lines`, then a line counting the rest. GitHub caps a comment at 65536
 characters. -/
@@ -200,12 +217,18 @@ structure Source where
   head : String := ""
   deriving Repr, DecidableEq, Inhabited
 
+/-- Whether the path `file` can go into a link as it is: only letters, digits, `/`, `.`, `_`
+and `-`. -/
+def linkable (file : String) : Bool :=
+  file.all fun c => c.isAlphanum || ['/', '.', '_', '-'].contains c
+
 /-- `text` linked to `file` in `repository`, at line `line` unless that is zero, in `src.head` if
-`added` and in `src.base` otherwise. -/
+`added` and in `src.base` otherwise. Just `text` if `file` is not `linkable`. -/
 def Source.link (src : Source) (text file : String) (added : Bool) (line : Nat := 0) : String :=
   let commit := if added then src.head else src.base
   let anchor := if line == 0 then "" else s!"#L{line}"
-  s!"[{text}](https://github.com/{repository}/blob/{commit}/{file}{anchor})"
+  if linkable file then s!"[{text}](https://github.com/{repository}/blob/{commit}/{file}{anchor})"
+  else text
 
 /-! ## B. The files a pull-request changes -/
 
@@ -765,7 +788,8 @@ def DeclDiff.line (d : DeclDiff) : String :=
 /-- The block: each file in order of status then path, under a header, followed by its
 namespaces, the namespaces it gained and lost, and the changes to its declarations in order of
 importance; at most `limit` lines; then the number of
-changes. A moved declaration is listed under the file it is now in. -/
+changes. A moved declaration is listed under the file it is now in. Every line is `plain`, so
+each stays one line of the fenced block `render` puts the block in. -/
 def diffBlock (files : Array FileChange) (decls : Array DeclDiff) (limit : Nat := 300) :
     String := Id.run do
   if files.isEmpty && decls.isEmpty then return "No differences found."
@@ -790,7 +814,8 @@ def diffBlock (files : Array FileChange) (decls : Array DeclDiff) (limit : Nat :
   let namespaceChanges := files.foldl
     (fun n c => n + c.addedNamespaces.size + c.removedNamespaces.size) 0
   let count := plural (files.size + namespaceChanges + decls.size) "difference"
-  return "\n".intercalate (#["Found differences:"] ++ truncate lines limit ++ #[count]).toList
+  return "\n".intercalate
+    (#["Found differences:"] ++ truncate (lines.map plain) limit ++ #[count]).toList
 
 /-! ### E.2. The call-out about `theorem`
 
@@ -922,7 +947,7 @@ def revisions : List String → Except String (String × String)
 /-! ## G. Tests
 
 These test `summarise`, the whole behaviour of the script apart from running `git`, on the
-output `git` gives for four small pull-requests. They run when the file is compiled, so
+output `git` gives for five small pull-requests. They run when the file is compiled, so
 `lake build pr_summary` fails if one fails. The links in the expected outputs are shortened by
 `shortLinks`, and `testSource` stands in for the two commits.
 -/
@@ -1127,6 +1152,54 @@ definition, does not appear. See `scripts/alpha/github/pr_summary.lean`.
 -/
 #guard_msgs (whitespace := lax) in
 #eval IO.println (shortLinks (summarise testSource #[] #[] #[] #[]))
+
+/-! ### G.5. Names which try to leave the block
+
+A file name, a theorem name, a signature and a namespace, each with a back-tick or a carriage
+return in it, which Markdown would otherwise read as the end of the code span or of the block.
+-/
+
+/--
+info: > [!IMPORTANT]
+> This PR writes 1 result with `theorem`:
+> `theorem foo'@someone**bold**`.
+>
+> `theorem` is reserved for the results which are significant in the physics literature,
+> usually known by name; every other result is a `lemma`. Each one needs a doc-string and
+> a line under the section of its library in `scripts/lint/exemptions/Theorems.txt`,
+> **which this PR does not change**.
+> `lake exe theorem_lint` checks both.
+
+```diff
+Found differences:
+@@ Physlib.Ba'd @@
++ module added Physlib.Ba'd (+4 -0)
+  namespaces A ''' @someone
++ added instance : Foo ''' # A heading <!-- a comment -->
++ added theorem foo'@someone**bold**
+3 differences
+```
+
+The declarations are found by reading the diff as text, without regard for namespaces, so a
+declaration whose keyword and name are on different lines is missed, and two declarations of the
+same name in different namespaces are listed as one. A change to a proof, or to the body of a
+definition, does not appear. See `scripts/alpha/github/pr_summary.lean`.
+-/
+#guard_msgs (whitespace := lax) in
+#eval IO.println (shortLinks (summarise testSource
+  #["A\tPhyslib/Ba`d.lean"]
+  #["4\t0\tPhyslib/Ba`d.lean"]
+  #["diff --git a/Physlib/Ba`d.lean b/Physlib/Ba`d.lean",
+    "new file mode 100644",
+    "--- /dev/null",
+    "+++ b/Physlib/Ba`d.lean",
+    "@@ -0,0 +1,4 @@",
+    "+namespace A\r```\r@someone",
+    "+theorem foo`@someone**bold** : True := trivial",
+    "+instance : Foo\r```\r# A heading <!-- a comment --> := ⟨⟩",
+    "+end A"]
+  #[{ path := "Physlib/Ba`d.lean", added := true,
+      lines := #["namespace A\r```\r@someone", "end A"] }]))
 
 end PRSummary
 

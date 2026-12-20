@@ -214,9 +214,7 @@ def controllize (g : 𝐔[k]) : 𝐔[Qubit × k] :=
     , by
       rw [Matrix.mem_unitaryGroup_iff]
       matrix_expand [-Complex.ext_iff] with ti tj;
-      · congr 1
-        exact propext eq_comm
-      · exact congrFun₂ g.2.2 ti tj
+      exact congrFun₂ g.2.2 ti tj
     ⟩
 
 /-- `C[g]` is the controlled gate `controllize g`. -/

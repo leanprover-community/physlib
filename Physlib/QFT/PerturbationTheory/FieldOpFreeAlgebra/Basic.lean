@@ -215,7 +215,6 @@ noncomputable def ofCrAnListFBasis : Basis (List 𝓕.CrAnFieldOp) ℂ (FieldOpF
   repr := FreeAlgebra.equivMonoidAlgebraFreeMonoid.toLinearEquiv ≪≫ₗ
     MonoidAlgebra.coeffLinearEquiv ℂ ≪≫ₗ Finsupp.mapDomain.linearEquiv ℂ ℂ FreeMonoid.toListEquiv
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma ofListBasis_eq_ofList (φs : List 𝓕.CrAnFieldOp) :
     ofCrAnListFBasis φs = ofCrAnListF φs := by

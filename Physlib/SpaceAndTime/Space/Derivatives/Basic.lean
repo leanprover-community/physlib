@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
+Authors: Robert Forrest, Zhi Kai Pong, Joseph Tooby-Smith, Lode Vermeulen
 -/
 module
 
@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Physlib.Mathematics.Distribution.TemperedDistribution
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
 public import Physlib.SpaceAndTime.Space.Module
+public import Physlib.Mathematics.ForMathlib.HasTemperateGrowth
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 /-!
 
@@ -23,6 +24,8 @@ in the standard directions.
 
 - `deriv` : The derivative of a function on space in a given direction.
 - `distDeriv` : The derivative of a distribution on space in a given direction.
+- `schwartzMap_fderivCLM_comm` : Mixed coordinate derivatives of a real-valued Schwartz map
+  on `Space d` commute as Schwartz maps.
 
 ## iii. Table of contents
 
@@ -43,6 +46,8 @@ in the standard directions.
     - A.10.2. Derivative of the inner product function
     - A.10.3. Derivative of the inner product on one side
   - A.11. Differentiability of derivatives
+  - A.12. Derivatives of complex-valued functions
+  - A.13. Temperate growth and Schwartz maps
 - B. Derivatives of distributions on `Space d`
   - B.1. The definition
   - B.2. Basic equality
@@ -219,7 +224,7 @@ lemma deriv_commute [NormedAddCommGroup M] [NormedSpace ℝ M]
   simp only [deriv_eq_fderiv_fun]
   ext x
   rw [fderiv_clm_apply, fderiv_clm_apply]
-  · simp only [fderiv_fun_const, Pi.ofNat_apply, ContinuousLinearMap.comp_zero, zero_add,
+  · simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
     ContinuousLinearMap.flip_apply]
     rw [(hf.contDiffAt.isSymmSndFDerivAt (by simp)).eq]
   repeat fun_prop
@@ -437,6 +442,40 @@ lemma deriv_contDiff {d} {f : Space d → ℝ} (hf : ContDiff ℝ (n + 1) f) :
 
 /-!
 
+### A.12. Derivatives of complex-valued functions
+
+-/
+
+/-- Space derivatives commute with the inclusion `ℝ → ℂ`. -/
+lemma deriv_ofReal {d : ℕ} {u : Fin d} {f : Space d → ℝ} {x : Space d}
+    (hf : DifferentiableAt ℝ f x) :
+    ∂[u] (fun x => (f x : ℂ)) x = ((∂[u] f x : ℝ) : ℂ) := by
+  simp [deriv_eq, ← Complex.ofRealCLM_apply, ← Function.comp_def,
+    (Complex.ofRealCLM.hasFDerivAt.comp x hf.hasFDerivAt).fderiv]
+
+/-- Space derivatives commute with complex conjugation. -/
+lemma deriv_conj {d : ℕ} {u : Fin d} {f : Space d → ℂ} {x : Space d}
+    (hf : DifferentiableAt ℝ f x) :
+    ∂[u] (fun x => (starRingEnd ℂ) (f x)) x = (starRingEnd ℂ) (∂[u] f x) := by
+  simp only [deriv_eq, ← Complex.conjCLE_apply, ← Function.comp_def,
+    (Complex.conjCLE.hasFDerivAt.comp x hf.hasFDerivAt).fderiv]
+  simp
+
+/-!
+
+### A.13. Temperate growth and Schwartz maps
+
+-/
+
+/-- The space derivative of a function of temperate growth has temperate growth. -/
+@[fun_prop]
+lemma deriv_hasTemperateGrowth {M} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    {f : Space d → M} (u : Fin d) (hf : f.HasTemperateGrowth) :
+    (∂[u] f).HasTemperateGrowth :=
+  (ContinuousLinearMap.apply ℝ M (basis u)).hasTemperateGrowth.comp hf.fderiv
+
+/-!
+
 ## B. Derivatives of distributions on `Space d`
 
 -/
@@ -496,12 +535,20 @@ lemma schwartMap_fderiv_comm {d}
   change ∂[μ] (∂[ν] ⇑η) x = ∂[ν] (∂[μ] ⇑η) x
   exact congrFun (deriv_commute _ (η.smooth 2)) x
 
+/-- The two mixed coordinate derivatives of a real-valued Schwartz map agree as Schwartz maps. -/
+lemma schwartzMap_fderivCLM_comm {d} (μ ν : Fin d) (η : 𝓢(Space d, ℝ)) :
+    SchwartzMap.evalCLM ℝ (Space d) ℝ (basis μ) (fderivCLM ℝ (Space d) ℝ
+      (SchwartzMap.evalCLM ℝ (Space d) ℝ (basis ν) (fderivCLM ℝ (Space d) ℝ η))) =
+    SchwartzMap.evalCLM ℝ (Space d) ℝ (basis ν) (fderivCLM ℝ (Space d) ℝ
+      (SchwartzMap.evalCLM ℝ (Space d) ℝ (basis μ) (fderivCLM ℝ (Space d) ℝ η))) :=
+  SchwartzMap.ext fun x => schwartMap_fderiv_comm μ ν x η
+
 lemma distDeriv_commute {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     (μ ν : Fin d) (f : (Space d) →d[ℝ] M) :
     (∂ᵈ[ν] (∂ᵈ[μ] f)) = (∂ᵈ[μ] (∂ᵈ[ν] f)) := by
   ext η
   simp [distDeriv, Distribution.fderivD]
   congr 1
-  exact SchwartzMap.ext fun x => schwartMap_fderiv_comm μ ν x η
+  exact schwartzMap_fderivCLM_comm μ ν η
 
 end Space

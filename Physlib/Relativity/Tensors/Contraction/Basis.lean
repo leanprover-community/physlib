@@ -83,10 +83,10 @@ lemma contrT_basis_repr_apply {n : ℕ} {c : Fin (n + 1 + 1) → C} {i j : Fin (
       exact fun h => hd (h ▸ (Finset.mem_filter.mp b''.2).2)
   · simp
   · intro r t h1
-    simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, h1, Finset.mul_sum,
+    simp only [map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, h1, Finset.mul_sum,
       mul_assoc]
   · intro t1 t2 h1 h2
-    simp only [map_add, Finsupp.coe_add, Pi.add_apply, h1, h2, add_mul, ← Finset.sum_add_distrib]
+    simp only [map_add, FunLike.coe_add, Pi.add_apply, h1, h2, add_mul, ← Finset.sum_add_distrib]
 
 lemma contrT_basis_repr_apply_eq_sum_fin {n : ℕ} {c : Fin (n + 1 + 1) → C} {i j : Fin (n + 1 + 1)}
     (h : i ≠ j ∧ S.τ (c i) = c j) (t : Tensor S c)

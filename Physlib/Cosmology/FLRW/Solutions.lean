@@ -16,11 +16,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 This file collects the standard closed-form solutions of the Friedmann equations
 (`FirstOrderFriedmann` and `SecondOrderFriedmann` of `Physlib.Cosmology.FLRW.Basic`) and
 proves that they solve them: the spatially flat power-law solutions (radiation-dominated
-and Einstein-de Sitter), the Milne model, and the equilibrium relations of the Einstein static
-universe. The de Sitter solution is in `Physlib.Cosmology.FLRW.DeSitter`. The vanishing of the
-curvature of the Milne model and the instability of the Einstein static universe are still TODO
-items: neither the curvature of the FLRW metric nor a perturbation theory of the Friedmann
-equations is available yet.
+and Einstein-de Sitter), the Milne model, the equilibrium relations of the Einstein static
+universe and its instability, and the flat ΛCDM solution of dust with a cosmological constant.
+The de Sitter solution is in `Physlib.Cosmology.FLRW.DeSitter`.
+The vanishing of the curvature of the Milne model is still a TODO item: the curvature of the FLRW
+metric is not available yet.
 
 The flat power-law solutions are also given as FLRW models: `FLRW.powerLaw` in
 `Physlib.Cosmology.FLRW.SpecificCases.PowerLaw`, `FLRW.radiationDominated` in
@@ -55,6 +55,14 @@ coordinate `t.val`. Its time derivative `∂ₜ a` is computed through the bridg
 - `einsteinStatic_density`, `einsteinStatic_curvature`: if `∂ₜ a = ∂ₜ ∂ₜ a = 0` at `t` and the
   Friedmann equations hold there with `p = 0`, then `ρ = Λ c² / (4 π G)` and
   `k c² / a² = 4 π G ρ`, so that `k > 0` when `ρ > 0` (`einsteinStatic_curvature_pos`).
+- `einsteinStatic_unstable`: for dust with `ρ ∝ a⁻³`, `∂ₜ ∂ₜ a > 0` exactly when `a` is larger
+  than its equilibrium value, so the Einstein static universe is unstable.
+
+- `lambdaCDMScaleFactor`, `hubbleConstant_lambdaCDMScaleFactor`,
+  `lambdaCDMScaleFactor_firstOrderFriedmann`: the flat ΛCDM scale factor
+  `a(t) = A sinh^(2/3)((3/2) √(Λ/3) c t)` has Hubble parameter `H = √(Λ/3) c coth((3/2) √(Λ/3) c t)`
+  and solves the flat first-order Friedmann equation with the cosmological constant `Λ > 0` and the
+  dust density `ρ = Λ c² A³ / (8 π G a³)`, for `t > 0`.
 
 In the power-law solutions `t₀ : Time` is the normalisation epoch (`a(t₀) = 1`) and the Big
 Bang is at the origin `t.val = 0` of the time chart.
@@ -68,7 +76,18 @@ Bang is at the origin `t.val = 0` of the time chart.
   - A.4. The Einstein-de Sitter solution
 - B. The Milne solution
 - C. The Einstein static universe
-- D. Remaining TODO items
+- D. The flat ΛCDM solution
+  - D.1. The scale factor and its derivative
+  - D.2. The Hubble parameter
+  - D.3. The first-order Friedmann equation
+- E. Remaining TODO items
+
+## iv. References
+
+* A. S. Eddington, On the Instability of Einstein's Spherical World, Monthly Notices of the Royal
+  Astronomical Society 90 (1930) 668, https://doi.org/10.1093/mnras/90.7.668
+  [ref: eddington_1930]
+* D. Tong, Lectures on Cosmology, §1.3.3, eq. (1.61). [ref: tong_cosmology]
 
 -/
 
@@ -396,7 +415,8 @@ At an instant where `∂ₜ a = ∂ₜ ∂ₜ a = 0`, the two Friedmann equation
 force the density `ρ = Λ c² / (4 π G)` (twice the density `Λ c² / (8 π G)` that the
 cosmological constant carries as a `w = -1` fluid, a matter-content statement that belongs to
 `Physlib.Cosmology.FLRW.MatterContent`) and `k c² / a² = 4 π G ρ`, hence a positive curvature
-parameter when `ρ > 0`. That this equilibrium is unstable is not stated here.
+parameter when `ρ > 0`. The equilibrium is unstable: with `ρ ∝ a⁻³`,
+`∂ₜ ∂ₜ a = (Λ c² / 3) (a³ - a₀³) / a²`, so `a` accelerates away from its equilibrium value `a₀`.
 
 -/
 
@@ -440,16 +460,143 @@ lemma einsteinStatic_curvature_pos {a ρ : Time → ℝ} {k Λ G : ℝ} {c : Spe
   rw [div_pos_iff_of_pos_right ha2] at hpos
   exact (mul_pos_iff_of_pos_right hc2).mp hpos
 
+/-- The Einstein static universe is unstable: take dust, diluting as `ρ ∝ a⁻³`, with
+  `∂ₜ ∂ₜ a = 0` at `t₀`. Then at any instant `∂ₜ ∂ₜ a` has the sign of `a - a(t₀)`: a universe
+  slightly larger than the static one accelerates outwards, and one slightly smaller decelerates
+  inwards. -/
+lemma einsteinStatic_unstable {a ρ : Time → ℝ} {Λ G : ℝ} {c : SpeedOfLight} {t₀ t : Time}
+    (hG : 0 < G) (hρ : 0 < ρ t₀) (ha₀ : 0 < a t₀) (ha : 0 < a t)
+    (h2 : ∂ₜ (∂ₜ a) t₀ = 0) (hF2₀ : SecondOrderFriedmann a ρ (fun _ => 0) Λ G c t₀)
+    (hF2 : SecondOrderFriedmann a ρ (fun _ => 0) Λ G c t)
+    (hdust : ρ t = ρ t₀ * (a t₀ / a t) ^ 3) :
+    0 < ∂ₜ (∂ₜ a) t ↔ a t₀ < a t := by
+  have hE := einsteinStatic_density hG h2 hF2₀
+  have hΛ : 0 < Λ * (c : ℝ) ^ 2 := by
+    have hπ := Real.pi_pos
+    rw [hE] at hρ
+    exact (div_pos_iff_of_pos_right (by positivity)).mp hρ
+  have key : ∂ₜ (∂ₜ a) t = Λ * (c : ℝ) ^ 2 / 3 * (a t ^ 3 - a t₀ ^ 3) / a t ^ 2 := by
+    unfold SecondOrderFriedmann at hF2
+    simp only [mul_zero, zero_div, add_zero] at hF2
+    rw [div_eq_iff ha.ne'] at hF2
+    rw [hF2, hdust, hE]
+    field_simp
+    ring
+  rw [key, div_pos_iff_of_pos_right (by positivity), mul_pos_iff_of_pos_left (by positivity),
+    sub_pos]
+  exact pow_lt_pow_iff_left₀ ha₀.le ha.le (by norm_num)
+
 /-!
 
-## D. Remaining TODO items
+## D. The flat ΛCDM solution
+
+A spatially flat universe of dust (`ρ ∝ a⁻³`) and a positive cosmological constant `Λ` has the
+exact scale factor `a(t) = A sinh^(2/3)((3/2) √(Λ/3) c t)`. At early times it reduces to the
+Einstein-de Sitter solution `a ∝ t^(2/3)`, and at late times it approaches the de Sitter solution
+`a ∝ exp(√(Λ/3) c t)`. The amplitude `A` fixes the dust density through
+`ρ a³ = Λ c² A³ / (8 π G)`.
+
+-/
+
+/-!
+
+### D.1. The scale factor and its derivative
+
+-/
+
+/-- The flat ΛCDM scale factor `a(t) = A sinh^(2/3)((3/2) √(Λ/3) c t)` of a spatially flat universe
+  of dust and a cosmological constant `Λ`. The Big Bang is at the origin `t.val = 0` of the time
+  chart; the values for `t.val ≤ 0` are junk. -/
+noncomputable def lambdaCDMScaleFactor (A Λ : ℝ) (c : SpeedOfLight) : Time → ℝ :=
+  fun t => A * Real.sinh (3 / 2 * (√(Λ / 3) * c) * t.val) ^ (2 / 3 : ℝ)
+
+/-- `∂ₜ a = A √(Λ/3) c cosh θ sinh^(-1/3) θ` with `θ = (3/2) √(Λ/3) c t`, for `0 < t.val`. -/
+lemma deriv_lambdaCDMScaleFactor {A Λ : ℝ} {c : SpeedOfLight} (hΛ : 0 < Λ) {t : Time}
+    (ht : 0 < t.val) :
+    ∂ₜ (lambdaCDMScaleFactor A Λ c) t =
+      A * (√(Λ / 3) * c) * Real.cosh (3 / 2 * (√(Λ / 3) * c) * t.val) *
+        Real.sinh (3 / 2 * (√(Λ / 3) * c) * t.val) ^ (-1 / 3 : ℝ) := by
+  have hθ : 0 < 3 / 2 * (√(Λ / 3) * c) * t.val := by
+    have := c.val_pos
+    have : 0 < √(Λ / 3) := Real.sqrt_pos.mpr (by linarith)
+    positivity
+  apply deriv_eq_of_hasDerivAt
+  have h := ((((hasDerivAt_id t.val).const_mul (3 / 2 * (√(Λ / 3) * c))).sinh).rpow_const
+    (p := 2 / 3) (Or.inl (Real.sinh_pos_iff.mpr hθ).ne')).const_mul A
+  refine h.congr_deriv ?_
+  simp only [id_eq, mul_one]
+  norm_num
+  ring
+
+/-!
+
+### D.2. The Hubble parameter
+
+-/
+
+/-- The Hubble parameter of the flat ΛCDM solution is `H = √(Λ/3) c coth θ` with
+  `θ = (3/2) √(Λ/3) c t`, for `0 < t.val`. -/
+lemma hubbleConstant_lambdaCDMScaleFactor {A Λ : ℝ} {c : SpeedOfLight} (hA : A ≠ 0)
+    (hΛ : 0 < Λ) {t : Time} (ht : 0 < t.val) :
+    hubbleConstant (lambdaCDMScaleFactor A Λ c) t =
+      √(Λ / 3) * c * Real.cosh (3 / 2 * (√(Λ / 3) * c) * t.val) /
+        Real.sinh (3 / 2 * (√(Λ / 3) * c) * t.val) := by
+  have hθ : 0 < 3 / 2 * (√(Λ / 3) * c) * t.val := by
+    have := c.val_pos
+    have : 0 < √(Λ / 3) := Real.sqrt_pos.mpr (by linarith)
+    positivity
+  have hs := Real.sinh_pos_iff.mpr hθ
+  unfold hubbleConstant
+  rw [deriv_lambdaCDMScaleFactor hΛ ht, lambdaCDMScaleFactor,
+    show (2 / 3 : ℝ) = -1 / 3 + 1 by norm_num, Real.rpow_add hs, Real.rpow_one]
+  have hx : Real.sinh (3 / 2 * (√(Λ / 3) * c) * t.val) ^ (-1 / 3 : ℝ) ≠ 0 :=
+    (Real.rpow_pos_of_pos hs _).ne'
+  generalize Real.sinh (3 / 2 * (√(Λ / 3) * c) * t.val) ^ (-1 / 3 : ℝ) = x at hx ⊢
+  generalize Real.sinh (3 / 2 * (√(Λ / 3) * c) * t.val) = y at hs ⊢
+  field_simp
+
+/-!
+
+### D.3. The first-order Friedmann equation
+
+-/
+
+/-- The flat ΛCDM solution solves the first-order Friedmann equation with `k = 0`, a cosmological
+  constant `Λ > 0` and the dust density `ρ = Λ c² A³ / (8 π G a³)`, for `0 < t.val`. -/
+lemma lambdaCDMScaleFactor_firstOrderFriedmann {A Λ G : ℝ} {c : SpeedOfLight} (hA : A ≠ 0)
+    (hΛ : 0 < Λ) (hG : 0 < G) {t : Time} (ht : 0 < t.val) :
+    FirstOrderFriedmann (lambdaCDMScaleFactor A Λ c)
+      (fun s => Λ * (c : ℝ) ^ 2 * A ^ 3 / (8 * π * G * lambdaCDMScaleFactor A Λ c s ^ 3))
+      0 Λ G c t := by
+  have hθ : 0 < 3 / 2 * (√(Λ / 3) * c) * t.val := by
+    have := c.val_pos
+    have : 0 < √(Λ / 3) := Real.sqrt_pos.mpr (by linarith)
+    positivity
+  have hs := Real.sinh_pos_iff.mpr hθ
+  have hH := hubbleConstant_lambdaCDMScaleFactor (c := c) hA hΛ ht
+  unfold hubbleConstant at hH
+  unfold FirstOrderFriedmann
+  rw [hH]
+  have ha3 : lambdaCDMScaleFactor A Λ c t ^ 3 =
+      A ^ 3 * Real.sinh (3 / 2 * (√(Λ / 3) * c) * t.val) ^ 2 := by
+    rw [lambdaCDMScaleFactor, mul_pow, ← Real.rpow_mul_natCast hs.le]
+    norm_num
+  beta_reduce
+  rw [ha3]
+  have hω : √(Λ / 3) ^ 2 = Λ / 3 := Real.sq_sqrt (by linarith)
+  generalize 3 / 2 * (√(Λ / 3) * c) * t.val = θ at hs ⊢
+  rw [div_pow, mul_pow, mul_pow, hω, Real.cosh_sq θ]
+  have hπ := Real.pi_pos
+  field_simp
+  ring
+
+/-!
+
+## E. Remaining TODO items
 
 -/
 
 TODO "Prove that the Milne solution `milneScaleFactor` (empty universe, `K < 0`) has
   vanishing scalar curvature, i.e. it is Minkowski space in expanding coordinates."
-
-TODO "Prove that the Einstein static universe (`∂ₜ a = ∂ₜ ∂ₜ a = 0`, `einsteinStatic_density`,
-  `einsteinStatic_curvature`) is an unstable equilibrium."
 
 end Cosmology.FLRW.FriedmannEquation

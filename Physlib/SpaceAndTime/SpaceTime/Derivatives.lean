@@ -7,6 +7,8 @@ module
 
 public import Physlib.SpaceAndTime.SpaceTime.LorentzAction
 public import Physlib.Relativity.Tensors.RealTensor.CoVector.Tensorial
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
 public import Physlib.SpaceAndTime.Time.Derivatives
@@ -22,7 +24,7 @@ distributions on `SpaceTime d`.
 ## ii. Key results
 
 - `deriv` : The derivative of a function `SpaceTime d → M` along the `μ` coordinate.
-- `manifoldDeriv` : The derivative of a function from `SpaceTime d` to a manifold along
+- `derivOfManifold` : The derivative of a function from `SpaceTime d` to a manifold along
   the `μ` coordinate.
 - `contDiff_deriv` : If `f` is `C^{n+1}` then `∂_ μ f` is `C^n`.
 - `differentiable_deriv` : If `f` is `C^2` then `∂_ μ f` is differentiable.
@@ -32,8 +34,11 @@ distributions on `SpaceTime d`.
 - `deriv_sum_inl` : The derivative along the temporal coordinate in terms of the
   derivative on `Time`.
 - `iteratedDeriv` : Iterated derivatives along a multiset of coordinates.
-- `distDeriv` : The derivative of a distribution on `SpaceTime d` along the `μ` coordinate.
-- `distDeriv_commute` : Derivatives of distributions on `SpaceTime d` commute.
+- `iteratedDeriv_mul` : The all-orders Leibniz rule for iterated derivatives.
+- `iteratedDeriv_tsum` : Termwise iterated differentiation of uniformly bounded smooth series.
+- `derivOfTempDist` : The derivative of a tempered distribution on `SpaceTime d` along the
+  `μ` coordinate.
+- `derivOfTempDist_commute` : Derivatives of tempered distributions on `SpaceTime d` commute.
 
 ## iii. Table of contents
 
@@ -46,6 +51,8 @@ distributions on `SpaceTime d`.
   - A.6. The derivative of a function composed with a Lorentz transformation
   - A.7. Spacetime derivatives in terms of time and space derivatives
   - A.8. Iterated derivatives
+  - A.9. The product rule
+  - A.10. Derivatives of maps into closed subspaces
 - B. Derivatives of distributions
   - B.1. Commutation of derivatives of distributions
   - B.2. Lorentz group action on derivatives of distributions
@@ -68,6 +75,7 @@ open Complex
 open ComplexConjugate
 open TensorSpecies
 open Physlib
+open scoped ContDiff
 /-!
 
 ## A. Derivatives of functions on `SpaceTime d`
@@ -96,18 +104,18 @@ lemma deriv_eq {M : Type} [AddCommGroup M] [Module ℝ M] [TopologicalSpace M]
 
 /-- The derivative of a function from `SpaceTime d` to a manifold along the `μ`
 coordinate, as a tangent vector at the value of the function. -/
-noncomputable def manifoldDeriv {E H N : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+noncomputable def derivOfManifold {E H N : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [TopologicalSpace N]
     [ChartedSpace H N] {d : ℕ} (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → N) :
     (y : SpaceTime d) → TangentSpace I (f y) :=
   fun y => mfderiv 𝓘(ℝ, SpaceTime d) I f y
     ((Lorentz.Vector.basis μ : SpaceTime d) : TangentSpace 𝓘(ℝ, SpaceTime d) y)
 
-lemma manifoldDeriv_eq {E H N : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma derivOfManifold_eq {E H N : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [TopologicalSpace N]
     [ChartedSpace H N] {d : ℕ} (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → N)
     (y : SpaceTime d) :
-    manifoldDeriv I μ f y =
+    derivOfManifold I μ f y =
       mfderiv 𝓘(ℝ, SpaceTime d) I f y
         ((Lorentz.Vector.basis μ : SpaceTime d) : TangentSpace 𝓘(ℝ, SpaceTime d) y) := rfl
 
@@ -120,18 +128,18 @@ lemma deriv_eq_mfderiv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
   rw [deriv_eq, mfderiv_eq_fderiv]
   rfl
 
-lemma deriv_eq_manifoldDeriv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+lemma deriv_eq_derivOfManifold {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {d : ℕ} (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → M) (y : SpaceTime d) :
-    deriv μ f y = manifoldDeriv 𝓘(ℝ, M) μ f y := by
-  rw [deriv_eq_mfderiv, manifoldDeriv_eq]
+    deriv μ f y = derivOfManifold 𝓘(ℝ, M) μ f y := by
+  rw [deriv_eq_mfderiv, derivOfManifold_eq]
 
 set_option backward.isDefEq.respectTransparency false in
 @[simp]
-lemma manifoldDeriv_const {E H N : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma derivOfManifold_const {E H N : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [TopologicalSpace N]
     [ChartedSpace H N] {d : ℕ} (μ : Fin 1 ⊕ Fin d) (n : N) (y : SpaceTime d) :
-    manifoldDeriv I μ (fun _ : SpaceTime d => n) y = 0 := by
-  simp [manifoldDeriv]
+    derivOfManifold I μ (fun _ : SpaceTime d => n) y = 0 := by
+  simp [derivOfManifold]
 
 /-!
 
@@ -179,16 +187,37 @@ lemma deriv_coord {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) :
   simp [coordCLM]
   split_ifs <;> rfl
 
+/-- Spacetime derivatives agree on a neighbourhood where two functions agree. -/
+lemma deriv_eventuallyEq {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → M} {x : SpaceTime d}
+    (h : f =ᶠ[nhds x] g) :
+    ∂_ μ f =ᶠ[nhds x] ∂_ μ g := by
+  filter_upwards [h.fderiv (𝕜 := ℝ)] with y hy
+  simp only [deriv_eq, hy]
+
+/-- Shifting the argument by a constant commutes with spacetime differentiation. -/
+lemma deriv_comp_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → M) (x₀ : SpaceTime d) :
+    ∂_ μ (fun x => f (x - x₀)) = fun x => ∂_ μ f (x - x₀) := by
+  ext x
+  simp [deriv_eq, fderiv_comp_sub]
+
 /-!
 
 ### A.3. Linearity of the derivative
 
 -/
 
+/-- The derivative of a constant function on spacetime vanishes. -/
 @[simp]
-lemma deriv_zero {d : ℕ} (μ : Fin 1 ⊕ Fin d) : SpaceTime.deriv μ (fun _ => (0 : ℝ)) = 0 := by
-  ext y
-  simp [SpaceTime.deriv_eq]
+lemma deriv_const {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (m : M) :
+    ∂_ μ (fun _ => m) = 0 := by
+  ext x
+  simp [deriv_eq]
+
+lemma deriv_zero {d : ℕ} (μ : Fin 1 ⊕ Fin d) : SpaceTime.deriv μ (fun _ => (0 : ℝ)) = 0 :=
+  deriv_const μ (0 : ℝ)
 
 /-- Derivatives on spacetime distribute over addition. -/
 @[to_fun]
@@ -206,6 +235,27 @@ lemma deriv_const_smul {M R : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [
     ∂_ μ (c • f) = c • ∂_ μ f := by
   ext x
   simp [deriv_eq, fderiv_const_smul (hf x) c]
+
+/-- Derivatives on spacetime commute with continuous linear maps. -/
+lemma deriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    [NormedAddCommGroup N] [NormedSpace ℝ N] {d : ℕ} (μ : Fin 1 ⊕ Fin d) (L : M →L[ℝ] N)
+    {f : SpaceTime d → M} (hf : Differentiable ℝ f) :
+    ∂_ μ (L ∘ f) = L ∘ ∂_ μ f := by
+  ext x
+  rw [deriv_eq, L.fderiv_comp_left (hf x)]
+  rfl
+
+/-- A spacetime derivative commutes with an infinite sum under a uniform summable bound on
+  first Fréchet derivatives and pointwise summability at `0`. -/
+lemma deriv_tsum {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [CompleteSpace M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {G : ℕ → SpaceTime d → M} {u : ℕ → ℝ} (hu : Summable u)
+    (hG : ∀ k, Differentiable ℝ (G k)) (hf' : ∀ k x, ‖fderiv ℝ (G k) x‖ ≤ u k)
+    (hG0 : Summable fun k => G k 0) (x : SpaceTime d) :
+    ∂_ μ (fun y => ∑' k, G k y) x = ∑' k, ∂_ μ (G k) x := by
+  simp only [deriv_eq]
+  rw [fderiv_tsum_apply hu hG hf' hG0 x]
+  exact (ContinuousLinearMap.apply ℝ M (Lorentz.Vector.basis μ)).map_tsum
+    (.of_norm_bounded hu fun k => hf' k x)
 
 attribute [-simp] Fintype.sum_sum_type
 
@@ -231,6 +281,21 @@ lemma differentiable_deriv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     Differentiable ℝ (∂_ μ f) :=
   (contDiff_deriv μ f (n := 1) (by norm_cast)).differentiable one_ne_zero
 
+/-- The `j`-th iterated Fréchet derivative of `∂_ μ f` is bounded by the evaluation norm of
+  `Lorentz.Vector.basis μ` times the `(j + 1)`-th iterated Fréchet derivative of `f`. -/
+lemma norm_iteratedFDeriv_deriv_le {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} (hf : ContDiff ℝ ∞ f) (j : ℕ)
+    (x : SpaceTime d) :
+    ‖iteratedFDeriv ℝ j (∂_ μ f) x‖ ≤
+      ‖ContinuousLinearMap.apply ℝ M (Lorentz.Vector.basis μ)‖ *
+        ‖iteratedFDeriv ℝ (j + 1) f x‖ := by
+  have hf' : ContDiff ℝ ∞ (fderiv ℝ f) := hf.fderiv_right (m := ∞) (by simp)
+  have hcomp :=
+    (ContinuousLinearMap.apply ℝ M (Lorentz.Vector.basis μ)).norm_iteratedFDeriv_comp_left
+      (f := fderiv ℝ f) (x := x) (n := j) hf'.contDiffAt (by simp)
+  simpa only [Function.comp_def, ContinuousLinearMap.apply_apply, ← deriv_eq,
+    norm_iteratedFDeriv_fderiv] using hcomp
+
 /-!
 
 ### A.5. Derivatives commute
@@ -245,13 +310,11 @@ lemma deriv_commute {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : �
   show fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis ν)) x (Lorentz.Vector.basis μ) =
     fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis μ)) x (Lorentz.Vector.basis ν)
   rw [fderiv_clm_apply, fderiv_clm_apply]
-  simp only [fderiv_fun_const, Pi.ofNat_apply, ContinuousLinearMap.comp_zero, zero_add,
+  simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
     ContinuousLinearMap.flip_apply]
   rw [IsSymmSndFDerivAt.eq]
   · exact hf.contDiffAt.isSymmSndFDerivAt (by simp [minSmoothness_of_isRCLikeNormedField])
   all_goals fun_prop
-
-open scoped ContDiff
 
 /-- For a smooth function, iterated derivatives along a list of directions do not depend on the
   order of the list. -/
@@ -331,7 +394,7 @@ lemma deriv_sum_inr {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ
   change _ = (toTimeAndSpace c).symm ((fderiv ℝ ((toTimeAndSpace c x).1, ·) (toTimeAndSpace c x).2)
     (Space.basis i))
   rw [DifferentiableAt.fderiv_prodMk]
-  simp only [fderiv_fun_const, Pi.zero_apply, fderiv_fun_id, ContinuousLinearMap.prod_apply,
+  simp only [fderiv_fun_const, fderiv_fun_id, ContinuousLinearMap.prod_apply,
     _root_.zero_apply, ContinuousLinearMap.coe_id', id_eq]
   trans (toTimeAndSpace c).symm (0, Space.basis i)
   · rw [← toTimeAndSpace_basis_inr (c := c)]
@@ -361,7 +424,7 @@ lemma deriv_sum_inl {d : ℕ} {M : Type} [NormedAddCommGroup M]
   simp only [Fin.isValue, Prod.mk.eta, toTimeAndSpace_symm_fderiv, ContinuousLinearMap.coe_comp,
     ContinuousLinearEquiv.coe_coe, Function.comp_apply]
   rw [DifferentiableAt.fderiv_prodMk]
-  simp only [Fin.isValue, fderiv_fun_id, fderiv_fun_const, Pi.zero_apply,
+  simp only [Fin.isValue, fderiv_fun_id, fderiv_fun_const,
     ContinuousLinearMap.prod_apply, ContinuousLinearMap.coe_id', id_eq,
     _root_.zero_apply]
   rw [← map_smul]
@@ -442,6 +505,173 @@ lemma iteratedDeriv_const_smul {M R : Type} [NormedAddCommGroup M] [NormedSpace 
     rw [deriv_const_smul μ c (hf.differentiable (by simp))]
     exact ih (contDiff_deriv μ f (by simpa using hf))
 
+/-- Iterated derivatives of smooth functions commute with continuous linear maps. -/
+lemma iteratedDeriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    [NormedAddCommGroup N] [NormedSpace ℝ N] {d : ℕ} (s : Multiset (Fin 1 ⊕ Fin d))
+    (L : M →L[ℝ] N) {f : SpaceTime d → M} (hf : ContDiff ℝ ∞ f) :
+    iteratedDeriv s (L ∘ f) = L ∘ iteratedDeriv s f := by
+  induction s using Multiset.induction_on generalizing f with
+  | empty => simp
+  | cons μ s ih =>
+    rw [iteratedDeriv_cons μ s (L.contDiff.comp hf), iteratedDeriv_cons μ s hf,
+      deriv_clm_comp μ L (hf.differentiable (by simp)),
+      ih (contDiff_deriv μ f (by simpa using hf))]
+
+@[simp]
+lemma iteratedDeriv_const_zero {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) :
+    iteratedDeriv s (0 : SpaceTime d → M) = 0 := by
+  unfold iteratedDeriv
+  induction s.toList with
+  | nil => rfl
+  | cons μ l ih =>
+    have h0 : ∂_ μ (0 : SpaceTime d → M) = 0 := by
+      ext x
+      simp [deriv_eq]
+    simp only [List.foldl_cons, h0, ih]
+
+/-- Iterated derivatives of smooth functions distribute over finite sums. -/
+lemma iteratedDeriv_sum {ι M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) (I : Finset ι) {f : ι → SpaceTime d → M}
+    (hf : ∀ i ∈ I, ContDiff ℝ ∞ (f i)) :
+    iteratedDeriv s (fun x => ∑ i ∈ I, f i x) = fun x => ∑ i ∈ I, iteratedDeriv s (f i) x := by
+  classical
+  induction I using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact iteratedDeriv_const_zero s
+  | insert a J ha ih =>
+    have hsum : (fun x => ∑ i ∈ insert a J, f i x) = f a + fun x => ∑ i ∈ J, f i x := by
+      ext x
+      simp [Finset.sum_insert ha]
+    rw [hsum, iteratedDeriv_add s (hf a (Finset.mem_insert_self a J))
+      (ContDiff.sum fun i hi => hf i (Finset.mem_insert_of_mem hi)),
+      ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))]
+    ext x
+    simp [Finset.sum_insert ha]
+
+/-- Iterated spacetime derivatives agree on a neighbourhood where two functions agree. -/
+lemma iteratedDeriv_eventuallyEq {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) {f g : SpaceTime d → M} {x : SpaceTime d}
+    (h : f =ᶠ[nhds x] g) :
+    iteratedDeriv s f =ᶠ[nhds x] iteratedDeriv s g := by
+  unfold iteratedDeriv
+  induction s.toList generalizing f g with
+  | nil => exact h
+  | cons μ l ih => exact ih (deriv_eventuallyEq μ h)
+
+/-- Shifting the argument by a constant commutes with iterated spacetime differentiation. -/
+lemma iteratedDeriv_comp_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) (f : SpaceTime d → M) (x₀ : SpaceTime d) :
+    iteratedDeriv s (fun x => f (x - x₀)) = fun x => iteratedDeriv s f (x - x₀) := by
+  unfold iteratedDeriv
+  induction s.toList generalizing f with
+  | nil => rfl
+  | cons μ l ih =>
+    simp only [List.foldl_cons, deriv_comp_sub]
+    exact ih (∂_ μ f)
+
+/-- Iterated spacetime derivatives commute with an infinite sum of smooth functions when each
+  order of iterated Fréchet derivative has a uniform summable bound. -/
+lemma iteratedDeriv_tsum {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [CompleteSpace M]
+    {d : ℕ} (s : Multiset (Fin 1 ⊕ Fin d)) {G : ℕ → SpaceTime d → M}
+    (hG : ∀ k, ContDiff ℝ ∞ (G k))
+    (hb : ∀ j : ℕ, ∃ u : ℕ → ℝ, Summable u ∧ ∀ k x, ‖iteratedFDeriv ℝ j (G k) x‖ ≤ u k)
+    (x : SpaceTime d) :
+    iteratedDeriv s (fun y => ∑' k, G k y) x = ∑' k, iteratedDeriv s (G k) x := by
+  unfold iteratedDeriv
+  induction s.toList generalizing G with
+  | nil => rfl
+  | cons μ l ih =>
+    obtain ⟨u₀, hu₀, hb₀⟩ := hb 0
+    obtain ⟨u₁, hu₁, hb₁⟩ := hb 1
+    have hstep : ∂_ μ (fun y => ∑' k, G k y) = fun y => ∑' k, ∂_ μ (G k) y := by
+      ext y
+      refine deriv_tsum μ hu₁ (fun k => (hG k).differentiable (by simp))
+        (fun k z => by simpa only [norm_iteratedFDeriv_one] using hb₁ k z)
+        (.of_norm_bounded hu₀ fun k => by simpa only [norm_iteratedFDeriv_zero] using hb₀ k 0) y
+    simp only [List.foldl_cons, hstep]
+    refine ih (fun k => contDiff_deriv μ (G k) (by simpa using hG k)) fun j => ?_
+    obtain ⟨u, hu, hbu⟩ := hb (j + 1)
+    refine ⟨fun k => ‖ContinuousLinearMap.apply ℝ M (Lorentz.Vector.basis μ)‖ * u k,
+      hu.mul_left _, fun k z => (norm_iteratedFDeriv_deriv_le μ (hG k) j z).trans
+        (mul_le_mul_of_nonneg_left (hbu k z) (ContinuousLinearMap.opNorm_nonneg _))⟩
+
+/-!
+
+### A.9. The product rule
+
+For functions valued in a normed algebra, `∂_μ (f g) = (∂_μ f) g + f (∂_μ g)`, keeping the order
+of the factors. Iterating, each direction in `s` acts on either `f` or `g`, so `∂^s (f g)` is the
+sum of `(∂^t₁ f) (∂^t₂ g)` over the splits `t₁ + t₂ = s` in `Multiset.antidiagonal s`, the analogue
+of `SpaceTimeAlgebra.iteratedPDeriv_mul` for smooth functions.
+
+-/
+
+/-- The product rule for derivatives on spacetime. -/
+@[to_fun]
+lemma deriv_mul {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {d : ℕ} (μ : Fin 1 ⊕ Fin d)
+    {f g : SpaceTime d → 𝔸} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) :
+    ∂_ μ (f * g) = ∂_ μ f * g + f * ∂_ μ g := by
+  ext x
+  simp [deriv_eq, fderiv_mul' (hf x) (hg x), add_comm]
+
+/-- The all-orders Leibniz rule for iterated derivatives of smooth functions on spacetime. -/
+@[to_fun]
+lemma iteratedDeriv_mul {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {d : ℕ}
+    (s : Multiset (Fin 1 ⊕ Fin d)) {f g : SpaceTime d → 𝔸} (hf : ContDiff ℝ ∞ f)
+    (hg : ContDiff ℝ ∞ g) :
+    iteratedDeriv s (f * g) =
+      (s.antidiagonal.map fun p => iteratedDeriv p.1 f * iteratedDeriv p.2 g).sum := by
+  induction s using Multiset.induction_on generalizing f g with
+  | empty => simp
+  | cons μ t ih =>
+    have hf' : ContDiff ℝ ∞ (∂_ μ f) := contDiff_deriv μ f (by simpa using hf)
+    have hg' : ContDiff ℝ ∞ (∂_ μ g) := contDiff_deriv μ g (by simpa using hg)
+    rw [iteratedDeriv_cons μ t (f := f * g) (hf.mul hg),
+      deriv_mul μ (hf.differentiable (by simp)) (hg.differentiable (by simp)),
+      iteratedDeriv_add t (f := ∂_ μ f * g) (g := f * ∂_ μ g) (hf'.mul hg) (hf.mul hg'),
+      ih hf' hg, ih hf hg']
+    simp only [Multiset.antidiagonal_cons, Multiset.map_add, Multiset.sum_add, Multiset.map_map,
+      Function.comp_apply, Prod.map_fst, Prod.map_snd, id_eq]
+    rw [add_comm]
+    congr 1
+    · refine congrArg Multiset.sum (Multiset.map_congr rfl fun p _ => ?_)
+      rw [iteratedDeriv_cons μ p.2 hg]
+    · refine congrArg Multiset.sum (Multiset.map_congr rfl fun p _ => ?_)
+      rw [iteratedDeriv_cons μ p.1 hf]
+
+/-!
+
+### A.10. Derivatives of maps into closed subspaces
+
+If `f` takes values in a closed real subspace, so do its difference quotients and their limits.
+At points where `f` is not differentiable, its Fréchet derivative is zero, also in the subspace.
+
+-/
+
+/-- Each spacetime derivative of a map valued in a closed real subspace remains in that subspace. -/
+lemma deriv_mem_of_isClosed {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    {S : Submodule ℝ M} (hS : IsClosed (S : Set M)) (μ : Fin 1 ⊕ Fin d)
+    {f : SpaceTime d → M} (hmem : ∀ x, f x ∈ S) (x : SpaceTime d) :
+    ∂_ μ f x ∈ S := by
+  by_cases hf : DifferentiableAt ℝ f x
+  · apply hS.mem_of_tendsto
+      (hf.hasFDerivAt.hasLineDerivAt (Lorentz.Vector.basis μ)).tendsto_slope_zero
+    exact Filter.Eventually.of_forall fun t => S.smul_mem t⁻¹ (S.sub_mem (hmem _) (hmem x))
+  · simp [deriv_eq, fderiv_zero_of_not_differentiableAt hf]
+
+/-- All iterated derivatives of a map valued in a closed real subspace remain in that
+  subspace. -/
+lemma iteratedDeriv_mem_of_isClosed {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    {S : Submodule ℝ M} (hS : IsClosed (S : Set M)) (s : Multiset (Fin 1 ⊕ Fin d))
+    {f : SpaceTime d → M} (hmem : ∀ x, f x ∈ S) (x : SpaceTime d) :
+    iteratedDeriv s f x ∈ S := by
+  unfold iteratedDeriv
+  induction s.toList generalizing f with
+  | nil => exact hmem x
+  | cons μ l ih => exact ih (deriv_mem_of_isClosed hS μ hmem)
+
 /-!
 
 ## B. Derivatives of distributions
@@ -450,9 +680,9 @@ lemma iteratedDeriv_const_smul {M R : Type} [NormedAddCommGroup M] [NormedSpace 
 
 open Distribution SchwartzMap
 
-/-- Given a distribution (function) `f : SpaceTime d →d[ℝ] M` the derivative
+/-- Given a tempered distribution (function) `f : SpaceTime d →d[ℝ] M` the derivative
   of `f` in direction `μ`. -/
-noncomputable def distDeriv {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
+noncomputable def derivOfTempDist {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     (μ : Fin 1 ⊕ Fin d) : ((SpaceTime d) →d[ℝ] M) →ₗ[ℝ] (SpaceTime d) →d[ℝ] M where
   toFun f :=
     let ev : (SpaceTime d →L[ℝ] M) →L[ℝ] M := {
@@ -467,24 +697,24 @@ noncomputable def distDeriv {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     simp
   map_smul' a f := by simp
 
-lemma distDeriv_apply {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
+lemma derivOfTempDist_apply {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     (μ : Fin 1 ⊕ Fin d) (f : (SpaceTime d) →d[ℝ] M) (ε : 𝓢(SpaceTime d, ℝ)) :
-    distDeriv μ f ε = fderivD ℝ f ε (Lorentz.Vector.basis μ) := by
-  simp [distDeriv, Distribution.fderivD]
+    derivOfTempDist μ f ε = fderivD ℝ f ε (Lorentz.Vector.basis μ) := by
+  simp [derivOfTempDist, Distribution.fderivD]
 
-lemma distDeriv_apply' {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
+lemma derivOfTempDist_apply' {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     (μ : Fin 1 ⊕ Fin d) (f : (SpaceTime d) →d[ℝ] M) (ε : 𝓢(SpaceTime d, ℝ)) :
-    distDeriv μ f ε =
+    derivOfTempDist μ f ε =
     - f ((SchwartzMap.evalCLM ℝ (SpaceTime d) ℝ (Lorentz.Vector.basis μ))
     ((fderivCLM ℝ (SpaceTime d) ℝ) ε)) := by
-  simp [distDeriv_apply, Distribution.fderivD]
+  simp [derivOfTempDist_apply, Distribution.fderivD]
 
-lemma apply_fderiv_eq_distDeriv {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
+lemma apply_fderiv_eq_derivOfTempDist {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     (μ : Fin 1 ⊕ Fin d) (f : (SpaceTime d) →d[ℝ] M) (ε : 𝓢(SpaceTime d, ℝ)) :
     f ((SchwartzMap.evalCLM ℝ (SpaceTime d) ℝ (Lorentz.Vector.basis μ))
     ((fderivCLM ℝ (SpaceTime d) ℝ) ε)) =
-    - distDeriv μ f ε := by
-  simp [distDeriv_apply']
+    - derivOfTempDist μ f ε := by
+  simp [derivOfTempDist_apply']
 
 /-!
 
@@ -493,11 +723,11 @@ lemma apply_fderiv_eq_distDeriv {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
 -/
 
 open ContDiff
-lemma distDeriv_commute {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
+lemma derivOfTempDist_commute {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     (μ ν : Fin 1 ⊕ Fin d) (f : (SpaceTime d) →d[ℝ] M) :
-    distDeriv μ (distDeriv ν f) = distDeriv ν (distDeriv μ f) := by
+    derivOfTempDist μ (derivOfTempDist ν f) = derivOfTempDist ν (derivOfTempDist μ f) := by
   ext κ
-  simp only [distDeriv_apply, fderivD_apply, neg_neg]
+  simp only [derivOfTempDist_apply, fderivD_apply, neg_neg]
   congr 1
   ext x
   exact congrFun (deriv_commute ν μ ⇑κ (smooth κ 2)) x
@@ -510,18 +740,18 @@ We now show how the Lorentz group action on distributions interacts with derivat
 
 -/
 
-lemma distDeriv_comp_lorentz_action {μ : Fin 1 ⊕ Fin d} (Λ : LorentzGroup d)
+lemma derivOfTempDist_comp_lorentz_action {μ : Fin 1 ⊕ Fin d} (Λ : LorentzGroup d)
     (f : (SpaceTime d) →d[ℝ] M) :
-    distDeriv μ (Λ • f) = ∑ ν, Λ⁻¹.1 ν μ • (Λ • distDeriv ν f) := by
+    derivOfTempDist μ (Λ • f) = ∑ ν, Λ⁻¹.1 ν μ • (Λ • derivOfTempDist ν f) := by
   symm
-  trans (∑ ν, Λ • Λ⁻¹.1 ν μ • (distDeriv ν) f)
+  trans (∑ ν, Λ • Λ⁻¹.1 ν μ • (derivOfTempDist ν) f)
   · congr
     funext i
     rw [SMulCommClass.smul_comm]
-  trans Λ • (∑ ν, Λ⁻¹.1 ν μ • (distDeriv ν) f)
+  trans Λ • (∑ ν, Λ⁻¹.1 ν μ • (derivOfTempDist ν) f)
   · exact Eq.symm Finset.smul_sum
   ext η
-  rw [lorentzGroup_smul_dist_apply, distDeriv_apply, fderivD_apply,
+  rw [lorentzGroup_smul_dist_apply, derivOfTempDist_apply, fderivD_apply,
     lorentzGroup_smul_dist_apply]
   rw [← smul_neg]
   congr
@@ -529,7 +759,7 @@ lemma distDeriv_comp_lorentz_action {μ : Fin 1 ⊕ Fin d} (Λ : LorentzGroup d)
   simp only [FunLike.coe_smul, Pi.smul_apply]
   conv_lhs =>
     enter [2, x]
-    rw [distDeriv_apply, fderivD_apply]
+    rw [derivOfTempDist_apply, fderivD_apply]
     simp only [smul_neg]
     rw [← map_smul]
   rw [Finset.sum_neg_distrib]
@@ -563,15 +793,15 @@ derivative of `f` as a tensor. In particular this is `∂_μ f` viewed as a tens
 open TensorProduct
 
 /-- The derivative of a tensor, as a tensor. -/
-def tensorDeriv (f : SpaceTime d → M) :
+def derivOfTensor (f : SpaceTime d → M) :
     SpaceTime d → Lorentz.CoVector d ⊗[ℝ] M := fun x =>
   ∑ μ, (Lorentz.CoVector.basis μ) ⊗ₜ (∂_ μ f x)
 
-lemma tensorDeriv_equivariant (f : SpaceTime d → M) (Λ : LorentzGroup d) (x : SpaceTime d)
+lemma derivOfTensor_equivariant (f : SpaceTime d → M) (Λ : LorentzGroup d) (x : SpaceTime d)
     (hf : Differentiable ℝ f) :
-    tensorDeriv (fun x => Λ • f (Λ⁻¹ • x)) x =
-    Λ • tensorDeriv f (Λ⁻¹ • x) := by
-  simp [tensorDeriv]
+    derivOfTensor (fun x => Λ • f (Λ⁻¹ • x)) x =
+    Λ • derivOfTensor f (Λ⁻¹ • x) := by
+  simp [derivOfTensor]
   conv_lhs =>
     enter [2, μ]
     rw [deriv_equivariant f Λ x hf μ, tmul_sum]
@@ -586,15 +816,15 @@ lemma tensorDeriv_equivariant (f : SpaceTime d → M) (Λ : LorentzGroup d) (x :
 
 open TensorSpecies.Tensorial Lorentz Tensor
 
-lemma tensorDeriv_toTensor_basis_repr
+lemma derivOfTensor_toTensor_basis_repr
     {f : SpaceTime d → M}
     (hf : Differentiable ℝ f) (x : SpaceTime d)
     (b : Tensor.ComponentIdx (Fin.append ![realLorentzTensor.Color.down] c)) :
-    (Tensor.basis _).repr (Tensorial.toTensor (tensorDeriv f x)) b =
+    (Tensor.basis _).repr (Tensorial.toTensor (derivOfTensor f x)) b =
     ∂_ (Lorentz.CoVector.indexEquiv (ComponentIdx.prod b).1)
       (fun x => (Tensor.basis _).repr (Tensorial.toTensor (f x))
         (ComponentIdx.prod b).2) x := by
-  simp [tensorDeriv]
+  simp [derivOfTensor]
   conv_lhs =>
     enter [2, μ]
     rw [Tensorial.toTensor_tprod, Tensor.prodT_basis_repr_apply]
@@ -617,19 +847,19 @@ lemma tensorDeriv_toTensor_basis_repr
   · intro b' _ hb
     simp only [ite_eq_right_iff]
     intro hx
-    exact absurd (CoVector.indexEquiv.symm_apply_eq.mp hx) hb
+    exact absurd (CoVector.indexEquiv.eq_symm_apply.mp hx).symm hb
   · simp
 
 /-- The expansion of `tensorDeriv` in terms of the tensor basis vector. -/
-lemma tensorDeriv_eq_sum_tensor_basis
+lemma derivOfTensor_eq_sum_tensor_basis
     {f : SpaceTime d → M} (hf : Differentiable ℝ f) (x : SpaceTime d) :
-    tensorDeriv f x = ∑ b, ∂_ (CoVector.indexEquiv (ComponentIdx.prod b).1)
+    derivOfTensor f x = ∑ b, ∂_ (CoVector.indexEquiv (ComponentIdx.prod b).1)
       (fun x => (Tensor.basis _).repr (toTensor (f x)) (ComponentIdx.prod b).2) x •
     toTensor.symm (Tensor.basis _ b) := by
   apply Tensorial.toTensor.injective
   apply (Tensor.basis (Fin.append _ _)).repr.injective
   ext b
-  simp [Finsupp.single_apply, tensorDeriv_toTensor_basis_repr hf]
+  simp [Finsupp.single_apply, derivOfTensor_toTensor_basis_repr hf]
 
 /-!
 
@@ -638,11 +868,11 @@ lemma tensorDeriv_eq_sum_tensor_basis
 -/
 open InnerProductSpace
 /-- The derivative of a tensor, as a tensor for distributions. -/
-def distTensorDeriv {M d} [NormedAddCommGroup M]
+def derivOfDistTensor {M d} [NormedAddCommGroup M]
     [InnerProductSpace ℝ M] [FiniteDimensional ℝ M] :
     ((SpaceTime d) →d[ℝ] M) →ₗ[ℝ] ((SpaceTime d) →d[ℝ] Lorentz.CoVector d ⊗[ℝ] M) where
   toFun f := {
-    toFun ε := ∑ μ, (Lorentz.CoVector.basis μ) ⊗ₜ distDeriv μ f ε
+    toFun ε := ∑ μ, (Lorentz.CoVector.basis μ) ⊗ₜ derivOfTempDist μ f ε
     map_add' ε1 ε2 := by
       simp [← Finset.sum_add_distrib, tmul_add]
     map_smul' a ε := by
@@ -668,21 +898,21 @@ def distTensorDeriv {M d} [NormedAddCommGroup M]
     ext ε
     simp [tmul_smul, Finset.smul_sum]
 
-lemma distTensorDeriv_apply {M d} [NormedAddCommGroup M]
+lemma derivOfDistTensor_apply {M d} [NormedAddCommGroup M]
     [InnerProductSpace ℝ M] [FiniteDimensional ℝ M] (f : (SpaceTime d) →d[ℝ] M)
     (ε : 𝓢(SpaceTime d, ℝ)) :
-    distTensorDeriv f ε = ∑ μ, (Lorentz.CoVector.basis μ) ⊗ₜ distDeriv μ f ε := by
-  simp [distTensorDeriv]
+    derivOfDistTensor f ε = ∑ μ, (Lorentz.CoVector.basis μ) ⊗ₜ derivOfTempDist μ f ε := by
+  simp [derivOfDistTensor]
 
-lemma distTensorDeriv_equivariant {M : Type} [NormedAddCommGroup M]
+lemma derivOfDistTensor_equivariant {M : Type} [NormedAddCommGroup M]
     [InnerProductSpace ℝ M] [FiniteDimensional ℝ M] [(realLorentzTensor d).Tensorial c M]
     (f : (SpaceTime d) →d[ℝ] M) (Λ : LorentzGroup d) :
-    distTensorDeriv (Λ • f) = Λ • distTensorDeriv f := by
+    derivOfDistTensor (Λ • f) = Λ • derivOfDistTensor f := by
   ext ε
-  rw [distTensorDeriv_apply]
+  rw [derivOfDistTensor_apply]
   conv_lhs =>
     enter [2, μ]
-    rw [distDeriv_comp_lorentz_action]
+    rw [derivOfTempDist_comp_lorentz_action]
     simp only [FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply,
       Pi.smul_apply]
     rw [tmul_sum]
@@ -695,19 +925,19 @@ lemma distTensorDeriv_equivariant {M : Type} [NormedAddCommGroup M]
   change _ = (TensorSpecies.Tensorial.smulLinearMap Λ) _
   simp only [Nat.succ_eq_add_one, Nat.reduceAdd, ContinuousLinearMap.coe_comp,
     ContinuousLinearMap.coe_coe, Function.comp_apply]
-  rw [distTensorDeriv_apply]
+  rw [derivOfDistTensor_apply]
   simp [TensorSpecies.Tensorial.smulLinearMap_apply, map_sum]
 
-lemma distTensorDeriv_toTensor_basis_repr {M : Type} [NormedAddCommGroup M]
+lemma derivOfDistTensor_toTensor_basis_repr {M : Type} [NormedAddCommGroup M]
     [InnerProductSpace ℝ M] [FiniteDimensional ℝ M] [(realLorentzTensor d).Tensorial c M]
     {f : (SpaceTime d) →d[ℝ] M}
     (ε : 𝓢(SpaceTime d, ℝ))
     (b : Tensor.ComponentIdx (Fin.append ![realLorentzTensor.Color.down] c)) :
-    (Tensor.basis _).repr (Tensorial.toTensor (distTensorDeriv f ε)) b =
+    (Tensor.basis _).repr (Tensorial.toTensor (derivOfDistTensor f ε)) b =
     (Tensor.basis _).repr (Tensorial.toTensor
-    (distDeriv (Lorentz.CoVector.indexEquiv (ComponentIdx.prod b).1) f ε))
+    (derivOfTempDist (Lorentz.CoVector.indexEquiv (ComponentIdx.prod b).1) f ε))
     (ComponentIdx.prod b).2 := by
-  simp [distTensorDeriv]
+  simp [derivOfDistTensor]
   conv_lhs =>
     enter [2, μ]
     rw [Tensorial.toTensor_tprod, Tensor.prodT_basis_repr_apply]
@@ -717,7 +947,7 @@ lemma distTensorDeriv_toTensor_basis_repr {M : Type} [NormedAddCommGroup M]
   · intro b' _ hb
     simp only [ite_eq_right_iff]
     intro hx
-    exact absurd (CoVector.indexEquiv.symm_apply_eq.mp hx) hb
+    exact absurd (CoVector.indexEquiv.eq_symm_apply.mp hx).symm hb
   · simp
 
 end SpaceTime

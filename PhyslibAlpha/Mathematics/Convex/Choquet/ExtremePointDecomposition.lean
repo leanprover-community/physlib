@@ -92,11 +92,11 @@ instance [CompactSpace S] (n : ℕ) : CompactSpace (decompositionSpace (S := S) 
 
 lemma continuous_fst_decomposition (n : ℕ) :
     Continuous fun p : decompositionSpace (S := S) n => p.1.1 :=
-  continuous_fst.comp continuous_subtype_val
+  continuous_fst.comp continuous_subtypeVal
 
 lemma continuous_snd_decomposition (n : ℕ) :
     Continuous fun p : decompositionSpace (S := S) n => p.1.2 :=
-  continuous_snd.comp continuous_subtype_val
+  continuous_snd.comp continuous_subtypeVal
 
 end Metric
 
@@ -145,7 +145,7 @@ noncomputable def decompositionMidpoint (n : ℕ) (p : decompositionSpace (S := 
 
 omit [CompactSpace ↑S] [T2Space ↑S] [MeasurableSpace ↑S] [BorelSpace ↑S] in
 lemma continuous_decompositionMidpoint (n : ℕ) : Continuous (decompositionMidpoint hS n) :=
-  (continuous_mixHalf hS).comp continuous_subtype_val
+  (continuous_mixHalf hS).comp continuous_subtypeVal
 
 /-- The conditional law on `nontrivialMixSet n` is the pushforward of a law on
 `decompositionSpace (S := S) n` under the midpoint map. -/
@@ -253,7 +253,7 @@ lemma integral_lt_replacePart (mu eta : ProbabilityMeasure S) (T : Set S) (hT : 
 
 /-- The square of a continuous linear functional, on `S`. -/
 noncomputable def squaredEvaluation (ℓ : V →L[ℝ] ℝ) : C(S, ℝ) :=
-  ⟨fun x => ℓ x ^ 2, (ℓ.continuous.comp continuous_subtype_val).pow 2⟩
+  ⟨fun x => ℓ x ^ 2, (ℓ.continuous.comp continuous_subtypeVal).pow 2⟩
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [CompactSpace ↑S] [T2Space ↑S]
   [MeasurableSpace ↑S] [BorelSpace ↑S] [TopologicalSpace.MetrizableSpace ↑S] in

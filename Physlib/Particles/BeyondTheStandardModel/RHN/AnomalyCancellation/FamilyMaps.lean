@@ -105,12 +105,10 @@ lemma toSpecies_familyUniversal {n : ℕ} (j : Fin 6) (S : (SMνCharges 1).Charg
   rw [familyUniversal, chargesMapOfSpeciesMap_toSpecies]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 lemma sum_familyUniversal {n : ℕ} (m : ℕ) (S : (SMνCharges 1).Charges) (j : Fin 6) :
     ∑ i, ((fun a => a ^ m) ∘ toSpecies j (familyUniversal n S)) i =
     n * (toSpecies j S ⟨0, by simp⟩) ^ m := by
-  simp only [Function.comp_apply, toSpecies_apply, toSpeciesEquiv_apply,
-    Fin.zero_eta, Fin.isValue, Nat.reduceMul]
+  simp only [toSpecies_apply]
   have h1 : (n : ℚ) * (toSpecies j S ⟨0, by simp⟩) ^ m =
       ∑ _i : Fin n, (toSpecies j S ⟨0, by simp⟩) ^ m := by
     rw [Fin.sum_const]
@@ -134,20 +132,18 @@ lemma sum_familyUniversal_two {n : ℕ} (S : (SMνCharges 1).Charges)
   refine Finset.sum_congr rfl (fun i _ => ?_)
   exact congrArg (· * toSpecies j T i) (toSpecies_familyUniversal j S i)
 
-set_option backward.isDefEq.respectTransparency false in
 lemma sum_familyUniversal_three {n : ℕ} (S : (SMνCharges 1).Charges)
     (T L : (SMνCharges n).Charges) (j : Fin 6) :
     ∑ i, (toSpecies j (familyUniversal n S) i * toSpecies j T i * toSpecies j L i) =
     (toSpecies j S ⟨0, by simp⟩) * ∑ i, toSpecies j T i * toSpecies j L i := by
-  simp only [toSpecies_apply, toSpeciesEquiv_apply, Fin.zero_eta,
-    Fin.isValue, Nat.reduceMul]
+  simp only [toSpecies_apply]
   rw [Finset.mul_sum]
   apply Finset.sum_congr
   · rfl
   · intro i _
     refine (congrArg (· * toSpecies j T i * toSpecies j L i)
       (toSpecies_familyUniversal j S i)).trans ?_
-    simp only [toSpecies_apply, toSpeciesEquiv_apply, Fin.zero_eta, Fin.isValue, Nat.reduceMul]
+    simp only [toSpecies_apply]
     ring
 
 set_option backward.isDefEq.respectTransparency false in

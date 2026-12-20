@@ -99,10 +99,12 @@ lemma CoVector.contract_basis_left (μ : Fin 1 ⊕ Fin d) (φ : Vector d) :
     CoVector.contract (basis μ ⊗ₜ φ) = φ μ := by simp [CoVector.contract_tmul, basis_apply]
 
 lemma Vector.contract_basis_right (φ : Vector d) (μ : Fin 1 ⊕ Fin d) :
-    Vector.contract (φ ⊗ₜ basis μ) = φ μ := by simp [Vector.contract_tmul, basis_apply]
+    Vector.contract (φ ⊗ₜ CoVector.basis μ) = φ μ := by
+  simp [Vector.contract_tmul, CoVector.basis_apply]
 
 lemma CoVector.contract_basis_right (ψ : CoVector d) (μ : Fin 1 ⊕ Fin d) :
-    CoVector.contract (ψ ⊗ₜ basis μ) = ψ μ := by simp [CoVector.contract_tmul, basis_apply]
+    CoVector.contract (ψ ⊗ₜ Vector.basis μ) = ψ μ := by
+  simp [CoVector.contract_tmul, Vector.basis_apply]
 
 lemma Vector.contract_eq_coVector_contract (φ : Vector d) (ψ : CoVector d) :
     Vector.contract (φ ⊗ₜ ψ) = CoVector.contract (ψ ⊗ₜ φ) := by

@@ -118,7 +118,7 @@ lemma grad_fun_add_const (f : Space d → ℝ) (c : ℝ) :
 @[simp]
 lemma grad_const : ∇ (fun _ : Space d => c) = 0 := by
   unfold grad Space.deriv
-  simp only [fderiv_fun_const, Pi.ofNat_apply, _root_.zero_apply]
+  simp only [fderiv_fun_const, _root_.zero_apply]
   rfl
 
 /-!
@@ -202,6 +202,15 @@ lemma grad_inner_repr_eq {d} (f : Space d → ℝ) (x y : Space d) :
 lemma repr_grad_inner_eq {d} (f : Space d → ℝ) (x y : Space d) :
     ⟪(Space.basis).repr x, ∇ f y⟫_ℝ = fderiv ℝ f y x :=
   (real_inner_comm (∇ f y) ((Space.basis).repr x)).trans (grad_inner_repr_eq f y x)
+
+lemma inner_grad_grad {d} (f g : Space d → ℝ) (x : Space d) :
+    ⟪∇ f x, ∇ g x⟫_ℝ = ∑ i, ∂[i] f x * ∂[i] g x := by
+  simp [grad_inner_eq, grad_apply, mul_comm]
+
+lemma norm_grad_sq {d} (f : Space d → ℝ) (x : Space d) :
+    ‖∇ f x‖ ^ 2 = ∑ i, ∂[i] f x ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, inner_grad_grad]
+  simp [sq]
 
 /-!
 
@@ -484,7 +493,7 @@ lemma distGrad_inner_eq {d} (f : (Space d) →d[ℝ] ℝ) (η : 𝓢(Space d, �
     (y : EuclideanSpace ℝ (Fin d)) : ⟪∇ᵈ f η, y⟫_ℝ = fderivD ℝ f η (basis.repr.symm y) := by
   rw [distGrad]
   simp only [LinearIsometryEquiv.toLinearEquiv_symm, LinearMap.coe_mk, AddHom.coe_mk,
-    ContinuousLinearMap.coe_comp, LinearMap.coe_toContinuousLinearMap', LinearEquiv.coe_coe,
+    ContinuousLinearMap.coe_comp, LinearMap.coe_toContinuousLinearMap', LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv,
     Function.comp_apply, basis_repr_inner_eq, toDual_symm_apply]
 

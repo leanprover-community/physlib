@@ -330,13 +330,15 @@ lemma kineticTerm_add_time_mul_const {d} {𝓕 : FreeSpace} (A : Electromagnetic
         2 * c ν * (∂_ ν A x (Sum.inl 0)))) + 1/(2 * 𝓕.μ₀) * c (Sum.inl 0) ^2) := by
   have diff_a : ∂_ (Sum.inl 0) (fun x => A x + x (Sum.inl 0) • c) =
       ∂_ (Sum.inl 0) A + (fun x => c) := by
-    funext x ν
+    funext x
+    ext ν
     rw [SpaceTime.deriv_eq, fderiv_fun_add ha.differentiableAt (by fun_prop),
       fderiv_smul_const (by fun_prop)]
     simp [Lorentz.Vector.coordCLM, SpaceTime.deriv_eq]
   have diff_b (i : Fin d) : ∂_ (Sum.inr i) (fun x => A x + x (Sum.inl 0) • c) =
       ∂_ (Sum.inr i) A := by
-    funext x ν
+    funext x
+    ext ν
     rw [SpaceTime.deriv_eq, fderiv_fun_add ha.differentiableAt (by fun_prop),
       fderiv_smul_const (by fun_prop)]
     simp [Lorentz.Vector.coordCLM, SpaceTime.deriv_eq]
@@ -681,17 +683,17 @@ lemma gradKineticTerm_eq_tensorDeriv {d} {𝓕 : FreeSpace}
     (hA : ContDiff ℝ ∞ A) (ν : Fin 1 ⊕ Fin d) :
     A.gradKineticTerm 𝓕 x ν = η ν ν * ((Tensorial.toTensor (M := Lorentz.Vector d)).symm
     (permT id (IsReindexing.auto) {(1/ 𝓕.μ₀ : ℝ) •
-      tensorDeriv A.toFieldStrength x | κ κ ν'}ᵀ)) ν := by
+      derivOfTensor A.toFieldStrength x | κ κ ν'}ᵀ)) ν := by
   trans η ν ν * (Lorentz.Vector.basis.repr
     ((Tensorial.toTensor (M := Lorentz.Vector d)).symm
-    (permT id (IsReindexing.auto) {(1/ 𝓕.μ₀ : ℝ) • tensorDeriv A.toFieldStrength x | κ κ ν'}ᵀ))) ν
+    (permT id (IsReindexing.auto) {(1/ 𝓕.μ₀ : ℝ) • derivOfTensor A.toFieldStrength x | κ κ ν'}ᵀ))) ν
   swap
   · simp [Lorentz.Vector.basis_repr_apply]
   simp [Lorentz.Vector.basis_eq_map_tensor_basis]
   rw [permT_basis_repr_symm_apply, contrT_basis_repr_apply_eq_fin]
   conv_rhs =>
     enter [2, 2, 2, μ]
-    rw [tensorDeriv_toTensor_basis_repr (by fun_prop)]
+    rw [derivOfTensor_toTensor_basis_repr (by fun_prop)]
     enter [2, x]
     rw [toFieldStrength_tensor_basis_repr_eq_eval]
   conv_lhs =>

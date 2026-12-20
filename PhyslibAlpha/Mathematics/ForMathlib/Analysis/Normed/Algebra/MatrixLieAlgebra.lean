@@ -28,7 +28,9 @@ subspace `lieAlgebraOfIsClosed H hH`, its Lie algebra:
 
 The Lie algebra is invariant under conjugation by `H`, and it is closed under the
 commutator: it is a closed subspace containing the conjugates `exp (t X) Y exp (−t X)`, and
-so their derivative `X Y − Y X` at `t = 0`.
+so their derivative `X Y − Y X` at `t = 0`. It also contains the derivative `X` at `0` of every
+curve `γ` in `H` with `γ 0 = 1`: the powers `γ (t / n) ^ n` lie in `H` and converge to
+`exp (t X)`, which lies in `H` because `H` is closed.
 
 ## ii. Key results
 
@@ -37,12 +39,15 @@ so their derivative `X Y − Y X` at `t = 0`.
 - `Matrix.lieAlgebraOfIsClosed` : the Lie algebra of a closed group of matrices.
 - `Matrix.conj_mem_lieAlgebraOfIsClosed` : it is invariant under conjugation by the group.
 - `Matrix.commutator_mem_lieAlgebraOfIsClosed` : it is closed under the commutator.
+- `Matrix.mem_lieAlgebraOfIsClosed_of_hasDerivAt` : the derivative of a curve through the
+  identity in the group lies in its Lie algebra.
 
 ## iii. Table of contents
 
 - A. Closure under addition
 - B. The Lie algebra
 - C. Conjugation and the commutator
+- D. Derivatives of curves in the group
 
 ## iv. References
 
@@ -181,5 +186,57 @@ lemma commutator_mem_lieAlgebraOfIsClosed {X Y : Matrix κ κ ℂ}
   refine (Submodule.isClosed_of_finiteDimensional _).mem_of_tendsto
     hf.tendsto_slope_zero (Eventually.of_forall fun t => ?_)
   exact Submodule.smul_mem _ _ (Submodule.sub_mem _ (hmem _) (hmem _))
+
+/-!
+
+## D. Derivatives of curves in the group
+
+-/
+
+/-- An invertible matrix which is the limit of a sequence of matrices eventually in a closed
+  group of matrices lies in the group. Convergence of the matrices gives convergence in
+  `GL(κ, ℂ)`, since inversion is continuous at an invertible matrix. -/
+lemma mem_range_of_tendsto_of_isUnit (hH : IsClosed (H : Set (GeneralLinearGroup κ ℂ)))
+    {a : ℕ → Matrix κ κ ℂ} {A : Matrix κ κ ℂ} (hA : IsUnit A)
+    (ha : ∀ᶠ n in atTop, a n ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ))
+    (hlim : Tendsto a atTop (𝓝 A)) :
+    A ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ) := by
+  rcases isEmpty_or_nonempty κ with hκ | hκ
+  · exact ⟨1, Matrix.ext fun i => isEmptyElim i⟩
+  let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
+  let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
+  have hv : ∀ n, ∃ v : GeneralLinearGroup κ ℂ,
+      a n ∈ (Set.range fun g : H => (g.1 : Matrix κ κ ℂ)) → v ∈ H ∧ (v : Matrix κ κ ℂ) = a n :=
+    fun n => by
+      by_cases hn : a n ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ)
+      · obtain ⟨g, hg⟩ := hn
+        exact ⟨g.1, fun _ => ⟨g.2, hg⟩⟩
+      · exact ⟨1, fun h => absurd h hn⟩
+  choose v hv using hv
+  have hu : Tendsto v atTop (𝓝 hA.unit) :=
+    (Units.isOpenEmbedding_val (R := Matrix κ κ ℂ)).isInducing.tendsto_nhds_iff.2 <| by
+      rw [IsUnit.unit_spec]
+      exact hlim.congr' (ha.mono fun n hn => ((hv n hn).2).symm)
+  exact ⟨⟨hA.unit, hH.mem_of_tendsto hu (ha.mono fun n hn => (hv n hn).1)⟩, IsUnit.unit_spec _⟩
+
+/-- The derivative at `0` of a curve of matrices through the identity at `0`, which lies in a
+  closed group of matrices near `0`, lies in the Lie algebra of the group. The powers
+  `γ (t / n) ^ n` lie in the group and converge to `exp (t X)`. -/
+lemma mem_lieAlgebraOfIsClosed_of_hasDerivAt {γ : ℝ → Matrix κ κ ℂ} {X : Matrix κ κ ℂ}
+    (hγH : ∀ᶠ s in 𝓝 0, γ s ∈ Set.range fun g : H => (g.1 : Matrix κ κ ℂ))
+    (h1 : γ 0 = 1) (hγ : HasDerivAt γ X 0) : X ∈ lieAlgebraOfIsClosed H hH := by
+  rcases isEmpty_or_nonempty κ with hκ | hκ
+  · rw [Subsingleton.elim X 0]
+    exact Submodule.zero_mem _
+  let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
+  let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
+  have _ : NormOneClass (Matrix κ κ ℂ) := Matrix.linfty_opNormOneClass
+  intro t
+  have hs : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * t) atTop (𝓝 0) := by
+    simpa using tendsto_inv_atTop_nhds_zero_nat.mul_const t
+  refine mem_range_of_tendsto_of_isUnit hH (Matrix.isUnit_exp _)
+    ((hs.eventually hγH).mono fun n hn => ?_) (tendsto_pow_of_hasDerivAt h1 hγ t)
+  obtain ⟨g, hg⟩ := hn
+  exact ⟨g ^ n, by simp [← hg]⟩
 
 end Matrix

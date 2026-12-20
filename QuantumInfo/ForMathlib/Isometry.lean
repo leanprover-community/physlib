@@ -85,7 +85,7 @@ lemma Equiv.Perm.permMatrix_mem_unitaryGroup (e : Perm d) :
   · simp_all only [Matrix.transpose_permMatrix]
     -- Since the conjugate transpose of a permutation matrix is the permutation matrix of the inverse permutation, we have:
     have h_conj_transpose : star (Equiv.Perm.permMatrix R e) = (Equiv.Perm.permMatrix R e)ᵀ := by
-      ext i j; simp [Equiv.Perm.permMatrix] ; aesop;
+      ext i j; simp [Equiv.Perm.permMatrix]
     simp_all [mul_eq_one_comm]
   · simp_all only [Matrix.transpose_permMatrix]
     convert! h_perm_ortho using 2;
@@ -289,7 +289,7 @@ lemma Matrix.commute_euclideanLin (hAB : Commute A B) :
   ext v i
   convert congr(($hAB).mulVec (WithLp.ofLp v) i) using 0
   simp only [mul_apply_eq_comp, ← Matrix.mulVec_mulVec];
-  simp only [ofLp_toLpLin, toLin'_apply, mulVec_mulVec]
+  simp only [ofLp_toLpLin, mulVec_mulVec]
 
 section commute_module
 open Module.End

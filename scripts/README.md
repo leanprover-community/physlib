@@ -99,6 +99,9 @@ This linter may need running a number of times.
   definition bodies changed. Comment `/check-golf` on a PR to run it via the
   [`check-golf`](../.github/workflows/check-golf.yml) workflow; the bot posts its
   findings as a single PR comment and edits that same comment on subsequent runs.
+  Only somebody with write access to the repository can start the workflow, since
+  it compiles the code of the PR. The bot reacts to the comment with 👀 when it
+  starts and with 👎 when it declines. Read the PR before asking for a check.
   To run it locally against two revisions:
 
   ```
@@ -120,6 +123,13 @@ This linter may need running a number of times.
   lake exe cache get && lake build
   scripts/github/check_golf.py --base <merge-base> --head <head-sha> --measure
   ```
+
+  Compiling Lean can run arbitrary code, so the workflow measures in a job which
+  can write nothing (`--measure --measure-out <file>`), and posts the comment
+  from a second job which never builds the PR (`--measurements <file> --post`).
+  That second job works out the verdict itself and takes only the numbers from
+  the file. Keep it that way: no step which builds or runs PR code may be given
+  a token, a secret or a cache it can save to.
 
 ## Summarising a pull request
 

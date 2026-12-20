@@ -101,7 +101,7 @@ lemma laplacian_fourierInvIntegral {h : E → F} (hm : AEStronglyMeasurable h vo
   have hint : Integrable (fun v : E => (𝐞 (-inner ℝ v x) : ℂ) • G v) volume := by
     refine hGint.norm.mono' ?_ (Filter.Eventually.of_forall fun v => ?_)
     · have hc : Continuous fun v : E => (𝐞 (-inner ℝ v x) : ℂ) :=
-        continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+        continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
           ((continuous_id.inner continuous_const).neg))
       exact hc.aestronglyMeasurable.smul hGint.aestronglyMeasurable
     · rw [norm_smul, Circle.norm_coe, one_mul]

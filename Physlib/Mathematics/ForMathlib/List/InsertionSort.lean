@@ -196,7 +196,6 @@ lemma insertionSortEquiv_cons_succ {α : Type} (r : α → α → Prop) [Decidab
   orderedInsertEquiv_fin_succ r (List.insertionSort r l) a
     (insertionSortEquiv r l ⟨n, by simpa using hn⟩)
 
-set_option backward.isDefEq.respectTransparency false in
 lemma insertionSortEquiv_commute {α : Type} (r : α → α → Prop) [DecidableRel r]
     [Std.Total r] [IsTrans α r] (a b : α) (hr : ¬ r a b) (n : ℕ) : (l : List α) →
     (hn : n + 2 < (a :: b :: l).length) →
@@ -305,7 +304,6 @@ lemma insertionSortEquiv_orderedInsert_append {α : Type} (r : α → α → Pro
       simp only [Fin.val_cast]
       exact hc.symm
 
-set_option backward.isDefEq.respectTransparency false in
 lemma insertionSortEquiv_insertionSort_append {α : Type} (r : α → α → Prop) [DecidableRel r]
     [Std.Total r] [IsTrans α r] (a : α) : (l1 l2 : List α) →
     (insertionSortEquiv r (List.insertionSort r l1 ++ a :: l2) ⟨l1.length, by simp⟩)
@@ -314,7 +312,7 @@ lemma insertionSortEquiv_insertionSort_append {α : Type} (r : α → α → Pro
     apply insertionSortEquiv_congr_apply
     simp
   | b :: l1, l2 => by
-    simp only [List.insertionSort, List.length_cons, List.cons_append, finCongr_apply]
+    simp only [List.insertionSort, List.length_cons, List.cons_append]
     have hl := insertionSortEquiv_orderedInsert_append r b a (List.insertionSort r l1) l2
     simp only [List.length_insertionSort, List.cons_append, List.length_cons,
       finCongr_apply] at hl
@@ -326,7 +324,7 @@ lemma insertionSortEquiv_insertionSort_append {α : Type} (r : α → α → Pro
       ((insertionSortEquiv r (List.insertionSort r l1 ++ a :: l2) ⟨l1.length, by simp⟩).succ)) = _
     rw [ih]
     ext
-    simp only [Fin.val_cast, finCongr_apply]
+    simp only [finCongr_apply]
     have hl : (List.insertionSort r (List.insertionSort r l1 ++ a :: l2)) =
         (List.insertionSort r (l1 ++ a :: l2)) := by
       exact insertionSort_insertionSort_append r l1 (a :: l2)

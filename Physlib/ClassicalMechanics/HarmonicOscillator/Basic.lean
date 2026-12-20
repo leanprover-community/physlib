@@ -6,6 +6,7 @@ Authors: Joseph Tooby-Smith, Lode Vermeulen
 module
 
 public import Physlib.ClassicalMechanics.EulerLagrange
+public import Physlib.ClassicalMechanics.HamiltonianMechanics.Basic
 public import Physlib.ClassicalMechanics.HamiltonianMechanics.HamiltonsEquations
 public import Physlib.Mathematics.Calculus.Gradient
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
@@ -38,11 +39,13 @@ In the `Basic` module:
   - Hamilton's equations,
   - the variational principal for the action,
   - the Hamilton variation principal.
+- `toHamiltonianSystem` is the harmonic oscillator as a `HamiltonianSystem` on the whole of its
+  phase space.
 
 In the `Solution` module:
 - `InitialConditions` is a structure for the initial conditions for the harmonic oscillator.
-- `trajectories` is the trajectories to the harmonic oscillator for given initial conditions.
-- `trajectories_equationOfMotion` proves that the solution satisfies the equation of motion.
+- `trajectory` is the trajectory of the harmonic oscillator for given initial conditions.
+- `trajectory_equationOfMotion` proves that the solution satisfies the equation of motion.
 
 ## iii. Table of contents
 
@@ -80,6 +83,7 @@ In the `Solution` module:
   - G.3. Relation between Hamiltonian and energy
   - G.4. Hamilton equation operator
   - G.5. Equation of motion if and only if Hamilton's equations
+  - G.6. The Hamiltonian system
 - H. Equivalences between the different formulations of the equations of motion
 
 ## iv. References
@@ -245,6 +249,24 @@ lemma velocity_sq_le_energy (x : Time → EuclideanSpace ℝ (Fin 1)) (t : Time)
     S.m * ‖∂ₜ x t‖ ^ 2 ≤ 2 * S.energy x t := by
   rw [S.energy_eq_norm_sq]
   nlinarith [mul_nonneg S.k_pos.le (sq_nonneg ‖x t‖)]
+
+/-- The mechanical energy vanishes exactly when both displacement and velocity vanish. -/
+lemma energy_eq_zero_iff (x : Time → EuclideanSpace ℝ (Fin 1)) (t : Time) :
+    S.energy x t = 0 ↔ x t = 0 ∧ ∂ₜ x t = 0 := by
+  constructor
+  · intro hE
+    constructor
+    · have h := S.position_sq_le_energy x t
+      rw [hE, mul_zero] at h
+      have heq := le_antisymm h (mul_nonneg S.k_pos.le (sq_nonneg _))
+      simpa using (mul_eq_zero.mp heq).resolve_left S.k_ne_zero
+    · have h := S.velocity_sq_le_energy x t
+      rw [hE, mul_zero] at h
+      have heq := le_antisymm h (mul_nonneg S.m_pos.le (sq_nonneg _))
+      simpa using (mul_eq_zero.mp heq).resolve_left S.m_ne_zero
+  · rintro ⟨hx, hv⟩
+    rw [S.energy_eq_norm_sq, hx, hv]
+    simp
 
 /-!
 
@@ -752,6 +774,49 @@ lemma equationOfMotion_iff_hamiltonEqOp_eq_zero (xₜ : Time → EuclideanSpace 
   simp [toCanonicalMomentum_eq, gradient_hamiltonian_momentum_eq, gradient_hamiltonian_position_eq]
   rw [equationOfMotion_iff_newtons_2nd_law _ _ hx]
   simp [Time.deriv_smul _ S.m (deriv_differentiable_of_contDiff xₜ hx), force_eq_linear]
+
+/-!
+
+### G.6. The Hamiltonian system
+
+The Hamiltonian is smooth on the whole phase space, so the harmonic oscillator is a
+`HamiltonianSystem` with domain the whole phase space, through the momentum-vector-position
+coordinates `HamiltonianSystem.ofInnerProductSpace`.
+
+-/
+
+/-- The Hamiltonian of the harmonic oscillator, as a function of time and the phase-space
+  coordinates, depends only on the momentum and the position. -/
+lemma hamiltonian_eq_comp_snd : (fun x : Time × EuclideanSpace ℝ (Fin 1) ×
+    EuclideanSpace ℝ (Fin 1) => S.hamiltonian x.1 x.2.1 x.2.2) =
+    (fun y : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) =>
+      (1 / (2 : ℝ)) * (1 / S.m) * ⟪y.1, y.1⟫_ℝ + (1 / (2 : ℝ)) * S.k * ⟪y.2, y.2⟫_ℝ) ∘
+      Prod.snd := by
+  funext x
+  simp [hamiltonian_eq]
+
+open scoped Manifold in
+/-- The harmonic oscillator as a Hamiltonian system, defined on the whole phase space. -/
+noncomputable def toHamiltonianSystem :
+    HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin 1)) ⟨EuclideanSpace ℝ (Fin 1)⟩ :=
+  HamiltonianSystem.ofInnerProductSpace Set.univ isOpen_univ
+    (fun x => S.hamiltonian x.1 x.2.1 x.2.2) (by
+      rw [hamiltonian_eq_comp_snd]
+      refine (ContDiff.contMDiff ?_).comp contMDiff_snd |>.contMDiffOn
+      fun_prop)
+
+/-- Every coordinate state belongs to the domain of the harmonic oscillator. -/
+@[simp]
+lemma mem_domain_toHamiltonianSystem (p q : EuclideanSpace ℝ (Fin 1)) :
+    PhaseSpace.ofInnerProductSpace p q ∈ S.toHamiltonianSystem.domain :=
+  (HamiltonianSystem.mem_domain_ofInnerProductSpace _ _ _ _ p q).mpr (Set.mem_univ _)
+
+/-- The bundled harmonic oscillator has the harmonic-oscillator Hamiltonian in coordinates. -/
+@[simp]
+lemma toHamiltonianSystem_hamiltonian (t : Time) (p q : EuclideanSpace ℝ (Fin 1)) :
+    S.toHamiltonianSystem.hamiltonian (t, PhaseSpace.ofInnerProductSpace p q) =
+      S.hamiltonian t p q :=
+  HamiltonianSystem.hamiltonian_ofInnerProductSpace _ _ _ _ t p q
 
 /-!
 

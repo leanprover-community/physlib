@@ -3,8 +3,11 @@
 
 Checks, for every module docstring References section:
   * the body is not empty
-  * every "[ref: <key>]" tag resolves to an entry in docs/references.bib
-  * docs/references.bib contains no Zulip entries (Zulip links clutter the
+  * every "[ref: <key>]" tag resolves to an entry in docs/references.bib or
+    docs/references-physlibAlpha.bib
+  * entries of docs/references-physlibAlpha.bib are cited only from PhyslibAlpha,
+    and no key is in both files
+  * the bibliographies contain no Zulip entries (Zulip links clutter the
     bibliography and aren't useful indexed as formal references -- they should
     be left as plain, untagged URLs in the docstring instead)
 
@@ -21,8 +24,11 @@ REF_TAG_RE = re.compile(r'\[ref:\s*([^\]]+?)\]')
 BIB_ENTRY_RE = re.compile(r'^@(\w+)\{\s*([^,\s]+)\s*,(.*?)^\}', re.MULTILINE | re.DOTALL)
 
 
-def load_registry():
-    text = (ROOT / 'docs' / 'references.bib').read_text(encoding='utf-8')
+BIB_FILES = ('references.bib', 'references-physlibAlpha.bib')
+
+
+def load_registry(name):
+    text = (ROOT / 'docs' / name).read_text(encoding='utf-8')
     entries = {}
     for m in BIB_ENTRY_RE.finditer(text):
         entries[m.group(2)] = m.group(3)
@@ -50,14 +56,17 @@ def find_blocks(lines):
 
 
 def main():
-    registry = load_registry()
-    keys = set(registry)
+    core, alpha = (load_registry(name) for name in BIB_FILES)
+    keys = set(core) | set(alpha)
     problems = []
 
-    for key, fields in registry.items():
-        if 'zulip' in key.lower() or 'zulipchat.com' in fields:
-            problems.append(f"docs/references.bib: entry '{key}' is a Zulip link "
-                             f"-- Zulip links should not be added to the bibliography")
+    for key in sorted(set(core) & set(alpha)):
+        problems.append(f"docs/{BIB_FILES[1]}: entry '{key}' is also in docs/{BIB_FILES[0]}")
+    for name, registry in zip(BIB_FILES, (core, alpha)):
+        for key, fields in registry.items():
+            if 'zulip' in key.lower() or 'zulipchat.com' in fields:
+                problems.append(f"docs/{name}: entry '{key}' is a Zulip link "
+                                 f"-- Zulip links should not be added to the bibliography")
 
     for path in sorted(ROOT.rglob('*.lean')):
         if '.lake' in path.parts:
@@ -67,6 +76,7 @@ def main():
             body_lines = lines[head_idx + 1:end_idx]
             body = '\n'.join(body_lines).strip()
             rel = path.relative_to(ROOT)
+            in_alpha = rel.parts[0] in ('PhyslibAlpha', 'PhyslibAlpha.lean')
             if not body:
                 problems.append(f"{rel}:{head_idx + 1}: empty References section "
                                  f"(use '* None.' if there is genuinely no reference)")
@@ -76,7 +86,12 @@ def main():
                     key = m.group(1).strip()
                     if key not in keys:
                         problems.append(f"{rel}:{line_no}: unknown reference key "
-                                         f"'{key}' (not in docs/references.bib)")
+                                         f"'{key}' (not in docs/{BIB_FILES[0]} or "
+                                         f"docs/{BIB_FILES[1]})")
+                    elif key in alpha and not in_alpha:
+                        problems.append(f"{rel}:{line_no}: reference key '{key}' is in "
+                                         f"docs/{BIB_FILES[1]} but cited outside "
+                                         f"PhyslibAlpha -- move it to docs/{BIB_FILES[0]}")
 
     if problems:
         for p in problems:

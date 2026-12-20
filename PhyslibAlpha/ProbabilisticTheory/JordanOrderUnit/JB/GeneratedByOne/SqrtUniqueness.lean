@@ -162,7 +162,7 @@ lemma exists_polynomial_approx_sqrt (M : ℝ) (ε : ℝ) (hε : 0 < ε) :
     ∃ p : Polynomial ℝ, ∀ s ∈ Set.Icc (0 : ℝ) M, |p.eval s - Real.sqrt s| < ε := by
   have hcs : CompactSpace (Set.Icc (0 : ℝ) M) := isCompact_iff_compactSpace.mp isCompact_Icc
   set K : Set ℝ := Set.Icc (0 : ℝ) M with hK
-  let f : C(K, ℝ) := ⟨fun x => Real.sqrt (x : ℝ), Real.continuous_sqrt.comp continuous_subtype_val⟩
+  let f : C(K, ℝ) := ⟨fun x => Real.sqrt (x : ℝ), Real.continuous_sqrt.comp continuous_subtypeVal⟩
   have hdense : Dense (polynomialFunctions K : Set C(K, ℝ)) := by
     rw [dense_iff_closure_eq]
     have h := congrArg (fun A : Subalgebra ℝ C(K, ℝ) => (A : Set C(K, ℝ)))

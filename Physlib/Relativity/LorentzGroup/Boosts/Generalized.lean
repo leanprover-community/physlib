@@ -217,13 +217,8 @@ def generalizedBoost (u v : Velocity d) : LorentzGroup d :=
 
 lemma generalizedBoost_apply (u v : Velocity d) (x : Vector d) :
     generalizedBoost u v • x = x + genBoostAux₁ u v x + genBoostAux₂ u v x:= by
-  rw [smul_eq_mulVec]
-  simp [generalizedBoost]
-  rw [Matrix.add_mulVec, Matrix.add_mulVec]
-  simp only [Matrix.one_mulVec]
-  congr
-  · rw [map_apply_eq_basis_mulVec]
-  · rw [map_apply_eq_basis_mulVec]
+  ext i
+  simp [smul_eq_mulVec, generalizedBoost, Matrix.add_mulVec, map_apply_eq_basis_mulVec]
 
 lemma generalizedBoost_apply_mul_one_plus_contr (u v : Velocity d) (x : Vector d) :
     (1 + ⟪u, v.1⟫ₘ) • generalizedBoost u v • x = (1 + ⟪u, v.1⟫ₘ) • x +
@@ -346,7 +341,7 @@ lemma generalizedBoost_continuous_fst (u : Velocity d) : Continuous (generalized
 
 lemma id_joined_generalizedBoost (u v : Velocity d) : Joined 1 (generalizedBoost u v) := by
   obtain ⟨f, _⟩ := Velocity.isPathConnected.joinedIn u trivial v trivial
-  use ContinuousMap.comp ⟨generalizedBoost u, by fun_prop⟩ f
+  use ContinuousMap.comp ⟨generalizedBoost u, by fun_prop⟩ f.toContinuousMap
   · simp
   · simp
 

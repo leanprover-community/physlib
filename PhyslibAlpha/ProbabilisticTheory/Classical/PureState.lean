@@ -190,7 +190,7 @@ variable {E}
 /-- An observable as the continuous function of its values on the pure states. -/
 noncomputable def evalPure : E →ₗ[ℝ] C(PureState E, ℝ) where
   toFun f := ⟨fun ω => toState ω.1 f,
-    (StateSpace.continuous_apply f).comp continuous_subtype_val⟩
+    (StateSpace.continuous_apply f).comp continuous_subtypeVal⟩
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
 
@@ -207,7 +207,7 @@ lemma nonneg_of_forall_pure {f : E} (h : ∀ ω : PureState E, 0 ≤ toState ω.
       convex_stateSpace]
     refine closure_minimal (convexHull_min (fun F hF => ?_)
       (convex_halfSpace_ge ⟨fun _ _ => rfl, fun _ _ => rfl⟩ 0))
-      (isClosed_le continuous_const (WeakDual.eval_continuous f))
+      (isClosed_le continuous_const (WeakDual.continuous_eval continuous_id f))
     exact h ⟨⟨F, extremePoints_subset hF⟩, (StateSpace.isPure_iff_mem_extremePoints _).2 hF⟩
   exact hsub (StateSpace.ofState φ).2
 

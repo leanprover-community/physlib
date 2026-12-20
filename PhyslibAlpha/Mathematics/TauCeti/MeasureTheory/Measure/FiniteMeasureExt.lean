@@ -137,7 +137,7 @@ private lemma abs_integral_mulExpNegMulSq_comp_sub_le_of_isTightMeasureSet_of_bo
   -- Stone–Weierstrass: approximate `f` on `K` by a member `g` of `A`.
   obtain ⟨_, ⟨g, hgA, rfl⟩, hgapprox⟩ :=
     ContinuousMap.exists_mem_subalgebra_near_continuous_of_isCompact_of_separatesPoints
-      hA f hKco (mul_pos (sqrt_pos_of_pos hε) (inv_pos_of_pos hC))
+      hA f.toContinuousMap hKco (mul_pos (sqrt_pos_of_pos hε) (inv_pos_of_pos hC))
   -- For either measure, the integrals of `mulExpNegMulSq ε` along `f` and `g` differ by at most
   -- `3 √ε`: `√ε` from each of `f` and `g` off `K`, and `√ε` from the approximation on `K`.
   have key (μ : Measure E) [IsFiniteMeasure μ] (hμ : μ ∈ ({P} ∪ {P'} : Set (Measure E)))
@@ -145,15 +145,16 @@ private lemma abs_integral_mulExpNegMulSq_comp_sub_le_of_isTightMeasureSet_of_bo
       |∫ x, mulExpNegMulSq ε (f x) ∂μ - ∫ x, mulExpNegMulSq ε (g x) ∂μ| ≤ 3 * √ε := by
     have hμK : μ Kᶜ < ε.toNNReal :=
       (hKmass μ hμ).trans_lt ((ENNReal.ofReal_lt_ofReal_iff hε).mpr (half_lt_self hε))
-    have hf := abs_integral_sub_setIntegral_mulExpNegMulSq_comp_lt f hKmeas hε hμK
-    have hg := abs_integral_sub_setIntegral_mulExpNegMulSq_comp_lt g hKmeas hε hμK
-    have hfg := abs_setIntegral_mulExpNegMulSq_comp_sub_le_mul_measure (P := μ) hKco hKmeas f g
+    have hf := abs_integral_sub_setIntegral_mulExpNegMulSq_comp_lt f.toContinuousMap hKmeas hε hμK
+    have hg := abs_integral_sub_setIntegral_mulExpNegMulSq_comp_lt g.toContinuousMap hKmeas hε hμK
+    have hfg := abs_setIntegral_mulExpNegMulSq_comp_sub_le_mul_measure (P := μ) hKco hKmeas
+      f.toContinuousMap g.toContinuousMap
       hε fun x hx => hgapprox x hx
     have hKC : √ε * C⁻¹ * (μ K).toReal ≤ √ε := by
       rw [mul_assoc]
       refine mul_le_of_le_one_right (sqrt_nonneg ε) (inv_mul_le_one_of_le₀ ?_ hC.le)
       exact (measureReal_mono (subset_univ K)).trans hμC
-    simp only [ContinuousMap.coe_ofClass] at hf hg hfg
+    simp only [BoundedContinuousFunction.coe_toContinuousMap] at hf hg hfg
     rw [abs_lt] at hf hg
     rw [abs_le] at hfg ⊢
     constructor <;> linarith
@@ -228,7 +229,7 @@ lemma integral_eq_of_forall_mem_subalgebra_integral_eq_of_isTightMeasureSet {�
     ∫ x, f x ∂P = ∫ x, f x ∂P' := by
   -- The real subalgebra of the purely real-valued members of `A` still separates points, and
   -- `P`, `P'` integrate its members equally.
-  have hL : LipschitzWith 1 (ofRealAm (K := 𝕜)) := ofRealAm_coe (K := 𝕜) ▸ lipschitzWith_ofReal
+  have hL : LipschitzWith 1 (ofRealAm (K := 𝕜)) := ofRealAm_coe (K := 𝕜) ▸ lipschitzWith_one_ofReal
   let A_toReal := (A.restrictScalars ℝ).comap (ofRealAm.compLeftContinuousBounded ℝ hL)
   -- The real part `re ∘ k` of a member `k` of `A` lies in `A_toReal`, because
   -- `re (k x) = (k x + conj (k x)) / 2`. (Mathlib's `Subalgebra.SeparatesPoints.rclike_to_real`

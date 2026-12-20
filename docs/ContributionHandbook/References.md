@@ -20,7 +20,7 @@ Each Lean file has a references section, and references to the literature should
 
 ## 2. Add every reference to references.bib
 
-Every reference should have an entry in `docs/references.bib` at the root of the repository. These entries are used to generate the references on the website, and keeping them in one place means references aren't duplicated and everything links back to a single source. Each item in a file's references section should give the authors, the title, where in the source the result can be found, and the BibTeX key in the form `[ref: key]`. For example:
+Every reference should have an entry in `docs/references.bib` at the root of the repository. References cited only from `PhyslibAlpha` go in `docs/references-physlibAlpha.bib` instead, so that PRs to `PhyslibAlpha` touch only `PhyslibAlpha` files; when a reference is first cited outside `PhyslibAlpha`, move its entry to `docs/references.bib`. These entries are used to generate the references on the website, and keeping them in one place means references aren't duplicated and everything links back to a single source. Each item in a file's references section should give the authors, the title, where in the source the result can be found, and the BibTeX key in the form `[ref: key]`. For example:
 
 ```
 * Landau & Lifshitz, Mechanics, 3rd ed., section 25. [ref: landau_mechanics]

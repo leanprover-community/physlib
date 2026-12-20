@@ -211,7 +211,7 @@ lemma minkowskiProduct_eq_zero_forall_iff {d : ℕ} (p : Vector d) :
     (∀ q : Vector d, ⟪p, q⟫ₘ = 0) ↔ p = 0 := by
   constructor
   · intro h
-    funext μ
+    ext μ
     rw [← minkowskiMatrix.mul_η_diag_eq_iff (μ := μ), ← minkowskiProduct_basis_right, h (basis μ)]
     simp
   · intro h

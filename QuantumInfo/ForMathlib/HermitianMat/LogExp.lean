@@ -234,7 +234,7 @@ theorem logApprox_mono {x y : HermitianMat d 𝕜} (hx : x.mat.PosDef) (hy : y.m
           exact h_inv_cont;
         rw [ ContinuousAt ] at *;
         rw [ tendsto_subtype_rng ] at *;
-        exact h_inv_cont.comp ( continuous_subtype_val.tendsto _ );
+        exact h_inv_cont.comp ( continuous_subtypeVal.tendsto _ );
       · fun_prop;
       · intro t ht;
         simp only [Set.mem_ofPred_eq, mat_add, mat_smul, mat_one]

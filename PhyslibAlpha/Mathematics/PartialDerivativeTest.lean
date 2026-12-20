@@ -166,9 +166,9 @@ noncomputable def QuadraticMap.toMultilinearMapHalfPolarBilin
       intro m
       apply And.intro
       · intro x y
-        exact Distrib.left_distrib 2⁻¹ _ _
+        exact left_distrib 2⁻¹ _ _
       · intro x y
-        exact Distrib.left_distrib 2⁻¹ _ _
+        exact left_distrib 2⁻¹ _ _
     map_update_smul' := by
       simp +decide only [one_div, Fin.isValue, update_apply, smul_eq_mul, Fin.forall_fin_two,
         ↓reduceIte, map_smul, one_ne_zero, LinearMap.smul_apply, zero_ne_one, forall_const,
@@ -191,15 +191,8 @@ theorem QuadraticMap.toMultilinearMap_continuous {V : Type*}
     have h_bilinear : ∃ B : V →ₗ[ℝ] V →L[ℝ] ℝ, ∀ x y, B x y = Q.polarBilin x y := by
       have h_bilinear : ∀ x : V, ∃ Bx : V →L[ℝ] ℝ, ∀ y : V, Bx y = Q.polarBilin x y := by
         intro x
-        use (by
-          apply ContinuousLinearMap.mk
-          swap
-          exact Q.polarBilin x
-          simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom]
-          exact LinearMap.continuous_of_finiteDimensional (Q.polarBilin x)
-        )
-        intro y;rfl
-        -- exact fun x => ⟨ ContinuousLinearMap.mk ( Q.polarBilin x ), fun y => rfl ⟩
+        exact ⟨⟨Q.polarBilin x, (Q.polarBilin x).continuous_of_finiteDimensional⟩,
+          fun _ => rfl⟩
       choose B hB using h_bilinear;
       refine ⟨ { toFun := B, map_add' := ?_, map_smul' := ?_ }, hB ⟩ <;> aesop;
     aesop;

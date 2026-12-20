@@ -143,7 +143,7 @@ lemma maxApply_sumElim (s : ι → E) (t : κ → E) :
 lemma maxApply_add (s : ι → E) (t : κ → E) :
     maxApply (fun p : ι × κ => s p.1 + t p.2) = maxApply s + maxApply t := by
   ext ω
-  rw [ContinuousMap.add_apply]
+  rw [add_apply]
   refine le_antisymm (maxApply_le_of_forall fun p => ?_) ?_
   · rw [map_add]
     exact add_le_add (apply_le_maxApply s ω p.1) (apply_le_maxApply t ω p.2)
@@ -168,7 +168,7 @@ variable {ι : Type*} [Fintype ι] [Nonempty ι] (μ : Measure (PureState E)) [I
   (s : ι → E)
 
 lemma integrable_maxApply : Integrable (fun k : PureState E => maxApply s k.1) μ :=
-  .of_bound ((maxApply s).continuous.comp continuous_subtype_val).aestronglyMeasurable _
+  .of_bound ((maxApply s).continuous.comp continuous_subtypeVal).aestronglyMeasurable _
     (.of_forall fun k => (Real.norm_eq_abs _).trans_le (abs_maxApply_le s k.1))
 
 /-- Integrating the largest value on a family stays below the upper envelope. -/
@@ -213,8 +213,8 @@ lemma exists_nhds_upperEnvelope_restrict_le {ε : ℝ} (hε : 0 < ε) (e : PureS
   obtain ⟨b, hb, hbe⟩ := exists_mem_upperBounds_lt (α := (toState e.1).toPositiveLinearMap)
     ((e.2.upperEnvelope_le s (apply_le_maxApply s e.1)).trans_lt (lt_add_of_pos_right _ hε))
   refine ⟨{k | toState k.1 b < maxApply s k.1 + ε}, isOpen_lt
-    ((continuous_apply b).comp continuous_subtype_val)
-    (((maxApply s).continuous.comp continuous_subtype_val).add continuous_const), hbe,
+    ((continuous_apply b).comp continuous_subtypeVal)
+    (((maxApply s).continuous.comp continuous_subtypeVal).add continuous_const), hbe,
     fun A hAW hA => ?_⟩
   calc upperEnvelope s (toPositive (μ.restrict A)) ≤ ∫ k in A, toState k.1 b ∂μ :=
         upperEnvelope_le hb
@@ -342,8 +342,8 @@ lemma sup_mem_maxApplyDiffs {g h : C(stateSpace E, ℝ)} (hg : g ∈ maxApplyDif
   refine ⟨(ι × κ') ⊕ (ι' × κ), κ × κ', inferInstance, inferInstance, inferInstance, inferInstance,
     Sum.elim (fun p => s p.1 + t' p.2) (fun p => s' p.1 + t p.2), fun p => t p.1 + t' p.2, ?_⟩
   ext ω
-  simp only [maxApply_sumElim, maxApply_add, ContinuousMap.sup_apply, ContinuousMap.sub_apply,
-    ContinuousMap.add_apply]
+  simp only [maxApply_sumElim, maxApply_add, ContinuousMap.sup_apply, sub_apply,
+    add_apply]
   rw [← max_sub_sub_right]
   congr 1 <;> ring
 
@@ -387,8 +387,8 @@ lemma eq_of_map_val_eq {μ ν : Measure (PureState E)}
     (h : μ.map Subtype.val = ν.map Subtype.val) : μ = ν := by
   ext B hB
   obtain ⟨B', hB', rfl⟩ := hB
-  rw [← Measure.map_apply measurable_subtype_coe hB', h,
-    Measure.map_apply measurable_subtype_coe hB']
+  rw [← Measure.map_apply measurable_subtypeVal hB', h,
+    Measure.map_apply measurable_subtypeVal hB']
 
 variable (hE : EnsemblesRefine E) {μ ν : Measure (PureState E)} [IsProbabilityMeasure μ]
   [IsProbabilityMeasure ν] [μ.Regular] [ν.Regular]
@@ -400,9 +400,9 @@ lemma integral_map_val_eq (h : toPositive μ = toPositive ν) (g : C(stateSpace 
       maxApplyDiffs := by
     rintro _ ⟨ι, κ, _, _, _, _, s, t, rfl⟩
     simp only [integralCLM_apply]
-    rw [integral_map continuous_subtype_val.aemeasurable (by fun_prop),
-      integral_map continuous_subtype_val.aemeasurable (by fun_prop)]
-    simp only [ContinuousMap.sub_apply]
+    rw [integral_map continuous_subtypeVal.aemeasurable (by fun_prop),
+      integral_map continuous_subtypeVal.aemeasurable (by fun_prop)]
+    simp only [sub_apply]
     rw [integral_sub (integrable_maxApply μ s) (integrable_maxApply μ t),
       integral_sub (integrable_maxApply ν s) (integrable_maxApply ν t),
       integral_maxApply_eq μ s hE, integral_maxApply_eq μ t hE, integral_maxApply_eq ν s hE,
@@ -417,8 +417,8 @@ pure states with the same barycenter are equal. -/
 lemma EnsemblesRefine.eq_of_toPositive_eq (hE : EnsemblesRefine E)
     {μ ν : Measure (PureState E)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] [μ.Regular]
     [ν.Regular] (h : toPositive μ = toPositive ν) : μ = ν := by
-  have := Measure.Regular.map_of_continuous (μ := μ) continuous_subtype_val
-  have := Measure.Regular.map_of_continuous (μ := ν) continuous_subtype_val
+  have := Measure.Regular.map_of_continuous (μ := μ) continuous_subtypeVal
+  have := Measure.Regular.map_of_continuous (μ := ν) continuous_subtypeVal
   exact PureState.eq_of_map_val_eq (Measure.ext_of_integral_eq_on_compactlySupported fun g =>
     PureState.integral_map_val_eq hE h g.toContinuousMap)
 

@@ -75,11 +75,11 @@ lemma norm_spatialPart_sq_eq (v : Velocity d) :
 /-- The unit future four-velocity with spatial part `p` and time component
 `Real.sqrt (1 + ‖p‖ ^ 2)`. The spatial part is unrestricted. -/
 noncomputable def ofSpatialPart (p : EuclideanSpace ℝ (Fin d)) : Velocity d :=
-  ⟨fun μ => Sum.elim (fun _ => Real.sqrt (1 + ‖p‖ ^ 2)) (fun i => p i) μ, by
+  ⟨⟨fun μ => Sum.elim (fun _ => Real.sqrt (1 + ‖p‖ ^ 2)) (fun i => p i) μ⟩, by
     constructor
     · rw [minkowskiProduct_self_eq_sq_sub]
-      have hsp : Vector.spatialPart (fun μ => Sum.elim (fun _ => Real.sqrt (1 + ‖p‖ ^ 2))
-          (fun i => p i) μ : Vector d) = p := by
+      have hsp : Vector.spatialPart (⟨fun μ => Sum.elim (fun _ => Real.sqrt (1 + ‖p‖ ^ 2))
+          (fun i => p i) μ⟩ : Vector d) = p := by
         ext i
         rfl
       rw [hsp]

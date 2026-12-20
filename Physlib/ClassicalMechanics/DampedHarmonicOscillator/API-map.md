@@ -19,8 +19,10 @@ of motion is Newton's second law for that force. [3] With no damping the system 
 harmonic oscillator, and the two equations of motion agree. [6]
 
 The kinetic energy is ½ m ‖ẋ‖², that of the underlying undamped oscillator. [10] The potential
-energy is ½ k ‖x‖². [11] Along a solution the mechanical energy dissipates at the rate −γ ‖ẋ‖², and
-strictly decreases whenever the velocity is nonzero and the damping is positive. [4]
+energy is ½ k ‖x‖². [11] Along a smooth solution the energy changes at the rate −γ ‖ẋ‖², which is
+strictly negative when the velocity is nonzero and the damping is positive. Between two times the
+energy change equals the integral of this rate. Consequently the energy is nonincreasing and, at
+nonnegative times, is bounded above by its initial value. [4]
 
 The discriminant γ² − 4 m k classifies the motion: it is underdamped when the discriminant is
 negative, critically damped when it vanishes, and overdamped when it is positive, and each regime
@@ -42,7 +44,7 @@ Kanai {5}.
 3. Physlib/ClassicalMechanics/DampedHarmonicOscillator/Basic.lean — `force`,
    `equationOfMotion_iff_newtons_2nd_law`
 4. Physlib/ClassicalMechanics/DampedHarmonicOscillator/Basic.lean — `energy_dissipation_rate`,
-   `energy_not_conserved`
+   `energy_not_conserved`, `energy_balance`, `energy_antitone`, `energy_le_initial`
 5. Physlib/ClassicalMechanics/DampedHarmonicOscillator/Basic.lean — `discriminant`, `decayRate`,
    `IsUnderdamped`, `IsCriticallyDamped`, `IsOverdamped`, `angularFrequency`
 6. Physlib/ClassicalMechanics/DampedHarmonicOscillator/Basic.lean — `toUndamped`,

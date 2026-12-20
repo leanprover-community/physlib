@@ -43,7 +43,7 @@ def rep {d : ℕ} : Representation ℝ (LorentzGroup d) (Vector d) where
 -/
 
 lemma rep_apply_eq_mulVec (d : ℕ) (Λ : LorentzGroup d) (v : Vector d) :
-    rep Λ v = Λ *ᵥ v := by rfl
+    (rep Λ v).val = Λ *ᵥ v.val := by rfl
 
 lemma rep_apply_eq_sum (d : ℕ) (Λ : LorentzGroup d) (v : Vector d) (k : Fin 1 ⊕ Fin d) :
     rep Λ v k = ∑ j, Λ.1 k j • v j := rfl
@@ -58,10 +58,10 @@ lemma rep_toMatrix (d : ℕ) (Λ : LorentzGroup d) :
   (LinearEquiv.eq_symm_apply (LinearMap.toMatrix basis basis)).mp rfl
 
 lemma rep_injective (d : ℕ) (Λ : LorentzGroup d) : Function.Injective (rep Λ) :=
-  fun _ _ h => Matrix.mulVec_injective_of_isUnit (isUnit_of_invertible Λ.1) h
+  fun _ _ h => by simpa using congrArg (rep Λ⁻¹) h
 
 lemma rep_surjective (d : ℕ) (Λ : LorentzGroup d) : Function.Surjective (rep Λ) :=
-  fun v => ⟨Λ⁻¹ *ᵥ v, by simp [rep_apply_eq_mulVec]⟩
+  fun v => ⟨rep Λ⁻¹ v, by simp⟩
 
 lemma rep_bijective (d : ℕ) (Λ : LorentzGroup d) : Function.Bijective (rep Λ) :=
   ⟨rep_injective d Λ, rep_surjective d Λ⟩
@@ -73,7 +73,8 @@ lemma rep_contDiff (d : ℕ) {n} (Λ : LorentzGroup d) : ContDiff ℝ n (rep Λ)
   fun_prop
 
 lemma rep_left_injective (d : ℕ) : Function.Injective (rep (d := d)) :=
-  fun _ _ h => LorentzGroup.eq_of_mulVec_eq (LinearMap.congr_fun h)
+  fun _ _ h => LorentzGroup.eq_of_mulVec_eq fun v => by
+    simpa [rep_apply_eq_mulVec] using congrArg val (LinearMap.congr_fun h ⟨v⟩)
 
 end Vector
 
