@@ -23,6 +23,7 @@ conditions for a saving in either direction. The bounds leave the intermediate r
 
 - `Bielliptic.costOf_self` recovers the Hohmann cost when the final burn vanishes.
 - `Bielliptic.tendsto_costOf_atTop` gives the bi-parabolic limit of the three-burn cost.
+- `Bielliptic.cost_lt_hohmannCost_of_cubic` includes equality at the cubic threshold.
 - `Bielliptic.cost_lt_hohmannCost_of_sixteen_le` proves a saving for every `B > R ≥ 16`.
 - `Bielliptic.hohmannCost_lt_cost_of_le_eleven` proves the reverse inequality for `1 < R ≤ 11`.
 
@@ -30,7 +31,7 @@ conditions for a saving in either direction. The bounds leave the intermediate r
 
 - A. Burn directions and the Hohmann endpoint
 - B. Reciprocal radius and the bi-parabolic limit
-- C. Cost comparison at large radius ratios
+- C. The cubic threshold for bielliptic savings
 - D. Cost comparison at small radius ratios
 
 ## iv. References
@@ -175,7 +176,7 @@ lemma tendsto_costOf_atTop {R : ℝ} (h : 1 < R) :
     (cost_eq_reduced ⟨R, B, h, hB⟩).symm
 
 /-!
-## C. Cost comparison at large radius ratios
+## C. The cubic threshold for bielliptic savings
 
 Write `r = 1 / R` and `x = 1 / B`. The cost difference vanishes at `x = r`.
 Factoring out a positive multiple of `√(1 + r) - √(1 + x)` leaves a monotone expression,
@@ -299,18 +300,36 @@ private lemma gap_self_neg {r : ℝ} (hr : 0 < r) (h : r ≤ 1 / 16) : gap r r <
       _ < 1 := by norm_num
   exact (gap_self_neg_iff hr).mpr hc
 
+private lemma gap_self_nonpos_iff {R : ℝ} (hR : 0 < R) :
+    gap (1 / R) (1 / R) ≤ 0 ↔ 15 * R ^ 2 + 9 * R + 1 ≤ R ^ 3 := by
+  obtain ⟨k, hk, he⟩ := gap_self_factor (by positivity : 0 < 1 / R)
+  rw [← mul_le_mul_iff_left₀ hk, zero_mul, he, sub_nonpos]
+  field_simp
+  constructor <;> intro h <;> linarith
+
+/-- At or above the cubic threshold, every finite outward bielliptic transfer saves impulse. -/
+theorem cost_lt_hohmannCost_of_cubic (p : Parameters)
+    (h : 15 * p.R ^ 2 + 9 * p.R + 1 ≤ p.R ^ 3) : cost p < hohmannCost p.R := by
+  have hR := zero_lt_one.trans p.one_lt_R
+  have hB := hR.trans p.R_lt_B
+  have hr : 1 / p.R < 1 := by rw [div_lt_iff₀ hR]; simpa using p.one_lt_R
+  have hx := one_div_lt_one_div_of_lt hR p.R_lt_B
+  have hg := gap_mono_strict (by positivity) hr (by positivity) hx
+  obtain ⟨k, hk, he⟩ := cost_gap p
+  rw [← sub_neg, he]
+  exact mul_neg_of_pos_of_neg hk (hg.trans_le ((gap_self_nonpos_iff hR).mpr h))
+
+private lemma cubic_of_sixteen_le {R : ℝ} (h : 16 ≤ R) :
+    15 * R ^ 2 + 9 * R + 1 ≤ R ^ 3 := by
+  have hR : 0 < R := by linarith
+  exact (gap_self_nonpos_iff hR).mp
+    (gap_self_neg (by positivity) (one_div_le_one_div_of_le (by norm_num) h)).le
+
 /-- At radius ratios of at least sixteen, every outward bielliptic transfer uses less
 total impulse than the direct Hohmann transfer. -/
 theorem cost_lt_hohmannCost_of_sixteen_le (p : Parameters) (h : 16 ≤ p.R) :
-    cost p < hohmannCost p.R := by
-  have hR := zero_lt_one.trans p.one_lt_R
-  have hB := hR.trans p.R_lt_B
-  have hr : 1 / p.R ≤ 1 / 16 := one_div_le_one_div_of_le (by norm_num) h
-  have hx := one_div_lt_one_div_of_lt hR p.R_lt_B
-  have hg := gap_mono (by positivity) (by linarith : 1 / p.R ≤ 1) (by positivity) hx.le
-  obtain ⟨k, hk, he⟩ := cost_gap p
-  rw [← sub_neg, he]
-  exact mul_neg_of_pos_of_neg hk (hg.trans_lt (gap_self_neg (by positivity) hr))
+    cost p < hohmannCost p.R :=
+  cost_lt_hohmannCost_of_cubic p (cubic_of_sixteen_le h)
 
 /-!
 ## D. Cost comparison at small radius ratios
