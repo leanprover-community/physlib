@@ -25,12 +25,14 @@ displacement from the ellipse center and a scaled velocity form a harmonic oscil
 
 - `IsBoundOrbit.hasDerivAt_eccentricPhase` gives the angular rate in eccentric anomaly.
 - `IsBoundOrbit.exists_full_turn` guarantees that the phase advances by a full turn.
+- `IsBoundOrbit.period_law` relates the shortest positive period to the semi-major axis.
 
 ## iii. Table of contents
 
 - A. The eccentric anomaly
 - B. A full turn in finite time
 - C. Harmonic motion in eccentric anomaly
+- D. The least positive period
 
 ## iv. References
 
@@ -210,6 +212,85 @@ lemma return_of_full_turn (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (hk�
   have hx := smul_right_injective V (pow_ne_zero 2 hk₀.ne') (add_right_cancel hq)
   rw [hx] at hp
   exact ⟨hx, smul_right_injective V (mul_ne_zero hk₀.ne' (norm_ne_zero_iff.mpr (h.ne_zero s))) hp⟩
+
+/-!
+## D. The least positive period
+-/
+
+omit h in
+private lemma cos_eq_one_of_fixed {q p : V} {δ : ℝ} (hp : p ≠ 0)
+    (h₁ : Real.cos δ • q - Real.sin δ • p = q)
+    (h₂ : Real.cos δ • p + Real.sin δ • q = p) :
+    Real.cos δ = 1 := by
+  have hz : ((1 - Real.cos δ) ^ 2 + Real.sin δ ^ 2) • p = 0 := by
+    calc
+      _ = (1 - Real.cos δ) • (p - (Real.cos δ • p + Real.sin δ • q)) +
+          Real.sin δ • (q - (Real.cos δ • q - Real.sin δ • p)) := by module
+      _ = 0 := by rw [h₁, h₂]; simp
+  have he := (smul_eq_zero.mp hz).resolve_right hp
+  linarith [Real.sin_sq_add_cos_sq δ]
+
+/-- A position period is also a velocity period. Thus at a period the oscillating correction
+to the linear part of the eccentric anomaly cancels. -/
+lemma cos_mean_motion_mul_period (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0))
+    (hk₀ : 0 < k) (hv₀ : v 0 ≠ 0) {T : ℝ} (hT : Function.Periodic x T) :
+    Real.cos (k ^ 3 / μ * T) = 1 := by
+  have hx : x T = x 0 := by simpa using hT 0
+  have hv : v T = v 0 := by
+    have hd := (h.velocity (0 + T)).comp_add_const 0 T
+    rw [show (fun t => x (t + T)) = x from funext hT, zero_add] at hd
+    exact hd.unique (h.velocity 0)
+  have hδ : eccentricPhase μ k x v T - eccentricPhase μ k x v 0 = k ^ 3 / μ * T := by
+    rw [eccentricPhase, eccentricPhase, hx, hv]
+    ring
+  have hp : tangent k x v 0 ≠ 0 :=
+    smul_ne_zero (mul_ne_zero hk₀.ne' (norm_ne_zero_iff.mpr (h.ne_zero 0))) hv₀
+  have hq : centered μ k x v T = centered μ k x v 0 := by simp only [centered, hx]
+  have hpt : tangent k x v T = tangent k x v 0 := by simp only [tangent, hx, hv]
+  obtain ⟨h₁, h₂⟩ := h.rotation hk 0 T
+  rw [hδ, hq, hpt] at h₁ h₂
+  exact cos_eq_one_of_fixed hp h₁ h₂
+
+/-- One full turn takes `2π μ / k³` from every starting time. -/
+lemma periodic (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (hk₀ : 0 < k) :
+    Function.Periodic x (2 * Real.pi * μ / k ^ 3) := by
+  intro s
+  obtain ⟨t, ht⟩ := h.exists_full_turn hk hk₀ s
+  obtain ⟨hx, hv⟩ := h.return_of_full_turn hk hk₀ ht
+  have hμ := h.mu_pos
+  rw [eccentricPhase, eccentricPhase, hx, hv] at ht
+  have he : s + 2 * Real.pi * μ / k ^ 3 = t := by
+    field_simp at ht ⊢
+    linarith
+  rw [he, hx]
+
+/-- No shorter positive time is a period of the position. -/
+lemma isLeast_period (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0))
+    (hk₀ : 0 < k) (hv₀ : v 0 ≠ 0) :
+    IsLeast {T : ℝ | 0 < T ∧ Function.Periodic x T} (2 * Real.pi * μ / k ^ 3) := by
+  have hμ := h.mu_pos
+  refine ⟨⟨by positivity, h.periodic hk hk₀⟩, ?_⟩
+  rintro T ⟨hT, hp⟩
+  by_contra! hlt
+  have hl : 0 < k ^ 3 / μ * T := by positivity
+  have hu : k ^ 3 / μ * T < 2 * Real.pi := by
+    field_simp at hlt ⊢
+    linarith
+  have hc := h.cos_mean_motion_mul_period hk hk₀ hv₀ hp
+  exact hl.ne' ((Real.cos_eq_one_iff_of_lt_of_lt (by linarith [Real.pi_pos]) hu).mp hc)
+
+/-- The least positive period and the semi-major axis determined by the initial
+specific energy obey Kepler's third law. -/
+lemma period_law (hv₀ : v 0 ≠ 0) :
+    let a := μ / (-2 * specificEnergy μ (x 0) (v 0))
+    ∃ T : ℝ, IsLeast {P : ℝ | 0 < P ∧ Function.Periodic x P} T ∧
+      T ^ 2 * μ = 4 * Real.pi ^ 2 * a ^ 3 := by
+  let k := Real.sqrt (-2 * specificEnergy μ (x 0) (v 0))
+  have hpos := mul_pos_of_neg_of_neg (by norm_num : (-2 : ℝ) < 0) h.bound
+  have hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0) := Real.sq_sqrt hpos.le
+  refine ⟨_, h.isLeast_period hk (Real.sqrt_pos.2 hpos) hv₀, ?_⟩
+  rw [← hk]
+  ring
 
 end IsBoundOrbit
 end ClassicalMechanics.Kepler
