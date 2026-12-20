@@ -7,6 +7,7 @@ module
 
 public import Physlib.ClassicalMechanics.Lagrangian.Chart
 public import Physlib.ClassicalMechanics.Lagrangian.FirstVariation
+public import Physlib.Mathematics.ForMathlib.IsCompact
 public import Physlib.Mathematics.VariationalCalculus.Interval
 
 /-!

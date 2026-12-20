@@ -160,9 +160,10 @@ private lemma exists_contMDiff_chart_shift [I.Boundaryless] (x : M) {γ : Time �
     · simp [hZ]
     · simpa [hZ, hΨ0 _ hZ] using ((extChartAt I x).left_inv ht).symm
 
-/-- A variation displacing the generalised coordinates of a motion `γ` by `σ s • ψ τ • w`, with `w`
-in the coordinate space `E`. The time profile `ψ` vanishes near the endpoints. The amplitude `σ s`
-is `s` to first order and at most `ε` in size, keeping the motion in the chart at `x` (`hNε`). -/
+/-- There is a variation of the motion `γ` whose generalised coordinates are those of `γ` plus
+`σ s • ψ τ • w`, with `w` in the coordinate space `E`. The time profile `ψ` vanishes near the
+endpoints. The amplitude `σ s` is `s` to first order and at most `ε` in size, keeping the motion in
+the chart at `x` (`hNε`). -/
 lemma exists_chart_bump [I.Boundaryless] {γ : Time → M} {t₀ t₁ : Time} (x : M)
     (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     (hs : tsupport ψ ⊆ Ioo 0 (t₁ -ᵥ t₀))
