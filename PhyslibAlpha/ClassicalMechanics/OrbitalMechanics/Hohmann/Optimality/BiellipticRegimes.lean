@@ -249,6 +249,16 @@ private lemma gap_mono {r x y : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) (hx : 0 ≤ 
   have hb : √(1 + x) ≤ √(1 + y) := by gcongr
   linarith only [mul_nonneg ha (sub_nonneg.mpr hb)]
 
+private lemma gap_mono_strict {r x y : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hx : 0 ≤ x) (hxy : x < y) :
+    gap r x < gap r y := by
+  have hy := hx.trans hxy.le
+  unfold gap
+  refine add_lt_add_of_le_of_lt (sub_le_sub (add_le_add (root_sub_le hr hr₁.le hx hxy.le) le_rfl) le_rfl) ?_
+  rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+  have ha : 0 < 2 - √(1 + r) ^ 2 := by rw [Real.sq_sqrt (by positivity)]; linarith
+  have hb : √(1 + x) < √(1 + y) := by gcongr
+  linarith only [mul_pos ha (sub_pos.mpr hb)]
+
 /-- The factor omitted from `gap` is positive for every admissible transfer. -/
 private lemma cost_gap (p : Parameters) :
     ∃ k : ℝ, 0 < k ∧ cost p - hohmannCost p.R = k * gap (1 / p.R) (1 / p.B) := by
@@ -260,20 +270,34 @@ private lemma cost_gap (p : Parameters) :
     sub_sub_sub_cancel_right, ← mul_sub, reducedCost_sub (by positivity) hx, ← mul_assoc]
   exact ⟨_, by positivity, rfl⟩
 
-/-- Squaring the endpoint comparison reduces it to a cubic in the reciprocal target radius. -/
+private lemma gap_self_factor {r : ℝ} (hr : 0 < r) :
+    ∃ k : ℝ, 0 < k ∧ gap r r * k = r ^ 3 + 9 * r ^ 2 + 15 * r - 1 := by
+  let a := √(1 + r)
+  let b := √(r + r)
+  have ha : 0 < a := by positivity
+  have hb : 0 < b := by positivity
+  have ha₂ : a ^ 2 = 1 + r := Real.sq_sqrt (by positivity)
+  have hb₂ : b ^ 2 = r + r := Real.sq_sqrt (by positivity)
+  have he : gap r r * ((a * a + 2) / 2) = b * (a ^ 2 + 2) - a ^ 3 := by
+    change (b - a + b - a + 2 * (a + a) / (a * a + 2)) * _ = _
+    field_simp
+    ring
+  refine ⟨(a * a + 2) / 2 * (b * (a ^ 2 + 2) + a ^ 3), by positivity, ?_⟩
+  rw [← mul_assoc, he, mul_comm (_ - _) (_ + _), ← sq_sub_sq, mul_pow, hb₂,
+    ← pow_mul, mul_comm 3 2, pow_mul, ha₂]
+  ring
+
+private lemma gap_self_neg_iff {r : ℝ} (hr : 0 < r) :
+    gap r r < 0 ↔ r ^ 3 + 9 * r ^ 2 + 15 * r < 1 := by
+  obtain ⟨k, hk, he⟩ := gap_self_factor hr
+  rw [← mul_lt_mul_iff_left₀ hk, zero_mul, he, sub_neg]
+
 private lemma gap_self_neg {r : ℝ} (hr : 0 < r) (h : r ≤ 1 / 16) : gap r r < 0 := by
   have hc : r ^ 3 + 9 * r ^ 2 + 15 * r < 1 := by
     calc
       _ ≤ (1 / 16 : ℝ) ^ 3 + 9 * (1 / 16 : ℝ) ^ 2 + 15 * (1 / 16 : ℝ) := by gcongr
       _ < 1 := by norm_num
-  have hs : √(r + r) * ((√(1 + r)) ^ 2 + 2) < √(1 + r) ^ 3 := by
-    rw [← sq_lt_sq₀ (by positivity) (by positivity), mul_pow, Real.sq_sqrt (by positivity),
-      ← pow_mul, mul_comm 3 2, pow_mul, Real.sq_sqrt (by positivity)]
-    linarith
-  unfold gap
-  dsimp
-  rw [← lt_sub_iff_add_lt', div_lt_iff₀ (by positivity)]
-  linarith
+  exact (gap_self_neg_iff hr).mpr hc
 
 /-- At radius ratios of at least sixteen, every outward bielliptic transfer uses less
 total impulse than the direct Hohmann transfer. -/
