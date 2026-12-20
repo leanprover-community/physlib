@@ -60,8 +60,11 @@ the separation of the foci. This includes the circular case of coincident foci. 
 
 ### Kepler's third law
 
-For an elliptical orbit with semi-major axis a, the squared period is proportional to a³
-at fixed gravitational parameter {1}. [TODO]
+For the same isolated planar binary, suppose the bodies stay apart for all real times.
+If at time zero the specific energy is negative and the angular momentum is nonzero, the
+relative displacement has a least positive period T. It satisfies T² G (M + m) = 4π² a³,
+where a = μ / (−2 E) is the semi-major axis. Over one period the sum of the distances
+to the two foci is 2 a. [11]
 
 ## Lean References
 
@@ -86,6 +89,8 @@ at fixed gravitational parameter {1}. [TODO]
    `binarySignedSweptArea_eq_of_gravity`, `binarySignedSweptArea_eq_of_eq_duration`
 10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
     `binarySpecificEnergy`, `binary_kepler_first_law`
+11. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
+    `binary_kepler_third_law`
 
 ## References
 
