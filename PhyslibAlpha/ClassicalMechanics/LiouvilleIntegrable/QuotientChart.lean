@@ -1,32 +1,30 @@
 /-
-Copyright (c) 2026 Code-yD. All rights reserved.
+Copyright (c) 2026 Cody Dumka. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Code-yD
+Authors: Cody Dumka
 -/
 module
-public import Mathlib.Topology.Instances.AddCircle.Real
-public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.ActionAngle
+public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.ActionAngleChart
 
 /-!
-# Liouville–Arnold on the torus
+# The quotient action-angle chart
 
 The action-angle chart descends to the quotient and describes every differentiable solution.
 
 ## i. Overview
 
-Choose a basis of the period lattice. Taking its coordinates modulo one identifies
-the compact component with a product of circles. Across neighbouring levels, the
-lifted chart and the projection onto the quotient identify exactly the same points.
+By `standard_torus` in `InvariantTorus`, the central component is a product of
+circles. Across neighbouring levels, the lifted chart and the projection onto the
+quotient identify exactly the same points.
 Both are quotient maps, giving a homeomorphism onto an open neighbourhood of the
 component. Smoothness and preservation of the symplectic form are expressed on
 local lifts of this homeomorphism.
 
-The angle variables in the construction have periods in the original lattice P.
-With B the matrix of a lattice basis, the usual angles of period 2π are
-θ′ = 2π B⁻¹θ and the corresponding actions are I′ = BᵀI / (2π).
-Indeed, `TorusFamily.pairing_action` identifies the j-th entry of BᵀI with
-the integral of p dq around the cycle Bⱼ. The reciprocal factors preserve
-the pairing of action and angle displacements.
+Write `θ` for a lifted angle and `I` for the actions. A basis `B` of the real time
+space generates the period group over the integers. The angle in direction `i`
+is `B.equivFun θ i` modulo one, represented by `UnitAddCircle`. Its conjugate action
+is `pairing (B i) I`, the integral of momentum against displacement along that cycle
+by `TorusFamily.pairing_action`. These coordinates measure a full turn as one.
 
 To compare solutions, the set of times at which they agree is closed by continuity
 and open by local ODE uniqueness. Only the explicit solution needs to be known
@@ -34,7 +32,6 @@ in advance to stay in the regular domain.
 
 ## ii. Key results
 
-- `standard_torus` identifies the original component with a product of unit circles.
 - `ActionAngleChart.symplectic_quotient` descends the canonical chart to the torus.
 - `ActionAngleChart.unique_linear_motion` identifies any differentiable trajectory
   through a chart point with its unique straight-line evolution.
@@ -42,21 +39,23 @@ in advance to stay in the regular domain.
 
 ## iii. Table of contents
 
-- A. The standard torus
-- B. Descent of the action-angle chart
-- C. Uniqueness of Hamiltonian motion
-- D. Components of the full joint level
+- A. Descent of the action-angle chart
+- B. Uniqueness of Hamiltonian motion
+- C. Components of the full joint level
 
 ## iv. References
 
+* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd edition, Chapter 10, §49.
+  [ref: arnold_mechanics]
+
 The lifted coordinates are constructed in
-`PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.ActionAngle`.
+`PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.ActionAngleChart`.
 The cycle integrals and their normalisation are described in
-`PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Normalisation`.
+`PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.NormalisedAngles`.
 -/
 
 @[expose] public section
-open Set Filter Module Topology
+open CanonicalForm Set Filter Module Topology
 open scoped ContDiff
 namespace ClassicalMechanics.LiouvilleIntegrableOn
 variable {d : ℕ}
@@ -65,83 +64,13 @@ local notation "Phase(" n ")" => (Coord(n) × Coord(n))
 local notation "Times" => (Fin d → ℝ)
 local notation "Cylinder" => (Times × Times)
 
-/-!
-
-## A. The standard torus
-
--/
-
-private lemma common_quotient {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    [TopologicalSpace Z] {f : X → Y} {g : X → Z} (hf : IsQuotientMap f)
-    (hg : IsQuotientMap g) (he : ∀ x y, f x = f y ↔ g x = g y) :
-    ∃ e : Y ≃ₜ Z, ∀ x, e (f x) = g x := by
-  let k := g ∘ Function.surjInv hf.surjective
-  have h (x) : k (f x) = g x := (he _ _).mp (Function.surjInv_eq hf.surjective _)
-  have hk : IsQuotientMap k := by
-    have heq : k ∘ f = g := funext h
-    exact IsQuotientMap.of_comp hf.continuous
-      (hf.continuous_iff.mpr (heq.symm ▸ hg.continuous)) (heq.symm ▸ hg)
-  have hi : Function.Injective k := by
-    intro a b
-    obtain ⟨x, rfl⟩ := hf.surjective a
-    obtain ⟨y, rfl⟩ := hf.surjective b
-    rw [h, h]
-    exact (he x y).mpr
-  have hh := isHomeomorph_iff_isQuotientMap_injective.mpr ⟨hk, hi⟩
-  exact ⟨hh.homeomorph k, h⟩
-
 variable {U : Set Phase(d)} {H : Coord(d) → Coord(d) → ℝ}
   (LI : LiouvilleIntegrableOn U H) {x : Phase(d)} {c : Fin d → ℝ}
   (hc : IsCompact (connectedComponentIn (LI.jointLevel c) x))
 
-/-- Transitivity and commutativity make the period group independent of the base point. -/
-lemma periods_eq (y z : connectedComponentIn (LI.jointLevel c) x) :
-    LI.periods hc y = LI.periods hc z := by
-  suffices h : ∀ a b : connectedComponentIn (LI.jointLevel c) x,
-      LI.periods hc a ≤ LI.periods hc b from le_antisymm (h y z) (h z y)
-  intro a b s hs
-  obtain ⟨t, rfl⟩ := LI.jointFlow_transitive hc a b
-  change LI.jointFlow hc s (LI.jointFlow hc t a) = _
-  rw [← LI.jointFlow_add, add_comm, LI.jointFlow_add, show LI.jointFlow hc s a = a from hs]
-
-/-- The compact regular component is a product of circles. In a period basis,
-the orbit of a joint time is obtained by reducing each coordinate modulo one. -/
-lemma standard_torus (y : connectedComponentIn (LI.jointLevel c) x) :
-    ∃ (B : Basis (Fin d) ℝ Times)
-      (e : (Fin d → UnitAddCircle) ≃ₜ connectedComponentIn (LI.jointLevel c) x),
-      ∀ t : Times, e (fun i => (B.equivFun t i : UnitAddCircle)) = LI.jointFlow hc t y := by
-  obtain ⟨B, hB⟩ := period_basis (LI.periods hc y) (LI.discrete_periods hc y)
-    (LI.compact_quotient_periods hc y)
-  let m := fun _ : Fin d => fun u : ℝ => (u : UnitAddCircle)
-  let f := Pi.map m ∘ B.equivFun
-  have hm (i) : Function.Surjective (m i) := QuotientAddGroup.mk_surjective
-  have hf : IsQuotientMap f := by
-    have ho : IsOpenMap (Pi.map m) := IsOpenMap.piMap
-      (fun i => QuotientAddGroup.isOpenMap_coe) (Eventually.of_forall hm)
-    have ht : Continuous (Pi.map m) := continuous_pi fun i =>
-      (AddCircle.continuous_mk' (1 : ℝ)).comp (continuous_apply i)
-    have hs : Function.Surjective (Pi.map m) := by
-      intro p
-      exact ⟨fun i => Function.surjInv (hm i) (p i),
-        funext fun i => Function.surjInv_eq (hm i) (p i)⟩
-    exact (ho.isQuotientMap ht hs).comp
-      B.equivFun.toContinuousLinearEquiv.toHomeomorph.isQuotientMap
-  have he (t s : Times) : f t = f s ↔ t - s ∈ LI.periods hc y := by
-    change f t = f s ↔ t - s ∈ (LI.periods hc y).toIntSubmodule
-    rw [← hB, B.mem_span_iff_repr_mem ℤ, funext_iff]
-    apply forall_congr'
-    intro i
-    change (B.equivFun t i : UnitAddCircle) = (B.equivFun s i : UnitAddCircle) ↔ _
-    rw [← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff]
-    simp [Basis.equivFun_apply, mem_range]
-  obtain ⟨e, he'⟩ := common_quotient hf (QuotientAddGroup.isQuotientMap_mk (LI.periods hc y))
-    (fun a b => (he a b).trans QuotientAddGroup.eq_iff_sub_mem.symm)
-  obtain ⟨g, hg⟩ := LI.exists_torus_equiv hc y
-  exact ⟨B, e.trans g, fun t => (congrArg g (he' t)).trans (hg t)⟩
-
 /-!
 
-## B. Descent of the action-angle chart
+## A. Descent of the action-angle chart
 
 -/
 
@@ -157,8 +86,7 @@ private lemma open_lift : IsOpenMap (fun p : C.base × Times => C.chart (p.1, p.
   let j : C.base × Times → Cylinder := Prod.map Subtype.val id
   have ho : IsOpen (j '' V) :=
     (C.isOpen.isOpenEmbedding_subtypeVal.isOpenMap.prodMap IsOpenMap.id) V hV
-  change IsOpen ((C.chart ∘ j) '' V)
-  rw [image_comp]
+  rw [show (fun p : C.base × Times => C.chart (p.1, p.2)) = C.chart ∘ j from rfl, image_comp]
   apply isOpen_iff_mem_nhds.mpr
   rintro _ ⟨_, ⟨p, hp, rfl⟩, rfl⟩
   obtain ⟨g, hg, hl, hr⟩ := C.local_coordinates (p := j p) p.1.property
@@ -192,9 +120,9 @@ lemma quotient_chart :
       exact ⟨(⟨a, ha.1⟩, t), rfl⟩
   have he (p r : C.base × Times) : Prod.map id q p = Prod.map id q r ↔ f p = f r := by
     rw [Prod.ext_iff, Subtype.ext_iff (a1 := f p) (a2 := f r)]
-    change p.1 = r.1 ∧ q p.2 = q r.2 ↔ C.chart (p.1, p.2) = C.chart (r.1, r.2)
+    simp only [Prod.map_fst, Prod.map_snd, id_eq, f]
     rw [C.eq_iff p.1.property r.1.property, Subtype.ext_iff, QuotientAddGroup.eq_iff_sub_mem]
-  obtain ⟨e, he'⟩ := common_quotient hq hf he
+  obtain ⟨e, he'⟩ := PeriodLattice.homeomorph_of_same_fibres hq hf he
   exact ⟨e, fun a t => congrArg Subtype.val (he' (a, t))⟩
 
 /-- Lift a quotient chart to real angles. The value outside the action domain is arbitrary. -/
@@ -240,7 +168,7 @@ lemma symplectic_quotient :
 
 /-!
 
-## C. Uniqueness of Hamiltonian motion
+## B. Uniqueness of Hamiltonian motion
 
 -/
 
@@ -289,14 +217,15 @@ lemma unique_linear_motion {i : Fin d} (hi : LI.f i = H)
 
 /-!
 
-## D. Components of the full joint level
+## C. Components of the full joint level
 
 -/
 
 /-- A compact set of period representatives covers the entire fibre. -/
 lemma compact_fibre {a : Times} (ha : a ∈ C.base) :
     IsCompact (range (fun t => C.chart (a, t))) := by
-  obtain ⟨K, hK, hr⟩ := compact_reps (LI.periods hc y) (LI.compact_quotient_periods hc y)
+  obtain ⟨K, hK, hr⟩ := PeriodLattice.exists_compact_representatives (LI.periods hc y)
+    (LI.compact_quotient_periods hc y)
   have ht : Continuous (fun t => C.chart (a, t)) :=
     continuous_iff_continuousAt.mpr fun t => (C.smooth (a, t) ha).continuousAt.comp
       (continuousAt_const.prodMk_nhds continuousAt_id)
@@ -346,7 +275,7 @@ lemma fibre_component {a : Times} (ha : a ∈ C.base) (θ : Times)
 
 end ActionAngleChart
 
-/-- Use the given point itself as the origin of the initial torus. -/
+/-- Use the given point as the base point for the period group. The initial angle may vary. -/
 lemma liouville_arnold_at (hx : x ∈ LI.jointLevel c) :
     Nonempty (LI.ActionAngleChart hc ⟨x, mem_connectedComponentIn hx⟩) :=
   LI.liouville_arnold hc _
@@ -360,7 +289,7 @@ lemma compact_component_full_level (hx : x ∈ LI.jointLevel c) :
   obtain ⟨θ, hθ⟩ := (show x ∈ range (fun t => C.chart (C.centre, t)) by
     rw [C.central]
     exact mem_connectedComponentIn hx)
-  change C.chart (C.centre, θ) = x at hθ
+  dsimp only at hθ
   have hval : c = C.values C.centre := (funext hx.2 : LI.integralMap x = c).symm.trans
     ((congrArg LI.integralMap hθ.symm).trans (C.level (C.centre, θ) C.mem))
   have h := C.fibre_component C.mem θ (S := {z | LI.integralMap z = c})
