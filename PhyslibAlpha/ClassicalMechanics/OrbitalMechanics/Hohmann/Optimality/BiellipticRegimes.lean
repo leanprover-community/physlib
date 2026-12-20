@@ -17,12 +17,14 @@ Compare the three burns of a bielliptic transfer with a direct Hohmann transfer.
 The common apocentre radius `B` ranges from the target radius `R` to infinity. Using its
 reciprocal as the variable puts both the Hohmann and bi-parabolic limits at finite endpoints.
 After removing a positive factor from the cost difference, the two endpoints give sufficient
-conditions for a saving in either direction. The bounds leave the intermediate regime open.
+conditions for a saving in either direction. Continuity at the Hohmann endpoint makes the
+upper threshold exact.
 
 ## ii. Key results
 
 - `Bielliptic.costOf_self` recovers the Hohmann cost when the final burn vanishes.
 - `Bielliptic.tendsto_costOf_atTop` gives the bi-parabolic limit of the three-burn cost.
+- `Bielliptic.forall_cost_lt_hohmannCost_iff` characterises when all apocentres save impulse.
 - `Bielliptic.cost_lt_hohmannCost_of_cubic` includes equality at the cubic threshold.
 - `Bielliptic.cost_lt_hohmannCost_of_sixteen_le` proves a saving for every `B > R ≥ 16`.
 - `Bielliptic.hohmannCost_lt_cost_of_le_eleven` proves the reverse inequality for `1 < R ≤ 11`.
@@ -32,6 +34,7 @@ conditions for a saving in either direction. The bounds leave the intermediate r
 - A. Burn directions and the Hohmann endpoint
 - B. Reciprocal radius and the bi-parabolic limit
 - C. The cubic threshold for bielliptic savings
+  - C.1. Necessity of the cubic condition
 - D. Cost comparison at small radius ratios
 
 ## iv. References
@@ -330,6 +333,37 @@ total impulse than the direct Hohmann transfer. -/
 theorem cost_lt_hohmannCost_of_sixteen_le (p : Parameters) (h : 16 ≤ p.R) :
     cost p < hohmannCost p.R :=
   cost_lt_hohmannCost_of_cubic p (cubic_of_sixteen_le h)
+
+/-!
+### C.1. Necessity of the cubic condition
+
+Below the threshold, continuity preserves the positive sign for apocentres just beyond
+the target circle.
+-/
+
+/-- Every outward bielliptic transfer to a fixed target beats Hohmann exactly when the
+radius ratio satisfies the cubic inequality. -/
+theorem forall_cost_lt_hohmannCost_iff {R : ℝ} (h : 1 < R) :
+    (∀ p : Parameters, p.R = R → cost p < hohmannCost p.R) ↔
+      15 * R ^ 2 + 9 * R + 1 ≤ R ^ 3 := by
+  have hR := zero_lt_one.trans h
+  constructor
+  · intro hall
+    rw [← gap_self_nonpos_iff hR]
+    by_contra! hg
+    have hc : ContinuousAt (fun B => gap (1 / R) (1 / B)) R := by
+      unfold gap
+      fun_prop (disch := positivity)
+    have hp : ∀ᶠ B in 𝓝[>] R, 0 < gap (1 / R) (1 / B) :=
+      (hc.eventually (lt_mem_nhds hg)).filter_mono nhdsWithin_le_nhds
+    obtain ⟨B, hb, hB⟩ := (hp.and self_mem_nhdsWithin).exists
+    let p : Parameters := ⟨R, B, h, hB⟩
+    obtain ⟨k, hk, he⟩ := cost_gap p
+    have hn := sub_neg.mpr (hall p rfl)
+    rw [he] at hn
+    exact (mul_pos hk hb).not_ge hn.le
+  · intro hc p hp
+    exact cost_lt_hohmannCost_of_cubic p (hp.symm ▸ hc)
 
 /-!
 ## D. Cost comparison at small radius ratios
