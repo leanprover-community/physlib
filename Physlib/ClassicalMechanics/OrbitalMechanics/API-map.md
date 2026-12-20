@@ -47,8 +47,19 @@ On an orbit of semi-major axis a the vis-viva equation gives v² = G M (2 / r �
 The two-body problem reduces to the motion of a single body of reduced mass M m / (M + m) in the
 relative coordinate {1}. [TODO] In a planar binary, the relative displacement sweeps out equal
 signed areas in equal times within a collision-free interval. Its areal rate is half the signed
-angular momentum per unit reduced mass. [9] Bound nonradial orbits are ellipses with the centre of
-force at a focus, and their squared periods are proportional to a³ {1}. [TODO]
+angular momentum per unit reduced mass. [9]
+
+### Kepler's first law
+
+Consider two bodies in a plane with positive G, mutual Newtonian gravity and no external
+forces. Let r be their relative displacement and μ = G (M + m). Suppose the initial specific
+energy E = ‖ṙ‖² / 2 − μ / ‖r‖ is negative and the initial angular momentum is nonzero.
+Throughout a collision-free interval the relative displacement lies on a fixed ellipse with
+one focus at the origin. The distances to the two foci sum to μ / (−E), strictly more than
+the separation of the foci. This includes the circular case of coincident foci. [10]
+
+For an elliptical orbit with semi-major axis a, the squared period is proportional to a³
+at fixed gravitational parameter {1}. [TODO]
 
 ## Lean References
 
@@ -71,6 +82,8 @@ force at a focus, and their squared periods are proportional to a³ {1}. [TODO]
    `VisViva.speedEscape_sq_eq_two_mul_speedCircular_sq`, `VisViva.speedCircular_lt_speedEscape`
 9. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
    `binarySignedSweptArea_eq_of_gravity`, `binarySignedSweptArea_eq_of_eq_duration`
+10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/KeplerEllipse.lean —
+    `binarySpecificEnergy`, `binary_first_law`
 
 ## References
 
