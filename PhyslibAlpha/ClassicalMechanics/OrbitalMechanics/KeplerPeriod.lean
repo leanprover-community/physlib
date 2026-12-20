@@ -30,6 +30,7 @@ displacement from the ellipse center and a scaled velocity form a harmonic oscil
 
 - A. The eccentric anomaly
 - B. A full turn in finite time
+- C. Harmonic motion in eccentric anomaly
 
 ## iv. References
 
@@ -131,6 +132,84 @@ lemma exists_full_turn (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0))
     (show f s + 2 * Real.pi ∈ Icc (f s) (f b) from
       ⟨le_add_of_nonneg_right (by positivity), by linarith⟩)
   exact ⟨t, sub_eq_iff_eq_add'.mpr ht⟩
+
+/-!
+## C. Harmonic motion in eccentric anomaly
+-/
+
+omit h in
+private lemma rotated_eq {q p : ℝ → V} {f g : ℝ → ℝ}
+    (hf : ∀ u, HasDerivAt f (g u) u)
+    (hq : ∀ u, HasDerivAt q (g u • p u) u)
+    (hp : ∀ u, HasDerivAt p (-(g u) • q u) u) (s t : ℝ) :
+    Real.cos (f t - f s) • q t - Real.sin (f t - f s) • p t = q s := by
+  let z := fun u => Real.cos (f u - f s) • q u - Real.sin (f u - f s) • p u
+  have hd (u : ℝ) : HasDerivAt z 0 u := by
+    have ha := (hf u).sub_const (f s)
+    convert! (ha.cos.smul (hq u)).sub (ha.sin.smul (hp u)) using 1
+    module
+  have hz := is_const_of_deriv_eq_zero (fun u => (hd u).differentiableAt)
+    (fun u => (hd u).deriv) t s
+  simpa [z] using hz
+
+/-- Scaled displacement from the center of the ellipse. The vector from the force center
+to the second focus is the initial Runge-Lenz vector divided by the specific energy. -/
+def centered (μ k : ℝ) (x v : ℝ → V) (t : ℝ) : V :=
+  k ^ 2 • x t + rungeLenz μ (x 0) (v 0)
+
+/-- Derivative of the scaled displacement with respect to eccentric anomaly. -/
+def tangent (k : ℝ) (x v : ℝ → V) (t : ℝ) : V := (k * ‖x t‖) • v t
+
+lemma hasDerivAt_centered (k t : ℝ) :
+    HasDerivAt (centered μ k x v) ((k / ‖x t‖) • tangent k x v t) t := by
+  have hn := norm_ne_zero_iff.mpr (h.ne_zero t)
+  convert! ((h.velocity t).const_smul (k ^ 2)).add_const (rungeLenz μ (x 0) (v 0)) using 1
+  rw [tangent, smul_smul]
+  congr 1
+  field_simp
+
+lemma hasDerivAt_tangent (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (t : ℝ) :
+    HasDerivAt (tangent k x v) (-(k / ‖x t‖) • centered μ k x v t) t := by
+  have hn := norm_ne_zero_iff.mpr (h.ne_zero t)
+  have hr := (h.velocity t).norm_sq.sqrt (pow_ne_zero 2 hn)
+  simp only [Real.sqrt_sq (norm_nonneg _)] at hr
+  have hd (u : ℝ) := hasDerivAt_rungeLenz (h.velocity u) (h.gravity u) (h.ne_zero u)
+  have hA := is_const_of_deriv_eq_zero (fun u => (hd u).differentiableAt)
+    (fun u => (hd u).deriv) t 0
+  convert! (hr.const_mul k).smul (h.gravity t) using 1
+  rw [centered, ← hA, rungeLenz, h.speed_sq hk]
+  match_scalars <;> field_simp
+  ring
+
+/-- The scaled position and tangent rotate through the difference of eccentric anomalies. -/
+lemma rotation (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (s t : ℝ) :
+    let δ := eccentricPhase μ k x v t - eccentricPhase μ k x v s
+    let q := centered μ k x v
+    let p := tangent k x v
+    Real.cos δ • q t - Real.sin δ • p t = q s ∧
+      Real.cos δ • p t + Real.sin δ • q t = p s := by
+  have hf := h.hasDerivAt_eccentricPhase hk
+  have hq := h.hasDerivAt_centered k
+  have hp := h.hasDerivAt_tangent hk
+  refine ⟨rotated_eq hf hq hp s t, ?_⟩
+  have h₁ (u : ℝ) : HasDerivAt (tangent k x v)
+      ((k / ‖x u‖) • (-centered μ k x v u)) u := by simpa using hp u
+  have h₂ (u : ℝ) : HasDerivAt (fun t => -centered μ k x v t)
+      (-(k / ‖x u‖) • tangent k x v u) u := by
+    rw [neg_smul]
+    exact (hq u).neg
+  simpa using rotated_eq (p := fun t => -centered μ k x v t) hf h₁ h₂ s t
+
+/-- After a full turn both position and velocity return to their initial values. -/
+lemma return_of_full_turn (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (hk₀ : 0 < k)
+    {s t : ℝ} (ht : eccentricPhase μ k x v t - eccentricPhase μ k x v s = 2 * Real.pi) :
+    x t = x s ∧ v t = v s := by
+  obtain ⟨hq, hp⟩ := h.rotation hk s t
+  simp only [ht, Real.cos_two_pi, Real.sin_two_pi, one_smul, zero_smul, sub_zero, add_zero,
+    centered, tangent] at hq hp
+  have hx := smul_right_injective V (pow_ne_zero 2 hk₀.ne') (add_right_cancel hq)
+  rw [hx] at hp
+  exact ⟨hx, smul_right_injective V (mul_ne_zero hk₀.ne' (norm_ne_zero_iff.mpr (h.ne_zero s))) hp⟩
 
 end IsBoundOrbit
 end ClassicalMechanics.Kepler
