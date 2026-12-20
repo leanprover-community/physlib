@@ -8,6 +8,7 @@ module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Physlib.ClassicalMechanics.OrbitalMechanics.VisViva
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.KeplerEllipse
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Tactic.Module
@@ -26,6 +27,8 @@ each time of positive separation. The gravitational parameter is `G` times the s
 For positive `G` the relative acceleration points towards zero displacement.
 In two dimensions the signed specific angular momentum remains constant on collision-free
 intervals. The relative position then sweeps out equal signed areas in equal times.
+If the specific energy is negative and the angular momentum is nonzero at the start,
+the relative position lies on a fixed ellipse with one focus at zero displacement.
 Take the first particle to be a star and the second a companion, such as a planet. The star then
 moves about the center of mass on a reflex orbit, a copy of the relative orbit reversed and scaled
 by the companion's share of the total mass. Divided by the distance from the observer to the
@@ -38,6 +41,7 @@ circular orbit it equals the astrometric signature that astrometric planet searc
 - `positions_eq_centerOfMass_relativePosition` recovers both positions from the center of mass
   and the displacement from the first particle to the second.
 - `hasDerivAt_deriv_relativePosition_of_gravity` gives the relative acceleration.
+- `binary_kepler_first_law` gives the two-focus description of the relative orbit.
 - `binarySignedSweptArea_eq_of_eq_duration` gives Kepler's second law for a planar binary.
 - `reflexPosition_eq_neg_smul_relativePosition` gives the star's reflex displacement from the
   relative displacement.
@@ -51,7 +55,9 @@ circular orbit it equals the astrometric signature that astrometric planet searc
 
 - A. The center of mass of a binary
 - B. Relative motion under gravity
-- C. Kepler's second law
+- C. Planar binary motion
+  - C.1. Kepler's first law
+  - C.2. Kepler's second law
 - D. Astrometric reflex motion
 
 ## iv. References
@@ -157,7 +163,7 @@ lemma hasDerivAt_deriv_relativePosition_of_gravity
 end Reduction
 
 /-!
-## C. Kepler's second law
+## C. Planar binary motion
 -/
 
 section Planar
@@ -173,6 +179,60 @@ def binarySpecificAngularMomentum (t : ℝ) : ℝ :=
   let position := toPlane (r t)
   let velocity := toPlane (deriv r t)
   position 0 * velocity 1 - position 1 * velocity 0
+
+/-!
+### C.1. Kepler's first law
+-/
+
+open scoped RealInnerProductSpace
+
+/-- Specific energy of the relative displacement in the gravitational field of the total mass. -/
+def binarySpecificEnergy (G t : ℝ) : ℝ :=
+  let r := fun s => (e 1).pos s - (e 0).pos s
+  Kepler.specificEnergy (G * ((e 0).mass.val + (e 1).mass.val)) (r t) (deriv r t)
+
+/-- The square of the signed specific angular momentum is the Gram determinant of the
+relative position and velocity. -/
+lemma binarySpecificAngularMomentum_sq (t : ℝ) :
+    let r := fun s => (e 1).pos s - (e 0).pos s
+    system.binarySpecificAngularMomentum e t ^ 2 =
+      Kepler.specificAngularMomentumSq (r t) (deriv r t) := by
+  let r := fun s => (e 1).pos s - (e 0).pos s
+  let T := Vector.dispIsometry (frame := system.frame) 0
+  change (T (r t) 0 * T (deriv r t) 1 - T (r t) 1 * T (deriv r t) 0) ^ 2 =
+    ‖r t‖ ^ 2 * ‖deriv r t‖ ^ 2 - ⟪r t, deriv r t⟫ ^ 2
+  rw [← T.norm_map (r t), ← T.norm_map (deriv r t), ← T.inner_map_map (r t) (deriv r t)]
+  simp only [EuclideanSpace.norm_sq_eq, PiLp.inner_apply, Fin.sum_univ_two,
+    Real.norm_eq_abs, sq_abs, RCLike.inner_apply, conj_trivial]
+  ring
+
+/-- Kepler's first law for a planar Newtonian binary. On a collision-free interval,
+negative initial specific energy and nonzero initial angular momentum place the relative
+displacement on a fixed ellipse with one focus at zero. The distance between the foci is
+strictly less than the major axis length, excluding a degenerate line segment. -/
+theorem binary_kepler_first_law (G : ℝ) (hG : 0 < G)
+    (hi : system.internalForces = gravityForces G system.particles)
+    (he : system.externalForces = 0) {a b : ℝ} (hab : a ≤ b)
+    (hsep : ∀ t ∈ Icc a b, (e 1).pos t ≠ (e 0).pos t)
+    (hbound : system.binarySpecificEnergy e G a < 0)
+    (hnr : system.binarySpecificAngularMomentum e a ≠ 0) :
+    let r := fun s => (e 1).pos s - (e 0).pos s
+    let μ := G * ((e 0).mass.val + (e 1).mass.val)
+    let D := μ / (-system.binarySpecificEnergy e G a)
+    ∃ F : system.Vector, ‖F‖ < D ∧ ∀ t ∈ Icc a b, ‖r t‖ + ‖r t - F‖ = D := by
+  let r := fun s => (e 1).pos s - (e 0).pos s
+  have hr (t : ℝ) : DifferentiableAt ℝ r t :=
+    ((e 1).1.pos_twice_differentiable.1 t).sub ((e 0).1.pos_twice_differentiable.1 t)
+  have hμ := mul_pos hG (add_pos (e 0).mass.property (e 1).mass.property)
+  refine Kepler.exists_second_focus (x := r) (v := deriv r) hab hμ
+    (fun t _ => (hr t).hasDerivAt)
+    (fun t ht => system.hasDerivAt_deriv_relativePosition_of_gravity e G hi he (hsep t ht))
+    (fun t ht => sub_ne_zero.mpr (hsep t ht)) hbound ?_
+  exact (system.binarySpecificAngularMomentum_sq e a) ▸ sq_pos_of_ne_zero hnr
+
+/-!
+### C.2. Kepler's second law
+-/
 
 /-- The signed area swept by the relative displacement over the oriented time interval. -/
 def binarySignedSweptArea (u v : ℝ) : ℝ :=

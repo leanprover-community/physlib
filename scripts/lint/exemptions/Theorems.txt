@@ -470,7 +470,7 @@ Qubit.Z_X_anticomm
 
 [PhyslibAlpha]
 ClassicalFieldTheory.Local.isCritical_iff_eulerLagrange_zero
-ClassicalMechanics.PointParticle.NewtonianSystem.binary_first_law
+ClassicalMechanics.PointParticle.NewtonianSystem.binary_kepler_first_law
 Electromagnetism.ThreeDimension.continuityEquation
 Electromagnetism.TempDistElectromagneticPotential.continuityEquation
 LinearMap.lie_apply_eq_of_lie_basis_eq

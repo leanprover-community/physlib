@@ -58,6 +58,8 @@ Throughout a collision-free interval the relative displacement lies on a fixed e
 one focus at the origin. The distances to the two foci sum to μ / (−E), strictly more than
 the separation of the foci. This includes the circular case of coincident foci. [10]
 
+### Kepler's third law
+
 For an elliptical orbit with semi-major axis a, the squared period is proportional to a³
 at fixed gravitational parameter {1}. [TODO]
 
@@ -82,8 +84,8 @@ at fixed gravitational parameter {1}. [TODO]
    `VisViva.speedEscape_sq_eq_two_mul_speedCircular_sq`, `VisViva.speedCircular_lt_speedEscape`
 9. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
    `binarySignedSweptArea_eq_of_gravity`, `binarySignedSweptArea_eq_of_eq_duration`
-10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/KeplerEllipse.lean —
-    `binarySpecificEnergy`, `binary_first_law`
+10. PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/BinaryStar.lean —
+    `binarySpecificEnergy`, `binary_kepler_first_law`
 
 ## References
 
