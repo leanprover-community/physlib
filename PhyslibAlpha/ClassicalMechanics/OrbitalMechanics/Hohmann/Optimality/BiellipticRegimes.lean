@@ -17,7 +17,8 @@ Compare the three burns of a bielliptic transfer with a direct Hohmann transfer.
 The common apocentre radius `B` ranges from the target radius `R` to infinity. Using its
 reciprocal as the variable puts both the Hohmann and bi-parabolic limits at finite endpoints.
 Strict monotonicity of the sign factor gives exact criteria at both endpoints, including
-equality with the bi-parabolic limit.
+equality with the bi-parabolic limit. Between the thresholds, the choice of apocentre
+determines which transfer uses less impulse.
 
 ## ii. Key results
 
@@ -29,6 +30,7 @@ equality with the bi-parabolic limit.
 - `Bielliptic.forall_hohmannCost_lt_cost_iff` characterises when Hohmann always saves impulse.
 - `Bielliptic.hohmannCost_le_biparabolicCost_iff` gives the lower threshold as a cubic.
 - `Bielliptic.hohmannCost_lt_cost_of_le_eleven` proves the reverse inequality for `1 < R ≤ 11`.
+- `Bielliptic.exists_cheaper_and_dearer` gives both outcomes between the thresholds.
 
 ## iii. Table of contents
 
@@ -39,6 +41,7 @@ equality with the bi-parabolic limit.
 - D. Cost comparison at small radius ratios
   - D.1. The exact lower threshold
   - D.2. A sufficient integer bound
+- E. The intermediate regime
 
 ## iv. References
 
@@ -335,6 +338,23 @@ Below the threshold, continuity preserves the positive sign for apocentres just 
 the target circle.
 -/
 
+private lemma exists_dearer {R : ℝ} (h : 1 < R)
+    (hg : 0 < gap (1 / R) (1 / R)) :
+    ∃ p : Parameters, p.R = R ∧ hohmannCost R < cost p := by
+  have hR := zero_lt_one.trans h
+  have hc : ContinuousAt (fun B => gap (1 / R) (1 / B)) R := by
+    unfold gap
+    fun_prop (disch := positivity)
+  have hp : ∀ᶠ B in 𝓝[>] R, 0 < gap (1 / R) (1 / B) :=
+    (hc.eventually (lt_mem_nhds hg)).filter_mono nhdsWithin_le_nhds
+  obtain ⟨B, hb, hB⟩ := (hp.and self_mem_nhdsWithin).exists
+  let p : Parameters := ⟨R, B, h, hB⟩
+  obtain ⟨k, hk, he⟩ := cost_gap p
+  refine ⟨p, rfl, sub_pos.mp ?_⟩
+  change 0 < cost p - hohmannCost p.R
+  rw [he]
+  exact mul_pos hk hb
+
 /-- Every outward bielliptic transfer to a fixed target beats Hohmann exactly when the
 radius ratio satisfies the cubic inequality. -/
 theorem forall_cost_lt_hohmannCost_iff {R : ℝ} (h : 1 < R) :
@@ -345,17 +365,8 @@ theorem forall_cost_lt_hohmannCost_iff {R : ℝ} (h : 1 < R) :
   · intro hall
     rw [← gap_self_nonpos_iff hR]
     by_contra! hg
-    have hc : ContinuousAt (fun B => gap (1 / R) (1 / B)) R := by
-      unfold gap
-      fun_prop (disch := positivity)
-    have hp : ∀ᶠ B in 𝓝[>] R, 0 < gap (1 / R) (1 / B) :=
-      (hc.eventually (lt_mem_nhds hg)).filter_mono nhdsWithin_le_nhds
-    obtain ⟨B, hb, hB⟩ := (hp.and self_mem_nhdsWithin).exists
-    let p : Parameters := ⟨R, B, h, hB⟩
-    obtain ⟨k, hk, he⟩ := cost_gap p
-    have hn := sub_neg.mpr (hall p rfl)
-    rw [he] at hn
-    exact (mul_pos hk hb).not_ge hn.le
+    obtain ⟨p, hp, hd⟩ := exists_dearer h hg
+    exact (hall p hp).not_ge (by rw [hp]; exact hd.le)
   · intro hc p hp
     exact cost_lt_hohmannCost_of_cubic p (hp.symm ▸ hc)
 
@@ -496,5 +507,21 @@ theorem hohmannCost_lt_cost_of_le_eleven (p : Parameters) (h : p.R ≤ 11) :
     simpa using p.one_lt_R.le
   exact (forall_hohmannCost_lt_cost_iff p.one_lt_R).mpr
     ((gap_zero_nonneg_iff p.one_lt_R).mp (gap_zero_pos hr hr₁).le) p rfl
+
+/-!
+## E. The intermediate regime
+-/
+
+/-- Between the thresholds, some finite apocentres save impulse over Hohmann and
+others require more impulse for the same target radius. -/
+theorem exists_cheaper_and_dearer {R : ℝ} (h : 1 < R)
+    (hl : biparabolicCost R < hohmannCost R) (hu : R ^ 3 < 15 * R ^ 2 + 9 * R + 1) :
+    ∃ p q : Parameters, p.R = R ∧ q.R = R ∧ cost p < hohmannCost R ∧ hohmannCost R < cost q := by
+  have hg := lt_of_not_ge (fun he => hu.not_ge ((gap_self_nonpos_iff
+    (zero_lt_one.trans h)).mp he))
+  obtain ⟨q, hq, hd⟩ := exists_dearer h hg
+  have hc := (tendsto_costOf_atTop h).eventually (gt_mem_nhds hl)
+  obtain ⟨B, hb, hB⟩ := (hc.and (eventually_gt_atTop R)).exists
+  exact ⟨⟨R, B, h, hB⟩, q, rfl, hq, hb, hd⟩
 
 end ClassicalMechanics.HohmannOptimality.Bielliptic
