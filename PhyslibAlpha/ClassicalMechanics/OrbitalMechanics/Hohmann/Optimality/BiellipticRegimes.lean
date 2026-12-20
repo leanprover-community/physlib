@@ -21,11 +21,13 @@ reciprocal as the variable puts both the Hohmann and bi-parabolic limits at fini
 
 - `Bielliptic.costOf_self` recovers the Hohmann cost when the final burn vanishes.
 - `Bielliptic.tendsto_costOf_atTop` gives the bi-parabolic limit of the three-burn cost.
+- `Bielliptic.cost_lt_hohmannCost_of_sixteen_le` proves a saving for every `B > R ≥ 16`.
 
 ## iii. Table of contents
 
 - A. Burn directions and the Hohmann endpoint
 - B. Reciprocal radius and the bi-parabolic limit
+- C. Cost comparison at large radius ratios
 
 ## iv. References
 
@@ -164,5 +166,118 @@ lemma tendsto_costOf_atTop {R : ℝ} (h : 1 < R) :
   filter_upwards [eventually_gt_atTop R] with B hB
   simpa only [Function.comp_apply, cost_eq_costOf, one_div] using
     (cost_eq_reduced ⟨R, B, h, hB⟩).symm
+
+/-!
+## C. Cost comparison at large radius ratios
+
+Write `r = 1 / R` and `x = 1 / B`. The cost difference vanishes at `x = r`.
+Factoring out a positive multiple of `√(1 + r) - √(1 + x)` leaves a monotone expression,
+so an upper bound at `x = r` suffices for every finite transfer.
+-/
+
+/-- The factor controlling the sign of the cost difference for `0 < x < r < 1`. -/
+private def gap (r x : ℝ) : ℝ :=
+  let a := √(1 + r)
+  let b := √(1 + x)
+  √(r + x) - b + √(r + r) - a + 2 * (a + b) / (a * b + 2)
+
+private lemma reducedCost_eq {r x : ℝ} (hx : 0 ≤ x) :
+    reducedCost r x = 2 / √(1 + x) - √(1 + x) + √(r + x) := by
+  unfold reducedCost
+  congr 1
+  field_simp
+  linarith [Real.sq_sqrt (show 0 ≤ 1 + x by positivity)]
+
+private lemma reducedCost_sub {r x : ℝ} (hx : 0 ≤ x) (hxr : x < r) :
+    reducedCost r x - reducedCost r r =
+      (√(1 + r) - √(1 + x)) * (1 + 2 / (√(1 + r) * √(1 + x))) /
+      (√(r + x) + √(r + r)) * gap r x := by
+  have hr := hx.trans_lt hxr
+  rw [reducedCost_eq hx, reducedCost_eq hr.le]
+  unfold gap
+  set a := √(1 + r)
+  set b := √(1 + x)
+  set d := √(r + x)
+  set e := √(r + r)
+  have ha₀ : 0 < a := by positivity
+  have hb₀ : 0 < b := by positivity
+  have hd₀ : 0 < d := by positivity
+  have he₀ : 0 < e := by positivity
+  have he : e - d = (a - b) * (a + b) / (d + e) := by
+    rw [eq_div_iff (by positivity)]
+    have ha : a ^ 2 = 1 + r := Real.sq_sqrt (by positivity)
+    have hb : b ^ 2 = 1 + x := Real.sq_sqrt (by positivity)
+    have hd : d ^ 2 = r + x := Real.sq_sqrt (by positivity)
+    have he : e ^ 2 = r + r := Real.sq_sqrt (by positivity)
+    linarith
+  calc
+    _ = (a - b) * (1 + 2 / (a * b)) - (e - d) := by field_simp; ring
+    _ = _ := by
+      rw [he]
+      dsimp
+      field_simp
+      ring
+
+/-- The difference of the two moving square roots increases with reciprocal radius. -/
+private lemma root_sub_le {r x y : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) (hx : 0 ≤ x) (hxy : x ≤ y) :
+    √(r + x) - √(1 + x) ≤ √(r + y) - √(1 + y) := by
+  have hy := hx.trans hxy
+  have rat (z : ℝ) (hz : 0 ≤ z) :
+      √(r + z) - √(1 + z) = -((1 - r) / (√(r + z) + √(1 + z))) := by
+    rw [← neg_div, eq_div_iff (by positivity), mul_comm, ← sq_sub_sq,
+      Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+    ring
+  rw [rat x hx, rat y hy, neg_le_neg_iff]
+  have := sub_nonneg.mpr hr₁
+  gcongr
+
+private lemma gap_mono {r x y : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) (hx : 0 ≤ x) (hxy : x ≤ y) :
+    gap r x ≤ gap r y := by
+  have hy := hx.trans hxy
+  unfold gap
+  refine add_le_add (sub_le_sub (add_le_add (root_sub_le hr hr₁ hx hxy) le_rfl) le_rfl) ?_
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  have ha : 0 ≤ 2 - √(1 + r) ^ 2 := by rw [Real.sq_sqrt (by positivity)]; linarith
+  have hb : √(1 + x) ≤ √(1 + y) := by gcongr
+  linarith only [mul_nonneg ha (sub_nonneg.mpr hb)]
+
+/-- The factor omitted from `gap` is positive for every admissible transfer. -/
+private lemma cost_gap (p : Parameters) :
+    ∃ k : ℝ, 0 < k ∧ cost p - hohmannCost p.R = k * gap (1 / p.R) (1 / p.B) := by
+  have hR := zero_lt_one.trans p.one_lt_R
+  have hB := hR.trans p.R_lt_B
+  have hx : 1 / p.B < 1 / p.R := one_div_lt_one_div_of_lt hR p.R_lt_B
+  have hab : √(1 + 1 / p.B) < √(1 + 1 / p.R) := by gcongr
+  rw [cost_eq_reduced, hohmannCost_eq_reduced p.one_lt_R, sub_sub_sub_cancel_right,
+    sub_sub_sub_cancel_right, ← mul_sub, reducedCost_sub (by positivity) hx, ← mul_assoc]
+  exact ⟨_, by positivity, rfl⟩
+
+/-- Squaring the endpoint comparison reduces it to a cubic in the reciprocal target radius. -/
+private lemma gap_self_neg {r : ℝ} (hr : 0 < r) (h : r ≤ 1 / 16) : gap r r < 0 := by
+  have hc : r ^ 3 + 9 * r ^ 2 + 15 * r < 1 := by
+    calc
+      _ ≤ (1 / 16 : ℝ) ^ 3 + 9 * (1 / 16 : ℝ) ^ 2 + 15 * (1 / 16 : ℝ) := by gcongr
+      _ < 1 := by norm_num
+  have hs : √(r + r) * ((√(1 + r)) ^ 2 + 2) < √(1 + r) ^ 3 := by
+    rw [← sq_lt_sq₀ (by positivity) (by positivity), mul_pow, Real.sq_sqrt (by positivity),
+      ← pow_mul, mul_comm 3 2, pow_mul, Real.sq_sqrt (by positivity)]
+    linarith
+  unfold gap
+  dsimp
+  rw [← lt_sub_iff_add_lt', div_lt_iff₀ (by positivity)]
+  linarith
+
+/-- At radius ratios of at least sixteen, every outward bielliptic transfer uses less
+total impulse than the direct Hohmann transfer. -/
+theorem cost_lt_hohmannCost_of_sixteen_le (p : Parameters) (h : 16 ≤ p.R) :
+    cost p < hohmannCost p.R := by
+  have hR := zero_lt_one.trans p.one_lt_R
+  have hB := hR.trans p.R_lt_B
+  have hr : 1 / p.R ≤ 1 / 16 := one_div_le_one_div_of_le (by norm_num) h
+  have hx := one_div_lt_one_div_of_lt hR p.R_lt_B
+  have hg := gap_mono (by positivity) (by linarith : 1 / p.R ≤ 1) (by positivity) hx.le
+  obtain ⟨k, hk, he⟩ := cost_gap p
+  rw [← sub_neg, he]
+  exact mul_neg_of_pos_of_neg hk (hg.trans_lt (gap_self_neg (by positivity) hr))
 
 end ClassicalMechanics.HohmannOptimality.Bielliptic

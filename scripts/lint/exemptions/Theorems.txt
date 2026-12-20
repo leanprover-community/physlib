@@ -470,6 +470,7 @@ Qubit.Z_X_anticomm
 
 [PhyslibAlpha]
 ClassicalFieldTheory.Local.isCritical_iff_eulerLagrange_zero
+ClassicalMechanics.HohmannOptimality.Bielliptic.cost_lt_hohmannCost_of_sixteen_le
 Electromagnetism.ThreeDimension.continuityEquation
 Electromagnetism.TempDistElectromagneticPotential.continuityEquation
 LinearMap.lie_apply_eq_of_lie_basis_eq
