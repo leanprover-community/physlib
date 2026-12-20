@@ -26,10 +26,12 @@ three-dimensional cross product.
 
 - `Kepler.hasDerivAt_specificEnergy` gives the rate of change of the specific energy.
 - `Kepler.hasDerivAt_rungeLenz` gives the rate of change of the Laplace-Runge-Lenz vector.
+- `Kepler.sum_distances_eq` identifies the major axis length from the specific energy.
 
 ## iii. Table of contents
 
 - A. Kepler invariants
+- B. The second focus
 
 ## iv. References
 
@@ -85,5 +87,55 @@ lemma hasDerivAt_rungeLenz (hx : HasDerivAt x (v t) t)
   convert! (hc.smul hx).sub ((hx.inner ℝ hv).smul hv) using 1
   simp only [Pi.sub_apply, real_inner_smul_right, real_inner_self_eq_norm_sq, real_inner_comm (x t) (v t)]
   match_scalars <;> field_simp <;> ring
+
+/-!
+## B. The second focus
+-/
+
+variable {q w : V}
+
+/-- The squared norm of the Runge-Lenz vector in terms of the specific energy and the
+squared specific angular momentum, written as the Gram determinant of `q` and `w`. -/
+lemma norm_rungeLenz_sq (μ : ℝ) (q w : V) (hne : q ≠ 0) :
+    ‖rungeLenz μ q w‖ ^ 2 = μ ^ 2 +
+      2 * specificEnergy μ q w * (‖q‖ ^ 2 * ‖w‖ ^ 2 - ⟪q, w⟫ ^ 2) := by
+  have hn := norm_ne_zero_iff.mpr hne
+  rw [← real_inner_self_eq_norm_sq]
+  simp only [rungeLenz, specificEnergy, inner_sub_left, inner_sub_right, real_inner_smul_left,
+    real_inner_smul_right, real_inner_self_eq_norm_sq q, real_inner_self_eq_norm_sq w,
+    real_inner_comm q w]
+  field_simp
+  ring
+
+/-- For negative specific energy and nonzero angular momentum the eccentricity is below one,
+expressed without division by the gravitational parameter. -/
+lemma norm_rungeLenz_lt (hμ : 0 < μ) (hne : q ≠ 0) (hE : specificEnergy μ q w < 0)
+    (hL : 0 < ‖q‖ ^ 2 * ‖w‖ ^ 2 - ⟪q, w⟫ ^ 2) : ‖rungeLenz μ q w‖ < μ := by
+  rw [← sq_lt_sq₀ (norm_nonneg _) hμ.le, norm_rungeLenz_sq μ q w hne]
+  exact add_lt_of_neg_right _ (mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by norm_num) hE) hL)
+
+/-- The distance to the second focus, scaled by the magnitude of the specific energy.
+The vector inside the norm is a scaled reflection of the displacement. -/
+lemma norm_energy_smul_sub_rungeLenz (μ : ℝ) (q w : V) :
+    ‖specificEnergy μ q w • q - rungeLenz μ q w‖ = ‖w‖ ^ 2 / 2 * ‖q‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity), ← real_inner_self_eq_norm_sq]
+  simp only [rungeLenz, specificEnergy, inner_sub_left, inner_sub_right, real_inner_smul_left,
+    real_inner_smul_right, real_inner_self_eq_norm_sq q, real_inner_self_eq_norm_sq w,
+    real_inner_comm q w]
+  ring
+
+/-- With the force center at zero and negative specific energy `E`, the two distances
+to zero and to the second focus `E⁻¹ • A` sum to the major axis length `μ / (-E)`. -/
+lemma sum_distances_eq {E : ℝ} {A : V} (hne : q ≠ 0) (hE : E < 0)
+    (he : specificEnergy μ q w = E) (hA : rungeLenz μ q w = A) :
+    ‖q‖ + ‖q - E⁻¹ • A‖ = μ / (-E) := by
+  have hn := norm_ne_zero_iff.mpr hne
+  have hd : -E * ‖q - E⁻¹ • A‖ = ‖w‖ ^ 2 / 2 * ‖q‖ := by
+    rw [← norm_energy_smul_sub_rungeLenz μ q w, he, hA,
+      ← abs_of_neg hE, ← Real.norm_eq_abs, ← norm_smul, smul_sub, smul_inv_smul₀ hE.ne]
+  apply mul_left_cancel₀ (neg_ne_zero.mpr hE.ne)
+  rw [mul_add, hd, mul_div_cancel₀ _ (neg_ne_zero.mpr hE.ne), ← he, specificEnergy]
+  field_simp
+  ring
 
 end ClassicalMechanics.Kepler
