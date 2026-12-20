@@ -179,10 +179,10 @@ variable (G d) in
 def smoothLocalGaugeTransforms : Subgroup C(SpaceTime d, G.toSubgroup) where
   carrier := {U | ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ)}
   mul_mem' {U V} hU hV := by
-    simp only [Set.mem_ofPred_eq, ContinuousMap.mul_apply]
+    simp only [Set.mem_ofPred_eq, mul_apply]
     exact ContDiff.mul hU hV
   one_mem' := by
-    simp only [Set.mem_ofPred_eq, ContinuousMap.one_apply, OneMemClass.coe_one, Units.val_one]
+    simp only [Set.mem_ofPred_eq, one_apply, OneMemClass.coe_one, Units.val_one]
     exact contDiff_const
   inv_mem' {U} hU := contDiff_val_inv (g := U) hU
 

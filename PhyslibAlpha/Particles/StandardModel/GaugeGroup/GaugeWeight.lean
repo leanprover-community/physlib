@@ -112,7 +112,7 @@ noncomputable def expI : unitary ℂ :=
 lemma expI_zpow_injective : Function.Injective fun n : ℤ => ((expI : ℂ) ^ n) := by
   intro a b hab
   simp only [show ((expI : ℂ)) = Complex.exp Complex.I from rfl,
-    ← Complex.exp_int_mul] at hab
+    ← Complex.exp_intCast_mul] at hab
   obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp hab
   have hℂ : ((a : ℂ)) = b + k * (2 * (Real.pi : ℂ)) := by
     refine mul_right_cancel₀ Complex.I_ne_zero ?_

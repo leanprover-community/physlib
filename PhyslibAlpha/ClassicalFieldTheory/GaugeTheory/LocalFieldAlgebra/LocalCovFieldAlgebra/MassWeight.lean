@@ -237,6 +237,7 @@ lemma massWeightComponent_of_mem {w : ℕ} {x : T.LocalCovFieldAlgebra}
     (hx : x ∈ massWeightSubmodule P w) (k : ℕ) :
     massWeightComponent P k x = if w = k then x else 0 := by
   rw [massWeightComponent_apply, mem_massWeightSubmodule_iff.1 hx, Polynomial.coeff_monomial_apply]
+  exact if_congr eq_comm rfl rfl
 
 lemma massWeightComponent_self {w : ℕ} {x : T.LocalCovFieldAlgebra}
     (hx : x ∈ massWeightSubmodule P w) : massWeightComponent P w x = x := by

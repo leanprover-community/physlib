@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.TensorProduct.Finite
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
 /-!
 

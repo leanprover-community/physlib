@@ -5,6 +5,7 @@ Authors: Alex Meiburg
 -/
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.Basic
 public import QuantumInfo.ForMathlib.ComplexLaplaceTransform
 /-!

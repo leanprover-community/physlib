@@ -185,17 +185,17 @@ lemma cgRestrict_isIntertwiner (hφ : IsTensorIntertwiner φ) (j : Fin (min m n 
     IsIntertwiner (cgRestrict hmn φ j) where
   comm_ρE := LinearMap.ext fun z => by
     have h := sumEnd_lof (K := K) (m := m) (n := n) (fun _ => ρE) j z
-    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [← h, cgEquiv_symm_sumEnd_E, ← LinearMap.comp_apply φ (tensorE m n), hφ.comm_E,
       LinearMap.comp_apply]
   comm_ρF := LinearMap.ext fun z => by
     have h := sumEnd_lof (K := K) (m := m) (n := n) (fun _ => ρF) j z
-    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [← h, cgEquiv_symm_sumEnd_F, ← LinearMap.comp_apply φ (tensorF m n), hφ.comm_F,
       LinearMap.comp_apply]
   comm_ρH := LinearMap.ext fun z => by
     have h := sumEnd_lof (K := K) (m := m) (n := n) (fun _ => ρH) j z
-    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [← h, cgEquiv_symm_sumEnd_H, ← LinearMap.comp_apply φ (tensorH m n), hφ.comm_H,
       LinearMap.comp_apply]
 
@@ -223,7 +223,8 @@ lemma eq_of_cgRestrict_eq (hmn : 0 < m + n) {M : Type*} [AddCommGroup M] [Module
       exact h j
   refine LinearMap.ext fun x => ?_
   have := LinearMap.congr_fun h' (cgEquiv hmn x)
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using this
+  simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.symm_apply_apply] using this
 
 /-- **Selection rule.** If `p` is not of the form `m + n - 2j` with `j ≤ min m n`, every tensor
 intertwiner `V(m) ⊗ V(n) → V(p)` is zero. -/
@@ -248,8 +249,8 @@ lemma exists_eq_smul_cgProj (hmn : 0 < m + n) {j : Fin (min m n + 1)}
   · subst hij
     refine LinearMap.ext fun z => ?_
     have hz := LinearMap.congr_fun h z
-    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_coe] at hz
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.smul_apply,
+    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hz
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.smul_apply,
       cgProj_cgEquiv_symm_lof, hz, LinearMap.id_apply]
     rfl
   · have hne : m + n - 2 * (i : ℕ) ≠ m + n - 2 * (j : ℕ) := by
@@ -260,8 +261,9 @@ lemma exists_eq_smul_cgProj (hmn : 0 < m + n) {j : Fin (min m n + 1)}
     have h0 := (hφ.cgRestrict_isIntertwiner hmn i).eq_zero_of_ne hne
     refine LinearMap.ext fun z => ?_
     have hz := LinearMap.congr_fun h0 z
-    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.zero_apply] at hz
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.smul_apply, hz,
+    simp only [cgRestrict, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearMap.zero_apply] at hz
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, hz,
       cgProj_apply, LinearEquiv.apply_symm_apply, DirectSum.component.of, hij, dite_false,
       smul_zero]
 

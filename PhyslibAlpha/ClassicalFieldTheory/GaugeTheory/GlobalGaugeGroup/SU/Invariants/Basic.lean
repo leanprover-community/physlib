@@ -398,7 +398,7 @@ lemma continuous_toMatrix_rep (k : Color) (x y : basisIdx N k) :
       (basis N k) (rep N k ((GlobalGaugeGroup.SU.groupEquiv N).symm h)) x y := by
   have hg : Continuous fun h : (GlobalGaugeGroup.SU N).toSubgroup =>
       (((GlobalGaugeGroup.SU.groupEquiv N).symm h : SU N) : Matrix (Fin N) (Fin N) ℂ) :=
-    Units.continuous_val.comp continuous_subtype_val
+    Units.continuous_val.comp continuous_subtypeVal
   have hi : Continuous fun h : (GlobalGaugeGroup.SU N).toSubgroup =>
       ((((GlobalGaugeGroup.SU.groupEquiv N).symm h)⁻¹ : SU N) : Matrix (Fin N) (Fin N) ℂ) := by
     simp_rw [← map_inv]

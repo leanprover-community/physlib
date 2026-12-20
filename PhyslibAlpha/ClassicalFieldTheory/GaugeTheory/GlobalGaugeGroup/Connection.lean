@@ -264,7 +264,7 @@ noncomputable instance : MulAction (G.smoothLocalGaugeTransforms d) (G.GaugePote
   mul_smul U V A := by
     ext x v : 3
     simp only [GaugePotential.smul_form, map_mul, rightLogDeriv_mul, Subgroup.coe_mul,
-      ContinuousMap.mul_apply, adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
+      mul_apply, adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
     abel
 
 noncomputable instance : MulAction (G.smoothLocalGaugeTransforms d) (G.TrivialConnection d) where

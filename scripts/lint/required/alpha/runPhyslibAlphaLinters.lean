@@ -1,4 +1,4 @@
-import Batteries.Tactic.Lint
+import Batteries.Linter
 import Batteries.Data.Array.Basic
 import Lake.CLI.Main
 import Physlib.Meta.Linters.DefsWithUnderscore
@@ -10,7 +10,7 @@ Made as an attempt to overcome issues outline here:
 https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/runLinter.20in.20github.20workflow.20not.20terminating/with/546421343
 
 -/
-open Lean Core Elab Command Batteries.Tactic.Lint
+open Lean Core Elab Command Batteries.Linter
 open System (FilePath)
 
 open Lake
@@ -19,12 +19,12 @@ open Lake
 unsafe def runLinterOnModule  (module : Name): IO Unit := do
   initSearchPath (← findSysroot)
   Lean.enableInitializersExecution
-  -- If the linter is being run on a target that doesn't import `Batteries.Tactic.List`,
+  -- If the linter is being run on a target that doesn't import `Batteries.Linter`,
   -- the linters are ineffective. So we import it here.
-  let lintModule := `Batteries.Tactic.Lint
+  let lintModule := `Batteries.Linter
   let lintFile ← findOLean lintModule
   unless (← lintFile.pathExists) do
-    -- run `lake build +Batteries.Tactic.Lint` (and ignore result) if the file hasn't been built yet
+    -- run `lake build +Batteries.Linter` (and ignore result) if the file hasn't been built yet
     let child ← IO.Process.spawn {
       cmd := (← IO.getEnv "LAKE").getD "lake"
       args := #["build", s!"+{lintModule}"]

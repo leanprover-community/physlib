@@ -73,7 +73,7 @@ lemma eq_zero_of_forall_eval_algebraMap_eq_zero {k A : Type*} [Field k] [Infinit
     intro m
     rw [hs, Polynomial.finsetSum_coeff]
     simp only [Polynomial.coeff_monomial_apply]
-    rw [Finset.sum_ite_eq' p.support m fun i => φ (p.coeff i)]
+    rw [Finset.sum_ite_eq p.support m fun i => φ (p.coeff i)]
     by_cases hm : m ∈ p.support
     · rw [ite_eq_left hm]
     · rw [ite_eq_right hm, Polynomial.notMem_support_iff.mp hm, map_zero]
@@ -118,7 +118,7 @@ lemma coeff_mapCoeffs {A : Type*} [Semiring A] {f : A → A} (hf0 : f 0 = 0)
     (p : Polynomial A) (n : ℕ) : (mapCoeffs f p).coeff n = f (p.coeff n) := by
   rw [mapCoeffs, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_monomial_apply]
-  rw [Finset.sum_ite_eq' p.support n fun i => f (p.coeff i)]
+  rw [Finset.sum_ite_eq p.support n fun i => f (p.coeff i)]
   by_cases hn : n ∈ p.support
   · rw [ite_eq_left hn]
   · rw [ite_eq_right hn, Polynomial.notMem_support_iff.mp hn, hf0]

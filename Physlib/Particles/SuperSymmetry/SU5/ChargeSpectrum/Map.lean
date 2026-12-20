@@ -378,9 +378,9 @@ lemma map_yukawaGeneratesDangerousAtLevel (f : 𝓩 →+ 𝓩1) {x : ChargeSpect
     (h : x.YukawaGeneratesDangerousAtLevel n) : (map f x).YukawaGeneratesDangerousAtLevel n := by
   rw [yukawaGeneratesDangerousAtLevel_iff_toFinset]
   rw [map_phenoConstrainingChargesSP_toFinset, map_ofYukawaTermsNSum_toFinset]
-  rw [← Finset.nonempty_iff_ne_empty, ← Finset.not_disjoint_iff_nonempty_inter]
+  rw [Finset.ne_empty_iff_nonempty, ← Finset.not_disjoint_iff_nonempty_inter]
   apply Disjoint.of_image_finset.mt
-  rw [Finset.not_disjoint_iff_nonempty_inter, Finset.nonempty_iff_ne_empty]
+  rw [Finset.not_disjoint_iff_nonempty_inter, ← Finset.ne_empty_iff_nonempty]
   exact (yukawaGeneratesDangerousAtLevel_iff_toFinset _ _).mp h
 
 lemma not_yukawaGeneratesDangerousAtLevel_of_map {f : 𝓩 →+ 𝓩1} {x : ChargeSpectrum 𝓩}

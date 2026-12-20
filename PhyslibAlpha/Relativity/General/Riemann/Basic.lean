@@ -125,7 +125,7 @@ lemma basis_repr_skew_first {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
     (Tensor.basis _).repr T ![ρ, σ, μ, ν] = -(Tensor.basis _).repr T ![σ, ρ, μ, ν] := by
   have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
     (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hskew
-  simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
+  simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
     basisIdxCongr_const, Equiv.refl_apply,
     IsReindexing.inv_eq_of_rightInverse ![1, 0, 2, 3] ![1, 0, 2, 3] (by decide) (by decide)] at h
   have hp : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![1, 0, 2, 3] i)) = ![σ, ρ, μ, ν] := by
@@ -138,7 +138,7 @@ lemma basis_repr_skew_last {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
     (Tensor.basis _).repr T ![ρ, σ, μ, ν] = -(Tensor.basis _).repr T ![ρ, σ, ν, μ] := by
   have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
     (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hskew
-  simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
+  simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
     basisIdxCongr_const, Equiv.refl_apply,
     IsReindexing.inv_eq_of_rightInverse ![0, 1, 3, 2] ![0, 1, 3, 2] (by decide) (by decide)] at h
   have hp : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![0, 1, 3, 2] i)) = ![ρ, σ, ν, μ] := by
@@ -165,7 +165,7 @@ lemma basis_repr_first_bianchi {d : ℕ} (T : ℝT[d, .down, .down, .down, .down
       (Tensor.basis _).repr T ![ρ, ν, σ, μ] = 0 := by
   have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
     (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hbianchi
-  simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_zero, Finsupp.coe_zero, Pi.zero_apply,
+  simp only [map_add, FunLike.coe_add, Pi.add_apply, map_zero, FunLike.coe_zero, Pi.zero_apply,
     permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
     IsReindexing.inv_eq_of_rightInverse ![0, 3, 1, 2] ![0, 2, 3, 1] (by decide) (by decide)] at h
   have h1 : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![0, 2, 3, 1] i)) = ![ρ, μ, ν, σ] := by
@@ -314,7 +314,7 @@ lemma comp_skew_first (ρ σ μ ν : Fin 1 ⊕ Fin d) : R.comp ρ σ μ ν = -R.
 lemma skew_first : {R.tensor | ρ σ μ ν = -(R.tensor | σ ρ μ ν)}ᵀ := by
   apply (Tensor.basis _).repr.injective
   ext b
-  simp only [permT_basis_repr_symm_apply, map_neg, Finsupp.coe_neg, Pi.neg_apply,
+  simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
     basisIdxCongr_const, Equiv.refl_apply]
   rw [R.basis_repr_apply, R.basis_repr_apply]
   exact R.comp_skew_first (b 0) (b 1) (b 2) (b 3)
