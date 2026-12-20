@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Gregory J. Loges. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Gregory J. Loges
+Authors: Gregory J. Loges, Daniel Leonforte
 -/
 module
 
@@ -239,8 +239,9 @@ lemma integral_gaussian_smulLeft {F : Type*} [NormedAddCommGroup F] [InnerProduc
   have h : ∀ x : F, Real.exp (-2⁻¹ *
       ‖(ContinuousLinearEquiv.smulLeft (R₁ := ℝ) (M₁ := F) (Units.mk0 σ hσ)).symm (x - x₀)‖ ^ 2) =
       Real.exp (-(2⁻¹ * (σ ^ 2)⁻¹) * ‖x - x₀‖ ^ 2) := fun x => by
-    change Real.exp (-2⁻¹ * ‖σ⁻¹ • (x - x₀)‖ ^ 2) = _
-    rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, inv_pow]
+    have e : (ContinuousLinearEquiv.smulLeft (R₁ := ℝ) (M₁ := F) (Units.mk0 σ hσ)).symm (x - x₀) =
+        σ⁻¹ • (x - x₀) := rfl
+    rw [e, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, inv_pow]
     ring_nf
   simp only [gaussian_apply, RCLike.ofReal_real_eq_id, id, h]
   rw [integral_sub_right_eq_self (fun x : F => Real.exp (-(2⁻¹ * (σ ^ 2)⁻¹) * ‖x‖ ^ 2)) x₀,
