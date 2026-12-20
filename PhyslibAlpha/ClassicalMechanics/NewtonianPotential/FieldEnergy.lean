@@ -36,7 +36,7 @@ bilinear form.
 ## iv. References
 
 - R. Penrose, *On gravity's role in quantum state reduction*, General Relativity and
-  Gravitation 28 (1996) 581–600.
+  Gravitation 28 (1996) 581–600. [ref: Penrose1996]
 
 -/
 
