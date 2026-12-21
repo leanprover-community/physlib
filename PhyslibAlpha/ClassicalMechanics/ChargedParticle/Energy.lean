@@ -7,6 +7,7 @@ module
 
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.KineticEnergy
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The energy of a charged particle
@@ -105,14 +106,6 @@ position `x` with the velocity `v` in the static electric potential `φ`. -/
 noncomputable def energy (φ : Space → ℝ) (x : Space) (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   S.kineticEnergy v + S.potentialEnergy φ x
 
-/-- A differentiable real function of time is constant if its derivative vanishes. -/
-private lemma eq_of_deriv_eq_zero {W : Time → ℝ} (hW : Differentiable ℝ W)
-    (h : ∀ t, ∂ₜ W t = 0) (t t' : Time) : W t = W t' := by
-  refine is_const_of_fderiv_eq_zero (𝕜 := ℝ) hW (fun t => ?_) t t'
-  ext s
-  rw [s.eq_one_smul, map_smul, ← Time.deriv_eq, h]
-  simp
-
 namespace IsSolution
 
 variable {S : ChargedParticle} {E : ElectricField} {B : MagneticField} {φ : Space → ℝ}
@@ -128,7 +121,7 @@ variable {S : ChargedParticle} {E : ElectricField} {B : MagneticField} {φ : Spa
 without an electric field. -/
 lemma kineticEnergy_conserved (h : S.IsSolution 0 B x) (t t' : Time) :
     S.kineticEnergy (∂ₜᵥ x t) = S.kineticEnergy (∂ₜᵥ x t') :=
-  eq_of_deriv_eq_zero h.differentiable_kineticEnergy
+  Time.eq_of_deriv_eq_zero h.differentiable_kineticEnergy
     (fun t => by simp [h.deriv_kineticEnergy]) t t'
 
 /-- The speed is constant along a solution of the equation of motion in a magnetic field without an
@@ -167,7 +160,7 @@ motion in the electric field `-∇ φ` and any given magnetic field. -/
 lemma energy_conserved (hφ : ∀ t, DifferentiableAt ℝ φ (x t))
     (h : S.IsSolution (fun _ => -∇ φ) B x) (t t' : Time) :
     S.energy φ (x t) (∂ₜᵥ x t) = S.energy φ (x t') (∂ₜᵥ x t') :=
-  eq_of_deriv_eq_zero (h.differentiable_energy hφ) (h.deriv_energy_eq_zero hφ) t t'
+  Time.eq_of_deriv_eq_zero (h.differentiable_energy hφ) (h.deriv_energy_eq_zero hφ) t t'
 
 /-- The energy in the static electric potential `φ` is constant along a solution of the equation of
 motion in the electric and magnetic fields of the static scalar potential `φ` and the static vector
