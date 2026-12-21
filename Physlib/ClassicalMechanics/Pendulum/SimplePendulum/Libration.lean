@@ -21,13 +21,14 @@ the turning point. The transformed integrand is continuous even at the endpoints
 The elliptic integral uses the parameter `k²`.
 
 ## ii. Key results
-
 - `quarterPeriod_integral` evaluates the descent integral as one quarter of the period formula.
 - `intervalIntegrable_descent` proves convergence at the release angle.
+- `ellipticClock_add_pi` computes the elapsed time for a half-turn.
 
 ## iii. Table of contents
 
 - A. The quarter-period substitution
+- B. The elliptic clock
 
 ## iv. References
 
@@ -119,5 +120,71 @@ lemma quarterPeriod_integral (S : SimplePendulum) (h₀ : 0 < A) (hπ : A < π) 
       S.periodFormula A / 4 := by
   rw [descent_integral_eq h₀ hπ, periodFormula]
   ring
+
+/-!
+## B. The elliptic clock
+-/
+
+/-- Dimensionless time measured from a bottom crossing in the direction of increasing phase. -/
+def ellipticClock (k u : ℝ) : ℝ :=
+  ∫ y in (0 : ℝ)..u, (1 - k ^ 2 * sin y ^ 2) ^ (-(1 / 2 : ℝ))
+
+lemma ellipticClock_zero (k : ℝ) : ellipticClock k 0 = 0 := by simp [ellipticClock]
+
+lemma ellipticClock_top (k : ℝ) : ellipticClock k (π / 2) = completeEllipticK (k ^ 2) := rfl
+
+lemma hasDerivAt_ellipticClock (hk : k ^ 2 < 1) (u : ℝ) :
+    HasDerivAt (ellipticClock k) (√(1 - k ^ 2 * sin u ^ 2))⁻¹ u := by
+  have hc := continuous_completeEllipticK_integrand hk
+  rw [sqrt_eq_rpow, ← rpow_neg (completeEllipticK_radicand_pos hk u).le]
+  exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 u)
+    (hc.stronglyMeasurableAtFilter volume _) hc.continuousAt
+
+lemma ellipticClock_strictMono (hk : k ^ 2 < 1) : StrictMono (ellipticClock k) := by
+  apply strictMono_of_deriv_pos
+  intro u
+  rw [(hasDerivAt_ellipticClock hk u).deriv]
+  exact inv_pos.mpr (sqrt_pos.mpr (completeEllipticK_radicand_pos hk u))
+
+/-- The clock covers all times since its rate is at least one. -/
+lemma ellipticClock_surjective (hk : k ^ 2 < 1) : Function.Surjective (ellipticClock k) := by
+  have hd (u : ℝ) := (hasDerivAt_ellipticClock hk u).sub (hasDerivAt_id' u)
+  have hm : Monotone (fun u => ellipticClock k u - u) := by
+    apply monotone_of_deriv_nonneg (fun u => (hd u).differentiableAt)
+    intro u
+    rw [(hd u).deriv, sub_nonneg, one_le_inv₀
+      (sqrt_pos.mpr (completeEllipticK_radicand_pos hk u)), sqrt_le_one]
+    exact sub_le_self _ (by positivity)
+  have hc : Continuous (ellipticClock k) := continuous_iff_continuousAt.mpr
+    fun u => (hasDerivAt_ellipticClock hk u).continuousAt
+  intro y
+  have hlo := hm (neg_nonpos.mpr (abs_nonneg y))
+  have hhi := hm (abs_nonneg y)
+  simp only [ellipticClock_zero] at hlo hhi
+  obtain ⟨u, _, hu⟩ := intermediate_value_Icc (neg_le_self (abs_nonneg y)) hc.continuousOn
+    (show y ∈ Icc (ellipticClock k (-|y|)) (ellipticClock k |y|) from
+      ⟨by linarith [neg_abs_le y], by linarith [le_abs_self y]⟩)
+  exact ⟨u, hu⟩
+
+/-- Each half-turn advances the clock by two complete elliptic integrals. -/
+lemma ellipticClock_add_pi (hk : k ^ 2 < 1) (u : ℝ) :
+    ellipticClock k (u + π) = ellipticClock k u + 2 * completeEllipticK (k ^ 2) := by
+  have hsym (a : ℝ) (ha : ∀ t, sin (a - t) ^ 2 = sin t ^ 2) (t : ℝ) :
+      ellipticClock k (a - t) + ellipticClock k t = 2 * ellipticClock k (a / 2) := by
+    have hd (y : ℝ) :
+        HasDerivAt (fun z => ellipticClock k (a - z) + ellipticClock k z) 0 y := by
+      have h := ((hasDerivAt_ellipticClock hk (a - y)).comp_const_sub a y).add
+        (hasDerivAt_ellipticClock hk y)
+      rw [ha, neg_add_cancel] at h
+      exact h
+    have h := is_const_of_deriv_eq_zero (fun y => (hd y).differentiableAt)
+      (fun y => (hd y).deriv) t (a / 2)
+    rw [show a - a / 2 = a / 2 by ring, ← two_mul] at h
+    exact h
+  have h₀ := hsym 0 (by intro t; simp) u
+  have hπ := hsym π (by intro t; rw [sin_pi_sub]) (-u)
+  rw [zero_sub, zero_div, ellipticClock_zero] at h₀
+  rw [sub_neg_eq_add, add_comm π, ellipticClock_top] at hπ
+  linarith
 
 end ClassicalMechanics.SimplePendulum
