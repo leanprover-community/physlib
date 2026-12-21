@@ -24,11 +24,13 @@ The elliptic integral uses the parameter `k²`.
 - `quarterPeriod_integral` evaluates the descent integral as one quarter of the period formula.
 - `intervalIntegrable_descent` proves convergence at the release angle.
 - `ellipticClock_add_pi` computes the elapsed time for a half-turn.
+- `hasDerivAt_librationSpeed` verifies the nonlinear equation in real time.
 
 ## iii. Table of contents
 
 - A. The quarter-period substitution
 - B. The elliptic clock
+- C. Inverting the clock
 
 ## iv. References
 
@@ -186,5 +188,83 @@ lemma ellipticClock_add_pi (hk : k ^ 2 < 1) (u : ℝ) :
   rw [zero_sub, zero_div, ellipticClock_zero] at h₀
   rw [sub_neg_eq_add, add_comm π, ellipticClock_top] at hπ
   linarith
+
+/-!
+## C. Inverting the clock
+-/
+
+open scoped ContDiff
+
+variable (S : SimplePendulum)
+
+/-- Phase at real time `t`, starting at the upper turning point and decreasing. -/
+def swingPhase (hk : k ^ 2 < 1) (t : ℝ) : ℝ :=
+  (StrictMono.orderIsoOfSurjective _ (ellipticClock_strictMono hk)
+    (ellipticClock_surjective hk)).symm (completeEllipticK (k ^ 2) - S.ω * t)
+
+lemma ellipticClock_swingPhase (hk : k ^ 2 < 1) (t : ℝ) :
+    ellipticClock k (S.swingPhase hk t) = completeEllipticK (k ^ 2) - S.ω * t :=
+  (StrictMono.orderIsoOfSurjective _ (ellipticClock_strictMono hk)
+    (ellipticClock_surjective hk)).apply_symm_apply _
+
+lemma swingPhase_zero (hk : k ^ 2 < 1) : S.swingPhase hk 0 = π / 2 := by
+  apply (ellipticClock_strictMono hk).injective
+  rw [ellipticClock_swingPhase, ellipticClock_top, mul_zero, sub_zero]
+
+lemma swingPhase_strictAnti (hk : k ^ 2 < 1) : StrictAnti (S.swingPhase hk) := by
+  intro s t hst
+  apply (ellipticClock_strictMono hk).lt_iff_lt.mp
+  rw [ellipticClock_swingPhase, ellipticClock_swingPhase]
+  exact sub_lt_sub_left (mul_lt_mul_of_pos_left hst S.ω_pos) _
+
+/-- The phase equation is regular even at the two turning points. -/
+lemma hasDerivAt_swingPhase (hk : k ^ 2 < 1) (t : ℝ) :
+    HasDerivAt (S.swingPhase hk) (-S.ω * √(1 - k ^ 2 * sin (S.swingPhase hk t) ^ 2)) t := by
+  let F := StrictMono.orderIsoOfSurjective _ (ellipticClock_strictMono hk)
+    (ellipticClock_surjective hk)
+  let y := completeEllipticK (k ^ 2) - S.ω * t
+  have hi := HasDerivAt.of_local_left_inverse (F.symm.continuous.continuousAt (x := y))
+    (hasDerivAt_ellipticClock hk (F.symm y))
+    (inv_ne_zero (sqrt_pos.mpr (completeEllipticK_radicand_pos hk _)).ne')
+    (Filter.Eventually.of_forall fun z => F.apply_symm_apply z)
+  have ht := ((hasDerivAt_id' t).const_mul S.ω).const_sub (completeEllipticK (k ^ 2))
+  convert! hi.comp t ht using 1
+  rw [inv_inv, mul_one, mul_comm]
+  rfl
+
+lemma swingPhase_contDiff (hk : k ^ 2 < 1) : ContDiff ℝ ∞ (S.swingPhase hk) := by
+  have hd := S.hasDerivAt_swingPhase hk
+  have hf : Differentiable ℝ (S.swingPhase hk) := fun t => (hd t).differentiableAt
+  rw [contDiff_infty]
+  intro n
+  induction n with
+  | zero => simpa using hf.continuous
+  | succ n ih =>
+    rw [Nat.cast_succ, contDiff_succ_iff_deriv]
+    refine ⟨hf, by simp, ?_⟩
+    rw [show deriv (S.swingPhase hk) = _ from funext fun t => (hd t).deriv]
+    exact contDiff_const.mul ((contDiff_const.sub (contDiff_const.mul
+      (ih.sin.pow 2))).sqrt fun t => (completeEllipticK_radicand_pos hk _).ne')
+
+/-- Exact scalar angle as a function of real time. -/
+def librationAngle (hk : k ^ 2 < 1) (t : ℝ) : ℝ := swingAngle k (S.swingPhase hk t)
+
+/-- Angular velocity of the exact motion. -/
+def librationSpeed (hk : k ^ 2 < 1) (t : ℝ) : ℝ := -2 * S.ω * k * cos (S.swingPhase hk t)
+
+lemma hasDerivAt_librationAngle (hk : k ^ 2 < 1) (t : ℝ) :
+    HasDerivAt (S.librationAngle hk) (S.librationSpeed hk t) t := by
+  have hd := (sqrt_pos.mpr (completeEllipticK_radicand_pos hk (S.swingPhase hk t))).ne'
+  convert! (hasDerivAt_swingAngle hk _).comp t (S.hasDerivAt_swingPhase hk t) using 1
+  rw [librationSpeed]
+  field_simp
+
+/-- The exact angular acceleration obeys the nonlinear equation, including at release. -/
+lemma hasDerivAt_librationSpeed (hk : k ^ 2 < 1) (t : ℝ) :
+    HasDerivAt (S.librationSpeed hk) (-(S.ω ^ 2 * sin (S.librationAngle hk t))) t := by
+  obtain ⟨hl, hu⟩ := abs_lt.mp (swing_lt_one hk (S.swingPhase hk t))
+  convert! (S.hasDerivAt_swingPhase hk t).cos.const_mul (-2 * S.ω * k) using 1
+  rw [librationAngle, swingAngle, sin_two_mul, sin_arcsin hl.le hu.le, cos_arcsin, mul_pow]
+  ring
 
 end ClassicalMechanics.SimplePendulum
