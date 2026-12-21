@@ -26,10 +26,16 @@ An ideal, inviscid fluid has Cauchy stress −p I, whose divergence is −∇p. 
 the equation of motion of an ideal fluid: continuity, Cauchy momentum balance and inviscid stress,
 with the conservative and convective forms equivalent for differentiable fields. [4] Bernoulli's
 equation states that the Bernoulli function ½ |u|² + h + Φ, with h the specific enthalpy and Φ the
-potential of the body force, is spatially constant, locally that its spatial gradient vanishes. [6]
+potential of the body force, is spatially constant at each time. The local law states that its
+spatial gradient vanishes and implies the global law if the Bernoulli function is spatially
+differentiable at each time. [6]
 
-The entropy flux density is ρ s u, with s the specific entropy. [TODO] The energy flux of a fluid
-is ρ u (½ |u|² + h). [TODO]
+The entropy flux density is ρ s u, with s the specific entropy. [TODO]
+
+The energy flux of an ideal fluid, excluding external potential energy, is ρ u (½ |u|² + h). [6]
+Under the global Bernoulli law, the energy flux at x equals the mass flux at x multiplied by
+the difference between the Bernoulli value at any reference point and Φ(x). When the potential
+vanishes, the same factor relates the two fluxes throughout space at each time. [6]
 
 ## Lean References
 
@@ -43,7 +49,9 @@ is ρ u (½ |u|² + h). [TODO]
 5. Physlib/FluidDynamics/CauchyFlow/Inviscid.lean — `IsInviscid`,
    `matrixDiv_stress_eq_neg_grad_pressure_of_is_inviscid`
 6. Physlib/FluidDynamics/ThermodynamicCauchyFlow/Bernoulli.lean — `bernoulliFunction`,
-   `LocalBernoulliLaw`, `BernoulliLaw`
+   `LocalBernoulliLaw`, `BernoulliLaw`, `LocalBernoulliLaw.bernoulliLaw`,
+   `ThermodynamicCauchyFlow.energyFlux`, `BernoulliLaw.energyFlux_eq`,
+   `BernoulliLaw.energyFlux_eq_smul_momentumDensity`
 
 ## References
 
