@@ -106,9 +106,9 @@ lemma sum_integral_norm_deriv_sq_le (ψ : 𝓢(Space d, ℂ)) {s : ℝ} (hs : 0 
     ∑ i, ∫ x, ‖∂[i] ψ x‖ ^ 2 ≤
       s / 2 * (∫ x, ‖Δ ψ x‖ ^ 2) + (2 * s)⁻¹ * ∫ x, ‖ψ x‖ ^ 2 := by
   have hiA : Integrable (fun x => ‖Δ ψ x‖ ^ 2) volume :=
-    ((Δ ψ).memLp ((2 : ℕ) : ENNReal) volume).integrable_norm_pow two_ne_zero
+    ((Δ ψ).memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
   have hiB : Integrable (fun x => ‖ψ x‖ ^ 2) volume :=
-    (ψ.memLp ((2 : ℕ) : ENNReal) volume).integrable_norm_pow two_ne_zero
+    (ψ.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
   rw [sum_integral_norm_deriv_sq_eq_schwartzMap, ← integral_const_mul, ← integral_const_mul,
     ← integral_add (hiA.const_mul _) (hiB.const_mul _)]
   calc -(∫ x, (starRingEnd ℂ) (ψ x) * Δ ψ x).re
