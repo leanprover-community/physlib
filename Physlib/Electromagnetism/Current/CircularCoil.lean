@@ -36,6 +36,9 @@ of the field cancel over one revolution, leaving a field along the axis.
 
 ## iv. References
 
+* S. J. Ling, W. Moebs and J. Sanny, University Physics Volume 2,
+  [section 12.4](https://openstax.org/books/university-physics-volume-2/pages/12-4-magnetic-field-of-a-current-loop),
+  equation (12.15) for the axial field. [ref: ling_moebs_sanny_2016]
 * https://ntrs.nasa.gov/api/citations/20140002333/downloads/20140002333.pdf.
   [ref: nasa_ntrs_20140002333]
 -/
