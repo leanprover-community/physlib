@@ -6,7 +6,6 @@ Authors: Tong Liu
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Algebra.Algebra.TransferInstance
 
 /-!
@@ -51,8 +50,6 @@ structures along `equivMatrix`, and acts on `JonesVector` as a left `JonesMatrix
 -/
 
 @[expose] public section
-
-open scoped Matrix
 
 namespace Optics
 
