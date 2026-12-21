@@ -163,6 +163,7 @@ public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.KineticEnergy
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.LorentzForce
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Momentum
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Trajectory
 public import PhyslibAlpha.ClassicalMechanics.CoupledSpringPotential
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Basic
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
@@ -172,6 +173,7 @@ public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMassCocycle
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.GaussianKernel
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.InteractionEnergy
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.NewtonPotential
+public import PhyslibAlpha.ClassicalMechanics.NewtonianTrajectory.Basic
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Basic
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Determinism
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.NewtonianSystem
