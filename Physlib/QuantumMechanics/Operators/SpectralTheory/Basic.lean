@@ -5,6 +5,7 @@ Authors: Philippe Kevorkian, Gregory J. Loges
 -/
 module
 
+public import Mathlib.LinearAlgebra.Resolvent
 public import Physlib.QuantumMechanics.Operators.StateObservables.IsEigenvector
 public import Physlib.QuantumMechanics.Operators.Unbounded
 /-!
@@ -639,8 +640,8 @@ theorem numericalRange_convex (T : H →ₗ.[ℂ] H) : Convex ℝ (Θ T) := by
   Note: this is primed to avoid a name clash with Mathlib's `LinearPMap.resolventSet`
   (`Mathlib.LinearAlgebra.Resolvent`), which was added independently and only requires algebraic
   bijectivity without continuity of the inverse. On a complete space the two definitions coincide
-  for closed operators (see `IsClosed.resolventSet'_eq`), while for non-closed operators this
-  definition yields `∅` (see `resolventSet'_eq_empty`). -/
+  for closed operators (see `IsClosed.resolventSet'_eq_resolventSet`), while for non-closed
+  operators this definition yields `∅` (see `resolventSet'_eq_empty`). -/
 def resolventSet' (T : H →ₗ.[ℂ] H) : Set ℂ :=
   {z : ℂ | (T - z • 1).toFun.ker = ⊥ ∧ (T - z • 1).toFun.range = ⊤ ∧ Continuous (𝑅 T z)}
 
@@ -680,6 +681,20 @@ lemma IsClosed.resolventSet'_eq [CompleteSpace H] {T : H →ₗ.[ℂ] H} (hT : T
   · apply (inverse_closed_iff (toFun_ker_eq_bot_iff.mp h_ker)).mpr
     exact hT.sub_continuous (Continuous.const_smul (by fun_prop) _) (by simp)
   · simp [inverse_domain, h_range]
+
+/-- For a closed operator on a complete space, `LinearPMap.resolventSet'` coincides with
+  Mathlib's algebraic `LinearPMap.resolventSet`. -/
+lemma IsClosed.resolventSet'_eq_resolventSet [CompleteSpace H] {T : H →ₗ.[ℂ] H}
+    (hT : T.IsClosed) : ρ T = T.resolventSet := by
+  rw [hT.resolventSet'_eq]
+  ext z
+  have hneg : -(T - z • 1) = z • LinearMap.id (R := ℂ) (M := H) +ᵥ -T := by
+    ext x
+    · simp [sub_domain]
+    · simp [sub_apply, sub_eq_add_neg, add_comm]
+  rw [mem_resolventSet_iff, ← hneg, Set.mem_ofPred_eq, LinearMap.ker_eq_bot,
+    LinearMap.range_eq_top]
+  exact (Function.Bijective.of_comp_iff' (Equiv.neg H).bijective (T - z • 1).toFun).symm
 
 /-- For a closed operator the resolvent set consists of those regular points for which
   the defect number is zero. -/

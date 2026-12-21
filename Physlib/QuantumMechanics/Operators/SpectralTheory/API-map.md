@@ -70,7 +70,8 @@ of the measure); for a continuous multiplier it is the closure of the range. [15
 
 1. Physlib/QuantumMechanics/Operators/SpectralTheory/Basic.lean — `resolvent`, `notation 𝑅`,
    `resolventSet'`, `notation ρ`, `resolventSet'_isOpen`, `resolventSet'_eq_empty`,
-   `IsClosed.resolventSet'_eq`, `IsClosed.resolventSet'_eq'`
+   `IsClosed.resolventSet'_eq`, `IsClosed.resolventSet'_eq'`,
+   `IsClosed.resolventSet'_eq_resolventSet`
 2. Physlib/QuantumMechanics/Operators/SpectralTheory/Basic.lean — `spectrum`, `notation σ`,
    `spectrum_isClosed`, `spectrum_eq_univ`, `pointSpectrum`, `residualSpectrum`,
    `continuousSpectrum`, `IsClosed.spectrum_eq`, `pointSpectrum_inter_residualSpectrum`,
