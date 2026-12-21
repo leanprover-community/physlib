@@ -1,32 +1,37 @@
 /-
 Copyright (c) 2026 Florian Wiesner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Florian Wiesner, Michał Mogielnicki
+Authors: Cody Dumka, Michał Mogielnicki, Florian Wiesner
 -/
 module
 
 public import Physlib.FluidDynamics.FluidFlow.Kinematics
+public import Physlib.FluidDynamics.FluidFlow.Momentum
 public import Physlib.FluidDynamics.ThermodynamicCauchyFlow.Basic
 /-!
 
 # Bernoulli theory for thermodynamic Cauchy flows
 
+Bernoulli's law relates the energy carried by a flow to its mass flux.
+
 ## i. Overview
 
-This module is reserved for Bernoulli definitions and results based on the shared
-`ThermodynamicCauchyFlow` data together with an explicit external potential parameter, rather
-than defining a separate Bernoulli-flow structure.
+The Bernoulli function includes an external potential supplied separately from the flow.
+The energy flux considered here carries kinetic energy and enthalpy. To recover this flux
+from the Bernoulli function, subtract the potential at the point where the flux is evaluated.
 
 ## ii. Key results
 
 - `bernoulliFunction` : The Bernoulli function `|u|^2 / 2 + h + Phi`.
 - `LocalBernoulliLaw` : Vanishing spatial gradient of the Bernoulli function.
 - `BernoulliLaw` : Spatial constancy of the Bernoulli function at each time.
+- `BernoulliLaw.energyFlux_eq` : Energy flux in terms of the Bernoulli value at a reference point.
 
 ## iii. Table of contents
 
 - A. Bernoulli function
 - B. Bernoulli-law predicates
+- C. Energy flux
 
 ## iv. References
 
@@ -66,5 +71,28 @@ def LocalBernoulliLaw
 def BernoulliLaw
     (d : ℕ) (flow : ThermodynamicCauchyFlow d) (potential : Space d → ℝ) : Prop :=
   ∀ t x y, bernoulliFunction d flow potential t x = bernoulliFunction d flow potential t y
+
+/-!
+
+## C. Energy flux
+
+-/
+
+/-- The energy flux `ρ u (½ |u|² + h)` of an ideal fluid, excluding external potential energy,
+viscous work and heat conduction. -/
+noncomputable def ThermodynamicCauchyFlow.energyFlux (d : ℕ) (flow : ThermodynamicCauchyFlow d) :
+    VectorField d :=
+  fun t x => (FluidFlow.specificKineticEnergy d flow.toFluidFlow t x + flow.enthalpy t x) •
+    FluidFlow.momentumDensity d flow.toFluidFlow t x
+
+variable {d : ℕ} {flow : ThermodynamicCauchyFlow d} {potential : Space d → ℝ}
+
+/-- Under Bernoulli's law, the value at any reference point `y` determines the energy flux at
+`x` given the local mass flux and potential. -/
+lemma BernoulliLaw.energyFlux_eq (h : BernoulliLaw d flow potential) (t : Time) (x y : Space d) :
+    flow.energyFlux d t x = (bernoulliFunction d flow potential t y - potential x) •
+      FluidFlow.momentumDensity d flow.toFluidFlow t x := by
+  rw [h t y x, bernoulliFunction, add_sub_cancel_right]
+  rfl
 
 end FluidDynamics
