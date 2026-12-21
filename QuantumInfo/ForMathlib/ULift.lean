@@ -13,8 +13,8 @@ public import Mathlib.Analysis.RCLike.Basic
 # Typeclass instances for `ULift`
 
 This file equips `ULift` with algebraic and analytic typeclass instances lifted from the
-underlying type, including `Star`, `StarMul`, `StarRing`, `NormedField`, `DenselyNormedField`
-and `RCLike` structures, together with the corresponding `simp` lemmas relating operations on
+underlying type, including `NormedField`, `DenselyNormedField` and `RCLike` structures,
+together with the corresponding `simp` lemmas relating operations on
 `ULift.{v, u} α` to operations on the underlying `α`.
 -/
 
