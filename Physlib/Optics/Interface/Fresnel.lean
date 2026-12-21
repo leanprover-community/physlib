@@ -5,7 +5,7 @@ Authors: Tong Liu
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
 
 /-!
 
@@ -44,8 +44,8 @@ conservation `R + T = 1` and `[0, 1]` bounds for both polarizations.
 ## iii. Table of contents
 
 - A. Planar dielectric interface, Snell geometry, and polarization mode
-  - A.1. Internal denominator positivity helpers
-- B. Fresnel amplitude coefficients and Maxwell boundary-condition identities
+  - A.1. Internal denominator helpers
+- B. Fresnel amplitude coefficients and boundary-condition identities
 - C. Reflectance, transmittance, and energy conservation
 
 ## iv. References
@@ -93,39 +93,25 @@ inductive LinearPolarization where
   | p
 deriving DecidableEq
 
+/-!
+
+### A.1. Internal denominator helpers
+
+-/
+
 namespace SnellGeometry
 
 variable {I : PlanarDielectricInterface} (g : SnellGeometry I)
 
-/-!
+private lemma denomS_ne_zero : I.n₁ * Real.cos g.θ₁ + I.n₂ * Real.cos g.θ₂ ≠ 0 := by
+  positivity [I.hn₁, I.hn₂, g.hcos₁, g.hcos₂]
 
-### A.1. Internal denominator positivity helpers
-
--/
-
-private lemma denomS_pos : 0 < I.n₁ * Real.cos g.θ₁ + I.n₂ * Real.cos g.θ₂ := by
-  have hn₁ := I.hn₁
-  have hn₂ := I.hn₂
-  have hc₁ := g.hcos₁
-  have hc₂ := g.hcos₂
-  positivity
-
-private lemma denomS_ne_zero : I.n₁ * Real.cos g.θ₁ + I.n₂ * Real.cos g.θ₂ ≠ 0 :=
-  ne_of_gt g.denomS_pos
-
-private lemma denomP_pos : 0 < I.n₂ * Real.cos g.θ₁ + I.n₁ * Real.cos g.θ₂ := by
-  have hn₁ := I.hn₁
-  have hn₂ := I.hn₂
-  have hc₁ := g.hcos₁
-  have hc₂ := g.hcos₂
-  positivity
-
-private lemma denomP_ne_zero : I.n₂ * Real.cos g.θ₁ + I.n₁ * Real.cos g.θ₂ ≠ 0 :=
-  ne_of_gt g.denomP_pos
+private lemma denomP_ne_zero : I.n₂ * Real.cos g.θ₁ + I.n₁ * Real.cos g.θ₂ ≠ 0 := by
+  positivity [I.hn₁, I.hn₂, g.hcos₁, g.hcos₂]
 
 /-!
 
-## B. Fresnel amplitude coefficients and Maxwell boundary-condition identities
+## B. Fresnel amplitude coefficients and boundary-condition identities
 
 -/
 
@@ -148,44 +134,33 @@ noncomputable def transmissionCoeff (pol : LinearPolarization) : ℝ :=
 lemma tangentialElectricContinuity_s :
     1 + g.reflectionCoeff .s = g.transmissionCoeff .s := by
   rw [reflectionCoeff, transmissionCoeff]
-  have hden := g.denomS_ne_zero
-  field_simp
+  field_simp [g.denomS_ne_zero]
   ring
 
 lemma tangentialMagneticContinuity_s :
     I.n₁ * Real.cos g.θ₁ * (1 - g.reflectionCoeff .s) =
       I.n₂ * Real.cos g.θ₂ * g.transmissionCoeff .s := by
   rw [reflectionCoeff, transmissionCoeff]
-  have hden := g.denomS_ne_zero
-  field_simp
+  field_simp [g.denomS_ne_zero]
   ring
 
 lemma tangentialMagneticContinuity_p :
     I.n₁ * (1 + g.reflectionCoeff .p) = I.n₂ * g.transmissionCoeff .p := by
   rw [reflectionCoeff, transmissionCoeff]
-  have hden := g.denomP_ne_zero
-  field_simp
+  field_simp [g.denomP_ne_zero]
   ring
 
 lemma tangentialElectricContinuity_p :
     Real.cos g.θ₁ * (1 - g.reflectionCoeff .p) =
       Real.cos g.θ₂ * g.transmissionCoeff .p := by
   rw [reflectionCoeff, transmissionCoeff]
-  have hden := g.denomP_ne_zero
-  apply mul_right_cancel₀ hden
-  rw [mul_assoc, sub_mul, one_mul, div_mul_cancel₀ _ hden, mul_assoc, div_mul_cancel₀ _ hden]
+  apply mul_right_cancel₀ g.denomP_ne_zero
+  rw [mul_assoc, sub_mul, one_mul, div_mul_cancel₀ _ g.denomP_ne_zero, mul_assoc,
+    div_mul_cancel₀ _ g.denomP_ne_zero]
   ring
 
 lemma transmissionCoeff_pos (pol : LinearPolarization) : 0 < g.transmissionCoeff pol := by
-  have hn₁ := I.hn₁
-  have hc₁ := g.hcos₁
-  cases pol
-  · rw [transmissionCoeff]
-    have hden := g.denomS_pos
-    positivity
-  · rw [transmissionCoeff]
-    have hden := g.denomP_pos
-    positivity
+  cases pol <;> rw [transmissionCoeff] <;> positivity [I.hn₁, I.hn₂, g.hcos₁, g.hcos₂]
 
 /-!
 
@@ -207,24 +182,15 @@ lemma reflectance_nonneg (pol : LinearPolarization) : 0 ≤ g.reflectance pol :=
 
 lemma transmittance_nonneg (pol : LinearPolarization) : 0 ≤ g.transmittance pol := by
   rw [transmittance]
-  have hn₁ := I.hn₁
-  have hn₂ := I.hn₂
-  have hc₁ := g.hcos₁
-  have hc₂ := g.hcos₂
-  positivity
+  positivity [I.hn₁, I.hn₂, g.hcos₁, g.hcos₂]
 
 /-- Energy conservation `R + T = 1` for both linear polarizations. -/
 lemma reflectance_add_transmittance (pol : LinearPolarization) :
     g.reflectance pol + g.transmittance pol = 1 := by
-  have hinc : I.n₁ * Real.cos g.θ₁ ≠ 0 := ne_of_gt (mul_pos I.hn₁ g.hcos₁)
-  cases pol
+  have hinc : I.n₁ * Real.cos g.θ₁ ≠ 0 := by positivity [I.hn₁, g.hcos₁]
+  cases pol <;>
   · rw [reflectance, transmittance, reflectionCoeff, transmissionCoeff]
-    have hden := g.denomS_ne_zero
-    field_simp
-    ring
-  · rw [reflectance, transmittance, reflectionCoeff, transmissionCoeff]
-    have hden := g.denomP_ne_zero
-    field_simp
+    field_simp [g.denomS_ne_zero, g.denomP_ne_zero]
     ring
 
 lemma reflectance_le_one (pol : LinearPolarization) : g.reflectance pol ≤ 1 := by
