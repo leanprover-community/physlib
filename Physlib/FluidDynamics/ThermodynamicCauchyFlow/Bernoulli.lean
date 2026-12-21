@@ -25,6 +25,8 @@ from the Bernoulli function, subtract the potential at the point where the flux 
 - `bernoulliFunction` : The Bernoulli function `|u|^2 / 2 + h + Phi`.
 - `LocalBernoulliLaw` : Vanishing spatial gradient of the Bernoulli function.
 - `BernoulliLaw` : Spatial constancy of the Bernoulli function at each time.
+- `LocalBernoulliLaw.bernoulliLaw` : The local law implies the global law for a spatially
+  differentiable Bernoulli function.
 - `BernoulliLaw.energyFlux_eq` : Energy flux in terms of the Bernoulli value at a reference point.
 - `BernoulliLaw.energyFlux_eq_smul_momentumDensity` : With zero potential the two flux fields
   are proportional at each time.
@@ -74,6 +76,20 @@ def BernoulliLaw
     (d : ℕ) (flow : ThermodynamicCauchyFlow d) (potential : Space d → ℝ) : Prop :=
   ∀ t x y, bernoulliFunction d flow potential t x = bernoulliFunction d flow potential t y
 
+variable {d : ℕ} {flow : ThermodynamicCauchyFlow d} {potential : Space d → ℝ}
+
+/-- A spatially differentiable Bernoulli function with zero gradient is constant in space
+at each time, so one reference value suffices for the whole flow. -/
+lemma LocalBernoulliLaw.bernoulliLaw (h : LocalBernoulliLaw d flow potential)
+    (hd : ∀ t, Differentiable ℝ (bernoulliFunction d flow potential t)) :
+    BernoulliLaw d flow potential := by
+  intro t
+  apply is_const_of_fderiv_eq_zero (𝕜 := ℝ) (hd t)
+  intro x
+  ext v
+  rw [← grad_inner_repr_eq, h t x]
+  simp
+
 /-!
 
 ## C. Energy flux
@@ -86,8 +102,6 @@ noncomputable def ThermodynamicCauchyFlow.energyFlux (d : ℕ) (flow : Thermodyn
     VectorField d :=
   fun t x => (FluidFlow.specificKineticEnergy d flow.toFluidFlow t x + flow.enthalpy t x) •
     FluidFlow.momentumDensity d flow.toFluidFlow t x
-
-variable {d : ℕ} {flow : ThermodynamicCauchyFlow d} {potential : Space d → ℝ}
 
 /-- Under Bernoulli's law, the value at any reference point `y` determines the energy flux at
 `x` given the local mass flux and potential. -/
