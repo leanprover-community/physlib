@@ -440,6 +440,9 @@ public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Kernel.
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Limits
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Normalize
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.PontryaginMeasure
+public import PhyslibAlpha.Mathematics.TauCeti.Geometry.Manifold.ContMDiff.Groupoid
+public import PhyslibAlpha.Mathematics.TauCeti.Geometry.Manifold.FiberBundle.Basic
+public import PhyslibAlpha.Mathematics.TauCeti.Geometry.Manifold.FiberBundle.Principal
 public import PhyslibAlpha.Mathematics.TauCeti.LinearAlgebra.Dimension.Submodule
 public import PhyslibAlpha.Mathematics.TauCeti.LinearAlgebra.Matrix.PosSemidef
 public import PhyslibAlpha.Mathematics.TauCeti.MeasureTheory.Function.StronglyMeasurable.InnerRegular
