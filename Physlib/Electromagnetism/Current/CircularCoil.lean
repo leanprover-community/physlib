@@ -116,8 +116,7 @@ def electromagneticPotential (C : CircularCoil) (𝓕 : FreeSpace) : Electromagn
 /-- The spatial derivative of the vector-potential integrand away from the wire. -/
 private def vectorPotentialIntegrandDeriv (C : CircularCoil) (x : Space 3) (θ : ℝ) :
     Space 3 →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
-  ContinuousLinearMap.smulRightL ℝ (Space 3) (EuclideanSpace ℝ (Fin 3))
-    ((-(‖x - C.wirePoint θ‖ ^ 3)⁻¹) • innerSL ℝ (x - C.wirePoint θ))
+  ((-(‖x - C.wirePoint θ‖ ^ 3)⁻¹) • innerSL ℝ (x - C.wirePoint θ)).smulRight
     (deriv C.position θ)
 
 private lemma hasFDerivAt_vectorPotentialIntegrand (C : CircularCoil) (x : Space 3) (θ : ℝ)
@@ -230,12 +229,14 @@ private lemma continuous_vectorPotentialIntegrandDeriv_onAxis (C : CircularCoil)
   have hprojection : Continuous projection :=
     (continuous_const (y := -(√(C.radius ^ 2 + z ^ 2) ^ 3)⁻¹)).smul
       ((innerSL ℝ (E := Space 3)).continuous.comp hdisp)
-  let rankOne := ContinuousLinearMap.smulRightL ℝ (Space 3) (EuclideanSpace ℝ (Fin 3))
+  let rankOne : (Space 3 →L[ℝ] ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 3) →L[ℝ]
+      Space 3 →L[ℝ] EuclideanSpace ℝ (Fin 3) := ContinuousLinearMap.smulRightL ..
   have h : Continuous (fun θ => rankOne (projection θ) (deriv C.position θ)) :=
     (rankOne.continuous.comp hprojection).clm_apply htangent.continuous
   have heq (θ : ℝ) : C.vectorPotentialIntegrandDeriv (axisPoint z) θ =
       rankOne (projection θ) (deriv C.position θ) := by
-    simp only [vectorPotentialIntegrandDeriv, norm_axis_sub_wirePoint, rankOne, projection]
+    simp only [vectorPotentialIntegrandDeriv, norm_axis_sub_wirePoint, rankOne, projection,
+      ContinuousLinearMap.smulRightL_apply_apply]
   simpa only [heq] using h
 
 private lemma curlOfFDeriv_vectorPotentialIntegrandDeriv_onAxis (C : CircularCoil) (z θ : ℝ) :
