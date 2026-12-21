@@ -27,6 +27,7 @@ The elliptic integral uses the parameter `k²`.
 - `ellipticClock_add_pi` computes the elapsed time for a half-turn.
 - `hasDerivAt_librationSpeed` verifies the nonlinear equation in real time.
 - `isSolution_libration` and `eq_libration_of_rest` give global existence and uniqueness.
+- `first_zero_of_rest` identifies the first bottom crossing with the quarter period.
 
 ## iii. Table of contents
 
@@ -34,6 +35,7 @@ The elliptic integral uses the parameter `k²`.
 - B. The elliptic clock
 - C. Inverting the clock
 - D. The solution released from rest
+- E. First passage to the bottom
 
 ## iv. References
 
@@ -327,5 +329,63 @@ lemma eq_libration_of_rest {θ : Time → EuclideanSpace ℝ (Fin 1)}
     fin_cases i
     exact hx.trans (S.libration_initial hA).symm
   · exact hv.trans (S.deriv_libration_zero _).symm
+
+/-!
+## E. First passage to the bottom
+-/
+
+variable {θ : Time → EuclideanSpace ℝ (Fin 1)}
+
+lemma omega_mul_periodFormula (A : ℝ) :
+    S.ω * S.periodFormula A = 4 * completeEllipticK (sin (A / 2) ^ 2) := by
+  rw [periodFormula, ← S.inverse_ω_sq, sqrt_inv, sqrt_sq S.ω_pos.le]
+  field_simp [S.ω_ne_zero]
+
+lemma swingPhase_quarter (hA : |A| < π) :
+    S.swingPhase (sin_half_sq_lt_one hA) (S.periodFormula A / 4) = 0 := by
+  apply (ellipticClock_strictMono (sin_half_sq_lt_one hA)).injective
+  rw [ellipticClock_swingPhase, ellipticClock_zero, ← mul_div_assoc, omega_mul_periodFormula]
+  ring
+
+/-- The motion from the positive turning point to the bottom is strictly decreasing. -/
+lemma strictAntiOn_descent (h : S.IsSolution θ) (hx : θ 0 0 = A) (hv : ∂ₜ θ 0 = 0)
+    (h₀ : 0 < A) (hπ : A < π) :
+    StrictAntiOn (fun t : ℝ => θ (t : Time) 0) (Icc 0 (S.periodFormula A / 4)) := by
+  have hA : |A| < π := by rwa [abs_of_pos h₀]
+  have hk := sin_half_sq_lt_one hA
+  have hpos : 0 < sin (A / 2) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hm := S.swingPhase_strictAnti hk
+  have hmem (t : ℝ) (ht : t ∈ Icc 0 (S.periodFormula A / 4)) :
+      S.swingPhase hk t ∈ Icc (-(π / 2)) (π / 2) := by
+    have hl := hm.antitone ht.2
+    have hu := hm.antitone ht.1
+    rw [S.swingPhase_quarter hA] at hl
+    rw [S.swingPhase_zero] at hu
+    exact ⟨le_trans (by linarith [pi_pos]) hl, hu⟩
+  rw [S.eq_libration_of_rest h hx hv hA]
+  intro s hs t ht hst
+  simp only [libration_apply, librationAngle, swingAngle]
+  apply mul_lt_mul_of_pos_left _ (by norm_num)
+  apply strictMonoOn_arcsin (abs_le.mp (swing_lt_one hk _).le)
+    (abs_le.mp (swing_lt_one hk _).le)
+  exact mul_lt_mul_of_pos_left (strictMonoOn_sin (hmem t ht) (hmem s hs) (hm hst)) hpos
+
+/-- The first positive time the pendulum reaches the bottom is one quarter of the period
+formula, equivalently the descent integral in `quarterPeriod_integral`. -/
+lemma first_zero_of_rest (h : S.IsSolution θ) (hx : θ 0 0 = A) (hv : ∂ₜ θ 0 = 0)
+    (h₀ : 0 < A) (hπ : A < π) :
+    IsLeast {t : ℝ | 0 < t ∧ θ (t : Time) 0 = 0} (S.periodFormula A / 4) := by
+  have hA : |A| < π := by rwa [abs_of_pos h₀]
+  have hp := div_pos (S.periodFormula_pos (sin_half_sq_lt_one hA)) (by norm_num : (0 : ℝ) < 4)
+  have hz : θ ((S.periodFormula A / 4 : ℝ) : Time) 0 = 0 := by
+    rw [S.eq_libration_of_rest h hx hv hA, libration_apply, librationAngle]
+    change swingAngle _ (S.swingPhase _ (S.periodFormula A / 4)) = 0
+    rw [S.swingPhase_quarter hA]
+    simp [swingAngle]
+  refine ⟨⟨hp, hz⟩, ?_⟩
+  rintro t ⟨ht, he⟩
+  by_contra! hlt
+  exact (S.strictAntiOn_descent h hx hv h₀ hπ ⟨ht.le, hlt.le⟩ ⟨hp.le, le_rfl⟩ hlt).ne
+    (hz.trans he.symm)
 
 end ClassicalMechanics.SimplePendulum
