@@ -296,7 +296,6 @@ Physlib/Relativity/Tensors/ComplexTensor/Matrix/Pre.lean
 Physlib/Relativity/Tensors/ComplexTensor/Metrics/Basic.lean
 Physlib/Relativity/Tensors/ComplexTensor/Metrics/Lemmas.lean
 Physlib/Relativity/Tensors/ComplexTensor/Metrics/Pre.lean
-Physlib/Relativity/Tensors/ComplexTensor/OfGaussianInt.lean
 Physlib/Relativity/Tensors/ComplexTensor/Units/Basic.lean
 Physlib/Relativity/Tensors/ComplexTensor/Units/Pre.lean
 Physlib/Relativity/Tensors/ComplexTensor/Units/Symm.lean
