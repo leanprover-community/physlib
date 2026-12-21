@@ -989,6 +989,7 @@ public import PhyslibAlpha.Relativity.Tensors.Reindexing
 public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div
+public import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Line
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Ring
