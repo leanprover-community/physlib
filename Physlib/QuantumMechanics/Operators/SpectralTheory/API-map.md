@@ -69,8 +69,8 @@ of the measure); for a continuous multiplier it is the closure of the range. [15
 ## Lean References
 
 1. Physlib/QuantumMechanics/Operators/SpectralTheory/Basic.lean — `resolvent`, `notation 𝑅`,
-   `resolventSet`, `notation ρ`, `resolventSet_isOpen`, `resolventSet_eq_empty`,
-   `IsClosed.resolventSet_eq`, `IsClosed.resolventSet_eq'`
+   `resolventSet'`, `notation ρ`, `resolventSet'_isOpen`, `resolventSet'_eq_empty`,
+   `IsClosed.resolventSet'_eq`, `IsClosed.resolventSet'_eq'`
 2. Physlib/QuantumMechanics/Operators/SpectralTheory/Basic.lean — `spectrum`, `notation σ`,
    `spectrum_isClosed`, `spectrum_eq_univ`, `pointSpectrum`, `residualSpectrum`,
    `continuousSpectrum`, `IsClosed.spectrum_eq`, `pointSpectrum_inter_residualSpectrum`,
@@ -95,8 +95,8 @@ of the measure); for a continuous multiplier it is the closure of the range. [15
 9. Physlib/QuantumMechanics/Operators/SpectralTheory/Symmetric.lean — `isEssentiallySelfAdjoint_of_defectNumber_eq_zero`,
    `mem_range_sub_of_apply_eq_of_im_ne_zero`,
    `isEssentiallySelfAdjoint_of_dense_span_eigenvectors`
-10. Physlib/QuantumMechanics/Operators/SpectralTheory/SelfAdjoint.lean — `resolventSet_eq_regularityDomain`,
-   `mem_resolventSet_of_im_ne_zero`, `sub_smul_surjective`, `mem_resolventSet_of_range_eq_top`
+10. Physlib/QuantumMechanics/Operators/SpectralTheory/SelfAdjoint.lean — `resolventSet'_eq_regularityDomain`,
+   `mem_resolventSet'_of_im_ne_zero`, `sub_smul_surjective`, `mem_resolventSet'_of_range_eq_top`
 11. Physlib/QuantumMechanics/Operators/SpectralTheory/SelfAdjoint.lean — `spectrum_real`,
    `residualSpectrum_eq_empty`
 12. Physlib/QuantumMechanics/Operators/SpectralTheory/SelfAdjoint.lean — `unitaryConj_isSelfAdjoint`

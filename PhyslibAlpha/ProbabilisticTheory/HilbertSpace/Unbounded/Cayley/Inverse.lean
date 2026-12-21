@@ -172,7 +172,7 @@ lemma unitaryToPMap_cayleyUnitary_eq_cayleyPMap {T : H →ₗ.[ℂ] H}
 lemma cayleyUnitary_one_sub_ker_eq_bot {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) :
     (1 - unitaryToPMap (cayleyUnitary T hT)).toFun.ker = ⊥ := by
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have hker : (T + Complex.I • (1 : H →ₗ.[ℂ] H)).toFun.ker = ⊥ := by
     have heq : T - (-Complex.I) • (1 : H →ₗ.[ℂ] H) = T + Complex.I • 1 := by
@@ -259,7 +259,7 @@ lemma linearPMap_comp_inverse_apply {Q : H →ₗ.[ℂ] H}
 lemma inverseCayleyPMap_cayleyUnitary_domain {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) :
     (inverseCayleyPMap (cayleyUnitary T hT)).domain = T.domain := by
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have hplusker : (T + Complex.I • (1 : H →ₗ.[ℂ] H)).toFun.ker = ⊥ := by
     have heq : T - (-Complex.I) • (1 : H →ₗ.[ℂ] H) = T + Complex.I • 1 := by
@@ -330,7 +330,7 @@ lemma inverseCayleyPMap_cayleyUnitary {T : H →ₗ.[ℂ] H}
     intro q hq hq'
     simp only [LinearPMap.sub_apply, LinearPMap.smul_apply]
     module
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have hplusker : (T + Complex.I • (1 : H →ₗ.[ℂ] H)).toFun.ker = ⊥ := by
     have heq : T - (-Complex.I) • (1 : H →ₗ.[ℂ] H) = T + Complex.I • 1 := by

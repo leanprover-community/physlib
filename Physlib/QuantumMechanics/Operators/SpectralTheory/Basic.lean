@@ -41,7 +41,7 @@ Definitions (corresponding to an operator `T : H →ₗ.[ℂ] H`)
     deficiency subspace as a (possibly infinite) cardinal.
 - `LinearPMap.numericalRange` (`Θ`) : The set of complex numbers `⟪x, T x⟫_ℂ` as `x` ranges over
     the unit sphere in `T.domain`.
-- `LinearPMap.resolventSet` (`ρ`) : The set of complex numbers `z` for which `T - z • 1`
+- `LinearPMap.resolventSet'` (`ρ`) : The set of complex numbers `z` for which `T - z • 1`
     has a continuous (equivalently, bounded) inverse with domain all of `H`.
 - `LinearPMap.spectrum` (`σ`) : The complement of the resolvent set.
 - `LinearPMap.pointSpectrum` (`σᵖ`) : The set of complex numbers `z` for which `T - z • 1`
@@ -60,7 +60,7 @@ Main results
 - `compl_closure_numericalRange_subset_regularityDomain` : The regularity domain contains
     the exterior of the numerical range.
 - `numericalRange_convex` : The Toeplitz-Hausdorff theorem — the numerical range is a convex set.
-- `resolventSet_isOpen` and `spectrum_isClosed` : The resolvent set is an open subset of ℂ
+- `resolventSet'_isOpen` and `spectrum_isClosed` : The resolvent set is an open subset of ℂ
     and its complement, the spectrum, is closed.
 - `IsClosed.spectrum_eq` : For a closed operator the spectrum is the union of the point, residual
     and continuous spectra.
@@ -634,23 +634,29 @@ theorem numericalRange_convex (T : H →ₗ.[ℂ] H) : Convex ℝ (Θ T) := by
 /-- The resolvent set, `ρ`, of a partial linear map.
 
   A complex number `z` is in `ρ T` iff the linear map `T - z • 1` from `T.domain` to `H`
-  is a bijection with continuous (equivalently, bounded) inverse. -/
-def resolventSet (T : H →ₗ.[ℂ] H) : Set ℂ :=
+  is a bijection with continuous (equivalently, bounded) inverse.
+
+  Note: this is primed to avoid a name clash with Mathlib's `LinearPMap.resolventSet`
+  (`Mathlib.LinearAlgebra.Resolvent`), which was added independently and only requires algebraic
+  bijectivity without continuity of the inverse. On a complete space the two definitions coincide
+  for closed operators (see `IsClosed.resolventSet'_eq`), while for non-closed operators this
+  definition yields `∅` (see `resolventSet'_eq_empty`). -/
+def resolventSet' (T : H →ₗ.[ℂ] H) : Set ℂ :=
   {z : ℂ | (T - z • 1).toFun.ker = ⊥ ∧ (T - z • 1).toFun.range = ⊤ ∧ Continuous (𝑅 T z)}
 
-@[inherit_doc resolventSet]
-scoped notation "ρ" => resolventSet
+@[inherit_doc resolventSet']
+scoped notation "ρ" => resolventSet'
 
-lemma resolventSet_eq (T : H →ₗ.[ℂ] H) :
+lemma resolventSet'_eq (T : H →ₗ.[ℂ] H) :
     ρ T = {z | (T - z • 1).toFun.ker = ⊥ ∧ (T - z • 1).toFun.range = ⊤ ∧ Continuous (𝑅 T z)} :=
   rfl
 
-lemma mem_resolventSet_iff {T : H →ₗ.[ℂ] H} {z : ℂ} :
+lemma mem_resolventSet'_iff {T : H →ₗ.[ℂ] H} {z : ℂ} :
     z ∈ ρ T ↔ (T - z • 1).toFun.ker = ⊥ ∧ (T - z • 1).toFun.range = ⊤ ∧ Continuous (𝑅 T z) :=
   Iff.rfl
 
 /-- If an operator is not closed then its resolvent set is empty. -/
-lemma resolventSet_eq_empty [CompleteSpace H] {T : H →ₗ.[ℂ] H} (h : ¬T.IsClosed) : ρ T = ∅ := by
+lemma resolventSet'_eq_empty [CompleteSpace H] {T : H →ₗ.[ℂ] H} (h : ¬T.IsClosed) : ρ T = ∅ := by
   refine eq_empty_iff_forall_notMem.mpr fun z ⟨h_ker, h_range, h_cont⟩ ↦ ?_
   suffices (T - z • 1).IsClosed by
     have hTz : T - z • 1 + z • 1 = T :=
@@ -660,15 +666,15 @@ lemma resolventSet_eq_empty [CompleteSpace H] {T : H →ₗ.[ℂ] H} (h : ¬T.Is
   apply (isClosed_iff_isClosed_domain_of_continuous h_cont).mpr
   simp [inverse_domain, h_range]
 
-lemma resolventSet_subset_regularityDomain (T : H →ₗ.[ℂ] H) : ρ T ⊆ T.regularityDomain :=
+lemma resolventSet'_subset_regularityDomain (T : H →ₗ.[ℂ] H) : ρ T ⊆ T.regularityDomain :=
   fun _ ⟨h_ker, _, h_cont⟩ ↦ mem_regularityDomain_iff.mpr ⟨h_ker, h_cont⟩
 
 /-- For a closed operator the continuity of the resolvent is redundant
   in the definition of the resolvent set. -/
-lemma IsClosed.resolventSet_eq [CompleteSpace H] {T : H →ₗ.[ℂ] H} (hT : T.IsClosed) :
+lemma IsClosed.resolventSet'_eq [CompleteSpace H] {T : H →ₗ.[ℂ] H} (hT : T.IsClosed) :
     ρ T = {z : ℂ | (T - z • 1).toFun.ker = ⊥ ∧ (T - z • 1).toFun.range = ⊤} := by
   ext z
-  rw [mem_resolventSet_iff, Set.mem_ofPred_eq, and_congr_right_iff, and_iff_left_iff_imp]
+  rw [mem_resolventSet'_iff, Set.mem_ofPred_eq, and_congr_right_iff, and_iff_left_iff_imp]
   intro h_ker h_range
   refine continuous_of_isClosed_domain ?_ ?_
   · apply (inverse_closed_iff (toFun_ker_eq_bot_iff.mp h_ker)).mpr
@@ -677,19 +683,19 @@ lemma IsClosed.resolventSet_eq [CompleteSpace H] {T : H →ₗ.[ℂ] H} (hT : T.
 
 /-- For a closed operator the resolvent set consists of those regular points for which
   the defect number is zero. -/
-lemma IsClosed.resolventSet_eq' [CompleteSpace H] {T : H →ₗ.[ℂ] H} (hT : T.IsClosed) :
+lemma IsClosed.resolventSet'_eq' [CompleteSpace H] {T : H →ₗ.[ℂ] H} (hT : T.IsClosed) :
     ρ T = T.regularityDomain ∩ T.defectNumber ⁻¹' {0} := by
   ext z
   refine ⟨fun hρ ↦ ?_, fun ⟨h_reg, h_defect⟩ ↦ ?_⟩
-  · have hz : z ∈ T.regularityDomain := T.resolventSet_subset_regularityDomain hρ
+  · have hz : z ∈ T.regularityDomain := T.resolventSet'_subset_regularityDomain hρ
     exact ⟨hz, (hT.defectNumber_eq_zero_iff hz).mpr hρ.2.1⟩
   · obtain ⟨h_ker, h_cont⟩ := mem_regularityDomain_iff.mp h_reg
     exact ⟨h_ker, (hT.defectNumber_eq_zero_iff h_reg).mp h_defect, h_cont⟩
 
 /-- The resolvent set is an open subset of ℂ. -/
-lemma resolventSet_isOpen [CompleteSpace H] (T : H →ₗ.[ℂ] H) : IsOpen (ρ T) := by
+lemma resolventSet'_isOpen [CompleteSpace H] (T : H →ₗ.[ℂ] H) : IsOpen (ρ T) := by
   by_cases hT : T.IsClosed
-  · rw [hT.resolventSet_eq']
+  · rw [hT.resolventSet'_eq']
     apply isOpen_iff_forall_mem_open.mpr
     intro z₁ hz₁
     refine ⟨connectedComponentIn T.regularityDomain z₁, fun z₂ hz₂ ↦ ⟨?_, ?_⟩, ?_, ?_⟩
@@ -697,7 +703,7 @@ lemma resolventSet_isOpen [CompleteSpace H] (T : H →ₗ.[ℂ] H) : IsOpen (ρ 
     · simp_all [hT.isClosable.defectNumber_const hz₂]
     · exact T.regularityDomain_isOpen.connectedComponentIn
     · exact mem_connectedComponentIn hz₁.1
-  · simp [resolventSet_eq_empty hT]
+  · simp [resolventSet'_eq_empty hT]
 
 /-!
 ### D.2. Spectrum
@@ -717,15 +723,15 @@ lemma spectrum_eq (T : H →ₗ.[ℂ] H) : σ T = (ρ T)ᶜ := rfl
 
 lemma mem_spectrum_iff {T : H →ₗ.[ℂ] H} {z : ℂ} :
     z ∈ σ T ↔ (T - z • 1).toFun.ker ≠ ⊥ ∨ (T - z • 1).toFun.range ≠ ⊤ ∨ ¬Continuous (𝑅 T z) := by
-  simp only [spectrum_eq, mem_compl_iff, mem_resolventSet_iff, not_and_or, ne_eq]
+  simp only [spectrum_eq, mem_compl_iff, mem_resolventSet'_iff, not_and_or, ne_eq]
 
 /-- If an operator is not closed then its spectrum is all of ℂ. -/
 lemma spectrum_eq_univ [CompleteSpace H] {T : H →ₗ.[ℂ] H} (h : ¬T.IsClosed) : σ T = univ :=
-  compl_empty ▸ compl_inj_iff.mpr (resolventSet_eq_empty h)
+  compl_empty ▸ compl_inj_iff.mpr (resolventSet'_eq_empty h)
 
 /-- The spectrum is a closed subset of ℂ. -/
 lemma spectrum_isClosed [CompleteSpace H] (T : H →ₗ.[ℂ] H) : _root_.IsClosed (σ T) :=
-  T.resolventSet_isOpen.isClosed_compl
+  T.resolventSet'_isOpen.isClosed_compl
 
 /-!
 #### D.2.1. Point spectrum
