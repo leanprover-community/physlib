@@ -247,6 +247,27 @@ lemma partitionFunction_pos_finite
         IsFinite.phase_space_unit_eq_one (𝓒:=𝓒), pow_zero]
     using mathematicalPartitionFunction_pos_finite kB (𝓒:=𝓒) (T:=T)
 
+/-- The Helmholtz free energy of a finite canonical ensemble at positive temperature is at most
+the energy of every microstate, and so at most the ground-state energy. This holds because the
+partition function is at least the Boltzmann factor of any single microstate. -/
+lemma helmholtzFreeEnergy_le_energy [MeasurableSingletonClass ι] [IsFinite 𝓒]
+    (T : Temperature) (hT : 0 < T.val) (i : ι) :
+    𝓒.helmholtzFreeEnergy kB T ≤ 𝓒.energy i := by
+  have hle : exp (- T.β kB * 𝓒.energy i) ≤ 𝓒.partitionFunction kB T := by
+    rw [partitionFunction_of_fintype]
+    exact Finset.single_le_sum (f := fun j => exp (- T.β kB * 𝓒.energy j))
+      (fun j _ => (exp_pos _).le) (Finset.mem_univ i)
+  have hlog := Real.log_le_log (exp_pos _) hle
+  rw [log_exp] at hlog
+  have hT' : (0 : ℝ) < T.val := by exact_mod_cast hT
+  have hkβT : T.val * ((kB : ℝ) * (T.β kB : ℝ)) = 1 := by
+    rw [kB_mul_beta kB T hT, mul_one_div, div_self hT'.ne']
+  have hmul := mul_le_mul_of_nonneg_left hlog (mul_pos kB.val_pos hT').le
+  rw [show (kB : ℝ) * T.val * (- T.β kB * 𝓒.energy i) = - 𝓒.energy i by
+    linear_combination (- 𝓒.energy i) * hkβT] at hmul
+  rw [helmholtzFreeEnergy_def]
+  linarith
+
 /-- Finite specialization: non-negativity (indeed positivity) of probabilities. -/
 lemma probability_nonneg_finite
     [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι] (T : Temperature) (i : ι) :

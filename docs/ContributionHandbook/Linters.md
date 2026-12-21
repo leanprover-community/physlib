@@ -146,10 +146,11 @@ to that list.
 - `alphaFileImports`: `PhyslibAlpha.lean` has a line containing `import` for every file in
   `PhyslibAlpha/`. A file which does not build may be commented out there, but its line must stay.
 - `noAlphaImports`: no file in `Physlib/` or `QuantumInfo/` imports a file from `PhyslibAlpha/`.
-- `forMathlib_lint`: no file in `Physlib/Mathematics/ForMathlib/` imports a file of `Physlib`,
-  `PhyslibAlpha` or `QuantumInfo` from outside `ForMathlib`, and every file in `ForMathlib` is
-  imported, directly or through other `ForMathlib` files, by a file outside it (library root
-  files such as `Physlib.lean` do not count).
+- `forMathlib_lint`: no file in `Physlib/Mathematics/ForMathlib/` or
+  `PhyslibAlpha/Mathematics/ForMathlib/` imports a file of `Physlib`, `PhyslibAlpha` or
+  `QuantumInfo` from outside these two directories, and every file in them is imported, directly
+  or through other `ForMathlib` files, by a file outside them (library root files such as
+  `Physlib.lean` do not count).
 
 <a id="todo-tags"></a>
 
