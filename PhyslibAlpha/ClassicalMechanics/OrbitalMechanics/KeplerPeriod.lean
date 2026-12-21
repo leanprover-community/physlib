@@ -6,7 +6,6 @@ Authors: Cody Dumka
 module
 
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.KeplerEllipse
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
@@ -139,21 +138,6 @@ lemma exists_full_turn (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0))
 ## C. Harmonic motion in eccentric anomaly
 -/
 
-omit h in
-private lemma rotated_eq {q p : ℝ → V} {f g : ℝ → ℝ}
-    (hf : ∀ u, HasDerivAt f (g u) u)
-    (hq : ∀ u, HasDerivAt q (g u • p u) u)
-    (hp : ∀ u, HasDerivAt p (-(g u) • q u) u) (s t : ℝ) :
-    Real.cos (f t - f s) • q t - Real.sin (f t - f s) • p t = q s := by
-  let z := fun u => Real.cos (f u - f s) • q u - Real.sin (f u - f s) • p u
-  have hd (u : ℝ) : HasDerivAt z 0 u := by
-    have ha := (hf u).sub_const (f s)
-    convert! (ha.cos.smul (hq u)).sub (ha.sin.smul (hp u)) using 1
-    module
-  have hz := is_const_of_deriv_eq_zero (fun u => (hd u).differentiableAt)
-    (fun u => (hd u).deriv) t s
-  simpa [z] using hz
-
 /-- Scaled displacement from the center of the ellipse. The vector from the force center
 to the second focus is the initial Runge-Lenz vector divided by the specific energy. -/
 def centered (μ k : ℝ) (x v : ℝ → V) (t : ℝ) : V :=
@@ -190,17 +174,30 @@ lemma rotation (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (s t : ℝ) :
     let p := tangent k x v
     Real.cos δ • q t - Real.sin δ • p t = q s ∧
       Real.cos δ • p t + Real.sin δ • q t = p s := by
+  have rotate {q p : ℝ → V} {f g : ℝ → ℝ}
+      (hf : ∀ u, HasDerivAt f (g u) u)
+      (hq : ∀ u, HasDerivAt q (g u • p u) u)
+      (hp : ∀ u, HasDerivAt p (-(g u) • q u) u) (s t : ℝ) :
+      Real.cos (f t - f s) • q t - Real.sin (f t - f s) • p t = q s := by
+    let z := fun u => Real.cos (f u - f s) • q u - Real.sin (f u - f s) • p u
+    have hd (u : ℝ) : HasDerivAt z 0 u := by
+      have ha := (hf u).sub_const (f s)
+      convert! (ha.cos.smul (hq u)).sub (ha.sin.smul (hp u)) using 1
+      module
+    have hz := is_const_of_deriv_eq_zero (fun u => (hd u).differentiableAt)
+      (fun u => (hd u).deriv) t s
+    simpa [z] using hz
   have hf := h.hasDerivAt_eccentricPhase hk
   have hq := h.hasDerivAt_centered k
   have hp := h.hasDerivAt_tangent hk
-  refine ⟨rotated_eq hf hq hp s t, ?_⟩
+  refine ⟨rotate hf hq hp s t, ?_⟩
   have h₁ (u : ℝ) : HasDerivAt (tangent k x v)
       ((k / ‖x u‖) • (-centered μ k x v u)) u := by simpa using hp u
   have h₂ (u : ℝ) : HasDerivAt (fun t => -centered μ k x v t)
       (-(k / ‖x u‖) • tangent k x v u) u := by
     rw [neg_smul]
     exact (hq u).neg
-  simpa using rotated_eq (p := fun t => -centered μ k x v t) hf h₁ h₂ s t
+  simpa using rotate (p := fun t => -centered μ k x v t) hf h₁ h₂ s t
 
 /-- After a full turn both position and velocity return to their initial values. -/
 lemma return_of_full_turn (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (hk₀ : 0 < k)
@@ -217,22 +214,9 @@ lemma return_of_full_turn (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (hk�
 ## D. The least positive period
 -/
 
-omit h in
-private lemma cos_eq_one_of_fixed {q p : V} {δ : ℝ} (hp : p ≠ 0)
-    (h₁ : Real.cos δ • q - Real.sin δ • p = q)
-    (h₂ : Real.cos δ • p + Real.sin δ • q = p) :
-    Real.cos δ = 1 := by
-  have hz : ((1 - Real.cos δ) ^ 2 + Real.sin δ ^ 2) • p = 0 := by
-    calc
-      _ = (1 - Real.cos δ) • (p - (Real.cos δ • p + Real.sin δ • q)) +
-          Real.sin δ • (q - (Real.cos δ • q - Real.sin δ • p)) := by module
-      _ = 0 := by rw [h₁, h₂]; simp
-  have he := (smul_eq_zero.mp hz).resolve_right hp
-  linarith [Real.sin_sq_add_cos_sq δ]
-
 /-- A position period is also a velocity period. Thus at a period the oscillating correction
-to the linear part of the eccentric anomaly cancels. -/
-lemma cos_mean_motion_mul_period (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0))
+to the eccentric anomaly cancels, leaving the mean motion `k³ / μ` times the period. -/
+lemma cos_eq_one_of_periodic (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0))
     (hk₀ : 0 < k) (hv₀ : v 0 ≠ 0) {T : ℝ} (hT : Function.Periodic x T) :
     Real.cos (k ^ 3 / μ * T) = 1 := by
   have hx : x T = x 0 := by simpa using hT 0
@@ -249,7 +233,18 @@ lemma cos_mean_motion_mul_period (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0
   have hpt : tangent k x v T = tangent k x v 0 := by simp only [tangent, hx, hv]
   obtain ⟨h₁, h₂⟩ := h.rotation hk 0 T
   rw [hδ, hq, hpt] at h₁ h₂
-  exact cos_eq_one_of_fixed hp h₁ h₂
+  have fixed {q p : V} {δ : ℝ} (hp : p ≠ 0)
+      (h₁ : Real.cos δ • q - Real.sin δ • p = q)
+      (h₂ : Real.cos δ • p + Real.sin δ • q = p) :
+      Real.cos δ = 1 := by
+    have hz : ((1 - Real.cos δ) ^ 2 + Real.sin δ ^ 2) • p = 0 := by
+      calc
+        _ = (1 - Real.cos δ) • (p - (Real.cos δ • p + Real.sin δ • q)) +
+            Real.sin δ • (q - (Real.cos δ • q - Real.sin δ • p)) := by module
+        _ = 0 := by rw [h₁, h₂]; simp
+    have he := (smul_eq_zero.mp hz).resolve_right hp
+    linarith [Real.sin_sq_add_cos_sq δ]
+  exact fixed hp h₁ h₂
 
 /-- One full turn takes `2π μ / k³` from every starting time. -/
 lemma periodic (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (hk₀ : 0 < k) :
@@ -264,7 +259,7 @@ lemma periodic (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0)) (hk₀ : 0 < k)
     linarith
   rw [he, hx]
 
-/-- No shorter positive time is a period of the position. -/
+/-- `2π μ / k³` is the least positive period of the position. -/
 lemma isLeast_period (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0))
     (hk₀ : 0 < k) (hv₀ : v 0 ≠ 0) :
     IsLeast {T : ℝ | 0 < T ∧ Function.Periodic x T} (2 * Real.pi * μ / k ^ 3) := by
@@ -276,7 +271,7 @@ lemma isLeast_period (hk : k ^ 2 = -2 * specificEnergy μ (x 0) (v 0))
   have hu : k ^ 3 / μ * T < 2 * Real.pi := by
     field_simp at hlt ⊢
     linarith
-  have hc := h.cos_mean_motion_mul_period hk hk₀ hv₀ hp
+  have hc := h.cos_eq_one_of_periodic hk hk₀ hv₀ hp
   exact hl.ne' ((Real.cos_eq_one_iff_of_lt_of_lt (by linarith [Real.pi_pos]) hu).mp hc)
 
 /-- The least positive period and the semi-major axis determined by the initial

@@ -316,8 +316,9 @@ lemma binarySignedSweptArea_eq_of_eq_duration {a b u v u' v' : ℝ}
 
 /-- Kepler's third law for a collision-free planar binary with negative initial specific
 energy and nonzero initial angular momentum. The least positive period `T` of the relative
-displacement satisfies `T² G (M + m) = 4π² a³`. On that cycle the sum of distances to
-the two foci is `2 a`, so the axis in the period law is the geometric semi-major axis. -/
+displacement satisfies `T² μ = 4π² a³`, where `μ` is `G` times the sum of the masses.
+On that cycle the sum of distances to the two foci is `2 a`, so `a` is the geometric
+semi-major axis. -/
 theorem binary_kepler_third_law (hG : 0 < G) (hsep : ∀ t, (e 1).pos t ≠ (e 0).pos t)
     (hbound : system.binarySpecificEnergy e G 0 < 0)
     (hnr : system.binarySpecificAngularMomentum e 0 ≠ 0) :
@@ -337,9 +338,9 @@ theorem binary_kepler_third_law (hG : 0 < G) (hsep : ∀ t, (e 1).pos t ≠ (e 0
       fun t => system.hasDerivAt_deriv_relativePosition_of_gravity e G hi he (hsep t), hbound⟩
   have hv : deriv r 0 ≠ 0 := by
     intro hz
-    have hL := system.binarySpecificAngularMomentum_sq e 0
-    change system.binarySpecificAngularMomentum e 0 ^ 2 =
-      Kepler.specificAngularMomentumSq (r 0) (deriv r 0) at hL
+    have hL : system.binarySpecificAngularMomentum e 0 ^ 2 =
+        Kepler.specificAngularMomentumSq (r 0) (deriv r 0) :=
+      system.binarySpecificAngularMomentum_sq e 0
     simp [hz, Kepler.specificAngularMomentumSq, hnr] at hL
   obtain ⟨T, hT, hlaw⟩ := h.period_law hv
   refine ⟨T, hT, hlaw, ?_⟩

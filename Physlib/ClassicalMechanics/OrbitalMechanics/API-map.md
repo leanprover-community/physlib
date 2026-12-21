@@ -62,7 +62,7 @@ the separation of the foci. This includes the circular case of coincident foci. 
 
 For the same isolated planar binary, suppose the bodies stay apart for all real times.
 If at time zero the specific energy is negative and the angular momentum is nonzero, the
-relative displacement has a least positive period T. It satisfies T² G (M + m) = 4π² a³,
+relative displacement has a least positive period T. It satisfies T² G (M + m) = 4π² a³ {1},
 where a = μ / (−2 E) is the semi-major axis. Over one period the sum of the distances
 to the two foci is 2 a. [11]
 
