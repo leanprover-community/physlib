@@ -6,6 +6,7 @@ Authors: Cody Dumka
 module
 
 public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.PeriodFormula
+public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Solution
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
@@ -25,12 +26,14 @@ The elliptic integral uses the parameter `k²`.
 - `intervalIntegrable_descent` proves convergence at the release angle.
 - `ellipticClock_add_pi` computes the elapsed time for a half-turn.
 - `hasDerivAt_librationSpeed` verifies the nonlinear equation in real time.
+- `isSolution_libration` and `eq_libration_of_rest` give global existence and uniqueness.
 
 ## iii. Table of contents
 
 - A. The quarter-period substitution
 - B. The elliptic clock
 - C. Inverting the clock
+- D. The solution released from rest
 
 ## iv. References
 
@@ -266,5 +269,63 @@ lemma hasDerivAt_librationSpeed (hk : k ^ 2 < 1) (t : ℝ) :
   convert! (S.hasDerivAt_swingPhase hk t).cos.const_mul (-2 * S.ω * k) using 1
   rw [librationAngle, swingAngle, sin_two_mul, sin_arcsin hl.le hu.le, cos_arcsin, mul_pow]
   ring
+
+/-!
+## D. The solution released from rest
+-/
+
+open Time
+
+/-- The exact nonlinear swing, starting at rest with modulus `k`. -/
+def libration (hk : k ^ 2 < 1) (t : Time) : EuclideanSpace ℝ (Fin 1) :=
+  S.librationAngle hk (toRealCLE t) • EuclideanSpace.single 0 1
+
+lemma libration_apply (hk : k ^ 2 < 1) (t : Time) :
+    S.libration hk t 0 = S.librationAngle hk (toRealCLE t) := by
+  simp [libration]
+
+lemma deriv_libration (hk : k ^ 2 < 1) (t : Time) :
+    ∂ₜ (S.libration hk) t =
+      S.librationSpeed hk (toRealCLE t) • EuclideanSpace.single 0 1 :=
+  deriv_comp_toRealCLE_of_hasDerivAt
+    (fun s => S.librationAngle hk s • EuclideanSpace.single 0 1) t _
+    ((S.hasDerivAt_librationAngle hk _).smul_const _)
+
+/-- The inverse elliptic clock gives a smooth global solution of the full equation of motion. -/
+lemma isSolution_libration (hk : k ^ 2 < 1) : S.IsSolution (S.libration hk) := by
+  constructor
+  · have hs : ContDiff ℝ ∞ (S.librationAngle hk) := by
+      rw [contDiff_infty_iff_deriv]
+      refine ⟨fun t => (S.hasDerivAt_librationAngle hk t).differentiableAt, ?_⟩
+      rw [show _root_.deriv (S.librationAngle hk) = S.librationSpeed hk from
+        funext fun t => (S.hasDerivAt_librationAngle hk t).deriv]
+      exact contDiff_const.mul (S.swingPhase_contDiff hk).cos
+    exact (hs.comp toRealCLE.contDiff).smul contDiff_const
+  rw [S.equationOfMotion_iff_scalar]
+  intro t
+  rw [show ∂ₜ (S.libration hk) = _ from funext (S.deriv_libration hk)]
+  have ha := deriv_comp_toRealCLE_of_hasDerivAt
+    (fun s => S.librationSpeed hk s • (EuclideanSpace.single 0 1 : EuclideanSpace ℝ (Fin 1))) t _
+    ((S.hasDerivAt_librationSpeed hk _).smul_const _)
+  rw [ha, libration_apply]
+  simp
+
+lemma libration_initial (hA : |A| < π) :
+    S.libration (sin_half_sq_lt_one hA) 0 0 = A := by
+  rw [libration_apply, map_zero, librationAngle, swingPhase_zero, swingAngle_top hA]
+
+lemma deriv_libration_zero (hk : k ^ 2 < 1) : ∂ₜ (S.libration hk) 0 = 0 := by
+  simp [S.deriv_libration, librationSpeed, swingPhase_zero]
+
+/-- Every solution released from rest below the inverted position agrees with the
+inverse-clock construction. -/
+lemma eq_libration_of_rest {θ : Time → EuclideanSpace ℝ (Fin 1)}
+    (h : S.IsSolution θ) (hx : θ 0 0 = A) (hv : ∂ₜ θ 0 = 0) (hA : |A| < π) :
+    θ = S.libration (sin_half_sq_lt_one hA) := by
+  apply h.eq_of_initial (S.isSolution_libration _)
+  · ext i
+    fin_cases i
+    exact hx.trans (S.libration_initial hA).symm
+  · exact hv.trans (S.deriv_libration_zero _).symm
 
 end ClassicalMechanics.SimplePendulum
