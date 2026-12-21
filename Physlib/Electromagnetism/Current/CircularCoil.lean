@@ -6,12 +6,13 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Physlib.Electromagnetism.Dynamics.Basic
 public import Physlib.Electromagnetism.Kinematics.MagneticField
+public import Physlib.Electromagnetism.TemperedDistributional.Dynamics.IsExtrema
+public import Physlib.SpaceAndTime.Space.Norm.Basic
 /-!
-# The magnetic field of a circular coil
+# A circular current loop and its magnetic field
 
-We obtain the axial magnetic field of a circular current loop from its vector potential.
+We derive the axial field and prove Maxwell's equations for a steady circular line current.
 
 ## i. Overview
 
@@ -22,9 +23,19 @@ A circular wire in the xy-plane carries a steady current. At a point on the z-ax
 every current element is the same distance from the point. The transverse components
 of the field cancel over one revolution, leaving a field along the axis.
 
+On the wire the inverse distance is singular. We interpret the same vector potential as
+a tempered distribution. Its Laplacian picks out the current on the wire, and its divergence
+vanishes because the path is closed. This gives Maxwell's equations on all of space.
+
 ## ii. Key results
 
-- `Electromagnetism.CircularCoil.electromagneticPotential` is the static potential of the loop.
+- `Electromagnetism.CircularCoil.wireCurrent_apply` gives the current as a line integral.
+- `Electromagnetism.CircularCoil.vectorPotentialDist_apply` relates the distributional
+  potential to the function used in the axial field calculation.
+- `Electromagnetism.CircularCoil.electromagneticPotential_isExtrema` shows that the potential
+  solves the field equations with the loop as its source.
+- `Electromagnetism.CircularCoil.magneticFieldDist_div` and
+  `Electromagnetism.CircularCoil.magneticFieldDist_faraday` give the two homogeneous equations.
 - `Electromagnetism.CircularCoil.magneticFieldOnAxis_eq` gives the magnetic field at any
   height on the axis of the loop.
 
@@ -32,6 +43,8 @@ of the field cancel over one revolution, leaving a field along the axis.
 
 - A. The circular current loop
   - A.1. The vector potential
+  - A.2. The loop as a source and potential
+  - A.3. Maxwell's equations
 - B. The magnetic field on the axis
 
 ## iv. References
@@ -109,8 +122,8 @@ def vectorPotential (C : CircularCoil) (𝓕 : FreeSpace) (x : Space 3) :
     EuclideanSpace ℝ (Fin 3) :=
   (𝓕.μ₀ * C.current / (4 * π)) • ∫ θ in (0 : ℝ)..2 * π, C.vectorPotentialIntegrand x θ
 
-/-- The electromagnetic potential of the steady current loop with zero scalar potential. -/
-def electromagneticPotential (C : CircularCoil) (𝓕 : FreeSpace) : ElectromagneticPotential :=
+/-- The pointwise representative with zero scalar potential, used away from the wire. -/
+def offWirePotential (C : CircularCoil) (𝓕 : FreeSpace) : ElectromagneticPotential :=
   ElectromagneticPotential.ofStaticVectorPotential 𝓕.c (C.vectorPotential 𝓕)
 
 /-- The spatial derivative of the vector-potential integrand away from the wire. -/
@@ -160,6 +173,416 @@ private lemma hasFDerivAt_vectorPotential (C : CircularCoil) (𝓕 : FreeSpace) 
   rw [hderiv] at hd
   exact hd.const_smul (𝓕.μ₀ * C.current / (4 * π))
 
+end CircularCoil
+end Electromagnetism
+end
+
+public noncomputable section
+
+namespace Electromagnetism.CircularCoil
+open Real MeasureTheory Set
+
+/-!
+
+### A.2. The loop as a source and potential
+
+We integrate a translated kernel against the tangent vector over one turn. A point mass at
+zero gives the line current. The inverse distance with respect to volume gives the potential.
+The bounds below justify both integrations against Schwartz test functions.
+
+-/
+
+open Physlib Distribution SchwartzMap
+open Space hiding deriv
+open SpaceTime
+
+private lemma continuous_tangent (C : CircularCoil) :
+    Continuous (deriv C.position) :=
+  (C.contDiff_position (n := 1)).continuous_deriv le_rfl
+
+/-- Angular measure for one traversal of the wire. -/
+private abbrev turn : Measure ℝ := volume.restrict (Ioc (0 : ℝ) (2 * π))
+
+/-- The test function at displacement `x` from a current element, weighted by the kernel. -/
+private def pairing (C : CircularCoil) (k : Space 3 → ℝ) (η : 𝓢(Space 3, ℝ))
+    (p : ℝ × Space 3) : EuclideanSpace ℝ (Fin 3) :=
+  (η (p.2 + C.wirePoint p.1) * k p.2) • deriv C.position p.1
+
+private lemma pairing_bound (C : CircularCoil) (r : ℕ) (k : Space 3 → ℝ)
+    (η : 𝓢(Space 3, ℝ)) (p : ℝ × Space 3) :
+    ‖C.pairing k η p‖ ≤
+      ((1 + ‖C.wirePoint p.1‖) ^ r * ‖deriv C.position p.1‖ *
+        (‖((1 + ‖p.2‖) ^ r)⁻¹‖ * ‖k p.2‖)) *
+        (2 ^ r * (Finset.Iic (r, 0)).sup (schwartzSeminormFamily ℝ (Space 3) ℝ) η) := by
+  have ht := one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (r, 0))
+    (k := r) (n := 0) le_rfl le_rfl η (p.2 + C.wirePoint p.1)
+  rw [norm_iteratedFDeriv_zero] at ht
+  have htri : 1 + ‖p.2‖ ≤ (1 + ‖C.wirePoint p.1‖) * (1 + ‖p.2 + C.wirePoint p.1‖) := by
+    have hx := norm_sub_le (p.2 + C.wirePoint p.1) (C.wirePoint p.1)
+    rw [add_sub_cancel_right] at hx
+    nlinarith [mul_nonneg (norm_nonneg (C.wirePoint p.1)) (norm_nonneg (p.2 + C.wirePoint p.1))]
+  have hb : ‖η (p.2 + C.wirePoint p.1)‖ ≤ (1 + ‖C.wirePoint p.1‖) ^ r *
+      (2 ^ r * (Finset.Iic (r, 0)).sup (schwartzSeminormFamily ℝ (Space 3) ℝ) η) *
+      ((1 + ‖p.2‖) ^ r)⁻¹ := by
+    rw [le_mul_inv_iff₀ (by positivity), mul_comm]
+    apply (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) htri r)
+      (norm_nonneg _)).trans
+    rw [mul_pow, mul_assoc]
+    exact mul_le_mul_of_nonneg_left ht (by positivity)
+  rw [pairing, norm_smul, norm_mul,
+    Real.norm_of_nonneg (show 0 ≤ ((1 + ‖p.2‖) ^ r)⁻¹ by positivity)]
+  exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb (norm_nonneg (k p.2)))
+    (norm_nonneg (deriv C.position p.1))).trans (le_of_eq (by ring))
+
+private lemma angular_weight_integrable (C : CircularCoil) (r : ℕ) :
+    Integrable (fun θ => (1 + ‖C.wirePoint θ‖) ^ r * ‖deriv C.position θ‖) turn := by
+  have hw := (C.contDiff_wirePoint (n := 1)).continuous
+  have ht := C.continuous_tangent
+  exact Continuous.integrableOn_Ioc (by fun_prop)
+
+private lemma pairing_integrable (C : CircularCoil) {μ : Measure (Space 3)}
+    {k : Space 3 → ℝ} (hk : Measurable k) {r : ℕ}
+    (hr : Integrable (fun x => ‖((1 + ‖x‖) ^ r)⁻¹‖ * ‖k x‖) μ) (η : 𝓢(Space 3, ℝ)) :
+    Integrable (C.pairing k η) (turn.prod μ) := by
+  have hw := (C.contDiff_wirePoint (n := 1)).continuous
+  have ht := C.continuous_tangent
+  refine (((C.angular_weight_integrable r).mul_prod hr).mul_const _).mono' ?_
+    (.of_forall (C.pairing_bound r k η))
+  exact (((η.continuous.comp (continuous_snd.add (hw.comp continuous_fst))).measurable.mul
+    (hk.comp measurable_snd)).smul (ht.comp continuous_fst).measurable).aestronglyMeasurable
+
+/-- Integrate a translated scalar kernel along the oriented wire. -/
+private def loopDist (C : CircularCoil) (μ : Measure (Space 3))
+    (k : Space 3 → ℝ) (hk : Measurable k)
+    (h : ∃ r : ℕ, Integrable (fun x => ‖((1 + ‖x‖) ^ r)⁻¹‖ * ‖k x‖) μ) :
+    (Space 3) →d[ℝ] EuclideanSpace ℝ (Fin 3) := by
+  refine mkCLMtoNormedSpace (fun η => ∫ p, C.pairing k η p ∂turn.prod μ) ?_ ?_ ?_
+  · intro η ξ
+    obtain ⟨r, hr⟩ := h
+    rw [← integral_add (C.pairing_integrable hk hr η) (C.pairing_integrable hk hr ξ)]
+    simp only [pairing, _root_.add_apply, add_mul, add_smul]
+  · intro a η
+    rw [← integral_smul]
+    simp only [pairing, _root_.smul_apply, RingHom.id_apply, smul_eq_mul, mul_assoc, smul_smul]
+  · obtain ⟨r, hr⟩ := h
+    let g (p : ℝ × Space 3) := (1 + ‖C.wirePoint p.1‖) ^ r * ‖deriv C.position p.1‖ *
+      (‖((1 + ‖p.2‖) ^ r)⁻¹‖ * ‖k p.2‖)
+    have hg : Integrable g (turn.prod μ) := (C.angular_weight_integrable r).mul_prod hr
+    refine ⟨Finset.Iic (r, 0), (∫ p, g p ∂turn.prod μ) * 2 ^ r, ?_, fun η => ?_⟩
+    · dsimp [g]
+      positivity
+    · rw [mul_assoc, ← integral_mul_const]
+      exact (norm_integral_le_integral_norm _).trans
+        (integral_mono (C.pairing_integrable hk hr η).norm (hg.mul_const _) (C.pairing_bound r k η))
+
+private lemma loopDist_apply (C : CircularCoil) (μ : Measure (Space 3))
+    (k : Space 3 → ℝ) (hk : Measurable k) (h) (η : 𝓢(Space 3, ℝ)) :
+    C.loopDist μ k hk h η = ∫ p, C.pairing k η p ∂turn.prod μ := rfl
+
+private lemma kernel_decay :
+    ∃ r : ℕ, Integrable (fun x : Space 3 => ‖((1 + ‖x‖) ^ r)⁻¹‖ * ‖‖x‖⁻¹‖) volume := by
+  obtain ⟨r, hr⟩ := (IsDistBounded.inv (d := 3)).integrable_mul_inv_pow
+  exact ⟨r, by simpa [norm_smul] using hr.norm⟩
+
+/-- The steady spatial current concentrated on the circular wire. -/
+def wireCurrent (C : CircularCoil) : (Space 3) →d[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  C.current • C.loopDist (Measure.dirac 0) (fun _ => 1) measurable_const
+    ⟨0, integrable_dirac (by simp)⟩
+
+/-- The current samples a test function only along the wire, in the tangent direction. -/
+lemma wireCurrent_apply (C : CircularCoil) (η : 𝓢(Space 3, ℝ)) :
+    C.wireCurrent η = C.current • ∫ θ in (0 : ℝ)..2 * π,
+      η (C.wirePoint θ) • deriv C.position θ := by
+  rw [intervalIntegral.integral_of_le (by positivity)]
+  have hi := C.pairing_integrable (k := fun _ => (1 : ℝ)) measurable_const
+    (μ := Measure.dirac 0) (r := 0) (integrable_dirac (by simp)) η
+  simp only [wireCurrent, loopDist_apply, _root_.smul_apply]
+  rw [integral_prod _ hi]
+  simp [pairing, turn]
+
+/-- A test function vanishing on the wire detects no current. -/
+lemma wireCurrent_eq_zero_of_vanishes_on_wire (C : CircularCoil) (η : 𝓢(Space 3, ℝ))
+    (h : ∀ θ ∈ Icc 0 (2 * π), η (C.wirePoint θ) = 0) : C.wireCurrent η = 0 := by
+  rw [wireCurrent_apply, intervalIntegral.integral_of_le (by positivity)]
+  refine (congrArg (C.current • ·) (integral_eq_zero_of_ae ?_)).trans (smul_zero _)
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with θ hθ
+  simp [h θ (Ioc_subset_Icc_self hθ)]
+
+/-- The spatial vector potential as a tempered distribution. -/
+def vectorPotentialDist (C : CircularCoil) (𝓕 : FreeSpace) :
+    (Space 3) →d[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  (𝓕.μ₀ * C.current / (4 * π)) •
+    C.loopDist volume (fun x => ‖x‖⁻¹) (by fun_prop) kernel_decay
+
+/-- The static electromagnetic potential of the loop, including the singularity on the wire. -/
+def electromagneticPotential (C : CircularCoil) (𝓕 : FreeSpace) :
+    TempDistElectromagneticPotential :=
+  TempDistElectromagneticPotential.ofStaticVectorPotential 𝓕.c (C.vectorPotentialDist 𝓕)
+
+/-- The four-current of the neutral loop with a steady current. -/
+def fourCurrent (C : CircularCoil) (c : SpeedOfLight) : TempDistLorentzCurrentDensity 3 :=
+  (timeSliceOfTempDist c).symm (Lorentz.Vector.ofSpatialComponent ∘L constantTime C.wireCurrent)
+
+private lemma kernel_integrable (C : CircularCoil) (η : 𝓢(Space 3, ℝ)) :
+    Integrable (C.pairing (fun x => ‖x‖⁻¹) η) (turn.prod volume) := by
+  obtain ⟨r, hr⟩ := kernel_decay
+  exact C.pairing_integrable (by fun_prop) hr η
+
+private lemma potential_integrable (C : CircularCoil) (η : 𝓢(Space 3, ℝ)) :
+    Integrable (fun p : ℝ × Space 3 => η p.2 • C.vectorPotentialIntegrand p.2 p.1)
+      (turn.prod volume) := by
+  have hw := (C.contDiff_wirePoint (n := 1)).continuous
+  have ht := C.continuous_tangent
+  rw [integrable_prod_iff]
+  · constructor
+    · exact .of_forall fun θ =>
+        ((IsDistBounded.inv_shift (C.wirePoint θ)).smul_const
+          (deriv C.position θ)).integrable_space η
+    · have h := (C.kernel_integrable η).norm.integral_prod_left
+      refine h.congr (.of_forall fun θ => ?_)
+      dsimp only
+      rw [← integral_sub_right_eq_self (fun x =>
+        ‖C.pairing (fun x => ‖x‖⁻¹) η (θ, x)‖) (C.wirePoint θ)]
+      simp only [pairing, sub_add_cancel, vectorPotentialIntegrand, smul_smul]
+  · simp only [vectorPotentialIntegrand]
+    fun_prop
+
+/-- The distribution is represented by the same potential used in the axial calculation. -/
+lemma vectorPotentialDist_apply (C : CircularCoil) (𝓕 : FreeSpace) (η : 𝓢(Space 3, ℝ)) :
+    C.vectorPotentialDist 𝓕 η = ∫ x, η x • C.vectorPotential 𝓕 x := by
+  simp only [vectorPotentialDist, _root_.smul_apply, loopDist_apply, vectorPotential,
+    intervalIntegral.integral_of_le (show 0 ≤ 2 * π by positivity)]
+  simp_rw [smul_comm (η _) (𝓕.μ₀ * C.current / (4 * π)), ← integral_smul (η _)]
+  rw [integral_smul]
+  rw [integral_prod _ (C.kernel_integrable η)]
+  congr 1
+  rw [← integral_prod_symm _ (C.potential_integrable η), integral_prod _ (C.potential_integrable η)]
+  refine integral_congr_ae (.of_forall fun θ => ?_)
+  dsimp only
+  rw [← integral_sub_right_eq_self (fun x => C.pairing (fun x => ‖x‖⁻¹) η (θ, x))
+    (C.wirePoint θ)]
+  simp only [pairing, sub_add_cancel, vectorPotentialIntegrand, smul_smul]
+
+private lemma potential_eq_superposition (C : CircularCoil) (𝓕 : FreeSpace)
+    (η : 𝓢(Space 3, ℝ)) :
+    C.vectorPotentialDist 𝓕 η = (𝓕.μ₀ * C.current / (4 * π)) •
+      ∫ θ, distOfFunction (fun x => ‖x - C.wirePoint θ‖⁻¹)
+        (IsDistBounded.inv_shift (C.wirePoint θ)) η • deriv C.position θ ∂turn := by
+  rw [vectorPotentialDist_apply]
+  simp only [vectorPotential, intervalIntegral.integral_of_le (show 0 ≤ 2 * π by positivity)]
+  simp_rw [smul_comm (η _) (𝓕.μ₀ * C.current / (4 * π)), ← integral_smul (η _)]
+  rw [integral_smul]
+  rw [← integral_prod_symm _ (C.potential_integrable η), integral_prod _ (C.potential_integrable η)]
+  simp only [vectorPotentialIntegrand, smul_smul, distOfFunction_apply, smul_eq_mul,
+    integral_smul_const]
+
+/-- Each component of the vector potential solves the Poisson equation with the wire source. -/
+lemma vectorPotentialDist_laplacian (C : CircularCoil) (𝓕 : FreeSpace) (η : 𝓢(Space 3, ℝ)) :
+    C.vectorPotentialDist 𝓕 (Laplacian.laplacian η) = (-𝓕.μ₀) • C.wireCurrent η := by
+  rw [potential_eq_superposition, wireCurrent_apply,
+    intervalIntegral.integral_of_le (by positivity)]
+  simp_rw [← distLaplacian_apply, distLaplacian_inv_norm_sub, _root_.smul_apply,
+    diracDelta_apply, smul_assoc]
+  rw [integral_smul, smul_smul, smul_smul]
+  congr 1
+  field_simp [pi_ne_zero]
+
+private lemma tangent_derivative (C : CircularCoil) (η : 𝓢(Space 3, ℝ))
+    (x : Space 3) (θ : ℝ) :
+    HasDerivAt (fun t => η (x + C.wirePoint t))
+      (∑ i, fderiv ℝ η (x + C.wirePoint θ) (basis i) * deriv C.position θ i) θ := by
+  have hp := (C.contDiff_position (n := 1)).differentiable one_ne_zero θ
+  have hw : HasDerivAt C.wirePoint (basis.repr.symm (deriv C.position θ)) θ :=
+    basis.repr.symm.toContinuousLinearEquiv.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt
+      θ hp.hasDerivAt
+  have h := (η.differentiableAt (x := x + C.wirePoint θ)).hasFDerivAt.comp_hasDerivAt θ
+    (hw.const_add x)
+  rw [fderiv_eq_sum_deriv] at h
+  simpa only [← basis_repr_apply, LinearIsometryEquiv.apply_symm_apply,
+    deriv_eq_fderiv_basis, smul_eq_mul, mul_comm, Function.comp_def] using h
+
+private lemma tangent_integral_zero (C : CircularCoil) (η : 𝓢(Space 3, ℝ)) (x : Space 3) :
+    (∫ θ, ∑ i, fderiv ℝ η (x + C.wirePoint θ) (basis i) * deriv C.position θ i ∂turn) = 0 := by
+  have hw := (C.contDiff_wirePoint (n := 1)).continuous
+  have ht := C.continuous_tangent
+  have hf : Continuous (fderiv ℝ η) := (η.smooth 1).continuous_fderiv (by simp)
+  rw [turn, ← intervalIntegral.integral_of_le (by positivity),
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => C.tangent_derivative η x θ)]
+  · simp [wirePoint, position]
+  · exact Continuous.intervalIntegrable (by fun_prop) _ _
+
+private lemma component_integrable (C : CircularCoil) (η : 𝓢(Space 3, ℝ)) (i : Fin 3) :
+    Integrable (fun p => C.pairing (fun x => ‖x‖⁻¹) η p i) (turn.prod volume) :=
+  (EuclideanSpace.proj (𝕜 := ℝ) i).integrable_comp (C.kernel_integrable η)
+
+private lemma component_eval (C : CircularCoil) (𝓕 : FreeSpace)
+    (η : 𝓢(Space 3, ℝ)) (i : Fin 3) :
+    C.vectorPotentialDist 𝓕 η i = (𝓕.μ₀ * C.current / (4 * π)) *
+      ∫ p, C.pairing (fun x => ‖x‖⁻¹) η p i ∂turn.prod volume := by
+  simp only [vectorPotentialDist, _root_.smul_apply, loopDist_apply, PiLp.smul_apply, smul_eq_mul]
+  exact congrArg (_ * ·) ((EuclideanSpace.proj (𝕜 := ℝ) i).integral_comp_comm
+    (C.kernel_integrable η)).symm
+
+/-- The closed loop gives a divergence-free vector potential (Coulomb gauge). -/
+lemma vectorPotentialDist_div (C : CircularCoil) (𝓕 : FreeSpace) :
+    distDiv (C.vectorPotentialDist 𝓕) = 0 := by
+  ext η
+  rw [distDiv_apply_eq_sum_distDeriv]
+  simp only [distDeriv_apply, fderivD_apply, PiLp.neg_apply, component_eval,
+    ← Finset.mul_sum, Finset.sum_neg_distrib, _root_.zero_apply]
+  rw [← integral_finsetSum _ (fun i _ => C.component_integrable _ i)]
+  rw [integral_prod_symm _ (integrable_finsetSum _ (fun i _ => C.component_integrable _ i))]
+  simp only [pairing, PiLp.smul_apply, smul_eq_mul, evalCLM_apply_apply, fderivCLM_apply]
+  simp_rw [mul_right_comm _ ‖_‖⁻¹, ← Finset.sum_mul, integral_mul_const,
+    tangent_integral_zero, zero_mul, integral_zero, mul_zero, neg_zero]
+
+/-!
+
+### A.3. Maxwell's equations
+
+We first prove the field equations in the form `TempDistElectromagneticPotential.IsExtrema`.
+We then give all four laws in terms of the electric and magnetic fields.
+
+-/
+
+/-- A neutral loop has no charge density. -/
+lemma fourCurrent_chargeDensity (C : CircularCoil) (c : SpeedOfLight) :
+    (C.fourCurrent c).chargeDensity c = 0 := by
+  ext η
+  simp [fourCurrent, TempDistLorentzCurrentDensity.chargeDensity,
+    Lorentz.Vector.ofSpatialComponent]
+
+/-- The spatial part of the four-current is the steady line current. -/
+lemma fourCurrent_currentDensity (C : CircularCoil) (c : SpeedOfLight) :
+    (C.fourCurrent c).currentDensity c = constantTime C.wireCurrent := by
+  ext η i
+  simp [fourCurrent, TempDistLorentzCurrentDensity.currentDensity,
+    Lorentz.Vector.ofSpatialComponent, EuclideanSpace.basisFun_apply, Pi.single_apply]
+
+/-- The spatial part of the potential is time independent. -/
+lemma electromagneticPotential_vectorPotential (C : CircularCoil) (𝓕 : FreeSpace) :
+    (C.electromagneticPotential 𝓕).vectorPotential 𝓕.c =
+      constantTime (C.vectorPotentialDist 𝓕) := by
+  ext η i
+  simp [electromagneticPotential, TempDistElectromagneticPotential.ofStaticVectorPotential,
+    TempDistElectromagneticPotential.ofVectorPotential,
+    TempDistElectromagneticPotential.vectorPotential,
+    Lorentz.Vector.ofSpatialComponent, EuclideanSpace.basisFun_apply, Pi.single_apply]
+
+/-- The stationary neutral loop has zero electric field. -/
+lemma electromagneticPotential_electricField (C : CircularCoil) (𝓕 : FreeSpace) :
+    (C.electromagneticPotential 𝓕).electricField 𝓕.c = 0 := by
+  have hs : (C.electromagneticPotential 𝓕).scalarPotential 𝓕.c = 0 := by
+    ext η
+    simp [electromagneticPotential, TempDistElectromagneticPotential.ofStaticVectorPotential,
+      TempDistElectromagneticPotential.ofVectorPotential,
+      TempDistElectromagneticPotential.scalarPotential, Lorentz.Vector.ofSpatialComponent]
+  simp [TempDistElectromagneticPotential.electricField, hs,
+    electromagneticPotential_vectorPotential, constantTime_distTimeDeriv]
+
+private lemma potential_second_derivatives (C : CircularCoil) (𝓕 : FreeSpace)
+    (η : 𝓢(Space 3, ℝ)) (i : Fin 3) :
+    (∑ j, distDeriv j (distDeriv j (C.vectorPotentialDist 𝓕)) η i) =
+      -𝓕.μ₀ * C.wireCurrent η i := by
+  have h := congrArg (EuclideanSpace.proj (𝕜 := ℝ) i)
+    (C.vectorPotentialDist_laplacian 𝓕 η)
+  rw [SchwartzMap.laplacian_eq_sum basis η, map_sum] at h
+  simp only [distDeriv_apply, fderivD_apply, neg_neg]
+  simp only [map_sum, map_smul, smul_eq_mul, EuclideanSpace.coe_proj] at h
+  exact h
+
+private lemma potential_mixed_derivatives (C : CircularCoil) (𝓕 : FreeSpace)
+    (η : 𝓢(Space 3, ℝ)) (i : Fin 3) :
+    (∑ j, distDeriv j (distDeriv i (C.vectorPotentialDist 𝓕)) η j) = 0 := by
+  have h := congrArg (fun D : (Space 3) →d[ℝ] ℝ =>
+    D (SchwartzMap.evalCLM ℝ (Space 3) ℝ (basis i) (fderivCLM ℝ (Space 3) ℝ η)))
+    (C.vectorPotentialDist_div 𝓕)
+  simp only [distDiv_apply_eq_sum_distDeriv, _root_.zero_apply] at h
+  simp_rw [distDeriv_commute i, distDeriv_apply i, fderivD_apply, PiLp.neg_apply,
+    Finset.sum_neg_distrib, h, neg_zero]
+
+/-- The electromagnetic potential of a circular loop satisfies Maxwell's equations
+with the steady line current as its source, including on the wire. -/
+lemma electromagneticPotential_isExtrema (C : CircularCoil) (𝓕 : FreeSpace) :
+    TempDistElectromagneticPotential.IsExtrema 𝓕 (C.electromagneticPotential 𝓕)
+      (C.fourCurrent 𝓕.c) := by
+  rw [TempDistElectromagneticPotential.isExtrema_iff_vectorPotential,
+    electromagneticPotential_electricField, fourCurrent_chargeDensity,
+    electromagneticPotential_vectorPotential, fourCurrent_currentDensity]
+  simp only [map_zero, _root_.zero_apply, PiLp.zero_apply, mul_zero, implies_true, true_and,
+    constantTime_distSpaceDeriv, constantTime_apply, Finset.sum_neg_distrib,
+    Finset.sum_sub_distrib, potential_second_derivatives, potential_mixed_derivatives]
+  intros
+  ring
+
+/-- The magnetic field of the loop. The minus sign converts the component order of
+`Space.distSpaceCurl` to that of `Space.curl`, so that the first component is ∂₁ A₂ - ∂₂ A₁. -/
+def magneticFieldDist (C : CircularCoil) (𝓕 : FreeSpace) :
+    (Time × Space 3) →d[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  -distSpaceCurl ((C.electromagneticPotential 𝓕).vectorPotential 𝓕.c)
+
+/-- The field components are the cyclic entries of the magnetic field matrix. -/
+lemma magneticFieldDist_apply (C : CircularCoil) (𝓕 : FreeSpace)
+    (η : 𝓢(Time × Space 3, ℝ)) (i : Fin 3) :
+    C.magneticFieldDist 𝓕 η i =
+      ((PiLp.basisFun 2 ℝ (Fin 3)).tensorProduct (PiLp.basisFun 2 ℝ (Fin 3))).repr
+        ((C.electromagneticPotential 𝓕).magneticFieldMatrix 𝓕.c η) (i + 2, i + 1) := by
+  rw [TempDistElectromagneticPotential.magneticFieldMatrix_basis_repr_eq_vector_potential]
+  fin_cases i <;> simp [magneticFieldDist, distSpaceCurl, neg_sub]
+
+/-- Gauss's law for magnetism holds across the wire. -/
+lemma magneticFieldDist_div (C : CircularCoil) (𝓕 : FreeSpace) :
+    distSpaceDiv (C.magneticFieldDist 𝓕) = 0 := by
+  rw [magneticFieldDist, electromagneticPotential_vectorPotential, constantTime_spaceCurlD,
+    map_neg, constantTime_distSpaceDiv, distDiv_distCurl_eq_zero, map_zero, neg_zero]
+
+/-- Faraday's law holds because the electric field vanishes and the magnetic field is static. -/
+lemma magneticFieldDist_faraday (C : CircularCoil) (𝓕 : FreeSpace) :
+    -distSpaceCurl ((C.electromagneticPotential 𝓕).electricField 𝓕.c) +
+      distTimeDeriv (C.magneticFieldDist 𝓕) = 0 := by
+  rw [electromagneticPotential_electricField, magneticFieldDist,
+    electromagneticPotential_vectorPotential, constantTime_spaceCurlD, map_neg,
+    constantTime_distTimeDeriv, map_zero, neg_zero, zero_add]
+
+/-- Gauss's law for the electric field of the loop. -/
+lemma electromagneticPotential_gauss (C : CircularCoil) (𝓕 : FreeSpace) :
+    distSpaceDiv ((C.electromagneticPotential 𝓕).electricField 𝓕.c) =
+      (1 / 𝓕.ε₀) • (C.fourCurrent 𝓕.c).chargeDensity 𝓕.c := by
+  rw [electromagneticPotential_electricField, fourCurrent_chargeDensity, map_zero, smul_zero]
+
+private lemma magneticFieldDist_curl (C : CircularCoil) (𝓕 : FreeSpace)
+    (η : 𝓢(Time × Space 3, ℝ)) (i : Fin 3) :
+    (-distSpaceCurl (C.magneticFieldDist 𝓕)) η i =
+      ∑ j, -(distSpaceDeriv j (distSpaceDeriv j
+        ((C.electromagneticPotential 𝓕).vectorPotential 𝓕.c)) η i -
+        distSpaceDeriv j (distSpaceDeriv i
+          ((C.electromagneticPotential 𝓕).vectorPotential 𝓕.c)) η j) := by
+  fin_cases i <;> simp [magneticFieldDist, Fin.sum_univ_three, distSpaceCurl,
+    distSpaceDeriv_apply'] <;> abel
+
+/-- Ampère's law for the steady loop, whose electric field is identically zero. -/
+lemma magneticFieldDist_ampere (C : CircularCoil) (𝓕 : FreeSpace) :
+    -distSpaceCurl (C.magneticFieldDist 𝓕) = 𝓕.μ₀ • (C.fourCurrent 𝓕.c).currentDensity 𝓕.c := by
+  ext η i
+  have h := ((TempDistElectromagneticPotential.isExtrema_iff_vectorPotential _ _).mp
+    (C.electromagneticPotential_isExtrema 𝓕)).2 η i
+  rw [electromagneticPotential_electricField, map_zero, _root_.zero_apply, PiLp.zero_apply,
+    mul_zero, zero_sub, ← magneticFieldDist_curl] at h
+  rw [_root_.smul_apply, PiLp.smul_apply, smul_eq_mul]
+  exact neg_add_eq_zero.mp h
+
+end Electromagnetism.CircularCoil
+
+end
+
+@[expose] public noncomputable section
+
+namespace Electromagnetism
+open Real MeasureTheory Matrix Set
+open scoped Topology
+
+namespace CircularCoil
+
 /-!
 
 ## B. The magnetic field on the axis
@@ -177,14 +600,14 @@ def axisIntegrand (C : CircularCoil) (z θ : ℝ) : EuclideanSpace ℝ (Fin 3) :
 /-- The magnetic field of the loop at height `z` on its axis. -/
 def magneticFieldOnAxis (C : CircularCoil) (𝓕 : FreeSpace) (z : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
-  (C.electromagneticPotential 𝓕).magneticField 𝓕.c 0 (axisPoint z)
+  (C.offWirePotential 𝓕).magneticField 𝓕.c 0 (axisPoint z)
 
 /-- The magnetic field obtained from the loop's potential has the same axial value at every time. -/
-lemma electromagneticPotential_magneticField_onAxis (C : CircularCoil) (𝓕 : FreeSpace)
+lemma offWirePotential_magneticField_onAxis (C : CircularCoil) (𝓕 : FreeSpace)
     (t : Time) (z : ℝ) :
-    (C.electromagneticPotential 𝓕).magneticField 𝓕.c t (axisPoint z) =
+    (C.offWirePotential 𝓕).magneticField 𝓕.c t (axisPoint z) =
       C.magneticFieldOnAxis 𝓕 z := by
-  simp only [magneticFieldOnAxis, electromagneticPotential,
+  simp only [magneticFieldOnAxis, offWirePotential,
     ElectromagneticPotential.ofStaticVectorPotential_magneticField]
 
 private lemma axis_sub_position (C : CircularCoil) (z θ : ℝ) :
@@ -265,7 +688,7 @@ lemma magneticFieldOnAxis_eq_integral (C : CircularCoil) (𝓕 : FreeSpace) (z :
   have h := C.hasFDerivAt_vectorPotential 𝓕 (axisPoint z) (C.axisPoint_not_mem_wire z)
   have hint := (C.continuous_vectorPotentialIntegrandDeriv_onAxis z).intervalIntegrable
     (μ := volume) 0 (2 * π)
-  simp only [magneticFieldOnAxis, electromagneticPotential,
+  simp only [magneticFieldOnAxis, offWirePotential,
     ElectromagneticPotential.ofStaticVectorPotential_magneticField]
   rw [Space.curl_eq_curlOfFDeriv h.differentiableAt, h.fderiv, map_smul,
     ← Space.curlOfFDeriv.intervalIntegral_comp_comm hint]
