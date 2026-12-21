@@ -581,7 +581,7 @@ lemma exists_electromagnetismU1_fst_eq_norm (φ : HiggsVec) :
     dotProduct_of_isEmpty, add_zero, empty_mulVec, cons_val_zero]
   rw [show vecHead φ.ofLp = φ.ofLp 0 from rfl]
   nth_rewrite 1 [← Complex.norm_mul_exp_arg_mul_I (φ.ofLp 0)]
-  rw [← Complex.exp_nat_mul, mul_left_comm, ← Complex.exp_add]
+  rw [← Complex.exp_natCast_mul, mul_left_comm, ← Complex.exp_add]
   simp [θ]
   ring_nf
   simp

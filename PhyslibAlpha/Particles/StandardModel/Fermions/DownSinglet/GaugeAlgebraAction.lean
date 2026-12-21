@@ -148,7 +148,7 @@ lemma colourEnd_eq_valEnd (A : Matrix (Fin 3) (Fin 3) ℂ) :
   have h : colourEnd A ∘ₗ tensorEquiv.symm.toLinearMap =
       MatrixRep.valEnd tensorEquiv A ∘ₗ tensorEquiv.symm.toLinearMap :=
     TensorProduct.ext' fun s w => by
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         MatrixRep.valEnd_apply_symm_tmul, tensorEquiv_symm_tmul, colourEnd_apply_mk,
         tensorEquiv_symm_tmul]
       rfl

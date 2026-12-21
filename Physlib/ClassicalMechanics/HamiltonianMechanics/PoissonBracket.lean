@@ -48,6 +48,8 @@ derivatives on phase space.
   an observable is its Poisson bracket with the Hamiltonian.
 - `hasDerivAt_comp_eq_poissonBracket` gives the same identity at a single real time.
 - `observable_eq_of_poissonBracket_eq_zero` gives conservation on a time interval.
+- `hamiltonian_eq_along_trajectory` : a time-independent Hamiltonian is conserved along its
+  trajectories (conservation of energy).
 
 ## iii. Table of contents
 
@@ -283,6 +285,18 @@ lemma observable_eq_of_poissonBracket_eq_zero (H : ℝ → X → X → ℝ) {p q
   have bound := hs.norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0)
     (fun t ht => (hd t ht).hasDerivWithinAt) (fun _ _ => (norm_zero (E := ℝ)).le) h₂ h₁
   simpa only [zero_mul, norm_le_zero_iff, sub_eq_zero] using bound
+
+/-- Conservation of energy: a time-independent Hamiltonian `H` takes the same value at any two
+times in an interval where the trajectory satisfies Hamilton's equations for `H`, since `H`
+Poisson-commutes with itself. -/
+lemma hamiltonian_eq_along_trajectory (H : X → X → ℝ) {p q : ℝ → X} {s : Set ℝ}
+    (hs : Convex ℝ s)
+    (hp : ∀ t ∈ s, HasDerivAt p (-gradient (fun q' => H (p t) q') (q t)) t)
+    (hq : ∀ t ∈ s, HasDerivAt q (gradient (fun p' => H p' (q t)) (p t)) t)
+    (hH : ∀ t ∈ s, DifferentiableAt ℝ (Function.uncurry H) (p t, q t))
+    {t₁ t₂ : ℝ} (h₁ : t₁ ∈ s) (h₂ : t₂ ∈ s) : H (p t₁) (q t₁) = H (p t₂) (q t₂) :=
+  observable_eq_of_poissonBracket_eq_zero (fun _ => H) hs hp hq H hH
+    (fun _ _ => poissonBracket_self H _ _) h₁ h₂
 
 /-!
 

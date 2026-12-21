@@ -68,8 +68,9 @@ When a long proof cannot be split, make sure it contains comments.
 - Check that `lake exe theorem_lint` passes (needs `Physlib`, `QuantumInfo` and `PhyslibAlpha`
   built): a declaration is a `theorem` exactly when it is listed under the section of its library
   in `scripts/lint/exemptions/Theorems.txt`, and every `theorem` has a docstring.
-- Check that `lake exe forMathlib_lint` passes: files in `Physlib/Mathematics/ForMathlib/` may only
-  import from within that directory, and each must be used outside it.
+- Check that `lake exe forMathlib_lint` passes: files in `Physlib/Mathematics/ForMathlib/` and
+  `PhyslibAlpha/Mathematics/ForMathlib/` may only import from within these two directories, and
+  each must be used outside them.
 - Check `./scripts/lint/required/lint-style.sh`, but **commit your changes first**; this linter reads committed state.
 - Check that `lake exe module_doc_lint` passes (no build needed). Never add files to
   `scripts/lint/exemptions/module_doc_no_lint.txt`; fix their module documentation instead.

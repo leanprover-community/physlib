@@ -118,7 +118,7 @@ variable {A B : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
 /-- The quantum channel of a ⋆-isomorphism. -/
 noncomputable def _root_.StarAlgEquiv.toQuantumChannel (β : A ≃⋆ₐ[ℂ] B) : QuantumChannel A B where
-  toCompletelyPositiveMap := β.toStarAlgHom
+  toCompletelyPositiveMap := .ofClass β.toStarAlgHom
   map_one' := β.map_one
 
 /-- The channel a ⋆-isomorphism induces between the self-adjoint observables. -/

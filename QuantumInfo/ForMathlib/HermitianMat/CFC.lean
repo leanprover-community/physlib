@@ -71,7 +71,7 @@ nonrec lemma cfc_congr (hfg : Set.EqOn f g (spectrum ℝ A.mat)) :
 nonrec theorem cfc_congr_of_nonneg (hA : 0 ≤ A) (hfg : Set.EqOn f g (Set.Ici 0)) :
     A.cfc f = A.cfc g := by
   refine cfc_congr (hfg.mono ?_)
-  open MatrixOrder in
+  open ComplexOrder MatrixOrder in
   exact spectrum_nonneg_of_nonneg (a := A.mat) hA
 
 open ComplexOrder in
@@ -244,7 +244,7 @@ lemma cfc_pow {n : ℕ} : A.cfc (· ^ n) = A ^ n := by
 
 set_option backward.isDefEq.respectTransparency false in
 lemma cfc_nonneg_iff : 0 ≤ A.cfc f ↔ ∀ i, 0 ≤ f (A.H.eigenvalues i) := by
-  open MatrixOrder in
+  open ComplexOrder MatrixOrder in
   rw [cfc_eq, ← Subtype.coe_le_coe, ZeroMemClass.coe_zero]
   rw [_root_.cfc_nonneg_iff f A.mat, A.H.spectrum_real_eq_range_eigenvalues]
   grind
@@ -1316,19 +1316,18 @@ lemma mulVec_eq_zero_iff_inner_eigenvector_zero
   constructor;
   · intro h i hi
     have h_inner : inner ℂ (A.H.eigenvectorBasis i) (∑ j, c j • (A.H.eigenvalues j) • (A.H.eigenvectorBasis j)) = 0 := by
-      convert congr_arg ( fun x => inner ℂ ( A.H.eigenvectorBasis i ) x ) ( show ( ∑ j, c j • A.H.eigenvalues j • A.H.eigenvectorBasis j ) = 0 from ?_ ) using 1;
+      convert congr_arg ( fun x => inner ℂ ( A.H.eigenvectorBasis i ) x ) ( show ( ∑ j, c j • A.H.eigenvalues j • A.H.eigenvectorBasis j : EuclideanSpace ℂ d ) = 0 from ?_ ) using 1;
       · simp [ inner_zero_right ];
       · ext j; replace h := congr_fun h j; aesop;
     simp_all
-    convert congr_arg ( fun x : ℂ => x / ( A.H.eigenvalues i ) ) h_inner using 1 <;> norm_num [ Finset.sum_div _ _ _, hi ];
-    refine' Finset.sum_congr rfl fun j _ => _ ; by_cases hj : A.H.eigenvalues j = 0 <;> simp_all [ mul_div_assoc ] ; ring_nf;
-    · by_cases hij : i = j <;> simp_all [ ];
-    · by_cases hij : i = j <;> simp_all [  inner_self_eq_norm_sq_to_K ];
+    simp [inner_sum, inner_smul_right, ← Complex.coe_smul,
+      orthonormal_iff_ite.mp A.H.eigenvectorBasis.orthonormal] at h_inner ⊢
+    tauto
   · intro h
     have h_zero_coeffs : ∀ i, A.H.eigenvalues i ≠ 0 → c i = 0 := by
-      intro i hi; specialize h i hi; simp_all
-      rw [ Finset.sum_eq_single i ] at h <;> simp_all [ orthonormal_iff_ite.mp ( A.H.eigenvectorBasis.orthonormal ) ];
-      aesop;
+      intro i hi
+      simpa [hc, inner_sum, inner_smul_right,
+        orthonormal_iff_ite.mp A.H.eigenvectorBasis.orthonormal] using h i hi
     simp_all
     exact Finset.sum_eq_zero fun i _ => by by_cases hi : A.H.eigenvalues i = 0 <;> simp [ hi, h_zero_coeffs i ] ;
 
@@ -1375,7 +1374,8 @@ lemma ker_cfc_le_ker_on_set
     have h_inner_zero_coeff : ∀ i, f (A.H.eigenvalues i) • inner ℂ (A.H.eigenvectorBasis i) x = 0 := by
       intro i
       have h_inner_zero_coeff_i : f (A.H.eigenvalues i) • inner ℂ (A.H.eigenvectorBasis i) x = inner ℂ (A.H.eigenvectorBasis i) (∑ j, (f (A.H.eigenvalues j) : ℂ) • inner ℂ (A.H.eigenvectorBasis j) x • A.H.eigenvectorBasis j) := by
-        simp [  orthonormal_iff_ite.mp ( A.H.eigenvectorBasis.orthonormal ) ]
+        simp [inner_sum, inner_smul_right, ← Complex.coe_smul,
+          orthonormal_iff_ite.mp A.H.eigenvectorBasis.orthonormal]
       rw [h_inner_zero_coeff_i, h_inner_zero_expansion]
       simp [inner_zero_right] -- This line is just to prevent the proof from being completed prematurely. In a real proof, this line would be replaced with the actual proof steps.
     have h_inner_zero_final : ∀ i, A.H.eigenvalues i ≠ 0 → inner ℂ (A.H.eigenvectorBasis i) x = 0 := by
@@ -1413,7 +1413,7 @@ lemma ker_le_ker_cfc_on_set (hs : spectrum ℝ A.mat ⊆ s) (h : ∀ i ∈ s, i 
   ext i; specialize h_mulVec_zero i; simp_all [ lin, Matrix.mulVec ] ;
   refine' Finset.sum_eq_zero fun j _ => ?_
   by_cases hj : A.H.eigenvalues j = 0 <;> simp_all
-  exact Or.inl ( h _ ( hs (Matrix.IsHermitian.eigenvalues_mem_spectrum_real (H A) j ) ) hj )
+  exact Or.inl (h (hj ▸ hs (Matrix.IsHermitian.eigenvalues_mem_spectrum_real (H A) j)))
 
 lemma ker_le_ker_cfc (h : ∀ i, i = 0 → f i = 0) :
     A.ker ≤ (A.cfc f).ker := by

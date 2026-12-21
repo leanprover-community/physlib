@@ -84,7 +84,7 @@ lemma cgEquiv_symm_sumVec (l : ℕ) :
 
 lemma embed_vNat (l : ℕ) :
     embed hmn k (vNat _ l) = (Real.sqrt (hwNormSq m n k))⁻¹ • stringVec m n k l := by
-  rw [embed, LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [embed, LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     cgEquiv_symm_sumVec]
 
 lemma embed_normVec (l : ℕ) : embed hmn k (normVec _ l) = coupledVec m n k l := by
@@ -93,21 +93,24 @@ lemma embed_normVec (l : ℕ) : embed hmn k (normVec _ l) = coupledVec m n k l :
 
 lemma tensorF_embed (x : StandardSl2Module ℝ (m + n - 2 * (k : ℕ))) :
     tensorF m n (embed hmn k x) = embed hmn k (ρF x) := by
-  simp only [embed, LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, map_smul]
+  simp only [embed, LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    map_smul]
   congr 1
   apply (cgEquiv (K := ℝ) hmn).injective
   rw [cgEquiv_tensorF, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, sumEnd_lof]
 
 lemma tensorE_embed (x : StandardSl2Module ℝ (m + n - 2 * (k : ℕ))) :
     tensorE m n (embed hmn k x) = embed hmn k (ρE x) := by
-  simp only [embed, LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, map_smul]
+  simp only [embed, LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    map_smul]
   congr 1
   apply (cgEquiv (K := ℝ) hmn).injective
   rw [cgEquiv_tensorE, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, sumEnd_lof]
 
 lemma tensorH_embed (x : StandardSl2Module ℝ (m + n - 2 * (k : ℕ))) :
     tensorH m n (embed hmn k x) = embed hmn k (ρH x) := by
-  simp only [embed, LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, map_smul]
+  simp only [embed, LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    map_smul]
   congr 1
   apply (cgEquiv (K := ℝ) hmn).injective
   rw [cgEquiv_tensorH, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, sumEnd_lof]
@@ -444,8 +447,8 @@ lemma tripleF_assocEmbed
     tripleF a b c (assocEmbed hbc k₃ w) = assocEmbed hbc k₃ (tensorF a _ w) := by
   have h : tripleF a b c ∘ₗ assocEmbed hbc k₃ = assocEmbed hbc k₃ ∘ₗ tensorF a _ :=
     TensorProduct.ext' fun x y => by
-      simp only [assocEmbed, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.lTensor_tmul,
-        tripleF_assoc_symm, tensorF_embed]
+      simp only [assocEmbed, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+        LinearMap.lTensor_tmul, tripleF_assoc_symm, tensorF_embed]
       rw [tensorF, diagEnd_tmul]
       simp only [map_add, LinearMap.lTensor_tmul]
   exact LinearMap.congr_fun h w
@@ -455,8 +458,8 @@ lemma tripleE_assocEmbed
     tripleE a b c (assocEmbed hbc k₃ w) = assocEmbed hbc k₃ (tensorE a _ w) := by
   have h : tripleE a b c ∘ₗ assocEmbed hbc k₃ = assocEmbed hbc k₃ ∘ₗ tensorE a _ :=
     TensorProduct.ext' fun x y => by
-      simp only [assocEmbed, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.lTensor_tmul,
-        tripleE_assoc_symm, tensorE_embed]
+      simp only [assocEmbed, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+        LinearMap.lTensor_tmul, tripleE_assoc_symm, tensorE_embed]
       rw [tensorE, diagEnd_tmul]
       simp only [map_add, LinearMap.lTensor_tmul]
   exact LinearMap.congr_fun h w
@@ -466,8 +469,8 @@ lemma tripleH_assocEmbed
     tripleH a b c (assocEmbed hbc k₃ w) = assocEmbed hbc k₃ (tensorH a _ w) := by
   have h : tripleH a b c ∘ₗ assocEmbed hbc k₃ = assocEmbed hbc k₃ ∘ₗ tensorH a _ :=
     TensorProduct.ext' fun x y => by
-      simp only [assocEmbed, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.lTensor_tmul,
-        tripleH_assoc_symm, tensorH_embed]
+      simp only [assocEmbed, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+        LinearMap.lTensor_tmul, tripleH_assoc_symm, tensorH_embed]
       rw [tensorH, diagEnd_tmul]
       simp only [map_add, LinearMap.lTensor_tmul]
   exact LinearMap.congr_fun h w
@@ -484,8 +487,8 @@ lemma tripleForm_assocEmbed
   have h : LinearMap.compl₁₂ (tripleForm a b c) (assocEmbed hbc k₃) (assocEmbed hbc k₃) =
       tensorForm a _ :=
     tensorBilin_ext fun x y x' y' => by
-      simp only [assocEmbed, LinearMap.compl₁₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-        LinearMap.lTensor_tmul]
+      simp only [assocEmbed, LinearMap.compl₁₂_apply, LinearMap.comp_apply,
+        LinearEquiv.coe_toLinearMap, LinearMap.lTensor_tmul]
       rw [tripleForm_assoc_symm, tensorForm_embed, tensorForm_tmul]
   exact LinearMap.congr_fun (LinearMap.congr_fun h w) w'
 
@@ -495,8 +498,8 @@ lemma tripleForm_assocEmbed_of_ne {k₃' : Fin (min b c + 1)} (hk : k₃ ≠ k�
     tripleForm a b c (assocEmbed hbc k₃ w) (assocEmbed hbc k₃' w') = 0 := by
   have h : LinearMap.compl₁₂ (tripleForm a b c) (assocEmbed hbc k₃) (assocEmbed hbc k₃') = 0 :=
     TensorProduct.ext' fun x y => TensorProduct.ext' fun x' y' => by
-      simp only [assocEmbed, LinearMap.compl₁₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-        LinearMap.lTensor_tmul, LinearMap.zero_apply]
+      simp only [assocEmbed, LinearMap.compl₁₂_apply, LinearMap.comp_apply,
+        LinearEquiv.coe_toLinearMap, LinearMap.lTensor_tmul, LinearMap.zero_apply]
       rw [tripleForm_assoc_symm, tensorForm_embed_of_ne hbc k₃ hk, mul_zero]
   exact LinearMap.congr_fun (LinearMap.congr_fun h w) w'
 

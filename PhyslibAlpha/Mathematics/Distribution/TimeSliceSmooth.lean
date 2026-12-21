@@ -101,7 +101,7 @@ lemma hasDerivAt_fourier_slice (ξ : E) (s : ℝ) :
   obtain ⟨R, hR0, hR⟩ := exists_radius F (dt F f)
   obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv F (dt F f) 0
   have hchar : Continuous fun y : E => (𝐞 (-inner ℝ y ξ) : ℂ) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       ((continuous_id.inner continuous_const).neg))
   have hnorm : ∀ (y : E) (v : F), ‖(𝐞 (-inner ℝ y ξ) : ℂ) • v‖ = ‖v‖ := fun y v => by
     rw [norm_smul, Circle.norm_coe, one_mul]
@@ -247,7 +247,7 @@ lemma contDiff_fourier_slice_joint (n : ℕ) :
             funext q; exact fourierIntegrand_eq_zero F f hR (not_le.1 hy) q
           rw [hz]
           have h0 : iteratedFDeriv ℝ k (0 : ℝ × E → F) p = 0 := by
-            rw [show (0 : ℝ × E → F) = fun _ => 0 from rfl, iteratedFDeriv_fun_zero]; rfl
+            rw [show (0 : ℝ × E → F) = fun _ => 0 from rfl, iteratedFDeriv_fun_zero]
           rw [h0, norm_zero]
           exact Set.indicator_nonneg (fun _ _ => le_max_right _ _) _
   have : (fun p : ℝ × E => 𝓕 (slice F f p.1) p.2) =

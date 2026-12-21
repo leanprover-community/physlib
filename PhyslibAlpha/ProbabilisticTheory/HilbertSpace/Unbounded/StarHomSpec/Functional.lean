@@ -71,7 +71,7 @@ omit [T2Space X] [BorelSpace X] [MeasurableSpace X] in
 lemma realToComplex_reCompact_add_I_smul (f : C(X, ℂ)) :
     realToComplex (reCompact f) + Complex.I • realToComplex (imCompact f) = f := by
   ext z
-  simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, realToComplex_apply, reCompact,
+  simp only [add_apply, smul_apply, realToComplex_apply, reCompact,
     imCompact, smul_eq_mul]
   change ((f z).re : ℂ) + Complex.I * ((f z).im : ℂ) = f z
   conv_rhs => rw [← Complex.re_add_im (f z)]

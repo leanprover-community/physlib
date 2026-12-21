@@ -61,8 +61,8 @@ lemma basis_eq_ofGaussianInt {n : ℕ} {c : Fin n → complexLorentzTensor.Color
     = ofGaussianInt (fun b' => if b = b' then 1 else 0) := by
   apply (Tensor.basis c).repr.injective
   ext b'
-  rw [Basis.repr_self, ofGaussianInt_basis_repr_apply, Finsupp.single_apply]
-  split <;> simp
+  rw [Basis.repr_self, ofGaussianInt_basis_repr_apply]
+  simp [Finsupp.single_apply, eq_comm]
 
 lemma contr_basis_gaussianInt {c : complexLorentzTensor.Color}
     (i : complexLorentzTensor.basisIdx c)

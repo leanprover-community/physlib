@@ -178,7 +178,7 @@ instance : SFinite (@Measure.comap ↑(Set.Ioi 0) ℝ Subtype.instMeasurableSpac
       apply And.intro
       · intro n
         refine (isFiniteMeasure_iff (Measure.comap Subtype.val (m n))).mpr ?_
-        rw [MeasurableEmbedding.comap_apply (MeasurableEmbedding.subtype_coe measurableSet_Ioi)]
+        rw [MeasurableEmbedding.comap_apply (MeasurableEmbedding.subtypeVal measurableSet_Ioi)]
         simp only [Set.image_univ, Subtype.range_coe_subtype, Set.mem_Ioi]
         have hm := h.1 n
         exact measure_lt_top (m n) {x | 0 < x}
@@ -186,14 +186,14 @@ instance : SFinite (@Measure.comap ↑(Set.Ioi 0) ℝ Subtype.instMeasurableSpac
         rw [MeasurableEmbedding.comap_apply, Measure.sum_apply]
         conv_rhs =>
           enter [1, i]
-          rw [MeasurableEmbedding.comap_apply (MeasurableEmbedding.subtype_coe measurableSet_Ioi)]
+          rw [MeasurableEmbedding.comap_apply (MeasurableEmbedding.subtypeVal measurableSet_Ioi)]
         · have h2 := h.2
           rw [Measure.ext_iff'] at h2
           rw [← Measure.sum_apply]
           · exact h2 (Subtype.val '' s)
           refine MeasurableSet.subtype_image measurableSet_Ioi hs
         · exact hs
-        apply MeasurableEmbedding.subtype_coe
+        apply MeasurableEmbedding.subtypeVal
         simp
 
 lemma integral_volume_eq_spherical_integral {d : ℕ} [NeZero d] {F : Type*}

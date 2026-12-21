@@ -145,7 +145,7 @@ variable {κ₁ κ₂ : Type} [Fintype κ₁] [DecidableEq κ₁] [Fintype κ₂
 lemma continuous_prodGroupHom : Continuous (prodGroupHom G₁ G₂) := by
   have hv {ι : Type} [Fintype ι] [DecidableEq ι] (G : GlobalGaugeGroup ι) :
       Continuous fun g : G.toSubgroup => ((g : GeneralLinearGroup ι ℂ) : Matrix ι ι ℂ) :=
-    Units.continuous_val.comp continuous_subtype_val
+    Units.continuous_val.comp continuous_subtypeVal
   have hi {ι : Type} [Fintype ι] [DecidableEq ι] (G : GlobalGaugeGroup ι) :
       Continuous fun g : G.toSubgroup =>
         (((g⁻¹ : G.toSubgroup) : GeneralLinearGroup ι ℂ) : Matrix ι ι ℂ) :=

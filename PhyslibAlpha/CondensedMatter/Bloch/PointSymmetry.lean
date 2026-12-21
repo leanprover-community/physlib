@@ -288,10 +288,10 @@ lemma le_finrank_eigenspace (M : Matrix F F ℂ) (S : Set (Matrix F F ℂ))
   refine hS _ ?_ ?_
   · obtain ⟨v, hv, h⟩ := hμ
     refine (Submodule.ne_bot_iff _).2 ⟨v, ?_, hv⟩
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact h
   · intro V hV w hw
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hw ⊢
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
     rw [Matrix.mulVec_mulVec, ← hcomm V hV, ← Matrix.mulVec_mulVec, hw, Matrix.mulVec_smul]
 
 /-- **Degeneracy forced by the little group.** For a symbol covariant under the bond-preserving

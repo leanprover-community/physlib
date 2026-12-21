@@ -6,7 +6,6 @@ Authors: Alex Meiburg
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Order.CompletePartialOrder
 
 @[expose] public section
 

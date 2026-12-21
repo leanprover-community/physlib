@@ -99,7 +99,7 @@ lemma toTensor_fieldStrengthAux_basis_repr {d} (A : TempDistElectromagneticPoten
     ∑ κ, (η (b 0) κ * derivOfTempDist κ A ε (b 1) -
       η (b 1) κ * derivOfTempDist κ A ε (b 0)) := by
   rw [toTensor_fieldStrengthAux]
-  simp only [map_sub, Finsupp.coe_sub, Pi.sub_apply]
+  simp only [map_sub, FunLike.coe_sub, Pi.sub_apply]
   rw [Tensor.permT_basis_repr_symm_apply, contrT_basis_repr_apply_eq_fin]
   conv_lhs =>
     enter [1, 2, n]
@@ -183,8 +183,7 @@ lemma fieldStrengthAux_eq_basis {d} (A : TempDistElectromagneticPotential d)
   ext b
   match b with
   | (μ, ν) =>
-  simp [map_sum, map_smul, Finsupp.coe_finsetSum, Finsupp.coe_smul, Finset.sum_apply,
-    Pi.smul_apply, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self, smul_eq_mul]
+  simp [map_sum, map_smul, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self, smul_eq_mul]
   simp [Finsupp.single_apply]
   rw [fieldStrengthAux_basis_repr_apply_eq_single]
 
@@ -219,7 +218,7 @@ noncomputable def fieldStrength {d} :
     ext μν
     simp only [ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
       fieldStrengthAux_basis_repr_apply_eq_single, map_add, add_apply,
-      Lorentz.Vector.apply_add, Finsupp.coe_add, Pi.add_apply]
+      Lorentz.Vector.apply_add]
     ring
   map_smul' c A := by
     ext ε
@@ -227,7 +226,7 @@ noncomputable def fieldStrength {d} :
     ext μν
     simp only [ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
       fieldStrengthAux_basis_repr_apply_eq_single, map_smul, FunLike.coe_smul,
-      Pi.smul_apply, Lorentz.Vector.apply_smul, Real.ringHom_apply, Finsupp.coe_smul, smul_eq_mul]
+      Pi.smul_apply, Lorentz.Vector.apply_smul, Real.ringHom_apply, FunLike.coe_smul, smul_eq_mul]
     ring
 
 lemma fieldStrength_eq_fieldStrengthAux {d} (A : TempDistElectromagneticPotential d)
