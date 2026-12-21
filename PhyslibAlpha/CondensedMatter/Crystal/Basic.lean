@@ -5,10 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.ZMod.Defs
 public import Mathlib.GroupTheory.GroupAction.Basic
 public import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

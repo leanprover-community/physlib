@@ -7,8 +7,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Kretschmann
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.RiemannCurv
 
 /-!
 

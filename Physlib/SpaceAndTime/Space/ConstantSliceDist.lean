@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
 public import Physlib.SpaceAndTime.Space.Slice
 public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Constant slice distributions

@@ -5,8 +5,13 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Algebra.Jordan.Basic
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Module.LinearMap.Defs
+public import Mathlib.Tactic.ContinuousFunctionalCalculus
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.SetLike
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

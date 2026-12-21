@@ -6,6 +6,7 @@ Authors: Michal Mogielnicki
 module
 
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Configuration spaces

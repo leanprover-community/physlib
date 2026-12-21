@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Physlib.Meta.TODO.Basic
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Hilbert space for one dimension quantum mechanics

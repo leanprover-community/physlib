@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Order.Module.PositiveLinearMap
 public import Physlib.ProbabilisticTheory.Basic
+public import Mathlib.Tactic.Lemma
 
 /-!
 # Channels between observable spaces

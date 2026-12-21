@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Defs
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.LinearPMap
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 # Eigenvectors of partial linear maps
 

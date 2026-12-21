@@ -6,8 +6,6 @@ Authors: Alex Vergara Gil
 module
 
 public import Physlib.SpaceAndTime.SpaceTime.Derivatives
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Tactic.Ring
 
 /-!
 

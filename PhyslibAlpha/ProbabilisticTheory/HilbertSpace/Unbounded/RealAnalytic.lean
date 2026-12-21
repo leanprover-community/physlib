@@ -5,8 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.SpectralTheory.SelfAdjoint
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Tactic.Linter.Style
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.Symmetric
 
 /-!
 

@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Tracial functionals

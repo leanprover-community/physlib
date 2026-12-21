@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Calculus of the real square root near zero

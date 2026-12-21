@@ -9,6 +9,8 @@ public import Mathlib.Algebra.Field.TransferInstance
 public import Mathlib.Algebra.Field.Rat
 public import Mathlib.Algebra.Order.Ring.InjSurj
 public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.HaveILetI
 /-!
 
 # Reducible rational arithmetic for dimension exponents

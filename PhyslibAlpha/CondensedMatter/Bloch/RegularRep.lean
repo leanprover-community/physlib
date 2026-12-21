@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.Representation.Koopman
 public import PhyslibAlpha.ProbabilisticTheory.Representation.Orthogonality
 public import PhyslibAlpha.ProbabilisticTheory.Representation.Floquet
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 

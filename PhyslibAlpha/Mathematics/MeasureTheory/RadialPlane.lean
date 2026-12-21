@@ -8,6 +8,7 @@ module
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.Lemma
 
 /-!
 

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.MvPowerSeries.Derivative
+public import Mathlib.Tactic.Lemma
 /-!
 
 # The spacetime algebra

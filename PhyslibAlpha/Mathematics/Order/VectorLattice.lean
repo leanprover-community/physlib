@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Order.Module.Field
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Vector lattices
