@@ -25,6 +25,10 @@ Every observable lies below a multiple of the identity. So no outcome exceeds th
 An observable that lies below every positive multiple of the identity has no positive outcome.
 This is the Archimedean property.
 
+An observable between `-r • 1` and `r • 1` has expectation values between `-r` and `r`. The least
+such `r ≥ 0` is the order-unit norm. It equals the C⋆-algebra norm and makes the space of
+self-adjoint observables complete.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.selfAdjoint_le_nsmul_one_ceil_norm` : bound observables by natural
@@ -32,13 +36,17 @@ This is the Archimedean property.
 - `ProbabilisticTheory.selfAdjoint_le_zero_of_forall_pos_smul_one_le` : an observable below
   every positive multiple of the identity is nonpositive.
 - `ProbabilisticTheory.ofCStarAlgebra` : the self-adjoint observables of a quantum system.
+- `ProbabilisticTheory.orderUnitNorm_eq_norm` : the order-unit norm equals the C⋆-algebra norm.
+- `ProbabilisticTheory.instCompleteSpaceObservables` : the observables are complete in this norm.
 - `ProbabilisticTheory.realEquivComplex` : real outcomes are the self-adjoint complex scalars.
 
 ## iii. Table of contents
 
 - A. The order-unit space of observables
 - B. The Archimedean property
-- C. Quantum observables and scalar outcomes
+- C. Quantum observables
+- D. Norm and completeness
+- E. Scalar outcomes
 
 ## iv. References
 
@@ -91,7 +99,7 @@ lemma selfAdjoint_le_zero_of_forall_pos_smul_one_le {x : selfAdjoint 𝒜}
   exact le_of_tendsto_of_tendsto (f := fun _ : ℝ => (x : 𝒜)) tendsto_const_nhds this
     (eventually_nhdsWithin_of_forall fun ε hε => h ε hε)
 
-/-! ## C. Quantum observables and scalar outcomes -/
+/-! ## C. Quantum observables -/
 
 /-- The self-adjoint elements of a C⋆-algebra, with their Archimedean order and unit. -/
 noncomputable abbrev ofCStarAlgebra (𝒜 : Type*) [CStarAlgebra 𝒜] [PartialOrder 𝒜]
@@ -100,6 +108,36 @@ noncomputable abbrev ofCStarAlgebra (𝒜 : Type*) [CStarAlgebra 𝒜] [PartialO
   one_nonneg' := zero_le_one (α := 𝒜)
   exists_nsmul_one_le' x := ⟨_, selfAdjoint_le_nsmul_one_ceil_norm x⟩
   le_zero_of_forall_pos_smul_one_le' _ := selfAdjoint_le_zero_of_forall_pos_smul_one_le
+
+/-! ## D. Norm and completeness -/
+
+/-- The order-unit norm of an observable is its norm in the C⋆-algebra. -/
+lemma orderUnitNorm_eq_norm (A : (ofCStarAlgebra 𝒜).Observables) :
+    orderUnitNorm A = ‖(A : 𝒜)‖ := by
+  obtain ⟨h₀, h₁, h₂⟩ := orderUnitNorm_mem_orderUnitBounds A
+  refine le_antisymm (orderUnitNorm_le ⟨norm_nonneg _, ?_, ?_⟩) ?_
+  · simpa [← Subtype.coe_le_coe, Algebra.algebraMap_eq_smul_one] using
+      A.2.neg_algebraMap_norm_le_self
+  · simpa [← Subtype.coe_le_coe, Algebra.algebraMap_eq_smul_one] using
+      A.2.le_algebraMap_norm_self
+  · cases subsingleton_or_nontrivial 𝒜
+    · simpa [Subsingleton.elim (A : 𝒜) 0] using h₀
+    refine (IsSelfAdjoint.norm_le_max_of_le_of_le (Subtype.coe_le_coe.mpr h₁)
+      (Subtype.coe_le_coe.mpr h₂) A.2).trans_eq ?_
+    simp [norm_smul, abs_of_nonneg h₀]
+
+/-- The observables of a C⋆-algebra are complete in the order-unit norm. -/
+instance instCompleteSpaceObservables : @CompleteSpace (ofCStarAlgebra 𝒜).Observables
+    (orderUnitNormedAddCommGroup (P := ofCStarAlgebra 𝒜)).toUniformSpace := by
+  let N := orderUnitNormedAddCommGroup (P := ofCStarAlgebra 𝒜)
+  have h : N.toPseudoMetricSpace = (inferInstance : PseudoMetricSpace (selfAdjoint 𝒜)) := by
+    ext A B
+    exact (@dist_eq_norm _ N.toSeminormedAddCommGroup A B).trans
+      ((orderUnitNorm_eq_norm (A - B)).trans (dist_eq_norm (A : 𝒜) B).symm)
+  rw [h]
+  exact (isClosed_eq continuous_star continuous_id).completeSpace_coe
+
+/-! ## E. Scalar outcomes -/
 
 /-- The real numbers are the observables of the quantum system with algebra `ℂ`. -/
 noncomputable def realEquivComplex : Reversible real (ofCStarAlgebra ℂ) where
