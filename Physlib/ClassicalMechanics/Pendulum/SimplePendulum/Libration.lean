@@ -28,6 +28,7 @@ The elliptic integral uses the parameter `k²`.
 - `hasDerivAt_librationSpeed` verifies the nonlinear equation in real time.
 - `isSolution_libration` and `eq_libration_of_rest` give global existence and uniqueness.
 - `first_zero_of_rest` identifies the first bottom crossing with the quarter period.
+- `isLeast_period_of_rest` proves the exact nonlinear period and its minimality.
 
 ## iii. Table of contents
 
@@ -36,6 +37,7 @@ The elliptic integral uses the parameter `k²`.
 - C. Inverting the clock
 - D. The solution released from rest
 - E. First passage to the bottom
+- F. The least positive period
 
 ## iv. References
 
@@ -387,5 +389,66 @@ lemma first_zero_of_rest (h : S.IsSolution θ) (hx : θ 0 0 = A) (hv : ∂ₜ θ
   by_contra! hlt
   exact (S.strictAntiOn_descent h hx hv h₀ hπ ⟨ht.le, hlt.le⟩ ⟨hp.le, le_rfl⟩ hlt).ne
     (hz.trans he.symm)
+
+/-!
+## F. The least positive period
+-/
+
+/-- A full period decreases the auxiliary phase by one revolution. -/
+lemma swingPhase_add_period (hA : |A| < π) (t : ℝ) :
+    S.swingPhase (sin_half_sq_lt_one hA) (t + S.periodFormula A) =
+      S.swingPhase (sin_half_sq_lt_one hA) t - 2 * π := by
+  have hk := sin_half_sq_lt_one hA
+  apply (ellipticClock_strictMono hk).injective
+  have step (u : ℝ) : ellipticClock (sin (A / 2)) (u - 2 * π) =
+      ellipticClock (sin (A / 2)) u - 4 * completeEllipticK (sin (A / 2) ^ 2) := by
+    have h := ellipticClock_add_pi hk (u - 2 * π + π)
+    rw [show u - 2 * π + π + π = u by ring, ellipticClock_add_pi hk] at h
+    linarith
+  rw [step, ellipticClock_swingPhase, ellipticClock_swingPhase, mul_add, omega_mul_periodFormula]
+  ring
+
+/-- The exact nonlinear pendulum returns after the time given by the elliptic integral. -/
+lemma periodic_of_rest (h : S.IsSolution θ) (hx : θ 0 0 = A) (hv : ∂ₜ θ 0 = 0)
+    (hA : |A| < π) : Function.Periodic θ (S.periodFormula A : Time) := by
+  rw [S.eq_libration_of_rest h hx hv hA]
+  intro t
+  rw [libration, libration, map_add]
+  change S.librationAngle _ (toRealCLE t + S.periodFormula A) • _ = _
+  rw [librationAngle, librationAngle, S.swingPhase_add_period hA, swingAngle, swingAngle,
+    sin_sub_two_pi]
+
+/-- The exact period of the nonlinear simple pendulum released from rest at amplitude
+`0 < A < π` is `4 √(ℓ/g) K(sin²(A/2))`. This is the least positive period of the angle. -/
+theorem isLeast_period_of_rest (h : S.IsSolution θ) (hx : θ 0 0 = A) (hv : ∂ₜ θ 0 = 0)
+    (h₀ : 0 < A) (hπ : A < π) :
+    IsLeast {T : ℝ | 0 < T ∧ Function.Periodic θ (T : Time)} (S.periodFormula A) := by
+  have hA : |A| < π := by rwa [abs_of_pos h₀]
+  have hk := sin_half_sq_lt_one hA
+  refine ⟨⟨S.periodFormula_pos hk, S.periodic_of_rest h hx hv hA⟩, ?_⟩
+  rintro T ⟨hT, hp⟩
+  by_contra! hlt
+  have hret : θ (T : Time) 0 = A := by
+    have h0 := hp 0
+    rw [zero_add] at h0
+    rw [h0, hx]
+  rw [S.eq_libration_of_rest h hx hv hA, libration_apply, librationAngle] at hret
+  let u := S.swingPhase hk T
+  have hu : sin u = 1 := by
+    have hs : 2 * arcsin (sin (A / 2) * sin u) = A := hret
+    obtain ⟨hl, hr⟩ := abs_lt.mp (swing_lt_one hk u)
+    have he := sin_arcsin hl.le hr.le
+    rw [show arcsin (sin (A / 2) * sin u) = A / 2 by linarith] at he
+    have hpos : 0 < sin (A / 2) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+    exact mul_left_cancel₀ hpos.ne' (he.symm.trans (mul_one _).symm)
+  have hm := S.swingPhase_strictAnti hk
+  have hupper : u < π / 2 := (hm hT).trans_eq (S.swingPhase_zero hk)
+  have hlower : π / 2 - 2 * π < u := by
+    have hstart := S.swingPhase_add_period hA 0
+    rw [zero_add, swingPhase_zero] at hstart
+    exact hstart.symm.trans_lt (hm hlt)
+  have hc : cos (u - π / 2) = 1 := by rw [cos_sub_pi_div_two, hu]
+  have hz := (cos_eq_one_iff_of_lt_of_lt (by linarith) (by linarith [pi_pos])).mp hc
+  linarith
 
 end ClassicalMechanics.SimplePendulum
