@@ -59,8 +59,13 @@ actions is the difference of the torque and the linearized force. [16]
 The period of a libration of amplitude θ₀ is 4√(ℓ/g) K(sin²(θ₀/2)) {6}. This formula equals
 2π√(ℓ/g) at zero amplitude, tends to the small-angle period as the amplitude goes to zero, increases
 with the amplitude on [0, π), and is bounded below by the small-angle period and above by the
-small-angle period divided by cos(θ₀/2). [17] It is the period of the solution released from rest
-at amplitude θ₀, for amplitudes strictly between zero and the inverted position. [TODO]
+small-angle period divided by cos(θ₀/2). [17]
+
+For release from rest at 0 < θ₀ < π, there is a unique smooth solution for all times. [18]
+The angle decreases strictly until the first bottom crossing. The time to this crossing
+is the convergent integral √(ℓ/g) ∫₀^θ₀ dθ / √(2(cos θ − cos θ₀)), which equals one
+quarter of the period formula. [19] The formula gives the least positive period of this
+nonlinear solution. [20]
 
 ## Lean References
 
@@ -114,6 +119,14 @@ at amplitude θ₀, for amplitudes strictly between zero and the inverted positi
    `SimplePendulum.strictMonoOn_periodFormula`,
    `SimplePendulum.smallAnglePeriod_le_periodFormula`, `SimplePendulum.periodFormula_pos`,
    `SimplePendulum.periodFormula_le`, `SimplePendulum.periodFormula_le'`
+18. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Libration.lean —
+    `SimplePendulum.isSolution_libration`, `SimplePendulum.libration_initial`,
+    `SimplePendulum.deriv_libration_zero`, `SimplePendulum.eq_libration_of_rest`
+19. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Libration.lean —
+    `SimplePendulum.intervalIntegrable_descent`, `SimplePendulum.quarterPeriod_integral`,
+    `SimplePendulum.strictAntiOn_descent`, `SimplePendulum.first_zero_of_rest`
+20. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Libration.lean —
+    `SimplePendulum.isLeast_period_of_rest`
 
 ## References
 

@@ -7,12 +7,11 @@ module
 
 public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.PeriodFormula
 public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Solution
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 /-!
 # Libration of the nonlinear pendulum
-The exact time of descent from rest to the bottom of a swing.
+The first bottom crossing and least positive period of an exact swing released from rest.
 
 ## i. Overview
 
@@ -21,7 +20,13 @@ The substitution `sin (θ / 2) = k sin u` removes the singularity of the time in
 the turning point. The transformed integrand is continuous even at the endpoints.
 The elliptic integral uses the parameter `k²`.
 
+The clock is strictly increasing onto the real line. Its inverse gives a smooth phase
+for every time, decreasing from `π / 2` at release to zero at the first bottom crossing.
+We check the nonlinear equation directly and apply uniqueness. One full revolution of the
+phase restores the release angle, and no earlier positive time does.
+
 ## ii. Key results
+
 - `quarterPeriod_integral` evaluates the descent integral as one quarter of the period formula.
 - `intervalIntegrable_descent` proves convergence at the release angle.
 - `ellipticClock_add_pi` computes the elapsed time for a half-turn.
@@ -101,7 +106,7 @@ lemma descent_integral_eq (h₀ : 0 < A) (hπ : A < π) :
     exact cos_pos_of_mem_Ioo ⟨by linarith [hu.1, pi_pos], hu.2⟩
   have hsub := intervalIntegral.integral_comp_mul_deriv_of_deriv_nonneg
     (a := 0) (b := π / 2) (g := fun θ => 1 / √(2 * (cos θ - cos A)))
-    (continuous_iff_continuousAt.2 (fun u => (hasDerivAt_swingAngle hk u).continuousAt)).continuousOn
+    (continuous_iff_continuousAt.2 fun u => (hasDerivAt_swingAngle hk u).continuousAt).continuousOn
     (fun u _ => hasDerivAt_swingAngle hk u)
     (fun u hu => div_nonneg (by have := hc u hu; positivity) (sqrt_nonneg _))
   rw [show swingAngle k 0 = 0 by simp [swingAngle], swingAngle_top hA] at hsub

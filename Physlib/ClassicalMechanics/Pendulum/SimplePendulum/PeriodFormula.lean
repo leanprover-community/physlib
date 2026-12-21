@@ -32,23 +32,12 @@ for it from the theory of `completeEllipticK` alone: it is even in the amplitude
 amplitude it is the small-angle period `2π √(ℓ/g)`, it is continuous on `(-π, π)` and tends to
 the small-angle period as the amplitude tends to zero, it is never below the small-angle
 period, it is strictly increasing in the amplitude on `[0, π)`, and it is at most
-`2π √(ℓ/g) / cos (θ₀/2)`. The formula is therefore not constant in the amplitude — the
-classical statement that the pendulum is not isochronous, once the identification below is
-proved — and the upper bound quantifies how it grows as the amplitude approaches the inverted
-position.
+`2π √(ℓ/g) / cos (θ₀/2)`. The upper bound quantifies the growth near the inverted position.
 
-What this module does not do is identify `periodFormula θ₀` with the period of a solution of
-the nonlinear equation of motion released from rest at `θ₀`. That identification is the
-theorem the formula is named for, and its formalization — the quarter period as a first hitting
-time, the quadrature of the energy first integral, the substitution, and their assembly, on top
-of the uniqueness of solutions and the time-reversal symmetry of the equation of motion
-(formalized in the companion module `SimplePendulum/Solution.lean`) — is not yet carried out;
-the `TODO` after the definition lists the milestones. The pointwise energy first integral itself,
-`θ̇² = (2g/ℓ)(cos θ - cos θ₀)`, is now proved in the companion module
-`SimplePendulum/ReleasedFromRest.lean`; turning it into the quarter period as a definite integral
-remains open, along with the rest of the milestones below. Until then
-`periodFormula` is a definition, and the statements about it are statements about the elliptic
-integral.
+The companion module `SimplePendulum/Libration.lean` proves that for `0 < θ₀ < π` this
+formula gives the least positive period of the nonlinear motion released from rest.
+It evaluates the time integral and constructs the solution by inverting the elliptic clock.
+At zero amplitude the solution is constant and has no least positive period.
 
 ## ii. Key results
 
@@ -131,34 +120,10 @@ so nothing is claimed there.
 
 /-- The classical formula `4 √(ℓ/g) K(sin² (θ₀/2))` for the period of libration of the simple
   gravity pendulum with amplitude `θ₀` (Landau & Lifshitz, §11, Problem 1, where it is written
-  `T = 4 √(l/g) K(sin ½φ₀)` in the modulus convention). Its identification with the return
-  time of a solution of the nonlinear equation of motion is not yet formalized (see the
-  TODO). -/
+  `T = 4 √(l/g) K(sin ½φ₀)` in the modulus convention). For `0 < θ₀ < π`, the return time is
+  proved in `SimplePendulum.isLeast_period_of_rest` in the companion module `Libration`. -/
 noncomputable def periodFormula (θ₀ : ℝ) : ℝ :=
   4 * √(S.ℓ / S.g) * Real.completeEllipticK (Real.sin (θ₀ / 2) ^ 2)
-
-TODO "Prove that `periodFormula θ₀` is the period of the motion of the simple pendulum released
-  from rest at the amplitude `θ₀`, for `0 < θ₀ < π`. Milestones 1–2 — the uniqueness of the
-  smooth solutions of the equation of motion with given initial data, and the time-reversal
-  symmetry of the equation of motion, so that the motion released from rest is even in time and
-  its period is four times the time of descent to the bottom — are formalized in a companion
-  module, `SimplePendulum/Solution.lean` (`SimplePendulum.equationOfMotion_unique`,
-  `SimplePendulum.releasedFromRest_even`). The pointwise half of milestone 4, the energy first
-  integral `θ̇² = (2g/ℓ)(cos θ - cos θ₀)`, is formalized in a further companion module,
-  `SimplePendulum/ReleasedFromRest.lean`
-  (`SimplePendulum.sq_deriv_eq_of_isSolution_of_deriv_zero'`); remaining:
-  (3) the quarter period as the first hitting time of `θ = 0` by the motion released from rest,
-  which needs the monotonicity of the descent from `θ₀` to `0` — not yet formalized — as an
-  input;
-  (4) turning the pointwise energy first integral above into the quarter period as a definite
-  integral, `√(ℓ/(2g)) ∫ θ in 0..θ₀, (cos θ - cos θ₀)^(-1/2)`, by a change of variables from time
-  to the angle along the (monotonic) descent;
-  (5) the substitution `sin (θ/2) = sin (θ₀/2) sin φ`, which transforms that integral into
-  `√(ℓ/g) completeEllipticK (sin² (θ₀/2))`, including the justification that the resulting
-  improper integral, singular at `θ = θ₀`, converges;
-  (6) the assembly of (1)–(5) into the theorem that the motion released from rest at `θ₀` is
-  periodic with period `periodFormula θ₀`, which needs the motion to be defined for all time —
-  only local existence (`SimplePendulum.exists_local_solution`) is formalized so far."
 
 /-- The period formula is even in the amplitude, `periodFormula (-θ₀) = periodFormula θ₀`: its
   parameter `sin² (θ₀/2)` is even in `θ₀`. -/
@@ -233,9 +198,8 @@ of `K`. Both are restated as bundled `MonotoneOn` and `StrictMonoOn` facts on `[
 -/
 
 /-- The period formula is increasing in the amplitude on `[0, π)`: for `0 ≤ θ₁ ≤ θ₂ < π`,
-  `periodFormula θ₁ ≤ periodFormula θ₂`. Classically this is the statement that the pendulum is
-  not isochronous — the period of libration grows with the amplitude — once `periodFormula` is
-  identified with the period (see the TODO). -/
+  `periodFormula θ₁ ≤ periodFormula θ₂`. The strict version below shows that the nonlinear
+  pendulum is not isochronous. -/
 lemma periodFormula_mono {θ₁ θ₂ : ℝ} (h0 : 0 ≤ θ₁) (h12 : θ₁ ≤ θ₂) (hπ : θ₂ < Real.pi) :
     S.periodFormula θ₁ ≤ S.periodFormula θ₂ := by
   have hπ0 := Real.pi_pos
