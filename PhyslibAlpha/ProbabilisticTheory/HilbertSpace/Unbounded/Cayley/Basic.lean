@@ -233,7 +233,7 @@ lemma cayleyPMap_eq_one_sub {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) :
     change (T + Complex.I • 1) x₀ = x
     exact hx₀
   have hinv₀ : (T + Complex.I • 1).inverse xi = x₀ :=
-    LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) hxy
+    LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) xi.2 x₀.2 hxy
   have hinv : (T + Complex.I • 1)
       ⟨(T + Complex.I • 1).inverse xi, hxi⟩ = x := by
     have heq : (⟨(T + Complex.I • 1).inverse xi, hxi⟩ :
@@ -363,7 +363,8 @@ lemma cayleyContinuousLinearMap_apply_of_mem_range {T : H →ₗ.[ℂ] H}
     exact Submodule.mem_top
   have hminus_inv : (T - (-Complex.I) • 1).inverse
       ⟨x, hxinv⟩ = hyminus := by
-    exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hres.1) hyminus_eq
+    exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hres.1) hxinv
+      hyminus.2 hyminus_eq
   have hc : Continuous (T - (-Complex.I) • 1).inverse.toFun := hres.2.2
   simp only [cayleyContinuousLinearMap, sub_apply, smul_apply]
   rw [topDomainToContinuousLinearMap_apply _ _ hc]

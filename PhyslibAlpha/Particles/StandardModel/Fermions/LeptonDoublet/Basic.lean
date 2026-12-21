@@ -141,7 +141,9 @@ noncomputable def repGaugeGroupI : Representation ℂ GaugeGroupI LeptonDoubletV
   map_one' := by
     simp [Module.End.one_eq_id]
   map_mul' g h := by
-    rw [Module.End.mul_eq_comp, ← TensorProduct.map_comp, LinearMap.id_comp, ← Matrix.toLin'_mul]
+    rw [Module.End.mul_eq_comp, ← TensorProduct.map_comp, LinearMap.id_comp]
+    simp only [Matrix.toLin'_apply']
+    rw [← Matrix.mulVecLin_mul]
     congr 2
     simp only [map_mul, Submonoid.coe_mul, star_mul', mul_pow, Matrix.smul_mul,
       Matrix.mul_smul, smul_smul]
@@ -152,7 +154,8 @@ noncomputable def repGaugeGroupI : Representation ℂ GaugeGroupI LeptonDoubletV
 lemma repGaugeGroupI_tmul (g : GaugeGroupI) (v : Fermion.LeftHandedWeyl) (w : Fin 2 → ℂ) :
     repGaugeGroupI g (v ⊗ₜ w) = v ⊗ₜ ((star g.toU1.1 ^ 3) • g.toSU2.1).mulVec w := by
   simp only [repGaugeGroupI, MonoidHom.coe_mk, OneHom.coe_mk, TensorProduct.map_tmul,
-    LinearMap.id_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, TensorProduct.tmul_smul]
+    LinearMap.id_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec,
+    TensorProduct.tmul_smul]
 
 /-- The gauge action on the lepton-doublet basis. The spinor index is inert and the weak
   index transforms by the `SU(2)` matrix, scaled by the hypercharge factor. -/
@@ -246,7 +249,7 @@ sixth power and therefore act trivially.
 /-- The central `ℤ₆` subgroup acts trivially on `(1, 2)_{-3}`. -/
 lemma gaugeGroup_subgroup_ℤ₆_le_ker_repGaugeGroupI :
     GaugeGroupQuot.subgroup .ℤ₆ ≤ repGaugeGroupI.ker := by
-  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, IsConcreteLE.le_iff,
+  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, IsMemLE.le_iff_mem_imp_mem,
     MonoidHom.mem_range, gaugeGroupℤ₆Hom_apply, Subtype.exists, forall_exists_index]
   rintro g x hx ⟨rfl⟩
   rw [mem_repGaugeGroupI_ker_iff_eq]

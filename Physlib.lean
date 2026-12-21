@@ -175,6 +175,7 @@ public import Physlib.Mathematics.ForMathlib.CountablySeparated
 public import Physlib.Mathematics.ForMathlib.Cutoff
 public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
 public import Physlib.Mathematics.ForMathlib.Distribution
+public import Physlib.Mathematics.ForMathlib.DyadicApprox
 public import Physlib.Mathematics.ForMathlib.Exponential
 public import Physlib.Mathematics.ForMathlib.FDerivCurry
 public import Physlib.Mathematics.ForMathlib.Fin
@@ -186,11 +187,15 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.Parseval
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.PolarDecomposition
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Basic
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Duality
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Functional
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.RankOne
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
 public import Physlib.Mathematics.ForMathlib.Integration.Basic
+public import Physlib.Mathematics.ForMathlib.IsCompact
 public import Physlib.Mathematics.ForMathlib.IsConst
 public import Physlib.Mathematics.ForMathlib.LinearMaps
 public import Physlib.Mathematics.ForMathlib.LinearPMap
@@ -206,7 +211,7 @@ public import Physlib.Mathematics.ForMathlib.PosSemidef
 public import Physlib.Mathematics.ForMathlib.Representation
 public import Physlib.Mathematics.ForMathlib.SchurTriangulation
 public import Physlib.Mathematics.ForMathlib.SesquilinearForm
-public import Physlib.Mathematics.ForMathlib.SimpleFunc
+public import Physlib.Mathematics.ForMathlib.SpecialOrthogonal
 public import Physlib.Mathematics.ForMathlib.TestFunction
 public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
@@ -588,6 +593,7 @@ public import Physlib.Relativity.LorentzGroup.Boosts.Generalized
 public import Physlib.Relativity.LorentzGroup.Orthochronous.Basic
 public import Physlib.Relativity.LorentzGroup.Proper
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
+public import Physlib.Relativity.LorentzGroup.Restricted.Connected
 public import Physlib.Relativity.LorentzGroup.Restricted.FromBoostRotation
 public import Physlib.Relativity.LorentzGroup.Restricted.UnitaryRepresentation
 public import Physlib.Relativity.LorentzGroup.Rotations
@@ -603,6 +609,7 @@ public import Physlib.Relativity.SL2C.Cover
 public import Physlib.Relativity.SL2C.SelfAdjoint
 public import Physlib.Relativity.Special.ProperTime
 public import Physlib.Relativity.Special.TwinParadox.Basic
+public import Physlib.Relativity.Special.TwinParadox.Smooth
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.Relativity.Tensors.Basic
 public import Physlib.Relativity.Tensors.ComplexTensor.Basic
@@ -741,7 +748,8 @@ public import Physlib.StatisticalMechanics.BoltzmannConstant
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Basic
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Finite
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Lemmas
-public import Physlib.StatisticalMechanics.CanonicalEnsemble.TwoState
+public import Physlib.StatisticalMechanics.CanonicalEnsemble.SpecificCases.Paramagnet
+public import Physlib.StatisticalMechanics.CanonicalEnsemble.SpecificCases.TwoState
 public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.Basic
 public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.IdealGas
 public import Physlib.StatisticalMechanics.MicroCanonicalEnsemble.ThermoQuantities

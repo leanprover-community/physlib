@@ -337,7 +337,7 @@ lemma invariants_fund_pow_eq_span_leviCivitaFund :
       = ∑ b, (∏ i, g.1 (a i) (b i)) * (Tensor.basis _).repr t b := fun g a => by
     rw [← basis_repr_smul_fund, ht]
   refine ⟨(Tensor.basis _).repr t id, (Tensor.basis _).repr.injective (Finsupp.ext fun a => ?_)⟩
-  rw [map_smul, Finsupp.smul_apply, basis_repr_leviCivitaFund, smul_eq_mul]
+  rw [map_smul, smul_apply, basis_repr_leviCivitaFund, smul_eq_mul]
   exact eq_mul_leviCivitaCoeff hc a
 
 /-- The complex conjugate of an element of `SU(N)`, itself an element of `SU(N)`. -/
@@ -361,7 +361,7 @@ lemma invariants_antiFund_pow_eq_span_leviCivitaAntiFund :
     rw [ht] at h
     simpa using h
   refine ⟨(Tensor.basis _).repr t id, (Tensor.basis _).repr.injective (Finsupp.ext fun a => ?_)⟩
-  rw [map_smul, Finsupp.smul_apply, basis_repr_leviCivitaAntiFund, smul_eq_mul]
+  rw [map_smul, smul_apply, basis_repr_leviCivitaAntiFund, smul_eq_mul]
   exact eq_mul_leviCivitaCoeff hc a
 
 /-!
@@ -382,13 +382,13 @@ noncomputable def epsilonAntiFund : (suTensor 2).Tensor fun _ : Fin 2 => .antiFu
 lemma basis_repr_epsilonFund (φ : Fin 2 → Fin 2) :
     (Tensor.basis _).repr epsilonFund φ
       = (if φ = ![0, 1] then 1 else 0) - (if φ = ![1, 0] then 1 else 0) := by
-  simp [epsilonFund, Finsupp.single_apply, eq_comm]
+  simp [epsilonFund, Finsupp.single_apply]
 
 /-- The components of the antisymmetric symbol. -/
 lemma basis_repr_epsilonAntiFund (φ : Fin 2 → Fin 2) :
     (Tensor.basis _).repr epsilonAntiFund φ
       = (if φ = ![0, 1] then 1 else 0) - (if φ = ![1, 0] then 1 else 0) := by
-  simp [epsilonAntiFund, Finsupp.single_apply, eq_comm]
+  simp [epsilonAntiFund, Finsupp.single_apply]
 
 /-- On two labels the Levi-Civita symbol is `1` at `01`, `-1` at `10` and `0` otherwise. -/
 lemma leviCivitaCoeff_two (a : Fin 2 → Fin 2) :

@@ -105,7 +105,7 @@ lemma pderiv_comm (μ ν : Fin 1 ⊕ Fin 3) (f : SpaceTimeAlgebra) :
   ext m
   rcases eq_or_ne μ ν with rfl | h
   · rfl
-  · simp only [coeff_pderiv, Finsupp.add_apply, Finsupp.single_eq_of_ne h,
+  · simp only [coeff_pderiv, add_apply, Finsupp.single_eq_of_ne h,
       Finsupp.single_eq_of_ne h.symm, add_zero, add_right_comm m]
     ring
 

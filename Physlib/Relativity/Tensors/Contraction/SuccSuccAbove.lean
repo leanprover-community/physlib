@@ -100,7 +100,7 @@ lemma succSuccAbove_injective {n : ℕ}
     (i j : Fin (n + 1 + 1)) : Function.Injective (succSuccAbove i j) := by
   intro a b
   simp only [Fin.ext_iff, succSuccAbove_val]
-  grind (splits := 20)
+  grind
 
 @[simp]
 lemma succSuccAbove_eq_iff_eq {n : ℕ}
@@ -113,14 +113,14 @@ lemma succSuccAbove_leq_iff_leq {n : ℕ}
     (i j : Fin (n + 1 + 1)) (m1 m2 : Fin n) :
     succSuccAbove i j m1 ≤ succSuccAbove i j m2 ↔ m1 ≤ m2 := by
   simp only [Fin.le_def, Fin.succSuccAbove_val]
-  grind (splits := 20)
+  grind
 
 @[simp]
 lemma succSuccAbove_lt_iff_lt {n : ℕ}
     (i j : Fin (n + 1 + 1)) (m1 m2 : Fin n) :
     succSuccAbove i j m1 < succSuccAbove i j m2 ↔ m1 < m2 := by
   simp only [Fin.lt_def, Fin.succSuccAbove_val]
-  grind (splits := 20)
+  grind
 
 @[simp]
 lemma succSuccAbove_monotone {n : ℕ} (i j : Fin (n + 1 + 1)) :
@@ -164,7 +164,7 @@ lemma succSuccAbove_symm (i j : Fin (n + 1 + 1)) :
     succSuccAbove i j = succSuccAbove j i := by
   ext m
   simp only [succSuccAbove_val]
-  grind (splits := 5)
+  grind
 
 set_option warning.simp.varHead false in
 @[simp]
@@ -188,13 +188,13 @@ lemma succSuccAbove_image_compl {i j : Fin (n + 1 + 1)} (hij : i ≠ j)
 lemma fst_ne_succSuccAbove_pre (i j : Fin (n + 1 + 1)) (m : Fin n) :
     ¬ i = succSuccAbove i j m := by
   simp only [Fin.ext_iff, succSuccAbove_val]
-  grind (splits := 5)
+  grind (branches := 5)
 
 @[simp]
 lemma succSuccAbove_ne_fst (i j : Fin (n + 1 + 1)) (m : Fin n) :
     ¬ succSuccAbove i j m = i := by
   simp only [Fin.ext_iff, succSuccAbove_val]
-  grind (splits := 5)
+  grind (branches := 5)
 
 @[simp]
 lemma snd_ne_succSuccAbove_pre (i j : Fin (n + 1 + 1)) (m : Fin n) :
@@ -229,7 +229,7 @@ lemma succSuccAbove_natAdd_apply_castAdd {n n1 : ℕ}
     (succSuccAbove (n := n1 + n) (Fin.natAdd n1 i) (Fin.natAdd n1 j))
     (Fin.castAdd n m) = Fin.castAdd (n + 1 + 1) (m) := by
   simp only [Fin.ext_iff, succSuccAbove_val, natAdd, castAdd]
-  grind (splits := 20)
+  grind (branches := 20)
 
 /-- Reinserting a left-block survivor `a` after removing the `i`-th slot of the left block and the
   `j`-th slot of the right block of `Fin ((nA + 1) + (nB + 1))`, the removal read at the contracted
@@ -364,7 +364,7 @@ lemma succSuccAbove_comm (i1 j1 : Fin (n + 1 + 1 + 1 + 1)) (i2 j2 : Fin (n + 1 +
     succSuccAbove i2' j2' ∘ succSuccAbove i1' j1':= by
   ext m
   simp only [Function.comp_apply, predPredAbove_val, succSuccAbove_val]
-  grind (splits := 20)
+  grind
 
 lemma succSuccAbove_comm_apply (i1 j1 : Fin (n + 1 + 1 + 1 + 1)) (i2 j2 : Fin (n + 1 + 1))
     (hij1 : i1 ≠ j1) (hij2 : i2 ≠ j2) (m : Fin n) :
@@ -440,6 +440,6 @@ lemma succSuccAbove_succAbove_comm_apply {n : ℕ} (i j : Fin (n + 1 + 1 + 1))
   apply Fin.val_injective
   simp only [Fin.succSuccAbove, Fin.succAbove, Fin.predAbove, Fin.lt_def, Fin.val_castSucc,
     Fin.val_succ, Fin.castPred, apply_ite Fin.val]
-  grind (splits := 60)
+  grind
 
 end Fin

@@ -396,7 +396,7 @@ lemma bosonGeneratorsEquiv_repLorentzBoson (w : ℕ) (h : ∀ i, (T.boson i).mas
       = (FieldDerivSpace.repLorentzGroup (T.bosonMatterField w h) Λ).comp
         (T.bosonGeneratorsEquiv w h).toLinearMap := by
     refine bosonGenerators_hom_ext fun i x => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       repLorentzBoson_inclBoson, bosonGeneratorsEquiv_inclBoson,
       bosonGeneratorsEquiv_inclBoson]
     exact LinearMap.congr_fun (FieldDerivSpace.comap_comp_repLorentzGroup
@@ -419,7 +419,7 @@ lemma bosonGeneratorsEquiv_repJetBoson (w : ℕ) (h : ∀ i, (T.boson i).massWei
       = (FieldDerivSpace.repJet (T.bosonMatterField w h) U).comp
         (T.bosonGeneratorsEquiv w h).toLinearMap := by
     refine bosonGenerators_hom_ext fun j x => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       repJetBoson_inclBoson, bosonGeneratorsEquiv_inclBoson,
       bosonGeneratorsEquiv_inclBoson]
     exact LinearMap.congr_fun (FieldDerivSpace.comap_comp_repJet
@@ -442,7 +442,7 @@ lemma bosonGeneratorsEquiv_massWeightScaleBoson (w : ℕ)
       = (FieldDerivSpace.massWeightScale w c).comp
         (T.bosonGeneratorsEquiv w h).toLinearMap := by
     refine bosonGenerators_hom_ext fun i x => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       massWeightScaleBoson_inclBoson, bosonGeneratorsEquiv_inclBoson,
       bosonGeneratorsEquiv_inclBoson, h i]
     exact LinearMap.congr_fun (FieldDerivSpace.comap_comp_massWeightScale
@@ -462,7 +462,7 @@ lemma bosonGeneratorsEquiv_jetDerivBoson (w : ℕ) (h : ∀ i, (T.boson i).massW
   have key : (T.bosonGeneratorsEquiv w h).toLinearMap.comp (T.jetDerivBoson μ)
       = (FieldDerivSpace.jetDeriv μ).comp (T.bosonGeneratorsEquiv w h).toLinearMap := by
     refine bosonGenerators_hom_ext fun i x => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       jetDerivBoson_inclBoson, bosonGeneratorsEquiv_inclBoson,
       bosonGeneratorsEquiv_inclBoson]
     exact LinearMap.congr_fun

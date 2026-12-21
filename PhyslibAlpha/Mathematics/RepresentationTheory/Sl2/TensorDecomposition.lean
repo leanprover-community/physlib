@@ -310,7 +310,7 @@ lemma cgEquiv_tensorF (hmn : 0 < m + n) (x : StandardSl2Module K m ⊗[K] Standa
   suffices h : (cgEquiv (K := K) hmn).toLinearMap ∘ₗ tensorF m n =
       sumEnd (fun _ => ρF) ∘ₗ (cgEquiv hmn).toLinearMap from LinearMap.congr_fun h x
   refine (tensorStringBasis hmn).ext fun i => ?_
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, tensorStringBasis_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, tensorStringBasis_apply,
     tensorF_stringVec, cgEquiv_stringVec, sumVec, sumEnd_lof, ρF_vNat]
 
 /-- `cgEquiv` intertwines the diagonal weight operator with `ρH` on each summand. -/
@@ -319,7 +319,7 @@ lemma cgEquiv_tensorH (hmn : 0 < m + n) (x : StandardSl2Module K m ⊗[K] Standa
   suffices h : (cgEquiv (K := K) hmn).toLinearMap ∘ₗ tensorH m n =
       sumEnd (fun _ => ρH) ∘ₗ (cgEquiv hmn).toLinearMap from LinearMap.congr_fun h x
   refine (tensorStringBasis hmn).ext fun i => ?_
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, tensorStringBasis_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, tensorStringBasis_apply,
     tensorH_stringVec hmn i.le_left i.le_right, map_smul, cgEquiv_stringVec, sumVec, sumEnd_lof,
     ρH_vNat]
 
@@ -329,7 +329,7 @@ lemma cgEquiv_tensorE (hmn : 0 < m + n) (x : StandardSl2Module K m ⊗[K] Standa
   suffices h : (cgEquiv (K := K) hmn).toLinearMap ∘ₗ tensorE m n =
       sumEnd (fun _ => ρE) ∘ₗ (cgEquiv hmn).toLinearMap from LinearMap.congr_fun h x
   refine (tensorStringBasis hmn).ext fun ⟨k, l⟩ => ?_
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, tensorStringBasis_apply]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, tensorStringBasis_apply]
   have hkm : (k : ℕ) ≤ m := by have := k.isLt; omega
   have hkn : (k : ℕ) ≤ n := by have := k.isLt; omega
   rcases l with ⟨_ | l, hl⟩

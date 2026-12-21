@@ -111,7 +111,7 @@ lemma gradKineticTerm_eq_fieldStrength {d} {𝓕 : FreeSpace} (A : TempDistElect
   apply Finset.sum_congr rfl (fun μ _ => ?_)
   conv_rhs =>
     rw [derivOfTempDist_apply, Distribution.fderivD_apply, map_neg]
-    simp only [Finsupp.coe_neg, Pi.neg_apply, mul_neg]
+    simp only [FunLike.coe_neg, Pi.neg_apply, mul_neg]
     rw [fieldStrength_basis_repr_eq_single]
     simp only
     rw [SpaceTime.apply_fderiv_eq_derivOfTempDist, SpaceTime.apply_fderiv_eq_derivOfTempDist]
@@ -163,7 +163,7 @@ lemma gradKineticTerm_sum_inr_eq {d} {𝓕 : FreeSpace}
   · ext k
     conv_rhs =>
       rw [timeSliceOfTempDist_symm_apply, Space.distSpaceDeriv_apply']
-      simp only [map_neg, Finsupp.coe_neg, Pi.neg_apply]
+      simp only [map_neg, FunLike.coe_neg, Pi.neg_apply]
       rw [magneticFieldMatrix_basis_repr_eq_fieldStrength, Space.apply_fderiv_eq_distSpaceDeriv,
         ← timeSliceOfTempDist_symm_apply]
     simp [← timeSliceOfTempDist_derivOfTempDist_inr]

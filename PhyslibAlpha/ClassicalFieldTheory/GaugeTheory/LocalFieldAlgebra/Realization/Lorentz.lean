@@ -136,7 +136,7 @@ noncomputable def SL.toSpecialLinearGroup (n : ℕ) :
 
 /-- The identification of the two forms of `SL(n, ℂ)` is continuous. -/
 lemma continuous_SL_toSpecialLinearGroup (n : ℕ) : Continuous (SL.toSpecialLinearGroup n) :=
-  (Units.continuous_val.comp continuous_subtype_val).subtype_mk _
+  (Units.continuous_val.comp continuous_subtypeVal).subtype_mk _
 
 end GlobalGaugeGroup
 
@@ -472,7 +472,7 @@ lemma exists_isReynolds_of_specialLinearGroup (hW : ContinuousMatrixCoeff W) :
     rw [mem_invariants]
     intro h
     simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, Function.comp_apply,
-      ContinuousLinearMap.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_symm]
+      ContinuousLinearMap.coe_coe, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_symm]
     rw [toRepresentation_apply_equivFun_symm]
     have := hPinv ((SL.toSpecialLinearGroup 2).symm h)
       ((Module.finBasis ℂ W.toSubmodule).equivFun w)

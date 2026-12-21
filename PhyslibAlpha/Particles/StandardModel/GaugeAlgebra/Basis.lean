@@ -631,7 +631,7 @@ lemma stdBasis_coord_inr_inr_lie (i : Fin 1) (x y : GaugeAlgebra) :
     stdBasis.coord (Sum.inr (Sum.inr i)) ⁅x, y⁆ = 0 := by
   have h : (⁅x, y⁆ : GaugeAlgebra).2.2 = 0 := Subtype.ext (bracket_toU1Value x y)
   rw [Basis.coord_apply, stdBasis, Basis.prod_repr_inr, Basis.prod_repr_inr, h,
-    LinearEquiv.map_zero, Finsupp.coe_zero, Pi.zero_apply]
+    LinearEquiv.map_zero, FunLike.coe_zero, Pi.zero_apply]
 
 /-!
 

@@ -59,7 +59,7 @@ variable {E : Type*} [OrderedVectorSpace E]
 
 /-- The positive cone carries a nonnegative-real scalar action. -/
 instance instModule : Module ℝ≥0 (PosCone E) :=
-  inferInstanceAs (Module {c : ℝ // 0 ≤ c} (PointedCone.positive ℝ E))
+  inferInstanceAs (Module (Nonneg ℝ) (PointedCone.positive ℝ E))
 
 end OrderedVectorSpace
 

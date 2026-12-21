@@ -66,14 +66,14 @@ def baseFunctional (J : A →CP (H →L[ℂ] H)) (a : A) (h : H) :
     T A H →ₗ[ℂ] ℂ :=
   TensorProduct.lift (LinearMap.mk₂ ℂ
     (fun b k => inner ℂ h (J (star a * b) k))
-    (by intro b₁ b₂ k; simp [mul_add, map_add])
+    (by intro b₁ b₂ k; simp [mul_add, map_add, inner_add_right])
     (by
       intro c b k
       rw [mul_smul_comm, map_smul]
       change inner ℂ h (c • (J (star a * b) k)) = _
       rw [inner_smul_right]
       rfl)
-    (by intro b k₁ k₂; simp [map_add])
+    (by intro b k₁ k₂; simp [map_add, inner_add_right])
     (by
       intro c b k
       rw [map_smul]
@@ -90,10 +90,10 @@ def sesquiBilinear (J : A →CP (H →L[ℂ] H)) :
     A →ₛₗ[starRingEnd ℂ] H →ₛₗ[starRingEnd ℂ] (T A H →ₗ[ℂ] ℂ) :=
   LinearMap.mk₂'ₛₗ (starRingEnd ℂ) (starRingEnd ℂ)
     (fun a h => baseFunctional J a h)
-    (by intro a₁ a₂ h; ext x; simp [baseFunctional, star_add, add_mul, map_add])
-    (by intro c a h; ext x; simp [baseFunctional, star_smul, map_smul])
-    (by intro a h₁ h₂; ext x; simp [baseFunctional])
-    (by intro c a h; ext x; simp [baseFunctional]; ring)
+    (by intro a₁ a₂ h; ext x; simp [baseFunctional, star_add, add_mul, map_add, inner_add_right])
+    (by intro c a h; ext x; simp [baseFunctional, star_smul, map_smul, inner_smul_right])
+    (by intro a h₁ h₂; ext x; simp [baseFunctional, inner_add_left])
+    (by intro c a h; ext x; simp [baseFunctional, inner_smul_left])
 
 /-- The (possibly degenerate) sesquilinear form on `T A H` induced by lifting `sesquiBilinear`
 through the tensor product. -/

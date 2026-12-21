@@ -63,7 +63,7 @@ lemma solidSphere_injective (d : ℕ) : Function.Injective (solidSphere d) := by
   simp [solidSphere] at h
   grind
 
-lemma solidSphere_continuous (d : ℕ) : Continuous (solidSphere d) := continuous_subtype_val
+lemma solidSphere_continuous (d : ℕ) : Continuous (solidSphere d) := continuous_subtypeVal
 
 lemma solidSphere_measurableEmbedding (d : ℕ) : MeasurableEmbedding (solidSphere d) := by
   apply Continuous.measurableEmbedding

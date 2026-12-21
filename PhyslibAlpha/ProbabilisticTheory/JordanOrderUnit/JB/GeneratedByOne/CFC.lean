@@ -203,7 +203,7 @@ lemma denseRange_polynomialFunctions_subtype (a : E) :
       polynomialFunctions (jordanSpectrum a) →L[ℝ] C(jordanSpectrum a, ℝ)) := by
   rw [show ((polynomialFunctions (jordanSpectrum a)).toSubmodule.subtypeL :
     polynomialFunctions (jordanSpectrum a) → C(jordanSpectrum a, ℝ)) = Subtype.val by rfl,
-    denseRange_subtype_val]
+    denseRange_subtypeVal]
   exact jordanSpectrum_polynomialFunctions_dense a
 
 /-- The continuous extension agrees with the descended polynomial calculus on every polynomial
@@ -212,7 +212,7 @@ lemma jordanCfcLinear_eq_polynomialCfcLinearMap [Nontrivial E]
     (a : E) (f : polynomialFunctions (jordanSpectrum a)) :
     jordanCfcLinear a f = polynomialCfcLinearMap a f := by
   exact ContinuousLinearMap.extend_eq _ (denseRange_polynomialFunctions_subtype a)
-    isUniformEmbedding_subtype_val.isUniformInducing f
+    isUniformEmbedding_subtypeVal.isUniformInducing f
 
 /-- The coordinate function, regarded as a polynomial function on the intrinsic spectrum. -/
 noncomputable def jordanSpectrumCoordinatePolynomialFunction (a : E) :
@@ -472,7 +472,7 @@ lemma jordanCfc_const [Nontrivial E] (a : E) (r : ℝ) :
 
 /-- The continuous square-root function on the intrinsic spectrum of a positive observable. -/
 noncomputable def jordanSpectrumSqrt (a : E) : C(jordanSpectrum a, ℝ) :=
-  ⟨fun x => Real.sqrt x, Real.continuous_sqrt.comp continuous_subtype_val⟩
+  ⟨fun x => Real.sqrt x, Real.continuous_sqrt.comp continuous_subtypeVal⟩
 
 /-- The canonical intrinsic positive square root of a nonnegative JB observable, obtained by
 applying its own continuous functional calculus to the real square-root function. -/
@@ -500,7 +500,7 @@ lemma jordanSqrt_nonneg [Nontrivial E] (a : E) (ha : 0 ≤ a) :
     0 ≤ jordanSqrt a ha := by
   let fourthRoot : C(jordanSpectrum a, ℝ) :=
     ⟨fun x => Real.sqrt (Real.sqrt x),
-      Real.continuous_sqrt.comp (Real.continuous_sqrt.comp continuous_subtype_val)⟩
+      Real.continuous_sqrt.comp (Real.continuous_sqrt.comp continuous_subtypeVal)⟩
   have hfourth : jordanSqrt a ha = jordanCfc a fourthRoot * jordanCfc a fourthRoot := by
     rw [← jordanCfc_mul]
     change jordanCfc a (jordanSpectrumSqrt a) = jordanCfc a (fourthRoot * fourthRoot)
@@ -593,7 +593,7 @@ lemma jordanSqrt_eq_of_mem_closedGeneratedByOne [Nontrivial E]
 
 /-- The absolute-value function on the intrinsic spectrum. -/
 noncomputable def jordanSpectrumAbs (a : E) : C(jordanSpectrum a, ℝ) :=
-  ⟨fun x => |x|, continuous_abs.comp continuous_subtype_val⟩
+  ⟨fun x => |x|, continuous_abs.comp continuous_subtypeVal⟩
 
 /-- The intrinsic absolute value of a JB observable. -/
 noncomputable def jordanAbs [Nontrivial E] (a : E) : E :=
@@ -617,7 +617,7 @@ function. -/
 lemma jordanAbs_nonneg [Nontrivial E] (a : E) : 0 ≤ jordanAbs a := by
   let rootAbs : C(jordanSpectrum a, ℝ) :=
     ⟨fun x => Real.sqrt |(x : ℝ)|, Real.continuous_sqrt.comp
-      (continuous_abs.comp continuous_subtype_val)⟩
+      (continuous_abs.comp continuous_subtypeVal)⟩
   apply jordanCfc_nonneg_of_eq_mul_self a (g := rootAbs)
   ext x
   change |(x : ℝ)| = Real.sqrt |(x : ℝ)| * Real.sqrt |(x : ℝ)|
@@ -657,11 +657,11 @@ lemma jordanAbs_eq_self_iff_nonneg [Nontrivial E] (a : E) :
 
 /-- The positive-part function on the intrinsic spectrum. -/
 noncomputable def jordanSpectrumPosPart (a : E) : C(jordanSpectrum a, ℝ) :=
-  ⟨fun x => max (x : ℝ) 0, continuous_subtype_val.max continuous_const⟩
+  ⟨fun x => max (x : ℝ) 0, continuous_subtypeVal.max continuous_const⟩
 
 /-- The negative-part function on the intrinsic spectrum. -/
 noncomputable def jordanSpectrumNegPart (a : E) : C(jordanSpectrum a, ℝ) :=
-  ⟨fun x => max (-(x : ℝ)) 0, continuous_subtype_val.neg.max continuous_const⟩
+  ⟨fun x => max (-(x : ℝ)) 0, continuous_subtypeVal.neg.max continuous_const⟩
 
 /-- The positive part of an intrinsic JB observable. -/
 noncomputable def jordanPosPart [Nontrivial E] (a : E) : E :=
@@ -676,7 +676,7 @@ lemma jordanPosPart_nonneg [Nontrivial E] (a : E) :
     0 ≤ jordanPosPart a := by
   let rootPos : C(jordanSpectrum a, ℝ) :=
     ⟨fun x => Real.sqrt (max (x : ℝ) 0), Real.continuous_sqrt.comp
-      (continuous_subtype_val.max continuous_const)⟩
+      (continuous_subtypeVal.max continuous_const)⟩
   apply jordanCfc_nonneg_of_eq_mul_self a (g := rootPos)
   ext x
   change max (x : ℝ) 0 = Real.sqrt (max (x : ℝ) 0) * Real.sqrt (max (x : ℝ) 0)
@@ -687,7 +687,7 @@ lemma jordanNegPart_nonneg [Nontrivial E] (a : E) :
     0 ≤ jordanNegPart a := by
   let rootNeg : C(jordanSpectrum a, ℝ) :=
     ⟨fun x => Real.sqrt (max (-(x : ℝ)) 0), Real.continuous_sqrt.comp
-      (continuous_subtype_val.neg.max continuous_const)⟩
+      (continuous_subtypeVal.neg.max continuous_const)⟩
   apply jordanCfc_nonneg_of_eq_mul_self a (g := rootNeg)
   ext x
   change max (-(x : ℝ)) 0 = Real.sqrt (max (-(x : ℝ)) 0) *

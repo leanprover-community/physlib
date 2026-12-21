@@ -459,7 +459,7 @@ private lemma sion_exists_min_2 (y₁ y₂ : N) (hy₁ : y₁ ∈ T) (hy₂ : y�
   have hJ₁ : J.Nonempty := by
     use y₂
     simp [J, B, hC_subset_C', right_mem_segment]
-  rw [Set.nonempty_iff_ne_empty] at hI₁ hJ₁
+  rw [← Set.ne_empty_iff_nonempty] at hI₁ hJ₁
   have hIJ : I ∩ J = ∅ := by
     simp [I, J, Set.ext_iff]
     intro z hz hCzA _ hCzB

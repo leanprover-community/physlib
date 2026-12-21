@@ -379,7 +379,7 @@ lemma spatialPart_basis_sum_inr {d : ℕ} (i : Fin d) (j : Fin d) :
       (Finsupp.single (Sum.inr i : Fin 1 ⊕ Fin d) 1) (Sum.inr j) := by
   simp [basis_apply]
   rw [Finsupp.single_apply]
-  simp
+  simp [eq_comm]
 
 lemma spatialPart_basis_sum_inl {d : ℕ} (i : Fin d) :
     spatialPart (basis (Sum.inl 0)) i = 0 := by simp
@@ -406,8 +406,6 @@ lemma spatialCLM_basis_sum_inr {d : ℕ} (i : Fin d) :
   ext j
   rw [spatialCLM_apply_eq_spatialPart, spatialPart_basis_sum_inr i j]
   simp [Finsupp.single_apply]
-  congr 1
-  exact Eq.propIntro (fun a => id (Eq.symm a)) fun a => id (Eq.symm a)
 
 /-!
 

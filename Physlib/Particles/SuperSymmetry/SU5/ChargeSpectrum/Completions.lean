@@ -313,10 +313,8 @@ lemma exist_completions_subset_of_complete (S5 S10 : Finset 𝓩) (x y : ChargeS
   rw [Option.isSome_iff_exists, Option.isSome_iff_exists] at hycomplete
   obtain ⟨y1, rfl⟩ := hycomplete.1
   obtain ⟨y2, rfl⟩ := hycomplete.2.1
-  rw [Finset.eq_empty_iff_forall_notMem, Finset.eq_empty_iff_forall_notMem] at hycomplete
-  simp at hycomplete
-  obtain ⟨z3, hz3⟩ := hycomplete.1
-  obtain ⟨z4, hz4⟩ := hycomplete.2
+  obtain ⟨z3, hz3⟩ := hycomplete.2.2.1
+  obtain ⟨z4, hz4⟩ := hycomplete.2.2.2
   simp [mem_ofFinset_iff] at hy
   have hz3Mem : z3 ∈ S5 := by
     apply hy.2.2.1

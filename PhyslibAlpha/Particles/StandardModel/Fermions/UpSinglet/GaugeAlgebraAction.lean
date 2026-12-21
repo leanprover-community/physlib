@@ -132,14 +132,14 @@ lemma colourEnd_eq_valEnd (B : Matrix (Fin 3) (Fin 3) ℂ) :
   have h : colourEnd B ∘ₗ tensorEquiv.symm.toLinearMap =
       MatrixRep.valEnd tensorEquiv B ∘ₗ tensorEquiv.symm.toLinearMap :=
     TensorProduct.ext' fun s w => by
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         MatrixRep.valEnd_apply_symm_tmul, tensorEquiv_symm_tmul]
       refine valLinEquiv.injective ?_
       rw [colourEnd_apply_mk, LinearEquiv.apply_symm_apply]
       rfl
   refine LinearMap.ext fun (v : UpSinglet) => ?_
   have h' := LinearMap.congr_fun h (tensorEquiv v)
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h'
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h'
   exact h'
 
 /-- The action of the gauge algebra of the matter field of the up-type singlet, on the

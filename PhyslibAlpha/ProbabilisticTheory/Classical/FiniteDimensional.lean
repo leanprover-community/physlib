@@ -162,7 +162,7 @@ lemma IsSimplexStateSpace.isSimplex [FiniteDimensional ℝ E] (h : IsSimplexStat
   have hind := h.ensemblesRefine.affineIndependent_extremePoints
   have : FiniteDimensional ℝ (WeakDual ℝ E) :=
     inferInstanceAs (FiniteDimensional ℝ (StrongDual ℝ E))
-  have hfin := (finiteDimensional_iff_setFinite ℝ hind).1 inferInstance
+  have hfin := (finite_vectorSpan_iff_setFinite ℝ hind).1 inferInstance
   have : LocallyConvexSpace ℝ (WeakDual ℝ E) := WeakBilin.locallyConvexSpace
   refine ⟨hfin, ?_, hind⟩
   have hc : IsClosed (convexHull ℝ ((stateSpace E).extremePoints ℝ)) :=
