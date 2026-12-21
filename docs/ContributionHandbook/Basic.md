@@ -80,6 +80,10 @@ def energy (H : HarmonicOscillator) (x v : ℝ) : ℝ :=
 end HarmonicOscillator
 ```
 
+For when to use a `structure` rather than a `def` or an `abbrev`, and for ambient spaces such as a
+Hilbert space, see
+[Types and instances: `def`, `abbrev`, `structure` and `variable_alias`](TypesAndInstances.md).
+
 <a id="placement-of-lemmas"></a>
 
 ## 6. Placement of lemmas
