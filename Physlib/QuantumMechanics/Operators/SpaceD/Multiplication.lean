@@ -386,10 +386,10 @@ lemma mulOperator_isSelfAdjoint_ofReal {μ : Measure (Space d)} [IsFiniteMeasure
 /-- Multiplication operators of `μ`-a.e. strongly measurable functions are closable. -/
 lemma mulOperator_isClosable {μ : Measure (Space d)} [IsFiniteMeasureOnCompacts μ]
     {f : Space d → ℂ} (hf : AEStronglyMeasurable f μ) :
-    (𝓜 μ f).IsClosable := by
-  refine isClosable_of_exists_dense_formalAdjoint (mulOperator_hasDenseDomain hf) ?_
-  exact ⟨𝓜 μ (conj ∘ f), mulOperator_hasDenseDomain (by measurability),
-    mulOperator_adjoint_eq_conj hf ▸ adjoint_isFormalAdjoint (mulOperator_hasDenseDomain hf)⟩
+    (𝓜 μ f).IsClosable :=
+  (mulOperator_hasDenseDomain hf).isClosable_of_exists_dense_formalAdjoint
+    ⟨𝓜 μ (conj ∘ f), mulOperator_hasDenseDomain (by measurability),
+      mulOperator_adjoint_eq_conj hf ▸ adjoint_isFormalAdjoint (mulOperator_hasDenseDomain hf)⟩
 
 /-- Multiplication operators of `μ`-a.e. strongly measurable functions are unbounded. -/
 lemma mulOperator_isUnbounded {μ : Measure (Space d)} [IsFiniteMeasureOnCompacts μ]
@@ -502,7 +502,7 @@ lemma mulOperator_const_smul_eq' (μ : Measure (Space d)) (f : Space d → ℂ) 
 /-- Negation and `mulOperator` commute. -/
 @[simp]
 lemma mulOperator_neg (μ : Measure (Space d)) (f : Space d → ℂ) : 𝓜 μ (-f) = -𝓜 μ f := by
-  rw [← neg_one_smul ℂ f, mulOperator_const_smul_eq μ f (by norm_num), neg_eq_neg_one_smul]
+  rw [← neg_one_smul ℂ, mulOperator_const_smul_eq μ f (by norm_num), LinearPMap.neg_smul, one_smul]
 
 /-!
 ### E.2. Add & sub

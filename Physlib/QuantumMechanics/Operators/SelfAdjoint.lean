@@ -119,8 +119,7 @@ protected lemma real_smul {r : ℝ} (hr : r ≠ 0) : IsSelfAdjoint (r • T) :=
   IsSelfAdjoint.smul h (Complex.ofReal_ne_zero.mpr hr) (Complex.conj_ofReal r)
 
 @[aesop safe apply]
-protected lemma neg : IsSelfAdjoint (-T) :=
-  neg_eq_neg_one_smul T ▸ IsSelfAdjoint.smul h (by norm_num) (by norm_num)
+protected lemma neg : IsSelfAdjoint (-T) := by simpa using IsSelfAdjoint.smul h (c := -1)
 
 end IsSelfAdjoint
 

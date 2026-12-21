@@ -5,6 +5,7 @@ Authors: Philippe Kevorkian, Gregory J. Loges
 -/
 module
 
+public import Physlib.Meta.TODO.Basic
 public import Physlib.QuantumMechanics.Operators.StateObservables.IsEigenvector
 public import Physlib.QuantumMechanics.Operators.Unbounded
 /-!
@@ -657,7 +658,7 @@ lemma resolventSet_eq_empty [CompleteSpace H] {T : H →ₗ.[ℂ] H} (h : ¬T.Is
       eq_of_le_of_domain_eq (sub_add_le_cancel _ _) (by simp [add_domain, sub_domain])
     exact h <| hTz ▸ this.add_continuous (Continuous.const_smul (by fun_prop) _) (by simp)
   apply (inverse_closed_iff (toFun_ker_eq_bot_iff.mp h_ker)).mp
-  apply (isClosed_iff_isClosed_domain_of_continuous h_cont).mpr
+  apply h_cont.isClosed_iff_isClosed_domain.mpr
   simp [inverse_domain, h_range]
 
 lemma resolventSet_subset_regularityDomain (T : H →ₗ.[ℂ] H) : ρ T ⊆ T.regularityDomain :=
