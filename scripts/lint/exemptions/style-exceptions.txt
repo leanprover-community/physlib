@@ -17,7 +17,6 @@ Physlib/QFT/QED/AnomalyCancellation/ConstAbs.lean : line 1 : ERR_ERW : 3 uses of
 Physlib/QFT/QED/AnomalyCancellation/Even/BasisLinear.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/QFT/QED/AnomalyCancellation/LineInPlaneCond.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/QuantumMechanics/HarmonicOscillator/Basic.lean : line 1 : ERR_ERW : 1 uses of erw
-Physlib/QuantumMechanics/Operators/SpaceD/Position.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/Relativity/SL2C/Basic.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/Relativity/Tensors/Contraction/UnitTensorContraction.lean : line 1 : ERR_ERW : 3 uses of erw
 Physlib/Relativity/Tensors/Dual.lean : line 1 : ERR_ERW : 1 uses of erw
