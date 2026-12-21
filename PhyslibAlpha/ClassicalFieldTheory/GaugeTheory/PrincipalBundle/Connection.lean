@@ -127,21 +127,12 @@ lemma mfderiv_proj_fundamentalVectorField (p : ManifoldTotalSpace G P)
     simp [ManifoldTotalSpace.homeomorph_symm_smul]
   have horb := PrincipalBundle.mdifferentiableAt_orbit (IB := IB) (IG := IG) (n := ∞)
     (by simp) p (1 : G)
-  have hproj := (ManifoldTotalSpace.contMDiff_proj ∞ G P IB IG).contMDiffAt (x := p <• (1 : G))
+  have hproj := (ManifoldTotalSpace.contMDiff_proj ∞ G P IB IG).contMDiffAt (x := p)
     |>.mdifferentiableAt (by simp)
-  have huniq := ((hproj.hasMFDerivAt.comp (1 : G) horb.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hconst.symm)).mfderiv.symm.trans
-    (hasMFDerivAt_const ((ManifoldTotalSpace.homeomorph G P).symm p).proj (1 : G)).mfderiv
-  have huniqX := congrArg (fun L => L X) huniq
-  simp only [ContinuousLinearMap.comp_apply, zero_apply, ContinuousLinearEquiv.coe_coe] at huniqX
-  have hp1 : p <• (1 : G) = p := by simp
-  rw [fundamentalVectorField_apply]
-  generalize mfderiv IG (IB.prod IG) (fun g : G => p <• g) 1 X = v at huniqX ⊢
-  generalize p <• (1 : G) = q at hp1 v huniqX ⊢
-  subst hp1
-  exact huniqX
+  have h := mfderiv_comp_apply_of_eq (1 : G) hproj horb (by simp) X
+  rw [hconst, mfderiv_const] at h
+  exact h.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The differential of the right action `(p, g) ↦ p <• g` splits into the differential of right
 translation plus the fundamental vertical vector field of the left Maurer–Cartan form:
 `d(rightAction)_{(p, g)} (v, w) = dR_g (v) + (θ_L(g)(w))#_{p • g}`. -/
@@ -161,28 +152,13 @@ lemma mfderiv_rightAction_apply (p : ManifoldTotalSpace G P) (g : G)
     funext h
     simp only [Function.comp_apply]
     rw [← mul_smul, ← MulOpposite.op_mul, mul_inv_cancel_left]
-  have horb_p := PrincipalBundle.mdifferentiableAt_orbit (IB := IB) (IG := IG) (n := ∞)
-    (by simp) p g
   have hmul := (contMDiff_mul_left (I := IG) (n := ∞) (a := g⁻¹)).contMDiffAt (x := g)
     |>.mdifferentiableAt (by simp)
   have horb_pg := PrincipalBundle.mdifferentiableAt_orbit (IB := IB) (IG := IG) (n := ∞)
-    (by simp) (p <• g) (g⁻¹ * g)
-  have huniq := (horb_p.hasMFDerivAt.congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq heq.symm)).mfderiv.symm.trans
-    (horb_pg.hasMFDerivAt.comp g hmul.hasMFDerivAt).mfderiv
-  have hcast := congrArg (fun L => tangentSpaceCast (IB.prod IG)
-    (((fun h : G => (p <• g) <• h) ∘ (g⁻¹ * ·)) g) (p <• g) (L vw.2)) huniq
-  refine hcast.trans ?_
-  have hgg : g⁻¹ * g = 1 := inv_mul_cancel g
-  rw [fundamentalVectorField_apply, leftMaurerCartan_apply]
-  clear huniq hcast
-  simp only [ContinuousLinearMap.comp_apply, Function.comp_apply]
-  generalize mfderiv IG IG (g⁻¹ * ·) g vw.2 = u
-  revert u
-  generalize g⁻¹ * g = a at hgg ⊢
-  subst hgg
-  intro u
-  rfl
+    (by simp) (p <• g) (1 : G)
+  have h := mfderiv_comp_apply_of_eq g horb_pg hmul (inv_mul_cancel g) vw.2
+  rw [← heq] at h
+  exact h
 
 end FundamentalVectorField
 
@@ -192,18 +168,17 @@ end PrincipalConnection
 ## B. Principal connections
 -/
 
-section Def
-
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-  {HB : Type*} [TopologicalSpace HB] (IB : ModelWithCorners ℝ EB HB)
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
   {EG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
-  {HG : Type*} [TopologicalSpace HG] (IG : ModelWithCorners ℝ EG HG)
-  (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
+  {HG : Type*} [TopologicalSpace HG] {IG : ModelWithCorners ℝ EG HG}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
   {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
-  (P : B → Type*) [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
+  {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)]
   [ContMDiffFiberBundle ∞ G P IB IG]
 
+variable (IB IG G P) in
 /-- A smooth principal connection on a smooth principal `G`-bundle `P → B`: a smooth
 `GroupLieAlgebra IG G`-valued one-form on `TauCeti.ManifoldTotalSpace G P` that reproduces
 generators on fundamental vertical vector fields and transforms by `Ad_{g⁻¹}` under right
@@ -222,19 +197,7 @@ translation. -/
     (fun v : TangentBundle (IB.prod IG) (ManifoldTotalSpace G P) =>
       TotalSpace.mk' EG (1 : G) (form v.proj v.snd))
 
-end Def
-
 namespace PrincipalConnection
-
-variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
-  {EG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
-  {HG : Type*} [TopologicalSpace HG] {IG : ModelWithCorners ℝ EG HG}
-  {G : Type*} [TopologicalSpace G] [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
-  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
-  {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
-  [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)]
-  [ContMDiffFiberBundle ∞ G P IB IG]
 
 attribute [simp] PrincipalConnection.vertical
 
@@ -314,23 +277,10 @@ lemma mfderiv_fundamentalVectorField_of_equivariant [PrincipalBundle G P]
     funext g; exact heq p g
   have horb_p := PrincipalBundle.mdifferentiableAt_orbit (IB := IB) (IG := IG) (n := ∞)
     (by simp) p (1 : G)
-  have hf_at := hf.contMDiffAt (x := p <• (1 : G)) |>.mdifferentiableAt (by simp)
-  have horb_fp := PrincipalBundle.mdifferentiableAt_orbit (IB := IB) (IG := IG) (n := ∞)
-    (by simp) (f p) (1 : G)
-  have huniq := ((hf_at.hasMFDerivAt.comp (1 : G) horb_p.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hcomp_eq.symm)).mfderiv.symm.trans
-    horb_fp.hasMFDerivAt.mfderiv
-  have hcast := congrArg (fun L => tangentSpaceCast (IB.prod IG) (f p <• (1 : G)) (f p) (L X)) huniq
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at hcast
-  have hp1 : p <• (1 : G) = p := by simp
-  rw [fundamentalVectorField_apply, fundamentalVectorField_apply]
-  clear huniq
-  generalize mfderiv IG (IB.prod IG) (fun g : G => p <• g) 1 X = v at hcast ⊢
-  revert v hcast
-  generalize p <• (1 : G) = q at hp1 ⊢
-  subst hp1
-  intro v hcast
-  exact hcast
+  have hf_at := hf.contMDiffAt (x := p) |>.mdifferentiableAt (by simp)
+  have h := mfderiv_comp_apply_of_eq (1 : G) hf_at horb_p (by simp) X
+  rw [hcomp_eq] at h
+  exact h.symm
 
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ G P IB IG] in
 /-- The differential of a smooth `G`-equivariant map `f : P → P` commutes with right
@@ -346,16 +296,12 @@ lemma mfderiv_comm_rightTranslation_of_equivariant [PrincipalBundle G P]
         (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) (f p)
           (mfderiv (IB.prod IG) (IB.prod IG) f p v)) := by
   have hcomp_eq : f ∘ (· <• g) = (· <• g) ∘ f := by funext q; exact heq q g
-  have hR_p := (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).contMDiffAt (x := p)
-    |>.mdifferentiableAt (by simp)
-  have hf_pg := hf.contMDiffAt (x := p <• g) |>.mdifferentiableAt (by simp)
-  have hf_p := hf.contMDiffAt (x := p) |>.mdifferentiableAt (by simp)
-  have hR_fp := (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).contMDiffAt (x := f p)
-    |>.mdifferentiableAt (by simp)
-  have huniq := ((hR_fp.hasMFDerivAt.comp p hf_p.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hcomp_eq)).mfderiv.symm.trans
-    (hf_pg.hasMFDerivAt.comp p hR_p.hasMFDerivAt).mfderiv
-  exact (congrArg (fun L => L v) huniq).symm
+  have hR (q : ManifoldTotalSpace G P) :=
+    (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiable (by simp) q
+  have hdf := hf.mdifferentiable (by simp)
+  have h := mfderiv_comp_apply p (hdf (p <• g)) (hR p) v
+  rw [hcomp_eq, mfderiv_comp_apply p (hR (f p)) (hdf p)] at h
+  exact h.symm
 
 /-- Pull a principal connection `c` back along a smooth `G`-equivariant map `f : P → P`. -/
 noncomputable def pullback [PrincipalBundle G P] (c : PrincipalConnection IB IG G P)
@@ -368,18 +314,9 @@ noncomputable def pullback [PrincipalBundle G P] (c : PrincipalConnection IB IG 
     rw [ContinuousLinearMap.comp_apply,
       mfderiv_fundamentalVectorField_of_equivariant hf heq p X, c.vertical]
   equivariant p g v := by
-    rw [ContinuousLinearMap.comp_apply,
-      mfderiv_comm_rightTranslation_of_equivariant hf heq p g v]
-    have hfg : f (p <• g) = f p <• g := heq p g
-    rw [ContinuousLinearMap.comp_apply,
-      ← c.equivariant (f p) g (mfderiv (IB.prod IG) (IB.prod IG) f p v)]
-    generalize mfderiv (IB.prod IG) (IB.prod IG) (· <• g) (f p)
-      (mfderiv (IB.prod IG) (IB.prod IG) f p v) = w
-    revert w
-    generalize f (p <• g) = q at hfg ⊢
-    subst hfg
-    intro w
-    rfl
+    rw [ContinuousLinearMap.comp_apply, mfderiv_comm_rightTranslation_of_equivariant hf heq p g v,
+      heq p g]
+    exact c.equivariant (f p) g _
   smooth := c.smooth.comp (hf.contMDiff_tangentMap le_rfl)
 
 @[simp]
@@ -413,7 +350,6 @@ lemma contMDiff_pullbackPotential (c : PrincipalConnection IB IG G P)
         TotalSpace.mk' EG (1 : G) (c.pullbackPotential σ v.proj v.snd)) :=
   c.smooth.comp (hσ.contMDiff_tangentMap le_rfl)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Section-change law for local potentials:** changing a smooth section `σ` to
 `σ' b = σ b <• u b` by a smooth map `u : B → G` transforms the pullback potential by
 `A' = Ad_{u⁻¹} A + u^* θ_L`, where `θ_L` is the left Maurer–Cartan form. -/
@@ -434,13 +370,8 @@ lemma pullbackPotential_smul [PrincipalBundle G P] (c : PrincipalConnection IB I
         (mfderiv IB ((IB.prod IG).prod IG) (fun x => (σ x, u x)) b v) :=
     mfderiv_comp_apply b hact (hσ_at.prodMk hu_at) v
   rw [pullbackPotential_apply, hcomp_v, mfderiv_rightAction_apply IB IG,
-    map_add, c.equivariant, c.vertical]
-  have hprod := mfderiv_prodMk hσ_at hu_at
-  have h1 : (mfderiv IB ((IB.prod IG).prod IG) (fun x => (σ x, u x)) b v).1 =
-      mfderiv IB (IB.prod IG) σ b v := congrArg (fun L => (L v).1) hprod
-  have h2 : (mfderiv IB ((IB.prod IG).prod IG) (fun x => (σ x, u x)) b v).2 =
-      mfderiv IB IG u b v := congrArg (fun L => (L v).2) hprod
-  rw [h1, h2, pullbackPotential_apply]
+    mfderiv_prodMk hσ_at hu_at, map_add, pullbackPotential_apply]
+  exact congrArg₂ (· + ·) (c.equivariant (σ b) (u b) _) (c.vertical _ _)
 
 /-!
 ## F. The canonical flat connection on the trivial bundle
@@ -472,79 +403,31 @@ noncomputable def trivial : PrincipalConnection IB IG G (Bundle.Trivial B G) whe
     (mfderiv (IB.prod IG) IG (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
       ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2) p)
   vertical p X := by
-    rw [ContinuousLinearMap.comp_apply, fundamentalVectorField_apply]
     have hcomp_eq : (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
         ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2) ∘ (fun g : G => p <• g) =
         (((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2 * ·) :=
       funext (trivialSnd_smul G B p)
     have horb := PrincipalBundle.mdifferentiableAt_orbit (IB := IB) (IG := IG) (n := ∞)
       (by simp) p (1 : G)
-    have hsnd := (contMDiff_trivialSnd IB IG G B).contMDiffAt (x := p <• (1 : G))
-      |>.mdifferentiableAt (by simp)
-    have hmul := (contMDiff_mul_left (I := IG) (n := ∞)
-      (a := ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2)).contMDiffAt
-      (x := (1 : G)) |>.mdifferentiableAt (by simp)
-    have huniq := ((hsnd.hasMFDerivAt.comp (1 : G) horb.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hcomp_eq.symm)).mfderiv.symm.trans hmul.hasMFDerivAt.mfderiv
-    have hcast := congrArg (fun L => leftMaurerCartan IG
-      (((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2 * 1) (L X)) huniq
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at hcast
-    refine Eq.trans ?_ (leftMaurerCartan_mfderiv_mul_left IG (n := ∞) (by simp)
-      ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2 X)
-    refine Eq.trans ?_ hcast
-    have hp1 : p <• (1 : G) = p := by simp
-    clear huniq hcast
-    generalize mfderiv IG (IB.prod IG) (fun g : G => p <• g) 1 X = v
-    revert v
-    generalize p <• (1 : G) = q at hp1 ⊢
-    subst hp1
-    intro v
-    have hq_id : tangentSpaceCast (IB.prod IG) q q v = v := rfl
-    rw [hq_id]
-    have h1 : ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2 * 1 =
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2 := mul_one _
-    generalize mfderiv (IB.prod IG) IG
-      (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2) q v = w
-    revert w
-    generalize ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2 * 1 = a at h1 ⊢
-    subst h1
-    intro w
-    rfl
+    have hsnd := (contMDiff_trivialSnd IB IG G B).mdifferentiable (by simp) p
+    have h := congrArg (fun f : G → G => leftMaurerCartan IG (f 1) (mfderiv IG IG f 1 X)) hcomp_eq
+    rw [mfderiv_comp_apply_of_eq (1 : G) hsnd horb (by simp) X,
+      leftMaurerCartan_mfderiv_mul_left IG (n := ∞) (by simp)] at h
+    rw [Function.comp_apply, show p <• (1 : G) = p by simp] at h
+    exact h
   equivariant p g v := by
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply]
     have hcomp_eq : (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
         ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2) ∘ (· <• g) =
         (· * g) ∘ (fun q =>
           ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2) :=
       funext fun q => trivialSnd_smul G B q g
-    have hR := (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).contMDiffAt (x := p)
-      |>.mdifferentiableAt (by simp)
-    have hsnd_pg := (contMDiff_trivialSnd IB IG G B).contMDiffAt (x := p <• g)
-      |>.mdifferentiableAt (by simp)
-    have hsnd_p := (contMDiff_trivialSnd IB IG G B).contMDiffAt (x := p)
-      |>.mdifferentiableAt (by simp)
-    have hmul := (contMDiff_mul_right (I := IG) (n := ∞) (a := g)).contMDiffAt
-      (x := ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2)
-      |>.mdifferentiableAt (by simp)
-    have huniq := ((hsnd_pg.hasMFDerivAt.comp p hR.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hcomp_eq.symm)).mfderiv.symm.trans
-      (hmul.hasMFDerivAt.comp p hsnd_p.hasMFDerivAt).mfderiv
-    have huniqV := congrArg (fun L => L v) huniq
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at huniqV
-    rw [← leftMaurerCartan_mfderiv_mul_right IG (n := ∞) (by simp), ← huniqV]
-    have hpg : ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).2 =
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2 * g :=
-      trivialSnd_smul G B p g
-    generalize mfderiv (IB.prod IG) IG
-      (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2) (p <• g)
-      (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v) = w
-    revert w
-    generalize ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).2 = a at hpg ⊢
-    subst hpg
-    intro w
-    rfl
+    have hR := (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiable (by simp) p
+    have hsnd := (contMDiff_trivialSnd IB IG G B).mdifferentiable (by simp)
+    have hmul := (contMDiff_mul_right (I := IG) (n := ∞) (a := g)).mdifferentiable (by simp)
+    have h := congrArg (fun f : ManifoldTotalSpace G (Bundle.Trivial B G) → G =>
+      leftMaurerCartan IG (f p) (mfderiv (IB.prod IG) IG f p v)) hcomp_eq
+    rw [mfderiv_comp_apply p (hsnd (p <• g)) hR, mfderiv_comp_apply p (hmul _) (hsnd p)] at h
+    exact h.trans (leftMaurerCartan_mfderiv_mul_right IG (n := ∞) (by simp) _ g _)
   smooth :=
     (contMDiff_leftMaurerCartan IG).comp
       ((contMDiff_trivialSnd IB IG G B).contMDiff_tangentMap le_rfl)

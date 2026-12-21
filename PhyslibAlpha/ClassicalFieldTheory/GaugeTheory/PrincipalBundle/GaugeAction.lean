@@ -181,36 +181,6 @@ lemma smul_form_apply (f : smoothGaugeTransforms IB IG G P)
       c.form (f⁻¹.1.toManifoldMap p)
         (mfderiv (IB.prod IG) (IB.prod IG) f⁻¹.1.toManifoldMap p v) := rfl
 
-/-- Evaluating the transformed connection `f • c` on the pushforward velocity `df_p(v)` recovers
-`c_p(v)`. -/
-lemma smul_form_mfderiv (f : smoothGaugeTransforms IB IG G P)
-    (c : PrincipalConnection IB IG G P) (p : ManifoldTotalSpace G P)
-    (v : TangentSpace (IB.prod IG) p) :
-    (f • c).form (f.1.toManifoldMap p)
-        (mfderiv (IB.prod IG) (IB.prod IG) f.1.toManifoldMap p v) =
-      c.form p v := by
-  rw [smul_form_apply]
-  have hf := f.2.contMDiffAt (x := p) |>.mdifferentiableAt (by simp)
-  have hfinv := f⁻¹.2.contMDiffAt (x := f.1.toManifoldMap p) |>.mdifferentiableAt (by simp)
-  have hcomp_eq : f⁻¹.1.toManifoldMap ∘ f.1.toManifoldMap = id := by
-    funext x
-    obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph G P).surjective x
-    simp [GaugeTransform.toManifoldMap, f.1.inv_apply_self]
-  have huniq := ((hfinv.hasMFDerivAt.comp p hf.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hcomp_eq.symm)).mfderiv.symm.trans
-    (hasMFDerivAt_id (I := IB.prod IG) p).mfderiv
-  have huniqV := congrArg (fun L => L v) huniq
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
-    ContinuousLinearEquiv.coe_coe] at huniqV
-  have hfp : f⁻¹.1.toManifoldMap (f.1.toManifoldMap p) = p := congrFun hcomp_eq p
-  generalize mfderiv (IB.prod IG) (IB.prod IG) f⁻¹.1.toManifoldMap (f.1.toManifoldMap p)
-    (mfderiv (IB.prod IG) (IB.prod IG) f.1.toManifoldMap p v) = w at huniqV ⊢
-  revert w huniqV
-  generalize f⁻¹.1.toManifoldMap (f.1.toManifoldMap p) = q at hfp ⊢
-  subst hfp
-  intro w huniqV
-  exact congrArg (c.form q) huniqV
-
 /-- The inverse-pullback action of smooth gauge transformations on principal connections is a
 group action. -/
 noncomputable instance instMulActionSmoothGaugeTransforms :
@@ -227,6 +197,18 @@ noncomputable instance instMulActionSmoothGaugeTransforms :
     have hf₂ := f₂⁻¹.2.contMDiffAt (x := f₁⁻¹.1.toManifoldMap p) |>.mdifferentiableAt (by simp)
     exact congrArg (c.form (f₂⁻¹.1.toManifoldMap (f₁⁻¹.1.toManifoldMap p)))
       (mfderiv_comp_apply p hf₂ hf₁ v)
+
+/-- Evaluating the transformed connection `f • c` on the pushforward velocity `df_p(v)` recovers
+`c_p(v)`. -/
+lemma smul_form_mfderiv (f : smoothGaugeTransforms IB IG G P)
+    (c : PrincipalConnection IB IG G P) (p : ManifoldTotalSpace G P)
+    (v : TangentSpace (IB.prod IG) p) :
+    (f • c).form (f.1.toManifoldMap p)
+        (mfderiv (IB.prod IG) (IB.prod IG) f.1.toManifoldMap p v) =
+      c.form p v := by
+  have h := smul_form_apply f⁻¹ (f • c) p v
+  rw [inv_smul_smul, inv_inv] at h
+  exact h.symm
 
 /-- **Active gauge transformation law for local gauge potentials:** under the inverse-pullback
 action of a smooth gauge transformation `f`, the pullback potential along a smooth section `σ`
