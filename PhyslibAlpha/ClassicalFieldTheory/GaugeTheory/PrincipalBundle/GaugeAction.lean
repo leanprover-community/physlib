@@ -87,14 +87,9 @@ def toManifoldMap (f : GaugeTransform G P) (x : ManifoldTotalSpace G P) :
 omit [IsTopologicalGroup G] in
 lemma toManifoldMap_op_smul (f : GaugeTransform G P) (x : ManifoldTotalSpace G P) (g : G) :
     f.toManifoldMap (x <• g) = f.toManifoldMap x <• g := by
-  obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph G P).surjective x
-  change ManifoldTotalSpace.homeomorph G P
-      (f ((ManifoldTotalSpace.homeomorph G P).symm (op g • ManifoldTotalSpace.homeomorph G P z))) =
-    op g • ManifoldTotalSpace.homeomorph G P
-      (f ((ManifoldTotalSpace.homeomorph G P).symm (ManifoldTotalSpace.homeomorph G P z)))
-  rw [ManifoldTotalSpace.smul_homeomorph, Homeomorph.symm_apply_apply,
-    Homeomorph.symm_apply_apply, ManifoldTotalSpace.smul_homeomorph]
-  exact congrArg (ManifoldTotalSpace.homeomorph G P) (f.map_op_smul z g)
+  rw [toManifoldMap, toManifoldMap, ManifoldTotalSpace.homeomorph_symm_smul,
+    ManifoldTotalSpace.smul_homeomorph]
+  exact congrArg (ManifoldTotalSpace.homeomorph G P) (f.map_op_smul _ g)
 
 lemma toManifoldMap_one : (1 : GaugeTransform G P).toManifoldMap = id := by
   funext x
@@ -142,14 +137,10 @@ noncomputable def smoothGaugeTransforms : Subgroup (GaugeTransform G P) where
     have hinv : (f⁻¹).toManifoldMap =
         fun x => x <• (f.toEquivariantMap ((ManifoldTotalSpace.homeomorph G P).symm x))⁻¹ := by
       funext x
-      obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph G P).surjective x
-      change ManifoldTotalSpace.homeomorph G P
-          (f⁻¹ ((ManifoldTotalSpace.homeomorph G P).symm (ManifoldTotalSpace.homeomorph G P z))) =
-        op (f.toEquivariantMap ((ManifoldTotalSpace.homeomorph G P).symm
-          (ManifoldTotalSpace.homeomorph G P z)))⁻¹ • ManifoldTotalSpace.homeomorph G P z
-      rw [Homeomorph.symm_apply_apply, ManifoldTotalSpace.smul_homeomorph,
-        GaugeTransform.inv_apply]
-      rfl
+      apply (ManifoldTotalSpace.homeomorph G P).symm.injective
+      rw [GaugeTransform.toManifoldMap, Homeomorph.symm_apply_apply,
+        ManifoldTotalSpace.homeomorph_symm_smul]
+      exact f.inv_apply _
     rw [Set.mem_ofPred_eq, hinv]
     exact (PrincipalBundle.contMDiff_op_smul (IB := IB) (IG := IG) (n := ∞) (P := P)).comp
       (contMDiff_id.prodMk (GaugeTransform.contMDiff_toEquivariantMap (IB := IB) (IG := IG) hf).inv)

@@ -571,27 +571,11 @@ lemma pullbackPotential_trivial_one (b : B) :
       (fun x : B => ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨x, 1⟩) =
       fun _ => (1 : G) := by
     funext x; dsimp only [Function.comp_apply]; rw [Homeomorph.symm_apply_apply]
-  change leftMaurerCartan IG _
-    (mfderiv (IB.prod IG) IG
-      (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2)
-      (ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨b, 1⟩)
-      (mfderiv IB (IB.prod IG)
-        (fun x : B => ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨x, 1⟩) b v)) = 0
-  rw [← mfderiv_comp_apply b hsnd hsec v]
-  have h0 : mfderiv IB IG
-      ((fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2) ∘
-        fun x : B => ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨x, 1⟩) b v = 0 := by
-    have huniq := ((hsnd.hasMFDerivAt.comp b hsec.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hcomp_eq.symm)).mfderiv.symm.trans
-      (hasMFDerivAt_const (1 : G) b).mfderiv
-    have h := congrArg (fun L => L v) huniq
-    simp only [ContinuousLinearMap.comp_apply, zero_apply, ContinuousLinearEquiv.coe_coe] at h
-    exact (tangentSpaceCast IG _ (1 : G)).injective <| by
-      rw [← mfderiv_comp_apply b hsnd hsec v] at h
-      exact h.trans (map_zero _).symm
-  rw [h0, map_zero]
+  have h0 (f : B → G) (hf : f = fun _ => 1) : mfderiv IB IG f b v = 0 := by
+    subst f
+    rw [mfderiv_const, zero_apply]
+  dsimp only [trivial, ContinuousLinearMap.comp_apply]
+  rw [← mfderiv_comp_apply b hsnd hsec v, h0 _ hcomp_eq, map_zero]
 
 end Trivial
 
