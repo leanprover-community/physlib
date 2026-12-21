@@ -42,7 +42,7 @@ vector. The curl of a cross product is in `PhyslibAlpha.SpaceAndTime.Space.Deriv
 
 ## iii. Table of contents
 
-- A. Components of the cross product
+- A. Components of the cross product and the inner product
 - B. Algebraic identities
 - C. Derivatives of cross products
 
@@ -67,7 +67,7 @@ variable (u v w : EuclideanSpace ℝ (Fin 3)) (a : ℝ)
 
 /-!
 
-## A. Components of the cross product
+## A. Components of the cross product and the inner product
 
 -/
 
@@ -82,6 +82,11 @@ lemma cross_apply_one : (v ⨯ₑ₃ w) 1 = v 2 * w 0 - v 0 * w 2 := by
 /-- The third component of the cross product. -/
 lemma cross_apply_two : (v ⨯ₑ₃ w) 2 = v 0 * w 1 - v 1 * w 0 := by
   simp [crossProduct]
+
+/-- The inner product in three dimensions in terms of components. -/
+lemma inner_eq_three : ⟪v, w⟫_ℝ = v 0 * w 0 + v 1 * w 1 + v 2 * w 2 := by
+  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_three]
+  ring
 
 /-!
 

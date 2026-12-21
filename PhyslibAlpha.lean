@@ -987,6 +987,7 @@ public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
 public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
