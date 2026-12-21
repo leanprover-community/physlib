@@ -26,6 +26,8 @@ from the Bernoulli function, subtract the potential at the point where the flux 
 - `LocalBernoulliLaw` : Vanishing spatial gradient of the Bernoulli function.
 - `BernoulliLaw` : Spatial constancy of the Bernoulli function at each time.
 - `BernoulliLaw.energyFlux_eq` : Energy flux in terms of the Bernoulli value at a reference point.
+- `BernoulliLaw.energyFlux_eq_smul_momentumDensity` : With zero potential the two flux fields
+  are proportional at each time.
 
 ## iii. Table of contents
 
@@ -94,5 +96,14 @@ lemma BernoulliLaw.energyFlux_eq (h : BernoulliLaw d flow potential) (t : Time) 
       FluidFlow.momentumDensity d flow.toFluidFlow t x := by
   rw [h t y x, bernoulliFunction, add_sub_cancel_right]
   rfl
+
+/-- With zero external potential, Bernoulli's law gives a single factor relating energy flux
+to mass flux throughout space at time `t`. The factor can be read off at any point `y`. -/
+lemma BernoulliLaw.energyFlux_eq_smul_momentumDensity (h : BernoulliLaw d flow 0)
+    (t : Time) (y : Space d) :
+    flow.energyFlux d t =
+      bernoulliFunction d flow 0 t y • FluidFlow.momentumDensity d flow.toFluidFlow t := by
+  funext x
+  simpa only [Pi.zero_apply, sub_zero, Pi.smul_apply] using h.energyFlux_eq t x y
 
 end FluidDynamics
