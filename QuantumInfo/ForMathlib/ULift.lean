@@ -6,14 +6,15 @@ Authors: Alex Meiburg
 module
 
 public import Mathlib.Algebra.Field.ULift
+public import Mathlib.Algebra.Star.ULift
 public import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # Typeclass instances for `ULift`
 
 This file equips `ULift` with algebraic and analytic typeclass instances lifted from the
-underlying type, including `Star`, `StarMul`, `StarRing`, `NormedField`, `DenselyNormedField`
-and `RCLike` structures, together with the corresponding `simp` lemmas relating operations on
+underlying type, including `NormedField`, `DenselyNormedField` and `RCLike` structures,
+together with the corresponding `simp` lemmas relating operations on
 `ULift.{v, u} α` to operations on the underlying `α`.
 -/
 
@@ -24,28 +25,6 @@ open ComplexOrder
 universe u v
 
 instance AddZero.ulift {α : Type u} [AddZero α] : AddZero (ULift.{v, u} α) where
-
-instance ULift.instStar {𝕜 : Type u} [Star 𝕜] : Star (ULift.{v,u} 𝕜) where
-  star x := .up (star x.down)
-
-@[simp]
-lemma ULift.star_eq {𝕜 : Type u} [Star 𝕜] (x : ULift.{v,u} 𝕜) : star x = .up (star x.down) := by
-  rfl
-
-instance ULift.instInvolutiveStar {𝕜 : Type u} [InvolutiveStar 𝕜] :
-    InvolutiveStar (ULift.{v,u} 𝕜) where
-  star_involutive x := by simp
-
-instance ULift.instStarMul {𝕜 : Type u} [Mul 𝕜] [StarMul 𝕜] : StarMul (ULift.{v,u} 𝕜) where
-  star_mul x y := by simp; rfl
-
-instance {𝕜 : Type u} [NonUnitalNonAssocSemiring 𝕜] [StarRing 𝕜] : StarRing (ULift.{v,u} 𝕜) where
-  star_add x y := by simp; rfl
-
-@[simp]
-lemma ULift.starRingEnd_down {𝕜 : Type u} (x : ULift.{v,u} 𝕜) [CommSemiring 𝕜] [StarRing 𝕜] :
-    ((starRingEnd (ULift.{v, u} 𝕜)) x).down = star x.down := by
-  rfl
 
 instance {𝕜 : Type u} [NormedField 𝕜] : NormedField (ULift.{v,u} 𝕜) where
   dist_eq x y := NormedField.dist_eq x.down y.down
@@ -77,9 +56,9 @@ noncomputable instance {𝕜 : Type u} [RCLike 𝕜] : RCLike (ULift.{v,u} 𝕜)
   ofReal_im_ax := by simp
   mul_re_ax z w := by simp
   mul_im_ax := by simp
-  conj_re_ax x := by simp
-  conj_im_ax := by simp
-  conj_I_ax := by ext1; simp
+  conj_re_ax x := by simp [starRingEnd_apply (R := ULift _)]
+  conj_im_ax := by simp [starRingEnd_apply (R := ULift _)]
+  conj_I_ax := by ext1; simp [starRingEnd_apply (R := ULift _)]
   norm_sq_eq_def_ax x := by simpa using RCLike.norm_sq_eq_def_ax x.down
   mul_im_I_ax := by simp
   le_iff_re_im {z w} := by simpa using RCLike.le_iff_re_im (z := z.down) (w := w.down)
