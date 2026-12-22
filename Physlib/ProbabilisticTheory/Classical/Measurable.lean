@@ -46,7 +46,7 @@ observable. Their least upper bound is exactly this pointwise supremum.
 
 @[expose] public section
 
-open Set
+open Set MeasureTheory
 
 namespace ProbabilisticTheory.Classical
 
@@ -89,13 +89,13 @@ noncomputable def ofFun (f : X → ℝ) (hf : Measurable f) (hb : ∃ C, ∀ x, 
 @[simp] lemma coe_ofFun (f : X → ℝ) (hf : Measurable f) (hb) : ⇑(ofFun f hf hb) = f := rfl
 
 /-- A function with finitely many values as an observable. -/
-noncomputable def ofSimpleFunc : MeasureTheory.SimpleFunc X ℝ →ₗ[ℝ] Observables (measurable X) where
+noncomputable def ofSimpleFunc : SimpleFunc X ℝ →ₗ[ℝ] Observables (measurable X) where
   toFun g := ofFun g g.measurable (g.map abs).exists_forall_le
   map_add' _ _ := DFunLike.ext _ _ (by intro x; rw [add_apply]; rfl)
   map_smul' _ _ := DFunLike.ext _ _ (by intro x; rw [smul_apply]; rfl)
 
 @[simp]
-lemma coe_ofSimpleFunc (g : MeasureTheory.SimpleFunc X ℝ) : ⇑(ofSimpleFunc g) = g := rfl
+lemma coe_ofSimpleFunc (g : SimpleFunc X ℝ) : ⇑(ofSimpleFunc g) = g := rfl
 
 /-- The constant function `1` is the unit observable. -/
 lemma ofSimpleFunc_const_one : ofSimpleFunc (.const X 1) = 1 := DFunLike.ext _ _ (by simp)
