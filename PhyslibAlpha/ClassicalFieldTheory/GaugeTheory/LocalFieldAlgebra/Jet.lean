@@ -12,7 +12,6 @@ public import Mathlib.RingTheory.TensorProduct.Basic
 public import Mathlib.CategoryTheory.Category.Init
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.MeasureTheory.Covering.Besicovitch
-public import Mathlib.Tactic.Positivity
 public import Physlib.Meta.TODO.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
 /-!

@@ -7,9 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
 public import Mathlib.RepresentationTheory.Basic
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
-public import Mathlib.Tactic.TypeStar
 /-!
 # Functoriality of the symmetric algebra
 

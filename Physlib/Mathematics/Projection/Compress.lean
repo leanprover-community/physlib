@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Algebra.Group.Idempotent
 public import Mathlib.Algebra.Star.SelfAdjoint
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Compression by a projection

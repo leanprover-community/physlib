@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Physlib.Meta.TODO.Basic
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 
 # The Hilbert space of a finite target quantum mechanical system

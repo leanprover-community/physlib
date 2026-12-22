@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Topology.Algebra.PontryaginDual
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Evaluation of Pontryagin characters

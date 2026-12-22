@@ -8,8 +8,6 @@ module
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.RingTheory.TensorProduct.Basic
 public import Mathlib.Tactic.NoncommRing
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 # Relations checked on generators
 

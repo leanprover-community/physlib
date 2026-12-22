@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Order.Module.Defs
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Probabilistic theories

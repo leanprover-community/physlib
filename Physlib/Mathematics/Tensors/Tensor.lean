@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.PiTensorProduct.Finite
 public import Physlib.Mathematics.Tensors.Species
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Tensors of a species

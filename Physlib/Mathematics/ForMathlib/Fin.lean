@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Order.Group.Nat
 public import Mathlib.Logic.Equiv.Fin.Basic
-public import Mathlib.Tactic.Lemma
 /-!
 # Fin lemmas
 

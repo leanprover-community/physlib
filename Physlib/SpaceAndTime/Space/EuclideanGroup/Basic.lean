@@ -6,8 +6,6 @@ Authors: Shaopeng Zhu
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 # Euclidean group

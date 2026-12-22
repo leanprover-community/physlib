@@ -8,8 +8,6 @@ module
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import Mathlib.Analysis.InnerProductSpace.Defs
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 @[expose] public section
 

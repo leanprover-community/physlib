@@ -9,9 +9,6 @@ public import Mathlib.Algebra.Colimit.DirectLimit
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Algebra.Star.StarAlgHom
 public import Mathlib.Analysis.Complex.Order
-public import Mathlib.Tactic.ContinuousFunctionalCalculus
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

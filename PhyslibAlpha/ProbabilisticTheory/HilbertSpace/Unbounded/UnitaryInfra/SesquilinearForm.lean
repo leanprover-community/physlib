@@ -10,12 +10,8 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-public import Aesop
 public import Mathlib.MeasureTheory.Measure.Complex
 public import Mathlib.MeasureTheory.VectorMeasure.Integral
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

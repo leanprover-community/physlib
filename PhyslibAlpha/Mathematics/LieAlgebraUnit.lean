@@ -6,8 +6,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import Mathlib.Algebra.Lie.Basic
-public import Aesop
-public import Mathlib.Tactic.TypeStar
 /-!
 # The zero Lie algebra on `Unit`
 

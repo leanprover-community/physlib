@@ -10,7 +10,6 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.Complex.Order
-public import Mathlib.Tactic.Lemma
 public import Mathlib.Tactic.NoncommRing
 /-!
 # Matrices acting in a coordinate plane
