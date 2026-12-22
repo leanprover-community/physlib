@@ -93,11 +93,12 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ]
 abbrev TrivialBundle (G : GlobalGaugeGroup κ) (d : ℕ) : SpaceTime d → Type :=
   Bundle.Trivial (SpaceTime d) G.toSubgroup
 
+attribute [local instance] Matrix.ClosedSubgroup.matrixChartedSpace
+
 section LocalGaugeTransform
 
 variable {G : GlobalGaugeGroup κ} {d : ℕ}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A smooth local gauge transformation `U : SpaceTime d → G.toSubgroup` is smooth as a
   matrix-valued map into `Matrix κ κ ℂ`. -/
 lemma contDiff_val
@@ -112,7 +113,6 @@ lemma contDiff_inv_val
     ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) :=
   contDiff_val U⁻¹
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The pullback right Maurer–Cartan form `U^* θ_R` of a smooth local gauge transformation
   `U : SpaceTime d → G.toSubgroup` equals the matrix right logarithmic derivative
   `(∂_v U)(x) U(x)⁻¹`. -/
@@ -129,10 +129,12 @@ lemma rightMaurerCartan_val
   have hR := (contMDiff_mul_right (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞)
     (a := (U x)⁻¹)).mdifferentiable (by simp) (U x)
   have h := mfderiv_comp_apply_of_eq x hval (hR.comp x hU) (mul_inv_cancel (U x)) v
-  rw [mfderiv_comp_apply x hR hU, mfderiv_val_one] at h
+  have hcomp := congrArg (fun w => (show ClosedSubgroupLieAlgebra G from w).val)
+    (mfderiv_comp_apply x hR hU v)
   have hmat := (contDiff_val U).differentiable (by simp) x
-  exact h.symm.trans (congrArg (fun L => L v)
-    (R.hasFDerivAt.hasMFDerivAt.comp x hmat.hasFDerivAt.hasMFDerivAt).mfderiv)
+  refine ((h.trans (mfderiv_val_one G _)).trans hcomp).symm.trans ?_
+  exact congrArg (fun L => L v)
+    (R.hasFDerivAt.hasMFDerivAt.comp x hmat.hasFDerivAt.hasMFDerivAt).mfderiv
 
 /-- For a smooth local gauge transformation `U`, the matrix `(U^* θ_R)(x, v) = (∂_v U)(x) U(x)⁻¹`
   depends smoothly on `(x, v)`. -/
@@ -159,7 +161,6 @@ end LocalGaugeTransform
 ## B. Adjoint action and matrix smoothness of gauge potentials
 -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The Lie-group adjoint action `GroupLieAlgebra.adjoint` on `G.toSubgroup` agrees with matrix
   conjugation `G.adjoint`. -/
 lemma groupLieAlgebra_adjoint_val {G : GlobalGaugeGroup κ} (g : G.toSubgroup)
@@ -174,10 +175,9 @@ lemma groupLieAlgebra_adjoint_val {G : GlobalGaugeGroup κ} (g : G.toSubgroup)
       (contMDiff_mul_left (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞) (a := g))).contMDiffAt
     (x := (1 : G.toSubgroup)) |>.mdifferentiableAt (by simp)
   have h := mfderiv_comp_apply_of_eq (1 : G.toSubgroup) hval hconj (by simp) X
-  rw [mfderiv_val_one] at h
   have hmat := C.hasFDerivAt.hasMFDerivAt.comp (1 : G.toSubgroup) hval.hasMFDerivAt
-  exact h.symm.trans ((congrArg (fun L => L X) hmat.mfderiv).trans
-    (congrArg C (mfderiv_val_one G X)))
+  refine (h.trans (mfderiv_val_one G _)).symm.trans ?_
+  exact (congrArg (fun L => L X) hmat.mfderiv).trans (congrArg C (mfderiv_val_one G X))
 
 /-- A smooth geometric gauge potential on `SpaceTime d` valued in the Lie algebra of `G` is
   jointly smooth in `(x, v)` as a map into `Matrix κ κ ℂ`. -/

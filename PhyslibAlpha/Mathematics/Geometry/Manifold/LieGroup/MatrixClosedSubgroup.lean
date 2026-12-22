@@ -755,7 +755,14 @@ section Derivatives
 
 open scoped Matrix.Norms.Operator
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The identity chart for matrices with their usual entrywise topology, modelled on the
+operator-norm space. The two topologies agree definitionally. -/
+@[instance_reducible, local instance]
+def matrixChartedSpace :
+    @ChartedSpace (Matrix κ κ ℂ) PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+      (Matrix κ κ ℂ) instTopologicalSpaceMatrix :=
+  chartedSpaceSelf _
+
 /-- The inclusion of the closed subgroup into the ambient matrix space is real analytic. -/
 lemma contMDiff_val (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) {r : ℕ∞ω} :
     ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, Matrix κ κ ℂ) r
@@ -767,7 +774,6 @@ lemma contMDiff_val (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) {r : ℕ∞
     contMDiff_pi_module_iff.2 fun i => contMDiff_pi_module_iff.2 fun j => contMDiff_entry H i j
   exact e.contDiff.comp_contMDiff h
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The derivative at the identity of the matrix inclusion sends each Lie algebra element
 to its underlying matrix. -/
 lemma mfderiv_val_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
@@ -791,13 +797,11 @@ lemma mfderiv_val_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
       rw [map_zero]
       exact hasStrictFDerivAt_exp_zero.hasFDerivAt
     exact hexp.comp 0 Lval.hasFDerivAt
-  simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_coe,
-    Function.id_comp, extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
-    modelWithCornersSelf_coe_symm, Function.comp_id, Set.range_id, fderivWithin_univ,
-    chartAt_one_one, hcomp, hfderiv.fderiv]
-  rfl
+  simp only [writtenInExtChartAt, Function.id_comp, extChartAt_coe, extChartAt_coe_symm,
+    modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id, Set.range_id,
+    fderivWithin_univ, chartAt_one_one, hcomp]
+  exact congrArg (fun L => L (show ClosedSubgroupLieAlgebra H from X)) hfderiv.fderiv
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The manifold derivative at `1 : H.toSubgroup` of the `(i, j)`-matrix entry is entry evaluation
 `X ↦ X.val i j`. -/
 lemma mfderiv_entry_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (i j : κ)
