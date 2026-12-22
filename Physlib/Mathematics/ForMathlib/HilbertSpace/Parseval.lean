@@ -69,8 +69,8 @@ lemma summable_norm_sq_inner (b : HilbertBasis ι 𝕜 H)
 
 open scoped Classical in
 /-- The projection onto the span of the basis vectors `bᵢ` with `i ∈ s` is `∑ |bᵢ⟩⟨bᵢ|`. -/
-lemma starProjection_span_eq_sum_rankOne [CompleteSpace H] (b : HilbertBasis ι 𝕜 H)
-    (s : Finset ι) : (Submodule.span 𝕜 (s.image b : Set H)).starProjection =
+lemma starProjection_span_eq_sum_rankOne (b : HilbertBasis ι 𝕜 H) (s : Finset ι) :
+    (Submodule.span 𝕜 (s.image b : Set H)).starProjection =
       ∑ i ∈ s, InnerProductSpace.rankOne 𝕜 (b i) (b i) := by
   rw [(OrthonormalBasis.span b.orthonormal s).starProjection_eq_sum_rankOne]
   simp only [OrthonormalBasis.span_apply]

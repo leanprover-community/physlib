@@ -16,8 +16,8 @@ The rank-one operators `|x⟩⟨y|` span a dense subspace of the trace class.
 
 The rank-one operator `|x⟩⟨y|` is trace class with trace norm `‖x‖ ‖y‖`. The trace of `A |x⟩⟨y|`
 is the matrix element `⟪y, A x⟫`. An operator is positive exactly when its traces with the
-rank-one projections `|x⟩⟨x|` are positive. Every trace-class operator is a sum of rank-one operators that
-converges in the trace norm.
+rank-one projections `|x⟩⟨x|` are positive. Every trace-class operator is a sum of rank-one
+operators that converges in the trace norm.
 
 ## ii. Key results
 

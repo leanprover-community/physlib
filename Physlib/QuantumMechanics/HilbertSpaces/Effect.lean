@@ -114,7 +114,8 @@ open scoped Classical in
 lemma monotone_toEffect_span :
     Monotone fun s : Finset ι ↦ (span ℂ (s.image b : Set H)).toEffect := by
   intro s t h
-  exact toEffect_le_toEffect_iff.mpr (span_mono (Finset.coe_subset.mpr (Finset.image_subset_image h)))
+  exact toEffect_le_toEffect_iff.mpr
+    (span_mono (Finset.coe_subset.mpr (Finset.image_subset_image h)))
 
 open scoped Classical in
 /-- The effects of the subspaces spanned by growing finite sets of basis vectors that exhaust the
