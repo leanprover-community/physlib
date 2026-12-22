@@ -41,8 +41,6 @@ general geometric objects of `PrincipalBundle/Connection.lean` and
 - `GaugeTheory.smoothGaugeTransforms.trivialEquiv` : group isomorphism between smooth gauge
   transformations of `Bundle.Trivial B G` and smooth maps `C^∞⟮IB, B; IG, G⟯`.
 - `GaugeTheory.GaugePotential` : a smooth `GroupLieAlgebra IG G`-valued one-form on `B`.
-- `GaugeTheory.PrincipalConnection.trivialIdentitySection` : the canonical identity section
-  `b ↦ (b, 1)` of `ManifoldTotalSpace G (Bundle.Trivial B G)`.
 - `GaugeTheory.PrincipalConnection.trivialPotential` and
   `GaugeTheory.GaugePotential.toPrincipalConnection` : restriction and reconstruction
   between principal connections on `Bundle.Trivial B G` and smooth gauge potentials on `B`.
@@ -86,20 +84,6 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   {G : Type*} [TopologicalSpace G] [ChartedSpace HG G] [Group G] [IsTopologicalGroup G]
   [LieGroup IG ∞ G]
   {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
-
-/-- The canonical identity section `b ↦ (b, 1)` of `ManifoldTotalSpace G (Bundle.Trivial B G)`. -/
-def PrincipalConnection.trivialIdentitySection (B G : Type*)
-    [TopologicalSpace B] [TopologicalSpace G] [One G] :
-    B → ManifoldTotalSpace G (Bundle.Trivial B G) :=
-  fun b => ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨b, 1⟩
-
-lemma PrincipalConnection.contMDiff_trivialIdentitySection (IB : ModelWithCorners ℝ EB HB)
-    (IG : ModelWithCorners ℝ EG HG) (B : Type*) [TopologicalSpace B] [ChartedSpace HB B]
-    (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [One G] :
-    ContMDiff IB (IB.prod IG) ∞ (PrincipalConnection.trivialIdentitySection B G) :=
-  ((ManifoldTotalSpace.diffeomorphProd ∞ B G IB IG).symm.contMDiff.comp
-    (contMDiff_id.prodMk (contMDiff_const (c := (1 : G))))).congr fun x =>
-    (ManifoldTotalSpace.diffeomorphProd_symm_apply ∞ IB IG (x, 1)).symm
 
 /-- A smooth gauge transformation of the trivial bundle induces a smooth map `B → G`. -/
 lemma contMDiff_trivialEquiv_of_mem_smooth
@@ -210,97 +194,23 @@ lemma PrincipalConnection.trivialPotential_form
     c.trivialPotential.form b v =
       c.pullbackPotential (PrincipalConnection.trivialIdentitySection B G) b v := rfl
 
-omit [IsManifold IB ∞ B] in
-private lemma mfderiv_proj_comp_rightTranslation (p : ManifoldTotalSpace G (Bundle.Trivial B G))
-    (g : G) (v : TangentSpace (IB.prod IG) p) :
-    mfderiv (IB.prod IG) IB
-        (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-          ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) (p <• g)
-        (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v) =
-      tangentSpaceCast IB
-        (((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).proj)
-        (((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).proj)
-        (mfderiv (IB.prod IG) IB
-          (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-            ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) p v) := by
-  have hcomp : (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-      ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) ∘ (· <• g) =
-      (fun q => ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) := by
+private lemma GaugePotential.form_proj_rightTranslation (A : GaugePotential IB IG B G)
+    (p : ManifoldTotalSpace G (Bundle.Trivial B G)) (g : G) (v : TangentSpace (IB.prod IG) p) :
+    let proj : ManifoldTotalSpace G (Bundle.Trivial B G) → B :=
+      fun q => ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj
+    A.form (proj (p <• g)) (mfderiv (IB.prod IG) IB proj (p <• g)
+      (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v)) =
+      A.form (proj p) (mfderiv (IB.prod IG) IB proj p v) := by
+  intro proj
+  have heq : proj ∘ (· <• g) = proj := by
     funext q
-    simp [ManifoldTotalSpace.homeomorph_symm_smul]
-  have hR := (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).contMDiffAt (x := p)
-    |>.mdifferentiableAt (by simp)
-  have hproj_pg := (ManifoldTotalSpace.contMDiff_proj ∞ G (Bundle.Trivial B G) IB IG).contMDiffAt
-    (x := p <• g) |>.mdifferentiableAt (by simp)
-  have hproj_p := (ManifoldTotalSpace.contMDiff_proj ∞ G (Bundle.Trivial B G) IB IG).contMDiffAt
-    (x := p) |>.mdifferentiableAt (by simp)
-  have huniq := ((hproj_pg.hasMFDerivAt.comp p hR.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hcomp.symm)).mfderiv.symm.trans hproj_p.hasMFDerivAt.mfderiv
-  have hV := congrArg (fun L => L v) huniq
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at hV
-  have hcast := congrArg (tangentSpaceCast IB
-    (((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).proj)
-    (((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).proj)) hV
-  have hproj_eq : ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).proj =
-      ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).proj := by
-    simp [ManifoldTotalSpace.homeomorph_symm_smul]
-  refine Eq.trans ?_ hcast
-  clear huniq hV hcast
-  generalize mfderiv (IB.prod IG) IB
-    (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-      ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) (p <• g)
-    (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v) = w
-  revert w
-  generalize ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).proj = b'
-    at hproj_eq ⊢
-  subst hproj_eq
-  intro w
-  rfl
-
-omit [LieGroup IG ∞ G] [IsManifold IB ∞ B] in
-private lemma mfderiv_proj_comp_trivialIdentitySection (b : B) (v : TangentSpace IB b) :
-    mfderiv (IB.prod IG) IB
-        (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-          ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj)
-        (PrincipalConnection.trivialIdentitySection B G b)
-        (mfderiv IB (IB.prod IG) (PrincipalConnection.trivialIdentitySection B G) b v) =
-      tangentSpaceCast IB b
-        (((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm
-          (PrincipalConnection.trivialIdentitySection B G b)).proj) v := by
-  have hcomp : (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-      ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) ∘
-      PrincipalConnection.trivialIdentitySection B G = id := by
-    funext x
-    simp [PrincipalConnection.trivialIdentitySection]
-  have hsec := (PrincipalConnection.contMDiff_trivialIdentitySection IB IG B G).contMDiffAt (x := b)
-    |>.mdifferentiableAt (by simp)
-  have hproj := (ManifoldTotalSpace.contMDiff_proj ∞ G (Bundle.Trivial B G) IB IG).contMDiffAt
-    (x := PrincipalConnection.trivialIdentitySection B G b) |>.mdifferentiableAt (by simp)
-  have huniq := ((hproj.hasMFDerivAt.comp b hsec.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hcomp.symm)).mfderiv.symm.trans
-    (hasMFDerivAt_id (I := IB) b).mfderiv
-  have hV := congrArg (fun L => L v) huniq
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
-    ContinuousLinearEquiv.coe_coe] at hV
-  have hcast := congrArg (tangentSpaceCast IB b
-    (((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm
-      (PrincipalConnection.trivialIdentitySection B G b)).proj)) hV
-  have hb : ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm
-      (PrincipalConnection.trivialIdentitySection B G b)).proj = b := by
-    simp [PrincipalConnection.trivialIdentitySection]
-  refine Eq.trans ?_ hcast
-  clear huniq hV hcast
-  generalize mfderiv (IB.prod IG) IB
-    (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-      ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj)
-    (PrincipalConnection.trivialIdentitySection B G b)
-    (mfderiv IB (IB.prod IG) (PrincipalConnection.trivialIdentitySection B G) b v) = w
-  revert w
-  generalize ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm
-    (PrincipalConnection.trivialIdentitySection B G b)).proj = b' at hb ⊢
-  subst hb
-  intro w
-  rfl
+    simp [proj, ManifoldTotalSpace.homeomorph_symm_smul]
+  have hR := (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiable (by simp) p
+  have hproj := (ManifoldTotalSpace.contMDiff_proj ∞ G (Bundle.Trivial B G) IB IG)
+    |>.mdifferentiable (by simp) (p <• g)
+  have h := congrArg (fun f => A.form (f p) (mfderiv (IB.prod IG) IB f p v)) heq
+  rw [mfderiv_comp_apply p hproj hR] at h
+  exact h
 
 /-- Reconstruct a principal connection on `Bundle.Trivial B G` from a smooth gauge potential `A` on
 `B` via `ω_{(b, g)}(v, w) = Ad_{g⁻¹}(A_b v) + θ_L(g)(w)`. -/
@@ -314,52 +224,14 @@ noncomputable def GaugePotential.toPrincipalConnection (A : GaugePotential IB IG
             ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) p))) +
     (PrincipalConnection.trivial IB IG G B).form p
   vertical p X := by
-    change adjoint IG ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2⁻¹
-        (A.form ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).proj
-          (mfderiv (IB.prod IG) IB
-            (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-              ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) p
-            (PrincipalConnection.fundamentalVectorField IB IG p X))) +
-      (PrincipalConnection.trivial IB IG G B).form p
-        (PrincipalConnection.fundamentalVectorField IB IG p X) = X
-    rw [PrincipalConnection.mfderiv_proj_fundamentalVectorField, map_zero, map_zero, zero_add,
+    simp only [add_apply, ContinuousLinearMap.comp_apply,
+      PrincipalConnection.mfderiv_proj_fundamentalVectorField, map_zero, zero_add,
       PrincipalConnection.vertical]
   equivariant p g v := by
-    change adjoint IG ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).2⁻¹
-        (A.form ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).proj
-          (mfderiv (IB.prod IG) IB
-            (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-              ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) (p <• g)
-            (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v))) +
-      (PrincipalConnection.trivial IB IG G B).form (p <• g)
-        (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v) =
-      adjoint IG g⁻¹
-        (adjoint IG ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2⁻¹
-          (A.form ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).proj
-            (mfderiv (IB.prod IG) IB
-              (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-                ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) p v)) +
-        (PrincipalConnection.trivial IB IG G B).form p v)
-    rw [map_add, (PrincipalConnection.trivial IB IG G B).equivariant p g v]
-    congr 1
-    rw [mfderiv_proj_comp_rightTranslation p g v]
-    have hproj : ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).proj =
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).proj := by
-      simp [ManifoldTotalSpace.homeomorph_symm_smul]
-    have hsnd : ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).2 =
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2 * g := by
-      rw [ManifoldTotalSpace.homeomorph_symm_smul]; rfl
-    rw [hsnd, mul_inv_rev, adjoint_mul_apply IG (n := ∞) (by simp)]
-    congr 1
-    generalize mfderiv (IB.prod IG) IB
-      (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
-        ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) p v = u
-    revert u
-    generalize ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).proj = b'
-      at hproj ⊢
-    subst hproj
-    intro u
-    rfl
+    simp only [add_apply, ContinuousLinearMap.comp_apply, map_add]
+    rw [(PrincipalConnection.trivial IB IG G B).equivariant p g v,
+      A.form_proj_rightTranslation p g v, PrincipalConnection.trivialSnd_smul G B p g,
+      mul_inv_rev, adjoint_mul_apply IG (n := ∞) (by simp)]
   smooth := by
     have hproj_tm := (ManifoldTotalSpace.contMDiff_proj ∞ G (Bundle.Trivial B G) IB IG)
       |>.contMDiff_tangentMap (m := ∞) le_rfl
@@ -398,81 +270,24 @@ lemma GaugePotential.trivialPotential_toPrincipalConnection
       (PrincipalConnection.trivialIdentitySection B G b)
       (mfderiv IB (IB.prod IG) (PrincipalConnection.trivialIdentitySection B G) b v) = 0 :=
     congrArg (fun L => L v) (PrincipalConnection.pullbackPotential_trivial_one IB IG G B b)
-  rw [htriv, add_zero, mfderiv_proj_comp_trivialIdentitySection]
+  rw [htriv, add_zero]
   have hsnd : ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm
       (PrincipalConnection.trivialIdentitySection B G b)).2 = 1 := by
     simp only [PrincipalConnection.trivialIdentitySection]
     rw [Homeomorph.symm_apply_apply]
-  have hb : ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm
-      (PrincipalConnection.trivialIdentitySection B G b)).proj = b := by
-    simp only [PrincipalConnection.trivialIdentitySection]
-    rw [Homeomorph.symm_apply_apply]
   rw [hsnd, inv_one, adjoint_one IG (n := ∞) (by simp), ContinuousLinearMap.id_apply]
-  generalize ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm
-    (PrincipalConnection.trivialIdentitySection B G b)).proj = b' at hb ⊢
-  subst hb
-  rfl
-
-set_option backward.isDefEq.respectTransparency false in
-omit [IsManifold IB ∞ B] in
-/-- Every tangent vector at `p` in `ManifoldTotalSpace G (Bundle.Trivial B G)` splits into the
-right-translated tangent to the identity section plus the fundamental vertical vector of the left
-Maurer–Cartan form. -/
-private lemma trivial_tangent_split (p : ManifoldTotalSpace G (Bundle.Trivial B G))
-    (v : TangentSpace (IB.prod IG) p) :
-    let proj : ManifoldTotalSpace G (Bundle.Trivial B G) → B :=
-      fun q => ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj
-    let snd : ManifoldTotalSpace G (Bundle.Trivial B G) → G :=
-      fun q => ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2
-    let σ₀ := PrincipalConnection.trivialIdentitySection B G
-    v =
-      tangentSpaceCast (IB.prod IG) (σ₀ (proj p) <• snd p) p
-        (mfderiv (IB.prod IG) (IB.prod IG) (· <• snd p) (σ₀ (proj p))
-            (mfderiv IB (IB.prod IG) σ₀ (proj p) (mfderiv (IB.prod IG) IB proj p v)) +
-          PrincipalConnection.fundamentalVectorField IB IG (σ₀ (proj p) <• snd p)
-            (leftMaurerCartan IG (snd p) (mfderiv (IB.prod IG) IG snd p v))) := by
-  intro proj snd σ₀
-  have hid : (fun z : ManifoldTotalSpace G (Bundle.Trivial B G) × G => z.1 <• z.2) ∘
-      (fun q => (σ₀ (proj q), snd q)) = id := by
-    funext q
-    obtain ⟨⟨b, g⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).surjective q
-    simp only [Function.comp_apply, id_eq, σ₀, proj, snd,
-      PrincipalConnection.trivialIdentitySection]
-    rw [Homeomorph.symm_apply_apply]
-    change op g • ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨b, 1⟩ = _
-    rw [ManifoldTotalSpace.smul_homeomorph]
-    exact congrArg (ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G))
-      (TotalSpace.ext rfl (by simp))
-  have hact := (PrincipalBundle.contMDiff_op_smul (IB := IB) (IG := IG) (n := ∞)
-      (P := Bundle.Trivial B G)).contMDiffAt (x := (σ₀ (proj p), snd p))
-    |>.mdifferentiableAt (by simp)
-  have hproj_at := (ManifoldTotalSpace.contMDiff_proj ∞ G (Bundle.Trivial B G) IB IG).contMDiffAt
-    (x := p) |>.mdifferentiableAt (by simp)
-  have hσ₀_at := (PrincipalConnection.contMDiff_trivialIdentitySection IB IG B G).contMDiffAt
-    (x := proj p) |>.mdifferentiableAt (by simp)
-  have hsnd_at := (PrincipalConnection.contMDiff_trivialSnd IB IG G B).contMDiffAt (x := p)
-    |>.mdifferentiableAt (by simp)
-  have hpair_at : MDifferentiableAt (IB.prod IG) ((IB.prod IG).prod IG)
-      (fun q => (σ₀ (proj q), snd q)) p := (hσ₀_at.comp p hproj_at).prodMk hsnd_at
-  have huniq := ((hact.hasMFDerivAt.comp p hpair_at.hasMFDerivAt).congr_of_eventuallyEq
-      (Filter.EventuallyEq.of_eq hid.symm)).mfderiv.symm.trans
-    (hasMFDerivAt_id (I := IB.prod IG) p).mfderiv
-  have hV := congrArg (fun L => L v) huniq
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at hV
-  refine hV.symm.trans ?_
-  change tangentSpaceCast (IB.prod IG) (σ₀ (proj p) <• snd p) p
-    (mfderiv ((IB.prod IG).prod IG) (IB.prod IG)
-      (fun z : ManifoldTotalSpace G (Bundle.Trivial B G) × G => z.1 <• z.2)
-      (σ₀ (proj p), snd p)
-      (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ₀ (proj q), snd q)) p v)) = _
-  rw [PrincipalConnection.mfderiv_rightAction_apply IB IG]
-  have hprod := mfderiv_prodMk (hσ₀_at.comp p hproj_at) hsnd_at
-  have h1 : (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ₀ (proj q), snd q)) p v).1 =
-      mfderiv IB (IB.prod IG) σ₀ (proj p) (mfderiv (IB.prod IG) IB proj p v) :=
-    (congrArg (fun L => (L v).1) hprod).trans (mfderiv_comp_apply p hσ₀_at hproj_at v)
-  have h2 : (mfderiv (IB.prod IG) ((IB.prod IG).prod IG) (fun q => (σ₀ (proj q), snd q)) p v).2 =
-      mfderiv (IB.prod IG) IG snd p v := congrArg (fun L => (L v).2) hprod
-  rw [h1, h2]
+  let proj : ManifoldTotalSpace G (Bundle.Trivial B G) → B :=
+    fun q => ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj
+  have heq : proj ∘ PrincipalConnection.trivialIdentitySection B G = id := by
+    funext x
+    simp [proj, PrincipalConnection.trivialIdentitySection]
+  have hsec := (PrincipalConnection.contMDiff_trivialIdentitySection IB IG B G)
+    |>.mdifferentiable (by simp) b
+  have hproj := (ManifoldTotalSpace.contMDiff_proj ∞ G (Bundle.Trivial B G) IB IG)
+    |>.mdifferentiable (by simp) (PrincipalConnection.trivialIdentitySection B G b)
+  have h := congrArg (fun f => A.form (f b) (mfderiv IB IB f b v)) heq
+  rw [mfderiv_comp_apply b hproj hsec, mfderiv_id] at h
+  exact h
 
 @[simp]
 lemma PrincipalConnection.toPrincipalConnection_trivialPotential
@@ -485,33 +300,25 @@ lemma PrincipalConnection.toPrincipalConnection_trivialPotential
   let snd : ManifoldTotalSpace G (Bundle.Trivial B G) → G :=
     fun q => ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2
   let σ₀ := PrincipalConnection.trivialIdentitySection B G
-  have hp_eq : σ₀ (proj p) <• snd p = p := by
-    obtain ⟨⟨b, g⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).surjective p
-    simp only [σ₀, proj, snd, PrincipalConnection.trivialIdentitySection]
+  have hid : (fun q => (σ₀ ∘ proj) q <• snd q) = id := by
+    funext q
+    obtain ⟨⟨b, g⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).surjective q
+    simp only [Function.comp_apply, id_eq, σ₀, proj, snd,
+      PrincipalConnection.trivialIdentitySection]
     rw [Homeomorph.symm_apply_apply]
     change op g • ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨b, 1⟩ = _
     rw [ManifoldTotalSpace.smul_homeomorph]
     exact congrArg (ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G))
       (TotalSpace.ext rfl (by simp))
-  have hw : c.form (σ₀ (proj p) <• snd p)
-      (mfderiv (IB.prod IG) (IB.prod IG) (· <• snd p) (σ₀ (proj p))
-          (mfderiv IB (IB.prod IG) σ₀ (proj p) (mfderiv (IB.prod IG) IB proj p v)) +
-        PrincipalConnection.fundamentalVectorField IB IG (σ₀ (proj p) <• snd p)
-          (leftMaurerCartan IG (snd p) (mfderiv (IB.prod IG) IG snd p v))) =
-      adjoint IG (snd p)⁻¹ (c.trivialPotential.form (proj p) (mfderiv (IB.prod IG) IB proj p v)) +
-        (PrincipalConnection.trivial IB IG G B).form p v := by
-    rw [map_add, c.equivariant, c.vertical]
-    rfl
-  conv_rhs => rw [trivial_tangent_split p v]
-  generalize mfderiv (IB.prod IG) (IB.prod IG) (· <• snd p) (σ₀ (proj p))
-      (mfderiv IB (IB.prod IG) σ₀ (proj p) (mfderiv (IB.prod IG) IB proj p v)) +
-    PrincipalConnection.fundamentalVectorField IB IG (σ₀ (proj p) <• snd p)
-      (leftMaurerCartan IG (snd p) (mfderiv (IB.prod IG) IG snd p v)) = w at hw ⊢
-  revert w hw
-  generalize σ₀ (proj p) <• snd p = q at hp_eq ⊢
-  subst hp_eq
-  intro w hw
-  exact hw.symm
+  have hproj : ContMDiff (IB.prod IG) IB ∞ proj :=
+    ManifoldTotalSpace.contMDiff_proj ∞ G (Bundle.Trivial B G) IB IG
+  have hsec := PrincipalConnection.contMDiff_trivialIdentitySection IB IG B G
+  have h := c.pullbackPotential_smul (hsec.comp hproj)
+    (PrincipalConnection.contMDiff_trivialSnd IB IG G B) p v
+  rw [hid, pullbackPotential_apply, mfderiv_id, pullbackPotential_apply,
+    mfderiv_comp_apply p (hsec.mdifferentiable (by simp) _)
+      (hproj.mdifferentiable (by simp) p)] at h
+  exact h.symm
 
 /-- Equivalence between smooth principal connections on `Bundle.Trivial B G` and smooth
 `GroupLieAlgebra IG G`-valued one-forms on `B`. -/
