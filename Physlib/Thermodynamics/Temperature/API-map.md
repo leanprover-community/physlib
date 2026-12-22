@@ -36,6 +36,18 @@ zero from above, the regime in which a system settles into its lowest energy sta
 positive temperature the inverse temperature has a derivative with respect to the temperature,
 and the chain rule converts a derivative in one variable into a derivative in the other. [8]
 
+### Positive temperature
+
+A positive temperature is an absolute temperature strictly above absolute zero. It is a
+temperature, it is determined by its value, and every positive real is the value of one. [15]
+Positive temperatures are ordered by their values. Below every positive temperature there is a
+colder one, and above it a hotter one. [16] The inverse temperature of a positive temperature is
+that of its underlying temperature, and it is a positive real. [17] A hotter system has a smaller
+inverse temperature. [18] Every positive inverse temperature belongs to exactly one positive
+temperature, so the two determine one another without a convention at absolute zero. [19] As
+the temperature decreases towards absolute zero, the inverse temperature diverges. As the
+temperature increases without bound, the inverse temperature tends to zero from above. [20]
+
 ### Temperature scales
 
 A temperature unit is a choice of scale, carrying a positive scale factor. [9][10] Two
@@ -83,6 +95,21 @@ scales whose zero is offset from absolute zero, and they convert to absolute sca
    `microkelvin`, `millikelvin`, `absoluteFahrenheit`
 14. Physlib/StatisticalMechanics/BoltzmannConstant.lean — `BoltzmannConstant`,
    `BoltzmannConstant.val_pos`
+15. PhyslibAlpha/Thermodynamics/Temperature/PositiveTemperature.lean — `PositiveTemperature`,
+   `toTemperature`, `toReal`, `toReal_toTemperature`, `toReal_pos`, `toTemperature_injective`,
+   `ext`, `ofRealPos`, `toReal_ofRealPos`
+16. PhyslibAlpha/Thermodynamics/Temperature/PositiveTemperature.lean —
+   `LinearOrder PositiveTemperature`, `le_iff_toReal_le`, `lt_iff_toReal_lt`,
+   `NoMinOrder PositiveTemperature`, `NoMaxOrder PositiveTemperature`
+17. PhyslibAlpha/Thermodynamics/Temperature/PositiveTemperature.lean — `β`, `coe_β`,
+   `β_toReal`, `β_pos`
+18. PhyslibAlpha/Thermodynamics/Temperature/PositiveTemperature.lean — `β_strictAnti`,
+   `β_lt_β_iff`, `β_le_β_iff`, `ofβ_strictAnti`
+19. PhyslibAlpha/Thermodynamics/Temperature/PositiveTemperature.lean — `ofβ`, `toReal_ofβ`,
+   `toTemperature_ofβ`, `β_ofβ`, `ofβ_β`, `βOrderIso`
+20. PhyslibAlpha/Thermodynamics/Temperature/PositiveTemperature.lean —
+   `tendsto_toReal_atBot_nhdsGT_zero`, `tendsto_toReal_atTop`, `tendsto_β_atBot`,
+   `tendsto_β_atTop_nhdsGT_zero`
 
 ## References
 
