@@ -13,8 +13,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Physlib.SpaceAndTime.Time.Basic
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Curves over `Time`

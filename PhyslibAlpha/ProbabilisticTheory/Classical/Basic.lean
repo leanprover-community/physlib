@@ -6,6 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Lattice
+public import PhyslibAlpha.Mathematics.Order.PositiveDual.RieszKantorovich
+public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.PositiveDual
 
 /-!
 # Classical systems

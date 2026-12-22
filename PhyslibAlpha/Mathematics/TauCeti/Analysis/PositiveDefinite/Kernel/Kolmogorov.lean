@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Reproducing
 import PhyslibAlpha.Mathematics.TauCeti.Analysis.InnerProductSpace.LinearCombination
+public import Mathlib.Tactic.Linter.HaveILetI
 
 /-!
 # Kolmogorov decomposition of a positive-definite kernel

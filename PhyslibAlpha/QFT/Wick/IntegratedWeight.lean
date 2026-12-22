@@ -7,6 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import PhyslibAlpha.QFT.Wick.Automorphism
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Symmetry factors after integration

@@ -6,6 +6,8 @@ Authors: Jon Crall, Claude Fable 5, Claude Opus 4.8
 module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Intersections of submodules by dimension

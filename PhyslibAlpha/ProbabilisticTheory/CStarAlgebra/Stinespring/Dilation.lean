@@ -8,6 +8,10 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.Stinespring.Kernel
 public import Mathlib.Analysis.InnerProductSpace.Completion
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Aesop
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
+public import Mathlib.Tactic.Linter.HaveILetI
 
 /-!
 

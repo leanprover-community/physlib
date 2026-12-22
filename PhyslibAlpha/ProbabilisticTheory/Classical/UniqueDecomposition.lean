@@ -8,6 +8,8 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.Classical.EnsembleRefinement
 public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+public import Aesop
+public import PhyslibAlpha.Mathematics.MeasureTheory.IntegrationFunctional
 
 /-!
 # Uniqueness of pure decompositions

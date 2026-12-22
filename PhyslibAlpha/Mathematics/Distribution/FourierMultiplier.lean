@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.Distribution.FourierMultiplier
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

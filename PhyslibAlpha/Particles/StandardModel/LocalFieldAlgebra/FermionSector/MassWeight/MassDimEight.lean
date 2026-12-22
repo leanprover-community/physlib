@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.MassWeight.KineticTerms
 public import Mathlib.RepresentationTheory.Invariants
+public import PhyslibAlpha.Mathematics.LinearCombination
 /-!
 # The kinetic terms at mass weight eight
 

@@ -9,6 +9,7 @@ public import Physlib.Particles.SuperSymmetry.SU5.ChargeSpectrum.MinimallyAllows
 public import Physlib.StringTheory.FTheory.SU5.Fluxes.NoExotics.Completeness
 public import Mathlib.Algebra.Group.Action.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Aesop
 /-!
 
 # Quanta of 5-d representations

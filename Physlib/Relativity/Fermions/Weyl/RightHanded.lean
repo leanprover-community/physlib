@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Right handed Weyl fermions

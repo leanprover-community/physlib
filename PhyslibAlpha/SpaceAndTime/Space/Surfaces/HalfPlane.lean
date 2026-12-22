@@ -5,7 +5,10 @@ Authors: Robert Sneiderman
 -/
 module
 
-public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Line
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Physlib.Mathematics.Distribution.TemperedDistribution
+public import Physlib.SpaceAndTime.Space.Integrals.Basic
+public import Physlib.SpaceAndTime.Space.Slice
 /-!
 
 # Half-plane surface in `Space 3`

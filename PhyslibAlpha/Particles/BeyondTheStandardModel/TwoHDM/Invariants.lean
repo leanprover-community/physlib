@@ -12,6 +12,7 @@ public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.Algebra.MvPolynomial.Division
 public import Mathlib.Analysis.Real.Pi.Irrational
+public import Mathlib.RingTheory.MvPolynomial.Tower
 /-!
 # The two Higgs doublet potential as a polynomial in the gauge invariants
 

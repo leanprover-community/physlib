@@ -5,7 +5,9 @@ Authors: Cameron Lee
 -/
 module
 
-public import Mathlib.Analysis.Distribution.Distribution
+public import Mathlib.Analysis.Distribution.TestFunction
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 
 # TestFunction
