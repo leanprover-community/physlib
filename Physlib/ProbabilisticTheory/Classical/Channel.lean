@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.Normed.Operator.Extend
+public import Physlib.Mathematics.ForMathlib.AdditiveSetFunction
 public import Physlib.ProbabilisticTheory.Classical.ApproxObservables
 
 /-!
@@ -23,17 +24,24 @@ Every observable is also a limit in norm of observables with finitely many value
 linear map on these that sends `1` to `1` does not increase the norm. If the observables of the
 target system are complete, it therefore extends to a channel on all observables.
 
+In particular an assignment of positive observables to events gives a channel, if it adds over
+disjoint events and gives `1` on the certain event. The channel sends the indicator of an event
+to the observable of the event.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.Classical.ext_of_isNormal` : normal channels that agree on the indicators of
   events are equal.
 - `ProbabilisticTheory.Classical.channelOfSimpleFunc` : the channel extending a positive linear
   map on the functions with finitely many values that sends `1` to `1`.
+- `ProbabilisticTheory.Classical.channelOfAdditive` : the channel of an additive assignment of
+  positive observables to events.
 
 ## iii. Table of contents
 
 - A. Normal channels are determined by events
 - B. Channels from observables with finitely many values
+- C. Channels from observables of events
 
 ## iv. References
 
@@ -118,5 +126,31 @@ lemma channelOfSimpleFunc_ofSimpleFunc (f : SimpleFunc X ℝ) :
   extendOfNorm_ofSimpleFunc_apply T hT hT₁ f
 
 end channelOfSimpleFunc
+
+/-! ## C. Channels from observables of events -/
+
+section channelOfAdditive
+
+open MeasureTheory SimpleFunc
+
+variable {P : ProbabilisticTheory} [CompleteSpace P.Observables] (m : Event X → P.Observables)
+  (hm : ∀ {s t : Event X}, Disjoint (s : Set X) t → m (s ∪ t) = m s + m t) (hm₀ : ∀ s, 0 ≤ m s)
+  (hm₁ : m ⊤ = 1)
+
+/-- An assignment `m` of positive observables to events that adds over disjoint events and gives
+`1` on the certain event extends to a channel. The channel sends an observable `f` with finitely
+many values `r` to the sum of `r • m (f⁻¹' {r})`. -/
+noncomputable def channelOfAdditive : Channel (measurable X) P :=
+  channelOfSimpleFunc (integralOfAdditive m hm) (fun _ ↦ integralOfAdditive_nonneg m hm hm₀)
+    ((integralOfAdditive_const m hm 1).trans ((one_smul _ _).trans hm₁))
+
+/-- The channel of `m` sends the indicator of an event `s` to `m s`. -/
+@[simp]
+lemma channelOfAdditive_indicator (s : Event X) :
+    channelOfAdditive m hm hm₀ hm₁ (indicator s) = m s := by
+  rw [← ofSimpleFunc_piecewise_one_zero, channelOfAdditive, channelOfSimpleFunc_ofSimpleFunc,
+    integralOfAdditive_piecewise]
+
+end channelOfAdditive
 
 end ProbabilisticTheory.Classical
