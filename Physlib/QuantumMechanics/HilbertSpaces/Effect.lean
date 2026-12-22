@@ -5,6 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.Parseval
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.RankOne
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 
@@ -22,17 +24,23 @@ complement `Kᗮ` gives the complementary effect `1 - P`.
 Every sharp effect is the projection onto its range. So the sharp effects are exactly the closed
 subspaces.
 
+The subspaces spanned by more and more vectors of a Hilbert basis exhaust the Hilbert space. Their
+effects increase to the unit effect.
+
 ## ii. Key results
 
 - `Submodule.toEffect` : the effect of a subspace.
 - `Submodule.toEffect_orthogonal` : the orthogonal complement gives the complementary effect.
 - `Submodule.starProjectionOrderIso` : the closed subspaces correspond to their projections.
 - `Submodule.sharpEffectOrderIso` : the sharp effects are exactly the closed subspaces.
+- `Submodule.isLUB_toEffect_span` : the effects of growing spans of basis vectors increase to the
+  unit effect.
 
 ## iii. Table of contents
 
 - A. The projection of a subspace as an effect
 - B. Sharp effects are closed subspaces
+- C. Subspaces spanned by basis vectors
 
 ## iv. References
 
@@ -40,7 +48,8 @@ subspaces.
 
 @[expose] public section
 
-open ProbabilisticTheory Effect QuantumMechanics
+open Filter Topology ProbabilisticTheory Effect QuantumMechanics
+open scoped ComplexOrder InnerProductSpace
 
 namespace Submodule
 
@@ -95,5 +104,38 @@ noncomputable def starProjectionOrderIso :
 noncomputable def sharpEffectOrderIso :
     ClosedSubmodule ℂ H ≃o {e : (quantum H).Effect // IsSharp e} :=
   starProjectionOrderIso.trans projectionOrderIso
+
+/-! ## C. Subspaces spanned by basis vectors -/
+
+variable {ι : Type*} (b : HilbertBasis ι ℂ H)
+
+open scoped Classical in
+/-- More basis vectors span a larger subspace, which has a larger effect. -/
+lemma monotone_toEffect_span :
+    Monotone fun s : Finset ι ↦ (span ℂ (s.image b : Set H)).toEffect := by
+  intro s t h
+  exact toEffect_le_toEffect_iff.mpr (span_mono (Finset.coe_subset.mpr (Finset.image_subset_image h)))
+
+open scoped Classical in
+/-- The effects of the subspaces spanned by growing finite sets of basis vectors that exhaust the
+basis increase to the unit effect. -/
+lemma isLUB_toEffect_span {s : ℕ → Finset ι} (hs : Tendsto s atTop atTop) :
+    IsLUB (Set.range fun n ↦
+      ((span ℂ ((s n).image b : Set H)).toEffect : (quantum H).Observables)) 1 := by
+  refine ⟨?_, ?_⟩
+  · rintro _ ⟨n, rfl⟩
+    exact (span ℂ ((s n).image b : Set H)).toEffect.2.2
+  intro U hU
+  refine sub_nonneg.mp (ContinuousLinearMap.TraceClass.nonneg_iff_trace_smul_rankOne_nonneg.mpr ?_)
+  intro x
+  have h := ((continuous_const.inner (𝕜 := ℂ) (f := fun _ : H ↦ x) continuous_id).tendsto x).comp
+    ((b.tendsto_starProjection_span_apply x).comp hs)
+  rw [ContinuousLinearMap.TraceClass.trace_smul_rankOne]
+  refine (ge_of_tendsto' ((tendsto_const_nhds (x := ⟪x, (U : 𝓑(H)) x⟫_ℂ)).sub h) ?_).trans_eq
+    (by simp [inner_sub_right])
+  intro n
+  have hn := ContinuousLinearMap.TraceClass.nonneg_iff_trace_smul_rankOne_nonneg.mp
+    (sub_nonneg.mpr (hU ⟨n, rfl⟩)) x
+  simpa [inner_sub_right] using hn
 
 end Submodule
