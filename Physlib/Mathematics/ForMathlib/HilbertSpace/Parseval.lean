@@ -79,7 +79,7 @@ lemma starProjection_span_eq_sum_rankOne (b : HilbertBasis ι 𝕜 H) (s : Finse
 open scoped Classical in
 /-- The projections onto the spans of growing finite sets of basis vectors tend to the
 identity. -/
-lemma tendsto_starProjection_span_apply [CompleteSpace H] (b : HilbertBasis ι 𝕜 H) (v : H) :
+lemma tendsto_starProjection_span_apply (b : HilbertBasis ι 𝕜 H) (v : H) :
     Filter.Tendsto (fun s : Finset ι ↦ (Submodule.span 𝕜 (s.image b : Set H)).starProjection v)
       Filter.atTop (nhds v) := by
   have h : Filter.Tendsto (fun s : Finset ι ↦ ∑ i ∈ s, b.repr v i • b i) Filter.atTop (nhds v) :=
