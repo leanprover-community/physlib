@@ -5,6 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Mathlib.Analysis.Normed.Operator.Extend
+public import Physlib.Mathematics.ForMathlib.AdditiveSetFunction
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Classical.Channel
 
@@ -15,9 +17,14 @@ The effects of a measurement form a POVM, which determines the measurement.
 
 ## i. Overview
 
-A POVM assigns an effect to every event. The certain event has the unit effect and the effects of
-countably many disjoint events add up. A PVM is a POVM with sharp effects, such as the spectral
-projections of an observable.
+A POVM assigns an effect to every event. The certain event has the unit effect. Effects of
+disjoint events add up and the effects of increasing events increase to the effect of their union.
+A PVM is a POVM with sharp effects, such as the spectral projections of an observable.
+
+A POVM `E` gives every function `f` of the outcome an observable `∫ f dE`. For `f` with finitely
+many values `r` it is the sum of `r • E.effect (f⁻¹' {r})`. Every bounded function of the outcome
+is a limit of such functions, which gives its observable if the observables are complete. Sending
+`f` to `∫ f dE` is a channel. It sends the indicator of an event to the effect of the event.
 
 ## ii. Key results
 
@@ -25,11 +32,15 @@ projections of an observable.
 - `ProbabilisticTheory.PVM` : projection-valued measures.
 - `ProbabilisticTheory.Measurement.povm` : the POVM of a measurement.
 - `ProbabilisticTheory.Measurement.povm_injective` : a measurement is determined by its POVM.
+- `ProbabilisticTheory.POVM.toChannel` : the channel of a POVM.
+- `ProbabilisticTheory.POVM.toChannel_indicator` : the channel of a POVM sends the indicator of an
+  event to the effect of the event.
 
 ## iii. Table of contents
 
 - A. Positive operator-valued measures
 - B. The POVM of a measurement
+- C. The channel of a POVM
 
 ## iv. References
 
@@ -92,5 +103,56 @@ lemma povm_injective : Injective (povm : P.Measurement X → P.POVM X) := by
 noncomputable def pvm (hM : M.IsProjective) : P.PVM X := ⟨M.povm, hM⟩
 
 end Measurement
+
+/-! ## C. The channel of a POVM -/
+
+namespace POVM
+
+open MeasureTheory SimpleFunc
+
+variable {P X} [CompleteSpace P.Observables] (E : P.POVM X)
+
+/-- The observable `∫ f dE` of a function `f` of the outcome. -/
+noncomputable def observable : Observables (measurable X) →L[ℝ] P.Observables :=
+  (integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union).extendOfNorm ofSimpleFunc
+
+/-- The observable of a function `f` with finitely many values `r` is the sum of
+`r • E.effect (f⁻¹' {r})`. -/
+lemma observable_ofSimpleFunc (f : SimpleFunc X ℝ) : E.observable (ofSimpleFunc f) =
+    integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f := by
+  refine LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc ⟨1, ?_⟩ f
+  intro f
+  have h := integralOfAdditive_mem_Icc (Subtype.val ∘ E.effect) E.effect_union
+    (fun s ↦ (E.effect s).2.1) ((norm_le_iff (f := ofSimpleFunc f) (norm_nonneg _)).mp le_rfl)
+  rw [Function.comp_apply, show E.effect ⟨Set.univ, .univ⟩ = 1 from E.effect_top] at h
+  rw [one_mul]
+  exact orderUnitNorm_le ⟨norm_nonneg _, h.1, h.2⟩
+
+/-- The channel of a POVM `E` sends a function `f` of the outcome to the observable `∫ f dE`. -/
+noncomputable def toChannel : Channel (measurable X) P :=
+  .ofLinearMap E.observable.toLinearMap
+    (by
+      intro f hf
+      refine isClosed_Ici_zero.mem_of_tendsto ((E.observable.continuous.tendsto f).comp
+        (tendsto_approxObservables f)) (.of_forall ?_)
+      intro n
+      rw [Function.comp_apply, approxObservables, observable_ofSimpleFunc]
+      exact integralOfAdditive_nonneg _ _ (fun s ↦ (E.effect s).2.1)
+        fun x ↦ SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x))
+    (by
+      rw [ContinuousLinearMap.coe_coe, ← ofSimpleFunc_const_one, observable_ofSimpleFunc,
+        integralOfAdditive_const, one_smul]
+      exact congrArg Subtype.val E.effect_top)
+
+lemma toChannel_apply (f : Observables (measurable X)) : E.toChannel f = E.observable f := rfl
+
+/-- The channel of a POVM sends the indicator of an event to the effect of the event. -/
+@[simp]
+lemma toChannel_indicator (s : Event X) : E.toChannel (indicator s) = E.effect s := by
+  rw [toChannel_apply, ← ofSimpleFunc_piecewise_one_zero, observable_ofSimpleFunc,
+    integralOfAdditive_piecewise]
+  rfl
+
+end POVM
 
 end ProbabilisticTheory

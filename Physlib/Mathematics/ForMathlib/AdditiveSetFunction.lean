@@ -19,7 +19,9 @@ An additive set function `m` assigns a vector `m s` to every measurable set `s` 
 many values. Its integral against `m` is the sum of `r • m (f⁻¹' {r})` over the values `r` of `f`.
 
 This integral is linear in `f`. The integral of the indicator function of a set `s` is `m s`. If
-every `m s` is nonnegative, then the integral of a nonnegative simple function is nonnegative.
+every `m s` is nonnegative, then the integral of a nonnegative simple function is nonnegative
+and the integral of a simple function with values in `[-c, c]` lies between `-(c • m univ)` and
+`c • m univ`.
 
 ## ii. Key results
 
@@ -99,5 +101,19 @@ lemma integralOfAdditive_nonneg [PartialOrder E] [IsOrderedAddMonoid E] [PosSMul
   · rw [smulOfAdditive_apply m hs]
     exact smul_nonneg hr (hm₀ _)
   · simp [smulOfAdditive, hs]
+
+/-- The integral of a simple function with values in `[-c, c]` against a nonnegative set function
+`m` lies between `-(c • m univ)` and `c • m univ`. -/
+lemma integralOfAdditive_mem_Icc [PartialOrder E] [IsOrderedAddMonoid E] [PosSMulMono ℝ E]
+    (hm₀ : ∀ s, 0 ≤ m s) {f : SimpleFunc α ℝ} {c : ℝ} (hf : ∀ x, |f x| ≤ c) :
+    integralOfAdditive m hm f ∈
+      Set.Icc (-(c • m ⟨Set.univ, .univ⟩)) (c • m ⟨Set.univ, .univ⟩) := by
+  have h₁ := integralOfAdditive_nonneg m hm hm₀ (f := const α c + f)
+    (fun x ↦ neg_le_iff_add_nonneg'.mp (abs_le.mp (hf x)).1)
+  have h₂ := integralOfAdditive_nonneg m hm hm₀ (f := const α c - f)
+    (fun x ↦ sub_nonneg.mpr (abs_le.mp (hf x)).2)
+  rw [_root_.map_add, integralOfAdditive_const] at h₁
+  rw [_root_.map_sub, integralOfAdditive_const] at h₂
+  exact ⟨neg_le_iff_add_nonneg'.mpr h₁, sub_nonneg.mp h₂⟩
 
 end MeasureTheory.SimpleFunc
