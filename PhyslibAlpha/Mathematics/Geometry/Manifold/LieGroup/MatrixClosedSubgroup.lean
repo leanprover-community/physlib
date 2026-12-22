@@ -802,37 +802,6 @@ lemma mfderiv_val_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
     fderivWithin_univ, chartAt_one_one, hcomp]
   exact congrArg (fun L => L (show ClosedSubgroupLieAlgebra H from X)) hfderiv.fderiv
 
-/-- The manifold derivative at `1 : H.toSubgroup` of the `(i, j)`-matrix entry is entry evaluation
-`X ↦ X.val i j`. -/
-lemma mfderiv_entry_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (i j : κ)
-    (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup) :
-    mfderiv 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, ℂ)
-        (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ) i j) (1 : H.toSubgroup) X =
-      (show ClosedSubgroupLieAlgebra H from X).val i j := by
-  let Eij : Matrix κ κ ℂ →L[ℝ] ℂ := (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap
-  have h := (contMDiff_val H (r := ω)).mdifferentiable (by simp) (1 : H.toSubgroup)
-  have he := Eij.hasFDerivAt.hasMFDerivAt.comp (1 : H.toSubgroup) h.hasMFDerivAt
-  exact (congrArg (fun L => L X) he.mfderiv).trans (congrArg Eij (mfderiv_val_one H X))
-
-/-- The manifold derivative at `1 : H.toSubgroup` of the entrywise map `g ↦ (i, j ↦ g i j)` is
-`X ↦ (i, j ↦ X.val i j)`. -/
-lemma mfderiv_entries_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
-    (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup) (a b : κ) :
-    mfderiv 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, κ → κ → ℂ)
-        (fun h : H.toSubgroup => fun i j => (h.1 : Matrix κ κ ℂ) i j) (1 : H.toSubgroup) X a b =
-      (show ClosedSubgroupLieAlgebra H from X).val a b := by
-  have hφ : ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, κ → κ → ℂ) ∞
-      (fun h : H.toSubgroup => fun i j => (h.1 : Matrix κ κ ℂ) i j) :=
-    contMDiff_pi_module_iff.2 fun i => contMDiff_pi_module_iff.2 fun j => contMDiff_entry H i j
-  have hφ1 := hφ.contMDiffAt (x := (1 : H.toSubgroup)) |>.mdifferentiableAt (by simp)
-  let P : (κ → κ → ℂ) →L[ℝ] ℂ := LinearMap.toContinuousLinearMap
-    ({ toFun := fun A => A a b, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl } :
-      (κ → κ → ℂ) →ₗ[ℝ] ℂ)
-  have hcomp_ab := (P.hasFDerivAt.hasMFDerivAt (x := fun i j => ((1 : H.toSubgroup).1 :
-    Matrix κ κ ℂ) i j)).comp (1 : H.toSubgroup) hφ1.hasMFDerivAt
-  have h := congrArg (fun M => M X) hcomp_ab.mfderiv
-  exact h.symm.trans (mfderiv_entry_one H a b X)
-
 omit [DecidableEq κ] in
 /-- Smoothness of a matrix-valued map (under the operator norm) is equivalent to smoothness of
 each complex entry. -/

@@ -32,7 +32,7 @@ and `GlobalGaugeGroup.smoothGaugeTransformJetAt x₀` from smooth gauge transfor
 
 For a smooth geometric gauge potential `A : GaugeTheory.GaugePotential ...`, write `A_μ` for its
 value on the coordinate basis vector `e_μ`. The Taylor series `J(A_μ)` is a Lie algebra jet,
-Lie algebra jet, `G.potentialJetAt x₀ A μ`. The jet of a principal connection on `G.TrivialBundle 3`
+`G.potentialJetAt x₀ A μ`. The jet of a principal connection on `G.TrivialBundle 3`
 is the jet of its potential on the identity section (`G.connectionJetAt x₀ c μ`). Taking jets
 intertwines the two gauge transformation laws: the jet of `U A_μ U⁻¹ − (∂_μ U) U⁻¹` is
 `J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U))`. In the physics convention `a = −i A`, which is Hermitian when
