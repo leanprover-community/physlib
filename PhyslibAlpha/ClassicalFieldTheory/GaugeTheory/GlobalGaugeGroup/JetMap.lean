@@ -132,18 +132,18 @@ noncomputable def gaugeJetAt (x₀ : SpaceTime) :
        convert (U x₀).2
        exact Units.ext (mapMatrix_constantCoeff_taylorSeriesMatrix x₀ _),
      fun μ => by
-       have hU' : ContDiff ℝ ∞ (∂_ μ fun x => ((U x).1 : Matrix κ κ ℂ)) :=
-         SpaceTime.contDiff_deriv μ _ (ContDiff.of_le (n := ∞) hU (by simp))
        change (taylorSeriesMatrix x₀ _).map (pderiv μ) * taylorSeriesMatrix x₀ _ ∈ G.jetLieAlgebra
-       rw [← taylorSeriesMatrix_deriv x₀ μ hU, ← taylorSeriesMatrix_mul x₀ hU' hUinv]
-       refine G.taylorSeriesMatrix_mem_jetLieAlgebra x₀ (hU'.mul hUinv) fun x => ?_
-       change fderiv ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) x (Lorentz.Vector.basis μ) *
-         (↑(U x).1⁻¹ : Matrix κ κ ℂ) ∈ G.lieAlgebra
-       rw [← rightMaurerCartan_val U x (Lorentz.Vector.basis μ)]
-       exact (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-         𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
-         (mfderiv 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x
-           (Lorentz.Vector.basis μ))).mem⟩
+       rw [← G.taylorSeriesMatrix_rightMaurerCartan x₀ U μ]
+       apply G.taylorSeriesMatrix_mem_jetLieAlgebra
+       · have hμ : ContDiff ℝ ∞ (fun x : SpaceTime => (x, Lorentz.Vector.basis μ)) :=
+           contDiff_id.prodMk contDiff_const
+         have h := (contDiff_rightMaurerCartan_val U).comp hμ
+         exact h
+       · intro x
+         exact (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
+           𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
+           (mfderiv 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x
+             (Lorentz.Vector.basis μ))).mem⟩
   map_one' := by
     apply Subtype.ext; apply Units.ext
     change taylorSeriesMatrix x₀ (fun x => (((1 : C^∞⟮𝓘(ℝ, SpaceTime), SpaceTime;

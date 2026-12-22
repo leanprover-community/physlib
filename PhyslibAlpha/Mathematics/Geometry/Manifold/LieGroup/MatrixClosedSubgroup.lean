@@ -40,8 +40,8 @@ with real analytic inverse coordinates.
 Left-translating this exponential chart equips `H.toSubgroup` with a real analytic manifold atlas
 and a real analytic Lie group structure `LieGroup 𝓘(ℝ, ClosedSubgroupLieAlgebra H) ω H.toSubgroup`,
 whose regularity criterion `Matrix.ClosedSubgroup.contMDiffWithinAt_iff_entries` detects `C^r`
-regularity directly through complex matrix entries, and whose derivative at `1` recovers matrix
-entry evaluation (`Matrix.ClosedSubgroup.mfderiv_entry_one`).
+regularity directly through complex matrix entries. The derivative of the matrix inclusion at `1`
+is the inclusion of the Lie algebra (`Matrix.ClosedSubgroup.mfderiv_val_one`).
 
 ## ii. Key results
 
@@ -56,8 +56,8 @@ entry evaluation (`Matrix.ClosedSubgroup.mfderiv_entry_one`).
   equivalent to `C^r` regularity of each matrix entry.
 - `Matrix.ClosedSubgroup.instLieGroup` : every closed subgroup of `GL(κ, ℂ)` is a real analytic
   Lie group.
-- `Matrix.ClosedSubgroup.mfderiv_entry_one` and `Matrix.ClosedSubgroup.mfderiv_entries_one` :
-  tangent derivatives at `1` recover matrix entry evaluation.
+- `Matrix.ClosedSubgroup.contMDiff_val` and `Matrix.ClosedSubgroup.mfderiv_val_one` :
+  regularity of the matrix inclusion and its derivative at `1`.
 
 ## iii. Table of contents
 
@@ -753,7 +753,51 @@ end EntrywiseRegularity
 
 section Derivatives
 
-open scoped Matrix.Norms.Operator in
+open scoped Matrix.Norms.Operator
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The inclusion of the closed subgroup into the ambient matrix space is real analytic. -/
+lemma contMDiff_val (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) {r : ℕ∞ω} :
+    ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, Matrix κ κ ℂ) r
+      (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) := by
+  let e : (κ → κ → ℂ) ≃L[ℝ] Matrix κ κ ℂ :=
+    LinearEquiv.toContinuousLinearEquiv (Matrix.ofLinearEquiv ℝ)
+  have h : ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, κ → κ → ℂ) r
+      (fun g : H.toSubgroup => fun i j => (g.1 : Matrix κ κ ℂ) i j) :=
+    contMDiff_pi_module_iff.2 fun i => contMDiff_pi_module_iff.2 fun j => contMDiff_entry H i j
+  exact e.contDiff.comp_contMDiff h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The derivative at the identity of the matrix inclusion sends each Lie algebra element
+to its underlying matrix. -/
+lemma mfderiv_val_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
+    (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup) :
+    mfderiv 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, Matrix κ κ ℂ)
+        (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) (1 : H.toSubgroup) X =
+      (show ClosedSubgroupLieAlgebra H from X).val := by
+  have hmd := (contMDiff_val H (r := ω)).mdifferentiable (by simp) (1 : H.toSubgroup)
+  rw [hmd.mfderiv]
+  let Lval : ClosedSubgroupLieAlgebra H →L[ℝ] Matrix κ κ ℂ :=
+    (lieAlgebraOfIsClosed H.toSubgroup H.isClosed').subtypeL.comp
+      (lieAlgebraOpEquiv H).toContinuousLinearMap
+  have hcomp : ((fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) ∘
+      (chartAt (ClosedSubgroupLieAlgebra H) (1 : H.toSubgroup)).symm) =
+      fun A => NormedSpace.exp (Lval A) := by
+    funext A
+    simp only [Function.comp_apply, chartAt_symm_apply, one_mul, coe_exp]
+    rfl
+  have hfderiv : HasFDerivAt (fun A => NormedSpace.exp (Lval A)) Lval 0 := by
+    have hexp : HasFDerivAt NormedSpace.exp (ContinuousLinearMap.id ℝ (Matrix κ κ ℂ)) (Lval 0) := by
+      rw [map_zero]
+      exact hasStrictFDerivAt_exp_zero.hasFDerivAt
+    exact hexp.comp 0 Lval.hasFDerivAt
+  simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_coe,
+    Function.id_comp, extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
+    modelWithCornersSelf_coe_symm, Function.comp_id, Set.range_id, fderivWithin_univ,
+    chartAt_one_one, hcomp, hfderiv.fderiv]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The manifold derivative at `1 : H.toSubgroup` of the `(i, j)`-matrix entry is entry evaluation
 `X ↦ X.val i j`. -/
 lemma mfderiv_entry_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (i j : κ)
@@ -761,33 +805,10 @@ lemma mfderiv_entry_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (i j : 
     mfderiv 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, ℂ)
         (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ) i j) (1 : H.toSubgroup) X =
       (show ClosedSubgroupLieAlgebra H from X).val i j := by
-  have hmd := (contMDiff_entry_analytic H i j).contMDiffAt (x := (1 : H.toSubgroup))
-    |>.mdifferentiableAt (by simp)
-  rw [hmd.mfderiv]
-  let Eij : Matrix κ κ ℂ →L[ℝ] ℂ := LinearMap.toContinuousLinearMap
-    ({ toFun := fun A => A i j, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl } :
-      Matrix κ κ ℂ →ₗ[ℝ] ℂ)
-  let Lval : ClosedSubgroupLieAlgebra H →L[ℝ] Matrix κ κ ℂ :=
-    (lieAlgebraOfIsClosed H.toSubgroup H.isClosed').subtypeL.comp
-      (lieAlgebraOpEquiv H).toContinuousLinearMap
-  have hcomp : ((fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ) i j) ∘
-      (chartAt (ClosedSubgroupLieAlgebra H) (1 : H.toSubgroup)).symm) =
-      fun A : ClosedSubgroupLieAlgebra H => Eij (NormedSpace.exp (Lval A)) := by
-    funext A
-    simp only [Function.comp_apply, chartAt_symm_apply, one_mul, coe_exp, Eij, Lval,
-      LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk]
-    rfl
-  have hfderiv : HasFDerivAt (fun A : ClosedSubgroupLieAlgebra H => Eij (NormedSpace.exp (Lval A)))
-      (Eij.comp Lval) 0 := by
-    have hexpL := (hasStrictFDerivAt_exp_zero (𝔸 := Matrix κ κ ℂ)).hasFDerivAt.comp
-      (0 : ClosedSubgroupLieAlgebra H) (by simpa [Lval] using Lval.hasFDerivAt)
-    have h := Eij.hasFDerivAt.comp (0 : ClosedSubgroupLieAlgebra H) hexpL
-    exact h.congr_fderiv (by ext A; rfl)
-  simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_coe,
-    Function.id_comp, extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
-    modelWithCornersSelf_coe_symm, Function.comp_id, Set.range_id, fderivWithin_univ,
-    chartAt_one_one, hcomp, hfderiv.fderiv]
-  rfl
+  let Eij : Matrix κ κ ℂ →L[ℝ] ℂ := (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap
+  have h := (contMDiff_val H (r := ω)).mdifferentiable (by simp) (1 : H.toSubgroup)
+  have he := Eij.hasFDerivAt.hasMFDerivAt.comp (1 : H.toSubgroup) h.hasMFDerivAt
+  exact (congrArg (fun L => L X) he.mfderiv).trans (congrArg Eij (mfderiv_val_one H X))
 
 /-- The manifold derivative at `1 : H.toSubgroup` of the entrywise map `g ↦ (i, j ↦ g i j)` is
 `X ↦ (i, j ↦ X.val i j)`. -/
