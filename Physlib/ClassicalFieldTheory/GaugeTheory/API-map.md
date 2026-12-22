@@ -154,32 +154,32 @@ in a GitHub issue {5}.
    `GaugeTheory.GaugeTransform`
 20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
    `GaugeTheory.GaugeTransform.instGroup`
-21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LocalGaugeTransform.lean —
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialBundle`
-22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.TrivialConnection`, `GlobalGaugeGroup.GaugePotential`,
-   `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
+22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Trivial.lean —
+   `GaugeTheory.GaugePotential`, `GaugeTheory.PrincipalConnection.trivialPotentialEquiv`,
+   `GaugeTheory.PrincipalConnection.trivialPotential_smul`
 23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
    `GaugeTheory.GaugeTransform.ofContinuousMap`, `GaugeTheory.GaugeTransform.trivialEquiv`
 24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.TrivialConnection.smul_form`,
-   `GlobalGaugeGroup.TrivialConnection.potential_smul`, `GlobalGaugeGroup.GaugePotential.smul_form`
+   `GlobalGaugeGroup.groupLieAlgebra_adjoint_val`,
+   `GlobalGaugeGroup.gaugePotential_smul_form_val`,
+   `GlobalGaugeGroup.principalConnection_smul_trivialPotential_val`
 25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
+   `GlobalGaugeGroup.isHermitian_neg_I_smul_gaugePotential_val`
 26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
+   `GlobalGaugeGroup.neg_I_smul_gaugePotential_smul_form_val`
 27. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/U1.lean — `GlobalGaugeGroup.U1`,
    `GlobalGaugeGroup.mem_U1_iff_mem_unitaryGroup`, `GlobalGaugeGroup.U1.groupEquiv`
 28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
    `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
    `StandardModel.gaugeGroupEquiv_val`
 29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
-   `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
-   `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
+   `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.smoothGaugeTransformJetAt`,
+   `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`, `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
 30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
-   `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
-   `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
-   `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
+   `GlobalGaugeGroup.potentialJetAt`, `GlobalGaugeGroup.potentialJetAt_smul`,
+   `GlobalGaugeGroup.connectionJetAt`, `GlobalGaugeGroup.connectionJetAt_smul`
 31. PhyslibAlpha/Mathematics/TauCeti/Geometry/Manifold/FiberBundle/Principal.lean —
    `TauCeti.PrincipalBundle.contMDiffFiberBundle_iff`,
    `TauCeti.PrincipalBundle.contMDiff_op_smul`,
