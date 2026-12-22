@@ -74,7 +74,7 @@ lemma toContinuousLinearMap_one : E.toContinuousLinearMap 1 = 1 := by
   exact congrArg Subtype.val E.effect_top
 
 /-- A positive function is sent to a positive observable. -/
-lemma toContinuousLinearMap_nonneg {f : Observables (measurable X)} (hf : 0 ≤ f) :
+lemma toContinuousLinearMap_nonneg (f : Observables (measurable X)) (hf : 0 ≤ f) :
     0 ≤ E.toContinuousLinearMap f := by
   refine ge_of_tendsto' ((E.toContinuousLinearMap.continuous.tendsto f).comp
     (tendsto_approxObservables f)) ?_
@@ -87,8 +87,7 @@ lemma toContinuousLinearMap_nonneg {f : Observables (measurable X)} (hf : 0 ≤ 
 
 /-- The channel of a POVM `E` sends a function `f` on the outcomes to the observable `∫ f dE`. -/
 noncomputable def toChannel : Channel (measurable X) P :=
-  .ofLinearMap E.toContinuousLinearMap.toLinearMap (fun _ ↦ E.toContinuousLinearMap_nonneg)
-    E.toContinuousLinearMap_one
+  .ofLinearMap E.toContinuousLinearMap E.toContinuousLinearMap_nonneg E.toContinuousLinearMap_one
 
 /-- The channel of a POVM sends the indicator of an event to the effect of the event. -/
 @[simp]
