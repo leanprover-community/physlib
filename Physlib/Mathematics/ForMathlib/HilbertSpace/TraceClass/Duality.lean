@@ -105,44 +105,59 @@ lemma le_of_tendsto_trace_smul {ι : Type*} {l : Filter ι} [l.NeBot] {A B : ι 
   rw [← map_sub, ← sub_smul]
   exact nonneg_iff_trace_smul_rankOne_nonneg.mp (sub_nonneg.mpr hi) x
 
+variable {d : Set (selfAdjoint (H →L[ℂ] H))} {B : selfAdjoint (H →L[ℂ] H)}
+
+/-- The functional of an operator between `A₀` and `B` has norm at most the larger of their
+norms. -/
+lemma tracePairing_mem_closedBall {A₀ A : selfAdjoint (H →L[ℂ] H)} (h₀ : A₀ ≤ A) (h : A ≤ B) :
+    StrongDual.toWeakDual (tracePairing (A : H →L[ℂ] H)) ∈ WeakDual.toStrongDual ⁻¹'
+      Metric.closedBall 0 (max ‖(A₀ : H →L[ℂ] H)‖ ‖(B : H →L[ℂ] H)‖) := by
+  have h₀' : (A₀ : H →L[ℂ] H) ≤ A := h₀
+  have h' : (A : H →L[ℂ] H) ≤ B := h
+  simpa [norm_tracePairing] using IsSelfAdjoint.norm_le_max_of_le_of_le h₀' h' A.2
+
+/-- A family of operators between `A₀` and `B` converges along every ultrafilter in the traces with
+trace-class operators. This is the Banach–Alaoglu theorem. -/
+lemma exists_tendsto_trace_smul {U : Ultrafilter d} {A₀ : d} (hU : ∀ᶠ A in U, A₀ ≤ A)
+    (hB : B ∈ upperBounds d) : ∃ C : H →L[ℂ] H, ∀ T : TraceClass H,
+      Tendsto (fun A : d ↦ trace ((A : H →L[ℂ] H) • T)) U (𝓝 (trace (C • T))) := by
+  obtain ⟨φ, -, hφ⟩ := (WeakDual.isCompact_closedBall (𝕜 := ℂ) 0 _).ultrafilter_le_nhds
+    (U.map fun A : d ↦ StrongDual.toWeakDual (tracePairing (A : H →L[ℂ] H)))
+    (le_principal_iff.mpr (hU.mono fun A hA ↦ tracePairing_mem_closedBall hA (hB A.2)))
+  obtain ⟨C, rfl⟩ := tracePairing_surjective (WeakDual.toStrongDual φ)
+  have hφ' : Tendsto (fun A : d ↦ StrongDual.toWeakDual (tracePairing (A : H →L[ℂ] H))) U
+    (𝓝 (StrongDual.toWeakDual (tracePairing C))) := hφ
+  exact ⟨C, fun T ↦ ((WeakDual.continuous_eval continuous_id T).tendsto _).comp hφ'⟩
+
+/-- A limit of an increasing family of operators in the traces with trace-class operators is the
+supremum of the family. -/
+lemma eq_of_tendsto_trace_smul (hB : IsLUB d B) {l : Filter d} [l.NeBot] (hl : l ≤ atTop)
+    {C : H →L[ℂ] H}
+    (hC : ∀ T : TraceClass H, Tendsto (fun A : d ↦ trace ((A : H →L[ℂ] H) • T)) l
+      (𝓝 (trace (C • T)))) : C = B := by
+  have hup : C ≤ B := le_of_tendsto_trace_smul hC (fun _ ↦ tendsto_const_nhds)
+    (.of_forall fun A ↦ hB.1 A.2)
+  have hCsa : IsSelfAdjoint C := by
+    simpa using (sub_nonneg.mpr hup).isSelfAdjoint.neg.add B.2
+  have hC' : (⟨C, hCsa⟩ : selfAdjoint (H →L[ℂ] H)) ∈ upperBounds d := by
+    intro A hA
+    exact le_of_tendsto_trace_smul (B := fun A : d ↦ (A : H →L[ℂ] H)) (fun _ ↦ tendsto_const_nhds)
+      hC (hl (eventually_ge_atTop (⟨A, hA⟩ : d)))
+  exact le_antisymm hup (hB.2 hC')
+
 /-- If a directed family of self-adjoint operators `A` increases to its supremum `B`, then
-`tr (A T)` tends to `tr (B T)` for every trace-class operator `T`. A bounded family of operators
-has limit points by the Banach–Alaoglu theorem and every limit point is the supremum. -/
-lemma tendsto_trace_smul_of_isLUB {d : Set (selfAdjoint (H →L[ℂ] H))}
-    {B : selfAdjoint (H →L[ℂ] H)} (hd : d.Nonempty) (hdir : DirectedOn (· ≤ ·) d)
+`tr (A T)` tends to `tr (B T)` for every trace-class operator `T`. -/
+lemma tendsto_trace_smul_of_isLUB (hd : d.Nonempty) (hdir : DirectedOn (· ≤ ·) d)
     (hB : IsLUB d B) (T : TraceClass H) :
     Tendsto (fun A : d ↦ trace ((A : H →L[ℂ] H) • T)) atTop
       (𝓝 (trace ((B : H →L[ℂ] H) • T))) := by
   have := hdir.isDirectedOrder
   have := hd.to_subtype
-  obtain ⟨A₀, hA₀⟩ := hd
-  suffices h : Tendsto (fun A : d ↦ StrongDual.toWeakDual (tracePairing (A : H →L[ℂ] H))) atTop
-      (𝓝 (StrongDual.toWeakDual (tracePairing (B : H →L[ℂ] H)))) from
-    ((WeakDual.continuous_eval continuous_id T).tendsto _).comp h
-  refine (WeakDual.isCompact_closedBall (𝕜 := ℂ) (0 : StrongDual ℂ (TraceClass H))
-    (max ‖(A₀ : H →L[ℂ] H)‖ ‖(B : H →L[ℂ] H)‖)).tendsto_nhds_of_unique_mapClusterPt
-    ((eventually_ge_atTop ⟨A₀, hA₀⟩).mono ?_) ?_
-  · intro A hA
-    have hA₀A : (A₀ : H →L[ℂ] H) ≤ A.1 := hA
-    have hAB : (A.1 : H →L[ℂ] H) ≤ B := hB.1 A.2
-    simpa [norm_tracePairing] using IsSelfAdjoint.norm_le_max_of_le_of_le hA₀A hAB A.1.2
-  intro φ _ hφ
-  obtain ⟨C, hC⟩ := tracePairing_surjective (WeakDual.toStrongDual φ)
-  obtain ⟨U, hU, hUφ⟩ := mapClusterPt_iff_ultrafilter.mp hφ
-  have hlim (T : TraceClass H) :
-      Tendsto (fun A : d ↦ trace ((A : H →L[ℂ] H) • T)) U (𝓝 (trace (C • T))) := by
-    rw [← tracePairing_apply C, hC]
-    exact ((WeakDual.continuous_eval continuous_id T).tendsto _).comp hUφ
-  have hup : C ≤ B := le_of_tendsto_trace_smul hlim (fun _ ↦ tendsto_const_nhds)
-    (.of_forall fun A ↦ hB.1 A.2)
-  have hCsa : IsSelfAdjoint C := by
-    simpa using (sub_nonneg.mpr hup).isSelfAdjoint.neg.add B.2
-  have hlow (A : d) : (A : H →L[ℂ] H) ≤ C := le_of_tendsto_trace_smul
-    (fun _ ↦ tendsto_const_nhds) hlim (hU (eventually_ge_atTop A))
-  have hC' : (⟨C, hCsa⟩ : selfAdjoint (H →L[ℂ] H)) ∈ upperBounds d := by
-    intro A hA
-    exact hlow ⟨A, hA⟩
-  rw [← le_antisymm hup (hB.2 hC')]
-  exact (congrArg StrongDual.toWeakDual hC).symm
+  obtain ⟨A₀⟩ := ‹Nonempty d›
+  refine (tendsto_iff_ultrafilter _ _ _).mpr ?_
+  intro U hU
+  obtain ⟨C, hC⟩ := exists_tendsto_trace_smul (hU (eventually_ge_atTop A₀)) hB.1
+  rw [← eq_of_tendsto_trace_smul hB hU hC]
+  exact hC T
 
 end ContinuousLinearMap.TraceClass
