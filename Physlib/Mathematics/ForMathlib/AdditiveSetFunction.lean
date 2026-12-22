@@ -76,6 +76,11 @@ noncomputable def integralOfAdditive : SimpleFunc α ℝ →ₗ[ℝ] E where
   map_smul' r _ := setToSimpleFunc_smul_real _ (finMeasAdditive_smulOfAdditive m hm) r
     integrable_zero_measure
 
+/-- The integral of `f` is the sum of `r • m (f⁻¹' {r})` over the values `r` of `f`. -/
+lemma integralOfAdditive_apply (f : SimpleFunc α ℝ) : integralOfAdditive m hm f =
+    ∑ r ∈ f.range, r • m ⟨f ⁻¹' {r}, f.measurableSet_fiber r⟩ :=
+  Finset.sum_congr rfl fun r _ ↦ smulOfAdditive_apply m (f.measurableSet_fiber r) r
+
 /-- The integral of the indicator of a measurable set `s` is `m s`. -/
 lemma integralOfAdditive_piecewise {s : Set α} (hs : MeasurableSet s) :
     integralOfAdditive m hm (piecewise s hs 1 0) = m ⟨s, hs⟩ := by

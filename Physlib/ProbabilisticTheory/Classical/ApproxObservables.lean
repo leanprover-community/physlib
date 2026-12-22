@@ -107,6 +107,12 @@ lemma tendsto_approxObservables (f : Observables (measurable X)) :
   rw [norm_sub_rev]
   exact norm_sub_approxObservables_le f n
 
+/-- A positive observable is the limit of positive observables with finitely many values. -/
+lemma exists_tendsto_ofSimpleFunc_of_nonneg {f : Observables (measurable X)} (hf : 0 ≤ f) :
+    ∃ g : ℕ → SimpleFunc X ℝ, (∀ n, 0 ≤ g n) ∧
+      Tendsto (fun n ↦ ofSimpleFunc (g n)) atTop (𝓝 f) :=
+  ⟨_, fun n x ↦ SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x), tendsto_approxObservables f⟩
+
 /-! ### A.3. Density -/
 
 /-- Every observable is a limit of observables with finitely many values. -/
