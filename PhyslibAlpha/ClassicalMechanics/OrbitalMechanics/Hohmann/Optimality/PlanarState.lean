@@ -12,8 +12,6 @@ public import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Data.EReal.Inv
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Positivity
 
 /-!
 # Planar states for the Hohmann comparison

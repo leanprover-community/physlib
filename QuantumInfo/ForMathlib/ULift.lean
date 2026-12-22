@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Field.ULift
 public import Mathlib.Algebra.Star.ULift
 public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Typeclass instances for `ULift`

@@ -6,7 +6,6 @@ Authors: Samyak Rai, Joseph Tooby-Smith
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Tactic.Lemma
 /-!
 
 # Planck's constant

@@ -6,7 +6,6 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.Measurement.EffectValuedMeasure
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 

@@ -6,7 +6,6 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Mathlib.Data.Finset.Sort
-public import Mathlib.Tactic.Lemma
 /-!
 
 # Defining succSuccAbove

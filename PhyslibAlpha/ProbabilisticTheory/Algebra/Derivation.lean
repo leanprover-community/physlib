@@ -8,8 +8,6 @@ module
 public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

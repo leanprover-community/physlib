@@ -7,8 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 public import Mathlib.RepresentationTheory.Basic
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 # Derivations and representations on the exterior algebra
 

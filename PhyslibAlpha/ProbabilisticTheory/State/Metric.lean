@@ -8,7 +8,6 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.State.Convex
 public import PhyslibAlpha.ProbabilisticTheory.Effect.Metric
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 # The metric space of states

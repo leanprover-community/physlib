@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.MvPolynomial.Eval
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 # Charge balancing for polynomials
 

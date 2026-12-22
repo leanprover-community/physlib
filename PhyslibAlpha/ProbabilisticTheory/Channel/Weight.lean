@@ -7,7 +7,6 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Basic
 public import PhyslibAlpha.ProbabilisticTheory.Channel.Basic
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 

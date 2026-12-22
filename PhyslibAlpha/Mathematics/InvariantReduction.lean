@@ -10,9 +10,6 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
-public import Mathlib.Tactic.TypeStar
 /-!
 # Reducing invariants modulo a stable submodule
 

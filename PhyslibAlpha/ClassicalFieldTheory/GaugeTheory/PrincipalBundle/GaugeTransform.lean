@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.ContinuousMap.Algebra
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.FiberBundle.Principal.Basic
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 # Gauge transformations of principal bundles

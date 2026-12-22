@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.Algebra.PontryaginDual
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.ContinuousMonoidHom.Polish
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Topology of Pontryagin duals

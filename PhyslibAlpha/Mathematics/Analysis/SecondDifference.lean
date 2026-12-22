@@ -11,8 +11,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 
