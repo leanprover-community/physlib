@@ -88,6 +88,15 @@ lemma inner_eq_three : ⟪v, w⟫_ℝ = v 0 * w 0 + v 1 * w 1 + v 2 * w 2 := by
   simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_three]
   ring
 
+/-- Vectors in three dimensions are equal if their three components are equal. -/
+lemma ext_three {v w : EuclideanSpace ℝ (Fin 3)} (h0 : v 0 = w 0) (h1 : v 1 = w 1)
+    (h2 : v 2 = w 2) : v = w := by
+  ext i
+  fin_cases i
+  · exact h0
+  · exact h1
+  · exact h2
+
 /-!
 
 ## B. Algebraic identities
