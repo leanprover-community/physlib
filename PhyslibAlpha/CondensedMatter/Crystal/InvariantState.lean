@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.CondensedMatter.Crystal.Folner
 public import PhyslibAlpha.CondensedMatter.Crystal.QuasiLocal
-public import PhyslibAlpha.CondensedMatter.QuasiLocal.InvariantLimit
+public import PhyslibAlpha.CondensedMatter.QuasiLocal.LimitState
 
 /-!
 

@@ -9,12 +9,12 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Ba
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.MassWeight
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Realization.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Realization.Conditions
-public import PhyslibAlpha.Particles.StandardModel.Fermions.DownSinglet.GaugeAlgebraAction
-public import PhyslibAlpha.Particles.StandardModel.Fermions.LeptonDoublet.GaugeAlgebraAction
-public import PhyslibAlpha.Particles.StandardModel.Fermions.LeptonSinglet.GaugeAlgebraAction
-public import PhyslibAlpha.Particles.StandardModel.Fermions.QuarkDoublet.GaugeAlgebraAction
-public import PhyslibAlpha.Particles.StandardModel.Fermions.UpSinglet.GaugeAlgebraAction
-public import PhyslibAlpha.Particles.StandardModel.HiggsBoson.GaugeAlgebraAction
+public import PhyslibAlpha.Particles.StandardModel.Fermions.DownSinglet.MatterField
+public import PhyslibAlpha.Particles.StandardModel.Fermions.LeptonDoublet.MatterField
+public import PhyslibAlpha.Particles.StandardModel.Fermions.LeptonSinglet.MatterField
+public import PhyslibAlpha.Particles.StandardModel.Fermions.QuarkDoublet.MatterField
+public import PhyslibAlpha.Particles.StandardModel.Fermions.UpSinglet.MatterField
+public import PhyslibAlpha.Particles.StandardModel.HiggsBoson.MatterField
 /-!
 # The field data of the Standard Model
 

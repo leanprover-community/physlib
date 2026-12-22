@@ -13,7 +13,8 @@ public import Physlib.QuantumMechanics.PlanckConstant
 public import Physlib.Relativity.PauliMatrices.Basic
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.Units.WithDim.Basic
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
+public import Mathlib.Combinatorics.Matroid.Init
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 /-!
 
 # Twisted free Dirac fermion on a circle

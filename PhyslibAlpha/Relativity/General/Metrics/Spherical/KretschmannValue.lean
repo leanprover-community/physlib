@@ -8,8 +8,6 @@ module
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.CovariantRiemann
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.FieldDerivSpace.Basic
 public import Mathlib.Analysis.Normed.Operator.Prod
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.InfinitesimalAction
 /-!
 # The direct sum of two matter fields
 

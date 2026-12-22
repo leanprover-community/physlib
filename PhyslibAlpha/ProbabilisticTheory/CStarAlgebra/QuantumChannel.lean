@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.Restrict
 public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.OrderUnit
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 
 /-!
 

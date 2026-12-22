@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

@@ -5,8 +5,10 @@ Authors: Daniel Leonforte
 -/
 module
 
-public import Physlib.SpaceAndTime.Space.Norm.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Physlib.SpaceAndTime.Space.Module
 
 /-!
 # The Gaussian kernel on `Space d` is positive semi-definite

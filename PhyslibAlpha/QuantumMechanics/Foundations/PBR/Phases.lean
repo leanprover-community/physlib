@@ -6,6 +6,7 @@ Authors: Brent Yee
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Tactic.Lemma
 
 /-!
 # The choice of the PBR phases

@@ -9,6 +9,8 @@ public import Mathlib.Algebra.CharZero.Infinite
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 # Vector-valued polynomial functions of a real variable
 

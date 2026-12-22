@@ -5,10 +5,11 @@ Authors: Mirco Milletari
 -/
 module
 
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.LSeries.HurwitzZeta
 /-!
 
 # Spectral zeta function of a twisted free Dirac fermion on a circle

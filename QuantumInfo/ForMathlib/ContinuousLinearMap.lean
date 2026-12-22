@@ -6,6 +6,8 @@ Authors: Alex Meiburg
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Continuous linear maps

@@ -5,8 +5,11 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 public import PhyslibAlpha.Mathematics.InvariantReduction
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Mathlib.Tactic.Positivity
 /-!
 # The eigenspaces of the elements of `U(1)`
 

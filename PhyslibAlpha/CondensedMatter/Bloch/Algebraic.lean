@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Group.AddChar
 public import Mathlib.LinearAlgebra.Isomorphisms
 public import Mathlib.Tactic.Abel
 public import Mathlib.LinearAlgebra.Finsupp.LSum
+public import Mathlib.Tactic.Linter.Style
 
 /-!
 

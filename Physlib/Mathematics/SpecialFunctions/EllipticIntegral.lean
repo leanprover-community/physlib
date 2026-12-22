@@ -6,6 +6,7 @@ Authors: Aadarsh Agarwal
 module
 
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Tactic.Lemma
 /-!
 
 # The complete elliptic integral of the first kind
