@@ -32,7 +32,7 @@ observable is their supremum and their limit in the norm.
 ## iii. Table of contents
 
 - A. Observables with finitely many values
-  - A.1. Combinations of indicators and channel action
+  - A.1. Sums of event indicators
   - A.2. Dyadic approximations in norm
   - A.3. Density
 - B. Suprema of dyadic approximations
@@ -54,7 +54,7 @@ variable {X : Type*} [MeasurableSpace X]
 /-!
 ## A. Observables with finitely many values
 
-### A.1. Combinations of indicators and channel action
+### A.1. Sums of event indicators
 -/
 
 /-- An observable with finitely many values is a finite linear combination of event indicators. -/
