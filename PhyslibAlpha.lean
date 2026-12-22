@@ -88,6 +88,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Prod
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Connection
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeAction
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeTransform
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Trivial
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.CausalPropagator
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Localization
