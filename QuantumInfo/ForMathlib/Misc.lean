@@ -6,9 +6,6 @@ Authors: Alex Meiburg
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Aesop
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 @[expose] public section
 

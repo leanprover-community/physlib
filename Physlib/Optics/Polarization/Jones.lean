@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Algebra.Algebra.TransferInstance
-public import Mathlib.Tactic.Lemma
 
 /-!
 

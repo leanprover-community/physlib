@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Pow
 public import PhyslibAlpha.Mathematics.PartialDerivativeTest
-public import Mathlib.Tactic.Linter.Style
 /-!
 # Coupled spring potential
 

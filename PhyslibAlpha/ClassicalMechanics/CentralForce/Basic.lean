@@ -7,7 +7,6 @@ module
 
 public import Physlib.ClassicalMechanics.HamiltonianMechanics.Basic
 public import Physlib.Mathematics.Calculus.Gradient
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Central forces

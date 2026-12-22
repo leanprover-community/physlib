@@ -8,8 +8,6 @@ module
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import Mathlib.Analysis.Convex.Strict.Extreme
 public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Simplices

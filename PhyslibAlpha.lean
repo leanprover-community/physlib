@@ -172,6 +172,7 @@ public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMass
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMassCocycle
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.GaussianKernel
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.InteractionEnergy
+public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.InvNormKernel
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.NewtonPotential
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Basic
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Determinism
@@ -286,6 +287,8 @@ public import PhyslibAlpha.Cosmology.FLRW.PerfectFluidStressEnergy
 public import PhyslibAlpha.Cosmology.FLRW.Perturbation
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
+public import PhyslibAlpha.FluidDynamics.FluidFlow.AdiabaticLaw
+public import PhyslibAlpha.FluidDynamics.FluidFlow.MaterialDerivative
 public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 public import PhyslibAlpha.KineticTheory.Maxwellian.BiMaxwellian
 public import PhyslibAlpha.KineticTheory.Maxwellian.SpeedMoments
@@ -993,6 +996,7 @@ public import PhyslibAlpha.Relativity.Special.ChargedParticle.Energy
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.EquationOfMotion
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.FourVelocity
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
+public import PhyslibAlpha.Relativity.Special.Worldline.Basic
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Basic
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Pre
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Units.Pre
@@ -1024,3 +1028,4 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialLaplacian
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSlice
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock
+public import PhyslibAlpha.SpaceAndTime.TimeAndSpace.FixedTime

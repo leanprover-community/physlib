@@ -6,7 +6,6 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Probability.Kernel.Composition.Comp
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Factorization of Markov kernels

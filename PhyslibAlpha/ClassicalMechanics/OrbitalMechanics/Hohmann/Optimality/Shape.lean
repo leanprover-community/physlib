@@ -18,7 +18,6 @@ public import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Data.EReal.Inv
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Dimensionless Hohmann parameters

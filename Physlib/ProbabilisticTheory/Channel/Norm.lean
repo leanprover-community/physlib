@@ -7,7 +7,6 @@ module
 
 public import Physlib.ProbabilisticTheory.Channel.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
-public import Aesop
 public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.EReal.Inv

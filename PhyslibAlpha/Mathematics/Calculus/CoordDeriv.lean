@@ -13,7 +13,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pi
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Lemma
 
 /-!
 

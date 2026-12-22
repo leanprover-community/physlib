@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Algebra.Group.Action.Defs
 public import Mathlib.Topology.FiberBundle.Constructions
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Pullbacks of fibre bundles

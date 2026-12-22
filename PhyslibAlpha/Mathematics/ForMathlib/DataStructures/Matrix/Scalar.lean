@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Basic.Real.Star
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 # Scalar matrices
 

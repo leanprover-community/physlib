@@ -10,7 +10,6 @@ public import Physlib.QuantumMechanics.Operators.SpaceD.Multiplication
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.PolyBddSchwartzSubmodule
 public import Physlib.SpaceAndTime.Space.Norm.Regularized
 public import Physlib.SpaceAndTime.Space.Integrals.NormPow
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Position operators

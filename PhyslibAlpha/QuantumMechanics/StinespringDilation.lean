@@ -6,13 +6,9 @@ Authors: Bjørn Kjos-Hanssen
 module
 public import Physlib.Meta.TODO.Basic
 public import Mathlib.Analysis.Matrix.Order
-public import Aesop
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.MeasureTheory.Covering.Besicovitch
 public import Mathlib.Probability.Moments.Variance
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
-public import Mathlib.Tactic.TypeStar
 /-!
 # Stinespring dilation
 
