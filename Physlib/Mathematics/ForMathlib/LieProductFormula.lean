@@ -5,7 +5,9 @@ Authors: Jinzheng Li, Andrea Palessandro, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 /-!
@@ -96,6 +98,12 @@ We apply this to the curve `exp (s • X) * exp (s • Y)`. Its derivative at th
 since the order of the factors does not matter to first order.
 
 -/
+
+/-- The derivative at `0` of `t ↦ exp (t • x) * exp (t • y)` is `x + y`. -/
+lemma _root_.hasDerivAt_exp_smul_mul_exp_smul_zero {𝕂 𝔸 : Type*} [RCLike 𝕂] [NormedRing 𝔸]
+    [NormedAlgebra 𝕂 𝔸] [CompleteSpace 𝔸] (x y : 𝔸) :
+    HasDerivAt (fun t : 𝕂 ↦ exp (t • x) * exp (t • y)) (x + y) 0 := by
+  simpa using (hasDerivAt_exp_smul_const x (0 : 𝕂)).fun_mul (hasDerivAt_exp_smul_const y (0 : 𝕂))
 
 /-- The Lie product formula for the exponential of a sum in a real Banach algebra. -/
 lemma tendsto_exp_mul_exp_pow (X Y : 𝔸) :
