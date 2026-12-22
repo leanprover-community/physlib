@@ -92,11 +92,12 @@ lemma integral_nonneg (f : Observables (measurable X)) (hf : 0 ≤ f) : 0 ≤ E.
 noncomputable def toChannel : Channel (measurable X) P :=
   .ofLinearMap E.integral E.integral_nonneg E.integral_one
 
+lemma toChannel_apply (f : Observables (measurable X)) : E.toChannel f = E.integral f := rfl
+
 /-- The channel of a POVM sends the indicator of an event to the effect of the event. -/
 @[simp]
 lemma toChannel_indicator (s : Event X) : E.toChannel (indicator s) = E.effect s := by
-  rw [← ofSimpleFunc_piecewise_one_zero]
-  refine (E.integral_ofSimpleFunc _).trans ?_
+  rw [toChannel_apply, ← ofSimpleFunc_piecewise_one_zero, integral_ofSimpleFunc]
   exact (integralOfAdditive_apply (Subtype.val ∘ E.effect) E.effect_union _).symm.trans
     (integralOfAdditive_piecewise _ _ s.2)
 
