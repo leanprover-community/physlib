@@ -207,6 +207,7 @@ public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimalit
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.Shape
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.LagrangeEquilateral
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
+public import PhyslibAlpha.ClassicalMechanics.Scattering.CoulombScattering
 public import PhyslibAlpha.CondensedMatter.Bloch.Algebraic
 public import PhyslibAlpha.CondensedMatter.Bloch.FiniteBloch
 public import PhyslibAlpha.CondensedMatter.Bloch.Hypercubic
