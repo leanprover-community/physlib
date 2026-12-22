@@ -10,19 +10,20 @@ public import Physlib.ClassicalMechanics.HarmonicOscillator.Basic
 
 # Initial conditions for the harmonic oscillator
 
-We recover the position and velocity at time zero from measurements of the oscillator.
+We recover the oscillator's state at time zero from initial data given at one or two times.
 
 ## i. Overview
 
-A mass on a spring can pass through equilibrium in either direction. Measuring both its
-position and its velocity at one instant determines the motion. If we can measure only
-position or only velocity, the timing of a second measurement matters.
+A mass on a spring can pass through equilibrium in either direction. Its position alone
+does not tell us which way it is moving. Its position and velocity at any one time
+determine the motion. Two positions or two velocities can also determine the motion,
+depending on the time between them.
 
 ## ii. Key results
 
 - `InitialConditionsAtTime.toInitialConditions` uses position and velocity at one time.
-- `InitialConditionsFromTwoPositions.toInitialConditions` uses two position measurements.
-- `InitialConditionsFromTwoVelocities.toInitialConditions` uses two velocity measurements.
+- `InitialConditionsFromTwoPositions.toInitialConditions` uses positions at two times.
+- `InitialConditionsFromTwoVelocities.toInitialConditions` uses velocities at two times.
 
 ## iii. Table of contents
 
@@ -52,8 +53,9 @@ open Real
 
 ## A. Definition of the initial conditions
 
-We measure position from equilibrium. The choice of time zero is independent of when
-the measurements are made.
+The initial conditions specify the displacement from equilibrium and the velocity at time zero.
+For example, if we release the mass from rest to the right of equilibrium, its initial
+displacement points to the right and its initial velocity is zero.
 
 -/
 
@@ -69,22 +71,24 @@ the measurements are made.
 ## B. Relation to other types of initial conditions
 
 After half a period, both position and velocity reverse sign. After a full period, both
-repeat. Two measurements of the same quantity determine the motion precisely when the
-time between them is not an integer multiple of half a period.
+repeat. If the times differ by a multiple of half a period, the first position already
+determines the second. The two positions then give no information about the velocity
+at the first time. Likewise, two velocities leave the position at the first time unknown.
 
-For an oscillator `S` with angular frequency `S.ω` and measurement times `t₁` and `t₂`, this
-condition is `sin (S.ω * (t₂ - t₁)) ≠ 0`. Both conversions are defined for all time pairs.
-Under this condition, `Consistency.lean` proves that the resulting trajectory reproduces
-both measurements. `AmplitudePhase.lean` describes the motion by its amplitude and phase.
+For an oscillator `S` with angular frequency `S.ω`, two positions or two velocities at
+times `t₁` and `t₂` determine the motion precisely when `sin (S.ω * (t₂ - t₁)) ≠ 0`.
+Both conversions are defined for all time pairs. Under this condition, `Consistency.lean`
+proves that the resulting motion has the specified positions or velocities at both times.
+`AmplitudePhase.lean` describes the motion by its amplitude and phase.
 
 ### B.1. Initial conditions at arbitrary time
 
-A sensor starts recording at time `t₀` while the mass is already oscillating.
-Evolving the measured position and velocity by `-t₀` gives the state at time zero.
+Given the position and velocity at an arbitrary time `t₀`, we recover the state at time
+zero by evolving the oscillator by `-t₀`.
 
 -/
 
-/-- The position and velocity of the oscillator at a common measurement time `t₀`. -/
+/-- The position and velocity of the oscillator at time `t₀`. -/
 @[ext] structure InitialConditionsAtTime where
   /-- The time at which the initial conditions are specified. -/
   t₀ : Time
@@ -107,26 +111,26 @@ end InitialConditionsAtTime
 
 ### B.2. Initial conditions from two positions at different times
 
-Take two snapshots a quarter of a period apart. The position in the second snapshot
-equals the velocity at the first snapshot divided by the angular frequency.
+Suppose `t₂` is a quarter of a period after `t₁`. The displacement at `t₂` equals the
+velocity at `t₁` divided by the angular frequency. Thus the two positions give us both
+the position and the velocity at `t₁`.
 
 -/
 
-/-- Initial conditions for the harmonic oscillator specified by two positions
-  `xT₁` and `xT₂` measured at two times `t₁` and `t₂` respectively. -/
+/-- Initial conditions specified by the positions `xT₁` at time `t₁` and `xT₂` at time `t₂`. -/
 @[ext] structure InitialConditionsFromTwoPositions where
-  /-- The first measurement time. -/
+  /-- The time at which the first position is specified. -/
   t₁ : Time
   /-- The position at time `t₁`. -/
   xT₁ : EuclideanSpace ℝ (Fin 1)
-  /-- The second measurement time. -/
+  /-- The time at which the second position is specified. -/
   t₂ : Time
   /-- The position at time `t₂`. -/
   xT₂ : EuclideanSpace ℝ (Fin 1)
 
 namespace InitialConditionsFromTwoPositions
 
-/-- Recover the state of the oscillator `S` at time zero from positions measured at times
+/-- Recover the state of the oscillator `S` at time zero from positions at times
 `t₁` and `t₂`, provided `sin (S.ω * (t₂ - t₁)) ≠ 0`. -/
 noncomputable def toInitialConditions (S : HarmonicOscillator)
     (IC : InitialConditionsFromTwoPositions) : InitialConditions where
@@ -141,28 +145,27 @@ end InitialConditionsFromTwoPositions
 
 ### B.3. Initial conditions from two velocities at different times
 
-The velocity vanishes at both turning points. A quarter of a period later, the velocity
-is the displacement at the turning point multiplied by `-S.ω`, where `S.ω` is the angular
-frequency. The sign of the second velocity measurement tells us which turning point
-the mass left.
+The velocity vanishes at both turning points. If the mass is at a turning point at `t₁`,
+its velocity a quarter of a period later equals its displacement at `t₁` multiplied by
+`-S.ω`, where `S.ω` is the angular frequency. The sign of this velocity tells us which
+turning point the mass left.
 
 -/
 
-/-- Initial conditions for the harmonic oscillator specified by two velocities
-  `vT₁` and `vT₂` measured at two times `t₁` and `t₂` respectively. -/
+/-- Initial conditions specified by the velocities `vT₁` at time `t₁` and `vT₂` at time `t₂`. -/
 @[ext] structure InitialConditionsFromTwoVelocities where
-  /-- The first measurement time. -/
+  /-- The time at which the first velocity is specified. -/
   t₁ : Time
   /-- The velocity at time `t₁`. -/
   vT₁ : EuclideanSpace ℝ (Fin 1)
-  /-- The second measurement time. -/
+  /-- The time at which the second velocity is specified. -/
   t₂ : Time
   /-- The velocity at time `t₂`. -/
   vT₂ : EuclideanSpace ℝ (Fin 1)
 
 namespace InitialConditionsFromTwoVelocities
 
-/-- Recover the state of the oscillator `S` at time zero from velocities measured at times
+/-- Recover the state of the oscillator `S` at time zero from velocities at times
 `t₁` and `t₂`, provided `sin (S.ω * (t₂ - t₁)) ≠ 0`. -/
 noncomputable def toInitialConditions (S : HarmonicOscillator)
     (IC : InitialConditionsFromTwoVelocities) : InitialConditions where
