@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Souriau's moment map on a symplectic vector space

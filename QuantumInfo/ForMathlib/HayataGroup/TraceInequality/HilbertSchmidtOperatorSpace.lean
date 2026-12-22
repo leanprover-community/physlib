@@ -9,6 +9,7 @@ public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.GeneralizedPers
 
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Tactic.Linter.Style
 
 @[expose] public section
 

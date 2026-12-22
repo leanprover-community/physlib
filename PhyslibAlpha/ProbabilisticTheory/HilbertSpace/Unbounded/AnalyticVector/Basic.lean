@@ -5,11 +5,12 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.SpectralTheory.SelfAdjoint
 public import Mathlib.Analysis.Calculus.Deriv.Linear
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Tactic.Linter.Style
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.Symmetric
 
 /-!
 

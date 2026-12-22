@@ -7,6 +7,8 @@ module
 
 public import Physlib.Meta.Informal.Basic
 public import Physlib.QuantumMechanics.Operators.SpaceD.Momentum
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 /-!
 
 # The free particle on `Space d`

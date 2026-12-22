@@ -6,6 +6,8 @@ Authors: Zhi Kai Pong, Tomáš Skřivan, Joseph Tooby-Smith
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 # fderiv currying lemmas
 

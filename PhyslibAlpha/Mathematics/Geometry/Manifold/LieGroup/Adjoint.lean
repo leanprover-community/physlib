@@ -6,6 +6,8 @@ Authors: Andrea Palessandro
 module
 
 public import Mathlib.Geometry.Manifold.GroupLieAlgebra
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Adjoint representation and Maurer–Cartan forms of a Lie group

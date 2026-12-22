@@ -5,8 +5,8 @@ Authors: Daniel Leonforte
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.VonNeumannAlgebra.Basic
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Duality
 public import Physlib.Meta.TODO.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
 /-!
@@ -42,6 +42,7 @@ positive channel between their bounded operators.
 - `QuantumHilbertSpace` : the instances making a type a complex Hilbert space, the space of
   states of a quantum system.
 - `𝓑(H)` : the bounded operators on a Hilbert space.
+- `QuantumMechanics.instWStarAlgebra` : the bounded operators are a W⋆-algebra.
 - `ProbabilisticTheory.quantum` : the probabilistic theory of the bounded observables.
 - `QuantumMechanics.QuantumChannel` : the quantum channels between two quantum systems.
 
@@ -86,12 +87,17 @@ TODO "Restate `QuantumSystem` as a Hilbert space of states, given via `QuantumHi
 
 -/
 
-/-- The bounded operators `𝓑(H)` on a Hilbert space `H`. -/
-scoped notation "𝓑(" H ")" => H →L[ℂ] H
-
 variable? (H K : Type*) [QuantumHilbertSpace H] [QuantumHilbertSpace K] =>
   (H K : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+
+/-- The bounded operators on a Hilbert space are a W⋆-algebra with the trace class as predual. -/
+instance instWStarAlgebra : WStarAlgebra (H →L[ℂ] H) where
+  exists_predual := ⟨_, _, _, inferInstance,
+    ⟨ContinuousLinearMap.TraceClass.predualEquiv.symm.trans ContinuousLinearMap.adjoint⟩⟩
+
+/-- The bounded operators `𝓑(H)` on a Hilbert space `H`. -/
+scoped notation "𝓑(" H ")" => H →L[ℂ] H
 
 /-- The quantum theory whose observables are the self-adjoint bounded operators on the Hilbert
 space `H`. -/

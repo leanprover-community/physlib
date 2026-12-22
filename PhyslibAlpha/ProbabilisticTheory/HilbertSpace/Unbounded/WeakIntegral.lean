@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.BoundedIntegral
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Conjugation
-public import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
+public import Mathlib.MeasureTheory.VectorMeasure.Integral
 
 /-!
 

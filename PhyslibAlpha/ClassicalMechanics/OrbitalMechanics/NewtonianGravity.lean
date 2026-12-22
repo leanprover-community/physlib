@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Basic
-import Mathlib.Tactic.Ring
 
 /-!
 # Pairwise Newtonian gravitation
