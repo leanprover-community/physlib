@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 public import Mathlib.Topology.UnitInterval
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Mixtures in a convex set

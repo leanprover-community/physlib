@@ -12,6 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.GramMatrix
 public import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 import Mathlib.Analysis.Convex.PartitionOfUnity
+public import Mathlib.Tactic.Linter.Style
 
 /-!
 # Complete positivity and commutative C⋆-algebras

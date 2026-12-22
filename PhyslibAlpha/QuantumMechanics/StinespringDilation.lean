@@ -4,11 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bjørn Kjos-Hanssen
 -/
 module
-public import Mathlib.Data.Matrix.PEquiv
-public import Mathlib.Probability.Distributions.Poisson.Basic
-public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Physlib.Meta.TODO.Basic
 public import Mathlib.Analysis.Matrix.Order
+public import Aesop
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
+public import Mathlib.Tactic.TypeStar
 /-!
 # Stinespring dilation
 

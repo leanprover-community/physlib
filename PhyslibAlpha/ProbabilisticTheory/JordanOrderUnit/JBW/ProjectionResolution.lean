@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.JBW.Basic
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.ProjectionResolution
 public import PhyslibAlpha.ProbabilisticTheory.Measurement.BoundedScalarization
+public import PhyslibAlpha.ProbabilisticTheory.Measurement.BornRule
 
 /-!
 # Projection resolutions in JBW-algebras

@@ -6,8 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.CondensedMatter.Crystal.Graph
-public import Mathlib.GroupTheory.QuotientGroup.Defs
 public import Mathlib.Tactic.Abel
+public import Mathlib.GroupTheory.Coset.Defs
 
 /-!
 

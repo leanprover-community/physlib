@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Classical.NormalStates
 public import Mathlib.Probability.Kernel.MeasurableIntegral
-public import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import Mathlib.Probability.Kernel.Composition.CompNotation
 
 /-!
 # Classical channels

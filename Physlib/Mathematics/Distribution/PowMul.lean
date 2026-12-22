@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Tactic.Lemma
 /-!
 
 ## The multiple of a Schwartz map by `x`

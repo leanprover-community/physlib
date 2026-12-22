@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.JB.GeneratedByOne.Spectrum
 public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Observable
 
 /-!
 

@@ -9,6 +9,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Powers of the positive part

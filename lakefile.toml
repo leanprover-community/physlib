@@ -25,6 +25,9 @@ moreLeanArgs = ["-Dweak.says.verify=true", "-Dweak.linter.style.multiGoal=true"]
 name = "QuantumInfo"
 moreLeanArgs = ["-Dweak.says.verify=true"]
 
+[[lean_lib]]
+name = "ImportTest"
+
 [[lean_exe]]
 name = "get_cache"
 srcDir = "scripts/dev"

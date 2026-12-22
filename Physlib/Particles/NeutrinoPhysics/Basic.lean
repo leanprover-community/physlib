@@ -7,6 +7,8 @@ module
 
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
 /-!
 
 # The PMNS matrix

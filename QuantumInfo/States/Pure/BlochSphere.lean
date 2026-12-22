@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.Lemma
 
 /-!
 # Bloch Sphere

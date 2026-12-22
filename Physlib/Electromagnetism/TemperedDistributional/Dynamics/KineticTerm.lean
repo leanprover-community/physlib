@@ -8,6 +8,7 @@ module
 public import Physlib.Electromagnetism.TemperedDistributional.MagneticField
 public import Physlib.Electromagnetism.Dynamics.Basic
 public import Physlib.Electromagnetism.TemperedDistributional.ElectricField
+public import Lean.Meta.Tactic.Simp
 /-!
 
 # The kinetic term

@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.QuantumMechanics.Hydrogen.BoundStatesL2
 public import PhyslibAlpha.QuantumMechanics.Hydrogen.GreenIdentity
+public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 
 /-!
 # The hydrogen bound states are eigenvectors of the adjoint Hamiltonian

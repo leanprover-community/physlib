@@ -5,7 +5,9 @@ Authors: Tom Ole Diem, Adam Bornemann
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.SpectralTheory.SelfAdjoint
+public import Mathlib.Analysis.InnerProductSpace.LinearPMap
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

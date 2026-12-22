@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Ring.Rat
+public import Mathlib.Tactic.Lemma
 /-!
 # Linear maps
 
