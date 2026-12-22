@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Mathlib.Tactic.Cases
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

@@ -5,7 +5,12 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Bounded measurable functions

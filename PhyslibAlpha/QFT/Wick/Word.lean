@@ -5,7 +5,9 @@ Authors: Yi Wang
 -/
 module
 
-public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Tactic.Attr.Core
+public import Mathlib.Tactic.Finiteness.Attr
 
 /-!
 # Ordered fields of a Wick expansion

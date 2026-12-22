@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
+public import Aesop
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 
 # Lorentz vectors

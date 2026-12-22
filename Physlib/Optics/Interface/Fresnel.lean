@@ -6,6 +6,7 @@ Authors: Tong Liu
 module
 
 public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Tactic.Lemma
 
 /-!
 

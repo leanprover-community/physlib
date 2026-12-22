@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.State.Basic
 public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
+public import Mathlib.Tactic.Linter.Style
 
 /-!
 

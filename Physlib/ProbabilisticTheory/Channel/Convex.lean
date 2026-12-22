@@ -9,6 +9,7 @@ public import Physlib.ProbabilisticTheory.Channel.Basic
 public import Mathlib.Algebra.Order.Module.Field
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Topology.UnitInterval
+public import Aesop
 
 /-!
 # Convex spaces of channels

@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 public import Mathlib.Tactic.Cases
 public import Mathlib.Topology.Algebra.Polynomial
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Physicist's Hermite Polynomials

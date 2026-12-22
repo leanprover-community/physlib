@@ -5,7 +5,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Physlib.Particles.StandardModel.Fermions.UpSinglet
 public import PhyslibAlpha.Mathematics.RepresentationDual
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.GaugeWeight

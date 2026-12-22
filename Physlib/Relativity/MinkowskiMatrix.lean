@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Lie.Classical
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.NoncommRing
+public import Aesop
+public import Mathlib.Tactic.Lemma
 /-!
 
 # The Minkowski matrix

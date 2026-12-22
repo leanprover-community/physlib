@@ -5,9 +5,11 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.Fin
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
+public import Mathlib.Tactic.TypeStar
 /-!
 # Peeling the first slot off a sum over tuples
 

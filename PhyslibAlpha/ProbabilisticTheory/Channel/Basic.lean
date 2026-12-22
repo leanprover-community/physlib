@@ -5,7 +5,10 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.PositiveDual
+public import Mathlib.Algebra.Order.Module.Field
+public import Mathlib.Algebra.Order.Module.PositiveLinearMap
+public import Mathlib.Basic.NNReal.Defs
+public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Basic
 
 /-!
 # Channels

@@ -8,9 +8,6 @@ module
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.KretschmannReduction
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 

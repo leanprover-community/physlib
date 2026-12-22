@@ -127,6 +127,10 @@ jobs:
           linters: gcc
           run: env LEAN_ABORT_ON_PANIC=1 lake exe runPhyslibAlphaLinters
 
+      - name: import hygiene (shake)
+        if: ${{ !cancelled() && steps.alpha_build.outcome == 'success' }}
+        run: lake shake --add-public --keep-implied --keep-prefix Physlib QuantumInfo PhyslibAlpha
+
       - name: theorem and lemma linter on PhyslibAlpha
         if: ${{ !cancelled() && steps.alpha_build.outcome == 'success' }}
         run: env LEAN_ABORT_ON_PANIC=1 lake exe theorem_lint PhyslibAlpha
