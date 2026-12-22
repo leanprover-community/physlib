@@ -195,6 +195,7 @@ public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.PublicStatement
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Transfer
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.Bielliptic
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.BiellipticRegimes
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.BiellipticWitness
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.EndpointBounds
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.EndpointOptimality
