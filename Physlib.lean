@@ -396,6 +396,7 @@ public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Measurement.Distribution
 public import Physlib.ProbabilisticTheory.Measurement.POVM
 public import Physlib.ProbabilisticTheory.Measurement.POVMChannel
+public import Physlib.ProbabilisticTheory.Measurement.POVMMeasurement
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
 public import Physlib.ProbabilisticTheory.OrderUnit.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Cone

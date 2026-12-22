@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.ProbabilisticTheory.Effect.Complement
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Classical.Channel
 
@@ -25,11 +26,14 @@ projections of an observable.
 - `ProbabilisticTheory.PVM` : projection-valued measures.
 - `ProbabilisticTheory.Measurement.povm` : the POVM of a measurement.
 - `ProbabilisticTheory.Measurement.povm_injective` : a measurement is determined by its POVM.
+- `ProbabilisticTheory.POVM.isGLB_complement_effect` : if increasing events exhaust all outcomes,
+  the complements of their effects decrease to zero.
 
 ## iii. Table of contents
 
 - A. Positive operator-valued measures
 - B. The POVM of a measurement
+- C. Events that exhaust all outcomes
 
 ## iv. References
 
@@ -48,6 +52,7 @@ variable (P : ProbabilisticTheory) (X : Type*) [MeasurableSpace X]
 /-! ## A. Positive operator-valued measures -/
 
 /-- A positive operator-valued measure assigns an effect to every event. -/
+@[ext]
 structure POVM where
   /-- The effect of an event. -/
   effect : Event X → P.Effect
@@ -61,6 +66,7 @@ structure POVM where
     IsLUB (Set.range (Subtype.val ∘ effect ∘ s)) (effect (Event.iUnion s))
 
 /-- A projection-valued measure is a POVM with sharp effects. -/
+@[ext]
 structure PVM extends P.POVM X where
   /-- Every event has a sharp effect. -/
   isSharp (s : Event X) : Effect.IsSharp (effect s)
@@ -92,5 +98,27 @@ lemma povm_injective : Injective (povm : P.Measurement X → P.POVM X) := by
 noncomputable def pvm (hM : M.IsProjective) : P.PVM X := ⟨M.povm, hM⟩
 
 end Measurement
+
+/-! ## C. Events that exhaust all outcomes -/
+
+namespace POVM
+
+variable {P X} (E : P.POVM X)
+
+/-- If increasing events exhaust all outcomes, the complements of their effects decrease to
+zero. -/
+lemma isGLB_complement_effect {s : ℕ → Event X} (hs : Monotone s) (hU : Event.iUnion s = ⊤) :
+    IsGLB (Set.range (Subtype.val ∘ Effect.complement ∘ E.effect ∘ s)) 0 := by
+  refine ⟨?_, ?_⟩
+  · rintro _ ⟨n, rfl⟩
+    exact (Effect.complement (E.effect (s n))).2.1
+  intro A hA
+  have h : (E.effect (Event.iUnion s) : P.Observables) ≤ 1 - A := by
+    refine (E.isLUB_effect_iUnion hs).2 ?_
+    rintro _ ⟨n, rfl⟩
+    exact le_sub_comm.mp (hA ⟨n, rfl⟩)
+  rwa [hU, E.effect_top, Effect.coe_one, le_sub_self_iff] at h
+
+end POVM
 
 end ProbabilisticTheory
