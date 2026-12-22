@@ -6,7 +6,6 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Tactic.Linter.Style
 public import Mathlib.Topology.ContinuousMap.Compact
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.BoundedIntegralAlgebra
 

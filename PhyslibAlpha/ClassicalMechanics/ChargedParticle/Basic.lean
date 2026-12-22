@@ -6,7 +6,6 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Lemma
 /-!
 
 # Charged particles

@@ -9,9 +9,6 @@ public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Data.Sym.Sym2
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.NormNum.GCD
-public import Mathlib.Tactic.TypeStar
 /-!
 # Finite linear combinations under a linear map
 

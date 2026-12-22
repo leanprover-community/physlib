@@ -8,8 +8,6 @@ module
 public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.RepresentationTheory.Subrepresentation
 public import Mathlib.GroupTheory.NoncommCoprod
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 
 # Reynolds elements

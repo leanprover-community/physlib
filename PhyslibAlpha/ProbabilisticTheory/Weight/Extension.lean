@@ -7,7 +7,6 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Basic
 public import Mathlib.Algebra.Order.Module.PositiveLinearMap
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 # Extending finite weights

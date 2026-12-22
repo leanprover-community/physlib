@@ -11,9 +11,6 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.LocallyConvex.WithSeminorms
 public import Mathlib.Basic.Real.ConjExponents
 public import Mathlib.Data.Sym.Sym2
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.NormNum.GCD
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Extreme points of `ℓq` balls

@@ -7,7 +7,6 @@ module
 
 public import Physlib.QFT.QED.AnomalyCancellation.Basic
 public import Physlib.QFT.AnomalyCancellation.GroupActions
-public import Aesop
 /-!
 # Permutations of Pure U(1) ACC
 

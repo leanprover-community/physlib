@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Basic
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

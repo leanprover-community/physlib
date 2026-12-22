@@ -5,8 +5,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 # Restricting a polynomial-valued algebra map to a subalgebra
 

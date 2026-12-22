@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.ChartedSpace
-public import Aesop
-public import Mathlib.Tactic.Lemma
 /-!
 
 # Lorentz covectors

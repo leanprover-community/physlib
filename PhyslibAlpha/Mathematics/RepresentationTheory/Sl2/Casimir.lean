@@ -12,8 +12,6 @@ public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import Mathlib.LinearAlgebra.Eigenspace.Zero
 public import Mathlib.RingTheory.PrincipalIdealDomain
 public import Mathlib.Tactic.NoncommRing
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 # The Casimir of an sl₂ triple
 

@@ -7,7 +7,6 @@ module
 
 public import Mathlib.GroupTheory.GroupAction.Basic
 public import Mathlib.Tactic.DeriveFintype
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

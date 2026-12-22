@@ -6,8 +6,6 @@ Authors: Mitch Scheffer, Fabio Anza
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real -- for Real.rpow_def_of_pos
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 # Ideal gas: basic entropy and adiabatic relations

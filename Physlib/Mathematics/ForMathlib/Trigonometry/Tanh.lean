@@ -9,7 +9,6 @@ public import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.Distribution.TemperateGrowth
-public import Mathlib.Tactic.Lemma
 /-!
 # Properties of Tanh
 We want to prove that the reflectionless potential is a Schwartz map.

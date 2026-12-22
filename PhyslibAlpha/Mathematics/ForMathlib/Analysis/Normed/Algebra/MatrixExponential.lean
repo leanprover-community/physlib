@@ -10,8 +10,6 @@ public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
 /-!
 # Exponentials of block-diagonal, Kronecker and scalar matrices
 
