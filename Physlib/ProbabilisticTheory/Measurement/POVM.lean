@@ -17,14 +17,13 @@ The effects of a measurement form a POVM, which determines the measurement.
 
 ## i. Overview
 
-A POVM assigns an effect to every event. The certain event has the unit effect. Effects of
-disjoint events add up and the effects of increasing events increase to the effect of their union.
-A PVM is a POVM with sharp effects, such as the spectral projections of an observable.
+A POVM assigns an effect to every event. The certain event has the unit effect and the effects of
+countably many disjoint events add up. A PVM is a POVM with sharp effects, such as the spectral
+projections of an observable.
 
-A POVM `E` gives every function `f` of the outcome an observable `∫ f dE`. For `f` with finitely
-many values `r` it is the sum of `r • E.effect (f⁻¹' {r})`. Every bounded function of the outcome
-is a limit of such functions, which gives its observable if the observables are complete. Sending
-`f` to `∫ f dE` is a channel. It sends the indicator of an event to the effect of the event.
+The channel of a POVM `E` sends a bounded function `f` of the outcome to the observable `∫ f dE`.
+It sends the indicator of an event to the effect of the event. The channel exists when the
+observables are complete.
 
 ## ii. Key results
 

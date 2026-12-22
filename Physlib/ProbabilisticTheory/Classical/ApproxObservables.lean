@@ -67,6 +67,15 @@ noncomputable def ofSimpleFunc : SimpleFunc X ℝ →ₗ[ℝ] Observables (measu
 @[simp]
 lemma coe_ofSimpleFunc (g : SimpleFunc X ℝ) : ⇑(ofSimpleFunc g) = g := rfl
 
+/-- The constant function `1` is the unit observable. -/
+lemma ofSimpleFunc_const_one : ofSimpleFunc (.const X 1) = 1 := DFunLike.ext _ _ (by simp)
+
+/-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
+@[simp]
+lemma ofSimpleFunc_piecewise_one_zero (s : Event X) :
+    ofSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
+  DFunLike.ext _ _ (by simp [Set.indicator, Set.piecewise])
+
 /-- An observable with finitely many values is a finite linear combination of event indicators. -/
 lemma ofSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
     ofSimpleFunc g = ∑ y ∈ g.range,
@@ -86,15 +95,6 @@ lemma apply_ofSimpleFunc_eq {Q : ProbabilisticTheory} {φ ψ : Channel (measurab
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) (g : SimpleFunc X ℝ) :
     φ (ofSimpleFunc g) = ψ (ofSimpleFunc g) := by
   simp [ofSimpleFunc_eq_sum_indicator, h]
-
-/-- The constant function `1` is the unit observable. -/
-lemma ofSimpleFunc_const_one : ofSimpleFunc (.const X 1) = 1 := DFunLike.ext _ _ (by simp)
-
-/-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
-@[simp]
-lemma ofSimpleFunc_piecewise_one_zero (s : Event X) :
-    ofSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
-  DFunLike.ext _ _ (by simp [Set.indicator, Set.piecewise])
 
 /-! ### A.2. Dyadic approximations in norm -/
 
