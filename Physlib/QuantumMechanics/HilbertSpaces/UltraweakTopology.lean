@@ -62,36 +62,36 @@ variable (H) in
 noncomputable abbrev toUltraweak : (quantum H).Observables ≃ₗ[ℝ] UltraweakObservables H :=
   State.toWeakObservables _
 
-/-- Observables converge ultraweakly exactly when their traces with every trace-class operator
-converge. -/
-lemma tendsto_ultraweak_iff {ι : Type*} {l : Filter ι} {u : ι → (quantum H).Observables}
-    {A : (quantum H).Observables} :
-    Tendsto (toUltraweak H ∘ u) l (𝓝 (toUltraweak H A)) ↔
-      ∀ T : TraceClass H, Tendsto (traceFunctional T ∘ Subtype.val ∘ u) l
-        (𝓝 (traceFunctional T A)) := by
+/-- A state is ultraweakly continuous when its expectation values are continuous in the ultraweak
+topology. -/
+def IsUltraweaklyContinuous (ω : (quantum H).State) : Prop :=
+  Continuous (ω ∘ (toUltraweak H).symm)
+
+/-- Observables `Aᵢ` converge ultraweakly to `A` exactly when `tr (Aᵢ T)` converges to `tr (A T)`
+for every trace-class operator `T`. -/
+lemma tendsto_ultraweak_iff {ι : Type*} {l : Filter ι} {A : ι → (quantum H).Observables}
+    {B : (quantum H).Observables} :
+    Tendsto (toUltraweak H ∘ A) l (𝓝 (toUltraweak H B)) ↔
+      ∀ T : TraceClass H, Tendsto (fun i ↦ traceFunctional T (A i)) l
+        (𝓝 (traceFunctional T B)) := by
   rw [State.tendsto_weakObservables_iff, Set.forall_mem_range]
   constructor
   · intro h T
     refine LinearMap.tendsto_apply_of_mem_span
-      (f := ContinuousLinearMap.toLinearMap ∘ tracePairing (H := H) ∘ Subtype.val ∘ u)
-      (g := (tracePairing (H := H) A : TraceClass H →ₗ[ℂ] ℂ)) ?_
+      (f := ContinuousLinearMap.toLinearMap ∘ tracePairing (H := H) ∘ Subtype.val ∘ A)
+      (g := (tracePairing (H := H) B : TraceClass H →ₗ[ℂ] ℂ)) ?_
       (DensityOperator.span_eq_top (H := H) ▸ Submodule.mem_top)
     rintro _ ⟨ρ, rfl⟩
     have hlim := (Complex.continuous_ofReal.tendsto _).comp (h ρ)
     rw [DensityOperator.coe_toState_apply] at hlim
     refine hlim.congr ?_
     intro i
-    exact DensityOperator.coe_toState_apply ρ (u i)
+    exact DensityOperator.coe_toState_apply ρ (A i)
   · intro h ρ
     simpa only [Function.comp_def, traceFunctional_apply, ← DensityOperator.coe_toState_apply,
       Complex.ofReal_re] using (Complex.continuous_re.tendsto _).comp (h ρ.1)
 
 /-! ## B. Ultraweakly continuous states -/
-
-/-- A state is ultraweakly continuous when its expectation values are continuous in the ultraweak
-topology. -/
-def IsUltraweaklyContinuous (ω : (quantum H).State) : Prop :=
-  Continuous (ω ∘ (toUltraweak H).symm)
 
 /-- The state of a density operator is ultraweakly continuous. -/
 lemma isUltraweaklyContinuous_toState (ρ : DensityOperator H) :
