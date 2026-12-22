@@ -903,6 +903,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Ricci
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.KerrNewman
 public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.Schwarzschild
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
