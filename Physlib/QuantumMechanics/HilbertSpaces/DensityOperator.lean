@@ -37,7 +37,8 @@ expectation values `tr (ρ Aᵢ)` increase to `tr (ρ A)`.
   different states.
 - `QuantumMechanics.DensityOperator.upperScottContinuous_toState` : expectation values in the state
   of a density operator preserve suprema of increasing families of observables.
-- `QuantumMechanics.DensityOperator.isNormal_toState` : the state of a density operator is normal.
+- `QuantumMechanics.DensityOperator.isNormal_toState` : the state of a density operator is normal
+  for increasing sequences of observables.
 
 ## iii. Table of contents
 
@@ -131,12 +132,13 @@ lemma upperScottContinuous_toState (ρ : DensityOperator H) : UpperScottContinuo
   have := hd.to_subtype
   have hρ (A : (quantum H).Observables) : ((A : 𝓑(H)) • ρ.1).trace.re = ρ.toState A := by
     rw [toState_apply, TraceClass.trace_mulRight]
+  have h := TraceClass.tendsto_trace_smul_of_isLUB (A := (Subtype.val : d → selfAdjoint 𝓑(H)))
+    (B := B) (Subtype.val_monotone _) (Subtype.range_coe.symm ▸ hB) ρ.1
   rw [Set.image_eq_range, ← hρ]
   exact isLUB_of_tendsto_atTop ((OrderHomClass.mono ρ.toState).comp (Subtype.val_monotone _))
-    (((Complex.continuous_re.tendsto _).comp
-      (TraceClass.tendsto_trace_smul_of_isLUB hd hdir hB ρ.1)).congr fun A ↦ hρ A.1)
+    (((Complex.continuous_re.tendsto _).comp h).congr fun A ↦ hρ A.1)
 
-/-- The state of a density operator is normal. -/
+/-- The state of a density operator is normal for increasing sequences of observables. -/
 lemma isNormal_toState (ρ : DensityOperator H) : ρ.toState.IsNormal :=
   Channel.isNormal_of_upperScottContinuous ρ.upperScottContinuous_toState
 
