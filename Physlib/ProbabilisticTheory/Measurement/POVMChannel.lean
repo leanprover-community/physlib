@@ -61,17 +61,16 @@ lemma toContinuousLinearMap_ofSimpleFunc (f : SimpleFunc X ℝ) :
       integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f := by
   refine LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc ⟨1, ?_⟩ f
   intro g
-  have h := integralOfAdditive_mem_Icc (Subtype.val ∘ E.effect) E.effect_union
-    (fun s ↦ (E.effect s).2.1) ((norm_le_iff (f := ofSimpleFunc g) (norm_nonneg _)).mp le_rfl)
-  rw [Function.comp_apply, E.effect_top] at h
+  have h := integralOfAdditive_mem_Icc _ E.effect_union (fun s ↦ (E.effect s).2.1)
+    ((norm_le_iff (f := ofSimpleFunc g) (norm_nonneg _)).mp le_rfl)
+  rw [E.effect_top] at h
   rw [one_mul]
   exact orderUnitNorm_le ⟨norm_nonneg _, h.1, h.2⟩
 
 /-- The constant function `1` is sent to the unit. -/
 lemma toContinuousLinearMap_one : E.toContinuousLinearMap 1 = 1 := by
   rw [← ofSimpleFunc_const_one, toContinuousLinearMap_ofSimpleFunc, integralOfAdditive_const,
-    one_smul]
-  exact congrArg Subtype.val E.effect_top
+    one_smul, Function.comp_apply, E.effect_top, Effect.coe_one]
 
 /-- A positive function is sent to a positive observable. -/
 lemma toContinuousLinearMap_nonneg (f : Observables (measurable X)) (hf : 0 ≤ f) :
