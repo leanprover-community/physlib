@@ -6,6 +6,8 @@ Authors: Gregory J. Loges
 module
 
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 
 # Submodules of `E × F`

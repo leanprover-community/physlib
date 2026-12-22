@@ -7,6 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.Time.Basic
 public import Physlib.SpaceAndTime.Time.TimeUnit
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Measuring elapsed time with a caesium clock

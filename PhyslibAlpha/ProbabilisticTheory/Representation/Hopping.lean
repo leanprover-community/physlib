@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.Representation.Bands
+public import PhyslibAlpha.ProbabilisticTheory.Representation.Floquet
 
 /-!
 

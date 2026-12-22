@@ -6,6 +6,8 @@ Authors: Raunak Chhatwal
 module
 
 public import Mathlib.Logic.Function.Const
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 # The value of a constant function
 

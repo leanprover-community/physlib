@@ -9,6 +9,8 @@ public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Aesop
+public import Mathlib.Tactic.Lemma
 /-!
 # Fin involutions
 

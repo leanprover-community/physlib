@@ -6,9 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.UnitaryInfra.SpectralMeasure
-public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.SpectralIntegral.SpecTheorem
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Cayley.Certificate
-public import Mathlib.MeasureTheory.VectorMeasure.WithDensityVec
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.SpectralIntegral.Construction
 
 /-!
 
@@ -438,7 +437,7 @@ lemma cayleyBoundedSpectralMeasure_support_unit_circle
 lemma cayleyBoundedOperator_one_eigenspace_eq_bot
     (T : H →ₗ.[ℂ] H) (hT : IsSelfAdjoint T) {x : H}
     (hx : cayleyBoundedOperator T hT x = x) : x = 0 := by
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have heq : T - (-Complex.I) • 1 = T + Complex.I • 1 := by
     exact LinearPMap.ext rfl fun z hz hz' => by

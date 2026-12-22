@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.JB.Basic
 public import PhyslibAlpha.ProbabilisticTheory.Dynamics.GeneratorIsDerivation
+public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Operator
 
 /-!
 

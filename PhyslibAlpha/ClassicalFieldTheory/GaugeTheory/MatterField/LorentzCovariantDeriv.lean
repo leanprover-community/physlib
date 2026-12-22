@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.InfinitesimalAction
 public import PhyslibAlpha.Relativity.LorentzMix
+public import PhyslibAlpha.Relativity.IsLorentzDeriv
 /-!
 # The Lorentz law of the covariant derivatives of a matter family
 
