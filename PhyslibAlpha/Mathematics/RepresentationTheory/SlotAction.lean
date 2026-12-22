@@ -7,8 +7,9 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 # Matrices acting slot by slot on coefficient functions
 

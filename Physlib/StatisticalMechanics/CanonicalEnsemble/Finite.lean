@@ -6,6 +6,7 @@ Authors: Matteo Cipollina, Joseph Tooby-Smith
 module
 
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Lemmas
+public import Aesop
 /-!
 # Finite Canonical Ensemble
 

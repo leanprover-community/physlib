@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.Cases
+public import Mathlib.Tactic.Linter.Style
 /-!
 # Rows for the CKM Matrix
 

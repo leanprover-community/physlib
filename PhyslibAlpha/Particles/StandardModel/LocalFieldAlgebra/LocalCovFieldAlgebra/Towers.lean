@@ -4,9 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.MassWeight.Basic
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.GaugeSector.MassWeight.Basic
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.ScalarSector.Basic
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.GaugeSector.Basic
 /-!
 # The covariant towers of the Standard Model
 

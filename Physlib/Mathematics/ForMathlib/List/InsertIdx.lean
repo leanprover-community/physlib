@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.GroupWithZero.Nat
 public import Mathlib.Algebra.Order.Group.Nat
 public import Mathlib.Data.Fin.SuccPred
+public import Aesop
+public import Mathlib.Tactic.Lemma
 /-!
 # List lemmas
 

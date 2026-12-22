@@ -6,6 +6,7 @@ Authors: Cameron Lee
 module
 
 public import Physlib.Mathematics.ForMathlib.TestFunction
+public import Mathlib.Analysis.Distribution.Distribution
 /-!
 
 # Distribution

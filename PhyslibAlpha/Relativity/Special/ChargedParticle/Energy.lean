@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.EquationOfMotion
-import Mathlib.Analysis.Calculus.MeanValue
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Energy
 /-!
 
 # The relativistic energy of a charged particle

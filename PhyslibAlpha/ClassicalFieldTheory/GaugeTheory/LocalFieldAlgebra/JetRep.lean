@@ -6,10 +6,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Jet
-public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Mathematics.Modules.ConjModule
-public import PhyslibAlpha.Relativity.LorentzGroup.Basic
-public import PhyslibAlpha.Relativity.SL2C.AxisRotations
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
 /-!
 # Fibrewise actions on `V`-valued jets
 

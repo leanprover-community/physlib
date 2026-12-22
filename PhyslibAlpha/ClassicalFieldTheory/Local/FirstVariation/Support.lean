@@ -6,6 +6,8 @@ Authors: Juan Jose Fernandez Morales
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.Local.FirstVariation.Basic
+public import PhyslibAlpha.ClassicalFieldTheory.Local.Action
+public import PhyslibAlpha.ClassicalFieldTheory.Local.Variation
 /-!
 # First variation support lemmas
 

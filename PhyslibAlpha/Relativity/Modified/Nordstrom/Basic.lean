@@ -10,8 +10,6 @@ public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Ricci
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Distribution.TemperedDistribution
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Physlib.SpaceAndTime.Space.Module
+public import Mathlib.Tactic.TypeStar
 /-!
 
 # Hilbert spaces for quantum mechanics on `Space d`

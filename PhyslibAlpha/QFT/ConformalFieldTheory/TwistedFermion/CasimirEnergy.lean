@@ -6,6 +6,7 @@ Authors: Mirco Milletari
 module
 
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.SpectralZeta
+public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 /-!
 
 # Casimir energy of a twisted free Dirac fermion on a circle

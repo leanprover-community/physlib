@@ -5,9 +5,11 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Energy
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
-import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Physlib.Mathematics.InnerProductSpace.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.LorentzForce
 /-!
 
 # Relativistic motion of a charged particle

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 public import Mathlib.Tactic.Ring.RingNF
+public import Mathlib.Tactic.Lemma
 
 /-!
 

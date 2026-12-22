@@ -6,6 +6,8 @@ Authors: Michal Mogielnicki
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Partial derivatives on products

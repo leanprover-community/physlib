@@ -7,8 +7,6 @@ module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Derivatives
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

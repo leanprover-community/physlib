@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Measurement.BoundedIntegral
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.JB.Basic
+public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Observable
 
 /-!
 

@@ -8,6 +8,7 @@ module
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Basic
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Aesop
 /-!
 
 # The tight binding chain

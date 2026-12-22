@@ -8,6 +8,8 @@ module
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.Families.BarHiggs
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.GaugeWeight
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Basic
+public import PhyslibAlpha.Mathematics.LinearCombination
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.InvariantReduction
 /-!
 # The Yukawa sector at mass weight eight
 

@@ -6,6 +6,7 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Mathlib.Analysis.Distribution.TemperedDistribution
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Plane waves
