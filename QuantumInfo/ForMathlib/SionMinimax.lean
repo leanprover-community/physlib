@@ -10,6 +10,9 @@ public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.Normed.Order.Lattice
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Data.Fintype.Order
+public import Aesop
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 @[expose] public section
 

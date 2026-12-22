@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.CondensedMatter.Crystal.Graph
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.Linter.HaveILetI
 
 /-!
 

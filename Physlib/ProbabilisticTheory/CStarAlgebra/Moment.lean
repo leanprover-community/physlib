@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Physlib.Mathematics.ForMathlib.Exponential
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Centered
+public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 
 /-!
 # Moments of observables

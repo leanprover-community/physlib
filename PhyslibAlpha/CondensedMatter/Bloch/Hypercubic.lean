@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Fin.Tuple.Sort
 public import PhyslibAlpha.CondensedMatter.Bloch.PointSymmetry
 public import PhyslibAlpha.CondensedMatter.Crystal.PointGroup.Hypercubic
+public import Mathlib.Tactic.Linter.Style
 
 /-!
 

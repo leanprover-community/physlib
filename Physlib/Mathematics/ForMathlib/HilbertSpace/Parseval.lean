@@ -6,6 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Parseval's identity

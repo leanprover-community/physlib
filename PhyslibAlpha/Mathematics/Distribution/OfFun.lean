@@ -6,6 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.Distribution.Support
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.EquationOfMotion
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Energy
 import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 

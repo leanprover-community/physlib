@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.Mathematics.Distribution.SchwartzPointwise
 public import PhyslibAlpha.Mathematics.MeasureTheory.EuclideanProd
-public import PhyslibAlpha.Mathematics.Fourier.LinearChange
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 
 /-!
 

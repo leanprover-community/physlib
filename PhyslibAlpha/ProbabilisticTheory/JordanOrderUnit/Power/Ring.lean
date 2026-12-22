@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Power.GeneratedByOne
+public import Mathlib.Tactic.Linter.Style
 
 /-!
 

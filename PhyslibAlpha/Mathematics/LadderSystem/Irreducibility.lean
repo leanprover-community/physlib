@@ -6,6 +6,7 @@ Authors: Tom Diem
 module
 
 public import PhyslibAlpha.Mathematics.LadderSystem.OccupationBasis
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 /-!
 
 # Irreducibility of the excitation-number sector

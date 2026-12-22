@@ -11,6 +11,9 @@ public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Tactic.Bound
 public import Mathlib.Topology.Instances.ENNReal.Lemmas
 public import Mathlib.Topology.Instances.Nat
+public import Aesop
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 @[expose] public section
 

@@ -7,6 +7,8 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Statistics
 public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.Jordan
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 
 /-!
 

@@ -5,7 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.Mathematics.Distribution.TestFunction
+public import Mathlib.Analysis.Distribution.TestFunction
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 
