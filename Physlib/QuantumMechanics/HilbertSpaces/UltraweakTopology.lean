@@ -93,6 +93,12 @@ topology. -/
 def IsUltraweaklyContinuous (ω : (quantum H).State) : Prop :=
   Continuous (ω ∘ (toUltraweak H).symm)
 
+/-- The state of a density operator is ultraweakly continuous. -/
+lemma isUltraweaklyContinuous_toState (ρ : DensityOperator H) :
+    IsUltraweaklyContinuous ρ.toState :=
+  (State.continuous_weakObservables_iff_mem_span _ ρ.toState.toLinearMap).mpr
+    (Submodule.subset_span ⟨_, ⟨ρ, rfl⟩, rfl⟩)
+
 /-- A real linear combination of states of density operators is given by a trace-class
 operator. -/
 lemma exists_trace_of_mem_span {φ : (quantum H).Observables →ₗ[ℝ] ℝ}
@@ -125,12 +131,6 @@ lemma exists_trace_of_continuous {ω : (quantum H).State}
   rw [← realPart_add_I_smul_imaginaryPart A]
   simp only [map_add, map_smul, State.extend_apply, ← hT]
   rfl
-
-/-- The state of a density operator is ultraweakly continuous. -/
-lemma isUltraweaklyContinuous_toState (ρ : DensityOperator H) :
-    IsUltraweaklyContinuous ρ.toState :=
-  (State.continuous_weakObservables_iff_mem_span _ ρ.toState.toLinearMap).mpr
-    (Submodule.subset_span ⟨_, ⟨ρ, rfl⟩, rfl⟩)
 
 /-- A trace-class operator that gives a state is positive. -/
 lemma toOperator_nonneg_of_extend_eq {ω : (quantum H).State} {T : TraceClass H}
