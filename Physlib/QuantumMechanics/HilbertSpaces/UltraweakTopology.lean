@@ -18,12 +18,13 @@ The ultraweakly continuous states are exactly the states of density operators.
 The states of all density operators define the ultraweak topology on the bounded observables.
 Observables `Aᵢ` converge ultraweakly to `A` exactly when `tr (Aᵢ T)` converges to `tr (A T)` for
 every trace-class operator `T`. The states that are continuous in this topology are the states of
-density operators. They are the normal states of a quantum system.
+density operators.
 
 ## ii. Key results
 
 - `QuantumMechanics.UltraweakObservables` : the observables with the ultraweak topology.
 - `QuantumMechanics.tendsto_ultraweak_iff` : ultraweak convergence.
+- `QuantumMechanics.IsUltraweaklyContinuous` : ultraweakly continuous states.
 - `QuantumMechanics.densityOperatorEquiv` : the density operators are the ultraweakly continuous
   states.
 
@@ -87,6 +88,11 @@ lemma tendsto_ultraweak_iff {ι : Type*} {l : Filter ι} {u : ι → (quantum H)
 
 /-! ## B. Ultraweakly continuous states -/
 
+/-- A state is ultraweakly continuous when its expectation values are continuous in the ultraweak
+topology. -/
+def IsUltraweaklyContinuous (ω : (quantum H).State) : Prop :=
+  Continuous (ω ∘ (toUltraweak H).symm)
+
 /-- A real linear combination of states of density operators is given by a trace-class
 operator. -/
 lemma exists_trace_of_mem_span {φ : (quantum H).Observables →ₗ[ℝ] ℝ}
@@ -110,7 +116,7 @@ lemma exists_trace_of_mem_span {φ : (quantum H).Observables →ₗ[ℝ] ℝ}
 
 /-- An ultraweakly continuous state is given by a trace-class operator. -/
 lemma exists_trace_of_continuous {ω : (quantum H).State}
-    (hω : Continuous (ω ∘ (toUltraweak H).symm)) :
+    (hω : IsUltraweaklyContinuous ω) :
     ∃ T : TraceClass H, ∀ A : 𝓑(H), ω.extend A = traceFunctional T A := by
   obtain ⟨T, hT⟩ := exists_trace_of_mem_span
     ((State.continuous_weakObservables_iff_mem_span _ ω.toLinearMap).mp hω)
@@ -121,8 +127,8 @@ lemma exists_trace_of_continuous {ω : (quantum H).State}
   rfl
 
 /-- The state of a density operator is ultraweakly continuous. -/
-lemma DensityOperator.continuous_toState (ρ : DensityOperator H) :
-    Continuous (ρ.toState ∘ (toUltraweak H).symm) :=
+lemma isUltraweaklyContinuous_toState (ρ : DensityOperator H) :
+    IsUltraweaklyContinuous ρ.toState :=
   (State.continuous_weakObservables_iff_mem_span _ ρ.toState.toLinearMap).mpr
     (Submodule.subset_span ⟨_, ⟨ρ, rfl⟩, rfl⟩)
 
@@ -138,7 +144,7 @@ lemma toOperator_nonneg_of_extend_eq {ω : (quantum H).State} {T : TraceClass H}
   exact ⟨Complex.ext rfl him, hre⟩
 
 /-- Every ultraweakly continuous state is the state of a density operator. -/
-lemma exists_toState_eq {ω : (quantum H).State} (hω : Continuous (ω ∘ (toUltraweak H).symm)) :
+lemma exists_toState_eq {ω : (quantum H).State} (hω : IsUltraweaklyContinuous ω) :
     ∃ ρ : DensityOperator H, ρ.toState = ω := by
   obtain ⟨T, hT⟩ := exists_trace_of_continuous hω
   have htr : T.trace = 1 := by
@@ -150,8 +156,8 @@ lemma exists_toState_eq {ω : (quantum H).State} (hω : Continuous (ω ∘ (toUl
 
 /-- The density operators are the ultraweakly continuous states. -/
 noncomputable def densityOperatorEquiv :
-    DensityOperator H ≃ {ω : (quantum H).State // Continuous (ω ∘ (toUltraweak H).symm)} :=
-  .ofBijective (Subtype.coind DensityOperator.toState DensityOperator.continuous_toState)
+    DensityOperator H ≃ {ω : (quantum H).State // IsUltraweaklyContinuous ω} :=
+  .ofBijective (Subtype.coind DensityOperator.toState isUltraweaklyContinuous_toState)
     ⟨Subtype.coind_injective _ DensityOperator.toState_injective, by
       rintro ⟨ω, hω⟩
       obtain ⟨ρ, hρ⟩ := exists_toState_eq hω

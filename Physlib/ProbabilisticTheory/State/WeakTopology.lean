@@ -11,29 +11,27 @@ public import Physlib.Mathematics.ForMathlib.TendstoSpan
 import Mathlib.Analysis.LocallyConvex.WeakDual
 
 /-!
-# Weak convergence of observables in a family of states
+# The weak topology of a set of states
 
-Observables converge weakly in a family of states when their expectation values converge in every
-state of the family.
+Observables converge weakly in a set of states when their expectation values converge in every
+state of the set.
 
 ## i. Overview
 
-A family of states defines a topology on the observables. Observables converge in this topology
-when their expectation values converge in every state of the family. The continuous linear
-functionals in this topology are the real linear combinations of the states of the family.
+A set of states defines a topology on the observables. Observables converge in this topology when
+their expectation values converge in every state of the set.
 
 ## ii. Key results
 
-- `ProbabilisticTheory.State.WeakObservables` : the observables with the weak topology of a family
-  of states.
-- `ProbabilisticTheory.State.tendsto_weakObservables_iff` : convergence in every state of the
-  family.
-- `ProbabilisticTheory.State.continuous_weakObservables_iff_mem_span` : the continuous
-  functionals are the linear combinations of the states.
+- `ProbabilisticTheory.State.WeakObservables` : the observables with the weak topology of a set of
+  states.
+- `ProbabilisticTheory.State.tendsto_weakObservables_iff` : convergence in every state of the set.
+- `ProbabilisticTheory.State.continuous_weakObservables_iff_mem_span` : the continuous linear
+  functionals.
 
 ## iii. Table of contents
 
-- A. The weak topology of a family of states
+- A. The weak topology of a set of states
 
 ## iv. References
 
@@ -49,19 +47,19 @@ namespace ProbabilisticTheory.State
 
 variable {P : ProbabilisticTheory} {ι : Type*}
 
-/-! ## A. The weak topology of a family of states -/
+/-! ## A. The weak topology of a set of states -/
 
-/-- The observables with the weakest topology in which the expectation values in the states of
-the family `S` are continuous. -/
+/-- The observables with the weakest topology in which the expectation values in the states of `S`
+are continuous. -/
 abbrev WeakObservables (S : Set P.State) : Type _ :=
   WeakBilin (Submodule.span ℝ (State.toLinearMap '' S)).subtype.flip
 
-/-- An observable as a point of the weak topology of the family `S`. -/
+/-- An observable as a point of the weak topology of the states in `S`. -/
 def toWeakObservables (S : Set P.State) : P.Observables ≃ₗ[ℝ] WeakObservables S :=
   LinearEquiv.refl ℝ _
 
-/-- Observables converge in the weak topology of the family `S` exactly when their expectation
-values converge in every state of the family. -/
+/-- Observables converge in the weak topology of the states in `S` exactly when their expectation
+values converge in every state of `S`. -/
 lemma tendsto_weakObservables_iff (S : Set P.State) {l : Filter ι} {u : ι → P.Observables}
     {A : P.Observables} :
     Tendsto (toWeakObservables S ∘ u) l (𝓝 (toWeakObservables S A)) ↔
@@ -76,8 +74,8 @@ lemma tendsto_weakObservables_iff (S : Set P.State) {l : Filter ι} {u : ι → 
     rintro _ ⟨ω, hω, rfl⟩
     exact hu ω hω
 
-/-- A linear functional is continuous in the weak topology of the family `S` exactly when it is a
-real linear combination of the states of the family. -/
+/-- A linear functional is continuous in the weak topology of the states in `S` exactly when it is a
+real linear combination of states of `S`. -/
 lemma continuous_weakObservables_iff_mem_span (S : Set P.State) (φ : P.Observables →ₗ[ℝ] ℝ) :
     Continuous (φ ∘ (toWeakObservables S).symm) ↔
       φ ∈ Submodule.span ℝ (State.toLinearMap '' S) := by
