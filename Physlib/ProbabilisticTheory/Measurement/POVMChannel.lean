@@ -18,8 +18,7 @@ A POVM gives a channel from the classical system on its outcomes.
 ## i. Overview
 
 Let `E` be a POVM with outcomes in `X`. Its channel sends a bounded function `f` on `X` to the
-observable `∫ f dE`. The channel sends the indicator of an event to the effect of the event. The
-observables are assumed to be complete.
+observable `∫ f dE`. The channel sends the indicator of an event to the effect of the event.
 
 ## ii. Key results
 
