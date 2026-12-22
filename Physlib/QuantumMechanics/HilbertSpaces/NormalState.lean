@@ -15,13 +15,10 @@ The ultraweakly continuous states are exactly the states of density operators.
 
 ## i. Overview
 
-The values in the states of all density operators define a topology on the bounded observables.
-Observables `Aᵢ` converge to `A` in this topology exactly when `tr (Aᵢ T)` converges to
-`tr (A T)` for every trace-class operator `T`. This is the ultraweak topology.
-
-A state that is continuous in this topology is a real linear combination of states of density
-operators. It therefore sends `A` to `tr (A T)` for a trace-class operator `T`. Since the state
-is positive and normalized, the operator `T` is a density operator.
+The states of all density operators define the ultraweak topology on the bounded observables.
+Observables `Aᵢ` converge ultraweakly to `A` exactly when `tr (Aᵢ T)` converges to `tr (A T)` for
+every trace-class operator `T`. The states that are continuous in this topology are the states of
+density operators. They are the normal states of a quantum system.
 
 ## ii. Key results
 
@@ -44,7 +41,7 @@ is positive and normalized, the operator `T` is a density operator.
 
 @[expose] public section
 
-open Filter Topology ProbabilisticTheory ContinuousLinearMap InnerProductSpace
+open Filter Topology ProbabilisticTheory ContinuousLinearMap InnerProductSpace TraceClass
 open scoped ComplexOrder InnerProductSpace ComplexStarModule
 
 namespace QuantumMechanics
@@ -56,38 +53,46 @@ variable? {H : Type*} [QuantumHilbertSpace H] =>
 
 variable (H) in
 /-- The bounded observables with the topology of the states of all density operators. -/
-abbrev UltraweakObservables := State.WeakObservables (Set.range (DensityOperator.toState (H := H)))
+abbrev UltraweakObservables : Type _ :=
+  State.WeakObservables (Set.range (DensityOperator.toState (H := H)))
 
-/-- Observables converge ultraweakly exactly when their traces with all trace-class operators
+variable (H) in
+/-- A bounded observable as a point of the ultraweak topology. -/
+noncomputable abbrev toUltraweak : (quantum H).Observables ≃ₗ[ℝ] UltraweakObservables H :=
+  State.toWeakObservables _
+
+/-- Observables converge ultraweakly exactly when their traces with every trace-class operator
 converge. -/
 lemma tendsto_ultraweak_iff {ι : Type*} {l : Filter ι} {u : ι → (quantum H).Observables}
     {A : (quantum H).Observables} :
-    Tendsto (State.toWeakObservables _ ∘ u : ι → UltraweakObservables H) l
-        (𝓝 (State.toWeakObservables _ A)) ↔
-      ∀ T : TraceClass H, Tendsto (fun i ↦ ((u i : 𝓑(H)) • T).trace) l
-        (𝓝 ((A : 𝓑(H)) • T).trace) := by
+    Tendsto (toUltraweak H ∘ u) l (𝓝 (toUltraweak H A)) ↔
+      ∀ T : TraceClass H, Tendsto (traceFunctional T ∘ Subtype.val ∘ u) l
+        (𝓝 (traceFunctional T A)) := by
   rw [State.tendsto_weakObservables_iff, Set.forall_mem_range]
-  change (∀ ρ : DensityOperator H, Tendsto (fun i ↦ ρ.toState (u i)) l (𝓝 (ρ.toState A))) ↔ _
-  refine ⟨fun h T ↦ ?_, fun h ρ ↦ ?_⟩
-  · have hT : T ∈ Submodule.span ℂ {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} := by
-      rw [DensityOperator.span_eq_top]
-      exact Submodule.mem_top
-    let f (B : 𝓑(H)) := TraceClass.trace ∘ₗ DistribSMul.toLinearMap ℂ (TraceClass H) B
-    refine LinearMap.tendsto_apply_of_mem_span (f := fun i ↦ f (u i)) (g := f A) ?_ hT
-    intro ρ hρ
-    have hlim := (Complex.continuous_ofReal.tendsto _).comp (h ⟨ρ, hρ⟩)
+  constructor
+  · intro h T
+    refine LinearMap.tendsto_apply_of_mem_span
+      (f := ContinuousLinearMap.toLinearMap ∘ tracePairing (H := H) ∘ Subtype.val ∘ u)
+      (g := (tracePairing (H := H) A : TraceClass H →ₗ[ℂ] ℂ)) ?_
+      (DensityOperator.span_eq_top (H := H) ▸ Submodule.mem_top)
+    rintro _ ⟨ρ, rfl⟩
+    have hlim := (Complex.continuous_ofReal.tendsto _).comp (h ρ)
     rw [DensityOperator.coe_toState_apply] at hlim
-    exact hlim.congr fun i ↦ DensityOperator.coe_toState_apply ⟨ρ, hρ⟩ (u i)
-  · simpa only [Function.comp_def, ← DensityOperator.coe_toState_apply, Complex.ofReal_re] using
-      (Complex.continuous_re.tendsto _).comp (h ρ.1)
+    refine hlim.congr ?_
+    intro i
+    exact DensityOperator.coe_toState_apply ρ (u i)
+  · intro h ρ
+    simpa only [Function.comp_def, traceFunctional_apply, ← DensityOperator.coe_toState_apply,
+      Complex.ofReal_re] using (Complex.continuous_re.tendsto _).comp (h ρ.1)
 
 /-! ## B. Ultraweakly continuous states -/
 
 /-- A real linear combination of states of density operators is given by a trace-class
 operator. -/
 lemma exists_trace_of_mem_span {φ : (quantum H).Observables →ₗ[ℝ] ℝ}
-    (hφ : φ ∈ State.selectedSpan (Set.range (DensityOperator.toState (H := H)))) :
-    ∃ T : TraceClass H, ∀ A : (quantum H).Observables, (φ A : ℂ) = ((A : 𝓑(H)) • T).trace := by
+    (hφ : φ ∈ Submodule.span ℝ
+      (State.toLinearMap '' Set.range (DensityOperator.toState (H := H)))) :
+    ∃ T : TraceClass H, ∀ A : (quantum H).Observables, (φ A : ℂ) = traceFunctional T A := by
   induction hφ using Submodule.span_induction with
   | mem _ h =>
     obtain ⟨_, ⟨ρ, rfl⟩, rfl⟩ := h
@@ -99,53 +104,57 @@ lemma exists_trace_of_mem_span {φ : (quantum H).Observables →ₗ[ℝ] ℝ}
     exact ⟨S + T, by simp [hS, hT]⟩
   | smul r φ _ hφ =>
     obtain ⟨T, hT⟩ := hφ
-    refine ⟨(r : ℂ) • T, fun A ↦ ?_⟩
-    rw [smul_comm, map_smul, ← hT]
-    simp
+    refine ⟨(r : ℂ) • T, ?_⟩
+    intro A
+    simp [hT]
 
 /-- An ultraweakly continuous state is given by a trace-class operator. -/
 lemma exists_trace_of_continuous {ω : (quantum H).State}
-    (hω : Continuous fun A : UltraweakObservables H ↦ ω A) :
-    ∃ T : TraceClass H, ∀ A : 𝓑(H), ω.extend A = (A • T).trace := by
+    (hω : Continuous (ω ∘ (toUltraweak H).symm)) :
+    ∃ T : TraceClass H, ∀ A : 𝓑(H), ω.extend A = traceFunctional T A := by
   obtain ⟨T, hT⟩ := exists_trace_of_mem_span
-    ((State.continuous_weakObservables_iff_mem_selectedSpan _ ω.toLinearMap).mp hω)
-  have h (A : (quantum H).Observables) : ω.extend (A : 𝓑(H)) = ((A : 𝓑(H)) • T).trace :=
-    (State.extend_apply ω A).trans (hT A)
-  refine ⟨T, fun A ↦ ?_⟩
+    ((State.continuous_weakObservables_iff_mem_span _ ω.toLinearMap).mp hω)
+  refine ⟨T, ?_⟩
+  intro A
   rw [← realPart_add_I_smul_imaginaryPart A]
-  simp only [map_add, map_smul, add_smul, smul_assoc, h]
-
-/-- A trace-class operator that gives a state is a density operator. -/
-lemma isDensity_of_extend {ω : (quantum H).State} {T : TraceClass H}
-    (h : ∀ A : 𝓑(H), ω.extend A = (A • T).trace) : 0 ≤ T.toOperator ∧ T.trace = 1 := by
-  refine ⟨nonneg_iff_isPositive.mpr ((isPositive_iff_complex _).mpr fun x ↦ ?_), ?_⟩
-  · have hx := map_nonneg ω.extend
-      (nonneg_iff_isPositive.mpr (isPositive_rankOne_self (𝕜 := ℂ) x))
-    rw [h, TraceClass.trace_rankOne_smul] at hx
-    obtain ⟨hre, him⟩ := Complex.nonneg_iff.mp (star_nonneg_iff.mpr hx)
-    rw [Complex.star_def, inner_conj_symm] at hre him
-    exact ⟨Complex.ext rfl him, hre⟩
-  · rw [← one_smul 𝓑(H) T, ← h, State.extend_one]
+  simp only [map_add, map_smul, State.extend_apply, ← hT]
+  rfl
 
 /-- The state of a density operator is ultraweakly continuous. -/
 lemma DensityOperator.continuous_toState (ρ : DensityOperator H) :
-    Continuous fun A : UltraweakObservables H ↦ ρ.toState A :=
-  (State.continuous_weakObservables_iff_mem_selectedSpan _ ρ.toState.toLinearMap).mpr
+    Continuous (ρ.toState ∘ (toUltraweak H).symm) :=
+  (State.continuous_weakObservables_iff_mem_span _ ρ.toState.toLinearMap).mpr
     (Submodule.subset_span ⟨_, ⟨ρ, rfl⟩, rfl⟩)
 
+/-- A trace-class operator that gives a state is positive. -/
+lemma toOperator_nonneg_of_extend_eq {ω : (quantum H).State} {T : TraceClass H}
+    (hT : ∀ A : 𝓑(H), ω.extend A = traceFunctional T A) : 0 ≤ T.toOperator := by
+  refine nonneg_iff_isPositive.mpr ((isPositive_iff_complex _).mpr ?_)
+  intro x
+  have hx := map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self (𝕜 := ℂ) x))
+  rw [hT, traceFunctional_apply, trace_rankOne_smul] at hx
+  obtain ⟨hre, him⟩ := Complex.nonneg_iff.mp (star_nonneg_iff.mpr hx)
+  rw [Complex.star_def, inner_conj_symm] at hre him
+  exact ⟨Complex.ext rfl him, hre⟩
+
 /-- Every ultraweakly continuous state is the state of a density operator. -/
-lemma exists_toState_eq {ω : (quantum H).State}
-    (hω : Continuous fun A : UltraweakObservables H ↦ ω A) :
+lemma exists_toState_eq {ω : (quantum H).State} (hω : Continuous (ω ∘ (toUltraweak H).symm)) :
     ∃ ρ : DensityOperator H, ρ.toState = ω := by
   obtain ⟨T, hT⟩ := exists_trace_of_continuous hω
-  refine ⟨⟨T, isDensity_of_extend hT⟩, Channel.ext fun A ↦ Complex.ofReal_injective ?_⟩
-  rw [DensityOperator.coe_toState_apply, ← hT, State.extend_apply]
+  have htr : T.trace = 1 := by
+    rw [← one_smul 𝓑(H) T, ← traceFunctional_apply, ← hT, State.extend_one]
+  refine ⟨⟨T, toOperator_nonneg_of_extend_eq hT, htr⟩, ?_⟩
+  ext A
+  refine Complex.ofReal_injective ?_
+  rw [DensityOperator.coe_toState_apply, ← traceFunctional_apply, ← hT, State.extend_apply]
 
 /-- The density operators are the ultraweakly continuous states. -/
-noncomputable def densityOperatorEquiv : DensityOperator H ≃
-    {ω : (quantum H).State // Continuous fun A : UltraweakObservables H ↦ ω A} :=
-  .ofBijective (fun ρ ↦ ⟨ρ.toState, ρ.continuous_toState⟩)
-    ⟨fun _ _ h ↦ DensityOperator.toState_injective (congrArg Subtype.val h),
-      fun ω ↦ (exists_toState_eq ω.2).imp fun _ ↦ Subtype.ext⟩
+noncomputable def densityOperatorEquiv :
+    DensityOperator H ≃ {ω : (quantum H).State // Continuous (ω ∘ (toUltraweak H).symm)} :=
+  .ofBijective (Subtype.coind DensityOperator.toState DensityOperator.continuous_toState)
+    ⟨Subtype.coind_injective _ DensityOperator.toState_injective, by
+      rintro ⟨ω, hω⟩
+      obtain ⟨ρ, hρ⟩ := exists_toState_eq hω
+      exact ⟨ρ, Subtype.ext hρ⟩⟩
 
 end QuantumMechanics

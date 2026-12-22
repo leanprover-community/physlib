@@ -125,18 +125,18 @@ lemma toState_injective : Function.Injective (toState (H := H)) := by
 
 /-- A positive trace-class operator is a multiple of a density operator. -/
 lemma mem_span_of_nonneg {T : TraceClass H} (hT : 0 ≤ T.toOperator) :
-    T ∈ Submodule.span ℂ {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} := by
+    T ∈ Submodule.span ℂ (Set.range ((↑) : DensityOperator H → TraceClass H)) := by
   have htr := TraceClass.trace_nonneg hT
   rcases eq_or_ne T.trace 0 with h | h
   · rw [norm_eq_zero.mp ((TraceClass.norm_eq_trace_of_nonneg hT).trans (by simp [h]))]
     exact zero_mem _
   · rw [← smul_inv_smul₀ h T]
-    refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨?_, by simp [h]⟩)
+    refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨_, ?_, by simp [h]⟩, rfl⟩)
     exact smul_nonneg (RCLike.inv_pos_of_pos (htr.lt_of_ne' h)).le hT
 
 /-- A self-adjoint trace-class operator is a difference of multiples of density operators. -/
 lemma mem_span_of_isSelfAdjoint {T : TraceClass H} (hT : IsSelfAdjoint T) :
-    T ∈ Submodule.span ℂ {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} := by
+    T ∈ Submodule.span ℂ (Set.range ((↑) : DensityOperator H → TraceClass H)) := by
   have hT' : IsSelfAdjoint T.toOperator := congrArg TraceClass.toOperator hT
   have hadd : 0 ≤ (T.abs + T).toOperator := by
     rw [map_add, TraceClass.toOperator_abs, CFC.abs_add_self _ hT']
@@ -151,7 +151,7 @@ lemma mem_span_of_isSelfAdjoint {T : TraceClass H} (hT : IsSelfAdjoint T) :
 
 /-- The density operators span the trace class. -/
 lemma span_eq_top :
-    Submodule.span ℂ {ρ : TraceClass H | 0 ≤ ρ.toOperator ∧ ρ.trace = 1} = ⊤ := by
+    Submodule.span ℂ (Set.range ((↑) : DensityOperator H → TraceClass H)) = ⊤ := by
   refine top_unique fun T _ ↦ ?_
   rw [← realPart_add_I_smul_imaginaryPart T]
   exact Submodule.add_mem _ (mem_span_of_isSelfAdjoint (ℜ T).2)

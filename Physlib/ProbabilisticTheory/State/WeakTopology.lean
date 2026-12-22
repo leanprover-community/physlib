@@ -11,16 +11,16 @@ public import Physlib.Mathematics.ForMathlib.TendstoSpan
 import Mathlib.Analysis.LocallyConvex.WeakDual
 
 /-!
-# Weak convergence of observables through selected states
+# Weak convergence of observables in a family of states
 
-A family of states determines a topology in which convergence is tested by its expectations.
+Observables converge weakly in a family of states when their expectation values converge in every
+state of the family.
 
 ## i. Overview
 
-A family of states tests observables by their expectation values. Observables converge in the
-weak topology of the family when their expectation values converge in every state of the family.
-The continuous linear functionals in this topology are the real linear combinations of the states
-of the family.
+A family of states defines a topology on the observables. Observables converge in this topology
+when their expectation values converge in every state of the family. The continuous linear
+functionals in this topology are the real linear combinations of the states of the family.
 
 ## ii. Key results
 
@@ -28,7 +28,7 @@ of the family.
   of states.
 - `ProbabilisticTheory.State.tendsto_weakObservables_iff` : convergence in every state of the
   family.
-- `ProbabilisticTheory.State.continuous_weakObservables_iff_mem_selectedSpan` : the continuous
+- `ProbabilisticTheory.State.continuous_weakObservables_iff_mem_span` : the continuous
   functionals are the linear combinations of the states.
 
 ## iii. Table of contents
@@ -51,48 +51,46 @@ variable {P : ProbabilisticTheory} {ι : Type*}
 
 /-! ## A. The weak topology of a family of states -/
 
-/-- The real linear span of the expectation functionals of the selected states. -/
-abbrev selectedSpan (S : Set P.State) : Submodule ℝ (P.Observables →ₗ[ℝ] ℝ) :=
-  Submodule.span ℝ (State.toLinearMap '' S)
+/-- The observables with the weakest topology in which the expectation values in the states of
+the family `S` are continuous. -/
+abbrev WeakObservables (S : Set P.State) : Type _ :=
+  WeakBilin (Submodule.span ℝ (State.toLinearMap '' S)).subtype.flip
 
-/-- The evaluation pairing of observables with the span of selected expectations. -/
-abbrev selectedPairing (S : Set P.State) :
-    P.Observables →ₗ[ℝ] selectedSpan S →ₗ[ℝ] ℝ :=
-  (selectedSpan S).subtype.flip
+/-- An observable as a point of the weak topology of the family `S`. -/
+def toWeakObservables (S : Set P.State) : P.Observables ≃ₗ[ℝ] WeakObservables S :=
+  LinearEquiv.refl ℝ _
 
-/-- Observables with the weak topology induced by the selected expectations. -/
-abbrev WeakObservables (S : Set P.State) := WeakBilin (selectedPairing S)
-
-/-- Regard an observable as a point of the selected weak topology. -/
-def toWeakObservables (S : Set P.State) : P.Observables → WeakObservables S := id
-
-/-- An observable limit in the selected topology is equivalent to convergence in each selected
-state. -/
-lemma tendsto_weakObservables_iff (S : Set P.State) {l : Filter ι}
-    {u : ι → WeakObservables S} {A : WeakObservables S} :
-    Tendsto u l (𝓝 A) ↔ ∀ ω ∈ S, Tendsto (ω ∘ u) l (𝓝 (ω A)) := by
-  have h : IsInducing (fun (B : WeakObservables S) (φ : selectedSpan S) ↦ φ.val B) := ⟨rfl⟩
-  rw [h.tendsto_nhds_iff, tendsto_pi_nhds]
+/-- Observables converge in the weak topology of the family `S` exactly when their expectation
+values converge in every state of the family. -/
+lemma tendsto_weakObservables_iff (S : Set P.State) {l : Filter ι} {u : ι → P.Observables}
+    {A : P.Observables} :
+    Tendsto (toWeakObservables S ∘ u) l (𝓝 (toWeakObservables S A)) ↔
+      ∀ ω ∈ S, Tendsto (ω ∘ u) l (𝓝 (ω A)) := by
+  rw [(LinearMap.IsWeak.isInducing (WeakBilin.pairing _)).tendsto_nhds_iff, tendsto_pi_nhds]
   constructor
   · intro hu ω hω
     exact hu ⟨ω.toLinearMap, Submodule.subset_span ⟨ω, hω, rfl⟩⟩
   · intro hu φ
-    let eval : P.Observables →ₗ[ℝ] (P.Observables →ₗ[ℝ] ℝ) →ₗ[ℝ] ℝ := LinearMap.applyₗ
-    refine LinearMap.tendsto_apply_of_mem_span (f := eval ∘ u) (g := eval A) ?_ φ.property
+    refine LinearMap.tendsto_apply_of_mem_span (f := LinearMap.applyₗ ∘ u)
+      (g := LinearMap.applyₗ A) ?_ φ.property
     rintro _ ⟨ω, hω, rfl⟩
     exact hu ω hω
 
-/-- A linear functional is continuous in the selected topology exactly when it is a real linear
-combination of the selected states. -/
-lemma continuous_weakObservables_iff_mem_selectedSpan (S : Set P.State)
-    (φ : P.Observables →ₗ[ℝ] ℝ) :
-    Continuous (fun A : WeakObservables S ↦ φ A) ↔ φ ∈ selectedSpan S := by
-  refine ⟨fun h ↦ ?_,
-    fun h ↦ LinearMap.IsWeak.continuous_eval (WeakBilin.pairing (selectedPairing S)) ⟨φ, h⟩⟩
-  have key := (LinearMap.mem_span_iff_continuous (f := (selectedSpan S).subtype) φ).mpr
-  rw [Submodule.coe_subtype, Subtype.range_coe, Submodule.span_eq] at key
-  refine key (continuous_iff_le_induced.mpr ?_)
-  rw [← induced_to_pi]
-  exact h.le_induced
+/-- A linear functional is continuous in the weak topology of the family `S` exactly when it is a
+real linear combination of the states of the family. -/
+lemma continuous_weakObservables_iff_mem_span (S : Set P.State) (φ : P.Observables →ₗ[ℝ] ℝ) :
+    Continuous (φ ∘ (toWeakObservables S).symm) ↔
+      φ ∈ Submodule.span ℝ (State.toLinearMap '' S) := by
+  constructor
+  · intro h
+    have key := (LinearMap.mem_span_iff_continuous
+      (f := (Submodule.span ℝ (State.toLinearMap '' S)).subtype) φ).mpr
+    rw [Submodule.coe_subtype, Subtype.range_coe, Submodule.span_eq] at key
+    refine key (continuous_iff_le_induced.mpr ?_)
+    rw [← induced_to_pi]
+    exact h.le_induced
+  · intro h
+    exact LinearMap.IsWeak.continuous_eval
+      (WeakBilin.pairing (Submodule.span ℝ (State.toLinearMap '' S)).subtype.flip) ⟨φ, h⟩
 
 end ProbabilisticTheory.State
