@@ -1,6 +1,5 @@
 Physlib/Mathematics/ForMathlib/DataStructures/Matrix/LieTrace.lean : line 1 : ERR_ERW : 2 uses of erw
 Physlib/Mathematics/ForMathlib/Fin/Involutions.lean : line 1 : ERR_ERW : 2 uses of erw
-Physlib/Mathematics/ForMathlib/List.lean : line 1 : ERR_ERW : 2 uses of erw
 Physlib/Mathematics/Groups/SO3/Basic.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/Particles/BeyondTheStandardModel/RHN/AnomalyCancellation/FamilyMaps.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/Particles/StandardModel/AnomalyCancellation/Permutations.lean : line 1 : ERR_ERW : 1 uses of erw
