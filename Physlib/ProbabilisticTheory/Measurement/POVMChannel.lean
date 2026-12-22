@@ -17,18 +17,20 @@ A POVM gives a channel from the classical system on its outcomes.
 
 ## i. Overview
 
-Let `E` be a POVM with outcomes in `X`. Its channel sends a bounded function `f` on `X` to the
-observable `∫ f dE`. The channel sends the indicator of an event to the effect of the event.
+A POVM `E` with outcomes in `X` is a measure with values in the effects. A bounded function `f`
+on `X` has the integral `∫ f dE`, which is an observable. Integration against `E` is the channel
+of the POVM. It sends the indicator of an event to the effect of the event.
 
 ## ii. Key results
 
+- `ProbabilisticTheory.POVM.integral` : the integral of a function of the outcome against a POVM.
 - `ProbabilisticTheory.POVM.toChannel` : the channel of a POVM.
 - `ProbabilisticTheory.POVM.toChannel_indicator` : the channel of a POVM sends the indicator of an
   event to the effect of the event.
 
 ## iii. Table of contents
 
-- A. The channel as a continuous linear map
+- A. The integral against a POVM
 - B. The channel of a POVM
 
 ## iv. References
@@ -45,20 +47,18 @@ namespace ProbabilisticTheory.POVM
 
 variable {P : ProbabilisticTheory} {X : Type*} [MeasurableSpace X] (E : P.POVM X)
 
-/-! ## A. The channel as a continuous linear map -/
+/-! ## A. The integral against a POVM -/
 
 variable [CompleteSpace P.Observables]
 
-/-- The channel of a POVM `E` as a continuous linear map. It sends a bounded function `f` on the
-outcomes to the observable `∫ f dE`. -/
-noncomputable def toContinuousLinearMap : Observables (measurable X) →L[ℝ] P.Observables :=
+/-- The integral `∫ f dE` of a bounded function `f` on the outcomes against a POVM `E`. -/
+noncomputable def integral : Observables (measurable X) →L[ℝ] P.Observables :=
   (integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union).extendOfNorm ofSimpleFunc
 
-/-- A function `f` with finitely many values `r` is sent to the sum of
+/-- The integral of a function `f` with finitely many values `r` is the sum of
 `r • E.effect (f⁻¹' {r})`. -/
-lemma toContinuousLinearMap_ofSimpleFunc (f : SimpleFunc X ℝ) :
-    E.toContinuousLinearMap (ofSimpleFunc f) =
-      integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f := by
+lemma integral_ofSimpleFunc (f : SimpleFunc X ℝ) : E.integral (ofSimpleFunc f) =
+    integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f := by
   refine LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc ⟨1, ?_⟩ f
   intro g
   have h := integralOfAdditive_mem_Icc _ E.effect_union (fun s ↦ (E.effect s).2.1)
@@ -67,18 +67,16 @@ lemma toContinuousLinearMap_ofSimpleFunc (f : SimpleFunc X ℝ) :
   rw [one_mul]
   exact orderUnitNorm_le ⟨norm_nonneg _, h.1, h.2⟩
 
-/-- The constant function `1` is sent to the unit. -/
-lemma toContinuousLinearMap_one : E.toContinuousLinearMap 1 = 1 := by
-  rw [← ofSimpleFunc_const_one, toContinuousLinearMap_ofSimpleFunc, integralOfAdditive_const,
-    one_smul, Function.comp_apply, E.effect_top, Effect.coe_one]
+/-- The integral of the constant function `1` is the unit. -/
+lemma integral_one : E.integral 1 = 1 := by
+  rw [← ofSimpleFunc_const_one, integral_ofSimpleFunc, integralOfAdditive_const, one_smul,
+    Function.comp_apply, E.effect_top, Effect.coe_one]
 
-/-- A positive function is sent to a positive observable. -/
-lemma toContinuousLinearMap_nonneg (f : Observables (measurable X)) (hf : 0 ≤ f) :
-    0 ≤ E.toContinuousLinearMap f := by
-  refine ge_of_tendsto' ((E.toContinuousLinearMap.continuous.tendsto f).comp
-    (tendsto_approxObservables f)) ?_
+/-- The integral of a positive function is positive. -/
+lemma integral_nonneg (f : Observables (measurable X)) (hf : 0 ≤ f) : 0 ≤ E.integral f := by
+  refine ge_of_tendsto' ((E.integral.continuous.tendsto f).comp (tendsto_approxObservables f)) ?_
   intro n
-  rw [Function.comp_apply, approxObservables, toContinuousLinearMap_ofSimpleFunc]
+  rw [Function.comp_apply, approxObservables, integral_ofSimpleFunc]
   exact integralOfAdditive_nonneg _ _ (fun s ↦ (E.effect s).2.1) fun x ↦
     SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x)
 
@@ -86,12 +84,12 @@ lemma toContinuousLinearMap_nonneg (f : Observables (measurable X)) (hf : 0 ≤ 
 
 /-- The channel of a POVM `E` sends a function `f` on the outcomes to the observable `∫ f dE`. -/
 noncomputable def toChannel : Channel (measurable X) P :=
-  .ofLinearMap E.toContinuousLinearMap E.toContinuousLinearMap_nonneg E.toContinuousLinearMap_one
+  .ofLinearMap E.integral E.integral_nonneg E.integral_one
 
 /-- The channel of a POVM sends the indicator of an event to the effect of the event. -/
 @[simp]
 lemma toChannel_indicator (s : Event X) : E.toChannel (indicator s) = E.effect s := by
   rw [← ofSimpleFunc_piecewise_one_zero]
-  exact (E.toContinuousLinearMap_ofSimpleFunc _).trans (integralOfAdditive_piecewise _ _ s.2)
+  exact (E.integral_ofSimpleFunc _).trans (integralOfAdditive_piecewise _ _ s.2)
 
 end ProbabilisticTheory.POVM
