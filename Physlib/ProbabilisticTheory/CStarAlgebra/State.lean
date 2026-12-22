@@ -5,6 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Mathlib.Analysis.CStarAlgebra.Projection
 public import Physlib.ProbabilisticTheory.State.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Traciality
@@ -26,6 +29,9 @@ A state is a channel into ℝ. The scalar identification
 A tracial state assigns the same expectation to the positive observables `a⋆a` and `aa⋆`.
 Equivalently its complex extension is cyclic on products.
 
+A projection `p` of probability close to one hardly changes expectation values: cutting an
+operator `a` down to `p a p` changes its expectation value by at most `2 ‖a‖ √ω(1 - p)`.
+
 The values `ω (aᵢ aⱼ)` of a state on products of observables form a positive semidefinite matrix,
 since `ω (b⋆ b)` is nonnegative for every linear combination `b` of the observables `aᵢ`.
 
@@ -40,12 +46,15 @@ since `ω (b⋆ b)` is nonnegative for every linear combination `b` of the obser
 - `ProbabilisticTheory.State.IsTracial` : equality of expectations on `a⋆a` and `aa⋆`.
 - `ProbabilisticTheory.State.isTracial_iff_extend_map_mul_comm` : traciality is equivalent to
   cyclicity of the complex extension.
+- `ProbabilisticTheory.State.tendsto_extend_mul_mul` : cutting down to projections whose
+  probability tends to one recovers the expectation values.
 
 ## iii. Table of contents
 
 - A. States on all operators
 - B. Products of observables
 - C. Tracial states
+- D. Projections of probability close to one
 
 ## iv. References
 
@@ -53,7 +62,7 @@ since `ω (b⋆ b)` is nonnegative for every linear combination `b` of the obser
 
 @[expose] public section
 
-open ProbabilisticTheory ComplexOrder
+open Filter Topology ProbabilisticTheory ComplexOrder
 
 namespace ProbabilisticTheory.State
 
@@ -150,5 +159,45 @@ lemma isTracial_iff_star_mul_self_eq_mul_star_self (ω : (ofCStarAlgebra 𝒜).S
     ω.IsTracial ↔ ∀ a : 𝒜, ω.extend (star a * a) = ω.extend (a * star a) :=
   (isTracial_iff_extend_map_mul_comm ω).trans
     (LinearMap.map_mul_comm_iff_star_mul_self_eq_mul_star_self ω.extend.toLinearMap)
+
+/-! ## D. Projections of probability close to one -/
+
+/-- Cutting an operator `a` down to `p a p` with a projection `p` changes its expectation value by
+at most `2 ‖a‖ √ω(1 - p)`. -/
+lemma norm_extend_sub_extend_mul_mul_le (ω : (ofCStarAlgebra 𝒜).State) {p : 𝒜}
+    (hp : IsStarProjection p) (a : 𝒜) :
+    ‖ω.extend a - ω.extend (p * a * p)‖ ≤ 2 * ‖a‖ * √‖ω.extend (1 - p)‖ := by
+  have hb (x : 𝒜) : √‖ω.extend (star x * x)‖ ≤ ‖x‖ := by
+    have h := PositiveLinearMap.norm_apply_le_of_nonneg ω.extend _ (star_mul_self_nonneg x)
+    rw [extend_one, norm_one, one_mul, CStarRing.norm_star_mul_self] at h
+    simpa [Real.sqrt_mul_self (norm_nonneg x)] using Real.sqrt_le_sqrt h
+  have hq : star (1 - p) * (1 - p) = 1 - p := by
+    rw [hp.one_sub.isSelfAdjoint.star_eq, hp.one_sub.isIdempotentElem.eq]
+  have h : a - p * a * p = star (1 - p) * a + star (star a * p) * (1 - p) := by
+    rw [star_mul, star_star, hp.isSelfAdjoint.star_eq, hp.one_sub.isSelfAdjoint.star_eq]
+    noncomm_ring
+  have h₁ := PositiveLinearMap.norm_map_star_mul_le ω.extend (1 - p) a
+  have h₂ := PositiveLinearMap.norm_map_star_mul_le ω.extend (star a * p) (1 - p)
+  rw [hq] at h₁ h₂
+  have h₃ := (hb (star a * p)).trans ((norm_mul_le _ _).trans
+    (by simpa using mul_le_of_le_one_right (norm_nonneg a) hp.norm_le))
+  rw [← map_sub, h, map_add]
+  refine (norm_add_le _ _).trans ?_
+  nlinarith [hb a, Real.sqrt_nonneg ‖ω.extend (1 - p)‖, Real.sqrt_nonneg ‖ω.extend (star a * a)‖,
+    Real.sqrt_nonneg ‖ω.extend (star (star a * p) * (star a * p))‖]
+
+/-- If the probabilities of projections `pₙ` tend to one, the expectation value of `pₙ a pₙ` tends
+to that of `a`. -/
+lemma tendsto_extend_mul_mul (ω : (ofCStarAlgebra 𝒜).State) {p : ℕ → 𝒜}
+    (hp : ∀ n, IsStarProjection (p n)) (h : Tendsto (ω.extend ∘ p) atTop (𝓝 1)) (a : 𝒜) :
+    Tendsto (fun n ↦ ω.extend (p n * a * p n)) atTop (𝓝 (ω.extend a)) := by
+  have h₁ : Tendsto (fun n ↦ ω.extend (1 - p n)) atTop (𝓝 0) := by
+    simpa [map_sub, extend_one] using h.const_sub (1 : ℂ)
+  have h₀ := ((continuous_norm.tendsto _).comp h₁ |>.sqrt).const_mul (2 * ‖a‖)
+  rw [norm_zero, Real.sqrt_zero, mul_zero] at h₀
+  refine tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero (fun _ ↦ norm_nonneg _) ?_ h₀)
+  intro n
+  rw [norm_sub_rev]
+  exact ω.norm_extend_sub_extend_mul_mul_le (hp n) a
 
 end ProbabilisticTheory.State
