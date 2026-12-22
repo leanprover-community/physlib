@@ -99,11 +99,7 @@ lemma observable_nonneg {f : Observables (measurable X)} (hf : 0 ≤ f) : 0 ≤ 
 noncomputable def toChannel : Channel (measurable X) P :=
   .ofLinearMap E.observable.toLinearMap (fun _ ↦ E.observable_nonneg) E.observable_one
 
-lemma toChannel_apply (f : Observables (measurable X)) : E.toChannel f = E.observable f := rfl
-
-/-- The channel of a POVM sends the indicator of an event to the effect of the event. -/
 @[simp]
-lemma toChannel_indicator (s : Event X) : E.toChannel (indicator s) = E.effect s :=
-  E.observable_indicator s
+lemma toChannel_apply (f : Observables (measurable X)) : E.toChannel f = E.observable f := rfl
 
 end ProbabilisticTheory.POVM
