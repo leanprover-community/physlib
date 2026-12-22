@@ -22,12 +22,17 @@ The lemmas that two or more metric charts share, so that no chart folder repeats
 
 ## i. Overview
 
-The charts of `Metrics/` are static diagonal line elements, so several of them share the same
+Many charts of `Metrics/` are static diagonal line elements, so several of them share the same
 one-variable computations even when their coordinate scales differ. This module collects those
 computations once, for every chart that needs them: a lemma belongs here as soon as a second chart
 shares it, and a chart folder keeps only what is genuinely its own, such as the scales of its
 coordinates, the closed forms of its nonvanishing symbols, and the closed-form table with its case
 analysis over the index triple.
+
+The metric charts use geometric units with the speed of light set to one: their mass, charge and
+spin parameters are real numbers in those units. This is the chart convention of this directory,
+not a definition of the speed of light; unit-carrying versions can pass a `SpeedOfLight`
+parameter separately.
 
 Two families live here. The first are the profiles of the time-time and radial components `-f(ξ)`
 and `f(ξ)⁻¹`, namely `f'/(2f)`, `-f'/(2f)` and `f f'/2`, with their derivatives: whatever the chart,

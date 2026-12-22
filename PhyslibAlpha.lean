@@ -904,6 +904,8 @@ public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Ricci
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
+public import PhyslibAlpha.Relativity.General.Metrics.Doran.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Doran.KerrNewman
 public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.KerrNewman
 public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.ReissnerNordstrom
