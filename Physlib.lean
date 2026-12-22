@@ -191,6 +191,7 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Duality
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Functional
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.MonotoneLimit
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.RankOne
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
@@ -502,7 +503,6 @@ public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
 public import Physlib.QuantumMechanics.HilbertSpaces.Effect
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Operators
-public import Physlib.QuantumMechanics.HilbertSpaces.NormalState
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.Gaussians
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.PlaneWaves

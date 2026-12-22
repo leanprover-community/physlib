@@ -17,11 +17,13 @@ An operator `T` is trace class exactly when the diagonal sum of `|T|` is finite.
 
 A positive operator is trace class exactly when the sum of its diagonal entries in a Hilbert basis
 is finite. The polar decomposition gives `T = V |T|` and `|T| = V⋆ T`, so `T` is trace class
-exactly when the positive operator `|T|` is trace class.
+exactly when the positive operator `|T|` is trace class. Every trace-class operator is a linear
+combination of positive ones.
 
 ## ii. Key results
 
 - `ContinuousLinearMap.TraceClass.abs` : the absolute value `|T|` as a trace-class operator.
+- `ContinuousLinearMap.TraceClass.span_nonneg` : the positive operators span the trace class.
 - `ContinuousLinearMap.IsTraceClass.iff_summable_of_nonneg` : positive trace-class operators.
 - `ContinuousLinearMap.IsTraceClass.abs_iff` : `|T|` is trace class exactly when `T` is.
 - `ContinuousLinearMap.IsTraceClass.iff_summable_abs` : trace-class operators by the diagonal sum
@@ -39,7 +41,7 @@ exactly when the positive operator `|T|` is trace class.
 
 @[expose] public section
 
-open scoped ComplexOrder InnerProductSpace
+open scoped ComplexOrder ComplexStarModule InnerProductSpace
 
 namespace ContinuousLinearMap
 
@@ -56,6 +58,24 @@ noncomputable def TraceClass.abs (T : TraceClass H) : TraceClass H :=
 @[simp] lemma TraceClass.toOperator_abs (T : TraceClass H) :
     TraceClass.toOperator T.abs = CFC.abs (TraceClass.toOperator T) :=
   star_polarFactor_mul_self _
+
+/-- The positive trace-class operators span the trace class. -/
+lemma TraceClass.span_nonneg :
+    Submodule.span ℂ {T : TraceClass H | 0 ≤ TraceClass.toOperator T} = ⊤ := by
+  have hspan {T : TraceClass H} (hT : IsSelfAdjoint T) :
+      T ∈ Submodule.span ℂ {T : TraceClass H | 0 ≤ TraceClass.toOperator T} := by
+    have hT' : IsSelfAdjoint (TraceClass.toOperator T) := congrArg TraceClass.toOperator hT
+    have h : (2 : ℂ)⁻¹ • ((T.abs + T) - (T.abs - T)) = T := by module
+    rw [← h]
+    refine Submodule.smul_mem _ _ (Submodule.sub_mem _ (Submodule.subset_span ?_)
+      (Submodule.subset_span ?_))
+    · rw [Set.mem_ofPred_eq, map_add, TraceClass.toOperator_abs, CFC.abs_add_self _ hT']
+      exact nsmul_nonneg (CFC.posPart_nonneg _) 2
+    · rw [Set.mem_ofPred_eq, map_sub, TraceClass.toOperator_abs, CFC.abs_sub_self _ hT']
+      exact nsmul_nonneg (CFC.negPart_nonneg _) 2
+  refine top_unique fun T _ ↦ ?_
+  rw [← realPart_add_I_smul_imaginaryPart T]
+  exact Submodule.add_mem _ (hspan (ℜ T).2) (Submodule.smul_mem _ _ (hspan (ℑ T).2))
 
 namespace IsTraceClass
 

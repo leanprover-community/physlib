@@ -105,6 +105,15 @@ lemma trace_mulRight (A : H →L[ℂ] H) (T : TraceClass H) :
   rw [trace_eq_tsum (T := mulRight A T) (h.mul_right A), trace_eq_tsum (T := A • T) (h.mul_left A)]
   simp [adjoint_inner_left]
 
+/-- The trace of `A T` is real for self-adjoint operators `A` and `T`. -/
+lemma ofReal_re_trace_smul {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) {T : TraceClass H}
+    (hT : IsSelfAdjoint T) : ((trace (A • T)).re : ℂ) = trace (A • T) := by
+  refine Complex.conj_eq_iff_re.mp ?_
+  rw [← Complex.star_def, ← trace_star, ← trace_mulRight A T]
+  have hT' : star (toOperator T) = toOperator T := congrArg toOperator hT
+  exact congrArg trace (toOperator_injective (by
+    rw [toOperator_star, map_smul, smul_eq_mul, star_mul, hA.star_eq, hT', toOperator_mulRight]))
+
 /-- The trace of a positive operator is nonnegative. -/
 lemma trace_nonneg {T : TraceClass H} (hT : 0 ≤ toOperator T) : 0 ≤ trace T := by
   obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H
