@@ -87,11 +87,12 @@ combination of the selected states. -/
 lemma continuous_weakObservables_iff_mem_selectedSpan (S : Set P.State)
     (φ : P.Observables →ₗ[ℝ] ℝ) :
     Continuous (fun A : WeakObservables S ↦ φ A) ↔ φ ∈ selectedSpan S := by
-  refine ⟨fun h ↦ ?_, fun h ↦ WeakBilin.eval_continuous (selectedPairing S) ⟨φ, h⟩⟩
-  let f : StrongDual ℝ (WeakObservables S) := ⟨φ, h⟩
-  obtain ⟨ψ, hψ⟩ := @LinearMap.dualEmbedding_surjective ℝ P.Observables (selectedSpan S)
-    _ _ _ _ _ (selectedPairing S) f
-  have h' : ψ.val = φ := LinearMap.ext fun A ↦ DFunLike.congr_fun hψ A
-  exact h' ▸ ψ.2
+  refine ⟨fun h ↦ ?_,
+    fun h ↦ LinearMap.IsWeak.continuous_eval (WeakBilin.pairing (selectedPairing S)) ⟨φ, h⟩⟩
+  have key := (LinearMap.mem_span_iff_continuous (f := (selectedSpan S).subtype) φ).mpr
+  rw [Submodule.coe_subtype, Subtype.range_coe, Submodule.span_eq] at key
+  refine key (continuous_iff_le_induced.mpr ?_)
+  rw [← induced_to_pi]
+  exact h.le_induced
 
 end ProbabilisticTheory.State
