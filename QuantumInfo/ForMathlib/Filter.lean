@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Order.Floor.Semifield
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
+public import Aesop
+public import Mathlib.Tactic.Lemma
 
 
 @[expose] public section

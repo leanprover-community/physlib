@@ -6,7 +6,9 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Mathematics.LeviCivita.Basic
-public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 /-!
 # The antisymmetric symbol and complex conjugation in `SU(2)`
 

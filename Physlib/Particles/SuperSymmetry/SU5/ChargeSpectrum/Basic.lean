@@ -9,6 +9,9 @@ public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Finset.Option
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Charge Spectrum

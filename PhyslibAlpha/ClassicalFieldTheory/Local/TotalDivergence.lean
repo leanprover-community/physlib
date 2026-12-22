@@ -5,7 +5,7 @@ Authors: Juan Jose Fernandez Morales
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.Local.FirstOrder
+public import PhyslibAlpha.ClassicalFieldTheory.Local.FirstVariation
 /-!
 # Total divergences in local classical field theory
 

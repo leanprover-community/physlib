@@ -5,7 +5,12 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Physlib.Relativity.Tensors.RealTensor.Basic
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Geometry.Convex.ConvexSpace.Defs
+public import Mathlib.Tactic.Positivity
+public import Physlib.Relativity.Tensors.Reindexing
 
 /-!
 

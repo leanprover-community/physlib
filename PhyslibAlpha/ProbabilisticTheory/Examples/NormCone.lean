@@ -5,8 +5,11 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.State.Separation
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
+public import Mathlib.Analysis.Normed.Group.AddTorsor
+public import PhyslibAlpha.ProbabilisticTheory.State.Metric
 
 /-!
 # Order-unit spaces built from a normed vector space

@@ -6,6 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Eigenvalue bounds for Hermitian matrices

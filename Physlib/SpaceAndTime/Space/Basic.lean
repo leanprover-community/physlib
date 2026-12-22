@@ -6,6 +6,7 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Space

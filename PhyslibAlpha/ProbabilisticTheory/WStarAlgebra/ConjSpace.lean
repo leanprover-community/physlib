@@ -6,6 +6,9 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

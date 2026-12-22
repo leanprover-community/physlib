@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Distribution.TestFunction
 public import Mathlib.Topology.ContinuousMap.CompactlySupported
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

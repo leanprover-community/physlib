@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Set.PowersetCard
 public import QuantumInfo.ForMathlib.Matrix
 public import Mathlib.Tactic.Cases
+public import Mathlib.Tactic.Linter.Style
 
 /-! # Majorization and weak log-majorization
 

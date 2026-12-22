@@ -8,6 +8,9 @@ module
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.Algebra.Group.Units
+public import Aesop
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
 /-!
 # The group SO(3)
 

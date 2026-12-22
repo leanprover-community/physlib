@@ -7,10 +7,10 @@ module
 
 public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Topology.Algebra.Star.Unitary
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Algebra.Group.Submonoid.Units
+public import Mathlib.Tactic.Lemma
 /-!
 # Global gauge groups
 

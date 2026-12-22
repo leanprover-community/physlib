@@ -7,6 +7,8 @@ module
 
 public import Mathlib.MeasureTheory.Constructions.Pi
 import all Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

@@ -6,6 +6,7 @@ Authors: Tom Diem
 module
 
 public import PhyslibAlpha.Mathematics.LadderSystem.Basic
+public import Mathlib.Tactic.Linter.HaveILetI
 /-!
 
 # Vacuum states and creation-operator words
