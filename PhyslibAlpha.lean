@@ -895,6 +895,8 @@ public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.BoyerLindquist.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.BoyerLindquist.KerrNewman
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Einstein
