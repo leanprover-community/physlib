@@ -6,7 +6,6 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.Units.WithDim.Energy
-public import Physlib.StatisticalMechanics.BoltzmannConstant
 public import Physlib.Thermodynamics.Temperature.Basic
 /-!
 
