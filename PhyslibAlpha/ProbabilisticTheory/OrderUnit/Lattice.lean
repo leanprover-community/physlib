@@ -6,9 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Archimedean
-public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.PositiveDual
-public import PhyslibAlpha.Mathematics.Order.Freudenthal
-public import PhyslibAlpha.Mathematics.Order.PositiveDual.RieszKantorovich
+public import Mathlib.Algebra.Order.Module.PositiveLinearMap
 
 /-!
 # Lattice-ordered observables

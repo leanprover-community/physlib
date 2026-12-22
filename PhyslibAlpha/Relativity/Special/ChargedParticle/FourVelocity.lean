@@ -8,7 +8,6 @@ module
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Deriv
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
 public import Physlib.SpaceAndTime.Space.CrossProduct
-import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 
 # The four-velocity of a particle with a given momentum

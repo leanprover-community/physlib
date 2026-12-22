@@ -5,7 +5,10 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.DimensionRaising.Descent
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.CategoryTheory.Category.Init
+public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.FreeEvolution
+public import PhyslibAlpha.Mathematics.Fourier.LinearChange
 
 /-!
 

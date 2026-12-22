@@ -67,7 +67,7 @@ public import Physlib.ClassicalMechanics.RigidBody.KineticEnergy
 public import Physlib.ClassicalMechanics.RigidBody.Motion
 public import Physlib.ClassicalMechanics.RigidBody.SolidSphere
 public import Physlib.ClassicalMechanics.Scattering.RigidSphere
-public import Physlib.ClassicalMechanics.Vibrations.LinearTriatomic
+public import Physlib.ClassicalMechanics.Vibrations.LinearTriatomic.Basic
 public import Physlib.ClassicalMechanics.WaveEquation.Basic
 public import Physlib.ClassicalMechanics.WaveEquation.HarmonicWave
 public import Physlib.CondensedMatter.BandTheory.Basic
@@ -705,8 +705,10 @@ public import Physlib.SpaceAndTime.Space.EuclideanGroup.Action
 public import Physlib.SpaceAndTime.Space.EuclideanGroup.AffineGroup
 public import Physlib.SpaceAndTime.Space.EuclideanGroup.Basic
 public import Physlib.SpaceAndTime.Space.Integrals.Basic
+public import Physlib.SpaceAndTime.Space.Integrals.CoulombBound
 public import Physlib.SpaceAndTime.Space.Integrals.Hardy
 public import Physlib.SpaceAndTime.Space.Integrals.IntegrationByParts
+public import Physlib.SpaceAndTime.Space.Integrals.Laplacian
 public import Physlib.SpaceAndTime.Space.Integrals.NormPow
 public import Physlib.SpaceAndTime.Space.Integrals.RadialAngularMeasure
 public import Physlib.SpaceAndTime.Space.IsDistBounded

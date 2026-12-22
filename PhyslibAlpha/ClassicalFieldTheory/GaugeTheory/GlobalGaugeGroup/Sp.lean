@@ -7,6 +7,7 @@ module
 
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 public import Mathlib.LinearAlgebra.SymplecticGroup
+public import Mathlib.Topology.Algebra.Star.Unitary
 /-!
 # The global gauge group Sp(n)
 

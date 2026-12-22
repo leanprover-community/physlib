@@ -10,6 +10,9 @@ public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

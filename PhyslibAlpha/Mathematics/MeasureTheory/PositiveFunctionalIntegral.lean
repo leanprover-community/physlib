@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.Convex.Cone.Extension
 public import Mathlib.Topology.ContinuousMap.Lattice
 public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Positive functionals are integrals

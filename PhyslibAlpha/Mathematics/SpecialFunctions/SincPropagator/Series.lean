@@ -11,6 +11,8 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
 
 /-!
 

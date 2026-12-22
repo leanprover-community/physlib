@@ -8,8 +8,6 @@ module
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

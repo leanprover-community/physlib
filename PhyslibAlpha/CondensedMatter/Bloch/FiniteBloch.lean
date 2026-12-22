@@ -6,7 +6,10 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.TypeStar
 
 /-!
 

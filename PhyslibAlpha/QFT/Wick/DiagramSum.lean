@@ -6,6 +6,7 @@ Authors: Yi Wang
 module
 
 public import PhyslibAlpha.QFT.Wick.Symmetry
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Sums over unlabelled Wick diagrams

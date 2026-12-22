@@ -8,6 +8,8 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.JB.Basic
 public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.Jordan
 public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.OrderUnit
+public import Mathlib.Tactic.Linter.Style
+public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Observable
 
 /-!
 

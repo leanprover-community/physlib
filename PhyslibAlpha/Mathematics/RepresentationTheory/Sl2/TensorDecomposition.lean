@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.CommutingActions
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.TensorHighestWeight
+public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.ClebschGordan
 
 /-!
 # The equivariant Clebsch–Gordan decomposition
