@@ -34,7 +34,7 @@ four square roots is `√C · ∏ᵢ (jᵢ - mᵢ)! (jᵢ + mᵢ)!` with
 ## iv. References
 
 - NIST Digital Library of Mathematical Functions, Sec. 34.2, Eqs. 34.2.4–34.2.5, and Sec. 34.4,
-  Eq. 34.4.1, https://dlmf.nist.gov/34.
+  Eq. 34.4.1, https://dlmf.nist.gov/34. [ref: nist_dlmf]
 
 -/
 
