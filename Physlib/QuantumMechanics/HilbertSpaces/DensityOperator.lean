@@ -122,8 +122,8 @@ lemma toState_injective : Function.Injective (toState (H := H)) := by
 
 /-! ## C. States of density operators are normal -/
 
-/-- If a directed family of observables increases to its supremum, the expectation values in the
-state of a density operator increase to that of the supremum. -/
+/-- If observables `Aᵢ` increase to an observable `A`, the expectation values `tr (ρ Aᵢ)` in the
+state of the density operator `ρ` increase to `tr (ρ A)`. -/
 lemma upperScottContinuous_toState (ρ : DensityOperator H) : UpperScottContinuous ρ.toState := by
   intro d hd hdir B hB
   have := hdir.isDirectedOrder
