@@ -20,8 +20,8 @@ spinor tensors.
 
 ## ii. Key results
 
-- `weylIndicesEquiv` is the equivalence between upper- and lower-index bispinor representations.
-- `weylIndicesEquiv_apply` and `weylIndicesEquiv_symm_apply` give the metric contractions.
+- `Bispinor.indicesEquiv` relates upper- and lower-index bispinor representations.
+- `Bispinor.indicesEquiv_apply` and `Bispinor.indicesEquiv_symm_apply` give the metric contractions.
 - `raise_lower_weyl_indices` recovers a bispinor after lowering and raising both indices.
 - `contrBispinorUp_eq_metric_contr_contrBispinorDown` recovers the upper Weyl indices for a vector.
 - `coBispinorUp_eq_metric_contr_coBispinorDown` gives the corresponding formula for a covector.
@@ -30,6 +30,9 @@ spinor tensors.
 
 - A. Bispinors from Lorentz vectors and covectors
 - B. Raising and lowering the Weyl indices
+  - B.1. The index equivalence
+  - B.2. Metric contraction formulas
+  - B.3. Recovering upper-index bispinors
 
 ## iv. References
 
@@ -74,19 +77,23 @@ def coBispinorUp (p : ℂT[.down]) : ℂT[.upL, .upR] := permT id (IsReindexing.
 def coBispinorDown (p : ℂT[.down]) : ℂT[.downL, .downR] := permT id (IsReindexing.auto)
   {εL' | α α' ⊗ εR' | β β' ⊗ coBispinorUp p | α β}ᵀ
 
+end complexLorentzTensor
+
+namespace Bispinor
+
+open complexLorentzTensor TensorSpecies Tensor
+
 /-!
 
 ## B. Raising and lowering the Weyl indices
 
-The Weyl metrics are antisymmetric. Contracting the first slot of each lower-index metric
-introduces a minus sign relative to the individual Weyl duality maps. The two signs cancel
-when lowering both indices.
+### B.1. The index equivalence
 
 -/
 
 /-- The equivariant equivalence lowering both Weyl indices of a bispinor under the
 action of `SL(2,ℂ)`. -/
-def weylIndicesEquiv :
+def indicesEquiv :
     (Representation.tprod LeftHandedWeyl.rep RightHandedWeyl.rep).Equiv
       (Representation.tprod DualLeftHandedWeyl.rep DualRightHandedWeyl.rep) :=
   Representation.Equiv.mk
@@ -96,24 +103,34 @@ def weylIndicesEquiv :
       RightHandedWeyl.dualEquiv.toIntertwiningMap).isIntertwining'
 
 /-- Lowering both indices of a product of Weyl spinors applies the duality map to each spinor. -/
-lemma weylIndicesEquiv_tmul (x : LeftHandedWeyl) (y : RightHandedWeyl) :
-    weylIndicesEquiv (x ⊗ₜ[ℂ] y) =
+lemma indicesEquiv_tmul (x : LeftHandedWeyl) (y : RightHandedWeyl) :
+    indicesEquiv (x ⊗ₜ[ℂ] y) =
       LeftHandedWeyl.dualEquiv x ⊗ₜ[ℂ] RightHandedWeyl.dualEquiv y :=
   TensorProduct.congr_tmul _ _ _ _
 
 /-- Raising both indices of a product of dual Weyl spinors applies the inverse duality maps. -/
-lemma weylIndicesEquiv_symm_tmul (x : DualLeftHandedWeyl) (y : DualRightHandedWeyl) :
-    weylIndicesEquiv.symm (x ⊗ₜ[ℂ] y) =
+lemma indicesEquiv_symm_tmul (x : DualLeftHandedWeyl) (y : DualRightHandedWeyl) :
+    indicesEquiv.symm (x ⊗ₜ[ℂ] y) =
       LeftHandedWeyl.dualEquiv.symm x ⊗ₜ[ℂ] RightHandedWeyl.dualEquiv.symm y :=
   TensorProduct.congr_symm_tmul _ _ _ _
 
-private lemma weylIndicesEquiv_basis (i j : Fin 2) :
+/-!
+
+### B.2. Metric contraction formulas
+
+The Weyl metrics are antisymmetric. Contracting the first slot of each lower-index metric
+introduces a minus sign relative to the individual Weyl duality maps. The two signs cancel
+when lowering both indices.
+
+-/
+
+private lemma indicesEquiv_basis (i j : Fin 2) :
     {fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR)
-        (weylIndicesEquiv (LeftHandedWeyl.basis i ⊗ₜ[ℂ] RightHandedWeyl.basis j)) | α' β' =
+        (indicesEquiv (LeftHandedWeyl.basis i ⊗ₜ[ℂ] RightHandedWeyl.basis j)) | α' β' =
       εL' | α α' ⊗ εR' | β β' ⊗
       (fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR)
         (LeftHandedWeyl.basis i ⊗ₜ[ℂ] RightHandedWeyl.basis j)) | α β}ᵀ := by
-  rw [weylIndicesEquiv_tmul, fromPairT_apply_basis_repr, basis_eq_ofGaussianInt,
+  rw [indicesEquiv_tmul, fromPairT_apply_basis_repr, basis_eq_ofGaussianInt,
     dualLeftMetric_eq_ofGaussianInt, dualRightMetric_eq_ofGaussianInt]
   simp only [prodT_ofGaussianInt_ofGaussianInt, contrT_ofGaussianInt, permT_ofGaussianInt]
   apply (Tensor.basis _).repr.injective
@@ -148,30 +165,47 @@ private lemma weylIndicesEquiv_basis (i j : Fin 2) :
   decide +kernel
 
 /-- Lowering both Weyl indices corresponds to contracting the lower-index Weyl metrics. -/
-lemma weylIndicesEquiv_apply (x : LeftHandedWeyl ⊗[ℂ] RightHandedWeyl) :
-    {fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR)
-        (weylIndicesEquiv x) | α' β' =
-      εL' | α α' ⊗ εR' | β β' ⊗
-      (fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR) x) | α β}ᵀ := by
-  refine Submodule.span_induction ?_ ?_ ?_ ?_
-    (Basis.mem_span (Basis.tensorProduct LeftHandedWeyl.basis RightHandedWeyl.basis) x)
-  · rintro _ ⟨⟨i, j⟩, rfl⟩
-    rw [Basis.tensorProduct_apply]
-    exact weylIndicesEquiv_basis i j
-  · simp only [map_zero]
-  · intro t u _ _ ht hu
-    simpa only [map_add] using congrArg₂ (· + ·) ht hu
-  · intro r t _ ht
-    simpa only [map_smul] using congrArg (r • ·) ht
+lemma indicesEquiv_apply (x : LeftHandedWeyl ⊗[ℂ] RightHandedWeyl) :
+    indicesEquiv x =
+      dualLeftDualRightToMatrix.symm
+        (toMatrix (permT id IsReindexing.auto
+          {εL' | α α' ⊗ εR' | β β' ⊗
+            (fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR) x) | α β}ᵀ :
+              ℂT[.downL, .downR])) := by
+  have h : fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR)
+      (indicesEquiv x) =
+      permT id IsReindexing.auto
+        {εL' | α α' ⊗ εR' | β β' ⊗
+          (fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR) x) | α β}ᵀ := by
+    refine Submodule.span_induction ?_ ?_ ?_ ?_
+      (Basis.mem_span (Basis.tensorProduct LeftHandedWeyl.basis RightHandedWeyl.basis) x)
+    · rintro _ ⟨⟨i, j⟩, rfl⟩
+      rw [Basis.tensorProduct_apply]
+      refine (indicesEquiv_basis i j).trans ?_
+      apply permT_congr
+      · funext k
+        fin_cases k <;> rfl
+      · rfl
+    · simp only [map_zero]
+    · intro t u _ _ ht hu
+      simpa only [map_add] using congrArg₂ (· + ·) ht hu
+    · intro r t _ ht
+      simpa only [map_smul] using congrArg (r • ·) ht
+  rw [← h]
+  obtain ⟨M, hM⟩ := dualLeftDualRightToMatrix.symm.surjective (indicesEquiv x)
+  rw [← hM, show fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR)
+    (dualLeftDualRightToMatrix.symm M) =
+      fromMatrixT (S := complexLorentzTensor) .downL .downR M from rfl,
+    toMatrix_fromMatrixT]
 
-private lemma weylIndicesEquiv_symm_basis (i j : Fin 2) :
+private lemma indicesEquiv_symm_basis (i j : Fin 2) :
     {fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR)
-        (weylIndicesEquiv.symm
+        (indicesEquiv.symm
           (DualLeftHandedWeyl.basis i ⊗ₜ[ℂ] DualRightHandedWeyl.basis j)) | α β =
       εL | α α' ⊗ εR | β β' ⊗
       (fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR)
         (DualLeftHandedWeyl.basis i ⊗ₜ[ℂ] DualRightHandedWeyl.basis j)) | α' β'}ᵀ := by
-  rw [weylIndicesEquiv_symm_tmul, fromPairT_apply_basis_repr, basis_eq_ofGaussianInt,
+  rw [indicesEquiv_symm_tmul, fromPairT_apply_basis_repr, basis_eq_ofGaussianInt,
     leftMetric_eq_ofGaussianInt, rightMetric_eq_ofGaussianInt]
   simp only [prodT_ofGaussianInt_ofGaussianInt, contrT_ofGaussianInt, permT_ofGaussianInt]
   apply (Tensor.basis _).repr.injective
@@ -206,21 +240,49 @@ private lemma weylIndicesEquiv_symm_basis (i j : Fin 2) :
   decide +kernel
 
 /-- Raising both Weyl indices corresponds to contracting the upper-index Weyl metrics. -/
-lemma weylIndicesEquiv_symm_apply (x : DualLeftHandedWeyl ⊗[ℂ] DualRightHandedWeyl) :
-    {fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR)
-        (weylIndicesEquiv.symm x) | α β =
-      εL | α α' ⊗ εR | β β' ⊗
-      (fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR) x) | α' β'}ᵀ := by
-  refine Submodule.span_induction ?_ ?_ ?_ ?_
-    (Basis.mem_span (Basis.tensorProduct DualLeftHandedWeyl.basis DualRightHandedWeyl.basis) x)
-  · rintro _ ⟨⟨i, j⟩, rfl⟩
-    rw [Basis.tensorProduct_apply]
-    exact weylIndicesEquiv_symm_basis i j
-  · simp only [map_zero]
-  · intro t u _ _ ht hu
-    simpa only [map_add] using congrArg₂ (· + ·) ht hu
-  · intro r t _ ht
-    simpa only [map_smul] using congrArg (r • ·) ht
+lemma indicesEquiv_symm_apply (x : DualLeftHandedWeyl ⊗[ℂ] DualRightHandedWeyl) :
+    indicesEquiv.symm x =
+      leftRightToMatrix.symm
+        (toMatrix (permT id IsReindexing.auto
+          {εL | α α' ⊗ εR | β β' ⊗
+            (fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR) x) | α' β'}ᵀ :
+              ℂT[.upL, .upR])) := by
+  have h : fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR)
+      (indicesEquiv.symm x) =
+      permT id IsReindexing.auto
+        {εL | α α' ⊗ εR | β β' ⊗
+          (fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR) x) | α' β'}ᵀ := by
+    refine Submodule.span_induction ?_ ?_ ?_ ?_
+      (Basis.mem_span (Basis.tensorProduct DualLeftHandedWeyl.basis DualRightHandedWeyl.basis) x)
+    · rintro _ ⟨⟨i, j⟩, rfl⟩
+      rw [Basis.tensorProduct_apply]
+      refine (indicesEquiv_symm_basis i j).trans ?_
+      apply permT_congr
+      · funext k
+        fin_cases k <;> rfl
+      · rfl
+    · simp only [map_zero]
+    · intro t u _ _ ht hu
+      simpa only [map_add] using congrArg₂ (· + ·) ht hu
+    · intro r t _ ht
+      simpa only [map_smul] using congrArg (r • ·) ht
+  rw [← h]
+  obtain ⟨M, hM⟩ := leftRightToMatrix.symm.surjective (indicesEquiv.symm x)
+  rw [← hM, show fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR)
+    (leftRightToMatrix.symm M) = fromMatrixT (S := complexLorentzTensor) .upL .upR M from rfl,
+    toMatrix_fromMatrixT]
+
+end Bispinor
+
+namespace complexLorentzTensor
+
+open TensorSpecies Tensor
+
+/-!
+
+### B.3. Recovering upper-index bispinors
+
+-/
 
 /-- Lowering and raising both indices recovers any tensor with one left-handed and one
 right-handed Weyl index. -/
@@ -234,18 +296,23 @@ lemma raise_lower_weyl_indices (t : ℂT[.upL, .upR]) :
     exact ⟨leftRightToMatrix.symm M, rfl⟩
   dsimp only
   have hl : fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR)
-      (weylIndicesEquiv x) =
+      (Bispinor.indicesEquiv x) =
       permT id IsReindexing.auto
         {εL' | α α' ⊗ εR' | β β' ⊗
           (fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR) x) | α β}ᵀ := by
-    refine (weylIndicesEquiv_apply x).trans ?_
-    apply permT_congr
-    · funext i
-      fin_cases i <;> rfl
-    · rfl
+    refine (congrArg (fromPairT (S := complexLorentzTensor) (c1 := .downL) (c2 := .downR))
+      (Bispinor.indicesEquiv_apply x)).trans ?_
+    exact fromMatrixT_toMatrix (S := complexLorentzTensor) (c0 := .downL) (c1 := .downR) _
   rw [← hl]
-  simpa only [Representation.Equiv.symm_apply_apply] using
-    weylIndicesEquiv_symm_apply (weylIndicesEquiv x)
+  refine (congrArg (fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR))
+    (Representation.Equiv.symm_apply_apply Bispinor.indicesEquiv x).symm).trans ?_
+  refine (congrArg (fromPairT (S := complexLorentzTensor) (c1 := .upL) (c2 := .upR))
+    (Bispinor.indicesEquiv_symm_apply (Bispinor.indicesEquiv x))).trans ?_
+  refine (fromMatrixT_toMatrix (S := complexLorentzTensor) (c0 := .upL) (c1 := .upR) _).trans ?_
+  apply permT_congr
+  · funext i
+    fin_cases i <;> rfl
+  · rfl
 
 /-- Raising both Weyl indices of the bispinor associated with a Lorentz vector recovers
 its upper-index form. -/
