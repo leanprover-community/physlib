@@ -292,6 +292,7 @@ public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 public import PhyslibAlpha.KineticTheory.Maxwellian.BiMaxwellian
 public import PhyslibAlpha.KineticTheory.Maxwellian.SpeedMoments
 public import PhyslibAlpha.KineticTheory.Maxwellian.VelocityEnsemble
+public import PhyslibAlpha.KineticTheory.ThermalGyroradius
 public import PhyslibAlpha.KineticTheory.ThermalSpeed
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Basic
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Gaussian
