@@ -5,7 +5,7 @@ Authors: Tong Liu
 -/
 module
 
-public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 
@@ -23,8 +23,9 @@ bundles incidence and transmission angles `θ₁, θ₂` satisfying Snell's law
 
 Using `LinearPolarization` (`s` for transverse electric, `p` for transverse magnetic), we define
 unified amplitude coefficients `reflectionCoeff` and `transmissionCoeff`, verify the four
-tangential electromagnetic boundary-condition identities across the interface, and deduce energy
-conservation `R + T = 1` and `[0, 1]` bounds for both polarizations.
+tangential electromagnetic boundary-condition identities across the interface, deduce energy
+conservation `R + T = 1` and `[0, 1]` bounds for both polarizations, and prove the normal
+incidence, index-matched, and Brewster's angle limits.
 
 ## ii. Key results
 
@@ -40,6 +41,8 @@ conservation `R + T = 1` and `[0, 1]` bounds for both polarizations.
   `tangentialElectricContinuity_p` : Tangential field continuity identities.
 - `Optics.Interface.SnellGeometry.reflectance_add_transmittance` : Energy conservation
   `R + T = 1` for both polarizations.
+- `Optics.Interface.SnellGeometry.reflectionCoeff_p_eq_zero_of_brewster` : Zero p-polarized
+  reflection at Brewster's condition `θ₁ + θ₂ = π / 2`.
 
 ## iii. Table of contents
 
@@ -47,6 +50,7 @@ conservation `R + T = 1` and `[0, 1]` bounds for both polarizations.
   - A.1. Internal denominator helpers
 - B. Fresnel amplitude coefficients and boundary-condition identities
 - C. Reflectance, transmittance, and energy conservation
+- D. Normal incidence, matched indices, and Brewster's angle
 
 ## iv. References
 
@@ -92,6 +96,18 @@ inductive LinearPolarization where
   | s
   | p
 deriving DecidableEq
+
+namespace PlanarDielectricInterface
+
+/-- Normal-incidence `SnellGeometry` (`θ₁ = 0`, `θ₂ = 0`) for any interface `I`. -/
+def normalIncidence (I : PlanarDielectricInterface) : SnellGeometry I where
+  θ₁ := 0
+  θ₂ := 0
+  hcos₁ := by simp
+  hcos₂ := by simp
+  snell := by simp
+
+end PlanarDielectricInterface
 
 /-!
 
@@ -198,6 +214,89 @@ lemma reflectance_le_one (pol : LinearPolarization) : g.reflectance pol ≤ 1 :=
 
 lemma transmittance_le_one (pol : LinearPolarization) : g.transmittance pol ≤ 1 := by
   linarith [g.reflectance_add_transmittance pol, g.reflectance_nonneg pol]
+
+/-!
+
+## D. Normal incidence, matched indices, and Brewster's angle
+
+-/
+
+@[simp]
+lemma reflectionCoeff_normal_s (I : PlanarDielectricInterface) :
+    (PlanarDielectricInterface.normalIncidence I).reflectionCoeff .s =
+      (I.n₁ - I.n₂) / (I.n₁ + I.n₂) := by
+  simp [PlanarDielectricInterface.normalIncidence, reflectionCoeff]
+
+@[simp]
+lemma transmissionCoeff_normal_s (I : PlanarDielectricInterface) :
+    (PlanarDielectricInterface.normalIncidence I).transmissionCoeff .s =
+      (2 * I.n₁) / (I.n₁ + I.n₂) := by
+  simp [PlanarDielectricInterface.normalIncidence, transmissionCoeff]
+
+@[simp]
+lemma reflectionCoeff_normal_p (I : PlanarDielectricInterface) :
+    (PlanarDielectricInterface.normalIncidence I).reflectionCoeff .p =
+      (I.n₂ - I.n₁) / (I.n₂ + I.n₁) := by
+  simp [PlanarDielectricInterface.normalIncidence, reflectionCoeff]
+
+@[simp]
+lemma transmissionCoeff_normal_p (I : PlanarDielectricInterface) :
+    (PlanarDielectricInterface.normalIncidence I).transmissionCoeff .p =
+      (2 * I.n₁) / (I.n₂ + I.n₁) := by
+  simp [PlanarDielectricInterface.normalIncidence, transmissionCoeff]
+
+lemma reflectionCoeff_normal_p_eq_neg_s (I : PlanarDielectricInterface) :
+    (PlanarDielectricInterface.normalIncidence I).reflectionCoeff .p =
+      -(PlanarDielectricInterface.normalIncidence I).reflectionCoeff .s := by
+  simp only [reflectionCoeff_normal_p, reflectionCoeff_normal_s]
+  rw [add_comm I.n₂, ← neg_div, neg_sub]
+
+lemma reflectance_normal_p_eq_s (I : PlanarDielectricInterface) :
+    (PlanarDielectricInterface.normalIncidence I).reflectance .p =
+      (PlanarDielectricInterface.normalIncidence I).reflectance .s := by
+  rw [reflectance, reflectance, reflectionCoeff_normal_p_eq_neg_s, neg_sq]
+
+/-- Equal refractive indices give equal direction cosines. The angles need not use the
+same representative modulo a full turn. -/
+lemma cos_eq_of_matched (hn : I.n₁ = I.n₂) : Real.cos g.θ₁ = Real.cos g.θ₂ := by
+  have hs := g.snell
+  rw [hn] at hs
+  have hsin := mul_left_cancel₀ I.hn₂.ne' hs
+  apply (sq_eq_sq₀ g.hcos₁.le g.hcos₂.le).mp
+  have h := Real.sin_sq_add_cos_sq g.θ₁
+  rw [hsin] at h
+  linarith only [h, Real.sin_sq_add_cos_sq g.θ₂]
+
+/-- An index-matched interface reflects neither polarization. -/
+lemma reflectionCoeff_eq_zero_of_matched (pol : LinearPolarization)
+    (hn : I.n₁ = I.n₂) : g.reflectionCoeff pol = 0 := by
+  cases pol <;> simp [reflectionCoeff, hn, g.cos_eq_of_matched hn]
+
+/-- Both polarizations cross an index-matched interface unchanged. -/
+lemma transmissionCoeff_eq_one_of_matched (pol : LinearPolarization)
+    (hn : I.n₁ = I.n₂) : g.transmissionCoeff pol = 1 := by
+  cases pol
+  · rw [← g.tangentialElectricContinuity_s, g.reflectionCoeff_eq_zero_of_matched .s hn, add_zero]
+  · have h := g.tangentialMagneticContinuity_p
+    rw [g.reflectionCoeff_eq_zero_of_matched .p hn, hn, add_zero] at h
+    exact (mul_left_cancel₀ I.hn₂.ne' h).symm
+
+/-- At Brewster's condition `θ₁ + θ₂ = π / 2`, p-polarized amplitude reflection vanishes. -/
+lemma reflectionCoeff_p_eq_zero_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) :
+    g.reflectionCoeff .p = 0 := by
+  have hs := g.snell
+  rw [← Real.cos_pi_div_two_sub, ← Real.cos_pi_div_two_sub g.θ₂,
+    show Real.pi / 2 - g.θ₁ = g.θ₂ by linarith,
+    show Real.pi / 2 - g.θ₂ = g.θ₁ by linarith] at hs
+  simp [reflectionCoeff, hs]
+
+lemma reflectance_p_eq_zero_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) :
+    g.reflectance .p = 0 := by
+  simp [reflectance, g.reflectionCoeff_p_eq_zero_of_brewster hbrew]
+
+lemma transmittance_p_eq_one_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) :
+    g.transmittance .p = 1 := by
+  linarith [g.reflectance_add_transmittance .p, g.reflectance_p_eq_zero_of_brewster hbrew]
 
 end SnellGeometry
 end Interface
