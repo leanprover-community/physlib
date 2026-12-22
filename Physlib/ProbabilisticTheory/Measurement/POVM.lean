@@ -5,8 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Mathlib.Analysis.Normed.Operator.Extend
 public import Physlib.Mathematics.ForMathlib.AdditiveSetFunction
-public import Physlib.Mathematics.ForMathlib.ExtendOfNorm
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Classical.Channel
 
@@ -135,11 +135,12 @@ lemma observable_ofSimpleFunc (f : SimpleFunc X ℝ) : E.observable (ofSimpleFun
     ⟨1, fun f ↦ (E.norm_integralOfAdditive_effect_le f).trans_eq (one_mul _).symm⟩ f
 
 /-- A positive function of the outcome has a positive observable. -/
-lemma observable_nonneg {f : Observables (measurable X)} (hf : 0 ≤ f) : 0 ≤ E.observable f :=
-  LinearMap.extendOfNorm_mem_of_tendsto isClosed_Ici_zero denseRange_ofSimpleFunc
-    ⟨1, fun f ↦ (E.norm_integralOfAdditive_effect_le f).trans_eq (one_mul _).symm⟩
-    (tendsto_approxObservables f) fun n ↦ integralOfAdditive_nonneg _ _
-      (fun s ↦ (E.effect s).2.1) fun x ↦ SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x)
+lemma observable_nonneg {f : Observables (measurable X)} (hf : 0 ≤ f) : 0 ≤ E.observable f := by
+  refine ge_of_tendsto' ((E.observable.continuous.tendsto f).comp (tendsto_approxObservables f)) ?_
+  intro n
+  rw [Function.comp_apply, approxObservables, observable_ofSimpleFunc]
+  exact integralOfAdditive_nonneg _ _ (fun s ↦ (E.effect s).2.1) fun x ↦
+    SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x)
 
 /-- The constant function `1` has the unit observable. -/
 lemma observable_one : E.observable 1 = 1 := by
