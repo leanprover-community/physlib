@@ -20,8 +20,8 @@ many values. Its integral against `m` is the sum of `r • m (f⁻¹' {r})` over
 
 This integral is linear in `f`. The integral of the indicator function of a set `s` is `m s`. If
 every `m s` is nonnegative, then the integral of a nonnegative simple function is nonnegative
-and the integral of a simple function with values in `[-c, c]` lies between `-(c • m univ)` and
-`c • m univ`.
+and the integral of a simple function with values in `[-c, c]` lies between `-(c • m ⊤)` and
+`c • m ⊤`.
 
 ## ii. Key results
 
@@ -83,13 +83,10 @@ lemma integralOfAdditive_piecewise {s : Set α} (hs : MeasurableSet s) :
     1).trans ?_
   rw [smulOfAdditive_apply m hs, one_smul]
 
-/-- The integral of the constant `c` is `c • m univ`. -/
-lemma integralOfAdditive_const (c : ℝ) : integralOfAdditive m hm (const α c) = c • m ⊤ := by
-  have h : const α c = c • piecewise Set.univ .univ 1 0 := by
-    ext
-    simp
-  rw [h, map_smul, integralOfAdditive_piecewise]
-  rfl
+/-- The integral of the constant `c` is `c • m ⊤`. -/
+lemma integralOfAdditive_const (c : ℝ) : integralOfAdditive m hm (const α c) = c • m ⊤ :=
+  (setToSimpleFunc_const _ (finMeasAdditive_smulOfAdditive m hm).map_empty_eq_zero c).trans
+    (smulOfAdditive_apply m .univ c)
 
 /-- The integral of a nonnegative simple function against a nonnegative set function is
 nonnegative. -/
@@ -103,7 +100,7 @@ lemma integralOfAdditive_nonneg [PartialOrder E] [IsOrderedAddMonoid E] [PosSMul
   · simp [smulOfAdditive, hs]
 
 /-- The integral of a simple function with values in `[-c, c]` against a nonnegative set function
-`m` lies between `-(c • m univ)` and `c • m univ`. -/
+`m` lies between `-(c • m ⊤)` and `c • m ⊤`. -/
 lemma integralOfAdditive_mem_Icc [PartialOrder E] [IsOrderedAddMonoid E] [PosSMulMono ℝ E]
     (hm₀ : ∀ s, 0 ≤ m s) {f : SimpleFunc α ℝ} {c : ℝ} (hf : ∀ x, |f x| ≤ c) :
     integralOfAdditive m hm f ∈ Set.Icc (-(c • m ⊤)) (c • m ⊤) := by

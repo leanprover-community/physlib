@@ -17,9 +17,9 @@ A POVM gives a channel from the classical system on its outcomes.
 
 ## i. Overview
 
-A POVM `E` with outcomes in `X` is a measure with values in the effects. A bounded function `f`
-on `X` has the integral `∫ f dE`, which is an observable. Integration against `E` is the channel
-of the POVM. It sends the indicator of an event to the effect of the event.
+A POVM `E` with outcomes in `X` is a measure with values in the effects. A bounded measurable
+function `f` on `X` has the integral `∫ f dE`, which is an observable. Integration against `E` is
+the channel of the POVM. It sends the indicator of an event to the effect of the event.
 
 ## ii. Key results
 
@@ -51,12 +51,13 @@ variable {P : ProbabilisticTheory} {X : Type*} [MeasurableSpace X] (E : P.POVM X
 
 variable [CompleteSpace P.Observables]
 
-/-- The integral `∫ f dE` of a bounded function `f` on the outcomes against a POVM `E`. -/
-noncomputable def integral : Observables (measurable X) →L[ℝ] P.Observables :=
+/-- The integral `∫ f dE` of a bounded measurable function `f` on the outcomes against a POVM
+`E`. -/
+protected noncomputable def integral : Observables (measurable X) →L[ℝ] P.Observables :=
   (integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union).extendOfNorm ofSimpleFunc
 
-/-- The integral of a function `f` with finitely many values `r` is the sum of
-`r • E.effect (f⁻¹' {r})`. -/
+/-- On a function `f` with finitely many values the integral against `E` is
+`SimpleFunc.integralOfAdditive`, the sum of `r • E.effect (f⁻¹' {r})` over the values `r` of `f`. -/
 lemma integral_ofSimpleFunc (f : SimpleFunc X ℝ) : E.integral (ofSimpleFunc f) =
     integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f := by
   refine LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc ⟨1, ?_⟩ f
