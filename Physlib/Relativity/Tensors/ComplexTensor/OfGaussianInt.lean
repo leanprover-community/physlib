@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2025 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Nikolai Kashcheev, Joseph Tooby-Smith
+Authors: Joseph Tooby-Smith
 -/
 module
 
@@ -11,31 +11,11 @@ public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 
 # Complex Lorentz tensors with Gaussian integer components
 
-Exact component arithmetic for complex Lorentz tensors.
+A complex Lorentz tensor whose components in the standard basis are Gaussian integers can be
+written as `ofGaussianInt f` for a map `f` from component indices to `GaussianInt`. The
+product, contraction and permutation of such tensors are again of this form, so identities
+between them reduce to decidable equalities of Gaussian integers.
 
-## i. Overview
-
-In the standard bases, the Weyl metrics and Pauli matrices have Gaussian-integer components.
-Computing products, contractions and changes of index variance with integer arithmetic
-allows tensor identities involving them to be verified exactly.
-
-## ii. Key results
-
-- `ofGaussianInt` constructs a complex Lorentz tensor from Gaussian-integer components.
-- `prodT_ofGaussianInt_ofGaussianInt`, `contrT_ofGaussianInt` and `permT_ofGaussianInt`
-  describe the product, contraction and permutation in components.
-- `crossToSlot_ofGaussianInt` describes contraction into a specified index slot.
-- `toDualMapAtIndex_ofGaussianInt` describes raising and lowering an index in components.
-
-## iii. Table of contents
-
-- A. Gaussian integer components
-- B. Tensor products, contractions and permutations
-- C. Contraction into an index slot
-
-## iv. References
-
-* None.
 -/
 
 @[expose] public section
@@ -48,12 +28,6 @@ namespace complexLorentzTensor
 
 open TensorSpecies
 open Tensor
-
-/-!
-
-## A. Gaussian integer components
-
--/
 
 /-- A complex Lorentz tensor from a map
   `(Π j, complexLorentzTensor.basisIdx (c j)) → GaussianInt`. All complex Lorentz tensors
@@ -103,12 +77,6 @@ lemma contr_basis_gaussianInt {c : complexLorentzTensor.Color}
 
 open TensorSpecies
 open Tensor
-
-/-!
-
-## B. Tensor products, contractions and permutations
-
--/
 
 lemma prodT_ofGaussianInt_ofGaussianInt {n n1 : ℕ} {c : Fin n → complexLorentzTensor.Color}
     (f : (ComponentIdx c) → GaussianInt)
@@ -180,47 +148,5 @@ lemma permT_ofGaussianInt {n m : ℕ} {c : Fin n → complexLorentzTensor.Color}
   apply (Tensor.basis _).repr.injective
   ext b
   simp only [permT_basis_repr_symm_apply, ofGaussianInt_basis_repr_apply]
-
-/-!
-
-## C. Contraction into an index slot
-
--/
-
-/-- Contract a Gaussian-integer tensor against a rank-two tensor with Gaussian-integer
-components at the specified slot. -/
-lemma crossToSlot_ofGaussianInt {n : ℕ} {c : Fin (n + 1) → Color} {cm : Fin 2 → Color}
-    (i : Fin (n + 1)) (j : Fin 2) (h : complexLorentzTensor.τ (c i) = cm j)
-    (m : ComponentIdx cm → GaussianInt) (t : ComponentIdx c → GaussianInt) :
-    crossToSlot i j h (ofGaussianInt m) (ofGaussianInt t) =
-      ofGaussianInt (fun b => ∑ x : basisIdx (c i),
-        t (ComponentIdx.insert i
-          (x, fun a => basisIdxCongr (by simp [Function.update_of_ne]) (b (i.succAbove a)))) *
-        m (ComponentIdx.insert j
-          (basisIdxCongr h ((basisIdxTauEquiv (c i)).symm x),
-            fun a => basisIdxCongr (by fin_cases a; simp) (b i)))) := by
-  apply (Tensor.basis _).repr.injective
-  ext b
-  rw [crossToSlot_basis_repr_eq_sum_dual]
-  simp only [contrDualIdxEquiv_eq_basisIdxTauEquiv, ofGaussianInt_basis_repr_apply, map_sum,
-    map_mul]
-
-/-- The components after raising or lowering one index, when the corresponding metric has
-Gaussian-integer components. -/
-lemma toDualMapAtIndex_ofGaussianInt {n : ℕ} {c : Fin (n + 1) → Color}
-    (i : Fin (n + 1)) (m : ComponentIdx ![complexLorentzTensor.τ (c i),
-      complexLorentzTensor.τ (c i)] → GaussianInt)
-    (hm : metricTensor (S := complexLorentzTensor) (complexLorentzTensor.τ (c i)) =
-      ofGaussianInt m)
-    (t : ComponentIdx c → GaussianInt) :
-    toDualMapAtIndex i (ofGaussianInt t) =
-      ofGaussianInt (fun b => ∑ x : basisIdx (c i),
-        t (ComponentIdx.insert i
-          (x, fun a => basisIdxCongr (by simp [Function.update_of_ne]) (b (i.succAbove a)))) *
-        m (ComponentIdx.insert 0
-          ((basisIdxTauEquiv (c i)).symm x,
-            fun a => basisIdxCongr (by fin_cases a; simp) (b i)))) := by
-  rw [toDualMapAtIndex, hm]
-  exact crossToSlot_ofGaussianInt i 0 rfl m t
 
 end complexLorentzTensor
