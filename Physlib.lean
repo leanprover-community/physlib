@@ -166,6 +166,7 @@ public import Physlib.Mathematics.Calculus.Wirtinger.Coordinate
 public import Physlib.Mathematics.Calculus.Wirtinger.Hessian
 public import Physlib.Mathematics.Distribution.PowMul
 public import Physlib.Mathematics.Distribution.TemperedDistribution
+public import Physlib.Mathematics.ForMathlib.AdditiveSetFunction
 public import Physlib.Mathematics.ForMathlib.Analytic
 public import Physlib.Mathematics.ForMathlib.CStarAlgebra.CommutativeCompletelyPositive
 public import Physlib.Mathematics.ForMathlib.CompactGroupHom

@@ -87,6 +87,15 @@ lemma apply_ofSimpleFunc_eq {Q : ProbabilisticTheory} {φ ψ : Channel (measurab
     φ (ofSimpleFunc g) = ψ (ofSimpleFunc g) := by
   simp [ofSimpleFunc_eq_sum_indicator, h]
 
+/-- The constant function `1` is the unit observable. -/
+lemma ofSimpleFunc_const_one : ofSimpleFunc (.const X 1) = 1 := DFunLike.ext _ _ (by simp)
+
+/-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
+@[simp]
+lemma ofSimpleFunc_piecewise_one_zero (s : Event X) :
+    ofSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
+  DFunLike.ext _ _ (by simp [Set.indicator, Set.piecewise])
+
 /-! ### A.2. Dyadic approximations in norm -/
 
 /-- The observable rounded down to multiples of `2⁻ⁿ`. -/
