@@ -6,7 +6,6 @@ Authors: Brent Yee
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Walsh characters

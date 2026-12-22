@@ -15,7 +15,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Parameters of an outward Hohmann transfer

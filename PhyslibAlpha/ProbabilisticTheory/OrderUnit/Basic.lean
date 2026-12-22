@@ -8,8 +8,6 @@ module
 public import Mathlib.Algebra.Order.Module.Defs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Rat.Floor
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

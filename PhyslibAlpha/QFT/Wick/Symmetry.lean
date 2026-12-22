@@ -5,9 +5,8 @@ Authors: Yi Wang
 -/
 module
 
+public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.GroupTheory.GroupAction.Quotient
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Positivity.Basic
 
 /-!
 # Symmetry factors of Wick diagrams

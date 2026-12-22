@@ -9,8 +9,6 @@ public import Mathlib.Topology.Algebra.Support
 public import Mathlib.Algebra.Module.Pi
 public import Mathlib.Algebra.Module.Submodule.Ker
 public import Mathlib.Tactic.Bound.Init
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

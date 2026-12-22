@@ -9,7 +9,6 @@ public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Tactic.Lemma
 /-!
 
 # The mass as a cohomology class of the Galilean Lie algebra (Souriau)

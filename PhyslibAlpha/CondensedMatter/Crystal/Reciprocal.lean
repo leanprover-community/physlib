@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Topology.Algebra.PontryaginDual
 public import Mathlib.Combinatorics.SimpleGraph.Init
-public import Mathlib.Tactic.Lemma
 
 /-!
 

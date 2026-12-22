@@ -6,8 +6,6 @@ Authors: Giuseppe Sorge
 module
 
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 
 # Orthogonal matrices and the dot product

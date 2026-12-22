@@ -9,7 +9,6 @@ public import Mathlib.Algebra.Lie.Basic
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Tactic.Lemma
 /-!
 # The Lie algebra `su(n)` over a `*`-algebra
 

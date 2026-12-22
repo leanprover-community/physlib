@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Physlib.ClassicalMechanics.ConfigurationSpace.Basic
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Canonical phase spaces

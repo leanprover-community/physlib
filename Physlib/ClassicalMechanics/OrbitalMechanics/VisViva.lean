@@ -7,7 +7,6 @@ Authors: Hannah Dawe, Jessica Syafaq Muthmaina
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Vis viva for circular orbits and the escape speed

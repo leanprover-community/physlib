@@ -9,8 +9,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Positivity
 
 /-!
 # Cost and flight time of a finite bielliptic transfer

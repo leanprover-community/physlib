@@ -17,7 +17,6 @@ public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Nat.Totient
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Planar coordinates for the Hohmann transfer

@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.MeasureTheory.Covering.Besicovitch
-public import Mathlib.Tactic.Positivity
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
 /-!
 # The global gauge group SO(n)

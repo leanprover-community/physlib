@@ -11,7 +11,6 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Algebra.FreeMonoid.Basic
 public import Mathlib.Data.List.Sort
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Field statistics

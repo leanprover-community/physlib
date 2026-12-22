@@ -9,7 +9,6 @@ public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.SchwartzSubmod
 public import Physlib.QuantumMechanics.Operators.OneDimension.Unbounded
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Parity operator

@@ -6,9 +6,6 @@ Authors: Gregory J. Loges
 module
 
 public import Mathlib.LinearAlgebra.LinearPMap
-public import Aesop
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 
 # LinearPMap

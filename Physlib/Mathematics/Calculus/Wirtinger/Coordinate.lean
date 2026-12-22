@@ -7,7 +7,6 @@ module
 
 public import Physlib.Mathematics.Calculus.Wirtinger.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Star
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 

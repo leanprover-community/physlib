@@ -7,9 +7,6 @@ module
 
 public import Mathlib.Algebra.Order.Module.Field
 public import Mathlib.Basic.NNReal.Defs
-public import Mathlib.Tactic.ContinuousFunctionalCalculus
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

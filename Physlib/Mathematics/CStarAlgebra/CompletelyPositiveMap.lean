@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 public import Mathlib.Algebra.Order.Module.PositiveLinearMap
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # The Kadison–Schwarz inequality

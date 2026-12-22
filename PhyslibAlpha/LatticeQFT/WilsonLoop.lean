@@ -8,9 +8,6 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Gauge changes on chains and triangle Wilson loops

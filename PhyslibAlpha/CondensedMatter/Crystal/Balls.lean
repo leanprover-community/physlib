@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Tactic.NormNum.Basic
 public import PhyslibAlpha.CondensedMatter.Crystal.Graph
 
 /-!

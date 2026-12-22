@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Convex.Cone.Extension
 public import Mathlib.Basic.Real.Pointwise
 public import Mathlib.Algebra.Order.Module.PositiveLinearMap
 public import Mathlib.Basic.NNReal.Defs
-public import Mathlib.Tactic.Linter.Style
 public import PhyslibAlpha.Mathematics.Order.StrongUnit
 
 /-!

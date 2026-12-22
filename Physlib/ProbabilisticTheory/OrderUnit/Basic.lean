@@ -6,7 +6,6 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Basic
-public import Mathlib.Tactic.Lemma
 
 /-!
 
