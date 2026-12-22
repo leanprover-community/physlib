@@ -902,6 +902,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Ricci
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
+public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.EinsteinCurv
