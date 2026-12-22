@@ -217,8 +217,7 @@ lemma spectrum_sectorOp_eq (p : P) {S : Set (PontryaginDual (Multiplicative G))}
     spectrum ℂ (sectorOp hTπ S) = spectrum ℂ (sectorOp hTπ (dualAct φ p '' S)) := by
   let e := (sectorEquiv hcov p hS).toLinearEquiv
   let c : Module.End ℂ (sector π S) ≃ₐ[ℂ] Module.End ℂ (sector π (dualAct φ p '' S)) :=
-    AlgEquiv.ofLinearEquiv (LinearEquiv.conj e) (LinearEquiv.conj_id e) (fun f g =>
-      LinearEquiv.conj_comp e g f)
+    AlgEquiv.ofLinearEquiv (LinearEquiv.conj e) (fun f g => LinearEquiv.conj_comp e g f)
   have hc : c (sectorOp hTπ S) = sectorOp hTπ (dualAct φ p '' S) := by
     refine LinearMap.ext fun y => ?_
     change e (sectorOp hTπ S (e.symm y)) = _

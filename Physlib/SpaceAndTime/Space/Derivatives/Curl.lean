@@ -7,11 +7,9 @@ module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
 public import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Physlib.Mathematics.LeviCivita.Basic
 public import Physlib.Mathematics.Calculus.ParametricIntegration
-public import Mathlib.Tactic.Cases
 
 /-!
 
@@ -148,7 +146,7 @@ lemma curl_zero : ∇ ⨯ (0 : Space → EuclideanSpace ℝ (Fin 3)) = 0 := by
 @[simp]
 lemma curl_const : ∇ ⨯ (fun _ : Space => v₃) = 0 := by
   unfold curl Space.deriv
-  simp only [Fin.isValue, fderiv_fun_const, Pi.zero_apply, _root_.zero_apply,
+  simp only [Fin.isValue, fderiv_fun_const, _root_.zero_apply,
     sub_self]
   rfl
 
@@ -415,7 +413,7 @@ private lemma fderiv_homotopyOperatorIntegrand_apply_eq {f : Space → Euclidean
     rw [fderiv_comp _ (by fun_prop) (by fun_prop),
       fderiv_comp _ (by fun_prop) (by fun_prop), fderiv_fun_smul (by fun_prop) (by fun_prop)]
     simp only [Function.comp_apply, ContinuousLinearMap.fderiv, fderiv_fun_id, fderiv_fun_const,
-      Pi.zero_apply, ContinuousLinearMap.zero_smulRight, add_zero, ContinuousLinearMap.coe_comp,
+      ContinuousLinearMap.zero_smulRight, add_zero, ContinuousLinearMap.coe_comp,
       FunLike.coe_smul, ContinuousLinearMap.coe_id', Pi.smul_apply, id_eq, map_smul,
       PiLp.proj_apply, smul_eq_mul]
   fin_cases i
@@ -540,7 +538,7 @@ lemma eq_neg_curl_of_div_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : C
     change (fderiv ℝ (EuclideanSpace.proj i ∘ f ∘ fun (t : ℝ) => t • x) t) 1 = _
     rw [fderiv_comp _ (by fun_prop) (by fun_prop), fderiv_comp _ (by fun_prop) (by fun_prop),
       fderiv_fun_smul (by fun_prop) (by fun_prop)]
-    simp only [Function.comp_apply, ContinuousLinearMap.fderiv, fderiv_fun_const, Pi.zero_apply,
+    simp only [Function.comp_apply, ContinuousLinearMap.fderiv, fderiv_fun_const,
       fderiv_fun_id, ContinuousLinearMap.coe_comp, smul_zero, ContinuousLinearMap.smulRight_apply,
       ContinuousLinearMap.coe_id', id_eq, one_smul, zero_add, PiLp.proj_apply]
   have hi (x : Space) (i : Fin 3) : ∫ (t : ℝ) in 0..1, (t * f (t • x) i * 2) -

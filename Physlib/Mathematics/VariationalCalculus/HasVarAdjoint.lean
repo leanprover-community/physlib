@@ -481,7 +481,7 @@ lemma adjFDeriv_apply
             simp [inner_smul_right']
             left
             rw [fderiv_inner_apply']
-            simp only [fderiv_fun_const, Pi.zero_apply, _root_.zero_apply,
+            simp only [fderiv_fun_const, _root_.zero_apply,
               inner_zero_left', add_zero]
             · fun_prop
             · exact hφ.differentiable y

@@ -131,7 +131,7 @@ private lemma sum_sq_mul_cos :
   rw [Complex.ofReal_re, Complex.re_sum] at h
   rw [← h]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [hzθ, ← Complex.exp_nat_mul, show ((j : ℂ) - ((T.N + 1 : ℕ) : ℂ) / 2) ^ 2 =
+  rw [hzθ, ← Complex.exp_natCast_mul, show ((j : ℂ) - ((T.N + 1 : ℕ) : ℂ) / 2) ^ 2 =
     (((j : ℝ) - (T.N + 1) / 2) ^ 2 : ℝ) by push_cast; ring, Complex.re_ofReal_mul,
     show (j : ℂ) * ((2 * θ : ℝ) * Complex.I) = ((2 * (j * θ) : ℝ) : ℂ) * Complex.I by
       push_cast; ring, Complex.exp_ofReal_mul_I_re]

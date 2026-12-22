@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.RetardedKernel.Convolution
 public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.RetardedKernel.PointSource
 public import PhyslibAlpha.Mathematics.Distribution.ExpTwistCLM
+public import PhyslibAlpha.Mathematics.Fourier.LinearChange
 
 /-!
 

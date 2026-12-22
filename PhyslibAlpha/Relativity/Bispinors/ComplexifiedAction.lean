@@ -9,6 +9,8 @@ public import PhyslibAlpha.Relativity.Bispinors.BispinorMatrix
 public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.CentreEigenspace
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Exponential
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.InvariantCoeff
+public import Mathlib.Analysis.Calculus.Deriv.Star
+public import PhyslibAlpha.Relativity.Fermions.Weyl.MetricPairing
 /-!
 # The complexified Lorentz group acting on Weyl tensors
 
@@ -812,7 +814,7 @@ lemma pauliTensorMap_smul (n : ℕ) (g : SL(2,ℂ)) (t : ℂT(fun _ : Fin n => C
   apply (componentEquiv (bispinorIdx n)).injective
   rw [componentEquiv_smul (bispinorIdx n) (A := fun g a b => ∏ s, bispinorMatrix g (a s) (b s))
     (prod_bispinorMatrix_bispinorIdx n)]
-  simp only [pauliTensorMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [pauliTensorMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply, coeffEquiv_smul]
   exact (act_bispinorMatrix_pauliTransform g _).symm
 

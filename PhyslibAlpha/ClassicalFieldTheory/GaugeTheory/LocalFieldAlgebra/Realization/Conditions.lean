@@ -8,12 +8,13 @@ module
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SO
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Sp
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.OfMatrixRep
 public import Physlib.Relativity.Fermions.Weyl.LeftHanded
 public import Physlib.Relativity.Fermions.Weyl.RightHanded
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.Algebra.Group.Matrix
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 /-!
 
 # Conditions for the reduction of invariants
@@ -145,7 +146,7 @@ variable {κ₁ κ₂ : Type} [Fintype κ₁] [DecidableEq κ₁] [Fintype κ₂
 lemma continuous_prodGroupHom : Continuous (prodGroupHom G₁ G₂) := by
   have hv {ι : Type} [Fintype ι] [DecidableEq ι] (G : GlobalGaugeGroup ι) :
       Continuous fun g : G.toSubgroup => ((g : GeneralLinearGroup ι ℂ) : Matrix ι ι ℂ) :=
-    Units.continuous_val.comp continuous_subtype_val
+    Units.continuous_val.comp continuous_subtypeVal
   have hi {ι : Type} [Fintype ι] [DecidableEq ι] (G : GlobalGaugeGroup ι) :
       Continuous fun g : G.toSubgroup =>
         (((g⁻¹ : G.toSubgroup) : GeneralLinearGroup ι ℂ) : Matrix ι ι ℂ) :=

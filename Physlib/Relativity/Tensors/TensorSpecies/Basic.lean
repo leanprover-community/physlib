@@ -8,6 +8,8 @@ module
 public import Physlib.Meta.TODO.Basic
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 public import Mathlib.RepresentationTheory.Intertwining
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 /-!
 
 # Tensor species

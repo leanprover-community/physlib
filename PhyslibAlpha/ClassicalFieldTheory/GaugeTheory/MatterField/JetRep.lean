@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.DerivRep
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Jet
+public import Mathlib.Analysis.CStarAlgebra.Classes
 /-!
 # The jet representation of a matter field
 

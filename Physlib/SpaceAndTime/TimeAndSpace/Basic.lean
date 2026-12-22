@@ -177,7 +177,7 @@ lemma fderiv_space_eq_fderiv_curry {M} [NormedAddCommGroup M] [NormedSpace ℝ M
     fderiv ℝ (fun x' => f t x') x dx = fderiv ℝ ↿f (t, x) (0, dx) := by
   change fderiv ℝ (↿f ∘ fun x' => (t, x')) x dx = _
   rw [fderiv_comp, DifferentiableAt.fderiv_prodMk]
-  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, fderiv_fun_const, Pi.zero_apply,
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, fderiv_fun_const,
     fderiv_fun_id, ContinuousLinearMap.prod_apply, _root_.zero_apply,
     ContinuousLinearMap.coe_id', id_eq]
   repeat' fun_prop
@@ -189,7 +189,7 @@ lemma fderiv_time_eq_fderiv_curry {M} [NormedAddCommGroup M] [NormedSpace ℝ M]
   change fderiv ℝ (↿f ∘ fun t' => (t', x)) t dt = _
   rw [fderiv_comp, DifferentiableAt.fderiv_prodMk]
   simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, fderiv_fun_id, fderiv_fun_const,
-    Pi.zero_apply, ContinuousLinearMap.prod_apply, ContinuousLinearMap.coe_id', id_eq,
+    ContinuousLinearMap.prod_apply, ContinuousLinearMap.coe_id', id_eq,
     _root_.zero_apply]
   repeat' fun_prop
 
@@ -219,7 +219,7 @@ lemma fderiv_time_commute_fderiv_space {M} [NormedAddCommGroup M] [NormedSpace �
   trans fderiv ℝ (fun t => (fderiv ℝ (↿f) t (dt, 0))) (t, x) (0, dx)
   · exact fderiv_space_eq_fderiv_curry (fun t x => fderiv ℝ ↿f (t, x) (dt, 0)) t x dx (by fun_prop)
   rw [fderiv_clm_apply, fderiv_clm_apply]
-  · simp only [fderiv_fun_const, Pi.zero_apply, ContinuousLinearMap.comp_zero, zero_add,
+  · simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
       ContinuousLinearMap.flip_apply]
     exact (hf.contDiffAt.isSymmSndFDerivAt (by simp)).eq (0, dx) (dt, 0)
   all_goals fun_prop
@@ -514,7 +514,7 @@ lemma distSpaceDeriv_commute {M d} [NormedAddCommGroup M] [NormedSpace ℝ M]
     fderiv ℝ (fun x => fderiv ℝ κ x (0, basis j)) x (0, basis i)
   have h1 := smooth κ 2
   rw [fderiv_clm_apply, fderiv_clm_apply]
-  · simp only [fderiv_fun_const, Pi.zero_apply, ContinuousLinearMap.comp_zero, zero_add,
+  · simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
       ContinuousLinearMap.flip_apply]
     exact (h1.contDiffAt.isSymmSndFDerivAt (by simp)).eq (0, basis j) (0, basis i)
   all_goals fun_prop
@@ -549,7 +549,7 @@ lemma distTimeDeriv_commute_distSpaceDeriv {M d} [NormedAddCommGroup M] [NormedS
     fderiv ℝ (fun x => fderiv ℝ κ x (0, basis i)) x (1, 0)
   have h1 := smooth κ 2
   rw [fderiv_clm_apply, fderiv_clm_apply]
-  · simp only [fderiv_fun_const, Pi.zero_apply, ContinuousLinearMap.comp_zero, zero_add,
+  · simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
       ContinuousLinearMap.flip_apply]
     exact (h1.contDiffAt.isSymmSndFDerivAt (by simp)).eq (0, basis i) (1, 0)
   all_goals fun_prop

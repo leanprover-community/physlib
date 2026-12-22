@@ -5,9 +5,11 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.Relativity.Poincare.Fields
 public import PhyslibAlpha.Mathematics.Distribution.Translation
 public import Mathlib.Analysis.Distribution.Support
+public import PhyslibAlpha.Mathematics.Distribution.TestFunction
+public import PhyslibAlpha.Relativity.Poincare.Basic
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Fields
 
 /-!
 
@@ -61,9 +63,10 @@ variable {d : ℕ}
 
 /-- A Lorentz transformation as a continuous linear equivalence of spacetime. -/
 def lorentzCLE (Λ : LorentzGroup d) : SpaceTime d ≃L[ℝ] SpaceTime d :=
-  ContinuousLinearEquiv.equivOfInverse (Lorentz.Vector.actionCLM Λ) (Lorentz.Vector.actionCLM Λ⁻¹)
-    (fun x => by simp [Lorentz.Vector.actionCLM_apply])
-    (fun x => by simp [Lorentz.Vector.actionCLM_apply])
+  ContinuousLinearEquiv.ofContinuousLinearMap (Lorentz.Vector.actionCLM Λ)
+    (Lorentz.Vector.actionCLM Λ⁻¹)
+    (ContinuousLinearMap.ext fun x => by simp [Lorentz.Vector.actionCLM_apply])
+    (ContinuousLinearMap.ext fun x => by simp [Lorentz.Vector.actionCLM_apply])
 
 /-- The determinant of a Lorentz transformation has absolute value one. -/
 lemma abs_det_lorentzCLE (Λ : LorentzGroup d) :

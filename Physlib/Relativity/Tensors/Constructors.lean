@@ -159,7 +159,7 @@ lemma fromPairT_map_right {c1 c2 c2' : C} (h :c2 = c2')
     permT id (by simp [h]) (fromPairT (S := S) x) := by
   induction' x using TensorProduct.inductionOn with x y x1 x2 h1 h2
   · simp only [Nat.succ_eq_add_one, Nat.reduceAdd, map_tmul, LinearMap.id_coe, id_eq,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
     rw [fromPairT_tmul, fromPairT_tmul]
     simp only [Nat.succ_eq_add_one, Nat.reduceAdd, permT_permT, CompTriple.comp_eq]
     rw [fromSingleT_map, prodT_permT_right, permT_permT]
@@ -551,7 +551,7 @@ lemma fromTripleT_basis_repr {c c1 c2 : C}
       simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue,
         Basis.tensorProduct_repr_tmul_apply, smul_eq_mul] at hx hy
       simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue,
-        Basis.tensorProduct_repr_tmul_apply, smul_eq_mul, tmul_add, map_add, Finsupp.coe_add,
+        Basis.tensorProduct_repr_tmul_apply, smul_eq_mul, tmul_add, map_add, FunLike.coe_add,
         Pi.add_apply]
       rw [hx, hy]
   | add a b ha hb => simp_all

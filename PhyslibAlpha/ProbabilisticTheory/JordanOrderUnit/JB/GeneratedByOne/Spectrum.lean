@@ -6,7 +6,9 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.JB.GeneratedByOne.PosInvertibility
-public import Mathlib.Analysis.Polynomial.Factorization
+public import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.JB.GeneratedByOne.Uniform
 
 /-!
 
@@ -103,7 +105,7 @@ lemma jordanSpectrum_polynomial_smul_one [Nontrivial E] (r : ℝ) (p : Polynomia
 
 /-- The canonical Jordan spectrum is compact. -/
 lemma isCompact_jordanSpectrum [CompleteSpace E] (a : E) : IsCompact (jordanSpectrum a) :=
-  spectrum.isCompact (closedGenerator a)
+  spectrum.isCompact ℝ (closedGenerator a)
 
 /-- `σ(p(a)) ⊆ p(σ(a))` for a real polynomial `p`. -/
 lemma jordanSpectrum_aeval_subset (a : E) (p : Polynomial ℝ) :
@@ -422,6 +424,7 @@ lemma nnnorm_aeval_closedGenerator [Nontrivial E] (a : E) (p : Polynomial ℝ) :
   rw [← JBAlgebra.ClosedGeneratedByOne.jordanSpectralRadius_eq_norm a
     (Polynomial.aeval (closedGenerator a) p)]
   rw [spectralRadius_eq_of_unital, ← jordanSpectrum_aeval a p, iSup_image]
+  rfl
 
 /-- Norm form of the polynomial-evaluation isometry, expressed in `ℝ≥0∞` so that the spectral
 supremum is total. -/

@@ -6,10 +6,9 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Analysis.Convex.Strict.Extreme
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 public import Mathlib.Tactic.Positivity.Finset
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Hölder duality in finite dimensions
@@ -72,7 +71,7 @@ lemma rpow_one_div_le_one_iff {x q : ℝ} (hx : 0 ≤ x) (hq : 0 < q) :
 variable {n : ℕ} (b : Module.Basis (Fin n) ℝ V)
 
 lemma repr_sum_smul_self (v : Fin n → ℝ) (i : Fin n) : b.repr (∑ j, v j • b j) i = v i := by
-  simp [map_sum, map_smul, b.repr_self, Finsupp.single_apply, Finset.sum_ite_eq']
+  simp [map_sum, map_smul, b.repr_self, Finsupp.single_apply]
 
 lemma apply_eq_sum_repr (f : V →L[ℝ] ℝ) (v : V) : f v = ∑ i, f (b i) * b.repr v i := by
   conv_lhs => rw [← b.sum_repr v]

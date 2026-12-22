@@ -646,7 +646,7 @@ lemma maximalSpectralIntegral_resolvent_inverse_apply {z : ℂ} (hz : z.im ≠ 0
     · simpa [M] using (maximalSpectralIntegral_resolvent_range
         (μS := μS) (z := Complex.I) (by norm_num))
   have hker : (M - z • (1 : H →ₗ.[ℂ] H)).toFun.ker = ⊥ := by
-    have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero
+    have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero
       hself hz
     exact hres.1
   have hcoord := resolventMultiplier_coordinate_bounded hz
@@ -723,7 +723,7 @@ lemma maximalSpectralIntegral_resolvent_inverse_apply {z : ℂ} (hz : z.im ≠ 0
       exact Submodule.mem_top⟩
   have hxy : (M - z • (1 : H →ₗ.[ℂ] H)) y = x' := by
     simpa [x'] using hsum
-  exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) hxy
+  exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) x'.2 y.2 hxy
 
 lemma maximalSpectralIntegral_plus_resolvent_range :
     (maximalSpectralIntegral μS + Complex.I • (1 : H →ₗ.[ℂ] H)).toFun.range = ⊤ := by
@@ -797,7 +797,7 @@ lemma maximalSpectralIntegral_plus_resolvent_inverse_apply (x : H) :
   let M := maximalSpectralIntegral μS
   let g := plusResolventMultiplier
   have hker : (M + Complex.I • (1 : H →ₗ.[ℂ] H)).toFun.ker = ⊥ := by
-    have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero
+    have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero
       (maximalSpectralIntegral_isSelfAdjoint_of_range_eq_top μS
         (maximalSpectralIntegral_plus_resolvent_range (μS := μS))
         (maximalSpectralIntegral_minus_resolvent_range (μS := μS)))
@@ -895,7 +895,7 @@ lemma maximalSpectralIntegral_plus_resolvent_inverse_apply (x : H) :
       exact Submodule.mem_top⟩
   have hxy : (M + Complex.I • (1 : H →ₗ.[ℂ] H)) y = x' := by
     simpa [x'] using hsum
-  exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) hxy
+  exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) x'.2 y.2 hxy
 
 lemma maximalSpectralIntegral_minus_resolvent_inverse_apply (x : H) :
     (maximalSpectralIntegral μS - Complex.I • (1 : H →ₗ.[ℂ] H)).inverse
@@ -907,7 +907,7 @@ lemma maximalSpectralIntegral_minus_resolvent_inverse_apply (x : H) :
   let M := maximalSpectralIntegral μS
   let g := minusResolventMultiplier
   have hker : (M - Complex.I • (1 : H →ₗ.[ℂ] H)).toFun.ker = ⊥ := by
-    have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero
+    have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero
       (maximalSpectralIntegral_isSelfAdjoint_of_range_eq_top μS
         (maximalSpectralIntegral_plus_resolvent_range (μS := μS))
         (maximalSpectralIntegral_minus_resolvent_range (μS := μS)))
@@ -999,7 +999,7 @@ lemma maximalSpectralIntegral_minus_resolvent_inverse_apply (x : H) :
       exact Submodule.mem_top⟩
   have hxy : (M - Complex.I • (1 : H →ₗ.[ℂ] H)) y = x' := by
     simpa [x'] using hsum
-  exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) hxy
+  exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) x'.2 y.2 hxy
 
 /-! ## D. The canonical self-adjoint realization
 
@@ -1025,13 +1025,13 @@ lemma maximalSpectralIntegral_sub_smul_surjective
     (maximalSpectralIntegral_isSelfAdjoint μS) hz
 
 /-- Every non-real point belongs to the resolvent set of the canonical maximal spectral
-integral.  This is the public `resolventSet` form of the preceding range theorem and the
+integral.  This is the public `resolventSet'` form of the preceding range theorem and the
 self-adjoint resolvent criterion; downstream users can therefore use the ordinary resolvent API
 without unpacking the Cayley shifts or the spectral multiplier construction. -/
-lemma maximalSpectralIntegral_mem_resolventSet
+lemma maximalSpectralIntegral_mem_resolventSet'
     (μS : WOTSpectralMeasure ℝ H) {z : ℂ} (hz : z.im ≠ 0) :
-    z ∈ LinearPMap.resolventSet (maximalSpectralIntegral μS) :=
-  LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero
+    z ∈ LinearPMap.resolventSet' (maximalSpectralIntegral μS) :=
+  LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero
     (maximalSpectralIntegral_isSelfAdjoint μS) hz
 
 /-- Resolvent notation for the canonical spectral integral is exactly the bounded spectral

@@ -5,10 +5,11 @@ Authors: Mirco Milletari
 -/
 module
 
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.LSeries.HurwitzZeta
 /-!
 
 # Spectral zeta function of a twisted free Dirac fermion on a circle
@@ -115,7 +116,7 @@ lemma hasSum_chiralSpectralZeta (c : SpeedOfLight) (hν : |F.twist| < 1 / 2) {s 
         ((F.circumference / (2 * Real.pi * (c : ℝ)) : ℝ) : ℂ) ^ s *
           (1 / ((n : ℂ) + (q : ℂ)) ^ s) := by
     intro n q hnq
-    rw [Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg hscale_pos.le hnq, hscale_pow,
+    rw [Complex.ofReal_mul, Complex.ofReal_mul_cpow hscale_pos.le, hscale_pow,
       Complex.cpow_neg, ← one_div]
     simp only [Complex.ofReal_add, Complex.ofReal_natCast]
   have hsum_add := HurwitzZeta.hasSum_hurwitzZeta_of_one_lt_re hmem_add hs

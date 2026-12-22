@@ -70,12 +70,12 @@ def representingMeasures (x : S) : Set (ProbabilityMeasure S) :=
 
 /-- A continuous linear functional, as a continuous function on `S`. -/
 def restrictCLM (ℓ : V →L[ℝ] ℝ) : C(S, ℝ) :=
-  ⟨fun y => ℓ y, ℓ.continuous.comp continuous_subtype_val⟩
+  ⟨fun y => ℓ y, ℓ.continuous.comp continuous_subtypeVal⟩
 
 lemma isClosed_representingMeasures (x : S) : IsClosed (representingMeasures x) := by
   simp only [representingMeasures, IsRepresentingMeasure, Set.ofPred_forall]
   exact isClosed_iInter fun ℓ => isClosed_eq continuous_const
-    (ProbabilityMeasure.continuous_integral_continuousMap (restrictCLM ℓ))
+    (ProbabilityMeasure.continuous_integral_of_compactSpace (restrictCLM ℓ))
 
 /-!
 
@@ -100,7 +100,7 @@ lemma isClosed_setOf_choquetLE (μ : ProbabilityMeasure S) :
     IsClosed {ν : ProbabilityMeasure S | ChoquetLE hS μ ν} := by
   simp only [ChoquetLE, Set.ofPred_forall]
   exact isClosed_iInter fun f => isClosed_iInter fun _ =>
-    isClosed_le continuous_const (ProbabilityMeasure.continuous_integral_continuousMap f)
+    isClosed_le continuous_const (ProbabilityMeasure.continuous_integral_of_compactSpace f)
 
 omit [CompactSpace S] [BorelSpace S] in
 /-- Moving up the Choquet order keeps the represented point. -/

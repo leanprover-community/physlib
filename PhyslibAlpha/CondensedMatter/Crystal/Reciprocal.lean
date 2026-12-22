@@ -5,9 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.CondensedMatter.Crystal.Geometry
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Topology.Algebra.PontryaginDual
+public import Mathlib.Combinatorics.SimpleGraph.Init
 
 /-!
 
@@ -155,7 +155,7 @@ lemma inner_reciprocalBasis (ha : LinearIndependent ℝ a) (i j : Fin d) :
     ⟪a j, reciprocalBasis ha i⟫ = if i = j then 2 * Real.pi else 0 := by
   rw [reciprocalBasis, inner_smul_right, real_inner_comm, InnerProductSpace.toDual_symm_apply]
   have : latticeBasis ha j = a j := by simp [latticeBasis]
-  simp [← this, Module.Basis.coord_apply, Finsupp.single_apply, eq_comm]
+  simp [← this, Module.Basis.coord_apply, Finsupp.single_apply]
 
 /-- Every character of the translation group is the plane wave of some wave vector. -/
 lemma dualCharacter_surjective (ha : LinearIndependent ℝ a) :

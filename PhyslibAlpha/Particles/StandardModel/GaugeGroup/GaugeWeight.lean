@@ -5,11 +5,11 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
 public import PhyslibAlpha.Mathematics.Modules.ConjModule
 public import PhyslibAlpha.Mathematics.InvariantReduction
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.Analysis.Real.Pi.Irrational
+public import Physlib.Particles.StandardModel.GaugeGroup.Basic
 /-!
 # Gauge weight decompositions
 
@@ -112,7 +112,7 @@ noncomputable def expI : unitary ℂ :=
 lemma expI_zpow_injective : Function.Injective fun n : ℤ => ((expI : ℂ) ^ n) := by
   intro a b hab
   simp only [show ((expI : ℂ)) = Complex.exp Complex.I from rfl,
-    ← Complex.exp_int_mul] at hab
+    ← Complex.exp_intCast_mul] at hab
   obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp hab
   have hℂ : ((a : ℂ)) = b + k * (2 * (Real.pi : ℂ)) := by
     refine mul_right_cancel₀ Complex.I_ne_zero ?_

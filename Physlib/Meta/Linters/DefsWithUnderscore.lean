@@ -6,8 +6,8 @@ Authors: Robert Sneiderman
 module
 
 public import Physlib.Meta.Informal.Basic
-public meta import Batteries.Tactic.Lint
-public import Batteries.Tactic.Lint.Basic
+public meta import Batteries.Linter
+public import Batteries.Linter.Basic
 public import Lean.Expr
 import Lean.PrettyPrinter.Formatter
 import Lean.PrettyPrinter.Parenthesizer
@@ -38,7 +38,7 @@ is reported as before.
 
 @[expose] public meta section
 
-open Lean Batteries.Tactic.Lint
+open Lean Batteries.Linter
 
 namespace Physlib
 
