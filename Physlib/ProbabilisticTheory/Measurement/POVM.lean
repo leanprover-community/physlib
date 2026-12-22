@@ -5,8 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Analysis.Normed.Operator.Extend
 public import Physlib.Mathematics.ForMathlib.AdditiveSetFunction
+public import Physlib.Mathematics.ForMathlib.ExtendOfNorm
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Classical.Channel
 
@@ -110,7 +110,18 @@ namespace POVM
 
 open MeasureTheory SimpleFunc
 
-variable {P X} [CompleteSpace P.Observables] (E : P.POVM X)
+variable {P X} (E : P.POVM X)
+
+/-- The observable of a function with finitely many values is at most as large as the
+function. -/
+lemma norm_integralOfAdditive_effect_le (f : SimpleFunc X ℝ) :
+    ‖integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f‖ ≤ ‖ofSimpleFunc f‖ := by
+  have h := integralOfAdditive_mem_Icc (Subtype.val ∘ E.effect) E.effect_union
+    (fun s ↦ (E.effect s).2.1) ((norm_le_iff (f := ofSimpleFunc f) (norm_nonneg _)).mp le_rfl)
+  rw [Function.comp_apply, show E.effect ⟨Set.univ, .univ⟩ = 1 from E.effect_top] at h
+  exact orderUnitNorm_le ⟨norm_nonneg _, h.1, h.2⟩
+
+variable [CompleteSpace P.Observables]
 
 /-- The observable `∫ f dE` of a function `f` of the outcome. -/
 noncomputable def observable : Observables (measurable X) →L[ℝ] P.Observables :=
@@ -119,30 +130,25 @@ noncomputable def observable : Observables (measurable X) →L[ℝ] P.Observable
 /-- The observable of a function `f` with finitely many values `r` is the sum of
 `r • E.effect (f⁻¹' {r})`. -/
 lemma observable_ofSimpleFunc (f : SimpleFunc X ℝ) : E.observable (ofSimpleFunc f) =
-    integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f := by
-  refine LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc ⟨1, ?_⟩ f
-  intro f
-  have h := integralOfAdditive_mem_Icc (Subtype.val ∘ E.effect) E.effect_union
-    (fun s ↦ (E.effect s).2.1) ((norm_le_iff (f := ofSimpleFunc f) (norm_nonneg _)).mp le_rfl)
-  rw [Function.comp_apply, show E.effect ⟨Set.univ, .univ⟩ = 1 from E.effect_top] at h
-  rw [one_mul]
-  exact orderUnitNorm_le ⟨norm_nonneg _, h.1, h.2⟩
+    integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f :=
+  LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc
+    ⟨1, fun f ↦ (E.norm_integralOfAdditive_effect_le f).trans_eq (one_mul _).symm⟩ f
+
+/-- A positive function of the outcome has a positive observable. -/
+lemma observable_nonneg {f : Observables (measurable X)} (hf : 0 ≤ f) : 0 ≤ E.observable f :=
+  LinearMap.extendOfNorm_mem_of_tendsto isClosed_Ici_zero denseRange_ofSimpleFunc
+    ⟨1, fun f ↦ (E.norm_integralOfAdditive_effect_le f).trans_eq (one_mul _).symm⟩
+    (tendsto_approxObservables f) fun n ↦ integralOfAdditive_nonneg _ _
+      (fun s ↦ (E.effect s).2.1) fun x ↦ SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x)
+
+/-- The constant function `1` has the unit observable. -/
+lemma observable_one : E.observable 1 = 1 := by
+  rw [← ofSimpleFunc_const_one, observable_ofSimpleFunc, integralOfAdditive_const, one_smul]
+  exact congrArg Subtype.val E.effect_top
 
 /-- The channel of a POVM `E` sends a function `f` of the outcome to the observable `∫ f dE`. -/
 noncomputable def toChannel : Channel (measurable X) P :=
-  .ofLinearMap E.observable.toLinearMap
-    (by
-      intro f hf
-      refine isClosed_Ici_zero.mem_of_tendsto ((E.observable.continuous.tendsto f).comp
-        (tendsto_approxObservables f)) (.of_forall ?_)
-      intro n
-      rw [Function.comp_apply, approxObservables, observable_ofSimpleFunc]
-      exact integralOfAdditive_nonneg _ _ (fun s ↦ (E.effect s).2.1)
-        fun x ↦ SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x))
-    (by
-      rw [ContinuousLinearMap.coe_coe, ← ofSimpleFunc_const_one, observable_ofSimpleFunc,
-        integralOfAdditive_const, one_smul]
-      exact congrArg Subtype.val E.effect_top)
+  .ofLinearMap E.observable.toLinearMap (fun _ ↦ E.observable_nonneg) E.observable_one
 
 lemma toChannel_apply (f : Observables (measurable X)) : E.toChannel f = E.observable f := rfl
 
