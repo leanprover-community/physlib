@@ -6,7 +6,6 @@ Authors: Tong Liu
 module
 
 public import Physlib.Optics.Polarization.JonesPassivity
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 
