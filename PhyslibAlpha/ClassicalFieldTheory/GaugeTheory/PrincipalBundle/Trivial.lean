@@ -25,14 +25,14 @@ general geometric objects of `PrincipalBundle/Connection.lean` and
   isomorphism `smoothGaugeTransforms IB IG G (Bundle.Trivial B G) ≃* C^∞⟮IB, B; IG, G⟯`, sending
   `U : C^∞⟮IB, B; IG, G⟯` to the bundle automorphism `(b, g) ↦ (b, U b * g)`.
 - **Smooth gauge potentials and connections:** a smooth `GroupLieAlgebra IG G`-valued one-form
-  `A : GaugeTheory.SmoothGaugePotential IB IG B G` on `B` corresponds bijectively to a principal
+  `A : GaugeTheory.GaugePotential IB IG B G` on `B` corresponds bijectively to a principal
   connection `c : GaugeTheory.PrincipalConnection IB IG G (Bundle.Trivial B G)` via
   `GaugeTheory.PrincipalConnection.trivialPotentialEquiv`. In the forward direction, `A = σ₀^* c`
   is the pullback along the canonical identity section `σ₀(b) = (b, 1)`; in the reverse direction,
   `A` reconstructs `c` by `ω_{(b, g)}(v, w) = Ad_{g⁻¹}(A_b v) + θ_L(g)(w)`.
 - **Commuting gauge actions:** smooth maps `U : C^∞⟮IB, B; IG, G⟯` act on
-  `SmoothGaugePotential IB IG B G` by `A ↦ Ad_U A - U^* θ_R`
-  (`GaugeTheory.SmoothGaugePotential.smul_form`), and restriction to the identity section
+  `GaugePotential IB IG B G` by `A ↦ Ad_U A - U^* θ_R`
+  (`GaugeTheory.GaugePotential.smul_form`), and restriction to the identity section
   intertwines the geometric gauge action on principal connections with the local action on
   potentials (`GaugeTheory.PrincipalConnection.trivialPotential_smul`).
 
@@ -40,16 +40,16 @@ general geometric objects of `PrincipalBundle/Connection.lean` and
 
 - `GaugeTheory.smoothGaugeTransforms.trivialEquiv` : group isomorphism between smooth gauge
   transformations of `Bundle.Trivial B G` and smooth maps `C^∞⟮IB, B; IG, G⟯`.
-- `GaugeTheory.SmoothGaugePotential` : a smooth `GroupLieAlgebra IG G`-valued one-form on `B`.
+- `GaugeTheory.GaugePotential` : a smooth `GroupLieAlgebra IG G`-valued one-form on `B`.
 - `GaugeTheory.PrincipalConnection.trivialIdentitySection` : the canonical identity section
   `b ↦ (b, 1)` of `ManifoldTotalSpace G (Bundle.Trivial B G)`.
 - `GaugeTheory.PrincipalConnection.trivialPotential` and
-  `GaugeTheory.SmoothGaugePotential.toPrincipalConnection` : restriction and reconstruction
+  `GaugeTheory.GaugePotential.toPrincipalConnection` : restriction and reconstruction
   between principal connections on `Bundle.Trivial B G` and smooth gauge potentials on `B`.
 - `GaugeTheory.PrincipalConnection.trivialPotentialEquiv` : the resulting equivalence
-  `PrincipalConnection IB IG G (Bundle.Trivial B G) ≃ SmoothGaugePotential IB IG B G`.
-- `GaugeTheory.SmoothGaugePotential.instMulActionSmoothMap` and
-  `GaugeTheory.SmoothGaugePotential.smul_form` : active gauge action `A ↦ Ad_U A - U^* θ_R` on
+  `PrincipalConnection IB IG G (Bundle.Trivial B G) ≃ GaugePotential IB IG B G`.
+- `GaugeTheory.GaugePotential.instMulActionSmoothMap` and
+  `GaugeTheory.GaugePotential.smul_form` : active gauge action `A ↦ Ad_U A - U^* θ_R` on
   smooth gauge potentials.
 - `GaugeTheory.PrincipalConnection.trivialPotential_smul` : equivariance of `trivialPotential`
   under `smoothGaugeTransforms.trivialEquiv`.
@@ -177,7 +177,7 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
 
 /-- A smooth `GroupLieAlgebra IG G`-valued one-form (gauge potential) on a manifold `B`. -/
-@[ext] structure SmoothGaugePotential where
+@[ext] structure GaugePotential where
   /-- The Lie-algebra-valued continuous linear map on `T_b B` at each point `b : B`. -/
   form : ∀ b : B, TangentSpace IB b →L[ℝ] GroupLieAlgebra IG G
   /-- The potential is smooth on the tangent bundle of `B`. -/
@@ -199,7 +199,7 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
 `b ↦ (b, 1)` to obtain a smooth gauge potential on `B`. -/
 noncomputable def PrincipalConnection.trivialPotential
     (c : PrincipalConnection IB IG G (Bundle.Trivial B G)) :
-    SmoothGaugePotential IB IG B G where
+    GaugePotential IB IG B G where
   form := c.pullbackPotential (PrincipalConnection.trivialIdentitySection B G)
   smooth := c.contMDiff_pullbackPotential
     (PrincipalConnection.contMDiff_trivialIdentitySection IB IG B G)
@@ -304,7 +304,7 @@ private lemma mfderiv_proj_comp_trivialIdentitySection (b : B) (v : TangentSpace
 
 /-- Reconstruct a principal connection on `Bundle.Trivial B G` from a smooth gauge potential `A` on
 `B` via `ω_{(b, g)}(v, w) = Ad_{g⁻¹}(A_b v) + θ_L(g)(w)`. -/
-noncomputable def SmoothGaugePotential.toPrincipalConnection (A : SmoothGaugePotential IB IG B G) :
+noncomputable def GaugePotential.toPrincipalConnection (A : GaugePotential IB IG B G) :
     PrincipalConnection IB IG G (Bundle.Trivial B G) where
   form p :=
     ((adjoint IG ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2⁻¹).comp
@@ -376,8 +376,8 @@ noncomputable def SmoothGaugePotential.toPrincipalConnection (A : SmoothGaugePot
     exact (contMDiff_mk_one_iff (I := IG) (G := G)).2 (hfirst.add hsecond)
 
 @[simp]
-lemma SmoothGaugePotential.toPrincipalConnection_form_apply
-    (A : SmoothGaugePotential IB IG B G) (p : ManifoldTotalSpace G (Bundle.Trivial B G))
+lemma GaugePotential.toPrincipalConnection_form_apply
+    (A : GaugePotential IB IG B G) (p : ManifoldTotalSpace G (Bundle.Trivial B G))
     (v : TangentSpace (IB.prod IG) p) :
     A.toPrincipalConnection.form p v =
       adjoint IG ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2⁻¹
@@ -388,12 +388,12 @@ lemma SmoothGaugePotential.toPrincipalConnection_form_apply
       (PrincipalConnection.trivial IB IG G B).form p v := rfl
 
 @[simp]
-lemma SmoothGaugePotential.trivialPotential_toPrincipalConnection
-    (A : SmoothGaugePotential IB IG B G) :
+lemma GaugePotential.trivialPotential_toPrincipalConnection
+    (A : GaugePotential IB IG B G) :
     A.toPrincipalConnection.trivialPotential = A := by
   ext b v
   rw [PrincipalConnection.trivialPotential_form, PrincipalConnection.pullbackPotential_apply,
-    SmoothGaugePotential.toPrincipalConnection_form_apply]
+    GaugePotential.toPrincipalConnection_form_apply]
   have htriv : (PrincipalConnection.trivial IB IG G B).form
       (PrincipalConnection.trivialIdentitySection B G b)
       (mfderiv IB (IB.prod IG) (PrincipalConnection.trivialIdentitySection B G) b v) = 0 :=
@@ -479,7 +479,7 @@ lemma PrincipalConnection.toPrincipalConnection_trivialPotential
     (c : PrincipalConnection IB IG G (Bundle.Trivial B G)) :
     c.trivialPotential.toPrincipalConnection = c := by
   ext p v
-  rw [SmoothGaugePotential.toPrincipalConnection_form_apply]
+  rw [GaugePotential.toPrincipalConnection_form_apply]
   let proj : ManifoldTotalSpace G (Bundle.Trivial B G) → B :=
     fun q => ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj
   let snd : ManifoldTotalSpace G (Bundle.Trivial B G) → G :=
@@ -516,11 +516,11 @@ lemma PrincipalConnection.toPrincipalConnection_trivialPotential
 /-- Equivalence between smooth principal connections on `Bundle.Trivial B G` and smooth
 `GroupLieAlgebra IG G`-valued one-forms on `B`. -/
 noncomputable def PrincipalConnection.trivialPotentialEquiv :
-    PrincipalConnection IB IG G (Bundle.Trivial B G) ≃ SmoothGaugePotential IB IG B G where
+    PrincipalConnection IB IG G (Bundle.Trivial B G) ≃ GaugePotential IB IG B G where
   toFun := PrincipalConnection.trivialPotential
-  invFun := SmoothGaugePotential.toPrincipalConnection
+  invFun := GaugePotential.toPrincipalConnection
   left_inv := PrincipalConnection.toPrincipalConnection_trivialPotential
-  right_inv := SmoothGaugePotential.trivialPotential_toPrincipalConnection
+  right_inv := GaugePotential.trivialPotential_toPrincipalConnection
 
 end TrivialCorrespondence
 
@@ -540,13 +540,13 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
 
 /-- Smooth maps `U : C^∞⟮IB, B; IG, G⟯` act on smooth gauge potentials on `B` by transferring the
 inverse-pullback action on `PrincipalConnection IB IG G (Bundle.Trivial B G)`. -/
-noncomputable instance SmoothGaugePotential.instSMulSmoothMap :
-    SMul C^∞⟮IB, B; IG, G⟯ (SmoothGaugePotential IB IG B G) where
+noncomputable instance GaugePotential.instSMulSmoothMap :
+    SMul C^∞⟮IB, B; IG, G⟯ (GaugePotential IB IG B G) where
   smul U A := (smoothGaugeTransforms.trivialEquiv.symm U • A.toPrincipalConnection).trivialPotential
 
 /-- The active gauge action of `C^∞⟮IB, B; IG, G⟯` on smooth gauge potentials is a group action. -/
-noncomputable instance SmoothGaugePotential.instMulActionSmoothMap :
-    MulAction C^∞⟮IB, B; IG, G⟯ (SmoothGaugePotential IB IG B G) where
+noncomputable instance GaugePotential.instMulActionSmoothMap :
+    MulAction C^∞⟮IB, B; IG, G⟯ (GaugePotential IB IG B G) where
   one_smul A := by
     change (smoothGaugeTransforms.trivialEquiv.symm 1 •
       A.toPrincipalConnection).trivialPotential = A
@@ -575,19 +575,19 @@ lemma PrincipalConnection.trivialPotential_smul
 /-- Reconstructing a connection from a gauge-transformed potential equals transforming the
 reconstructed connection by the corresponding smooth gauge transformation. -/
 @[simp]
-lemma SmoothGaugePotential.toPrincipalConnection_smul
-    (U : C^∞⟮IB, B; IG, G⟯) (A : SmoothGaugePotential IB IG B G) :
+lemma GaugePotential.toPrincipalConnection_smul
+    (U : C^∞⟮IB, B; IG, G⟯) (A : GaugePotential IB IG B G) :
     (U • A).toPrincipalConnection =
       smoothGaugeTransforms.trivialEquiv.symm U • A.toPrincipalConnection := by
   apply PrincipalConnection.trivialPotentialEquiv.injective
   change (U • A).toPrincipalConnection.trivialPotential =
     (smoothGaugeTransforms.trivialEquiv.symm U • A.toPrincipalConnection).trivialPotential
-  rw [SmoothGaugePotential.trivialPotential_toPrincipalConnection]
+  rw [GaugePotential.trivialPotential_toPrincipalConnection]
   rfl
 
 /-- **Explicit active gauge transformation law on potentials:**
 `(U • A)_b(v) = Ad_{U b}(A_b v) - θ_R(U b)(dU_b v)`. -/
-lemma SmoothGaugePotential.smul_form (U : C^∞⟮IB, B; IG, G⟯) (A : SmoothGaugePotential IB IG B G)
+lemma GaugePotential.smul_form (U : C^∞⟮IB, B; IG, G⟯) (A : GaugePotential IB IG B G)
     (b : B) (v : TangentSpace IB b) :
     (U • A).form b v =
       adjoint IG (U b) (A.form b v) -
@@ -611,7 +611,7 @@ lemma SmoothGaugePotential.smul_form (U : C^∞⟮IB, B; IG, G⟯) (A : SmoothGa
   have hA : A.toPrincipalConnection.pullbackPotential
       (PrincipalConnection.trivialIdentitySection B G) b v = A.form b v := by
     rw [← PrincipalConnection.trivialPotential_form,
-      SmoothGaugePotential.trivialPotential_toPrincipalConnection]
+      GaugePotential.trivialPotential_toPrincipalConnection]
   rw [hA]
 
 end GaugeAction
