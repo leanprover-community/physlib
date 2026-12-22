@@ -129,15 +129,12 @@ lemma upperScottContinuous_toState (ρ : DensityOperator H) : UpperScottContinuo
   intro d hd hdir B hB
   have := hdir.isDirectedOrder
   have := hd.to_subtype
-  rw [Set.image_eq_range]
-  refine isLUB_of_tendsto_atTop ((OrderHomClass.mono ρ.toState).comp (Subtype.val_monotone _)) ?_
-  have h := (Complex.continuous_re.tendsto _).comp
-    (TraceClass.tendsto_trace_smul_of_isLUB hd hdir hB ρ.1)
-  have hρ (A : (quantum H).Observables) :
-      ((A : 𝓑(H)) • ρ.1).trace.re = ρ.toState A := by
+  have hρ (A : (quantum H).Observables) : ((A : 𝓑(H)) • ρ.1).trace.re = ρ.toState A := by
     rw [toState_apply, TraceClass.trace_mulRight]
-  rw [← hρ]
-  exact h.congr fun A ↦ hρ A.1
+  rw [Set.image_eq_range, ← hρ]
+  exact isLUB_of_tendsto_atTop ((OrderHomClass.mono ρ.toState).comp (Subtype.val_monotone _))
+    (((Complex.continuous_re.tendsto _).comp
+      (TraceClass.tendsto_trace_smul_of_isLUB hd hdir hB ρ.1)).congr fun A ↦ hρ A.1)
 
 /-- The state of a density operator is normal. -/
 lemma isNormal_toState (ρ : DensityOperator H) : ρ.toState.IsNormal :=

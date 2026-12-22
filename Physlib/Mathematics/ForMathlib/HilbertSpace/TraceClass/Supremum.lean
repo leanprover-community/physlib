@@ -19,13 +19,14 @@ The traces with a trace-class operator preserve suprema of increasing families o
 If a directed family of self-adjoint operators `A` increases to its supremum `B`, then `tr (A T)`
 tends to `tr (B T)` for every trace-class operator `T`.
 
-The family is bounded. So by the Banach–Alaoglu theorem it has limit points in the traces with
-trace-class operators. Every limit point is the supremum.
+By the Banach–Alaoglu theorem a bounded family of operators `A` has a limit point `C` for which
+`tr (A T)` approaches `tr (C T)` for every trace-class operator `T`. For an increasing family
+every such limit point is the supremum.
 
 ## ii. Key results
 
-- `ContinuousLinearMap.TraceClass.le_of_tendsto_trace_smul` : limits in the traces with trace-class
-  operators preserve the order of operators.
+- `ContinuousLinearMap.TraceClass.le_of_tendsto_trace_smul` : limits of the traces `tr (A T)` for
+  every trace-class operator `T` preserve the order of the operators `A`.
 - `ContinuousLinearMap.TraceClass.tendsto_trace_smul_of_isLUB` : the traces with a trace-class
   operator preserve suprema of increasing families of operators.
 
@@ -51,7 +52,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-! ## A. Limits preserve the order -/
 
-/-- Limits in the traces with trace-class operators preserve the order of operators. -/
+/-- If `tr (Aᵢ T)` tends to `tr (C T)` and `tr (Bᵢ T)` tends to `tr (D T)` for every trace-class
+operator `T`, then `Aᵢ ≤ Bᵢ` implies `C ≤ D`. -/
 lemma le_of_tendsto_trace_smul {ι : Type*} {l : Filter ι} [l.NeBot] {A B : ι → H →L[ℂ] H}
     {C D : H →L[ℂ] H}
     (hA : ∀ T : TraceClass H, Tendsto (fun i ↦ trace (A i • T)) l (𝓝 (trace (C • T))))
@@ -69,8 +71,8 @@ lemma le_of_tendsto_trace_smul {ι : Type*} {l : Filter ι} [l.NeBot] {A B : ι 
 
 variable {d : Set (selfAdjoint (H →L[ℂ] H))} {B : selfAdjoint (H →L[ℂ] H)}
 
-/-- The functional of an operator between `A₀` and `B` has norm at most the larger of their
-norms. -/
+/-- The functional `T ↦ tr (A T)` of an operator `A` with `A₀ ≤ A ≤ B` has norm at most the larger
+of the norms of `A₀` and `B`. -/
 lemma tracePairing_mem_closedBall {A₀ A : selfAdjoint (H →L[ℂ] H)} (h₀ : A₀ ≤ A) (h : A ≤ B) :
     StrongDual.toWeakDual (tracePairing (A : H →L[ℂ] H)) ∈ WeakDual.toStrongDual ⁻¹'
       Metric.closedBall 0 (max ‖(A₀ : H →L[ℂ] H)‖ ‖(B : H →L[ℂ] H)‖) := by
@@ -78,8 +80,8 @@ lemma tracePairing_mem_closedBall {A₀ A : selfAdjoint (H →L[ℂ] H)} (h₀ :
   have h' : (A : H →L[ℂ] H) ≤ B := h
   simpa [norm_tracePairing] using IsSelfAdjoint.norm_le_max_of_le_of_le h₀' h' A.2
 
-/-- A family of operators between `A₀` and `B` converges along every ultrafilter in the traces with
-trace-class operators. This is the Banach–Alaoglu theorem. -/
+/-- Along an ultrafilter on a family of operators `A` with `A₀ ≤ A ≤ B` the traces `tr (A T)` tend
+to `tr (C T)` for an operator `C`. This is the Banach–Alaoglu theorem. -/
 lemma exists_tendsto_trace_smul {U : Ultrafilter d} {A₀ : d} (hU : ∀ᶠ A in U, A₀ ≤ A)
     (hB : B ∈ upperBounds d) : ∃ C : H →L[ℂ] H, ∀ T : TraceClass H,
       Tendsto (fun A : d ↦ trace ((A : H →L[ℂ] H) • T)) U (𝓝 (trace (C • T))) := by
@@ -91,8 +93,8 @@ lemma exists_tendsto_trace_smul {U : Ultrafilter d} {A₀ : d} (hU : ∀ᶠ A in
     (𝓝 (StrongDual.toWeakDual (tracePairing C))) := hφ
   exact ⟨C, fun T ↦ ((WeakDual.continuous_eval continuous_id T).tendsto _).comp hφ'⟩
 
-/-- A limit of an increasing family of operators in the traces with trace-class operators is the
-supremum of the family. -/
+/-- If `tr (A T)` tends to `tr (C T)` for every trace-class operator `T` along an increasing family
+of operators `A`, then `C` is the supremum of the family. -/
 lemma eq_of_tendsto_trace_smul (hB : IsLUB d B) {l : Filter d} [l.NeBot] (hl : l ≤ atTop)
     {C : H →L[ℂ] H}
     (hC : ∀ T : TraceClass H, Tendsto (fun A : d ↦ trace ((A : H →L[ℂ] H) • T)) l

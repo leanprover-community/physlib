@@ -75,16 +75,12 @@ lemma trace_smul_rankOne (A : H →L[ℂ] H) (x y : H) :
 positive. -/
 lemma nonneg_iff_trace_smul_rankOne_nonneg {A : H →L[ℂ] H} :
     0 ≤ A ↔ ∀ x : H, 0 ≤ trace (A • rankOne x x) := by
-  simp only [trace_smul_rankOne]
-  constructor
-  · intro hA x
-    exact (nonneg_iff_isPositive.mp hA).inner_nonneg_right x
-  · intro h
-    refine nonneg_iff_isPositive.mpr ((isPositive_iff_complex _).mpr ?_)
-    intro x
-    obtain ⟨hre, him⟩ := Complex.nonneg_iff.mp (star_nonneg_iff.mpr (h x))
-    rw [Complex.star_def, inner_conj_symm] at hre him
-    exact ⟨Complex.ext rfl him, hre⟩
+  rw [nonneg_iff_isPositive, isPositive_iff_complex]
+  refine forall_congr' ?_
+  intro x
+  rw [trace_smul_rankOne, ← star_nonneg_iff (x := ⟪x, A x⟫_ℂ), Complex.star_def, inner_conj_symm,
+    Complex.nonneg_iff]
+  simp [Complex.ext_iff, eq_comm, and_comm]
 
 /-- The trace norm of `|x⟩⟨y|` is the product of the norms. -/
 @[simp]
