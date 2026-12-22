@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.QuantumMechanics.HarmonicOscillator.LadderSystem
 public import Physlib.Mathematics.InnerProductSpace.Gaussian
+public import PhyslibAlpha.Mathematics.LadderSystem.Vacuum
 /-!
 
 # A vacuum state for the harmonic oscillator

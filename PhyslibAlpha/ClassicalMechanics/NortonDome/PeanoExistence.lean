@@ -5,8 +5,11 @@ Authors: Zhi Kai Pong
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Physlib.Meta.Informal.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.TypeStar
 /-!
 
 # Peano's existence theorem (statements)

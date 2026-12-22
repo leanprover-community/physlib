@@ -6,6 +6,8 @@ Authors: Nikolai Kashcheev
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Sphere
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Regularity of sphere-valued maps

@@ -6,7 +6,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeBoson.Basic
-public import PhyslibAlpha.Mathematics.MultisetAntidiagonal
 public import PhyslibAlpha.Mathematics.SymmetricAlgebra
 
 /-!

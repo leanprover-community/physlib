@@ -6,6 +6,7 @@ Authors: Aadarsh Agarwal
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Strict bounds on the square of the sine

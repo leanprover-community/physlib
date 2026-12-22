@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Classification
+public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Basic
 
 /-!
 # A basis for two commuting sl₂ actions

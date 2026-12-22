@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.Calculus.Deriv.Star
 public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Basic
+public import Mathlib.Tactic.Linter.HaveILetI
 
 /-!
 

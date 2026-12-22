@@ -8,7 +8,6 @@ module
 public import Physlib.Particles.StandardModel.Fermions.DownSinglet
 public import PhyslibAlpha.Mathematics.RepresentationDual
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.GaugeWeight
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.FieldDerivSpace.GaugeAction
 /-!
 # Down-type singlets
 

@@ -6,6 +6,9 @@ Authors: Gregory J. Loges
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.Linter.Style
+public import Mathlib.Tactic.TypeStar
 /-!
 
 # Kronecker delta

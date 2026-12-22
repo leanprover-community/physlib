@@ -8,6 +8,9 @@ module
 public import Physlib.Meta.Informal.Basic
 public import Physlib.QuantumMechanics.Operators.SpaceD.Momentum
 public import Physlib.QuantumMechanics.Operators.SpaceD.Multiplication
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
+public import Mathlib.Tactic.Linter.Style
 /-!
 
 # The quantum harmonic oscillator

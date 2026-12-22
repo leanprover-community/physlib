@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.RepresentationTheory.Irreducible
 public import Physlib.Meta.TODO.Basic
+public import Mathlib.Tactic.Lemma
 /-!
 
 # Dual left handed Weyl fermions

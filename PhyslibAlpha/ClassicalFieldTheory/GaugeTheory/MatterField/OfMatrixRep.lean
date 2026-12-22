@@ -9,6 +9,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.DerivRep
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.GaugeJetAction
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.Algebra.Group.Units
 /-!
 # Matter fields from matrix representations of a global gauge group
 

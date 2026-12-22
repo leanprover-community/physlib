@@ -7,7 +7,8 @@ module
 
 public import PhyslibAlpha.Particles.StandardModel.GaugeAlgebra.Basic
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.GlobalGaugeGroup
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.UnitaryJet
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 /-!
 # The gauge algebra as the Lie algebra of the global gauge group
 

@@ -7,7 +7,11 @@ module
 
 public import Physlib.ProbabilisticTheory.Channel.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
-public import Mathlib.Analysis.Normed.Operator.Basic
+public import Aesop
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.EReal.Inv
+public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 
 /-!
 # Channels are contractions
