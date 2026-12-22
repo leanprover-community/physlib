@@ -10,9 +10,6 @@ public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.StructureAlgebra 
 public import Mathlib.Algebra.Ring.SumsOfSquares
 public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Data.EReal.Operations
-public import Mathlib.Tactic.ContinuousFunctionalCalculus
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 public import Mathlib.Topology.Algebra.InfiniteSum.Order
 public import Mathlib.Topology.MetricSpace.Bounded
 

@@ -8,9 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Aesop
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # The Second Partial Derivatives Test

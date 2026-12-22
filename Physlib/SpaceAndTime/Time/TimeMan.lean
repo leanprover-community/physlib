@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.Diffeomorph
-public import Mathlib.Tactic.Lemma
 /-!
 # The time manifold
 

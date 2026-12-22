@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Topology.Compactness.Compact
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

@@ -6,7 +6,6 @@ Authors: Bjørn Kjos-Hanssen
 module
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Analysis.Normed.Lp.lpSpace
-public import Mathlib.Tactic.Lemma
 /-!
 # Quantum harmonic oscillator
 

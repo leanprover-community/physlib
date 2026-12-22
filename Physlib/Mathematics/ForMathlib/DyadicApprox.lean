@@ -7,8 +7,6 @@ module
 
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.MeasureTheory.Function.SimpleFunc
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Dyadic approximations

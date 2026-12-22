@@ -8,7 +8,6 @@ module
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Fourier.Pontryagin.Measure
 public import Mathlib.MeasureTheory.Measure.Tight
 import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Aesop
 
 /-!
 # Continuity of the Fourier–Stieltjes transform on a Pontryagin dual

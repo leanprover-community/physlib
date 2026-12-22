@@ -8,7 +8,6 @@ module
 public import Mathlib.Data.List.FinRange
 public import Mathlib.Data.List.Dedup
 public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Complete Wick pairings

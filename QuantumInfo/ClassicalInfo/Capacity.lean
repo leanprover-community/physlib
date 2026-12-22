@@ -7,8 +7,6 @@ module
 
 public import Physlib.Meta.Informal.Basic
 public import Mathlib.Data.Nat.Notation
-public import Mathlib.Tactic.Attr.Core
-public import Mathlib.Tactic.TypeStar
 
 @[expose] public section
 

@@ -9,7 +9,6 @@ public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Normed
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Data.EReal.Inv
-public import Mathlib.Tactic.Positivity
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Basic
 
 /-!

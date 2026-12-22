@@ -7,8 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 
 # Polynomials with coefficients in an algebra

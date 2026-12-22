@@ -8,8 +8,6 @@ module
 public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Tactic.Positivity.Finset
 public import Mathlib.Analysis.Normed.Operator.Basic
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
