@@ -29,8 +29,9 @@ A state is a channel into ℝ. The scalar identification
 A tracial state assigns the same expectation to the positive observables `a⋆a` and `aa⋆`.
 Equivalently its complex extension is cyclic on products.
 
-A projection `p` of probability close to one hardly changes expectation values: cutting an
-operator `a` down to `p a p` changes its expectation value by at most `2 ‖a‖ √ω(1 - p)`.
+Restricting a system to a subspace of probability close to one hardly changes expectation values.
+Cutting an observable `a` down to `p a p` with a projection `p` changes its expectation value by at
+most `2 ‖a‖ √ω(1 - p)`.
 
 The values `ω (aᵢ aⱼ)` of a state on products of observables form a positive semidefinite matrix,
 since `ω (b⋆ b)` is nonnegative for every linear combination `b` of the observables `aᵢ`.
