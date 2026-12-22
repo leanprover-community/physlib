@@ -295,6 +295,7 @@ public import PhyslibAlpha.KineticTheory.ThermalSpeed
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Basic
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Gaussian
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Moments
+public import PhyslibAlpha.KineticTheory.VelocityDistribution.RelativeEntropy
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.Basic
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.HodgeDecomposition
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.SpanningTree
