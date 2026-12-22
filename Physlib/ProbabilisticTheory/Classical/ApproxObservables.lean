@@ -22,7 +22,6 @@ observable is their supremum and their limit in the norm.
 
 ## ii. Key results
 
-- `ProbabilisticTheory.Classical.ofSimpleFunc` : observables with finitely many values.
 - `ProbabilisticTheory.Classical.approxObservables` : the observable rounded down to multiples of
   `2⁻ⁿ`.
 - `ProbabilisticTheory.Classical.isLUB_approxObservables` : an observable is the supremum of its
@@ -33,7 +32,7 @@ observable is their supremum and their limit in the norm.
 ## iii. Table of contents
 
 - A. Observables with finitely many values
-  - A.1. Construction and channel action
+  - A.1. Combinations of indicators and channel action
   - A.2. Dyadic approximations in norm
   - A.3. Density
 - B. Suprema of dyadic approximations
@@ -55,26 +54,8 @@ variable {X : Type*} [MeasurableSpace X]
 /-!
 ## A. Observables with finitely many values
 
-### A.1. Construction and channel action
+### A.1. Combinations of indicators and channel action
 -/
-
-/-- A function with finitely many values as an observable. -/
-noncomputable def ofSimpleFunc : SimpleFunc X ℝ →ₗ[ℝ] Observables (measurable X) where
-  toFun g := ofFun g g.measurable (g.map abs).exists_forall_le
-  map_add' _ _ := DFunLike.ext _ _ (by intro x; rw [add_apply]; rfl)
-  map_smul' _ _ := DFunLike.ext _ _ (by intro x; rw [smul_apply]; rfl)
-
-@[simp]
-lemma coe_ofSimpleFunc (g : SimpleFunc X ℝ) : ⇑(ofSimpleFunc g) = g := rfl
-
-/-- The constant function `1` is the unit observable. -/
-lemma ofSimpleFunc_const_one : ofSimpleFunc (.const X 1) = 1 := DFunLike.ext _ _ (by simp)
-
-/-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
-@[simp]
-lemma ofSimpleFunc_piecewise_one_zero (s : Event X) :
-    ofSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
-  DFunLike.ext _ _ (by simp [Set.indicator, Set.piecewise])
 
 /-- An observable with finitely many values is a finite linear combination of event indicators. -/
 lemma ofSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :

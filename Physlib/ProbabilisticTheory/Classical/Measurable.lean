@@ -7,6 +7,7 @@ module
 
 public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.RCLike
+public import Mathlib.MeasureTheory.Function.SimpleFunc
 
 /-!
 # The measurable classical theory
@@ -29,6 +30,8 @@ observable. Their least upper bound is exactly this pointwise supremum.
 - `ProbabilisticTheory.Classical.Event` : the events, measurable sets of configurations.
 - `ProbabilisticTheory.Classical.Event.iUnion` : the union of countably many events.
 - `ProbabilisticTheory.Classical.ofFun` : a bounded measurable real function as an observable.
+- `ProbabilisticTheory.Classical.ofSimpleFunc` : a function with finitely many values as an
+  observable.
 - `ProbabilisticTheory.Classical.isLUB_range_apply` : the least upper bound of countably many
   observables is their pointwise supremum.
 
@@ -84,6 +87,18 @@ noncomputable def ofFun (f : X → ℝ) (hf : Measurable f) (hb : ∃ C, ∀ x, 
     Subtype.ext (lp.ext (funext fun x ↦ Complex.conj_ofReal (f x)))⟩
 
 @[simp] lemma coe_ofFun (f : X → ℝ) (hf : Measurable f) (hb) : ⇑(ofFun f hf hb) = f := rfl
+
+/-- A function with finitely many values as an observable. -/
+noncomputable def ofSimpleFunc : MeasureTheory.SimpleFunc X ℝ →ₗ[ℝ] Observables (measurable X) where
+  toFun g := ofFun g g.measurable (g.map abs).exists_forall_le
+  map_add' _ _ := DFunLike.ext _ _ (by intro x; rw [add_apply]; rfl)
+  map_smul' _ _ := DFunLike.ext _ _ (by intro x; rw [smul_apply]; rfl)
+
+@[simp]
+lemma coe_ofSimpleFunc (g : MeasureTheory.SimpleFunc X ℝ) : ⇑(ofSimpleFunc g) = g := rfl
+
+/-- The constant function `1` is the unit observable. -/
+lemma ofSimpleFunc_const_one : ofSimpleFunc (.const X 1) = 1 := DFunLike.ext _ _ (by simp)
 
 /-! ## B. Suprema of countable families -/
 

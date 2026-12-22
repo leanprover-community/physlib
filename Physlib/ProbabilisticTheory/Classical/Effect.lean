@@ -70,6 +70,12 @@ noncomputable def indicator (s : Event X) : Effect (measurable X) :=
 @[simp] lemma indicator_top : indicator (⊤ : Event X) = 1 :=
   Subtype.ext (DFunLike.ext _ _ fun x ↦ by simp)
 
+/-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
+@[simp]
+lemma ofSimpleFunc_piecewise_one_zero (s : Event X) :
+    ofSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
+  DFunLike.ext _ _ (by simp [Set.indicator, Set.piecewise])
+
 /-- The indicators of disjoint events add up to the indicator of their union. -/
 lemma indicator_union {s t : Event X} (h : Disjoint (s : Set X) t) :
     (indicator (s ∪ t) : Observables (measurable X)) = indicator s + indicator t :=
