@@ -85,11 +85,12 @@ lemma integralOfAdditive_piecewise {s : Set α} (hs : MeasurableSet s) :
 
 /-- The integral of the constant `c` is `c • m univ`. -/
 lemma integralOfAdditive_const (c : ℝ) :
-    integralOfAdditive m hm (const α c) = c • m ⟨Set.univ, .univ⟩ := by
+    integralOfAdditive m hm (const α c) = c • m ⊤ := by
   have h : const α c = c • piecewise Set.univ .univ 1 0 := by
     ext
     simp
   rw [h, map_smul, integralOfAdditive_piecewise]
+  rfl
 
 /-- The integral of a nonnegative simple function against a nonnegative set function is
 nonnegative. -/
@@ -107,7 +108,7 @@ lemma integralOfAdditive_nonneg [PartialOrder E] [IsOrderedAddMonoid E] [PosSMul
 lemma integralOfAdditive_mem_Icc [PartialOrder E] [IsOrderedAddMonoid E] [PosSMulMono ℝ E]
     (hm₀ : ∀ s, 0 ≤ m s) {f : SimpleFunc α ℝ} {c : ℝ} (hf : ∀ x, |f x| ≤ c) :
     integralOfAdditive m hm f ∈
-      Set.Icc (-(c • m ⟨Set.univ, .univ⟩)) (c • m ⟨Set.univ, .univ⟩) := by
+      Set.Icc (-(c • m ⊤)) (c • m ⊤) := by
   have h₁ := integralOfAdditive_nonneg m hm hm₀ (f := const α c + f)
     (fun x ↦ neg_le_iff_add_nonneg'.mp (abs_le.mp (hf x)).1)
   have h₂ := integralOfAdditive_nonneg m hm hm₀ (f := const α c - f)

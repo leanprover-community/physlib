@@ -47,14 +47,6 @@ variable {P : ProbabilisticTheory} {X : Type*} [MeasurableSpace X] (E : P.POVM X
 
 /-! ## A. The integral of a function of the outcome -/
 
-/-- The integral of a function with finitely many values is at most as large as the function. -/
-lemma norm_integralOfAdditive_effect_le (f : SimpleFunc X ℝ) :
-    ‖integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f‖ ≤ ‖ofSimpleFunc f‖ := by
-  have h := integralOfAdditive_mem_Icc (Subtype.val ∘ E.effect) E.effect_union
-    (fun s ↦ (E.effect s).2.1) ((norm_le_iff (f := ofSimpleFunc f) (norm_nonneg _)).mp le_rfl)
-  rw [Function.comp_apply, show E.effect ⟨Set.univ, .univ⟩ = 1 from E.effect_top] at h
-  exact orderUnitNorm_le ⟨norm_nonneg _, h.1, h.2⟩
-
 variable [CompleteSpace P.Observables]
 
 /-- The integral `∫ f dE` of a bounded function `f` on the outcomes against a POVM `E`. -/
@@ -64,9 +56,14 @@ noncomputable def integral : Observables (measurable X) →L[ℝ] P.Observables 
 /-- The integral of a function `f` with finitely many values `r` is the sum of
 `r • E.effect (f⁻¹' {r})`. -/
 lemma integral_ofSimpleFunc (f : SimpleFunc X ℝ) : E.integral (ofSimpleFunc f) =
-    integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f :=
-  LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc
-    ⟨1, fun f ↦ (E.norm_integralOfAdditive_effect_le f).trans_eq (one_mul _).symm⟩ f
+    integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union f := by
+  refine LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc ⟨1, ?_⟩ f
+  intro g
+  have h := integralOfAdditive_mem_Icc (Subtype.val ∘ E.effect) E.effect_union
+    (fun s ↦ (E.effect s).2.1) ((norm_le_iff (f := ofSimpleFunc g) (norm_nonneg _)).mp le_rfl)
+  rw [Function.comp_apply, E.effect_top] at h
+  rw [one_mul]
+  exact orderUnitNorm_le ⟨norm_nonneg _, h.1, h.2⟩
 
 /-- The integral of the constant function `1` is the unit. -/
 lemma integral_one : E.integral 1 = 1 := by
