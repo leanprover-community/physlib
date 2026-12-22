@@ -61,10 +61,12 @@ lemma le_of_tendsto_trace_smul {ι : Type*} {l : Filter ι} [l.NeBot] {A B : ι 
     (hA : ∀ T : TraceClass H, Tendsto (fun i ↦ trace (A i • T)) l (𝓝 (trace (C • T))))
     (hB : ∀ T : TraceClass H, Tendsto (fun i ↦ trace (B i • T)) l (𝓝 (trace (D • T))))
     (h : ∀ᶠ i in l, A i ≤ B i) : C ≤ D := by
-  refine le_iff_trace_smul_rankOne_le.mpr ?_
+  rw [← sub_nonneg, nonneg_iff_trace_smul_rankOne_nonneg]
   intro x
-  exact le_of_tendsto_of_tendsto (hA _) (hB _)
-    (h.mono fun i hi ↦ le_iff_trace_smul_rankOne_le.mp hi x)
+  have hx := (hB (rankOne x x)).sub (hA (rankOne x x))
+  simp only [← map_sub, ← sub_smul] at hx
+  exact ge_of_tendsto hx
+    (h.mono fun i hi ↦ nonneg_iff_trace_smul_rankOne_nonneg.mp (sub_nonneg.mpr hi) x)
 
 /-! ## B. Increasing families converge to their supremum -/
 

@@ -82,12 +82,6 @@ lemma nonneg_iff_trace_smul_rankOne_nonneg {A : H →L[ℂ] H} :
     Complex.nonneg_iff]
   simp [Complex.ext_iff, eq_comm, and_comm]
 
-/-- Operators are ordered exactly as their traces with the rank-one projections `|x⟩⟨x|`. -/
-lemma le_iff_trace_smul_rankOne_le {A B : H →L[ℂ] H} :
-    A ≤ B ↔ ∀ x : H, trace (A • rankOne x x) ≤ trace (B • rankOne x x) := by
-  rw [← sub_nonneg, nonneg_iff_trace_smul_rankOne_nonneg]
-  simp [sub_smul]
-
 /-- The trace norm of `|x⟩⟨y|` is the product of the norms. -/
 @[simp]
 lemma norm_rankOne (x y : H) : ‖rankOne x y‖ = ‖x‖ * ‖y‖ := by
