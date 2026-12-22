@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.MonotoneLimit
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 
@@ -22,9 +21,8 @@ Hilbert space. The Hilbert space can have any dimension.
 The state of a density operator `ρ` assigns the value `tr (ρ A)` to a bounded operator `A`.
 Different density operators give different states.
 
-The state of a density operator is normal. If observables increase to a limiting observable, their
-expectation values increase to its expectation value. In particular the probabilities of larger and
-larger subspaces that fill the Hilbert space increase to one.
+The state of a density operator is normal. If observables `Aᵢ` increase to an observable `A`, the
+expectation values `tr (ρ Aᵢ)` increase to `tr (ρ A)`.
 
 ## ii. Key results
 
