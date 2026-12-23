@@ -33,7 +33,8 @@ zero chemical potential, such as black-body radiation or the sound waves in a cr
 
 ## iv. References
 
-* None.
+* David Tong, *Lectures on Statistical Physics*, Section 3.2 (Photons: Blackbody Radiation):
+  https://www.damtp.cam.ac.uk/user/tong/statphys/three.pdf [ref: tong_statphys_quantum_gases]
 
 -/
 

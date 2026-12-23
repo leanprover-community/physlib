@@ -43,7 +43,8 @@ ultraviolet catastrophe, which is not formalised here.
 
 ## iv. References
 
-* None.
+* David Tong, *Lectures on Statistical Physics*, Section 3.2 (Photons: Blackbody Radiation):
+  https://www.damtp.cam.ac.uk/user/tong/statphys/three.pdf [ref: tong_statphys_quantum_gases]
 
 -/
 
