@@ -1032,3 +1032,4 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSlice
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock
 public import PhyslibAlpha.SpaceAndTime.TimeAndSpace.FixedTime
+public import PhyslibAlpha.StringTheory.MirrorSymmetry.Quintic
