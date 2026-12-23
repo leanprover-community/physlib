@@ -60,6 +60,7 @@ public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEn
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.MomentOfInertia
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Power
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Virial
+public import Physlib.ClassicalMechanics.PointParticle.Potential
 public import Physlib.ClassicalMechanics.RigidBody.AngularMomentum
 public import Physlib.ClassicalMechanics.RigidBody.AngularVelocity
 public import Physlib.ClassicalMechanics.RigidBody.Basic
@@ -67,7 +68,7 @@ public import Physlib.ClassicalMechanics.RigidBody.KineticEnergy
 public import Physlib.ClassicalMechanics.RigidBody.Motion
 public import Physlib.ClassicalMechanics.RigidBody.SolidSphere
 public import Physlib.ClassicalMechanics.Scattering.RigidSphere
-public import Physlib.ClassicalMechanics.Vibrations.LinearTriatomic
+public import Physlib.ClassicalMechanics.Vibrations.LinearTriatomic.Basic
 public import Physlib.ClassicalMechanics.WaveEquation.Basic
 public import Physlib.ClassicalMechanics.WaveEquation.HarmonicWave
 public import Physlib.CondensedMatter.BandTheory.Basic
@@ -193,6 +194,7 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Functional
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.RankOne
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Supremum
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
 public import Physlib.Mathematics.ForMathlib.Integration.Basic
 public import Physlib.Mathematics.ForMathlib.IsCompact
@@ -271,7 +273,9 @@ public import Physlib.Meta.TODO.Global
 public import Physlib.Meta.TransverseTactics
 public import Physlib.Optics.Basic
 public import Physlib.Optics.Frequency
+public import Physlib.Optics.Interface.Fresnel
 public import Physlib.Optics.Polarization.Basic
+public import Physlib.Optics.Polarization.Jones
 public import Physlib.Optics.Wavelength
 public import Physlib.Particles.BeyondTheStandardModel.GeorgiGlashow.Basic
 public import Physlib.Particles.BeyondTheStandardModel.PatiSalam.Basic
@@ -698,8 +702,10 @@ public import Physlib.SpaceAndTime.Space.EuclideanGroup.Action
 public import Physlib.SpaceAndTime.Space.EuclideanGroup.AffineGroup
 public import Physlib.SpaceAndTime.Space.EuclideanGroup.Basic
 public import Physlib.SpaceAndTime.Space.Integrals.Basic
+public import Physlib.SpaceAndTime.Space.Integrals.CoulombBound
 public import Physlib.SpaceAndTime.Space.Integrals.Hardy
 public import Physlib.SpaceAndTime.Space.Integrals.IntegrationByParts
+public import Physlib.SpaceAndTime.Space.Integrals.Laplacian
 public import Physlib.SpaceAndTime.Space.Integrals.NormPow
 public import Physlib.SpaceAndTime.Space.Integrals.RadialAngularMeasure
 public import Physlib.SpaceAndTime.Space.IsDistBounded

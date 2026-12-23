@@ -5,7 +5,8 @@ Authors: Qianli Ma
 -/
 module
 
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.Fuel
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.Bielliptic
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.KeplerConservation
 
 /-!
 # Global two-impulse Hohmann bounds

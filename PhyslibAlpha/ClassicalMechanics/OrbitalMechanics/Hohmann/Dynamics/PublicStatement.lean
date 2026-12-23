@@ -6,6 +6,7 @@ Authors: Qianli Ma
 module
 
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Transfer
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Invariants
 
 /-!
 # Existence of an outward Hohmann transfer

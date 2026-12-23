@@ -5,8 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.Measurement.BornRule
 public import PhyslibAlpha.ProbabilisticTheory.Measurement.BoundedIntegral
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import PhyslibAlpha.ProbabilisticTheory.Measurement.Pushforward
 
 /-!
 

@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.Mathematics.Geometry.Sphere.Profile
+public import PhyslibAlpha.Mathematics.Geometry.Sphere.Polar
 /-!
 # Waves propagating along spheres
 

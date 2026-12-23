@@ -6,7 +6,6 @@ Authors: Daniel Leonforte
 module
 
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Pauli
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 

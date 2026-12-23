@@ -6,7 +6,9 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Algebra.Colimit.DirectLimit
-public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Algebra.Star.StarAlgHom
+public import Mathlib.Analysis.Complex.Order
 
 /-!
 
