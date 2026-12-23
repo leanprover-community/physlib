@@ -930,6 +930,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.Tables
 public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
+public import PhyslibAlpha.Relativity.General.Metrics.Schwarzschild.PhotonSphere
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
