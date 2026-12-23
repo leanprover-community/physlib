@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
-public import Physlib.QuantumMechanics.HilbertSpaces.Basic
+public import Physlib.QuantumMechanics.HilbertSpaces.Observable
 
 /-!
 # Effects of subspaces
@@ -22,17 +22,24 @@ complement `Kᗮ` gives the complementary effect `1 - P`.
 Every sharp effect is the projection onto its range. So the sharp effects are exactly the closed
 subspaces.
 
+The effects of an increasing family of subspaces whose union is dense increase to the unit effect.
+
 ## ii. Key results
 
 - `Submodule.toEffect` : the effect of a subspace.
 - `Submodule.toEffect_orthogonal` : the orthogonal complement gives the complementary effect.
 - `Submodule.starProjectionOrderIso` : the closed subspaces correspond to their projections.
 - `Submodule.sharpEffectOrderIso` : the sharp effects are exactly the closed subspaces.
+- `Submodule.tendsto_vectorState_toEffect` : in a vector state the probabilities of an increasing
+  family of subspaces whose union is dense tend to one.
+- `Submodule.isLUB_toEffect` : the effects of an increasing family of subspaces whose union is
+  dense increase to the unit effect.
 
 ## iii. Table of contents
 
 - A. The projection of a subspace as an effect
 - B. Sharp effects are closed subspaces
+- C. Increasing families of subspaces
 
 ## iv. References
 
@@ -40,7 +47,8 @@ subspaces.
 
 @[expose] public section
 
-open ProbabilisticTheory Effect QuantumMechanics
+open Filter Topology ProbabilisticTheory Effect QuantumMechanics
+open scoped ComplexOrder InnerProductSpace LinearAlgebra.Projectivization
 
 namespace Submodule
 
@@ -95,5 +103,42 @@ noncomputable def starProjectionOrderIso :
 noncomputable def sharpEffectOrderIso :
     ClosedSubmodule ℂ H ≃o {e : (quantum H).Effect // IsSharp e} :=
   starProjectionOrderIso.trans projectionOrderIso
+
+/-! ## C. Increasing families of subspaces -/
+
+variable {ι : Type*} [Preorder ι] {K : ι → Submodule ℂ H} [∀ i, (K i).HasOrthogonalProjection]
+
+/-- An increasing family of subspaces has an increasing family of effects. -/
+lemma monotone_coe_toEffect (hK : Monotone K) :
+    Monotone fun i ↦ ((K i).toEffect : (quantum H).Observables) := by
+  intro i j h
+  exact toEffect_le_toEffect_iff.mpr (hK h)
+
+/-- In a vector state the probabilities of an increasing family of subspaces whose union is dense
+tend to one. -/
+lemma tendsto_vectorState_toEffect (hK : Monotone K) (hK' : Dense (⋃ i, (K i : Set H)))
+    (p : ℙ ℂ H) :
+    Tendsto (fun i ↦ vectorState p ((K i).toEffect : (quantum H).Observables)) atTop (𝓝 1) := by
+  induction p using Projectivization.ind with | h v hv => ?_
+  have htop := dense_iff_topologicalClosure_eq_top.mp
+    (hK'.mono (Set.iUnion_subset fun i ↦ le_iSup K i))
+  have h := (((Complex.continuous_re.comp (innerSL ℂ v).continuous).tendsto _).comp
+    (starProjection_tendsto_self K hK v htop.ge)).div_const (‖v‖ ^ 2)
+  refine Tendsto.congr (fun i ↦ (vectorState_mk_apply v hv _).symm) ?_
+  simpa [← Complex.ofReal_pow, hv] using h
+
+variable [IsDirectedOrder ι] [Nonempty ι]
+
+/-- The effects of an increasing family of subspaces whose union is dense increase to the unit
+effect. -/
+lemma isLUB_toEffect (hK : Monotone K) (hK' : Dense (⋃ i, (K i : Set H))) :
+    IsLUB (Set.range fun i ↦ ((K i).toEffect : (quantum H).Observables)) 1 := by
+  refine ⟨Set.forall_mem_range.mpr fun i ↦ (K i).toEffect.2.2, ?_⟩
+  intro A hA
+  refine le_iff_forall_vectorState_le.mpr ?_
+  intro p
+  rw [map_one]
+  exact le_of_tendsto' (tendsto_vectorState_toEffect hK hK' p)
+    fun i ↦ OrderHomClass.mono (vectorState p) (hA ⟨i, rfl⟩)
 
 end Submodule

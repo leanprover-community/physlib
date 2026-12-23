@@ -81,6 +81,13 @@ lemma extend_vectorState_mk (v : H) (hv : v ≠ 0) (A : 𝓑(H)) :
   push_cast
   field_simp
 
+/-- The vector state of the ray through `v` has the expectation value `⟪v, A v⟫ / ‖v‖²`. -/
+lemma vectorState_mk_apply (v : H) (hv : v ≠ 0) (A : (quantum H).Observables) :
+    vectorState (mk ℂ v hv) A = (⟪v, (A : 𝓑(H)) v⟫_ℂ).re / ‖v‖ ^ 2 := by
+  have h := congrArg Complex.re (extend_vectorState_mk v hv A)
+  rw [State.extend_apply, Complex.ofReal_re] at h
+  rw [h, ← Complex.ofReal_pow, Complex.div_ofReal_re]
+
 /-! ## B. Projections onto subspaces -/
 
 /-- A vector state has value one on the projection onto a closed subspace `K` exactly when its
