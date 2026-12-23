@@ -277,6 +277,7 @@ public import Physlib.Optics.Polarization.Coherency
 public import Physlib.Optics.Polarization.CoherencyStokes
 public import Physlib.Optics.Polarization.Jones
 public import Physlib.Optics.Polarization.MeasuredRealizability
+public import Physlib.Optics.Polarization.MeasurementBounds
 public import Physlib.Optics.Polarization.Mueller
 public import Physlib.Optics.Polarization.MuellerChoi
 public import Physlib.Optics.Polarization.MuellerMixture
