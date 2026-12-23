@@ -173,6 +173,7 @@ public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMass
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMassCocycle
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.GaussianKernel
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.InteractionEnergy
+public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.InvNormKernel
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.NewtonPotential
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Basic
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.Determinism
@@ -287,6 +288,8 @@ public import PhyslibAlpha.Cosmology.FLRW.PerfectFluidStressEnergy
 public import PhyslibAlpha.Cosmology.FLRW.Perturbation
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
+public import PhyslibAlpha.FluidDynamics.FluidFlow.AdiabaticLaw
+public import PhyslibAlpha.FluidDynamics.FluidFlow.MaterialDerivative
 public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 public import PhyslibAlpha.KineticTheory.Maxwellian.BiMaxwellian
 public import PhyslibAlpha.KineticTheory.Maxwellian.SpeedMoments
@@ -836,6 +839,7 @@ public import PhyslibAlpha.QuantumMechanics.AngularMomentum.NormalizedBasis
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ProjectionTheorem
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SelectionRules
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJ
+public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJRational
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJSymmetry
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SpinHalf
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SpinOrbit
@@ -996,6 +1000,7 @@ public import PhyslibAlpha.Relativity.Special.ChargedParticle.Energy
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.EquationOfMotion
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.FourVelocity
 public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
+public import PhyslibAlpha.Relativity.Special.Worldline.Basic
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Basic
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Pre
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Units.Pre
@@ -1009,6 +1014,7 @@ public import PhyslibAlpha.Relativity.Tensors.Reindexing
 public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div
+public import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Line
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Ring
@@ -1027,3 +1033,4 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialLaplacian
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSlice
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock
+public import PhyslibAlpha.SpaceAndTime.TimeAndSpace.FixedTime
