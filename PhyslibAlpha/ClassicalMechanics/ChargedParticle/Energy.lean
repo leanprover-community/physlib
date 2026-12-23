@@ -90,10 +90,7 @@ lemma deriv_potentialEnergy {φ : Space → ℝ} {x : Time → Space} {t : Time}
     ∂ₜ (fun t => S.potentialEnergy φ (x t)) t = S.charge * ⟪∇ φ (x t), ∂ₜᵥ x t⟫_ℝ := by
   have hφx : DifferentiableAt ℝ (fun t => φ (x t)) t := hφ.comp t (hx t)
   simp only [potentialEnergy, mul_comm S.charge]
-  rw [Time.deriv_mul_const _ _ hφx, Time.deriv_eq, fderiv_fun_comp t hφ (hx t),
-    ContinuousLinearMap.comp_apply, ← Time.deriv_eq, Space.fderiv_eq_sum_deriv,
-    Space.grad_inner_eq]
-  simp only [smul_eq_mul, derivVec_space hx, deriv_space hx]
+  rw [Time.deriv_mul_const _ _ hφx, Time.deriv_comp_path hφ hx]
 
 /-!
 
