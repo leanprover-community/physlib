@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.Particles.QED.Lagrangian
 public import PhyslibAlpha.Particles.QED.GammaMatrices
+public import PhyslibAlpha.Relativity.SL2C.Basic
 /-!
 # Lorentz invariance of quantum electrodynamics
 

@@ -5,9 +5,11 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.Relativity.Poincare.Fields
 public import PhyslibAlpha.Mathematics.Distribution.Translation
 public import Mathlib.Analysis.Distribution.Support
+public import PhyslibAlpha.Mathematics.Distribution.TestFunction
+public import PhyslibAlpha.Relativity.Poincare.Basic
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Fields
 
 /-!
 

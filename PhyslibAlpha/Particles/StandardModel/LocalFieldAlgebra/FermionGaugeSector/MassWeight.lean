@@ -6,8 +6,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionGaugeSector.Basic
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.MassDimLTEight
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.GaugeSector.Deriv.Centre
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.Deriv.Centre
 /-!
 # The gauge-fermion invariants below mass weight nine
 

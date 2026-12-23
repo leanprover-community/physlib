@@ -6,7 +6,7 @@ Authors: Gregory J. Loges, Tom Diem
 module
 
 public import Physlib.QuantumMechanics.HarmonicOscillator.NumberOperator
-public import PhyslibAlpha.Mathematics.LadderSystem.SymmetricPower
+public import PhyslibAlpha.Mathematics.LadderSystem.Basic
 /-!
 
 # The harmonic oscillator as a ladder system

@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.Solution
 public import PhyslibAlpha.Mathematics.Fourier.Marginal
+public import PhyslibAlpha.Mathematics.Fourier.LinearChange
 
 /-!
 

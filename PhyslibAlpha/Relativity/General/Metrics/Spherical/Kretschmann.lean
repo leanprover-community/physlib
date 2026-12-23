@@ -6,10 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Kretschmann
-public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
-public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RiemannCurv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 
 /-!
 

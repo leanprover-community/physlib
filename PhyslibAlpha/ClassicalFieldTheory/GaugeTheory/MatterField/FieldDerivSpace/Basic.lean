@@ -6,7 +6,10 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.InfinitesimalAction
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Basic
+public import PhyslibAlpha.Mathematics.Modules.ConjModule
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
 /-!
 # The field-derivative space of a matter field
 

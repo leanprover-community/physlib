@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.Mathematics.MeasureTheory.RegularMeasure
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
