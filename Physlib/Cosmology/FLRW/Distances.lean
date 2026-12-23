@@ -5,7 +5,10 @@ Authors: Philippe Kevorkian, Jinzheng Li
 -/
 module
 
+public import Physlib.Cosmology.FLRW.DeSitter
 public import Physlib.Cosmology.FLRW.SpecificCases.EinsteinDeSitter
+public import Physlib.Cosmology.FLRW.SpecificCases.RadiationDominated
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 
@@ -29,9 +32,12 @@ The transverse comoving distance `r(χ)` is the function `S` of the spatial geom
 Its closed forms are written in the curvature parameter `K` of that geometry, with curvature
 radius `1 / √|K|`.
 
-The particle and event horizons at `t` integrate `c / a` over the times of the interval of the
-model before and after `t`. The particle horizon of the Einstein-de Sitter model
-`FLRW.einsteinDeSitter` is computed.
+The particle and event horizons at `t` integrate `c / a` over the times of the interval of the model
+before and after `t`. The particle horizon is computed for the flat power-law models, among them the
+Einstein-de Sitter model `FLRW.einsteinDeSitter` and the radiation-dominated model
+`FLRW.radiationDominated`. In both it grows without bound, so that ever more distant regions come
+into view. The expanding de Sitter model `FLRW.deSitter` has an event horizon instead, at the
+constant proper distance `c / H`: light emitted now from beyond it never arrives.
 
 ## ii. Key results
 
@@ -43,7 +49,12 @@ model before and after `t`. The particle horizon of the Einstein-de Sitter model
   `FLRW.deriv_properDistance_eq_iff`: the recession velocity at the Hubble
   radius.
 - `FLRW.transverseComovingDistance` and its three closed forms.
-- `FLRW.particleHorizon`, `FLRW.eventHorizon`, `FLRW.particleHorizon_einsteinDeSitter`.
+- `FLRW.particleHorizon`, `FLRW.eventHorizon`.
+- `FLRW.particleHorizon_powerLaw`, with the cases `FLRW.particleHorizon_einsteinDeSitter` and
+  `FLRW.particleHorizon_radiationDominated`.
+- `FLRW.eventHorizon_deSitter`, `FLRW.properDistance_eventHorizon_deSitter`,
+  `FLRW.properDistance_eventHorizon_deSitter_eq_hubbleRadius`: the event horizon of the expanding
+  de Sitter model is at the constant proper distance `c / H`.
 
 ## iii. Table of contents
 
@@ -254,27 +265,90 @@ noncomputable def particleHorizon (c : SpeedOfLight) (t : Time) : ℝ :=
 noncomputable def eventHorizon (c : SpeedOfLight) (t : Time) : ℝ :=
   (c : ℝ) * ∫ τ in {τ : ℝ | (⟨τ⟩ : Time) ∈ U.I ∧ t.val < τ}, 1 / U.a ⟨τ⟩
 
+/-- The particle horizon of the flat power-law model `a = (t / t₀) ^ n` with `n < 1`, at `t > 0`, is
+  `c t₀^n t^(1 - n) / (1 - n)`. -/
+lemma particleHorizon_powerLaw {t₀ : Time} {c : SpeedOfLight} (ht₀ : 0 < t₀.val) {n : ℝ}
+    (hn : n < 1) {t : Time} (ht : 0 < t.val) :
+    (powerLaw t₀ ht₀ n).particleHorizon c t
+      = (c : ℝ) * t₀.val ^ n * t.val ^ (1 - n) / (1 - n) := by
+  have hset : {τ : ℝ | (⟨τ⟩ : Time) ∈ (powerLaw t₀ ht₀ n).I ∧ τ < t.val}
+      = Set.Ioo 0 t.val := rfl
+  have hcongr : Set.EqOn (fun τ : ℝ => 1 / (powerLaw t₀ ht₀ n).a ⟨τ⟩)
+      (fun τ : ℝ => t₀.val ^ n * τ ^ (-n)) (Set.uIcc 0 t.val) := by
+    intro τ hτ
+    rw [Set.uIcc_of_le ht.le] at hτ
+    simp only [powerLaw]
+    rw [Real.div_rpow hτ.1 ht₀.le, one_div, inv_div, Real.rpow_neg hτ.1, div_eq_mul_inv]
+  rw [particleHorizon, hset, ← MeasureTheory.integral_Ioc_eq_integral_Ioo,
+    ← intervalIntegral.integral_of_le ht.le, intervalIntegral.integral_congr hcongr,
+    intervalIntegral.integral_const_mul, integral_rpow (Or.inl (by linarith)),
+    neg_add_eq_sub, Real.zero_rpow (sub_pos.mpr hn).ne', sub_zero]
+  ring
+
 /-- The particle horizon of the Einstein-de Sitter model at `t > 0` is `3 c t₀^(2/3) t^(1/3)`. -/
 lemma particleHorizon_einsteinDeSitter {t₀ : Time} {c : SpeedOfLight} (ht₀ : 0 < t₀.val)
     {t : Time} (ht : 0 < t.val) :
     (einsteinDeSitter t₀ ht₀).particleHorizon c t
       = 3 * (c : ℝ) * t₀.val ^ (2 / 3 : ℝ) * t.val ^ (1 / 3 : ℝ) := by
-  have hset : {τ : ℝ | (⟨τ⟩ : Time) ∈ (einsteinDeSitter t₀ ht₀).I ∧ τ < t.val}
-      = Set.Ioo 0 t.val := rfl
-  rw [particleHorizon, hset, ← MeasureTheory.integral_Ioc_eq_integral_Ioo,
-    ← intervalIntegral.integral_of_le ht.le]
-  show (c : ℝ) * ∫ τ in (0 : ℝ)..t.val, 1 / (τ / t₀.val) ^ (2 / 3 : ℝ) = _
-  have hcongr : Set.EqOn (fun τ : ℝ => 1 / (τ / t₀.val) ^ (2 / 3 : ℝ))
-      (fun τ : ℝ => t₀.val ^ (2 / 3 : ℝ) * τ ^ (-(2 / 3) : ℝ)) (Set.uIcc 0 t.val) := by
-    intro τ hτ
-    rw [Set.uIcc_of_le ht.le] at hτ
-    have h0 : 0 ≤ τ := hτ.1
-    simp only
-    rw [Real.div_rpow h0 ht₀.le, one_div, inv_div, Real.rpow_neg h0, div_eq_mul_inv]
-  rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const_mul,
-    integral_rpow (Or.inl (by norm_num)), Real.zero_rpow (by norm_num)]
-  norm_num
+  rw [einsteinDeSitter, particleHorizon_powerLaw ht₀ (by norm_num) ht,
+    show (1 : ℝ) - 2 / 3 = 1 / 3 by norm_num]
   ring
+
+/-- The particle horizon of the radiation-dominated model at `t > 0` is `2 c t₀^(1/2) t^(1/2)`. -/
+lemma particleHorizon_radiationDominated {t₀ : Time} {c : SpeedOfLight} (ht₀ : 0 < t₀.val)
+    {t : Time} (ht : 0 < t.val) :
+    (radiationDominated t₀ ht₀).particleHorizon c t
+      = 2 * (c : ℝ) * t₀.val ^ (1 / 2 : ℝ) * t.val ^ (1 / 2 : ℝ) := by
+  rw [radiationDominated, particleHorizon_powerLaw ht₀ (by norm_num) ht,
+    show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num]
+  ring
+
+/-- The event horizon of the expanding de Sitter model at `t` is `1 / (√(Λ/3) a(t))`. It is finite,
+  because the scale factor grows so fast that `c / a` has a finite integral over all later times. -/
+lemma eventHorizon_deSitter {a₀ Λ : ℝ} {c : SpeedOfLight} (ha₀ : 0 < a₀) (hΛ : 0 < Λ) (t : Time) :
+    (deSitter a₀ 1 Λ c ha₀).eventHorizon c t
+      = 1 / (√(Λ / 3) * (deSitter a₀ 1 Λ c ha₀).a t) := by
+  have hs : 0 < √(Λ / 3) := Real.sqrt_pos.mpr (by positivity)
+  have hc := c.val_pos
+  have hH : -(1 * √(Λ / 3) * (c : ℝ)) < 0 := by
+    rw [one_mul]
+    exact neg_lt_zero.mpr (mul_pos hs hc)
+  have hset : {τ : ℝ | (⟨τ⟩ : Time) ∈ (deSitter a₀ 1 Λ c ha₀).I ∧ t.val < τ}
+      = Set.Ioi t.val := by
+    ext τ
+    exact and_iff_right trivial
+  have hcongr : (fun τ : ℝ => 1 / (deSitter a₀ 1 Λ c ha₀).a ⟨τ⟩)
+      = fun τ : ℝ => a₀⁻¹ * Real.exp (-(1 * √(Λ / 3) * (c : ℝ)) * τ) := by
+    funext τ
+    simp only [deSitter_a, deSitterScaleFactor]
+    rw [neg_mul, Real.exp_neg, one_div, mul_inv]
+  rw [eventHorizon, hset, hcongr, MeasureTheory.integral_const_mul, integral_exp_mul_Ioi hH]
+  simp only [deSitter_a, deSitterScaleFactor]
+  rw [neg_mul, Real.exp_neg]
+  field_simp
+
+/-- The event horizon of the expanding de Sitter model is at the same proper distance `1 / √(Λ/3)`
+  at all times. -/
+lemma properDistance_eventHorizon_deSitter {a₀ Λ : ℝ} {c : SpeedOfLight} (ha₀ : 0 < a₀)
+    (hΛ : 0 < Λ) (t : Time) :
+    (deSitter a₀ 1 Λ c ha₀).properDistance ((deSitter a₀ 1 Λ c ha₀).eventHorizon c t) t
+      = 1 / √(Λ / 3) := by
+  have hs : 0 < √(Λ / 3) := Real.sqrt_pos.mpr (by positivity)
+  have ha := (deSitter a₀ 1 Λ c ha₀).a_ne_zero (Set.mem_univ t)
+  rw [properDistance, eventHorizon_deSitter ha₀ hΛ]
+  field_simp
+
+/-- The proper distance of the event horizon of the expanding de Sitter model is the Hubble radius
+  `c / H`. -/
+lemma properDistance_eventHorizon_deSitter_eq_hubbleRadius {a₀ Λ : ℝ} {c : SpeedOfLight}
+    (ha₀ : 0 < a₀) (hΛ : 0 < Λ) (t : Time) :
+    (deSitter a₀ 1 Λ c ha₀).properDistance ((deSitter a₀ 1 Λ c ha₀).eventHorizon c t) t
+      = (deSitter a₀ 1 Λ c ha₀).hubbleRadius c t := by
+  have hs : 0 < √(Λ / 3) := Real.sqrt_pos.mpr (by positivity)
+  have hc := c.val_pos
+  rw [properDistance_eventHorizon_deSitter ha₀ hΛ, hubbleRadius, deSitter_a,
+    hubbleConstant_deSitterScaleFactor ha₀.ne']
+  field_simp
 
 end Cosmology.FLRW
 

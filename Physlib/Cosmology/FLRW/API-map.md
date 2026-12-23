@@ -134,7 +134,8 @@ distance r(χ) is the profile of the spatial geometry of the model. With K its c
 and curvature radius 1 / √|K|, it is (1 / √K) sin(√K χ), χ or (1 / √(−K)) sinh(√(−K) χ) for
 positive, zero or negative K. The particle and event horizons at t integrate c / a over the times
 of the interval before and after t, and the particle horizon of the Einstein–de Sitter model is
-3 c t₀^(2/3) t^(1/3). [29]
+3 c t₀^(2/3) t^(1/3), and that of the radiation-dominated model is 2 c t₀^(1/2) t^(1/2). The event
+horizon of the expanding de Sitter model is at the constant proper distance c / H. [29]
 
 The energy of a photon scales as E ∝ 1 / a along its null geodesic, and the comoving distance is
 the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
@@ -221,7 +222,11 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
    `FLRW.transverseComovingDistance_of_curvature_pos`,
    `FLRW.transverseComovingDistance_of_curvature_eq_zero`,
    `FLRW.transverseComovingDistance_of_curvature_neg`, `FLRW.particleHorizon`,
-   `FLRW.eventHorizon`, `FLRW.particleHorizon_einsteinDeSitter`
+   `FLRW.eventHorizon`, `FLRW.particleHorizon_powerLaw`,
+   `FLRW.particleHorizon_einsteinDeSitter`,
+   `FLRW.particleHorizon_radiationDominated`, `FLRW.eventHorizon_deSitter`,
+   `FLRW.properDistance_eventHorizon_deSitter`,
+   `FLRW.properDistance_eventHorizon_deSitter_eq_hubbleRadius`
 30. Physlib/Cosmology/FLRW/Solutions.lean — `lambdaCDMScaleFactor`,
    `deriv_lambdaCDMScaleFactor`, `hubbleConstant_lambdaCDMScaleFactor`,
    `lambdaCDMScaleFactor_firstOrderFriedmann`
