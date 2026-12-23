@@ -1,5 +1,6 @@
 module
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
@@ -199,6 +200,8 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
 public import Physlib.Mathematics.ForMathlib.Integration.Basic
 public import Physlib.Mathematics.ForMathlib.IsCompact
 public import Physlib.Mathematics.ForMathlib.IsConst
+public import Physlib.Mathematics.ForMathlib.LieProductFormula
+public import Physlib.Mathematics.ForMathlib.LinearLieAlgebra
 public import Physlib.Mathematics.ForMathlib.LinearMaps
 public import Physlib.Mathematics.ForMathlib.LinearPMap
 public import Physlib.Mathematics.ForMathlib.List

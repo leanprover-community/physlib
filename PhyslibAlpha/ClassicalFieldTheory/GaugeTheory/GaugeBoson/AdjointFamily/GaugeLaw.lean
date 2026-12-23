@@ -87,10 +87,10 @@ variable (G) in
   the multiset antidiagonal carrying the multinomial coefficients, plus the base-point value of
   the `s`-th derivative of the Maurer–Cartan form of `U⁻¹`. -/
 def TransformsAsGaugeField (repGauge : Representation ℂ G.gaugeJetGroup B)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) :
     Prop :=
   ∀ (U : G.gaugeJetGroup) (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra),
+    (φ : Module.Dual ℝ G.lieAlgebra),
     repGauge U (A s μ φ) =
       (s.antidiagonal.map fun p => A p.2 μ (G.adjointDualCoeff U⁻¹ p.1 φ)).sum
       + algebraMap ℂ B (φ (G.evalLie (G.iteratedDerivJ s (-G.maurerCartan U⁻¹ μ))))
@@ -99,17 +99,17 @@ def TransformsAsGaugeField (repGauge : Representation ℂ G.gaugeJetGroup B)
   representation `repLorentz`. The symbol carries one covector index, and each derivative slot
   transforms as a covector. -/
 def LorentzTransformsAsGaugeField (repLorentz : Representation ℂ SL(2,ℂ) B)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) :
     Prop :=
   ∀ (Λ : SL(2,ℂ)) (n : ℕ) (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra),
+    (φ : Module.Dual ℝ G.lieAlgebra),
     repLorentz Λ (A (List.ofFn l) μ φ) =
       ∑ (p : Fin n → (Fin 1 ⊕ Fin 3)),
         (∏ (i : Fin n), (((SL2C.toLorentzGroup Λ).1 (p i) (l i) : ℝ) : ℂ)) •
       ∑ a, (((SL2C.toLorentzGroup Λ).1 a μ : ℝ) : ℂ) • A (List.ofFn p) a φ
 
 variable {repGauge : Representation ℂ G.gaugeJetGroup B}
-  {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+  {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
   (hA : TransformsAsGaugeField G repGauge A)
   (hmul : ∀ (U : G.gaugeJetGroup) (b₁ b₂ : B), repGauge U (b₁ * b₂) = repGauge U b₁ * repGauge U b₂)
 
@@ -122,15 +122,15 @@ variable {repGauge : Representation ℂ G.gaugeJetGroup B}
 /-- The structural equation of the Maurer–Cartan form of `U⁻¹`, at every derivative order, read
   through a dual vector into the scalars of `B`. -/
 lemma algebraMap_maurerCartan_structure (U : G.gaugeJetGroup) (s : Multiset (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     algebraMap ℂ B (φ (G.evalLie (G.iteratedDerivJ (μ ::ₘ s) (-G.maurerCartan U⁻¹ ν)))) =
       algebraMap ℂ B (φ (G.evalLie (G.iteratedDerivJ (ν ::ₘ s) (-G.maurerCartan U⁻¹ μ))))
       - (s.antidiagonal.map fun p => algebraMap ℂ B (φ ⁅G.evalLie (G.iteratedDerivJ p.1
           (-G.maurerCartan U⁻¹ μ)), G.evalLie (G.iteratedDerivJ p.2
           (-G.maurerCartan U⁻¹ ν))⁆)).sum := by
-  set Θ : G.lieSubalgebra →+ B := ((algebraMap ℂ B).toAddMonoidHom.comp
+  set Θ : G.lieAlgebra →+ B := ((algebraMap ℂ B).toAddMonoidHom.comp
     ((Complex.ofRealHom : ℝ →+* ℂ).toAddMonoidHom.comp φ.toAddMonoidHom)) with hΘdef
-  have hΘ : ∀ z : G.lieSubalgebra, algebraMap ℂ B ((φ z : ℝ) : ℂ) = Θ z := fun z => rfl
+  have hΘ : ∀ z : G.lieAlgebra, algebraMap ℂ B ((φ z : ℝ) : ℂ) = Θ z := fun z => rfl
   simp only [hΘ]
   rw [G.evalLie_iteratedDerivJ_maurerCartan_structure U⁻¹ s μ ν, map_sub, map_multiset_sum,
     Multiset.map_map]
@@ -143,14 +143,14 @@ include hA in
   `ad` of the derived Maurer–Cartan form, plus the derived Maurer–Cartan shift. -/
 lemma TransformsAsGaugeField.repGauge_cons
     (U : G.gaugeJetGroup) (κ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3))
-    (τ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (τ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U (A (κ ::ₘ s) τ φ) =
       (s.antidiagonal.map fun p =>
         A (κ ::ₘ p.2) τ (G.adjointDualCoeff U⁻¹ p.1 φ)).sum
       - (s.antidiagonal.map fun p =>
           (p.1.antidiagonal.map fun q =>
             A p.2 τ (G.adjointDualCoeff U⁻¹ q.2
-              (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+              (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
                 (G.iteratedDerivJ q.1
                   (-G.maurerCartan U⁻¹ κ)))))).sum).sum
       + algebraMap ℂ B (φ (G.evalLie (G.iteratedDerivJ (κ ::ₘ s)
@@ -164,7 +164,7 @@ lemma TransformsAsGaugeField.repGauge_cons
       -(s.antidiagonal.map fun p =>
           (p.1.antidiagonal.map fun q =>
             A p.2 τ (G.adjointDualCoeff U⁻¹ q.2
-              (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+              (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
                 (G.iteratedDerivJ q.1
                   (-G.maurerCartan U⁻¹ κ)))))).sum).sum := by
     rw [← Multiset.sum_map_neg'']
@@ -180,20 +180,20 @@ include hA hmul in
   simultaneously. The four-fold splitting is regrouped by `sum_bracketFam_conv_eq`. -/
 lemma TransformsAsGaugeField.repGauge_commutatorFam
     (U : G.gaugeJetGroup) (s : Multiset (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U (commutatorFam A μ ν s φ) =
       (s.antidiagonal.map fun p =>
         commutatorFam A μ ν p.2 (G.adjointDualCoeff U⁻¹ p.1 φ)).sum
       + (s.antidiagonal.map fun p =>
           (p.2.antidiagonal.map fun r =>
             A r.2 ν (G.adjointDualCoeff U⁻¹ r.1
-              (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+              (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
                 (G.iteratedDerivJ p.1
                   (-G.maurerCartan U⁻¹ μ)))))).sum).sum
       - (s.antidiagonal.map fun p =>
           (p.1.antidiagonal.map fun q =>
             A q.2 μ (G.adjointDualCoeff U⁻¹ q.1
-              (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+              (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
                 (G.iteratedDerivJ p.2
                   (-G.maurerCartan U⁻¹ ν)))))).sum).sum
       + (s.antidiagonal.map fun p =>
@@ -203,7 +203,7 @@ lemma TransformsAsGaugeField.repGauge_commutatorFam
               (-G.maurerCartan U⁻¹ ν))⁆)).sum := by
   -- the affine transformation law of the derived symbols, with the Leibniz sum as a map
   have hAlaw : ∀ (τ : Fin 1 ⊕ Fin 3) (u : Multiset (Fin 1 ⊕ Fin 3))
-      (ψ : Module.Dual ℝ G.lieSubalgebra),
+      (ψ : Module.Dual ℝ G.lieAlgebra),
       repGauge U (A u τ ψ) =
         ((u.antidiagonal.map fun q => A q.2 τ ∘ₗ G.adjointDualCoeff U⁻¹ q.1).sum) ψ
         + algebraMap ℂ B (ψ (G.evalLie
@@ -241,7 +241,7 @@ include hA hmul in
   convolution through the all-orders structural equation. -/
 lemma TransformsAsGaugeField.repGauge_fieldStrength
     (U : G.gaugeJetGroup) (s : Multiset (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U (fieldStrength A μ ν s φ) =
       (s.antidiagonal.map fun p =>
         fieldStrength A μ ν p.2 (G.adjointDualCoeff U⁻¹ p.1 φ)).sum := by
@@ -259,30 +259,30 @@ lemma TransformsAsGaugeField.repGauge_fieldStrength
   have hcancel₁ : (s.antidiagonal.map fun p =>
       (p.1.antidiagonal.map fun q =>
         A p.2 ν (G.adjointDualCoeff U⁻¹ q.2
-          (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+          (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
             (G.iteratedDerivJ q.1 (-G.maurerCartan U⁻¹ μ)))))).sum).sum =
     (s.antidiagonal.map fun p =>
       (p.2.antidiagonal.map fun r =>
         A r.2 ν (G.adjointDualCoeff U⁻¹ r.1
-          (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+          (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
             (G.iteratedDerivJ p.1 (-G.maurerCartan U⁻¹ μ)))))).sum).sum :=
     Multiset.sum_antidiagonal_assoc s (fun a b c =>
       A c ν (G.adjointDualCoeff U⁻¹ b
-        (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+        (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
           (G.iteratedDerivJ a (-G.maurerCartan U⁻¹ μ))))))
   have hcancel₂ : (s.antidiagonal.map fun p =>
       (p.1.antidiagonal.map fun q =>
         A p.2 μ (G.adjointDualCoeff U⁻¹ q.2
-          (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+          (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
             (G.iteratedDerivJ q.1 (-G.maurerCartan U⁻¹ ν)))))).sum).sum =
     (s.antidiagonal.map fun p =>
       (p.1.antidiagonal.map fun q =>
         A q.2 μ (G.adjointDualCoeff U⁻¹ q.1
-          (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+          (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
             (G.iteratedDerivJ p.2 (-G.maurerCartan U⁻¹ ν)))))).sum).sum :=
     Multiset.sum_antidiagonal_assoc_cycle s (fun a b c =>
       A c μ (G.adjointDualCoeff U⁻¹ b
-        (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+        (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
           (G.iteratedDerivJ a (-G.maurerCartan U⁻¹ ν))))))
   rw [fieldStrength_apply, map_add, map_sub, hA.repGauge_cons U μ s ν φ,
     hA.repGauge_cons U ν s μ φ, hA.repGauge_commutatorFam hmul U s μ ν φ, hR,
@@ -303,20 +303,20 @@ include hA hmul in
   convolution survives. This is the analogue of `TransformsAsGaugeField.repGauge_commutatorFam`
   with a gauge tensor in the second slot. -/
 lemma TransformsInAdjoint.repGauge_bracketFamConv
-    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
     (hF : TransformsInAdjoint G repGauge F)
     (U : G.gaugeJetGroup) (s : Multiset (Fin 1 ⊕ Fin 3)) (ρ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U (bracketFamConv A ρ F s φ) =
       (s.antidiagonal.map fun p =>
         bracketFamConv A ρ F p.2 (G.adjointDualCoeff U⁻¹ p.1 φ)).sum
       + (s.antidiagonal.map fun p =>
           (p.2.antidiagonal.map fun r =>
             F r.2 (G.adjointDualCoeff U⁻¹ r.1
-              (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+              (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
                 (G.iteratedDerivJ p.1
                   (-G.maurerCartan U⁻¹ ρ)))))).sum).sum := by
-  have hAlaw : ∀ (u : Multiset (Fin 1 ⊕ Fin 3)) (ψ : Module.Dual ℝ G.lieSubalgebra),
+  have hAlaw : ∀ (u : Multiset (Fin 1 ⊕ Fin 3)) (ψ : Module.Dual ℝ G.lieAlgebra),
       repGauge U (A u ρ ψ) =
         ((u.antidiagonal.map fun q => A q.2 ρ ∘ₗ G.adjointDualCoeff U⁻¹ q.1).sum) ψ
         + algebraMap ℂ B (ψ (G.evalLie
@@ -324,10 +324,10 @@ lemma TransformsInAdjoint.repGauge_bracketFamConv
     intro u ψ
     rw [hA U u ρ ψ, Multiset.sum_linearMap_apply, Multiset.map_map]
     congr 1
-  have hFlaw : ∀ (u : Multiset (Fin 1 ⊕ Fin 3)) (ψ : Module.Dual ℝ G.lieSubalgebra),
+  have hFlaw : ∀ (u : Multiset (Fin 1 ⊕ Fin 3)) (ψ : Module.Dual ℝ G.lieAlgebra),
       repGauge U (F u ψ) =
         ((u.antidiagonal.map fun r => F r.2 ∘ₗ G.adjointDualCoeff U⁻¹ r.1).sum) ψ
-        + algebraMap ℂ B (ψ (0 : G.lieSubalgebra)) := by
+        + algebraMap ℂ B (ψ (0 : G.lieAlgebra)) := by
     intro u ψ
     rw [hF U ψ u, Multiset.sum_linearMap_apply, Multiset.map_map]
     simp only [map_zero, Complex.ofReal_zero, add_zero]
@@ -351,7 +351,7 @@ include hA hmul in
   `TransformsAsGaugeField.transformsInAdjoint_fieldStrength` this makes every iterated
   covariant derivative of the field strength an adjoint gauge tensor, by recursion. -/
 lemma TransformsInAdjoint.covDerivAdjoint
-    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
     (hF : TransformsInAdjoint G repGauge F) (ρ : Fin 1 ⊕ Fin 3) :
     TransformsInAdjoint G repGauge (GaugeBoson.covDerivAdjoint A F ρ) := by
   intro U φ s
@@ -370,18 +370,18 @@ lemma TransformsInAdjoint.covDerivAdjoint
   have hcancel : (s.antidiagonal.map fun p =>
       (p.1.antidiagonal.map fun q =>
         F p.2 (G.adjointDualCoeff U⁻¹ q.2
-          (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+          (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
             (G.iteratedDerivJ q.1
               (-G.maurerCartan U⁻¹ ρ)))))).sum).sum =
     (s.antidiagonal.map fun p =>
       (p.2.antidiagonal.map fun r =>
         F r.2 (G.adjointDualCoeff U⁻¹ r.1
-          (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+          (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
             (G.iteratedDerivJ p.1
               (-G.maurerCartan U⁻¹ ρ)))))).sum).sum :=
     Multiset.sum_antidiagonal_assoc s (fun a b c =>
       F c (G.adjointDualCoeff U⁻¹ b
-        (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+        (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
           (G.iteratedDerivJ a (-G.maurerCartan U⁻¹ ρ))))))
   rw [hL, hF.repGauge_cons U ρ s φ, hF.repGauge_bracketFamConv hA hmul U s ρ φ,
     hR, hcancel]
@@ -403,7 +403,7 @@ include hA hmul in
 /-- The covariant derivatives of the field strength are invariant under the pure jets. -/
 lemma TransformsAsGaugeField.repGauge_fieldStrengthTower_of_mem_truncationKer_zero
     (U : G.truncationKer 0)
-    (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (l : List (Fin 1 ⊕ Fin 3)) (ν lam : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U.1 (iteratedCovDerivAdjoint A l (fieldStrength A ν lam) 0 φ) =
       iteratedCovDerivAdjoint A l (fieldStrength A ν lam) 0 φ :=
   TransformsInAdjoint.repGauge_eq_of_mem_truncationKer_zero
@@ -424,7 +424,7 @@ include hA in
   `U • sym(∂_s A)^φ = (1/|s|) ∑_{μ ∈ s} ∑_{x+y=s−μ} ∂_y A_μ^{∂_x Ad*(U⁻¹) φ}`
   `                   + φ( sym(ω(U⁻¹))_s |₀ )`. -/
 lemma TransformsAsGaugeField.repGauge_symmetrizedDeriv
-    (U : G.gaugeJetGroup) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (U : G.gaugeJetGroup) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U (symmetrizedDeriv s A φ) =
       (1/(s.card : ℝ)) • (s.map fun μ =>
         ((s - {μ}).antidiagonal.map fun p =>
@@ -458,7 +458,7 @@ include hA in
   very data that classifies pure jets. -/
 lemma TransformsAsGaugeField.repGauge_symmetrizedDeriv_truncationKer
     (U : G.truncationKer 0) (s : Multiset (Fin 1 ⊕ Fin 3)) (hs : s ≠ 0)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U.1 (symmetrizedDeriv s A φ) =
       (1/(s.card : ℝ)) • (s.map fun μ =>
         ((s - {μ}).antidiagonal.map fun p =>
@@ -476,7 +476,7 @@ lemma TransformsAsGaugeField.repGauge_symmetrizedDeriv_translation
     (U : G.truncationKer 0) (s : Multiset (Fin 1 ⊕ Fin 3)) (hs : s ≠ 0)
     (hU : ∀ x : Multiset (Fin 1 ⊕ Fin 3), x ≠ 0 → x.card < s.card →
       G.adjointDualCoeff (U.1)⁻¹ x = 0)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U.1 (symmetrizedDeriv s A φ) =
       symmetrizedDeriv s A φ +
         algebraMap ℂ B (φ (G.symmetrizedMaurerCartanCoeff U⁻¹ ⟨s, hs⟩)) := by

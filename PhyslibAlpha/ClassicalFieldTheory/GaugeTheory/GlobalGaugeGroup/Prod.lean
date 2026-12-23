@@ -5,7 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 /-!
@@ -58,11 +58,11 @@ variable {κ₁ κ₂ : Type} [Fintype κ₁] [DecidableEq κ₁] [Fintype κ₂
 lemma fromBlocks_mem_lieAlgebra_prod {X₁ : Matrix κ₁ κ₁ ℂ} {X₂ : Matrix κ₂ κ₂ ℂ}
     (hX₁ : X₁ ∈ G₁.lieAlgebra) (hX₂ : X₂ ∈ G₂.lieAlgebra) :
     fromBlocks X₁ 0 0 X₂ ∈ (G₁.prod G₂).lieAlgebra := by
-  intro t
-  obtain ⟨g₁, hg₁⟩ := hX₁ t
-  obtain ⟨g₂, hg₂⟩ := hX₂ t
-  refine ⟨prodGroupHom G₁ G₂ (g₁, g₂), ?_⟩
-  simp only [prodGroupHom_val, hg₁, hg₂, fromBlocks_smul, smul_zero, exp_fromBlocks_zero]
+  refine mem_lieAlgebra_iff.2 fun t => ?_
+  obtain ⟨g₁, hg₁, h₁⟩ := mem_lieAlgebra_iff.1 hX₁ t
+  obtain ⟨g₂, hg₂, h₂⟩ := mem_lieAlgebra_iff.1 hX₂ t
+  refine ⟨_, (prodGroupHom G₁ G₂ (⟨g₁, hg₁⟩, ⟨g₂, hg₂⟩)).2, ?_⟩
+  simp only [prodGroupHom_val, h₁, h₂, fromBlocks_smul, smul_zero, exp_fromBlocks_zero]
 
 /-- A generator of the product is block-diagonal. Its one-parameter subgroup lies in the
   closed subspace of block-diagonal matrices, and so does its derivative at `t = 0`. -/
@@ -77,7 +77,7 @@ lemma eq_fromBlocks_of_mem_lieAlgebra_prod {X : Matrix (κ₁ ⊕ κ₂) (κ₁ 
       zero_mem' i j := by simp
       smul_mem' c M hM i j := by simp [(hM i j).1, (hM i j).2] }
   have hmem (t : ℝ) : exp (t • X) ∈ S := by
-    obtain ⟨⟨g, hg⟩, hgX⟩ := hX t
+    obtain ⟨g, hg, hgX⟩ := mem_lieAlgebra_iff.1 hX t
     obtain ⟨g₁, -, g₂, -, hg₁₂⟩ := (G₁.mem_prod_iff G₂).1 hg
     rw [← hgX]
     intro i j
@@ -102,7 +102,7 @@ lemma toBlocks_mem_lieAlgebra_of_mem_lieAlgebra_prod {X : Matrix (κ₁ ⊕ κ�
   have key (t : ℝ) : ∃ g₁ ∈ G₁.toSubgroup, ∃ g₂ ∈ G₂.toSubgroup,
       (g₁ : Matrix κ₁ κ₁ ℂ) = exp (t • X.toBlocks₁₁) ∧
         (g₂ : Matrix κ₂ κ₂ ℂ) = exp (t • X.toBlocks₂₂) := by
-    obtain ⟨⟨g, hg⟩, hgX⟩ := hX t
+    obtain ⟨g, hg, hgX⟩ := mem_lieAlgebra_iff.1 hX t
     obtain ⟨g₁, hg₁, g₂, hg₂, hg₁₂⟩ := (G₁.mem_prod_iff G₂).1 hg
     have htX : t • X = fromBlocks (t • X.toBlocks₁₁) 0 0 (t • X.toBlocks₂₂) := by
       conv_lhs => rw [hX']
@@ -113,11 +113,11 @@ lemma toBlocks_mem_lieAlgebra_of_mem_lieAlgebra_prod {X : Matrix (κ₁ ⊕ κ�
       exact hgX
     obtain ⟨h₁, -, -, h₂⟩ := fromBlocks_inj.1 h
     exact ⟨g₁, hg₁, g₂, hg₂, h₁, h₂⟩
-  refine ⟨fun t => ?_, fun t => ?_⟩
+  refine ⟨mem_lieAlgebra_iff.2 fun t => ?_, mem_lieAlgebra_iff.2 fun t => ?_⟩
   · obtain ⟨g₁, hg₁, -, -, h₁, -⟩ := key t
-    exact ⟨⟨g₁, hg₁⟩, h₁⟩
+    exact ⟨g₁, hg₁, h₁⟩
   · obtain ⟨-, -, g₂, hg₂, -, h₂⟩ := key t
-    exact ⟨⟨g₂, hg₂⟩, h₂⟩
+    exact ⟨g₂, hg₂, h₂⟩
 
 /-- The exponential of a generator of the product is the block-diagonal matrix of the
   exponentials of its diagonal blocks. -/

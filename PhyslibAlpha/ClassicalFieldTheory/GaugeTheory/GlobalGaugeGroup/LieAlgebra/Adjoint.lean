@@ -53,7 +53,7 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
 /-- The adjoint action `X ↦ g X g⁻¹` of an element `g` of the group on its Lie algebra. -/
 def adjoint (g : G.toSubgroup) (X : G.lieAlgebra) : G.lieAlgebra :=
   ⟨(g.1 : Matrix κ κ ℂ) * X * (↑g.1⁻¹ : Matrix κ κ ℂ),
-    conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed') g X.2⟩
+    conj_mem_lieAlgebra g.2 X.2⟩
 
 variable {G}
 
