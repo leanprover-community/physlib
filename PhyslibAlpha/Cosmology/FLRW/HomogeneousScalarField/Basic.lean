@@ -41,7 +41,8 @@ is never negative enough to violate the null energy condition, because `ρ c² +
 
 ## iv. References
 
-* None.
+* D. Tong, Lectures on Cosmology, Section 1.5.3 (The Inflaton Field), pages 71-74,
+  https://davidtong.org/pdfs/teaching/cosmology/cosmo.pdf#page=77 [ref: tong_cosmology]
 
 -/
 
