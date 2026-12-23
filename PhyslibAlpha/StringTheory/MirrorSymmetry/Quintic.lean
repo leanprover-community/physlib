@@ -90,6 +90,10 @@ def degreeFive : List (List ℕ) := do
 lemma card_sym : Fintype.card (Sym (Fin 5) 5) = 126 := by
   rw [Sym.card_sym_eq_choose]; decide
 
+/-- The list has no repeated exponent vector, so its length counts distinct monomials. -/
+lemma degreeFive_nodup : degreeFive.Nodup := by decide +kernel
+
+/-- The list has 126 entries, matching `card_sym`. -/
 lemma degreeFive_length : degreeFive.length = 126 := by decide +kernel
 
 /-- The complex deformations of the quintic are its 126 coefficients modulo the 25
