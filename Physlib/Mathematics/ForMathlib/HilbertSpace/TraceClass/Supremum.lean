@@ -24,17 +24,22 @@ By the Banach–Alaoglu theorem a bounded family of operators `A` has a limit po
 `tr (A T)` approaches `tr (C T)` for every trace-class operator `T`. For an increasing family
 every such limit point is the supremum.
 
+A positive operator is the supremum of finite sums of rank-one operators `|x⟩⟨x|`.
+
 ## ii. Key results
 
 - `ContinuousLinearMap.TraceClass.le_of_tendsto_trace_smul` : limits of the traces `tr (A T)` for
   every trace-class operator `T` preserve the order of the operators `A`.
 - `ContinuousLinearMap.TraceClass.tendsto_trace_smul_of_isLUB` : the trace `tr (A T)` of an
   increasing family of operators `A` converges to the trace of its supremum.
+- `ContinuousLinearMap.TraceClass.isLUB_sum_rankOne` : a positive operator is the supremum of finite
+  sums of rank-one operators.
 
 ## iii. Table of contents
 
 - A. Limits preserve the order
 - B. Increasing families converge to their supremum
+- C. Positive operators are sums of rank-one operators
 
 ## iv. References
 
@@ -118,5 +123,32 @@ lemma tendsto_trace_smul_of_isLUB [Nonempty ι] (hA : Monotone A)
         (Subtype.coe_le_coe.mpr (hB.1 (Set.mem_range_self i))) (A i).2)
   rw [← eq_of_isLUB_of_tendsto_trace_smul hA hB hU hC]
   exact hC T
+
+/-- If `tr (Aᵢ T)` tends to `tr (B T)` for every trace-class operator `T` along an increasing family
+of self-adjoint operators `Aᵢ`, then `B` is the supremum of the family. -/
+lemma isLUB_of_tendsto_trace_smul [IsDirectedOrder ι] [Nonempty ι] (hA : Monotone A)
+    (h : ∀ T : TraceClass H, Tendsto (fun i ↦ trace ((A i : H →L[ℂ] H) • T)) atTop
+      (𝓝 (trace ((B : H →L[ℂ] H) • T)))) : IsLUB (Set.range A) B := by
+  refine ⟨Set.forall_mem_range.mpr ?_, ?_⟩
+  · intro i
+    exact le_of_tendsto_trace_smul (fun _ ↦ tendsto_const_nhds) h
+      ((eventually_ge_atTop i).mono fun _ hj ↦ hA hj)
+  · intro C hC
+    exact le_of_tendsto_trace_smul h (fun _ ↦ tendsto_const_nhds) (.of_forall fun i ↦ hC ⟨i, rfl⟩)
+
+/-! ## C. Positive operators are sums of rank-one operators -/
+
+/-- For a Hilbert basis `bᵢ` the positive operator `C⋆ C` is the supremum of the finite sums of the
+rank-one operators `|C⋆ bᵢ⟩⟨C⋆ bᵢ|`. -/
+lemma isLUB_sum_rankOne {ι : Type*} (b : HilbertBasis ι ℂ H) (C : H →L[ℂ] H) :
+    IsLUB (Set.range fun s : Finset ι ↦ ∑ i ∈ s, (⟨InnerProductSpace.rankOne ℂ (star C (b i))
+      (star C (b i)), (InnerProductSpace.isPositive_rankOne_self _).isSelfAdjoint⟩ :
+        selfAdjoint (H →L[ℂ] H))) ⟨star C * C, .star_mul_self C⟩ := by
+  refine isLUB_of_tendsto_trace_smul (Finset.sum_mono_set_of_nonneg fun i ↦
+    nonneg_iff_isPositive.mpr (InnerProductSpace.isPositive_rankOne_self _)) ?_
+  intro T
+  have h := hasSum_trace (mulRight (star C) (C • T)) b
+  rw [trace_mulRight, ← mul_smul] at h
+  simpa [HasSum, Finset.sum_smul, trace_rankOne_smul, star_eq_adjoint, adjoint_inner_left] using h
 
 end ContinuousLinearMap.TraceClass
