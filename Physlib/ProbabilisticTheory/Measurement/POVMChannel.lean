@@ -54,33 +54,34 @@ variable [CompleteSpace P.Observables]
 /-- The integral `∫ f dE` of a bounded measurable function `f` on the outcomes against a POVM
 `E`. -/
 protected noncomputable def integral : Observables (measurable X) →L[ℝ] P.Observables :=
-  (integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union).extendOfNorm ofSimpleFunc
+  (integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union).extendOfNorm observablesOfSimpleFunc
 
 /-- The integral of a function `f` with finitely many values is the sum of
 `r • E.effect (f⁻¹' {r})` over the values `r` of `f`. -/
-lemma integral_ofSimpleFunc (f : SimpleFunc X ℝ) : E.integral (ofSimpleFunc f) =
-    ∑ r ∈ f.range, r • (E.effect ⟨f ⁻¹' {r}, f.measurableSet_fiber r⟩ : P.Observables) := by
-  refine (LinearMap.extendOfNorm_eq denseRange_ofSimpleFunc ⟨1, ?_⟩ f).trans
+lemma integral_observablesOfSimpleFunc (f : SimpleFunc X ℝ) :
+    E.integral (observablesOfSimpleFunc f) =
+      ∑ r ∈ f.range, r • (E.effect ⟨f ⁻¹' {r}, f.measurableSet_fiber r⟩ : P.Observables) := by
+  refine (LinearMap.extendOfNorm_eq denseRange_observablesOfSimpleFunc ⟨1, ?_⟩ f).trans
     (integralOfAdditive_apply _ E.effect_union f)
   intro g
   have h := integralOfAdditive_mem_Icc _ E.effect_union (fun s ↦ (E.effect s).2.1)
-    ((norm_le_iff (f := ofSimpleFunc g) (norm_nonneg _)).mp le_rfl)
+    ((norm_le_iff (f := observablesOfSimpleFunc g) (norm_nonneg _)).mp le_rfl)
   rw [E.effect_top] at h
   rw [one_mul]
   exact orderUnitNorm_le ⟨norm_nonneg _, h.1, h.2⟩
 
 /-- The integral of the constant function `1` is the unit. -/
 lemma integral_one : E.integral 1 = 1 := by
-  rw [← ofSimpleFunc_const_one, integral_ofSimpleFunc]
+  rw [← observablesOfSimpleFunc_const_one, integral_observablesOfSimpleFunc]
   refine (integralOfAdditive_apply (Subtype.val ∘ E.effect) E.effect_union _).symm.trans ?_
   rw [integralOfAdditive_const, one_smul, Function.comp_apply, E.effect_top, Effect.coe_one]
 
 /-- The integral of a positive function is positive. -/
 lemma integral_nonneg (f : Observables (measurable X)) (hf : 0 ≤ f) : 0 ≤ E.integral f := by
-  obtain ⟨g, hg, hgf⟩ := exists_tendsto_ofSimpleFunc_of_nonneg hf
+  obtain ⟨g, hg, hgf⟩ := exists_tendsto_observablesOfSimpleFunc_of_nonneg hf
   refine ge_of_tendsto' ((E.integral.continuous.tendsto f).comp hgf) ?_
   intro n
-  rw [Function.comp_apply, integral_ofSimpleFunc]
+  rw [Function.comp_apply, integral_observablesOfSimpleFunc]
   refine Finset.sum_nonneg ?_
   intro r hr
   obtain ⟨x, rfl⟩ := SimpleFunc.mem_range.mp hr
@@ -97,7 +98,8 @@ lemma toChannel_apply (f : Observables (measurable X)) : E.toChannel f = E.integ
 /-- The channel of a POVM sends the indicator of an event to the effect of the event. -/
 @[simp]
 lemma toChannel_indicator (s : Event X) : E.toChannel (indicator s) = E.effect s := by
-  rw [toChannel_apply, ← ofSimpleFunc_piecewise_one_zero, integral_ofSimpleFunc]
+  rw [toChannel_apply, ← observablesOfSimpleFunc_piecewise_eq_indicator,
+    integral_observablesOfSimpleFunc]
   exact (integralOfAdditive_apply (Subtype.val ∘ E.effect) E.effect_union _).symm.trans
     (integralOfAdditive_piecewise _ _ s.2)
 

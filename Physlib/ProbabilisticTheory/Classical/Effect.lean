@@ -73,17 +73,17 @@ noncomputable def indicator (s : Event X) : Effect (measurable X) :=
 
 /-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
 @[simp]
-lemma ofSimpleFunc_piecewise_one_zero (s : Event X) :
-    ofSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
+lemma observablesOfSimpleFunc_piecewise_eq_indicator (s : Event X) :
+    observablesOfSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
   DFunLike.ext _ _ (by simp [Set.indicator, Set.piecewise])
 
 /-- An observable with finitely many values is a finite linear combination of event indicators. -/
-lemma ofSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
-    ofSimpleFunc g = ∑ y ∈ g.range,
+lemma observablesOfSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
+    observablesOfSimpleFunc g = ∑ y ∈ g.range,
       y • (indicator ⟨g ⁻¹' {y}, g.measurableSet_preimage _⟩ : Observables (measurable X)) := by
   apply DFunLike.ext
   intro x
-  simp only [sum_apply, smul_apply, coe_indicator, coe_ofSimpleFunc]
+  simp only [sum_apply, smul_apply, coe_indicator, coe_observablesOfSimpleFunc]
   symm
   rw [Finset.sum_eq_single_of_mem (g x) (g.mem_range_self x)]
   · simp
@@ -92,10 +92,10 @@ lemma ofSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
 
 /-- Channels that agree on the indicators of events agree on observables with finitely many
 values, which are finite combinations of indicators. -/
-lemma apply_ofSimpleFunc_eq {Q : ProbabilisticTheory} {φ ψ : Channel (measurable X) Q}
-    (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) (g : SimpleFunc X ℝ) :
-    φ (ofSimpleFunc g) = ψ (ofSimpleFunc g) := by
-  simp [ofSimpleFunc_eq_sum_indicator, h]
+lemma apply_observablesOfSimpleFunc_eq_of_indicator {Q : ProbabilisticTheory}
+    {φ ψ : Channel (measurable X) Q} (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s))
+    (g : SimpleFunc X ℝ) : φ (observablesOfSimpleFunc g) = ψ (observablesOfSimpleFunc g) := by
+  simp [observablesOfSimpleFunc_eq_sum_indicator, h]
 
 /-- The indicators of disjoint events add up to the indicator of their union. -/
 lemma indicator_union {s t : Event X} (h : Disjoint (s : Set X) t) :

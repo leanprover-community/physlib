@@ -30,8 +30,8 @@ observable. Their least upper bound is exactly this pointwise supremum.
 - `ProbabilisticTheory.Classical.Event` : the events, measurable sets of configurations.
 - `ProbabilisticTheory.Classical.Event.iUnion` : the union of countably many events.
 - `ProbabilisticTheory.Classical.ofFun` : a bounded measurable real function as an observable.
-- `ProbabilisticTheory.Classical.ofSimpleFunc` : a function with finitely many values as an
-  observable.
+- `ProbabilisticTheory.Classical.observablesOfSimpleFunc` : a function with finitely many values
+  as an observable.
 - `ProbabilisticTheory.Classical.isLUB_range_apply` : the least upper bound of countably many
   observables is their pointwise supremum.
 
@@ -89,16 +89,17 @@ noncomputable def ofFun (f : X → ℝ) (hf : Measurable f) (hb : ∃ C, ∀ x, 
 @[simp] lemma coe_ofFun (f : X → ℝ) (hf : Measurable f) (hb) : ⇑(ofFun f hf hb) = f := rfl
 
 /-- A function with finitely many values as an observable. -/
-noncomputable def ofSimpleFunc : SimpleFunc X ℝ →ₗ[ℝ] Observables (measurable X) where
+noncomputable def observablesOfSimpleFunc : SimpleFunc X ℝ →ₗ[ℝ] Observables (measurable X) where
   toFun g := ofFun g g.measurable (g.map abs).exists_forall_le
   map_add' _ _ := DFunLike.ext _ _ (by intro x; rw [add_apply]; rfl)
   map_smul' _ _ := DFunLike.ext _ _ (by intro x; rw [smul_apply]; rfl)
 
 @[simp]
-lemma coe_ofSimpleFunc (g : SimpleFunc X ℝ) : ⇑(ofSimpleFunc g) = g := rfl
+lemma coe_observablesOfSimpleFunc (g : SimpleFunc X ℝ) : ⇑(observablesOfSimpleFunc g) = g := rfl
 
 /-- The constant function `1` is the unit observable. -/
-lemma ofSimpleFunc_const_one : ofSimpleFunc (.const X 1) = 1 := DFunLike.ext _ _ (by simp)
+lemma observablesOfSimpleFunc_const_one : observablesOfSimpleFunc (.const X 1) = 1 :=
+  DFunLike.ext _ _ (by simp)
 
 /-! ## B. Suprema of countable families -/
 

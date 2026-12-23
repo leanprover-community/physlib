@@ -53,7 +53,7 @@ variable {X : Type*} [MeasurableSpace X]
 /-- The observable rounded down to multiples of `2⁻ⁿ`. -/
 noncomputable def approxObservables (f : Observables (measurable X)) (n : ℕ) :
     Observables (measurable X) :=
-  ofSimpleFunc (SimpleFunc.dyadicApprox f (measurable_coe f) (exists_abs_le f) n)
+  observablesOfSimpleFunc (SimpleFunc.dyadicApprox f (measurable_coe f) (exists_abs_le f) n)
 
 lemma monotone_approxObservables (f : Observables (measurable X)) :
     Monotone (approxObservables f) := by
@@ -65,7 +65,7 @@ lemma norm_sub_approxObservables_le (f : Observables (measurable X)) (n : ℕ) :
     ‖f - approxObservables f n‖ ≤ (2 ^ n)⁻¹ := by
   refine (norm_le_iff (by positivity)).mpr ?_
   intro x
-  rw [sub_apply, approxObservables, coe_ofSimpleFunc, SimpleFunc.sub_dyadicApprox,
+  rw [sub_apply, approxObservables, coe_observablesOfSimpleFunc, SimpleFunc.sub_dyadicApprox,
     abs_of_nonneg (mul_nonneg (by positivity) (Int.fract_nonneg _))]
   exact mul_le_of_le_one_right (by positivity) (Int.fract_lt_one _).le
 
@@ -79,15 +79,15 @@ lemma tendsto_approxObservables (f : Observables (measurable X)) :
   exact norm_sub_approxObservables_le f n
 
 /-- A positive observable is the limit of positive observables with finitely many values. -/
-lemma exists_tendsto_ofSimpleFunc_of_nonneg {f : Observables (measurable X)} (hf : 0 ≤ f) :
-    ∃ g : ℕ → SimpleFunc X ℝ, (∀ n, 0 ≤ g n) ∧
-      Tendsto (fun n ↦ ofSimpleFunc (g n)) atTop (𝓝 f) :=
+lemma exists_tendsto_observablesOfSimpleFunc_of_nonneg {f : Observables (measurable X)}
+    (hf : 0 ≤ f) : ∃ g : ℕ → SimpleFunc X ℝ, (∀ n, 0 ≤ g n) ∧
+      Tendsto (fun n ↦ observablesOfSimpleFunc (g n)) atTop (𝓝 f) :=
   ⟨_, fun n x ↦ SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x), tendsto_approxObservables f⟩
 
 /-! ## B. Density -/
 
 /-- Every observable is a limit of observables with finitely many values. -/
-lemma denseRange_ofSimpleFunc : DenseRange (ofSimpleFunc (X := X)) := by
+lemma denseRange_observablesOfSimpleFunc : DenseRange (observablesOfSimpleFunc (X := X)) := by
   intro f
   exact mem_closure_of_tendsto (tendsto_approxObservables f) (Eventually.of_forall
     (by intro n; exact Set.mem_range_self _))

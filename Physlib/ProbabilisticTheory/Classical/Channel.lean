@@ -45,7 +45,8 @@ lemma ext_of_isNormal {φ ψ : Channel (measurable X) Q} (hφ : φ.IsNormal) (h�
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) : φ = ψ := by
   ext f
   refine (hφ _ _ (monotone_approxObservables f) (isLUB_approxObservables f)).unique ?_
-  simpa only [Function.comp_def, approxObservables, apply_ofSimpleFunc_eq h] using
+  simpa only [Function.comp_def, approxObservables,
+    apply_observablesOfSimpleFunc_eq_of_indicator h] using
     hψ _ _ (monotone_approxObservables f) (isLUB_approxObservables f)
 
 end ProbabilisticTheory.Classical
