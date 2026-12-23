@@ -164,6 +164,7 @@ public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.KineticEnergy
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.LorentzForce
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Momentum
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.NewtonianSystem
 public import PhyslibAlpha.ClassicalMechanics.CoupledSpringPotential
 public import PhyslibAlpha.ClassicalMechanics.LiouvilleIntegrable.Basic
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
@@ -209,6 +210,7 @@ public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimalit
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.Shape
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.LagrangeEquilateral
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
+public import PhyslibAlpha.ClassicalMechanics.PointParticle.OfPath
 public import PhyslibAlpha.CondensedMatter.Bloch.Algebraic
 public import PhyslibAlpha.CondensedMatter.Bloch.FiniteBloch
 public import PhyslibAlpha.CondensedMatter.Bloch.Hypercubic
@@ -1014,6 +1016,7 @@ public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Tensorial
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import PhyslibAlpha.SpaceAndTime.ReferenceFrame.Laboratory
 public import PhyslibAlpha.SpaceAndTime.Space.Axisymmetric
 public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
