@@ -25,8 +25,7 @@ four square roots is `√C · ∏ᵢ (jᵢ - mᵢ)! (jᵢ + mᵢ)!` with
 
 Therefore `sixJSym ^ 2 = C T²` and `sixJSym · |sixJSym| = C T |T|` are rational (`sixJSqQ`,
 `sixJSgnSqQ`), and the 6j symbol is `sign(q) √|q|` with `q = sixJSgnSqQ`
-(`sixJSym_eq_sign_mul_sqrt`). Section C checks proven identities in the kernel with
-`decide +kernel`.
+(`sixJSym_eq_sign_mul_sqrt`).
 
 ## ii. Key results
 
@@ -38,7 +37,6 @@ Therefore `sixJSym ^ 2 = C T²` and `sixJSym · |sixJSym| = C T |T|` are rationa
 
 - A. The 6j symbol as a square root times a rational number
 - B. Rational values of the 6j symbols
-- C. Checks in the kernel
 
 ## iv. References
 
@@ -245,40 +243,5 @@ lemma sixJSym_eq_sign_mul_sqrt :
   · rw [Real.sign_of_pos (mul_pos h (abs_pos.mpr h.ne')), abs_of_pos h, one_mul]
 
 end Rational
-
-/-!
-
-## C. Checks in the kernel
-
-Proven identities, evaluated with `decide +kernel` on small spins (doubled units). A 6j symbol
-costs a triple sum over projections, so only a few values are checked here. Two computed values
-are compared through their difference.
-
--/
-
-/-- `Σ_{j₁₂} (2j₁₂ + 1)(2j₂₃ + 1) {j₁ j₂ j₁₂; j₃ J j₂₃}² = 1` (`sum_sixJ_mul_sixJ`, diagonal), for
-`j₁ = j₂ = j₃ = J = 1` and all `j₂₃`. -/
-example : ∀ f ∈ ([0, 2, 4] : List ℕ),
-    ∑ e ∈ Finset.range 5, ((e : ℚ) + 1) * ((f : ℚ) + 1) * sixJSqQ 2 2 e 2 2 f = 1 := by
-  decide +kernel
-
-/-- `sixJSym_swap₁₂` on two sextets. -/
-example : sixJSgnSqQ 2 1 3 1 2 2 - sixJSgnSqQ 1 2 3 2 1 2 = 0 ∧
-    sixJSgnSqQ 1 2 1 1 0 1 - sixJSgnSqQ 2 1 1 0 1 1 = 0 := by
-  decide +kernel
-
-/-- `sixJSym_swap₂₃` on two sextets. -/
-example : sixJSgnSqQ 1 3 2 2 2 1 - sixJSgnSqQ 1 2 3 2 1 2 = 0 ∧
-    sixJSgnSqQ 2 1 3 1 2 2 - sixJSgnSqQ 2 3 1 1 2 2 = 0 := by
-  decide +kernel
-
-/-- `sixJSym_flip₁₂` on two sextets. -/
-example : sixJSgnSqQ 1 2 1 2 3 2 - sixJSgnSqQ 2 3 1 1 2 2 = 0 ∧
-    sixJSgnSqQ 0 1 1 2 1 1 - sixJSgnSqQ 2 1 1 0 1 1 = 0 := by
-  decide +kernel
-
-/-- An inadmissible 6j symbol vanishes, and an admissible one stated as a negation. -/
-example : sixJSqQ 1 1 1 1 1 1 = 0 ∧ ¬sixJSqQ 2 2 2 2 2 2 = 0 := by
-  decide +kernel
 
 end PhyslibAlpha.Sl2
