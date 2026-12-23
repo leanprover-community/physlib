@@ -125,11 +125,10 @@ lemma conj_mem_lieAlgebra {g : GeneralLinearGroup κ ℂ} (hg : g ∈ G.toSubgro
 
 ## C. Derivatives of maps into the group
 
-Along a direction `v`, the rate at which a gauge transformation `U` changes, measured relative to
-its current value, is the right logarithmic derivative `(∂ᵥ U) U⁻¹`. A short step along `v`
-multiplies `U` on the left by an element of the group close to the identity, so this rate lies in
-the Lie algebra. A gauge potential transformed by `U` is conjugated by `U` and then shifted by
-minus this derivative.
+A curve in the group passing through the identity has its velocity there in the Lie algebra. For a
+gauge transformation `U`, the curve s ↦ U(x + s v) U(x)⁻¹ is of this kind, so the right
+logarithmic derivative `(∂ᵥ U) U⁻¹` lies in the Lie algebra (it is also the inhomogeneous term in
+the transformation law A ↦ U A U⁻¹ − (∂U) U⁻¹ of a gauge potential).
 
 -/
 

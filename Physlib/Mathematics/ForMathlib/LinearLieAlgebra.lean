@@ -55,9 +55,6 @@ variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpac
 
 ## A. The Lie algebra
 
-Mathlib's `GroupLieAlgebra` is the tangent space at the identity of a Lie group. Here `G` is only
-a closed group inside an algebra, hence the name `linearLieAlgebra`.
-
 -/
 
 variable (G) in
