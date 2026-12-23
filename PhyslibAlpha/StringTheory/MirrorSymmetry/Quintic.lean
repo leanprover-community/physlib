@@ -9,6 +9,7 @@ public import Mathlib.Data.Sym.Card
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 /-!
 # Hodge numbers of the quintic threefold and its mirror
 
@@ -25,7 +26,9 @@ Batyrev showed that such mirror pairs come from a reflexive polytope `Δ` and it
 This file proves the lattice counts behind the Hodge numbers. There are 126 degree 5
 monomials in 5 variables; removing the 25 dimensions of `GL(5)` leaves `h²¹ = 101`. The
 total Chern class `(1 + H)⁵ / (1 + 5H)` has vanishing first Chern class and `c₃ = -40 H³`,
-so with `∫ H³ = 5` the Euler characteristic is `-200 = 2 (h¹¹ - h²¹)`. A monomial is kept
+so with `∫ H³ = 5` the Euler characteristic is `-200 = 2 (h¹¹ - h²¹)`. The same series
+shows that a degree `d` hypersurface in `ℙⁿ` is Calabi-Yau exactly when `d = n + 1`, and
+gives the Euler characteristics 24 of the quartic K3 surface and 0 of the plane cubic. A monomial is kept
 by the Greene-Plesser phase rotations exactly when its exponents are congruent mod 5, which
 leaves 6 monomials and, after removing 5 rescalings, one deformation of the mirror. Finally
 the interior lattice point counts of the faces of `Δ` and `Δ*` are computed, which fed into
@@ -36,7 +39,9 @@ Batyrev's formula itself, linking lattice points to Hodge numbers, is not proved
 ## ii. Key results
 
 - `MirrorSymmetry.Quintic.card_sym` : there are 126 quintic monomials in 5 variables.
-- `MirrorSymmetry.Quintic.chernCoeff_one` : the quintic has vanishing first Chern class.
+- `MirrorSymmetry.Quintic.chernCoeff_one_eq_zero_iff` : a hypersurface of degree `d` in `ℙⁿ` is
+  Calabi-Yau exactly when `d = n + 1`.
+- `MirrorSymmetry.Quintic.euler_quartic_K3` : the quartic K3 surface has Euler characteristic 24.
 - `MirrorSymmetry.Quintic.euler` : the Euler characteristic is `-200`.
 - `MirrorSymmetry.Quintic.invariant_iff_congruent` : the Greene-Plesser invariance criterion.
 - `MirrorSymmetry.Quintic.card_invariant` : 6 monomials are kept by the Greene-Plesser group.
@@ -98,25 +103,38 @@ lemma card_sym_sub_gl : Fintype.card (Sym (Fin 5) 5) - 5 ^ 2 = 101 := by
 
 -/
 
-/-- The coefficient of `Hⁿ` in `(1 + H)⁵ (1 + 5H)⁻¹`, the total Chern class of the quintic,
-  where `H` is the hyperplane class. -/
-def chernCoeff (n : ℕ) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1), (Nat.choose 5 k : ℤ) * (-5) ^ (n - k)
+/-- The coefficient of `Hᵏ` in `(1 + H)ⁿ⁺¹ (1 + dH)⁻¹`, the total Chern class of a smooth
+  degree `d` hypersurface in `ℙⁿ`, where `H` is the hyperplane class. -/
+def chernCoeff (n d k : ℕ) : ℤ :=
+  ∑ j ∈ Finset.range (k + 1), (Nat.choose (n + 1) j : ℤ) * (-(d : ℤ)) ^ (k - j)
 
-/-- The quintic has vanishing first Chern class, so it is Calabi-Yau. -/
-lemma chernCoeff_one : chernCoeff 1 = 0 := by
-  simp [chernCoeff, Finset.sum_range_succ]
+/-- The first Chern class of a degree `d` hypersurface in `ℙⁿ` is `(n + 1 - d) H`. -/
+lemma chernCoeff_one (n d : ℕ) : chernCoeff n d 1 = (n + 1 : ℤ) - d := by
+  simp [chernCoeff, Finset.sum_range_succ]; ring
 
-lemma chernCoeff_two : chernCoeff 2 = 10 := by
+/-- A smooth degree `d` hypersurface in `ℙⁿ` has vanishing first Chern class, so is
+  Calabi-Yau, exactly when `d = n + 1`. -/
+lemma chernCoeff_one_eq_zero_iff (n d : ℕ) : chernCoeff n d 1 = 0 ↔ d = n + 1 := by
+  rw [chernCoeff_one]; omega
+
+/-- The quintic (`n = 4`, `d = 5`) has `c₂ = 10 H²` and `c₃ = -40 H³`. -/
+lemma chernCoeff_quintic : chernCoeff 4 5 2 = 10 ∧ chernCoeff 4 5 3 = -40 := by
   simp [chernCoeff, Finset.sum_range_succ, Nat.choose]
 
-lemma chernCoeff_three : chernCoeff 3 = -40 := by
-  simp [chernCoeff, Finset.sum_range_succ, Nat.choose]
-
-/-- With `∫ H³ = 5`, the Euler characteristic `∫ c₃` is `-200`, which equals
+/-- With `∫ H³ = 5`, the Euler characteristic `∫ c₃` of the quintic is `-200`, which equals
   `2 (h¹¹ - h²¹)` for `(h¹¹, h²¹) = (1, 101)`. -/
-lemma euler : chernCoeff 3 * 5 = -200 ∧ chernCoeff 3 * 5 = 2 * (1 - 101) := by
-  rw [chernCoeff_three]; norm_num
+lemma euler : chernCoeff 4 5 3 * 5 = -200 ∧ chernCoeff 4 5 3 * 5 = 2 * (1 - 101) := by
+  rw [chernCoeff_quintic.2]; norm_num
+
+/-- The quartic K3 surface (`n = 3`, `d = 4`) has `c₂ = 6 H²` and, with `∫ H² = 4`, Euler
+  characteristic 24. -/
+lemma euler_quartic_K3 : chernCoeff 3 4 2 * 4 = 24 := by
+  simp [chernCoeff, Finset.sum_range_succ, Nat.choose]
+
+/-- The plane cubic (`n = 2`, `d = 3`), an elliptic curve, has Euler characteristic
+  `∫ c₁ = 0`. -/
+lemma euler_cubic_curve : chernCoeff 2 3 1 * 3 = 0 := by
+  rw [chernCoeff_one]; norm_num
 
 /-!
 
@@ -125,9 +143,12 @@ lemma euler : chernCoeff 3 * 5 = -200 ∧ chernCoeff 3 * 5 = 2 * (1 - 101) := by
 -/
 
 /-- The phase rotation `xᵢ ↦ ω^{aᵢ} xᵢ` with `∑ aᵢ = 0` multiplies `x^m` by `ω^{∑ aᵢ mᵢ}`.
-  The monomial `x^m` is kept by all of them exactly when its exponents are congruent mod 5. -/
-lemma invariant_iff_congruent {n : ℕ} (m : Fin (n + 1) → ZMod 5) :
-    (∀ a : Fin (n + 1) → ZMod 5, ∑ i, a i = 0 → ∑ i, a i * m i = 0) ↔ ∀ i, m i = m 0 := by
+  The monomial `x^m` is kept by all of them exactly when its exponents are all equal in the
+  exponent ring. For the quintic the ring is `ZMod 5` and the rotations form `(ℤ/5)⁴`; the
+  overall rotation `aᵢ = 1` acts trivially on degree 5 polynomials, and the quotient by it is
+  the Greene-Plesser group `(ℤ/5)³`. -/
+lemma invariant_iff_congruent {R : Type*} [CommRing R] {n : ℕ} (m : Fin (n + 1) → R) :
+    (∀ a : Fin (n + 1) → R, ∑ i, a i = 0 → ∑ i, a i * m i = 0) ↔ ∀ i, m i = m 0 := by
   constructor
   · intro h i
     by_cases hi : i = 0
