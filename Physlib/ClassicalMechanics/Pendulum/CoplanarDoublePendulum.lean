@@ -5,29 +5,31 @@ Authors: Shlok Vaibhav Singh
 -/
 module
 
-public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Geometric.Basic
+public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Geometric.PhysicalSpace
 /-!
 # Coplanar double pendulum
 
-Two angles determine the positions of the two bobs in a vertical plane.
+We derive the positions and velocities of two bobs swinging in a vertical plane.
 
 ## i. Overview
 
 The first string hangs from a fixed pivot and the second starts at the first bob. We measure
 both angles from the downward vertical, so each string contributes the displacement of a
 simple pendulum. Subtracting the first bob's position from the second recovers the displacement
-along the second string.
+along the second string. Its time derivative gives the relative velocity of the bobs.
 
 ## ii. Key results
 
 - `ConfigurationSpace.toSpace` gives the two positions subject to the string length constraints.
 - `ConfigurationSpace.toSpace_injective` shows that they determine the configuration when both
   strings have nonzero length.
+- `deriv_spaceTrajectory_fst` and `deriv_spaceTrajectory_snd` give the two velocities.
 
 ## iii. Table of contents
 
 - A. Configuration space
-- B. Relation to the Lagrangian
+- B. Velocities of the two bobs
+- C. Relation to the Lagrangian
 
 ## iv. References
 
@@ -90,11 +92,59 @@ lemma toSpace_injective {ℓ₁ ℓ₂ : ℝ} (h₁ : ℓ₁ ≠ 0) (h₂ : ℓ�
 end ConfigurationSpace
 
 /-!
-## B. Relation to the Lagrangian
+## B. Velocities of the two bobs
 
-The following calculation gives the physical motivation for the position map. It has yet to
-be formalized. Differentiating the positions gives the velocities. Taking the pivot as the
-zero of gravitational potential energy, the kinetic and potential energies are
+Each angle is given by a real-valued function of time, called a lift. The second string
+starts at the moving first bob, so its rotation gives the velocity of the second bob
+relative to the first. If the second angle is momentarily stationary, the two velocities
+coincide.
+-/
+
+open Time SimplePendulum.Trajectory
+
+variable (ℓ₁ ℓ₂ : ℝ) (φ₁ φ₂ : Time → EuclideanSpace ℝ (Fin 1))
+
+/-- The two positions along the motion described by the lifted angles `φ₁` and `φ₂`. -/
+def spaceTrajectory (t : Time) : Space 2 × Space 2 :=
+  ConfigurationSpace.toSpace ℓ₁ ℓ₂ (ofLift φ₁ t, ofLift φ₂ t)
+
+/-- The first bob moves tangentially to the circle about the fixed pivot. -/
+lemma deriv_spaceTrajectory_fst (h₁ : Differentiable ℝ φ₁) (t : Time) :
+    ∂ₜᵥ (fun s => (spaceTrajectory ℓ₁ ℓ₂ φ₁ φ₂ s).1) t =
+      !₂[ℓ₁ * Real.cos (φ₁ t 0) * (∂ₜ φ₁ t) 0, ℓ₁ * Real.sin (φ₁ t 0) * (∂ₜ φ₁ t) 0] :=
+  deriv_toSpace_ofLift ℓ₁ φ₁ h₁ t
+
+/-- The second bob's velocity is the first bob's velocity plus the tangential velocity
+due to rotation of the second string. -/
+lemma deriv_spaceTrajectory_snd (h₁ : Differentiable ℝ φ₁) (h₂ : Differentiable ℝ φ₂)
+    (t : Time) :
+    ∂ₜᵥ (fun s => (spaceTrajectory ℓ₁ ℓ₂ φ₁ φ₂ s).2) t =
+      ∂ₜᵥ (fun s => (spaceTrajectory ℓ₁ ℓ₂ φ₁ φ₂ s).1) t +
+        !₂[ℓ₂ * Real.cos (φ₂ t 0) * (∂ₜ φ₂ t) 0, ℓ₂ * Real.sin (φ₂ t 0) * (∂ₜ φ₂ t) 0] := by
+  have hd₁ := differentiable_toSpace_ofLift ℓ₁ φ₁ h₁
+  have hd₂ := differentiable_toSpace_ofLift ℓ₂ φ₂ h₂
+  change ∂ₜᵥ (fun s => toSpace ℓ₁ (ofLift φ₁) s + toSpace ℓ₂ (ofLift φ₂) s) t =
+    ∂ₜᵥ (toSpace ℓ₁ (ofLift φ₁)) t + _
+  rw [← deriv_toSpace_ofLift ℓ₂ φ₂ h₂ t, derivVec_eq_deriv_vsub_zero (hd₁.fun_add hd₂),
+    derivVec_eq_deriv_vsub_zero hd₁, derivVec_eq_deriv_vsub_zero hd₂,
+    Time.deriv_add _ _ (hd₁ t) (hd₂ t)]
+  ext i
+  simp [Space.vsub_apply]
+
+/-- When the second string has zero angular velocity, both bobs have the same velocity. -/
+lemma velocity_eq_of_snd_angularVelocity_eq_zero (h₁ : Differentiable ℝ φ₁)
+    (h₂ : Differentiable ℝ φ₂) (t : Time) (h : (∂ₜ φ₂ t) 0 = 0) :
+    ∂ₜᵥ (fun s => (spaceTrajectory ℓ₁ ℓ₂ φ₁ φ₂ s).2) t =
+      ∂ₜᵥ (fun s => (spaceTrajectory ℓ₁ ℓ₂ φ₁ φ₂ s).1) t := by
+  rw [deriv_spaceTrajectory_snd ℓ₁ ℓ₂ φ₁ φ₂ h₁ h₂ t]
+  ext i
+  fin_cases i <;> simp [h]
+
+/-!
+## C. Relation to the Lagrangian
+
+The energy and Lagrangian calculations below remain to be formalized. Taking the pivot
+as the zero of gravitational potential energy, the kinetic and potential energies are
 $$
 \begin{aligned}
 T_1 &= \tfrac{1}{2}m_1(\dot{x}_1^2 + \dot{y}_1^2) = \tfrac{1}{2}m_1 l_1^2\dot{\phi}_1^2\\

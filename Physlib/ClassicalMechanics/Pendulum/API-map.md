@@ -23,7 +23,9 @@ differentiable lift it agrees with the constrained Lagrangian of the bob moving 
 A configuration of the coplanar double pendulum {2} consists of two string angles measured
 from the downward vertical, each taken modulo a full turn. The second bob's position is the sum
 of the two string displacements. [7] Each string keeps its length, and for nonzero lengths the
-two positions determine the configuration. [8]
+two positions determine the configuration. [8] Along a differentiable lift of each angle,
+the second bob's velocity is the first bob's velocity plus the tangential velocity due to
+rotation of the second string. [9]
 
 ## Lean References
 
@@ -39,6 +41,9 @@ two positions determine the configuration. [8]
 8. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.ConfigurationSpace.norm_toSpace_fst`,
    `CoplanarDoublePendulum.ConfigurationSpace.norm_toSpace_snd_sub_fst`,
    `CoplanarDoublePendulum.ConfigurationSpace.toSpace_injective`
+9. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.spaceTrajectory`,
+   `CoplanarDoublePendulum.deriv_spaceTrajectory_fst`,
+   `CoplanarDoublePendulum.deriv_spaceTrajectory_snd`
 
 ## References
 
