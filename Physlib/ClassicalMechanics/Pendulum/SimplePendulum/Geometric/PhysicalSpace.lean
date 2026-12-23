@@ -128,16 +128,40 @@ lemma deriv_cos_coord (θ : Time → EuclideanSpace ℝ (Fin 1)) (hθ : Differen
   rw [Time.deriv_eq, fderiv_cos, smul_apply, smul_eq_mul, ← Time.deriv_eq, Time.deriv_euclid hθ t]
   fun_prop
 
-/-- Along a differentiable lift of the angle the position of the bob is differentiable in
-  time. -/
+/-- The displacement along a string of fixed length is differentiable whenever the angle
+has a differentiable lift. -/
 @[fun_prop]
-lemma differentiable_spaceTrajectory (θ : Time → EuclideanSpace ℝ (Fin 1))
-    (hθ : Differentiable ℝ θ) : Differentiable ℝ (S.spaceTrajectory θ) := by
-  rw [S.spaceTrajectory_eq θ]
+lemma Trajectory.differentiable_toSpace_ofLift (ℓ : ℝ) (θ : Time → EuclideanSpace ℝ (Fin 1))
+    (hθ : Differentiable ℝ θ) : Differentiable ℝ (Trajectory.toSpace ℓ (Trajectory.ofLift θ)) := by
+  rw [funext (Trajectory.toSpace_ofLift ℓ θ)]
   apply Space.mk_differentiable.comp
   rw [differentiable_pi]
   intro i
   fin_cases i <;> (simp; fun_prop)
+
+/-- Along a differentiable lift of the angle the position of the bob is differentiable in
+  time. -/
+@[fun_prop]
+lemma differentiable_spaceTrajectory (θ : Time → EuclideanSpace ℝ (Fin 1))
+    (hθ : Differentiable ℝ θ) : Differentiable ℝ (S.spaceTrajectory θ) :=
+  Trajectory.differentiable_toSpace_ofLift S.ℓ θ hθ
+
+/-- The time derivative of a string displacement depends only on its length, angle and
+angular velocity. -/
+lemma Trajectory.deriv_toSpace_ofLift (ℓ : ℝ) (θ : Time → EuclideanSpace ℝ (Fin 1))
+    (hθ : Differentiable ℝ θ) (t : Time) :
+    ∂ₜᵥ (Trajectory.toSpace ℓ (Trajectory.ofLift θ)) t =
+      !₂[ℓ * Real.cos (θ t 0) * (∂ₜ θ t) 0, ℓ * Real.sin (θ t 0) * (∂ₜ θ t) 0] := by
+  refine PiLp.ext fun i ↦ ?_
+  fin_cases i <;> apply (Time.derivVec_space (by fun_prop) t _).trans
+  · simp only [Trajectory.toSpace_ofLift, Fin.zero_eta, Matrix.cons_val_zero]
+    rw [Time.deriv_eq, fderiv_const_mul, smul_apply, smul_eq_mul, ← Time.deriv, deriv_sin_coord,
+      mul_assoc]
+    all_goals fun_prop
+  · simp only [Trajectory.toSpace_ofLift, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero]
+    rw [Time.deriv_eq, fderiv_const_mul, smul_apply, smul_eq_mul, ← Time.deriv, deriv_cos_coord]
+    ring
+    all_goals fun_prop
 
 /-- The velocity of the bob along a differentiable lift `θ` of the angle is
   `(ℓ cos (θ t 0), ℓ sin (θ t 0))` times the angular velocity: the vector tangent to the circle
@@ -145,17 +169,8 @@ lemma differentiable_spaceTrajectory (θ : Time → EuclideanSpace ℝ (Fin 1))
 lemma deriv_spaceTrajectory (θ : Time → EuclideanSpace ℝ (Fin 1)) (hθ : Differentiable ℝ θ)
     (t : Time) :
     ∂ₜᵥ (S.spaceTrajectory θ) t =
-      !₂[S.ℓ * Real.cos (θ t 0) * (∂ₜ θ t) 0, S.ℓ * Real.sin (θ t 0) * (∂ₜ θ t) 0] := by
-  refine PiLp.ext fun i ↦ ?_
-  fin_cases i <;> apply (Time.derivVec_space (by fun_prop) t _).trans
-  · simp only [S.spaceTrajectory_apply_zero, Fin.zero_eta, Matrix.cons_val_zero]
-    rw [Time.deriv_eq, fderiv_const_mul, smul_apply, smul_eq_mul, ← Time.deriv, deriv_sin_coord,
-      mul_assoc]
-    all_goals fun_prop
-  · simp only [Fin.mk_one, S.spaceTrajectory_apply_one, Matrix.cons_val_one, Matrix.cons_val_zero]
-    rw [Time.deriv_eq, fderiv_const_mul, smul_apply, smul_eq_mul, ← Time.deriv, deriv_cos_coord]
-    ring
-    all_goals fun_prop
+      !₂[S.ℓ * Real.cos (θ t 0) * (∂ₜ θ t) 0, S.ℓ * Real.sin (θ t 0) * (∂ₜ θ t) 0] :=
+  Trajectory.deriv_toSpace_ofLift S.ℓ θ hθ t
 
 /-- The square of the speed of the bob along a differentiable lift of the angle is `ℓ² θ̇²`. -/
 lemma norm_sq_deriv_spaceTrajectory (θ : Time → EuclideanSpace ℝ (Fin 1))
