@@ -12,6 +12,8 @@ public import Mathlib.Analysis.Matrix.PosDef
 
 # Passivity of Jones matrices
 
+A quadratic form characterizes Jones passivity in terms of input and output intensities.
+
 ## i. Overview
 
 A Jones matrix acts on the two transverse components of a light field. If input and output
