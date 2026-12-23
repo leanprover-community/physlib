@@ -37,6 +37,7 @@ physical input stated in the docstrings.
 - `Unruh.neg_one_cpow` : the horizon continuation `(-1)^{iw} = e^{-πw}`.
 - `Unruh.occupation_of_ratio` : normalization and ratio force the Planck occupation.
 - `Unruh.occupation` : the Planck occupation at frequency ratio `w`.
+- `Unruh.occupation_eq_boseEinstein` : the Bose-Einstein occupation at the Unruh temperature.
 
 ## iii. Table of contents
 
@@ -131,5 +132,19 @@ lemma occupation (A B w : ℝ) (hw : 0 < w) (hnorm : A - B = 1)
     (hratio : B = exp (-(π * w)) ^ 2 * A) : B = 1 / (exp (2 * π * w) - 1) := by
   rw [continuation_sq] at hratio
   exact occupation_of_ratio A B (2 * π * w) (by positivity) hnorm hratio
+
+/-- The Unruh temperature `a/(2π)` of an observer with acceleration `a`, in natural units
+  `ħ = c = k_B = 1`. -/
+noncomputable def unruhTemperature (a : ℝ) : ℝ := a / (2 * π)
+
+/-- For an observer with acceleration `a > 0` and a mode of frequency `Ω > 0`, the weights in
+  the continuation ratio give the Bose-Einstein occupation `1/(e^{Ω/T} - 1)` at the Unruh
+  temperature `T = a/(2π)`. -/
+lemma occupation_eq_boseEinstein (A B a Ω : ℝ) (ha : 0 < a) (hΩ : 0 < Ω) (hnorm : A - B = 1)
+    (hratio : B = exp (-(π * (Ω / a))) ^ 2 * A) :
+    B = 1 / (exp (Ω / unruhTemperature a) - 1) := by
+  rw [occupation A B (Ω / a) (div_pos hΩ ha) hnorm hratio, unruhTemperature]
+  congr 3
+  field_simp
 
 end Unruh
