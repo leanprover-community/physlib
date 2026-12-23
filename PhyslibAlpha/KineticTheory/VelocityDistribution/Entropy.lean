@@ -18,7 +18,8 @@ The entropy per unit volume of a gas with a given velocity distribution.
 The entropy density of a velocity distribution `f` is `-k_B ∫ f log (f / f₀) dv`. The constant
 reference value `f₀` makes the argument of the logarithm dimensionless. Another choice of `f₀`
 changes the entropy density by a multiple of the particle density, so that differences of entropy
-at equal density do not depend on it.
+at equal density do not depend on it. With Planck's constant `h` and the mass `m` of a particle, the
+choice `f₀ = e (m / h)³` corresponds to the Sackur-Tetrode entropy of a monatomic ideal gas.
 
 Wherever `f` vanishes the product `f log f` is zero.
 
@@ -59,19 +60,22 @@ reference value `f₀` of the distribution function. -/
 noncomputable def entropyDensity (kB : BoltzmannConstant) (f₀ : ℝ) (f : VelocityDistribution) : ℝ :=
   -kB * ∫ v, f v * Real.log (f v / f₀)
 
+/-- The product `a log (a / b)` as a difference of logarithms with the common reference value `c`.
+It holds also for `a = 0`. -/
+lemma mul_log_div_eq_sub {a b c : ℝ} (hb : b ≠ 0) (hc : c ≠ 0) :
+    a * Real.log (a / b) = a * Real.log (a / c) - a * Real.log (b / c) := by
+  rcases eq_or_ne a 0 with h | h
+  · simp [h]
+  · rw [Real.log_div h hb, Real.log_div h hc, Real.log_div hb hc]
+    ring
+
 /-- A change of the reference value from `f₀` to `f₁` adds `k_B n log (f₁ / f₀)` to the entropy
 density, where `n` is the density. -/
 lemma entropyDensity_eq_add_density (kB : BoltzmannConstant) {f₀ f₁ : ℝ} (hf₀ : 0 < f₀)
     (hf₁ : 0 < f₁) {f : VelocityDistribution} (h0 : Integrable f)
     (hl : Integrable fun v => f v * Real.log (f v / f₀)) :
     entropyDensity kB f₁ f = entropyDensity kB f₀ f + kB * (density f * Real.log (f₁ / f₀)) := by
-  have hv (v : EuclideanSpace ℝ (Fin 3)) : f v * Real.log (f v / f₁) =
-      f v * Real.log (f v / f₀) - f v * Real.log (f₁ / f₀) := by
-    rcases eq_or_ne (f v) 0 with h | h
-    · simp [h]
-    · rw [Real.log_div h hf₁.ne', Real.log_div h hf₀.ne', Real.log_div hf₁.ne' hf₀.ne']
-      ring
-  simp only [entropyDensity, hv]
+  simp only [entropyDensity, mul_log_div_eq_sub hf₁.ne' hf₀.ne']
   rw [integral_sub hl (h0.mul_const _), integral_mul_const, integral_eq_density f]
   ring
 
