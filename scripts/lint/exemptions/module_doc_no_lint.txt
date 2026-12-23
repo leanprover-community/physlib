@@ -254,7 +254,6 @@ Physlib/QuantumMechanics/Operators/StateObservables/ExpectedValue.lean
 Physlib/QuantumMechanics/Operators/StateObservables/IsEigenvector.lean
 Physlib/QuantumMechanics/Operators/StateObservables/Variance.lean
 Physlib/QuantumMechanics/PlanckConstant.lean
-Physlib/Relativity/Bispinors/Basic.lean
 Physlib/Relativity/Bispinors/Pauli/Basic.lean
 Physlib/Relativity/Bispinors/Pauli/Relations.lean
 Physlib/Relativity/Bispinors/Pauli/ToTensor.lean
