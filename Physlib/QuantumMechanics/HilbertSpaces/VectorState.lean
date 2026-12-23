@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 public import Mathlib.LinearAlgebra.Projectivization.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
@@ -20,6 +21,9 @@ A vector `v` of the Hilbert space `H` defines the positive functional `A ↦ ⟪
 bounded operators. Dividing by `‖v‖²` normalizes it to a state. This state only depends on the ray
 through `v`. Different rays give different states.
 
+The vector states determine the order of the observables. An observable `A` is smaller than an
+observable `B` exactly when its expectation value is smaller in every vector state.
+
 ## ii. Key results
 
 - `QuantumMechanics.vectorFunctional` : the vector functional `A ↦ ⟪v, A v⟫` of a vector.
@@ -27,11 +31,14 @@ through `v`. Different rays give different states.
 - `QuantumMechanics.extend_vectorState_mk` : the vector state of `v` sends `A` to
   `⟪v, A v⟫ / ‖v‖²`.
 - `QuantumMechanics.vectorState_inj` : different rays give different vector states.
+- `QuantumMechanics.vectorStateOrderEmbedding` : observables are ordered exactly as their
+  expectation values in the vector states.
 
 ## iii. Table of contents
 
 - A. Vector states
 - B. Projections onto subspaces
+- C. The order of the observables
 
 ## iv. References
 
@@ -81,12 +88,13 @@ lemma extend_vectorState_mk (v : H) (hv : v ≠ 0) (A : 𝓑(H)) :
   push_cast
   field_simp
 
-/-- The vector state of the ray through `v` has the expectation value `⟪v, A v⟫ / ‖v‖²`. -/
+/-- The expectation value of an observable `A` in the vector state of `v` is the Rayleigh quotient
+`⟪v, A v⟫ / ‖v‖²`. -/
 lemma vectorState_mk_apply (v : H) (hv : v ≠ 0) (A : (quantum H).Observables) :
-    vectorState (mk ℂ v hv) A = (⟪v, (A : 𝓑(H)) v⟫_ℂ).re / ‖v‖ ^ 2 := by
-  have h := congrArg Complex.re (extend_vectorState_mk v hv A)
-  rw [State.extend_apply, Complex.ofReal_re] at h
-  rw [h, ← Complex.ofReal_pow, Complex.div_ofReal_re]
+    vectorState (mk ℂ v hv) A = (A : 𝓑(H)).rayleighQuotient v := by
+  rw [← Complex.ofReal_re (vectorState _ A), ← State.extend_apply, extend_vectorState_mk,
+    ← Complex.ofReal_pow, Complex.div_ofReal_re, rayleighQuotient, reApplyInnerSelf_apply,
+    inner_re_symm, RCLike.re_eq_complex_re]
 
 /-! ## B. Projections onto subspaces -/
 
@@ -113,5 +121,28 @@ lemma vectorState_inj {p q : ℙ ℂ H} : vectorState p = vectorState q ↔ p = 
     (by rw [finrank_submodule, finrank_submodule])), congrArg vectorState⟩
   rw [← extend_vectorState_starProjection_eq_one_iff, h]
   exact (extend_vectorState_starProjection_eq_one_iff q _).mpr le_rfl
+
+/-! ## C. The order of the observables -/
+
+/-- Observables are ordered exactly as their expectation values in the vector states. -/
+lemma le_iff_forall_vectorState_le {A B : (quantum H).Observables} :
+    A ≤ B ↔ ∀ p, vectorState p A ≤ vectorState p B := by
+  refine ⟨fun h p ↦ OrderHomClass.mono (vectorState p) h, ?_⟩
+  intro h
+  refine le_def.mpr ⟨(B - A).2.isSymmetric, ?_⟩
+  intro x
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp [reApplyInnerSelf_apply]
+  have hp := sub_nonneg.mpr (h (mk ℂ x hx))
+  rwa [← map_sub, vectorState_mk_apply, le_div_iff₀ (by positivity), zero_mul] at hp
+
+/-- The map sending an observable to its expectation values in the vector states. Observables
+are ordered exactly as these expectation values. -/
+noncomputable def vectorStateOrderEmbedding : (quantum H).Observables ↪o (ℙ ℂ H → ℝ) :=
+  .ofMapLEIff (fun A p ↦ vectorState p A) fun _ _ ↦ le_iff_forall_vectorState_le.symm
+
+@[simp]
+lemma vectorStateOrderEmbedding_apply (A : (quantum H).Observables) (p : ℙ ℂ H) :
+    vectorStateOrderEmbedding A p = vectorState p A := rfl
 
 end QuantumMechanics

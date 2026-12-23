@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
-public import Physlib.QuantumMechanics.HilbertSpaces.Observable
+public import Physlib.QuantumMechanics.HilbertSpaces.VectorState
 
 /-!
 # Effects of subspaces
@@ -48,7 +48,7 @@ The effects of an increasing family of subspaces whose union is dense increase t
 @[expose] public section
 
 open Filter Topology ProbabilisticTheory Effect QuantumMechanics
-open scoped ComplexOrder InnerProductSpace LinearAlgebra.Projectivization
+open scoped LinearAlgebra.Projectivization
 
 namespace Submodule
 
@@ -110,28 +110,24 @@ variable {ι : Type*} [Preorder ι] {K : ι → Submodule ℂ H} [∀ i, (K i).H
 
 /-- An increasing family of subspaces has an increasing family of effects. -/
 lemma monotone_coe_toEffect (hK : Monotone K) :
-    Monotone fun i ↦ ((K i).toEffect : (quantum H).Observables) := by
-  intro i j h
-  exact toEffect_le_toEffect_iff.mpr (hK h)
+    Monotone fun i ↦ ((K i).toEffect : (quantum H).Observables) :=
+  fun _ _ h ↦ toEffect_le_toEffect_iff.mpr (hK h)
 
 /-- In a vector state the probabilities of an increasing family of subspaces whose union is dense
 tend to one. -/
-lemma tendsto_vectorState_toEffect (hK : Monotone K) (hK' : Dense (⋃ i, (K i : Set H)))
+lemma tendsto_vectorState_toEffect (hK : Monotone K) (hK' : ⊤ ≤ (⨆ i, K i).topologicalClosure)
     (p : ℙ ℂ H) :
     Tendsto (fun i ↦ vectorState p ((K i).toEffect : (quantum H).Observables)) atTop (𝓝 1) := by
   induction p using Projectivization.ind with | h v hv => ?_
-  have htop := dense_iff_topologicalClosure_eq_top.mp
-    (hK'.mono (Set.iUnion_subset fun i ↦ le_iSup K i))
-  have h := (((Complex.continuous_re.comp (innerSL ℂ v).continuous).tendsto _).comp
-    (starProjection_tendsto_self K hK v htop.ge)).div_const (‖v‖ ^ 2)
-  refine Tendsto.congr (fun i ↦ (vectorState_mk_apply v hv _).symm) ?_
-  simpa [← Complex.ofReal_pow, hv] using h
-
-variable [IsDirectedOrder ι] [Nonempty ι]
+  have h := ((starProjection_tendsto_self K hK v hK').inner (𝕜 := ℂ)
+    (tendsto_const_nhds (x := v))).re.div_const (‖v‖ ^ 2)
+  rw [inner_self_eq_norm_sq, div_self (pow_ne_zero 2 (norm_ne_zero_iff.mpr hv))] at h
+  exact h.congr fun i ↦ (vectorState_mk_apply v hv _).symm
 
 /-- The effects of an increasing family of subspaces whose union is dense increase to the unit
 effect. -/
-lemma isLUB_toEffect (hK : Monotone K) (hK' : Dense (⋃ i, (K i : Set H))) :
+lemma isLUB_toEffect [IsDirectedOrder ι] [Nonempty ι] (hK : Monotone K)
+    (hK' : ⊤ ≤ (⨆ i, K i).topologicalClosure) :
     IsLUB (Set.range fun i ↦ ((K i).toEffect : (quantum H).Observables)) 1 := by
   refine ⟨Set.forall_mem_range.mpr fun i ↦ (K i).toEffect.2.2, ?_⟩
   intro A hA
