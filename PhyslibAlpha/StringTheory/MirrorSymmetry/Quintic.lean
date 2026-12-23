@@ -23,15 +23,15 @@ standard example of a Calabi-Yau threefold in string compactification. Greene an
 constructed its mirror as a quotient by `(ℤ/5)³` of the Fermat quintic family, and
 Batyrev showed that such mirror pairs come from a reflexive polytope `Δ` and its dual `Δ*`.
 
-This file proves the lattice counts behind the Hodge numbers. There are 126 degree 5
-monomials in 5 variables; removing the 25 dimensions of `GL(5)` leaves `h²¹ = 101`. The
-total Chern class `(1 + H)⁵ / (1 + 5H)` has vanishing first Chern class and `c₃ = -40 H³`,
-so with `∫ H³ = 5` the Euler characteristic is `-200 = 2 (h¹¹ - h²¹)`. The same series
-shows that a degree `d` hypersurface in `ℙⁿ` is Calabi-Yau exactly when `d = n + 1`, and
-gives the Euler characteristics 24 of the quartic K3 surface and 0 of the plane cubic.
-A monomial is kept by the Greene-Plesser phase rotations exactly when its exponents are congruent mod 5, which
-leaves 6 monomials and, after removing 5 rescalings, one deformation of the mirror. Finally
-the interior lattice point counts of the faces of `Δ` and `Δ*` are computed, which fed into
+This file proves the lattice counts behind the Hodge numbers. There are 126 degree 5 monomials
+in 5 variables; removing the 25 dimensions of `GL(5)` leaves `h²¹ = 101`. The total Chern class
+`(1 + H)⁵ / (1 + 5H)` has vanishing first Chern class and `c₃ = -40 H³`, so with `∫ H³ = 5` the
+Euler characteristic is `-200 = 2 (h¹¹ - h²¹)`. The same series shows that a degree `d`
+hypersurface in `ℙⁿ` is Calabi-Yau exactly when `d = n + 1`, and gives the Euler
+characteristics 24 of the quartic K3 surface and 0 of the plane cubic. A monomial is kept by
+the Greene-Plesser phase rotations exactly when its exponents are congruent mod 5, which leaves
+6 monomials and, after removing 5 rescalings, one deformation of the mirror. Finally the
+interior lattice point counts of the faces of `Δ` and `Δ*` are computed, which fed into
 Batyrev's formula give `(1, 101)`, and with `Δ` and `Δ*` exchanged `(101, 1)`.
 
 Batyrev's formula itself, linking lattice points to Hodge numbers, is not proved here.
