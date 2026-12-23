@@ -898,6 +898,8 @@ public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.BoyerLindquist.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.BoyerLindquist.KerrNewman
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Einstein
@@ -905,6 +907,12 @@ public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Ricci
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
+public import PhyslibAlpha.Relativity.General.Metrics.Doran.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Doran.KerrNewman
+public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.KerrNewman
+public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.ReissnerNordstrom
+public import PhyslibAlpha.Relativity.General.Metrics.KerrSchild.Schwarzschild
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.EinsteinCurv
