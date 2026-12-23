@@ -60,6 +60,7 @@ public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEn
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.MomentOfInertia
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Power
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Virial
+public import Physlib.ClassicalMechanics.PointParticle.Potential
 public import Physlib.ClassicalMechanics.RigidBody.AngularMomentum
 public import Physlib.ClassicalMechanics.RigidBody.AngularVelocity
 public import Physlib.ClassicalMechanics.RigidBody.Basic
@@ -193,6 +194,7 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Functional
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.RankOne
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Supremum
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
 public import Physlib.Mathematics.ForMathlib.Integration.Basic
 public import Physlib.Mathematics.ForMathlib.IsCompact

@@ -8,7 +8,6 @@ module
 public import Mathlib.Topology.Algebra.Group.CompactOpen
 public import Mathlib.Topology.MetricSpace.Polish
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Polish spaces of continuous homomorphisms

@@ -7,7 +7,6 @@ module
 
 public import PhyslibAlpha.Mathematics.Order.PositiveDual.Bidual
 public import PhyslibAlpha.Mathematics.Order.PositiveDual.Interpolation
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 # The bidual as a lattice

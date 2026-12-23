@@ -7,7 +7,6 @@ module
 
 public import Physlib.ClassicalMechanics.RigidBody.Basic
 public import Physlib.SpaceAndTime.Time.MatrixDerivatives
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Rigid body motion

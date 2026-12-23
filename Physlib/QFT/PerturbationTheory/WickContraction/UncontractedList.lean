@@ -366,7 +366,7 @@ lemma uncontractedListEmd_surjective_mem_uncontracted {φs : List 𝓕.FieldOp}
   obtain ⟨j, hj⟩ := hj
   obtain ⟨j', rfl⟩ := (finCongr h1).surjective j
   use j'
-  erw [hj]
+  exact congrArg Subtype.val hj
 
 @[simp]
 lemma uncontractedListEmd_finset_disjoint_left {φs : List 𝓕.FieldOp}

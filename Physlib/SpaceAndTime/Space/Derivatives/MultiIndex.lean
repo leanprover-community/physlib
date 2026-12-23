@@ -7,7 +7,6 @@ Authors: Juan Jose Fernandez Morales
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Tactic.Lemma
 
 /-!
 # Multi-indices

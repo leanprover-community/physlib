@@ -7,7 +7,6 @@ module
 
 public import Physlib.Particles.FlavorPhysics.CKMMatrix.PhaseFreedom
 public import Physlib.Particles.FlavorPhysics.CKMMatrix.StandardParameterization.Basic
-public import Aesop
 /-!
 # Standard parameters for the CKM Matrix
 

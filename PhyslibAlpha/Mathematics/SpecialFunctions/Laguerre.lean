@@ -9,7 +9,6 @@ public import Mathlib.RingTheory.Binomial
 public import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
-public import Mathlib.Tactic.Lemma
 
 /-!
 

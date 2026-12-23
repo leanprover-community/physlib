@@ -8,7 +8,6 @@ module
 public import PhyslibAlpha.CondensedMatter.Crystal.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Tactic.Lemma
 
 /-!
 
