@@ -11,6 +11,8 @@ public import Physlib.Optics.Polarization.JonesPassivity
 
 # Ideal linear polarizers and Malus' law
 
+Projecting a linearly polarized Jones field onto the transmission axis gives Malus' law.
+
 ## i. Overview
 
 In a fixed transverse frame the unit field at angle `θ` has components `cos θ` and `sin θ`.
