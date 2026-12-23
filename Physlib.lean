@@ -277,6 +277,7 @@ public import Physlib.Optics.Polarization.Coherency
 public import Physlib.Optics.Polarization.CoherencyStokes
 public import Physlib.Optics.Polarization.Jones
 public import Physlib.Optics.Polarization.Mueller
+public import Physlib.Optics.Polarization.MuellerChoi
 public import Physlib.Optics.Polarization.MuellerMixture
 public import Physlib.Optics.Wavelength
 public import Physlib.Particles.BeyondTheStandardModel.GeorgiGlashow.Basic
