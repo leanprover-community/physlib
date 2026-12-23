@@ -9,7 +9,6 @@ public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.SelfAdjoint
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Normed.Algebra.GelfandRadius
 public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Tactic.NormNum.GCD
 
 /-!
 

@@ -6,7 +6,6 @@ Authors: Tong Liu, Zhi Kai Pong
 module
 
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Tactic.Lemma
 
 /-!
 

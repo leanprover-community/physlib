@@ -7,7 +7,6 @@ module
 
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.Basic
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # The cohomology class of the affine symplectic group

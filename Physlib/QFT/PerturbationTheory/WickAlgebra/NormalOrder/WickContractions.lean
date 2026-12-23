@@ -94,7 +94,9 @@ lemma normalOrder_uncontracted_some (φ : 𝓕.FieldOp) (φs : List 𝓕.FieldOp
     uncontractedListGet]
   congr
   rw [congr_uncontractedList]
-  erw [uncontractedList_extractEquiv_symm_some]
+  have hlist : (φsΛ.insertAndContractNat i (some k)).uncontractedList = _ :=
+    uncontractedList_extractEquiv_symm_some φsΛ i k
+  rw [hlist]
   simp only [Fin.coe_succAboveEmb, List.map_eraseIdx, List.map_map]
   congr 1
   conv_rhs => rw [get_eq_insertIdx_succAbove φ φs i]

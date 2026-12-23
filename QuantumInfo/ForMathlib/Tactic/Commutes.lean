@@ -7,8 +7,6 @@ module
 
 public import QuantumInfo.ForMathlib.Tactic.Commutes.Attribute
 public import Mathlib.LinearAlgebra.Matrix.ZPow
-public import Aesop
-public import Mathlib.Tactic.TypeStar
 
 /-!
 

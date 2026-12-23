@@ -6,8 +6,6 @@ Authors: Alex Meiburg
 module
 
 public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 
 /-!
 # Maximal self-adjoint subrings

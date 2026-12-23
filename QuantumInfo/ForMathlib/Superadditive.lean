@@ -6,7 +6,6 @@ Authors: Alex Meiburg
 module
 
 public import Mathlib.Analysis.Subadditive
-public import Mathlib.Tactic.Lemma
 
 @[expose] public section
 

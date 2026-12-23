@@ -7,7 +7,6 @@ module
 
 public import PhyslibAlpha.Mathematics.Calculus.SymmetricInterval
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Bessel
-public import Aesop
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.CategoryTheory.Category.Init
 public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.FreeEvolution

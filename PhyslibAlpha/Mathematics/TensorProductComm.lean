@@ -5,7 +5,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 public import Mathlib.LinearAlgebra.TensorProduct.Associator
-public import Mathlib.Tactic.Lemma
 /-!
 # Commuting tensor-factor endomorphisms
 

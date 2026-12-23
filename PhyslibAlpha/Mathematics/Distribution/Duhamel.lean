@@ -6,7 +6,6 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.Mathematics.Distribution.TimeSlice
-public import Mathlib.Tactic.Linter.Style
 
 /-!
 

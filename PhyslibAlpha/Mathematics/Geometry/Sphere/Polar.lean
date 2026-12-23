@@ -9,10 +9,8 @@ public import Physlib.SpaceAndTime.Space.Norm.Basic -- shake: keep
 public import Mathlib.Analysis.Fourier.Notation -- shake: keep
 public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 public import Physlib.SpaceAndTime.Space.Slice
-public import Aesop
 public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Tactic.Linter.Style
 public import Physlib.SpaceAndTime.Space.Integrals.Basic
 /-!
 # Polar coordinates on balls of space

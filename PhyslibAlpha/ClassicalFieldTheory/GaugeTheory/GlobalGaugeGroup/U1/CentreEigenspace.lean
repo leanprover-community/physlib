@@ -9,7 +9,6 @@ public import PhyslibAlpha.Mathematics.InvariantReduction
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.MeasureTheory.Covering.Besicovitch
-public import Mathlib.Tactic.Positivity
 /-!
 # The eigenspaces of the elements of `U(1)`
 

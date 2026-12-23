@@ -10,7 +10,6 @@ public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 public import Mathlib.RepresentationTheory.Intertwining
 public import Batteries.Linter.Basic
 public import Batteries.Linter.Misc
-public import Mathlib.Tactic.Lemma
 /-!
 
 # Tensor species

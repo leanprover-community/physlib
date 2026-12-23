@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Tactic.Lemma
 /-! # Schur triangulation
 
 Schur triangulation is more commonly known as Schur decomposition or Schur triangularization, but

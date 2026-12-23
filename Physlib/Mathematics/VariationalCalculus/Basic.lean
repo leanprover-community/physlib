@@ -6,7 +6,6 @@ Authors: Tomas Skrivan, Joseph Tooby-Smith
 module
 
 public import Physlib.Mathematics.VariationalCalculus.IsTestFunction
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Fundamental lemma of the calculus of variations

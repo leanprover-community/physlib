@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Physlib.Meta.TODO.Basic
-public import Mathlib.Tactic.Lemma
 /-!
 # Representations appearing in the Standard Model
 

@@ -11,8 +11,6 @@ public import Mathlib.Tactic.Module
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Complex.Module
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 # Holomorphic and antiholomorphic parts of a real Lie algebra homomorphism
 

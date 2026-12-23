@@ -10,8 +10,6 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Schwarzschild's incompressible fluid sphere and its junction with the exterior solution

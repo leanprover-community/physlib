@@ -6,7 +6,6 @@ Authors: Philippe Kevorkian
 module
 
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.DirichletSubmodule
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Density of the Dirichlet submodule

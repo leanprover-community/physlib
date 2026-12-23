@@ -6,8 +6,6 @@ Authors: Robert Sneiderman
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Tactic.TypeStar
 /-!
 
 # The special orthogonal group is path connected

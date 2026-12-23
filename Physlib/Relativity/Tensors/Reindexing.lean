@@ -7,7 +7,6 @@ module
 
 public import Physlib.Relativity.Tensors.Contraction.SuccSuccAbove
 public import Mathlib.GroupTheory.Perm.Fin
-public import Mathlib.Tactic.Linter.Style
 /-!
 
 # Reindexing of tensor components
