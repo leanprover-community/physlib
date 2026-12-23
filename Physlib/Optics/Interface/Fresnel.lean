@@ -41,6 +41,8 @@ incidence, index-matched, and Brewster's angle limits.
   `tangentialElectricContinuity_p` : Tangential field continuity identities.
 - `Optics.Interface.SnellGeometry.reflectance_add_transmittance` : Energy conservation
   `R + T = 1` for both polarizations.
+- `Optics.Interface.SnellGeometry.reflectance_normalIncidence`,
+  `transmittance_normalIncidence` : Explicit normal-incidence power fractions.
 - `Optics.Interface.SnellGeometry.reflectionCoeff_p_eq_zero_of_brewster` : Zero p-polarized
   reflection at Brewster's condition `θ₁ + θ₂ = π / 2`.
 
@@ -99,7 +101,8 @@ deriving DecidableEq
 
 namespace PlanarDielectricInterface
 
-/-- Normal-incidence `SnellGeometry` (`θ₁ = 0`, `θ₂ = 0`) for any interface `I`. -/
+/-- Normal-incidence `SnellGeometry` (`θ₁ = 0`, `θ₂ = 0`) for a planar dielectric interface. -/
+@[simps]
 def normalIncidence (I : PlanarDielectricInterface) : SnellGeometry I where
   θ₁ := 0
   θ₂ := 0
@@ -222,39 +225,50 @@ lemma transmittance_le_one (pol : LinearPolarization) : g.transmittance pol ≤ 
 -/
 
 @[simp]
-lemma reflectionCoeff_normal_s (I : PlanarDielectricInterface) :
-    (PlanarDielectricInterface.normalIncidence I).reflectionCoeff .s =
-      (I.n₁ - I.n₂) / (I.n₁ + I.n₂) := by
-  simp [PlanarDielectricInterface.normalIncidence, reflectionCoeff]
+lemma reflectionCoeff_normalIncidence_s (I : PlanarDielectricInterface) :
+    I.normalIncidence.reflectionCoeff .s = (I.n₁ - I.n₂) / (I.n₁ + I.n₂) := by
+  simp [reflectionCoeff]
 
 @[simp]
-lemma transmissionCoeff_normal_s (I : PlanarDielectricInterface) :
-    (PlanarDielectricInterface.normalIncidence I).transmissionCoeff .s =
-      (2 * I.n₁) / (I.n₁ + I.n₂) := by
-  simp [PlanarDielectricInterface.normalIncidence, transmissionCoeff]
+lemma reflectionCoeff_normalIncidence_p (I : PlanarDielectricInterface) :
+    I.normalIncidence.reflectionCoeff .p = (I.n₂ - I.n₁) / (I.n₂ + I.n₁) := by
+  simp [reflectionCoeff]
 
+/-- At normal incidence, the s and p polarizations have the same transmission amplitude. -/
 @[simp]
-lemma reflectionCoeff_normal_p (I : PlanarDielectricInterface) :
-    (PlanarDielectricInterface.normalIncidence I).reflectionCoeff .p =
-      (I.n₂ - I.n₁) / (I.n₂ + I.n₁) := by
-  simp [PlanarDielectricInterface.normalIncidence, reflectionCoeff]
+lemma transmissionCoeff_normalIncidence (I : PlanarDielectricInterface)
+    (pol : LinearPolarization) :
+    I.normalIncidence.transmissionCoeff pol = (2 * I.n₁) / (I.n₁ + I.n₂) := by
+  cases pol <;> simp [transmissionCoeff, add_comm I.n₂ I.n₁]
 
-@[simp]
-lemma transmissionCoeff_normal_p (I : PlanarDielectricInterface) :
-    (PlanarDielectricInterface.normalIncidence I).transmissionCoeff .p =
-      (2 * I.n₁) / (I.n₂ + I.n₁) := by
-  simp [PlanarDielectricInterface.normalIncidence, transmissionCoeff]
-
-lemma reflectionCoeff_normal_p_eq_neg_s (I : PlanarDielectricInterface) :
-    (PlanarDielectricInterface.normalIncidence I).reflectionCoeff .p =
-      -(PlanarDielectricInterface.normalIncidence I).reflectionCoeff .s := by
-  simp only [reflectionCoeff_normal_p, reflectionCoeff_normal_s]
+/-- At normal incidence, the Born & Wolf convention for the reflected p-polarization
+basis gives opposite signs for the two reflection amplitudes, `r_p = -r_s`. -/
+lemma reflectionCoeff_normalIncidence_p_eq_neg_s (I : PlanarDielectricInterface) :
+    I.normalIncidence.reflectionCoeff .p = -I.normalIncidence.reflectionCoeff .s := by
+  simp only [reflectionCoeff_normalIncidence_p, reflectionCoeff_normalIncidence_s]
   rw [add_comm I.n₂, ← neg_div, neg_sub]
 
-lemma reflectance_normal_p_eq_s (I : PlanarDielectricInterface) :
-    (PlanarDielectricInterface.normalIncidence I).reflectance .p =
-      (PlanarDielectricInterface.normalIncidence I).reflectance .s := by
-  rw [reflectance, reflectance, reflectionCoeff_normal_p_eq_neg_s, neg_sq]
+/-- Normal-incidence reflectance is independent of polarization. -/
+@[simp]
+lemma reflectance_normalIncidence (I : PlanarDielectricInterface) (pol : LinearPolarization) :
+    I.normalIncidence.reflectance pol = ((I.n₁ - I.n₂) / (I.n₁ + I.n₂)) ^ 2 := by
+  cases pol
+  · simp [reflectance]
+  · rw [reflectance, reflectionCoeff_normalIncidence_p_eq_neg_s, neg_sq,
+      reflectionCoeff_normalIncidence_s]
+
+/-- Normal-incidence transmittance includes the ratio of refractive indices in the
+transmitted and incident power fluxes. -/
+@[simp]
+lemma transmittance_normalIncidence (I : PlanarDielectricInterface) (pol : LinearPolarization) :
+    I.normalIncidence.transmittance pol = 4 * I.n₁ * I.n₂ / (I.n₁ + I.n₂) ^ 2 := by
+  simp [transmittance]
+  field_simp [I.hn₁.ne']
+  ring
+
+lemma reflectance_normalIncidence_p_eq_s (I : PlanarDielectricInterface) :
+    I.normalIncidence.reflectance .p = I.normalIncidence.reflectance .s := by
+  simp
 
 /-- Equal refractive indices give equal direction cosines. The angles need not use the
 same representative modulo a full turn. -/
