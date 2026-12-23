@@ -279,6 +279,8 @@ public import Physlib.Optics.Polarization.Jones
 public import Physlib.Optics.Polarization.Mueller
 public import Physlib.Optics.Polarization.MuellerChoi
 public import Physlib.Optics.Polarization.MuellerMixture
+public import Physlib.Optics.Polarization.MuellerPassivity
+public import Physlib.Optics.Polarization.Polarimetry
 public import Physlib.Optics.Wavelength
 public import Physlib.Particles.BeyondTheStandardModel.GeorgiGlashow.Basic
 public import Physlib.Particles.BeyondTheStandardModel.PatiSalam.Basic
