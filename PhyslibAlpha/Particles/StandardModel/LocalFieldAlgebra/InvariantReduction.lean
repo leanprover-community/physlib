@@ -6,8 +6,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Mathematics.InvariantReduction
-public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
+public import Physlib.Particles.StandardModel.GaugeGroup.Basic
 /-!
 # Invariant reduction for the Standard Model gauge group
 

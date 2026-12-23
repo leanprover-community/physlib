@@ -6,8 +6,7 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeBoson.AdjointFamily.Generation
-public import Physlib.Relativity.Tensors.ComplexTensor.Basic
-public import Physlib.Relativity.Tensors.RealTensor.Vector.Representation
+public import Physlib.Relativity.SL2C.Basic
 /-!
 # The gauge law of a gauge field and of its covariant expressions
 

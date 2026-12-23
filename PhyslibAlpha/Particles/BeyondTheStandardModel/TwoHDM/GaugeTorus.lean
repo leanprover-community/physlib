@@ -5,7 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Particles.BeyondTheStandardModel.TwoHDM.GramMatrix
+public import Physlib.Particles.StandardModel.HiggsBoson.Basic
 /-!
 # The gauge torus acting on Higgs vectors
 

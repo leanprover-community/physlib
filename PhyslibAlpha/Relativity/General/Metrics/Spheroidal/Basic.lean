@@ -9,7 +9,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
-import Mathlib.Tactic.FieldSimp
 
 /-!
 

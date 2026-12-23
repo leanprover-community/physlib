@@ -6,8 +6,8 @@ Authors: brent
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.OrderUnit
-public import PhyslibAlpha.ProbabilisticTheory.Measurement.Finite
 public import PhyslibAlpha.QuantumMechanics.HilbertSpaces.FiniteTarget.ProductState
+public import PhyslibAlpha.ProbabilisticTheory.Measurement.Basic
 
 /-!
 

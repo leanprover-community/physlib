@@ -10,7 +10,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Physlib.Relativity.SpeedOfLight
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
-import Mathlib.Tactic.FieldSimp
 
 /-!
 

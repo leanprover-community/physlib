@@ -12,8 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 
 /-!
 
@@ -37,7 +36,9 @@ symbols `Γ^t_{tξ}` and `Γ^ξ_{ξξ}` share a profile up to sign, so one lemma
 
 The second are the profiles of the angular scales. `-r f(r)` is the `Γ^r_{θθ}` of any chart whose
 polar scale is `r²`, and `-sin θ cos θ` and `cos θ / sin θ` are the `Γ^φ_{φθ}` of any chart whose
-azimuthal scale is `r² sin²θ`.
+azimuthal scale is `r² sin²θ`. The coordinate-projection calculus supplies the derivative of a
+squared coordinate profile and the `C²` composition of a profile with a coordinate, so a chart
+that differentiates polynomial scales or checks `C²` regularity reads them from here.
 
 ## ii. Key results
 
@@ -51,6 +52,10 @@ azimuthal scale is `r² sin²θ`.
   of a chart whose angular scale is `r²`.
 - `GeneralRelativity.Metrics.deriv_neg_sin_mul_cos`, `deriv_cot` : the derivatives of the
   polar profiles `-sin θ cos θ` and `cot θ` of a chart whose angular scale is `r² sin²θ`.
+- `GeneralRelativity.Metrics.deriv_sq_coord` : the derivative of a squared coordinate profile
+  `y ν ^ 2` along any chart direction.
+- `GeneralRelativity.Metrics.contDiffAt_two_comp_coord` : a `C²` profile read through a coordinate
+  is `C²`.
 - `GeneralRelativity.Metrics.deriv_sinh_sq_coord`, `deriv_sin_sq_coord` : the derivatives of the
   coordinate profiles `sinh²` and `sin²` shared by every chart with those radial and polar
   slots.
@@ -167,6 +172,16 @@ lemma deriv_cot (θ : ℝ) (h : Real.sin θ ≠ 0) :
     deriv_fun_div, Real.deriv_cos', neg_mul, Real.deriv_sin]
   field_simp [h]
   nlinarith [Real.sin_sq_add_cos_sq θ]
+
+/-- The derivative of the squared coordinate profile `y ν ^ 2` along any chart direction. -/
+lemma deriv_sq_coord (x : SpaceTime 3) (ν μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => y ν ^ 2) x =
+      2 * x ν * (if μ = ν then 1 else 0) := by
+  have h : HasDerivAt (fun s : ℝ => s ^ 2) (2 * x ν) (x ν) := by
+    have hd := hasDerivAt_pow 2 (x ν)
+    convert hd using 1
+    ring
+  exact SpaceTime.deriv_comp_coord (fun s : ℝ => s ^ 2) _ ν x h μ
 
 /-- The derivative of a profile of the radial coordinate `Sum.inr 0`. -/
 lemma deriv_sinh_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
