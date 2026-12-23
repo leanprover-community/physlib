@@ -34,7 +34,8 @@ high-frequency limit of the absorption cross-section of a Schwarzschild black ho
 - `Schwarzschild.PhotonSphere.impact_sq_eq_iff` : equality holds only at `r = 3M`.
 - `Schwarzschild.PhotonSphere.hasDerivAt_potential` : the derivative of the potential.
 - `Schwarzschild.PhotonSphere.critical_impact` : the critical impact parameter is `3√3 M`.
-- `Schwarzschild.PhotonSphere.capture_div_horizon` : capture over horizon area is `27/16`.
+- `Schwarzschild.PhotonSphere.capture_cross_section` : the capture cross-section is `27πM²`,
+  `27/16` of the horizon area.
 
 ## iii. Table of contents
 
@@ -135,10 +136,10 @@ lemma critical_impact (M : ℝ) : (3 * Real.sqrt 3 * M) ^ 2 = 27 * M ^ 2 := by
   have : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   nlinarith [this]
 
-/-- The capture cross-section `π b_c² = 27πM²` is `27/16` of the horizon area `16πM²`. -/
-lemma capture_div_horizon (M : ℝ) (hM : M ≠ 0) :
-    Real.pi * (27 * M ^ 2) / (16 * Real.pi * M ^ 2) = 27 / 16 := by
-  have := Real.pi_pos.ne'
-  field_simp
+/-- The capture cross-section `π b_c²`, with `b_c = 3√3 M` the critical impact parameter, is
+  `27πM²`: `27/16` of the horizon area `16πM²`. -/
+lemma capture_cross_section (M : ℝ) :
+    Real.pi * (3 * Real.sqrt 3 * M) ^ 2 = 27 / 16 * (16 * Real.pi * M ^ 2) := by
+  rw [critical_impact]; ring
 
 end Schwarzschild.PhotonSphere
