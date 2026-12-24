@@ -293,12 +293,15 @@ public import PhyslibAlpha.FluidDynamics.FluidFlow.AdiabaticLaw
 public import PhyslibAlpha.FluidDynamics.FluidFlow.MaterialDerivative
 public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 public import PhyslibAlpha.KineticTheory.Maxwellian.BiMaxwellian
+public import PhyslibAlpha.KineticTheory.Maxwellian.Entropy
 public import PhyslibAlpha.KineticTheory.Maxwellian.SpeedMoments
 public import PhyslibAlpha.KineticTheory.Maxwellian.VelocityEnsemble
 public import PhyslibAlpha.KineticTheory.ThermalSpeed
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Basic
+public import PhyslibAlpha.KineticTheory.VelocityDistribution.Entropy
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Gaussian
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Moments
+public import PhyslibAlpha.KineticTheory.VelocityDistribution.RelativeEntropy
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.Basic
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.HodgeDecomposition
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.SpanningTree
