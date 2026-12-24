@@ -56,7 +56,7 @@ variable {H ι κ : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-! ## A. Trace-class operators -/
 
 /-- The operator `T` is the sum `∑ |xₙ⟩⟨yₙ|` and both `∑ ‖xₙ‖²` and `∑ ‖yₙ‖²` are finite. -/
-structure HasRankOneSum (x y : ℕ → H) (T : H →L[ℂ] H) : Prop where
+structure HasRankOneSum (x y : κ → H) (T : H →L[ℂ] H) : Prop where
   /-- The sum `∑ ‖xₙ‖²` is finite. -/
   left : Summable fun n ↦ ‖x n‖ ^ 2
   /-- The sum `∑ ‖yₙ‖²` is finite. -/
@@ -66,17 +66,17 @@ structure HasRankOneSum (x y : ℕ → H) (T : H →L[ℂ] H) : Prop where
 
 /-- An operator is trace class if it is a sum `∑ |xₙ⟩⟨yₙ|` with finite `∑ ‖xₙ‖²` and
 `∑ ‖yₙ‖²`. -/
-def IsTraceClass (T : H →L[ℂ] H) : Prop := ∃ x y, HasRankOneSum x y T
+def IsTraceClass (T : H →L[ℂ] H) : Prop := ∃ x y : ℕ → H, HasRankOneSum x y T
 
 namespace HasRankOneSum
 
-variable {x y : ℕ → H} {T : H →L[ℂ] H}
+variable {x y : κ → H} {T : H →L[ℂ] H}
 
 /-! ## B. The diagonal sum does not depend on the basis -/
 
 /-- The double series of the diagonal entries converges absolutely. -/
 lemma summable_inner_mul_inner (h : HasRankOneSum x y T) (b : HilbertBasis ι ℂ H) :
-    Summable fun p : ℕ × ι ↦ ⟪y p.1, b p.2⟫_ℂ * ⟪b p.2, x p.1⟫_ℂ := by
+    Summable fun p : κ × ι ↦ ⟪y p.1, b p.2⟫_ℂ * ⟪b p.2, x p.1⟫_ℂ := by
   refine .of_norm_bounded
     ((b.summable_norm_sq_inner h.right).add (b.summable_norm_sq_inner h.left)) fun p ↦ ?_
   rw [norm_mul, norm_inner_symm]
@@ -87,7 +87,7 @@ lemma hasSum_inner (h : HasRankOneSum x y T) (b : HilbertBasis ι ℂ H) :
     HasSum (fun i ↦ ⟪b i, T (b i)⟫_ℂ) (∑' n, ⟪y n, x n⟫_ℂ) := by
   have hs := (h.summable_inner_mul_inner b).hasSum
   rw [(hs.prod_fiberwise fun n ↦ b.hasSum_inner_mul_inner (y n) (x n)).tsum_eq]
-  refine ((Equiv.prodComm ι ℕ).hasSum_iff.mpr hs).prod_fiberwise fun i ↦ ?_
+  refine ((Equiv.prodComm ι κ).hasSum_iff.mpr hs).prod_fiberwise fun i ↦ ?_
   simpa [inner_smul_right] using h.hasSum.mapL ((innerSL ℂ (b i)).comp (apply ℂ H (b i)))
 
 /-! ## C. Products with bounded operators and adjoints -/
@@ -113,6 +113,19 @@ lemma star (h : HasRankOneSum x y T) : HasRankOneSum y x (star T) where
 lemma mul_right (h : HasRankOneSum x y T) (A : H →L[ℂ] H) :
     HasRankOneSum x (A.adjoint ∘ y) (T * A) := by
   simpa only [star_mul, star_star, ← star_eq_adjoint] using (h.star.mul_left A.adjoint).star
+
+/-- Inserting a Hilbert basis `bᵢ` writes the product `R S` as the sum of the rank-one operators
+`|R bᵢ⟩⟨S⋆ bᵢ|` when `∑ ‖R bᵢ‖²` and `∑ ‖S⋆ bᵢ‖²` are finite. -/
+lemma of_hilbertBasis {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
+    (hR : Summable fun i ↦ ‖R (b i)‖ ^ 2) (hS : Summable fun i ↦ ‖S.adjoint (b i)‖ ^ 2) :
+    HasRankOneSum (R ∘ b) (S.adjoint ∘ b) (R * S) := by
+  have h : Summable fun i ↦ rankOne ℂ (R (b i)) (S.adjoint (b i)) := by
+    refine .of_norm_bounded (hR.add hS) fun i ↦ ?_
+    rw [norm_rankOne]
+    nlinarith [sq_nonneg (‖R (b i)‖ - ‖S.adjoint (b i)‖)]
+  refine ⟨hR, hS, h.hasSum_iff.mpr (ContinuousLinearMap.ext fun v ↦ ?_)⟩
+  refine (h.hasSum.mapL (apply ℂ H v)).unique ?_
+  simpa [adjoint_inner_left, HilbertBasis.repr_apply_apply] using (b.hasSum_repr (S v)).mapL R
 
 end HasRankOneSum
 
@@ -161,14 +174,13 @@ variable [CompleteSpace H]
 basis `bᵢ`. It is the sum of the rank-one operators `|R bᵢ⟩⟨S⋆ bᵢ|`. -/
 lemma mul {R S : H →L[ℂ] H} (b : HilbertBasis ι ℂ H)
     (hR : Summable fun i ↦ ‖R (b i)‖ ^ 2) (hS : Summable fun i ↦ ‖S.adjoint (b i)‖ ^ 2) :
-    (R * S).IsTraceClass := by
-  have h : Summable fun i ↦ rankOne ℂ (R (b i)) (S.adjoint (b i)) := by
-    refine .of_norm_bounded (hR.add hS) fun i ↦ ?_
-    rw [norm_rankOne]
-    nlinarith [sq_nonneg (‖R (b i)‖ - ‖S.adjoint (b i)‖)]
-  refine of_hasSum hR hS (h.hasSum_iff.mpr (ContinuousLinearMap.ext fun v ↦ ?_))
-  refine (h.hasSum.mapL (apply ℂ H v)).unique ?_
-  simpa [adjoint_inner_left, HilbertBasis.repr_apply_apply] using (b.hasSum_repr (S v)).mapL R
+    (R * S).IsTraceClass :=
+  of_hasSum hR hS (HasRankOneSum.of_hilbertBasis b hR hS).hasSum
+
+/-- The adjoint of a trace-class operator is trace class. -/
+lemma star (hT : T.IsTraceClass) : (star T).IsTraceClass := by
+  obtain ⟨x, y, h⟩ := hT
+  exact ⟨y, x, h.star⟩
 
 end IsTraceClass
 

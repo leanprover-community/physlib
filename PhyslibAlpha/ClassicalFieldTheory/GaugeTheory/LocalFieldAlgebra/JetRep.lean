@@ -6,10 +6,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Jet
-public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Mathematics.Modules.ConjModule
-public import PhyslibAlpha.Relativity.LorentzGroup.Basic
-public import PhyslibAlpha.Relativity.SL2C.AxisRotations
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
 /-!
 # Fibrewise actions on `V`-valued jets
 
@@ -105,7 +103,7 @@ lemma lift_mul_tmul (x : SpaceTimeAlgebra ⊗[ℂ] Module.End ℂ V)
       rw [mul_apply_eq_comp, TensorProduct.smul_tmul', smul_eq_mul, mul_comm b a]
   | add p q hp hq =>
       have hd : (p + q) * (b ⊗ₜ[ℂ] T) = p * (b ⊗ₜ[ℂ] T) + q * (b ⊗ₜ[ℂ] T) := by
-        exact Distrib.right_distrib p q (b ⊗ₜ[ℂ] T)
+        exact Distrib.toRightDistribClass.right_distrib p q (b ⊗ₜ[ℂ] T)
       rw [hd, map_add, LinearMap.add_apply, hp, hq, map_add, LinearMap.add_apply,
         smul_add]
 
@@ -131,7 +129,8 @@ lemma rep_lift_of_smul_comm
           (TensorProduct.mk ℂ SpaceTimeAlgebra V)) (b ⊗ₜ[ℂ] T) v = b ⊗ₜ[ℂ] T v from rfl,
         rep_tmul_of_smul_comm hlin U b (T v), hx (T v)]
   | add p q hp hq =>
-      have hd : x * (p + q) = x * p + x * q := by exact Distrib.left_distrib x p q
+      have hd : x * (p + q) = x * p + x * q := by
+        exact Distrib.toLeftDistribClass.left_distrib x p q
       rw [hd, map_add, LinearMap.add_apply, map_add, map_add, LinearMap.add_apply,
         hp, hq]
 
@@ -178,10 +177,11 @@ lemma symbolAction_mul
             ← Module.Dual.transpose_comp, Module.End.mul_eq_comp, mul_comm a b]
       | add p q hp hq =>
           have hd : (a ⊗ₜ[ℂ] S) * (p + q) = (a ⊗ₜ[ℂ] S) * p + (a ⊗ₜ[ℂ] S) * q := by
-            exact Distrib.left_distrib (a ⊗ₜ[ℂ] S) p q
+            exact Distrib.toLeftDistribClass.left_distrib (a ⊗ₜ[ℂ] S) p q
           rw [hd, map_add, map_add, LinearMap.add_comp, hp, hq]
   | add p q hp hq =>
-      have hd : (p + q) * y = p * y + q * y := by exact Distrib.right_distrib p q y
+      have hd : (p + q) * y = p * y + q * y := by
+        exact Distrib.toRightDistribClass.right_distrib p q y
       rw [hd, map_add, map_add, LinearMap.comp_add, hp, hq]
 
 /-- The coefficient of a linear map, canonically. For finite-dimensional `V` the canonical

@@ -784,17 +784,18 @@ lemma mem_massWeightSubmodule_apply_iff
 lemma massWeightSubmodule_map
     (hpoly : ∀ x, (T.massWeightPoly x).map (e : T.LocalFieldAlgebra →+* T'.LocalFieldAlgebra)
       = T'.massWeightPoly (e x)) (n : ℕ) :
-    (T.massWeightSubmodule n).map (e : T.LocalFieldAlgebra →ₗ[ℂ] T'.LocalFieldAlgebra)
+    (T.massWeightSubmodule n).map
+      (.ofClass e : T.LocalFieldAlgebra →ₗ[ℂ] T'.LocalFieldAlgebra)
       = T'.massWeightSubmodule n := by
   ext y
   obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Submodule.mem_map_equiv (e := e.toLinearEquiv)]
-  simp [mem_massWeightSubmodule_apply_iff e hpoly]
+  simp [Submodule.mem_map, LinearMap.coe_ofClass, mem_massWeightSubmodule_apply_iff e hpoly]
 
 lemma massWeightSubmoduleLE_map
     (hpoly : ∀ x, (T.massWeightPoly x).map (e : T.LocalFieldAlgebra →+* T'.LocalFieldAlgebra)
       = T'.massWeightPoly (e x)) (w : ℕ) :
-    (T.massWeightSubmoduleLE w).map (e : T.LocalFieldAlgebra →ₗ[ℂ] T'.LocalFieldAlgebra)
+    (T.massWeightSubmoduleLE w).map
+      (.ofClass e : T.LocalFieldAlgebra →ₗ[ℂ] T'.LocalFieldAlgebra)
       = T'.massWeightSubmoduleLE w := by
   simp only [massWeightSubmoduleLE, Submodule.map_iSup, massWeightSubmodule_map e hpoly]
 
@@ -804,8 +805,8 @@ lemma mem_massWeightSubmoduleLE_apply_iff
       = T'.massWeightPoly (e x)) (w : ℕ)
     (x : T.LocalFieldAlgebra) :
     e x ∈ T'.massWeightSubmoduleLE w ↔ x ∈ T.massWeightSubmoduleLE w := by
-  rw [← massWeightSubmoduleLE_map e hpoly w, Submodule.mem_map_equiv (e := e.toLinearEquiv)]
-  simp
+  rw [← massWeightSubmoduleLE_map e hpoly w]
+  simp [Submodule.mem_map, LinearMap.coe_ofClass]
 
 /-- The invariants of mass weight at most `w` are respected, element by element. -/
 lemma mem_invariantsLE_apply_iff
@@ -825,12 +826,12 @@ lemma invariantsLE_map (hjet : ∀ (U : G.gaugeJetGroup) x, e (T.repJet U x) = T
     (hlor : ∀ (Λ : SL(2,ℂ)) x, e (T.repLorentzGroup Λ x) = T'.repLorentzGroup Λ (e x))
     (hpoly : ∀ x, (T.massWeightPoly x).map (e : T.LocalFieldAlgebra →+* T'.LocalFieldAlgebra)
       = T'.massWeightPoly (e x)) (w : ℕ) :
-    (T.invariantsLE w).map (e : T.LocalFieldAlgebra →ₗ[ℂ] T'.LocalFieldAlgebra)
+    (T.invariantsLE w).map
+      (.ofClass e : T.LocalFieldAlgebra →ₗ[ℂ] T'.LocalFieldAlgebra)
       = T'.invariantsLE w := by
   ext y
   obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Submodule.mem_map_equiv (e := e.toLinearEquiv), mem_invariantsLE_apply_iff e hjet hlor hpoly]
-  simp
+  simp [Submodule.mem_map, LinearMap.coe_ofClass, mem_invariantsLE_apply_iff e hjet hlor hpoly]
 
 end Transport
 

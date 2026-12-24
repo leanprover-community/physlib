@@ -155,6 +155,41 @@ lemma thermodynamicEntropy_eq_differentialEntropy_of_phase_space_unit_one
     𝓒.thermodynamicEntropy kB T = 𝓒.differentialEntropy kB T := by
   simpa [h1] using
     𝓒.thermodynamicEntropy_eq_differentialEntropy_sub_correction kB (T := T) hE
+
+/-- The thermodynamic entropy in terms of the mean energy `U` and the partition function `Z`:
+`S = kB β U + kB log Z`, where `β` is the inverse temperature. -/
+lemma thermodynamicEntropy_eq_kB_beta_meanEnergy_add_kB_log_partitionFunction
+    (T : Temperature) [IsFiniteMeasure (𝓒.μBolt kB T)] [NeZero 𝓒.μ]
+    (hE : Integrable 𝓒.energy (𝓒.μProd kB T)) :
+    𝓒.thermodynamicEntropy kB T = (kB : ℝ) * (T.β kB : ℝ) * 𝓒.meanEnergy kB T +
+      (kB : ℝ) * Real.log (𝓒.partitionFunction kB T) := by
+  rw [𝓒.thermodynamicEntropy_eq_differentialEntropy_sub_correction kB T hE,
+    𝓒.differentialEntropy_eq_kB_beta_meanEnergy_add_kB_log_mathZ kB T hE, log_partitionFunction]
+  ring
+
+/-- The thermodynamic entropy is additive: the entropy of two independent systems is the sum of
+their entropies. -/
+lemma thermodynamicEntropy_add (T : Temperature)
+    [IsFiniteMeasure (𝓒.μBolt kB T)] [IsFiniteMeasure (𝓒1.μBolt kB T)]
+    [NeZero 𝓒.μ] [NeZero 𝓒1.μ]
+    (h : 𝓒.phaseSpaceunit = 𝓒1.phaseSpaceunit)
+    (hE : Integrable 𝓒.energy (𝓒.μProd kB T)) (hE1 : Integrable 𝓒1.energy (𝓒1.μProd kB T)) :
+    (𝓒 + 𝓒1).thermodynamicEntropy kB T
+      = 𝓒.thermodynamicEntropy kB T + 𝓒1.thermodynamicEntropy kB T := by
+  simp only [thermodynamicEntropy_eq_kB_beta_meanEnergy_add_kB_log_partitionFunction, hE, hE1,
+    integrable_energy_add, meanEnergy_add, partitionFunction_add kB 𝓒 𝓒1 T h]
+  rw [Real.log_mul (𝓒.partitionFunction_pos kB T).ne' (𝓒1.partitionFunction_pos kB T).ne']
+  ring
+
+/-- The thermodynamic entropy of `n` independent copies of a system is `n` times the entropy
+of one copy. -/
+lemma thermodynamicEntropy_nsmul (n : ℕ) (T : Temperature)
+    [IsFiniteMeasure (𝓒.μBolt kB T)] [NeZero 𝓒.μ]
+    (hE : Integrable 𝓒.energy (𝓒.μProd kB T)) :
+    (nsmul n 𝓒).thermodynamicEntropy kB T = n * 𝓒.thermodynamicEntropy kB T := by
+  simp only [thermodynamicEntropy_eq_kB_beta_meanEnergy_add_kB_log_partitionFunction, hE,
+    integrable_energy_nsmul, meanEnergy_nsmul, partitionFunction_nsmul, Real.log_pow]
+  ring
 /-
 
 ## Thermodynamic Identities

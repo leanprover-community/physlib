@@ -36,9 +36,6 @@ namespace ClassicalMechanics.ReferenceFrame
 
 variable {d : ℕ} {frame : ReferenceFrame d}
 
-/-- Positive real numbers. -/
-notation "ℝ+" => {x : ℝ // 0 < x}
-
 /-- A point particle in `frame`. -/
 structure Particle (frame : ReferenceFrame d) where
   /-- The particle's mass. -/

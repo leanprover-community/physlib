@@ -144,11 +144,11 @@ lemma repGaugeGroupI_tmul_basis_eq_sum (g : GaugeGroupI) (k : Fin 2) (i : Fin 3)
     (EuclideanSpace.basisFun (Fin 2) ℂ).toBasis).repr.injective
   ext ⟨⟨k, l⟩, m⟩
   simp only [EuclideanSpace.basisFun_apply, repGaugeGroupI_tmul, Submonoid.smul_def,
-    valLinEquiv_apply, map_smul, Finsupp.coe_smul, Pi.smul_apply,
+    valLinEquiv_apply, map_smul, FunLike.coe_smul, Pi.smul_apply,
     Module.Basis.tensorProduct_repr_tmul_apply, OrthonormalBasis.coe_toBasis_repr_apply,
-    EuclideanSpace.basisFun_repr, ofLp_toLpLin, PiLp.ofLp_single, toLin'_apply, mulVec_single,
+    EuclideanSpace.basisFun_repr, ofLp_toLpLin, PiLp.ofLp_single, mulVec_single,
     MulOpposite.op_one, col_apply, one_smul, Module.Basis.repr_self, smul_eq_mul, map_sum,
-    Finsupp.coe_finsetSum, Finset.sum_apply, PiLp.single_apply, ite_mul, one_mul, zero_mul,
+    FunLike.coe_sum, Finset.sum_apply, PiLp.single_apply, ite_mul, one_mul, zero_mul,
     mul_ite, mul_zero, Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
     Finset.sum_const_zero]
   ring
@@ -200,12 +200,12 @@ lemma mem_repGaugeGroupI_ker_iff_eq {g : GaugeGroupI} :
     · ext i j
       fin_cases i <;> fin_cases j <;> simp <;> grind
     · ext i j
-      fin_cases i <;> fin_cases j <;> simp <;> grind (splits := 20)
+      fin_cases i <;> fin_cases j <;> simp <;> grind (branches := 20)
     · grind
 
 lemma gaugeGroup_subgroup_ℤ₆_le_ker_repGaugeGroupI :
     GaugeGroupQuot.subgroup .ℤ₆ ≤ repGaugeGroupI.ker := by
-  simp only [IsConcreteLE.le_iff, mem_repGaugeGroupI_ker_iff_eq,
+  simp only [IsMemLE.le_iff_mem_imp_mem, mem_repGaugeGroupI_ker_iff_eq,
     GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, MonoidHom.mem_range,
     gaugeGroupℤ₆Hom_apply, Subtype.exists, exists_and_left, forall_exists_index]
   rintro g x hx ⟨rfl⟩

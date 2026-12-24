@@ -114,7 +114,7 @@ lemma continuous_timeFourier (χ : 𝓓((⊤ : Opens (ℝ × E)), ℂ)) :
   have hcont : Continuous (Function.uncurry fun (p : ℝ × E) (s : ℝ) =>
       (𝐞 (-(s * p.1)) : ℂ) • spaceFourier χ p.2 s) := by
     have h1 : Continuous fun q : (ℝ × E) × ℝ => (𝐞 (-(q.2 * q.1.1)) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         ((continuous_snd.mul (continuous_fst.comp continuous_fst)).neg))
     have h2 : Continuous fun q : (ℝ × E) × ℝ => spaceFourier χ q.1.2 q.2 :=
       (continuous_fourier_slice ℂ χ).comp (continuous_snd.prodMk (continuous_snd.comp

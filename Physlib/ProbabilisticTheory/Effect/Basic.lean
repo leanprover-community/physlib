@@ -66,6 +66,14 @@ instance instOne : One P.Effect := ⟨1, one_nonneg, le_refl 1⟩
 
 instance instNonempty : Nonempty P.Effect := ⟨0⟩
 
+/-- An effect is evaluated as the observable it is. -/
+instance instFunLike {α β : Type*} [FunLike P.Observables α β] : FunLike P.Effect α β where
+  coe e := (e : P.Observables)
+  coe_injective _ _ h := Subtype.ext (DFunLike.coe_injective h)
+
+@[simp] lemma coe_coe {α β : Type*} [FunLike P.Observables α β] (e : P.Effect) :
+    ⇑(e : P.Observables) = e := rfl
+
 @[simp] lemma coe_zero : ((0 : P.Effect) : P.Observables) = 0 := rfl
 
 @[simp] lemma coe_one : ((1 : P.Effect) : P.Observables) = 1 := rfl

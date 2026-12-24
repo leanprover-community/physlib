@@ -53,7 +53,7 @@ variable {X : Type*} {S : StarSubalgebra ℂ (lp (fun _ : X ↦ ℂ) ∞)}
 
 /-- Bounded functions are ordered pointwise. -/
 noncomputable instance instPartialOrder : PartialOrder (lp (fun _ : X ↦ ℂ) ∞) :=
-  PartialOrder.lift (⇑) Subtype.val_injective
+  PartialOrder.lift (⇑) DFunLike.coe_injective
 
 /-- Adding a bounded function preserves the pointwise order. -/
 instance : IsOrderedAddMonoid (lp (fun _ : X ↦ ℂ) ∞) where
@@ -70,7 +70,7 @@ noncomputable def sqrtRe (f : lp (fun _ : X ↦ ℂ) ∞) : lp (fun _ : X ↦ �
 lemma star_sqrtRe_mul_self {f : lp (fun _ : X ↦ ℂ) ∞} (hf : 0 ≤ f) :
     star (sqrtRe f) * sqrtRe f = f := by
   refine lp.ext (funext fun x ↦ ?_)
-  rw [lp.infty_coeFn_mul, Pi.mul_apply, lp.coeFn_star, Pi.star_apply]
+  rw [FunLike.coe_mul, Pi.mul_apply, lp.coeFn_star, Pi.star_apply]
   change star (√(f x).re : ℂ) * √(f x).re = f x
   rw [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul,
     Real.mul_self_sqrt (Complex.nonneg_iff.mp (hf x)).1]
@@ -90,7 +90,6 @@ noncomputable instance instCommCStarSubalgebra : CommCStarAlgebra S :=
 
 /-- A closed algebra of bounded functions carries the pointwise star order. -/
 noncomputable instance instStarOrderedSubalgebra : StarOrderedRing S := by
-  let : NonnegSpectrumClass ℝ (lp (fun _ : X ↦ ℂ) ∞) := CStarAlgebra.instNonnegSpectrumClass
   let : NonUnitalIsometricContinuousFunctionalCalculus ℝ (lp (fun _ : X ↦ ℂ) ∞) IsSelfAdjoint :=
     IsSelfAdjoint.instNonUnitalIsometricContinuousFunctionalCalculus
   exact Subtype.starOrderedRing (𝕜 := ℂ) S

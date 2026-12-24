@@ -189,6 +189,7 @@ lemma one_div_operatorAntitoneOn_Ioi :
   -- convert the inverse inequality back to the desired `cfcR` inequality
   simpa [uA, uB, cfcUnits, cfcR, f, one_div] using hinv
 
+omit [NonnegSpectrumClass ℝ 𝓐] in
 private lemma spectrum_convexCombo_Ioi {A B : 𝓐} {t : ℝ}
     (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B) (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
     (As : spectrum ℝ A ⊆ Set.Ioi (0 : ℝ)) (Bs : spectrum ℝ B ⊆ Set.Ioi (0 : ℝ)) :
@@ -325,6 +326,7 @@ private lemma schur_conj_eq_diagonal {C D invC : 𝓐} (hInvC_sa : IsSelfAdjoint
     fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal]
   simpa [hdiag] using hQ
 
+omit [NonnegSpectrumClass ℝ 𝓐] in
 lemma one_div_operatorConvexOn_Ioi :
   OperatorConvexOn (𝓐 := 𝓐) (Set.Ioi (0 : ℝ)) (fun x : ℝ ↦ 1 / x) := by
   dsimp [OperatorConvexOn]
@@ -930,7 +932,7 @@ lemma ratio_add_t_operatorConcaveOn_Ici : ∀ (t : ℝ), 0 < t →
       exact hmain
     simpa [AB] using hL
 
-omit [Nontrivial (𝓐)] in
+omit [Nontrivial (𝓐)] [NonnegSpectrumClass ℝ 𝓐] in
 lemma power_Icc_zero_one_operatorMonotoneOn_Ici : ∀ p ∈ Set.Icc (0 : ℝ) 1,
   OperatorMonotoneOn (𝓐 := 𝓐) (Set.Ici (0 : ℝ)) (fun x ↦ x ^ p) := by
   intro p hp
@@ -1837,7 +1839,7 @@ lemma power_Icc_one_two_operatorConvexOn_Ici : ∀ p ∈ Set.Icc (1 : ℝ) 2,
 
 -- Paper statement (Löwner–Heinz): for `p ∈ [-1,0]`, `f(t) = -t^p` is operator monotone and concave
 -- on `(0,∞)`.
-omit [Nontrivial 𝓐] in
+omit [Nontrivial 𝓐] [NonnegSpectrumClass ℝ 𝓐] in
 lemma power_Icc_neg_one_zero_neg_operatorMonotoneOn_Ioi : ∀ p ∈ Set.Icc (-1 : ℝ) 0,
     OperatorMonotoneOn (𝓐 := 𝓐) (Set.Ioi (0 : ℝ)) (fun x ↦ -(x ^ p)) := by
   intro p hp

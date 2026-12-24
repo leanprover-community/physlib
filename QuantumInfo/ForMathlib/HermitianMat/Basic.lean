@@ -516,13 +516,13 @@ lemma support_one : (1 : HermitianMat n 𝕜).support = ⊤ := by
 lemma ker_orthogonal_eq_support : A.kerᗮ = A.support := by
   rw [ker, support]
   convert ContinuousLinearMap.orthogonal_ker A.lin
-  simp
+  simp [(ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr A.isSymmetric).adjoint_eq]
 
 @[simp]
 lemma support_orthogonal_eq_range : A.supportᗮ = A.ker := by
   rw [ker, support]
   convert! ContinuousLinearMap.orthogonal_range A.lin
-  simp
+  exact (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr A.isSymmetric).adjoint_eq.symm
 
 end eigenspace
 
@@ -677,8 +677,8 @@ lemma range_le_ker_imp_zero {A : HermitianMat d 𝕜}
   rw [HermitianMat.ext_iff, mat_zero]
   ext i j
   have hA_sq : (A.mat * A.mat) = 0 := by
-    simp_all only [IsConcreteLE.le_iff, LinearMap.mem_range, LinearMap.mem_ker, forall_exists_index,
-      forall_apply_eq_imp_iff]
+    simp_all only [IsMemLE.le_iff_mem_imp_mem, LinearMap.mem_range, LinearMap.mem_ker,
+      forall_exists_index, forall_apply_eq_imp_iff]
     simp_all only [← Matrix.ext_iff, Matrix.mul_apply, mat_apply, Matrix.zero_apply]
     intro i j
     specialize h ( EuclideanSpace.single j 1 )

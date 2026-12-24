@@ -5,9 +5,11 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Observable
 public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Normed
 public import Mathlib.Algebra.Ring.IsFormallyReal
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Data.EReal.Inv
+public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Basic
 
 /-!
 

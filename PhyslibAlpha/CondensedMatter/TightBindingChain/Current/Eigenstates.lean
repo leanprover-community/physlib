@@ -152,7 +152,7 @@ private lemma sum_cos_eq_zero {k : ℕ} (hk : 1 ≤ k) (hkN : k ≤ T.N) :
   rw [hpow, sub_self, zero_div, Complex.re_sum, Complex.zero_re] at h
   rw [← h]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [← pow_mul, ← Complex.exp_nat_mul, ← Complex.exp_ofReal_mul_I_re]
+  rw [← pow_mul, ← Complex.exp_natCast_mul, ← Complex.exp_ofReal_mul_I_re]
   congr 2
   push_cast
   ring

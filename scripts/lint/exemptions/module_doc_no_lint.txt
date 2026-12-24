@@ -19,7 +19,6 @@ Physlib/ClassicalMechanics/RigidBody/KineticEnergy.lean
 Physlib/ClassicalMechanics/RigidBody/Motion.lean
 Physlib/ClassicalMechanics/RigidBody/SolidSphere.lean
 Physlib/ClassicalMechanics/Scattering/RigidSphere.lean
-Physlib/ClassicalMechanics/Vibrations/LinearTriatomic.lean
 Physlib/ClassicalMechanics/WaveEquation/HarmonicWave.lean
 Physlib/CondensedMatter/BandTheory/Basic.lean
 Physlib/CondensedMatter/Basic.lean
@@ -139,7 +138,6 @@ Physlib/Particles/StandardModel/Fermions/LeptonDoublet.lean
 Physlib/Particles/StandardModel/Fermions/LeptonSinglet.lean
 Physlib/Particles/StandardModel/Fermions/QuarkDoublet.lean
 Physlib/Particles/StandardModel/Fermions/UpSinglet.lean
-Physlib/Particles/StandardModel/GaugeGroup/Basic.lean
 Physlib/Particles/StandardModel/HiggsBoson/Basic.lean
 Physlib/Particles/StandardModel/HiggsBoson/EffectivePotential.lean
 Physlib/Particles/StandardModel/Representations.lean
@@ -290,7 +288,6 @@ Physlib/Relativity/PauliMatrices/SelfAdjoint.lean
 Physlib/Relativity/SL2C/AxisRotations.lean
 Physlib/Relativity/SL2C/Basic.lean
 Physlib/Relativity/SL2C/SelfAdjoint.lean
-Physlib/Relativity/Special/ProperTime.lean
 Physlib/Relativity/Special/TwinParadox/Basic.lean
 Physlib/Relativity/Tensors/Basic.lean
 Physlib/Relativity/Tensors/ComplexTensor/Basic.lean
@@ -364,7 +361,7 @@ Physlib/SpaceAndTime/Time/TimeUnit.lean
 Physlib/StatisticalMechanics/CanonicalEnsemble/Basic.lean
 Physlib/StatisticalMechanics/CanonicalEnsemble/Finite.lean
 Physlib/StatisticalMechanics/CanonicalEnsemble/Lemmas.lean
-Physlib/StatisticalMechanics/CanonicalEnsemble/TwoState.lean
+Physlib/StatisticalMechanics/CanonicalEnsemble/SpecificCases/TwoState.lean
 Physlib/StatisticalMechanics/MicroCanonicalEnsemble/Basic.lean
 Physlib/StatisticalMechanics/MicroCanonicalEnsemble/IdealGas.lean
 Physlib/StatisticalMechanics/MicroCanonicalEnsemble/ThermoQuantities.lean

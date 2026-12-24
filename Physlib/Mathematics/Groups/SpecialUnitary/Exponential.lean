@@ -96,6 +96,6 @@ def exp (A : modelSubmodule ι) : SU[ι] := ⟨NormedSpace.exp A.val, exp_mem A.
 /-- The special unitary exponential is continuous in the usual matrix topology. -/
 @[fun_prop] lemma continuous_exp : Continuous (exp : modelSubmodule ι → SU[ι]) := by
   simp only [continuous_induced_rng, Function.comp_def, coe_exp]
-  exact NormedSpace.exp_continuous.comp continuous_subtype_val
+  exact NormedSpace.exp_continuous.comp continuous_subtypeVal
 
 end Matrix.specialUnitaryGroup

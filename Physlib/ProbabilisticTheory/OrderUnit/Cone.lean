@@ -57,7 +57,7 @@ variable {P : ProbabilisticTheory}
 
 /-- The positive cone carries a nonnegative-real scalar action. -/
 instance instModule : Module ℝ≥0 (PosCone P) :=
-  inferInstanceAs (Module {c : ℝ // 0 ≤ c} (PointedCone.positive ℝ P.Observables))
+  inferInstanceAs (Module (Nonneg ℝ) (PointedCone.positive ℝ P.Observables))
 
 /-!
 

@@ -8,7 +8,6 @@ module
 public import Physlib.Particles.StandardModel.Fermions.DownSinglet
 public import PhyslibAlpha.Mathematics.RepresentationDual
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.GaugeWeight
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.FieldDerivSpace.GaugeAction
 /-!
 # Down-type singlets
 
@@ -106,7 +105,7 @@ lemma repLorentzGroup_apply_basis (Λ : SL(2,ℂ)) (j : Fin 2 × Fin 3) :
   obtain ⟨k, c⟩ := j
   simp only [basis, Module.Basis.map_apply, Module.Basis.tensorProduct_apply,
     repLorentzGroup, MonoidHom.coe_mk, OneHom.coe_mk, LinearMap.coe_comp,
-    LinearEquiv.coe_coe, Function.comp_apply, LinearEquiv.apply_symm_apply,
+    LinearEquiv.coe_toLinearMap, Function.comp_apply, LinearEquiv.apply_symm_apply,
     TensorProduct.map_tmul, Fermion.RightHandedWeyl.rep_apply_basis,
     Representation.trivial_apply, TensorProduct.sum_tmul, map_sum,
     Matrix.map_apply, RCLike.star_def]

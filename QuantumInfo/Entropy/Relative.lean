@@ -2005,7 +2005,8 @@ private lemma ker_le_iff_eigenWeight_zero (ρ x : MState d) :
       have h_eigenvalue_zero : ∀ i, (x.M.H.eigenvalues i) • w i = 0 := by
         intro i
         have h_eigenvalue_zero : (x.M.H.eigenvalues i) • w i = inner ℂ (x.M.H.eigenvectorBasis i) (∑ j, (x.M.H.eigenvalues j) • w j • x.M.H.eigenvectorBasis j) := by
-          simp [ orthonormal_iff_ite.mp ( show Orthonormal ℂ ( fun i => x.M.H.eigenvectorBasis i ) from ?_ ) ]
+          simp [inner_sum, inner_smul_right, ← Complex.coe_smul,
+            orthonormal_iff_ite.mp x.M.H.eigenvectorBasis.orthonormal]
         aesop
       simpa [ hi ] using h_eigenvalue_zero i |> fun h => by simpa [ hi ] using h;
     simp_all [ eigenWeight_eq_zero_iff ];

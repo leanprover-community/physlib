@@ -6,10 +6,14 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
 public import Mathlib.LinearAlgebra.TensorProduct.Prod
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Physlib.Meta.TODO.Basic
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
 /-!
 # `V`-valued jets
 
@@ -385,7 +389,7 @@ private lemma sum_jetCoord_tmul (z : SpaceTimeAlgebra ⊗[ℂ] V) :
   induction z using TensorProduct.inductionOn with
   | add a b ha hb => simp only [map_add, TensorProduct.add_tmul, Finset.sum_add_distrib, ha, hb]
   | tmul f v =>
-    simp only [jetCoord, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [jetCoord, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearMap.lTensor_tmul, TensorProduct.rid_tmul, Module.Basis.coord_apply]
     rw [← (Module.finBasis ℂ V).sum_repr v, TensorProduct.tmul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -397,7 +401,7 @@ private lemma constantCoeff_iteratedPDeriv_jetCoord (s : Multiset (Fin 1 ⊕ Fin
       (Module.finBasis ℂ V).repr (jetDerivValue s z) i := by
   induction z using TensorProduct.inductionOn with
   | add a b ha hb => simp only [map_add, SpaceTimeAlgebra.iteratedPDeriv_add, ha, hb,
-      Finsupp.add_apply]
+      add_apply]
   | tmul f v =>
     simp [jetCoord, SpaceTimeAlgebra.iteratedPDeriv_smul, mul_comm]
 

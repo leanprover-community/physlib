@@ -6,11 +6,11 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Physlib.Relativity.Bispinors.Pauli.Basic
-public import PhyslibAlpha.Relativity.SL2C.Basic
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Pre
-public import PhyslibAlpha.Relativity.Fermions.Weyl.Metric
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Tensorial
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Tensorial
+public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.Reynolds
+public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
 /-!
 # The Pauli tensor is the unique invariant
 

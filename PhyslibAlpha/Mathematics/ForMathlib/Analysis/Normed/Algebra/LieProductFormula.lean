@@ -127,7 +127,7 @@ lemma tendsto_pow_of_tendsto_nat_smul_sub_exp {a : ℕ → 𝔸} {Z : 𝔸}
   set M := Real.exp ((n : ℝ)⁻¹ * (‖Z‖ + 1))
   have hM : 1 ≤ M := Real.one_le_exp (by positivity)
   have hMn : M ^ n = K := by
-    rw [← Real.exp_nat_mul, ← mul_assoc, mul_inv_cancel₀ hn', one_mul]
+    rw [← Real.exp_natCast_mul, ← mul_assoc, mul_inv_cancel₀ hn', one_mul]
   have he : ‖e‖ ≤ Real.exp ((n : ℝ)⁻¹ * ‖Z‖) := by
     refine (norm_exp_le_exp_norm _).trans (le_of_eq ?_)
     rw [norm_smul, Real.norm_of_nonneg (by positivity)]
