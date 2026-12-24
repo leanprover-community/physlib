@@ -96,12 +96,14 @@ lemma reindex_toLin' (e : d₁ ≃ d₃) (f : d₂ ≃ d) (M : Matrix d₁ d₂ 
       M.toLin' ∘ₗ (LinearEquiv.ofRelabel R f) := by
   ext
   simp [mulVec, dotProduct, Equiv.piCongrLeft_apply]
+  exact Fintype.sum_equiv f.symm _ _ (by simp)
 
 lemma reindex_toEuclideanLin (e : d₁ ≃ d₃) (f : d₂ ≃ d) (M : Matrix d₁ d₂ 𝕜) :
     (M.reindex e f).toEuclideanLin = (LinearEquiv.euclideanOfRelabel 𝕜 e.symm) ∘ₗ
       M.toEuclideanLin ∘ₗ (LinearEquiv.euclideanOfRelabel 𝕜 f) := by
   ext
   simp [mulVec, dotProduct, Equiv.piCongrLeft_apply]
+  exact Fintype.sum_equiv f.symm _ _ (by simp)
 
 lemma reindex_right_toLin' (e : d ≃ d₂) (M : Matrix d₃ d R) :
     (M.reindex (.refl d₃) e).toLin' = M.toLin' ∘ₗ (LinearEquiv.ofRelabel R e) := by
@@ -113,6 +115,7 @@ lemma reindex_right_toEuclideanLin (e : d ≃ d₂) (M : Matrix d₃ d 𝕜) :
       M.toEuclideanLin ∘ₗ (LinearEquiv.euclideanOfRelabel 𝕜 e) := by
   ext
   simp [mulVec, dotProduct, Equiv.piCongrLeft_apply]
+  exact Fintype.sum_equiv e.symm _ _ (by simp)
 
 lemma reindex_left_toLin' (e : d₁ ≃ d₃) (M : Matrix d₁ d₂ R) :
     (M.reindex e (.refl d₂)).toLin' = (LinearEquiv.ofRelabel R e.symm) ∘ M.toLin' := by

@@ -238,7 +238,8 @@ lemma covarianceMatrixForm_isIntertwining {a : ι → A} {b : κ → A}
           simp only [Matrix.mul_assoc]
       _ = LinearMap.toMatrix' (ρ g) * ω.covarianceMatrixForm a b := by rw [e]
   have h' := congrArg toLin' h
-  rwa [toLin'_mul, toLin'_mul, toLin'_toMatrix', toLin'_toMatrix'] at h'
+  rwa [toLin'_apply', toLin'_apply', mulVecLin_mul, mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
+    LinearMap.mulVecLin_toMatrix'] at h'
 
 /-- **Schur's lemma for covariances.** If a group of symmetries of the state acts on the family
 `a` by the irreducible unitary representation `ρ` and on the family `b` by the irreducible

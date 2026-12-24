@@ -7,7 +7,6 @@ module
 
 public import Physlib.Mathematics.VariationalCalculus.HasVarAdjDeriv
 public import Physlib.SpaceAndTime.SpaceTime.TimeSlice
-public import Physlib.Mathematics.Calculus.ParametricIntegration
 /-!
 
 # The Electromagnetic Potential
@@ -621,10 +620,10 @@ lemma tensorDeriv_eval_eq {d} {A : ElectromagneticPotential d} (hA : Differentia
       simp
     simp [Pure.basisVector, h1, Finsupp.single_apply]
     by_cases hμ : b 0 = μ <;> by_cases hν : b 1 = ν <;>
-    simp_all [Equiv.eq_symm_apply, show e b = (b 0, b 1) from rfl]
-  · simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply]
-  · simp only [map_smul, h, smul_eq_mul, Finsupp.coe_smul, Pi.smul_apply]
-  · simp only [map_add, h1, h2, Finsupp.coe_add, Pi.add_apply]
+    simp_all [Equiv.eq_symm_apply, show e b = (b 0, b 1) from rfl, eq_comm]
+  · simp only [map_zero, FunLike.coe_zero, Pi.zero_apply]
+  · simp only [map_smul, h, smul_eq_mul, FunLike.coe_smul, Pi.smul_apply]
+  · simp only [map_add, h1, h2, FunLike.coe_add, Pi.add_apply]
 
 @[simp]
 lemma deriv_basis_repr_apply {d} {μν : (Fin 1 ⊕ Fin d) × (Fin 1 ⊕ Fin d)}

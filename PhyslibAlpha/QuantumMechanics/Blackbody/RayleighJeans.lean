@@ -74,7 +74,7 @@ lemma exp_neg_lt_one {x : ℝ} (hx : 0 < x) : ‖exp (-x)‖ < 1 := by
 
 /-- The Boltzmann factor of the level `n` is the `n`-th power of that of the first level. -/
 lemma exp_neg_mul_nat (b ε : ℝ) (n : ℕ) : exp (-b * (n * ε)) = exp (-(b * ε)) ^ n := by
-  rw [← exp_nat_mul]
+  rw [← exp_natCast_mul]
   ring_nf
 
 /-- The partition sum of the levels: `∑ e^{-β n ε} = (1 - e^{-β ε})⁻¹`. -/

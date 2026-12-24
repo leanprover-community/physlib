@@ -5,6 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
+public import Mathlib.RingTheory.TensorProduct.Finite -- shake: keep
 public import PhyslibAlpha.Particles.StandardModel.Fermions.LeptonDoublet.Basic
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.GlobalGaugeGroup
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.InfinitesimalAction

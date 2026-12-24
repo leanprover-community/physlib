@@ -102,7 +102,7 @@ private theorem Lemma6 {m : ℕ} (hm : 0 < m) (ρ σf : MState (H i)) (σₘ : M
           --TODO: should be `bound`, ideally
           simp
           intro h
-          have := congrArg Subtype.val h
+          have := congrArg Nonneg.val h
           simp at this
           linarith
         finiteness
@@ -762,7 +762,7 @@ private lemma σ₁_c_identity {n : ℕ} (hn : 0 < n) :
   simp only [σ₁_c]
   simp only [neg_mul, show ((max n 1 : ℕ) : ℝ) = n from mod_cast (max_eq_left hn)]
   simp only [Real.exp_add, mul_add, neg_add_rev, mul_assoc, h]
-  simp [Real.exp_neg, Real.exp_log, Real.exp_log (mineig_pos i), Real.exp_nat_mul]
+  simp [Real.exp_neg, Real.exp_log, Real.exp_log (mineig_pos i), Real.exp_natCast_mul]
 
 lemma σ₁_c_littleO : (fun n : ℕ ↦ σ₁_c i n + Real.log 3) =o[Filter.atTop] (fun x ↦ (x : ℝ)) := by
   apply Asymptotics.IsLittleO.add
@@ -1775,7 +1775,7 @@ theorem Lemma7 (ρ : MState (H i)) {ε : Prob} (hε : 0 < ε ∧ ε < 1) (σ : (
     · have : ε'.val < 1 := hε'₂.trans hε.2
       rcases ε' with ⟨ε', hε'₁, hε'₂⟩
       simp only [Prob.toNNReal, Prob.coe_one_minus, ENNReal.coe_eq_zero]
-      rw [Subtype.ext_iff, val_eq_coe, val_eq_coe, coe_zero]
+      rw [Nonneg.ext_iff, val_eq_coe, val_eq_coe, coe_zero]
       simp [toReal]
       linarith
 

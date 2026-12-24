@@ -111,14 +111,14 @@ def expOpenPartialHomeomorph (ι : Type*) [Fintype ι] [DecidableEq ι] :
   right_inv' U hU := by
     apply Subtype.ext
     simpa only [coe_exp] using exp_matrixLogCoordinates hU
-  open_source := (isOpen_matrixExpSource).preimage continuous_subtype_val
+  open_source := (isOpen_matrixExpSource).preimage continuous_subtypeVal
   open_target := by
-    apply IsOpen.preimage continuous_subtype_val
+    apply IsOpen.preimage continuous_subtypeVal
     exact (matrixExpHomeomorph ι).isOpen_image_of_subset_source
       (isOpen_matrixExpSource) inter_subset_left
   continuousOn_toFun := continuous_exp.continuousOn
   continuousOn_invFun := (modelProjection ι).continuous.comp_continuousOn
-    ((matrixExpHomeomorph ι).continuousOn_symm.comp continuous_subtype_val.continuousOn
+    ((matrixExpHomeomorph ι).continuousOn_symm.comp continuous_subtypeVal.continuousOn
       (fun _ h => image_matrixExpSource_subset_target h))
 where
   matrixExpHomeomorph_apply (A : Mat[ι]) :

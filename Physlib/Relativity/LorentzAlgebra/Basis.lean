@@ -6,7 +6,6 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Physlib.Relativity.LorentzAlgebra.Basic
 public import Physlib.Relativity.LorentzGroup.Boosts.Basic
 
@@ -332,11 +331,12 @@ lemma basis_rotation (i : Fin 3) : basis (1, i) = rotation i := by
 /-- The boost coordinate of `A : lorentzAlgebra` in `basis` is the matrix entry `A_{0, i}`. -/
 lemma basis_repr_boost (A : lorentzAlgebra) (i : Fin 3) :
     basis.repr A (0, i) = A.1 (Sum.inl 0) (Sum.inr i) := by
-  have h := congrArg (Finsupp.lapply (0, i) ∘ₗ basis.repr.toLinearMap) (eq_sum_generators A)
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Finsupp.lapply_apply, map_add, map_sum,
-    map_smul, smul_eq_mul, ← basis_boost, ← basis_rotation, Module.Basis.repr_self,
-    Finsupp.single_apply, Prod.mk.injEq, one_ne_zero, false_and, ↓reduceIte,
-    mul_zero, Finset.sum_const_zero, add_zero, true_and, mul_ite, mul_one, Finset.sum_ite_eq',
+  have h := congrArg (FunLike.evalLinearMap ℝ _ (0, i) ∘ₗ basis.repr.toLinearMap)
+    (eq_sum_generators A)
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, FunLike.evalLinearMap_apply,
+    map_add, map_sum, map_smul, smul_eq_mul, ← basis_boost, ← basis_rotation,
+    Module.Basis.repr_self, Finsupp.single_apply, Prod.mk.injEq, zero_ne_one, false_and, ↓reduceIte,
+    mul_zero, Finset.sum_const_zero, add_zero, true_and, mul_ite, mul_one, Finset.sum_ite_eq,
     Finset.mem_univ] at h
   exact h
 
@@ -344,11 +344,12 @@ lemma basis_repr_boost (A : lorentzAlgebra) (i : Fin 3) :
 `A_{i+2, i+1}` (spatial indices modulo `3`). -/
 lemma basis_repr_rotation (A : lorentzAlgebra) (i : Fin 3) :
     basis.repr A (1, i) = A.1 (Sum.inr (i + 2)) (Sum.inr (i + 1)) := by
-  have h := congrArg (Finsupp.lapply (1, i) ∘ₗ basis.repr.toLinearMap) (eq_sum_generators A)
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Finsupp.lapply_apply, map_add, map_sum,
-    map_smul, smul_eq_mul, ← basis_boost, ← basis_rotation, Module.Basis.repr_self,
-    Finsupp.single_apply, Prod.mk.injEq, zero_ne_one, false_and, ↓reduceIte,
-    mul_zero, Finset.sum_const_zero, zero_add, true_and, mul_ite, mul_one, Finset.sum_ite_eq',
+  have h := congrArg (FunLike.evalLinearMap ℝ _ (1, i) ∘ₗ basis.repr.toLinearMap)
+    (eq_sum_generators A)
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, FunLike.evalLinearMap_apply,
+    map_add, map_sum, map_smul, smul_eq_mul, ← basis_boost, ← basis_rotation,
+    Module.Basis.repr_self, Finsupp.single_apply, Prod.mk.injEq, one_ne_zero, false_and, ↓reduceIte,
+    mul_zero, Finset.sum_const_zero, zero_add, true_and, mul_ite, mul_one, Finset.sum_ite_eq,
     Finset.mem_univ] at h
   exact h
 

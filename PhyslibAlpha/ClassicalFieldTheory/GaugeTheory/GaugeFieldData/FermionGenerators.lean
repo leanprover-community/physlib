@@ -393,7 +393,7 @@ lemma fermionGeneratorsEquiv_repLorentzFermion (w : ℕ) (h : ∀ i, (T.fermion 
       = (FieldDerivSpace.repLorentzGroup (T.fermionMatterField w h) Λ).comp
         (T.fermionGeneratorsEquiv w h).toLinearMap := by
     refine fermionGenerators_hom_ext fun i x => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       repLorentzFermion_inclFermion, fermionGeneratorsEquiv_inclFermion,
       fermionGeneratorsEquiv_inclFermion]
     exact LinearMap.congr_fun (FieldDerivSpace.comap_comp_repLorentzGroup
@@ -421,7 +421,7 @@ lemma fermionGeneratorsEquiv_repJetFermion (w : ℕ) (h : ∀ i, (T.fermion i).m
       = (FieldDerivSpace.repJet (T.fermionMatterField w h) U).comp
         (T.fermionGeneratorsEquiv w h).toLinearMap := by
     refine fermionGenerators_hom_ext fun i x => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       repJetFermion_inclFermion, fermionGeneratorsEquiv_inclFermion,
       fermionGeneratorsEquiv_inclFermion]
     exact LinearMap.congr_fun (FieldDerivSpace.comap_comp_repJet
@@ -444,7 +444,7 @@ lemma fermionGeneratorsEquiv_massWeightScaleFermion (w : ℕ)
       = (FieldDerivSpace.massWeightScale w c).comp
         (T.fermionGeneratorsEquiv w h).toLinearMap := by
     refine fermionGenerators_hom_ext fun i x => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       massWeightScaleFermion_inclFermion, fermionGeneratorsEquiv_inclFermion,
       fermionGeneratorsEquiv_inclFermion, h i]
     exact LinearMap.congr_fun (FieldDerivSpace.comap_comp_massWeightScale
@@ -464,7 +464,7 @@ lemma fermionGeneratorsEquiv_jetDerivFermion (w : ℕ) (h : ∀ i, (T.fermion i)
   have key : (T.fermionGeneratorsEquiv w h).toLinearMap.comp (T.jetDerivFermion μ)
       = (FieldDerivSpace.jetDeriv μ).comp (T.fermionGeneratorsEquiv w h).toLinearMap := by
     refine fermionGenerators_hom_ext fun i x => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       jetDerivFermion_inclFermion, fermionGeneratorsEquiv_inclFermion,
       fermionGeneratorsEquiv_inclFermion]
     exact LinearMap.congr_fun

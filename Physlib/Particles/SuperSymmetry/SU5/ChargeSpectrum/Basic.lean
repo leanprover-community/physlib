@@ -9,6 +9,8 @@ public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Finset.Option
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 /-!
 
 # Charge Spectrum
@@ -336,7 +338,7 @@ lemma min_exists_inductive (S : Finset (ChargeSpectrum 𝓩)) (hS : S ≠ ∅) :
     (n : ℕ) → (hn : S.card = n) →
     ∃ y ∈ S, powerset y ∩ S = {y} := by
   intro _ _
-  obtain ⟨y, hyS, hy⟩ := S.exists_min_image card (Finset.nonempty_iff_ne_empty.mpr hS)
+  obtain ⟨y, hyS, hy⟩ := S.exists_min_image card (Finset.ne_empty_iff_nonempty.mp hS)
   refine ⟨y, hyS, ?_⟩
   ext z
   simp only [Finset.mem_inter, mem_powerset_iff_subset, Finset.mem_singleton]

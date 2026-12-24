@@ -443,7 +443,7 @@ lemma finrank_ker_transpose (G : Matrix n n ℂ) :
   have h1 := LinearMap.finrank_range_add_finrank_ker G.mulVecLin
   have h2 := LinearMap.finrank_range_add_finrank_ker Gᵀ.mulVecLin
   have h3 : Gᵀ.rank = G.rank := rank_transpose G
-  rw [rank, rank] at h3
+  rw [← finrank_range_mulVecLin, ← finrank_range_mulVecLin] at h3
   omega
 
 /-- **Equality in Robertson's determinant relation.** Let `G = S + iW` be positive semidefinite

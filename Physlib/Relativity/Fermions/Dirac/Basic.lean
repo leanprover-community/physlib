@@ -167,7 +167,7 @@ def decomposeRepEquiv : rep.Equiv ((LeftHandedWeyl.rep).prod (DualRightHandedWey
   toLinearEquiv := decomposeLinEquiv
   isIntertwining' g := by
     ext1 x
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       Representation.prod_apply_apply]
     rfl
 

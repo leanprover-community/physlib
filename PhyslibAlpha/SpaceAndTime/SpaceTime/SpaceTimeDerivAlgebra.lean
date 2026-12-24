@@ -9,8 +9,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 public import PhyslibAlpha.Mathematics.SymmetricAlgebra
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Basic
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
-public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra.Action
+public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra.Basic
 /-!
 # Derivative algebras
 
@@ -216,8 +215,8 @@ lemma eval_deriv (ν : Fin 1 ⊕ Fin 3) (p : SpaceTimeDerivAlgebraℂ) (f : Spac
           ∏ ρ, ((if ρ = ν then m ν + 1 else 1) * (m ρ)!) from
         Finset.prod_congr rfl fun ρ _ => by
           rcases eq_or_ne ρ ν with rfl | h
-          · rw [Finsupp.add_apply, Finsupp.single_eq_same, Nat.factorial_succ, ite_eq_left rfl]
-          · rw [Finsupp.add_apply, Finsupp.single_eq_of_ne h, add_zero, ite_eq_right h, one_mul],
+          · rw [add_apply, Finsupp.single_eq_same, Nat.factorial_succ, ite_eq_left rfl]
+          · rw [add_apply, Finsupp.single_eq_of_ne h, add_zero, ite_eq_right h, one_mul],
         Finset.prod_mul_distrib, Finset.prod_ite_eq' Finset.univ ν]
       simp
     rw [nsmul_eq_mul, nsmul_eq_mul, hfac]

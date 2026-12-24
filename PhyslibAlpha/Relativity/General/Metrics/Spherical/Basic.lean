@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
-import Mathlib.Tactic.FieldSimp
+public import PhyslibAlpha.Relativity.General.Metrics.Basic
 
 /-!
 
@@ -97,24 +97,57 @@ noncomputable def spatialDiag (S : StaticSphericalMetric) (x : SpaceTime 3) : Fi
 noncomputable def spatialDiagInv (S : StaticSphericalMetric) (x : SpaceTime 3) : Fin 3 → ℝ :=
   ![S.metricFn (radius x), ((radius x) ^ 2)⁻¹, ((radius x) ^ 2 * Real.sin (polar x) ^ 2)⁻¹]
 
+/-- The regular chart of a static spherically symmetric metric: `r ≠ 0`, `f(r) ≠ 0` and
+`sin θ ≠ 0`, where both the metric and its inverse are defined and nondegenerate. -/
+def regular (S : StaticSphericalMetric) : Set (SpaceTime 3) :=
+  {x | radius x ≠ 0 ∧ S.metricFn (radius x) ≠ 0 ∧ Real.sin (polar x) ≠ 0}
+
+/-- The components of the static spherically symmetric metric as a static diagonal chart: the
+diagonal entries `-f(r)`, `f(r)⁻¹`, `r²`, `r² sin²θ`, with their reciprocals on `regular S`. -/
+noncomputable def components (S : StaticSphericalMetric) : Metrics.StaticDiagonal where
+  diag x μ := Sum.elim (fun _ => -(S.metricFn (radius x))) (fun i => spatialDiag S x i) μ
+  diagInv x μ := Sum.elim (fun _ => -(S.metricFn (radius x))⁻¹) (fun i => spatialDiagInv S x i) μ
+  regular := regular S
+  mem_regular x := by
+    constructor
+    · rintro ⟨hr, hf, hs⟩ i
+      rcases i with _ | i
+      · simpa [spatialDiag] using neg_ne_zero.mpr hf
+      · fin_cases i
+        · simpa [spatialDiag, spatialDiagInv] using inv_ne_zero hf
+        · simpa [spatialDiag, spatialDiagInv] using pow_ne_zero 2 hr
+        · simpa [spatialDiag, spatialDiagInv] using
+            mul_ne_zero (pow_ne_zero 2 hr) (pow_ne_zero 2 hs)
+    · intro h
+      refine ⟨?_, ?_, ?_⟩
+      · exact (pow_ne_zero_iff two_ne_zero).mp
+          (by simpa [spatialDiag, spatialDiagInv] using h (Sum.inr 1))
+      · simpa [spatialDiag] using neg_ne_zero.mp (h (Sum.inl 0))
+      · exact (pow_ne_zero_iff two_ne_zero).mp
+          (mul_ne_zero_iff.mp (by simpa [spatialDiag, spatialDiagInv] using h (Sum.inr 2))).2
+  inv x hx i := by
+    rcases i with j | i
+    · fin_cases j
+      simp [spatialDiag]
+      field_simp [hx.2.1]
+    · fin_cases i
+      · simp [spatialDiag, spatialDiagInv]
+        field_simp [hx.2.1]
+      · simp [spatialDiag, spatialDiagInv]
+        field_simp [hx.1]
+      · simp [spatialDiag, spatialDiagInv]
+        field_simp [hx.1, hx.2.2]
+
 /-- Covariant metric component `g_{μν}` of the ansatz `diag(-f(r), f(r)⁻¹, r², r² sin²θ)`. -/
 noncomputable def gComp (S : StaticSphericalMetric) (x : SpaceTime 3)
     (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
-  if μ = ν then Sum.elim (fun _ => -(S.metricFn (radius x))) (fun i => spatialDiag S x i) μ
-  else 0
+  (components S).gComp x μ ν
 
 /-- Contravariant metric component `g^{μν}` of the inverse ansatz
 `diag(-f(r)⁻¹, f(r), r⁻², r⁻² sin⁻²θ)`. -/
 noncomputable def ginvComp (S : StaticSphericalMetric) (x : SpaceTime 3)
     (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
-  if μ = ν then
-    Sum.elim (fun _ => -(S.metricFn (radius x))⁻¹) (fun i => spatialDiagInv S x i) μ
-  else 0
-
-/-- The regular chart of a static spherically symmetric metric: `r ≠ 0`, `f(r) ≠ 0` and
-`sin θ ≠ 0`, where both the metric and its inverse are defined and nondegenerate. -/
-def regular (S : StaticSphericalMetric) : Set (SpaceTime 3) :=
-  {x | radius x ≠ 0 ∧ S.metricFn (radius x) ≠ 0 ∧ Real.sin (polar x) ≠ 0}
+  (components S).ginvComp x μ ν
 
 /-- The chart of regular points is open: regularity persists on a neighbourhood. -/
 lemma eventually_regular (S : StaticSphericalMetric) {x : SpaceTime 3} (hx : x ∈ regular S)
@@ -124,105 +157,81 @@ lemma eventually_regular (S : StaticSphericalMetric) {x : SpaceTime 3} (hx : x �
     (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).continuous.continuousAt
   have hp : ContinuousAt (fun y : SpaceTime 3 => polar y) x :=
     (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).continuous.continuousAt
-  filter_upwards [hr.eventually_ne hx.1, (hcont.comp hr).eventually_ne hx.2.1,
-    (Real.continuous_sin.continuousAt.comp hp).eventually_ne hx.2.2] with y h1 h2 h3
-  exact ⟨h1, h2, h3⟩
+  refine StaticDiagonal.eventually_regular (components S) hx ?_
+  intro i
+  rcases i with _ | i
+  · exact (hcont.comp hr).neg
+  · fin_cases i
+    · exact (hcont.comp hr).inv₀ hx.2.1
+    · exact hr.pow 2
+    · exact (hr.pow 2).mul ((Real.continuous_sin.continuousAt.comp hp).pow 2)
 
 @[simp]
 lemma gComp_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (i : Fin 1) :
     gComp S x (Sum.inl i) (Sum.inl i) = -(S.metricFn (radius x)) := by
-  simp [gComp]
+  simp [gComp, StaticDiagonal.gComp, components]
 
 @[simp]
 lemma gComp_rr (S : StaticSphericalMetric) (x : SpaceTime 3) :
     gComp S x (Sum.inr 0) (Sum.inr 0) = (S.metricFn (radius x))⁻¹ := by
-  simp [gComp, spatialDiag]
+  simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
 
 @[simp]
 lemma gComp_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) :
     gComp S x (Sum.inr 1) (Sum.inr 1) = (radius x) ^ 2 := by
-  simp [gComp, spatialDiag]
+  simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
 
 @[simp]
 lemma gComp_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) :
     gComp S x (Sum.inr 2) (Sum.inr 2) =
       (radius x) ^ 2 * Real.sin (polar x) ^ 2 := by
-  simp [gComp, spatialDiag]
+  simp [gComp, StaticDiagonal.gComp, components, spatialDiag]
 
 @[simp]
 lemma ginvComp_tt (S : StaticSphericalMetric) (x : SpaceTime 3) (i : Fin 1) :
     ginvComp S x (Sum.inl i) (Sum.inl i) = -(S.metricFn (radius x))⁻¹ := by
-  simp [ginvComp]
+  simp [ginvComp, StaticDiagonal.ginvComp, components]
 
 @[simp]
 lemma ginvComp_rr (S : StaticSphericalMetric) (x : SpaceTime 3) :
     ginvComp S x (Sum.inr 0) (Sum.inr 0) = S.metricFn (radius x) := by
-  simp [ginvComp, spatialDiagInv]
+  simp [ginvComp, StaticDiagonal.ginvComp, components, spatialDiagInv]
 
 @[simp]
 lemma ginvComp_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3) :
     ginvComp S x (Sum.inr 1) (Sum.inr 1) = ((radius x) ^ 2)⁻¹ := by
-  simp [ginvComp, spatialDiagInv]
+  simp [ginvComp, StaticDiagonal.ginvComp, components, spatialDiagInv]
 
 @[simp]
 lemma ginvComp_phiphi (S : StaticSphericalMetric) (x : SpaceTime 3) :
     ginvComp S x (Sum.inr 2) (Sum.inr 2) =
       ((radius x) ^ 2 * Real.sin (polar x) ^ 2)⁻¹ := by
-  simp [ginvComp, spatialDiagInv]
+  simp [ginvComp, StaticDiagonal.ginvComp, components, spatialDiagInv]
 
 /-- Off-diagonal metric components vanish, so the metric is diagonal. -/
 @[simp]
 lemma gComp_off (S : StaticSphericalMetric) (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3}
-    (h : μ ≠ ν) : gComp S x μ ν = 0 := by
-  simp [gComp, h]
+    (h : μ ≠ ν) : gComp S x μ ν = 0 :=
+  (components S).gComp_off x h
 
 /-- Off-diagonal inverse metric components vanish, so the inverse metric is diagonal. -/
 @[simp]
 lemma ginvComp_off (S : StaticSphericalMetric) (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3}
-    (h : μ ≠ ν) : ginvComp S x μ ν = 0 := by
-  simp [ginvComp, h]
+    (h : μ ≠ ν) : ginvComp S x μ ν = 0 :=
+  (components S).ginvComp_off x h
 
 /-- The static spherically symmetric metric components are symmetric, `g_{μν} = g_{νμ}`. -/
 lemma gComp_symm (S : StaticSphericalMetric) (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
-    gComp S x μ ν = gComp S x ν μ := by
-  by_cases h : μ = ν
-  · rw [h]
-  · rw [gComp_off S x h, gComp_off S x (Ne.symm h)]
+    gComp S x μ ν = gComp S x ν μ :=
+  (components S).gComp_symm x μ ν
 
 /-- On the regular chart the metric and its inverse contract to the Kronecker delta,
 `∑ ρ, g_{μρ} g^{ρν} = δ_μ^ν`. -/
 lemma sum_gComp_mul_ginvComp (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hx : x ∈ regular S) (μ ν : Fin 1 ⊕ Fin 3) :
     (∑ ρ : Fin 1 ⊕ Fin 3, gComp S x μ ρ * ginvComp S x ρ ν) =
-      if μ = ν then 1 else 0 := by
-  by_cases h : μ = ν
-  · subst h
-    have hif : (if μ = μ then (1 : ℝ) else 0) = 1 := by simp
-    rw [hif, Finset.sum_eq_single μ]
-    · rcases μ with i | i
-      · simp only [gComp_tt, ginvComp_tt]
-        field_simp [hx.2.1]
-      · fin_cases i
-        · show gComp S x (Sum.inr 0) (Sum.inr 0) * ginvComp S x (Sum.inr 0) (Sum.inr 0) = 1
-          rw [gComp_rr, ginvComp_rr]
-          field_simp [hx.2.1]
-        · show gComp S x (Sum.inr 1) (Sum.inr 1) * ginvComp S x (Sum.inr 1) (Sum.inr 1) = 1
-          rw [gComp_thetatheta, ginvComp_thetatheta]
-          field_simp [hx.1]
-        · show gComp S x (Sum.inr 2) (Sum.inr 2) * ginvComp S x (Sum.inr 2) (Sum.inr 2) = 1
-          rw [gComp_phiphi, ginvComp_phiphi]
-          field_simp [hx.1, hx.2.2]
-    · intro b _ hb
-      rw [gComp_off S x (fun hh => hb hh.symm), zero_mul]
-    · intro hmem
-      simp at hmem
-  · have hif : (if μ = ν then (1 : ℝ) else 0) = 0 := by simp [h]
-    rw [hif, Finset.sum_eq_zero]
-    intro ρ _
-    by_cases h1 : μ = ρ
-    · subst h1
-      rw [ginvComp_off S x h, mul_zero]
-    · rw [gComp_off S x h1, zero_mul]
+      if μ = ν then 1 else 0 :=
+  (components S).sum_gComp_mul_ginvComp x hx μ ν
 
 /-!
 
@@ -235,8 +244,7 @@ together with the certified chart and inverse on it.
 
 /-- The static spherically symmetric metric as a `CoordinateMetric 3` on its regular chart. -/
 noncomputable def toCoordinateMetric (S : StaticSphericalMetric) : CoordinateMetric 3 :=
-  CoordinateMetric.ofComponents (gComp S) (ginvComp S) (regular S)
-    (fun x μ ν => gComp_symm S x μ ν) (fun x hx μ ν => sum_gComp_mul_ginvComp S x hx μ ν)
+  (components S).toCoordinateMetric
 
 /-- The regular chart of the packaged coordinate metric is `regular S`. -/
 @[simp]
@@ -247,13 +255,13 @@ lemma toCoordinateMetric_domain (S : StaticSphericalMetric) :
 @[simp]
 lemma toCoordinateMetric_gComp (S : StaticSphericalMetric) (x : SpaceTime 3)
     (μ ν : Fin 1 ⊕ Fin 3) : (toCoordinateMetric S).gComp x μ ν = gComp S x μ ν :=
-  CoordinateMetric.ofComponents_gComp x μ ν
+  (components S).toCoordinateMetric_gComp x μ ν
 
 /-- The contravariant components of the packaged coordinate metric are `ginvComp S`. -/
 @[simp]
 lemma toCoordinateMetric_ginvComp (S : StaticSphericalMetric) (x : SpaceTime 3)
     (μ ν : Fin 1 ⊕ Fin 3) : (toCoordinateMetric S).ginvComp x μ ν = ginvComp S x μ ν :=
-  CoordinateMetric.ofComponents_ginvComp x μ ν
+  (components S).toCoordinateMetric_ginvComp x μ ν
 
 end Metrics.Spherical
 

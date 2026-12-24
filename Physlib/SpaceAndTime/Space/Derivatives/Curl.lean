@@ -7,11 +7,9 @@ module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
 public import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Physlib.Mathematics.LeviCivita.Basic
 public import Physlib.Mathematics.Calculus.ParametricIntegration
-public import Mathlib.Tactic.Cases
 
 /-!
 
@@ -27,6 +25,7 @@ We also prove some basic vector-identities involving of the curl operator.
 ## ii. Key results
 
 - `curl` : The curl operator on functions from `Space 3` to `EuclideanSpace ℝ (Fin 3)`.
+- `curlOfFDeriv` : The continuous linear map extracting the curl from a spatial derivative.
 - `distCurl` : The curl operator on distributions from `Space 3` to `EuclideanSpace ℝ (Fin 3)`.
 - `div_of_curl_eq_zero` : The divergence of the curl of a function is zero.
 - `exists_curl_of_div_zero` : A divergence-free `C¹` vector field admits a differentiable
@@ -103,6 +102,28 @@ noncomputable def curl (f : Space → EuclideanSpace ℝ (Fin 3)) :
 @[inherit_doc curl]
 macro (name := curlNotation) "∇" "⨯" f:term:100 : term => `(curl $f)
 
+open ContinuousLinearMap in
+/-- The curl as a continuous linear map on the spatial derivative of a vector field. -/
+noncomputable def curlOfFDeriv :
+    (Space 3 →L[ℝ] EuclideanSpace ℝ (Fin 3)) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  let component (i j : Fin 3) := (EuclideanSpace.proj (𝕜 := ℝ) j).comp
+    (ContinuousLinearMap.apply ℝ (EuclideanSpace ℝ (Fin 3)) (basis i))
+  (EuclideanSpace.equiv (Fin 3) ℝ).symm.toContinuousLinearMap.comp
+    (ContinuousLinearMap.pi fun i => component (i + 1) (i + 2) - component (i + 2) (i + 1))
+
+lemma curlOfFDeriv_apply (D : Space 3 →L[ℝ] EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
+    curlOfFDeriv D i = D (basis (i + 1)) (i + 2) - D (basis (i + 2)) (i + 1) := rfl
+
+/-- At a differentiability point, the curl is obtained from the Fréchet derivative. -/
+lemma curl_eq_curlOfFDeriv {f : Space 3 → EuclideanSpace ℝ (Fin 3)} {x : Space 3}
+    (hf : DifferentiableAt ℝ f x) : (∇ ⨯ f) x = curlOfFDeriv (fderiv ℝ f x) := by
+  have hderiv (i j : Fin 3) :
+      ∂[i] (fun y => f y j) x = fderiv ℝ f x (basis i) j :=
+    congrArg (fun D : Space 3 →L[ℝ] ℝ => D (basis i))
+      ((EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt.comp x hf.hasFDerivAt).fderiv
+  refine PiLp.ext fun i => ?_
+  simp only [curl, PiLp.toLp_apply, curlOfFDeriv_apply, hderiv]
+
 /-!
 
 ### A.1. The curl on the zero function
@@ -125,7 +146,7 @@ lemma curl_zero : ∇ ⨯ (0 : Space → EuclideanSpace ℝ (Fin 3)) = 0 := by
 @[simp]
 lemma curl_const : ∇ ⨯ (fun _ : Space => v₃) = 0 := by
   unfold curl Space.deriv
-  simp only [Fin.isValue, fderiv_fun_const, Pi.zero_apply, _root_.zero_apply,
+  simp only [Fin.isValue, fderiv_fun_const, _root_.zero_apply,
     sub_self]
   rfl
 
@@ -392,7 +413,7 @@ private lemma fderiv_homotopyOperatorIntegrand_apply_eq {f : Space → Euclidean
     rw [fderiv_comp _ (by fun_prop) (by fun_prop),
       fderiv_comp _ (by fun_prop) (by fun_prop), fderiv_fun_smul (by fun_prop) (by fun_prop)]
     simp only [Function.comp_apply, ContinuousLinearMap.fderiv, fderiv_fun_id, fderiv_fun_const,
-      Pi.zero_apply, ContinuousLinearMap.zero_smulRight, add_zero, ContinuousLinearMap.coe_comp,
+      ContinuousLinearMap.zero_smulRight, add_zero, ContinuousLinearMap.coe_comp,
       FunLike.coe_smul, ContinuousLinearMap.coe_id', Pi.smul_apply, id_eq, map_smul,
       PiLp.proj_apply, smul_eq_mul]
   fin_cases i
@@ -517,7 +538,7 @@ lemma eq_neg_curl_of_div_zero (f : Space → EuclideanSpace ℝ (Fin 3)) (hf : C
     change (fderiv ℝ (EuclideanSpace.proj i ∘ f ∘ fun (t : ℝ) => t • x) t) 1 = _
     rw [fderiv_comp _ (by fun_prop) (by fun_prop), fderiv_comp _ (by fun_prop) (by fun_prop),
       fderiv_fun_smul (by fun_prop) (by fun_prop)]
-    simp only [Function.comp_apply, ContinuousLinearMap.fderiv, fderiv_fun_const, Pi.zero_apply,
+    simp only [Function.comp_apply, ContinuousLinearMap.fderiv, fderiv_fun_const,
       fderiv_fun_id, ContinuousLinearMap.coe_comp, smul_zero, ContinuousLinearMap.smulRight_apply,
       ContinuousLinearMap.coe_id', id_eq, one_smul, zero_add, PiLp.proj_apply]
   have hi (x : Space) (i : Fin 3) : ∫ (t : ℝ) in 0..1, (t * f (t • x) i * 2) -

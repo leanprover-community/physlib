@@ -7,7 +7,6 @@ module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
-import Mathlib.Tactic.Ring
 
 /-!
 

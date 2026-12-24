@@ -141,7 +141,7 @@ lemma repLorentzGroup_apply_basis (Λ : SL(2,ℂ)) (j : Fin 2 × Fin 3 × Fin 2)
     repLorentzGroup Λ (basis j) = ∑ β, Λ.1 β j.1 • basis (β, j.2.1, j.2.2) := by
   obtain ⟨k, c, w⟩ := j
   simp only [basis_eq_mk, repLorentzGroup, MonoidHom.coe_mk, OneHom.coe_mk,
-    LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     valLinEquiv_apply, TensorProduct.map_tmul, Fermion.LeftHandedWeyl.rep_apply_basis,
     Representation.trivial_apply, TensorProduct.sum_tmul, map_sum]
   refine Finset.sum_congr rfl fun x _ => ?_

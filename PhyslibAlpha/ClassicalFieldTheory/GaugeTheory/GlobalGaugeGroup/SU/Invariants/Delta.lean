@@ -95,7 +95,7 @@ lemma basis_repr_delta (n : Fin 2 → Fin N) :
   change (Module.Basis.tensorProduct (Pi.basisFun ℂ (Fin N)) (Pi.basisFun ℂ (Fin N))).repr
     ((1 : ℂ) • pairUnitVal N) (n 0, n 1) = _
   simp only [one_smul, pairUnitVal, map_sum, Module.Basis.tensorProduct_repr_tmul_apply,
-    Pi.basisFun_repr, Finsupp.coe_finsetSum, Finset.sum_apply]
+    Pi.basisFun_repr, FunLike.coe_sum, Finset.sum_apply]
   simp [Pi.single_apply, Finset.sum_ite_eq', eq_comm]
 
 /-!
@@ -143,7 +143,7 @@ lemma invariants_fund_antiFund_eq_span_delta :
     simp only [Matrix.mul_assoc, val_inv_mul_val, Matrix.mul_one]
   refine ⟨z, (Tensor.basis _).repr.injective (Finsupp.ext fun φ => ?_)⟩
   obtain ⟨n, rfl⟩ := fundAntiFundIdx.symm.surjective φ
-  rw [map_smul, Finsupp.smul_apply, basis_repr_delta, smul_eq_mul]
+  rw [map_smul, smul_apply, basis_repr_delta, smul_eq_mul]
   have h := congrFun (congrFun hz (n 0)) (n 1)
   simp only [C, Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at h
   rw [show (![n 0, n 1] : Fin 2 → Fin N) = n from by funext i; fin_cases i <;> rfl] at h
