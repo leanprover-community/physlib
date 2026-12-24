@@ -30,7 +30,7 @@ In `ClassicalMechanics.PointParticle.NewtonianSystem` the forces are recorded by
 the motion, as functions of time in the coordinates of a reference frame. Here the force is given
 as a law, a function of the time, the position and the velocity, and the motion is a path in
 `Space`. A solution of the equation of motion determines a Newtonian system with one particle and
-one external force. That relation is not formalized here.
+one external force. This system is `ChargedParticle.IsSolution.newtonianSystem`.
 
 Reversal of the charge has the same effect as reversal of both fields. A particle and its charge
 conjugate therefore have the same trajectories in opposite fields.
