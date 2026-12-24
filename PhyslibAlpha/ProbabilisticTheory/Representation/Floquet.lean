@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Representation.Commutant
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.ContinuousCalculus
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Normed
 
 /-!
 

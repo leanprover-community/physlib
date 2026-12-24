@@ -7,6 +7,8 @@ module
 
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.FieldDerivSpace.Basic
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.JetRep
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.GaugeJetAction
 /-!
 # The gauge action on the field-derivative space
 

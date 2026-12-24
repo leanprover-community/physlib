@@ -249,7 +249,8 @@ noncomputable def basisVector {n : ℕ} (c : Fin n → C) (φ : ComponentIdx (S 
 @[simp]
 lemma component_basisVector {n : ℕ} (c : Fin n → C) (b1 b2 : ComponentIdx (S := S) c) :
     (basisVector c b1).component b2 = if b1 = b2 then 1 else 0 := by
-  simp [component_eq, basisVector, Finsupp.single_apply, Fintype.prod_boole, funext_iff]
+  simp [component_eq, basisVector, Finsupp.single_apply, Fintype.prod_boole, funext_iff,
+    eq_comm]
 
 end Pure
 
@@ -524,8 +525,8 @@ noncomputable def permT {n m : ℕ} {c : Fin n → C} {c1 : Fin m → C}
 lemma permT_pure {n m : ℕ} {c : Fin n → C} {c1 : Fin m → C}
     {σ : Fin m → Fin n} (h : IsReindexing c c1 σ) (p : Pure S c) :
     permT σ h p.toTensor = (p.permP σ h).toTensor := by
-  simp only [permT, Pure.toTensor, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
-    PiTensorProduct.reindex_tprod, PiTensorProduct.map_tprod]
+  simp only [permT, Pure.toTensor, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
+    Function.comp_apply, PiTensorProduct.reindex_tprod, PiTensorProduct.map_tprod]
   rfl
 
 @[simp]
@@ -609,7 +610,7 @@ lemma permT_basis_repr_symm_apply {n m : ℕ} {c : Fin n → C} {c1 : Fin m → 
     rw [basis_apply, permT_pure, Pure.permP_basisVector, ← basis_apply, ← basis_apply]
     simp only [Basis.repr_self, Finsupp.single_apply]
     congr 1
-    simp only [eq_iff_iff]
+    rw [@eq_comm _ φ, @eq_comm _ _ b', eq_iff_iff]
     constructor
     · intro h'
       funext x

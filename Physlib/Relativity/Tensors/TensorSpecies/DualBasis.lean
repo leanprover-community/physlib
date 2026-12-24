@@ -191,7 +191,7 @@ lemma contr_tmul_basis_eq_dualBasis (c : C) (x : basisIdx (S.τ c)) (v : V c) :
   have h : (S.contr c).toLinearMap ∘ₗ (TensorProduct.mk k (V c) (V (S.τ c))).flip (b (S.τ c) x) =
       (b c).dualBasis (contrDualIdxEquiv S c x) := by
     refine (b c).ext fun j => ?_
-    simp [contr_basis_eq_ite, Finsupp.single_apply]
+    simp [contr_basis_eq_ite, Finsupp.single_apply, eq_comm]
   exact LinearMap.congr_fun h v
 
 end HasContrDualBases

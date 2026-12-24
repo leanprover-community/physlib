@@ -46,7 +46,7 @@ variable {G : Type*} [Monoid G] [TopologicalSpace G]
 @[fun_prop]
 lemma continuous_coe_eval_const (g : G) :
     Continuous (fun χ : _root_.PontryaginDual G => (χ g : ℂ)) :=
-  continuous_subtype_val.comp (continuous_eval_const (F := G →ₜ* Circle) g)
+  continuous_subtypeVal.comp (continuous_eval_const (F := G →ₜ* Circle) g)
 
 variable [MeasurableSpace (_root_.PontryaginDual G)]
   [OpensMeasurableSpace (_root_.PontryaginDual G)]

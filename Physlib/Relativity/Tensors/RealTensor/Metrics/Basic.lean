@@ -110,11 +110,11 @@ lemma coMetric_repr_apply_eq_minkowskiMatrix {d : ℕ}
     show ((realLorentzTensor d).metric Color.down) (1 : ℝ) = Lorentz.CoMod.metricVal d from
       Lorentz.CoMod.metric_apply_one,
     Lorentz.CoMod.metricVal_expand_tmul_minkowskiMatrix]
-  simp only [map_sum, Finsupp.coe_finsetSum, Finset.sum_apply, map_smul, Finsupp.coe_smul,
+  simp only [map_sum, FunLike.coe_sum, Finset.sum_apply, map_smul, FunLike.coe_smul,
     Pi.smul_apply, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self, Finsupp.single_apply,
     smul_eq_mul]
   rw [Finset.sum_eq_single (b 0)] <;>
-    simp +contextual [minkowskiMatrix.as_diagonal, Matrix.diagonal_apply]
+    simp +contextual [minkowskiMatrix.as_diagonal, Matrix.diagonal_apply, eq_comm]
 
 lemma contrMetric_repr_apply_eq_minkowskiMatrix {d : ℕ}
     (b : ComponentIdx (S := realLorentzTensor d) ![Color.up, Color.up]) :
@@ -126,11 +126,11 @@ lemma contrMetric_repr_apply_eq_minkowskiMatrix {d : ℕ}
     show ((realLorentzTensor d).metric Color.up) (1 : ℝ) = Lorentz.ContrMod.metricVal d from
       Lorentz.ContrMod.metric_apply_one,
     Lorentz.ContrMod.metricVal_expand_tmul_minkowskiMatrix]
-  simp only [map_sum, Finsupp.coe_finsetSum, Finset.sum_apply, map_smul, Finsupp.coe_smul,
+  simp only [map_sum, FunLike.coe_sum, Finset.sum_apply, map_smul, FunLike.coe_smul,
     Pi.smul_apply, Basis.tensorProduct_repr_tmul_apply, Basis.repr_self, Finsupp.single_apply,
     smul_eq_mul]
   rw [Finset.sum_eq_single (b 0)] <;>
-    simp +contextual [minkowskiMatrix.as_diagonal, Matrix.diagonal_apply]
+    simp +contextual [minkowskiMatrix.as_diagonal, Matrix.diagonal_apply, eq_comm]
 
 /-- The component matrix of either real Lorentz metric tensor is the Minkowski matrix. -/
 lemma metricTensor_repr_apply_eq_minkowskiMatrix {d : ℕ} (c : Color)

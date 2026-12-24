@@ -186,7 +186,7 @@ lemma integrable_sq_of_le_mul_exp {d : ℕ} {f g : Space d → ℝ} {c : ℝ} (h
       (hfg y).trans (by gcongr; exact hgC y)
     have h2 : f y ^ 2 ≤ (C * (1 + ‖y‖) ^ k * Real.exp (-(c * ‖y‖))) ^ 2 := by
       rw [← sq_abs]; gcongr
-    rw [mul_pow, ← Real.exp_nat_mul] at h2
+    rw [mul_pow, ← Real.exp_natCast_mul] at h2
     convert h2 using 3
     push_cast; ring
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]

@@ -6,9 +6,9 @@ Authors: Zhi Kai Pong
 module
 
 public import Mathlib.Analysis.ODE.ExistUnique
-public import Physlib.Mathematics.Calculus.Gradient
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.PeanoExistence
 public import Physlib.SpaceAndTime.Time.Derivatives
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 /-!
 
 # Conservative Newtonian systems and determinism
@@ -440,7 +440,7 @@ lemma ODE_solution_unique_of_locallyLipschitz {E : Type} [NormedAddCommGroup E]
     · filter_upwards [(hg τ₁).continuousAt.preimage_mem_nhds hs'] with τ hτ
       exact ⟨hg τ, hτ⟩
   have huniv : {τ | f τ = g τ} = Set.univ :=
-    (isClopen_iff.mp ⟨hclosed, hopen⟩).resolve_left (Set.nonempty_iff_ne_empty.mp ⟨τ₀, h0⟩)
+    (isClopen_iff.mp ⟨hclosed, hopen⟩).resolve_left (Set.ne_empty_iff_nonempty.mpr ⟨τ₀, h0⟩)
   funext τ
   exact Set.eq_univ_iff_forall.mp huniv τ
 

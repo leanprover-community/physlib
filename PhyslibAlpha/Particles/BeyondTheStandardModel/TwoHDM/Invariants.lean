@@ -12,6 +12,7 @@ public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.Algebra.MvPolynomial.Division
 public import Mathlib.Analysis.Real.Pi.Irrational
+public import Mathlib.RingTheory.MvPolynomial.Tower
 /-!
 # The two Higgs doublet potential as a polynomial in the gauge invariants
 
@@ -83,7 +84,7 @@ open MvPolynomial in
 lemma eval_aeval_comp {R : Type*} [CommRing R] {κ ι : Type*} (x : ι → R)
     (f : κ → MvPolynomial ι R) (G : MvPolynomial κ R) :
     eval x (aeval f G) = eval (fun i => eval x (f i)) G := by
-  rw [show (aeval f) G = bind₁ f G from rfl, ← aeval_eq_eval x, aeval_bind₁]
+  rw [show (aeval f) G = aeval f G from rfl, ← aeval_eq_eval x, comp_aeval_apply]
   simp [aeval_eq_eval]
 
 /-!
@@ -183,8 +184,8 @@ open MvPolynomial in
 /-- Conjugation identity: the diagonal Cartan scaling, pulled back through the eigen-coordinate
   change, is the (complexified) Cartan rotation substitution. -/
 lemma bind₁_diagCartan_hyperchargeEigen (u : unitary ℂ) (k : Fin 6) :
-    bind₁ (diagCartan u) (hyperchargeEigen k)
-      = bind₁ hyperchargeEigen (map (algebraMap ℝ ℂ) (cartanSubst u k)) := by
+    aeval (diagCartan u) (hyperchargeEigen k)
+      = aeval hyperchargeEigen (map (algebraMap ℝ ℂ) (cartanSubst u k)) := by
   apply MvPolynomial.funext
   intro x
   fin_cases k <;>
@@ -192,13 +193,13 @@ lemma bind₁_diagCartan_hyperchargeEigen (u : unitary ℂ) (k : Fin 6) :
     (apply Complex.ext <;>
       simp [Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.mul_re,
         Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-        Complex.conj_re, Complex.conj_im] <;> ring)
+        Complex.conj_re, Complex.conj_im, MvPolynomial.aeval_X] <;> ring)
 
 open MvPolynomial in
 /-- Conjugation identity for the residual `U(1)`. -/
 lemma bind₁_diagRes_hyperchargeEigen (c : unitary ℂ) (k : Fin 6) :
-    bind₁ (diagRes c) (hyperchargeEigen k)
-      = bind₁ hyperchargeEigen (map (algebraMap ℝ ℂ) (residualSubst c k)) := by
+    aeval (diagRes c) (hyperchargeEigen k)
+      = aeval hyperchargeEigen (map (algebraMap ℝ ℂ) (residualSubst c k)) := by
   apply MvPolynomial.funext
   intro x
   simp only [diagRes, residualSubst]
@@ -208,7 +209,7 @@ lemma bind₁_diagRes_hyperchargeEigen (c : unitary ℂ) (k : Fin 6) :
     (apply Complex.ext <;>
       simp [Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.mul_re,
         Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-        Complex.conj_re, Complex.conj_im] <;> ring)
+        Complex.conj_re, Complex.conj_im, MvPolynomial.aeval_X] <;> ring)
 
 /-- The Cartan hypercharges of `z, z̄, w₀, w̄₀, w₁, w̄₁`. -/
 def cartanCharge : Fin 6 → ℤ := ![1, -1, 1, -1, -1, 1]
@@ -219,7 +220,7 @@ def hyperCharge : Fin 6 → ℤ := ![0, 0, 0, 0, 1, -1]
 open MvPolynomial in
 /-- The slice potential, complexified and written in hypercharge eigen-coordinates. -/
 noncomputable def Qslice (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 6) ℂ :=
-  bind₁ hyperchargeEigen (map (algebraMap ℝ ℂ) P)
+  aeval hyperchargeEigen (map (algebraMap ℝ ℂ) P)
 
 open MvPolynomial in
 /-- The Cartan diagonal in the charge form consumed by the charge-balancing engine. -/
@@ -246,11 +247,11 @@ open MvPolynomial in
   potential is invariant under it. -/
 lemma bind₁_diagCartan_Qslice {V : EffectivePotential} (hI : IsInvariant V)
     {P : MvPolynomial (Fin 6) ℝ} (hP : ∀ a, V (sliceR a) = P.eval a) (u : unitary ℂ) :
-    bind₁ (diagCartan u) (Qslice P) = Qslice P := by
+    aeval (diagCartan u) (Qslice P) = Qslice P := by
   simp only [Qslice]
-  rw [bind₁_bind₁]
+  rw [comp_aeval_apply]
   simp only [bind₁_diagCartan_hyperchargeEigen]
-  rw [← bind₁_bind₁, ← map_bind₁]
+  rw [← comp_aeval_apply, ← map_aeval_eq_aeval_map_map]
   congr 2
   exact aeval_cartanSubst_eq hI hP u
 
@@ -258,11 +259,11 @@ open MvPolynomial in
 /-- Likewise for the residual `U(1)`. -/
 lemma bind₁_diagRes_Qslice {V : EffectivePotential} (hI : IsInvariant V)
     {P : MvPolynomial (Fin 6) ℝ} (hP : ∀ a, V (sliceR a) = P.eval a) (c : unitary ℂ) :
-    bind₁ (diagRes c) (Qslice P) = Qslice P := by
+    aeval (diagRes c) (Qslice P) = Qslice P := by
   simp only [Qslice]
-  rw [bind₁_bind₁]
+  rw [comp_aeval_apply]
   simp only [bind₁_diagRes_hyperchargeEigen]
-  rw [← bind₁_bind₁, ← map_bind₁]
+  rw [← comp_aeval_apply, ← map_aeval_eq_aeval_map_map]
   congr 2
   exact aeval_residualSubst_eq hI hP c
 
@@ -275,7 +276,7 @@ lemma exists_infiniteOrder_unitary :
     rw [Complex.star_def, ← Complex.exp_conj, Complex.conj_I, ← Complex.exp_add]; simp
   refine ⟨⟨Complex.exp Complex.I, key, key2⟩, fun n hn => ?_⟩
   simp only at hn
-  rw [← Complex.exp_int_mul, Complex.exp_eq_one_iff] at hn
+  rw [← Complex.exp_intCast_mul, Complex.exp_eq_one_iff] at hn
   obtain ⟨k, hk⟩ := hn
   have hc : (n : ℂ) = (k : ℂ) * (2 * Real.pi) := by
     have hI : (Complex.I) ≠ 0 := Complex.I_ne_zero
@@ -344,12 +345,12 @@ lemma chargeSum_add (w : Fin 6 → ℤ) (a b : Fin 6 →₀ ℕ) :
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro k _
-  rw [Finsupp.add_apply]; push_cast; ring
+  rw [add_apply]; push_cast; ring
 
 /-- The charge sum of a single generator is the charge of that variable. -/
 lemma chargeSum_single (w : Fin 6 → ℤ) (i : Fin 6) :
     ∑ k, ((Finsupp.single i (1 : ℕ)) k : ℤ) * w k = w i := by
-  simp [Finsupp.single_apply, ite_mul, Finset.sum_ite_eq]
+  simp [Finsupp.single_apply, ite_mul]
 
 open MvPolynomial in
 /-- **Generation.** Every hypercharge-neutral monomial is a product of the five bilinears. -/
@@ -372,13 +373,13 @@ lemma monomial_mem_adjoin_neutralBilinear (m : Fin 6 →₀ ℕ)
       intro i j hij hmi hmj hgen hcA hcB
       have hle : Finsupp.single i 1 + Finsupp.single j 1 ≤ m := by
         intro k
-        rw [Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply]
-        by_cases h1 : i = k
-        · by_cases h2 : j = k
-          · exact absurd (h1.trans h2.symm) hij
+        rw [add_apply, Finsupp.single_apply, Finsupp.single_apply]
+        by_cases h1 : k = i
+        · by_cases h2 : k = j
+          · exact absurd (h1.symm.trans h2) hij
           · rw [ite_eq_left h1, ite_eq_right h2]; subst h1
             simpa using Nat.one_le_iff_ne_zero.mpr hmi
-        · by_cases h2 : j = k
+        · by_cases h2 : k = j
           · rw [ite_eq_right h1, ite_eq_left h2]; subst h2
             simpa using Nat.one_le_iff_ne_zero.mpr hmj
           · rw [ite_eq_right h1, ite_eq_right h2]; simp
@@ -401,11 +402,11 @@ lemma monomial_mem_adjoin_neutralBilinear (m : Fin 6 →₀ ℕ)
           rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
           apply Finset.sum_congr rfl
           intro k _
-          rw [← Finsupp.add_apply, ← Finsupp.add_apply, ← hdecomp]
+          rw [← add_apply, ← add_apply, ← hdecomp]
         have e1 : ∑ k, (Finsupp.single i 1) k = 1 := by
-          simp [Finsupp.single_apply, Finset.sum_ite_eq]
+          simp [Finsupp.single_apply]
         have e2 : ∑ k, (Finsupp.single j 1) k = 1 := by
-          simp [Finsupp.single_apply, Finset.sum_ite_eq]
+          simp [Finsupp.single_apply]
         rw [hsum, e1, e2] at e
         omega
       -- factor and recurse
@@ -558,7 +559,7 @@ open MvPolynomial in
   value `V (repHiggs X)`. -/
 lemma eval_Qslice_eigenPoint (P : MvPolynomial (Fin 6) ℝ) (X : Fin 4 → ℝ) :
     eval (eigenPoint X) (Qslice P) = algebraMap ℝ ℂ (P.eval (aRep X)) := by
-  rw [Qslice, ← aeval_eq_eval, aeval_bind₁,
+  rw [Qslice, ← aeval_eq_eval, comp_aeval_apply,
     show (fun i => aeval (eigenPoint X) (hyperchargeEigen i))
         = (fun i => (Algebra.ofId ℝ ℂ) (aRep X i)) from
       funext (fun i => (aeval_hyperchargeEigen_eigenPoint X i).trans

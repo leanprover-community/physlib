@@ -7,19 +7,17 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
 /-!
-# The global gauge group U(1)
+# The phases and the Lie algebra of U(1)
 
-The group of phases, as a global gauge group.
+The elements of the global gauge group `U(1)` as phases, and its imaginary generators.
 
 ## i. Overview
 
-The gauge group of electromagnetism, and of weak hypercharge in the Standard Model, is
-`U(1)`. It is the group of complex numbers of modulus one, the phases `e^{iθ}`, acting on a
-charged field by multiplication. As a global gauge group it is the group of unitary `1 × 1`
-complex matrices, and an invertible `1 × 1` matrix lies in it exactly when its entry has
-modulus one.
+An invertible `1 × 1` complex matrix lies in the global gauge group `U(1)` exactly when its
+entry has modulus one.
 
 Its generators are the anti-hermitian `1 × 1` matrices, the imaginary numbers `i θ`, whose
 exponentials `e^{i t θ}` are phases. The hermitian generator of physics is the real charge
@@ -27,7 +25,6 @@ exponentials `e^{i t θ}` are phases. The hermitian generator of physics is the 
 
 ## ii. Key results
 
-- `GlobalGaugeGroup.U1` : the global gauge group `U(1)`.
 - `GlobalGaugeGroup.mem_U1_iff` : an invertible `1 × 1` matrix lies in `U(1)` exactly when
   its entry has modulus one.
 - `GlobalGaugeGroup.mem_lieAlgebra_U1` : anti-hermitian `1 × 1` matrices are generators of
@@ -37,9 +34,8 @@ exponentials `e^{i t θ}` are phases. The hermitian generator of physics is the 
 
 ## iii. Table of contents
 
-- A. The group U(1)
-- B. Elements as phases
-- C. The Lie algebra of U(1)
+- A. Elements as phases
+- B. The Lie algebra of U(1)
 
 ## iv. References
 
@@ -55,21 +51,7 @@ namespace GlobalGaugeGroup
 
 /-!
 
-## A. The group U(1)
-
--/
-
-/-- The global gauge group `U(1)`, the unitary `1 × 1` complex matrices. -/
-def U1 : GlobalGaugeGroup (Fin 1) :=
-  ofSubmonoid (unitaryGroup (Fin 1) ℂ) isClosed_unitary
-
-lemma mem_U1_iff_mem_unitaryGroup {g : GeneralLinearGroup (Fin 1) ℂ} :
-    g ∈ U1.toSubgroup ↔ (g : Matrix (Fin 1) (Fin 1) ℂ) ∈ unitaryGroup (Fin 1) ℂ :=
-  mem_ofSubmonoid_iff_of_star_mem le_rfl fun _ hA => Unitary.star_mem hA
-
-/-!
-
-## B. Elements as phases
+## A. Elements as phases
 
 -/
 
@@ -90,33 +72,9 @@ lemma mem_U1_iff {g : GeneralLinearGroup (Fin 1) ℂ} :
   norm_cast
   exact pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero
 
-/-- The phases are the elements of the global gauge group `U(1)`, as scalar `1 × 1`
-  matrices. -/
-noncomputable def U1.groupEquiv : unitary ℂ ≃* U1.toSubgroup where
-  toFun u := ⟨⟨scalar (Fin 1) (u : ℂ), scalar (Fin 1) (star (u : ℂ)),
-      by rw [← map_mul, Unitary.mul_star_self_of_mem u.2, map_one],
-      by rw [← map_mul, Unitary.star_mul_self_of_mem u.2, map_one]⟩,
-    mem_U1_iff_mem_unitaryGroup.2 (mem_unitaryGroup_iff.2 (by
-      show scalar (Fin 1) (u : ℂ) * star (scalar (Fin 1) (u : ℂ)) = 1
-      rw [star_scalar, ← map_mul, Unitary.mul_star_self_of_mem u.2, map_one]))⟩
-  invFun g := ⟨(g.1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0, by
-    have hg := mem_unitaryGroup_iff.1 (mem_U1_iff_mem_unitaryGroup.1 g.2)
-    have h : (g.1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 * star ((g.1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0)
-        = 1 := by simpa [Matrix.mul_apply] using congrFun (congrFun hg 0) 0
-    exact Unitary.mem_iff.2 ⟨(mul_comm _ _).trans h, h⟩⟩
-  left_inv u := Subtype.ext (by simp)
-  right_inv g := Subtype.ext (Units.ext (Matrix.ext fun i j => by
-    fin_cases i; fin_cases j; simp))
-  map_mul' u v := Subtype.ext (Units.ext (map_mul _ _ _))
-
-@[simp]
-lemma U1.groupEquiv_val (u : unitary ℂ) :
-    (((U1.groupEquiv u : U1.toSubgroup) : GeneralLinearGroup (Fin 1) ℂ) :
-      Matrix (Fin 1) (Fin 1) ℂ) = scalar (Fin 1) (u : ℂ) := rfl
-
 /-!
 
-## C. The Lie algebra of U(1)
+## B. The Lie algebra of U(1)
 
 -/
 

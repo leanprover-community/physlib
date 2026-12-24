@@ -170,6 +170,6 @@ lemma toWithDim_scaleUnit (c : SpeedOfLight) (u1 u2 : LTMCTUnitChoices) :
     (scaleUnit u1 u2 c).toWithDim = scaleUnit u1 u2 c.toWithDim := by
   refine WithDim.ext _ _ ?_
   simp only [toWithDim, WithDim.scaleUnit_val, scaleUnit_val]
-  exact Subtype.ext rfl
+  rfl
 
 end SpeedOfLight

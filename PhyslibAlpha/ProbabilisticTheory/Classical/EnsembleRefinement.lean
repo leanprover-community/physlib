@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.Classical.Basic
 public import PhyslibAlpha.ProbabilisticTheory.Classical.SimplexStateSpace
 public import PhyslibAlpha.Mathematics.Order.PositiveDual.UpperEnvelope
+public import PhyslibAlpha.Mathematics.MeasureTheory.RegularMeasure
 
 /-!
 # Refinement of ensembles

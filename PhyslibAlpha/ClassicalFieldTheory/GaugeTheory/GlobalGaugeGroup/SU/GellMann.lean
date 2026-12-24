@@ -355,7 +355,6 @@ lemma conjTranspose_matrix (a : Index N) : (matrix a)ᴴ = matrix a := by
     by_cases h : m = n
     · subst h
       simp [diagNorm, diagProfile]
-      split_ifs <;> simp
     · simp [h, Ne.symm h]
 
 /-- The generalized Gell-Mann matrices as traceless matrices. -/

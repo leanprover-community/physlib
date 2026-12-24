@@ -5,10 +5,12 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Analysis.Convex.Strict.Extreme
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.LocallyConvex.WithSeminorms
+public import Mathlib.Basic.Real.ConjExponents
+public import Mathlib.Data.Sym.Sym2
 
 /-!
 # Extreme points of `ℓq` balls

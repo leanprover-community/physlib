@@ -7,7 +7,6 @@ module
 
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Basic
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Geometric.Basic
-import Physlib.SpaceAndTime.Space.Module
 
 /-!
 # Geometric potential energy of the harmonic oscillator

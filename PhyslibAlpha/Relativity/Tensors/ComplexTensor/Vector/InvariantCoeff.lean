@@ -5,8 +5,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Relativity.LorentzGroup.Boosts.Axis
-public import PhyslibAlpha.Relativity.SL2C.AxisRotations
 public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.Reynolds
 /-!
 # Invariant coefficient tensors of the complex vector representation
@@ -199,10 +197,10 @@ lemma coeffEquiv_apply (t : ℂT(fun _ : Fin n => Color.up)) (d : Fin n → Fin 
 lemma coeffEquiv_symm_apply (c : (Fin n → Fin 1 ⊕ Fin 3) → ℂ) :
     (coeffEquiv n).symm c = ∑ d, c d • Tensor.basis _ ((vectorIdx n).symm d) := by
   refine (coeffEquiv n).injective (funext fun d => ?_)
-  rw [LinearEquiv.apply_symm_apply, coeffEquiv_apply, map_sum, Finset.sum_apply']
-  simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply,
+  rw [LinearEquiv.apply_symm_apply, coeffEquiv_apply, map_sum, sum_apply]
+  simp only [map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_apply,
     EmbeddingLike.apply_eq_iff_eq, smul_eq_mul, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 /-- Permuting the slots of a tensor by `σ` permutes its coefficient tensor: slot `i` of
   `permT σ h t` holds slot `σ i` of `t`, so the new coefficient at `d` is the old one at

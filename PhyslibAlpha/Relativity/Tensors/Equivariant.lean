@@ -164,9 +164,9 @@ lemma basis_repr_smul {n : ℕ} (c : Fin n → C) (g : G) (t : S.Tensor c)
       = ∑ ψ, (∏ i, LinearMap.toMatrix (b (c i)) (b (c i)) (rep (c i) g) (φ i) (ψ i)) *
         (Tensor.basis c).repr t ψ := by
   conv_lhs => rw [← (Tensor.basis (S := S) c).sum_repr t]
-  rw [actionT_eq, map_sum, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
+  rw [actionT_eq, map_sum, map_sum, FunLike.coe_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun ψ _ => ?_
-  rw [map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [map_smul, map_smul, smul_apply, smul_eq_mul, mul_comm]
   congr 1
   have h := smul_basis_eq_sum c g ψ
   rw [actionT_eq] at h
@@ -692,7 +692,7 @@ lemma invariants_tprod_eq_span_singleton {c1 c2 : C} {v : V c1 ⊗[k] V c2}
     ((rep c1).tprod (rep c2)).invariants = k ∙ v := by
   rw [invariants_eq_map_of_equiv (fromPairTEquiv (S := S)) fromPairTEquiv_tprod, h,
     Submodule.map_span, Set.image_singleton, ← fromPairTEquiv_apply]
-  rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
 
 /-- The tensors with three indices as the tensor product of the three representations. -/
 noncomputable def fromTripleTEquiv {c1 c2 c3 : C} :

@@ -8,13 +8,15 @@ import Lean
 
 # The `ForMathlib` linter
 
-The directory `Physlib/Mathematics/ForMathlib/` holds results which are not yet in Mathlib, and
-are kept in Physlib only until they are upstreamed. This linter checks two properties of that
-directory:
+The directories `Physlib/Mathematics/ForMathlib/` and `PhyslibAlpha/Mathematics/ForMathlib/`
+hold results which are not yet in Mathlib, and are kept here only until they are upstreamed.
+Below, `ForMathlib` means the union of these two directories. This linter checks two properties
+of it:
 
 1. No file in `ForMathlib` imports a module of `Physlib`, `PhyslibAlpha` or `QuantumInfo` from
-   outside `ForMathlib`. Imports from Mathlib, Batteries, Lean, etc. are allowed. This ensures that
-   every file in `ForMathlib` can be upstreamed without the rest of Physlib.
+   outside `ForMathlib`. Imports from Mathlib, Batteries, Lean, etc. are allowed, and so are
+   imports between the two `ForMathlib` directories. This ensures that every file in
+   `ForMathlib` can be upstreamed without the rest of Physlib.
 2. Every file in `ForMathlib` is used outside of `ForMathlib`: it is imported, either directly or
    through other files in `ForMathlib`, by a file in `Physlib`, `PhyslibAlpha` or `QuantumInfo`
    which is not itself in `ForMathlib`. The library root files such as `Physlib.lean` do not
@@ -29,14 +31,15 @@ It can be run from the terminal using
 
 open Lean System
 
-/-- The module name prefix of the files in `Physlib/Mathematics/ForMathlib/`. -/
-def forMathlibPrefix : Name := `Physlib.Mathematics.ForMathlib
+/-- The module name prefixes of the `ForMathlib` directories checked by the linter. -/
+def forMathlibPrefixes : List Name :=
+  [`Physlib.Mathematics.ForMathlib, `PhyslibAlpha.Mathematics.ForMathlib]
 
 /-- The library directories whose files are read by the linter. -/
 def libraryDirs : List String := ["Physlib", "PhyslibAlpha", "QuantumInfo"]
 
-/-- Whether a module lives in `Physlib/Mathematics/ForMathlib/`. -/
-def isForMathlib (n : Name) : Bool := forMathlibPrefix.isPrefixOf n
+/-- Whether a module lives in one of the `ForMathlib` directories. -/
+def isForMathlib (n : Name) : Bool := forMathlibPrefixes.any (·.isPrefixOf n)
 
 /-- Whether a module lives in one of the libraries `Physlib`, `PhyslibAlpha` or `QuantumInfo`. -/
 def isLibraryModule (n : Name) : Bool := libraryDirs.any fun dir => dir.toName.isPrefixOf n
@@ -93,19 +96,21 @@ def main : IO UInt32 := do
   let graph ← libraryImports
   let outside := (outsideImports graph).qsort fun a b => a.1.toString < b.1.toString
   let unused := sortNames (unusedModules graph)
-  let forMathlibCount := (graph.filter (isForMathlib ·.1)).size
+  let dirs := ", ".intercalate (forMathlibPrefixes.map fun p => s!"`{p}`")
   if outside.size > 0 then
-    IO.println s!"\x1b[31mError: Files in `{forMathlibPrefix}` must only import files \
-      from within `{forMathlibPrefix}`:\x1b[0m"
+    IO.println s!"\x1b[31mError: Files in {dirs} must only import files from within these \
+      directories:\x1b[0m"
     for (m, i) in outside do
       IO.println s!"  {m} imports {i}"
   if unused.size > 0 then
-    IO.println s!"\x1b[31mError: Files in `{forMathlibPrefix}` must be used outside of \
-      `{forMathlibPrefix}`. The following are not:\x1b[0m"
+    IO.println s!"\x1b[31mError: Files in {dirs} must be used outside of these directories. \
+      The following are not:\x1b[0m"
     for m in unused do
       IO.println s!"  {m}"
   if outside.size > 0 || unused.size > 0 then
     return 1
-  IO.println s!"\x1b[32mAll {forMathlibCount} files in `{forMathlibPrefix}` import only from \
-    `{forMathlibPrefix}` and are used outside of it.\x1b[0m"
+  for p in forMathlibPrefixes do
+    let count := (graph.filter (p.isPrefixOf ·.1)).size
+    IO.println s!"\x1b[32mAll {count} files in `{p}` import only from the `ForMathlib` \
+      directories and are used outside of them.\x1b[0m"
   return 0

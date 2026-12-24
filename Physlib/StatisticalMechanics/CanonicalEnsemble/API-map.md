@@ -49,8 +49,9 @@ theorem holds outright. [12] These identities are developed in Tong's lectures {
 
 For systems with finitely many discrete microstates the integral definitions reduce to finite
 sums. [13] The two-state ensemble has closed forms for its partition function, its state
-probabilities and its mean energy. [14] Its thermodynamic entropy has a closed form. [TODO]
-Its Helmholtz free energy has a closed form. [TODO]
+probabilities and its mean energy. [14] Its thermodynamic entropy has a closed form. [15]
+Its Helmholtz free energy has a closed form. [16] Its energy variance has a closed form, [17]
+and at positive temperature so does its heat capacity. [18]
 
 ## Lean References
 
@@ -75,9 +76,13 @@ Its Helmholtz free energy has a closed form. [TODO]
 12. Physlib/StatisticalMechanics/CanonicalEnsemble/Finite.lean — `fluctuation_dissipation_theorem_finite`
 13. Physlib/StatisticalMechanics/CanonicalEnsemble/Finite.lean — `IsFinite`,
    `partitionFunction_of_fintype`, `meanEnergy_of_fintype`
-14. Physlib/StatisticalMechanics/CanonicalEnsemble/TwoState.lean — `twoState`,
+14. Physlib/StatisticalMechanics/CanonicalEnsemble/SpecificCases/TwoState.lean — `twoState`,
    `twoState_partitionFunction_apply`, `twoState_probability_fst`, `twoState_probability_snd`,
    `twoState_meanEnergy_eq`
+15. Physlib/StatisticalMechanics/CanonicalEnsemble/SpecificCases/TwoState.lean — `twoState_entropy_eq`
+16. Physlib/StatisticalMechanics/CanonicalEnsemble/SpecificCases/TwoState.lean — `twoState_helmholtzFreeEnergy_eq`
+17. Physlib/StatisticalMechanics/CanonicalEnsemble/SpecificCases/TwoState.lean — `twoState_energyVariance_eq`
+18. Physlib/StatisticalMechanics/CanonicalEnsemble/SpecificCases/TwoState.lean — `twoState_heatCapacity_eq`
 
 ## References
 

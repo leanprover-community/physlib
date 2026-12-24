@@ -7,6 +7,7 @@ module
 
 public import Physlib.Relativity.Tensors.Dual
 public import Physlib.Relativity.Tensors.Tensorial
+public import Lean.Exception
 /-!
 
 # Elaboration of tensor expressions

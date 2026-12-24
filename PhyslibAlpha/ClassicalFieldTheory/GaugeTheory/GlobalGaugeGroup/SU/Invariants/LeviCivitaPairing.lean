@@ -258,7 +258,7 @@ lemma invariants_fund_pow_four_eq_span_epsilonPairs :
     refine Submodule.mem_span_pair.2 ⟨(Tensor.basis _).repr t ![0, 1, 0, 1],
       (Tensor.basis _).repr t ![0, 0, 1, 1],
       (Tensor.basis _).repr.injective (Finsupp.ext fun l => ?_)⟩
-    simp only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, basis_repr_epsilonPair₁₂,
+    simp only [map_add, map_smul, add_apply, smul_apply, basis_repr_epsilonPair₁₂,
       basis_repr_epsilonPair₁₃, smul_eq_mul]
     exact (eq_add_of_pairings hc l).symm
   · rw [Submodule.span_le, Set.insert_subset_iff, Set.singleton_subset_iff]
