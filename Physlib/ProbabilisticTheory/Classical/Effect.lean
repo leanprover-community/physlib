@@ -18,7 +18,8 @@ The indicator of an event is the effect with value `1` on the event and `0` outs
 
 The effects of a classical theory are the observables with values between `0` and `1`. Each event
 gives such an effect, its indicator. For a sequence of disjoint events the partial sums of the
-indicators increase to the indicator of the union. Every indicator is a sharp effect.
+indicators increase to the indicator of the union. Every indicator is a sharp effect. An observable
+with finitely many values is a finite linear combination of indicators.
 
 The sharp effects are exactly the indicators. A sharp effect only takes the values `0` and `1`,
 so it is the indicator of the event on which it is `1`.
@@ -41,7 +42,7 @@ so it is the indicator of the event on which it is `1`.
 
 @[expose] public section
 
-open Set Function ProbabilisticTheory.Effect
+open Set Function MeasureTheory ProbabilisticTheory.Effect
 
 namespace ProbabilisticTheory.Classical
 
@@ -69,6 +70,32 @@ noncomputable def indicator (s : Event X) : Effect (measurable X) :=
 /-- The certain event has the certain effect. -/
 @[simp] lemma indicator_top : indicator (⊤ : Event X) = 1 :=
   Subtype.ext (DFunLike.ext _ _ fun x ↦ by simp)
+
+/-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
+@[simp]
+lemma observablesOfSimpleFunc_piecewise_eq_indicator (s : Event X) :
+    observablesOfSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
+  DFunLike.ext _ _ (by simp [Set.indicator, Set.piecewise])
+
+/-- An observable with finitely many values is a finite linear combination of event indicators. -/
+lemma observablesOfSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
+    observablesOfSimpleFunc g = ∑ y ∈ g.range,
+      y • (indicator ⟨g ⁻¹' {y}, g.measurableSet_preimage _⟩ : Observables (measurable X)) := by
+  apply DFunLike.ext
+  intro x
+  simp only [sum_apply, smul_apply, coe_indicator, coe_observablesOfSimpleFunc]
+  symm
+  rw [Finset.sum_eq_single_of_mem (g x) (g.mem_range_self x)]
+  · simp
+  · intro y _ hy
+    rw [Set.indicator_of_notMem (show x ∉ g ⁻¹' {y} from hy.symm), smul_zero]
+
+/-- Channels that agree on the indicators of events agree on observables with finitely many
+values, which are finite combinations of indicators. -/
+lemma apply_observablesOfSimpleFunc_eq_of_indicator {Q : ProbabilisticTheory}
+    {φ ψ : Channel (measurable X) Q} (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s))
+    (g : SimpleFunc X ℝ) : φ (observablesOfSimpleFunc g) = ψ (observablesOfSimpleFunc g) := by
+  simp [observablesOfSimpleFunc_eq_sum_indicator, h]
 
 /-- The indicators of disjoint events add up to the indicator of their union. -/
 lemma indicator_union {s t : Event X} (h : Disjoint (s : Set X) t) :

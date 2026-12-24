@@ -16,13 +16,11 @@ observables with finitely many values.
 
 ## i. Overview
 
-An observable with finitely many values is a finite linear combination of event indicators.
 The approximations increase with `n` and differ from the observable by at most `2⁻ⁿ`. So every
 observable is their supremum and their limit in the norm.
 
 ## ii. Key results
 
-- `ProbabilisticTheory.Classical.ofSimpleFunc` : observables with finitely many values.
 - `ProbabilisticTheory.Classical.approxObservables` : the observable rounded down to multiples of
   `2⁻ⁿ`.
 - `ProbabilisticTheory.Classical.isLUB_approxObservables` : an observable is the supremum of its
@@ -32,11 +30,9 @@ observable is their supremum and their limit in the norm.
 
 ## iii. Table of contents
 
-- A. Observables with finitely many values
-  - A.1. Construction and channel action
-  - A.2. Dyadic approximations in norm
-  - A.3. Density
-- B. Suprema of dyadic approximations
+- A. Dyadic approximations in norm
+- B. Density
+- C. Suprema of dyadic approximations
 
 ## iv. References
 
@@ -52,47 +48,12 @@ open MeasureTheory Filter Topology
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-!
-## A. Observables with finitely many values
-
-### A.1. Construction and channel action
--/
-
-/-- A function with finitely many values as an observable. -/
-noncomputable def ofSimpleFunc : SimpleFunc X ℝ →ₗ[ℝ] Observables (measurable X) where
-  toFun g := ofFun g g.measurable (g.map abs).exists_forall_le
-  map_add' _ _ := DFunLike.ext _ _ (by intro x; rw [add_apply]; rfl)
-  map_smul' _ _ := DFunLike.ext _ _ (by intro x; rw [smul_apply]; rfl)
-
-@[simp]
-lemma coe_ofSimpleFunc (g : SimpleFunc X ℝ) : ⇑(ofSimpleFunc g) = g := rfl
-
-/-- An observable with finitely many values is a finite linear combination of event indicators. -/
-lemma ofSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
-    ofSimpleFunc g = ∑ y ∈ g.range,
-      y • (indicator ⟨g ⁻¹' {y}, g.measurableSet_preimage _⟩ : Observables (measurable X)) := by
-  apply DFunLike.ext
-  intro x
-  simp only [sum_apply, smul_apply, coe_indicator, coe_ofSimpleFunc]
-  symm
-  rw [Finset.sum_eq_single_of_mem (g x) (g.mem_range_self x)]
-  · simp
-  · intro y _ hy
-    rw [Set.indicator_of_notMem (show x ∉ g ⁻¹' {y} from hy.symm), smul_zero]
-
-/-- Channels that agree on the indicators of events agree on observables with finitely many
-values, which are finite combinations of indicators. -/
-lemma apply_ofSimpleFunc_eq {Q : ProbabilisticTheory} {φ ψ : Channel (measurable X) Q}
-    (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) (g : SimpleFunc X ℝ) :
-    φ (ofSimpleFunc g) = ψ (ofSimpleFunc g) := by
-  simp [ofSimpleFunc_eq_sum_indicator, h]
-
-/-! ### A.2. Dyadic approximations in norm -/
+/-! ## A. Dyadic approximations in norm -/
 
 /-- The observable rounded down to multiples of `2⁻ⁿ`. -/
 noncomputable def approxObservables (f : Observables (measurable X)) (n : ℕ) :
     Observables (measurable X) :=
-  ofSimpleFunc (SimpleFunc.dyadicApprox f (measurable_coe f) (exists_abs_le f) n)
+  observablesOfSimpleFunc (SimpleFunc.dyadicApprox f (measurable_coe f) (exists_abs_le f) n)
 
 lemma monotone_approxObservables (f : Observables (measurable X)) :
     Monotone (approxObservables f) := by
@@ -104,7 +65,7 @@ lemma norm_sub_approxObservables_le (f : Observables (measurable X)) (n : ℕ) :
     ‖f - approxObservables f n‖ ≤ (2 ^ n)⁻¹ := by
   refine (norm_le_iff (by positivity)).mpr ?_
   intro x
-  rw [sub_apply, approxObservables, coe_ofSimpleFunc, SimpleFunc.sub_dyadicApprox,
+  rw [sub_apply, approxObservables, coe_observablesOfSimpleFunc, SimpleFunc.sub_dyadicApprox,
     abs_of_nonneg (mul_nonneg (by positivity) (Int.fract_nonneg _))]
   exact mul_le_of_le_one_right (by positivity) (Int.fract_lt_one _).le
 
@@ -117,15 +78,21 @@ lemma tendsto_approxObservables (f : Observables (measurable X)) :
   rw [norm_sub_rev]
   exact norm_sub_approxObservables_le f n
 
-/-! ### A.3. Density -/
+/-- A positive observable is the limit of positive observables with finitely many values. -/
+lemma exists_tendsto_observablesOfSimpleFunc_of_nonneg {f : Observables (measurable X)}
+    (hf : 0 ≤ f) : ∃ g : ℕ → SimpleFunc X ℝ, (∀ n, 0 ≤ g n) ∧
+      Tendsto (fun n ↦ observablesOfSimpleFunc (g n)) atTop (𝓝 f) :=
+  ⟨_, fun n x ↦ SimpleFunc.dyadicApprox_nonneg n (le_def.mp hf x), tendsto_approxObservables f⟩
+
+/-! ## B. Density -/
 
 /-- Every observable is a limit of observables with finitely many values. -/
-lemma denseRange_ofSimpleFunc : DenseRange (ofSimpleFunc (X := X)) := by
+lemma denseRange_observablesOfSimpleFunc : DenseRange (observablesOfSimpleFunc (X := X)) := by
   intro f
   exact mem_closure_of_tendsto (tendsto_approxObservables f) (Eventually.of_forall
     (by intro n; exact Set.mem_range_self _))
 
-/-! ## B. Suprema of dyadic approximations -/
+/-! ## C. Suprema of dyadic approximations -/
 
 /-- An observable is the supremum of its approximations. -/
 lemma isLUB_approxObservables (f : Observables (measurable X)) :
