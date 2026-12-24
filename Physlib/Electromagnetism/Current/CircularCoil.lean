@@ -22,12 +22,14 @@ distance to the field point. Taking its curl on the axis gives the Biot–Savart
 A circular wire in the xy-plane carries a steady current. At a point on the z-axis,
 every current element is the same distance from the point. The transverse components
 of the field cancel over one revolution, leaving a field along the axis.
-The magnetic dipole moment is the current times the oriented area of the loop.
-It determines the leading term of the field far along the axis.
 
 On the wire the inverse distance is singular. We interpret the same vector potential as
 a tempered distribution. Its Laplacian picks out the current on the wire, and its divergence
 vanishes because the path is closed. This gives Maxwell's equations on all of space.
+
+The magnetic dipole moment is half the integral of position crossed with current density.
+It equals the current times the oriented area of the loop and determines the leading
+term of the field far along the axis.
 
 ## ii. Key results
 
@@ -42,6 +44,8 @@ vanishes because the path is closed. This gives Maxwell's equations on all of sp
   height on the axis of the loop.
 - `Electromagnetism.CircularCoil.tendsto_cube_mul_magneticFieldOnAxis` gives the coefficient
   of the inverse-cube decay along the positive z-axis.
+- `Electromagnetism.CircularCoil.magneticDipoleMoment_eq_integral` reduces the moment of
+  the current distribution to a line integral around the wire.
 - `Electromagnetism.CircularCoil.magneticDipoleMoment_eq` evaluates the dipole moment
   of the loop as a vector with signed z-component `I π R²`.
 - `Electromagnetism.CircularCoil.tendsto_cube_smul_magneticFieldOnAxis` expresses the
@@ -778,12 +782,12 @@ lemma tendsto_cube_mul_magneticFieldOnAxis (C : CircularCoil) (𝓕 : FreeSpace)
 
 ## C. The magnetic dipole moment
 
--/
+The magnetic dipole moment is half the integral of `x × J`. The position coordinates alone
+are not Schwartz test functions, so we multiply each by a smooth cutoff `χ` that is one
+on the wire. Since the current only samples values on the wire, the result is independent
+of the cutoff away from the loop.
 
-/-- The magnetic dipole moment of the loop. The integral of `r × dr` around the loop
-gives twice its oriented area vector. -/
-def magneticDipoleMoment (C : CircularCoil) : EuclideanSpace ℝ (Fin 3) :=
-  (C.current / 2) • ∫ θ in (0 : ℝ)..2 * π, C.position θ ⨯ₑ₃ deriv C.position θ
+-/
 
 private lemma position_cross_deriv_position (C : CircularCoil) (θ : ℝ) :
     C.position θ ⨯ₑ₃ deriv C.position θ = EuclideanSpace.single 2 (C.radius ^ 2) := by
@@ -792,11 +796,93 @@ private lemma position_cross_deriv_position (C : CircularCoil) (θ : ℝ) :
   fin_cases i <;> simp [position, crossProduct]
   nlinarith only [congrArg (C.radius ^ 2 * ·) (sin_sq_add_cos_sq θ)]
 
+end CircularCoil
+
+open Physlib Distribution SchwartzMap
+
+/-- The magnetic moment of a spatial current weighted by a Schwartz function `χ`.
+For example, the first component is half of `J₂(x₁ χ) - J₁(x₂ χ)` with zero-based indices. -/
+def magneticDipoleMomentWithCutoff (J : (Space 3) →d[ℝ] EuclideanSpace ℝ (Fin 3))
+    (χ : 𝓢(Space 3, ℝ)) : EuclideanSpace ℝ (Fin 3) :=
+  let M (i : Fin 3) := J (smulLeftCLM ℝ (Space.coordCLM i) χ)
+  WithLp.toLp 2 fun i => (M (i + 1) (i + 2) - M (i + 2) (i + 1)) / 2
+
+namespace CircularCoil
+
+private lemma wireCurrent_smul_coord (C : CircularCoil) (χ : 𝓢(Space 3, ℝ))
+    (hχ : ∀ θ, χ (C.wirePoint θ) = 1) (i j : Fin 3) :
+    C.wireCurrent (smulLeftCLM ℝ (Space.coordCLM i) χ) j =
+      C.current * ∫ θ in (0 : ℝ)..2 * π, C.position θ i * deriv C.position θ j := by
+  have hw (θ : ℝ) : Space.coordCLM i (C.wirePoint θ) = C.position θ i := by
+    rw [Space.coordCLM_apply, Space.coord_apply, Space.apply_eq_basis_repr_apply, wirePoint]
+    simp
+  rw [wireCurrent_apply]
+  simp_rw [SchwartzMap.smulLeftCLM_apply_apply (Space.coordCLM i).hasTemperateGrowth,
+    hχ, hw, smul_eq_mul, mul_one]
+  have hp := (C.contDiff_position (n := 1)).continuous
+  have ht := C.continuous_tangent
+  have hi : IntervalIntegrable (fun θ => C.position θ i • deriv C.position θ)
+      volume 0 (2 * π) := Continuous.intervalIntegrable (by fun_prop) _ _
+  rw [PiLp.smul_apply, smul_eq_mul]
+  congr 1
+  simpa only [EuclideanSpace.coe_proj, PiLp.smul_apply, smul_eq_mul] using
+    ((EuclideanSpace.proj (𝕜 := ℝ) j).intervalIntegral_comp_comm hi).symm
+
+/-- Every cutoff equal to one on the wire gives the oriented area integral of the loop
+multiplied by the current. -/
+lemma magneticDipoleMomentWithCutoff_eq_integral (C : CircularCoil) (χ : 𝓢(Space 3, ℝ))
+    (hχ : ∀ θ, χ (C.wirePoint θ) = 1) :
+    magneticDipoleMomentWithCutoff C.wireCurrent χ =
+      (C.current / 2) • ∫ θ in (0 : ℝ)..2 * π, C.position θ ⨯ₑ₃ deriv C.position θ := by
+  have hp := (C.contDiff_position (n := 1)).continuous
+  have ht := C.continuous_tangent
+  have hi (i j : Fin 3) : IntervalIntegrable (fun θ => C.position θ i * deriv C.position θ j)
+      volume 0 (2 * π) := Continuous.intervalIntegrable (by fun_prop) _ _
+  have hc : IntervalIntegrable (fun θ => C.position θ ⨯ₑ₃ deriv C.position θ)
+      volume 0 (2 * π) := by
+    simp_rw [position_cross_deriv_position]
+    exact intervalIntegrable_const
+  ext i
+  have h := (EuclideanSpace.proj (𝕜 := ℝ) i).intervalIntegral_comp_comm hc
+  simp only [EuclideanSpace.coe_proj] at h
+  rw [PiLp.smul_apply, smul_eq_mul, ← h]
+  fin_cases i <;> simp [magneticDipoleMomentWithCutoff, C.wireCurrent_smul_coord χ hχ,
+    crossProduct, intervalIntegral.integral_sub (hi _ _) (hi _ _)] <;> ring
+
+/-- A smooth cutoff equal to one up to the coil radius and zero beyond twice that radius. -/
+def momentCutoff (C : CircularCoil) : 𝓢(Space 3, ℝ) :=
+  let χ : ContDiffBump (axisPoint 0) :=
+    ⟨C.radius, 2 * C.radius, C.radius_pos, by linarith [C.radius_pos]⟩
+  χ.hasCompactSupport.toSchwartzMap χ.contDiff
+
+lemma momentCutoff_wirePoint (C : CircularCoil) (θ : ℝ) :
+    C.momentCutoff (C.wirePoint θ) = 1 := by
+  apply ContDiffBump.one_of_mem_closedBall
+  rw [Metric.mem_closedBall, dist_comm, dist_eq_norm, norm_axis_sub_wirePoint]
+  simp [Real.sqrt_sq C.radius_pos.le]
+
+/-- The magnetic dipole moment of the circular current distribution. -/
+def magneticDipoleMoment (C : CircularCoil) : EuclideanSpace ℝ (Fin 3) :=
+  magneticDipoleMomentWithCutoff C.wireCurrent C.momentCutoff
+
+/-- The dipole moment reduces to the line integral of `r × dr` times `I / 2`. -/
+lemma magneticDipoleMoment_eq_integral (C : CircularCoil) :
+    C.magneticDipoleMoment =
+      (C.current / 2) • ∫ θ in (0 : ℝ)..2 * π, C.position θ ⨯ₑ₃ deriv C.position θ :=
+  C.magneticDipoleMomentWithCutoff_eq_integral C.momentCutoff C.momentCutoff_wirePoint
+
+/-- The dipole moment is independent of how the cutoff is chosen away from the wire. -/
+lemma magneticDipoleMomentWithCutoff_eq (C : CircularCoil) (χ : 𝓢(Space 3, ℝ))
+    (hχ : ∀ θ, χ (C.wirePoint θ) = 1) :
+    magneticDipoleMomentWithCutoff C.wireCurrent χ = C.magneticDipoleMoment := by
+  rw [C.magneticDipoleMomentWithCutoff_eq_integral χ hχ, C.magneticDipoleMoment_eq_integral]
+
 /-- The dipole moment points along the positive z-axis for a counterclockwise current
 as seen from that axis, and reverses with the current. -/
 lemma magneticDipoleMoment_eq (C : CircularCoil) :
     C.magneticDipoleMoment = EuclideanSpace.single 2 (C.current * (π * C.radius ^ 2)) := by
-  simp_rw [magneticDipoleMoment, position_cross_deriv_position, intervalIntegral.integral_const]
+  simp_rw [magneticDipoleMoment_eq_integral, position_cross_deriv_position,
+    intervalIntegral.integral_const]
   ext i
   fin_cases i <;> simp
   ring
