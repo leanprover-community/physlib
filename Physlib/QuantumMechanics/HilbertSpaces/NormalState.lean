@@ -6,9 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Physlib.ProbabilisticTheory.State.Pairing
 public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
-public import Physlib.QuantumMechanics.HilbertSpaces.Effect
-public import Physlib.QuantumMechanics.HilbertSpaces.VectorState
 
 /-!
 # Normal quantum states
@@ -17,22 +16,20 @@ The normal states of a quantum system are its density operators.
 
 ## i. Overview
 
-A density operator `ρ` gives the state in which an observable `A` has the expectation value
-`tr (ρ A)`. The probability of finding the system in the pure state of a unit vector `v` is
-`⟪v, ρ v⟫`. Every normal state of a quantum system arises this way from a unique density operator.
+A density operator `ρ` gives the normal state in which an observable `A` has the expectation value
+`tr (ρ A)`. Every normal state `ω` arises this way from a unique density operator. Its matrix
+elements are the values `⟪y, ρ x⟫ = ω |x⟩⟨y|`.
 
 ## ii. Key results
 
-- `QuantumMechanics.ext_of_upperScottContinuous` : a normal state is determined by the probabilities
-  of the pure states.
 - `QuantumMechanics.densityOperator` : the density operator of a normal state.
+- `QuantumMechanics.inner_densityOperator` : the matrix elements of the density operator.
 - `QuantumMechanics.densityOperatorEquiv` : the normal states are the density operators.
 
 ## iii. Table of contents
 
-- A. The probabilities of the pure states
-- B. The density operator of a normal state
-- C. Normal states are density operators
+- A. The density operator of a normal state
+- B. Normal states are density operators
 
 ## iv. References
 
@@ -42,8 +39,8 @@ A density operator `ρ` gives the state in which an observable `A` has the expec
 
 @[expose] public section
 
-open ProbabilisticTheory ContinuousLinearMap InnerProductSpace Projectivization
-open scoped ComplexOrder InnerProductSpace LinearAlgebra.Projectivization
+open ProbabilisticTheory ContinuousLinearMap InnerProductSpace
+open scoped ComplexOrder InnerProductSpace
 
 namespace QuantumMechanics
 
@@ -51,91 +48,78 @@ variable? {H : Type*} [QuantumHilbertSpace H] =>
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {ι : Type*} {ω φ : (quantum H).State}
 
-/-! ## A. The probabilities of the pure states -/
+/-! ## A. The density operator of a normal state -/
 
-/-- In a state `ω` the pure state of `v` has the probability `ω |v⟩⟨v| / ‖v‖²`. -/
-lemma apply_toEffect_mk (ω : (quantum H).State) (v : H) (hv : v ≠ 0) :
-    (ω (mk ℂ v hv).submodule.toEffect : ℂ) = ω.extend (rankOne ℂ v v) / ‖v‖ ^ 2 := by
-  have h : (‖v‖ ^ 2 : ℂ) • ((mk ℂ v hv).submodule.toEffect : 𝓑(H)) = rankOne ℂ v v := by
-    ext x
-    simpa [submodule_mk] using Submodule.smul_starProjection_singleton ℂ (v := v) x
-  rw [← h, map_smul, smul_eq_mul, State.extend_apply, mul_div_cancel_left₀ _ (by simpa using hv)]
+/-- The operator of a state `ω` has the matrix elements `⟪y, B x⟫ = ω |x⟩⟨y|`. -/
+noncomputable def stateOperator (ω : (quantum H).State) : 𝓑(H) :=
+  TraceClass.predualEquiv.symm (ω.extend.toContinuousLinearMap.comp TraceClass.toOperatorL)
 
-/-- In the state of a density operator `ρ` the pure state of `v` has the probability
-`⟪v, ρ v⟫ / ‖v‖²`. -/
-lemma toState_toEffect_mk (ρ : DensityOperator H) (v : H) (hv : v ≠ 0) :
-    (ρ.toState (mk ℂ v hv).submodule.toEffect : ℂ) = ⟪v, ρ.1.toOperator v⟫_ℂ / ‖v‖ ^ 2 := by
-  rw [apply_toEffect_mk, DensityOperator.extend_toState, TraceClass.trace_mulRight,
-    TraceClass.trace_rankOne_smul]
+/-- The matrix elements of the operator of a state `ω` are the values `ω |x⟩⟨y|`. -/
+lemma inner_stateOperator (ω : (quantum H).State) (x y : H) :
+    ⟪y, stateOperator ω x⟫_ℂ = ω.extend (rankOne ℂ x y) := by
+  simp [stateOperator]
 
-/-- In a normal state the expectation value of `C⋆ C` is the sum of the expectation values of the
-rank-one operators `|C⋆ bᵢ⟩⟨C⋆ bᵢ|` for a Hilbert basis `bᵢ`. -/
-lemma hasSum_extend_rankOne (hω : UpperScottContinuous ω) (b : HilbertBasis ι ℂ H) (C : 𝓑(H)) :
-    HasSum (fun i ↦ ω.extend (rankOne ℂ (star C (b i)) (star C (b i))))
-      (ω.extend (star C * C)) := by
-  have hr (i : ι) : (0 : (quantum H).Observables) ≤ ⟨rankOne ℂ (star C (b i)) (star C (b i)),
-      (isPositive_rankOne_self _).isSelfAdjoint⟩ :=
+/-- The operator of a state is positive. -/
+lemma stateOperator_nonneg (ω : (quantum H).State) : 0 ≤ stateOperator ω := by
+  refine TraceClass.nonneg_iff_trace_smul_rankOne_nonneg.mpr ?_
+  intro x
+  rw [TraceClass.trace_smul_rankOne, inner_stateOperator]
+  exact map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
+
+/-- The diagonal entries of the operator of a normal state sum to one. -/
+lemma hasSum_inner_stateOperator (hω : UpperScottContinuous ω) (b : HilbertBasis ι ℂ H) :
+    HasSum (fun i ↦ ⟪b i, stateOperator ω (b i)⟫_ℂ) 1 := by
+  have hr (i : ι) : (0 : (quantum H).Observables) ≤
+      ⟨rankOne ℂ (b i) (b i), (isPositive_rankOne_self _).isSelfAdjoint⟩ :=
     nonneg_iff_isPositive.mpr (isPositive_rankOne_self _)
   have h := hω (Set.range_nonempty _) (directedOn_range.mpr
-    (Finset.sum_mono_set_of_nonneg hr).directed_le) (TraceClass.isLUB_sum_rankOne b C)
+    (Finset.sum_mono_set_of_nonneg hr).directed_le)
+    (by simpa using TraceClass.isLUB_sum_rankOne b 1)
   have hs := hasSum_of_isLUB_of_nonneg _ (fun i ↦ map_nonneg ω (hr i))
     (by simpa [← Set.range_comp, Function.comp_def] using h)
-  convert Complex.hasSum_ofReal.mpr hs <;> exact State.extend_apply ω ⟨_, _⟩
+  convert Complex.hasSum_ofReal.mpr hs
+  · exact (inner_stateOperator ω _ _).trans (State.extend_apply ω ⟨_, _⟩)
+  · exact ω.extend_one.symm.trans (State.extend_apply ω 1)
 
-/-- Normal states that give all pure states the same probabilities are equal. -/
-lemma ext_of_upperScottContinuous (hω : UpperScottContinuous ω) (hφ : UpperScottContinuous φ)
-    (h : ∀ p : ℙ ℂ H, ω p.submodule.toEffect = φ p.submodule.toEffect) : ω = φ := by
-  have hr (x : H) : ω.extend (rankOne ℂ x x) = φ.extend (rankOne ℂ x x) := by
-    rcases eq_or_ne x 0 with rfl | hx
-    · simp
-    · have := congrArg Complex.ofReal (h (mk ℂ x hx))
-      rwa [apply_toEffect_mk, apply_toEffect_mk, div_left_inj₀ (by simpa using hx)] at this
-  obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
-  have hp {A : 𝓑(H)} (hA : 0 ≤ A) : ω.extend A = φ.extend A := by
-    obtain ⟨C, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hA
-    exact (hasSum_extend_rankOne hω b C).unique (by simpa [hr] using hasSum_extend_rankOne hφ b C)
-  ext A
-  rw [← Complex.ofReal_inj, ← State.extend_apply, ← State.extend_apply,
-    ← CFC.posPart_sub_negPart (A : 𝓑(H)) A.2, map_sub, map_sub, hp (CFC.posPart_nonneg _),
-    hp (CFC.negPart_nonneg _)]
-
-/-! ## B. The density operator of a normal state -/
-
-/-- Every state `ω` has a positive operator `B` with the matrix elements `⟪y, B x⟫ = ω |x⟩⟨y|`. -/
-lemma exists_inner_eq_extend_rankOne (ω : (quantum H).State) :
-    ∃ B : 𝓑(H), 0 ≤ B ∧ ∀ x y, ⟪y, B x⟫_ℂ = ω.extend (rankOne ℂ x y) := by
-  obtain ⟨B, hB⟩ := TraceClass.tracePairing_surjective
-    (ω.extend.toContinuousLinearMap.comp TraceClass.toOperatorL)
-  have hω (x y : H) : ⟪y, B x⟫_ℂ = ω.extend (rankOne ℂ x y) := by
-    simpa using DFunLike.congr_fun hB (TraceClass.rankOne x y)
-  refine ⟨B, TraceClass.nonneg_iff_trace_smul_rankOne_nonneg.mpr ?_, hω⟩
-  intro x
-  simpa [hω] using map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
-
-/-- A normal state is the state of a density operator. -/
-lemma exists_toState_eq (hω : UpperScottContinuous ω) :
-    ∃ ρ : DensityOperator H, ρ.toState = ω := by
-  obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
-  obtain ⟨B, hB, hBω⟩ := exists_inner_eq_extend_rankOne ω
-  refine ⟨.ofOperator hB b (by simpa [hBω] using hasSum_extend_rankOne hω b 1),
-    ext_of_upperScottContinuous (DensityOperator.upperScottContinuous_toState _) hω ?_⟩
-  intro p
-  induction p using Projectivization.ind with | h v hv => ?_
-  rw [← Complex.ofReal_inj, toState_toEffect_mk, apply_toEffect_mk, ← hBω]
-  rfl
-
-/-- The density operator `ρ` of a normal state `ω`, for which `ω A = tr (ρ A)`. -/
+/-- The density operator `ρ` of a normal state `ω` has the matrix elements
+`⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
 noncomputable def densityOperator (ω : (quantum H).State) (hω : UpperScottContinuous ω) :
     DensityOperator H :=
-  (exists_toState_eq hω).choose
+  ⟨.ofOperator (stateOperator ω) (by
+      obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
+      exact (IsTraceClass.iff_summable_of_nonneg (stateOperator_nonneg ω) b).mpr
+        (hasSum_inner_stateOperator hω b).summable),
+    stateOperator_nonneg ω, by
+      obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
+      exact (TraceClass.hasSum_trace _ b).unique (hasSum_inner_stateOperator hω b)⟩
 
-/-! ## C. Normal states are density operators -/
+/-- The matrix elements of the density operator of a normal state `ω` are the values
+`ω |x⟩⟨y|`. -/
+lemma inner_densityOperator (hω : UpperScottContinuous ω) (x y : H) :
+    ⟪y, (densityOperator ω hω).1.toOperator x⟫_ℂ = ω.extend (rankOne ℂ x y) :=
+  inner_stateOperator ω x y
+
+/-! ## B. Normal states are density operators -/
+
+/-- Normal states with the same expectation values of all trace-class observables are equal. -/
+lemma ext_of_upperScottContinuous (hω : UpperScottContinuous ω) (hφ : UpperScottContinuous φ)
+    (h : ∀ A : (quantum H).Observables, (A : 𝓑(H)).IsTraceClass → ω A = φ A) : ω = φ := by
+  refine State.ext_of_effect_eq ?_
+  intro e
+  obtain ⟨d, hd, hdir, ht, he⟩ := TraceClass.exists_directedOn_isLUB e.2.1
+  refine (hω hd hdir he).unique ?_
+  rw [Set.image_congr fun A hA ↦ h A (ht A hA)]
+  exact hφ hd hdir he
 
 /-- A normal state is the state of its density operator. -/
 @[simp]
 lemma toState_densityOperator (hω : UpperScottContinuous ω) :
-    (densityOperator ω hω).toState = ω :=
-  (exists_toState_eq hω).choose_spec
+    (densityOperator ω hω).toState = ω := by
+  refine ext_of_upperScottContinuous (DensityOperator.upperScottContinuous_toState _) hω ?_
+  intro A hA
+  rw [← Complex.ofReal_inj, ← State.extend_apply, ← State.extend_apply,
+    DensityOperator.extend_toState]
+  exact TraceClass.trace_predualEquiv_symm_smul _ (.ofOperator A.1 hA)
 
 /-- The density operator of the state of a density operator is the density operator itself. -/
 @[simp]

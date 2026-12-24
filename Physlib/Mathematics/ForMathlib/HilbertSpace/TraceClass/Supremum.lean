@@ -24,7 +24,7 @@ By the Banach–Alaoglu theorem a bounded family of operators `A` has a limit po
 `tr (A T)` approaches `tr (C T)` for every trace-class operator `T`. For an increasing family
 every such limit point is the supremum.
 
-A positive operator is the supremum of finite sums of rank-one operators `|x⟩⟨x|`.
+Every positive operator is the supremum of a directed set of trace-class operators.
 
 ## ii. Key results
 
@@ -32,14 +32,14 @@ A positive operator is the supremum of finite sums of rank-one operators `|x⟩�
   every trace-class operator `T` preserve the order of the operators `A`.
 - `ContinuousLinearMap.TraceClass.tendsto_trace_smul_of_isLUB` : the trace `tr (A T)` of an
   increasing family of operators `A` converges to the trace of its supremum.
-- `ContinuousLinearMap.TraceClass.isLUB_sum_rankOne` : a positive operator is the supremum of finite
-  sums of rank-one operators.
+- `ContinuousLinearMap.TraceClass.exists_directedOn_isLUB` : every positive operator is the supremum
+  of a directed set of trace-class operators.
 
 ## iii. Table of contents
 
 - A. Limits preserve the order
 - B. Increasing families converge to their supremum
-- C. Positive operators are sums of rank-one operators
+- C. Positive operators as suprema of trace-class operators
 
 ## iv. References
 
@@ -136,7 +136,7 @@ lemma isLUB_of_tendsto_trace_smul [IsDirectedOrder ι] [Nonempty ι] (hA : Monot
   · intro C hC
     exact le_of_tendsto_trace_smul h (fun _ ↦ tendsto_const_nhds) (.of_forall fun i ↦ hC ⟨i, rfl⟩)
 
-/-! ## C. Positive operators are sums of rank-one operators -/
+/-! ## C. Positive operators as suprema of trace-class operators -/
 
 /-- For a Hilbert basis `bᵢ` the positive operator `C⋆ C` is the supremum of the finite sums of the
 rank-one operators `|C⋆ bᵢ⟩⟨C⋆ bᵢ|`. -/
@@ -150,5 +150,21 @@ lemma isLUB_sum_rankOne {ι : Type*} (b : HilbertBasis ι ℂ H) (C : H →L[ℂ
   have h := hasSum_trace (mulRight (star C) (C • T)) b
   rw [trace_mulRight, ← mul_smul] at h
   simpa [HasSum, Finset.sum_smul, trace_rankOne_smul, star_eq_adjoint, adjoint_inner_left] using h
+
+/-- Every positive operator is the supremum of a directed set of trace-class operators. -/
+lemma exists_directedOn_isLUB {A : selfAdjoint (H →L[ℂ] H)} (hA : 0 ≤ A) :
+    ∃ d : Set (selfAdjoint (H →L[ℂ] H)), d.Nonempty ∧ DirectedOn (· ≤ ·) d ∧
+      (∀ B ∈ d, (B : H →L[ℂ] H).IsTraceClass) ∧ IsLUB d A := by
+  obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
+  obtain ⟨C, hC⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Subtype.coe_le_coe.mpr hA)
+  obtain rfl : A = ⟨star C * C, .star_mul_self C⟩ := Subtype.ext hC
+  refine ⟨_, Set.range_nonempty _, directedOn_range.mpr (Monotone.directed_le ?_),
+    Set.forall_mem_range.mpr ?_, isLUB_sum_rankOne b C⟩
+  · exact Finset.sum_mono_set_of_nonneg fun i ↦
+      nonneg_iff_isPositive.mpr (InnerProductSpace.isPositive_rankOne_self (star C (b i)))
+  · intro s
+    simp only [AddSubgroup.val_finsetSum]
+    exact (traceClassIdeal H).sum_mem fun i _ ↦
+      (rankOne (star C (b i)) (star C (b i))).isTraceClass
 
 end ContinuousLinearMap.TraceClass
