@@ -5,6 +5,7 @@ Authors: Tong Liu
 -/
 module
 
+public import Physlib.Meta.TODO.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
@@ -92,7 +93,7 @@ structure PlanarDielectricInterface where
   hn₂ : 0 < n₂
 
 /-- Propagating-wave incidence and transmission angles `(θ₁, θ₂)` in `[0, π / 2)` across a planar
-dielectric interface `I`, satisfying Snell's law. -/
+dielectric interface, satisfying Snell's law. -/
 structure SnellGeometry (I : PlanarDielectricInterface) where
   /-- Incidence angle relative to the interface normal. -/
   θ₁ : ℝ
@@ -152,6 +153,9 @@ noncomputable def transmissionCoeff (pol : LinearPolarization) : ℝ :=
       (I.n₁ * Real.cos g.θ₁ + I.n₂ * Real.cos g.θ₂)
   | .p => (2 * I.n₁ * Real.cos g.θ₁) /
       (I.n₂ * Real.cos g.θ₁ + I.n₁ * Real.cos g.θ₂)
+
+TODO "Connect the Fresnel amplitude coefficients and tangential continuity identities
+  to Maxwell's equations across a planar dielectric boundary."
 
 lemma tangentialElectricContinuity_s :
     1 + g.reflectionCoeff .s = g.transmissionCoeff .s := by
@@ -345,6 +349,10 @@ namespace PlanarDielectricInterface
 noncomputable def brewsterAngle (I : PlanarDielectricInterface) : ℝ :=
   Real.arctan (I.n₂ / I.n₁)
 
+lemma tan_brewsterAngle (I : PlanarDielectricInterface) :
+    Real.tan I.brewsterAngle = I.n₂ / I.n₁ :=
+  Real.tan_arctan _
+
 lemma brewsterAngle_mem_Ioo (I : PlanarDielectricInterface) :
     I.brewsterAngle ∈ Set.Ioo 0 (Real.pi / 2) := by
   rw [brewsterAngle]
@@ -359,15 +367,8 @@ noncomputable def brewsterIncidence (I : PlanarDielectricInterface) : SnellGeome
   hθ₁ := ⟨I.brewsterAngle_mem_Ioo.1.le, I.brewsterAngle_mem_Ioo.2⟩
   hθ₂ := ⟨by linarith [I.brewsterAngle_mem_Ioo.2], by linarith [I.brewsterAngle_mem_Ioo.1]⟩
   snell := by
-    rw [Real.sin_pi_div_two_sub]
-    have hcos : Real.cos I.brewsterAngle ≠ 0 :=
-      (Real.cos_pos_of_mem_Ioo
-        ⟨by linarith [Real.pi_pos, I.brewsterAngle_mem_Ioo.1],
-          I.brewsterAngle_mem_Ioo.2⟩).ne'
-    have htan : Real.sin I.brewsterAngle / Real.cos I.brewsterAngle = I.n₂ / I.n₁ := by
-      rw [← Real.tan_eq_sin_div_cos, brewsterAngle, Real.tan_arctan]
-    field_simp [hcos, I.hn₁.ne'] at htan
-    linarith
+    rw [Real.sin_pi_div_two_sub, brewsterAngle, Real.sin_arctan, Real.cos_arctan]
+    field_simp [I.hn₁.ne']
 
 end PlanarDielectricInterface
 
@@ -379,7 +380,7 @@ variable {I : PlanarDielectricInterface} (g : SnellGeometry I)
 lemma reflectionCoeff_p_eq_zero_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) :
     g.reflectionCoeff .p = 0 := by
   have hs := g.snell
-  rw [← Real.cos_pi_div_two_sub, ← Real.cos_pi_div_two_sub g.θ₂,
+  rw [← Real.cos_pi_div_two_sub g.θ₁, ← Real.cos_pi_div_two_sub g.θ₂,
     show Real.pi / 2 - g.θ₁ = g.θ₂ by linarith,
     show Real.pi / 2 - g.θ₂ = g.θ₁ by linarith] at hs
   simp [reflectionCoeff, hs]
