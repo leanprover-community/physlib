@@ -12,4 +12,3 @@ Physlib/QuantumMechanics/HarmonicOscillator/Basic.lean : line 1 : ERR_ERW : 1 us
 Physlib/Relativity/SL2C/Basic.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/Relativity/Tensors/Contraction/UnitTensorContraction.lean : line 1 : ERR_ERW : 3 uses of erw
 Physlib/Relativity/Tensors/Dual.lean : line 1 : ERR_ERW : 1 uses of erw
-Physlib/SpaceAndTime/Space/ConstantSliceDist.lean : line 1 : ERR_ERW : 1 uses of erw
