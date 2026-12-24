@@ -5,9 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.CondensedMatter.Crystal.Brillouin
 public import PhyslibAlpha.ProbabilisticTheory.Representation.SectorReduction
 public import PhyslibAlpha.ProbabilisticTheory.Representation.Koopman
+public import PhyslibAlpha.CondensedMatter.Crystal.Symmetry
 
 /-!
 

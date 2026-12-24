@@ -125,7 +125,7 @@ lemma continuous_sineEvolution_slice {μ : ℝ} (hμ : 0 ≤ μ) (ψ : 𝓓((⊤
   refine continuous_of_dominated (bound := fun ξ : E =>
     A * (1 + ‖ξ‖) ^ (-((Module.finrank ℝ E + 1 : ℕ) : ℝ))) (fun s => ?_) (fun s => ?_) hint ?_
   · have hc : Continuous fun ξ : E => (𝐞 (inner ℝ ξ z) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         (continuous_id.inner continuous_const))
     have hmm : Continuous fun ξ : E => multiplier (t - s) μ ξ := by
       unfold multiplier dispersion

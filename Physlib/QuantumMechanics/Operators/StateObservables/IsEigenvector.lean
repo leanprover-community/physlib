@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Defs
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearPMap
 /-!
 # Eigenvectors of partial linear maps
 

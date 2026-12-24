@@ -5,7 +5,12 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.WaveEquation.Kirchhoff.Setting
+public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Physlib.SpaceAndTime.Space.Module
 
 /-!
 # Fourier properties of wave propagation

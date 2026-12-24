@@ -124,7 +124,7 @@ lemma integral_damped_sincPropagator {ε : ℝ} (hε : 0 < ε) (w₀ : ℝ) (g :
       Complex.continuous_ofReal.comp
         (Real.continuous_sincPropagator.comp (continuous_fst.prodMk continuous_const))
     have h2 : Continuous fun p : ℝ × ℝ => (𝐞 (p.1 * p.2) : ℂ) :=
-      continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
         (continuous_fst.mul continuous_snd))
     have h3 : Continuous fun p : ℝ × ℝ => 𝓕 g p.2 := ((𝓕 g).continuous).comp continuous_snd
     have h4 : Continuous fun p : ℝ × ℝ => (Real.exp (-(ε * p.1)) : ℂ) :=

@@ -241,11 +241,10 @@ lemma dense_top (hμ : μ ≤ volume) [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCo
       let s (n : ℕ) : Space d → ℂ := fun x ↦ b n x * ξ x
       let σ (n : ℕ) : SpaceDHilbertSpace d μ := by
         refine mk (f := s n) ?_
-        refine lt_of_le_of_lt ?_ (memHS_coe ξ)
-        exact eLpNorm_mono_eNorm
+        exact (memHS_coe ξ).of_le_eNorm
           ((continuous_ofReal.comp (b n).continuous).aestronglyMeasurable.mul
             ξ.val.aestronglyMeasurable)
-          (enorm_bump_mul_le_enorm (b n) ξ)
+          (ae_of_all _ (enorm_bump_mul_le_enorm (b n) ξ))
       have hψ_ae (n : ℕ) : ψ n =ᵐ[μ] f n := (schwartzEquiv_symm_coe_ae ⟨ψ n, hψ n⟩).symm
       have hφ_ae (n : ℕ) : φ n =ᵐ[μ] g n := schwartzEquiv_coe_ae (g n)
       have hσ_ae (n : ℕ) : σ n =ᵐ[μ] s n := coeFn_mk _
@@ -283,7 +282,8 @@ lemma dense_top (hμ : μ ≤ volume) [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCo
           rw [this]
           refine setLIntegral_mono_ae' measurableSet_ball ?_
           filter_upwards [hσ_ae n] with x h _
-          exact ENNReal.pow_le_pow_left <| h ▸ enorm_bump_mul_le_enorm (b n) ξ x
+          refine pow_le_pow_left ?_ 2
+          exact h ▸ enorm_bump_mul_le_enorm (b n) ξ x
         have h (A : Set (Space d)) : ∫⁻ x in A, ‖σ n x‖ₑ ^ 2 ∂μ = ∫⁻ x in A, ‖s n x‖ₑ ^ 2 ∂μ :=
           lintegral_congr_ae ((hσ_ae n).fun_comp (fun z ↦ ‖z‖ₑ ^ 2)).restrict
         rw [← setLIntegral_univ, h, h, setLIntegral_univ]
@@ -298,7 +298,7 @@ lemma dense_top (hμ : μ ≤ volume) [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCo
         refine lintegral_mono_ae ?_
         filter_upwards [hφσ_ae n, hψξ_ae n] with x h h'
         simp_rw [h, h', Pi.sub_apply, hg, s, ← mul_sub]
-        exact ENNReal.pow_le_pow_left <| enorm_bump_mul_le_enorm (b n) (fun x ↦ f n x - ξ x) x
+        exact pow_le_pow_left (enorm_bump_mul_le_enorm (b n) (fun x ↦ f n x - ξ x) x) 2
 
 lemma dense (hμ : μ ≤ volume) [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ] :
     Dense (PolyBddSchwartzSubmodule d a μ : Set (SpaceDHilbertSpace d μ)) :=

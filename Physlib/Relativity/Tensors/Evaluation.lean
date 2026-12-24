@@ -58,7 +58,7 @@ lemma evalPCoeff_update_succAbove (i : Fin (n + 1)) [inst : DecidableEq (Fin (n 
 
 lemma evalPCoeff_basisVector (i : Fin (n + 1)) (φ : basisIdx (c i)) (b' : ComponentIdx (S := S) c) :
     evalPCoeff i φ (Pure.basisVector c b') = if b' i = φ then (1 : k) else 0 := by
-  simp [evalPCoeff, basisVector, Finsupp.single_apply]
+  simp [evalPCoeff, basisVector, Finsupp.single_apply, eq_comm]
 
 /-!
 
@@ -277,7 +277,7 @@ lemma contrT_evalT {n : ℕ} {c : Fin (n + 1 + 1 + 1) → C}
       apply Fin.val_injective
       simp only [Fin.succSuccAbove, Fin.succAbove, Fin.predPredAbove, Fin.lt_def,
         Fin.val_castSucc, Fin.val_succ, apply_ite Fin.val, apply_dite Fin.val]
-      grind (splits := 60)
+      grind
     have hk : (k.succAbove i).succSuccAbove (k.succAbove j)
         ((k.succAbove i).predPredAbove (k.succAbove j) (by simp [hij.1]) k (by simp)) = k := by simp
     have hcond : (ComponentIdx.dropPair (k.succAbove i) (k.succAbove j) b

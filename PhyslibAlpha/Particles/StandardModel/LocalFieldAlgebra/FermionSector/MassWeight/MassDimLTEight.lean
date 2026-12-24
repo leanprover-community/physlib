@@ -8,8 +8,6 @@ module
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.Components
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.MassWeight.GaugeWeight
 public import PhyslibAlpha.Relativity.Bispinors.ComplexifiedAction
-public import PhyslibAlpha.Relativity.Bispinors.Pauli.Basic
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.InvariantReduction
 /-!
 # The invariants below mass weight eight
 

@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Sneiderman
 -/
 module
-public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.SphericalShell
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Physlib.Mathematics.Distribution.TemperedDistribution
+public import Physlib.SpaceAndTime.Space.Module
 /-!
 
 # Solid sphere surfaces in `Space d`
@@ -63,7 +65,7 @@ lemma solidSphere_injective (d : ℕ) : Function.Injective (solidSphere d) := by
   simp [solidSphere] at h
   grind
 
-lemma solidSphere_continuous (d : ℕ) : Continuous (solidSphere d) := continuous_subtype_val
+lemma solidSphere_continuous (d : ℕ) : Continuous (solidSphere d) := continuous_subtypeVal
 
 lemma solidSphere_measurableEmbedding (d : ℕ) : MeasurableEmbedding (solidSphere d) := by
   apply Continuous.measurableEmbedding

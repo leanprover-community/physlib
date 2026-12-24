@@ -142,7 +142,7 @@ def cayleyPMap (T : H →ₗ.[ℂ] H) : H →ₗ.[ℂ] H :=
 
 lemma cayleyPMap_domain_top {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) :
     (cayleyPMap T).domain = ⊤ := by
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have heq : T - (-Complex.I) • 1 = T + Complex.I • 1 := by
     exact LinearPMap.ext rfl fun x hf hg => by
@@ -201,7 +201,7 @@ lemma topDomainToContinuousLinearMap_apply (A : H →ₗ.[ℂ] H) (hdom : A.doma
 
 lemma cayleyPMap_eq_one_sub {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) :
     cayleyPMap T = 1 - (2 * Complex.I) • (T + Complex.I • 1).inverse := by
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have heq : T - (-Complex.I) • 1 = T + Complex.I • 1 := by
     exact LinearPMap.ext rfl fun x hf hg => by
@@ -233,7 +233,7 @@ lemma cayleyPMap_eq_one_sub {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) :
     change (T + Complex.I • 1) x₀ = x
     exact hx₀
   have hinv₀ : (T + Complex.I • 1).inverse xi = x₀ :=
-    LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) hxy
+    LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hker) xi.2 x₀.2 hxy
   have hinv : (T + Complex.I • 1)
       ⟨(T + Complex.I • 1).inverse xi, hxi⟩ = x := by
     have heq : (⟨(T + Complex.I • 1).inverse xi, hxi⟩ :
@@ -262,7 +262,7 @@ lemma cayleyPMap_eq_one_sub_minus {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) 
 /-- The bounded operator represented by the Cayley transform of a self-adjoint `LinearPMap`. -/
 noncomputable def cayleyContinuousLinearMap (T : H →ₗ.[ℂ] H) (hT : IsSelfAdjoint T) :
     H →L[ℂ] H := by
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have hinvdom : (T - (-Complex.I) • 1).inverse.domain = ⊤ := by
     rw [LinearPMap.inverse_domain, hres.2.1]
@@ -276,7 +276,7 @@ def continuousLinearMapToPMap (L : H →L[ℂ] H) : H →ₗ.[ℂ] H :=
 lemma cayleyPMap_eq_continuousLinearMapToPMap {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) :
     cayleyPMap T = continuousLinearMapToPMap (cayleyContinuousLinearMap T hT) := by
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have heq : T - (-Complex.I) • 1 = T + Complex.I • 1 := by
     exact LinearPMap.ext rfl fun x hf hg => by
@@ -327,13 +327,13 @@ lemma cayleyContinuousLinearMap_apply_of_mem_range {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) (y : (T + Complex.I • 1).domain) (x : H)
     (hy : (T + Complex.I • 1) y = x) :
     cayleyContinuousLinearMap T hT x = (T - Complex.I • 1) y := by
-  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := -Complex.I) (by norm_num)
   have heq : T - (-Complex.I) • 1 = T + Complex.I • 1 := by
     exact LinearPMap.ext rfl fun x hf hg => by
       simp [LinearPMap.sub_apply, LinearPMap.add_apply, LinearPMap.smul_apply,
         neg_smul]
-  have hres' := LinearPMap.IsSelfAdjoint.mem_resolventSet_of_im_ne_zero hT
+  have hres' := LinearPMap.IsSelfAdjoint.mem_resolventSet'_of_im_ne_zero hT
     (z := Complex.I) (by norm_num)
   have hker' : (T - Complex.I • 1).toFun.ker = ⊥ := hres'.1
   have hminusdom : (T - (-Complex.I) • 1).domain = T.domain := by
@@ -363,7 +363,8 @@ lemma cayleyContinuousLinearMap_apply_of_mem_range {T : H →ₗ.[ℂ] H}
     exact Submodule.mem_top
   have hminus_inv : (T - (-Complex.I) • 1).inverse
       ⟨x, hxinv⟩ = hyminus := by
-    exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hres.1) hyminus_eq
+    exact LinearPMap.inverse_apply_eq (LinearPMap.toFun_ker_eq_bot_iff.mp hres.1) hxinv
+      hyminus.2 hyminus_eq
   have hc : Continuous (T - (-Complex.I) • 1).inverse.toFun := hres.2.2
   simp only [cayleyContinuousLinearMap, sub_apply, smul_apply]
   rw [topDomainToContinuousLinearMap_apply _ _ hc]

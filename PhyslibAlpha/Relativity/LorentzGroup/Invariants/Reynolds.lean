@@ -5,11 +5,9 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Relativity.LorentzGroup.Basic
-public import PhyslibAlpha.Relativity.SL2C.AxisRotations
-public import Physlib.Relativity.Tensors.ComplexTensor.Metrics.Basic
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Realization.Lorentz
+public import Physlib.Relativity.Tensors.ComplexTensor.Basic
 /-!
 # Reynolds elements for complex Lorentz tensors
 
@@ -117,7 +115,7 @@ lemma toMatrix_rep_down_apply (g : SL(2,ℂ)) (μ ν : Fin 1 ⊕ Fin 3) :
 lemma continuous_toLorentzGroup_apply (i j : Fin 1 ⊕ Fin 3) :
     Continuous fun g : SL(2,ℂ) => (((SL2C.toLorentzGroup g).1 i j : ℝ) : ℂ) := by
   simp only [SL2C.toLorentzGroup_eq_trace]
-  have hg : Continuous fun g : SL(2,ℂ) => (g : Matrix (Fin 2) (Fin 2) ℂ) := continuous_subtype_val
+  have hg : Continuous fun g : SL(2,ℂ) => (g : Matrix (Fin 2) (Fin 2) ℂ) := continuous_subtypeVal
   exact ((continuous_const.matrix_mul ((hg.matrix_mul continuous_const).matrix_mul
     hg.matrix_conjTranspose)).matrix_trace).div_const 2
 
@@ -125,7 +123,7 @@ lemma continuous_toLorentzGroup_apply (i j : Fin 1 ⊕ Fin 3) :
 lemma continuous_toMatrix_rep (k : complexLorentzTensor.Color) (x y : basisIdx k) :
     Continuous fun g : SL(2,ℂ) => LinearMap.toMatrix (complexLorentzTensor.basis k)
       (complexLorentzTensor.basis k) (complexLorentzTensor.rep k g) x y := by
-  have hg : Continuous fun g : SL(2,ℂ) => (g : Matrix (Fin 2) (Fin 2) ℂ) := continuous_subtype_val
+  have hg : Continuous fun g : SL(2,ℂ) => (g : Matrix (Fin 2) (Fin 2) ℂ) := continuous_subtypeVal
   have hi : Continuous fun g : SL(2,ℂ) => (g : Matrix (Fin 2) (Fin 2) ℂ)⁻¹ := by
     simp_rw [SL2C.inverse_coe]
     exact hg.comp continuous_inv

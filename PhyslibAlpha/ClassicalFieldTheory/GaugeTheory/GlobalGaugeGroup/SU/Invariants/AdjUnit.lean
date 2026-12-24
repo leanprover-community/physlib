@@ -108,7 +108,7 @@ lemma basis_repr_adjUnitTensor (n : Fin 2 → GellMann.Index N) :
   change (Module.Basis.tensorProduct (adjBasis N) (adjBasis N)).repr
     ((1 : ℂ) • adjUnitVal N) (n 0, n 1) = _
   simp only [one_smul, adjUnitVal, map_sum, Module.Basis.tensorProduct_repr_tmul_apply,
-    Finsupp.coe_finsetSum, Finset.sum_apply, Module.Basis.repr_self]
+    FunLike.coe_sum, Finset.sum_apply, Module.Basis.repr_self]
   rw [Finset.sum_eq_single (n 0) (fun x _ hx => by simp [hx]) (by simp),
     Finsupp.single_eq_same, smul_eq_mul, mul_one]
   have h := LinearMap.BilinForm.apply_dualBasis_right (traceForm_nondegenerate N)
@@ -154,7 +154,7 @@ lemma invariants_adj_adj_eq_span_adjUnitTensor :
     rw [← hLC, hμ, map_smul, LinearMap.toMatrix_id]
   refine ⟨2 * μ, (Tensor.basis _).repr.injective (Finsupp.ext fun φ => ?_)⟩
   obtain ⟨n, rfl⟩ := adjPairIdx.symm.surjective φ
-  rw [map_smul, Finsupp.smul_apply, basis_repr_adjUnitTensor, smul_eq_mul]
+  rw [map_smul, smul_apply, basis_repr_adjUnitTensor, smul_eq_mul]
   have h := congrFun (congrFun hC (n 0)) (n 1)
   simp only [C, Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at h
   rw [show (![n 0, n 1] : Fin 2 → GellMann.Index N) = n from by funext i; fin_cases i <;> rfl]

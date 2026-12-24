@@ -54,7 +54,7 @@ lemma basis_eq_tensorInt {n : ℕ} {c : Fin n → C}
   simp only [Basis.repr_self]
   ext b'
   simp only [TensorInt.basis_repr_apply, Int.cast_ite, Int.cast_one, Int.cast_zero]
-  rw [Finsupp.single_apply]
+  simp [Finsupp.single_apply, eq_comm]
 
 end Tensor
 

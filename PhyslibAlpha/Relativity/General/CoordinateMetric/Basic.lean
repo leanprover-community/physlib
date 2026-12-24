@@ -11,8 +11,6 @@ public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.LinearCombination
 
 /-!
 
@@ -282,6 +280,15 @@ noncomputable def minkowski (d : ℕ := 3) : CoordinateMetric d :=
 constant field. -/
 lemma minkowski_ginvComp_eq {d : ℕ} (x y : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
     (minkowski d).ginvComp y μ ν = (minkowski d).ginvComp x μ ν :=
+  rfl
+
+/-- The Minkowski metric field is the same at every chart point, `minkowski` being a constant
+field. -/
+lemma minkowski_g_eq {d : ℕ} (x y : SpaceTime d) : (minkowski d).g y = (minkowski d).g x :=
+  rfl
+
+/-- The Minkowski metric is regular on the whole spacetime: its chart domain is everything. -/
+@[simp] lemma minkowski_domain {d : ℕ} : (minkowski d).domain = Set.univ :=
   rfl
 
 /-!

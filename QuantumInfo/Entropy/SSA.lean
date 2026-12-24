@@ -260,7 +260,7 @@ lemma Matrix.opNorm_reindex_proven {l m n p : Type*} [Fintype l] [Fintype m] [Fi
     · refine' ⟨ norm_nonneg _, fun x => _ ⟩;
       convert ContinuousLinearMap.le_opNorm ( LinearMap.toContinuousLinearMap ( Matrix.toEuclideanLin A ) ) (WithLp.toLp 2 ( fun i => x ( f i ) )) using 1;
       · simp [ Matrix.toEuclideanLin, EuclideanSpace.norm_eq ];
-        rw [ ← Equiv.sum_comp e.symm ] ; aesop;
+        rw [ ← Equiv.sum_comp e.symm ] ; simp [Matrix.submatrix_mulVec_equiv]; rfl
       · simp [ EuclideanSpace.norm_eq, Matrix.opNorm ];
         exact Or.inl ( by rw [ ← Equiv.sum_comp f ] );
   · refine' ContinuousLinearMap.opNorm_le_bound _ _ fun a => _;
@@ -268,7 +268,9 @@ lemma Matrix.opNorm_reindex_proven {l m n p : Type*} [Fintype l] [Fintype m] [Fi
     · convert ContinuousLinearMap.le_opNorm ( LinearMap.toContinuousLinearMap ( toEuclideanLin ( Matrix.reindex e f A ) ) ) (WithLp.toLp 2 ( fun i => a ( f.symm i ) )) using 1;
       · simp [ EuclideanSpace.norm_eq, Matrix.toEuclideanLin ];
         rw [ ← Equiv.sum_comp e.symm ]
-        simp [ Matrix.mulVec, dotProduct ] ;
+        simp [ Matrix.mulVec, dotProduct ]
+        congr! 3 with x
+        exact congrArg _ (Equiv.sum_comp f.symm (fun j => A (e.symm x) j * a.ofLp j)).symm
       · congr! 2;
         simp [ EuclideanSpace.norm_eq]
         conv_lhs => rw [ ← Equiv.sum_comp f.symm ] ;

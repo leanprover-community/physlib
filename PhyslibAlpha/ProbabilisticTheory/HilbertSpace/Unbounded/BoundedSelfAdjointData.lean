@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.CayleySpectralData.SpecTheorem
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.CayleySpectralData.Basic
 
 /-!
 
@@ -80,7 +80,7 @@ lemma boundedSelfAdjointSpectralMeasure_reconstruction
     have hcont : Continuous (fun z : spectrum ℂ A => ((f z : ℝ) : ℂ)) := by
       fun_prop
     have hbdd : BddAbove ((fun z : ℂ => ‖z‖) '' (spectrum ℂ A)) :=
-      (spectrum.isCompact A).bddAbove_image continuous_norm.continuousOn
+      (spectrum.isCompact ℂ A).bddAbove_image continuous_norm.continuousOn
     rcases hbdd with ⟨C, hC⟩
     apply MeasureTheory.Integrable.of_bound hcont.aestronglyMeasurable C
     filter_upwards [] with z
@@ -134,7 +134,7 @@ lemma exists_boundedSelfAdjointSpectralSupport
   let E := cfcSpectralMeasure A hA.isStarNormal
   let f : spectrum ℂ A → ℝ := fun z => z.1.re
   have hbdd : BddAbove ((fun z : ℂ => ‖z‖) '' (spectrum ℂ A)) :=
-    (spectrum.isCompact A).bddAbove_image continuous_norm.continuousOn
+    (spectrum.isCompact ℂ A).bddAbove_image continuous_norm.continuousOn
   rcases hbdd with ⟨B, hB⟩
   let C : ℝ := max 0 B
   refine ⟨C, le_max_left _ _, ?_⟩

@@ -502,7 +502,7 @@ lemma succAbove_succSuccAbove_comm {n : ℕ} {c : Fin (n + 1 + 1 + 1) → C}
   apply Fin.val_injective
   simp only [i', j', k', Fin.succSuccAbove, Fin.succAbove, Fin.predPredAbove, lt_def, val_castSucc,
     val_succ, apply_ite Fin.val, apply_dite Fin.val]
-  grind (splits := 60)
+  grind
 
 lemma succSuccAbove_succAbove_comm {n : ℕ} {c : Fin (n + 1 + 1 + 1) → C}
     (k : Fin (n + 1)) (i j : Fin (n + 1 + 1 + 1)) :

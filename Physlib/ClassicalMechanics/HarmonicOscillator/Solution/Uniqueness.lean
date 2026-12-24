@@ -87,24 +87,10 @@ lemma trajectories_unique (IC : InitialConditions) (x : Time → EuclideanSpace 
     (S.energy_conservation_of_equationOfMotion' y hyContDiff hEOM_y t).trans <| by
       have hy0 : y 0 = 0 := by simp [hydef, hx0]
       have hyv0 : ∂ₜ y 0 = 0 := by
-        rw [congrFun hy_deriv 0, hv0, trajectory_velocity_at_zero S IC]; simp
-      simp [HarmonicOscillator.energy, HarmonicOscillator.kineticEnergy,
-        HarmonicOscillator.potentialEnergy, hy0, hyv0, one_div, smul_eq_mul]
-  -- Both energies are nonnegative, so a vanishing total energy forces `y t = 0`.
+        rw [congrFun hy_deriv 0, hv0, trajectory_velocity_at_zero S IC, sub_self]
+      exact (S.energy_eq_zero_iff y 0).2 ⟨hy0, hyv0⟩
   funext t
-  have hk : 0 ≤ S.kineticEnergy y t := by
-    simp only [HarmonicOscillator.kineticEnergy]
-    exact mul_nonneg (mul_nonneg (by norm_num) S.m_pos.le) real_inner_self_nonneg
-  have hp : 0 ≤ S.potentialEnergy (y t) := by
-    simp only [HarmonicOscillator.potentialEnergy, smul_eq_mul]
-    exact mul_nonneg (by norm_num) (mul_nonneg S.k_pos.le real_inner_self_nonneg)
-  have hpe : S.potentialEnergy (y t) = 0 := ((add_eq_zero_iff_of_nonneg hk hp).mp (hE t)).2
-  simp only [HarmonicOscillator.potentialEnergy, smul_eq_mul] at hpe
-  rcases mul_eq_zero.mp hpe with h | h
-  · norm_num at h
-  · have hyt : x t - IC.trajectory S t = 0 :=
-      inner_self_eq_zero.mp ((mul_eq_zero.mp h).resolve_left S.k_ne_zero)
-    exact sub_eq_zero.mp hyt
+  exact sub_eq_zero.mp ((S.energy_eq_zero_iff y t).1 (hE t)).1
 
 end InitialConditions
 

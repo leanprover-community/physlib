@@ -71,7 +71,7 @@ namespace StateSpace
 /-- The expectation value of the `n`-th observable of a dense sequence, as a continuous linear
 functional on the weak dual. -/
 noncomputable def denseEval (n : ℕ) : WeakDual ℝ E →L[ℝ] ℝ :=
-  WeakBilin.eval _ (TopologicalSpace.denseSeq E n)
+  LinearMap.IsWeak.eval (WeakDual.pairing ℝ E) (TopologicalSpace.denseSeq E n)
 
 /-- The expectation values of a dense sequence of observables separate states. -/
 lemma denseEval_injective (x y : stateSpace E)
@@ -97,7 +97,7 @@ lemma exists_pure_representingMeasure (ω : 𝓢[ℝ, E]) :
       barycenter μ = ω ∧ ∀ᵐ φ : stateSpace E ∂(μ : Measure _), (toState φ).IsPure := by
   obtain ⟨μ, hrep, hext⟩ := Choquet.exists_extreme_representingMeasure convex_stateSpace denseEval
     denseEval_injective (ofState ω)
-  exact ⟨μ, ext fun A => (hrep (WeakBilin.eval _ A)).symm,
+  exact ⟨μ, ext fun A => (hrep (LinearMap.IsWeak.eval (WeakDual.pairing ℝ E) A)).symm,
     hext.mono fun φ hφ => (StateSpace.isPure_iff_mem_extremePoints φ).2 hφ⟩
 
 end UnitalPositiveLinearMap
@@ -115,7 +115,7 @@ lemma measurableSet_setOf_isPure : MeasurableSet {ω : stateSpace E | (toState �
     Choquet.measurableSet_extremePoints (convex_stateSpace (E := E))
 
 lemma measurableEmbedding_val : MeasurableEmbedding (Subtype.val : PureState E → stateSpace E) :=
-  MeasurableEmbedding.subtype_coe measurableSet_setOf_isPure
+  MeasurableEmbedding.subtypeVal measurableSet_setOf_isPure
 
 /-- A probability measure on the state space living on the pure states, restricted to them. -/
 lemma map_comap_val_eq {μ : Measure (stateSpace E)}
@@ -128,7 +128,7 @@ lemma isProbabilityMeasure_comap_val {μ : Measure (stateSpace E)} [IsProbabilit
     (hμ : ∀ᵐ φ ∂μ, (toState φ).IsPure) :
     IsProbabilityMeasure (μ.comap (Subtype.val : PureState E → stateSpace E)) := by
   have := congrArg (fun ν : Measure (stateSpace E) => ν univ) (map_comap_val_eq hμ)
-  rw [Measure.map_apply measurable_subtype_coe MeasurableSet.univ, preimage_univ] at this
+  rw [Measure.map_apply measurable_subtypeVal MeasurableSet.univ, preimage_univ] at this
   exact ⟨this.trans measure_univ⟩
 
 /-- With separable observables, every state decomposes into pure states. -/

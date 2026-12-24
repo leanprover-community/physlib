@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.Representation.Covariance.Basic
-public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Algebra.DirectSum.Basic
 
 /-!
 

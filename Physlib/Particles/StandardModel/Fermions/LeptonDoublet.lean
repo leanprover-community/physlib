@@ -176,11 +176,11 @@ lemma repGaugeGroupI_tmul_basis_eq_sum (g : GaugeGroupI) (k j : Fin 2) :
     (EuclideanSpace.basisFun (Fin 2) ℂ).toBasis)).repr.injective
   ext ⟨⟨k, l⟩, m⟩
   simp only [EuclideanSpace.basisFun_apply, repGaugeGroupI_tmul, valLinEquiv_apply, map_smul,
-    Finsupp.coe_smul, Pi.smul_apply,
+    FunLike.coe_smul, Pi.smul_apply,
     Module.Basis.tensorProduct_repr_tmul_apply, OrthonormalBasis.coe_toBasis_repr_apply,
-    EuclideanSpace.basisFun_repr, ofLp_toLpLin, PiLp.ofLp_single, toLin'_apply, mulVec_single,
+    EuclideanSpace.basisFun_repr, ofLp_toLpLin, PiLp.ofLp_single, mulVec_single,
     MulOpposite.op_one, col_apply, one_smul, Module.Basis.repr_self, smul_eq_mul, map_sum,
-    Finsupp.coe_finsetSum, Finset.sum_apply, PiLp.single_apply, ite_mul, one_mul, zero_mul,
+    FunLike.coe_sum, Finset.sum_apply, PiLp.single_apply, ite_mul, one_mul, zero_mul,
     mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
   ring
 
@@ -268,7 +268,7 @@ sixth power and therefore act trivially.
 /-- The central `ℤ₆` subgroup acts trivially on `(1, 2)_{-3}`. -/
 lemma gaugeGroup_subgroup_ℤ₆_le_ker_repGaugeGroupI :
     GaugeGroupQuot.subgroup .ℤ₆ ≤ repGaugeGroupI.ker := by
-  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, IsConcreteLE.le_iff,
+  simp only [GaugeGroupQuot.subgroup, gaugeGroupℤ₆SubGroup, IsMemLE.le_iff_mem_imp_mem,
     MonoidHom.mem_range, gaugeGroupℤ₆Hom_apply, Subtype.exists,
     mem_repGaugeGroupI_ker_iff_eq, forall_exists_index]
   rintro g x hx ⟨rfl⟩

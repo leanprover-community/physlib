@@ -6,6 +6,7 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.Basic
+public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
 /-!
 # The components of the fermion symbols
 
@@ -632,7 +633,7 @@ lemma repGauge_u1_bard (t : unitary ℂ) (f : Fin 3) {n : ℕ} (l : Fin n → Fi
     repGauge ((1, 1, t) : GaugeGroupI) (bardComponent f l j)
       = (star (t : ℂ)) ^ 2 • bardComponent f l j := by
   rw [rep_bardComponent]
-  simp [Matrix.one_apply, unitary_inv_coe, apply_ite (starRingEnd ℂ)]
+  simp [Matrix.one_apply, unitary_inv_coe]
 
 /-!
 
@@ -700,7 +701,7 @@ lemma repGauge_u1_baru (t : unitary ℂ) (f : Fin 3) {n : ℕ} (l : Fin n → Fi
     repGauge ((1, 1, t) : GaugeGroupI) (baruComponent f l j)
       = (t : ℂ) ^ 4 • baruComponent f l j := by
   rw [rep_baruComponent]
-  simp [Matrix.one_apply, unitary_inv_coe, apply_ite (starRingEnd ℂ)]
+  simp [Matrix.one_apply, unitary_inv_coe]
 
 /-!
 
@@ -776,7 +777,7 @@ lemma repGauge_u1_barQ (t : unitary ℂ) (f : Fin 3) {n : ℕ} (l : Fin n → Fi
       = (t : ℂ) • barQComponent f l (s, c, w) := by
   rw [rep_barQComponent]
   fin_cases w <;>
-    simp [Matrix.one_apply, unitary_inv_coe, apply_ite (starRingEnd ℂ)]
+    simp [Matrix.one_apply, unitary_inv_coe]
 
 /-!
 
@@ -846,7 +847,7 @@ lemma repGauge_u1_barL (t : unitary ℂ) (f : Fin 3) {n : ℕ} (l : Fin n → Fi
       = (star (t : ℂ)) ^ 3 • barLComponent f l (s, w) := by
   rw [rep_barLComponent]
   fin_cases w <;>
-    simp [Matrix.one_apply, unitary_inv_coe, apply_ite (starRingEnd ℂ)]
+    simp [Matrix.one_apply, unitary_inv_coe]
 
 /-!
 

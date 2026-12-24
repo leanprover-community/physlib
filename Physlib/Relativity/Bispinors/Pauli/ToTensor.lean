@@ -161,8 +161,8 @@ lemma toTensor_eq_ofGaussianInt : σ^^^ = ofGaussianInt (fun b =>
   simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue]
   repeat rw [basis_eq_ofGaussianInt]
   have hI : I = GaussianInt.toComplex ⟨0, 1⟩ := by simp [GaussianInt.toComplex_def']
-  simp only [Fin.isValue, map_sub, map_add, _root_.map_smul, Finsupp.coe_sub, Finsupp.coe_add,
-    Finsupp.coe_smul, Pi.sub_apply, Pi.add_apply, ofGaussianInt_basis_repr_apply, Pi.smul_apply,
+  simp only [Fin.isValue, map_sub, map_add, _root_.map_smul, FunLike.coe_sub, FunLike.coe_add,
+    FunLike.coe_smul, Pi.sub_apply, Pi.add_apply, ofGaussianInt_basis_repr_apply, Pi.smul_apply,
     smul_eq_mul, hI, Nat.succ_eq_add_one, Nat.reduceAdd]
   simp only [Fin.isValue, ← map_mul, ← map_add, ← map_sub]
   apply (Function.Injective.eq_iff GaussianInt.toComplex_injective).mpr

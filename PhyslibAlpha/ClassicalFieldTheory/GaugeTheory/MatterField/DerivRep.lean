@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Basic
 public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
 /-!
 # The derivative of a representation of a global gauge group
 

@@ -16,8 +16,13 @@ is `SU(3) × SU(2) × U(1)`.
 
 Geometrically, a gauge theory is described in terms of a principal bundle with the gauge group G
 as its fiber, whose gauge transformations are the continuous, fiber-preserving maps of the bundle
-that commute with the right action of G. [19] Gauge transformations form a group. [20] The gauge
-field is a connection on the principal bundle. [TODO]
+that commute with the right action of G. [19] Gauge transformations form a group. [20] For a
+smooth principal bundle whose structure group is a Lie group, the total space is a smooth manifold
+carrying fundamental vertical vector fields [31], and the gauge field is a principal connection —
+a smooth Lie-algebra-valued one-form on the total space whose kernel defines a right-invariant
+horizontal distribution. [32] The smooth gauge transformations form a subgroup acting on principal
+connections by inverse pullback, transforming local gauge potentials along any smooth section by
+A ↦ Ad_U A − U^* θ_R. [33]
 
 Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
 group. [21] On the trivial bundle a connection is determined by its restriction to the identity
@@ -54,8 +59,9 @@ a matrix Lie group, whose elements are the global gauge transformations. [15] A 
 matrices by closed conditions, such as unitarity or a fixed determinant, is built from the closed
 submonoid those conditions define. For unitary conditions an invertible matrix lies in the group
 exactly when it satisfies them. [16] SU(n) is such a group, the special unitary n × n matrices
-acting on the n components of a field in the fundamental representation. [17] The product of two
-global gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
+acting on the n components of a field in the fundamental representation. [17] U(1) is the group
+of unitary 1 × 1 matrices, the phases acting on a charged field. [27] The product of two global
+gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
 groups. [18]
 
 #### Gauge jets
@@ -75,6 +81,15 @@ inhomogeneous term. Its cocycle law describes how that term combines under succe
 transformations. [13] Its structure equation ∂_μ ω_ν − ∂_ν ω_μ = [ω_μ, ω_ν] says that a
 pure-gauge field has vanishing field strength. [14]
 
+On four-dimensional spacetime, taking the Taylor series at x defines a group homomorphism J
+from the smooth gauge transformations of the geometric formulation to G_J. The jet J(U) has
+value U(x) at x and Maurer–Cartan form ω_μ(J(U)) = J((∂_μ U) U⁻¹). [29]
+
+Each component A_μ of a smooth gauge potential gives a Lie algebra jet J(A_μ). Transforming
+the potential by U and then taking its jet gives the same result as transforming the jet by
+J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). The same law holds for a connection on the
+trivial bundle via its potential on the identity section. [30]
+
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
 smooth local gauge transformations, modulo agreement of all derivatives at x, with the gauge
@@ -83,7 +98,8 @@ jets. [TODO] Progress on this identification is tracked in a GitHub issue {6}.
 #### The Standard Model gauge group
 
 The Standard Model gauge group {3} is SU(3) × SU(2) × U(1), with its projections onto the three
-factors and a central discrete subgroup of sixth roots of unity. [1]
+factors and a central discrete subgroup of sixth roots of unity. [1] Its elements act on
+ℂ³ ⊕ ℂ² ⊕ ℂ by the block-diagonal matrices diag(g₃, g₂, u), which form a global gauge group. [28]
 
 #### The non-abelian theory
 
@@ -134,17 +150,17 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.SU.groupEquiv`
 18. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Prod.lean — `GlobalGaugeGroup.prod`,
    `GlobalGaugeGroup.mem_prod_iff`, `GlobalGaugeGroup.prodGroupEquiv`
-19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform`
-20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform.instGroup`
-21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
+19. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform`
+20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform.instGroup`
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LocalGaugeTransform.lean —
    `GlobalGaugeGroup.TrivialBundle`
 22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialConnection`, `GlobalGaugeGroup.GaugePotential`,
    `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
-23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/GaugeTransformation.lean —
-   `GlobalGaugeGroup.GaugeTransform.ofContinuousMap`, `GlobalGaugeGroup.GaugeTransform.trivialEquiv`
+23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
+   `GaugeTheory.GaugeTransform.ofContinuousMap`, `GaugeTheory.GaugeTransform.trivialEquiv`
 24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.TrivialConnection.smul_form`,
    `GlobalGaugeGroup.TrivialConnection.potential_smul`, `GlobalGaugeGroup.GaugePotential.smul_form`
@@ -152,13 +168,38 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
 26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
+27. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/U1.lean — `GlobalGaugeGroup.U1`,
+   `GlobalGaugeGroup.mem_U1_iff_mem_unitaryGroup`, `GlobalGaugeGroup.U1.groupEquiv`
+28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
+   `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
+   `StandardModel.gaugeGroupEquiv_val`
+29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
+   `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
+   `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
+30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
+   `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
+   `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
+   `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
+31. PhyslibAlpha/Mathematics/TauCeti/Geometry/Manifold/FiberBundle/Principal.lean —
+   `TauCeti.PrincipalBundle.contMDiffFiberBundle_iff`,
+   `TauCeti.PrincipalBundle.contMDiff_op_smul`,
+   `TauCeti.PrincipalBundle.ker_mfderiv_proj_eq_range_mfderiv_totalSpaceMk_smul_one`
+32. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Connection.lean —
+   `GaugeTheory.PrincipalConnection.fundamentalVectorField`, `GaugeTheory.PrincipalConnection`,
+   `GaugeTheory.PrincipalConnection.horizontalSubspace`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential_smul`,
+   `GaugeTheory.PrincipalConnection.trivial`
+33. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeAction.lean —
+   `GaugeTheory.smoothGaugeTransforms`,
+   `GaugeTheory.PrincipalConnection.instMulActionSmoothGaugeTransforms`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential_smul_gauge`
 
 ## References
 
 1. Electromagnetic Potential API map — Physlib/Electromagnetism/Kinematics/API-map.md
-2. Wikipedia, Mathematical descriptions of the electromagnetic field, Gauge freedom,
-   https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom
+2. Wikipedia, Mathematical descriptions of the electromagnetic field, [Gauge freedom](https://en.wikipedia.org/wiki/Mathematical_descriptions_of_the_electromagnetic_field#Gauge_freedom)
 3. Standard Model gauge group API map — Physlib/Particles/StandardModel/GaugeGroup/API-map.md
-4. Wikipedia, Gauge theory, https://en.wikipedia.org/wiki/Gauge_theory
-5. Physlib GitHub issue #859, https://github.com/leanprover-community/physlib/issues/859
-6. Physlib GitHub issue #1978, https://github.com/leanprover-community/physlib/issues/1978
+4. Wikipedia, Gauge theory, <https://en.wikipedia.org/wiki/Gauge_theory>
+5. Physlib GitHub issue #859, <https://github.com/leanprover-community/physlib/issues/859>
+6. Physlib GitHub issue #1978, <https://github.com/leanprover-community/physlib/issues/1978>

@@ -199,7 +199,7 @@ If a charge spectrum `x` allows a term `T`, then it has a subset which minimally
 lemma subset_minimallyAllowsTerm_of_allowsTerm
     (hx : x.AllowsTerm T) : ∃ y ∈ powerset x, y.MinimallyAllowsTerm T := by
   have hPresent : (x.powerset.filter (fun y => y.AllowsTerm T)) ≠ ∅ := by
-    rw [← @Finset.nonempty_iff_ne_empty]
+    rw [Finset.ne_empty_iff_nonempty]
     use x
     simp [hx]
   obtain ⟨y, h1, h2⟩ := min_exists (x.powerset.filter (fun y => y.AllowsTerm T)) hPresent
