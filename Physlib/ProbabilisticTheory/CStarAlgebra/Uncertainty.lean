@@ -6,7 +6,6 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.ForMathlib.PosSemidef
-public import Physlib.Meta.TODO.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Commutator
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
 
@@ -23,6 +22,9 @@ commutator matrix `Ω` with entries `ω ⁅aᵢ, aⱼ⁆ / 2i`. Positivity of `�
 relation of the family and gives `|det Ω| ≤ det Σ`. For two observables it is the
 Robertson–Schrödinger relation `Cov(a, b)² + |ω ⁅a, b⁆|² / 4 ≤ Var a · Var b`. Dropping the
 covariance leaves the Robertson relation `|ω ⁅a, b⁆|² / 4 ≤ Var a · Var b`.
+
+For bounded observables in vector states, see `Physlib.QuantumMechanics.HilbertSpaces.Uncertainty`
+for the agreement with the symmetric-operator formulation.
 
 ## ii. Key results
 
@@ -57,9 +59,6 @@ open scoped ComplexOrder
 namespace ProbabilisticTheory.State
 
 variable {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing 𝒜]
-
-TODO "Connect the covariance, the variance and the uncertainty relations of states with their
-  vector-state versions for symmetric operators in `QuantumMechanics.Operators.Uncertainty`."
 
 /-! ## A. An uncertainty relation for a family of observables -/
 
