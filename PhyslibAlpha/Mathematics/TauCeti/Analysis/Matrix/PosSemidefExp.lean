@@ -6,7 +6,7 @@ Authors: Daniel Leonforte
 module
 
 public import PhyslibAlpha.Mathematics.TauCeti.LinearAlgebra.Matrix.PosSemidef
-public import PhyslibAlpha.Mathematics.TauCeti.Topology.Instances.Matrix
+public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
