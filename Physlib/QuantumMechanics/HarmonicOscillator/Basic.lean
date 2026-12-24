@@ -275,7 +275,7 @@ lemma kineticOperator_apply_schwartz (f : 𝓢(Space d, ℂ))
       (2 * Q.m)⁻¹ • momentumSqOperator ⟨schwartzEquiv volume f, h⟩ :=
     LinearPMap.smul_apply _ _ _
   rw [h1]
-  erw [LinearPMap.sum_apply]
+  simp only [momentumSqOperator_eq, LinearPMap.sum_apply]
   rw [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.real_smul_eq_coe_smul (K := ℂ), map_smul,
     map_sum, Submodule.coe_smul, Submodule.coe_sum]
   congr 1
