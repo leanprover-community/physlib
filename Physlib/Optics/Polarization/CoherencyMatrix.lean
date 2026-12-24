@@ -119,18 +119,16 @@ def JonesVector.toCoherencyMatrix (v : JonesVector) : CoherencyMatrix where
 lemma JonesVector.mat_toCoherencyMatrix (v : JonesVector) :
     v.toCoherencyMatrix.mat = Matrix.vecMulVec v.val.ofLp (star v.val.ofLp) := rfl
 
+/-- Scaling a Jones vector by a complex amplitude scales its coherency matrix by `‖c‖₊ ^ 2`. -/
+lemma JonesVector.toCoherencyMatrix_smul (c : ℂ) (v : JonesVector) :
+    (c • v).toCoherencyMatrix = (‖c‖₊ ^ 2) • v.toCoherencyMatrix := by
+  ext : 1
+  simp [smul_smul, Complex.conj_mul']
+
 /-- The coherency matrix forgets the common phase of a Jones vector. -/
 lemma JonesVector.toCoherencyMatrix_globalPhase (v : JonesVector) (c : ℂ) (hc : ‖c‖ = 1) :
     (c • v).toCoherencyMatrix = v.toCoherencyMatrix := by
-  have hmul : c * star c = 1 := by
-    rw [Complex.star_def, Complex.mul_conj', hc, Complex.ofReal_one, one_pow]
-  ext i j
-  simp only [mat_toCoherencyMatrix, Matrix.vecMulVec_apply, val_smul, WithLp.ofLp_smul,
-    Pi.smul_apply, smul_eq_mul, Pi.star_apply, star_mul]
-  calc
-    c * v.val.ofLp i * (star (v.val.ofLp j) * star c)
-        = (c * star c) * (v.val.ofLp i * star (v.val.ofLp j)) := by ring
-    _ = v.val.ofLp i * star (v.val.ofLp j) := by rw [hmul, one_mul]
+  simp [toCoherencyMatrix_smul, show ‖c‖₊ = 1 from NNReal.eq hc]
 
 /-- Congruence action `J C Jᴴ` of a Jones matrix on a coherency matrix as an `ℝ≥0`-linear map,
 preserving positive semidefiniteness. -/
@@ -145,24 +143,21 @@ lemma JonesMatrix.mat_actCoherencyMatrix (J : JonesMatrix) (C : CoherencyMatrix)
     (J.actCoherencyMatrix C).mat = J.mat * C.mat * J.matᴴ := rfl
 
 @[simp]
-lemma JonesMatrix.actCoherencyMatrix_one (C : CoherencyMatrix) :
-    (1 : JonesMatrix).actCoherencyMatrix C = C := by
+lemma JonesMatrix.actCoherencyMatrix_one :
+    (1 : JonesMatrix).actCoherencyMatrix = LinearMap.id := by
   ext : 2
   simp
 
-lemma JonesMatrix.actCoherencyMatrix_mul (A B : JonesMatrix) (C : CoherencyMatrix) :
-    (A * B).actCoherencyMatrix C = A.actCoherencyMatrix (B.actCoherencyMatrix C) := by
-  ext : 1
-  simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+lemma JonesMatrix.actCoherencyMatrix_mul (A B : JonesMatrix) :
+    (A * B).actCoherencyMatrix = A.actCoherencyMatrix ∘ₗ B.actCoherencyMatrix := by
+  ext : 2
+  simp [Matrix.mul_assoc]
 
 /-- Congruence action of a Jones matrix commutes with mapping a Jones vector to
 `CoherencyMatrix`. -/
 lemma JonesMatrix.actCoherencyMatrix_toCoherencyMatrix (J : JonesMatrix) (v : JonesVector) :
     J.actCoherencyMatrix v.toCoherencyMatrix = (J • v).toCoherencyMatrix := by
-  ext i j
-  simp [Matrix.vecMulVec_apply, JonesMatrix.val_smul, Matrix.mul_apply,
-    Matrix.conjTranspose_apply, WithLp.ofLp_smul, Matrix.smul_eq_mulVec,
-    Matrix.mulVec, dotProduct, Fin.sum_univ_two, star_add, star_mul]
-  ring
+  ext : 1
+  simp [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec]
 
 end Optics
