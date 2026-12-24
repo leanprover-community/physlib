@@ -7,7 +7,6 @@ Physlib/QFT/AnomalyCancellation/Basic.lean : line 1 : ERR_ERW : 2 uses of erw
 Physlib/QFT/PerturbationTheory/FieldStatistics/Basic.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/QFT/PerturbationTheory/Koszul/KoszulSign.lean : line 1 : ERR_ERW : 3 uses of erw
 Physlib/QFT/PerturbationTheory/WickContraction/Sign/InsertSome.lean : line 1 : ERR_ERW : 1 uses of erw
-Physlib/QFT/QED/AnomalyCancellation/ConstAbs.lean : line 1 : ERR_ERW : 3 uses of erw
 Physlib/QFT/QED/AnomalyCancellation/Even/BasisLinear.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/QuantumMechanics/HarmonicOscillator/Basic.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/Relativity/SL2C/Basic.lean : line 1 : ERR_ERW : 1 uses of erw
