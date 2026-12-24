@@ -286,6 +286,8 @@ public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
 public import PhyslibAlpha.Cosmology.FLRW.PerfectFluidStressEnergy
 public import PhyslibAlpha.Cosmology.FLRW.Perturbation
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
+public import PhyslibAlpha.Electromagnetism.PointParticle.ScreenedPotential.Basic
+public import PhyslibAlpha.Electromagnetism.PointParticle.ScreenedPotential.Distribution
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.FluidDynamics.FluidFlow.AdiabaticLaw
 public import PhyslibAlpha.FluidDynamics.FluidFlow.MaterialDerivative
