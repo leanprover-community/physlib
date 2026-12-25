@@ -282,6 +282,7 @@ public import PhyslibAlpha.Cosmology.FLRW.Basic
 public import PhyslibAlpha.Cosmology.FLRW.ChristoffelForFriedmann
 public import PhyslibAlpha.Cosmology.FLRW.FriedmannCurvature
 public import PhyslibAlpha.Cosmology.FLRW.FriedmannEquations
+public import PhyslibAlpha.Cosmology.FLRW.HomogeneousScalarField.Basic
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
 public import PhyslibAlpha.Cosmology.FLRW.PerfectFluidStressEnergy
 public import PhyslibAlpha.Cosmology.FLRW.Perturbation
