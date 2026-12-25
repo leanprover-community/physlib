@@ -1040,4 +1040,5 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock
 public import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 public import PhyslibAlpha.SpaceAndTime.TimeAndSpace.FixedTime
+public import PhyslibAlpha.Thermodynamics.HeatEngine.Carnot
 public import PhyslibAlpha.Thermodynamics.Temperature.OfEnergy
