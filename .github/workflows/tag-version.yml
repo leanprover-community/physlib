@@ -1,0 +1,85 @@
+on:
+  workflow_run:
+    workflows: ["Style linters"]
+    types: [completed]
+    branches: [master]
+
+name: Tag Lean version
+
+# Creates the tag `vX.Y.Z` the first time a commit on master that is built against
+# `leanprover/lean4:vX.Y.Z` passes CI. Downstream projects pin to these tags alongside the
+# Mathlib tag of the same name, so a commit is only tagged when:
+# - it was pushed to master and every job of `build.yml` passed on it.
+# - `lakefile.toml` requires Mathlib at the tag matching the toolchain.
+# If the tag already exists the run does nothing.
+
+permissions:
+  contents: write
+
+# Runs one at a time, so two commits finishing CI together cannot race to create the tag.
+concurrency:
+  group: tag-lean-version
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag the toolchain version
+    if: >-
+      github.repository == 'leanprover-community/physlib' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      # The commit CI ran on, which need not be the tip of master.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: read the toolchain and Mathlib versions
+        id: versions
+        run: |
+          python3 - <<'EOF'
+          import os
+          import re
+          import tomllib
+
+          def output(**kwargs):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                  for key, value in kwargs.items():
+                      f.write(f"{key}={value}\n")
+
+          toolchain = open("lean-toolchain").read().strip()
+          match = re.fullmatch(r"leanprover/lean4:(v\d+\.\d+\.\d+(?:-rc\d+)?)", toolchain)
+          if match is None:
+              print(f"::notice::Toolchain {toolchain} is not a Lean release, so no tag is made.")
+              output(tag="")
+              raise SystemExit(0)
+          version = match.group(1)
+
+          with open("lakefile.toml", "rb") as f:
+              lakefile = tomllib.load(f)
+          mathlib = [r for r in lakefile.get("require", []) if r.get("name") == "mathlib"]
+          rev = mathlib[0].get("rev") if mathlib else None
+          if rev != version:
+              print(f"::notice::Mathlib is required at {rev}, not at the tag {version}, "
+                    "so no tag is made.")
+              output(tag="")
+              raise SystemExit(0)
+
+          output(tag=version)
+          EOF
+
+      - name: create the tag if it does not exist
+        if: steps.versions.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.versions.outputs.tag }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null 2>&1; then
+            echo "::notice::Tag $TAG already exists, so it is left where it is."
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" > /dev/null
+          echo "::notice::Created tag $TAG at $SHA."
