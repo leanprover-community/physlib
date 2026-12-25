@@ -11,3 +11,4 @@ Physlib/QFT/QED/AnomalyCancellation/Even/BasisLinear.lean : line 1 : ERR_ERW : 1
 Physlib/Relativity/SL2C/Basic.lean : line 1 : ERR_ERW : 1 uses of erw
 Physlib/Relativity/Tensors/Contraction/UnitTensorContraction.lean : line 1 : ERR_ERW : 3 uses of erw
 Physlib/Relativity/Tensors/Dual.lean : line 1 : ERR_ERW : 1 uses of erw
+Physlib/Units/PositiveRealUnit.lean : line 3 : ERR_COP_DUP : Multiple copyright lines in header
