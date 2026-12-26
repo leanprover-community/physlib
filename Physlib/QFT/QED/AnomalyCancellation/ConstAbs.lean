@@ -123,10 +123,8 @@ set_option backward.isDefEq.respectTransparency false in
 lemma boundary_accGrav' (k : Fin n) : accGrav n.succ S =
     ∑ i : Fin (k.succ.val + (n.succ - k.succ.val)), S (Fin.cast (boundary_split k) i) := by
   simp only [succ_eq_add_one, accGrav, LinearMap.coe_mk, AddHom.coe_mk, Fin.val_succ]
-  erw [Finset.sum_equiv (Fin.castOrderIso (boundary_split k)).toEquiv]
-  · intro i
-    simp only [Fin.val_succ, mem_univ, RelIso.coe_fn_toEquiv]
-  · exact fun _ _ => rfl
+  exact Fintype.sum_equiv (Fin.castOrderIso (boundary_split k)).toEquiv.symm
+    _ _ (fun _ => rfl)
 
 set_option backward.isDefEq.respectTransparency false in
 include hS in
@@ -161,8 +159,8 @@ lemma not_hasBoundary_zero_le (hnot : ¬ (HasBoundary S)) (h0 : S (0 : Fin n.suc
   · rename_i i hii
     have hnott := hnot ⟨i, succ_lt_succ_iff.mp hi⟩
     have hii := hii (lt_of_succ_lt hi)
-    erw [← hii] at hnott
-    exact (val_le_zero hS (hnott h0)).symm
+    have hlt : S ⟨i, lt_of_succ_lt hi⟩ < 0 := hii ▸ h0
+    exact (val_le_zero hS (hnott hlt)).symm
 
 include hS in
 lemma not_hasBoundry_zero (hnot : ¬ (HasBoundary S)) (i : Fin n.succ) :
@@ -219,7 +217,8 @@ lemma AFL_even_Boundary {A : (PureU1 (2 * n.succ)).LinSols} (h : ConstAbsSorted 
   change ∑ i, A.val i = _ at h0
   simp only [succ_eq_add_one, mul_eq, cast_add, cast_mul, cast_ofNat,
     cast_one, add_sub_add_right_eq_sub] at h0
-  erw [pureU1_linear A] at h0
+  have hsum : (∑ i, A.val i) = 0 := pureU1_linear A
+  rw [hsum] at h0
   simp only [zero_eq_mul, hA, or_false] at h0
   rw [← @Nat.cast_inj ℚ]
   linear_combination h0 / 2

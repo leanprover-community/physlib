@@ -127,7 +127,7 @@ noncomputable def covDerivConjBoson (j : T.BosonSpecies) {n : ℕ}
 /-- The field strength and its ordered covariant derivatives `∇_l F_μν^φ`, included from
   the real gauge-only algebra through the connection factor. -/
 noncomputable def covDerivFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] T.LocalFieldAlgebra :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] T.LocalFieldAlgebra :=
   (T.includeConnection.restrictScalars ℝ).toLinearMap ∘ₗ
     (Algebra.TensorProduct.includeRight (R := ℝ) (A := ℂ)
       (B := LocalGaugeFieldAlgebra G)).toLinearMap ∘ₗ
@@ -136,13 +136,13 @@ noncomputable def covDerivFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fi
 variable {T}
 
 lemma covDerivFieldStrength_apply (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     T.covDerivFieldStrength l μ ν φ
       = T.includeConnection ((1 : ℂ) ⊗ₜ[ℝ]
           LocalGaugeFieldAlgebra.covDerivFieldStrength G l μ ν φ) := rfl
 
 /-- Zero covariant derivatives give the included field strength. -/
-lemma covDerivFieldStrength_nil (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+lemma covDerivFieldStrength_nil (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     T.covDerivFieldStrength [] μ ν φ
       = T.includeConnection ((1 : ℂ) ⊗ₜ[ℝ] LocalGaugeFieldAlgebra.fieldStrength G μ ν
         φ) := rfl
@@ -151,7 +151,7 @@ lemma covDerivFieldStrength_nil (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ 
   by the realization theory, the tower being natural along the inclusion of the connection
   factor. -/
 lemma covDerivFieldStrength_eq_iteratedCovDerivAdjoint (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     T.covDerivFieldStrength l μ ν φ
       = iteratedCovDerivAdjoint T.gaugeField l
           (fieldStrength T.gaugeField μ ν) 0 φ := by
@@ -232,7 +232,7 @@ lemma repJet_covDerivConjBoson (j : T.BosonSpecies) {n : ℕ} (l : Fin n → (Fi
 /-- The gauge law of the included field-strength tower. A jet acts through the dual
   adjoint action of the value of its inverse, from the gauge-only law. -/
 lemma repJet_covDerivFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     T.repJet U (T.covDerivFieldStrength l μ ν φ)
       = T.covDerivFieldStrength l μ ν ((G.adjointRep (G.evalGaugeJet
         U⁻¹)).dualMap φ) := by
@@ -288,7 +288,7 @@ lemma repJet_covDerivConjBoson_ofConstant_eval (j : T.BosonSpecies)
 /-- The jet action on the field-strength tower factors through evaluation, with no
   condition. -/
 lemma repJet_covDerivFieldStrength_ofConstant_eval (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     T.repJet U (T.covDerivFieldStrength l μ ν φ)
       = T.repJet (G.gaugeJetOfConstant (G.evalGaugeJet U)) (T.covDerivFieldStrength l
         μ ν φ) := by
@@ -368,7 +368,7 @@ private lemma includeConnection_one_tmul_real_smul (r : ℝ) (x : LocalGaugeFiel
 /-- The Lorentz law of the field-strength tower, with no condition. Every covariant slot
   and both covector indices mix by the columns of the Lorentz matrix. -/
 lemma repLorentzGroup_covDerivFieldStrength {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     T.repLorentzGroup Λ (T.covDerivFieldStrength (List.ofFn l) μ ν φ)
       = ∑ p : Fin n → (Fin 1 ⊕ Fin 3), (∏ k, L[Λ] (p k) (l k)) •
           ∑ a, L[Λ] a μ • ∑ b, L[Λ] b ν • T.covDerivFieldStrength (List.ofFn p) a b φ := by
@@ -440,7 +440,7 @@ lemma repLorentzGroup_covDerivConjBoson_mem (j : T.BosonSpecies)
 /-- A Lorentz transformation carries an element of the field-strength tower into any
   subalgebra containing the whole tower of its adjoint covector, with no condition. -/
 lemma repLorentzGroup_covDerivFieldStrength_mem (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra)
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra)
     (hS : ∀ (l' : List (Fin 1 ⊕ Fin 3)) (a b : Fin 1 ⊕ Fin 3),
       T.covDerivFieldStrength l' a b φ ∈ S) :
     T.repLorentzGroup Λ (T.covDerivFieldStrength l μ ν φ) ∈ S := by
@@ -468,14 +468,14 @@ two fermionic towers anticommute, whatever their species.
 
 /-- The gauge-field symbols are central, since they lie in the connection factor. -/
 lemma gaugeField_commute (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (ψ : Module.Dual ℝ G.lieSubalgebra) (x : T.LocalFieldAlgebra) :
+    (ψ : Module.Dual ℝ G.lieAlgebra) (x : T.LocalFieldAlgebra) :
     Commute (T.gaugeField p μ ψ) x := by
   rw [gaugeField_apply]
   exact includeConnection_commute _ x
 
 /-- The field-strength tower is central, since it lies in the connection factor. -/
 lemma commute_covDerivFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) (x : T.LocalFieldAlgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) (x : T.LocalFieldAlgebra) :
     Commute (T.covDerivFieldStrength l μ ν φ) x := by
   rw [covDerivFieldStrength_apply]
   exact includeConnection_commute _ x
@@ -605,7 +605,7 @@ lemma covDerivConjFermion_anticomm_covDerivConjFermion (i j : T.FermionSpecies) 
   is, the gauge-field symbols commuting, and the iterated covariant derivative is linear in
   the family it differentiates. -/
 lemma covDerivFieldStrength_swap (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     T.covDerivFieldStrength l ν μ φ = - T.covDerivFieldStrength l μ ν φ := by
   have hswap : fieldStrength (LocalGaugeFieldAlgebra.derivA G) ν μ
       = fun t => - fieldStrength (LocalGaugeFieldAlgebra.derivA G) μ ν t :=
@@ -620,8 +620,8 @@ lemma covDerivFieldStrength_swap (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕
 /-- Along a functional vanishing on every bracket, such as a hypercharge coordinate, the
   field-strength tower depends only on the multiset of its derivative slots, since there the
   covariant derivatives are the ordinary ones, which commute. -/
-lemma covDerivFieldStrength_eq_of_perm_of_map_lie {φ : Module.Dual ℝ G.lieSubalgebra}
-    (hφ : ∀ x y : G.lieSubalgebra, φ ⁅x, y⁆ = 0) {l l' : List (Fin 1 ⊕ Fin 3)}
+lemma covDerivFieldStrength_eq_of_perm_of_map_lie {φ : Module.Dual ℝ G.lieAlgebra}
+    (hφ : ∀ x y : G.lieAlgebra, φ ⁅x, y⁆ = 0) {l l' : List (Fin 1 ⊕ Fin 3)}
     (hl : l.Perm l') (μ ν : Fin 1 ⊕ Fin 3) :
     T.covDerivFieldStrength l μ ν φ = T.covDerivFieldStrength l' μ ν φ := by
   rw [covDerivFieldStrength_eq_iteratedCovDerivAdjoint,
@@ -644,14 +644,14 @@ such a map (`GaugeFieldData.massWeightPoly_gaugeField`).
 section MassWeight
 
 variable (P : T.LocalFieldAlgebra →ₐ[ℂ] Polynomial T.LocalFieldAlgebra)
-  (hA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieSubalgebra),
+  (hA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieAlgebra),
     P (T.gaugeField p μ ψ)
       = Polynomial.monomial (2 * (1 + Multiset.card p)) (T.gaugeField p μ ψ))
 
 include hA in
 /-- The gauge-field hypothesis in the form of the eigenspace submodules. -/
 lemma gaugeField_mem_massWeightEigenspace (p : Multiset (Fin 1 ⊕ Fin 3))
-    (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieAlgebra) :
     T.gaugeField p μ ψ ∈
       GaugeBoson.massWeightEigenspace P (2 * (1 + Multiset.card p)) :=
   GaugeBoson.mem_massWeightEigenspace_iff.mpr (hA p μ ψ)
@@ -659,7 +659,7 @@ lemma gaugeField_mem_massWeightEigenspace (p : Multiset (Fin 1 ⊕ Fin 3))
 include hA in
 /-- The mass weight of the field-strength tower is `4 + 2 * |l|`. -/
 lemma massWeight_covDerivFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     P (T.covDerivFieldStrength l μ ν φ)
       = Polynomial.monomial (4 + 2 * l.length) (T.covDerivFieldStrength l μ ν φ) := by
   have hmem := GaugeBoson.iteratedCovDerivAdjoint_mem_massWeightEigenspace

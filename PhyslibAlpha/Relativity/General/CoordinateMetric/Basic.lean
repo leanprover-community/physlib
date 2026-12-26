@@ -11,8 +11,6 @@ public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.LinearCombination
 
 /-!
 

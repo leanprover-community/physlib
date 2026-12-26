@@ -8,8 +8,6 @@ module
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RiemannCurv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

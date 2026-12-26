@@ -8,7 +8,6 @@ module
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.PontryaginMeasure
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Fourier.Pontryagin.Continuity
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Fourier.Pontryagin.Uniqueness
-public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.PontryaginDual
 import PhyslibAlpha.Mathematics.TauCeti.Analysis.Fourier.Pontryagin.StronglyContinuous
 import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Function.GNS
 

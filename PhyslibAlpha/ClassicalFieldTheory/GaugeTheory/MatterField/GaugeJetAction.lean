@@ -117,11 +117,11 @@ lemma jetEval_jetIteratedDeriv_jetAction (T : M.EndJet) (x : Multiset (Fin 1 ⊕
 -/
 
 /-- The action of the gauge algebra, `dρ` as linear maps on the target space. -/
-noncomputable def repAlgebra : G.lieSubalgebra →ₗ[ℝ] M.V →ₗ[ℂ] M.V :=
+noncomputable def repAlgebra : G.lieAlgebra →ₗ[ℝ] M.V →ₗ[ℂ] M.V :=
   ((ContinuousLinearMap.coeLM ℂ).restrictScalars ℝ) ∘ₗ (lieAlgebraRep M).toLinearMap
 
 @[simp]
-lemma repAlgebra_apply (a : G.lieSubalgebra) :
+lemma repAlgebra_apply (a : G.lieAlgebra) :
     repAlgebra M a = ((lieAlgebraRep M a : M.V →L[ℂ] M.V) : M.V →ₗ[ℂ] M.V) := rfl
 
 /-- The jet action of the jet gauge group, where a gauge jet `U` acts through its jet
@@ -197,7 +197,7 @@ lemma repCoeff_cons (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3)
 /-- The intertwining law of the base-point Taylor coefficients, the equivariance
   `ρ(U) dρ(c) = dρ(U c U⁻¹) ρ(U)` at the base point. -/
 lemma repCoeff_act (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3))
-    (c : G.lieSubalgebra) :
+    (c : G.lieAlgebra) :
     repCoeff M U x ∘ₗ repAlgebra M c =
       (x.antidiagonal.map fun p =>
         repAlgebra M (G.adjointCoeff U p.1 c) ∘ₗ

@@ -230,7 +230,7 @@ lemma eq_truncationProjZero_mul_ofConstant (U : G.gaugeJetGroup) :
   symmetrized Maurer–Cartan forms, indexed by nonempty multisets of directions. Total
   symmetry is automatic from the multiset indexing. -/
 noncomputable def symmetrizedMaurerCartanCoeff (U : G.truncationKer 0)
-    (r : {r : Multiset (Fin 1 ⊕ Fin 3) // r ≠ 0}) : G.lieSubalgebra :=
+    (r : {r : Multiset (Fin 1 ⊕ Fin 3) // r ≠ 0}) : G.lieAlgebra :=
   G.evalLie (G.symmetrizedMaurerCartanForm U.1 r.1)
 
 lemma symmetrizedMaurerCartanCoeff_apply (U : G.truncationKer 0)
@@ -432,7 +432,7 @@ lemma coeff_maurerCartan_eq_zero_of_mem_truncationKer {n : ℕ} {U : G.gaugeJetG
   have h0 := hU.2 (Finsupp.toMultiset m) ρ (by
     rw [Finsupp.card_toMultiset]
     exact hm)
-  have h1 := congrArg (fun A : G.lieSubalgebra => (A : Matrix κ κ ℂ) i j) h0
+  have h1 := congrArg (fun A : G.lieAlgebra => (A : Matrix κ κ ℂ) i j) h0
   simp only [evalLie_iteratedDerivJ_val, derivValueMatrix, Matrix.map_apply,
     ZeroMemClass.coe_zero, Matrix.zero_apply] at h1
   rw [constantCoeff_iteratedPDeriv, Finsupp.toMultiset_toFinsupp] at h1

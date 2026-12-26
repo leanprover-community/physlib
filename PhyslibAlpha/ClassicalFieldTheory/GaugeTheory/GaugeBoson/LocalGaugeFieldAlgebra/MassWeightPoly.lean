@@ -138,7 +138,7 @@ lemma massWeightPoly_ι (x : (GaugeBoson.FieldDerivSpace G)) :
 /-- The generator `∂_s A_μ^φ` is a monomial eigenvector of mass weight `2 + 2 |s|`. -/
 @[simp]
 lemma massWeightPoly_iteratedJetDeriv_ofA (s : Multiset (Fin 1 ⊕ Fin 3))
-    (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     (massWeightPoly (G := G)) (LocalGaugeFieldAlgebra.iteratedJetDeriv G s
         (LocalGaugeFieldAlgebra.ofA G μ φ)) =
       Polynomial.monomial (2 + 2 * Multiset.card s) ((1 : ℂ) ⊗ₜ[ℝ]
@@ -177,7 +177,7 @@ lemma complexMassWeightPoly_tmul (z : ℂ) (x : LocalGaugeFieldAlgebra G) :
   is a monomial eigenvector of mass weight `2 + 2 |s|`. -/
 @[simp]
 lemma complexMassWeightPoly_tmul_iteratedJetDeriv_ofA (z : ℂ)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     (complexMassWeightPoly (G := G)) (z ⊗ₜ[ℝ] LocalGaugeFieldAlgebra.iteratedJetDeriv G s
         (LocalGaugeFieldAlgebra.ofA G μ φ)) =
       Polynomial.monomial (2 + 2 * Multiset.card s) (z ⊗ₜ[ℝ]

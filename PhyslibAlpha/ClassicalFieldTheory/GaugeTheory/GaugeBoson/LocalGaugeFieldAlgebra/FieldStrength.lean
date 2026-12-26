@@ -80,25 +80,25 @@ variable (G) in
   the gauge-field generator. The field strength and its covariant derivatives are built
   out of this family. -/
 noncomputable def derivA (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G :=
   (iteratedJetDeriv G s).comp (ofA G μ)
 
 lemma derivA_apply (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) : derivA G s μ φ = iteratedJetDeriv G s (ofA G μ φ) := rfl
+    (φ : Module.Dual ℝ G.lieAlgebra) : derivA G s μ φ = iteratedJetDeriv G s (ofA G μ φ) := rfl
 
 @[simp]
 lemma derivA_zero (μ : Fin 1 ⊕ Fin 3) : derivA G 0 μ = ofA G μ := rfl
 
 /-- The complexified symbols `gaugeField` are the images of the real symbols. -/
 lemma gaugeField_eq_one_tmul_derivA (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) : gaugeField G s μ φ = (1 : ℂ) ⊗ₜ[ℝ] derivA G s μ φ := by
+    (φ : Module.Dual ℝ G.lieAlgebra) : gaugeField G s μ φ = (1 : ℂ) ⊗ₜ[ℝ] derivA G s μ φ := by
   rw [gaugeField_apply, iteratedD_complexJetDeriv_one_tmul]
   rfl
 
 /-- Two algebra maps out of the local gauge field algebra agreeing on the derivative
   symbols `∂_s A_μ^φ` are equal. -/
 lemma algHom_ext {B : Type} [Semiring B] [Algebra ℝ B] {f g : LocalGaugeFieldAlgebra G →ₐ[ℝ] B}
-    (h : ∀ (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+    (h : ∀ (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
       f (derivA G s μ φ) = g (derivA G s μ φ)) : f = g := by
   refine AlgHom.ext_of_adjoin_eq_top adjoin_iteratedJetDeriv_eq_top fun x hx => ?_
   obtain ⟨_, ⟨s, rfl⟩, _, ⟨μ, rfl⟩, φ, rfl⟩ := hx
@@ -116,11 +116,11 @@ variable (G) in
   conventions of `GaugeBoson.fieldStrength`, where the bracket of the gauge
   algebra carries the physicists' factor of `i`. -/
 noncomputable def fieldStrength (μ ν : Fin 1 ⊕ Fin 3) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G :=
   GaugeBoson.fieldStrength (derivA G) μ ν 0
 
 /-- The field strength written in the generators of the algebra. -/
-lemma fieldStrength_apply (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+lemma fieldStrength_apply (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     fieldStrength G μ ν φ = jetDeriv G μ (ofA G ν φ) - jetDeriv G ν (ofA G μ φ)
       + bracketFam (ofA G μ) (ofA G ν) φ := by
   rw [fieldStrength, GaugeBoson.fieldStrength_zero,
@@ -139,7 +139,7 @@ variable (G) in
   the adjoint. Covariant derivatives do not commute, so the iteration is indexed by a list
   and not by a multiset; the empty list gives the field strength itself. -/
 noncomputable def covDerivFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G :=
   iteratedCovDerivAdjoint (derivA G) l (GaugeBoson.fieldStrength (derivA G) μ ν) 0
 
 /-- With zero covariant derivatives this is the field strength itself. -/
@@ -161,8 +161,8 @@ total derivatives `∂_s` of the value at `0`.
 /-- The Leibniz rule of the iterated total derivative on a bracket of families, as the
   antidiagonal convolution of the iterated derivatives of the two factors. -/
 lemma iteratedJetDeriv_bracketFam (s : Multiset (Fin 1 ⊕ Fin 3))
-    (f g : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G)
-      (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (f g : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G)
+      (φ : Module.Dual ℝ G.lieAlgebra) :
     iteratedJetDeriv G s (bracketFam f g φ) = (s.antidiagonal.map fun p =>
       bracketFam (iteratedJetDeriv G p.1 ∘ₗ f) (iteratedJetDeriv G p.2 ∘ₗ g) φ).sum := by
   induction s using Multiset.induction_on with
@@ -191,11 +191,11 @@ lemma iteratedJetDeriv_bracketFam (s : Multiset (Fin 1 ⊕ Fin 3))
 /-- If a family consists of the iterated derivatives of its base value, so does its derived
   bracket against the gauge field. The Leibniz convolution is the iterated derivative of the
   bracket of the base values. -/
-lemma bracketFamConv_derivA (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ]
+lemma bracketFamConv_derivA (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ]
     LocalGaugeFieldAlgebra G)
-    (hF : ∀ (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra),
+    (hF : ∀ (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra),
       F s φ = iteratedJetDeriv G s (F 0 φ))
-    (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     bracketFamConv (derivA G) ρ F s φ
       = iteratedJetDeriv G s (bracketFam (ofA G ρ) (F 0) φ) := by
   have hF' : ∀ t, F t = iteratedJetDeriv G t ∘ₗ F 0 := fun t => LinearMap.ext (hF t)
@@ -207,11 +207,11 @@ lemma bracketFamConv_derivA (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ 
 
 /-- The covariant derivative of a family of iterated derivatives is again a family of
   iterated derivatives. -/
-lemma covDerivAdjoint_derivA (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ]
+lemma covDerivAdjoint_derivA (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ]
     LocalGaugeFieldAlgebra G)
-    (hF : ∀ (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra),
+    (hF : ∀ (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra),
       F s φ = iteratedJetDeriv G s (F 0 φ))
-    (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     covDerivAdjoint (derivA G) F ρ s φ
       = iteratedJetDeriv G s (covDerivAdjoint (derivA G) F ρ 0 φ) := by
   have h1 : F (ρ ::ₘ s) φ = iteratedJetDeriv G s (F (ρ ::ₘ 0) φ) := by
@@ -224,7 +224,7 @@ lemma covDerivAdjoint_derivA (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ
 /-- The derivative symbols of the field strength are the iterated derivatives of the field
   strength. -/
 lemma fieldStrength_derivA (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3))
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     GaugeBoson.fieldStrength (derivA G) μ ν s φ
       = iteratedJetDeriv G s (fieldStrength G μ ν φ) := by
   have hd : ∀ σ τ : Fin 1 ⊕ Fin 3,
@@ -242,7 +242,7 @@ lemma fieldStrength_derivA (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fi
 /-- The derivative symbols of the covariant derivatives of the field strength are the
   iterated derivatives of their base values. -/
 lemma iteratedCovDerivAdjoint_fieldStrength_derivA (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     iteratedCovDerivAdjoint (derivA G) l (GaugeBoson.fieldStrength (derivA G) μ ν)
         s φ
       = iteratedJetDeriv G s (covDerivFieldStrength G l μ ν φ) := by
@@ -253,7 +253,7 @@ lemma iteratedCovDerivAdjoint_fieldStrength_derivA (l : List (Fin 1 ⊕ Fin 3))
 /-- The covariant derivative `∇_ρ F = ∂_ρ F + ⁅A_ρ, F⁆` peeled off the front of the list,
   giving the recursion on elements of the algebra. -/
 lemma covDerivFieldStrength_cons (ρ : Fin 1 ⊕ Fin 3) (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     covDerivFieldStrength G (ρ :: l) μ ν φ
       = jetDeriv G ρ (covDerivFieldStrength G l μ ν φ)
         + bracketFam (ofA G ρ) (covDerivFieldStrength G l μ ν) φ := by
@@ -280,7 +280,7 @@ real law off the complex one, and no reality argument beyond that is involved.
 /-- The complexified covariant tower is the image of the real
   one. -/
 lemma one_tmul_iteratedCovDerivAdjoint_fieldStrength (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     (1 : ℂ) ⊗ₜ[ℝ] iteratedCovDerivAdjoint (derivA G) l
         (GaugeBoson.fieldStrength (derivA G) μ ν) s φ
       = iteratedCovDerivAdjoint (gaugeField G) l
@@ -305,7 +305,7 @@ lemma one_tmul_iteratedCovDerivAdjoint_fieldStrength (l : List (Fin 1 ⊕ Fin 3)
   order. A jet acts by the Leibniz convolution of the dual adjoint Taylor coefficients of
   `U⁻¹` against lower derivative symbols, with no Maurer–Cartan shift. -/
 lemma repJet_iteratedCovDerivAdjoint_fieldStrength (U : G.gaugeJetGroup) (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     repJet G U (iteratedCovDerivAdjoint (derivA G) l
         (GaugeBoson.fieldStrength (derivA G) μ ν) s φ)
       = (s.antidiagonal.map fun p => iteratedCovDerivAdjoint (derivA G) l
@@ -325,7 +325,7 @@ lemma repJet_iteratedCovDerivAdjoint_fieldStrength (U : G.gaugeJetGroup) (l : Li
 /-- The gauge law of the covariant derivatives of the field strength. A jet acts through
   the zeroth dual adjoint Taylor coefficient of `U⁻¹` on the adjoint index alone. -/
 lemma repJet_covDerivFieldStrength (U : G.gaugeJetGroup) (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     repJet G U (covDerivFieldStrength G l μ ν φ)
       = covDerivFieldStrength G l μ ν (G.adjointDualCoeff U⁻¹ 0 φ) := by
   rw [covDerivFieldStrength]
@@ -337,7 +337,7 @@ lemma repJet_covDerivFieldStrength (U : G.gaugeJetGroup) (l : List (Fin 1 ⊕ Fi
   value `G.evalGaugeJet U⁻¹` of its inverse, and the derivatives of the jet are not seen. The
   covariant expressions are gauge covariant, not gauge invariant. -/
 lemma repJet_covDerivFieldStrength_eval (U : G.gaugeJetGroup) (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     repJet G U (covDerivFieldStrength G l μ ν φ)
       = covDerivFieldStrength G l μ ν ((G.adjointRep
         (G.evalGaugeJet U⁻¹)).dualMap φ) := by
@@ -363,8 +363,8 @@ lemma repLorentzGroup_comp_ofA (Λ : SL(2,ℂ)) (μ : Fin 1 ⊕ Fin 3) :
 /-- The Lorentz action passes through the bracket of a gauge-field generator against a
   family, mixing the covector index of the generator. -/
 lemma repLorentzGroup_bracketFam_ofA (Λ : SL(2,ℂ)) (ρ : Fin 1 ⊕ Fin 3)
-    (F : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G)
-      (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (F : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] LocalGaugeFieldAlgebra G)
+      (φ : Module.Dual ℝ G.lieAlgebra) :
     repLorentzGroup G Λ (bracketFam (ofA G ρ) F φ)
       = ∑ a, L[Λ] a ρ • bracketFam (ofA G a) ((repLorentzGroup G Λ) ∘ₗ F) φ := by
   rw [← LinearMap.comp_apply,
@@ -377,7 +377,7 @@ lemma repLorentzGroup_bracketFam_ofA (Λ : SL(2,ℂ)) (ρ : Fin 1 ⊕ Fin 3)
 /-- The Lorentz law of the field strength. Both covector indices mix by the columns of the
   Lorentz matrix, and the adjoint index is untouched. -/
 lemma repLorentzGroup_fieldStrength (Λ : SL(2,ℂ)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repLorentzGroup G Λ (fieldStrength G μ ν φ)
       = ∑ a, L[Λ] a μ • ∑ b, L[Λ] b ν • fieldStrength G a b φ := by
   have hder : ∀ σ τ : Fin 1 ⊕ Fin 3, repLorentzGroup G Λ (jetDeriv G σ (ofA G τ φ))
@@ -407,7 +407,7 @@ lemma repLorentzGroup_fieldStrength (Λ : SL(2,ℂ)) (μ ν : Fin 1 ⊕ Fin 3)
   slot and both covector indices of the field strength mix by the columns of the Lorentz
   matrix, and the adjoint index is untouched. -/
 lemma repLorentzGroup_covDerivFieldStrength (Λ : SL(2,ℂ)) {n : ℕ}
-    (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     repLorentzGroup G Λ (covDerivFieldStrength G (List.ofFn l) μ ν φ)
       = ∑ p : Fin n → (Fin 1 ⊕ Fin 3), (∏ i, L[Λ] (p i) (l i)) •
           ∑ a, L[Λ] a μ • ∑ b, L[Λ] b ν • covDerivFieldStrength G (List.ofFn p) a b φ := by

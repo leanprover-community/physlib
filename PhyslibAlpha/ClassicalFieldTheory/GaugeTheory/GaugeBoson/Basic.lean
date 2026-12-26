@@ -6,7 +6,7 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import Mathlib.RingTheory.TensorProduct.Finite
 /-!
 # The gauge-boson field of a gauge theory
@@ -15,10 +15,10 @@ The target space of the gauge bosons, a spacetime covector with values in the ga
 
 ## i. Overview
 
-The gauge bosons of a gauge theory with Lie algebra `G.lieSubalgebra` are jointly one bosonic field
-valued in `Lorentz.CoVector ⊗[ℝ] G.lieSubalgebra`, a spacetime covector with values in the gauge
+The gauge bosons of a gauge theory with Lie algebra `G.lieAlgebra` are jointly one bosonic field
+valued in `Lorentz.CoVector ⊗[ℝ] G.lieAlgebra`, a spacetime covector with values in the gauge
 algebra. Its components are the fields `A_μ^a`, but no basis of the gauge algebra is
-chosen. The adjoint index is carried by an abstract covector `φ : Module.Dual ℝ G.lieSubalgebra`
+chosen. The adjoint index is carried by an abstract covector `φ : Module.Dual ℝ G.lieAlgebra`
 throughout.
 
 This file is the target space alone, with its linear structure, the Lorentz action, the
@@ -26,7 +26,7 @@ global gauge action, and the field-derivative space spanned by the component fun
 `∂_s A_μ^φ`. The jet algebra built on it, and the actions and gradings it carries, are in the
 directory
 `PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GaugeBoson/LocalGaugeFieldAlgebra`. For the Standard
-Model, `G.lieSubalgebra` is `StandardModel.GaugeAlgebra`.
+Model, `G.lieAlgebra` is `StandardModel.GaugeAlgebra`.
 
 ## ii. Key results
 
@@ -75,7 +75,7 @@ variable (G) in
 @[ext]
 structure GaugeBoson where
   /-- The underlying covector-valued gauge algebra element. -/
-  val : Lorentz.CoVector ⊗[ℝ] G.lieSubalgebra
+  val : Lorentz.CoVector ⊗[ℝ] G.lieAlgebra
 
 namespace GaugeBoson
 
@@ -87,7 +87,7 @@ namespace GaugeBoson
 
 variable (G) in
 /-- Identifies a gauge boson with its underlying tensor-product value. -/
-def valEquiv : (GaugeBoson G) ≃ Lorentz.CoVector ⊗[ℝ] G.lieSubalgebra where
+def valEquiv : (GaugeBoson G) ≃ Lorentz.CoVector ⊗[ℝ] G.lieAlgebra where
   toFun := val
   invFun := fun m => ⟨m⟩
 
@@ -98,7 +98,7 @@ noncomputable instance : Module ℝ (GaugeBoson G) :=
 
 variable (G) in
 /-- The linear identification with the underlying tensor product. -/
-def valLinEquiv : (GaugeBoson G) ≃ₗ[ℝ] Lorentz.CoVector ⊗[ℝ] G.lieSubalgebra where
+def valLinEquiv : (GaugeBoson G) ≃ₗ[ℝ] Lorentz.CoVector ⊗[ℝ] G.lieAlgebra where
   toFun := val
   invFun := fun m => ⟨m⟩
   map_add' := by intros; rfl
@@ -107,7 +107,7 @@ def valLinEquiv : (GaugeBoson G) ≃ₗ[ℝ] Lorentz.CoVector ⊗[ℝ] G.lieSuba
 @[simp]
 lemma valLinEquiv_apply (v : (GaugeBoson G)) : (valLinEquiv G) v = v.val := rfl
 
-lemma valLinEquiv_symm_apply (m : Lorentz.CoVector ⊗[ℝ] G.lieSubalgebra) :
+lemma valLinEquiv_symm_apply (m : Lorentz.CoVector ⊗[ℝ] G.lieAlgebra) :
     (valLinEquiv G).symm m = ⟨m⟩ := rfl
 
 @[simp]
@@ -153,7 +153,7 @@ noncomputable def repLorentzGroup : Representation ℝ SL(2,ℂ) (GaugeBoson G) 
 
 /-- The global gauge action on the gauge-boson target space, the given action on the
   gauge-algebra factor and the trivial action on the spacetime index. -/
-noncomputable def repValue {G₀ : Type} [Monoid G₀] (ρ : Representation ℝ G₀ G.lieSubalgebra) :
+noncomputable def repValue {G₀ : Type} [Monoid G₀] (ρ : Representation ℝ G₀ G.lieAlgebra) :
     Representation ℝ G₀ (GaugeBoson G) where
   toFun g := (valLinEquiv G).symm.toLinearMap ∘ₗ
     TensorProduct.map LinearMap.id (ρ g) ∘ₗ
@@ -195,10 +195,10 @@ variable (G) in
   covector `ω` and the adjoint index against `φ`. -/
 noncomputable def componentDual :
     Module.Dual ℝ Lorentz.CoVector →ₗ[ℝ]
-      Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] Module.Dual ℝ (GaugeBoson G) where
+      Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] Module.Dual ℝ (GaugeBoson G) where
   toFun ω := (Module.Dual.transpose (M := (GaugeBoson G)) (valLinEquiv G).toLinearMap).comp
-    ((TensorProduct.dualDistrib ℝ Lorentz.CoVector G.lieSubalgebra).comp
-      (TensorProduct.mk ℝ (Module.Dual ℝ Lorentz.CoVector) (Module.Dual ℝ G.lieSubalgebra) ω))
+    ((TensorProduct.dualDistrib ℝ Lorentz.CoVector G.lieAlgebra).comp
+      (TensorProduct.mk ℝ (Module.Dual ℝ Lorentz.CoVector) (Module.Dual ℝ G.lieAlgebra) ω))
   map_add' ω₁ ω₂ := by
     refine LinearMap.ext fun φ => ?_
     simp
@@ -210,7 +210,7 @@ noncomputable def componentDual :
 
 @[simp]
 lemma componentDual_apply_val_tmul (ω : Module.Dual ℝ Lorentz.CoVector)
-    (φ : Module.Dual ℝ G.lieSubalgebra) (v : Lorentz.CoVector) (a : G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) (v : Lorentz.CoVector) (a : G.lieAlgebra) :
     (componentDual G) ω φ ⟨v ⊗ₜ[ℝ] a⟩ = ω v * φ a := by
   simp [componentDual, Module.Dual.transpose_apply]
 
@@ -221,7 +221,7 @@ lemma dual_eq_sum_componentDual
     (ψ : Module.Dual ℝ (GaugeBoson G)) :
     ψ = ∑ μ, (GaugeBoson.componentDual G) (Lorentz.CoVector.basis.dualBasis μ)
       (ψ ∘ₗ (GaugeBoson.valLinEquiv G).symm.toLinearMap ∘ₗ
-        TensorProduct.mk ℝ Lorentz.CoVector G.lieSubalgebra (Lorentz.CoVector.basis μ)) := by
+        TensorProduct.mk ℝ Lorentz.CoVector G.lieAlgebra (Lorentz.CoVector.basis μ)) := by
   refine LinearMap.ext fun v => ?_
   obtain ⟨m⟩ := v
   induction m using TensorProduct.inductionOn with

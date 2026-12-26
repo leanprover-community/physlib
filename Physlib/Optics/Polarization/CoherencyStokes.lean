@@ -6,7 +6,7 @@ Authors: Tong Liu
 module
 
 public import Physlib.Optics.Polarization.Basic
-public import Physlib.Optics.Polarization.Coherency
+public import Physlib.Optics.Polarization.CoherencyMatrix
 
 /-!
 
@@ -27,13 +27,16 @@ Hermitian matrices via explicit `L * D * Lᴴ` factorization on the positive fir
 
 ## ii. Key results
 
-- `Optics.StokesVector.toCoherency` : Map from bundled `StokesVector` to `CoherencyMatrix`.
+- `Optics.StokesVector.toCoherencyMatrix` : Map from bundled `StokesVector` to `CoherencyMatrix`.
 - `Optics.CoherencyMatrix.toStokes` : Coordinate map from `CoherencyMatrix` to `StokesVector`.
-- `Optics.CoherencyMatrix.toStokes_toCoherency` : Left inverse `s.toCoherency.toStokes = s`.
-- `Optics.StokesVector.toCoherency_toStokes` : Right inverse `C.toStokes.toCoherency = C`.
+- `Optics.CoherencyMatrix.toStokes_toCoherencyMatrix` : Left inverse
+  `s.toCoherencyMatrix.toStokes = s`.
+- `Optics.StokesVector.toCoherencyMatrix_toStokes` : Right inverse
+  `C.toStokes.toCoherencyMatrix = C`.
 - `Optics.CoherencyMatrix.toStokes_add` : Additivity of coordinate extraction.
 - `Optics.CoherencyMatrix.toStokes_smul` : `ℝ≥0`-equivariance of coordinate extraction.
-- `Optics.CoherencyMatrix.toStokes_toCoherency_s0` : Total Stokes intensity equals `v.intensity`.
+- `Optics.CoherencyMatrix.toStokes_toCoherencyMatrix_s0` : Total Stokes intensity equals
+  `v.intensity`.
 
 - `Optics.CoherencyMatrix.stokesEquiv` : Equivalence of the two cones over nonnegative reals.
 - `Optics.JonesVector.isFullyPolarized_toStokes_iff` : The only exception is zero intensity.
@@ -139,7 +142,7 @@ lemma posSemidef_fin_two_iff (a d : ℝ) (z : ℂ) :
 
 /-- Construct the positive-semidefinite `2 × 2` complex coherency matrix associated with a physical
 Stokes vector under `C₀₁ = (S₂ - i S₃) / 2`. -/
-noncomputable def StokesVector.toCoherency (s : StokesVector) : CoherencyMatrix where
+noncomputable def StokesVector.toCoherencyMatrix (s : StokesVector) : CoherencyMatrix where
   mat := !![
     (((s.s0 + s.s1) / 2 : ℝ) : ℂ), ((s.s2 : ℂ) - Complex.I * (s.s3 : ℂ)) / 2;
     ((s.s2 : ℂ) + Complex.I * (s.s3 : ℂ)) / 2, (((s.s0 - s.s1) / 2 : ℝ) : ℂ)
@@ -210,51 +213,58 @@ def CoherencyMatrix.toStokes (C : CoherencyMatrix) : StokesVector :=
       linarith [hcrit.2.2, hnorm] }
 
 @[simp]
-lemma CoherencyMatrix.toStokes_toCoherency (s : StokesVector) :
-    s.toCoherency.toStokes = s := by
-  ext <;> simp [CoherencyMatrix.toStokes, StokesVector.toCoherency] <;> ring
+lemma CoherencyMatrix.toStokes_toCoherencyMatrix (s : StokesVector) :
+    s.toCoherencyMatrix.toStokes = s := by
+  ext <;> simp [CoherencyMatrix.toStokes, StokesVector.toCoherencyMatrix] <;> ring
 
 @[simp]
-lemma StokesVector.toCoherency_toStokes (C : CoherencyMatrix) :
-    C.toStokes.toCoherency = C := by
+lemma StokesVector.toCoherencyMatrix_toStokes (C : CoherencyMatrix) :
+    C.toStokes.toCoherencyMatrix = C := by
   have hH : C.mat.IsHermitian := C.posSemidef.isHermitian
   have h00 := C.ofReal_diag_re 0
   have h11 := C.ofReal_diag_re 1
   ext i j
   fin_cases i <;> fin_cases j
-  · simpa [StokesVector.toCoherency, CoherencyMatrix.toStokes] using h00
-  · change C.toStokes.toCoherency.mat 0 1 = C.mat 0 1
+  · simpa [StokesVector.toCoherencyMatrix, CoherencyMatrix.toStokes] using h00
+  · change C.toStokes.toCoherencyMatrix.mat 0 1 = C.mat 0 1
     rw [← Complex.re_add_im (C.mat 0 1)]
-    apply Complex.ext <;> simp [StokesVector.toCoherency, CoherencyMatrix.toStokes]
-  · change C.toStokes.toCoherency.mat 1 0 = C.mat 1 0
+    apply Complex.ext <;> simp [StokesVector.toCoherencyMatrix, CoherencyMatrix.toStokes]
+  · change C.toStokes.toCoherencyMatrix.mat 1 0 = C.mat 1 0
     rw [← hH.apply 1 0]
-    apply Complex.ext <;> simp [StokesVector.toCoherency, CoherencyMatrix.toStokes]
+    apply Complex.ext <;> simp [StokesVector.toCoherencyMatrix, CoherencyMatrix.toStokes]
     ring
-  · simpa [StokesVector.toCoherency, CoherencyMatrix.toStokes] using h11
+  · simpa [StokesVector.toCoherencyMatrix, CoherencyMatrix.toStokes] using h11
 
 lemma CoherencyMatrix.toStokes_add (C D : CoherencyMatrix) :
     (C + D).toStokes = C.toStokes + D.toStokes := by
-  ext <;> simp [CoherencyMatrix.toStokes] <;> ring
+  ext
+  · simp only [CoherencyMatrix.toStokes, CoherencyMatrix.mat_add, Matrix.add_apply,
+      Complex.add_re, StokesVector.add_s0]; ring
+  · simp only [CoherencyMatrix.toStokes, CoherencyMatrix.mat_add, Matrix.add_apply,
+      Complex.add_re, StokesVector.add_s1]; ring
+  · simp only [CoherencyMatrix.toStokes, CoherencyMatrix.mat_add, Matrix.add_apply,
+      Complex.add_re, StokesVector.add_s2]; ring
+  · simp only [CoherencyMatrix.toStokes, CoherencyMatrix.mat_add, Matrix.add_apply,
+      Complex.add_im, StokesVector.add_s3]; ring
 
 lemma CoherencyMatrix.toStokes_smul (a : ℝ≥0) (C : CoherencyMatrix) :
     (a • C).toStokes = a • C.toStokes := by
   ext <;> simp [CoherencyMatrix.toStokes] <;> ring
 
-/-- The total intensity `s0` of `v.toCoherency.toStokes` matches `v.intensity`. -/
-lemma CoherencyMatrix.toStokes_toCoherency_s0 (v : JonesVector) :
-    v.toCoherency.toStokes.s0 = v.intensity := by
+/-- The total Stokes intensity of a pure state matches the Jones vector intensity. -/
+lemma CoherencyMatrix.toStokes_toCoherencyMatrix_s0 (v : JonesVector) :
+    v.toCoherencyMatrix.toStokes.s0 = v.intensity := by
   rw [CoherencyMatrix.toStokes, JonesVector.intensity, JonesVector.norm_eq_val,
     PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
-  simp [JonesVector.toCoherency, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  simp only [← Complex.ofReal_pow, Complex.ofReal_re]
+  simp [Matrix.vecMulVec_apply, Complex.mul_conj', ← Complex.ofReal_pow]
 
 /-- The two descriptions of partially polarized light agree under incoherent addition
 and nonnegative intensity scaling. -/
 noncomputable def CoherencyMatrix.stokesEquiv : CoherencyMatrix ≃ₗ[ℝ≥0] StokesVector where
   toFun := CoherencyMatrix.toStokes
-  invFun := StokesVector.toCoherency
-  left_inv := StokesVector.toCoherency_toStokes
-  right_inv := CoherencyMatrix.toStokes_toCoherency
+  invFun := StokesVector.toCoherencyMatrix
+  left_inv := StokesVector.toCoherencyMatrix_toStokes
+  right_inv := CoherencyMatrix.toStokes_toCoherencyMatrix
   map_add' := CoherencyMatrix.toStokes_add
   map_smul' a C := CoherencyMatrix.toStokes_smul a C
 
@@ -267,17 +277,21 @@ noncomputable def CoherencyMatrix.stokesEquiv : CoherencyMatrix ≃ₗ[ℝ≥0] 
 namespace JonesVector
 
 /-- The Stokes state of a deterministic field, using `S₃ = -2 Im C₀₁`. -/
-def toStokes (v : JonesVector) : StokesVector := v.toCoherency.toStokes
+def toStokes (v : JonesVector) : StokesVector := v.toCoherencyMatrix.toStokes
 
 @[simp]
 lemma toStokes_s0 (v : JonesVector) : v.toStokes.s0 = v.intensity :=
-  CoherencyMatrix.toStokes_toCoherency_s0 v
+  CoherencyMatrix.toStokes_toCoherencyMatrix_s0 v
+
+/-- Scaling a Jones vector by a complex amplitude scales its Stokes vector by `‖c‖₊ ^ 2`. -/
+lemma toStokes_smul (c : ℂ) (v : JonesVector) :
+    (c • v).toStokes = (‖c‖₊ ^ 2) • v.toStokes := by
+  rw [toStokes, toStokes, toCoherencyMatrix_smul, CoherencyMatrix.toStokes_smul]
 
 /-- A common phase does not affect any Stokes coordinate. -/
-lemma toStokes_globalPhase (v : JonesVector) (c : ℂ) (hc : c * star c = 1) :
+lemma toStokes_globalPhase (v : JonesVector) (c : ℂ) (hc : ‖c‖ = 1) :
     (c • v).toStokes = v.toStokes := by
-  rw [toStokes, toCoherency_globalPhase v c hc]
-  rfl
+  rw [toStokes, toStokes, toCoherencyMatrix_globalPhase v c hc]
 
 /-- Twice the squared Jones overlap is the Euclidean dot product of the four
 Stokes coordinates. No normalization or nonzero input is needed. -/
@@ -286,9 +300,9 @@ lemma stokes_overlap (u v : JonesVector) :
       u.toStokes.s2 * v.toStokes.s2 + u.toStokes.s3 * v.toStokes.s3 =
       2 * Complex.normSq (inner ℂ u v) := by
   rw [inner_eq_val, PiLp.inner_apply, Fin.sum_univ_two]
-  simp only [toStokes, CoherencyMatrix.toStokes, toCoherency, Matrix.of_apply,
-    RCLike.inner_apply, Complex.star_def, Complex.normSq_apply, Complex.add_re, Complex.add_im,
-    Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
+  simp only [toStokes, CoherencyMatrix.toStokes, mat_toCoherencyMatrix, Matrix.vecMulVec_apply,
+    Pi.star_apply, RCLike.inner_apply, Complex.star_def, Complex.normSq_apply, Complex.add_re,
+    Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
   ring
 
 lemma toStokes_s0_pos_iff (v : JonesVector) : 0 < v.toStokes.s0 ↔ v ≠ 0 := by

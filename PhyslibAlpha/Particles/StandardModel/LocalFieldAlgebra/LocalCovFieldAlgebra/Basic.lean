@@ -140,7 +140,7 @@ lemma forall_repLorentzGroup_eq_iff_mem_invariants (x : fieldData.LocalCovFieldA
   `GaugeFieldData.LocalCovFieldAlgebra.covFieldStrength`, which is real-linear in its adjoint
   index. -/
 noncomputable def fieldStrength {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) :
-    Module.Dual ℝ globalGaugeGroup.lieSubalgebra →ₗ[ℝ] fieldData.LocalCovFieldAlgebra where
+    Module.Dual ℝ globalGaugeGroup.lieAlgebra →ₗ[ℝ] fieldData.LocalCovFieldAlgebra where
   toFun φ := GaugeFieldData.LocalCovFieldAlgebra.covFieldStrength fieldData (List.ofFn l) μ ν φ
   map_add' φ ψ :=
     Subtype.ext (map_add (fieldData.covDerivFieldStrength (List.ofFn l) μ ν) φ ψ)
@@ -148,14 +148,14 @@ noncomputable def fieldStrength {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ 
     Subtype.ext (map_smul (fieldData.covDerivFieldStrength (List.ofFn l) μ ν) r φ)
 
 lemma fieldStrength_apply {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ globalGaugeGroup.lieSubalgebra) :
+    (φ : Module.Dual ℝ globalGaugeGroup.lieAlgebra) :
     fieldStrength l μ ν φ
       = GaugeFieldData.LocalCovFieldAlgebra.covFieldStrength fieldData (List.ofFn l) μ ν φ :=
   rfl
 
 @[simp]
 lemma coe_fieldStrength {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ globalGaugeGroup.lieSubalgebra) :
+    (φ : Module.Dual ℝ globalGaugeGroup.lieAlgebra) :
     (fieldStrength l μ ν φ : fieldData.LocalFieldAlgebra)
       = fieldData.covDerivFieldStrength (List.ofFn l) μ ν φ := rfl
 
@@ -315,7 +315,7 @@ read through `gaugeGroupEquiv`.
 /-- The field-strength tower is equivariant for the global gauge group, in the
   contragredient adjoint representation. -/
 lemma repGaugeGroupI_fieldStrength (g : GaugeGroupI) {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ globalGaugeGroup.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ globalGaugeGroup.lieAlgebra) :
     repGaugeGroupI g (fieldStrength l μ ν φ)
       = fieldStrength l μ ν ((globalGaugeGroup.adjointRep (gaugeGroupEquiv g⁻¹)).dualMap φ) := by
   -- The generic law is elaborated on its own and transported along the `rfl` lemmas, so that
@@ -565,7 +565,7 @@ companions.
 
 /-- The field-strength tower is central in the covariant field algebra of the Standard Model. -/
 lemma fieldStrength_commute {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (ψ : Module.Dual ℝ globalGaugeGroup.lieSubalgebra) (x : fieldData.LocalCovFieldAlgebra) :
+    (ψ : Module.Dual ℝ globalGaugeGroup.lieAlgebra) (x : fieldData.LocalCovFieldAlgebra) :
     Commute (fieldStrength l μ ν ψ) x :=
   GaugeFieldData.LocalCovFieldAlgebra.commute_covFieldStrength (List.ofFn l) μ ν ψ x
 
@@ -673,7 +673,7 @@ lemma massWeightPoly_eq_monomial {n : ℕ} {x : fieldData.LocalCovFieldAlgebra}
 /-- The mass weight of the field-strength tower is `2 * (2 + n)`, that is mass dimension
   `2 + n`. -/
 lemma massWeightPoly_fieldStrength {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ globalGaugeGroup.lieSubalgebra) :
+    (φ : Module.Dual ℝ globalGaugeGroup.lieAlgebra) :
     massWeightPoly (fieldStrength l μ ν φ)
       = Polynomial.monomial (2 * (2 + n)) (fieldStrength l μ ν φ) := by
   refine massWeightPoly_eq_monomial ?_

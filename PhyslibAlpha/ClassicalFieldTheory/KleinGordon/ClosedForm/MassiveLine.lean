@@ -5,8 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.ClosedForm.MasslessLine
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Bessel
+public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.RetardedSolution
+public import PhyslibAlpha.Mathematics.Fourier.Inversion
 
 /-!
 

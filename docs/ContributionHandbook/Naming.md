@@ -20,7 +20,9 @@ Physlib follows [Mathlib's naming conventions](https://leanprover-community.gith
 
 ## 2. Use names physicists recognize
 
-Following Mathlib's conventions is not enough on its own. Every name should also be something a physicist would look at and understand, and the definitions it refers to should be ones a physicist would recognize. See [Declaration name recognition](Scope.md#name-recognition) in the scope page for more on this.
+Following Mathlib's conventions is not enough on its own. Names of definitions, structures and well-known results should be ones physicists would recognize, such as `CanonicalEnsemble`, `partitionFunction` or `noether_theorem`. Don't invent names for objects or results that already have a standard name. Names that come from people, such as "Gibbs state", are fine when they are the standard name.
+
+Formalizing physics sometimes needs a definition with no standard name in the literature. In that case, choose a descriptive name from which a physicist can guess the meaning.
 
 <a id="spell-names-out"></a>
 

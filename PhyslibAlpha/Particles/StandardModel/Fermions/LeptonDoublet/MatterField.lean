@@ -5,10 +5,10 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
+public import Mathlib.RingTheory.TensorProduct.Finite -- shake: keep
 public import PhyslibAlpha.Particles.StandardModel.Fermions.LeptonDoublet.Basic
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.GlobalGaugeGroup
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.InfinitesimalAction
-public import Mathlib.RingTheory.TensorProduct.Finite
 /-!
 # The lepton doublet as a matter field
 
@@ -111,7 +111,7 @@ lemma matterField_V : matterField.V = LeptonDoubletV := rfl
 
 /-- The action of the gauge algebra of the matter field is the action matrix of its matrix
   representation. -/
-lemma matterField_repAlgebra (c : globalGaugeGroup.lieSubalgebra) :
+lemma matterField_repAlgebra (c : globalGaugeGroup.lieAlgebra) :
     matterField.repAlgebra c = MatrixRep.valEnd tensorEquiv (derivMat gaugeRep c) :=
   ofMatrixRep_repAlgebra _ _ _ _ _ c
 

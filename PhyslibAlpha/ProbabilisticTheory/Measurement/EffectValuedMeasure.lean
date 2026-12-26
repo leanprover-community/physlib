@@ -6,7 +6,9 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.MeasureTheory.MeasurableSpace.Defs
-public import PhyslibAlpha.ProbabilisticTheory.Effect.Complement
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Simp
+public import PhyslibAlpha.ProbabilisticTheory.Effect.Interval
 
 /-!
 # Effect-valued measures
