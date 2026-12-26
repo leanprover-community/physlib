@@ -997,6 +997,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Transitions.Hyperboloidal
 public import PhyslibAlpha.Relativity.General.Metrics.Transitions.Paraboloidal
 public import PhyslibAlpha.Relativity.General.Metrics.Transitions.SphericalScale
 public import PhyslibAlpha.Relativity.General.Metrics.Transitions.Spheroidal
+public import PhyslibAlpha.Relativity.General.Metrics.Transitions.Toroidal
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
