@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.DerivRep
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Jet
+public import Mathlib.Analysis.CStarAlgebra.Classes
 /-!
 # The jet representation of a matter field
 
@@ -132,7 +133,7 @@ lemma jetDerivValue_jetLieAlgebraRep (A : G.jetLieSubalgebra) (s : Multiset (Fin
   jetDerivValue_jetLieAlgebraRepFun M A s
 
 /-- The jet `dρ(A)` of a constant Lie algebra jet `A = a` is the constant jet `dρ(a)`. -/
-lemma jetLieAlgebraRep_ofConstantLie (a : G.lieSubalgebra) :
+lemma jetLieAlgebraRep_ofConstantLie (a : G.lieAlgebra) :
     jetLieAlgebraRep M (G.ofConstantLie a) = jetOfConstant (lieAlgebraRep M a) := by
   refine jet_ext_of_jetDerivValue fun s => ?_
   rw [jetDerivValue_jetLieAlgebraRep, jetDerivValue_jetOfConstant]
@@ -164,9 +165,7 @@ lemma jetLieAlgebraRep_lie (A B : G.jetLieSubalgebra) :
   have hA := A.2
   have hB := B.2
   let T : Multiset (Fin 1 ⊕ Fin 3) × Multiset (Fin 1 ⊕ Fin 3) → G.lieAlgebra := fun p =>
-    ⟨derivValueMatrix p.1 A.1 * derivValueMatrix p.2 B.1 -
-      derivValueMatrix p.2 B.1 * derivValueMatrix p.1 A.1,
-      commutator_mem_lieAlgebraOfIsClosed (hA p.1) (hB p.2)⟩
+    ⁅(⟨_, hA p.1⟩ : G.lieAlgebra), (⟨_, hB p.2⟩ : G.lieAlgebra)⁆
   have hsum : lieAlgebraRepFun M ⟨derivValueMatrix s (⁅A, B⁆ : G.jetLieSubalgebra).1, ⁅A, B⁆.2 s⟩
       = (s.antidiagonal.map fun p => lieAlgebraRepFun M (T p)).sum := by
     rw [lieAlgebraRepFun_congr M (Y := (s.antidiagonal.map T).sum) (by

@@ -5,7 +5,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.Fin
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Module.Defs
 /-!

@@ -224,7 +224,7 @@ variable {T}
 -/
 
 lemma covDerivFieldStrength_mem (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     T.covDerivFieldStrength l μ ν φ ∈ T.LocalCovFieldAlgebra :=
   Algebra.subset_adjoin (Or.inl (Set.mem_iUnion.mpr ⟨l, Set.mem_iUnion.mpr ⟨μ,
     Set.mem_iUnion.mpr ⟨ν, φ, rfl⟩⟩⟩))
@@ -254,7 +254,7 @@ lemma covDerivConjBoson_mem (j : T.BosonSpecies) {n : ℕ} (l : Fin n → (Fin 1
 /-- Case analysis on the covariant generators. -/
 lemma covGenerators_cases {P : T.LocalFieldAlgebra → Prop} {b : T.LocalFieldAlgebra}
     (hb : b ∈ T.covGenerators)
-    (hF : ∀ (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+    (hF : ∀ (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
       P (T.covDerivFieldStrength l μ ν φ))
     (hψ : ∀ (i : T.FermionSpecies) {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3))
       (φ : Module.Dual ℂ (T.FermionValue i)), P (T.covDerivFermion i l φ))
@@ -278,7 +278,7 @@ lemma covGenerators_cases {P : T.LocalFieldAlgebra → Prop} {b : T.LocalFieldAl
   algebra. -/
 lemma induction {P : T.LocalFieldAlgebra → Prop} {x : T.LocalFieldAlgebra}
     (hx : x ∈ T.LocalCovFieldAlgebra)
-    (hF : ∀ (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+    (hF : ∀ (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
       P (T.covDerivFieldStrength l μ ν φ))
     (hψ : ∀ (i : T.FermionSpecies) {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3))
       (φ : Module.Dual ℂ (T.FermionValue i)), P (T.covDerivFermion i l φ))
@@ -327,7 +327,7 @@ variable (T)
 /-- The included field-strength tower `∇_l F_μν^φ`, as elements of the covariant field
   algebra. -/
 noncomputable def covFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) : T.LocalCovFieldAlgebra :=
+    (φ : Module.Dual ℝ G.lieAlgebra) : T.LocalCovFieldAlgebra :=
   ⟨T.covDerivFieldStrength l μ ν φ, covDerivFieldStrength_mem l μ ν φ⟩
 
 /-- The covariant tower `∇_l ψ^φ` of a fermionic species, as elements of the covariant field
@@ -366,7 +366,7 @@ variable {T}
 
 @[simp]
 lemma coe_covFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     (covFieldStrength T l μ ν φ : T.LocalFieldAlgebra) = T.covDerivFieldStrength l μ ν φ := rfl
 
 @[simp]
@@ -548,7 +548,7 @@ lemma repJet_eq_repValue_eval (U : G.gaugeJetGroup)
 /-- The ordinary gauge group rotates the adjoint index of the field-strength tower through
   the dual adjoint action of the inverse. -/
 lemma repValue_covFieldStrength (g : G.toSubgroup) (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repValue T g (covFieldStrength T l μ ν φ)
       = covFieldStrength T l μ ν ((G.adjointRep g⁻¹).dualMap φ) := by
   refine Subtype.ext ?_
@@ -557,7 +557,7 @@ lemma repValue_covFieldStrength (g : G.toSubgroup) (l : List (Fin 1 ⊕ Fin 3)) 
 
 /-- A jet acts on the field-strength tower through the value of its inverse alone. -/
 lemma repJet_covFieldStrength (U : G.gaugeJetGroup) (l : List (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     repJet T U (covFieldStrength T l μ ν φ)
       = covFieldStrength T l μ ν
           ((G.adjointRep (G.evalGaugeJet U⁻¹)).dualMap φ) :=
@@ -598,7 +598,7 @@ local notation:max "L[" Λ "]" b:max a:max => (((SL2C.toLorentzGroup Λ).1 b a :
   covariant slot and both covector indices mix by the columns of the Lorentz matrix. -/
 lemma repLorentzGroup_covFieldStrength (hGL : T.GaugeLorentzCompatible) (Λ : SL(2,ℂ))
     {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repLorentzGroup T hGL Λ (covFieldStrength T (List.ofFn l) μ ν φ)
       = ∑ p : Fin n → (Fin 1 ⊕ Fin 3), (∏ k, L[Λ] (p k) (l k)) •
           ∑ a, L[Λ] a μ • ∑ b, L[Λ] b ν • covFieldStrength T (List.ofFn p) a b φ := by
@@ -776,7 +776,7 @@ covariant field algebra.
 
 /-- The field-strength tower is central in the covariant field algebra. -/
 lemma commute_covFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) (x : T.LocalCovFieldAlgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) (x : T.LocalCovFieldAlgebra) :
     Commute (covFieldStrength T l μ ν φ) x :=
   Subtype.ext (commute_covDerivFieldStrength l μ ν φ (x : T.LocalFieldAlgebra))
 

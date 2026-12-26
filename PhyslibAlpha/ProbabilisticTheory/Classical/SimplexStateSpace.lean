@@ -7,8 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Classical.PureState
 public import PhyslibAlpha.Mathematics.Convex.Choquet.BoundaryRepresentation
-public import PhyslibAlpha.Mathematics.MeasureTheory.IntegrationFunctional
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 
 /-!
 # Classical systems: unique decomposition into pure states

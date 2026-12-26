@@ -22,7 +22,7 @@ pre-Mueller matrix. This condition guarantees admissible output for each individ
 Stokes vector. It does not require a decomposition into an incoherent ensemble of Jones
 systems, passivity, or compatibility with additional spatial degrees of freedom.
 
-Using the cone equivalence `StokesVector.toCoherency` / `CoherencyMatrix.toStokes` and the
+Using the cone equivalence `StokesVector.toCoherencyMatrix` / `CoherencyMatrix.toStokes` and the
 congruence action `J C Jᴴ`, every `JonesMatrix` induces a real-linear Stokes transformation
 `actStokes` whose matrix representation in the standard Stokes coordinates yields a bundled
 `MuellerMatrix`. Because the four canonical physical states `unpolarized`, `horizontal`,
@@ -282,7 +282,7 @@ namespace JonesMatrix
 
 /-- Deterministic action of a Jones matrix on a Stokes vector via coherency propagation. -/
 noncomputable def actStokes (J : JonesMatrix) (s : StokesVector) : StokesVector :=
-  (J.actCoherency s.toCoherency).toStokes
+  (J.actCoherencyMatrix s.toCoherencyMatrix).toStokes
 
 @[simp]
 lemma actStokes_one (s : StokesVector) : (1 : JonesMatrix).actStokes s = s := by
@@ -290,15 +290,16 @@ lemma actStokes_one (s : StokesVector) : (1 : JonesMatrix).actStokes s = s := by
 
 lemma actStokes_mul (A B : JonesMatrix) (s : StokesVector) :
     (A * B).actStokes s = A.actStokes (B.actStokes s) := by
-  simp [actStokes, actCoherency_mul]
+  simp [actStokes, actCoherencyMatrix_mul]
 
 /-- A unit-modulus global phase on a Jones matrix leaves its induced Stokes action unchanged. -/
 lemma actStokes_globalPhase (c : ℂ) (hc : c * star c = 1) (J : JonesMatrix) (s : StokesVector) :
     (c • J).actStokes s = J.actStokes s := by
-  have hC : (c • J).actCoherency s.toCoherency = J.actCoherency s.toCoherency := by
-    ext i j
-    simp only [actCoherency, mat_smul, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
-      smul_smul, mul_comm (star c) c, hc, one_smul]
+  have hC : (c • J).actCoherencyMatrix s.toCoherencyMatrix =
+      J.actCoherencyMatrix s.toCoherencyMatrix := by
+    ext : 1
+    simp only [mat_actCoherencyMatrix, mat_smul, Matrix.conjTranspose_smul, Matrix.smul_mul,
+      Matrix.mul_smul, smul_smul, mul_comm (star c) c, hc, one_smul]
   simp [actStokes, hC]
 
 /-- Extend the Stokes coordinates to all real four-vectors for matrix extraction.
@@ -361,9 +362,9 @@ lemma toMueller_smul (J : JonesMatrix) (s : StokesVector) :
 /-- The Jones–Mueller map intertwines the linear action on `JonesVector` with the
 Mueller action on the induced `StokesVector`. -/
 lemma toMueller_smul_toStokes (J : JonesMatrix) (v : JonesVector) :
-    J.toMueller • v.toCoherency.toStokes = (J • v).toCoherency.toStokes := by
-  rw [toMueller_smul, actStokes, StokesVector.toCoherency_toStokes,
-    JonesMatrix.actCoherency_toCoherency]
+    J.toMueller • v.toCoherencyMatrix.toStokes = (J • v).toCoherencyMatrix.toStokes := by
+  rw [toMueller_smul, actStokes, StokesVector.toCoherencyMatrix_toStokes,
+    JonesMatrix.actCoherencyMatrix_toCoherencyMatrix]
 
 @[simp]
 lemma toMueller_one : (1 : JonesMatrix).toMueller = 1 := by
