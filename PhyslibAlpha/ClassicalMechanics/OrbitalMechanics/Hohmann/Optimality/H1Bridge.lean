@@ -5,8 +5,9 @@ Authors: Qianli Ma
 -/
 module
 
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.PublicStatement
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.PublicStatement
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Dynamics
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Impulses
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.KeplerConservation
 
 /-!
 # Attainment of the Hohmann lower bound

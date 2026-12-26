@@ -125,7 +125,7 @@ lemma transformsAsGaugeField_mapGaugeField :
 /-- The map of a realization carries the included field-strength tower to the covariant
   tower of the realized gauge-field symbols. -/
 lemma toAlgHom_covDerivFieldStrength (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     h.toAlgHom (T.covDerivFieldStrength l μ ν φ)
       = iteratedCovDerivAdjoint (mapGaugeField (h.toAlgHom.comp T.includeConnection)) l
         (fieldStrength (mapGaugeField (h.toAlgHom.comp T.includeConnection)) μ ν) 0 φ := by

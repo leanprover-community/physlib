@@ -6,6 +6,8 @@ Authors: Kei Tsukamoto, Kento Mori, Hayata Yamasaki
 module
 
 public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.LownerHeinzTheorem
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 
 /-!
 # `2 × 2` block operators on a Hilbert sum

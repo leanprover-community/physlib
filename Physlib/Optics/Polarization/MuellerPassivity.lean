@@ -57,17 +57,18 @@ namespace MuellerMatrix
 /-- Columns of a square root supply two fields, either of which may vanish. -/
 lemma two_fields (s : StokesVector) :
     ∃ u v : JonesVector, s = u.toStokes + v.toStokes := by
-  obtain ⟨B, hB⟩ := CStarAlgebra.nonneg_iff_eq_mul_star_self.mp s.toCoherency.posSemidef.nonneg
+  obtain ⟨B, hB⟩ :=
+    CStarAlgebra.nonneg_iff_eq_mul_star_self.mp s.toCoherencyMatrix.posSemidef.nonneg
   let v : Fin 2 → JonesVector := fun k => ⟨WithLp.toLp 2 (fun i => B i k)⟩
-  have hc : s.toCoherency = (v 0).toCoherency + (v 1).toCoherency := by
+  have hc : s.toCoherencyMatrix = (v 0).toCoherencyMatrix + (v 1).toCoherencyMatrix := by
     apply CoherencyMatrix.ext
     rw [hB, CoherencyMatrix.mat_add]
     ext i j
     simp [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Fin.sum_univ_two,
-      JonesVector.toCoherency, v]
+      Matrix.vecMulVec_apply, v]
   refine ⟨v 0, v 1, ?_⟩
   have hs := congrArg CoherencyMatrix.toStokes hc
-  rw [CoherencyMatrix.toStokes_toCoherency, CoherencyMatrix.toStokes_add] at hs
+  rw [CoherencyMatrix.toStokes_toCoherencyMatrix, CoherencyMatrix.toStokes_add] at hs
   exact hs
 
 /-- No amplification on the entire physical cone. -/

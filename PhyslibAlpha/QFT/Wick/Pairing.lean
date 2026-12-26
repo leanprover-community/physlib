@@ -5,9 +5,9 @@ Authors: Yi Wang
 -/
 module
 
-public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.List.FinRange
 public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Complete Wick pairings

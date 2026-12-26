@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.RealAnalytic
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.StoneUnitaryGroup
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.WeakIntegral
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.SelfAdjoint
 
 /-!
 

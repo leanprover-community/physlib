@@ -7,7 +7,6 @@ module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
 public import PhyslibAlpha.Relativity.General.Metrics.Paraboloidal.RicciCurv
-import Mathlib.Tactic.Ring
 
 /-!
 

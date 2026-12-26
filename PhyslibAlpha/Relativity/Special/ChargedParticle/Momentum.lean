@@ -9,8 +9,6 @@ public import Physlib.Relativity.LorentzGroup.Boosts.Basic
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.SpaceAndTime.Time.Derivatives
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 
 # Relativistic momentum, velocity and energy

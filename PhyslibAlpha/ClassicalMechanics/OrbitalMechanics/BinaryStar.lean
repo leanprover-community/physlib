@@ -9,8 +9,6 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Physlib.ClassicalMechanics.OrbitalMechanics.VisViva
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.CenterOfMass
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Tactic.Module
 
 /-!
 # The Newtonian two-body reduction

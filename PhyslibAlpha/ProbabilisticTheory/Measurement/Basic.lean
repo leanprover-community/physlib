@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.Classical.Channel
+public import PhyslibAlpha.ProbabilisticTheory.Classical.NormalStates
 
 /-!
 # Measurements

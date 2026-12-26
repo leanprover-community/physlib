@@ -7,8 +7,10 @@ module
 
 public import PhyslibAlpha.Mathematics.LadderSystem.Vacuum
 public import Mathlib.Data.Sym.Card
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 /-!
 
 # The occupation-number basis

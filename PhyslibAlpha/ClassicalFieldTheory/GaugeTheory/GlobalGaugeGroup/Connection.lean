@@ -190,8 +190,8 @@ noncomputable instance : SMul (G.smoothLocalGaugeTransforms d) (G.TrivialConnect
       vertical := fun z X => by simp [c.vertical]
       equivariant := fun z h v X => by
         simp only [LinearMap.comp_apply, LinearMap.prod_apply, Function.prod_apply,
-          LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.sub_apply, adjointLinear_apply,
-          TotalSpace.proj_smul, TotalSpace.snd_smul, op_smul_eq_mul,
+          LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.add_apply, LinearMap.neg_apply,
+          adjointLinear_apply, TotalSpace.proj_smul, TotalSpace.snd_smul, op_smul_eq_mul,
           (G.toGaugeTransform d U⁻¹).map_op_smul, ← c.equivariant, mul_inv_rev,
           adjoint_mul, sub_eq_add_neg, adjoint_add, adjoint_neg]
       smooth := fun x v g X hx hv hg hX => by
