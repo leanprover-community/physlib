@@ -342,6 +342,7 @@ public import PhyslibAlpha.Mathematics.Distribution.Translation
 public import PhyslibAlpha.Mathematics.ExteriorAlgebra
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.Commute
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.SumSmulPow
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Rotation
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
@@ -999,6 +1000,7 @@ public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Relativity.KinematicalGroup.Basic
+public import PhyslibAlpha.Relativity.KinematicalGroup.InvariantInterval
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Basic
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Galilean
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Interval
