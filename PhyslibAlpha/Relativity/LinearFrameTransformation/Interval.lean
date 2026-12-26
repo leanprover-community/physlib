@@ -17,9 +17,9 @@ The linear transformations of time and space which preserve `t² - K |x|²` for 
 
 The interval `t² - K |x|²` of an event depends on a real constant `K` with the dimension of an
 inverse squared velocity. For `K = 1 / c²` it is the Minkowski interval divided by `c²`. For `K = 0`
-it only measures time. For `K < 0` it is a Euclidean length on time and space. The classification
-of the kinematical groups finds `K` before its sign is known, so that all cases are treated
-together here.
+it is the square of the time. For `K < 0` it is the square of a Euclidean length on time and space.
+The classification of the kinematical groups finds `K` before its sign is known, so that all cases
+are treated together here.
 
 ## ii. Key results
 
@@ -65,6 +65,20 @@ lemma interval_eq (K : ℝ) (p : TimeAndSpace d) :
 @[simp]
 lemma interval_unitTime : interval K (unitTime : TimeAndSpace d) = 1 := by
   simp [interval_eq]
+
+lemma interval_smul (K a : ℝ) (p : TimeAndSpace d) :
+    interval K (a • p) = a ^ 2 * interval K p := by
+  simp only [interval_eq, Prod.smul_fst, Prod.smul_snd, norm_smul, Time.smul_real_val,
+    Real.norm_eq_abs, mul_pow, sq_abs]
+  ring
+
+/-- For `K ≠ 0`, two events with the same interval and the same time have the same distance from
+the origin of space. -/
+lemma norm_eq_of_interval_eq (hK : K ≠ 0) {p q : TimeAndSpace d}
+    (h : interval K p = interval K q) (ht : p.1.val = q.1.val) : ‖p.2‖ = ‖q.2‖ := by
+  rw [interval_eq, interval_eq, ht] at h
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)]
+  exact mul_left_cancel₀ hK (by linarith)
 
 /-!
 
@@ -139,13 +153,8 @@ lemma exists_eq_ofIsometry (hK : K ≠ 0) (hL : PreservesInterval K L)
     rw [h0] at h
     simpa using h
   refine LinearFrameTransformation.exists_eq_ofIsometry h0
-    (fun x => Time.ext ((h1 x).trans Time.zero_val.symm)) fun x => ?_
-  have h := hL (0, x)
-  rw [interval_eq, interval_eq, h1] at h
-  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)]
-  apply mul_left_cancel₀ hK
-  simp only [Time.zero_val] at h
-  linarith
+    (fun x => Time.ext ((h1 x).trans Time.zero_val.symm)) fun x =>
+      norm_eq_of_interval_eq hK (hL (0, x)) ((h1 x).trans Time.zero_val.symm)
 
 end PreservesInterval
 

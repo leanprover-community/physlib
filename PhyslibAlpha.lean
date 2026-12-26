@@ -342,8 +342,10 @@ public import PhyslibAlpha.Mathematics.Distribution.Translation
 public import PhyslibAlpha.Mathematics.ExteriorAlgebra
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.Commute
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.SumSmulPow
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Decomposition
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Rotation
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+public import PhyslibAlpha.Mathematics.ForMathlib.Data.Real.Unbounded
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin

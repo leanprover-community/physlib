@@ -6,6 +6,7 @@ Authors: Ralf Stephan
 module
 
 public import PhyslibAlpha.Relativity.KinematicalGroup.Basic
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Decomposition
 import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Rotation
 
 /-!
@@ -33,8 +34,6 @@ determined by the time dilation and the velocity of `g`.
 
 - `KinematicalGroup.intervalSubgroup` : The transformations of the group which preserve the interval
   with constant `K`.
-- `KinematicalGroup.unitTime_fst_ne_zero` : The time between two ticks of a clock at rest is not
-  zero in any other frame.
 - `KinematicalGroup.orthogonal_of_orthogonal` : Displacements orthogonal to the motion stay
   simultaneous and orthogonal to the motion.
 - `KinematicalGroup.exists_involutive` : A group with moving frames contains a transformation to a
@@ -94,23 +93,6 @@ lemma ofIsometry_mem_intervalSubgroup {R : Space d ≃ₗᵢ[ℝ] Space d}
 ## B. Displacements orthogonal to the motion
 
 -/
-
-/-- The time between two ticks of a clock at rest is not zero in any other frame. -/
-lemma unitTime_fst_ne_zero (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) : (L unitTime).1.val ≠ 0 := by
-  intro h
-  obtain ⟨R, hR, hRu, -⟩ := exists_rotation_apply_eq_neg
-    (by rw [Space.finrank_eq_dim]; omega) (L unitTime).2
-  have h1 : (L⁻¹ * ofIsometry R * L) unitTime = -unitTime := by
-    have h2 : ofIsometry R (L unitTime) = -(L unitTime) := by
-      ext
-      · simp [h]
-      · simp [hRu]
-    simp only [mul_apply_eq_comp, h2, map_neg, inv_apply_apply]
-  have h2 := G.apply_unitTime_eq_self (mul_mem (mul_mem (inv_mem hL) (G.ofIsometry_mem hR)) hL)
-    (by simp [h1])
-  rw [h1] at h2
-  have h3 := congrArg (fun p => p.1.val) h2
-  norm_num at h3
 
 /-- A rotation about the direction of motion, seen from the other frame, is an isometry which
 fixes the velocity. -/
@@ -174,7 +156,7 @@ lemma exists_involutive (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) (hv : (L unitTi
     apply hv
     rw [← G.apply_unitTime_eq_self (inv_mem hL) h, apply_inv_apply, unitTime_snd]
   obtain ⟨R, hR, hRw, hRR⟩ := exists_rotation_apply_eq_neg
-    (by rw [Space.finrank_eq_dim]; omega) (L⁻¹ unitTime).2
+    (two_le_finrank_space hd) (L⁻¹ unitTime).2
   have hg : L * ofIsometry R * L⁻¹ ∈ G.toSubgroup :=
     mul_mem (mul_mem hL (G.ofIsometry_mem hR)) (inv_mem hL)
   refine ⟨L * ofIsometry R * L⁻¹, hg, fun h => ?_, fun p => ?_, ?_⟩
@@ -248,19 +230,6 @@ lemma apply_of_involutive (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) (hLL : Functi
 ### C.3. The invariant interval
 
 -/
-
-/-- Every displacement is the sum of a displacement along `u` and a displacement orthogonal
-to `u`. -/
-private lemma exists_eq_smul_add (u x : Space d) :
-    ∃ (a : ℝ) (y : Space d), ⟪u, y⟫_ℝ = 0 ∧ x = a • u + y := by
-  obtain ⟨p, hp, y, hy, h⟩ := (ℝ ∙ u).exists_add_mem_mem_orthogonal x
-  obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hp
-  exact ⟨a, y, Submodule.mem_orthogonal_singleton_iff_inner_right.1 hy, h⟩
-
-private lemma norm_smul_add_sq {u y : Space d} (h : ⟪u, y⟫_ℝ = 0) (a : ℝ) :
-    ‖a • u + y‖ ^ 2 = a ^ 2 * ‖u‖ ^ 2 + ‖y‖ ^ 2 := by
-  rw [norm_add_sq_real, inner_smul_left, h, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
-  simp
 
 /-- A transformation to a moving frame which is its own inverse preserves the interval
 `t² - K |x|²`, where `K` is determined by its time dilation and velocity. -/

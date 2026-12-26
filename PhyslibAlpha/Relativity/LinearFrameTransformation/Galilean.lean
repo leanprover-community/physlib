@@ -28,9 +28,10 @@ quantities which it preserves.
 - `LinearFrameTransformation.IsGalilean` : The transformations preserving time and the distances
   between simultaneous events.
 - `LinearFrameTransformation.galileanBoost` : The Galilean boost to a given velocity.
-- `LinearFrameTransformation.galileanSubgroup` : The group of the products of rotations and
+- `LinearFrameTransformation.properGalileanSubgroup` : The group of the products of rotations and
   Galilean boosts.
-- `LinearFrameTransformation.mem_galileanSubgroup_iff` : The two descriptions of this group agree.
+- `LinearFrameTransformation.mem_properGalileanSubgroup_iff` : The two descriptions of this
+  group agree.
 
 ## iii. Table of contents
 
@@ -142,7 +143,7 @@ lemma IsGalilean.exists_eq_galileanBoost_mul (hL : IsGalilean L) :
 
 /-- The group of the Galilean transformations fixing the origin of time and space and containing
 no reflection of space. Its elements are the products of rotations and Galilean boosts. -/
-def galileanSubgroup (d : ℕ) : Subgroup (LinearFrameTransformation d) where
+def properGalileanSubgroup (d : ℕ) : Subgroup (LinearFrameTransformation d) where
   carrier := {L | ∃ g : GalileanGroup d, g.spaceTranslation = 0 ∧ g.timeTranslation = 0 ∧
     g.rotation.val.det = 1 ∧ ∀ p, L p = g • p}
   one_mem' := ⟨1, rfl, rfl, by simp, fun p => (one_smul _ p).symm⟩
@@ -159,7 +160,7 @@ def galileanSubgroup (d : ℕ) : Subgroup (LinearFrameTransformation d) where
       rwa [h3, mul_one] at h
     · rw [apply_inv_apply, h4, smul_inv_smul]
 
-lemma mem_galileanSubgroup : L ∈ galileanSubgroup d ↔
+lemma mem_properGalileanSubgroup : L ∈ properGalileanSubgroup d ↔
     ∃ g : GalileanGroup d, g.spaceTranslation = 0 ∧ g.timeTranslation = 0 ∧
       g.rotation.val.det = 1 ∧ ∀ p, L p = g • p := Iff.rfl
 
@@ -174,7 +175,8 @@ lemma galileanBoost_mul_ofIsometry_apply (v : Space d) (Q : Matrix.orthogonalGro
 
 /-- The products of rotations and Galilean boosts are the transformations of determinant one
 which preserve time and the distances between simultaneous events. -/
-lemma mem_galileanSubgroup_iff : L ∈ galileanSubgroup d ↔ IsGalilean L ∧ LinearEquiv.det L = 1 := by
+lemma mem_properGalileanSubgroup_iff :
+    L ∈ properGalileanSubgroup d ↔ IsGalilean L ∧ LinearEquiv.det L = 1 := by
   constructor
   · rintro ⟨⟨Q, v, a, b⟩, h1, h2, h3, h4⟩
     obtain rfl : a = 0 := h1
@@ -191,5 +193,9 @@ lemma mem_galileanSubgroup_iff : L ∈ galileanSubgroup d ↔ IsGalilean L ∧ L
     rw [map_mul, det_galileanBoost, one_mul, det_ofIsometry_eq_one_iff,
       det_isometryOfOrthogonal] at h2
     exact ⟨_, rfl, rfl, h2, galileanBoost_mul_ofIsometry_apply v Q⟩
+
+lemma ofIsometry_mem_properGalileanSubgroup {R : Space d ≃ₗᵢ[ℝ] Space d}
+    (hR : LinearMap.det R.toLinearMap = 1) : ofIsometry R ∈ properGalileanSubgroup d :=
+  mem_properGalileanSubgroup_iff.2 ⟨IsGalilean.ofIsometry R, (det_ofIsometry_eq_one_iff R).2 hR⟩
 
 end LinearFrameTransformation

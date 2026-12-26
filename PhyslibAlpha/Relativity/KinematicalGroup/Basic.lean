@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Galilean
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Lorentz
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Rotation
 
 /-!
 
@@ -39,12 +40,15 @@ in `PhyslibAlpha.Relativity.KinematicalGroup.Classification`.
 - `KinematicalGroup.lorentz` : The restricted Lorentz transformations as a kinematical group.
 - `KinematicalGroup.exists_eq_mul_ofIsometry` : Transformations with the same velocity differ by a
   rotation.
+- `KinematicalGroup.unitTime_fst_ne_zero` : The time between two ticks of a clock at rest is not
+  zero in any other frame.
 
 ## iii. Table of contents
 
 - A. Kinematical groups
 - B. Examples
 - C. Frames at rest relative to each other
+- D. Clocks in moving frames
 
 ## iv. References
 
@@ -97,25 +101,24 @@ def rotations (d : ℕ) : KinematicalGroup d where
 
 /-- The products of rotations and Galilean boosts as a kinematical group. -/
 def galilean (d : ℕ) : KinematicalGroup d where
-  toSubgroup := galileanSubgroup d
+  toSubgroup := properGalileanSubgroup d
   rotationSubgroup_le L hL := by
     obtain ⟨R, hR, rfl⟩ := mem_rotationSubgroup_iff.1 hL
-    exact mem_galileanSubgroup_iff.2
-      ⟨IsGalilean.ofIsometry R, (det_ofIsometry_eq_one_iff R).2 hR⟩
+    exact ofIsometry_mem_properGalileanSubgroup hR
   mem_rotationSubgroup_of_rest L hL h0 := by
-    obtain ⟨h1, h2⟩ := mem_galileanSubgroup_iff.1 hL
+    obtain ⟨h1, h2⟩ := mem_properGalileanSubgroup_iff.1 hL
     obtain ⟨R, rfl⟩ := h1.exists_eq_ofIsometry h0
     exact mem_rotationSubgroup_iff.2 ⟨R, (det_ofIsometry_eq_one_iff R).1 h2, rfl⟩
 
 /-- The restricted Lorentz transformations with speed of light `c` as a kinematical group. -/
 def lorentz (d : ℕ) (c : SpeedOfLight) : KinematicalGroup d where
-  toSubgroup := lorentzSubgroup d c
+  toSubgroup := restrictedLorentzSubgroup d c
   rotationSubgroup_le L hL := by
     obtain ⟨R, hR, rfl⟩ := mem_rotationSubgroup_iff.1 hL
-    exact mem_lorentzSubgroup_iff.2 ⟨PreservesInterval.ofIsometry R, by simp,
+    exact mem_restrictedLorentzSubgroup_iff.2 ⟨PreservesInterval.ofIsometry R, by simp,
       (det_ofIsometry_eq_one_iff R).2 hR⟩
   mem_rotationSubgroup_of_rest L hL h0 := by
-    obtain ⟨h1, h2, h3⟩ := mem_lorentzSubgroup_iff.1 hL
+    obtain ⟨h1, h2, h3⟩ := mem_restrictedLorentzSubgroup_iff.1 hL
     have h4 : (L unitTime).1.val = 1 := by
       have h := h1.sq_sub_eq_one
       rw [h0, norm_zero] at h
@@ -163,5 +166,33 @@ lemma exists_eq_mul_ofIsometry {M : LinearFrameTransformation d} (hL : L ∈ G.t
   have h3 := G.apply_unitTime_eq_self hmem h2
   rw [h1] at h3
   simpa using congrArg (fun p => p.1.val) h3
+
+/-!
+
+## D. Clocks in moving frames
+
+-/
+
+/-- The dimension of space in the form needed for the lemmas on rotations. -/
+lemma two_le_finrank_space (hd : 3 ≤ d) : 2 ≤ Module.finrank ℝ (Space d) := by
+  rw [Space.finrank_eq_dim]
+  omega
+
+/-- The time between two ticks of a clock at rest is not zero in any other frame. -/
+lemma unitTime_fst_ne_zero (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) : (L unitTime).1.val ≠ 0 := by
+  intro h
+  obtain ⟨R, hR, hRu, -⟩ := InnerProductSpace.exists_rotation_apply_eq_neg
+    (two_le_finrank_space hd) (L unitTime).2
+  have h1 : (L⁻¹ * ofIsometry R * L) unitTime = -unitTime := by
+    have h2 : ofIsometry R (L unitTime) = -(L unitTime) := by
+      ext
+      · simp [h]
+      · simp [hRu]
+    simp only [mul_apply_eq_comp, h2, map_neg, inv_apply_apply]
+  have h2 := G.apply_unitTime_eq_self (mul_mem (mul_mem (inv_mem hL) (G.ofIsometry_mem hR)) hL)
+    (by simp [h1])
+  rw [h1] at h2
+  have h3 := congrArg (fun p => p.1.val) h2
+  norm_num at h3
 
 end KinematicalGroup

@@ -24,14 +24,14 @@ the resulting group of linear transformations by the quantities which it preserv
 
 ## ii. Key results
 
-- `LinearFrameTransformation.lorentzSubgroup` : The restricted Lorentz group with speed of
+- `LinearFrameTransformation.restrictedLorentzSubgroup` : The restricted Lorentz group with speed of
   light `c`, acting on time and space.
 - `LinearFrameTransformation.toSpaceTime` : A transformation of time and space as a transformation
   of spacetime.
 - `LinearFrameTransformation.isLorentz_toSpaceTime_iff` : Preserving the interval means preserving
   the Minkowski product.
-- `LinearFrameTransformation.mem_lorentzSubgroup_iff` : The description of the restricted Lorentz
-  group by the interval.
+- `LinearFrameTransformation.mem_restrictedLorentzSubgroup_iff` : The description of the
+  restricted Lorentz group by the interval.
 
 ## iii. Table of contents
 
@@ -60,7 +60,8 @@ variable {d : ℕ} {L M : LinearFrameTransformation d}
 -/
 
 /-- The restricted Lorentz group with speed of light `c`, acting on time and space. -/
-def lorentzSubgroup (d : ℕ) (c : SpeedOfLight) : Subgroup (LinearFrameTransformation d) where
+def restrictedLorentzSubgroup (d : ℕ) (c : SpeedOfLight) :
+    Subgroup (LinearFrameTransformation d) where
   carrier := {L | ∃ Λ ∈ LorentzGroup.restricted d, ∀ x : SpaceTime d,
     L (SpaceTime.toTimeAndSpace c x) = SpaceTime.toTimeAndSpace c (Λ • x)}
   one_mem' := ⟨1, one_mem _, fun x => by rw [one_smul]; rfl⟩
@@ -72,7 +73,7 @@ def lorentzSubgroup (d : ℕ) (c : SpeedOfLight) : Subgroup (LinearFrameTransfor
     refine ⟨Λ⁻¹, inv_mem hΛ, fun x => L.injective ?_⟩
     rw [apply_inv_apply, h, smul_inv_smul]
 
-lemma mem_lorentzSubgroup {c : SpeedOfLight} : L ∈ lorentzSubgroup d c ↔
+lemma mem_restrictedLorentzSubgroup {c : SpeedOfLight} : L ∈ restrictedLorentzSubgroup d c ↔
     ∃ Λ ∈ LorentzGroup.restricted d, ∀ x : SpaceTime d,
       L (SpaceTime.toTimeAndSpace c x) = SpaceTime.toTimeAndSpace c (Λ • x) := Iff.rfl
 
@@ -169,7 +170,7 @@ lemma toSpaceTime_eq_smul_iff {c : SpeedOfLight} (Λ : LorentzGroup d) :
 
 /-- The restricted Lorentz transformations with speed of light `c` are the transformations of
 determinant one which preserve the interval `t² - |x|² / c²` and the direction of time. -/
-lemma mem_lorentzSubgroup_iff {c : SpeedOfLight} : L ∈ lorentzSubgroup d c ↔
+lemma mem_restrictedLorentzSubgroup_iff {c : SpeedOfLight} : L ∈ restrictedLorentzSubgroup d c ↔
     PreservesInterval (1 / c.val ^ 2) L ∧ 0 < (L unitTime).1.val ∧ LinearEquiv.det L = 1 := by
   have h0 : LinearEquiv.det L = 1 ↔ (LinearMap.toMatrix Lorentz.Vector.basis Lorentz.Vector.basis
       (toSpaceTime c L : SpaceTime d →ₗ[ℝ] SpaceTime d)).det = 1 := by
