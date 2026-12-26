@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.EinsteinCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Point
 
 /-!
 
@@ -175,20 +176,6 @@ Section C is vacuous unless the regular chart is inhabited, so the point `r = 4M
 recorded. There the profile is `1/2`, away from the horizon.
 
 -/
-
-/-- The chart point with time `0`, radius `r`, polar angle `θ` and azimuth `0`. -/
-def pointAt (r θ : ℝ) : SpaceTime 3 :=
-  ⟨fun i => Sum.elim (fun _ => 0) (fun k => ![r, θ, 0] k) i⟩
-
-/-- The radial coordinate of `pointAt r θ` is `r`. -/
-@[simp]
-lemma radius_pointAt (r θ : ℝ) : radius (pointAt r θ) = r := by
-  simp [radius, pointAt]
-
-/-- The polar angle of `pointAt r θ` is `θ`. -/
-@[simp]
-lemma polar_pointAt (r θ : ℝ) : polar (pointAt r θ) = θ := by
-  simp [polar, pointAt]
 
 /-- At `r = 4M` and `θ = π/2` the Schwarzschild chart is regular, so the off-diagonal statements of
 Section C are not vacuous. -/
