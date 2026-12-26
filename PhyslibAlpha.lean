@@ -958,6 +958,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.KretschmannValue
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Point
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ReissnerNordstromDeSitter
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
@@ -990,6 +991,9 @@ public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.KretschmannValue
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Transitions.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Transitions.FocalCoordinates
+public import PhyslibAlpha.Relativity.General.Metrics.Transitions.SphericalScale
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
