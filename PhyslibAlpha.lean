@@ -416,6 +416,7 @@ public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.TensorIntertwine
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Triple
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Weights
 public import PhyslibAlpha.Mathematics.RepresentationTheory.SlotAction
+public import PhyslibAlpha.Mathematics.SpecialFunctions.BoseEinsteinIntegral
 public import PhyslibAlpha.Mathematics.SpecialFunctions.Laguerre
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Basic
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Bessel
@@ -853,6 +854,7 @@ public import PhyslibAlpha.QuantumMechanics.AngularMomentum.WignerEckart
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.WignerEckartIrreducible
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.WignerEckartNormalized
 public import PhyslibAlpha.QuantumMechanics.Blackbody.RayleighJeans
+public import PhyslibAlpha.QuantumMechanics.Blackbody.StefanBoltzmann
 public import PhyslibAlpha.QuantumMechanics.Foundations.OntologicalModel
 public import PhyslibAlpha.QuantumMechanics.Foundations.PBR.Phases
 public import PhyslibAlpha.QuantumMechanics.HarmonicOscillator.LadderSystem
