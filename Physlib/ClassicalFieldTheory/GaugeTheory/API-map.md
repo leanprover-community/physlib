@@ -64,6 +64,12 @@ of unitary 1 × 1 matrices, the phases acting on a charged field. [27] The produ
 gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
 groups. [18]
 
+The infinitesimal generators of a global gauge group G are the matrices X for which exp(t X) lies
+in G for every real t. [34] They are closed under sums, real multiples and the commutator
+[X, Y] = X Y − Y X, so they form a real Lie algebra with this bracket, the Lie algebra 𝔤 of
+G. [35][36] For a unitary group, the generators X are anti-Hermitian. In physics, one often
+works with the Hermitian generators −i X instead. [37]
+
 #### Gauge jets
 
 A local Lagrangian sees a gauge transformation only through its action on the fields and finitely
@@ -194,6 +200,14 @@ in a GitHub issue {5}.
    `GaugeTheory.smoothGaugeTransforms`,
    `GaugeTheory.PrincipalConnection.instMulActionSmoothGaugeTransforms`,
    `GaugeTheory.PrincipalConnection.pullbackPotential_smul_gauge`
+34. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
+   `GlobalGaugeGroup.mem_lieAlgebra_iff`
+35. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
+   `GlobalGaugeGroup.lieAlgebra`, `GlobalGaugeGroup.commutator_mem_lieAlgebra`
+36. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
+   `GlobalGaugeGroup.lieAlgebra`, `GlobalGaugeGroup.lieAlgebra_coe_bracket`
+37. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
+   `GlobalGaugeGroup.star_eq_neg_of_mem_lieAlgebra`
 
 ## References
 

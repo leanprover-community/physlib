@@ -1,5 +1,6 @@
 module
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
@@ -60,6 +61,7 @@ public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.KineticEn
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.MomentOfInertia
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Power
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Virial
+public import Physlib.ClassicalMechanics.PointParticle.Potential
 public import Physlib.ClassicalMechanics.RigidBody.AngularMomentum
 public import Physlib.ClassicalMechanics.RigidBody.AngularVelocity
 public import Physlib.ClassicalMechanics.RigidBody.Basic
@@ -193,10 +195,13 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Functional
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Ideal
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Norm
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.RankOne
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Supremum
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
 public import Physlib.Mathematics.ForMathlib.Integration.Basic
 public import Physlib.Mathematics.ForMathlib.IsCompact
 public import Physlib.Mathematics.ForMathlib.IsConst
+public import Physlib.Mathematics.ForMathlib.LieProductFormula
+public import Physlib.Mathematics.ForMathlib.LinearLieAlgebra
 public import Physlib.Mathematics.ForMathlib.LinearMaps
 public import Physlib.Mathematics.ForMathlib.LinearPMap
 public import Physlib.Mathematics.ForMathlib.List
@@ -275,7 +280,7 @@ public import Physlib.Optics.Interface.Brewster
 public import Physlib.Optics.Interface.Fresnel
 public import Physlib.Optics.Interface.Jones
 public import Physlib.Optics.Polarization.Basic
-public import Physlib.Optics.Polarization.Coherency
+public import Physlib.Optics.Polarization.CoherencyMatrix
 public import Physlib.Optics.Polarization.CoherencyStokes
 public import Physlib.Optics.Polarization.Jones
 public import Physlib.Optics.Polarization.Mueller

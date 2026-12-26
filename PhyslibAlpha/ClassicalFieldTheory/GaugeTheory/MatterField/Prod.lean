@@ -173,7 +173,7 @@ lemma repJetProd_apply (U : G.gaugeJetGroup) (z : SpaceTimeAlgebra ⊗[ℂ] (M.V
       jetProdEquiv.symm (M.repJet U (jetProdEquiv z).1, N.repJet U (jetProdEquiv z).2) := rfl
 
 /-- The infinitesimal action of a direct sum, the two actions on the two summands. -/
-noncomputable def repAlgebraProd : G.lieSubalgebra →ₗ[ℝ] (M.V × N.V) →ₗ[ℂ] (M.V × N.V) where
+noncomputable def repAlgebraProd : G.lieAlgebra →ₗ[ℝ] (M.V × N.V) →ₗ[ℂ] (M.V × N.V) where
   toFun c := (M.repAlgebra c).prodMap (N.repAlgebra c)
   map_add' c₁ c₂ := by rw [map_add, map_add, prodMap_add_prodMap]
   map_smul' r c := by
@@ -181,7 +181,7 @@ noncomputable def repAlgebraProd : G.lieSubalgebra →ₗ[ℝ] (M.V × N.V) →�
     exact LinearMap.ext fun _ => rfl
 
 @[simp]
-lemma repAlgebraProd_apply (c : G.lieSubalgebra) :
+lemma repAlgebraProd_apply (c : G.lieAlgebra) :
     repAlgebraProd M N c = (M.repAlgebra c).prodMap (N.repAlgebra c) := rfl
 
 /-- The base-point Taylor coefficients of the summed jet action are the pair of the
@@ -239,7 +239,7 @@ representation are the componentwise ones.
 
 /-- The Lie algebra acts on a direct sum componentwise, since the exponential of `dρ_M(X) × dρ_N(X)`
   is the pair of exponentials. -/
-lemma lieAlgebraRep_prod (X : G.lieSubalgebra) :
+lemma lieAlgebraRep_prod (X : G.lieAlgebra) :
     lieAlgebraRep (prod M N h hσ) X = (lieAlgebraRep M X).prodMap (lieAlgebraRep N X) := by
   let _ : NormedAlgebra ℚ (M.V →L[ℂ] M.V) := .restrictScalars ℚ ℝ _
   let _ : NormedAlgebra ℚ (N.V →L[ℂ] N.V) := .restrictScalars ℚ ℝ _

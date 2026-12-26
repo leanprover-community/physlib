@@ -147,7 +147,7 @@ lemma rightLogDeriv_mul (U V : G.differentiableLocalGaugeTransforms d) (x v : Sp
   have hd : fderiv ℝ (fun y => a y * b y) x v = a x * fderiv ℝ b x v + fderiv ℝ a x v * b x :=
     (congrArg (fun L => L v) (fderiv_fun_mul' (a := a) (b := b) (U.2 x) (V.2 x))).trans rfl
   apply Subtype.ext
-  simp only [rightLogDeriv_val, hab, hd, Submodule.coe_add, adjoint_val]
+  simp only [rightLogDeriv_val, hab, hd, AddMemClass.coe_add, adjoint_val]
   change (a x * fderiv ℝ b x v + fderiv ℝ a x v * b x) *
       (↑((U.1 x).1 * (V.1 x).1)⁻¹ : Matrix κ κ ℂ) = _
   simp only [a, b, mul_inv_rev, Units.val_mul, add_mul, mul_assoc, Units.mul_inv_cancel_left]

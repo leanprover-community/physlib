@@ -55,9 +55,9 @@ lemma reflectedStokes_of_brewster (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) (s :
   funext i
   fin_cases i <;>
     simp [StokesVector.toVec, JonesMatrix.actStokes, CoherencyMatrix.toStokes,
-      JonesMatrix.actCoherency, reflectionJonesMatrix, Matrix.mul_apply, Fin.sum_univ_two,
+      reflectionJonesMatrix, Matrix.mul_apply, Fin.sum_univ_two,
       g.reflectionCoeff_p_eq_zero_of_brewster hbrew,
-      StokesVector.toCoherency, reflectance] <;> ring
+      StokesVector.toCoherencyMatrix, reflectance] <;> ring
 
 /-- At Brewster incidence any reflected light of positive intensity is fully s-polarized. -/
 lemma fullyPolarized_reflected_iff (hbrew : g.θ₁ + g.θ₂ = Real.pi / 2) (s : StokesVector) :

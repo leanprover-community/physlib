@@ -74,20 +74,20 @@ variable (G) in
   family over the derivative multiset, the spacetime index and the dual of the gauge
   algebra, the form consumed by the abstract covariance machinery. -/
 noncomputable def gaugeField (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] ℂ ⊗[ℝ] (LocalGaugeFieldAlgebra G) :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] ℂ ⊗[ℝ] (LocalGaugeFieldAlgebra G) :=
   (Lorentz.iteratedD (complexJetDeriv G) complexJetDeriv_comm s).restrictScalars ℝ ∘ₗ
     (TensorProduct.mk ℝ ℂ (LocalGaugeFieldAlgebra G) 1).comp ((ofA G) μ)
 
 @[simp]
 lemma gaugeField_apply (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     (gaugeField G) s μ φ = Lorentz.iteratedD (complexJetDeriv G) complexJetDeriv_comm s
       ((1 : ℂ) ⊗ₜ[ℝ] (ofA G) μ φ) := rfl
 
 /-- The Lorentz law of the jet algebra. The symbol `∂_s A_μ^φ` carries one covector index,
   and each derivative slot transforms as a covector, by `IsLorentzDeriv`. -/
 lemma repLorentz_gaugeField (Λ : SL(2,ℂ)) {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3))
-    (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     (complexRepLorentzGroup G) Λ (gaugeField G (List.ofFn l) μ φ) =
       ∑ (p : Fin n → (Fin 1 ⊕ Fin 3)),
         (∏ (i : Fin n), (((SL2C.toLorentzGroup Λ).1 (p i) (l i) : ℝ) : ℂ)) •
@@ -112,7 +112,7 @@ variable (G) in
   convolution of the dual adjoint Taylor coefficients of `U⁻¹` against lower symbols, plus
   the base-point value of the `s`-th derivative of the Maurer–Cartan form of `U⁻¹`. -/
 lemma repJet_gaugeField (U : G.gaugeJetGroup) (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     complexRepJet G U (gaugeField G s μ φ) =
       (s.antidiagonal.map fun p => gaugeField G p.2 μ (G.adjointDualCoeff U⁻¹ p.1 φ)).sum
       + algebraMap ℂ (ℂ ⊗[ℝ] LocalGaugeFieldAlgebra G)
@@ -140,19 +140,19 @@ variable {B : Type} [Ring B] [Algebra ℂ B]
   out of the complexified gauge-boson jet algebra. -/
 noncomputable def mapGaugeField (f : ℂ ⊗[ℝ] LocalGaugeFieldAlgebra G →ₐ[ℂ] B)
     (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B :=
   f.toLinearMap.restrictScalars ℝ ∘ₗ gaugeField G s μ
 
 @[simp]
 lemma mapGaugeField_apply (f : ℂ ⊗[ℝ] LocalGaugeFieldAlgebra G →ₐ[ℂ] B)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     mapGaugeField f s μ φ = f (gaugeField G s μ φ) := rfl
 
 /-- The carried gauge-field symbols commute with each other, being images of a commutative
   algebra. -/
 lemma commute_mapGaugeField (f : ℂ ⊗[ℝ] LocalGaugeFieldAlgebra G →ₐ[ℂ] B)
     (p q : Multiset (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ ψ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ ψ : Module.Dual ℝ G.lieAlgebra) :
     Commute (mapGaugeField f p μ φ) (mapGaugeField f q ν ψ) := by
   rw [mapGaugeField_apply, mapGaugeField_apply]
   exact (Commute.all _ _).map f
