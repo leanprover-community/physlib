@@ -45,37 +45,38 @@ and a real analytic Lie group structure `LieGroup 𝓘(ℝ, ClosedSubgroupLieAlg
 whose regularity criterion `Matrix.ClosedSubgroup.contMDiffWithinAt_iff_entries` detects `C^r`
 regularity directly through complex matrix entries. The derivative of the matrix inclusion at `1`
 is the continuous linear map `Matrix.ClosedSubgroup.lieMatrix` sending a tangent vector at the
-identity to its matrix (`Matrix.ClosedSubgroup.mfderiv_val_one`).
+identity to its matrix (`Matrix.ClosedSubgroup.mfderiv_coe_one`).
 
 ## ii. Key results
 
 - `Matrix.ClosedSubgroupLieAlgebra` : the canonical real normed-space model of the Lie algebra of a
   closed subgroup of `GL(κ, ℂ)`.
 - `Matrix.ClosedSubgroup.exp` : the matrix exponential `ClosedSubgroupLieAlgebra H → H.toSubgroup`.
-- `Matrix.ClosedSubgroup.expChart` : Cartan's local exponential chart near `1 : H.toSubgroup`.
+- `Matrix.ClosedSubgroup.expOpenPartialHomeomorph` : Cartan's local exponential chart near
+  `1 : H.toSubgroup`.
 - `Matrix.ClosedSubgroup.instChartedSpace` and `Matrix.ClosedSubgroup.instIsManifold` : the real
   analytic manifold structure on `H.toSubgroup`.
-- `Matrix.ClosedSubgroup.contMDiffWithinAt_iff_entries` and
-  `Matrix.ClosedSubgroup.contMDiff_iff_entries` : manifold `C^r` regularity into `H.toSubgroup` is
-  equivalent to `C^r` regularity of each matrix entry.
+- `Matrix.ClosedSubgroup.contMDiffWithinAt_iff_coe` and
+  `Matrix.ClosedSubgroup.contMDiffWithinAt_iff_entries` : manifold `C^r` regularity into
+  `H.toSubgroup` is equivalent to `C^r` regularity of the matrix-valued map, and of each entry.
 - `Matrix.ClosedSubgroup.instLieGroup` : every closed subgroup of `GL(κ, ℂ)` is a real analytic
   Lie group.
 - `Matrix.ClosedSubgroup.lieMatrix` and `Matrix.ClosedSubgroup.lieMatrix_mem` : the matrix
   realization of tangent vectors at the identity in `H.linearLieAlgebra`.
-- `Matrix.ClosedSubgroup.contMDiff_val` and `Matrix.ClosedSubgroup.mfderiv_val_one` :
+- `Matrix.ClosedSubgroup.contMDiff_coe` and `Matrix.ClosedSubgroup.mfderiv_coe_one` :
   regularity of the matrix inclusion and its derivative `lieMatrix H` at `1`.
 
 ## iii. Table of contents
 
 - A. The canonical normed Lie algebra model
 - B. Cartan's local exponential chart
-- C. Real analytic Lie group structure and entrywise regularity
+- C. Real analytic Lie group structure and matrix regularity
 - D. Tangent derivatives at the identity
 
 ## iv. References
 
 * B. C. Hall, *Lie Groups, Lie Algebras, and Representations*, 2nd ed., Springer (2015),
-  Theorem 3.42.
+  Theorem 3.42. [ref: hall2015lie]
 -/
 
 @[expose] public section
@@ -89,7 +90,7 @@ noncomputable section
 
 namespace Matrix
 
-variable {κ : Type} [Fintype κ] [DecidableEq κ]
+variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 /-!
 ## A. The canonical normed Lie algebra model
@@ -419,7 +420,7 @@ private lemma zero_mem_cartanDomain :
   · simpa using (exists_cartan_radius H).choose_spec.1
   · simpa [cartanHomeomorph_apply] using contDiffAt_cartanHomeomorph_symm_one H
 
-private def logCoords (A : Matrix κ κ ℂ) : ClosedSubgroupLieAlgebra H :=
+private def matrixLogCoordinates (A : Matrix κ κ ℂ) : ClosedSubgroupLieAlgebra H :=
   ((cartanHomeomorph H).symm A).1
 
 private lemma continuous_exp : Continuous (ClosedSubgroup.exp H) := by
@@ -460,15 +461,16 @@ private lemma cartan_symm_eq_of_mem_image {g : H.toSubgroup}
 
 /-- Cartan's local exponential chart from a neighborhood of `0` in `ClosedSubgroupLieAlgebra H` to
 a neighborhood of `1` in `H.toSubgroup`. -/
-@[no_expose] def expChart : OpenPartialHomeomorph (ClosedSubgroupLieAlgebra H) H.toSubgroup where
+@[no_expose] def expOpenPartialHomeomorph :
+    OpenPartialHomeomorph (ClosedSubgroupLieAlgebra H) H.toSubgroup where
   toFun := ClosedSubgroup.exp H
-  invFun g := logCoords H (g.1 : Matrix κ κ ℂ)
+  invFun g := matrixLogCoordinates H (g.1 : Matrix κ κ ℂ)
   source := {X : ClosedSubgroupLieAlgebra H | (X, (0 : lieComplement H)) ∈ cartanDomain H}
   target := {g : H.toSubgroup | (g.1 : Matrix κ κ ℂ) ∈ cartanHomeomorph H '' cartanDomain H}
   map_source' X hX := ⟨(X, 0), hX, by simp [cartanHomeomorph_apply]⟩
   map_target' g hg := by
     obtain ⟨hdom, h2⟩ := cartan_symm_eq_of_mem_image H hg
-    change (logCoords H (g.1 : Matrix κ κ ℂ), (0 : lieComplement H)) ∈ cartanDomain H
+    change (matrixLogCoordinates H (g.1 : Matrix κ κ ℂ), (0 : lieComplement H)) ∈ cartanDomain H
     rw [← h2]
     exact hdom
   left_inv' X hX := by
@@ -487,7 +489,7 @@ a neighborhood of `1` in `H.toSubgroup`. -/
       exact (cartanHomeomorph H).map_source hp.1.1
     have hright := (cartanHomeomorph H).right_inv htarget
     rw [cartanHomeomorph_apply, h2] at hright
-    simpa [logCoords] using hright
+    simpa [matrixLogCoordinates] using hright
   open_source := (isOpen_cartanDomain H).preimage (continuous_id.prodMk continuous_const)
   open_target := by
     have hop : IsOpen (cartanHomeomorph H '' cartanDomain H) :=
@@ -502,15 +504,17 @@ a neighborhood of `1` in `H.toSubgroup`. -/
     exact continuous_fst.comp_continuousOn ((cartanHomeomorph H).continuousOn_symm.comp
       (continuous_coe_matrixOf H).continuousOn (fun _ hg => hsub hg))
 
-lemma zero_mem_expChart_source : (0 : ClosedSubgroupLieAlgebra H) ∈ (expChart H).source :=
+lemma zero_mem_expOpenPartialHomeomorph_source :
+    (0 : ClosedSubgroupLieAlgebra H) ∈ (expOpenPartialHomeomorph H).source :=
   zero_mem_cartanDomain H
 
-lemma one_mem_expChart_target : (1 : H.toSubgroup) ∈ (expChart H).target :=
+lemma one_mem_expOpenPartialHomeomorph_target :
+    (1 : H.toSubgroup) ∈ (expOpenPartialHomeomorph H).target :=
   ⟨0, zero_mem_cartanDomain H, by simp [cartanHomeomorph_apply]⟩
 
-private lemma contDiffAt_logCoords_of_mem_target {g : H.toSubgroup}
-    (hg : g ∈ (expChart H).target) :
-    ContDiffAt ℝ ω (logCoords H) (g.1 : Matrix κ κ ℂ) := by
+private lemma contDiffAt_matrixLogCoordinates_of_mem_expOpenPartialHomeomorph_target
+    {g : H.toSubgroup} (hg : g ∈ (expOpenPartialHomeomorph H).target) :
+    ContDiffAt ℝ ω (matrixLogCoordinates H) (g.1 : Matrix κ κ ℂ) := by
   obtain ⟨p, hp, hpg⟩ := hg
   rw [← hpg]
   exact contDiffAt_fst.comp _ hp.2
@@ -524,7 +528,7 @@ private lemma contDiff_exp_val :
 end CartanChart
 
 /-!
-## C. Real analytic Lie group structure and entrywise regularity
+## C. Real analytic Lie group structure and matrix regularity
 -/
 
 section Atlas
@@ -533,7 +537,7 @@ variable (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
 
 private def translatedChart (g : H.toSubgroup) :
     OpenPartialHomeomorph H.toSubgroup (ClosedSubgroupLieAlgebra H) :=
-  (Homeomorph.mulLeft g⁻¹).toOpenPartialHomeomorph.trans (expChart H).symm
+  (Homeomorph.mulLeft g⁻¹).toOpenPartialHomeomorph.trans (expOpenPartialHomeomorph H).symm
 
 private lemma mem_translatedChart_source (g : H.toSubgroup) :
     g ∈ (translatedChart H g).source := by
@@ -541,12 +545,12 @@ private lemma mem_translatedChart_source (g : H.toSubgroup) :
     Homeomorph.toOpenPartialHomeomorph_source, Homeomorph.toOpenPartialHomeomorph_apply,
     OpenPartialHomeomorph.symm_source, Set.mem_inter_iff, Set.mem_univ, true_and,
     Set.mem_preimage]
-  change g⁻¹ * g ∈ (expChart H).target
+  change g⁻¹ * g ∈ (expOpenPartialHomeomorph H).target
   rw [inv_mul_cancel]
-  exact one_mem_expChart_target H
+  exact one_mem_expOpenPartialHomeomorph_target H
 
 private lemma translatedChart_apply (g h : H.toSubgroup) :
-    translatedChart H g h = logCoords H ((g⁻¹ * h).1 : Matrix κ κ ℂ) := rfl
+    translatedChart H g h = matrixLogCoordinates H ((g⁻¹ * h).1 : Matrix κ κ ℂ) := rfl
 
 private lemma translatedChart_symm_apply (g : H.toSubgroup) (X : ClosedSubgroupLieAlgebra H) :
     (translatedChart H g).symm X = g * ClosedSubgroup.exp H X := by
@@ -569,10 +573,10 @@ lemma chartAt_symm_apply (g : H.toSubgroup) (X : ClosedSubgroupLieAlgebra H) :
   translatedChart_symm_apply H g X
 
 lemma chartAt_one_one : chartAt (ClosedSubgroupLieAlgebra H) (1 : H.toSubgroup) 1 = 0 := by
-  change logCoords H (((1 : H.toSubgroup)⁻¹ * 1).1 : Matrix κ κ ℂ) = 0
+  change matrixLogCoordinates H (((1 : H.toSubgroup)⁻¹ * 1).1 : Matrix κ κ ℂ) = 0
   rw [inv_one, one_mul]
-  have h := (expChart H).left_inv (zero_mem_expChart_source H)
-  simpa [expChart] using h
+  have h := (expOpenPartialHomeomorph H).left_inv (zero_mem_expOpenPartialHomeomorph_source H)
+  simpa [expOpenPartialHomeomorph] using h
 
 /-- Every closed subgroup of `GL(κ, ℂ)` is a real analytic manifold modelled on
 `𝓘(ℝ, ClosedSubgroupLieAlgebra H)`. -/
@@ -584,12 +588,12 @@ instance instIsManifold :
   rintro e e' ⟨g, rfl⟩ ⟨k, rfl⟩
   intro X hX
   have hk : (translatedChart H g).symm X ∈ (translatedChart H k).source := hX.1.2
-  have hl : ContDiffAt ℝ ω (logCoords H)
+  have hl : ContDiffAt ℝ ω (matrixLogCoordinates H)
       (((k⁻¹).1 : Matrix κ κ ℂ) * ((g.1 : Matrix κ κ ℂ) * NormedSpace.exp X.val)) := by
-    have hk' : k⁻¹ * (g * ClosedSubgroup.exp H X) ∈ (expChart H).target := by
+    have hk' : k⁻¹ * (g * ClosedSubgroup.exp H X) ∈ (expOpenPartialHomeomorph H).target := by
       rw [← translatedChart_symm_apply H g X]
       exact hk.2
-    have h := contDiffAt_logCoords_of_mem_target H hk'
+    have h := contDiffAt_matrixLogCoordinates_of_mem_expOpenPartialHomeomorph_target H hk'
     simpa only [Subgroup.coe_mul, Units.val_mul, coe_exp] using h
   have hP : ContDiff ℝ ω (fun Y : ClosedSubgroupLieAlgebra H =>
       ((k⁻¹).1 : Matrix κ κ ℂ) * ((g.1 : Matrix κ κ ℂ) * NormedSpace.exp Y.val)) :=
@@ -601,87 +605,118 @@ instance instIsManifold :
 
 end Atlas
 
-section EntrywiseRegularity
+section MatrixRegularity
+
+open scoped Matrix.Norms.Operator
+
+/-- The real ambient matrix model with its usual topology and the operator norm. -/
+abbrev ambientModelWithCorners (ι : Type*) [Fintype ι] :
+    ModelWithCorners ℝ (Matrix ι ι ℂ) (Matrix ι ι ℂ) :=
+  𝓘(ℝ, Matrix ι ι ℂ)
+
+private lemma contMDiff_coe_analytic (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
+    ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) (ambientModelWithCorners κ) ω
+      (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) := by
+  intro g
+  rw [contMDiffAt_iff_source]
+  apply ContDiffWithinAt.contMDiffWithinAt
+  change ContDiffWithinAt ℝ ω (fun X : ClosedSubgroupLieAlgebra H =>
+    (((chartAt (ClosedSubgroupLieAlgebra H) g).symm X).1 : Matrix κ κ ℂ)) _ _
+  simp only [chartAt_symm_apply, Subgroup.coe_mul, Units.val_mul, coe_exp]
+  exact (contDiff_const.mul (contDiff_exp_val H)).contDiffWithinAt
 
 variable {H : ClosedSubgroup (GeneralLinearGroup κ ℂ)}
   {EM HM M : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
   [TopologicalSpace HM] [TopologicalSpace M] [ChartedSpace HM M]
   {IM : ModelWithCorners ℝ EM HM} {r : ℕ∞ω}
 
-/-- Each matrix entry `g ↦ (g.1 : Matrix κ κ ℂ) i j` is real analytic on `H.toSubgroup`. -/
-lemma contMDiff_entry_analytic (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (i j : κ) :
-    ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, ℂ) ω
-      (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ) i j) := by
-  let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
-  let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
-  intro g
-  rw [contMDiffAt_iff_source]
-  apply ContDiffWithinAt.contMDiffWithinAt
-  change ContDiffWithinAt ℝ ω
-    (fun X : ClosedSubgroupLieAlgebra H =>
-      (((chartAt (ClosedSubgroupLieAlgebra H) g).symm X).1 : Matrix κ κ ℂ) i j) _ _
-  simp only [chartAt_symm_apply, Subgroup.coe_mul, Units.val_mul, coe_exp]
-  exact ((entryCLM i j).contDiff.comp (contDiff_const.mul (contDiff_exp_val H))).contDiffWithinAt
+private lemma contMDiffWithinAt_of_coe {f : M → H.toSubgroup} {s : Set M} {x : M}
+    (hf : ContMDiffWithinAt IM (ambientModelWithCorners κ) r
+      (fun y => ((f y).1 : Matrix κ κ ℂ)) s x) :
+    ContMDiffWithinAt IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f s x := by
+  rw [contMDiffWithinAt_iff_target]
+  refine ⟨Topology.IsInducing.subtypeVal.continuousWithinAt_iff.2
+    ((Units.isOpenEmbedding_val (R := Matrix κ κ ℂ)).isInducing.continuousWithinAt_iff.2
+      hf.continuousWithinAt), ?_⟩
+  have hx : ContDiffAt ℝ ω (matrixLogCoordinates H) (((f x)⁻¹ * f x).1 : Matrix κ κ ℂ) := by
+    rw [inv_mul_cancel]
+    exact contDiffAt_matrixLogCoordinates_of_mem_expOpenPartialHomeomorph_target H
+      (one_mem_expOpenPartialHomeomorph_target H)
+  have hc : ContDiff ℝ ω
+      (fun A : Matrix κ κ ℂ => (((f x)⁻¹ : H.toSubgroup).1 : Matrix κ κ ℂ) * A) :=
+    contDiff_const.mul contDiff_id
+  change ContMDiffWithinAt IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r
+    (fun y => translatedChart H (f x) (f y)) s x
+  simp only [translatedChart_apply]
+  exact (hx.of_le (show r ≤ ω from le_top)).comp_contMDiffWithinAt
+    (f := fun y : M => (((f x)⁻¹ : H.toSubgroup).1 : Matrix κ κ ℂ) * ((f y).1 : Matrix κ κ ℂ))
+    (x := x) ((hc.of_le (show r ≤ ω from le_top)).comp_contMDiffWithinAt hf)
 
-/-- Each matrix entry `g ↦ (g.1 : Matrix κ κ ℂ) i j` is `C^r` on `H.toSubgroup`. -/
-lemma contMDiff_entry (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (i j : κ) :
-    ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, ℂ) r
-      (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ) i j) :=
-  (contMDiff_entry_analytic H i j).of_le le_top
+variable (H) in
+/-- The inclusion of a closed subgroup of `GL(κ, ℂ)` into complex matrices is `C^r`. -/
+lemma contMDiff_coe :
+    ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) (ambientModelWithCorners κ) r
+      (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) :=
+  (contMDiff_coe_analytic H).of_le le_top
 
-/-- Within a set at a point, a map `f : M → H.toSubgroup` is `C^r` if and only if every matrix
-entry `(f y) i j` is `C^r` there. -/
+/-- Within a set at a point, a map into `H.toSubgroup` has the same regularity as its
+matrix-valued map. -/
+lemma contMDiffWithinAt_iff_coe {f : M → H.toSubgroup} {s : Set M} {x : M} :
+    ContMDiffWithinAt IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f s x ↔
+      ContMDiffWithinAt IM (ambientModelWithCorners κ) r (fun y => ((f y).1 : Matrix κ κ ℂ)) s x :=
+  ⟨fun h => (contMDiff_coe H).contMDiffAt.comp_contMDiffWithinAt x h, contMDiffWithinAt_of_coe⟩
+
+/-- Regularity at a point is equivalent to regularity of the underlying matrix-valued map. -/
+lemma contMDiffAt_iff_coe {f : M → H.toSubgroup} {x : M} :
+    ContMDiffAt IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f x ↔
+      ContMDiffAt IM (ambientModelWithCorners κ) r (fun y => ((f y).1 : Matrix κ κ ℂ)) x :=
+  contMDiffWithinAt_iff_coe
+
+/-- A map into `H.toSubgroup` is `C^r` on a set exactly when its matrix-valued map is. -/
+lemma contMDiffOn_iff_coe {f : M → H.toSubgroup} {s : Set M} :
+    ContMDiffOn IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f s ↔
+      ContMDiffOn IM (ambientModelWithCorners κ) r (fun y => ((f y).1 : Matrix κ κ ℂ)) s :=
+  ⟨fun h x hx => contMDiffWithinAt_iff_coe.mp (h x hx),
+    fun h x hx => contMDiffWithinAt_iff_coe.mpr (h x hx)⟩
+
+/-- A map into `H.toSubgroup` is `C^r` exactly when its matrix-valued map is. -/
+lemma contMDiff_iff_coe {f : M → H.toSubgroup} :
+    ContMDiff IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f ↔
+      ContMDiff IM (ambientModelWithCorners κ) r (fun y => ((f y).1 : Matrix κ κ ℂ)) := by
+  rw [← contMDiffOn_univ, ← contMDiffOn_univ, contMDiffOn_iff_coe]
+
+/-- Within a set at a point, a map into `H.toSubgroup` is `C^r` if and only if every matrix
+entry is `C^r` there. -/
 lemma contMDiffWithinAt_iff_entries {f : M → H.toSubgroup} {s : Set M} {x : M} :
     ContMDiffWithinAt IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f s x ↔
       ∀ i j, ContMDiffWithinAt IM 𝓘(ℝ, ℂ) r (fun y => ((f y).1 : Matrix κ κ ℂ) i j) s x := by
+  let e : (κ → κ → ℂ) ≃L[ℝ] Matrix κ κ ℂ := (Matrix.ofLinearEquiv ℝ).toContinuousLinearEquiv
+  rw [contMDiffWithinAt_iff_coe]
   constructor
-  · intro hf i j
-    exact (contMDiff_entry H i j).contMDiffAt.comp_contMDiffWithinAt x hf
-  · intro hf
-    let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
-    let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
-    have hf_pi : ContMDiffWithinAt IM 𝓘(ℝ, κ → κ → ℂ) r
+  · intro h
+    have h' := e.symm.contDiff.contMDiff.contMDiffAt.comp_contMDiffWithinAt x h
+    exact fun i j =>
+      contMDiffWithinAt_pi_module_iff.mp (contMDiffWithinAt_pi_module_iff.mp h' i) j
+  · intro h
+    have h' : ContMDiffWithinAt IM 𝓘(ℝ, κ → κ → ℂ) r
         (fun y i j => ((f y).1 : Matrix κ κ ℂ) i j) s x :=
-      contMDiffWithinAt_pi_module_iff.2 fun i => contMDiffWithinAt_pi_module_iff.2 (hf i)
-    let e : (κ → κ → ℂ) ≃L[ℝ] Matrix κ κ ℂ :=
-      LinearEquiv.toContinuousLinearEquiv (Matrix.ofLinearEquiv ℝ)
-    have hf_mat_cont : ContinuousWithinAt (fun y => ((f y).1 : Matrix κ κ ℂ)) s x :=
-      continuousWithinAt_pi.2 fun i => continuousWithinAt_pi.2 fun j => (hf i j).continuousWithinAt
-    have hcont : ContinuousWithinAt f s x :=
-      Topology.IsInducing.subtypeVal.continuousWithinAt_iff.2
-        ((Units.isOpenEmbedding_val (R := Matrix κ κ ℂ)).isInducing.continuousWithinAt_iff.2
-          hf_mat_cont)
-    rw [contMDiffWithinAt_iff_target]
-    refine ⟨hcont, ?_⟩
-    have hx : ContDiffAt ℝ ω (logCoords H) (((f x)⁻¹ * f x).1 : Matrix κ κ ℂ) := by
-      rw [inv_mul_cancel]
-      exact contDiffAt_logCoords_of_mem_target H (one_mem_expChart_target H)
-    let Lmul : Matrix κ κ ℂ →L[ℝ] Matrix κ κ ℂ :=
-      ContinuousLinearMap.mul ℝ (Matrix κ κ ℂ) ((f x)⁻¹.1 : Matrix κ κ ℂ)
-    have hphi : ContDiffAt ℝ ω (fun A : κ → κ → ℂ => logCoords H (Lmul (e A)))
-        (fun i j => ((f x).1 : Matrix κ κ ℂ) i j) := by
-      have heq : Lmul (e (fun i j => ((f x).1 : Matrix κ κ ℂ) i j)) =
-          (((f x)⁻¹ * f x).1 : Matrix κ κ ℂ) := rfl
-      rw [← heq] at hx
-      exact hx.comp (fun i j => ((f x).1 : Matrix κ κ ℂ) i j)
-        (Lmul.comp e.toContinuousLinearMap).contDiff.contDiffAt
-    have hres := (hphi.of_le (show r ≤ ω from le_top)).comp_contMDiffWithinAt hf_pi
-    exact hres.congr_of_eventuallyEq (Eventually.of_forall fun _ => rfl) rfl
+      contMDiffWithinAt_pi_module_iff.mpr fun i => contMDiffWithinAt_pi_module_iff.mpr (h i)
+    exact e.contDiff.contMDiff.contMDiffAt.comp_contMDiffWithinAt x h'
 
-/-- At a point, a map `f : M → H.toSubgroup` is `C^r` if and only if every matrix entry is `C^r`. -/
+/-- At a point, a map into `H.toSubgroup` is `C^r` if and only if every matrix entry is `C^r`. -/
 lemma contMDiffAt_iff_entries {f : M → H.toSubgroup} {x : M} :
     ContMDiffAt IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f x ↔
       ∀ i j, ContMDiffAt IM 𝓘(ℝ, ℂ) r (fun y => ((f y).1 : Matrix κ κ ℂ) i j) x :=
   contMDiffWithinAt_iff_entries
 
-/-- On a set, a map `f : M → H.toSubgroup` is `C^r` if and only if every matrix entry is `C^r`. -/
+/-- On a set, a map into `H.toSubgroup` is `C^r` if and only if every matrix entry is `C^r`. -/
 lemma contMDiffOn_iff_entries {f : M → H.toSubgroup} {s : Set M} :
     ContMDiffOn IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f s ↔
       ∀ i j, ContMDiffOn IM 𝓘(ℝ, ℂ) r (fun x => ((f x).1 : Matrix κ κ ℂ) i j) s :=
   ⟨fun h i j x hx => contMDiffWithinAt_iff_entries.1 (h x hx) i j,
     fun h x hx => contMDiffWithinAt_iff_entries.2 fun i j => h i j x hx⟩
 
-/-- Globally, a map `f : M → H.toSubgroup` is `C^r` if and only if every matrix entry is `C^r`. -/
+/-- Globally, a map into `H.toSubgroup` is `C^r` if and only if every matrix entry is `C^r`. -/
 lemma contMDiff_iff_entries {f : M → H.toSubgroup} :
     ContMDiff IM 𝓘(ℝ, ClosedSubgroupLieAlgebra H) r f ↔
       ∀ i j, ContMDiff IM 𝓘(ℝ, ℂ) r (fun x => ((f x).1 : Matrix κ κ ℂ) i j) := by
@@ -693,36 +728,21 @@ is a real analytic Lie group modelled on `𝓘(ℝ, ClosedSubgroupLieAlgebra H)`
 instance instLieGroup (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
     LieGroup 𝓘(ℝ, ClosedSubgroupLieAlgebra H) ω H.toSubgroup where
   contMDiff_mul := by
-    rw [contMDiff_iff_entries]
-    intro i j
-    simp only [Subgroup.coe_mul, Units.val_mul, Matrix.mul_apply]
-    refine ContMDiff.sum fun k _ => ?_
-    exact contDiff_mul.comp_contMDiff
-      (((contMDiff_entry_analytic H i k).comp contMDiff_fst).prodMk_space
-        ((contMDiff_entry_analytic H k j).comp contMDiff_snd))
+    intro p
+    apply contMDiffWithinAt_of_coe
+    exact (contDiff_mul.comp_contMDiff
+      (((contMDiff_coe H).comp contMDiff_fst).prodMk_space
+        ((contMDiff_coe H).comp contMDiff_snd))).contMDiffAt
   contMDiff_inv := by
-    let _ : NormedRing (Matrix κ κ ℂ) := Matrix.linftyOpNormedRing
-    let _ : NormedAlgebra ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedAlgebra
     intro g
-    rw [contMDiffAt_iff_entries]
-    intro i j
-    let e : (κ → κ → ℂ) ≃L[ℝ] Matrix κ κ ℂ :=
-      LinearEquiv.toContinuousLinearEquiv (Matrix.ofLinearEquiv ℝ)
-    have hpi : ContMDiffAt 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, κ → κ → ℂ) ω
-        (fun h : H.toSubgroup => fun a b => (h.1 : Matrix κ κ ℂ) a b) g :=
-      contMDiffAt_pi_module_iff.2 fun a =>
-        contMDiffAt_pi_module_iff.2 fun b => (contMDiff_entry_analytic H a b).contMDiffAt
-    have hinv : ContDiffAt ℝ ω (fun A : κ → κ → ℂ => entryCLM i j (Ring.inverse (e A)))
-        (fun a b => (g.1 : Matrix κ κ ℂ) a b) := by
-      have hring : ContDiffAt ℝ ω (Ring.inverse : Matrix κ κ ℂ → Matrix κ κ ℂ)
-          (e (fun a b => (g.1 : Matrix κ κ ℂ) a b)) := contDiffAt_ringInverse ℝ g.1
-      exact (entryCLM i j).contDiff.contDiffAt.comp _
-        (hring.comp (fun a b => (g.1 : Matrix κ κ ℂ) a b) e.contDiff.contDiffAt)
-    refine (hinv.comp_contMDiffAt hpi).congr_of_eventuallyEq (Eventually.of_forall fun h => ?_)
-    change (↑h.1⁻¹ : Matrix κ κ ℂ) i j = Ring.inverse (h.1 : Matrix κ κ ℂ) i j
+    apply contMDiffWithinAt_of_coe
+    refine ((contDiffAt_ringInverse ℝ g.1).comp_contMDiffAt
+      (f := fun h : H.toSubgroup => (h.1 : Matrix κ κ ℂ)) (x := g)
+      (contMDiff_coe H).contMDiffAt).congr_of_eventuallyEq (Eventually.of_forall fun h => ?_)
+    change (↑h.1⁻¹ : Matrix κ κ ℂ) = Ring.inverse (h.1 : Matrix κ κ ℂ)
     rw [Ring.inverse_unit]
 
-end EntrywiseRegularity
+end MatrixRegularity
 
 /-!
 ## D. Tangent derivatives at the identity
@@ -731,25 +751,6 @@ end EntrywiseRegularity
 section Derivatives
 
 open scoped Matrix.Norms.Operator
-
-/-- The identity chart for matrices with their usual entrywise topology, modelled on the
-operator-norm space. The two topologies agree definitionally. -/
-@[instance_reducible, local instance]
-def matrixChartedSpace :
-    @ChartedSpace (Matrix κ κ ℂ) PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-      (Matrix κ κ ℂ) instTopologicalSpaceMatrix :=
-  chartedSpaceSelf _
-
-/-- The inclusion of the closed subgroup into the ambient matrix space is real analytic. -/
-lemma contMDiff_val (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) {r : ℕ∞ω} :
-    ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, Matrix κ κ ℂ) r
-      (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) := by
-  let e : (κ → κ → ℂ) ≃L[ℝ] Matrix κ κ ℂ :=
-    LinearEquiv.toContinuousLinearEquiv (Matrix.ofLinearEquiv ℝ)
-  have h : ContMDiff 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, κ → κ → ℂ) r
-      (fun g : H.toSubgroup => fun i j => (g.1 : Matrix κ κ ℂ) i j) :=
-    contMDiff_pi_module_iff.2 fun i => contMDiff_pi_module_iff.2 fun j => contMDiff_entry H i j
-  exact e.contDiff.comp_contMDiff h
 
 /-- The matrix representing a tangent vector at the identity of a closed matrix subgroup. -/
 def lieMatrix (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
@@ -767,12 +768,12 @@ lemma lieMatrix_mem (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
   ClosedSubgroupLieAlgebra.mem X
 
 /-- The derivative of the matrix inclusion at the identity is `lieMatrix H`. -/
-lemma mfderiv_val_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
+lemma mfderiv_coe_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
     (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup) :
-    mfderiv 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, Matrix κ κ ℂ)
+    mfderiv 𝓘(ℝ, ClosedSubgroupLieAlgebra H) (ambientModelWithCorners κ)
         (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) (1 : H.toSubgroup) X =
       lieMatrix H X := by
-  have hmd := (contMDiff_val H (r := ω)).mdifferentiable (by simp) (1 : H.toSubgroup)
+  have hmd := (contMDiff_coe H (r := ω)).mdifferentiable (by simp) (1 : H.toSubgroup)
   rw [hmd.mfderiv]
   have hcomp : ((fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) ∘
       (chartAt (ClosedSubgroupLieAlgebra H) (1 : H.toSubgroup)).symm) =

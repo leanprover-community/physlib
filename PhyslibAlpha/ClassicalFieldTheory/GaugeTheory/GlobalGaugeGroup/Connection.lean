@@ -91,8 +91,6 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ]
 abbrev TrivialBundle (G : GlobalGaugeGroup κ) (d : ℕ) : SpaceTime d → Type :=
   Bundle.Trivial (SpaceTime d) G.toSubgroup
 
-attribute [local instance] Matrix.ClosedSubgroup.matrixChartedSpace
-
 section LocalGaugeTransform
 
 variable {G : GlobalGaugeGroup κ} {d : ℕ}
@@ -102,7 +100,7 @@ variable {G : GlobalGaugeGroup κ} {d : ℕ}
 lemma contDiff_val
     (U : C^∞⟮𝓘(ℝ, SpaceTime d), SpaceTime d; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯) :
     ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ) :=
-  contMDiff_iff_contDiff.1 ((Matrix.ClosedSubgroup.contMDiff_val G).comp U.contMDiff)
+  contMDiff_iff_contDiff.1 ((Matrix.ClosedSubgroup.contMDiff_coe G).comp U.contMDiff)
 
 /-- The pullback right Maurer–Cartan form `U^* θ_R` of a smooth local gauge transformation
   `U : SpaceTime d → G.toSubgroup` equals the matrix right logarithmic derivative
@@ -114,14 +112,14 @@ lemma rightMaurerCartan_val
         (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x v)) =
       fderiv ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) x v * (↑(U x).1⁻¹ : Matrix κ κ ℂ) := by
   let R := (ContinuousLinearMap.mul ℝ (Matrix κ κ ℂ)).flip (↑(U x).1⁻¹ : Matrix κ κ ℂ)
-  have hval := (Matrix.ClosedSubgroup.contMDiff_val G (r := ∞)).mdifferentiable (by simp) 1
+  have hval := (Matrix.ClosedSubgroup.contMDiff_coe G (r := ∞)).mdifferentiable (by simp) 1
   have hU := U.contMDiff.mdifferentiable (by simp) x
   have hR := (contMDiff_mul_right (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞)
     (a := (U x)⁻¹)).mdifferentiable (by simp) (U x)
   have h := mfderiv_comp_apply_of_eq x hval (hR.comp x hU) (mul_inv_cancel (U x)) v
   have hcomp := congrArg (lieMatrix G) (mfderiv_comp_apply x hR hU v)
   have hmat := (contDiff_val U).differentiable (by simp) x
-  refine ((h.trans (mfderiv_val_one G _)).trans hcomp).symm.trans ?_
+  refine ((h.trans (mfderiv_coe_one G _)).trans hcomp).symm.trans ?_
   exact congrArg (fun L => L v)
     (R.hasFDerivAt.hasMFDerivAt.comp x hmat.hasFDerivAt.hasMFDerivAt).mfderiv
 
@@ -155,15 +153,15 @@ lemma groupLieAlgebra_adjoint_val {G : GlobalGaugeGroup κ} (g : G.toSubgroup)
     lieMatrix G (GroupLieAlgebra.adjoint 𝓘(ℝ, ClosedSubgroupLieAlgebra G) g X) =
       (G.adjoint g ⟨lieMatrix G X, lieMatrix_mem G X⟩ : Matrix κ κ ℂ) := by
   let C := ContinuousLinearMap.mulLeftRight ℝ (Matrix κ κ ℂ) g.1 (↑g.1⁻¹ : Matrix κ κ ℂ)
-  have hval := (Matrix.ClosedSubgroup.contMDiff_val G (r := ∞)).mdifferentiable (by simp) 1
+  have hval := (Matrix.ClosedSubgroup.contMDiff_coe G (r := ∞)).mdifferentiable (by simp) 1
   have hconj := ((contMDiff_mul_right (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞)
       (a := g⁻¹)).comp
       (contMDiff_mul_left (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞) (a := g))).contMDiffAt
     (x := (1 : G.toSubgroup)) |>.mdifferentiableAt (by simp)
   have h := mfderiv_comp_apply_of_eq (1 : G.toSubgroup) hval hconj (by simp) X
   have hmat := C.hasFDerivAt.hasMFDerivAt.comp (1 : G.toSubgroup) hval.hasMFDerivAt
-  refine (h.trans (mfderiv_val_one G _)).symm.trans ?_
-  exact (congrArg (fun L => L X) hmat.mfderiv).trans (congrArg C (mfderiv_val_one G X))
+  refine (h.trans (mfderiv_coe_one G _)).symm.trans ?_
+  exact (congrArg (fun L => L X) hmat.mfderiv).trans (congrArg C (mfderiv_coe_one G X))
 
 /-- A smooth geometric gauge potential on `SpaceTime d` valued in the Lie algebra of `G` is
   jointly smooth in `(x, v)` as a map into `Matrix κ κ ℂ`. -/
