@@ -31,7 +31,8 @@ restriction to the identity section, a smooth Lie-algebra-valued one-form — th
 A. [22] Transporting the connection by a smooth gauge transformation U and restricting again
 defines an action on potentials given by A ↦ Ad_U A − U^* θ_R. [40]
 
-Over Minkowski spacetime we work with the trivial bundle of a global gauge group. [21] Under its
+Over Minkowski spacetime we take a global gauge group as structure group, so gauge transformations
+and potentials on the trivial bundle are smooth matrix-valued fields on spacetime. [21] Under its
 real analytic matrix Lie group structure, the geometric action reduces to the matrix gauge
 transformation law A ↦ U A U⁻¹ − (∂U) U⁻¹. [24] For a unitary gauge group A is anti-Hermitian,
 so a = −i A is Hermitian. [25] In terms of a the law reads a ↦ U a U⁻¹ + i (∂U) U⁻¹. [26]
@@ -92,13 +93,12 @@ transformations. [13] Its structure equation ∂_μ ω_ν − ∂_ν ω_μ = [ω
 pure-gauge field has vanishing field strength. [14]
 
 On four-dimensional spacetime, taking the Taylor series at x defines a group homomorphism J
-from the smooth gauge transformations of the geometric formulation to G_J. The jet J(U) has
+from the smooth gauge transformations, as smooth maps from spacetime to G, to G_J. The jet J(U) has
 value U(x) at x and Maurer–Cartan form ω_μ(J(U)) = J((∂_μ U) U⁻¹). [29]
 
 Each component A_μ of a smooth gauge potential gives a Lie algebra jet J(A_μ). Transforming
 the potential by U and then taking its jet gives the same result as transforming the jet by
-J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). The same law holds for a connection on the
-trivial bundle via its potential on the identity section. [30]
+J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). [30]
 
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
@@ -165,7 +165,7 @@ is tracked in a GitHub issue {5}.
 20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
    `GaugeTheory.GaugeTransform.instGroup`
 21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.TrivialBundle`
+   `GlobalGaugeGroup.contDiff_val`, `GlobalGaugeGroup.contDiff_gaugePotential_val`
 22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Trivial.lean —
    `GaugeTheory.GaugePotential`, `GaugeTheory.PrincipalConnection.trivialPotential`,
    `GaugeTheory.GaugePotential.toPrincipalConnection`,
@@ -186,11 +186,10 @@ is tracked in a GitHub issue {5}.
    `StandardModel.globalGaugeGroup`, `StandardModel.gaugeGroupEquiv`,
    `StandardModel.gaugeGroupEquiv_val`
 29. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
-   `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.smoothGaugeTransformJetAt`,
-   `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`, `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
+   `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
+   `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
 30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
-   `GlobalGaugeGroup.potentialJetAt`, `GlobalGaugeGroup.potentialJetAt_smul`,
-   `GlobalGaugeGroup.connectionJetAt`, `GlobalGaugeGroup.connectionJetAt_smul`
+   `GlobalGaugeGroup.potentialJetAt`, `GlobalGaugeGroup.potentialJetAt_smul`
 31. PhyslibAlpha/Mathematics/TauCeti/Geometry/Manifold/FiberBundle/Principal.lean —
    `TauCeti.PrincipalBundle.contMDiffFiberBundle_iff`,
    `TauCeti.PrincipalBundle.contMDiff_op_smul`,

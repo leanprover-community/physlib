@@ -10,10 +10,10 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Con
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
 
 /-!
-# Jets of smooth gauge transformations and connections
+# Jets of smooth gauge transformations and gauge potentials
 
-Taking Taylor series at a point sends smooth geometric gauge transformations to gauge jets and
-smooth geometric gauge potentials and principal connections to Lie algebra jets.
+Taking Taylor series at a point sends smooth gauge transformations to gauge jets and smooth gauge
+potentials to Lie algebra jets.
 
 ## i. Overview
 
@@ -26,24 +26,20 @@ Taylor series preserve products, `J(U)` is invertible with inverse `J(U⁻¹)`, 
 base point is `U x₀ ∈ G`. Its formal Maurer–Cartan form `ω_μ(J(U)) = (∂_μ J(U)) J(U)⁻¹` is the
 Taylor series of the pullback right Maurer–Cartan form `(U^* θ_R)_μ = (∂_μ U) U⁻¹`. That form
 takes values in the closed real subspace `G.lieAlgebra`, so all its iterated derivatives at `x₀`
-do too, and `J(U)` is a gauge jet. This gives group homomorphisms `GlobalGaugeGroup.gaugeJetAt x₀`
-and `GlobalGaugeGroup.smoothGaugeTransformJetAt x₀` from smooth gauge transformations of
-`G.TrivialBundle 3` into `G.gaugeJetGroup`.
+do too, and `J(U)` is a gauge jet. This gives a group homomorphism `GlobalGaugeGroup.gaugeJetAt x₀`
+from smooth gauge transformations into `G.gaugeJetGroup`.
 
 For a smooth geometric gauge potential `A : GaugeTheory.GaugePotential ...`, write `A_μ` for its
 value on the coordinate basis vector `e_μ`. The Taylor series `J(A_μ)` is a Lie algebra jet,
-`G.potentialJetAt x₀ A μ`. The jet of a principal connection on `G.TrivialBundle 3`
-is the jet of its potential on the identity section (`G.connectionJetAt x₀ c μ`). Taking jets
-intertwines the two gauge transformation laws: the jet of `U A_μ U⁻¹ − (∂_μ U) U⁻¹` is
-`J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U))`. In the physics convention `a = −i A`, which is Hermitian when
-`G` is unitary, the law reads `J(a_μ) ↦ J(U) J(a_μ) J(U)⁻¹ + i ω_μ(J(U))`.
+`G.potentialJetAt x₀ A μ`. Taking jets intertwines the two gauge transformation laws: the jet of
+`U A_μ U⁻¹ − (∂_μ U) U⁻¹` is `J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U))`. In the physics convention
+`a = −i A`, which is Hermitian when `G` is unitary, the law reads
+`J(a_μ) ↦ J(U) J(a_μ) J(U)⁻¹ + i ω_μ(J(U))`.
 
 ## ii. Key results
 
 - `GlobalGaugeGroup.gaugeJetAt` : the jet at `x₀` of a smooth local gauge map, as a group
   homomorphism into `G.gaugeJetGroup`.
-- `GlobalGaugeGroup.smoothGaugeTransformJetAt` : the jet at `x₀` of a geometric smooth gauge
-  transformation of `G.TrivialBundle 3`.
 - `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt` : evaluating the gauge jet at the base point
   recovers `U x₀`.
 - `GlobalGaugeGroup.maurerCartan_gaugeJetAt` : the Maurer–Cartan form of the gauge jet is the
@@ -52,13 +48,11 @@ intertwines the two gauge transformation laws: the jet of `U A_μ U⁻¹ − (�
   potential in direction `μ`.
 - `GlobalGaugeGroup.potentialJetAt_smul` : taking jets intertwines the geometric gauge action on
   potentials with `GlobalGaugeGroup.adjointJ` and `GlobalGaugeGroup.maurerCartan`.
-- `GlobalGaugeGroup.connectionJetAt` and `GlobalGaugeGroup.connectionJetAt_smul` : the same jet
-  map and intertwining law for geometric principal connections on `G.TrivialBundle 3`.
 
 ## iii. Table of contents
 
 - A. Smooth gauge transformations to gauge jets
-- B. Smooth gauge potentials and principal connections to Lie algebra jets
+- B. Smooth gauge potentials to Lie algebra jets
 
 ## iv. References
 
@@ -154,14 +148,6 @@ noncomputable def gaugeJetAt (x₀ : SpaceTime) :
     simp only [ContMDiffMap.coe_mul, Pi.mul_apply, Subgroup.coe_mul, Units.val_mul]
     exact taylorSeriesMatrix_mul x₀ (contDiff_val U) (contDiff_val V)
 
-/-- The jet at a spacetime point of a geometric smooth gauge transformation of `G.TrivialBundle 3`,
-  as a group homomorphism into `G.gaugeJetGroup`. -/
-noncomputable def smoothGaugeTransformJetAt (x₀ : SpaceTime) :
-    GaugeTheory.smoothGaugeTransforms 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
-        G.toSubgroup (G.TrivialBundle 3) →*
-      G.gaugeJetGroup :=
-  (G.gaugeJetAt x₀).comp GaugeTheory.smoothGaugeTransforms.trivialEquiv.toMonoidHom
-
 @[simp]
 lemma gaugeJetAt_val (x₀ : SpaceTime)
     (U : C^∞⟮𝓘(ℝ, SpaceTime), SpaceTime; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯) :
@@ -208,7 +194,7 @@ lemma evalLie_maurerCartan_gaugeJetAt (x₀ : SpaceTime)
 
 /-!
 
-## B. Smooth gauge potentials and principal connections to Lie algebra jets
+## B. Smooth gauge potentials to Lie algebra jets
 
 -/
 
@@ -291,27 +277,5 @@ lemma neg_I_smul_potentialJetAt_smul (x₀ : SpaceTime)
         Complex.I • (G.maurerCartan (G.gaugeJetAt x₀ U) μ : Matrix κ κ SpaceTimeAlgebra) := by
   rw [potentialJetAt_smul, AddSubgroupClass.coe_sub, adjointJ_val, smul_sub, mul_smul_comm,
     smul_mul_assoc, neg_smul, neg_smul, sub_neg_eq_add]
-
-/-- The Lie algebra jet at a spacetime point of a geometric principal connection on
-  `G.TrivialBundle 3` in a coordinate direction, defined via its potential on the identity
-  section. -/
-noncomputable def connectionJetAt (x₀ : SpaceTime)
-    (c : GaugeTheory.PrincipalConnection 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
-      G.toSubgroup (G.TrivialBundle 3)) (μ : Fin 1 ⊕ Fin 3) : G.jetLieSubalgebra :=
-  G.potentialJetAt x₀ c.trivialPotential μ
-
-/-- Taking the jet at a spacetime point intertwines the geometric gauge action on principal
-  connections of `G.TrivialBundle 3` with the adjoint action and Maurer–Cartan shift on Lie
-  algebra jets. -/
-lemma connectionJetAt_smul (x₀ : SpaceTime)
-    (f : GaugeTheory.smoothGaugeTransforms 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
-      G.toSubgroup (G.TrivialBundle 3))
-    (c : GaugeTheory.PrincipalConnection 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
-      G.toSubgroup (G.TrivialBundle 3)) (μ : Fin 1 ⊕ Fin 3) :
-    G.connectionJetAt x₀ (f • c) μ =
-      G.adjointJ (G.smoothGaugeTransformJetAt x₀ f) (G.connectionJetAt x₀ c μ) -
-        G.maurerCartan (G.smoothGaugeTransformJetAt x₀ f) μ := by
-  simp [connectionJetAt, smoothGaugeTransformJetAt,
-    GaugeTheory.PrincipalConnection.trivialPotential_smul, potentialJetAt_smul]
 
 end GlobalGaugeGroup

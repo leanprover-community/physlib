@@ -11,23 +11,22 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Triv
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.MatrixClosedSubgroup
 
 /-!
-# Matrix connections and gauge transformations on the trivial gauge bundle
+# Matrix gauge transformations and gauge potentials on spacetime
 
-The trivial principal bundle over Minkowski spacetime for a global gauge group `G`, together with
-matrix-valued formulas for smooth local gauge transformations, principal connections, gauge
-potentials, the active gauge transformation law, and the Hermitian physics convention `a = −i A`.
+Matrix-valued formulas for smooth gauge transformations and gauge potentials on Minkowski spacetime
+for a global gauge group `G`: the active gauge transformation law and the Hermitian physics
+convention `a = −i A`.
 
 ## i. Overview
 
-Minkowski spacetime `SpaceTime d` is contractible, so every principal `G`-bundle over it is
-isomorphic to the canonical trivial bundle `G.TrivialBundle d := Bundle.Trivial (SpaceTime d)
-G.toSubgroup`. By the Matrix Closed Subgroup Theorem (`Matrix.ClosedSubgroup.instLieGroup`), every
-global gauge group `G` is a real analytic Lie group modelled on `Matrix.ClosedSubgroupLieAlgebra G`.
-Smooth gauge transformations of `G.TrivialBundle d` therefore correspond to smooth maps
+By the Matrix Closed Subgroup Theorem (`Matrix.ClosedSubgroup.instLieGroup`), every global gauge
+group `G` is a real analytic Lie group modelled on `Matrix.ClosedSubgroupLieAlgebra G`. Minkowski
+spacetime `SpaceTime d` is contractible, so every principal `G`-bundle over it is trivial. On the
+trivial bundle, smooth gauge transformations correspond to smooth maps
 `U : C^∞⟮𝓘(ℝ, SpaceTime d), SpaceTime d; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯`
-(`GaugeTheory.smoothGaugeTransforms.trivialEquiv`), and smooth principal connections
-`GaugeTheory.PrincipalConnection` on `G.TrivialBundle d` correspond to smooth spacetime gauge
-potentials `GaugeTheory.GaugePotential` (`GaugeTheory.PrincipalConnection.trivialPotentialEquiv`).
+(`GaugeTheory.smoothGaugeTransforms.trivialEquiv`), and smooth principal connections correspond to
+smooth spacetime gauge potentials `GaugeTheory.GaugePotential`
+(`GaugeTheory.PrincipalConnection.trivialPotentialEquiv`).
 
 This file specializes the general geometric theory to matrix gauge groups, using
 `Matrix.ClosedSubgroup.lieMatrix G` to express tangent vectors at the identity as matrices:
@@ -45,7 +44,6 @@ This file specializes the general geometric theory to matrix gauge groups, using
 
 ## ii. Key results
 
-- `GlobalGaugeGroup.TrivialBundle` : the canonical trivial principal `G`-bundle over spacetime.
 - `GlobalGaugeGroup.contDiff_val` : a smooth local gauge transformation is smooth as a
   matrix-valued map on spacetime.
 - `GlobalGaugeGroup.rightMaurerCartan_val` : the pullback right Maurer–Cartan form `U^* θ_R`
@@ -63,7 +61,7 @@ This file specializes the general geometric theory to matrix gauge groups, using
 
 ## iii. Table of contents
 
-- A. The trivial principal bundle and smooth local gauge transformations
+- A. Smooth local gauge transformations
 - B. Adjoint action and matrix smoothness of gauge potentials
 - C. Matrix gauge transformation law and Hermitian physics convention
 
@@ -75,7 +73,7 @@ This file specializes the general geometric theory to matrix gauge groups, using
 
 @[expose] public section
 
-open Bundle GaugeTheory GroupLieAlgebra Matrix Matrix.ClosedSubgroup
+open GaugeTheory GroupLieAlgebra Matrix Matrix.ClosedSubgroup
 open scoped ContDiff Manifold Matrix.Norms.Operator
 
 namespace GlobalGaugeGroup
@@ -83,13 +81,8 @@ namespace GlobalGaugeGroup
 variable {κ : Type} [Fintype κ] [DecidableEq κ]
 
 /-!
-## A. The trivial principal bundle and smooth local gauge transformations
+## A. Smooth local gauge transformations
 -/
-
-/-- The trivial principal `G`-bundle `SpaceTime d × G` over spacetime, whose fiber over each
-  point is a copy of the global gauge group `G`. -/
-abbrev TrivialBundle (G : GlobalGaugeGroup κ) (d : ℕ) : SpaceTime d → Type :=
-  Bundle.Trivial (SpaceTime d) G.toSubgroup
 
 section LocalGaugeTransform
 
