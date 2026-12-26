@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.Dynamics.OneParameterGroup
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!

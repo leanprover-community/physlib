@@ -73,7 +73,7 @@ lemma analyzer_intensity (s : StokesVector) (i : Fin 6) :
     ((analyzer i).toMueller • s).s0 = readings s i := by
   rw [JonesMatrix.toMueller_smul]
   fin_cases i <;> norm_num [analyzer, readings, JonesMatrix.actStokes, map_ofNat,
-    JonesMatrix.actCoherency, CoherencyMatrix.toStokes, StokesVector.toCoherency,
+    JonesMatrix.actCoherencyMatrix, CoherencyMatrix.toStokes, StokesVector.toCoherencyMatrix,
     Matrix.vecMul, dotProduct, Fin.sum_univ_two] <;> ring
 
 lemma readings_nonneg (s : StokesVector) (i : Fin 6) : 0 ≤ readings s i := by

@@ -7,7 +7,6 @@ module
 
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.ScalarSector.MassWeight.GaugeWeight
 public import PhyslibAlpha.Relativity.Bispinors.ComplexifiedAction
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.InvariantReduction
 /-!
 # The Higgs invariants below mass weight eight
 

@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ProbabilisticTheory.Measurement.Integral
 public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Normed
 public import Mathlib.MeasureTheory.Function.Floor
+public import Batteries.Linter.Misc
 
 /-!
 

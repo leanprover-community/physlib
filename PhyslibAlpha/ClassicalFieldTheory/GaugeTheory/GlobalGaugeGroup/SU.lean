@@ -5,7 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
 public import Physlib.Mathematics.Groups.SpecialUnitary.Exponential
 public import Mathlib.RingTheory.RootsOfUnity.Complex
@@ -64,21 +64,20 @@ namespace GlobalGaugeGroup
   with conjugate transpose the exponential of `−X`, and has determinant `exp (tr X) = 1`. -/
 lemma mem_lieAlgebra_SU {n : ℕ} {X : Matrix (Fin n) (Fin n) ℂ} (hX : star X = -X)
     (htr : X.trace = 0) : X ∈ (SU n).lieAlgebra := by
-  intro t
+  refine mem_lieAlgebra_ofSubmonoid_iff.2 fun t => ?_
   have hModel : X ∈ Matrix.specialUnitaryGroup.modelSubmodule (Fin n) :=
     Matrix.specialUnitaryGroup.mem_modelSubmodule_iff.mpr ⟨hX, htr⟩
   have hScaled := (Matrix.specialUnitaryGroup.modelSubmodule (Fin n)).smul_mem t hModel
-  refine ⟨SU.groupEquiv n (Matrix.specialUnitaryGroup.exp ⟨t • X, hScaled⟩), ?_⟩
-  simp only [SU.groupEquiv_val, Matrix.specialUnitaryGroup.coe_exp]
+  simpa only [Matrix.specialUnitaryGroup.coe_exp] using
+    (Matrix.specialUnitaryGroup.exp ⟨t • X, hScaled⟩).2
 
 /-- A generator of `SU(n)` is traceless. The determinant of `exp (t X)` is `exp (t tr X)`, and
   it is one for all real `t`, so the derivative `tr X` of this function at `t = 0` vanishes. -/
 lemma trace_eq_zero_of_mem_lieAlgebra_SU {n : ℕ} {X : Matrix (Fin n) (Fin n) ℂ}
     (hX : X ∈ (SU n).lieAlgebra) : X.trace = 0 := by
   have h1 : ∀ t : ℝ, Complex.exp (t * X.trace) = 1 := fun t => by
-    obtain ⟨g, hg⟩ := hX t
-    have hdet := (mem_specialUnitaryGroup_iff.mp (mem_SU_iff.mp g.2)).2
-    rw [show (g.1 : Matrix (Fin n) (Fin n) ℂ) = _ from hg, Matrix.det_exp, trace_smul] at hdet
+    have hdet := (mem_specialUnitaryGroup_iff.mp (mem_lieAlgebra_ofSubmonoid_iff.1 hX t)).2
+    rw [Matrix.det_exp, trace_smul] at hdet
     simpa [← Complex.exp_eq_exp_ℂ] using hdet
   have hd : HasDerivAt (fun t : ℝ => Complex.exp (t * X.trace)) X.trace 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const X.trace).cexp

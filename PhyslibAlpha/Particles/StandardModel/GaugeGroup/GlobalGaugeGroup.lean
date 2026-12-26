@@ -5,11 +5,10 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
 public import Physlib.Particles.StandardModel.GaugeGroup.GlobalGaugeGroup
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.OfMatrixRep
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.UnitaryJet
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Realization.Conditions
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
 /-!
 # The blocks and representations of the Standard Model global gauge group
 
@@ -207,7 +206,7 @@ lemma su2Fund_val (g : globalGaugeGroup.toSubgroup) :
 
 /-- The Lie algebra acts on the fundamental representation of the `SU(3)` factor by its
   `SU(3)` block. -/
-lemma derivMat_su3Fund (c : globalGaugeGroup.lieSubalgebra) :
+lemma derivMat_su3Fund (c : globalGaugeGroup.lieAlgebra) :
     derivMat su3Fund c = (c : 𝕄).toBlocks₁₁ := by
   refine derivMat_eq_of _ fun t g hg => ?_
   rw [su3Fund_val, su3Block_eq, hg,
@@ -216,7 +215,7 @@ lemma derivMat_su3Fund (c : globalGaugeGroup.lieSubalgebra) :
 
 /-- The Lie algebra acts on the fundamental representation of the `SU(2)` factor by its
   `SU(2)` block. -/
-lemma derivMat_su2Fund (c : globalGaugeGroup.lieSubalgebra) :
+lemma derivMat_su2Fund (c : globalGaugeGroup.lieAlgebra) :
     derivMat su2Fund c = (c : 𝕄).toBlocks₂₂.toBlocks₁₁ := by
   have h₂₂ := (SU 3).toBlocks_mem_lieAlgebra_of_mem_lieAlgebra_prod
     ((SU 2).prod U1) c.2
@@ -237,7 +236,7 @@ noncomputable def hypercharge : globalGaugeGroup.toSubgroup →ₜ* ℂˣ :=
 /-- The hypercharge character of the exponential of a Lie algebra element is the exponential of
   the entry of its `U(1)` block, that is `hypercharge (exp (t c)) = exp (t z)` with `z` the
   derivative of the hypercharge at `c`. -/
-lemma hypercharge_exp (c : globalGaugeGroup.lieSubalgebra) (t : ℝ)
+lemma hypercharge_exp (c : globalGaugeGroup.lieAlgebra) (t : ℝ)
     (g : globalGaugeGroup.toSubgroup)
     (hg : ((g : GL (Fin 3 ⊕ (Fin 2 ⊕ Fin 1)) ℂ) : 𝕄) =
       NormedSpace.exp (t • (c : 𝕄))) :

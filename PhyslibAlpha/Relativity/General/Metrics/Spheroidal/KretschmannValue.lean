@@ -10,9 +10,6 @@ public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Kretschmann
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.CovariantRiemann
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 

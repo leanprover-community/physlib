@@ -6,8 +6,6 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Cosmology.FLRW.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
 
 /-!
 

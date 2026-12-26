@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Complete
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Supremum
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 
@@ -22,6 +22,9 @@ Hilbert space. The Hilbert space can have any dimension.
 The state of a density operator `ρ` assigns the value `tr (ρ A)` to a bounded operator `A`.
 Different density operators give different states.
 
+The state of a density operator is normal. If observables `Aᵢ` increase to an observable `A`, the
+expectation values `tr (ρ Aᵢ)` increase to `tr (ρ A)`.
+
 ## ii. Key results
 
 - `QuantumMechanics.DensityOperator` : the density operators.
@@ -32,11 +35,16 @@ Different density operators give different states.
 - `QuantumMechanics.DensityOperator.toState` : the state of a density operator.
 - `QuantumMechanics.DensityOperator.toState_injective` : different density operators give
   different states.
+- `QuantumMechanics.DensityOperator.upperScottContinuous_toState` : expectation values in the state
+  of a density operator preserve suprema of increasing families of observables.
+- `QuantumMechanics.DensityOperator.isNormal_toState` : the state of a density operator is normal
+  for increasing sequences of observables.
 
 ## iii. Table of contents
 
 - A. Density operators
 - B. The state of a density operator
+- C. States of density operators are normal
 
 ## iv. References
 
@@ -113,6 +121,26 @@ lemma toState_injective : Function.Injective (toState (H := H)) := by
   ext A
   simpa only [extend_toState, TraceClass.trace_mulRight, TraceClass.traceFunctional_apply] using
     congrArg (fun ω : (quantum H).State ↦ ω.extend A) h
+
+/-! ## C. States of density operators are normal -/
+
+/-- If observables `Aᵢ` increase to an observable `A`, the expectation values `tr (ρ Aᵢ)` in the
+state of the density operator `ρ` increase to `tr (ρ A)`. -/
+lemma upperScottContinuous_toState (ρ : DensityOperator H) : UpperScottContinuous ρ.toState := by
+  intro d hd hdir B hB
+  have := hdir.isDirectedOrder
+  have := hd.to_subtype
+  have hρ (A : (quantum H).Observables) : ((A : 𝓑(H)) • ρ.1).trace.re = ρ.toState A := by
+    rw [toState_apply, TraceClass.trace_mulRight]
+  have h := TraceClass.tendsto_trace_smul_of_isLUB (A := (Subtype.val : d → selfAdjoint 𝓑(H)))
+    (B := B) (Subtype.val_monotone _) (Subtype.range_coe.symm ▸ hB) ρ.1
+  rw [Set.image_eq_range, ← hρ]
+  exact isLUB_of_tendsto_atTop ((OrderHomClass.mono ρ.toState).comp (Subtype.val_monotone _))
+    (((Complex.continuous_re.tendsto _).comp h).congr fun A ↦ hρ A.1)
+
+/-- The state of a density operator is normal for increasing sequences of observables. -/
+lemma isNormal_toState (ρ : DensityOperator H) : ρ.toState.IsNormal :=
+  Channel.isNormal_of_upperScottContinuous ρ.upperScottContinuous_toState
 
 end DensityOperator
 

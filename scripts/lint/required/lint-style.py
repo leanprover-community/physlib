@@ -57,6 +57,7 @@ ERR_ARR = 18 # space after "←"
 ERR_NUM_LIN = 19 # file is too large
 ERR_NSP = 20 # non-terminal simp
 ERR_ERW = 21 # erw
+ERR_COP_DUP = 22 # multiple copyright lines
 
 exceptions = []
 
@@ -84,6 +85,8 @@ with EXEMPTIONS_DIR.joinpath("style-exceptions.txt").open(encoding="utf-8") as f
             exceptions += [(ERR_NUM_LIN, path, extra[1])]
         elif errno == "ERR_ERW":
             exceptions += [(ERR_ERW, path, extra[1])]
+        elif errno == "ERR_COP_DUP":
+            exceptions += [(ERR_COP_DUP, path, None)]
         else:
             print(f"Error: unexpected errno in style-exceptions.txt: {errno}")
             sys.exit(1)
@@ -302,6 +305,13 @@ def regular_check(lines, path):
                     (not "Apache" in copy_lines) or
                     (not "Authors: " in copy_lines)):
                     errors += [(ERR_COP, copy_start_line_nr, path)]
+                copyright_line_nrs = [
+                    copy_start_line_nr + idx + 1
+                    for idx, hdr_line in enumerate(copy_lines.splitlines())
+                    if "copyright" in hdr_line.lower()
+                ]
+                if len(copyright_line_nrs) > 1:
+                    errors += [(ERR_COP_DUP, copyright_line_nrs[1], path)]
                 copy_done = True
             continue
         if copy_done and line == "\n":
@@ -416,6 +426,8 @@ def format_errors(errors):
             output_message(path, line_nr, "ERR_ARR", "Missing space after '←'.")
         if errno == ERR_NSP:
             output_message(path, line_nr, "ERR_NSP", "Non-terminal simp. Replace with `simp?` and use the suggested output")
+        if errno == ERR_COP_DUP:
+            output_message(path, line_nr, "ERR_COP_DUP", "Multiple copyright lines in header; copyright should be allocated to one person")
 
 def lint(path, fix=False):
     global new_exceptions

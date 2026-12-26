@@ -5,7 +5,10 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 /-!
 # Finite linear combinations under a linear map
 

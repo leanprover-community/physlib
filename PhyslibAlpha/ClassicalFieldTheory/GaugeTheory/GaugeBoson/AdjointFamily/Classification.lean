@@ -65,11 +65,11 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {G : GlobalGaugeGroup κ}
 namespace GaugeBoson
 
 variable {repGauge : Representation ℂ G.gaugeJetGroup B}
-  {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+  {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
   (hA : TransformsAsGaugeField G repGauge A)
   (hmul : ∀ (U : G.gaugeJetGroup) (b₁ b₂ : B), repGauge U (b₁ * b₂) = repGauge U b₁ * repGauge U b₂)
   (hcomm : ∀ (p q : Multiset (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ ψ : Module.Dual ℝ G.lieSubalgebra), Commute (A p μ φ) (A q ν ψ))
+    (φ ψ : Module.Dual ℝ G.lieAlgebra), Commute (A p μ φ) (A q ν ψ))
 
 /-!
 
@@ -85,7 +85,7 @@ order. The gauge action of a jet is also recorded here as a ring endomorphism.
   `N - 1`, by freeness of the symmetrized Maurer–Cartan data together with Maurer–Cartan
   triangularity. -/
 lemma exists_translation_of_support (N : ℕ)
-    (c : {r : Multiset (Fin 1 ⊕ Fin 3) // r ≠ 0} → G.lieSubalgebra)
+    (c : {r : Multiset (Fin 1 ⊕ Fin 3) // r ≠ 0} → G.lieAlgebra)
       (hcN : ∀ r, r.1.card ≠ N → c r = 0) :
     ∃ U : G.truncationKer 0,
       G.symmetrizedMaurerCartanCoeff U⁻¹ = c ∧
@@ -149,9 +149,9 @@ lemma commute_of_mem_adjoin {X : Set B} {y : B} (hX : ∀ x ∈ X, Commute x y)
 /-- Anything commuting with all gauge-field symbols commutes with the symmetrized
   symbols. -/
 lemma commute_symmetrizedDeriv_right {y : B}
-    (hy : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+    (hy : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
       Commute y (A p μ φ))
-    (r : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (r : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     Commute y (symmetrizedDeriv r A φ) := by
   rw [symmetrizedDeriv, ← algebraMap_smul ℂ ((1 : ℝ)/(r.card : ℝ))]
   refine Commute.smul_right (Commute.multiset_sum_right _ _ fun x hx => ?_) _
@@ -161,8 +161,8 @@ lemma commute_symmetrizedDeriv_right {y : B}
 /-- For a bosonic gauge field the symmetrized symbols commute with each other. -/
 lemma commute_symmetrizedDeriv
     (hcomm : ∀ (p q : Multiset (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-      (φ ψ : Module.Dual ℝ G.lieSubalgebra), Commute (A p μ φ) (A q ν ψ))
-    (r r' : Multiset (Fin 1 ⊕ Fin 3)) (φ φ' : Module.Dual ℝ G.lieSubalgebra) :
+      (φ ψ : Module.Dual ℝ G.lieAlgebra), Commute (A p μ φ) (A q ν ψ))
+    (r r' : Multiset (Fin 1 ⊕ Fin 3)) (φ φ' : Module.Dual ℝ G.lieAlgebra) :
     Commute (symmetrizedDeriv r A φ) (symmetrizedDeriv r' A φ') :=
   commute_symmetrizedDeriv_right (fun p μ ψ =>
     (commute_symmetrizedDeriv_right (fun p' μ' ψ' => hcomm p p' μ μ' ψ ψ') r φ).symm) r' φ'
@@ -389,7 +389,7 @@ section Descent
 
 variable
   (S : Set B)
-  (hcS : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+  (hcS : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
     ∀ y ∈ S, Commute y (A p μ φ))
   (hS : ∀ y ∈ S, ∀ U : G.truncationKer 0, repGauge U.1 y = y)
   (m : ℕ)
@@ -431,7 +431,7 @@ include hcomm hcS in
 /-- Every element of the order-`m` subalgebra commutes with every symmetrized symbol. -/
 lemma commute_symmetrizedDeriv_of_mem_adjoin_symSymbolsLE
     {z : B} (hz : z ∈ Algebra.adjoin ℂ (symSymbolsLE A m ∪ (tower A ∪ S)))
-    (r : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (r : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     Commute z (symmetrizedDeriv r A φ) := by
   refine commute_of_mem_adjoin ?_ hz
   rintro b (⟨r', φ', _, _, rfl⟩ | ⟨l, ν, lam, φ', rfl⟩ | hbS)
@@ -453,7 +453,7 @@ translating each coordinate by the corresponding value of `t`.
 
 -/
 
-variable {ι : Type} [Fintype ι] (bv : Module.Basis ι ℝ G.lieSubalgebra)
+variable {ι : Type} [Fintype ι] (bv : Module.Basis ι ℝ G.lieAlgebra)
 
 variable (A) in
 /-- The top-order coordinates, the symmetrized symbols of order `m + 1` in the basis
@@ -463,7 +463,7 @@ noncomputable def topCoord : Sym (Fin 1 ⊕ Fin 3) (m + 1) × ι → B :=
 
 /-- The shift family supported at order `m + 1` with coordinates `t` in the basis `bv`. -/
 noncomputable def shiftFamily (t : Sym (Fin 1 ⊕ Fin 3) (m + 1) × ι → ℝ) :
-    {r : Multiset (Fin 1 ⊕ Fin 3) // r ≠ 0} → G.lieSubalgebra :=
+    {r : Multiset (Fin 1 ⊕ Fin 3) // r ≠ 0} → G.lieAlgebra :=
   fun r => if h : r.1.card = m + 1 then ∑ j, t (⟨r.1, h⟩, j) • bv j else 0
 
 lemma shiftFamily_eq_zero_of_card_ne (t : Sym (Fin 1 ⊕ Fin 3) (m + 1) × ι → ℝ)
@@ -539,9 +539,9 @@ lemma mem_adjoin_symSymbolsLE_of_repGauge_eq {z : B}
     (hzinv : ∀ U : G.truncationKer 0, repGauge U.1 z = z) :
     z ∈ Algebra.adjoin ℂ (symSymbolsLE A m ∪ (tower A ∪ S)) := by
   classical
-  set bv := Module.Free.chooseBasis ℝ G.lieSubalgebra with hbv
+  set bv := Module.Free.chooseBasis ℝ G.lieAlgebra with hbv
   choose Ut hUt1 hUt2 using fun t : Sym (Fin 1 ⊕ Fin 3) (m + 1) ×
-      Module.Free.ChooseBasisIndex ℝ G.lieSubalgebra → ℝ =>
+      Module.Free.ChooseBasisIndex ℝ G.lieAlgebra → ℝ =>
     exists_translation_of_support (G := G) (m + 1) (shiftFamily m bv t)
       (shiftFamily_eq_zero_of_card_ne m bv t)
   refine mem_of_translationInvariant _ (topCoord A m bv)
@@ -572,7 +572,7 @@ include hA hmul hcomm in
   of `B`, and no independence hypothesis. -/
 lemma invariant_mem_adjoin_fieldStrength (S : Set B)
     (hcS : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-      (φ : Module.Dual ℝ G.lieSubalgebra), ∀ y ∈ S, Commute y (A p μ φ))
+      (φ : Module.Dual ℝ G.lieAlgebra), ∀ y ∈ S, Commute y (A p μ φ))
     (hS : ∀ y ∈ S, ∀ U : G.truncationKer 0, repGauge U.1 y = y)
     {x : B} (hx : x ∈ Algebra.adjoin ℂ (symbols A ∪ S))
     (hinv : ∀ U : G.gaugeJetGroup, repGauge U x = x) :
