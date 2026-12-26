@@ -1003,6 +1003,7 @@ public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Relativity.KinematicalGroup.Basic
 public import PhyslibAlpha.Relativity.KinematicalGroup.Classification
+public import PhyslibAlpha.Relativity.KinematicalGroup.IntervalSubgroup
 public import PhyslibAlpha.Relativity.KinematicalGroup.InvariantInterval
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Basic
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Galilean

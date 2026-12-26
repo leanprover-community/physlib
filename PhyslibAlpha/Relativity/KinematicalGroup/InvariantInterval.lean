@@ -32,22 +32,19 @@ determined by the time dilation and the velocity of `g`.
 
 ## ii. Key results
 
-- `KinematicalGroup.intervalSubgroup` : The transformations of the group which preserve the interval
-  with constant `K`.
 - `KinematicalGroup.orthogonal_of_orthogonal` : Displacements orthogonal to the motion stay
   simultaneous and orthogonal to the motion.
-- `KinematicalGroup.exists_involutive` : A group with moving frames contains a transformation to a
-  moving frame which is its own inverse.
+- `KinematicalGroup.exists_involutive` : A group with moving frames contains a transformation of
+  determinant one to a moving frame which is its own inverse.
 - `KinematicalGroup.preservesInterval_of_involutive` : Such a transformation preserves an interval.
 
 ## iii. Table of contents
 
-- A. The transformations of the group preserving an interval
-- B. Displacements orthogonal to the motion
-- C. Transformations which are their own inverse
-  - C.1. Existence
-  - C.2. Their action on time and space
-  - C.3. The invariant interval
+- A. Displacements orthogonal to the motion
+- B. Transformations which are their own inverse
+  - B.1. Existence
+  - B.2. Their action on time and space
+  - B.3. The invariant interval
 
 ## iv. References
 
@@ -64,33 +61,11 @@ open InnerProductSpace LinearFrameTransformation
 
 namespace KinematicalGroup
 
-variable {d : ℕ} (G : KinematicalGroup d) {K : ℝ} {L : LinearFrameTransformation d}
+variable {d : ℕ} (G : KinematicalGroup d) {L : LinearFrameTransformation d}
 
 /-!
 
-## A. The transformations of the group preserving an interval
-
--/
-
-/-- The transformations of a kinematical group which have determinant one and preserve the
-interval `t² - K |x|²`. -/
-def intervalSubgroup (K : ℝ) : Subgroup (LinearFrameTransformation d) where
-  carrier := {L | L ∈ G.toSubgroup ∧ PreservesInterval K L ∧ LinearEquiv.det L = 1}
-  one_mem' := ⟨one_mem _, fun _ => rfl, map_one _⟩
-  mul_mem' := fun h h' => ⟨mul_mem h.1 h'.1, h.2.1.mul h'.2.1, by
-    rw [map_mul, h.2.2, h'.2.2, one_mul]⟩
-  inv_mem' := fun h => ⟨inv_mem h.1, h.2.1.inv, by rw [map_inv, h.2.2, inv_one]⟩
-
-lemma mem_intervalSubgroup : L ∈ G.intervalSubgroup K ↔
-    L ∈ G.toSubgroup ∧ PreservesInterval K L ∧ LinearEquiv.det L = 1 := Iff.rfl
-
-lemma ofIsometry_mem_intervalSubgroup {R : Space d ≃ₗᵢ[ℝ] Space d}
-    (hR : LinearMap.det R.toLinearMap = 1) : ofIsometry R ∈ G.intervalSubgroup K :=
-  ⟨G.ofIsometry_mem hR, PreservesInterval.ofIsometry R, (det_ofIsometry_eq_one_iff R).2 hR⟩
-
-/-!
-
-## B. Displacements orthogonal to the motion
+## A. Displacements orthogonal to the motion
 
 -/
 
@@ -141,14 +116,14 @@ lemma norm_eq_norm_of_orthogonal (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) {x y :
 
 /-!
 
-## C. Transformations which are their own inverse
+## B. Transformations which are their own inverse
 
-### C.1. Existence
+### B.1. Existence
 
 -/
 
-/-- A kinematical group with moving frames contains a transformation to a moving frame which is
-its own inverse. -/
+/-- A kinematical group with moving frames contains a transformation of determinant one to a
+moving frame which is its own inverse. -/
 lemma exists_involutive (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) (hv : (L unitTime).2 ≠ 0) :
     ∃ g ∈ G.toSubgroup, (g unitTime).2 ≠ 0 ∧ Function.Involutive g ∧ LinearEquiv.det g = 1 := by
   have hw : (L⁻¹ unitTime).2 ≠ 0 := by
@@ -175,7 +150,7 @@ lemma exists_involutive (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) (hv : (L unitTi
 
 /-!
 
-### C.2. Their action on time and space
+### B.2. Their action on time and space
 
 -/
 
@@ -227,7 +202,7 @@ lemma apply_of_involutive (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) (hLL : Functi
 
 /-!
 
-### C.3. The invariant interval
+### B.3. The invariant interval
 
 -/
 

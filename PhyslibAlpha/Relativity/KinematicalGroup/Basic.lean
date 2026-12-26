@@ -40,8 +40,8 @@ in `PhyslibAlpha.Relativity.KinematicalGroup.Classification`.
 - `KinematicalGroup.lorentz` : The restricted Lorentz transformations as a kinematical group.
 - `KinematicalGroup.exists_eq_mul_ofIsometry` : Transformations with the same velocity differ by a
   rotation.
-- `KinematicalGroup.unitTime_fst_ne_zero` : The time between two ticks of a clock at rest is not
-  zero in any other frame.
+- `KinematicalGroup.unitTime_fst_ne_zero` : In three or more space dimensions, the time between
+  two ticks of a clock at rest is not zero in any other frame.
 
 ## iii. Table of contents
 
@@ -173,12 +173,13 @@ lemma exists_eq_mul_ofIsometry {M : LinearFrameTransformation d} (hL : L ∈ G.t
 
 -/
 
-/-- The dimension of space in the form needed for the lemmas on rotations. -/
+/-- In three or more space dimensions, space has dimension at least two. -/
 lemma two_le_finrank_space (hd : 3 ≤ d) : 2 ≤ Module.finrank ℝ (Space d) := by
   rw [Space.finrank_eq_dim]
   omega
 
-/-- The time between two ticks of a clock at rest is not zero in any other frame. -/
+/-- In three or more space dimensions, the time between two ticks of a clock at rest is not zero in
+any other frame. -/
 lemma unitTime_fst_ne_zero (hd : 3 ≤ d) (hL : L ∈ G.toSubgroup) : (L unitTime).1.val ≠ 0 := by
   intro h
   obtain ⟨R, hR, hRu, -⟩ := InnerProductSpace.exists_rotation_apply_eq_neg

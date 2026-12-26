@@ -73,7 +73,8 @@ variable {d : ℕ}
 
 /-- The event at the origin of space one unit of time after the origin of time. A body at rest at
 the origin passes through it. If a transformation takes it to `(h, u)` with `h ≠ 0`, then this body
-moves with the velocity `h⁻¹ • u` in the new frame. -/
+moves with the velocity `h⁻¹ • u` in the new frame. The number `h` is called the time dilation
+factor of the transformation. -/
 def unitTime : TimeAndSpace d := (1, 0)
 
 @[simp]
