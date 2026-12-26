@@ -216,7 +216,8 @@ is tracked in a GitHub issue {5}.
    `GlobalGaugeGroup.star_eq_neg_of_mem_lieAlgebra`
 38. PhyslibAlpha/Mathematics/Geometry/Manifold/LieGroup/MatrixClosedSubgroup.lean —
    `Matrix.ClosedSubgroupLieAlgebra`, `Matrix.ClosedSubgroup.instLieGroup`,
-   `Matrix.ClosedSubgroup.contMDiff_iff_entries`, `Matrix.ClosedSubgroup.mfderiv_val_one`
+   `Matrix.ClosedSubgroup.contMDiff_iff_entries`, `Matrix.ClosedSubgroup.lieMatrix`,
+   `Matrix.ClosedSubgroup.lieMatrix_mem`, `Matrix.ClosedSubgroup.mfderiv_val_one`
 39. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Trivial.lean —
    `GaugeTheory.smoothGaugeTransforms.trivialEquiv`
 40. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Trivial.lean —

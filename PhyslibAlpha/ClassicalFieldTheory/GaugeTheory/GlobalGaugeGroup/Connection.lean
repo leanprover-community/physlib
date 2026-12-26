@@ -29,7 +29,8 @@ Smooth gauge transformations of `G.TrivialBundle d` therefore correspond to smoo
 `GaugeTheory.PrincipalConnection` on `G.TrivialBundle d` correspond to smooth spacetime gauge
 potentials `GaugeTheory.GaugePotential` (`GaugeTheory.PrincipalConnection.trivialPotentialEquiv`).
 
-This file specializes the general geometric theory to matrix gauge groups:
+This file specializes the general geometric theory to matrix gauge groups, using
+`Matrix.ClosedSubgroup.lieMatrix G` to express tangent vectors at the identity as matrices:
 - `GlobalGaugeGroup.contDiff_val`, `GlobalGaugeGroup.contDiff_inv_val`,
   `GlobalGaugeGroup.rightMaurerCartan_val`, and `GlobalGaugeGroup.contDiff_rightMaurerCartan_val`
   identify `U^* θ_R` with the smooth matrix right logarithmic derivative `(∂_v U)(x) U(x)⁻¹`.
@@ -119,9 +120,8 @@ lemma contDiff_inv_val
 lemma rightMaurerCartan_val
     (U : C^∞⟮𝓘(ℝ, SpaceTime d), SpaceTime d; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯)
     (x v : SpaceTime d) :
-    (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-        𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
-        (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x v)).val =
+    lieMatrix G (GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
+        (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x v)) =
       fderiv ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) x v * (↑(U x).1⁻¹ : Matrix κ κ ℂ) := by
   let R := (ContinuousLinearMap.mul ℝ (Matrix κ κ ℂ)).flip (↑(U x).1⁻¹ : Matrix κ κ ℂ)
   have hval := (Matrix.ClosedSubgroup.contMDiff_val G (r := ∞)).mdifferentiable (by simp) 1
@@ -129,8 +129,7 @@ lemma rightMaurerCartan_val
   have hR := (contMDiff_mul_right (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞)
     (a := (U x)⁻¹)).mdifferentiable (by simp) (U x)
   have h := mfderiv_comp_apply_of_eq x hval (hR.comp x hU) (mul_inv_cancel (U x)) v
-  have hcomp := congrArg (fun w => (show ClosedSubgroupLieAlgebra G from w).val)
-    (mfderiv_comp_apply x hR hU v)
+  have hcomp := congrArg (lieMatrix G) (mfderiv_comp_apply x hR hU v)
   have hmat := (contDiff_val U).differentiable (by simp) x
   refine ((h.trans (mfderiv_val_one G _)).trans hcomp).symm.trans ?_
   exact congrArg (fun L => L v)
@@ -141,13 +140,11 @@ lemma rightMaurerCartan_val
 lemma contDiff_rightMaurerCartan_val
     (U : C^∞⟮𝓘(ℝ, SpaceTime d), SpaceTime d; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯) :
     ContDiff ℝ ∞ fun p : SpaceTime d × SpaceTime d =>
-      (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-          𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U p.1)
-          (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U p.1 p.2)).val := by
+      lieMatrix G (GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U p.1)
+        (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U p.1 p.2)) := by
   have heq : (fun p : SpaceTime d × SpaceTime d =>
-      (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-          𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U p.1)
-          (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U p.1 p.2)).val) =
+      lieMatrix G (GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U p.1)
+        (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U p.1 p.2))) =
       fun p => fderiv ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) p.1 p.2 *
         (↑(U p.1).1⁻¹ : Matrix κ κ ℂ) :=
     funext fun p => rightMaurerCartan_val U p.1 p.2
@@ -165,9 +162,8 @@ end LocalGaugeTransform
   conjugation `G.adjoint`. -/
 lemma groupLieAlgebra_adjoint_val {G : GlobalGaugeGroup κ} (g : G.toSubgroup)
     (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra G) G.toSubgroup) :
-    (show ClosedSubgroupLieAlgebra G from
-        GroupLieAlgebra.adjoint 𝓘(ℝ, ClosedSubgroupLieAlgebra G) g X).val =
-      (G.adjoint g (show ClosedSubgroupLieAlgebra G from X).toLinearLieAlgebra : Matrix κ κ ℂ) := by
+    lieMatrix G (GroupLieAlgebra.adjoint 𝓘(ℝ, ClosedSubgroupLieAlgebra G) g X) =
+      (G.adjoint g ⟨lieMatrix G X, lieMatrix_mem G X⟩ : Matrix κ κ ℂ) := by
   let C := ContinuousLinearMap.mulLeftRight ℝ (Matrix κ κ ℂ) g.1 (↑g.1⁻¹ : Matrix κ κ ℂ)
   have hval := (Matrix.ClosedSubgroup.contMDiff_val G (r := ∞)).mdifferentiable (by simp) 1
   have hconj := ((contMDiff_mul_right (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞)
@@ -184,15 +180,13 @@ lemma groupLieAlgebra_adjoint_val {G : GlobalGaugeGroup κ} (g : G.toSubgroup)
 lemma contDiff_gaugePotential_val {G : GlobalGaugeGroup κ} {d : ℕ}
     (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       (SpaceTime d) G.toSubgroup) :
-    ContDiff ℝ ∞ fun p : SpaceTime d × SpaceTime d =>
-      (show ClosedSubgroupLieAlgebra G from A.form p.1 p.2).val := by
+    ContDiff ℝ ∞ fun p : SpaceTime d × SpaceTime d => lieMatrix G (A.form p.1 p.2) := by
   let s : SpaceTime d → SpaceTime d → ClosedSubgroupLieAlgebra G := fun x v => A.form x v
   have hA : ContDiff ℝ ∞ (fun z : SpaceTime d × SpaceTime d => s z.1 z.2) :=
     contMDiff_tangentBundle_self_iff_contDiff.1
       ((contMDiff_mk_one_iff (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (G := G.toSubgroup)
         (s := fun v : TangentBundle 𝓘(ℝ, SpaceTime d) (SpaceTime d) => s v.proj v.snd)).1 A.smooth)
-  exact contDiff_matrix_iff_entries.2 fun i j =>
-    (ClosedSubgroupLieAlgebra.entryCLM G i j).contDiff.comp hA
+  exact (valCLM G).contDiff.comp hA
 
 /-!
 ## C. Matrix gauge transformation law and Hermitian physics convention
@@ -206,25 +200,11 @@ lemma gaugePotential_smul_form_val
     (U : C^∞⟮𝓘(ℝ, SpaceTime d), SpaceTime d; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯)
     (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       (SpaceTime d) G.toSubgroup) (x v : SpaceTime d) :
-    (show ClosedSubgroupLieAlgebra G from (U • A).form x v).val =
-      ((U x).1 : Matrix κ κ ℂ) * (show ClosedSubgroupLieAlgebra G from A.form x v).val *
-        (↑(U x).1⁻¹ : Matrix κ κ ℂ) -
+    lieMatrix G ((U • A).form x v) =
+      ((U x).1 : Matrix κ κ ℂ) * lieMatrix G (A.form x v) * (↑(U x).1⁻¹ : Matrix κ κ ℂ) -
       fderiv ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) x v * (↑(U x).1⁻¹ : Matrix κ κ ℂ) := by
-  have hsmul : (U • A).form x (show TangentSpace 𝓘(ℝ, SpaceTime d) x from v) =
-      GroupLieAlgebra.adjoint 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x) (A.form x v) -
-        GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
-          (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x v) :=
-    GaugeTheory.GaugePotential.smul_form U A x v
-  rw [hsmul]
-  change (show ClosedSubgroupLieAlgebra G from
-        GroupLieAlgebra.adjoint 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x) (A.form x v)).val -
-      (show ClosedSubgroupLieAlgebra G from
-        GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
-          (mfderiv 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x v)).val = _
-  rw [groupLieAlgebra_adjoint_val, rightMaurerCartan_val]
-  exact congrArg (· - _)
-    (GlobalGaugeGroup.adjoint_val (U x)
-      (show ClosedSubgroupLieAlgebra G from A.form x v).toLinearLieAlgebra)
+  rw [GaugeTheory.GaugePotential.smul_form U A x v, map_sub, groupLieAlgebra_adjoint_val,
+    rightMaurerCartan_val, GlobalGaugeGroup.adjoint_val]
 
 /-- In the physics convention `a = −i A`, the additive shift is `+i (∂U) U⁻¹`. The identity
   holds in the ambient matrices; `a` is Hermitian when the gauge group is unitary
@@ -233,9 +213,8 @@ lemma neg_I_smul_gaugePotential_smul_form_val
     (U : C^∞⟮𝓘(ℝ, SpaceTime d), SpaceTime d; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯)
     (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       (SpaceTime d) G.toSubgroup) (x v : SpaceTime d) :
-    (-Complex.I) • (show ClosedSubgroupLieAlgebra G from (U • A).form x v).val =
-      ((U x).1 : Matrix κ κ ℂ) *
-          ((-Complex.I) • (show ClosedSubgroupLieAlgebra G from A.form x v).val) *
+    (-Complex.I) • lieMatrix G ((U • A).form x v) =
+      ((U x).1 : Matrix κ κ ℂ) * ((-Complex.I) • lieMatrix G (A.form x v)) *
           (↑(U x).1⁻¹ : Matrix κ κ ℂ) +
         Complex.I • (fderiv ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) x v *
           (↑(U x).1⁻¹ : Matrix κ κ ℂ)) := by
@@ -248,9 +227,9 @@ lemma isHermitian_neg_I_smul_gaugePotential_val
     (hG : ∀ g ∈ G.toSubgroup, star (g : Matrix κ κ ℂ) * g = 1)
     (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       (SpaceTime d) G.toSubgroup) (x v : SpaceTime d) :
-    ((-Complex.I) • (show ClosedSubgroupLieAlgebra G from A.form x v).val).IsHermitian := by
+    ((-Complex.I) • lieMatrix G (A.form x v)).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, ← Matrix.star_eq_conjTranspose,
-    star_eq_neg_of_mem_lieAlgebra G hG (show ClosedSubgroupLieAlgebra G from A.form x v).mem]
+    star_eq_neg_of_mem_lieAlgebra G hG (lieMatrix_mem G (A.form x v))]
   simp
 
 /-- Matrix form of the active gauge transformation law for the identity-section potential of a
@@ -260,9 +239,9 @@ lemma principalConnection_smul_trivialPotential_val
       G.toSubgroup (G.TrivialBundle d))
     (c : GaugeTheory.PrincipalConnection 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       G.toSubgroup (G.TrivialBundle d)) (x v : SpaceTime d) :
-    (show ClosedSubgroupLieAlgebra G from (f • c).trivialPotential.form x v).val =
+    lieMatrix G ((f • c).trivialPotential.form x v) =
       ((GaugeTheory.smoothGaugeTransforms.trivialEquiv f x).1 : Matrix κ κ ℂ) *
-          (show ClosedSubgroupLieAlgebra G from c.trivialPotential.form x v).val *
+          lieMatrix G (c.trivialPotential.form x v) *
           (↑(GaugeTheory.smoothGaugeTransforms.trivialEquiv f x).1⁻¹ : Matrix κ κ ℂ) -
         fderiv ℝ (fun y =>
           ((GaugeTheory.smoothGaugeTransforms.trivialEquiv f y).1 : Matrix κ κ ℂ)) x v *

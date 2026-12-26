@@ -44,7 +44,8 @@ Left-translating this exponential chart equips `H.toSubgroup` with a real analyt
 and a real analytic Lie group structure `LieGroup 𝓘(ℝ, ClosedSubgroupLieAlgebra H) ω H.toSubgroup`,
 whose regularity criterion `Matrix.ClosedSubgroup.contMDiffWithinAt_iff_entries` detects `C^r`
 regularity directly through complex matrix entries. The derivative of the matrix inclusion at `1`
-is the inclusion of the Lie algebra (`Matrix.ClosedSubgroup.mfderiv_val_one`).
+is the continuous linear map `Matrix.ClosedSubgroup.lieMatrix` sending a tangent vector at the
+identity to its matrix (`Matrix.ClosedSubgroup.mfderiv_val_one`).
 
 ## ii. Key results
 
@@ -59,8 +60,10 @@ is the inclusion of the Lie algebra (`Matrix.ClosedSubgroup.mfderiv_val_one`).
   equivalent to `C^r` regularity of each matrix entry.
 - `Matrix.ClosedSubgroup.instLieGroup` : every closed subgroup of `GL(κ, ℂ)` is a real analytic
   Lie group.
+- `Matrix.ClosedSubgroup.lieMatrix` and `Matrix.ClosedSubgroup.lieMatrix_mem` : the matrix
+  realization of tangent vectors at the identity in `H.linearLieAlgebra`.
 - `Matrix.ClosedSubgroup.contMDiff_val` and `Matrix.ClosedSubgroup.mfderiv_val_one` :
-  regularity of the matrix inclusion and its derivative at `1`.
+  regularity of the matrix inclusion and its derivative `lieMatrix H` at `1`.
 
 ## iii. Table of contents
 
@@ -245,7 +248,8 @@ open scoped Matrix.Norms.Operator RightActions
 
 variable (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
 
-private def valCLM : ClosedSubgroupLieAlgebra H →L[ℝ] Matrix κ κ ℂ :=
+/-- The inclusion of the normed Lie algebra model into the ambient matrix space. -/
+def valCLM : ClosedSubgroupLieAlgebra H →L[ℝ] Matrix κ κ ℂ :=
   LinearMap.toContinuousLinearMap
     ({ toFun := ClosedSubgroupLieAlgebra.val
        map_add' := fun _ _ => rfl
@@ -775,13 +779,23 @@ lemma contMDiff_val (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) {r : ℕ∞
     contMDiff_pi_module_iff.2 fun i => contMDiff_pi_module_iff.2 fun j => contMDiff_entry H i j
   exact e.contDiff.comp_contMDiff h
 
-/-- The derivative at the identity of the matrix inclusion sends each Lie algebra element
-to its underlying matrix. -/
+/-- The matrix representing a tangent vector at the identity of a closed matrix subgroup. -/
+def lieMatrix (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
+    GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup →L[ℝ] Matrix κ κ ℂ :=
+  valCLM H
+
+/-- The matrix of a tangent vector at the identity belongs to the exponential Lie algebra. -/
+lemma lieMatrix_mem (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
+    (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup) :
+    lieMatrix H X ∈ H.linearLieAlgebra :=
+  ClosedSubgroupLieAlgebra.mem X
+
+/-- The derivative of the matrix inclusion at the identity is `lieMatrix H`. -/
 lemma mfderiv_val_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
     (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup) :
     mfderiv 𝓘(ℝ, ClosedSubgroupLieAlgebra H) 𝓘(ℝ, Matrix κ κ ℂ)
         (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) (1 : H.toSubgroup) X =
-      (show ClosedSubgroupLieAlgebra H from X).val := by
+      lieMatrix H X := by
   have hmd := (contMDiff_val H (r := ω)).mdifferentiable (by simp) (1 : H.toSubgroup)
   rw [hmd.mfderiv]
   have hcomp : ((fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) ∘
@@ -799,7 +813,7 @@ lemma mfderiv_val_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
   simp only [writtenInExtChartAt, Function.id_comp, extChartAt_coe, extChartAt_coe_symm,
     modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id, Set.range_id,
     fderivWithin_univ, chartAt_one_one, hcomp]
-  exact congrArg (fun L => L (show ClosedSubgroupLieAlgebra H from X)) hfderiv.fderiv
+  exact congrArg (fun L => L X) hfderiv.fderiv
 
 omit [DecidableEq κ] in
 /-- Smoothness of a matrix-valued map (under the operator norm) is equivalent to smoothness of

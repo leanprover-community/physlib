@@ -99,20 +99,19 @@ lemma taylorSeriesMatrix_rightMaurerCartan (x₀ : SpaceTime)
     (U : C^∞⟮𝓘(ℝ, SpaceTime), SpaceTime; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯)
     (μ : Fin 1 ⊕ Fin 3) :
     taylorSeriesMatrix x₀ (fun x =>
-        (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-          𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
+        lieMatrix G (GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
           (mfderiv 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x
-            (Lorentz.Vector.basis μ))).val) =
+            (Lorentz.Vector.basis μ)))) =
       (taylorSeriesMatrix x₀ fun x => ((U x).1 : Matrix κ κ ℂ)).map (pderiv μ) *
         taylorSeriesMatrix x₀ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := by
   have hU : ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ) := contDiff_val U
   have hU' : ContDiff ℝ ∞ (∂_ μ fun x => ((U x).1 : Matrix κ κ ℂ)) :=
     SpaceTime.contDiff_deriv μ _ (ContDiff.of_le (n := ∞) hU (by simp))
   have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_inv_val U
-  have heq : (fun x => (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-        𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
+  have heq : (fun x =>
+      lieMatrix G (GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
         (mfderiv 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x
-          (Lorentz.Vector.basis μ))).val) =
+          (Lorentz.Vector.basis μ)))) =
       fun x => (∂_ μ (fun y => ((U y).1 : Matrix κ κ ℂ)) x) * (↑(U x).1⁻¹ : Matrix κ κ ℂ) :=
     funext fun x => rightMaurerCartan_val U x (Lorentz.Vector.basis μ)
   rw [heq, ← taylorSeriesMatrix_deriv x₀ μ hU, ← taylorSeriesMatrix_mul x₀ hU' hUinv]
@@ -141,11 +140,7 @@ noncomputable def gaugeJetAt (x₀ : SpaceTime) :
            contDiff_id.prodMk contDiff_const
          have h := (contDiff_rightMaurerCartan_val U).comp hμ
          exact h
-       · intro x
-         exact (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-           𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
-           (mfderiv 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x
-             (Lorentz.Vector.basis μ))).mem⟩
+       · exact fun _ => lieMatrix_mem G _⟩
   map_one' := by
     apply Subtype.ext; apply Units.ext
     change taylorSeriesMatrix x₀ (fun x => (((1 : C^∞⟮𝓘(ℝ, SpaceTime), SpaceTime;
@@ -195,10 +190,9 @@ lemma maurerCartan_gaugeJetAt (x₀ : SpaceTime)
     (μ : Fin 1 ⊕ Fin 3) :
     (G.maurerCartan (G.gaugeJetAt x₀ U) μ : Matrix κ κ SpaceTimeAlgebra) =
       taylorSeriesMatrix x₀ fun x =>
-        (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-          𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
+        lieMatrix G (GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
           (mfderiv 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x
-            (Lorentz.Vector.basis μ))).val := by
+            (Lorentz.Vector.basis μ))) := by
   rw [maurerCartan_val, gaugeJetAt_val, gaugeJetAt_inv_val,
     G.taylorSeriesMatrix_rightMaurerCartan]
 
@@ -208,10 +202,9 @@ lemma evalLie_maurerCartan_gaugeJetAt (x₀ : SpaceTime)
     (U : C^∞⟮𝓘(ℝ, SpaceTime), SpaceTime; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯)
     (μ : Fin 1 ⊕ Fin 3) :
     (G.evalLie (G.maurerCartan (G.gaugeJetAt x₀ U) μ) : Matrix κ κ ℂ) =
-      (show ClosedSubgroupLieAlgebra G from GroupLieAlgebra.rightMaurerCartan
-        𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x₀)
+      lieMatrix G (GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x₀)
         (mfderiv 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x₀
-          (Lorentz.Vector.basis μ))).val := by
+          (Lorentz.Vector.basis μ))) := by
   rw [evalLie_val, G.maurerCartan_gaugeJetAt x₀ U μ, mapMatrix_constantCoeff_taylorSeriesMatrix]
 
 /-!
@@ -225,19 +218,17 @@ lemma evalLie_maurerCartan_gaugeJetAt (x₀ : SpaceTime)
 noncomputable def potentialJetAt (x₀ : SpaceTime)
     (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       SpaceTime G.toSubgroup) (μ : Fin 1 ⊕ Fin 3) : G.jetLieSubalgebra :=
-  ⟨taylorSeriesMatrix x₀ fun x =>
-      (show ClosedSubgroupLieAlgebra G from A.form x (Lorentz.Vector.basis μ)).val,
+  ⟨taylorSeriesMatrix x₀ fun x => lieMatrix G (A.form x (Lorentz.Vector.basis μ)),
     G.taylorSeriesMatrix_mem_jetLieAlgebra x₀
       ((contDiff_gaugePotential_val A).comp (contDiff_id.prodMk contDiff_const))
-      fun x => (show ClosedSubgroupLieAlgebra G from A.form x (Lorentz.Vector.basis μ)).mem⟩
+      fun _ => lieMatrix_mem G _⟩
 
 @[simp]
 lemma potentialJetAt_val (x₀ : SpaceTime)
     (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       SpaceTime G.toSubgroup) (μ : Fin 1 ⊕ Fin 3) :
     (G.potentialJetAt x₀ A μ : Matrix κ κ SpaceTimeAlgebra) =
-      taylorSeriesMatrix x₀ fun x =>
-        (show ClosedSubgroupLieAlgebra G from A.form x (Lorentz.Vector.basis μ)).val := rfl
+      taylorSeriesMatrix x₀ fun x => lieMatrix G (A.form x (Lorentz.Vector.basis μ)) := rfl
 
 /-- Evaluating the jet of a gauge potential at the base point recovers its component at that
   point. -/
@@ -245,7 +236,7 @@ lemma evalLie_potentialJetAt (x₀ : SpaceTime)
     (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       SpaceTime G.toSubgroup) (μ : Fin 1 ⊕ Fin 3) :
     (G.evalLie (G.potentialJetAt x₀ A μ) : Matrix κ κ ℂ) =
-      (show ClosedSubgroupLieAlgebra G from A.form x₀ (Lorentz.Vector.basis μ)).val := by
+      lieMatrix G (A.form x₀ (Lorentz.Vector.basis μ)) := by
   rw [evalLie_val, potentialJetAt_val, mapMatrix_constantCoeff_taylorSeriesMatrix]
 
 /-- Formal differentiation of the jet of a gauge potential matches taking the Taylor series of
@@ -254,8 +245,7 @@ lemma derivJ_potentialJetAt (x₀ : SpaceTime)
     (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
       SpaceTime G.toSubgroup) (ν μ : Fin 1 ⊕ Fin 3) :
     (G.derivJ ν (G.potentialJetAt x₀ A μ) : Matrix κ κ SpaceTimeAlgebra) =
-      taylorSeriesMatrix x₀ (∂_ ν fun x =>
-        (show ClosedSubgroupLieAlgebra G from A.form x (Lorentz.Vector.basis μ)).val) :=
+      taylorSeriesMatrix x₀ (∂_ ν fun x => lieMatrix G (A.form x (Lorentz.Vector.basis μ))) :=
   (taylorSeriesMatrix_deriv x₀ ν
     ((contDiff_gaugePotential_val A).comp (contDiff_id.prodMk contDiff_const))).symm
 
@@ -274,8 +264,7 @@ lemma potentialJetAt_smul (x₀ : SpaceTime)
   have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_inv_val U
   have hg : ContDiff ℝ ∞ (fun x : SpaceTime => (x, Lorentz.Vector.basis μ)) :=
     contDiff_id.prodMk contDiff_const
-  have hA : ContDiff ℝ ∞ fun x =>
-      (show ClosedSubgroupLieAlgebra G from A.form x (Lorentz.Vector.basis μ)).val :=
+  have hA : ContDiff ℝ ∞ fun x => lieMatrix G (A.form x (Lorentz.Vector.basis μ)) :=
     (contDiff_gaugePotential_val A).comp hg
   have hR : ContDiff ℝ ∞ ((∂_ μ fun x => ((U x).1 : Matrix κ κ ℂ)) *
       fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ)) :=
