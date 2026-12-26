@@ -903,6 +903,7 @@ public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
+public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
@@ -991,6 +992,11 @@ public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.CentreEigenspace
 public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.Reynolds
 public import PhyslibAlpha.Relativity.LorentzMix
 public import PhyslibAlpha.Relativity.MinkowskiMatrix
+public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
+public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
+public import PhyslibAlpha.Relativity.Modified.Common.RestAether
+public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
+public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
 public import PhyslibAlpha.Relativity.Modified.Nordstrom.Basic
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
