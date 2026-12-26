@@ -994,6 +994,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Transitions.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Transitions.FocalCoordinates
 public import PhyslibAlpha.Relativity.General.Metrics.Transitions.SphericalScale
+public import PhyslibAlpha.Relativity.General.Metrics.Transitions.Spheroidal
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
