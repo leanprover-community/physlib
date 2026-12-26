@@ -999,6 +999,7 @@ public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Basic
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Galilean
 public import PhyslibAlpha.Relativity.LorentzGroup.Basic
 public import PhyslibAlpha.Relativity.LorentzGroup.Boosts.Axis
 public import PhyslibAlpha.Relativity.LorentzGroup.FermionicParity
