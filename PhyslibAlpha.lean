@@ -416,6 +416,7 @@ public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.TensorIntertwine
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Triple
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Weights
 public import PhyslibAlpha.Mathematics.RepresentationTheory.SlotAction
+public import PhyslibAlpha.Mathematics.SpecialFunctions.BoseEinsteinIntegral
 public import PhyslibAlpha.Mathematics.SpecialFunctions.Laguerre
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Basic
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Bessel
@@ -853,6 +854,7 @@ public import PhyslibAlpha.QuantumMechanics.AngularMomentum.WignerEckart
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.WignerEckartIrreducible
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.WignerEckartNormalized
 public import PhyslibAlpha.QuantumMechanics.Blackbody.RayleighJeans
+public import PhyslibAlpha.QuantumMechanics.Blackbody.StefanBoltzmann
 public import PhyslibAlpha.QuantumMechanics.Foundations.OntologicalModel
 public import PhyslibAlpha.QuantumMechanics.Foundations.PBR.Phases
 public import PhyslibAlpha.QuantumMechanics.HarmonicOscillator.LadderSystem
@@ -909,6 +911,18 @@ public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Ricci
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.CovariantRiemann
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Basic
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Christoffel
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.ChristoffelDeriv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Derivatives
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.EinsteinCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.KretschmannReduction
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.KretschmannValue
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.ReissnerNordstrom
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.RicciCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Tables
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.EinsteinCurv
