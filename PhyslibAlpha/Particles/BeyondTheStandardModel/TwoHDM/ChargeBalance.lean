@@ -5,8 +5,8 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.MvPolynomial.Eval
 /-!
 # Charge balancing for polynomials
 

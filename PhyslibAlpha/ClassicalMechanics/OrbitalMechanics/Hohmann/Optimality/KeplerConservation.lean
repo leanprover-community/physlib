@@ -6,6 +6,10 @@ Authors: Qianli Ma
 module
 
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.PlanarState
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.PhysicalUnits
 
 /-!
 # Kepler conservation and two-impulse bounds

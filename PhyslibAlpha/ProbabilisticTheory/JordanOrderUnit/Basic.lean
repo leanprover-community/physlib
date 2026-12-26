@@ -6,7 +6,11 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Algebra.Jordan.Basic
-public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Archimedean
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Data.EReal.Operations
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import Mathlib.Topology.MetricSpace.Bounded
+public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Basic
 
 /-!
 
