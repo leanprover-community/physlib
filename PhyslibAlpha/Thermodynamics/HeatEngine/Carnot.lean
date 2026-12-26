@@ -11,8 +11,8 @@ public import Physlib.Thermodynamics.Temperature.Basic
 # Carnot efficiency and heat engines
 
 Formalization of cyclic heat engines, refrigerators, and heat pumps operating between two
-thermal reservoirs at positive absolute temperatures `T_C < T_H`, and proofs of Carnot's
-theorem and the corresponding coefficient-of-performance bounds.
+thermal reservoirs at positive absolute temperatures `T_C < T_H`, and proofs of Carnot's theorem
+and the corresponding coefficient-of-performance bounds.
 
 ## i. Overview
 
@@ -36,8 +36,8 @@ and heat pumps.
   reversible.
 - `Thermodynamics.HeatEngine.efficiency_lt_one` : No cyclic engine reaches 100% efficiency when
   `0 < T_C`.
-- `Thermodynamics.Refrigerator.cop_le_carnot` : Carnot COP bound for refrigerators.
-- `Thermodynamics.HeatPump.cop_le_carnot` : Carnot COP bound for heat pumps.
+- `Thermodynamics.ReversedEngine.copRefrigerator_le_carnot` : Carnot COP bound for refrigerators.
+- `Thermodynamics.ReversedEngine.copHeatPump_le_carnot` : Carnot COP bound for heat pumps.
 
 ## iii. Table of contents
 
@@ -106,79 +106,86 @@ lemma carnotEfficiency_monotone_hot {T_C T_H₁ T_H₂ : Temperature} (hH₁ : 0
 
 -/
 
-/-- A cyclic thermodynamic heat engine operating between a hot reservoir at temperature `T_H`
-and a cold reservoir at temperature `T_C`, obeying the First and Second Laws of Thermodynamics
-for a cycle. -/
+/-- A cyclic thermodynamic heat engine operating between a hot reservoir at temperature
+`hotTemperature` and a cold reservoir at temperature `coldTemperature`, obeying the First and
+Second Laws of Thermodynamics for a cycle. -/
 structure HeatEngine where
   /-- Temperature of the cold reservoir. -/
-  T_C : Temperature
+  coldTemperature : Temperature
   /-- Temperature of the hot reservoir. -/
-  T_H : Temperature
+  hotTemperature : Temperature
   /-- The cold reservoir has positive absolute temperature. -/
-  T_C_pos : 0 < (T_C : ℝ)
+  coldTemperature_pos : 0 < (coldTemperature : ℝ)
   /-- The hot reservoir has positive absolute temperature. -/
-  T_H_pos : 0 < (T_H : ℝ)
+  hotTemperature_pos : 0 < (hotTemperature : ℝ)
   /-- Heat absorbed from the hot reservoir in one cycle. -/
-  Q_H : ℝ
+  heatAbsorbed : ℝ
   /-- Heat rejected to the cold reservoir in one cycle. -/
-  Q_C : ℝ
+  heatRejected : ℝ
   /-- The engine absorbs positive heat from the hot reservoir. -/
-  Q_H_pos : 0 < Q_H
-  /-- Clausius inequality (Second Law): net entropy exported to the reservoirs is nonnegative. -/
-  clausius : Q_H / (T_H : ℝ) ≤ Q_C / (T_C : ℝ)
+  heatAbsorbed_pos : 0 < heatAbsorbed
+  /-- The Clausius inequality from the Second Law: net entropy exported is nonnegative. -/
+  clausius : heatAbsorbed / (hotTemperature : ℝ) ≤ heatRejected / (coldTemperature : ℝ)
 
 namespace HeatEngine
 
-/-- Net work extracted per cycle, `W = Q_H - Q_C` (First Law for a cyclic process). -/
+/-- Net work extracted per cycle, `heatAbsorbed - heatRejected` (First Law for a cyclic
+process). -/
 def work (E : HeatEngine) : ℝ :=
-  E.Q_H - E.Q_C
+  E.heatAbsorbed - E.heatRejected
 
-/-- Thermal efficiency `η = W / Q_H` of a cyclic heat engine. -/
+/-- Thermal efficiency `work / heatAbsorbed` of a cyclic heat engine. -/
 noncomputable def efficiency (E : HeatEngine) : ℝ :=
-  E.work / E.Q_H
+  E.work / E.heatAbsorbed
 
 /-- A cyclic heat engine is reversible when the Clausius inequality holds with equality. -/
 def IsReversible (E : HeatEngine) : Prop :=
-  E.Q_H / (E.T_H : ℝ) = E.Q_C / (E.T_C : ℝ)
+  E.heatAbsorbed / (E.hotTemperature : ℝ) = E.heatRejected / (E.coldTemperature : ℝ)
 
-/-- The thermal efficiency equals `1 - Q_C / Q_H`. -/
+/-- The thermal efficiency equals `1 - heatRejected / heatAbsorbed`. -/
 lemma efficiency_eq_one_sub (E : HeatEngine) :
-    E.efficiency = 1 - E.Q_C / E.Q_H := by
+    E.efficiency = 1 - E.heatRejected / E.heatAbsorbed := by
   unfold efficiency work
-  rw [sub_div, div_self E.Q_H_pos.ne']
+  rw [sub_div, div_self E.heatAbsorbed_pos.ne']
 
 /-- The heat rejected to the cold reservoir is strictly positive. -/
-lemma Q_C_pos (E : HeatEngine) : 0 < E.Q_C := by
-  have h1 : 0 < E.Q_H / (E.T_H : ℝ) := div_pos E.Q_H_pos E.T_H_pos
-  have h2 : 0 < E.Q_C / (E.T_C : ℝ) := lt_of_lt_of_le h1 E.clausius
-  exact (div_pos_iff_of_pos_right E.T_C_pos).mp h2
+lemma heatRejected_pos (E : HeatEngine) : 0 < E.heatRejected := by
+  have h1 : 0 < E.heatAbsorbed / (E.hotTemperature : ℝ) :=
+    div_pos E.heatAbsorbed_pos E.hotTemperature_pos
+  have h2 : 0 < E.heatRejected / (E.coldTemperature : ℝ) := lt_of_lt_of_le h1 E.clausius
+  exact (div_pos_iff_of_pos_right E.coldTemperature_pos).mp h2
 
 /-- **Carnot's theorem**: the efficiency of any cyclic heat engine operating between reservoirs
-at temperatures `T_C` and `T_H` is bounded above by the Carnot efficiency `1 - T_C / T_H`. -/
-theorem efficiency_le_carnot (E : HeatEngine) :
-    E.efficiency ≤ carnotEfficiency E.T_C E.T_H := by
+at temperatures `coldTemperature` and `hotTemperature` is bounded above by the Carnot
+efficiency `1 - coldTemperature / hotTemperature`. -/
+lemma efficiency_le_carnot (E : HeatEngine) :
+    E.efficiency ≤ carnotEfficiency E.coldTemperature E.hotTemperature := by
   rw [E.efficiency_eq_one_sub, carnotEfficiency]
-  have hratio : (E.T_C : ℝ) / (E.T_H : ℝ) ≤ E.Q_C / E.Q_H := by
-    rw [div_le_div_iff₀ E.T_H_pos E.Q_H_pos]
-    have hcl := (div_le_div_iff₀ E.T_H_pos E.T_C_pos).mp E.clausius
+  have hratio : (E.coldTemperature : ℝ) / (E.hotTemperature : ℝ) ≤
+      E.heatRejected / E.heatAbsorbed := by
+    rw [div_le_div_iff₀ E.hotTemperature_pos E.heatAbsorbed_pos]
+    have hcl := (div_le_div_iff₀ E.hotTemperature_pos E.coldTemperature_pos).mp E.clausius
     linarith
   linarith
 
 /-- Carnot's efficiency bound is achieved if and only if the engine cycle is reversible. -/
-theorem efficiency_eq_carnot_iff (E : HeatEngine) :
-    E.efficiency = carnotEfficiency E.T_C E.T_H ↔ E.IsReversible := by
+lemma efficiency_eq_carnot_iff (E : HeatEngine) :
+    E.efficiency = carnotEfficiency E.coldTemperature E.hotTemperature ↔ E.IsReversible := by
   rw [E.efficiency_eq_one_sub, carnotEfficiency, IsReversible]
-  have h1 : 1 - E.Q_C / E.Q_H = 1 - (E.T_C : ℝ) / (E.T_H : ℝ) ↔
-      E.Q_C / E.Q_H = (E.T_C : ℝ) / (E.T_H : ℝ) := by
+  have h1 : 1 - E.heatRejected / E.heatAbsorbed =
+      1 - (E.coldTemperature : ℝ) / (E.hotTemperature : ℝ) ↔
+      E.heatRejected / E.heatAbsorbed =
+        (E.coldTemperature : ℝ) / (E.hotTemperature : ℝ) := by
     constructor <;> intro h <;> linarith
-  rw [h1, div_eq_div_iff E.Q_H_pos.ne' E.T_H_pos.ne',
-    div_eq_div_iff E.T_H_pos.ne' E.T_C_pos.ne']
+  rw [h1, div_eq_div_iff E.heatAbsorbed_pos.ne' E.hotTemperature_pos.ne',
+    div_eq_div_iff E.hotTemperature_pos.ne' E.coldTemperature_pos.ne']
   constructor <;> intro h <;> linarith
 
 /-- No cyclic heat engine operating with a positive cold-reservoir temperature can achieve
 100% thermal efficiency. -/
-theorem efficiency_lt_one (E : HeatEngine) : E.efficiency < 1 :=
-  lt_of_le_of_lt E.efficiency_le_carnot (carnotEfficiency_lt_one E.T_C_pos E.T_H_pos)
+lemma efficiency_lt_one (E : HeatEngine) : E.efficiency < 1 :=
+  lt_of_le_of_lt E.efficiency_le_carnot
+    (carnotEfficiency_lt_one E.coldTemperature_pos E.hotTemperature_pos)
 
 end HeatEngine
 
@@ -197,7 +204,7 @@ noncomputable def carnotHeatPumpCOP (T_C T_H : Temperature) : ℝ :=
   (T_H : ℝ) / ((T_H : ℝ) - (T_C : ℝ))
 
 /-- The Carnot heat-pump COP exceeds the Carnot refrigerator COP by `1`. -/
-lemma carnotHeatPumpCOP_eq_refrigerator_add_one {T_C T_H : Temperature}
+lemma carnotHeatPumpCOP_eq_carnotRefrigeratorCOP_add_one {T_C T_H : Temperature}
     (hCH : (T_C : ℝ) < (T_H : ℝ)) :
     carnotHeatPumpCOP T_C T_H = carnotRefrigeratorCOP T_C T_H + 1 := by
   unfold carnotHeatPumpCOP carnotRefrigeratorCOP
@@ -205,67 +212,72 @@ lemma carnotHeatPumpCOP_eq_refrigerator_add_one {T_C T_H : Temperature}
   field_simp [hne]
   ring
 
-/-- A cyclic refrigerator or heat pump driven by external work `W = Q_H - Q_C > 0`, extracting
-heat `Q_C` from the cold reservoir at `T_C` and delivering heat `Q_H` to the hot reservoir
-at `T_H > T_C`. -/
+/-- A cyclic refrigerator or heat pump driven by external work
+`heatDelivered - heatExtracted > 0`, extracting heat `heatExtracted` from the cold reservoir at
+`coldTemperature` and delivering heat `heatDelivered` to the hot reservoir at
+`hotTemperature > coldTemperature`. -/
 structure ReversedEngine where
   /-- Temperature of the cold reservoir. -/
-  T_C : Temperature
+  coldTemperature : Temperature
   /-- Temperature of the hot reservoir. -/
-  T_H : Temperature
+  hotTemperature : Temperature
   /-- The cold reservoir has positive absolute temperature. -/
-  T_C_pos : 0 < (T_C : ℝ)
+  coldTemperature_pos : 0 < (coldTemperature : ℝ)
   /-- The hot reservoir is strictly hotter than the cold reservoir. -/
-  T_C_lt_T_H : (T_C : ℝ) < (T_H : ℝ)
+  coldTemperature_lt_hotTemperature : (coldTemperature : ℝ) < (hotTemperature : ℝ)
   /-- Heat extracted from the cold reservoir in one cycle. -/
-  Q_C : ℝ
+  heatExtracted : ℝ
   /-- Heat delivered to the hot reservoir in one cycle. -/
-  Q_H : ℝ
-  /-- Positive net work `W = Q_H - Q_C` is supplied to drive the cycle. -/
-  work_pos : 0 < Q_H - Q_C
-  /-- Clausius inequality (Second Law): `Q_C / T_C ≤ Q_H / T_H`. -/
-  clausius : Q_C / (T_C : ℝ) ≤ Q_H / (T_H : ℝ)
+  heatDelivered : ℝ
+  /-- Positive net work `heatDelivered - heatExtracted` is supplied to drive the cycle. -/
+  work_pos : 0 < heatDelivered - heatExtracted
+  /-- The Clausius inequality from the Second Law,
+  `heatExtracted / coldTemperature ≤ heatDelivered / hotTemperature`. -/
+  clausius : heatExtracted / (coldTemperature : ℝ) ≤ heatDelivered / (hotTemperature : ℝ)
 
 namespace ReversedEngine
 
 /-- The hot reservoir has positive absolute temperature. -/
-lemma T_H_pos (R : ReversedEngine) : 0 < (R.T_H : ℝ) :=
-  lt_trans R.T_C_pos R.T_C_lt_T_H
+lemma hotTemperature_pos (R : ReversedEngine) : 0 < (R.hotTemperature : ℝ) :=
+  lt_trans R.coldTemperature_pos R.coldTemperature_lt_hotTemperature
 
-/-- Net work supplied per cycle, `W = Q_H - Q_C`. -/
+/-- Net work supplied per cycle, `heatDelivered - heatExtracted`. -/
 def work (R : ReversedEngine) : ℝ :=
-  R.Q_H - R.Q_C
+  R.heatDelivered - R.heatExtracted
 
-/-- Coefficient of performance as a refrigerator, `COP_R = Q_C / W`. -/
+/-- Coefficient of performance as a refrigerator, `heatExtracted / work`. -/
 noncomputable def copRefrigerator (R : ReversedEngine) : ℝ :=
-  R.Q_C / R.work
+  R.heatExtracted / R.work
 
-/-- Coefficient of performance as a heat pump, `COP_HP = Q_H / W`. -/
+/-- Coefficient of performance as a heat pump, `heatDelivered / work`. -/
 noncomputable def copHeatPump (R : ReversedEngine) : ℝ :=
-  R.Q_H / R.work
+  R.heatDelivered / R.work
 
 /-- The heat-pump COP exceeds the refrigerator COP by `1`. -/
 lemma copHeatPump_eq_copRefrigerator_add_one (R : ReversedEngine) :
     R.copHeatPump = R.copRefrigerator + 1 := by
   unfold copHeatPump copRefrigerator work
-  have hne : R.Q_H - R.Q_C ≠ 0 := R.work_pos.ne'
+  have hne : R.heatDelivered - R.heatExtracted ≠ 0 := R.work_pos.ne'
   field_simp [hne]
   ring
 
-/-- Carnot COP bound for refrigerators: `COP_R ≤ T_C / (T_H - T_C)`. -/
-theorem copRefrigerator_le_carnot (R : ReversedEngine) :
-    R.copRefrigerator ≤ carnotRefrigeratorCOP R.T_C R.T_H := by
+/-- Carnot COP bound for refrigerators:
+`copRefrigerator ≤ coldTemperature / (hotTemperature - coldTemperature)`. -/
+lemma copRefrigerator_le_carnot (R : ReversedEngine) :
+    R.copRefrigerator ≤ carnotRefrigeratorCOP R.coldTemperature R.hotTemperature := by
   unfold copRefrigerator carnotRefrigeratorCOP work
-  have hdiff : 0 < (R.T_H : ℝ) - (R.T_C : ℝ) := sub_pos.mpr R.T_C_lt_T_H
+  have hdiff : 0 < (R.hotTemperature : ℝ) - (R.coldTemperature : ℝ) :=
+    sub_pos.mpr R.coldTemperature_lt_hotTemperature
   rw [div_le_div_iff₀ R.work_pos hdiff]
-  have hcl := (div_le_div_iff₀ R.T_C_pos R.T_H_pos).mp R.clausius
+  have hcl := (div_le_div_iff₀ R.coldTemperature_pos R.hotTemperature_pos).mp R.clausius
   linarith
 
-/-- Carnot COP bound for heat pumps: `COP_HP ≤ T_H / (T_H - T_C)`. -/
-theorem copHeatPump_le_carnot (R : ReversedEngine) :
-    R.copHeatPump ≤ carnotHeatPumpCOP R.T_C R.T_H := by
+/-- Carnot COP bound for heat pumps:
+`copHeatPump ≤ hotTemperature / (hotTemperature - coldTemperature)`. -/
+lemma copHeatPump_le_carnot (R : ReversedEngine) :
+    R.copHeatPump ≤ carnotHeatPumpCOP R.coldTemperature R.hotTemperature := by
   rw [R.copHeatPump_eq_copRefrigerator_add_one,
-    carnotHeatPumpCOP_eq_refrigerator_add_one R.T_C_lt_T_H]
+    carnotHeatPumpCOP_eq_carnotRefrigeratorCOP_add_one R.coldTemperature_lt_hotTemperature]
   linarith [R.copRefrigerator_le_carnot]
 
 end ReversedEngine
