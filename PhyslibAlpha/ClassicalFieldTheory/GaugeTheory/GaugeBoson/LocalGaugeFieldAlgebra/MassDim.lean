@@ -119,7 +119,7 @@ lemma massWeightScale_ι (c : ℝ) (x : (GaugeBoson.FieldDerivSpace G)) :
 
 /-- The gauge field carries mass weight two — mass dimension one. -/
 @[simp]
-lemma massWeightScale_ofA (c : ℝ) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+lemma massWeightScale_ofA (c : ℝ) (μ : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     (massWeightScale G) c ((ofA G) μ φ) = c ^ 2 • (ofA G) μ φ := by
   rw [ofA_apply, ofComponent_apply, massWeightScale_ι,
     GaugeBoson.FieldDerivSpace.massWeightScale_tmul, map_one, map_smul]

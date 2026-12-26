@@ -6,9 +6,11 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Module
+public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Complex.Module
 /-!
 # Holomorphic and antiholomorphic parts of a real Lie algebra homomorphism
 

@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Classical.NamiokaPhelps
 public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
+public import PhyslibAlpha.Mathematics.Order.Freudenthal
 
 /-!
 # Classical systems are nuclear

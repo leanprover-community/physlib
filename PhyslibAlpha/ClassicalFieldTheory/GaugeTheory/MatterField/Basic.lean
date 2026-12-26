@@ -5,14 +5,14 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
 public import Physlib.QFT.PerturbationTheory.FieldStatistics.Basic
-public import Mathlib.Analysis.Normed.Operator.Completeness
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Topology.Algebra.ContinuousMonoidHom
-public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
 /-!
 # Matter fields of a global gauge group
 

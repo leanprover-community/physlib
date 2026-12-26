@@ -6,7 +6,7 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Matrix
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Matrix
 /-!
 # The Lie algebra jets of a global gauge group
@@ -145,7 +145,7 @@ lemma commutator_mem_jetLieAlgebra {A B : Matrix κ κ SpaceTimeAlgebra}
   induction s using Multiset.induction_on generalizing A B with
   | empty =>
     rw [derivValueMatrix_zero, map_sub, map_mul, map_mul]
-    exact commutator_mem_lieAlgebraOfIsClosed (hA 0) (hB 0)
+    exact commutator_mem_lieAlgebra (hA 0) (hB 0)
   | cons μ t ih =>
     rw [derivValueMatrix_cons, map_pderiv_commutator, derivValueMatrix_add]
     exact add_mem (ih (G.map_pderiv_mem_jetLieAlgebra hA μ) hB)
@@ -224,11 +224,9 @@ lemma inv_mul_mul_mem_jetLieAlgebra {U : GeneralLinearGroup κ SpaceTimeAlgebra}
     (P := fun D => ∃ A ∈ G.jetLieAlgebra, D = (↑U⁻¹ : Matrix κ κ SpaceTimeAlgebra) * A * U)
     ?_ ?_ ⟨A, hA, rfl⟩
   · rintro _ ⟨A, hA, rfl⟩
-    have h := conj_mem_lieAlgebraOfIsClosed (hH := G.isClosed')
-      ⟨(unitsEval U)⁻¹, inv_mem hU⟩ (hA 0)
+    have h := conj_mem_lieAlgebra (inv_mem hU) (hA 0)
     rw [derivValueMatrix_zero] at h
     rw [map_mul, map_mul, ← unitsEval_val, ← unitsEval_val, map_inv]
-    show _ ∈ lieAlgebraOfIsClosed G.toSubgroup G.isClosed'
     simpa using h
   · rintro _ ⟨A, hA, rfl⟩ μ
     exact ⟨_, sub_mem (G.map_pderiv_mem_jetLieAlgebra hA μ)
@@ -314,7 +312,7 @@ lemma map_coeff_commutator_mem_lieAlgebra {R W : Matrix κ κ SpaceTimeAlgebra}
   · have h4 : Finsupp.degree x.1 + Finsupp.degree x.2 = Finsupp.degree p := by
       rw [← map_add, Finset.mem_antidiagonal.mp hx]
     have h3 := Nat.pos_of_ne_zero fun hc => h1 ((Finsupp.degree_eq_zero_iff _).mp hc)
-    exact commutator_mem_lieAlgebraOfIsClosed ((G.mem_jetLieAlgebra_iff_coeff.1 hR) x.1)
+    exact commutator_mem_lieAlgebra ((G.mem_jetLieAlgebra_iff_coeff.1 hR) x.1)
       (hW x.2 (by omega))
 
 /-- A solution of a linear radial system built from Lie algebra jets is a Lie algebra jet. The

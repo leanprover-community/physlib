@@ -256,7 +256,8 @@ lemma ofCrAnOp_superCommute_normalOrder_ofCrAnList_sum (φ : 𝓕.CrAnFieldOp)
   rw [ofCrAnList_eq_normalOrder, mul_smul_comm, smul_smul, smul_smul]
   by_cases hs : (𝓕 |>ₛ φ) = (𝓕 |>ₛ φs[n])
   · congr
-    erw [normalOrderSign_eraseIdx, ← hs]
+    have hs' : (𝓕 |>ₛ φ) = (𝓕 |>ₛ φs.get n) := hs
+    rw [normalOrderSign_eraseIdx, ← hs']
     trans (normalOrderSign φs * normalOrderSign φs) *
       (𝓢(𝓕 |>ₛ (φs.get n), 𝓕 |>ₛ ((normalOrderList φs).take (normalOrderEquiv n))) *
       𝓢(𝓕 |>ₛ (φs.get n), 𝓕 |>ₛ ((normalOrderList φs).take (normalOrderEquiv n))))
@@ -265,7 +266,9 @@ lemma ofCrAnOp_superCommute_normalOrder_ofCrAnList_sum (φ : 𝓕.CrAnFieldOp)
       rw [hs]
       rfl
     · simp [hs]
-  · erw [superCommute_diff_statistic hs]
+  · have hz := superCommute_diff_statistic (φ' := φs[↑n]) hs
+    simp only [Fin.getElem_fin] at hz
+    rw [hz]
     simp only [zero_mul, smul_zero]
 
 lemma ofCrAnOp_superCommute_normalOrder_ofFieldOpList_sum (φ : 𝓕.CrAnFieldOp)

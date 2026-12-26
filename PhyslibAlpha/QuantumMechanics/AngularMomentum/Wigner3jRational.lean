@@ -5,7 +5,7 @@ Authors: Daniel Leonforte
 -/
 module
 
-public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJSymmetry
+public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Wigner3j
 
 /-!
 

@@ -5,9 +5,9 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 public import PhyslibAlpha.Mathematics.MultisetAntidiagonal
+public import Physlib.Relativity.SL2C.Basic
 /-!
 # The Lorentz mixing of derivative slots
 

@@ -323,7 +323,9 @@ lemma insertAndContract_uncontractedList_none_map (φ : 𝓕.FieldOp) {φs : Lis
     [φsΛ ↩Λ φ i none]ᵘᶜ = List.insertIdx [φsΛ]ᵘᶜ (φsΛ.uncontractedListOrderPos i) φ := by
   simp only [Nat.succ_eq_add_one, insertAndContract, uncontractedListGet]
   rw [congr_uncontractedList]
-  erw [uncontractedList_extractEquiv_symm_none]
+  have hlist : (φsΛ.insertAndContractNat i none).uncontractedList = _ :=
+    uncontractedList_extractEquiv_symm_none φsΛ i
+  rw [hlist]
   rw [orderedInsert_succAboveEmb_uncontractedList_eq_insertIdx]
   rw [insertIdx_map, insertIdx_map]
   congr 1

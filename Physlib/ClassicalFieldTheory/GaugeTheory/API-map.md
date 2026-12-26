@@ -16,8 +16,13 @@ is `SU(3) × SU(2) × U(1)`.
 
 Geometrically, a gauge theory is described in terms of a principal bundle with the gauge group G
 as its fiber, whose gauge transformations are the continuous, fiber-preserving maps of the bundle
-that commute with the right action of G. [19] Gauge transformations form a group. [20] The gauge
-field is a connection on the principal bundle. [TODO]
+that commute with the right action of G. [19] Gauge transformations form a group. [20] For a
+smooth principal bundle whose structure group is a Lie group, the total space is a smooth manifold
+carrying fundamental vertical vector fields [31], and the gauge field is a principal connection —
+a smooth Lie-algebra-valued one-form on the total space whose kernel defines a right-invariant
+horizontal distribution. [32] The smooth gauge transformations form a subgroup acting on principal
+connections by inverse pullback, transforming local gauge potentials along any smooth section by
+A ↦ Ad_U A − U^* θ_R. [33]
 
 Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
 group. [21] On the trivial bundle a connection is determined by its restriction to the identity
@@ -58,6 +63,12 @@ acting on the n components of a field in the fundamental representation. [17] U(
 of unitary 1 × 1 matrices, the phases acting on a charged field. [27] The product of two global
 gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
 groups. [18]
+
+The infinitesimal generators of a global gauge group G are the matrices X for which exp(t X) lies
+in G for every real t. [34] They are closed under sums, real multiples and the commutator
+[X, Y] = X Y − Y X, so they form a real Lie algebra with this bracket, the Lie algebra 𝔤 of
+G. [35][36] For a unitary group, the generators X are anti-Hermitian. In physics, one often
+works with the Hermitian generators −i X instead. [37]
 
 #### Gauge jets
 
@@ -175,6 +186,28 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
    `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
    `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
+31. PhyslibAlpha/Mathematics/TauCeti/Geometry/Manifold/FiberBundle/Principal.lean —
+   `TauCeti.PrincipalBundle.contMDiffFiberBundle_iff`,
+   `TauCeti.PrincipalBundle.contMDiff_op_smul`,
+   `TauCeti.PrincipalBundle.ker_mfderiv_proj_eq_range_mfderiv_totalSpaceMk_smul_one`
+32. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Connection.lean —
+   `GaugeTheory.PrincipalConnection.fundamentalVectorField`, `GaugeTheory.PrincipalConnection`,
+   `GaugeTheory.PrincipalConnection.horizontalSubspace`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential_smul`,
+   `GaugeTheory.PrincipalConnection.trivial`
+33. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeAction.lean —
+   `GaugeTheory.smoothGaugeTransforms`,
+   `GaugeTheory.PrincipalConnection.instMulActionSmoothGaugeTransforms`,
+   `GaugeTheory.PrincipalConnection.pullbackPotential_smul_gauge`
+34. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
+   `GlobalGaugeGroup.mem_lieAlgebra_iff`
+35. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
+   `GlobalGaugeGroup.lieAlgebra`, `GlobalGaugeGroup.commutator_mem_lieAlgebra`
+36. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
+   `GlobalGaugeGroup.lieAlgebra`, `GlobalGaugeGroup.lieAlgebra_coe_bracket`
+37. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
+   `GlobalGaugeGroup.star_eq_neg_of_mem_lieAlgebra`
 
 ## References
 

@@ -478,7 +478,7 @@ lemma massWeightPoly_conjBosonSymbol (j : T.BosonSpecies) (s : Multiset (Fin 1 �
   mass dimension one and each derivative adds one more. This is the form of the hypothesis
   that the mass weights of the covariant towers take. -/
 lemma massWeightPoly_gaugeField (s : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     T.massWeightPoly (T.gaugeField s μ φ)
       = Polynomial.monomial (2 * (1 + Multiset.card s)) (T.gaugeField s μ φ) := by
   have hg : T.gaugeField s μ φ = T.includeConnection ((1 : ℂ) ⊗ₜ[ℝ]

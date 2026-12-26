@@ -6,7 +6,6 @@ Authors: Daniel Leonforte
 module
 
 public import PhyslibAlpha.QuantumMechanics.Hydrogen.PolyBounded
-public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 
 /-!
 # Green's identity and regularised radial functions

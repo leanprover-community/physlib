@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Centered
+public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 
 /-!
 # Commutators of observables
