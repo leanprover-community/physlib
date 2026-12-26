@@ -89,6 +89,7 @@ public import Physlib.CondensedMatter.Topology.Basic
 public import Physlib.Cosmology.Basic
 public import Physlib.Cosmology.FLRW.Age
 public import Physlib.Cosmology.FLRW.Basic
+public import Physlib.Cosmology.FLRW.ChevallierPolarskiLinder
 public import Physlib.Cosmology.FLRW.ConformalTime
 public import Physlib.Cosmology.FLRW.DeSitter
 public import Physlib.Cosmology.FLRW.DensityParameters

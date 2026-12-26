@@ -169,7 +169,8 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 11. Physlib/Cosmology/FLRW/MatterContent.lean — `ContinuityEquation`,
    `deriv_firstOrderFriedmann`, `continuityEquation_of_friedmann`,
    `secondOrderFriedmann_of_continuityEquation`
-12. Physlib/Cosmology/FLRW/MatterContent.lean — `CosmicFluid.EquationOfState`,
+12. Physlib/Cosmology/FLRW/MatterContent.lean — `EquationOfStateParameter`,
+   `EquationOfStateParameter.const`, `CosmicFluid.EquationOfState`,
    `deriv_of_continuityEquation_eos`, `deriv_of_continuityEquation_barotropic`, `density_scaling`,
    `continuityEquation_of_scaling`, `density_scaling_dust`, `density_scaling_radiation`,
    `density_scaling_vacuum`, `density_eq_of_continuityEquation_eos`
@@ -229,9 +230,13 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 30. Physlib/Cosmology/FLRW/Solutions.lean — `lambdaCDMScaleFactor`,
    `deriv_lambdaCDMScaleFactor`, `hubbleConstant_lambdaCDMScaleFactor`,
    `lambdaCDMScaleFactor_firstOrderFriedmann`
-31. Physlib/Cosmology/FLRW/MatterContent.lean — `cplEquationOfStateParameter`,
-   `cplEquationOfStateParameter_self`, `equationOfState_cplEquationOfStateParameter_zero_iff`,
-   `cplAntiderivative`, `deriv_cplAntiderivative`, `density_eq_of_cplEquationOfStateParameter`
+31. Physlib/Cosmology/FLRW/ChevallierPolarskiLinder.lean —
+   `EquationOfStateParameter.chevallierPolarskiLinder`,
+   `EquationOfStateParameter.chevallierPolarskiLinder_apply`,
+   `EquationOfStateParameter.chevallierPolarskiLinder_self`,
+   `EquationOfStateParameter.chevallierPolarskiLinder_zero`,
+   `deriv_log_sub_eq_chevallierPolarskiLinder_mul_hubbleConstant`,
+   `density_eq_of_chevallierPolarskiLinder`
 
 ## References
 
