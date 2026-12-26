@@ -31,15 +31,14 @@ potentials `GaugeTheory.GaugePotential` (`GaugeTheory.PrincipalConnection.trivia
 
 This file specializes the general geometric theory to matrix gauge groups, using
 `Matrix.ClosedSubgroup.lieMatrix G` to express tangent vectors at the identity as matrices:
-- `GlobalGaugeGroup.contDiff_val`, `GlobalGaugeGroup.contDiff_inv_val`,
-  `GlobalGaugeGroup.rightMaurerCartan_val`, and `GlobalGaugeGroup.contDiff_rightMaurerCartan_val`
+- `GlobalGaugeGroup.contDiff_val`, `GlobalGaugeGroup.rightMaurerCartan_val`, and
+  `GlobalGaugeGroup.contDiff_rightMaurerCartan_val`
   identify `U^* θ_R` with the smooth matrix right logarithmic derivative `(∂_v U)(x) U(x)⁻¹`.
 - `GlobalGaugeGroup.groupLieAlgebra_adjoint_val` identifies `GroupLieAlgebra.adjoint` with matrix
   conjugation `X ↦ g X g⁻¹`, and `GlobalGaugeGroup.contDiff_gaugePotential_val` gives joint matrix
   smoothness of any geometric gauge potential.
-- `GlobalGaugeGroup.gaugePotential_smul_form_val` and
-  `GlobalGaugeGroup.principalConnection_smul_trivialPotential_val` express the geometric gauge
-  action `A ↦ Ad_U A − U^* θ_R` as the matrix formula `A ↦ U A U⁻¹ − (∂U) U⁻¹`.
+- `GlobalGaugeGroup.gaugePotential_smul_form_val` expresses the geometric gauge action
+  `A ↦ Ad_U A − U^* θ_R` as the matrix formula `A ↦ U A U⁻¹ − (∂U) U⁻¹`.
 - For a unitary gauge group, `A` is anti-Hermitian and the physics potential `a = −i A` is
   Hermitian (`GlobalGaugeGroup.isHermitian_neg_I_smul_gaugePotential_val`), transforming as
   `a ↦ U a U⁻¹ + i (∂U) U⁻¹` (`GlobalGaugeGroup.neg_I_smul_gaugePotential_smul_form_val`).
@@ -61,8 +60,6 @@ This file specializes the general geometric theory to matrix gauge groups, using
   potential `a = −i A`, with shift `+i (∂U) U⁻¹`.
 - `GlobalGaugeGroup.isHermitian_neg_I_smul_gaugePotential_val` : for a unitary gauge group the
   physics potential `a = −i A` is Hermitian.
-- `GlobalGaugeGroup.principalConnection_smul_trivialPotential_val` : matrix gauge transformation
-  law for the identity-section potential of a principal connection on `G.TrivialBundle d`.
 
 ## iii. Table of contents
 
@@ -107,13 +104,6 @@ lemma contDiff_val
     ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ) :=
   contMDiff_iff_contDiff.1 ((Matrix.ClosedSubgroup.contMDiff_val G).comp U.contMDiff)
 
-/-- The pointwise inverse of a smooth local gauge transformation is smooth as a matrix-valued
-  map into `Matrix κ κ ℂ`. -/
-lemma contDiff_inv_val
-    (U : C^∞⟮𝓘(ℝ, SpaceTime d), SpaceTime d; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯) :
-    ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) :=
-  contDiff_val U⁻¹
-
 /-- The pullback right Maurer–Cartan form `U^* θ_R` of a smooth local gauge transformation
   `U : SpaceTime d → G.toSubgroup` equals the matrix right logarithmic derivative
   `(∂_v U)(x) U(x)⁻¹`. -/
@@ -150,7 +140,7 @@ lemma contDiff_rightMaurerCartan_val
     funext fun p => rightMaurerCartan_val U p.1 p.2
   rw [heq]
   exact ((((contDiff_val U).fderiv_right (m := ∞) (by simp)).comp contDiff_fst).clm_apply
-    contDiff_snd).mul ((contDiff_inv_val U).comp contDiff_fst)
+    contDiff_snd).mul ((contDiff_val U⁻¹).comp contDiff_fst)
 
 end LocalGaugeTransform
 
@@ -182,11 +172,13 @@ lemma contDiff_gaugePotential_val {G : GlobalGaugeGroup κ} {d : ℕ}
       (SpaceTime d) G.toSubgroup) :
     ContDiff ℝ ∞ fun p : SpaceTime d × SpaceTime d => lieMatrix G (A.form p.1 p.2) := by
   let s : SpaceTime d → SpaceTime d → ClosedSubgroupLieAlgebra G := fun x v => A.form x v
-  have hA : ContDiff ℝ ∞ (fun z : SpaceTime d × SpaceTime d => s z.1 z.2) :=
-    contMDiff_tangentBundle_self_iff_contDiff.1
-      ((contMDiff_mk_one_iff (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (G := G.toSubgroup)
-        (s := fun v : TangentBundle 𝓘(ℝ, SpaceTime d) (SpaceTime d) => s v.proj v.snd)).1 A.smooth)
-  exact (lieMatrix G).contDiff.comp hA
+  have hι : ContMDiff 𝓘(ℝ, SpaceTime d × SpaceTime d) 𝓘(ℝ, SpaceTime d).tangent ∞
+      (fun z : SpaceTime d × SpaceTime d =>
+        (⟨z.1, z.2⟩ : TangentBundle 𝓘(ℝ, SpaceTime d) (SpaceTime d))) :=
+    contMDiff_tangentBundleModelSpaceHomeomorph_symm
+  have hA := (contMDiff_mk_one_iff (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (G := G.toSubgroup)
+    (s := fun v : TangentBundle 𝓘(ℝ, SpaceTime d) (SpaceTime d) => s v.proj v.snd)).1 A.smooth
+  exact (lieMatrix G).contDiff.comp (contMDiff_iff_contDiff.1 (hA.comp hι))
 
 /-!
 ## C. Matrix gauge transformation law and Hermitian physics convention
@@ -231,21 +223,5 @@ lemma isHermitian_neg_I_smul_gaugePotential_val
   rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, ← Matrix.star_eq_conjTranspose,
     star_eq_neg_of_mem_lieAlgebra G hG (lieMatrix_mem G (A.form x v))]
   simp
-
-/-- Matrix form of the active gauge transformation law for the identity-section potential of a
-  principal connection on `G.TrivialBundle d`. -/
-lemma principalConnection_smul_trivialPotential_val
-    (f : GaugeTheory.smoothGaugeTransforms 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
-      G.toSubgroup (G.TrivialBundle d))
-    (c : GaugeTheory.PrincipalConnection 𝓘(ℝ, SpaceTime d) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
-      G.toSubgroup (G.TrivialBundle d)) (x v : SpaceTime d) :
-    lieMatrix G ((f • c).trivialPotential.form x v) =
-      ((GaugeTheory.smoothGaugeTransforms.trivialEquiv f x).1 : Matrix κ κ ℂ) *
-          lieMatrix G (c.trivialPotential.form x v) *
-          (↑(GaugeTheory.smoothGaugeTransforms.trivialEquiv f x).1⁻¹ : Matrix κ κ ℂ) -
-        fderiv ℝ (fun y =>
-          ((GaugeTheory.smoothGaugeTransforms.trivialEquiv f y).1 : Matrix κ κ ℂ)) x v *
-          (↑(GaugeTheory.smoothGaugeTransforms.trivialEquiv f x).1⁻¹ : Matrix κ κ ℂ) := by
-  rw [GaugeTheory.PrincipalConnection.trivialPotential_smul, gaugePotential_smul_form_val]
 
 end GlobalGaugeGroup

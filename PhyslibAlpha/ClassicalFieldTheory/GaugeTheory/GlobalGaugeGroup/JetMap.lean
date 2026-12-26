@@ -107,7 +107,7 @@ lemma taylorSeriesMatrix_rightMaurerCartan (x₀ : SpaceTime)
   have hU : ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ) := contDiff_val U
   have hU' : ContDiff ℝ ∞ (∂_ μ fun x => ((U x).1 : Matrix κ κ ℂ)) :=
     SpaceTime.contDiff_deriv μ _ (ContDiff.of_le (n := ∞) hU (by simp))
-  have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_inv_val U
+  have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_val U⁻¹
   have heq : (fun x =>
       lieMatrix G (GroupLieAlgebra.rightMaurerCartan 𝓘(ℝ, ClosedSubgroupLieAlgebra G) (U x)
         (mfderiv 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G) U x
@@ -124,7 +124,7 @@ noncomputable def gaugeJetAt (x₀ : SpaceTime) :
       G.gaugeJetGroup where
   toFun U :=
     have hU : ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ) := contDiff_val U
-    have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_inv_val U
+    have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_val U⁻¹
     ⟨{ val := taylorSeriesMatrix x₀ fun x => ((U x).1 : Matrix κ κ ℂ)
        inv := taylorSeriesMatrix x₀ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ)
        val_inv := by rw [← taylorSeriesMatrix_mul x₀ hU hUinv]; simp [Pi.mul_def]
@@ -138,8 +138,7 @@ noncomputable def gaugeJetAt (x₀ : SpaceTime) :
        apply G.taylorSeriesMatrix_mem_jetLieAlgebra
        · have hμ : ContDiff ℝ ∞ (fun x : SpaceTime => (x, Lorentz.Vector.basis μ)) :=
            contDiff_id.prodMk contDiff_const
-         have h := (contDiff_rightMaurerCartan_val U).comp hμ
-         exact h
+         exact ((contDiff_rightMaurerCartan_val U).comp hμ :)
        · exact fun _ => lieMatrix_mem G _⟩
   map_one' := by
     apply Subtype.ext; apply Units.ext
@@ -261,7 +260,7 @@ lemma potentialJetAt_smul (x₀ : SpaceTime)
   have hU : ContDiff ℝ ∞ fun x => ((U x).1 : Matrix κ κ ℂ) := contDiff_val U
   have hU' : ContDiff ℝ ∞ (∂_ μ fun x => ((U x).1 : Matrix κ κ ℂ)) :=
     SpaceTime.contDiff_deriv μ _ (ContDiff.of_le (n := ∞) hU (by simp))
-  have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_inv_val U
+  have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_val U⁻¹
   have hg : ContDiff ℝ ∞ (fun x : SpaceTime => (x, Lorentz.Vector.basis μ)) :=
     contDiff_id.prodMk contDiff_const
   have hA : ContDiff ℝ ∞ fun x => lieMatrix G (A.form x (Lorentz.Vector.basis μ)) :=

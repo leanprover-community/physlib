@@ -175,8 +175,7 @@ is tracked in a GitHub issue {5}.
 24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.rightMaurerCartan_val`,
    `GlobalGaugeGroup.groupLieAlgebra_adjoint_val`,
-   `GlobalGaugeGroup.gaugePotential_smul_form_val`,
-   `GlobalGaugeGroup.principalConnection_smul_trivialPotential_val`
+   `GlobalGaugeGroup.gaugePotential_smul_form_val`
 25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.isHermitian_neg_I_smul_gaugePotential_val`
 26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
