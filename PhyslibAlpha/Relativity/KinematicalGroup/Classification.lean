@@ -285,7 +285,9 @@ lemma exists_apply_unitTime_eq (hd : 3 ≤ d) (hK : 0 < K) (hg : g ∈ G.interva
 
 -/
 
-/-- No transformation of the group leads to a frame faster than light. -/
+/-- If a transformation of the group to a moving frame has determinant one and preserves the
+interval `t² - K |x|²` with `K > 0`, then no transformation of the group leads to a frame faster
+than the speed of light `1 / √K`. -/
 lemma interval_unitTime_nonneg (hd : 3 ≤ d) (hK : 0 < K) (hg : g ∈ G.intervalSubgroup K)
     (hv : (g unitTime).2 ≠ 0) (hL : L ∈ G.toSubgroup) :
     0 ≤ interval K (L unitTime) := by
@@ -313,7 +315,9 @@ lemma interval_unitTime_nonneg (hd : 3 ≤ d) (hK : 0 < K) (hg : g ∈ G.interva
   rw [hN]
   ring
 
-/-- No transformation of the group leads to a frame moving with the speed of light. -/
+/-- If a transformation of the group to a moving frame has determinant one and preserves the
+interval `t² - K |x|²` with `K > 0`, then no transformation of the group leads to a frame moving
+with the speed of light `1 / √K`. -/
 lemma interval_unitTime_ne_zero (hd : 3 ≤ d) (hK : 0 < K) (hg : g ∈ G.intervalSubgroup K)
     (hv : (g unitTime).2 ≠ 0) (hL : L ∈ G.toSubgroup) :
     interval K (L unitTime) ≠ 0 := by
@@ -341,8 +345,9 @@ lemma interval_unitTime_ne_zero (hd : 3 ≤ d) (hK : 0 < K) (hg : g ∈ G.interv
       exact Prod.ext (Time.ext h1) rfl)).1
   norm_num at h3
 
-/-- For `K > 0`, every transformation of the group preserves the interval `t² - K |x|²` and the
-direction of time, and has determinant one. -/
+/-- If a transformation of the group to a moving frame has determinant one and preserves the
+interval `t² - K |x|²` with `K > 0`, then every transformation of the group has these two
+properties, and preserves the direction of time. -/
 lemma mem_intervalSubgroup_of_mem (hd : 3 ≤ d) (hK : 0 < K) (hg : g ∈ G.intervalSubgroup K)
     (hv : (g unitTime).2 ≠ 0) (hL : L ∈ G.toSubgroup) :
     L ∈ G.intervalSubgroup K ∧ 0 < (L unitTime).1.val := by
