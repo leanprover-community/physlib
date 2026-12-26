@@ -28,9 +28,9 @@ manifold regularity equivalent to entrywise regularity.
 
 Let `H : ClosedSubgroup (GeneralLinearGroup κ ℂ)` and let `𝔥 = ClosedSubgroup.linearLieAlgebra H`
 be its exponential-defined Lie algebra in `Matrix κ κ ℂ`. Because `Matrix κ κ ℂ` carries multiple
-scoped norms in Mathlib, we package `𝔥` as a dedicated type `Matrix.ClosedSubgroupLieAlgebra H`
-equipped with a single canonical real normed-space structure (induced by the `ℓ^∞` operator norm),
-avoiding any topology diamond on the model space.
+scoped norms in Mathlib, the model space is the type synonym `Matrix.ClosedSubgroupLieAlgebra H` of
+`𝔥`, with a single canonical real normed-space structure (induced by the `ℓ^∞` operator norm),
+avoiding any topology diamond.
 
 Choosing a real complement `𝔪` of `𝔥` in `Matrix κ κ ℂ`, the real analytic map
 `Φ(X, Y) = exp X * exp Y` has invertible derivative `(X, Y) ↦ X + Y` at `(0, 0)`, hence is a local
@@ -100,91 +100,25 @@ section LieAlgebraModel
 
 open scoped Matrix.Norms.Operator
 
-/-- The Lie algebra of a closed subgroup `H` of `GL(κ, ℂ)`, packaged as a standalone type carrying
-a single canonical real normed-space structure (induced by the `ℓ^∞` operator norm on
-`Matrix κ κ ℂ`) to serve as the model space of `H.toSubgroup` without any topology diamond. -/
-@[ext] structure ClosedSubgroupLieAlgebra (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) where
-  /-- The underlying matrix in `Matrix κ κ ℂ`. -/
-  val : Matrix κ κ ℂ
-  /-- Membership in the exponential-defined Lie algebra `ClosedSubgroup.linearLieAlgebra`. -/
-  mem : val ∈ H.linearLieAlgebra
+/-- The Lie algebra of a closed subgroup `H` of `GL(κ, ℂ)`, as a type synonym of
+`H.linearLieAlgebra` carrying a single canonical real normed-space structure (induced by the `ℓ^∞`
+operator norm on `Matrix κ κ ℂ`), to serve as the model space of `H.toSubgroup` without any
+topology diamond. -/
+def ClosedSubgroupLieAlgebra (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) : Type _ :=
+  H.linearLieAlgebra.toSubmodule
 
 namespace ClosedSubgroupLieAlgebra
 
 variable {H : ClosedSubgroup (GeneralLinearGroup κ ℂ)}
 
-/-- View an element of `ClosedSubgroupLieAlgebra H` in `H.linearLieAlgebra`. -/
-def toLinearLieAlgebra (X : ClosedSubgroupLieAlgebra H) : H.linearLieAlgebra := ⟨X.val, X.mem⟩
-
-/-- View an element of `H.linearLieAlgebra` in `ClosedSubgroupLieAlgebra H`. -/
-def ofLinearLieAlgebra (X : H.linearLieAlgebra) : ClosedSubgroupLieAlgebra H := ⟨X.1, X.2⟩
-
-@[simp] lemma ofLinearLieAlgebra_toLinearLieAlgebra (X : ClosedSubgroupLieAlgebra H) :
-    ofLinearLieAlgebra X.toLinearLieAlgebra = X := rfl
-@[simp] lemma toLinearLieAlgebra_ofLinearLieAlgebra (X : H.linearLieAlgebra) :
-    (ofLinearLieAlgebra X).toLinearLieAlgebra = X := rfl
-@[simp] lemma val_toLinearLieAlgebra (X : ClosedSubgroupLieAlgebra H) :
-    (X.toLinearLieAlgebra : Matrix κ κ ℂ) = X.val := rfl
-@[simp] lemma val_ofLinearLieAlgebra (X : H.linearLieAlgebra) :
-    (ofLinearLieAlgebra X).val = X.1 := rfl
-
-instance instZero : Zero (ClosedSubgroupLieAlgebra H) :=
-  ⟨⟨0, H.linearLieAlgebra.zero_mem⟩⟩
-instance instAdd : Add (ClosedSubgroupLieAlgebra H) :=
-  ⟨fun X Y => ⟨X.val + Y.val, H.linearLieAlgebra.add_mem X.mem Y.mem⟩⟩
-instance instNeg : Neg (ClosedSubgroupLieAlgebra H) :=
-  ⟨fun X => ⟨-X.val, H.linearLieAlgebra.neg_mem X.mem⟩⟩
-instance instSub : Sub (ClosedSubgroupLieAlgebra H) :=
-  ⟨fun X Y => ⟨X.val - Y.val, H.linearLieAlgebra.sub_mem X.mem Y.mem⟩⟩
-instance instSMulNat : SMul ℕ (ClosedSubgroupLieAlgebra H) :=
-  ⟨fun n X => ⟨n • X.val, H.linearLieAlgebra.nsmul_mem X.mem n⟩⟩
-instance instSMulInt : SMul ℤ (ClosedSubgroupLieAlgebra H) :=
-  ⟨fun n X => ⟨n • X.val, H.linearLieAlgebra.toSubmodule.toAddSubgroup.zsmul_mem X.mem n⟩⟩
-instance instSMulReal : SMul ℝ (ClosedSubgroupLieAlgebra H) :=
-  ⟨fun r X => ⟨r • X.val, H.linearLieAlgebra.smul_mem r X.mem⟩⟩
-
-@[simp] lemma zero_val : (0 : ClosedSubgroupLieAlgebra H).val = 0 := rfl
-@[simp] lemma add_val (X Y : ClosedSubgroupLieAlgebra H) : (X + Y).val = X.val + Y.val := rfl
-@[simp] lemma neg_val (X : ClosedSubgroupLieAlgebra H) : (-X).val = -X.val := rfl
-@[simp] lemma sub_val (X Y : ClosedSubgroupLieAlgebra H) : (X - Y).val = X.val - Y.val := rfl
-@[simp] lemma smul_val (r : ℝ) (X : ClosedSubgroupLieAlgebra H) : (r • X).val = r • X.val := rfl
-
-instance instAddCommGroup : AddCommGroup (ClosedSubgroupLieAlgebra H) :=
-  Function.Injective.addCommGroup ClosedSubgroupLieAlgebra.val
-    (fun _ _ h => ClosedSubgroupLieAlgebra.ext h) rfl (fun _ _ => rfl) (fun _ => rfl)
-    (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
-
-instance instModuleReal : Module ℝ (ClosedSubgroupLieAlgebra H) :=
-  Function.Injective.module ℝ
-    ({ toFun := ClosedSubgroupLieAlgebra.val, map_zero' := rfl, map_add' := fun _ _ => rfl } :
-      ClosedSubgroupLieAlgebra H →+ Matrix κ κ ℂ)
-    (fun _ _ h => ClosedSubgroupLieAlgebra.ext h) (fun _ _ => rfl)
-
-/-- Real-linear equivalence between `ClosedSubgroupLieAlgebra H` and `H.linearLieAlgebra`. -/
-def toLinearLieAlgebraEquiv (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
-    ClosedSubgroupLieAlgebra H ≃ₗ[ℝ] H.linearLieAlgebra where
-  toFun := toLinearLieAlgebra
-  invFun := ofLinearLieAlgebra
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-instance instFiniteDimensional : FiniteDimensional ℝ (ClosedSubgroupLieAlgebra H) :=
-  (toLinearLieAlgebraEquiv H).symm.finiteDimensional
-
-/-- The canonical real normed-group structure on `ClosedSubgroupLieAlgebra H`, induced by the
-`ℓ^∞` operator norm on `Matrix κ κ ℂ`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (ClosedSubgroupLieAlgebra H) :=
-  NormedAddCommGroup.induced (ClosedSubgroupLieAlgebra H) (Matrix κ κ ℂ)
-    ({ toFun := ClosedSubgroupLieAlgebra.val, map_zero' := rfl, map_add' := fun _ _ => rfl } :
-      ClosedSubgroupLieAlgebra H →+ Matrix κ κ ℂ)
-    (fun _ _ h => ClosedSubgroupLieAlgebra.ext h)
+  inferInstanceAs (NormedAddCommGroup H.linearLieAlgebra.toSubmodule)
 
 instance instNormedSpaceReal : NormedSpace ℝ (ClosedSubgroupLieAlgebra H) :=
-  NormedSpace.induced ℝ (ClosedSubgroupLieAlgebra H) (Matrix κ κ ℂ)
-    ({ toFun := ClosedSubgroupLieAlgebra.val, map_add' := fun _ _ => rfl,
-       map_smul' := fun _ _ => rfl } : ClosedSubgroupLieAlgebra H →ₗ[ℝ] Matrix κ κ ℂ)
+  inferInstanceAs (NormedSpace ℝ H.linearLieAlgebra.toSubmodule)
+
+instance instFiniteDimensional : FiniteDimensional ℝ (ClosedSubgroupLieAlgebra H) :=
+  inferInstanceAs (FiniteDimensional ℝ H.linearLieAlgebra.toSubmodule)
 
 instance instProperSpace : ProperSpace (ClosedSubgroupLieAlgebra H) :=
   FiniteDimensional.proper ℝ (ClosedSubgroupLieAlgebra H)
@@ -194,6 +128,13 @@ instance instSecondCountableTopology : SecondCountableTopology (ClosedSubgroupLi
 
 instance instLocallyCompactSpace : LocallyCompactSpace (ClosedSubgroupLieAlgebra H) :=
   locallyCompact_of_proper
+
+/-- The underlying matrix of an element of `ClosedSubgroupLieAlgebra H`. -/
+def val (X : ClosedSubgroupLieAlgebra H) : Matrix κ κ ℂ := Subtype.val X
+
+lemma mem (X : ClosedSubgroupLieAlgebra H) : X.val ∈ H.linearLieAlgebra := X.2
+
+@[simp] lemma zero_val : (0 : ClosedSubgroupLieAlgebra H).val = 0 := rfl
 
 end ClosedSubgroupLieAlgebra
 
@@ -236,17 +177,7 @@ open scoped Matrix.Norms.Operator RightActions
 variable (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
 
 private def valCLM : ClosedSubgroupLieAlgebra H →L[ℝ] Matrix κ κ ℂ :=
-  LinearMap.toContinuousLinearMap
-    ({ toFun := ClosedSubgroupLieAlgebra.val
-       map_add' := fun _ _ => rfl
-       map_smul' := fun _ _ => rfl } : ClosedSubgroupLieAlgebra H →ₗ[ℝ] Matrix κ κ ℂ)
-
-private def entryCLM (i j : κ) : Matrix κ κ ℂ →L[ℝ] ℂ :=
-  (Matrix.entryLinearMap ℝ ℂ i j).toContinuousLinearMap
-
-private def toLinearLieAlgebraCLE :
-    ClosedSubgroupLieAlgebra H ≃L[ℝ] H.linearLieAlgebra.toSubmodule :=
-  LinearEquiv.toContinuousLinearEquiv (ClosedSubgroupLieAlgebra.toLinearLieAlgebraEquiv H)
+  H.linearLieAlgebra.toSubmodule.subtypeL
 
 private def lieComplement : Submodule ℝ (Matrix κ κ ℂ) :=
   (Submodule.exists_isCompl H.linearLieAlgebra.toSubmodule).choose
@@ -257,10 +188,8 @@ private lemma isCompl_lieAlgebra_lieComplement :
 
 private def splitEquiv :
     (ClosedSubgroupLieAlgebra H × lieComplement H) ≃L[ℝ] Matrix κ κ ℂ :=
-  ((toLinearLieAlgebraCLE H).prodCongr (ContinuousLinearEquiv.refl ℝ (lieComplement H))).trans
-    (LinearEquiv.toContinuousLinearEquiv
-      (Submodule.prodEquivOfIsCompl H.linearLieAlgebra.toSubmodule
-        (lieComplement H) (isCompl_lieAlgebra_lieComplement H)))
+  LinearEquiv.toContinuousLinearEquiv (Submodule.prodEquivOfIsCompl
+    H.linearLieAlgebra.toSubmodule (lieComplement H) (isCompl_lieAlgebra_lieComplement H))
 
 @[simp]
 private lemma splitEquiv_apply (p : ClosedSubgroupLieAlgebra H × lieComplement H) :
@@ -272,14 +201,16 @@ private def cartanMap (p : ClosedSubgroupLieAlgebra H × lieComplement H) : Matr
 private lemma cartanMap_zero : cartanMap H 0 = 1 := by
   simp [cartanMap]
 
-private lemma contDiff_cartanMap : ContDiff ℝ ω (cartanMap H) := by
-  have hexp : ContDiff ℝ ω (NormedSpace.exp : Matrix κ κ ℂ → Matrix κ κ ℂ) :=
-    contDiff_iff_contDiffAt.2 fun A => (NormedSpace.exp_analytic (𝕂 := ℝ) A).contDiffAt
-  have h1 : ContDiff ℝ ω (fun p : ClosedSubgroupLieAlgebra H × lieComplement H => p.1.val) :=
-    (valCLM H).contDiff.comp contDiff_fst
-  have h2 : ContDiff ℝ ω (fun p : ClosedSubgroupLieAlgebra H × lieComplement H => p.2.1) :=
-    (lieComplement H).subtypeL.contDiff.comp contDiff_snd
-  exact (hexp.comp h1).mul (hexp.comp h2)
+private lemma contDiff_matrixExp : ContDiff ℝ ω (NormedSpace.exp : Matrix κ κ ℂ → Matrix κ κ ℂ) :=
+  contDiff_iff_contDiffAt.2 fun A => (NormedSpace.exp_analytic (𝕂 := ℝ) A).contDiffAt
+
+private lemma contDiff_exp_val :
+    ContDiff ℝ ω (fun X : ClosedSubgroupLieAlgebra H => NormedSpace.exp X.val) :=
+  contDiff_matrixExp.comp (valCLM H).contDiff
+
+private lemma contDiff_cartanMap : ContDiff ℝ ω (cartanMap H) :=
+  ((contDiff_exp_val H).comp contDiff_fst).mul
+    (contDiff_matrixExp.comp ((lieComplement H).subtypeL.contDiff.comp contDiff_snd))
 
 private lemma hasStrictFDerivAt_cartanMap_zero :
     HasStrictFDerivAt (cartanMap H)
@@ -293,19 +224,9 @@ private lemma hasStrictFDerivAt_cartanMap_zero :
     (0 : ClosedSubgroupLieAlgebra H × lieComplement H) (by simpa [L₁] using L₁.hasStrictFDerivAt)
   have h2 := (hasStrictFDerivAt_exp_zero (𝔸 := Matrix κ κ ℂ)).comp
     (0 : ClosedSubgroupLieAlgebra H × lieComplement H) (by simpa [L₂] using L₂.hasStrictFDerivAt)
-  have hmul := h1.mul' h2
-  rw [hasStrictFDerivAt_iff_isLittleO] at hmul
-  refine (hasStrictFDerivAt_iff_isLittleO (f := cartanMap H)
-    (f' := (splitEquiv H : (ClosedSubgroupLieAlgebra H × lieComplement H) →L[ℝ] Matrix κ κ ℂ))).2 ?_
-  refine hmul.congr (fun q => ?_) (fun _ => rfl)
-  change NormedSpace.exp (L₁ q.1) * NormedSpace.exp (L₂ q.1) -
-      NormedSpace.exp (L₁ q.2) * NormedSpace.exp (L₂ q.2) -
-      (NormedSpace.exp (L₁ 0) * L₂ (q.1 - q.2) + L₁ (q.1 - q.2) * NormedSpace.exp (L₂ 0)) =
-    cartanMap H q.1 - cartanMap H q.2 - splitEquiv H (q.1 - q.2)
-  have hL10 : L₁ 0 = 0 := map_zero L₁
-  have hL20 : L₂ 0 = 0 := map_zero L₂
-  rw [hL10, hL20, NormedSpace.exp_zero, one_mul, mul_one, add_comm]
-  rfl
+  refine (h1.mul' h2).congr_fderiv (ContinuousLinearMap.ext fun p => ?_)
+  change NormedSpace.exp (L₁ 0) * p.2.1 + p.1.val * NormedSpace.exp (L₂ 0) = p.1.val + p.2.1
+  rw [map_zero, map_zero, NormedSpace.exp_zero, one_mul, mul_one, add_comm]
 
 private def cartanHomeomorph :
     OpenPartialHomeomorph (ClosedSubgroupLieAlgebra H × lieComplement H) (Matrix κ κ ℂ) :=
@@ -426,26 +347,9 @@ private def matrixLogCoordinates (A : Matrix κ κ ℂ) : ClosedSubgroupLieAlgeb
 private lemma continuous_exp : Continuous (ClosedSubgroup.exp H) := by
   refine continuous_induced_rng.2 (Units.continuous_iff.2 ⟨?_, ?_⟩)
   · simp only [Function.comp_def, coe_exp]
-    have hexp : Continuous (fun X : ClosedSubgroupLieAlgebra H => NormedSpace.exp X.val) :=
-      NormedSpace.exp_continuous.comp (valCLM H).continuous
-    exact continuous_pi fun i => continuous_pi fun j =>
-      (entryCLM i j).continuous.comp hexp
+    exact NormedSpace.exp_continuous.comp (valCLM H).continuous
   · simp only [Function.comp_def, coe_exp_inv]
-    have hexp : Continuous (fun X : ClosedSubgroupLieAlgebra H => NormedSpace.exp (-X.val)) :=
-      NormedSpace.exp_continuous.comp (valCLM H).continuous.neg
-    exact continuous_pi fun i => continuous_pi fun j =>
-      (entryCLM i j).continuous.comp hexp
-
-private def matrixOfHomeomorph : (κ → κ → ℂ) ≃ₜ Matrix κ κ ℂ :=
-  (LinearEquiv.toContinuousLinearEquiv (Matrix.ofLinearEquiv ℝ)).toHomeomorph
-
-private lemma continuous_coe_matrixOf :
-    Continuous (fun g : H.toSubgroup =>
-      matrixOfHomeomorph (fun i j => (g.1 : Matrix κ κ ℂ) i j)) := by
-  refine matrixOfHomeomorph.continuous.comp
-    (continuous_pi fun i => continuous_pi fun j => ?_)
-  exact (continuous_apply j).comp ((continuous_apply i).comp
-    ((Units.continuous_val (M := Matrix κ κ ℂ)).comp continuous_subtypeVal))
+    exact NormedSpace.exp_continuous.comp (valCLM H).continuous.neg
 
 private lemma cartan_symm_eq_of_mem_image {g : H.toSubgroup}
     (hg : (g.1 : Matrix κ κ ℂ) ∈ cartanHomeomorph H '' cartanDomain H) :
@@ -495,14 +399,14 @@ a neighborhood of `1` in `H.toSubgroup`. -/
     have hop : IsOpen (cartanHomeomorph H '' cartanDomain H) :=
       (cartanHomeomorph H).isOpen_image_of_subset_source (isOpen_cartanDomain H)
         (fun _ h => h.1.1)
-    exact hop.preimage (continuous_coe_matrixOf H)
+    exact hop.preimage (Units.continuous_val.comp continuous_subtypeVal)
   continuousOn_toFun := (continuous_exp H).continuousOn
   continuousOn_invFun := by
     have hsub : cartanHomeomorph H '' cartanDomain H ⊆ (cartanHomeomorph H).target := by
       rintro _ ⟨p, hp, rfl⟩
       exact (cartanHomeomorph H).map_source hp.1.1
     exact continuous_fst.comp_continuousOn ((cartanHomeomorph H).continuousOn_symm.comp
-      (continuous_coe_matrixOf H).continuousOn (fun _ hg => hsub hg))
+      (Units.continuous_val.comp continuous_subtypeVal).continuousOn (fun _ hg => hsub hg))
 
 lemma zero_mem_expOpenPartialHomeomorph_source :
     (0 : ClosedSubgroupLieAlgebra H) ∈ (expOpenPartialHomeomorph H).source :=
@@ -518,12 +422,6 @@ private lemma contDiffAt_matrixLogCoordinates_of_mem_expOpenPartialHomeomorph_ta
   obtain ⟨p, hp, hpg⟩ := hg
   rw [← hpg]
   exact contDiffAt_fst.comp _ hp.2
-
-private lemma contDiff_exp_val :
-    ContDiff ℝ ω (fun X : ClosedSubgroupLieAlgebra H => NormedSpace.exp X.val) := by
-  have hexp : ContDiff ℝ ω (NormedSpace.exp : Matrix κ κ ℂ → Matrix κ κ ℂ) :=
-    contDiff_iff_contDiffAt.2 fun A => (NormedSpace.exp_analytic (𝕂 := ℝ) A).contDiffAt
-  exact hexp.comp (valCLM H).contDiff
 
 end CartanChart
 
@@ -755,11 +653,7 @@ open scoped Matrix.Norms.Operator
 /-- The matrix representing a tangent vector at the identity of a closed matrix subgroup. -/
 def lieMatrix (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
     GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup →L[ℝ] Matrix κ κ ℂ :=
-  LinearMap.toContinuousLinearMap
-    ({ toFun := fun X => (show ClosedSubgroupLieAlgebra H from X).val
-       map_add' := fun _ _ => rfl
-       map_smul' := fun _ _ => rfl } :
-      GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup →ₗ[ℝ] Matrix κ κ ℂ)
+  H.linearLieAlgebra.toSubmodule.subtypeL
 
 /-- The matrix of a tangent vector at the identity belongs to the exponential Lie algebra. -/
 lemma lieMatrix_mem (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
