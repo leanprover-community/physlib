@@ -186,7 +186,7 @@ lemma contDiff_gaugePotential_val {G : GlobalGaugeGroup κ} {d : ℕ}
     contMDiff_tangentBundle_self_iff_contDiff.1
       ((contMDiff_mk_one_iff (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (G := G.toSubgroup)
         (s := fun v : TangentBundle 𝓘(ℝ, SpaceTime d) (SpaceTime d) => s v.proj v.snd)).1 A.smooth)
-  exact (valCLM G).contDiff.comp hA
+  exact (lieMatrix G).contDiff.comp hA
 
 /-!
 ## C. Matrix gauge transformation law and Hermitian physics convention

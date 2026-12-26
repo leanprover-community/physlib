@@ -194,20 +194,6 @@ instance instSecondCountableTopology : SecondCountableTopology (ClosedSubgroupLi
 instance instLocallyCompactSpace : LocallyCompactSpace (ClosedSubgroupLieAlgebra H) :=
   locallyCompact_of_proper
 
-/-- Entry extraction `X ↦ X.val i j` as a continuous real-linear map
-`ClosedSubgroupLieAlgebra H →L[ℝ] ℂ`. -/
-def entryCLM (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (i j : κ) :
-    ClosedSubgroupLieAlgebra H →L[ℝ] ℂ :=
-  LinearMap.toContinuousLinearMap
-    ({ toFun := fun X => X.val i j
-       map_add' := fun _ _ => rfl
-       map_smul' := fun _ _ => rfl } : ClosedSubgroupLieAlgebra H →ₗ[ℝ] ℂ)
-
-@[simp]
-lemma entryCLM_apply (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (i j : κ)
-    (X : ClosedSubgroupLieAlgebra H) :
-    entryCLM H i j X = X.val i j := rfl
-
 end ClosedSubgroupLieAlgebra
 
 namespace ClosedSubgroup
@@ -248,8 +234,7 @@ open scoped Matrix.Norms.Operator RightActions
 
 variable (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
 
-/-- The inclusion of the normed Lie algebra model into the ambient matrix space. -/
-def valCLM : ClosedSubgroupLieAlgebra H →L[ℝ] Matrix κ κ ℂ :=
+private def valCLM : ClosedSubgroupLieAlgebra H →L[ℝ] Matrix κ κ ℂ :=
   LinearMap.toContinuousLinearMap
     ({ toFun := ClosedSubgroupLieAlgebra.val
        map_add' := fun _ _ => rfl
@@ -782,7 +767,11 @@ lemma contMDiff_val (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) {r : ℕ∞
 /-- The matrix representing a tangent vector at the identity of a closed matrix subgroup. -/
 def lieMatrix (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
     GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup →L[ℝ] Matrix κ κ ℂ :=
-  valCLM H
+  LinearMap.toContinuousLinearMap
+    ({ toFun := fun X => (show ClosedSubgroupLieAlgebra H from X).val
+       map_add' := fun _ _ => rfl
+       map_smul' := fun _ _ => rfl } :
+      GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup →ₗ[ℝ] Matrix κ κ ℂ)
 
 /-- The matrix of a tangent vector at the identity belongs to the exponential Lie algebra. -/
 lemma lieMatrix_mem (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
@@ -814,24 +803,6 @@ lemma mfderiv_val_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
     modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id, Set.range_id,
     fderivWithin_univ, chartAt_one_one, hcomp]
   exact congrArg (fun L => L X) hfderiv.fderiv
-
-omit [DecidableEq κ] in
-/-- Smoothness of a matrix-valued map (under the operator norm) is equivalent to smoothness of
-each complex entry. -/
-lemma contDiff_matrix_iff_entries {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : E → Matrix κ κ ℂ} :
-    letI : NormedAddCommGroup (Matrix κ κ ℂ) := Matrix.linftyOpNormedAddCommGroup
-    letI : NormedSpace ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedSpace
-    ContDiff ℝ ∞ f ↔ ∀ i j, ContDiff ℝ ∞ (fun x => f x i j) := by
-  let _ : NormedAddCommGroup (Matrix κ κ ℂ) := Matrix.linftyOpNormedAddCommGroup
-  let _ : NormedSpace ℝ (Matrix κ κ ℂ) := Matrix.linftyOpNormedSpace
-  let e : (κ → κ → ℂ) ≃L[ℝ] Matrix κ κ ℂ :=
-    LinearEquiv.toContinuousLinearEquiv (Matrix.ofLinearEquiv ℝ)
-  constructor
-  · intro hf i j
-    exact contDiff_pi.1 (contDiff_pi.1 (e.symm.contDiff.comp hf) i) j
-  · intro hf
-    exact e.contDiff.comp (contDiff_pi.2 fun i => contDiff_pi.2 fun j => hf i j)
 
 /-- Smoothness of a function on `TangentBundle 𝓘(ℝ, E) E` is equivalent to joint smoothness on
 `E × E`. -/
