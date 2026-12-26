@@ -309,6 +309,8 @@ public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.WilsonDirac
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
 public import PhyslibAlpha.Mathematics.AlgebraRepresentation
+public import PhyslibAlpha.Mathematics.Analysis.ArctanIdentities
+public import PhyslibAlpha.Mathematics.Analysis.ElementaryLimits
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Analysis.Normed.HolderDual
 public import PhyslibAlpha.Mathematics.Analysis.RealBounds
