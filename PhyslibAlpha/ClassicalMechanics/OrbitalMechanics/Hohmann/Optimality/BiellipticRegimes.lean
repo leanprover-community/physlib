@@ -320,7 +320,7 @@ private lemma gap_self_nonpos_iff {R : ℝ} (hR : 0 < R) :
   constructor <;> intro h <;> linarith
 
 /-- At or above the cubic threshold, every finite outward bielliptic transfer saves impulse. -/
-theorem cost_lt_hohmannCost_of_cubic (p : Parameters)
+lemma cost_lt_hohmannCost_of_cubic (p : Parameters)
     (h : 15 * p.R ^ 2 + 9 * p.R + 1 ≤ p.R ^ 3) : cost p < hohmannCost p.R := by
   have hR := zero_lt_one.trans p.one_lt_R
   have hB := hR.trans p.R_lt_B
@@ -339,7 +339,7 @@ private lemma cubic_of_sixteen_le {R : ℝ} (h : 16 ≤ R) :
 
 /-- At radius ratios of at least sixteen, every outward bielliptic transfer uses less
 total impulse than the direct Hohmann transfer. -/
-theorem cost_lt_hohmannCost_of_sixteen_le (p : Parameters) (h : 16 ≤ p.R) :
+lemma cost_lt_hohmannCost_of_sixteen_le (p : Parameters) (h : 16 ≤ p.R) :
     cost p < hohmannCost p.R :=
   cost_lt_hohmannCost_of_cubic p (cubic_of_sixteen_le h)
 
@@ -367,7 +367,7 @@ private lemma exists_dearer {R : ℝ} (h : 1 < R)
 
 /-- Every outward bielliptic transfer to a fixed target beats Hohmann exactly when the
 radius ratio satisfies the cubic inequality. -/
-theorem forall_cost_lt_hohmannCost_iff {R : ℝ} (h : 1 < R) :
+lemma forall_cost_lt_hohmannCost_iff {R : ℝ} (h : 1 < R) :
     (∀ p : Parameters, p.R = R → cost p < hohmannCost p.R) ↔
       15 * R ^ 2 + 9 * R + 1 ≤ R ^ 3 := by
   have hR := zero_lt_one.trans h
@@ -400,7 +400,7 @@ private lemma gap_zero_nonneg_iff {R : ℝ} (h : 1 < R) :
 
 /-- Hohmann beats every finite outward bielliptic transfer exactly when it costs
 at most as much as the bi-parabolic limit. -/
-theorem forall_hohmannCost_lt_cost_iff {R : ℝ} (h : 1 < R) :
+lemma forall_hohmannCost_lt_cost_iff {R : ℝ} (h : 1 < R) :
     (∀ p : Parameters, p.R = R → hohmannCost p.R < cost p) ↔
       hohmannCost R ≤ biparabolicCost R := by
   constructor
@@ -506,7 +506,7 @@ private lemma gap_zero_pos {r : ℝ} (hr : 1 / 11 ≤ r) (hr₁ : r ≤ 1) : 0 <
 
 /-- At radius ratios of at most eleven, the direct Hohmann transfer uses less total impulse
 than every outward bielliptic transfer. -/
-theorem hohmannCost_lt_cost_of_le_eleven (p : Parameters) (h : p.R ≤ 11) :
+lemma hohmannCost_lt_cost_of_le_eleven (p : Parameters) (h : p.R ≤ 11) :
     hohmannCost p.R < cost p := by
   have hr := one_div_le_one_div_of_le (zero_lt_one.trans p.one_lt_R) h
   have hr₁ : 1 / p.R ≤ 1 := by
@@ -521,7 +521,7 @@ theorem hohmannCost_lt_cost_of_le_eleven (p : Parameters) (h : p.R ≤ 11) :
 
 /-- Between the thresholds, some finite apocentres save impulse over Hohmann and
 others require more impulse for the same target radius. -/
-theorem exists_cheaper_and_dearer {R : ℝ} (h : 1 < R)
+lemma exists_cheaper_and_dearer {R : ℝ} (h : 1 < R)
     (hl : biparabolicCost R < hohmannCost R) (hu : R ^ 3 < 15 * R ^ 2 + 9 * R + 1) :
     ∃ p q : Parameters, p.R = R ∧ q.R = R ∧ cost p < hohmannCost R ∧ hohmannCost R < cost q := by
   have hg := lt_of_not_ge (fun he => hu.not_ge ((gap_self_nonpos_iff
