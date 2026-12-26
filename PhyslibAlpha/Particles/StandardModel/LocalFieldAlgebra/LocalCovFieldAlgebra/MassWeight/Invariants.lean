@@ -12,6 +12,7 @@ public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSecto
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.MassWeight.MassDimEight
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.GaugeSector.MassWeight.MassDimEight
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.ScalarSector.MassWeight.MassDimEight
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.MassDimLTEight
 /-!
 # The invariant content of the Standard Model
 

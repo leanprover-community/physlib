@@ -5,12 +5,12 @@ Authors: Alex Meiburg, Leonardo A. Lessa, Rodolfo R. Soldati
 -/
 module
 
-public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 public import QuantumInfo.Entropy.DPI
 public import QuantumInfo.Channels.Dual
 public import QuantumInfo.Measurements.POVM
 public import QuantumInfo.ForMathlib.ContinuousSup
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+public import Mathlib.CategoryTheory.Category.Init
 
 /-!
 Defines `OptimalHypothesisRate`, the optimal rate of distinguishing an `MState` ρ from a set of other

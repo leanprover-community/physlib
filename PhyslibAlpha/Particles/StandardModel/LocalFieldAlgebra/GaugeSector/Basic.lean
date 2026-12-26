@@ -73,7 +73,7 @@ noncomputable def gaugeFieldStrength {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3))
     (μ ν : Fin 1 ⊕ Fin 3) : Module.Dual ℝ GaugeAlgebra →ₗ[ℝ] fieldData.LocalCovFieldAlgebra :=
   fieldStrength l μ ν ∘ₗ
     LinearMap.dualMap
-      (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieSubalgebra →ₗ[ℝ] GaugeAlgebra)
+      (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieAlgebra →ₗ[ℝ] GaugeAlgebra)
 
 end LocalCovFieldAlgebra
 
@@ -88,7 +88,7 @@ lemma repGauge_F (g : GaugeGroupI) {n : ℕ} (l : Fin n → Fin 1 ⊕ Fin 3)
     repGaugeGroupI g (gaugeFieldStrength l μ ν φ) =
       gaugeFieldStrength l μ ν ((GaugeAlgebra.adjointMap g⁻¹).dualMap φ) := by
   have h1 := repGaugeGroupI_fieldStrength g l μ ν
-    (φ ∘ₗ (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieSubalgebra →ₗ[ℝ] GaugeAlgebra))
+    (φ ∘ₗ (gaugeAlgebraEquiv.symm : globalGaugeGroup.lieAlgebra →ₗ[ℝ] GaugeAlgebra))
   rw [dualMap_adjointRep_comp_symm] at h1
   exact h1
 

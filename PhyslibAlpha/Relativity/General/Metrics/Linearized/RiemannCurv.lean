@@ -6,7 +6,6 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Christoffel
-import Mathlib.Tactic.Ring
 
 /-!
 

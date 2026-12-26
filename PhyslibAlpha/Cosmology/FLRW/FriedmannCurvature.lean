@@ -9,8 +9,6 @@ public import PhyslibAlpha.Cosmology.FLRW.ChristoffelForFriedmann
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

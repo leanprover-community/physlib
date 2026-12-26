@@ -5,10 +5,10 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Existence.CandidateGenerator
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 
