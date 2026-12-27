@@ -9,25 +9,32 @@ public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Geometric.Basic
 /-!
 # Coplanar double pendulum
 
-Two angles determine the positions of the two bobs in a vertical plane.
+Two angles determine the positions of the two bobs in a vertical plane and their gravitational
+potential energy.
 
 ## i. Overview
 
 The first string hangs from a fixed pivot and the second starts at the first bob. We measure
 both angles from the downward vertical, so each string contributes the displacement of a
 simple pendulum. Subtracting the first bob's position from the second recovers the displacement
-along the second string.
+along the second string. The heights of the two bobs give the gravitational potential energy,
+which is lowest when both strings point straight down.
 
 ## ii. Key results
 
 - `ConfigurationSpace.toSpace` gives the two positions subject to the string length constraints.
 - `ConfigurationSpace.toSpace_injective` shows that they determine the configuration when both
   strings have nonzero length.
+- `ConfigurationSpace.potentialEnergy_eq` writes the potential energy in terms of the cosines of
+  the two angles.
+- `ConfigurationSpace.potentialEnergy_eq_hanging_iff` shows that for positive string lengths the
+  hanging configuration is the unique minimum of the potential energy.
 
 ## iii. Table of contents
 
 - A. Configuration space
-- B. Relation to the Lagrangian
+- B. Gravitational potential energy
+- C. Relation to the Lagrangian
 
 ## iv. References
 
@@ -40,12 +47,23 @@ noncomputable section
 
 namespace ClassicalMechanics
 
-/-- The fixed string lengths of a coplanar double pendulum. -/
+/-- The fixed data of a coplanar double pendulum: the string lengths, the masses of the two
+bobs and the gravitational acceleration. The masses and the gravitational acceleration are
+positive. -/
 structure CoplanarDoublePendulum where
   /-- Length of the string from the pivot to the first bob. -/
   ℓ₁ : ℝ
   /-- Length of the string from the first bob to the second bob. -/
   ℓ₂ : ℝ
+  /-- Mass of the first bob. -/
+  m₁ : ℝ
+  /-- Mass of the second bob. -/
+  m₂ : ℝ
+  /-- The gravitational acceleration. -/
+  g : ℝ
+  m₁_pos : 0 < m₁
+  m₂_pos : 0 < m₂
+  g_pos : 0 < g
 
 namespace CoplanarDoublePendulum
 
@@ -105,7 +123,72 @@ lemma toSpace_injective (h₁ : P.ℓ₁ ≠ 0) (h₂ : P.ℓ₂ ≠ 0) :
 end ConfigurationSpace
 
 /-!
-## B. Relation to the Lagrangian
+## B. Gravitational potential energy
+
+We take the pivot as the zero of height, so each bob contributes its mass times the
+gravitational acceleration times its height. Both strings pointing straight down is the
+lowest configuration. For positive string lengths it is the unique minimum of the potential
+energy.
+-/
+
+namespace ConfigurationSpace
+
+variable (P : CoplanarDoublePendulum)
+
+/-- The gravitational potential energy of the two bobs, with the pivot at height zero. -/
+def potentialEnergy (q : ConfigurationSpace) : ℝ :=
+  P.m₁ * P.g * (toSpace P q).1 1 + P.m₂ * P.g * (toSpace P q).2 1
+
+/-- The potential energy in terms of the cosines of the two angles. -/
+lemma potentialEnergy_eq (q : ConfigurationSpace) :
+    potentialEnergy P q =
+      -((P.m₁ + P.m₂) * P.g * P.ℓ₁ * q.φ₁.cos + P.m₂ * P.g * P.ℓ₂ * q.φ₂.cos) := by
+  simp only [potentialEnergy, toSpace, Space.add_apply,
+    SimplePendulum.ConfigurationSpace.toSpace_apply_one]
+  ring
+
+/-- The configuration in which both strings point straight down. -/
+def hanging : ConfigurationSpace :=
+  ⟨SimplePendulum.ConfigurationSpace.ofAngle 0, SimplePendulum.ConfigurationSpace.ofAngle 0⟩
+
+/-- The potential energy when both strings point straight down. -/
+lemma potentialEnergy_hanging :
+    potentialEnergy P hanging = -((P.m₁ + P.m₂) * P.g * P.ℓ₁ + P.m₂ * P.g * P.ℓ₂) := by
+  simp [potentialEnergy_eq, hanging]
+
+/-- For non-negative string lengths, no configuration has lower potential energy than the
+hanging one. -/
+lemma potentialEnergy_hanging_le (h₁ : 0 ≤ P.ℓ₁) (h₂ : 0 ≤ P.ℓ₂) (q : ConfigurationSpace) :
+    potentialEnergy P hanging ≤ potentialEnergy P q := by
+  have hc₁ := q.φ₁.cos_le_one
+  have hc₂ := q.φ₂.cos_le_one
+  have hm := add_pos P.m₁_pos P.m₂_pos
+  rw [potentialEnergy_hanging, potentialEnergy_eq]
+  nlinarith [mul_nonneg (mul_nonneg hm.le P.g_pos.le) h₁,
+    mul_nonneg (mul_nonneg P.m₂_pos.le P.g_pos.le) h₂,
+    mul_le_mul_of_nonneg_left hc₁ (mul_nonneg (mul_nonneg hm.le P.g_pos.le) h₁),
+    mul_le_mul_of_nonneg_left hc₂ (mul_nonneg (mul_nonneg P.m₂_pos.le P.g_pos.le) h₂)]
+
+/-- For positive string lengths, the hanging configuration is the only one with the minimal
+potential energy. -/
+lemma potentialEnergy_eq_hanging_iff (h₁ : 0 < P.ℓ₁) (h₂ : 0 < P.ℓ₂) (q : ConfigurationSpace) :
+    potentialEnergy P q = potentialEnergy P hanging ↔ q = hanging := by
+  refine ⟨fun h => ?_, fun h => h ▸ rfl⟩
+  have hc₁ := q.φ₁.cos_le_one
+  have hc₂ := q.φ₂.cos_le_one
+  have a₁ : 0 < (P.m₁ + P.m₂) * P.g * P.ℓ₁ :=
+    mul_pos (mul_pos (add_pos P.m₁_pos P.m₂_pos) P.g_pos) h₁
+  have a₂ : 0 < P.m₂ * P.g * P.ℓ₂ := mul_pos (mul_pos P.m₂_pos P.g_pos) h₂
+  rw [potentialEnergy_hanging, potentialEnergy_eq] at h
+  -- Each cosine is at most one, so both must equal one.
+  have e₁ : q.φ₁.cos = 1 := by nlinarith [mul_le_mul_of_nonneg_left hc₂ a₂.le]
+  have e₂ : q.φ₂.cos = 1 := by nlinarith [mul_le_mul_of_nonneg_left hc₁ a₁.le]
+  exact ConfigurationSpace.ext ((q.φ₁.cos_eq_one_iff).mp e₁) ((q.φ₂.cos_eq_one_iff).mp e₂)
+
+end ConfigurationSpace
+
+/-!
+## C. Relation to the Lagrangian
 
 The following calculation gives the physical motivation for the position map. It has yet to
 be formalized. Differentiating the positions gives the velocities. Taking the pivot as the
