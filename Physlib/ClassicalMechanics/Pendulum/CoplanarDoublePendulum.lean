@@ -686,8 +686,7 @@ lemma exists_normalMode_iff (ω : ℝ) :
     exact ⟨WithLp.toLp 2 a, by simpa using ha, h⟩
 
 /-- For two equal masses on two strings of equal length `ℓ`, the normal modes have the angular
-frequencies `ω ^ 2 = (2 ∓ √2) g / ℓ`. The slower mode has the two bobs swinging in the same
-direction, the faster one in opposite directions. -/
+frequencies `ω ^ 2 = (2 ∓ √2) g / ℓ`. -/
 lemma exists_normalMode_iff_of_eq (hm : P.m₁ = P.m₂) (hℓ : P.ℓ₁ = P.ℓ₂) (hℓ₂ : P.ℓ₂ ≠ 0)
     (ω : ℝ) :
     (∃ a : EuclideanSpace ℝ (Fin 2), a ≠ 0 ∧
