@@ -58,21 +58,31 @@ def reversal : I.Configuration ≃ᵐ I.Configuration :=
   MeasurableEquiv.piCongrRight fun _ =>
     MeasurableEquiv.ofInvolutive Bool.not Bool.not_not (measurable_of_finite _)
 
+/-- Global reversal switches the Boolean value at each vertex. -/
+@[simp] lemma reversal_apply (σ : I.Configuration) (i : X) : I.reversal σ i = !(σ i) := rfl
+
+/-- Global reversal changes the sign of each spin. -/
 lemma spin_reversal (σ : I.Configuration) (i : X) :
     spin (I.reversal σ i) = -spin (σ i) := by
-  rw [show I.reversal σ i = !(σ i) from rfl]
+  rw [I.reversal_apply]
   cases σ i <;> norm_num [spin]
+
+/-- Reversing both spins preserves their exchange contribution. -/
+lemma pairSpin_reversal (σ : I.Configuration) (x y : X) :
+    I.pairSpin (I.reversal σ) x y = I.pairSpin σ x y := by
+  simp only [pairSpin, spin_reversal, neg_mul_neg]
 
 /-- In zero field, global spin reversal preserves the energy of every region. -/
 lemma energy_reversal (hh : I.h = 0) (Λ : Finset X) (σ : I.Configuration) :
     I.energy Λ (I.reversal σ) = I.energy Λ σ := by
-  simp [energy, hh, pairSpin, spin_reversal]
+  simp [energy, hh, pairSpin_reversal]
 
 /-! ## B. Canonical ensemble -/
 
 variable [Fintype X]
 
-/-- The finite graph's canonical ensemble, counting each configuration exactly once. -/
+/-- The canonical ensemble uses the Ising energy of the whole finite graph and counts each
+configuration once. -/
 @[simps energy]
 noncomputable def canonicalEnsemble : CanonicalEnsemble I.Configuration where
   energy := I.energy univ
@@ -92,8 +102,7 @@ lemma congr_reversal (hh : I.h = 0) :
   refine CanonicalEnsemble.ext ?_ rfl rfl ?_
   · funext σ
     simp only [CanonicalEnsemble.energy_congr_apply, canonicalEnsemble_energy, I.energy_reversal hh]
-  · have h : (I.canonicalEnsemble.congr I.reversal).IsFinite := inferInstance
-    exact h.μ_eq_count
+  · simp only [CanonicalEnsemble.IsFinite.μ_eq_count]
 
 /-- Reversed configurations have equal canonical probabilities in zero field. -/
 lemma probability_reversal (hh : I.h = 0) (kB : BoltzmannConstant) (T : Temperature)
