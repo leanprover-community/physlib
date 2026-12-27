@@ -26,6 +26,8 @@ along the second string. Its time derivative gives the relative velocity of the 
 - `deriv_spaceTrajectory_fst` and `deriv_spaceTrajectory_snd` give the two velocities.
 - `velocity_eq_of_snd_angularVelocity_eq_zero` shows that the two bobs move with the same
   velocity when the second string is momentarily not rotating.
+- `norm_sq_deriv_spaceTrajectory_fst` and `norm_sq_deriv_spaceTrajectory_snd` give the squares of
+  the two speeds.
 
 ## iii. Table of contents
 
@@ -114,7 +116,7 @@ end ConfigurationSpace
 Each angle is given by a real-valued function of time, called a lift. The second string
 starts at the moving first bob, so its rotation gives the velocity of the second bob
 relative to the first. If the second angle is momentarily stationary, the two velocities
-coincide.
+coincide. Squaring the velocities gives the speeds that enter the kinetic energy.
 -/
 
 open Time SimplePendulum.Trajectory
@@ -156,6 +158,27 @@ lemma velocity_eq_of_snd_angularVelocity_eq_zero (h₁ : Differentiable ℝ φ�
   rw [deriv_spaceTrajectory_snd P φ₁ φ₂ h₁ h₂ t]
   ext i
   fin_cases i <;> simp [h]
+
+/-- The square of the speed of the first bob is `ℓ₁² φ̇₁²`. -/
+lemma norm_sq_deriv_spaceTrajectory_fst (h₁ : Differentiable ℝ φ₁) (t : Time) :
+    ‖∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t‖ ^ 2 = P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 := by
+  rw [deriv_spaceTrajectory_fst P φ₁ φ₂ h₁ t, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  linear_combination P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 * Real.sin_sq_add_cos_sq (φ₁ t 0)
+
+/-- The square of the speed of the second bob. The cross term comes from the motion of the
+first bob, which carries the second string with it. -/
+lemma norm_sq_deriv_spaceTrajectory_snd (h₁ : Differentiable ℝ φ₁) (h₂ : Differentiable ℝ φ₂)
+    (t : Time) :
+    ‖∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).2) t‖ ^ 2 =
+      P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 + P.ℓ₂ ^ 2 * ((∂ₜ φ₂ t) 0) ^ 2 +
+        2 * P.ℓ₁ * P.ℓ₂ * (∂ₜ φ₁ t) 0 * (∂ₜ φ₂ t) 0 * Real.cos (φ₁ t 0 - φ₂ t 0) := by
+  rw [deriv_spaceTrajectory_snd P φ₁ φ₂ h₁ h₂ t, deriv_spaceTrajectory_fst P φ₁ φ₂ h₁ t,
+    EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, Real.cos_sub]
+  simp only [Fin.isValue, PiLp.add_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  linear_combination P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 * Real.sin_sq_add_cos_sq (φ₁ t 0) +
+    P.ℓ₂ ^ 2 * ((∂ₜ φ₂ t) 0) ^ 2 * Real.sin_sq_add_cos_sq (φ₂ t 0)
 
 /-!
 ## C. Relation to the Lagrangian

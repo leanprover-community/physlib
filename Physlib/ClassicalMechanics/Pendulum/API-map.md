@@ -26,7 +26,8 @@ of the two string displacements. [7] Each string keeps its length, and for nonze
 two positions determine the configuration. [8] Along a differentiable lift of each angle,
 the second bob's velocity is the first bob's velocity plus the tangential velocity due to
 rotation of the second string. If the second string is momentarily not rotating, the two bobs
-have the same velocity. [9]
+have the same velocity. [9] Squaring gives the speeds, with a cross term in the second bob's
+speed from the motion of the first bob. [10]
 
 ## Lean References
 
@@ -46,6 +47,8 @@ have the same velocity. [9]
    `CoplanarDoublePendulum.deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_snd`,
    `CoplanarDoublePendulum.velocity_eq_of_snd_angularVelocity_eq_zero`
+10. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_fst`,
+   `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_snd`
 
 ## References
 
