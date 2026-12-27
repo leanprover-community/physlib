@@ -5,6 +5,7 @@ Authors: Shlok Vaibhav Singh
 -/
 module
 
+public import Mathlib.Algebra.Order.Star.Real
 public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Geometric.PhysicalSpace
 /-!
 # Coplanar double pendulum
@@ -48,6 +49,9 @@ straight down.
   equations for the angles.
 - `massMatrix` is the matrix of the kinetic term, and `posDef_massMatrix` shows it is positive
   definite.
+- `LinearizedEquationOfMotion` is the linearization `M q̈ + K q = 0` about the hanging
+  configuration, and `linearizedEquationOfMotion_cos_mul_smul_iff` characterizes its normal
+  modes.
 
 ## iii. Table of contents
 
@@ -57,6 +61,7 @@ straight down.
 - D. The Lagrangian
 - E. The equations of motion
 - F. The mass matrix
+- G. Small oscillations about the hanging configuration
 
 ## iv. References
 
@@ -401,6 +406,8 @@ The equations of motion are the Euler–Lagrange equations of `lagrangian` in th
 two angles. For a smooth motion they say that the action is stationary.
 -/
 
+section
+
 open scoped ContDiff
 
 /-- The Lagrangian is a smooth function of the time, the angles and the angular velocities
@@ -512,6 +519,8 @@ lemma equationOfMotion_iff (q : Time → EuclideanSpace ℝ (Fin 2))
     ext i
     fin_cases i <;> simp [h₀, h₁]
 
+end
+
 /-!
 ## F. The mass matrix
 
@@ -576,6 +585,74 @@ lemma posDef_massMatrix (h₁ : P.ℓ₁ ≠ 0) (h₂ : P.ℓ₂ ≠ 0) (x : Euc
       have : 0 ≤ P.m₂ * (P.ℓ₁ * w 0 + c * P.ℓ₂ * w 1) ^ 2 := by positivity
       linarith
   linear_combination key
+
+/-!
+## G. Small oscillations about the hanging configuration
+
+Near the hanging configuration `sin x ≈ x`, `cos x ≈ 1`, and the terms quadratic in the angular
+velocities are negligible, so the equations of motion of `equationOfMotion_iff` become the
+linear system `M q̈ + K q = 0`. Here `M` is the mass matrix at the hanging configuration and
+`K` is the stiffness matrix, the Hessian of the potential energy there. A normal mode is a
+motion `cos (ω t) • a` in which both angles oscillate in step with one angular frequency `ω`.
+-/
+
+/-- The mass matrix at the hanging configuration. -/
+lemma massMatrix_zero : massMatrix P 0 =
+    !![(P.m₁ + P.m₂) * P.ℓ₁ ^ 2, P.m₂ * P.ℓ₁ * P.ℓ₂; P.m₂ * P.ℓ₁ * P.ℓ₂, P.m₂ * P.ℓ₂ ^ 2] := by
+  simp [massMatrix]
+
+/-- The stiffness matrix of the double pendulum: the Hessian of the potential energy at the
+hanging configuration. It is diagonal, because each angle enters the potential energy through
+its own term. -/
+noncomputable def stiffnessMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
+  diagonal ![(P.m₁ + P.m₂) * P.g * P.ℓ₁, P.m₂ * P.g * P.ℓ₂]
+
+/-- The stiffness matrix is positive definite when both lengths are positive: the hanging
+configuration is a stable equilibrium. -/
+lemma posDef_stiffnessMatrix (h₁ : 0 < P.ℓ₁) (h₂ : 0 < P.ℓ₂) : (stiffnessMatrix P).PosDef := by
+  have := P.m₁_pos
+  have := P.m₂_pos
+  have := P.g_pos
+  rw [stiffnessMatrix, posDef_diagonal_iff]
+  intro i
+  fin_cases i <;> simp <;> positivity
+
+/-- The equations of motion of the double pendulum linearized about the hanging configuration:
+`M q̈ + K q = 0`, with `M` the mass matrix there and `K` the stiffness matrix. -/
+def LinearizedEquationOfMotion (q : Time → EuclideanSpace ℝ (Fin 2)) : Prop :=
+  ∀ t, massMatrix P 0 *ᵥ (∂ₜ (∂ₜ q) t).ofLp + stiffnessMatrix P *ᵥ (q t).ofLp = 0
+
+/-- A normal mode `cos (ω t) • a` solves the linearized equations of motion exactly when the
+amplitude `a` lies in the kernel of `K - ω ^ 2 • M`. -/
+lemma linearizedEquationOfMotion_cos_mul_smul_iff (ω : ℝ) (a : EuclideanSpace ℝ (Fin 2)) :
+    LinearizedEquationOfMotion P (fun s => Real.cos (ω * s.val) • a) ↔
+      (stiffnessMatrix P - ω ^ 2 • massMatrix P 0) *ᵥ a.ofLp = 0 := by
+  have hd : ∀ t, ∂ₜ (∂ₜ (fun s : Time => Real.cos (ω * s.val) • a)) t =
+      (-ω ^ 2 * Real.cos (ω * t.val)) • a := by
+    intro t
+    have : ∂ₜ (fun s : Time => Real.cos (ω * s.val) • a) =
+        fun s : Time => Real.sin (ω * s.val) • ((-ω) • a) := by
+      funext s
+      rw [Time.deriv_cos_mul_smul, smul_smul]
+      ring_nf
+    rw [this, Time.deriv_sin_mul_smul, smul_smul]
+    ring_nf
+  -- At each time the left side is `cos (ω t)` times `(K - ω ^ 2 • M) *ᵥ a`.
+  have key : ∀ t : Time,
+      massMatrix P 0 *ᵥ (∂ₜ (∂ₜ (fun s : Time => Real.cos (ω * s.val) • a)) t).ofLp +
+        stiffnessMatrix P *ᵥ (Real.cos (ω * t.val) • a).ofLp =
+      Real.cos (ω * t.val) • ((stiffnessMatrix P - ω ^ 2 • massMatrix P 0) *ᵥ a.ofLp) := by
+    intro t
+    rw [hd, WithLp.ofLp_smul, WithLp.ofLp_smul, mulVec_smul, mulVec_smul, sub_mulVec,
+      smul_mulVec, smul_sub, smul_smul,
+      show -ω ^ 2 * Real.cos (ω * t.val) = -(Real.cos (ω * t.val) * ω ^ 2) by ring, neg_smul]
+    abel
+  simp only [LinearizedEquationOfMotion, key]
+  constructor
+  · intro h
+    simpa using h 0
+  · intro h t
+    simp [h]
 
 end CoplanarDoublePendulum
 

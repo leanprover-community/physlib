@@ -38,6 +38,9 @@ Lagrangian, and for a smooth motion they hold exactly when the action is station
 Written out, they are two coupled second-order equations for the angles. [16]
 The kinetic term is a quadratic form in the angular velocities whose matrix, the mass matrix,
 is positive definite. [17]
+Linearized about the hanging configuration the motion obeys `M q̈ + K q = 0`, with a positive
+definite stiffness matrix `K`, and a normal mode `cos (ω t) • a` solves it exactly when `a` lies
+in the kernel of `K - ω² M`. [18]
 
 ## Lean References
 
@@ -81,6 +84,9 @@ is positive definite. [17]
 17. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.massMatrix`,
    `CoplanarDoublePendulum.lagrangian_eq_massMatrix`, `CoplanarDoublePendulum.det_massMatrix`,
    `CoplanarDoublePendulum.posDef_massMatrix`
+18. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.stiffnessMatrix`,
+   `CoplanarDoublePendulum.posDef_stiffnessMatrix`, `CoplanarDoublePendulum.LinearizedEquationOfMotion`,
+   `CoplanarDoublePendulum.linearizedEquationOfMotion_cos_mul_smul_iff`
 
 ## References
 
