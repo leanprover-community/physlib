@@ -54,6 +54,8 @@ straight down.
   modes.
 - `exists_normalMode_iff` gives the angular frequencies of the normal modes as the roots of the
   characteristic polynomial.
+- `exists_normalMode_iff_of_eq` finds the frequencies `ω ^ 2 = (2 ∓ √2) g / ℓ` for equal masses
+  and equal lengths.
 
 ## iii. Table of contents
 
@@ -682,6 +684,28 @@ lemma exists_normalMode_iff (ω : ℝ) :
     exact ⟨a.ofLp, by simpa using ha, h⟩
   · rintro ⟨a, ha, h⟩
     exact ⟨WithLp.toLp 2 a, by simpa using ha, h⟩
+
+/-- For two equal masses on two strings of equal length `ℓ`, the normal modes have the angular
+frequencies `ω ^ 2 = (2 ∓ √2) g / ℓ`. The slower mode has the two bobs swinging in the same
+direction, the faster one in opposite directions. -/
+lemma exists_normalMode_iff_of_eq (hm : P.m₁ = P.m₂) (hℓ : P.ℓ₁ = P.ℓ₂) (hℓ₂ : P.ℓ₂ ≠ 0)
+    (ω : ℝ) :
+    (∃ a : EuclideanSpace ℝ (Fin 2), a ≠ 0 ∧
+        LinearizedEquationOfMotion P (fun s => Real.cos (ω * s.val) • a)) ↔
+      ω ^ 2 = (2 - √2) * P.g / P.ℓ₂ ∨ ω ^ 2 = (2 + √2) * P.g / P.ℓ₂ := by
+  rw [exists_normalMode_iff, hm, hℓ]
+  have hm₂ := P.m₂_pos.ne'
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  -- The characteristic polynomial factors over the two roots `(2 ∓ √2) g / ℓ`.
+  have e : P.m₂ * P.m₂ * P.ℓ₂ ^ 2 * P.ℓ₂ ^ 2 * ω ^ 4 -
+        (P.m₂ + P.m₂) * P.m₂ * P.g * P.ℓ₂ * P.ℓ₂ * (P.ℓ₂ + P.ℓ₂) * ω ^ 2 +
+        (P.m₂ + P.m₂) * P.m₂ * P.g ^ 2 * P.ℓ₂ * P.ℓ₂ =
+      P.m₂ ^ 2 * P.ℓ₂ ^ 4 * ((ω ^ 2 - (2 - √2) * P.g / P.ℓ₂) *
+        (ω ^ 2 - (2 + √2) * P.g / P.ℓ₂)) := by
+    field_simp
+    linear_combination P.g ^ 2 * h2
+  rw [e]
+  simp [hℓ₂, hm₂, sub_eq_zero]
 
 end CoplanarDoublePendulum
 

@@ -43,6 +43,8 @@ definite stiffness matrix `K`, and a normal mode `cos (ω t) • a` solves it ex
 in the kernel of `K - ω² M`. [18]
 A normal mode with nonzero amplitude exists exactly when `ω²` is a root of the quadratic
 characteristic polynomial `det (K - ω² M)`. [19]
+For equal masses on strings of equal length `ℓ` the two frequencies are
+`ω² = (2 ∓ √2) g / ℓ`. [20]
 
 ## Lean References
 
@@ -91,6 +93,7 @@ characteristic polynomial `det (K - ω² M)`. [19]
    `CoplanarDoublePendulum.linearizedEquationOfMotion_cos_mul_smul_iff`
 19. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.det_stiffnessMatrix_sub_smul_massMatrix`,
    `CoplanarDoublePendulum.exists_normalMode_iff`
+20. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.exists_normalMode_iff_of_eq`
 
 ## References
 
