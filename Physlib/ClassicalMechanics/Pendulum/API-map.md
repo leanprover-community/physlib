@@ -20,14 +20,16 @@ of the simple pendulum is a function of the lifted angle and angular velocity, a
 differentiable lift it agrees with the constrained Lagrangian of the bob moving in physical space.
 [5][6]
 
-The coplanar double pendulum {2} has two fixed string lengths. Its configuration gives the
-two angles from the downward vertical, each modulo a full turn. The second bob's position is the sum
-of the two string displacements. [7] Each string keeps its length, and for nonzero lengths the
-two positions determine the configuration. [8] Along a differentiable lift of each angle,
-the second bob's velocity is the first bob's velocity plus the tangential velocity due to
-rotation of the second string. If the second string is momentarily not rotating, the two bobs
-have the same velocity. [9] Squaring gives the speeds, with a cross term in the second bob's
-speed from the motion of the first bob. [10]
+The coplanar double pendulum {2} has two fixed string lengths, two bob masses and a
+gravitational acceleration. Its configuration gives the two angles from the downward vertical,
+each modulo a full turn. The second bob's position is the sum of the two string displacements.
+[7] Each string keeps its length, and for nonzero lengths the two positions determine the
+configuration. [8] With the pivot at height zero, the potential energy of the two bobs is lowest
+when both strings point straight down, and for positive lengths only there. [9] Along a
+differentiable lift of each angle, the second bob's velocity is the first bob's velocity plus the
+tangential velocity due to rotation of the second string. If the second string is momentarily not
+rotating, the two bobs have the same velocity. [10] Squaring gives the speeds, with a cross term
+in the second bob's speed from the motion of the first bob. [11]
 
 ## Lean References
 
@@ -43,11 +45,16 @@ speed from the motion of the first bob. [10]
 8. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.ConfigurationSpace.norm_toSpace_fst`,
    `CoplanarDoublePendulum.ConfigurationSpace.norm_toSpace_snd_sub_fst`,
    `CoplanarDoublePendulum.ConfigurationSpace.toSpace_injective`
-9. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.spaceTrajectory`,
+9. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy`,
+   `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy_eq`,
+   `CoplanarDoublePendulum.ConfigurationSpace.hanging`,
+   `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy_hanging_le`,
+   `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy_eq_hanging_iff`
+10. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.spaceTrajectory`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_snd`,
    `CoplanarDoublePendulum.velocity_eq_of_snd_angularVelocity_eq_zero`
-10. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_fst`,
+11. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_snd`
 
 ## References
