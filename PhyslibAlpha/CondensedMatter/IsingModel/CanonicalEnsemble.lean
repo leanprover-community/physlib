@@ -12,7 +12,7 @@ public import PhyslibAlpha.CondensedMatter.IsingModel.Basic
 
 # Spin reversal in finite Ising ensembles
 
-At zero field, a spin configuration and its global reversal have equal probability.
+Reversing the longitudinal field preserves the partition function of a finite Ising model.
 
 ## i. Overview
 
@@ -21,13 +21,19 @@ is the Ising energy of the whole graph, including the longitudinal field.
 We use counting measure because each configuration contributes once to the partition function.
 
 Reversing every spin preserves each pair product and hence the exchange energy.
+It changes the sign of the field contribution, just as reversing the field does.
+This pairs each configuration at one field with a configuration of equal energy at the
+opposite field, so the two partition functions agree.
+
 When the field vanishes, this permutation preserves the entire canonical ensemble
 for either sign of the exchange coupling.
 
 ## ii. Key results
 
-- `energy_reversal` applies to each finite region, even on an infinite graph.
+- `energy_reverseField` relates field reversal to spin reversal on any finite region.
+- `energy_reversal` gives the zero-field symmetry, even on an infinite graph.
 - `canonicalEnsemble` makes a finite Ising model a `CanonicalEnsemble`.
+- `partitionFunction_reverseField` shows that the partition function is even in the field.
 - `congr_reversal` gives the spin reversal symmetry of the zero-field ensemble.
 - `probability_reversal` gives equal probabilities for each pair of reversed configurations.
 
@@ -72,10 +78,23 @@ lemma pairSpin_reversal (σ : I.Configuration) (x y : X) :
     I.pairSpin (I.reversal σ) x y = I.pairSpin σ x y := by
   simp only [pairSpin, spin_reversal, neg_mul_neg]
 
+/-- The same graph and exchange coupling with the longitudinal field reversed. -/
+def reverseField : IsingModel g := { I with h := -I.h }
+
+lemma reverseField_eq_self (hh : I.h = 0) : I.reverseField = I := by
+  rw [reverseField, CharZero.neg_eq_self_iff.mpr hh]
+
+/-- Reversing the field has the same effect on the energy as reversing all the spins. -/
+lemma energy_reverseField (Λ : Finset X) (σ : I.Configuration) :
+    I.reverseField.energy Λ σ = I.energy Λ (I.reversal σ) := by
+  simp only [energy, pairSpin_reversal, spin_reversal, sum_neg_distrib, reverseField,
+    neg_mul, mul_neg]
+  rfl
+
 /-- In zero field, global spin reversal preserves the energy of every region. -/
 lemma energy_reversal (hh : I.h = 0) (Λ : Finset X) (σ : I.Configuration) :
     I.energy Λ (I.reversal σ) = I.energy Λ σ := by
-  simp [energy, hh, pairSpin_reversal]
+  rw [← I.energy_reverseField, I.reverseField_eq_self hh]
 
 /-! ## B. Canonical ensemble -/
 
@@ -95,14 +114,25 @@ instance [DecidableEq X] : CanonicalEnsemble.IsFinite I.canonicalEnsemble where
   dof_eq_zero := rfl
   phase_space_unit_eq_one := rfl
 
-/-- Relabelling every configuration by its reversal preserves the zero-field ensemble. -/
-lemma congr_reversal (hh : I.h = 0) :
-    I.canonicalEnsemble.congr I.reversal = I.canonicalEnsemble := by
+/-- Spin reversal identifies the canonical ensembles at opposite fields. -/
+lemma canonicalEnsemble_reverseField :
+    I.reverseField.canonicalEnsemble = I.canonicalEnsemble.congr I.reversal := by
   classical
   refine CanonicalEnsemble.ext ?_ rfl rfl ?_
   · funext σ
-    simp only [CanonicalEnsemble.energy_congr_apply, canonicalEnsemble_energy, I.energy_reversal hh]
+    exact I.energy_reverseField univ σ
   · simp only [CanonicalEnsemble.IsFinite.μ_eq_count]
+
+/-- The partition function of a finite Ising model is even in the longitudinal field. -/
+lemma partitionFunction_reverseField (kB : BoltzmannConstant) (T : Temperature) :
+    I.reverseField.canonicalEnsemble.partitionFunction kB T =
+      I.canonicalEnsemble.partitionFunction kB T := by
+  rw [I.canonicalEnsemble_reverseField, CanonicalEnsemble.partitionFunction_congr]
+
+/-- Relabelling every configuration by its reversal preserves the zero-field ensemble. -/
+lemma congr_reversal (hh : I.h = 0) :
+    I.canonicalEnsemble.congr I.reversal = I.canonicalEnsemble := by
+  rw [← I.canonicalEnsemble_reverseField, I.reverseField_eq_self hh]
 
 /-- Reversed configurations have equal canonical probabilities in zero field. -/
 lemma probability_reversal (hh : I.h = 0) (kB : BoltzmannConstant) (T : Temperature)
