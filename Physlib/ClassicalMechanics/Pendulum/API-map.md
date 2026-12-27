@@ -47,6 +47,9 @@ The squared angular frequencies of the normal modes are the roots of the quadrat
 characteristic polynomial `det (K - μ M)`. [20]
 For equal masses on strings of equal length `ℓ` the squared frequencies are `(2 ∓ √2) g / ℓ`,
 with the in-phase mode `(1, √2)` the slower and the anti-phase mode `(1, -√2)` the faster. [21]
+The energy, the kinetic plus the potential energy, changes at the rate given by the angular
+velocities paired with the left sides of the equations of motion. [22]
+Along smooth solutions of the equations of motion the energy is conserved. [23]
 
 ## Lean References
 
@@ -100,6 +103,10 @@ with the in-phase mode `(1, √2)` the slower and the anti-phase mode `(1, -√2
 21. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/SmallAngle.lean — `CoplanarDoublePendulum.exists_normalMode_iff_of_eq`,
    `CoplanarDoublePendulum.stiffnessMatrix_mulVec_inPhase`,
    `CoplanarDoublePendulum.stiffnessMatrix_mulVec_antiPhase`
+22. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Energy.lean — `CoplanarDoublePendulum.energy`,
+   `CoplanarDoublePendulum.energy_eq`, `CoplanarDoublePendulum.energy_deriv`
+23. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Energy.lean — `CoplanarDoublePendulum.deriv_angles`,
+   `CoplanarDoublePendulum.energy_conservation_of_equationOfMotion`
 
 ## References
 
