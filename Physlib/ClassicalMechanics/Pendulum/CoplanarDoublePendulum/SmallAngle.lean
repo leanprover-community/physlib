@@ -41,12 +41,15 @@ torque of the simple pendulum in `SimplePendulum.fderiv_torque_zero_apply`.
 - `modeOscillator` is the harmonic oscillator of a normal mode, with the modal mass `aᵀ M a`
   and the modal stiffness `aᵀ K a`, and `linearizedEquationOfMotion_of_modeOscillator` shows
   that every motion of that oscillator along the amplitude `a` solves the linearized equations.
+- `exists_normalMode_iff` shows that the squared angular frequencies `μ` of the normal modes
+  are the roots of the characteristic polynomial `det (K - μ M)`.
 
 ## iii. Table of contents
 
 - A. The stiffness matrix
 - B. The linearized equations of motion
 - C. Normal modes as harmonic oscillators
+- D. The normal mode frequencies
 
 ## iv. References
 
@@ -177,6 +180,40 @@ lemma linearizedEquationOfMotion_of_modeOscillator (h₁ : 0 < P.ℓ₁) (h₂ :
     field_simp [S.m_pos.ne']
     linarith
   rw [this, zero_smul]
+
+/-!
+## D. The normal mode frequencies
+
+A normal mode exists for the squared angular frequency `μ = ω ^ 2` exactly when `K - μ M` is
+singular, which is a quadratic condition on `μ`.
+-/
+
+/-- The characteristic polynomial of the small oscillations, `det (K - μ M)`, as a quadratic
+polynomial in the squared angular frequency `μ`. -/
+lemma det_stiffnessMatrix_sub_smul_massMatrix (μ : ℝ) :
+    (stiffnessMatrix P - μ • massMatrix P 0).det =
+      P.m₁ * P.m₂ * P.ℓ₁ ^ 2 * P.ℓ₂ ^ 2 * μ ^ 2 -
+        (P.m₁ + P.m₂) * P.m₂ * P.g * P.ℓ₁ * P.ℓ₂ * (P.ℓ₁ + P.ℓ₂) * μ +
+        (P.m₁ + P.m₂) * P.m₂ * P.g ^ 2 * P.ℓ₁ * P.ℓ₂ := by
+  rw [Matrix.det_fin_two]
+  simp [stiffnessMatrix, massMatrix, diagonal]
+  ring
+
+/-- There is a normal mode `K a = μ M a` with a nonzero amplitude exactly when the squared
+angular frequency `μ` is a root of the characteristic polynomial. -/
+lemma exists_normalMode_iff (μ : ℝ) :
+    (∃ a : EuclideanSpace ℝ (Fin 2), a ≠ 0 ∧
+        stiffnessMatrix P *ᵥ a.ofLp = μ • (massMatrix P 0 *ᵥ a.ofLp)) ↔
+      P.m₁ * P.m₂ * P.ℓ₁ ^ 2 * P.ℓ₂ ^ 2 * μ ^ 2 -
+        (P.m₁ + P.m₂) * P.m₂ * P.g * P.ℓ₁ * P.ℓ₂ * (P.ℓ₁ + P.ℓ₂) * μ +
+        (P.m₁ + P.m₂) * P.m₂ * P.g ^ 2 * P.ℓ₁ * P.ℓ₂ = 0 := by
+  rw [← det_stiffnessMatrix_sub_smul_massMatrix, ← Matrix.exists_mulVec_eq_zero_iff]
+  simp only [sub_mulVec, smul_mulVec, sub_eq_zero]
+  constructor
+  · rintro ⟨a, ha, h⟩
+    exact ⟨a.ofLp, by simpa using ha, h⟩
+  · rintro ⟨a, ha, h⟩
+    exact ⟨WithLp.toLp 2 a, by simpa using ha, h⟩
 
 end CoplanarDoublePendulum
 

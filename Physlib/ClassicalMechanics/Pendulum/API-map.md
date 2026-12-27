@@ -43,6 +43,8 @@ stiffness matrix `K` is positive definite and is minus the derivative of the gen
 there. [18]
 Along a normal mode `K a = μ M a` the linearized motion is a harmonic oscillator whose mass and
 spring constant are the modal mass `aᵀ M a` and the modal stiffness `aᵀ K a`. [19]
+The squared angular frequencies of the normal modes are the roots of the quadratic
+characteristic polynomial `det (K - μ M)`. [20]
 
 ## Lean References
 
@@ -92,6 +94,8 @@ spring constant are the modal mass `aᵀ M a` and the modal stiffness `aᵀ K a`
    `CoplanarDoublePendulum.LinearizedEquationOfMotion`
 19. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/SmallAngle.lean — `CoplanarDoublePendulum.modeOscillator`,
    `CoplanarDoublePendulum.linearizedEquationOfMotion_of_modeOscillator`
+20. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/SmallAngle.lean — `CoplanarDoublePendulum.det_stiffnessMatrix_sub_smul_massMatrix`,
+   `CoplanarDoublePendulum.exists_normalMode_iff`
 
 ## References
 
