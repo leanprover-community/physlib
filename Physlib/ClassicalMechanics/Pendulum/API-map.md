@@ -73,8 +73,7 @@ Written out, they are two coupled second-order equations for the angles. [16]
    `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq`,
    `CoplanarDoublePendulum.gradLagrangian_eq_eulerLagrangeOp`,
    `CoplanarDoublePendulum.equationOfMotion_iff_gradLagrangian_eq_zero`
-16. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.deriv_momentum`,
-   `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq_of_differentiable`,
+16. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq_of_differentiable`,
    `CoplanarDoublePendulum.equationOfMotion_iff`
 
 ## References

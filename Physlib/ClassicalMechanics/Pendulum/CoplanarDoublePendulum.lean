@@ -450,21 +450,6 @@ lemma equationOfMotion_iff_gradLagrangian_eq_zero (q : Time → EuclideanSpace �
   rw [gradLagrangian_eq_eulerLagrangeOp P q hq, EquationOfMotion, funext_iff]
   rfl
 
-/-- The time derivative of a generalized momentum of the double pendulum. Each momentum is a
-multiple of one angular velocity plus a multiple of an angular velocity times
-`cos (q 0 - q 1)`, and differentiating the cosine brings in the difference of the angular
-velocities. -/
-lemma deriv_momentum (q : Time → EuclideanSpace ℝ (Fin 2)) (hq : Differentiable ℝ q)
-    (hv : Differentiable ℝ (∂ₜ q)) (A C : ℝ) (i j : Fin 2) (t : Time) :
-    ∂ₜ (fun s => A * ∂ₜ q s i + C * ∂ₜ q s j * Real.cos (q s 0 - q s 1)) t =
-      A * ∂ₜ (∂ₜ q) t i + C * ∂ₜ (∂ₜ q) t j * Real.cos (q t 0 - q t 1) -
-        C * ∂ₜ q t j * Real.sin (q t 0 - q t 1) * (∂ₜ q t 0 - ∂ₜ q t 1) := by
-  rw [Time.deriv_eq]
-  simp (disch := fun_prop) only [fderiv_fun_add, fderiv_const_mul, fderiv_fun_mul, fderiv_cos,
-    fderiv_fun_sub]
-  simp [Time.fderiv_euclid hq, Time.fderiv_euclid hv, ← Time.deriv_eq]
-  ring
-
 /-- For a motion that is twice differentiable, the Euler–Lagrange operator in terms of the
 angles, the angular velocities and the angular accelerations. -/
 lemma eulerLagrangeOp_lagrangian_eq_of_differentiable (q : Time → EuclideanSpace ℝ (Fin 2))
@@ -479,8 +464,16 @@ lemma eulerLagrangeOp_lagrangian_eq_of_differentiable (q : Time → EuclideanSpa
           P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q t 0 ^ 2 * Real.sin (q t 0 - q t 1) +
           P.m₂ * P.g * P.ℓ₂ * Real.sin (q t 1)] := by
   have hc : Differentiable ℝ fun s => Real.cos (q s 0 - q s 1) := by fun_prop
-  rw [eulerLagrangeOp_lagrangian_eq, Time.deriv_toLp_two (by fun_prop) (by fun_prop),
-    deriv_momentum q hq hv, deriv_momentum q hq hv]
+  have hp : ∀ (A C : ℝ) (i j : Fin 2),
+      ∂ₜ (fun s => A * ∂ₜ q s i + C * ∂ₜ q s j * Real.cos (q s 0 - q s 1)) t =
+        A * ∂ₜ (∂ₜ q) t i + C * ∂ₜ (∂ₜ q) t j * Real.cos (q t 0 - q t 1) -
+          C * ∂ₜ q t j * Real.sin (q t 0 - q t 1) * (∂ₜ q t 0 - ∂ₜ q t 1) := fun A C i j => by
+    rw [Time.deriv_eq]
+    simp (disch := fun_prop) only [fderiv_fun_add, fderiv_const_mul, fderiv_fun_mul, fderiv_cos,
+      fderiv_fun_sub]
+    simp [Time.fderiv_euclid hq, Time.fderiv_euclid hv, ← Time.deriv_eq]
+    ring
+  rw [eulerLagrangeOp_lagrangian_eq, Time.deriv_toLp_two (by fun_prop) (by fun_prop), hp, hp]
   ext i
   fin_cases i <;> simp <;> ring
 
