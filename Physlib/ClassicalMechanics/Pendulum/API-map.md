@@ -38,6 +38,7 @@ Lagrangian, and for a smooth motion they hold exactly when the action is station
 Written out, they are two coupled second-order equations for the angles. [16]
 The energy, the kinetic plus the potential energy, changes at the rate given by the angular
 velocities paired with the left sides of the equations of motion. [17]
+Along smooth solutions of the equations of motion the energy is conserved. [18]
 
 ## Lean References
 
@@ -80,6 +81,8 @@ velocities paired with the left sides of the equations of motion. [17]
    `CoplanarDoublePendulum.equationOfMotion_iff`
 17. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Energy.lean — `CoplanarDoublePendulum.energy`,
    `CoplanarDoublePendulum.energy_eq`, `CoplanarDoublePendulum.energy_deriv`
+18. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Energy.lean — `CoplanarDoublePendulum.deriv_angles`,
+   `CoplanarDoublePendulum.energy_conservation_of_equationOfMotion`
 
 ## References
 
