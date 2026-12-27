@@ -61,6 +61,7 @@ here. Every lemma of this file about a general parameter therefore carries its d
 - `continuousOn_completeEllipticK` : `K` is continuous on `(-∞, 1)`.
 - `continuousAt_completeEllipticK` : `K` is continuous at every `m < 1`.
 - `incompleteEllipticF` : the incomplete elliptic integral of the first kind.
+- `incompleteEllipticF_neg` : it is an odd function of the angle.
 - `hasDerivAt_incompleteEllipticF` : for `m < 1`, its derivative in the angle is the integrand.
 - `strictMono_incompleteEllipticF` : for `m < 1`, it is strictly increasing in the angle.
 - `incompleteEllipticF_add_pi` : for `m < 1`, it grows by `2 K m` when the angle grows by `π`.
@@ -294,6 +295,15 @@ lemma incompleteEllipticF_zero (m : ℝ) : incompleteEllipticF m 0 = 0 :=
 @[simp]
 lemma incompleteEllipticF_pi_div_two (m : ℝ) :
     incompleteEllipticF m (π / 2) = completeEllipticK m := rfl
+
+/-- The incomplete integral is an odd function of the angle, `F(-φ, m) = -F(φ, m)`. -/
+@[simp]
+lemma incompleteEllipticF_neg (m φ : ℝ) :
+    incompleteEllipticF m (-φ) = -incompleteEllipticF m φ := by
+  have h := intervalIntegral.integral_comp_neg
+    (fun ψ => (1 - m * sin ψ ^ 2) ^ (-(1 / 2 : ℝ))) (a := 0) (b := φ)
+  simp only [sin_neg, neg_sq, neg_zero] at h
+  rw [incompleteEllipticF, incompleteEllipticF, h, intervalIntegral.integral_symm]
 
 /-- For `m < 1` the derivative of the incomplete integral with respect to the angle `φ` is its
 integrand `(1 - m sin² φ) ^ (-1/2)`. -/
