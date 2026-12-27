@@ -10,14 +10,13 @@ public import Physlib.ClassicalMechanics.HarmonicOscillator.Basic
 
 # Initial conditions for the harmonic oscillator
 
-We recover the oscillator's state at time zero from initial data given at one or two times.
+We define initial conditions for the harmonic oscillator as its position and velocity at time zero.
 
 ## i. Overview
 
-A mass on a spring can pass through equilibrium in either direction. Its position alone
-does not tell us which way it is moving. Its position and velocity at any one time
-determine the motion. Two positions or two velocities can also determine the motion,
-depending on the time between them.
+The fields `x₀` and `v₀` of `InitialConditions` give the displacement from equilibrium and
+the velocity at time zero. Each `toInitialConditions` function converts a different choice
+of data into this pair.
 
 ## ii. Key results
 
@@ -70,16 +69,18 @@ displacement points to the right and its initial velocity is zero.
 
 ## B. Relation to other types of initial conditions
 
-After half a period, both position and velocity reverse sign. After a full period, both
-repeat. If the times differ by a multiple of half a period, the first position already
-determines the second. The two positions then give no information about the velocity
-at the first time. Likewise, two velocities leave the position at the first time unknown.
+The first conversion takes the position and velocity at the same time. The other two
+take either two positions or two velocities. Both of these formulas divide by
+`sin (S.ω * (t₂ - t₁))`, where `S.ω` is the angular frequency.
 
-For an oscillator `S` with angular frequency `S.ω`, two positions or two velocities at
-times `t₁` and `t₂` determine the motion precisely when `sin (S.ω * (t₂ - t₁)) ≠ 0`.
-Both conversions are defined for all time pairs. Under this condition, `Consistency.lean`
-proves that the resulting motion has the specified positions or velocities at both times.
-`AmplitudePhase.lean` describes the motion by its amplitude and phase.
+The denominator vanishes when the time interval is a multiple of half a period.
+For example, after half a period the second position is the negative of the first,
+whatever the initial velocity. The two positions then leave the velocity undetermined.
+The same argument applies to two velocities and the unknown position.
+
+The functions are defined for all time pairs. When the denominator is nonzero,
+`Consistency.lean` proves that the resulting motion has the given positions or velocities
+at both times.
 
 ### B.1. Initial conditions at arbitrary time
 
