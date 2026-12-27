@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Aadarsh Agarwal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Aadarsh Agarwal
+Authors: Aadarsh Agarwal, Michel Hua
 -/
 module
 
