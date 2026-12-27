@@ -35,6 +35,8 @@ straight down.
   velocity when the second string is momentarily not rotating.
 - `norm_sq_deriv_spaceTrajectory_fst` and `norm_sq_deriv_spaceTrajectory_snd` give the squares of
   the two speeds.
+- `kineticEnergy_eq` writes the kinetic energy in terms of the two angles and angular
+  velocities.
 
 ## iii. Table of contents
 
@@ -200,7 +202,7 @@ end ConfigurationSpace
 Each angle is given by a real-valued function of time, called a lift. The second string
 starts at the moving first bob, so its rotation gives the velocity of the second bob
 relative to the first. If the second angle is momentarily stationary, the two velocities
-coincide. Squaring the velocities gives the speeds that enter the kinetic energy.
+coincide. Squaring the velocities gives the speeds, and hence the kinetic energy.
 -/
 
 open Time SimplePendulum.Trajectory
@@ -263,6 +265,30 @@ lemma norm_sq_deriv_spaceTrajectory_snd (h₁ : Differentiable ℝ φ₁) (h₂ 
     Matrix.cons_val_fin_one]
   linear_combination P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 * Real.sin_sq_add_cos_sq (φ₁ t 0) +
     P.ℓ₂ ^ 2 * ((∂ₜ φ₂ t) 0) ^ 2 * Real.sin_sq_add_cos_sq (φ₂ t 0)
+
+/-- The kinetic energy of the two bobs along the motion described by the lifted angles
+`φ₁` and `φ₂`. -/
+def kineticEnergy (t : Time) : ℝ :=
+  1 / 2 * P.m₁ * ‖∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t‖ ^ 2 +
+    1 / 2 * P.m₂ * ‖∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).2) t‖ ^ 2
+
+/-- The kinetic energy in terms of the two angles and angular velocities. The first string
+carries both bobs, so its angular velocity enters with the total mass. -/
+lemma kineticEnergy_eq (h₁ : Differentiable ℝ φ₁) (h₂ : Differentiable ℝ φ₂) (t : Time) :
+    kineticEnergy P φ₁ φ₂ t =
+      1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 +
+        1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * ((∂ₜ φ₂ t) 0) ^ 2 +
+        P.m₂ * P.ℓ₁ * P.ℓ₂ * (∂ₜ φ₁ t) 0 * (∂ₜ φ₂ t) 0 * Real.cos (φ₁ t 0 - φ₂ t 0) := by
+  rw [kineticEnergy, norm_sq_deriv_spaceTrajectory_fst P φ₁ φ₂ h₁ t,
+    norm_sq_deriv_spaceTrajectory_snd P φ₁ φ₂ h₁ h₂ t]
+  ring
+
+/-- The kinetic energy is non-negative. -/
+lemma kineticEnergy_nonneg (t : Time) : 0 ≤ kineticEnergy P φ₁ φ₂ t := by
+  have := P.m₁_pos
+  have := P.m₂_pos
+  unfold kineticEnergy
+  positivity
 
 /-!
 ## D. Relation to the Lagrangian

@@ -29,7 +29,8 @@ when both strings point straight down, and for positive lengths only there. [9] 
 differentiable lift of each angle, the second bob's velocity is the first bob's velocity plus the
 tangential velocity due to rotation of the second string. If the second string is momentarily not
 rotating, the two bobs have the same velocity. [10] Squaring gives the speeds, with a cross term
-in the second bob's speed from the motion of the first bob. [11]
+in the second bob's speed from the motion of the first bob. [11] In the kinetic energy the first
+angular velocity enters with the total mass, since the first string carries both bobs. [12]
 
 ## Lean References
 
@@ -56,6 +57,8 @@ in the second bob's speed from the motion of the first bob. [11]
    `CoplanarDoublePendulum.velocity_eq_of_snd_angularVelocity_eq_zero`
 11. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_snd`
+12. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.kineticEnergy`,
+   `CoplanarDoublePendulum.kineticEnergy_eq`, `CoplanarDoublePendulum.kineticEnergy_nonneg`
 
 ## References
 
