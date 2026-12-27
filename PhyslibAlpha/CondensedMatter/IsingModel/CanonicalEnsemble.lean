@@ -24,9 +24,10 @@ Reversing every spin preserves each pair product and hence the exchange energy.
 When the field vanishes, this permutation preserves the entire canonical ensemble
 for either sign of the exchange coupling.
 
-In a finite system at zero field, the two contributions to the mean total
-magnetization from a configuration and its reversal cancel. This argument
-also applies to any observable that changes sign under spin reversal.
+The total magnetization is the sum of the spins. Reversing all spins changes its sign
+at any field. At zero field a configuration and its reversal have the same probability,
+so their contributions to the mean cancel. The same argument works for any observable
+that changes sign under spin reversal.
 
 ## ii. Key results
 
@@ -138,14 +139,21 @@ lemma integral_eq_zero_of_reversal_neg (hh : I.h = 0) (A : I.Configuration → �
   simp only [hA, integral_neg] at h
   exact CharZero.eq_neg_self_iff.mp h.symm
 
-/-- The thermal mean of the total spin along the field axis, in units of one spin. -/
+/-- The total magnetization along the field axis in units of one spin. -/
+noncomputable def totalMagnetization (σ : I.Configuration) : ℝ :=
+  ∑ i, spin (σ i)
+
+/-- Reversing all spins changes the sign of the total magnetization at any field. -/
+lemma totalMagnetization_reversal (σ : I.Configuration) :
+    I.totalMagnetization (I.reversal σ) = -I.totalMagnetization σ := by
+  simp only [totalMagnetization, spin_reversal, sum_neg_distrib]
+
+/-- The thermal mean of the total magnetization of the finite graph. -/
 noncomputable def meanMagnetization : ℝ :=
-  ∫ σ, (∑ i, spin (σ i)) ∂I.canonicalEnsemble.μProd kB T
+  ∫ σ, I.totalMagnetization σ ∂I.canonicalEnsemble.μProd kB T
 
 /-- At zero field the mean total magnetization vanishes on every finite graph. -/
-lemma meanMagnetization_eq_zero (hh : I.h = 0) : I.meanMagnetization kB T = 0 := by
-  apply I.integral_eq_zero_of_reversal_neg kB T hh (fun σ => ∑ i, spin (σ i))
-  intro σ
-  simp only [spin_reversal, sum_neg_distrib]
+lemma meanMagnetization_eq_zero (hh : I.h = 0) : I.meanMagnetization kB T = 0 :=
+  I.integral_eq_zero_of_reversal_neg kB T hh I.totalMagnetization I.totalMagnetization_reversal
 
 end CondensedMatter.IsingModel
