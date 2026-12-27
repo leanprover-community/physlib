@@ -241,13 +241,14 @@ open Filter Topology in
 nontrivial time interval loses energy over that interval. -/
 lemma energy_lt_of_pos (xₜ : Time → EuclideanSpace ℝ (Fin 1))
     (hEOM : S.EquationOfMotion xₜ) (hx : ContDiff ℝ ∞ xₜ)
-    (hγ : 0 < S.γ) {a b : ℝ} (hab : a < b) (hE : 0 < S.energy xₜ ⟨a⟩) :
-    S.energy xₜ ⟨b⟩ < S.energy xₜ ⟨a⟩ := by
+    (hγ : 0 < S.γ) {a b : Time} (hab : a < b) (hE : 0 < S.energy xₜ a) :
+    S.energy xₜ b < S.energy xₜ a := by
+  rw [Time.lt_def] at hab
   have hanti := S.energy_antitone xₜ hEOM hx
   refine lt_of_le_of_ne (hanti hab.le) ?_
   intro heq
   obtain ⟨c, hac, hcb⟩ := exists_between hab
-  have hconst : S.energy xₜ =ᶠ[𝓝 (⟨c⟩ : Time)] fun _ => S.energy xₜ ⟨a⟩ := by
+  have hconst : S.energy xₜ =ᶠ[𝓝 (⟨c⟩ : Time)] fun _ => S.energy xₜ a := by
     filter_upwards [Time.toRealCLE.continuous.continuousAt (Ioo_mem_nhds hac hcb)] with t ht
     exact hanti.eq_of_ge_of_le heq.symm ht.1.le ht.2.le
   have hv : ∂ₜ xₜ =ᶠ[𝓝 (⟨c⟩ : Time)] fun _ => 0 := by
