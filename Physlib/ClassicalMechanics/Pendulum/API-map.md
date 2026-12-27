@@ -25,7 +25,8 @@ two angles from the downward vertical, each modulo a full turn. The second bob's
 of the two string displacements. [7] Each string keeps its length, and for nonzero lengths the
 two positions determine the configuration. [8] Along a differentiable lift of each angle,
 the second bob's velocity is the first bob's velocity plus the tangential velocity due to
-rotation of the second string. [9]
+rotation of the second string. If the second string is momentarily not rotating, the two bobs
+have the same velocity. [9]
 
 ## Lean References
 
@@ -43,7 +44,8 @@ rotation of the second string. [9]
    `CoplanarDoublePendulum.ConfigurationSpace.toSpace_injective`
 9. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.spaceTrajectory`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_fst`,
-   `CoplanarDoublePendulum.deriv_spaceTrajectory_snd`
+   `CoplanarDoublePendulum.deriv_spaceTrajectory_snd`,
+   `CoplanarDoublePendulum.velocity_eq_of_snd_angularVelocity_eq_zero`
 
 ## References
 

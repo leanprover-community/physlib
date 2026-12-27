@@ -24,6 +24,8 @@ along the second string. Its time derivative gives the relative velocity of the 
 - `ConfigurationSpace.toSpace_injective` shows that they determine the configuration when both
   strings have nonzero length.
 - `deriv_spaceTrajectory_fst` and `deriv_spaceTrajectory_snd` give the two velocities.
+- `velocity_eq_of_snd_angularVelocity_eq_zero` shows that the two bobs move with the same
+  velocity when the second string is momentarily not rotating.
 
 ## iii. Table of contents
 
