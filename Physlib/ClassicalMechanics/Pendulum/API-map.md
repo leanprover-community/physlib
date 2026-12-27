@@ -60,7 +60,7 @@ up, giving four equilibria. [16]
 10. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.spaceTrajectory`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_snd`,
-   `CoplanarDoublePendulum.velocity_eq_of_snd_angularVelocity_eq_zero`
+   `CoplanarDoublePendulum.deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero`
 11. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_snd`
 12. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.kineticEnergy`,
