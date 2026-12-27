@@ -24,17 +24,24 @@ Reversing every spin preserves each pair product and hence the exchange energy.
 When the field vanishes, this permutation preserves the entire canonical ensemble
 for either sign of the exchange coupling.
 
+In a finite system at zero field, the two contributions to the mean total
+magnetization from a configuration and its reversal cancel. This argument
+also applies to any observable that changes sign under spin reversal.
+
 ## ii. Key results
 
 - `energy_reversal` applies to each finite region, even on an infinite graph.
 - `canonicalEnsemble` makes a finite Ising model a `CanonicalEnsemble`.
 - `congr_reversal` gives the spin reversal symmetry of the zero-field ensemble.
 - `probability_reversal` gives equal probabilities for each pair of reversed configurations.
+- `integral_eq_zero_of_reversal_neg` gives zero mean for every observable odd under reversal.
+- `meanMagnetization_eq_zero` applies this symmetry to the total magnetization.
 
 ## iii. Table of contents
 
 - A. Global spin reversal
 - B. Canonical ensemble
+- C. Odd observables and zero-field magnetization
 
 ## iv. References
 
@@ -110,5 +117,35 @@ lemma probability_reversal (hh : I.h = 0) (kB : BoltzmannConstant) (T : Temperat
     I.canonicalEnsemble.probability kB T (I.reversal σ) =
       I.canonicalEnsemble.probability kB T σ := by
   rw [← CanonicalEnsemble.probability_congr, I.congr_reversal hh]
+
+/-! ## C. Odd observables and zero-field magnetization -/
+
+variable (kB : BoltzmannConstant) (T : Temperature)
+
+/-- Global spin reversal preserves the canonical probability measure in zero field. -/
+lemma measurePreserving_reversal (hh : I.h = 0) :
+    MeasurePreserving I.reversal (I.canonicalEnsemble.μProd kB T)
+      (I.canonicalEnsemble.μProd kB T) := by
+  refine ⟨I.reversal.measurable, ?_⟩
+  rw [I.reversal.map_apply_eq_iff_map_symm_apply_eq, ← CanonicalEnsemble.μProd_congr,
+    I.congr_reversal hh]
+
+/-- At zero field every observable that changes sign under spin reversal has zero mean. -/
+lemma integral_eq_zero_of_reversal_neg (hh : I.h = 0) (A : I.Configuration → ℝ)
+    (hA : ∀ σ, A (I.reversal σ) = -A σ) :
+    ∫ σ, A σ ∂I.canonicalEnsemble.μProd kB T = 0 := by
+  have h := (I.measurePreserving_reversal kB T hh).integral_comp' A
+  simp only [hA, integral_neg] at h
+  exact CharZero.eq_neg_self_iff.mp h.symm
+
+/-- The thermal mean of the total spin along the field axis, in units of one spin. -/
+noncomputable def meanMagnetization : ℝ :=
+  ∫ σ, (∑ i, spin (σ i)) ∂I.canonicalEnsemble.μProd kB T
+
+/-- At zero field the mean total magnetization vanishes on every finite graph. -/
+lemma meanMagnetization_eq_zero (hh : I.h = 0) : I.meanMagnetization kB T = 0 := by
+  apply I.integral_eq_zero_of_reversal_neg kB T hh (fun σ => ∑ i, spin (σ i))
+  intro σ
+  simp only [spin_reversal, sum_neg_distrib]
 
 end CondensedMatter.IsingModel
