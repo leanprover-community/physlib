@@ -31,8 +31,8 @@ straight down.
 - `ConfigurationSpace.potentialEnergy_eq_hanging_iff` shows that for positive string lengths the
   hanging configuration is the unique minimum of the potential energy.
 - `deriv_spaceTrajectory_fst` and `deriv_spaceTrajectory_snd` give the two velocities.
-- `velocity_eq_of_snd_angularVelocity_eq_zero` shows that the two bobs move with the same
-  velocity when the second string is momentarily not rotating.
+- `deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero` shows that the two bobs move with the
+  same velocity when the second string is momentarily not rotating.
 - `norm_sq_deriv_spaceTrajectory_fst` and `norm_sq_deriv_spaceTrajectory_snd` give the squares of
   the two speeds.
 - `kineticEnergy_eq` writes the kinetic energy in terms of the two angles and angular
@@ -191,7 +191,6 @@ lemma potentialEnergy_eq_hanging_iff (h₁ : 0 < P.ℓ₁) (h₂ : 0 < P.ℓ₂)
     mul_pos (mul_pos (add_pos P.m₁_pos P.m₂_pos) P.g_pos) h₁
   have a₂ : 0 < P.m₂ * P.g * P.ℓ₂ := mul_pos (mul_pos P.m₂_pos P.g_pos) h₂
   rw [potentialEnergy_hanging, potentialEnergy_eq] at h
-  -- Each cosine is at most one, so both must equal one.
   have e₁ : q.φ₁.cos = 1 := by nlinarith [mul_le_mul_of_nonneg_left hc₂ a₂.le]
   have e₂ : q.φ₂.cos = 1 := by nlinarith [mul_le_mul_of_nonneg_left hc₁ a₁.le]
   exact ConfigurationSpace.ext ((q.φ₁.cos_eq_one_iff).mp e₁) ((q.φ₂.cos_eq_one_iff).mp e₂)
@@ -215,6 +214,16 @@ variable (P : CoplanarDoublePendulum) (φ₁ φ₂ : Time → EuclideanSpace ℝ
 def spaceTrajectory (t : Time) : Space 2 × Space 2 :=
   ConfigurationSpace.toSpace P ⟨ofLift φ₁ t, ofLift φ₂ t⟩
 
+/-- The path of the first bob is the path of a simple pendulum of length `ℓ₁`. -/
+lemma spaceTrajectory_fst_eq :
+    (fun s => (spaceTrajectory P φ₁ φ₂ s).1) = toSpace P.ℓ₁ (ofLift φ₁) := rfl
+
+/-- The path of the second bob is the sum of the paths of two simple pendulums, of lengths
+`ℓ₁` and `ℓ₂`. -/
+lemma spaceTrajectory_snd_eq :
+    (fun s => (spaceTrajectory P φ₁ φ₂ s).2) =
+      fun s => toSpace P.ℓ₁ (ofLift φ₁) s + toSpace P.ℓ₂ (ofLift φ₂) s := rfl
+
 /-- The first bob moves tangentially to the circle about the fixed pivot. -/
 lemma deriv_spaceTrajectory_fst (h₁ : Differentiable ℝ φ₁) (t : Time) :
     ∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t =
@@ -230,16 +239,14 @@ lemma deriv_spaceTrajectory_snd (h₁ : Differentiable ℝ φ₁) (h₂ : Differ
         !₂[P.ℓ₂ * Real.cos (φ₂ t 0) * (∂ₜ φ₂ t) 0, P.ℓ₂ * Real.sin (φ₂ t 0) * (∂ₜ φ₂ t) 0] := by
   have hd₁ := differentiable_toSpace_ofLift P.ℓ₁ φ₁ h₁
   have hd₂ := differentiable_toSpace_ofLift P.ℓ₂ φ₂ h₂
-  change ∂ₜᵥ (fun s => toSpace P.ℓ₁ (ofLift φ₁) s + toSpace P.ℓ₂ (ofLift φ₂) s) t =
-    ∂ₜᵥ (toSpace P.ℓ₁ (ofLift φ₁)) t + _
-  rw [← deriv_toSpace_ofLift P.ℓ₂ φ₂ h₂ t, derivVec_eq_deriv_vsub_zero (hd₁.fun_add hd₂),
-    derivVec_eq_deriv_vsub_zero hd₁, derivVec_eq_deriv_vsub_zero hd₂,
-    Time.deriv_add _ _ (hd₁ t) (hd₂ t)]
+  rw [spaceTrajectory_snd_eq, spaceTrajectory_fst_eq, ← deriv_toSpace_ofLift P.ℓ₂ φ₂ h₂ t,
+    derivVec_eq_deriv_vsub_zero (hd₁.fun_add hd₂), derivVec_eq_deriv_vsub_zero hd₁,
+    derivVec_eq_deriv_vsub_zero hd₂, Time.deriv_add _ _ (hd₁ t) (hd₂ t)]
   ext i
   simp [Space.vsub_apply]
 
 /-- When the second string has zero angular velocity, both bobs have the same velocity. -/
-lemma velocity_eq_of_snd_angularVelocity_eq_zero (h₁ : Differentiable ℝ φ₁)
+lemma deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero (h₁ : Differentiable ℝ φ₁)
     (h₂ : Differentiable ℝ φ₂) (t : Time) (h : (∂ₜ φ₂ t) 0 = 0) :
     ∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).2) t =
       ∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t := by
