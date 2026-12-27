@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2024 Joseph Tooby-Smith. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joseph Tooby-Smith
+Authors: Nikolai Kashcheev, Joseph Tooby-Smith
 -/
 module
 
@@ -279,7 +279,7 @@ lemma dual_id : @dual d 1 = 1 := by
 
 ### B.2. The dual of sums and products
 
-The Minkowski dual distributes over sums and differences but reverses the order of a product.
+We show that the dual swaps multiplication, i.e. `dual (Λ * Λ') = dual Λ' * dual Λ`.
 
 -/
 
@@ -291,7 +291,7 @@ lemma dual_add : dual (Λ + Λ') = dual Λ + dual Λ' := by
 lemma dual_sub : dual (Λ - Λ') = dual Λ - dual Λ' := by
   simp only [dual, transpose_sub, mul_sub, sub_mul]
 
-/-- The Minkowski dual of a product reverses the order of its factors. -/
+/-- The Minkowski dual swaps multiplications (acts contravariantly). -/
 @[simp]
 lemma dual_mul : dual (Λ * Λ') = dual Λ' * dual Λ := by
   simp only [dual, transpose_mul, ← mul_assoc]
