@@ -45,6 +45,8 @@ A normal mode with nonzero amplitude exists exactly when `ω²` is a root of the
 characteristic polynomial `det (K - ω² M)`. [19]
 For equal masses on strings of equal length `ℓ` the two frequencies are
 `ω² = (2 ∓ √2) g / ℓ`. [20]
+The slower mode swings the two bobs in the same direction with amplitudes `(1, √2)`, the
+faster one in opposite directions with amplitudes `(1, -√2)`. [21]
 
 ## Lean References
 
@@ -94,6 +96,8 @@ For equal masses on strings of equal length `ℓ` the two frequencies are
 19. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.det_stiffnessMatrix_sub_smul_massMatrix`,
    `CoplanarDoublePendulum.exists_normalMode_iff`
 20. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.exists_normalMode_iff_of_eq`
+21. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.linearizedEquationOfMotion_inPhase`,
+   `CoplanarDoublePendulum.linearizedEquationOfMotion_antiPhase`
 
 ## References
 

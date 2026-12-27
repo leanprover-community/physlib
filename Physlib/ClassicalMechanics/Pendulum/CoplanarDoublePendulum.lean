@@ -56,6 +56,8 @@ straight down.
   characteristic polynomial.
 - `exists_normalMode_iff_of_eq` finds the frequencies `ω ^ 2 = (2 ∓ √2) g / ℓ` for equal masses
   and equal lengths.
+- `linearizedEquationOfMotion_inPhase` and `linearizedEquationOfMotion_antiPhase` give the two
+  mode shapes `(1, ±√2)` in that case.
 
 ## iii. Table of contents
 
@@ -705,6 +707,31 @@ lemma exists_normalMode_iff_of_eq (hm : P.m₁ = P.m₂) (hℓ : P.ℓ₁ = P.�
     linear_combination P.g ^ 2 * h2
   rw [e]
   simp [hℓ₂, hm₂, sub_eq_zero]
+
+/-- For equal masses and equal lengths, the slower normal mode, with `ω ^ 2 = (2 - √2) g / ℓ`,
+has the amplitude `(1, √2)`: the two bobs swing in the same direction, the lower one with the
+larger angle. -/
+lemma linearizedEquationOfMotion_inPhase (hm : P.m₁ = P.m₂) (hℓ : P.ℓ₁ = P.ℓ₂) (ω : ℝ)
+    (hω : ω ^ 2 = (2 - √2) * P.g / P.ℓ₂) :
+    LinearizedEquationOfMotion P (fun s => Real.cos (ω * s.val) • !₂[1, √2]) := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [linearizedEquationOfMotion_cos_mul_smul_iff, hω]
+  ext i
+  fin_cases i <;>
+    simp [stiffnessMatrix, massMatrix_zero, mulVec, dotProduct, Fin.sum_univ_two, hm, hℓ] <;>
+    field_simp <;> linear_combination P.m₂ * P.g * P.ℓ₂ * h2
+
+/-- For equal masses and equal lengths, the faster normal mode, with `ω ^ 2 = (2 + √2) g / ℓ`,
+has the amplitude `(1, -√2)`: the two bobs swing in opposite directions. -/
+lemma linearizedEquationOfMotion_antiPhase (hm : P.m₁ = P.m₂) (hℓ : P.ℓ₁ = P.ℓ₂) (ω : ℝ)
+    (hω : ω ^ 2 = (2 + √2) * P.g / P.ℓ₂) :
+    LinearizedEquationOfMotion P (fun s => Real.cos (ω * s.val) • !₂[1, -√2]) := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [linearizedEquationOfMotion_cos_mul_smul_iff, hω]
+  ext i
+  fin_cases i <;>
+    simp [stiffnessMatrix, massMatrix_zero, mulVec, dotProduct, Fin.sum_univ_two, hm, hℓ] <;>
+    field_simp <;> linear_combination P.m₂ * P.g * P.ℓ₂ * h2
 
 end CoplanarDoublePendulum
 
