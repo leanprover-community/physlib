@@ -198,6 +198,14 @@ lemma beta_fun_T_eq_on_Ioi :
   intro t ht
   exact beta_fun_T_formula kB t ht
 
+/-- The inverse temperature tends to infinity as the temperature approaches zero from above. -/
+lemma tendsto_betaFromReal_nhdsWithin_zero (kB : BoltzmannConstant) :
+    Tendsto (betaFromReal kB) (𝓝[>] 0) atTop := by
+  have h : Tendsto (fun t : ℝ => t⁻¹) (𝓝[>] 0) atTop := tendsto_inv_nhdsGT_zero
+  refine (h.atTop_div_const kB.val_pos).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  rw [beta_fun_T_formula kB t ht, one_div, mul_inv_rev, div_eq_mul_inv]
+
 lemma deriv_beta_wrt_T (T : Temperature) (hT_pos : 0 < T.val) :
     HasDerivWithinAt (betaFromReal kB) (-1 / ((kB : ℝ) * (T.val : ℝ)^2)) (Set.Ioi 0)
       (T.val : ℝ) := by
