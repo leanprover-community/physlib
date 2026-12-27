@@ -32,6 +32,14 @@ The rotations alone, the products of rotations and Galilean boosts, and the rest
 transformations are examples. That there are no others in three or more space dimensions is shown
 in `PhyslibAlpha.Relativity.KinematicalGroup.Classification`.
 
+Here inertial frames enter only through the transformations between them. Physlib also defines the
+frames themselves, by `ClassicalMechanics.ReferenceFrame` and `ReferenceFrame.IsInertial` in
+`Physlib.SpaceAndTime.ReferenceFrame`. All those frames share one absolute time, so they correspond
+to the Galilean example only. The transformations between inertial orthonormal frames with a common
+origin of time and space and axes of the same handedness should be exactly the elements of
+`KinematicalGroup.galilean`. This is not proved here. Lorentz boosts mix time and space, and do not
+relate two frames of this kind.
+
 ## ii. Key results
 
 - `KinematicalGroup` : The groups of transformations between inertial frames.
