@@ -52,6 +52,8 @@ straight down.
 - `LinearizedEquationOfMotion` is the linearization `M q̈ + K q = 0` about the hanging
   configuration, and `linearizedEquationOfMotion_cos_mul_smul_iff` characterizes its normal
   modes.
+- `exists_normalMode_iff` gives the angular frequencies of the normal modes as the roots of the
+  characteristic polynomial.
 
 ## iii. Table of contents
 
@@ -653,6 +655,33 @@ lemma linearizedEquationOfMotion_cos_mul_smul_iff (ω : ℝ) (a : EuclideanSpace
     simpa using h 0
   · intro h t
     simp [h]
+
+/-- The characteristic polynomial of the small oscillations: the determinant of
+`K - ω ^ 2 • M` as a quadratic polynomial in `ω ^ 2`. -/
+lemma det_stiffnessMatrix_sub_smul_massMatrix (ω : ℝ) :
+    (stiffnessMatrix P - ω ^ 2 • massMatrix P 0).det =
+      P.m₁ * P.m₂ * P.ℓ₁ ^ 2 * P.ℓ₂ ^ 2 * ω ^ 4 -
+        (P.m₁ + P.m₂) * P.m₂ * P.g * P.ℓ₁ * P.ℓ₂ * (P.ℓ₁ + P.ℓ₂) * ω ^ 2 +
+        (P.m₁ + P.m₂) * P.m₂ * P.g ^ 2 * P.ℓ₁ * P.ℓ₂ := by
+  rw [Matrix.det_fin_two]
+  simp [stiffnessMatrix, massMatrix, diagonal]
+  ring
+
+/-- The angular frequencies of the normal modes: there is a normal mode `cos (ω t) • a` with a
+nonzero amplitude exactly when `ω ^ 2` is a root of the characteristic polynomial. -/
+lemma exists_normalMode_iff (ω : ℝ) :
+    (∃ a : EuclideanSpace ℝ (Fin 2), a ≠ 0 ∧
+        LinearizedEquationOfMotion P (fun s => Real.cos (ω * s.val) • a)) ↔
+      P.m₁ * P.m₂ * P.ℓ₁ ^ 2 * P.ℓ₂ ^ 2 * ω ^ 4 -
+        (P.m₁ + P.m₂) * P.m₂ * P.g * P.ℓ₁ * P.ℓ₂ * (P.ℓ₁ + P.ℓ₂) * ω ^ 2 +
+        (P.m₁ + P.m₂) * P.m₂ * P.g ^ 2 * P.ℓ₁ * P.ℓ₂ = 0 := by
+  simp only [linearizedEquationOfMotion_cos_mul_smul_iff]
+  rw [← det_stiffnessMatrix_sub_smul_massMatrix, ← Matrix.exists_mulVec_eq_zero_iff]
+  constructor
+  · rintro ⟨a, ha, h⟩
+    exact ⟨a.ofLp, by simpa using ha, h⟩
+  · rintro ⟨a, ha, h⟩
+    exact ⟨WithLp.toLp 2 a, by simpa using ha, h⟩
 
 end CoplanarDoublePendulum
 

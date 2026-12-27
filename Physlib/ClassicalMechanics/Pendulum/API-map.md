@@ -41,6 +41,8 @@ is positive definite. [17]
 Linearized about the hanging configuration the motion obeys `M q̈ + K q = 0`, with a positive
 definite stiffness matrix `K`, and a normal mode `cos (ω t) • a` solves it exactly when `a` lies
 in the kernel of `K - ω² M`. [18]
+A normal mode with nonzero amplitude exists exactly when `ω²` is a root of the quadratic
+characteristic polynomial `det (K - ω² M)`. [19]
 
 ## Lean References
 
@@ -87,6 +89,8 @@ in the kernel of `K - ω² M`. [18]
 18. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.stiffnessMatrix`,
    `CoplanarDoublePendulum.posDef_stiffnessMatrix`, `CoplanarDoublePendulum.LinearizedEquationOfMotion`,
    `CoplanarDoublePendulum.linearizedEquationOfMotion_cos_mul_smul_iff`
+19. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.det_stiffnessMatrix_sub_smul_massMatrix`,
+   `CoplanarDoublePendulum.exists_normalMode_iff`
 
 ## References
 
