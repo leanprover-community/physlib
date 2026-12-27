@@ -44,6 +44,8 @@ straight down.
 - `EquationOfMotion` is the Euler–Lagrange equations of the Lagrangian, and
   `equationOfMotion_iff_gradLagrangian_eq_zero` identifies them with the stationarity of the
   action for a smooth motion.
+- `equationOfMotion_iff` writes the equations of motion out as two coupled second-order
+  equations for the angles.
 
 ## iii. Table of contents
 
@@ -447,6 +449,65 @@ lemma equationOfMotion_iff_gradLagrangian_eq_zero (q : Time → EuclideanSpace �
     (hq : ContDiff ℝ ∞ q) : EquationOfMotion P q ↔ gradLagrangian P q = 0 := by
   rw [gradLagrangian_eq_eulerLagrangeOp P q hq, EquationOfMotion, funext_iff]
   rfl
+
+/-- The time derivative of a generalized momentum of the double pendulum. Each momentum is a
+multiple of one angular velocity plus a multiple of an angular velocity times
+`cos (q 0 - q 1)`, and differentiating the cosine brings in the difference of the angular
+velocities. -/
+lemma deriv_momentum (q : Time → EuclideanSpace ℝ (Fin 2)) (hq : Differentiable ℝ q)
+    (hv : Differentiable ℝ (∂ₜ q)) (A C : ℝ) (i j : Fin 2) (t : Time) :
+    ∂ₜ (fun s => A * ∂ₜ q s i + C * ∂ₜ q s j * Real.cos (q s 0 - q s 1)) t =
+      A * ∂ₜ (∂ₜ q) t i + C * ∂ₜ (∂ₜ q) t j * Real.cos (q t 0 - q t 1) -
+        C * ∂ₜ q t j * Real.sin (q t 0 - q t 1) * (∂ₜ q t 0 - ∂ₜ q t 1) := by
+  have e : ∀ (f : Time → EuclideanSpace ℝ (Fin 2)) (i : Fin 2), Differentiable ℝ f →
+      fderiv ℝ (fun s => f s i) t 1 = ∂ₜ f t i := fun f i hf => by
+    rw [← Time.deriv_eq, Time.deriv_euclid hf]
+  rw [Time.deriv_eq]
+  simp (disch := fun_prop) only [fderiv_fun_add, fderiv_const_mul, fderiv_fun_mul, fderiv_cos,
+    fderiv_fun_sub]
+  simp [e _ _ hq, e _ _ hv]
+  ring
+
+/-- For a motion that is twice differentiable, the Euler–Lagrange operator in terms of the
+angles, the angular velocities and the angular accelerations. -/
+lemma eulerLagrangeOp_lagrangian_eq_of_differentiable (q : Time → EuclideanSpace ℝ (Fin 2))
+    (hq : Differentiable ℝ q) (hv : Differentiable ℝ (∂ₜ q)) (t : Time) :
+    eulerLagrangeOp (lagrangian P) q t =
+      -!₂[(P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * ∂ₜ (∂ₜ q) t 0 +
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ (∂ₜ q) t 1 * Real.cos (q t 0 - q t 1) +
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q t 1 ^ 2 * Real.sin (q t 0 - q t 1) +
+          (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.sin (q t 0),
+        P.m₂ * P.ℓ₂ ^ 2 * ∂ₜ (∂ₜ q) t 1 +
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ (∂ₜ q) t 0 * Real.cos (q t 0 - q t 1) -
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q t 0 ^ 2 * Real.sin (q t 0 - q t 1) +
+          P.m₂ * P.g * P.ℓ₂ * Real.sin (q t 1)] := by
+  have hc : Differentiable ℝ fun s => Real.cos (q s 0 - q s 1) := by fun_prop
+  rw [eulerLagrangeOp_lagrangian_eq, Time.deriv_toLp_two (by fun_prop) (by fun_prop),
+    deriv_momentum q hq hv, deriv_momentum q hq hv]
+  ext i
+  fin_cases i <;> simp <;> ring
+
+/-- The equations of motion of the double pendulum written out: two coupled second-order
+equations for the angles, for a motion that is twice differentiable. -/
+lemma equationOfMotion_iff (q : Time → EuclideanSpace ℝ (Fin 2))
+    (hq : Differentiable ℝ q) (hv : Differentiable ℝ (∂ₜ q)) :
+    EquationOfMotion P q ↔ ∀ t,
+      (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * ∂ₜ (∂ₜ q) t 0 +
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ (∂ₜ q) t 1 * Real.cos (q t 0 - q t 1) +
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q t 1 ^ 2 * Real.sin (q t 0 - q t 1) +
+          (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.sin (q t 0) = 0 ∧
+        P.m₂ * P.ℓ₂ ^ 2 * ∂ₜ (∂ₜ q) t 1 +
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ (∂ₜ q) t 0 * Real.cos (q t 0 - q t 1) -
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q t 0 ^ 2 * Real.sin (q t 0 - q t 1) +
+          P.m₂ * P.g * P.ℓ₂ * Real.sin (q t 1) = 0 := by
+  refine forall_congr' fun t => ?_
+  rw [eulerLagrangeOp_lagrangian_eq_of_differentiable P q hq hv, neg_eq_zero]
+  constructor
+  · intro h
+    exact ⟨by simpa using congrArg (· 0) h, by simpa using congrArg (· 1) h⟩
+  · rintro ⟨h₀, h₁⟩
+    ext i
+    fin_cases i <;> simp [h₀, h₁]
 
 end CoplanarDoublePendulum
 

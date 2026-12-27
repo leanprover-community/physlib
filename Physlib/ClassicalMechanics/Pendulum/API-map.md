@@ -35,6 +35,7 @@ Lagrangian in the chart of the two angles is the kinetic minus the potential ene
 motion. [13] Its gradients give the generalized momenta and forces, which couple the two angles
 through the difference `φ₁ - φ₂`. [14] The equations of motion are the Euler–Lagrange equations of this
 Lagrangian, and for a smooth motion they hold exactly when the action is stationary. [15]
+Written out, they are two coupled second-order equations for the angles. [16]
 
 ## Lean References
 
@@ -72,6 +73,9 @@ Lagrangian, and for a smooth motion they hold exactly when the action is station
    `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq`,
    `CoplanarDoublePendulum.gradLagrangian_eq_eulerLagrangeOp`,
    `CoplanarDoublePendulum.equationOfMotion_iff_gradLagrangian_eq_zero`
+16. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.deriv_momentum`,
+   `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq_of_differentiable`,
+   `CoplanarDoublePendulum.equationOfMotion_iff`
 
 ## References
 
