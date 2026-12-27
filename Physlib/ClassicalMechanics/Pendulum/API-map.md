@@ -36,6 +36,8 @@ motion. [13] Its gradients give the generalized momenta and forces, which couple
 through the difference `φ₁ - φ₂`. [14] The equations of motion are the Euler–Lagrange equations of this
 Lagrangian, and for a smooth motion they hold exactly when the action is stationary. [15]
 Written out, they are two coupled second-order equations for the angles. [16]
+The kinetic term is a quadratic form in the angular velocities whose matrix, the mass matrix,
+is positive definite. [17]
 
 ## Lean References
 
@@ -76,6 +78,9 @@ Written out, they are two coupled second-order equations for the angles. [16]
 16. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.deriv_momentum`,
    `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq_of_differentiable`,
    `CoplanarDoublePendulum.equationOfMotion_iff`
+17. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.massMatrix`,
+   `CoplanarDoublePendulum.lagrangian_eq_massMatrix`, `CoplanarDoublePendulum.det_massMatrix`,
+   `CoplanarDoublePendulum.posDef_massMatrix`
 
 ## References
 

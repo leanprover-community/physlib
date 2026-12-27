@@ -46,6 +46,8 @@ straight down.
   action for a smooth motion.
 - `equationOfMotion_iff` writes the equations of motion out as two coupled second-order
   equations for the angles.
+- `massMatrix` is the matrix of the kinetic term, and `posDef_massMatrix` shows it is positive
+  definite.
 
 ## iii. Table of contents
 
@@ -54,6 +56,7 @@ straight down.
 - C. Velocities of the two bobs
 - D. The Lagrangian
 - E. The equations of motion
+- F. The mass matrix
 
 ## iv. References
 
@@ -508,6 +511,71 @@ lemma equationOfMotion_iff (q : Time → EuclideanSpace ℝ (Fin 2))
   · rintro ⟨h₀, h₁⟩
     ext i
     fin_cases i <;> simp [h₀, h₁]
+
+/-!
+## F. The mass matrix
+
+The kinetic term of the Lagrangian is a quadratic form in the angular velocities. Its matrix,
+the mass matrix, depends on the angles through `cos (x 0 - x 1)`, and is positive definite as
+long as both strings have nonzero length. Its value at the hanging configuration is the mass
+matrix of the small oscillations.
+-/
+
+open Matrix
+
+/-- The mass matrix of the double pendulum at the angles `x`: the matrix of the kinetic term of
+the Lagrangian as a quadratic form in the angular velocities. -/
+noncomputable def massMatrix (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![(P.m₁ + P.m₂) * P.ℓ₁ ^ 2, P.m₂ * P.ℓ₁ * P.ℓ₂ * Real.cos (x 0 - x 1);
+    P.m₂ * P.ℓ₁ * P.ℓ₂ * Real.cos (x 0 - x 1), P.m₂ * P.ℓ₂ ^ 2]
+
+/-- The Lagrangian is half the mass matrix quadratic form in the angular velocities, minus the
+potential energy. -/
+lemma lagrangian_eq_massMatrix (t : Time) (x v : EuclideanSpace ℝ (Fin 2)) :
+    lagrangian P t x v = 1 / 2 * (v.ofLp ⬝ᵥ massMatrix P x *ᵥ v.ofLp) +
+      ((P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (x 0) + P.m₂ * P.g * P.ℓ₂ * Real.cos (x 1)) := by
+  simp [lagrangian, massMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  ring
+
+/-- The determinant of the mass matrix. -/
+lemma det_massMatrix (x : EuclideanSpace ℝ (Fin 2)) :
+    (massMatrix P x).det =
+      P.m₂ * P.ℓ₁ ^ 2 * P.ℓ₂ ^ 2 * (P.m₁ + P.m₂ * Real.sin (x 0 - x 1) ^ 2) := by
+  rw [massMatrix, Matrix.det_fin_two_of]
+  linear_combination (-(P.m₂ ^ 2 * P.ℓ₁ ^ 2 * P.ℓ₂ ^ 2)) * Real.sin_sq_add_cos_sq (x 0 - x 1)
+
+/-- The mass matrix is positive definite when both strings have nonzero length: every nonzero
+angular velocity carries positive kinetic energy. -/
+lemma posDef_massMatrix (h₁ : P.ℓ₁ ≠ 0) (h₂ : P.ℓ₂ ≠ 0) (x : EuclideanSpace ℝ (Fin 2)) :
+    (massMatrix P x).PosDef := by
+  have hm₁ := P.m₁_pos
+  have hm₂ := P.m₂_pos
+  have hl₁ : 0 < P.ℓ₁ ^ 2 := by positivity
+  have hl₂ : 0 < P.ℓ₂ ^ 2 := by positivity
+  set c := Real.cos (x 0 - x 1)
+  have hc : c ^ 2 ≤ 1 := Real.cos_sq_le_one _
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ fun w hw => ?_
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [massMatrix]
+  simp only [massMatrix, star_trivial, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, Matrix.empty_val', Fin.isValue]
+  -- The quadratic form is a sum of three nonnegative squares, the first positive unless
+  -- `w 0 = 0`, and the last two together positive when `w 0 = 0` and `w 1 ≠ 0`.
+  have h₃ : 0 ≤ P.m₂ * P.ℓ₂ ^ 2 * w 1 ^ 2 * (1 - c ^ 2) := by
+    have := sub_nonneg.mpr hc
+    positivity
+  have key : 0 < P.m₁ * P.ℓ₁ ^ 2 * w 0 ^ 2 + P.m₂ * (P.ℓ₁ * w 0 + c * P.ℓ₂ * w 1) ^ 2 +
+      P.m₂ * P.ℓ₂ ^ 2 * w 1 ^ 2 * (1 - c ^ 2) := by
+    by_cases ha : w 0 = 0
+    · have hb : w 1 ≠ 0 := fun hb => hw (by ext i; fin_cases i <;> simp [ha, hb])
+      have : 0 < P.m₂ * P.ℓ₂ ^ 2 * w 1 ^ 2 := by positivity
+      simp only [ha]
+      nlinarith
+    · have : 0 < P.m₁ * P.ℓ₁ ^ 2 * w 0 ^ 2 := by positivity
+      have : 0 ≤ P.m₂ * (P.ℓ₁ * w 0 + c * P.ℓ₂ * w 1) ^ 2 := by positivity
+      linarith
+  linear_combination key
 
 end CoplanarDoublePendulum
 
