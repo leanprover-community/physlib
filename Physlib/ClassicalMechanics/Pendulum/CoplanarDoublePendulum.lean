@@ -38,7 +38,16 @@ along the second string.
 
 noncomputable section
 
-namespace ClassicalMechanics.CoplanarDoublePendulum
+namespace ClassicalMechanics
+
+/-- The fixed string lengths of a coplanar double pendulum. -/
+structure CoplanarDoublePendulum where
+  /-- Length of the string from the pivot to the first bob. -/
+  ℓ₁ : ℝ
+  /-- Length of the string from the first bob to the second bob. -/
+  ℓ₂ : ℝ
+
+namespace CoplanarDoublePendulum
 
 /-!
 ## A. Configuration space
@@ -55,35 +64,41 @@ y_2 &= -l_1\cos\phi_1 - l_2\cos\phi_2
 $$
 -/
 
-/-- A configuration consists of the two string angles from the downward vertical, each taken
-modulo a full turn. The first string starts at the fixed pivot and the second at the first bob. -/
-abbrev ConfigurationSpace :=
-  SimplePendulum.ConfigurationSpace × SimplePendulum.ConfigurationSpace
+/-- The two string angles from the downward vertical, each taken modulo a full turn. -/
+@[ext]
+structure ConfigurationSpace where
+  /-- The angle of the string attached to the pivot. -/
+  φ₁ : SimplePendulum.ConfigurationSpace
+  /-- The angle of the string attached to the first bob. -/
+  φ₂ : SimplePendulum.ConfigurationSpace
 
 namespace ConfigurationSpace
 
-/-- The positions of the two bobs for string lengths `ℓ₁` and `ℓ₂`, with the pivot at the origin. -/
-def toSpace (ℓ₁ ℓ₂ : ℝ) (q : ConfigurationSpace) : Space 2 × Space 2 :=
-  let r₁ := q.1.toSpace ℓ₁
-  (r₁, r₁ + q.2.toSpace ℓ₂)
+variable (P : CoplanarDoublePendulum)
+
+/-- The positions of the two bobs of `P`, with the pivot at the origin. -/
+def toSpace (q : ConfigurationSpace) : Space 2 × Space 2 :=
+  let r₁ := q.φ₁.toSpace P.ℓ₁
+  (r₁, r₁ + q.φ₂.toSpace P.ℓ₂)
 
 /-- The first bob stays one string length from the pivot. -/
 @[simp]
-lemma norm_toSpace_fst (ℓ₁ ℓ₂ : ℝ) (q : ConfigurationSpace) :
-    ‖(toSpace ℓ₁ ℓ₂ q).1‖ = |ℓ₁| :=
-  q.1.toSpace_norm ℓ₁
+lemma norm_toSpace_fst (q : ConfigurationSpace) :
+    ‖(toSpace P q).1‖ = |P.ℓ₁| :=
+  q.φ₁.toSpace_norm P.ℓ₁
 
 /-- The distance between the bobs is the length of the second string. -/
 @[simp]
-lemma norm_toSpace_snd_sub_fst (ℓ₁ ℓ₂ : ℝ) (q : ConfigurationSpace) :
-    ‖(toSpace ℓ₁ ℓ₂ q).2 - (toSpace ℓ₁ ℓ₂ q).1‖ = |ℓ₂| := by
+lemma norm_toSpace_snd_sub_fst (q : ConfigurationSpace) :
+    ‖(toSpace P q).2 - (toSpace P q).1‖ = |P.ℓ₂| := by
   simp [toSpace]
 
 /-- For nonzero string lengths, the two bob positions determine both string angles. -/
-lemma toSpace_injective {ℓ₁ ℓ₂ : ℝ} (h₁ : ℓ₁ ≠ 0) (h₂ : ℓ₂ ≠ 0) :
-    Function.Injective (toSpace ℓ₁ ℓ₂) := by
+lemma toSpace_injective (h₁ : P.ℓ₁ ≠ 0) (h₂ : P.ℓ₂ ≠ 0) :
+    Function.Injective (toSpace P) := by
   intro p q h
-  refine Prod.ext (SimplePendulum.ConfigurationSpace.toSpace_injective h₁ (congrArg Prod.fst h))
+  refine ConfigurationSpace.ext
+    (SimplePendulum.ConfigurationSpace.toSpace_injective h₁ (congrArg Prod.fst h))
     (SimplePendulum.ConfigurationSpace.toSpace_injective h₂ ?_)
   simpa [toSpace] using congrArg (fun r => r.2 - r.1) h
 
@@ -114,6 +129,8 @@ $$
 $$
 -/
 
-end ClassicalMechanics.CoplanarDoublePendulum
+end CoplanarDoublePendulum
+
+end ClassicalMechanics
 
 end
