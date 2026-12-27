@@ -8,9 +8,8 @@ module
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
 public import Physlib.SpaceAndTime.Space.Module
 public import Physlib.SpaceAndTime.Time.InnerProductSpace
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 /-!
 
@@ -34,6 +33,8 @@ In this module we define and prove basic lemmas about derivatives of functions o
   real-valued curve `f : Time → ℝ`, stated at `t : Time` through the curve `τ ↦ f ⟨τ⟩` on `ℝ`.
 - `deriv_comp_neg` and `deriv_deriv_comp_neg` : The first and second time derivatives under the
   reversal of time `t ↦ -t`.
+- `deriv_cos_mul_smul` and `deriv_sin_mul_smul` : The time derivatives of the harmonic
+  oscillations `cos (ω t) • a` and `sin (ω t) • a`.
 - `deriv_inner` : Product rule for `Time.deriv` of the real inner product.
 - `deriv_toLp_two` : The time derivative of a curve in the Euclidean plane, componentwise.
 - `eq_of_deriv_eq_zero_on` : A function with zero time derivative on an open preconnected set is
@@ -128,6 +129,26 @@ lemma deriv_comp_toRealCLE_of_hasDerivAt [NormedAddCommGroup M] [NormedSpace ℝ
 lemma deriv_eq_of_hasDerivAt {f : Time → ℝ} {t : Time} {v : ℝ}
     (h : HasDerivAt (fun τ : ℝ => f ⟨τ⟩) v t.val) : ∂ₜ f t = v :=
   deriv_comp_toRealCLE_of_hasDerivAt (fun τ : ℝ => f ⟨τ⟩) t v h
+
+/-- The time derivative of the oscillation `t ↦ cos (ω t) • a` with angular frequency `ω`
+and amplitude `a`. -/
+lemma deriv_cos_mul_smul [NormedAddCommGroup M] [NormedSpace ℝ M] (ω : ℝ) (a : M) (t : Time) :
+    ∂ₜ (fun s : Time => Real.cos (ω * s.val) • a) t = (-ω * Real.sin (ω * t.val)) • a := by
+  have h : HasDerivAt (fun τ : ℝ => Real.cos (ω * τ) • a) ((-ω * Real.sin (ω * t.val)) • a)
+      (toRealCLE t) := by
+    have := ((hasDerivAt_id (toRealCLE t)).const_mul ω).cos.smul_const a
+    convert this using 2 <;> simp [toRealCLE, mul_comm]
+  exact deriv_comp_toRealCLE_of_hasDerivAt _ t _ h
+
+/-- The time derivative of the oscillation `t ↦ sin (ω t) • a` with angular frequency `ω`
+and amplitude `a`. -/
+lemma deriv_sin_mul_smul [NormedAddCommGroup M] [NormedSpace ℝ M] (ω : ℝ) (a : M) (t : Time) :
+    ∂ₜ (fun s : Time => Real.sin (ω * s.val) • a) t = (ω * Real.cos (ω * t.val)) • a := by
+  have h : HasDerivAt (fun τ : ℝ => Real.sin (ω * τ) • a) ((ω * Real.cos (ω * t.val)) • a)
+      (toRealCLE t) := by
+    have := ((hasDerivAt_id (toRealCLE t)).const_mul ω).sin.smul_const a
+    convert this using 2 <;> simp [toRealCLE, mul_comm]
+  exact deriv_comp_toRealCLE_of_hasDerivAt _ t _ h
 
 /-- A curve `f : Time → ℝ` differentiable at `t` gives the curve `σ ↦ f ⟨σ⟩` on `ℝ`,
   whose Mathlib derivative at `t.val` is the time derivative `∂ₜ f t`. -/
