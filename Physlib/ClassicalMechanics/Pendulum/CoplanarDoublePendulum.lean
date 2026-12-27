@@ -459,13 +459,10 @@ lemma deriv_momentum (q : Time → EuclideanSpace ℝ (Fin 2)) (hq : Differentia
     ∂ₜ (fun s => A * ∂ₜ q s i + C * ∂ₜ q s j * Real.cos (q s 0 - q s 1)) t =
       A * ∂ₜ (∂ₜ q) t i + C * ∂ₜ (∂ₜ q) t j * Real.cos (q t 0 - q t 1) -
         C * ∂ₜ q t j * Real.sin (q t 0 - q t 1) * (∂ₜ q t 0 - ∂ₜ q t 1) := by
-  have e : ∀ (f : Time → EuclideanSpace ℝ (Fin 2)) (i : Fin 2), Differentiable ℝ f →
-      fderiv ℝ (fun s => f s i) t 1 = ∂ₜ f t i := fun f i hf => by
-    rw [← Time.deriv_eq, Time.deriv_euclid hf]
   rw [Time.deriv_eq]
   simp (disch := fun_prop) only [fderiv_fun_add, fderiv_const_mul, fderiv_fun_mul, fderiv_cos,
     fderiv_fun_sub]
-  simp [e _ _ hq, e _ _ hv]
+  simp [Time.fderiv_euclid hq, Time.fderiv_euclid hv, ← Time.deriv_eq]
   ring
 
 /-- For a motion that is twice differentiable, the Euler–Lagrange operator in terms of the
