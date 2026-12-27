@@ -33,7 +33,8 @@ in the second bob's speed from the motion of the first bob. [11] In the kinetic 
 angular velocity enters with the total mass, since the first string carries both bobs. [12] The
 Lagrangian in the chart of the two angles is the kinetic minus the potential energy along a
 motion. [13] Its gradients give the generalized momenta and forces, which couple the two angles
-through the difference `φ₁ - φ₂`. [14]
+through the difference `φ₁ - φ₂`. [14] The equations of motion are the Euler–Lagrange equations of this
+Lagrangian, and for a smooth motion they hold exactly when the action is stationary. [15]
 
 ## Lean References
 
@@ -67,6 +68,10 @@ through the difference `φ₁ - φ₂`. [14]
    `CoplanarDoublePendulum.lagrangian_eq_kineticEnergy_sub_potentialEnergy`
 14. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.gradient_lagrangian_velocity_eq`,
    `CoplanarDoublePendulum.gradient_lagrangian_position_eq`
+15. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.EquationOfMotion`,
+   `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq`,
+   `CoplanarDoublePendulum.gradLagrangian_eq_eulerLagrangeOp`,
+   `CoplanarDoublePendulum.equationOfMotion_iff_gradLagrangian_eq_zero`
 
 ## References
 

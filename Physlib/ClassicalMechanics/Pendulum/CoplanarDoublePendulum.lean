@@ -41,6 +41,9 @@ straight down.
   the two angles with the kinetic minus the potential energy along a motion.
 - `gradient_lagrangian_velocity_eq` and `gradient_lagrangian_position_eq` give the generalized
   momenta and forces, the two gradients entering the Euler–Lagrange equations.
+- `EquationOfMotion` is the Euler–Lagrange equations of the Lagrangian, and
+  `equationOfMotion_iff_gradLagrangian_eq_zero` identifies them with the stationarity of the
+  action for a smooth motion.
 
 ## iii. Table of contents
 
@@ -48,6 +51,7 @@ straight down.
 - B. Gravitational potential energy
 - C. Velocities of the two bobs
 - D. The Lagrangian
+- E. The equations of motion
 
 ## iv. References
 
@@ -384,6 +388,65 @@ lemma gradient_lagrangian_position_eq (t : Time) (x v : EuclideanSpace ℝ (Fin 
     (hasGradientAt_const _ _)).gradient]
   ext i
   fin_cases i <;> simp <;> ring
+
+/-!
+## E. The equations of motion
+
+The equations of motion are the Euler–Lagrange equations of `lagrangian` in the chart of the
+two angles. For a smooth motion they say that the action is stationary.
+-/
+
+open scoped ContDiff
+
+/-- The Lagrangian is a smooth function of the time, the angles and the angular velocities
+jointly. -/
+@[fun_prop]
+lemma contDiff_lagrangian (n : WithTop ℕ∞) : ContDiff ℝ n ↿(lagrangian P) := by
+  have h : ↿(lagrangian P) = fun p : Time × EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) =>
+      1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * p.2.2 0 ^ 2 + 1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * p.2.2 1 ^ 2 +
+        P.m₂ * P.ℓ₁ * P.ℓ₂ * p.2.2 0 * p.2.2 1 * Real.cos (p.2.1 0 - p.2.1 1) +
+        (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (p.2.1 0) +
+        P.m₂ * P.g * P.ℓ₂ * Real.cos (p.2.1 1) := rfl
+  rw [h]
+  fun_prop
+
+/-- The variational derivative of the action, the time integral of the Lagrangian along a
+motion `q` in the chart of the two angles. -/
+noncomputable def gradLagrangian (q : Time → EuclideanSpace ℝ (Fin 2)) :
+    Time → EuclideanSpace ℝ (Fin 2) :=
+  (δ (q' := q), ∫ t, lagrangian P t (q' t) (fderiv ℝ q' t 1))
+
+/-- For a smooth motion the variational derivative of the action is the Euler–Lagrange
+operator of the Lagrangian. -/
+lemma gradLagrangian_eq_eulerLagrangeOp (q : Time → EuclideanSpace ℝ (Fin 2))
+    (hq : ContDiff ℝ ∞ q) : gradLagrangian P q = eulerLagrangeOp (lagrangian P) q := by
+  rw [gradLagrangian, euler_lagrange_varGradient _ _ hq (contDiff_lagrangian P _)]
+
+/-- The equations of motion of the double pendulum: the Euler–Lagrange operator of its
+Lagrangian vanishes at every time along the motion `q` of the two angles. -/
+def EquationOfMotion (q : Time → EuclideanSpace ℝ (Fin 2)) : Prop :=
+  ∀ t, eulerLagrangeOp (lagrangian P) q t = 0
+
+/-- The Euler–Lagrange operator is the generalized force minus the rate of change of the
+generalized momentum. -/
+lemma eulerLagrangeOp_lagrangian_eq (q : Time → EuclideanSpace ℝ (Fin 2)) (t : Time) :
+    eulerLagrangeOp (lagrangian P) q t =
+      !₂[-(P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q t 0 * ∂ₜ q t 1 * Real.sin (q t 0 - q t 1)) -
+          (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.sin (q t 0),
+        P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q t 0 * ∂ₜ q t 1 * Real.sin (q t 0 - q t 1) -
+          P.m₂ * P.g * P.ℓ₂ * Real.sin (q t 1)] -
+      ∂ₜ (fun s => !₂[(P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * ∂ₜ q s 0 +
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q s 1 * Real.cos (q s 0 - q s 1),
+        P.m₂ * P.ℓ₂ ^ 2 * ∂ₜ q s 1 +
+          P.m₂ * P.ℓ₁ * P.ℓ₂ * ∂ₜ q s 0 * Real.cos (q s 0 - q s 1)]) t := by
+  simp only [eulerLagrangeOp_eq, gradient_lagrangian_position_eq,
+    gradient_lagrangian_velocity_eq]
+
+/-- A smooth motion satisfies the equations of motion exactly when the action is stationary. -/
+lemma equationOfMotion_iff_gradLagrangian_eq_zero (q : Time → EuclideanSpace ℝ (Fin 2))
+    (hq : ContDiff ℝ ∞ q) : EquationOfMotion P q ↔ gradLagrangian P q = 0 := by
+  rw [gradLagrangian_eq_eulerLagrangeOp P q hq, EquationOfMotion, funext_iff]
+  rfl
 
 end CoplanarDoublePendulum
 
