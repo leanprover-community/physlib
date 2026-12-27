@@ -296,7 +296,7 @@ lemma kineticEnergy_eq (h₁ : Differentiable ℝ φ₁) (h₂ : Differentiable 
 lemma kineticEnergy_nonneg (t : Time) : 0 ≤ kineticEnergy P φ₁ φ₂ t := by
   have := P.m₁_pos
   have := P.m₂_pos
-  unfold kineticEnergy
+  rw [kineticEnergy]
   positivity
 
 /-!
