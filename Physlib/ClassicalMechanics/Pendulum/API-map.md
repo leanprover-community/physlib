@@ -68,7 +68,7 @@ characteristic polynomial `det (K - μ M)`. [20]
 10. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.spaceTrajectory`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_snd`,
-   `CoplanarDoublePendulum.velocity_eq_of_snd_angularVelocity_eq_zero`
+   `CoplanarDoublePendulum.deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero`
 11. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_snd`
 12. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.kineticEnergy`,
@@ -82,8 +82,7 @@ characteristic polynomial `det (K - μ M)`. [20]
    `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq`,
    `CoplanarDoublePendulum.gradLagrangian_eq_eulerLagrangeOp`,
    `CoplanarDoublePendulum.equationOfMotion_iff_gradLagrangian_eq_zero`
-16. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.deriv_momentum`,
-   `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq_of_differentiable`,
+16. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq_of_differentiable`,
    `CoplanarDoublePendulum.equationOfMotion_iff`
 17. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.massMatrix`,
    `CoplanarDoublePendulum.lagrangian_eq_massMatrix`, `CoplanarDoublePendulum.det_massMatrix`,
