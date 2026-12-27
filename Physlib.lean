@@ -38,7 +38,7 @@ public import Physlib.ClassicalMechanics.Lagrangian.FirstVariation
 public import Physlib.ClassicalMechanics.Lagrangian.TotalDerivativeEquivalence
 public import Physlib.ClassicalMechanics.Mass.MassUnit
 public import Physlib.ClassicalMechanics.OrbitalMechanics.VisViva
-public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum
+public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum.Basic
 public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum.Energy
 public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum.Equilibria
 public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum.SmallAngle

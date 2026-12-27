@@ -62,36 +62,36 @@ up, giving four equilibria. [24]
    `SimplePendulum.Trajectory.ofLift`
 5. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Basic.lean — `SimplePendulum.lagrangian`
 6. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Geometric/PhysicalSpace.lean — `SimplePendulum.lagrangian_eq_space`
-7. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum`,
+7. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum`,
    `CoplanarDoublePendulum.ConfigurationSpace`, `CoplanarDoublePendulum.ConfigurationSpace.toSpace`
-8. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.ConfigurationSpace.norm_toSpace_fst`,
+8. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.ConfigurationSpace.norm_toSpace_fst`,
    `CoplanarDoublePendulum.ConfigurationSpace.norm_toSpace_snd_sub_fst`,
    `CoplanarDoublePendulum.ConfigurationSpace.toSpace_injective`
-9. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy`,
+9. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy`,
    `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy_eq`,
    `CoplanarDoublePendulum.ConfigurationSpace.hanging`,
    `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy_hanging_le`,
    `CoplanarDoublePendulum.ConfigurationSpace.potentialEnergy_eq_hanging_iff`
-10. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.spaceTrajectory`,
+10. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.spaceTrajectory`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_snd`,
    `CoplanarDoublePendulum.deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero`
-11. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_fst`,
+11. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_fst`,
    `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_snd`
-12. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.kineticEnergy`,
+12. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.kineticEnergy`,
    `CoplanarDoublePendulum.kineticEnergy_eq`, `CoplanarDoublePendulum.kineticEnergy_nonneg`
-13. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.lagrangian`,
+13. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.lagrangian`,
    `CoplanarDoublePendulum.potentialEnergy_ofLift`,
    `CoplanarDoublePendulum.lagrangian_eq_kineticEnergy_sub_potentialEnergy`
-14. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.gradient_lagrangian_velocity_eq`,
+14. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.gradient_lagrangian_velocity_eq`,
    `CoplanarDoublePendulum.gradient_lagrangian_position_eq`
-15. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.EquationOfMotion`,
+15. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.EquationOfMotion`,
    `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq`,
    `CoplanarDoublePendulum.gradLagrangian_eq_eulerLagrangeOp`,
    `CoplanarDoublePendulum.equationOfMotion_iff_gradLagrangian_eq_zero`
-16. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq_of_differentiable`,
+16. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.eulerLagrangeOp_lagrangian_eq_of_differentiable`,
    `CoplanarDoublePendulum.equationOfMotion_iff`
-17. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.massMatrix`,
+17. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Basic.lean — `CoplanarDoublePendulum.massMatrix`,
    `CoplanarDoublePendulum.lagrangian_eq_massMatrix`, `CoplanarDoublePendulum.det_massMatrix`,
    `CoplanarDoublePendulum.posDef_massMatrix`
 18. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/SmallAngle.lean — `CoplanarDoublePendulum.stiffnessMatrix`,

@@ -5,7 +5,7 @@ Authors: HyangMin Jeong
 -/
 module
 
-public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum
+public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum.Basic
 /-!
 
 # The energy of the coplanar double pendulum

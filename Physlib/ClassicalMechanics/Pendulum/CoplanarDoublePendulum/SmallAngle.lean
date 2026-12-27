@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Order.Star.Real
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Basic
-public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum
+public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum.Basic
 /-!
 
 # Small-angle motion of the coplanar double pendulum
