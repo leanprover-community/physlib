@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Waleed. All rights reserved.
+Copyright (c) 2026 Raidh Shaaz Waleed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Waleed
+Authors: Raidh Shaaz Waleed
 -/
 module
 
