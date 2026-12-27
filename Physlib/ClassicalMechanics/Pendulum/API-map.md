@@ -30,7 +30,9 @@ differentiable lift of each angle, the second bob's velocity is the first bob's 
 tangential velocity due to rotation of the second string. If the second string is momentarily not
 rotating, the two bobs have the same velocity. [10] Squaring gives the speeds, with a cross term
 in the second bob's speed from the motion of the first bob. [11] In the kinetic energy the first
-angular velocity enters with the total mass, since the first string carries both bobs. [12]
+angular velocity enters with the total mass, since the first string carries both bobs. [12] The
+Lagrangian in the chart of the two angles is the kinetic minus the potential energy along a
+motion. [13]
 
 ## Lean References
 
@@ -59,6 +61,9 @@ angular velocity enters with the total mass, since the first string carries both
    `CoplanarDoublePendulum.norm_sq_deriv_spaceTrajectory_snd`
 12. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.kineticEnergy`,
    `CoplanarDoublePendulum.kineticEnergy_eq`, `CoplanarDoublePendulum.kineticEnergy_nonneg`
+13. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.lagrangian`,
+   `CoplanarDoublePendulum.potentialEnergy_ofLift`,
+   `CoplanarDoublePendulum.lagrangian_eq_kineticEnergy_sub_potentialEnergy`
 
 ## References
 

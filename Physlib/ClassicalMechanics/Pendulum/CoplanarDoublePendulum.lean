@@ -37,13 +37,15 @@ straight down.
   the two speeds.
 - `kineticEnergy_eq` writes the kinetic energy in terms of the two angles and angular
   velocities.
+- `lagrangian_eq_kineticEnergy_sub_potentialEnergy` identifies the Lagrangian in the chart of
+  the two angles with the kinetic minus the potential energy along a motion.
 
 ## iii. Table of contents
 
 - A. Configuration space
 - B. Gravitational potential energy
 - C. Velocities of the two bobs
-- D. Relation to the Lagrangian
+- D. The Lagrangian
 
 ## iv. References
 
@@ -291,28 +293,46 @@ lemma kineticEnergy_nonneg (t : Time) : 0 ≤ kineticEnergy P φ₁ φ₂ t := b
   positivity
 
 /-!
-## D. Relation to the Lagrangian
+## D. The Lagrangian
 
-The energy and Lagrangian calculations below remain to be formalized. Taking the pivot
-as the zero of gravitational potential energy, the kinetic and potential energies are
+The Lagrangian is the kinetic energy minus the potential energy. In the chart of the two
+angles it is a function of the angles `x` and the angular velocities `v`:
 $$
-\begin{aligned}
-T_1 &= \tfrac{1}{2}m_1(\dot{x}_1^2 + \dot{y}_1^2) = \tfrac{1}{2}m_1 l_1^2\dot{\phi}_1^2\\
-V_1 &= m_1 g y_1 = -m_1 g l_1\cos\phi_1\\
-T_2 &= \tfrac{1}{2}m_2(\dot{x}_2^2 + \dot{y}_2^2)
-    = \tfrac{1}{2}m_2\bigl(l_1^2\dot{\phi}_1^2 + l_2^2\dot{\phi}_2^2
-      + 2l_1 l_2\dot{\phi}_1\dot{\phi}_2\cos(\phi_1 - \phi_2)\bigr)\\
-V_2 &= m_2 g y_2 = -m_2 g\bigl(l_1\cos\phi_1 + l_2\cos\phi_2\bigr)
-\end{aligned}
+L = \tfrac{1}{2}(m_1 + m_2)\ell_1^2\dot{\phi}_1^2 + \tfrac{1}{2}m_2 \ell_2^2\dot{\phi}_2^2
+  + m_2 \ell_1 \ell_2\dot{\phi}_1\dot{\phi}_2\cos(\phi_1 - \phi_2)
+  + (m_1 + m_2)g \ell_1\cos\phi_1 + m_2 g \ell_2\cos\phi_2.
 $$
-
-Combining these terms gives the Lagrangian $\mathcal{L} = T_1 + T_2 - V_1 - V_2$.
-$$
-\mathcal{L} = \tfrac{1}{2}(m_1 + m_2)l_1^2\dot{\phi}_1^2 + \tfrac{1}{2}m_2 l_2^2\dot{\phi}_2^2+
-  m_2 l_1 l_2\dot{\phi}_1\dot{\phi}_2\cos(\phi_1 - \phi_2)+
-  (m_1 + m_2)g l_1\cos\phi_1 + m_2 g l_2\cos\phi_2
-$$
+Along a motion it agrees with `kineticEnergy` minus `potentialEnergy`.
 -/
+
+set_option linter.unusedVariables false in
+/-- The Lagrangian of the double pendulum in the chart of the two angles. The coordinates
+`x 0`, `x 1` are the two angles and `v 0`, `v 1` the two angular velocities. It does not
+depend on the time. -/
+@[nolint unusedArguments]
+def lagrangian (t : Time) (x v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * v 0 ^ 2 + 1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * v 1 ^ 2 +
+    P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * v 1 * Real.cos (x 0 - x 1) +
+    (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (x 0) + P.m₂ * P.g * P.ℓ₂ * Real.cos (x 1)
+
+/-- The potential energy along the motion described by the lifted angles. -/
+lemma potentialEnergy_ofLift (t : Time) :
+    ConfigurationSpace.potentialEnergy P ⟨ofLift φ₁ t, ofLift φ₂ t⟩ =
+      -((P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (φ₁ t 0) +
+        P.m₂ * P.g * P.ℓ₂ * Real.cos (φ₂ t 0)) := by
+  simp [ConfigurationSpace.potentialEnergy_eq, ofLift_apply]
+
+/-- Along a motion, the Lagrangian evaluated at the angles and angular velocities is the
+kinetic energy minus the potential energy of the two bobs. -/
+lemma lagrangian_eq_kineticEnergy_sub_potentialEnergy (h₁ : Differentiable ℝ φ₁)
+    (h₂ : Differentiable ℝ φ₂) (t : Time) :
+    lagrangian P t !₂[φ₁ t 0, φ₂ t 0] !₂[(∂ₜ φ₁ t) 0, (∂ₜ φ₂ t) 0] =
+      kineticEnergy P φ₁ φ₂ t -
+        ConfigurationSpace.potentialEnergy P ⟨ofLift φ₁ t, ofLift φ₂ t⟩ := by
+  rw [kineticEnergy_eq P φ₁ φ₂ h₁ h₂ t, potentialEnergy_ofLift]
+  simp only [lagrangian, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  ring
 
 end CoplanarDoublePendulum
 
