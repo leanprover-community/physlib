@@ -50,6 +50,8 @@ with the in-phase mode `(1, √2)` the slower and the anti-phase mode `(1, -√2
 The energy, the kinetic plus the potential energy, changes at the rate given by the angular
 velocities paired with the left sides of the equations of motion. [22]
 Along smooth solutions of the equations of motion the energy is conserved. [23]
+Holding both angles fixed solves them exactly when each string points straight down or straight
+up, giving four equilibria. [24]
 
 ## Lean References
 
@@ -107,6 +109,7 @@ Along smooth solutions of the equations of motion the energy is conserved. [23]
    `CoplanarDoublePendulum.energy_eq`, `CoplanarDoublePendulum.energy_deriv`
 23. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Energy.lean — `CoplanarDoublePendulum.deriv_angles`,
    `CoplanarDoublePendulum.energy_conservation_of_equationOfMotion`
+24. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/Equilibria.lean — `CoplanarDoublePendulum.equationOfMotion_const_iff`
 
 ## References
 
