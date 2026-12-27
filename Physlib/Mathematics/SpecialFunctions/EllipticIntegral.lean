@@ -61,6 +61,8 @@ here. Every lemma of this file about a general parameter therefore carries its d
 - `continuousOn_completeEllipticK` : `K` is continuous on `(-∞, 1)`.
 - `continuousAt_completeEllipticK` : `K` is continuous at every `m < 1`.
 - `incompleteEllipticF` : the incomplete elliptic integral of the first kind.
+- `hasDerivAt_incompleteEllipticF` : for `m < 1`, its derivative in the angle is the integrand.
+- `strictMono_incompleteEllipticF` : for `m < 1`, it is strictly increasing in the angle.
 - `incompleteEllipticF_add_pi` : for `m < 1`, it grows by `2 K m` when the angle grows by `π`.
 - `bijective_incompleteEllipticF` : for `m < 1`, it is a bijection of the real line.
 
@@ -283,6 +285,7 @@ of the angle. -/
 noncomputable def incompleteEllipticF (m φ : ℝ) : ℝ :=
   ∫ ψ in (0 : ℝ)..φ, (1 - m * sin ψ ^ 2) ^ (-(1 / 2 : ℝ))
 
+/-- The incomplete integral vanishes at the angle `φ = 0`. -/
 @[simp]
 lemma incompleteEllipticF_zero (m : ℝ) : incompleteEllipticF m 0 = 0 :=
   intervalIntegral.integral_same
@@ -292,10 +295,13 @@ lemma incompleteEllipticF_zero (m : ℝ) : incompleteEllipticF m 0 = 0 :=
 lemma incompleteEllipticF_pi_div_two (m : ℝ) :
     incompleteEllipticF m (π / 2) = completeEllipticK m := rfl
 
+/-- For `m < 1` the derivative of the incomplete integral with respect to the angle `φ` is its
+integrand `(1 - m sin² φ) ^ (-1/2)`. -/
 lemma hasDerivAt_incompleteEllipticF {m : ℝ} (hm : m < 1) (φ : ℝ) :
     HasDerivAt (incompleteEllipticF m) ((1 - m * sin φ ^ 2) ^ (-(1 / 2 : ℝ))) φ :=
   ((continuous_completeEllipticK_integrand hm).integral_hasStrictDerivAt 0 φ).hasDerivAt
 
+/-- For `m < 1` the incomplete integral is strictly increasing in the angle. -/
 lemma strictMono_incompleteEllipticF {m : ℝ} (hm : m < 1) : StrictMono (incompleteEllipticF m) :=
   strictMono_of_hasDerivAt_pos (hasDerivAt_incompleteEllipticF hm) fun φ =>
     rpow_pos_of_pos (completeEllipticK_radicand_pos hm φ) _
@@ -306,7 +312,8 @@ lemma strictMono_incompleteEllipticF {m : ℝ} (hm : m < 1) : StrictMono (incomp
 
 -/
 
-/-- The integral over the second quarter `[π/2, π]` equals that over the first. -/
+/-- For `m < 1` the incomplete integral at the angle `φ = π` is twice the complete one,
+`F(π, m) = 2 K(m)`. -/
 lemma incompleteEllipticF_pi {m : ℝ} (hm : m < 1) :
     incompleteEllipticF m π = 2 * completeEllipticK m := by
   have hc := continuous_completeEllipticK_integrand hm
@@ -337,6 +344,8 @@ The integrand is at least `(1 + |m|) ^ (-1/2)`, so that `F` grows at least linea
 
 -/
 
+/-- For `m < 1` the incomplete integral, as a function of the angle, is a bijection of the real
+line. -/
 lemma bijective_incompleteEllipticF {m : ℝ} (hm : m < 1) :
     Function.Bijective (incompleteEllipticF m) := by
   refine ⟨(strictMono_incompleteEllipticF hm).injective, ?_⟩
