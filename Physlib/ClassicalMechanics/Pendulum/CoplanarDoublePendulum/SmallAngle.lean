@@ -6,6 +6,7 @@ Authors: HyangMin Jeong
 module
 
 public import Mathlib.Algebra.Order.Star.Real
+public import Physlib.ClassicalMechanics.HarmonicOscillator.Basic
 public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum
 /-!
 
@@ -21,6 +22,11 @@ terms quadratic in the angular velocities are negligible. The equations of motio
 `CoplanarDoublePendulum.equationOfMotion_iff` then linearize to `M q̈ + K q = 0`, with `M` the
 mass matrix at the hanging configuration and `K` the stiffness matrix.
 
+A normal mode is a direction `a` with `K a = μ M a`. Along it the linearized system reduces to
+a single harmonic oscillator, whose mass and spring constant are the modal mass `aᵀ M a` and the
+modal stiffness `aᵀ K a`. The solution theory of `HarmonicOscillator` then applies to each
+normal mode.
+
 The linearization is not an ansatz: `fderiv_gradient_lagrangian_position_zero` shows that the
 derivative of the generalized force at the hanging configuration is exactly `-K`, as for the
 torque of the simple pendulum in `SimplePendulum.fderiv_torque_zero_apply`.
@@ -32,11 +38,15 @@ torque of the simple pendulum in `SimplePendulum.fderiv_torque_zero_apply`.
 - `fderiv_gradient_lagrangian_position_zero` identifies `-K` with the derivative of the
   generalized force at the hanging configuration.
 - `LinearizedEquationOfMotion` is the linearized system `M q̈ + K q = 0`.
+- `modeOscillator` is the harmonic oscillator of a normal mode, with the modal mass `aᵀ M a`
+  and the modal stiffness `aᵀ K a`, and `linearizedEquationOfMotion_of_modeOscillator` shows
+  that every motion of that oscillator along the amplitude `a` solves the linearized equations.
 
 ## iii. Table of contents
 
 - A. The stiffness matrix
 - B. The linearized equations of motion
+- C. Normal modes as harmonic oscillators
 
 ## iv. References
 
@@ -115,6 +125,58 @@ open Time
 `M q̈ + K q = 0`, with `M` the mass matrix there and `K` the stiffness matrix. -/
 def LinearizedEquationOfMotion (q : Time → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∀ t, massMatrix P 0 *ᵥ (∂ₜ (∂ₜ q) t).ofLp + stiffnessMatrix P *ᵥ (q t).ofLp = 0
+
+/-!
+## C. Normal modes as harmonic oscillators
+-/
+
+open scoped ContDiff
+
+/-- The harmonic oscillator of the normal mode along a nonzero amplitude `a`: its mass is the
+modal mass `aᵀ M a` and its spring constant the modal stiffness `aᵀ K a`, both positive for
+positive lengths. -/
+noncomputable def modeOscillator (h₁ : 0 < P.ℓ₁) (h₂ : 0 < P.ℓ₂) (a : EuclideanSpace ℝ (Fin 2))
+    (ha : a ≠ 0) : HarmonicOscillator where
+  m := a.ofLp ⬝ᵥ massMatrix P 0 *ᵥ a.ofLp
+  k := a.ofLp ⬝ᵥ stiffnessMatrix P *ᵥ a.ofLp
+  m_pos := by
+    simpa using (posDef_massMatrix P h₁.ne' h₂.ne' 0).dotProduct_mulVec_pos
+      (x := a.ofLp) (by simpa using ha)
+  k_pos := by
+    simpa using (posDef_stiffnessMatrix P h₁ h₂).dotProduct_mulVec_pos
+      (x := a.ofLp) (by simpa using ha)
+
+/-- If `a` is a normal mode, `K a = μ M a`, then every smooth motion `x` of its harmonic
+oscillator gives the solution `t ↦ x t • a` of the linearized equations of motion. -/
+lemma linearizedEquationOfMotion_of_modeOscillator (h₁ : 0 < P.ℓ₁) (h₂ : 0 < P.ℓ₂)
+    (a : EuclideanSpace ℝ (Fin 2)) (ha : a ≠ 0) (μ : ℝ)
+    (hμ : stiffnessMatrix P *ᵥ a.ofLp = μ • (massMatrix P 0 *ᵥ a.ofLp))
+    (x : Time → EuclideanSpace ℝ (Fin 1)) (hx : ContDiff ℝ ∞ x)
+    (h : (modeOscillator P h₁ h₂ a ha).EquationOfMotion x) :
+    LinearizedEquationOfMotion P (fun s => x s 0 • a) := by
+  set S := modeOscillator P h₁ h₂ a ha
+  rw [S.equationOfMotion_iff_newtons_2nd_law x hx] at h
+  have hd : Differentiable ℝ x := hx.differentiable (by simp)
+  have hdd := Time.deriv_differentiable_of_contDiff x hx
+  -- The eigenvalue is the ratio of the modal stiffness to the modal mass.
+  have hμ' : μ = S.k / S.m := by
+    rw [eq_div_iff S.m_pos.ne']
+    change μ * (a.ofLp ⬝ᵥ massMatrix P 0 *ᵥ a.ofLp) = a.ofLp ⬝ᵥ stiffnessMatrix P *ᵥ a.ofLp
+    rw [hμ, dotProduct_smul, smul_eq_mul]
+  have hv : ∀ s, ∂ₜ (fun s => x s 0 • a) s = ∂ₜ x s 0 • a := fun s => by
+    rw [Time.deriv_smul_const (by fun_prop), Time.deriv_euclid hd]
+  intro t
+  have hacc : ∂ₜ (∂ₜ fun s => x s 0 • a) t = ∂ₜ (∂ₜ x) t 0 • a := by
+    rw [funext hv, Time.deriv_smul_const (by fun_prop), Time.deriv_euclid hdd]
+  have hx0 := congrArg (· 0) (h t)
+  simp [HarmonicOscillator.force_eq_linear] at hx0
+  rw [hacc, WithLp.ofLp_smul, WithLp.ofLp_smul, mulVec_smul, mulVec_smul, hμ, smul_smul,
+    ← add_smul]
+  have : ∂ₜ (∂ₜ x) t 0 + x t 0 * μ = 0 := by
+    rw [hμ']
+    field_simp [S.m_pos.ne']
+    linarith
+  rw [this, zero_smul]
 
 end CoplanarDoublePendulum
 

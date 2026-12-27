@@ -41,6 +41,8 @@ is positive definite. [17]
 Linearized about the hanging configuration the motion obeys `M q̈ + K q = 0`, where the
 stiffness matrix `K` is positive definite and is minus the derivative of the generalized force
 there. [18]
+Along a normal mode `K a = μ M a` the linearized motion is a harmonic oscillator whose mass and
+spring constant are the modal mass `aᵀ M a` and the modal stiffness `aᵀ K a`. [19]
 
 ## Lean References
 
@@ -88,6 +90,8 @@ there. [18]
    `CoplanarDoublePendulum.posDef_stiffnessMatrix`,
    `CoplanarDoublePendulum.fderiv_gradient_lagrangian_position_zero`,
    `CoplanarDoublePendulum.LinearizedEquationOfMotion`
+19. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/SmallAngle.lean — `CoplanarDoublePendulum.modeOscillator`,
+   `CoplanarDoublePendulum.linearizedEquationOfMotion_of_modeOscillator`
 
 ## References
 
