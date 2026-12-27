@@ -209,7 +209,7 @@ lemma exists_mem_galilean_of_involutive (hd : 3 ≤ d) (hg : g ∈ G.toSubgroup)
 kinematical group consists of the rotations of space, of the products of rotations and Galilean
 boosts, or of the restricted Lorentz transformations for some speed of light `c`. No postulate
 about light is used, and the invariant speed `c` in the last case is a conclusion. -/
-theorem ignatowski_theorem (hd : 3 ≤ d) (G : KinematicalGroup d) :
+lemma ignatowski_theorem (hd : 3 ≤ d) (G : KinematicalGroup d) :
     G = KinematicalGroup.rotations d ∨ G = KinematicalGroup.galilean d ∨
       ∃ c : SpeedOfLight, G = KinematicalGroup.lorentz d c := by
   by_cases hrest : ∀ L ∈ G.toSubgroup, (L unitTime).2 = 0
