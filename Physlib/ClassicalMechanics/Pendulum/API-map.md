@@ -45,6 +45,8 @@ Along a normal mode `K a = μ M a` the linearized motion is a harmonic oscillato
 spring constant are the modal mass `aᵀ M a` and the modal stiffness `aᵀ K a`. [19]
 The squared angular frequencies of the normal modes are the roots of the quadratic
 characteristic polynomial `det (K - μ M)`. [20]
+For equal masses on strings of equal length `ℓ` the squared frequencies are `(2 ∓ √2) g / ℓ`,
+with the in-phase mode `(1, √2)` the slower and the anti-phase mode `(1, -√2)` the faster. [21]
 
 ## Lean References
 
@@ -96,6 +98,9 @@ characteristic polynomial `det (K - μ M)`. [20]
    `CoplanarDoublePendulum.linearizedEquationOfMotion_of_modeOscillator`
 20. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/SmallAngle.lean — `CoplanarDoublePendulum.det_stiffnessMatrix_sub_smul_massMatrix`,
    `CoplanarDoublePendulum.exists_normalMode_iff`
+21. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum/SmallAngle.lean — `CoplanarDoublePendulum.exists_normalMode_iff_of_eq`,
+   `CoplanarDoublePendulum.stiffnessMatrix_mulVec_inPhase`,
+   `CoplanarDoublePendulum.stiffnessMatrix_mulVec_antiPhase`
 
 ## References
 

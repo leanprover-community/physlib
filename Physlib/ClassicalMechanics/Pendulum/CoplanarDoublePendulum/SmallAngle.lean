@@ -43,6 +43,9 @@ torque of the simple pendulum in `SimplePendulum.fderiv_torque_zero_apply`.
   that every motion of that oscillator along the amplitude `a` solves the linearized equations.
 - `exists_normalMode_iff` shows that the squared angular frequencies `μ` of the normal modes
   are the roots of the characteristic polynomial `det (K - μ M)`.
+- `exists_normalMode_iff_of_eq` finds `μ = (2 ∓ √2) g / ℓ` for equal masses and equal lengths,
+  and `stiffnessMatrix_mulVec_inPhase` and `stiffnessMatrix_mulVec_antiPhase` give the two mode
+  shapes `(1, ±√2)`.
 
 ## iii. Table of contents
 
@@ -50,6 +53,7 @@ torque of the simple pendulum in `SimplePendulum.fderiv_torque_zero_apply`.
 - B. The linearized equations of motion
 - C. Normal modes as harmonic oscillators
 - D. The normal mode frequencies
+- E. Equal masses and equal lengths
 
 ## iv. References
 
@@ -214,6 +218,53 @@ lemma exists_normalMode_iff (μ : ℝ) :
     exact ⟨a.ofLp, by simpa using ha, h⟩
   · rintro ⟨a, ha, h⟩
     exact ⟨WithLp.toLp 2 a, by simpa using ha, h⟩
+
+/-!
+## E. Equal masses and equal lengths
+-/
+
+/-- For two equal masses on two strings of equal length `ℓ`, the squared angular frequencies of
+the normal modes are `(2 ∓ √2) g / ℓ`. -/
+lemma exists_normalMode_iff_of_eq (hm : P.m₁ = P.m₂) (hℓ : P.ℓ₁ = P.ℓ₂) (hℓ₂ : P.ℓ₂ ≠ 0)
+    (μ : ℝ) :
+    (∃ a : EuclideanSpace ℝ (Fin 2), a ≠ 0 ∧
+        stiffnessMatrix P *ᵥ a.ofLp = μ • (massMatrix P 0 *ᵥ a.ofLp)) ↔
+      μ = (2 - √2) * P.g / P.ℓ₂ ∨ μ = (2 + √2) * P.g / P.ℓ₂ := by
+  rw [exists_normalMode_iff, hm, hℓ]
+  have hm₂ := P.m₂_pos.ne'
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  -- The characteristic polynomial factors over the two roots `(2 ∓ √2) g / ℓ`.
+  have e : P.m₂ * P.m₂ * P.ℓ₂ ^ 2 * P.ℓ₂ ^ 2 * μ ^ 2 -
+        (P.m₂ + P.m₂) * P.m₂ * P.g * P.ℓ₂ * P.ℓ₂ * (P.ℓ₂ + P.ℓ₂) * μ +
+        (P.m₂ + P.m₂) * P.m₂ * P.g ^ 2 * P.ℓ₂ * P.ℓ₂ =
+      P.m₂ ^ 2 * P.ℓ₂ ^ 4 * ((μ - (2 - √2) * P.g / P.ℓ₂) * (μ - (2 + √2) * P.g / P.ℓ₂)) := by
+    field_simp
+    linear_combination P.g ^ 2 * h2
+  rw [e]
+  simp [hℓ₂, hm₂, sub_eq_zero]
+
+/-- For equal masses and equal lengths, the slower normal mode, `μ = (2 - √2) g / ℓ`, has the
+amplitude `(1, √2)`: the two bobs swing in the same direction, the lower one with the larger
+angle. -/
+lemma stiffnessMatrix_mulVec_inPhase (hm : P.m₁ = P.m₂) (hℓ : P.ℓ₁ = P.ℓ₂) :
+    stiffnessMatrix P *ᵥ ![1, √2] =
+      ((2 - √2) * P.g / P.ℓ₂) • (massMatrix P 0 *ᵥ ![1, √2]) := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  ext i
+  fin_cases i <;>
+    simp [stiffnessMatrix, massMatrix, mulVec, dotProduct, Fin.sum_univ_two, hm, hℓ] <;>
+    field_simp <;> linear_combination P.m₂ * P.g * P.ℓ₂ * h2
+
+/-- For equal masses and equal lengths, the faster normal mode, `μ = (2 + √2) g / ℓ`, has the
+amplitude `(1, -√2)`: the two bobs swing in opposite directions. -/
+lemma stiffnessMatrix_mulVec_antiPhase (hm : P.m₁ = P.m₂) (hℓ : P.ℓ₁ = P.ℓ₂) :
+    stiffnessMatrix P *ᵥ ![1, -√2] =
+      ((2 + √2) * P.g / P.ℓ₂) • (massMatrix P 0 *ᵥ ![1, -√2]) := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  ext i
+  fin_cases i <;>
+    simp [stiffnessMatrix, massMatrix, mulVec, dotProduct, Fin.sum_univ_two, hm, hℓ] <;>
+    field_simp <;> linear_combination P.m₂ * P.g * P.ℓ₂ * h2
 
 end CoplanarDoublePendulum
 
