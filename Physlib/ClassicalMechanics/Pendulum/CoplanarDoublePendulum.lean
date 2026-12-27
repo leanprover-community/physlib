@@ -39,6 +39,8 @@ straight down.
   velocities.
 - `lagrangian_eq_kineticEnergy_sub_potentialEnergy` identifies the Lagrangian in the chart of
   the two angles with the kinetic minus the potential energy along a motion.
+- `gradient_lagrangian_velocity_eq` and `gradient_lagrangian_position_eq` give the generalized
+  momenta and forces, the two gradients entering the Euler–Lagrange equations.
 
 ## iii. Table of contents
 
@@ -303,6 +305,8 @@ L = \tfrac{1}{2}(m_1 + m_2)\ell_1^2\dot{\phi}_1^2 + \tfrac{1}{2}m_2 \ell_2^2\dot
   + (m_1 + m_2)g \ell_1\cos\phi_1 + m_2 g \ell_2\cos\phi_2.
 $$
 Along a motion it agrees with `kineticEnergy` minus `potentialEnergy`.
+Its gradients in the angular velocities and in the angles are the generalized momenta and
+forces.
 -/
 
 set_option linter.unusedVariables false in
@@ -333,6 +337,53 @@ lemma lagrangian_eq_kineticEnergy_sub_potentialEnergy (h₁ : Differentiable ℝ
   simp only [lagrangian, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one]
   ring
+
+/-- The gradient of the Lagrangian in the angular velocities: the generalized momenta
+conjugate to the two angles. Each momentum picks up a term from the other angular velocity,
+coupled through `cos (x 0 - x 1)`. -/
+lemma gradient_lagrangian_velocity_eq (t : Time) (x v : EuclideanSpace ℝ (Fin 2)) :
+    gradient (lagrangian P t x) v =
+      !₂[(P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * v 0 + P.m₂ * P.ℓ₁ * P.ℓ₂ * v 1 * Real.cos (x 0 - x 1),
+        P.m₂ * P.ℓ₂ ^ 2 * v 1 + P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * Real.cos (x 0 - x 1)] := by
+  set c := Real.cos (x 0 - x 1)
+  have hL : lagrangian P t x = fun w =>
+      1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * (w 0 * w 0) + 1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * (w 1 * w 1) +
+        P.m₂ * P.ℓ₁ * P.ℓ₂ * c * (w 0 * w 1) +
+        ((P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (x 0) + P.m₂ * P.g * P.ℓ₂ * Real.cos (x 1)) := by
+    funext w
+    simp only [lagrangian, c]
+    ring
+  have h₀ := hasGradientAt_coord (0 : Fin 2) v
+  have h₁ := hasGradientAt_coord (1 : Fin 2) v
+  rw [hL, (((((h₀.mul h₀).const_mul _).add ((h₁.mul h₁).const_mul _)).add
+    ((h₀.mul h₁).const_mul _)).add (hasGradientAt_const _ _)).gradient]
+  ext i
+  fin_cases i <;> simp <;> ring
+
+/-- The gradient of the Lagrangian in the angles: the generalized forces. Besides the
+gravitational torques, each angle feels the coupling term through `sin (x 0 - x 1)`. -/
+lemma gradient_lagrangian_position_eq (t : Time) (x v : EuclideanSpace ℝ (Fin 2)) :
+    gradient (fun y => lagrangian P t y v) x =
+      !₂[-(P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * v 1 * Real.sin (x 0 - x 1)) -
+          (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.sin (x 0),
+        P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * v 1 * Real.sin (x 0 - x 1) -
+          P.m₂ * P.g * P.ℓ₂ * Real.sin (x 1)] := by
+  have hL : (fun y => lagrangian P t y v) = fun y =>
+      P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * v 1 * Real.cos (y 0 - y 1) +
+        (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (y 0) + P.m₂ * P.g * P.ℓ₂ * Real.cos (y 1) +
+        (1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * v 0 ^ 2 + 1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * v 1 ^ 2) := by
+    funext y
+    simp only [lagrangian]
+    ring
+  have h₀ := hasGradientAt_coord (0 : Fin 2) x
+  have h₁ := hasGradientAt_coord (1 : Fin 2) x
+  have hd := (Real.hasDerivAt_cos (x 0 - x 1)).comp_hasGradientAt (h₀.sub h₁)
+  have hc₀ := (Real.hasDerivAt_cos (x 0)).comp_hasGradientAt h₀
+  have hc₁ := (Real.hasDerivAt_cos (x 1)).comp_hasGradientAt h₁
+  rw [hL, ((((hd.const_mul _).add (hc₀.const_mul _)).add (hc₁.const_mul _)).add
+    (hasGradientAt_const _ _)).gradient]
+  ext i
+  fin_cases i <;> simp <;> ring
 
 end CoplanarDoublePendulum
 

@@ -32,7 +32,8 @@ rotating, the two bobs have the same velocity. [10] Squaring gives the speeds, w
 in the second bob's speed from the motion of the first bob. [11] In the kinetic energy the first
 angular velocity enters with the total mass, since the first string carries both bobs. [12] The
 Lagrangian in the chart of the two angles is the kinetic minus the potential energy along a
-motion. [13]
+motion. [13] Its gradients give the generalized momenta and forces, which couple the two angles
+through the difference `φ₁ - φ₂`. [14]
 
 ## Lean References
 
@@ -64,6 +65,8 @@ motion. [13]
 13. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.lagrangian`,
    `CoplanarDoublePendulum.potentialEnergy_ofLift`,
    `CoplanarDoublePendulum.lagrangian_eq_kineticEnergy_sub_potentialEnergy`
+14. Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean — `CoplanarDoublePendulum.gradient_lagrangian_velocity_eq`,
+   `CoplanarDoublePendulum.gradient_lagrangian_position_eq`
 
 ## References
 
