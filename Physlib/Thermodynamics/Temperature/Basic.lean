@@ -154,6 +154,17 @@ lemma tendsto_ofβ_atTop :
   refine tendsto_nhdsWithin_iff.2 ⟨tendsto_toReal_ofβ_atTop kB, ?_⟩
   simpa using eventually_pos_ofβ kB
 
+/-- The inverse temperature tends to infinity as `T → 0⁺`. -/
+lemma tendsto_β_nhdsWithin_zero (kB : BoltzmannConstant) :
+    Tendsto (β kB) (𝓝[≠] 0) atTop := by
+  have hval : Continuous val := continuous_induced_dom
+  have h : Tendsto toReal (𝓝[≠] 0) (𝓝[>] 0) :=
+    (NNReal.continuous_coe.comp hval).continuousWithinAt.tendsto_nhdsWithin fun T hT =>
+      NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr fun he => hT (Temperature.ext he))
+  apply NNReal.tendsto_coe_atTop.1
+  simp only [β_toReal, div_mul_eq_div_div_swap, one_div]
+  exact h.inv_tendsto_nhdsGT_zero.atTop_div_const kB.val_pos
+
 /-! ### Conversion to and from `ℝ≥0` -/
 
 /-- Build a `Temperature` directly from a nonnegative real. -/
@@ -197,14 +208,6 @@ lemma beta_fun_T_eq_on_Ioi :
     EqOn (betaFromReal kB) (fun t : ℝ => 1 / ((kB : ℝ) * t)) (Set.Ioi 0) := by
   intro t ht
   exact beta_fun_T_formula kB t ht
-
-/-- The inverse temperature tends to infinity as the temperature approaches zero from above. -/
-lemma tendsto_betaFromReal_nhdsWithin_zero (kB : BoltzmannConstant) :
-    Tendsto (betaFromReal kB) (𝓝[>] 0) atTop := by
-  have h : Tendsto (fun t : ℝ => t⁻¹) (𝓝[>] 0) atTop := tendsto_inv_nhdsGT_zero
-  refine (h.atTop_div_const kB.val_pos).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  rw [beta_fun_T_formula kB t ht, one_div, mul_inv_rev, div_eq_mul_inv]
 
 lemma deriv_beta_wrt_T (T : Temperature) (hT_pos : 0 < T.val) :
     HasDerivWithinAt (betaFromReal kB) (-1 / ((kB : ℝ) * (T.val : ℝ)^2)) (Set.Ioi 0)

@@ -603,38 +603,36 @@ include hmin
 
 /-- The probability of each excited state tends to zero as `T → 0⁺`. -/
 lemma tendsto_probability_excited_state (j : ι) (hj : j ≠ i₀) :
-    Tendsto (fun t : ℝ => 𝓒.probability kB (ofNNReal t.toNNReal) j) (𝓝[>] 0) (𝓝 0) := by
+    Tendsto (fun T : Temperature => 𝓒.probability kB T j) (𝓝[≠] 0) (𝓝 0) := by
   let : Nonempty ι := ⟨i₀⟩
-  have hgap := (tendsto_betaFromReal_nhdsWithin_zero kB).atTop_mul_const_of_neg
-    (sub_neg.mpr (hmin j hj))
-  refine squeeze_zero (fun t => 𝓒.probability_nonneg_finite kB _ j) ?_
+  have hβ := NNReal.tendsto_coe_atTop.2 (tendsto_β_nhdsWithin_zero kB)
+  have hgap := hβ.atTop_mul_const_of_neg (sub_neg.mpr (hmin j hj))
+  refine squeeze_zero (fun T => 𝓒.probability_nonneg_finite kB T j) ?_
     (tendsto_exp_atBot.comp hgap)
-  intro t
-  have h := log_nonpos (𝓒.probability_nonneg_finite kB (ofNNReal t.toNNReal) i₀)
-    (𝓒.probability_le_one kB _ _)
+  intro T
+  have h := log_nonpos (𝓒.probability_nonneg_finite kB T i₀) (𝓒.probability_le_one kB T i₀)
   apply le_exp_of_log_le
-  rw [log_probability] at h
-  simp only [log_probability, betaFromReal]
+  rw [log_probability] at h ⊢
   linarith only [h]
 
 /-- The probability of the unique ground state tends to one as `T → 0⁺`. -/
 lemma tendsto_probability_unique_ground_state :
-    Tendsto (fun t : ℝ => 𝓒.probability kB (ofNNReal t.toNNReal) i₀) (𝓝[>] 0) (𝓝 1) := by
+    Tendsto (fun T : Temperature => 𝓒.probability kB T i₀) (𝓝[≠] 0) (𝓝 1) := by
   classical
   let : Nonempty ι := ⟨i₀⟩
-  let p := fun j (t : ℝ) => 𝓒.probability kB (ofNNReal t.toNNReal) j
+  let p := fun j (T : Temperature) => 𝓒.probability kB T j
   have hsum := tendsto_finsetSum (f := p) (a := fun _ => 0) (Finset.univ.erase i₀)
     (fun j hj => 𝓒.tendsto_probability_excited_state kB i₀ hmin j (Finset.ne_of_mem_erase hj))
   rw [Finset.sum_const_zero] at hsum
   have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hsum
   rw [sub_zero] at h
-  refine h.congr fun t => sub_eq_of_eq_add ?_
-  exact ((Finset.add_sum_erase Finset.univ (𝓒.probability kB _) (Finset.mem_univ i₀)).trans
-    (𝓒.sum_probability_eq_one kB _)).symm
+  refine h.congr fun T => sub_eq_of_eq_add ?_
+  exact ((Finset.add_sum_erase Finset.univ (𝓒.probability kB T) (Finset.mem_univ i₀)).trans
+    (𝓒.sum_probability_eq_one kB T)).symm
 
 /-- The mean energy tends to the energy of the unique ground state as `T → 0⁺`. -/
 lemma tendsto_meanEnergy_unique_ground_state :
-    Tendsto (fun t : ℝ => 𝓒.meanEnergy kB (ofNNReal t.toNNReal)) (𝓝[>] 0) (𝓝 (𝓒.energy i₀)) := by
+    Tendsto (fun T : Temperature => 𝓒.meanEnergy kB T) (𝓝[≠] 0) (𝓝 (𝓒.energy i₀)) := by
   classical
   simp_rw [meanEnergy_of_fintype]
   have h : (∑ j : ι, if j = i₀ then 𝓒.energy i₀ else 0) = 𝓒.energy i₀ := by simp
@@ -647,21 +645,21 @@ lemma tendsto_meanEnergy_unique_ground_state :
 
 /-- For a unique ground state, the Shannon entropy tends to zero as `T → 0⁺`. -/
 lemma tendsto_shannonEntropy_unique_ground_state :
-    Tendsto (fun t : ℝ => 𝓒.shannonEntropy kB (ofNNReal t.toNNReal)) (𝓝[>] 0) (𝓝 0) := by
-  let p := fun j (t : ℝ) => 𝓒.probability kB (ofNNReal t.toNNReal) j
-  have h (j : ι) : Tendsto (fun t => p j t * log (p j t)) (𝓝[>] 0) (𝓝 0) := by
+    Tendsto (fun T : Temperature => 𝓒.shannonEntropy kB T) (𝓝[≠] 0) (𝓝 0) := by
+  let p := fun j (T : Temperature) => 𝓒.probability kB T j
+  have h (j : ι) : Tendsto (fun T => p j T * log (p j T)) (𝓝[≠] 0) (𝓝 0) := by
     by_cases hj : j = i₀
     · subst j
       simpa only [Function.comp_def, log_one, mul_zero] using
         (continuous_mul_log.tendsto 1).comp (𝓒.tendsto_probability_unique_ground_state kB i₀ hmin)
     simpa only [Function.comp_def, zero_mul] using
       (continuous_mul_log.tendsto 0).comp (𝓒.tendsto_probability_excited_state kB i₀ hmin j hj)
-  simpa only [shannonEntropy, Finset.sum_const_zero, mul_zero] using
+  simpa only [entropy_of_fintype, Finset.sum_const_zero, mul_zero] using
     (tendsto_finsetSum Finset.univ (fun j _ => h j)).const_mul (-(kB : ℝ))
 
 /-- For a unique ground state, the thermodynamic entropy tends to zero as `T → 0⁺`. -/
 lemma tendsto_thermodynamicEntropy_unique_ground_state :
-    Tendsto (fun t : ℝ => 𝓒.thermodynamicEntropy kB (ofNNReal t.toNNReal)) (𝓝[>] 0) (𝓝 0) := by
+    Tendsto (fun T : Temperature => 𝓒.thermodynamicEntropy kB T) (𝓝[≠] 0) (𝓝 0) := by
   simp_rw [thermodynamicEntropy_eq_shannonEntropy]
   exact 𝓒.tendsto_shannonEntropy_unique_ground_state kB i₀ hmin
 
