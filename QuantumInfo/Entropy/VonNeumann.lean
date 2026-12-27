@@ -81,11 +81,12 @@ def qMutualInfo (ρ : MState (dA × dB)) : ℝ :=
   Sᵥₙ ρ.traceLeft + Sᵥₙ ρ.traceRight - Sᵥₙ ρ
 
 /-- The Coherent Information of a state ρ passing through a channel Λ is the negative conditional
-  entropy of the image under Λ of the purification of ρ. -/
+  entropy -S(R|B) = S(B) - S(BR) of the image under Λ of the purification of ρ, where B is the output
+  of Λ and R is the purifying system. -/
 def coherentInfo (ρ : MState d₁) (Λ : CPTPMap d₁ d₂) : ℝ :=
   let ρPure : MState (d₁ × d₁) := MState.pure ρ.purify
   let ρImg : MState (d₂ × d₁) := Λ.prod (CPTPMap.id (dIn := d₁)) ρPure
-  (- qConditionalEnt ρImg)
+  (- qConditionalEnt ρImg.SWAP)
 
 /-- The Quantum Conditional Mutual Information, I(A;C|B) = S(A|B) - S(A|BC). -/
 def qcmi (ρ : MState (dA × dB × dC)) : ℝ :=

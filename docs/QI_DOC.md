@@ -1139,7 +1139,7 @@ Quantum conditional mutual information: `I(A;C|B) = S(A|B) - S(A|BC)`.
 
 ```lean
 def coherentInfo (ρ : MState d₁) (Λ : CPTPMap d₁ d₂) : ℝ :=
-  -qConditionalEnt (Λ.prod CPTPMap.id (pure ρ.purify))
+  -qConditionalEnt (Λ.prod CPTPMap.id (pure ρ.purify)).SWAP
 ```
 
 The coherent information of `ρ` through channel `Λ`.
