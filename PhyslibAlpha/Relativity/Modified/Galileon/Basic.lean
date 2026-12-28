@@ -6,6 +6,9 @@ Authors: Alex Vergara Gil
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Hessian
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -13,10 +16,10 @@ import Mathlib.Tactic.Ring
 
 /-!
 
-# Galileon and Horndeski total-derivative structure
+# Galileon total-derivative structure and scalar-field shift symmetry
 
-One-dimensional algebraic and derivative structure behind Galileon shift symmetry and second-order
-equations of motion.
+One-dimensional total-derivative structure and curved-spacetime scalar-field shift symmetry of
+Galileon theories.
 
 ## i. Overview
 
@@ -25,11 +28,14 @@ field equations. Its shift-symmetric subsector, the Galileon theories, remains s
 because higher-derivative interaction terms reduce to total derivatives under constant velocity
 shifts `φ' ↦ φ' + c`, while exact Galileon shift symmetry forbids a scalar potential.
 
-This module packages `CubicGalileon` and formalises the one-dimensional core of those mechanisms:
+This module packages `CubicGalileon` and formalises the one-dimensional core and the curved-spacetime
+scalar-field sector of those mechanisms:
 
 - `C.density v a t = C.c3 * (φ')² φ''` is the total derivative `d/dt (C.c3 * (φ')³ / 3)`
   (`CubicGalileon.density_hasDerivAt`);
 - shifting `φ' ↦ φ' + c` changes `(φ')² φ''` by a total derivative (`shift_total_derivative`);
+- on a coordinate chart the squared gradient `gradientSq` and the second-derivative contraction
+  `box` are invariant under constant shifts `φ ↦ φ + c`.
 
 ## ii. Key results
 
@@ -37,10 +43,14 @@ This module packages `CubicGalileon` and formalises the one-dimensional core of 
 - `cubic_total_derivative`, `CubicGalileon.density_hasDerivAt` : `(v t)² a t = d/dt (v³ / 3)`
   whenever `v' = a`.
 - `shift_total_derivative` : shifting velocity by `c` preserves total-derivative structure.
+- `shift`, `gradientSq`, `box` : constant shift `φ ↦ φ + c`, squared gradient
+  `g^{μν} ∂_μ φ ∂_ν φ`, and second-derivative contraction `g^{μν} ∂_μ ∂_ν φ`.
+- `gradientSq_shift`, `box_shift` : constant-shift invariance of the scalar-field invariants.
 
 ## iii. Table of contents
 
 - A. Cubic Galileon total derivative and shift symmetry
+- B. Curved-spacetime scalar field and shift symmetry
 
 ## iv. References
 
@@ -63,6 +73,9 @@ This module packages `CubicGalileon` and formalises the one-dimensional core of 
 namespace GeneralRelativity.Modified
 
 namespace Galileon
+
+open CoordinateMetric SpaceTime
+open scoped SpaceTime
 
 /-!
 
@@ -102,6 +115,72 @@ Galileon density. -/
 lemma shift_total_derivative (v a : ℝ → ℝ) (t c : ℝ) (hv : HasDerivAt v (a t) t) :
     HasDerivAt (fun s => (v s + c) ^ 3 / 3) ((v t + c) ^ 2 * a t) t :=
   cubic_total_derivative (fun s => v s + c) a t (hv.add_const c)
+
+/-!
+
+## B. Curved-spacetime scalar field and shift symmetry
+
+On a coordinate chart the scalar field `φ : SpaceTime d → ℝ` has squared gradient
+`(∂φ)² = g^{μν} ∂_μ φ ∂_ν φ` and second-derivative contraction `g^{μν} ∂_μ ∂_ν φ`. A constant
+shift `φ ↦ φ + c` changes neither first nor second partial derivatives, so both invariants and the
+cubic Galileon density are shift invariant. The coordinate contraction differs from the covariant
+d'Alembertian by the contracted Christoffel term and agrees with it when the metric is constant
+near the point.
+
+-/
+
+variable {d : ℕ}
+
+/-- Shift a scalar field by a constant: `φ ↦ φ + c`. -/
+def shift (φ : SpaceTime d → ℝ) (c : ℝ) : SpaceTime d → ℝ :=
+  fun x => φ x + c
+
+@[simp] lemma shift_apply (φ : SpaceTime d → ℝ) (c : ℝ) (x : SpaceTime d) :
+    shift φ c x = φ x + c :=
+  rfl
+
+/-- A constant shift leaves all first partial derivatives unchanged. -/
+@[simp] lemma deriv_shift (μ : Fin 1 ⊕ Fin d) (φ : SpaceTime d → ℝ) (c : ℝ)
+    (hφ : Differentiable ℝ φ) :
+    ∂_ μ (shift φ c) = ∂_ μ φ := by
+  funext x
+  show ∂_ μ (fun y : SpaceTime d => φ y + c) x = ∂_ μ φ x
+  simpa [SpaceTime.deriv_const_at] using
+    SpaceTime.deriv_add_at μ (hφ x) (differentiableAt_const c)
+
+/-- A constant shift leaves all second partial derivatives unchanged. -/
+lemma deriv_deriv_shift (σ ν : Fin 1 ⊕ Fin d) (φ : SpaceTime d → ℝ) (c : ℝ)
+    (hφ : Differentiable ℝ φ) :
+    ∂_ σ (fun y => ∂_ ν (shift φ c) y) = ∂_ σ (fun y => ∂_ ν φ y) := by
+  rw [deriv_shift ν φ c hφ]
+
+/-- Squared gradient `(∂φ)² = ∑ μ ν, g^{μν} ∂_ μ φ ∂_ ν φ` of a scalar field. -/
+noncomputable def gradientSq (C : CoordinateMetric d) (φ : SpaceTime d → ℝ)
+    (x : SpaceTime d) : ℝ :=
+  ∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+    C.ginvComp x μ ν * ∂_ μ φ x * ∂_ ν φ x
+
+/-- Second-derivative contraction `∑ μ ν, g^{μν} ∂_ μ ∂_ ν φ` of a scalar field. -/
+noncomputable def box (C : CoordinateMetric d) (φ : SpaceTime d → ℝ)
+    (x : SpaceTime d) : ℝ :=
+  ∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+    C.ginvComp x σ ν * ∂_ σ (fun y => ∂_ ν φ y) x
+
+/-- A constant shift leaves the squared gradient unchanged. -/
+lemma gradientSq_shift (C : CoordinateMetric d) (φ : SpaceTime d → ℝ) (c : ℝ)
+    (hφ : Differentiable ℝ φ) (x : SpaceTime d) :
+    gradientSq C (shift φ c) x = gradientSq C φ x := by
+  simp only [gradientSq]
+  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+  rw [deriv_shift μ φ c hφ, deriv_shift ν φ c hφ]
+
+/-- A constant shift leaves the second-derivative contraction unchanged. -/
+lemma box_shift (C : CoordinateMetric d) (φ : SpaceTime d → ℝ) (c : ℝ)
+    (hφ : Differentiable ℝ φ) (x : SpaceTime d) :
+    box C (shift φ c) x = box C φ x := by
+  simp only [box]
+  refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => ?_
+  rw [deriv_deriv_shift σ ν φ c hφ]
 
 end Galileon
 
