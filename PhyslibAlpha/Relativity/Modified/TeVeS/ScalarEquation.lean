@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Physlib.Units.WithDim.Basic
 public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMuAcceleration
@@ -33,10 +34,16 @@ available to TeVeS.
 - `tevesPointMassScalarField`, `tevesPointMassScalarField_relation`,
   `tevesPointMassScalarField_flux` : the spherical point-mass scalar field, the relation it
   solves, and its enclosed flux.
+- `tevesScalarRelation`, `tevesNewtonianFieldLaw` : dimension-tagged scalar and Newtonian field
+  laws.
+- `tevesScalarRelation_isDimensionallyCorrect`,
+  `tevesNewtonianFieldLaw_isDimensionallyCorrect` : invariance of both laws under changes of
+  units.
 
 ## iii. Table of contents
 
 - A. The nonlinear scalar equation and spherical point-mass field
+- B. Dimensional correctness
 
 ## iv. References
 
@@ -138,6 +145,58 @@ lemma tevesPointMassScalarField_deep_bound {G : GravitationalConstant} {M a0 r :
     a0 * ((G : ℝ) * M / r ^ 2) ≤ tevesPointMassScalarField G M a0 r ^ 2 := by
   rw [tevesPointMassScalarField_eq]
   exact standardMuAcceleration_deep_bound ha0 (div_nonneg hGM (sq_nonneg r))
+
+/-!
+
+## B. Dimensional correctness
+
+The scalar field relation and the Newtonian point-mass field law, stated on quantities carrying
+their physical dimensions, are invariant under every change of units.
+
+-/
+
+open Dimension UnitDependent LTMCTUnitChoices
+
+/-- The TeVeS scalar field relation `μ(g / a₀) g = g_N` on dimension-tagged scalar field
+strength `g`, acceleration scale `a₀` and Newtonian field `g_N`. -/
+def tevesScalarRelation (μ : ℝ → ℝ)
+    (g a0 gN : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) : Prop :=
+  μ (g.val / a0.val) * g.val = gN.val
+
+/-- The TeVeS scalar field relation is dimensionally correct: it holds in one system of units if
+and only if it holds in every system of units. -/
+lemma tevesScalarRelation_isDimensionallyCorrect (μ : ℝ → ℝ) :
+    IsDimensionallyCorrect (tevesScalarRelation μ) := by
+  simp only [isDimensionallyCorrect_fun_iff, UnitDependent.scaleUnit_apply_fun,
+    UnitDependent.scaleUnit_apply_fun_left, funext_iff, tevesScalarRelation,
+    WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
+  intro u1 u2 g a0 gN
+  have hs : (↑((u2.dimScale u1) (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹)) : ℝ) ≠ 0 :=
+    NNReal.coe_ne_zero.mpr (dimScale_ne_zero u2 u1 _)
+  apply propext
+  constructor <;> intro h
+  · field_simp [hs] at h ⊢
+    simpa using h
+  · field_simp [hs] at h ⊢
+    simpa using h
+
+/-- The Newtonian point-mass field law `g_N = G M / r²` on dimension-tagged field strength `g_N`,
+gravitational constant `G`, source mass `M` and distance `r`. -/
+noncomputable def tevesNewtonianFieldLaw
+    (G : WithDim (L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
+    (M : WithDim M𝓭 ℝ) (r : WithDim L𝓭 ℝ)
+    (gN : WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) : Prop :=
+  gN = WithDim.cast (G * M / (r * r))
+
+/-- The Newtonian point-mass field law is dimensionally correct: it holds in one system of
+units if and only if it holds in every system of units. -/
+lemma tevesNewtonianFieldLaw_isDimensionallyCorrect :
+    IsDimensionallyCorrect tevesNewtonianFieldLaw := by
+  simp only [isDimensionallyCorrect_fun_iff, UnitDependent.scaleUnit_apply_fun,
+    UnitDependent.scaleUnit_apply_fun_left, funext_iff, tevesNewtonianFieldLaw,
+    WithDim.div_scaleUnit, WithDim.cast_scaleUnit, DMul.hMul_scaleUnit]
+  intro u1 u2 G M r gN
+  exact propext (scaleUnit_injective u2 u1 gN _)
 
 end TeVeS
 
