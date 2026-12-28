@@ -73,6 +73,12 @@ def IsNullVector {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (v : Fin 1 ⊕ Fin d → ℝ) : Prop :=
   (∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d, C.gComp x μ ν * v μ * v ν) = 0
 
+/-- Characterization of a null vector: the metric quadratic form vanishes. -/
+lemma isNullVector_iff {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
+    (v : Fin 1 ⊕ Fin d → ℝ) :
+    IsNullVector C x v ↔
+      (∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d, C.gComp x μ ν * v μ * v ν) = 0 := Iff.rfl
+
 /-!
 
 ### A.2. Conformal invariance of the null cone
