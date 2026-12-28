@@ -85,7 +85,7 @@ lemma MONDTheory.standardPointMassField_eq (T : MONDTheory) (G : GravitationalCo
 /-- The standard-MOND point-mass field satisfies the MOND relation with the shared standard
 interpolating function and Newtonian source `G M / r²`. -/
 lemma MONDTheory.standardPointMassField_relation (T : MONDTheory)
-    (G : GravitationalConstant) (M r : ℝ) (ha0 : 0 < T.a0.val) (hM : 0 ≤ M) (_hr : r ≠ 0) :
+    (G : GravitationalConstant) (M r : ℝ) (ha0 : 0 < T.a0.val) (hM : 0 ≤ M) :
     T.Relation standardMu (T.standardPointMassField G M r) (newtonianAcceleration G M r) := by
   rw [MONDTheory.standardPointMassField_eq]
   apply T.standardMONDAcceleration_relation ha0
@@ -97,7 +97,7 @@ lemma MONDTheory.standardPointMassField_flux (T : MONDTheory) (G : Gravitational
     (M r : ℝ) (ha0 : 0 < T.a0.val) (hM : 0 ≤ M) (hr : r ≠ 0) :
     r ^ 2 * (standardMu (T.standardPointMassField G M r / T.a0.val) *
       T.standardPointMassField G M r) = (G : ℝ) * M := by
-  have hrel := T.standardPointMassField_relation G M r ha0 hM hr
+  have hrel := T.standardPointMassField_relation G M r ha0 hM
   have hfield : standardMu (T.standardPointMassField G M r / T.a0.val) *
       T.standardPointMassField G M r = (G : ℝ) * M / r ^ 2 := by
     simpa [MONDTheory.Relation, newtonianAcceleration_eq] using hrel

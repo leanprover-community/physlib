@@ -97,7 +97,7 @@ lemma MONDTheory.standardSphericalField_eq (T : MONDTheory) (G : GravitationalCo
 Newtonian source `G M(r) / r²`. -/
 lemma MONDTheory.standardSphericalField_relation (T : MONDTheory)
     (G : GravitationalConstant) (M : ℝ → ℝ) (r : ℝ) (ha0 : 0 < T.a0.val)
-    (hM : 0 ≤ M r) (_hr : r ≠ 0) :
+    (hM : 0 ≤ M r) :
     T.Relation standardMu (T.standardSphericalField G M r)
       (sphericalNewtonianAcceleration G M r) := by
   rw [MONDTheory.standardSphericalField_eq]
@@ -111,7 +111,7 @@ lemma MONDTheory.standardSphericalField_flux (T : MONDTheory)
     (hM : 0 ≤ M r) (hr : r ≠ 0) :
     r ^ 2 * (standardMu (T.standardSphericalField G M r / T.a0.val) *
       T.standardSphericalField G M r) = (G : ℝ) * M r := by
-  have hrel := T.standardSphericalField_relation G M r ha0 hM hr
+  have hrel := T.standardSphericalField_relation G M r ha0 hM
   have hfield : standardMu (T.standardSphericalField G M r / T.a0.val) *
       T.standardSphericalField G M r = sphericalNewtonianAcceleration G M r := by
     simpa [MONDTheory.Relation] using hrel

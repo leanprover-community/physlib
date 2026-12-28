@@ -5,11 +5,8 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import PhyslibAlpha.Relativity.Modified.Common.StandardMuAcceleration
 public import PhyslibAlpha.Relativity.Modified.MOND.Basic
-public import PhyslibAlpha.Relativity.Modified.MOND.InterpolatingFunctions
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 
@@ -26,9 +23,7 @@ root is `a = √((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`.
 ## ii. Key results
 
 - `MONDTheory.standardMONDAcceleration` : the explicit nonnegative acceleration.
-- `MONDTheory.standardMONDAcceleration_relation`,
-  `MONDTheory.standardMONDAcceleration_ge_newtonian`,
-  `MONDTheory.standardMONDAcceleration_deep_bound` : the relation it solves and its bounds.
+- `MONDTheory.standardMONDAcceleration_relation` : the relation it solves.
 - `MONDTheory.standardMOND_rotation_curve` : its rotation-curve relation.
 
 ## iii. Table of contents
@@ -75,53 +70,12 @@ root `√((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`. -/
 noncomputable def MONDTheory.standardMONDAcceleration (T : MONDTheory) (gN : ℝ) : ℝ :=
   standardMuAcceleration T.a0.val gN
 
-/-- For any `a₀` and `g_N`, the standard-MOND acceleration is nonnegative. -/
-lemma MONDTheory.standardMONDAcceleration_nonneg (T : MONDTheory) (gN : ℝ) :
-    0 ≤ T.standardMONDAcceleration gN :=
-  standardMuAcceleration_nonneg T.a0.val gN
-
-/-- The square of the standard-MOND acceleration is
-`(g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2`. -/
-lemma MONDTheory.standardMONDAcceleration_sq (T : MONDTheory) (gN : ℝ) :
-    T.standardMONDAcceleration gN ^ 2 =
-      (gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * T.a0.val ^ 2)) / 2 :=
-  standardMuAcceleration_sq T.a0.val gN
-
-/-- The standard-MOND acceleration satisfies the quartic
-`a⁴ = g_N² (a₀² + a²)`. -/
-lemma MONDTheory.standardMONDAcceleration_fourth (T : MONDTheory) (gN : ℝ) :
-    T.standardMONDAcceleration gN ^ 4 =
-      gN ^ 2 * (T.a0.val ^ 2 + T.standardMONDAcceleration gN ^ 2) :=
-  standardMuAcceleration_fourth T.a0.val gN
-
-/-- The squared standard-MOND acceleration equals `g_N √(a₀² + a²)`. -/
-lemma MONDTheory.standardMONDAcceleration_sq_eq_mul_sqrt (T : MONDTheory) {gN : ℝ}
-    (hgN : 0 ≤ gN) :
-    T.standardMONDAcceleration gN ^ 2 =
-      gN * Real.sqrt (T.a0.val ^ 2 + T.standardMONDAcceleration gN ^ 2) :=
-  standardMuAcceleration_sq_eq_mul_sqrt (a0 := T.a0.val) hgN
-
 /-- The standard-MOND acceleration satisfies the MOND relation with the shared standard
 interpolating function for positive `a₀` and nonnegative Newtonian acceleration. -/
 lemma MONDTheory.standardMONDAcceleration_relation (T : MONDTheory) (ha0 : 0 < T.a0.val)
     {gN : ℝ} (hgN : 0 ≤ gN) :
     T.Relation standardMu (T.standardMONDAcceleration gN) gN :=
   standardMuAcceleration_relation ha0 hgN
-
-/-- For positive `a₀` and `g_N`, the standard-MOND acceleration is positive. -/
-lemma MONDTheory.standardMONDAcceleration_pos (T : MONDTheory) (ha0 : 0 < T.a0.val) {gN : ℝ}
-    (hgN : 0 < gN) : 0 < T.standardMONDAcceleration gN :=
-  standardMuAcceleration_pos ha0 hgN
-
-/-- The standard-MOND acceleration is at least the Newtonian acceleration. -/
-lemma MONDTheory.standardMONDAcceleration_ge_newtonian (T : MONDTheory) (ha0 : 0 < T.a0.val)
-    {gN : ℝ} (hgN : 0 ≤ gN) : gN ≤ T.standardMONDAcceleration gN :=
-  standardMuAcceleration_ge_newtonian ha0 hgN
-
-/-- Deep-MOND lower bound for the standard-MOND acceleration: `a₀ g_N ≤ a²`. -/
-lemma MONDTheory.standardMONDAcceleration_deep_bound (T : MONDTheory) (ha0 : 0 ≤ T.a0.val)
-    {gN : ℝ} (hgN : 0 ≤ gN) : T.a0.val * gN ≤ T.standardMONDAcceleration gN ^ 2 :=
-  standardMuAcceleration_deep_bound ha0 hgN
 
 /-- The standard-MOND circular-speed relation: `v² μ(a / a₀) = G M / r` with
 `a = standardMONDAcceleration (newtonianAcceleration G M r)`. -/
