@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Physlib.Mathematics.InnerProductSpace.Basic
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.LorentzForce
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # Relativistic motion of a charged particle
@@ -87,14 +88,6 @@ structure IsRelativisticTrajectory (s : ChargedParticle) (c : SpeedOfLight)
   /-- The rate of change of the momentum is the force. -/
   newton_second_law : ∀ t, ∂ₜ p t = F t (x t) (∂ₜᵥ x t)
 
-/-- A function of time with zero derivative is constant. -/
-private lemma eq_of_deriv_eq_zero {W : Time → ℝ} (hW : Differentiable ℝ W)
-    (h : ∀ t, ∂ₜ W t = 0) (t t' : Time) : W t = W t' := by
-  refine is_const_of_fderiv_eq_zero (𝕜 := ℝ) hW (fun t => ?_) t t'
-  ext y
-  rw [y.eq_one_smul, map_smul, ← Time.deriv_eq, h]
-  simp
-
 namespace IsRelativisticTrajectory
 
 variable {s : ChargedParticle} {c : SpeedOfLight} {x : Time → Space}
@@ -142,7 +135,7 @@ lemma deriv_relativisticKineticEnergy_lorentzForce
 lemma relativisticKineticEnergy_conserved
     (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x p) (t t' : Time) :
     s.relativisticKineticEnergy c (p t) = s.relativisticKineticEnergy c (p t') := by
-  refine eq_of_deriv_eq_zero
+  refine Time.eq_of_deriv_eq_zero
     (differentiable_relativisticKineticEnergy h.differentiable_momentum) (fun t => ?_) t t'
   rw [h.deriv_relativisticKineticEnergy_lorentzForce]
   simp

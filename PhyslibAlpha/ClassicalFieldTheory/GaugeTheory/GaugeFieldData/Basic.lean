@@ -101,7 +101,7 @@ bosonic matter field and keeps the statistic of each family explicit.
   those of its symmetric-algebra factor. The fields `fermion_statistic` and `boson_statistic`
   require every entry of each family to be declared with the corresponding statistics. The
   gauge bosons are not a species, since their generator space is determined by
-  `G.lieSubalgebra` alone.
+  `G.lieAlgebra` alone.
 
   This is data before a Lagrangian. Collecting representations of the several species does
   not assert that they are jointly consistent. Gauge-Lorentz compatibility is a separate
@@ -149,7 +149,7 @@ The connection is not a species. It is fixed by the gauge group alone, and its c
 `∂_s A_μ^φ` are the existing `GaugeBoson.FieldDerivSpace G`, used without a new name. They are
 real, a connection being a real object, which is why the third generator family of the local field
 algebra is a real vector space, complexified once inside the algebra. Finite dimensionality of
-`G.lieSubalgebra` is what makes `Module.Dual ℝ G.lieSubalgebra` the span of the adjoint components,
+`G.lieAlgebra` is what makes `Module.Dual ℝ G.lieAlgebra` the span of the adjoint components,
 so that these generators really are the `A_μ^a`.
 
 -/

@@ -277,7 +277,7 @@ lemma lTensor_proj_repJetPi (i : ι) (U : G.gaugeJetGroup) :
 /-- The infinitesimal action of an indexed direct sum, the family of actions, one on
   each summand. -/
 noncomputable def repAlgebraPi :
-    G.lieSubalgebra →ₗ[ℝ] (∀ i, (M i).V) →ₗ[ℂ] (∀ i, (M i).V) where
+    G.lieAlgebra →ₗ[ℝ] (∀ i, (M i).V) →ₗ[ℂ] (∀ i, (M i).V) where
   toFun c := LinearMap.piMap fun i => (M i).repAlgebra c
   map_add' c₁ c₂ := by
     rw [show (fun i => (M i).repAlgebra (c₁ + c₂))
@@ -290,7 +290,7 @@ noncomputable def repAlgebraPi :
 
 omit [Fintype ι] [DecidableEq ι] in
 @[simp]
-lemma repAlgebraPi_apply (c : G.lieSubalgebra) :
+lemma repAlgebraPi_apply (c : G.lieAlgebra) :
     repAlgebraPi M c = LinearMap.piMap fun i => (M i).repAlgebra c := rfl
 
 /-- The base-point Taylor coefficients of the summed jet action are the family of the
@@ -351,7 +351,7 @@ variable (w : ℕ) (h : ∀ i, (M i).massWeight = w) (σ : FieldStatistic)
 
 omit [DecidableEq ι] in
 /-- The Lie algebra acts on a direct sum index by index. -/
-lemma lieAlgebraRep_pi (X : G.lieSubalgebra) :
+lemma lieAlgebraRep_pi (X : G.lieAlgebra) :
     lieAlgebraRep (pi M w h σ hσ) X = piMapRingHom M fun i => lieAlgebraRep (M i) X := by
   let _ : ∀ i, NormedAlgebra ℚ ((M i).V →L[ℂ] (M i).V) := fun i =>
     .restrictScalars ℚ ℝ _

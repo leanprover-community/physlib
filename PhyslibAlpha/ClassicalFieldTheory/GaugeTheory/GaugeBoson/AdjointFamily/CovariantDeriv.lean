@@ -100,22 +100,22 @@ gauge field commute with one another in `B`.
   field strength transform without inhomogeneous terms
   (`TransformsAsGaugeField.repGauge_fieldStrength`). -/
 noncomputable def fieldStrength
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B :=
   A (μ ::ₘ s) ν - A (ν ::ₘ s) μ + commutatorFam A μ ν s
 
 @[simp]
 lemma fieldStrength_apply
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     fieldStrength A μ ν s φ = A (μ ::ₘ s) ν φ - A (ν ::ₘ s) μ φ + commutatorFam A μ ν s φ :=
   rfl
 
 /-- The underived field strength, derivative symbols on singletons, plus the plain
   commutator. -/
 lemma fieldStrength_zero
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (μ ν : Fin 1 ⊕ Fin 3) :
     fieldStrength A μ ν 0 = A {μ} ν - A {ν} μ + commutator A μ ν := by
   rw [fieldStrength, commutatorFam_zero]
@@ -124,7 +124,7 @@ lemma fieldStrength_zero
 /-- The antisymmetrized pair of derivative symbols is the field strength minus its
   commutator term. -/
 lemma pair_eq_fieldStrength_sub_commutatorFam
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (ν μ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) :
     A (ν ::ₘ s) μ - A (μ ::ₘ s) ν = fieldStrength A ν μ s - commutatorFam A ν μ s := by
   rw [fieldStrength, add_sub_cancel_right]
@@ -133,9 +133,9 @@ lemma pair_eq_fieldStrength_sub_commutatorFam
   the gauge field commute. The two derivative terms swap outright, and the commutator term
   swaps by `commutatorFam_swap`. -/
 lemma fieldStrength_swap
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (hA : ∀ (s s' : Multiset (Fin 1 ⊕ Fin 3)) (μ μ' : Fin 1 ⊕ Fin 3)
-      (ψ ψ' : Module.Dual ℝ G.lieSubalgebra), Commute (A s μ ψ) (A s' μ' ψ'))
+      (ψ ψ' : Module.Dual ℝ G.lieAlgebra), Commute (A s μ ψ) (A s' μ' ψ'))
     (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) :
     fieldStrength A ν μ s = - fieldStrength A μ ν s := by
   rw [fieldStrength, fieldStrength, commutatorFam_swap A hA μ ν s]
@@ -145,7 +145,7 @@ lemma fieldStrength_swap
   field strength of a family to the field strength of its image. -/
 lemma fieldStrength_map {B' : Type} [Ring B'] [Module ℝ B'] [SMulCommClass ℝ B' B']
     [IsScalarTower ℝ B' B'] (Φ : B →ₗ[ℝ] B') (hΦ : ∀ b₁ b₂, Φ (b₁ * b₂) = Φ b₁ * Φ b₂)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) :
     fieldStrength (fun p ρ => Φ ∘ₗ A p ρ) μ ν s = Φ ∘ₗ fieldStrength A μ ν s := by
   rw [fieldStrength, fieldStrength, commutatorFam_map Φ hΦ, LinearMap.comp_add,
@@ -161,10 +161,10 @@ lemma fieldStrength_map {B' : Type} [Ring B'] [Module ℝ B'] [SMulCommClass ℝ
   gauge field against a family, given by the Leibniz convolution of the derivative
   symbols over the multiset antidiagonal. -/
 noncomputable def bracketFamConv
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (ρ : Fin 1 ⊕ Fin 3)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B :=
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (s : Multiset (Fin 1 ⊕ Fin 3)) : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B :=
   (s.antidiagonal.map fun p => bracketFam (A p.1 ρ) (F p.2)).sum
 
 /-- The covariant derivative `∇_ρ F = [∂_ρ F] + ⁅A_ρ, F⁆` of an adjoint-valued family
@@ -174,25 +174,25 @@ noncomputable def bracketFamConv
   derivative in the same `D = ∂ + i A` convention as the field strength. It preserves
   `TransformsInAdjoint` (`TransformsInAdjoint.covDerivAdjoint`). -/
 noncomputable def covDerivAdjoint
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B :=
   F (ρ ::ₘ s) + bracketFamConv A ρ F s
 
 @[simp]
 lemma covDerivAdjoint_apply
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     covDerivAdjoint A F ρ s φ = F (ρ ::ₘ s) φ + bracketFamConv A ρ F s φ := rfl
 
 /-- At a dual vector vanishing on every bracket the derived bracket term drops out and the
   covariant derivative is the ordinary one, `(∇_ρ F)^φ = ∂_ρ F^φ`. -/
-lemma covDerivAdjoint_apply_of_map_lie {φ : Module.Dual ℝ G.lieSubalgebra}
-    (hφ : ∀ x y : G.lieSubalgebra, φ ⁅x, y⁆ = 0)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+lemma covDerivAdjoint_apply_of_map_lie {φ : Module.Dual ℝ G.lieAlgebra}
+    (hφ : ∀ x y : G.lieAlgebra, φ ⁅x, y⁆ = 0)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) :
     covDerivAdjoint A F ρ s φ = F (ρ ::ₘ s) φ := by
   simp [bracketFamConv, Multiset.sum_linearMap_apply, bracketFam_apply_eq_zero_of_map_lie hφ]
@@ -200,8 +200,8 @@ lemma covDerivAdjoint_apply_of_map_lie {φ : Module.Dual ℝ G.lieSubalgebra}
 /-- The derived bracket family is natural in the algebra. -/
 lemma bracketFamConv_map {B' : Type} [Ring B'] [Module ℝ B'] [SMulCommClass ℝ B' B']
     [IsScalarTower ℝ B' B'] (Φ : B →ₗ[ℝ] B') (hΦ : ∀ b₁ b₂, Φ (b₁ * b₂) = Φ b₁ * Φ b₂)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (ρ : Fin 1 ⊕ Fin 3) (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (ρ : Fin 1 ⊕ Fin 3) (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (s : Multiset (Fin 1 ⊕ Fin 3)) :
     bracketFamConv (fun p σ => Φ ∘ₗ A p σ) ρ (fun p => Φ ∘ₗ F p) s =
       Φ ∘ₗ bracketFamConv A ρ F s := by
@@ -217,8 +217,8 @@ lemma bracketFamConv_map {B' : Type} [Ring B'] [Module ℝ B'] [SMulCommClass �
 /-- The covariant derivative is natural in the algebra. -/
 lemma covDerivAdjoint_map {B' : Type} [Ring B'] [Module ℝ B'] [SMulCommClass ℝ B' B']
     [IsScalarTower ℝ B' B'] (Φ : B →ₗ[ℝ] B') (hΦ : ∀ b₁ b₂, Φ (b₁ * b₂) = Φ b₁ * Φ b₂)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (ρ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) :
     covDerivAdjoint (fun p σ => Φ ∘ₗ A p σ) (fun p => Φ ∘ₗ F p) ρ s =
       Φ ∘ₗ covDerivAdjoint A F ρ s := by
@@ -228,8 +228,8 @@ omit [SMulCommClass ℝ B B] [IsScalarTower ℝ B B] in
 /-- A sum of families transported by the dual adjoint coefficients of a jet, evaluated at a
   dual vector. -/
 lemma sum_comp_adjointDualCoeff_apply (U : G.gaugeJetGroup)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (t : Multiset (Fin 1 ⊕ Fin 3)) (ψ : Module.Dual ℝ G.lieSubalgebra) :
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (t : Multiset (Fin 1 ⊕ Fin 3)) (ψ : Module.Dual ℝ G.lieAlgebra) :
     ((t.antidiagonal.map fun r => F r.2 ∘ₗ G.adjointDualCoeff U r.1).sum) ψ =
       (t.antidiagonal.map fun r => F r.2 (G.adjointDualCoeff U r.1 ψ)).sum := by
   rw [Multiset.sum_linearMap_apply, Multiset.map_map]
@@ -240,9 +240,9 @@ lemma sum_comp_adjointDualCoeff_apply (U : G.gaugeJetGroup)
   splittings, gives the antidiagonal convolution of the derived bracket `⁅A_ρ, F⁆` against the
   coefficients. This is the exchange of the four-fold splitting. -/
 lemma sum_bracketFam_conv_eq (U : G.gaugeJetGroup)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (ρ : Fin 1 ⊕ Fin 3) (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (ρ : Fin 1 ⊕ Fin 3) (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     (s.antidiagonal.map fun p =>
       bracketFam ((p.1.antidiagonal.map fun q => A q.2 ρ ∘ₗ G.adjointDualCoeff U q.1).sum)
         ((p.2.antidiagonal.map fun r => F r.2 ∘ₗ G.adjointDualCoeff U r.1).sum) φ).sum =
@@ -291,18 +291,18 @@ lemma sum_bracketFam_conv_eq (U : G.gaugeJetGroup)
   list. The result is again a family of derivative symbols, and the underived covariant
   tower is its value at the empty multiset. -/
 noncomputable def iteratedCovDerivAdjoint
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) :
     List (Fin 1 ⊕ Fin 3) →
-      (Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) →
-      Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B
+      (Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) →
+      Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B
   | [], F => F
   | ρ :: l, F => covDerivAdjoint A (iteratedCovDerivAdjoint A l F) ρ
 
 /-- The iterated covariant derivative is natural in the algebra. -/
 lemma iteratedCovDerivAdjoint_map {B' : Type} [Ring B'] [Module ℝ B'] [SMulCommClass ℝ B' B']
     [IsScalarTower ℝ B' B'] (Φ : B →ₗ[ℝ] B') (hΦ : ∀ b₁ b₂, Φ (b₁ * b₂) = Φ b₁ * Φ b₂)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (l : List (Fin 1 ⊕ Fin 3)) (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (l : List (Fin 1 ⊕ Fin 3)) (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra
       →ₗ[ℝ] B) :
     iteratedCovDerivAdjoint (fun p σ => Φ ∘ₗ A p σ) l (fun p => Φ ∘ₗ F p) =
       fun p => Φ ∘ₗ iteratedCovDerivAdjoint A l F p := by
@@ -317,8 +317,8 @@ lemma iteratedCovDerivAdjoint_map {B' : Type} [Ring B'] [Module ℝ B'] [SMulCom
 
 /-- The iterated covariant derivative is odd in the family it differentiates. -/
 lemma iteratedCovDerivAdjoint_neg_fam
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) :
     ∀ l : List (Fin 1 ⊕ Fin 3),
       iteratedCovDerivAdjoint A l (fun t => - F t) = fun t => - iteratedCovDerivAdjoint A l F t
   | [] => rfl
@@ -334,8 +334,8 @@ lemma iteratedCovDerivAdjoint_neg_fam
 lemma iteratedCovDerivAdjoint_fieldStrength_map {B' : Type} [Ring B'] [Module ℝ B']
     [SMulCommClass ℝ B' B'] [IsScalarTower ℝ B' B'] (Φ : B →ₗ[ℝ] B')
     (hΦ : ∀ b₁ b₂, Φ (b₁ * b₂) = Φ b₁ * Φ b₂)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     iteratedCovDerivAdjoint (fun p σ => Φ ∘ₗ A p σ) l
         (fieldStrength (fun p σ => Φ ∘ₗ A p σ) μ ν) 0 φ
       = Φ (iteratedCovDerivAdjoint A l (fieldStrength A μ ν) 0 φ) := by
@@ -347,10 +347,10 @@ lemma iteratedCovDerivAdjoint_fieldStrength_map {B' : Type} [Ring B'] [Module �
 /-- At a dual vector vanishing on every bracket, such as the coordinate of an abelian factor,
   the iterated covariant derivative is the ordinary derivative along the multiset of its
   directions. No bracket correction survives at any order. -/
-lemma iteratedCovDerivAdjoint_apply_of_map_lie {φ : Module.Dual ℝ G.lieSubalgebra}
-    (hφ : ∀ x y : G.lieSubalgebra, φ ⁅x, y⁆ = 0)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+lemma iteratedCovDerivAdjoint_apply_of_map_lie {φ : Module.Dual ℝ G.lieAlgebra}
+    (hφ : ∀ x y : G.lieAlgebra, φ ⁅x, y⁆ = 0)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (l : List (Fin 1 ⊕ Fin 3)) (s : Multiset (Fin 1 ⊕ Fin 3)) :
     iteratedCovDerivAdjoint A l F s φ = F (↑l + s) φ := by
   induction l generalizing s with
@@ -361,10 +361,10 @@ lemma iteratedCovDerivAdjoint_apply_of_map_lie {φ : Module.Dual ℝ G.lieSubalg
 
 /-- Hence at such a dual vector the covariant derivatives commute. The iterated covariant
   derivative depends only on the multiset of its directions. -/
-lemma iteratedCovDerivAdjoint_apply_perm_of_map_lie {φ : Module.Dual ℝ G.lieSubalgebra}
-    (hφ : ∀ x y : G.lieSubalgebra, φ ⁅x, y⁆ = 0)
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+lemma iteratedCovDerivAdjoint_apply_perm_of_map_lie {φ : Module.Dual ℝ G.lieAlgebra}
+    (hφ : ∀ x y : G.lieAlgebra, φ ⁅x, y⁆ = 0)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     {l l' : List (Fin 1 ⊕ Fin 3)} (hl : l.Perm l') (s : Multiset (Fin 1 ⊕ Fin 3)) :
     iteratedCovDerivAdjoint A l F s φ = iteratedCovDerivAdjoint A l' F s φ := by
   rw [iteratedCovDerivAdjoint_apply_of_map_lie hφ, iteratedCovDerivAdjoint_apply_of_map_lie hφ,
@@ -389,8 +389,8 @@ variable (G) in
   symbols. This is the shape of `TransformsAsGaugeField` with no Maurer–Cartan shift. At
   `s = 0` it is the homogeneous law `U • F^φ = F^{Ad₀^* φ}`. -/
 def TransformsInAdjoint (repGauge : Representation ℂ G.gaugeJetGroup B)
-    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B) : Prop :=
-  ∀ (U : G.gaugeJetGroup) (φ : Module.Dual ℝ G.lieSubalgebra) (s : Multiset (Fin 1 ⊕ Fin 3)),
+    (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B) : Prop :=
+  ∀ (U : G.gaugeJetGroup) (φ : Module.Dual ℝ G.lieAlgebra) (s : Multiset (Fin 1 ⊕ Fin 3)),
     repGauge U (F s φ) =
       (s.antidiagonal.map fun p => F p.2 (G.adjointDualCoeff U⁻¹ p.1 φ)).sum
 
@@ -398,9 +398,9 @@ def TransformsInAdjoint (repGauge : Representation ℂ G.gaugeJetGroup B)
   coefficient of the value of the gauge jet alone. The antidiagonal of the empty multiset
   has a single term. -/
 lemma TransformsInAdjoint.repGauge_zero
-    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
     (hF : TransformsInAdjoint G repGauge F) (U : G.gaugeJetGroup)
-      (φ : Module.Dual ℝ G.lieSubalgebra) :
+      (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U (F 0 φ) = F 0 (G.adjointDualCoeff U⁻¹ 0 φ) := by
   simpa only [Multiset.antidiagonal_zero, Multiset.map_singleton, Multiset.sum_singleton]
     using hF U φ 0
@@ -410,17 +410,17 @@ lemma TransformsInAdjoint.repGauge_zero
   the Leibniz splittings where `κ` stays a derivative, minus the convolution where `κ` hits
   the adjoint, an `ad` of the derived Maurer–Cartan form. -/
 lemma TransformsInAdjoint.repGauge_cons
-    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
     (hF : TransformsInAdjoint G repGauge F)
     (U : G.gaugeJetGroup) (κ : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3))
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     repGauge U (F (κ ::ₘ s) φ) =
       (s.antidiagonal.map fun p =>
         F (κ ::ₘ p.2) (G.adjointDualCoeff U⁻¹ p.1 φ)).sum
       - (s.antidiagonal.map fun p =>
           (p.1.antidiagonal.map fun q =>
             F p.2 (G.adjointDualCoeff U⁻¹ q.2
-              (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+              (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
                 (G.iteratedDerivJ q.1
                   (-G.maurerCartan U⁻¹ κ)))))).sum).sum := by
   rw [hF U φ (κ ::ₘ s)]
@@ -431,7 +431,7 @@ lemma TransformsInAdjoint.repGauge_cons
       -(s.antidiagonal.map fun p =>
           (p.1.antidiagonal.map fun q =>
             F p.2 (G.adjointDualCoeff U⁻¹ q.2
-              (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+              (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
                 (G.iteratedDerivJ q.1
                   (-G.maurerCartan U⁻¹ κ)))))).sum).sum := by
     rw [← Multiset.sum_map_neg'']
@@ -443,9 +443,9 @@ lemma TransformsInAdjoint.repGauge_cons
 /-- Anything that transforms in the adjoint is invariant under the pure jets. At `s = 0`
   the transformation law is the dual adjoint action of the base-point value `U₀⁻¹ = 1`. -/
 lemma TransformsInAdjoint.repGauge_eq_of_mem_truncationKer_zero
-    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+    {F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
     (hF : TransformsInAdjoint G repGauge F) (U : G.truncationKer 0)
-    (φ : Module.Dual ℝ G.lieSubalgebra) : repGauge U.1 (F 0 φ) = F 0 φ := by
+    (φ : Module.Dual ℝ G.lieAlgebra) : repGauge U.1 (F 0 φ) = F 0 φ := by
   rw [hF.repGauge_zero, G.adjointDualCoeff_zero_of_evalGaugeJet_eq_one
     (by rw [map_inv, G.mem_truncationKer_zero_iff_evalGaugeJet.mp U.2, inv_one]),
     LinearMap.id_apply]
@@ -466,11 +466,11 @@ variable [Algebra ℂ B]
   weight `2 * (1 + |p|)`. Each term is two gauge-field symbols, or one with an extra
   derivative. -/
 lemma fieldStrength_mem_massWeightEigenspace
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (P : B →ₐ[ℂ] Polynomial B)
-    (hA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieSubalgebra),
+    (hA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieAlgebra),
       A p μ ψ ∈ massWeightEigenspace P (2 * (1 + Multiset.card p)))
-    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (s : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℝ G.lieAlgebra) :
     fieldStrength A μ ν s φ ∈ massWeightEigenspace P (4 + 2 * Multiset.card s) := by
   rw [fieldStrength_apply]
   refine add_mem (sub_mem ?_ ?_) ?_
@@ -497,15 +497,15 @@ lemma fieldStrength_mem_massWeightEigenspace
   derivative costs two units, whether it lands on the derivative index or brings down a
   gauge-field factor. -/
 lemma iteratedCovDerivAdjoint_mem_massWeightEigenspace
-    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (P : B →ₐ[ℂ] Polynomial B)
-    (hA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieSubalgebra),
+    (hA : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3) (ψ : Module.Dual ℝ G.lieAlgebra),
       A p μ ψ ∈ massWeightEigenspace P (2 * (1 + Multiset.card p)))
-    (c : ℕ) (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
-    (hF : ∀ (t : Multiset (Fin 1 ⊕ Fin 3)) (χ : Module.Dual ℝ G.lieSubalgebra),
+    (c : ℕ) (F : Multiset (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
+    (hF : ∀ (t : Multiset (Fin 1 ⊕ Fin 3)) (χ : Module.Dual ℝ G.lieAlgebra),
       F t χ ∈ massWeightEigenspace P (c + 2 * Multiset.card t))
     (l : List (Fin 1 ⊕ Fin 3)) (s : Multiset (Fin 1 ⊕ Fin 3))
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     iteratedCovDerivAdjoint A l F s φ ∈
       massWeightEigenspace P (c + 2 * l.length + 2 * Multiset.card s) := by
   induction l generalizing s φ with
