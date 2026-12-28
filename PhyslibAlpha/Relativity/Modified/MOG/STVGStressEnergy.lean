@@ -64,7 +64,7 @@ open scoped SpaceTime realLorentzTensor
 
 /-! ## A. The stress-energy tensors -/
 
-/-- The massive-vector stress-energy tensor in lower indices in the flat `+---` STVG frame:
+/-- The massive-vector stress-energy tensor in lower indices in the flat `+---` STVG frame is
 `T_{μν} = B_{μρ} B_ν^ρ - ¼ η_{μν} B_{ρσ} B^{ρσ}
 + μ² (φ_μ φ_ν - ½ η_{μν} φ_ρ φ^ρ)`. -/
 noncomputable def STVGField.vectorStressEnergy (F : STVGField) (x : SpaceTime 3)
@@ -124,7 +124,7 @@ lemma STVGField.vectorStressEnergy_trace (F : STVGField) (x : SpaceTime 3) :
     minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, ↓reduceIte]
   ring
 
-/-- The scalar-field stress-energy tensor in the flat `+---` STVG frame:
+/-- The scalar-field stress-energy tensor in the flat `+---` STVG frame is
 `T^φ_{μν} = ∂_μ μ ∂_ν μ - η_{μν} ((∂μ)² / 2 + V(μ))`. -/
 noncomputable def STVGField.scalarStressEnergy (V : ℝ → ℝ) (F : STVGField)
     (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
@@ -177,7 +177,7 @@ lemma STVGField.scalarStressEnergy_trace (V : ℝ → ℝ) (F : STVGField) (x : 
     minkowskiDiag, minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, ↓reduceIte]
   ring
 
-/-- The total flat STVG stress-energy tensor: the massive-vector stress-energy plus the scalar
+/-- The total flat STVG stress-energy tensor is the massive-vector stress-energy plus the scalar
 stress-energy with scalar potential `V`. -/
 noncomputable def STVGField.totalStressEnergy (V : ℝ → ℝ) (F : STVGField)
     (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
@@ -211,7 +211,7 @@ lemma STVGField.totalStressEnergyTensor_symm (V : ℝ → ℝ) (F : STVGField)
     {F.totalStressEnergyTensor V x | μ ν = F.totalStressEnergyTensor V x | ν μ}ᵀ :=
   CoordinateMetric.covTensorOfComp_symm _ (F.totalStressEnergy_symm V x)
 
-/-- The trace of the total STVG stress-energy tensor:
+/-- The trace of the total STVG stress-energy tensor is
 `-μ² φ_μ φ^μ - (∂μ)² - 4 V(μ)`. -/
 lemma STVGField.totalStressEnergy_trace (V : ℝ → ℝ) (F : STVGField) (x : SpaceTime 3) :
     (∑ μ : Fin 1 ⊕ Fin 3, minkowskiDiag μ * F.totalStressEnergy V x μ μ) =

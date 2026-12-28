@@ -82,7 +82,7 @@ lemma MOGTheory.weakFieldRicciTensor_basis_repr_apply (T : MOGTheory)
       (T.weakFieldCoordinateMetric G M).ricciComp x (b 0) (b 1) := by
   simp [MOGTheory.weakFieldRicciTensor]
 
-/-- The time-time Ricci component of the weak-field MOG metric:
+/-- The time-time Ricci component of the weak-field MOG metric is
 `Ric_{tt} = (1 + 2 Φ) μ² α G M e^{-μr}/r`, where `Φ` is the MOG potential and `α`, `μ`, `G`,
 `M`, `r` are the coupling, inverse range, gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_ricci_tt (T : MOGTheory) (G : GravitationalConstant)
@@ -100,7 +100,7 @@ lemma MOGTheory.weakField_ricci_tt (T : MOGTheory) (G : GravitationalConstant)
   field_simp [hx.1, hf0]
   ring
 
-/-- The radial-radial Ricci component of the weak-field MOG metric:
+/-- The radial-radial Ricci component of the weak-field MOG metric is
 `Ric_{rr} = -μ² α G M e^{-μr}/(r (1 + 2 Φ))`, where `Φ` is the MOG potential and `α`, `μ`, `G`,
 `M`, `r` are the coupling, inverse range, gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_ricci_rr (T : MOGTheory) (G : GravitationalConstant)
@@ -118,7 +118,7 @@ lemma MOGTheory.weakField_ricci_rr (T : MOGTheory) (G : GravitationalConstant)
   field_simp [hx.1, hf0]
   ring
 
-/-- The theta-theta Ricci component of the weak-field MOG metric:
+/-- The theta-theta Ricci component of the weak-field MOG metric is
 `Ric_{θθ} = -2 (Φ + r Φ')`, where `Φ` is the MOG potential, `Φ'` its radial derivative and `r`
 the radial coordinate. -/
 lemma MOGTheory.weakField_ricci_thetatheta (T : MOGTheory)
@@ -134,7 +134,7 @@ lemma MOGTheory.weakField_ricci_thetatheta (T : MOGTheory)
   simp only [MOGTheory.weakFieldMetric_metricFn, MOGTheory.weakFieldMetricFn_eq_potential]
   ring
 
-/-- The phi-phi Ricci component of the weak-field MOG metric:
+/-- The phi-phi Ricci component of the weak-field MOG metric is
 `Ric_{φφ} = -2 (Φ + r Φ') sin²θ`, where `Φ` is the MOG potential, `Φ'` its radial derivative,
 `r` the radial coordinate and `θ` the polar angle. -/
 lemma MOGTheory.weakField_ricci_phiphi (T : MOGTheory)
@@ -160,7 +160,7 @@ lemma MOGTheory.weakField_ricciComp_eq_zero_of_ne (T : MOGTheory)
     (T.weakFieldMetric_eventually_differentiableAt G M hx) hf hx.2.1
     (T.weakFieldMetric_deriv_differentiableAt G M hx) hσν
 
-/-- The Ricci scalar of the weak-field MOG metric:
+/-- The Ricci scalar of the weak-field MOG metric is
 `R = -2 μ² α G M e^{-μr}/r - 4 Φ'/r - 4 Φ/r²`, where `Φ` is the MOG potential, `Φ'` its
 radial derivative and `α`, `μ`, `G`, `M`, `r` are the coupling, inverse range, gravitational
 constant, mass and radius. -/

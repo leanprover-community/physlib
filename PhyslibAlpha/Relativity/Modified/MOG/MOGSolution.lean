@@ -54,9 +54,9 @@ open GeneralRelativity.Modified.Common
 
 /-! ## A. Pointwise solution data -/
 
-/-- Pointwise data needed to state the STVG field equations: the gravitational constant, the
-coupled Einstein-side quantity, the matter source, and the divergence, mass and vector component
-entering the Proca equation. -/
+/-- The pointwise data needed to state the STVG field equations are the gravitational constant,
+the coupled Einstein-side quantity, the matter source, and the divergence, mass and vector
+component entering the Proca equation. -/
 structure STVGSolutionData where
   /-- Newton's gravitational constant in the chosen unit system. -/
   G : GravitationalConstant

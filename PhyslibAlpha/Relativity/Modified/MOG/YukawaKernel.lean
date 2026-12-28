@@ -76,7 +76,7 @@ potential satisfies the same radial screened equation.
 
 -/
 
-/-- The radial Laplacian of a spherically symmetric profile `f(r)`:
+/-- The radial Laplacian of a spherically symmetric profile `f(r)` is
 `∂_r² f + (2 / r) ∂_r f`. -/
 noncomputable def radialLaplacian (f : ℝ → ℝ) (r : ℝ) : ℝ :=
   deriv (deriv f) r + (2 / r) * deriv f r
@@ -149,8 +149,8 @@ lemma MOGTheory.hasDerivAt_deriv_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r 
     ring
   exact hcongr.congr_of_eventuallyEq heq
 
-/-- The Yukawa kernel satisfies the radial screened Poisson equation away from the origin:
-`(∂_r² + 2/r ∂_r) (e^{-μr}/r) = μ² e^{-μr}/r`. -/
+/-- The Yukawa kernel satisfies the radial screened Poisson equation
+`(∂_r² + 2/r ∂_r) (e^{-μr}/r) = μ² e^{-μr}/r` away from the origin. -/
 lemma MOGTheory.radialLaplacian_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r ≠ 0) :
     radialLaplacian (fun s : ℝ => T.yukawaKernel s) r =
       T.μ.val ^ 2 * T.yukawaKernel r := by
@@ -166,8 +166,8 @@ lemma MOGTheory.radialLaplacian_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r �
   field_simp [hr]
   ring
 
-/-- The MOG potential satisfies the screened radial Poisson equation away from the origin:
-`(∂_r² + 2/r ∂_r) Φ = μ² (α G M e^{-μr}/r)`. -/
+/-- The MOG potential satisfies the screened radial Poisson equation
+`(∂_r² + 2/r ∂_r) Φ = μ² (α G M e^{-μr}/r)` away from the origin. -/
 lemma MOGTheory.radialLaplacian_potential (T : MOGTheory) (G : GravitationalConstant)
     (M r : ℝ) (hr : r ≠ 0) :
     radialLaplacian (fun s : ℝ => T.potential G M s) r =
@@ -206,8 +206,8 @@ lemma MOGTheory.radialLaplacian_potential (T : MOGTheory) (G : GravitationalCons
   field_simp [hr]
   ring
 
-/-- The second radial derivative of the MOG potential follows from the screened Poisson equation:
-`Φ'' = μ² α G M e^{-μr}/r - 2 Φ'/r`. -/
+/-- The second radial derivative of the MOG potential follows from the screened Poisson
+equation `Φ'' = μ² α G M e^{-μr}/r - 2 Φ'/r`. -/
 lemma MOGTheory.deriv_deriv_potential (T : MOGTheory) (G : GravitationalConstant)
     (M r : ℝ) (hr : r ≠ 0) :
     deriv (deriv (fun s : ℝ => T.potential G M s)) r =

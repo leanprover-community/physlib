@@ -55,8 +55,8 @@ the charge `q`. -/
 noncomputable def MOGTheory.procaPointSourceProfile (T : MOGTheory) (q r : ℝ) : ℝ :=
   q * T.yukawaKernel r
 
-/-- The static point-source Proca profile satisfies the homogeneous radial Proca equation away
-from the origin: `-Δ (q e^{-μr}/r) + μ² q e^{-μr}/r = 0`. -/
+/-- The static point-source Proca profile satisfies the homogeneous radial Proca equation
+`-Δ (q e^{-μr}/r) + μ² q e^{-μr}/r = 0` away from the origin. -/
 lemma MOGTheory.radialProca_pointSourceProfile (T : MOGTheory) (q : ℝ) {r : ℝ}
     (hr : r ≠ 0) :
     -radialLaplacian (fun s : ℝ => T.procaPointSourceProfile q s) r +

@@ -29,9 +29,11 @@ radial acceleration.
 
 ## i. Overview
 
-MOG parameterized by coupling `α` and inverse range `μ` modifies Newtonian gravity by the
-Yukawa enhancement `1 + α (1 - e^{-μr})`. This file records the basic quantities, their
-Newtonian limits, bounds, large-radius asymptotics, derivatives and differentiability.
+Moffat's Modified Gravity (MOG), also called Scalar-Tensor-Vector Gravity (STVG), is
+parameterized by the coupling `α` and inverse range `μ`. It modifies Newtonian gravity by the
+Yukawa enhancement `1 + α (1 - e^{-μr})`. This file defines the theory parameters and their
+basic potential, running coupling and acceleration. It also records their Newtonian limits,
+bounds, large-radius asymptotics, derivatives and differentiability.
 
 ## ii. Key results
 
@@ -76,11 +78,8 @@ open scoped SpaceTime
 ## A. The MOG enhancement factor, running coupling, and potential
 
 In `MOGTheory`, a repulsive massive vector field shifts the effective Newtonian attraction by the
-exponential Yukawa factor `1 + α (1 - e^{-μ r})`. This module formalises only the
-one-parameter Yukawa form (coupling `α`, inverse range `μ`); it does not derive
-`α` or `μ` from the STVG action, and MOG remains a phenomenological alternative to dark matter
-whose standing is assessed empirically (e.g. galaxy rotation curves and cluster lensing), not by
-these algebraic identities alone.
+exponential Yukawa factor `1 + α (1 - e^{-μ r})`. This module records the one-parameter Yukawa
+form with coupling `α` and inverse range `μ`. It does not derive `α` or `μ` from the STVG action.
 
 -/
 
@@ -147,19 +146,20 @@ lemma MOGTheory.yukawaEnhancementFactor_zero (T : MOGTheory) :
     T.yukawaEnhancementFactor 0 = 1 := by
   simp [MOGTheory.yukawaEnhancementFactor]
 
-/-- At zero coupling `α`, MOG reduces to Newtonian gravity: the enhancement factor is `1`. -/
+/-- At zero coupling `α`, the MOG enhancement factor is `1` and MOG reduces to Newtonian gravity. -/
 lemma MOGTheory.yukawaEnhancementFactor_alpha_zero (μ : WithDim L𝓭⁻¹ ℝ) (r : ℝ) :
     (⟨⟨0⟩, μ⟩ : MOGTheory).yukawaEnhancementFactor r = 1 := by
   simp [MOGTheory.yukawaEnhancementFactor]
 
-/-- At zero inverse range `μ`, MOG reduces to Newtonian gravity: the enhancement factor is `1`. -/
+/-- At zero inverse range `μ`, the MOG enhancement factor is `1` and MOG reduces to Newtonian
+gravity. -/
 lemma MOGTheory.yukawaEnhancementFactor_mu_zero
     (α : WithDim (1 : Dimension LTMCTDimensionBase) ℝ) (r : ℝ) :
     (⟨α, ⟨0⟩⟩ : MOGTheory).yukawaEnhancementFactor r = 1 := by
   simp [MOGTheory.yukawaEnhancementFactor]
 
 /-- For positive coupling `α` and nonnegative `μ r`, the MOG enhancement factor lies in
-`[1, 1 + α)`: a single Yukawa vector cannot absorb a mass discrepancy larger than `1 + α`. -/
+`[1, 1 + α)`. A single Yukawa vector cannot absorb a mass discrepancy larger than `1 + α`. -/
 lemma MOGTheory.yukawaEnhancementFactor_bounds (T : MOGTheory) (r : ℝ) (hα : 0 < T.α.val)
     (hμr : 0 ≤ T.μ.val * r) :
     1 ≤ T.yukawaEnhancementFactor r ∧ T.yukawaEnhancementFactor r < 1 + T.α.val := by
@@ -173,13 +173,13 @@ lemma MOGTheory.yukawaEnhancementFactor_bounds (T : MOGTheory) (r : ℝ) (hα : 
   · simp only [MOGTheory.yukawaEnhancementFactor]
     nlinarith
 
-/-- At zero coupling MOG potential is Newtonian. -/
+/-- At zero coupling, the MOG potential is Newtonian. -/
 lemma MOGTheory.potential_alpha_zero (G : GravitationalConstant) (μ : WithDim L𝓭⁻¹ ℝ)
     (M r : ℝ) :
     (⟨⟨0⟩, μ⟩ : MOGTheory).potential G M r = -((G.val * M) / r) := by
   simp [MOGTheory.potential, MOGTheory.yukawaEnhancementFactor]
 
-/-- At zero inverse range MOG potential is Newtonian. -/
+/-- At zero inverse range, the MOG potential is Newtonian. -/
 lemma MOGTheory.potential_mu_zero (G : GravitationalConstant)
     (α : WithDim (1 : Dimension LTMCTDimensionBase) ℝ) (M r : ℝ) :
     (⟨α, ⟨0⟩⟩ : MOGTheory).potential G M r = -((G.val * M) / r) := by
@@ -426,8 +426,8 @@ noncomputable def MOGAccelerationLaw
       WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ) * y) :
     WithDim (L𝓭 * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
 
-/-- The MOG acceleration law is dimensionally correct: it holds in one system of units if and
-only if it holds in every system of units. -/
+/-- The MOG acceleration law holds in one system of units if and only if it holds in every system
+of units. -/
 lemma MOGAccelerationLaw_isDimensionallyCorrect :
     IsDimensionallyCorrect MOGAccelerationLaw := by
   simp only [isDimensionallyCorrect_fun_iff, UnitDependent.scaleUnit_apply_fun,
@@ -445,8 +445,8 @@ noncomputable def MOGEnhancementLaw
   y.val = 1 + α.val * (1 - Real.exp (-((WithDim.cast (μ * r) :
     WithDim (1 : Dimension LTMCTDimensionBase) ℝ).val)))
 
-/-- The MOG Yukawa enhancement law is dimensionally correct: it holds in one system of units if
-and only if it holds in every system of units. -/
+/-- The MOG Yukawa enhancement law holds in one system of units if and only if it holds in every
+system of units. -/
 lemma MOGEnhancementLaw_isDimensionallyCorrect :
     IsDimensionallyCorrect MOGEnhancementLaw := by
   simp [funext_iff, MOGEnhancementLaw]

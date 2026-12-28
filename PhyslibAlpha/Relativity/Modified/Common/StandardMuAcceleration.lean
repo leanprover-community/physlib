@@ -66,7 +66,7 @@ MOND phenomenology and TeVeS.
 
 -/
 
-/-- Explicit acceleration solving `standardMu (a / a₀) a = g_N`: the nonnegative root
+/-- The explicit acceleration solving `standardMu (a / a₀) a = g_N` is the nonnegative root
 `√((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`. -/
 noncomputable def standardMuAcceleration (a0 gN : ℝ) : ℝ :=
   Real.sqrt ((gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2)
@@ -161,7 +161,7 @@ lemma standardMuAcceleration_ge_newtonian {a0 gN : ℝ} (ha0 : 0 < a0)
       _ ≤ standardMuAcceleration a0 gN := by
         simpa using (mul_lt_mul_of_pos_right hmu hgpos).le
 
-/-- Deep-MOND lower bound for the standard-interpolant acceleration: `a₀ g_N ≤ a²`. -/
+/-- The deep-MOND lower bound for the standard-interpolant acceleration is `a₀ g_N ≤ a²`. -/
 lemma standardMuAcceleration_deep_bound {a0 gN : ℝ} (ha0 : 0 ≤ a0)
     (hgN : 0 ≤ gN) : a0 * gN ≤ standardMuAcceleration a0 gN ^ 2 := by
   rw [standardMuAcceleration_sq_eq_mul_sqrt (a0 := a0) hgN]

@@ -78,7 +78,7 @@ lemma MOGTheory.weakFieldEinsteinTensor_basis_repr_apply (T : MOGTheory)
       (T.weakFieldCoordinateMetric G M).einsteinComp x (b 0) (b 1) := by
   simp [MOGTheory.weakFieldEinsteinTensor]
 
-/-- The time-time Einstein component of the weak-field MOG metric:
+/-- The time-time Einstein component of the weak-field MOG metric is
 `G_{tt} = -2 (1 + 2 Φ) (Φ + r Φ')/r²`, where `Φ` is the MOG potential, `Φ'` its radial
 derivative and `r` the radial coordinate. -/
 lemma MOGTheory.weakField_einstein_tt (T : MOGTheory) (G : GravitationalConstant)
@@ -96,7 +96,7 @@ lemma MOGTheory.weakField_einstein_tt (T : MOGTheory) (G : GravitationalConstant
   field_simp [hx.1]
   ring
 
-/-- The radial-radial Einstein component of the weak-field MOG metric:
+/-- The radial-radial Einstein component of the weak-field MOG metric is
 `G_{rr} = 2 (Φ + r Φ')/(r² (1 + 2 Φ))`, where `Φ` is the MOG potential, `Φ'` its radial
 derivative and `r` the radial coordinate. -/
 lemma MOGTheory.weakField_einstein_rr (T : MOGTheory) (G : GravitationalConstant)
@@ -114,7 +114,7 @@ lemma MOGTheory.weakField_einstein_rr (T : MOGTheory) (G : GravitationalConstant
   field_simp [hx.1, hf0]
   ring
 
-/-- The theta-theta Einstein component of the weak-field MOG metric:
+/-- The theta-theta Einstein component of the weak-field MOG metric is
 `G_{θθ} = r² μ² α G M e^{-μr}/r = r μ² α G M e^{-μr}`, where `α`, `μ`, `G`, `M`, `r` are
 the coupling, inverse range, gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_einstein_thetatheta (T : MOGTheory) (G : GravitationalConstant)
@@ -129,7 +129,7 @@ lemma MOGTheory.weakField_einstein_thetatheta (T : MOGTheory) (G : Gravitational
   field_simp [hx.1]
   ring
 
-/-- The phi-phi Einstein component of the weak-field MOG metric:
+/-- The phi-phi Einstein component of the weak-field MOG metric is
 `G_{φφ} = r² μ² α G M e^{-μr} sin²θ / r`, where `α`, `μ`, `G`, `M`, `r` are the coupling,
 inverse range, gravitational constant, mass and radius, and `θ` is the polar angle. -/
 lemma MOGTheory.weakField_einstein_phiphi (T : MOGTheory) (G : GravitationalConstant)

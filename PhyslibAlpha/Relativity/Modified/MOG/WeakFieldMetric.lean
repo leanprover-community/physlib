@@ -75,7 +75,7 @@ noncomputable def MOGTheory.weakFieldMetricFn (T : MOGTheory) (G : Gravitational
     (M : ℝ) : ℝ → ℝ :=
   fun r => 1 + 2 * T.potential G M r
 
-/-- The weak-field MOG metric function in terms of the MOG potential: `1 + 2 Φ`. -/
+/-- The weak-field MOG metric function is `1 + 2 Φ` in terms of the MOG potential. -/
 lemma MOGTheory.weakFieldMetricFn_eq_potential (T : MOGTheory) (G : GravitationalConstant)
     (M r : ℝ) : T.weakFieldMetricFn G M r = 1 + 2 * T.potential G M r := rfl
 
@@ -89,8 +89,8 @@ noncomputable def MOGTheory.weakFieldMetric (T : MOGTheory) (G : GravitationalCo
 lemma MOGTheory.weakFieldMetric_metricFn (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) : (T.weakFieldMetric G M).metricFn = T.weakFieldMetricFn G M := rfl
 
-/-- The weak-field metric function in terms of the enhancement factor:
-`1 - 2 (G M / r) (1 + α (1 - e^{-μr}))`. -/
+/-- The weak-field metric function is `1 - 2 (G M / r) (1 + α (1 - e^{-μr}))` in terms of the
+enhancement factor. -/
 lemma MOGTheory.weakFieldMetricFn_eq (T : MOGTheory) (G : GravitationalConstant)
     (M r : ℝ) :
     T.weakFieldMetricFn G M r =
@@ -117,7 +117,7 @@ lemma MOGTheory.weakFieldMetricFn_mu_zero (G : GravitationalConstant)
   ring
 
 /-- For nonnegative inverse range `μ`, the weak-field MOG metric function tends to `1` at spatial
-infinity: the metric is asymptotically flat. -/
+infinity, so the metric is asymptotically flat. -/
 lemma MOGTheory.weakFieldMetricFn_tendsto_one (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (hμ : 0 ≤ T.μ.val) :
     Filter.Tendsto (fun r : ℝ => T.weakFieldMetricFn G M r) Filter.atTop (nhds 1) := by
