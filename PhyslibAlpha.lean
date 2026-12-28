@@ -1018,6 +1018,7 @@ public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
 public import PhyslibAlpha.Relativity.Modified.Common.RestAether
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
+public import PhyslibAlpha.Relativity.Modified.EinsteinAether.Basic
 public import PhyslibAlpha.Relativity.Modified.Nordstrom.Basic
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
