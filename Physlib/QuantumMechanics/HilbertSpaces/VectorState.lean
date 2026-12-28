@@ -96,7 +96,6 @@ For a unit representative `v`, the normalization by `‖v‖²` drops out. In th
 a bounded self-adjoint observable `a` has fluctuation vector `a v - (ω a) • v`.
 Its squared norm gives the variance. The real part of the inner product of two such vectors
 gives the covariance. Restricting each observable to a domain containing `v` preserves both.
-For operators on all of `H`, take both domains `D` and `E` to be `⊤`.
 -/
 
 section Fluctuations
@@ -126,10 +125,8 @@ lemma centered_vectorState_mk_apply :
 /-- The mean of a centered product is the inner product of the two fluctuation vectors. -/
 lemma extend_vectorState_mk_centered_mul :
     (ω).extend (((ω).centered a : 𝓑(H)) * (ω).centered b) =
-      ⟪LinearPMap.centered (a.val.toLinearMap.toPMap D) ⟨v, hD⟩,
-        LinearPMap.centered (b.val.toLinearMap.toPMap E) ⟨v, hE⟩⟫_ℂ := by
-  rw [← centered_vectorState_mk_apply v hv hn a hD,
-    ← centered_vectorState_mk_apply v hv hn b hE, extend_vectorState_mk, hn]
+      ⟪((ω).centered a : 𝓑(H)) v, ((ω).centered b : 𝓑(H)) v⟫_ℂ := by
+  rw [extend_vectorState_mk, hn]
   simp only [Complex.ofReal_one, one_pow, div_one, ContinuousLinearMap.mul_def,
     ContinuousLinearMap.comp_apply]
   exact (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp ((ω).centered a).2) v _ |>.symm
@@ -138,7 +135,9 @@ lemma extend_vectorState_mk_centered_mul :
 lemma covariance_vectorState_mk :
     (ω).covariance a b = LinearPMap.covariance (a.val.toLinearMap.toPMap D)
       (b.val.toLinearMap.toPMap E) ⟨v, hD⟩ hE := by
-  exact congrArg Complex.re (extend_vectorState_mk_centered_mul v hv hn a b hD hE)
+  rw [LinearPMap.covariance_eq_re_inner_centered, ← centered_vectorState_mk_apply v hv hn a hD,
+    ← centered_vectorState_mk_apply v hv hn b hE]
+  exact congrArg Complex.re (extend_vectorState_mk_centered_mul v hv hn a b)
 
 /-- The variance in the ray state equals that of the restricted observable. -/
 lemma variance_vectorState_mk :

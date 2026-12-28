@@ -74,7 +74,9 @@ lemma gram_centered_vectorState_mk {ι : Type*} (A : ι → selfAdjoint 𝓑(H))
         Complex.I • ((ω).commutatorMatrix A).map Complex.ofReal := by
   rw [(ω).covarianceMatrix_add_commutatorMatrix]
   ext i j
-  exact (extend_vectorState_mk_centered_mul v hv hn (A i) (A j) (hS i) (hS j)).symm
+  rw [Matrix.gram_apply, ← centered_vectorState_mk_apply v hv hn (A i) (hS i),
+    ← centered_vectorState_mk_apply v hv hn (A j) (hS j)]
+  exact (extend_vectorState_mk_centered_mul v hv hn (A i) (A j)).symm
 
 /-!
 ## B. Commutator expectations
@@ -89,8 +91,9 @@ lemma centeredCommutatorExpectation_vectorState_mk :
       (b.val.toLinearMap.toPMap E) ⟨v, hD⟩ hE =
       Complex.I * (ω (commutatorObservable a b) : ℂ) := by
   rw [LinearPMap.centeredCommutatorExpectation,
-    ← extend_vectorState_mk_centered_mul v hv hn a b hD hE,
-    ← extend_vectorState_mk_centered_mul v hv hn b a hE hD, ← map_sub, ← Ring.lie_def,
+    ← centered_vectorState_mk_apply v hv hn a hD, ← centered_vectorState_mk_apply v hv hn b hE,
+    ← extend_vectorState_mk_centered_mul v hv hn a b,
+    ← extend_vectorState_mk_centered_mul v hv hn b a, ← map_sub, ← Ring.lie_def,
     State.extend_lie_eq_mul_commutatorObservable, State.commutatorObservable_centered]
 
 /-- When both products act on the unit vector, the raw commutator expectation is `i` times
