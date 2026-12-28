@@ -45,7 +45,11 @@ scalar-field sector of those mechanisms:
 - `shift_total_derivative` : shifting velocity by `c` preserves total-derivative structure.
 - `shift`, `gradientSq`, `box` : constant shift `φ ↦ φ + c`, squared gradient
   `g^{μν} ∂_μ φ ∂_ν φ`, and second-derivative contraction `g^{μν} ∂_μ ∂_ν φ`.
-- `gradientSq_shift`, `box_shift` : constant-shift invariance of the scalar-field invariants.
+- `gradientSq_shift`, `box_shift`, `covariantDalembertian_shift` : constant-shift invariance of
+  the scalar-field invariants and the covariant d'Alembertian.
+- `box_eq_covariantDalembertian_add`, `box_eq_covariantDalembertian_of_const` : the coordinate
+  second-derivative contraction, the covariant d'Alembertian, and their agreement for metrics
+  constant near the point.
 
 ## iii. Table of contents
 
@@ -181,6 +185,68 @@ lemma box_shift (C : CoordinateMetric d) (φ : SpaceTime d → ℝ) (c : ℝ)
   simp only [box]
   refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => ?_
   rw [deriv_deriv_shift σ ν φ c hφ]
+
+/-- The coordinate second-derivative contraction is the covariant d'Alembertian plus the
+contracted connection term:
+`∑ σ ν, g^{σν} ∂_σ ∂_ν φ = □φ + ∑ ρ, (∑ σ ν, g^{σν} Γ^ρ_{σν}) ∂_ ρ φ`. -/
+lemma box_eq_covariantDalembertian_add (C : CoordinateMetric d)
+    (φ : SpaceTime d → ℝ) (x : SpaceTime d) :
+    box C φ x = C.covariantDalembertian φ x +
+      ∑ ρ : Fin 1 ⊕ Fin d,
+        (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          C.ginvComp x σ ν * C.christoffel x ρ σ ν) * ∂_ ρ φ x := by
+  simp only [box]
+  rw [CoordinateMetric.covariantDalembertian_def]
+  have hterm : ∀ σ ν : Fin 1 ⊕ Fin d,
+      C.ginvComp x σ ν * ∂_ σ (fun y => ∂_ ν φ y) x =
+        C.ginvComp x σ ν * C.covariantHessian φ x σ ν +
+          ∑ ρ : Fin 1 ⊕ Fin d,
+            C.ginvComp x σ ν * (C.christoffel x ρ σ ν * ∂_ ρ φ x) := by
+    intro σ ν
+    rw [CoordinateMetric.deriv_deriv_eq_covariantHessian_add, mul_add, Finset.mul_sum]
+  simp_rw [hterm, Finset.sum_add_distrib]
+  congr 1
+  calc
+    (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d, ∑ ρ : Fin 1 ⊕ Fin d,
+        C.ginvComp x σ ν * (C.christoffel x ρ σ ν * ∂_ ρ φ x))
+      = ∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d, ∑ ρ : Fin 1 ⊕ Fin d,
+          C.ginvComp x σ ν * C.christoffel x ρ σ ν * ∂_ ρ φ x := by
+          refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => ?_
+          refine Finset.sum_congr rfl fun ρ _ => ?_
+          ring
+    _ = ∑ σ : Fin 1 ⊕ Fin d, ∑ ρ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          C.ginvComp x σ ν * C.christoffel x ρ σ ν * ∂_ ρ φ x := by
+          refine Finset.sum_congr rfl fun σ _ => ?_
+          exact Finset.sum_comm
+    _ = ∑ ρ : Fin 1 ⊕ Fin d, ∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+          C.ginvComp x σ ν * C.christoffel x ρ σ ν * ∂_ ρ φ x := Finset.sum_comm
+    _ = ∑ ρ : Fin 1 ⊕ Fin d,
+          (∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
+            C.ginvComp x σ ν * C.christoffel x ρ σ ν) * ∂_ ρ φ x := by
+          refine Finset.sum_congr rfl fun ρ _ => ?_
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl fun σ _ => ?_
+          rw [Finset.sum_mul]
+
+/-- For a metric constant near the point, the coordinate second-derivative contraction is the
+covariant d'Alembertian. -/
+lemma box_eq_covariantDalembertian_of_const (C : CoordinateMetric d)
+    (φ : SpaceTime d → ℝ) (x : SpaceTime d)
+    (hconst : ∀ᶠ y in nhds x, C.g y = C.g x) :
+    box C φ x = C.covariantDalembertian φ x :=
+  (C.covariantDalembertian_const φ x hconst).symm
+
+/-- A constant shift leaves the covariant d'Alembertian unchanged. -/
+lemma covariantDalembertian_shift (C : CoordinateMetric d) (φ : SpaceTime d → ℝ) (c : ℝ)
+    (hφ : Differentiable ℝ φ) (x : SpaceTime d) :
+    C.covariantDalembertian (shift φ c) x = C.covariantDalembertian φ x := by
+  have hbox := box_shift C φ c hφ x
+  have hshift := box_eq_covariantDalembertian_add C (shift φ c) x
+  have hφbox := box_eq_covariantDalembertian_add C φ x
+  have hderiv : ∀ ρ : Fin 1 ⊕ Fin d, ∂_ ρ (shift φ c) x = ∂_ ρ φ x :=
+    fun ρ => congrFun (deriv_shift ρ φ c hφ) x
+  simp only [hderiv] at hshift
+  linarith
 
 end Galileon
 
