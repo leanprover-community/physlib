@@ -19,8 +19,9 @@ import Mathlib.Tactic.Ring
 
 # Einstein–Aether Lorentz-violating vector-tensor gravity
 
-Jacobson–Mattingly unit-timelike aether field theory, coupling combinations, and kinetic tensor
-contraction with the quadratic Lagrangian density.
+Jacobson–Mattingly unit-timelike aether field theory, coupling combinations, kinetic tensor
+contraction, spin-2/spin-1/spin-0 squared wave speeds, GW170817 luminal graviton constraint, and
+renormalized Newtonian gravitational constant.
 
 ## i. Overview
 
@@ -31,6 +32,14 @@ most general quadratic derivative action is parameterized by four dimensionless 
 `c₁, c₂, c₃, c₄` in `AetherCouplings` via the kinetic tensor
 `K^{ab}_{cd} = c₁ g^{ab} g_{cd} + c₂ δ^a_c δ^b_d + c₃ δ^a_d δ^b_c - c₄ u^a u^b g_{cd}`.
 
+Linearizing around flat Minkowski spacetime with rest-frame aether `u = (1, 0, 0, 0)` yields three
+propagating radiative modes (spin-2 tensor, spin-1 vector, and spin-0 scalar) with distinct
+squared propagation speeds `s₂², s₁², s₀²`, together with a renormalized effective Newtonian
+constant `G_N = G_bare / (1 - c₁₄ / 2)`. Multi-messenger observation of the binary neutron-star
+merger gravitational wave `GW170817` and its electromagnetic counterpart `GRB 170817A` constrained
+the tensor propagation speed to `|s₂ - 1| ≲ 10⁻¹⁵`, requiring `c₁ + c₃ ≈ 0`. Focusing on this
+algebraic dispersion-relation layer keeps the theory's observational parameter bounds independent of
+a full coordinate-chart Euler–Lagrange solver.
 
 ## ii. Key results
 
@@ -43,12 +52,19 @@ most general quadratic derivative action is parameterized by four dimensionless 
 - `AetherCouplings.kineticTensor`, `AetherCouplings.lagrangian` : four-index aether kinetic
   tensor `K^{ab}_{cd}` and quadratic derivative Lagrangian density on `SpaceTime 3`, with the
   derivative `∇_a u^c` represented as a `(0, 1)` real Lorentz tensor.
-
+- `AetherCouplings.spin2SpeedSq`, `AetherCouplings.spin1SpeedSq`, `AetherCouplings.spin0SpeedSq` :
+  squared phase velocities of tensor, vector, and scalar aether-gravity modes.
+- `AetherCouplings.spin2SpeedSq_eq_one_iff`, `AetherCouplings.spin1SpeedSq_luminal_graviton` :
+  GW170817 luminal tensor graviton condition `s₂² = 1 ↔ c₁ + c₃ = 0` and resulting vector mode speed
+  `s₁² = c₁ / c₁₄`.
+- `AetherCouplings.effectiveNewtonG`, `AetherCouplings.effectiveNewtonG_eq_bare_iff` : renormalized
+  Newtonian constant `G_N = G_bare / (1 - c₁₄ / 2)`.
 
 ## iii. Table of contents
 
 - A. Aether coupling parameters and unit-timelike vector constraint
 - B. Aether kinetic tensor and quadratic Lagrangian density
+- C. Radiative mode propagation speeds and GW170817 constraints
 
 ## iv. References
 
@@ -250,6 +266,81 @@ lemma AetherCouplings.lagrangian_on_shell (C : AetherCouplings) {d : ℕ}
   simp only [AetherCouplings.lagrangian, IsUnitTimelike] at hu ⊢
   rw [hu]
   ring
+
+/-!
+## C. Radiative mode propagation speeds and GW170817 constraints
+
+The squared speeds of spin-2, spin-1, and spin-0 excitations and the renormalized Newtonian
+gravitational constant depend rationally on the aether couplings `C : AetherCouplings`. These
+propagation speeds and the renormalized coupling are taken over from the standard linearized
+Einstein–Aether analysis and stated as definitions; they are not derived here from `C.lagrangian`.
+What is proved is the algebraic content of the resulting conditions: luminal gravitons force
+`c₁₃ = c₁ + c₃ = 0`, and `G_N` equals the bare action constant only when `c₁₄ = c₁ + c₄ = 0`.
+-/
+
+/-- Squared propagation speed of the spin-2 transverse-traceless tensor graviton mode:
+`s₂² = 1 / (1 - c₁₃)`. -/
+noncomputable def AetherCouplings.spin2SpeedSq (C : AetherCouplings) : ℝ :=
+  1 / (1 - C.c13)
+
+/-- Squared propagation speed of the spin-1 transverse vector aether mode:
+`s₁² = (2 c₁ - c₁² + c₃²) / (2 c₁₄ (1 - c₁₃))`. -/
+noncomputable def AetherCouplings.spin1SpeedSq (C : AetherCouplings) : ℝ :=
+  (2 * C.c1 - C.c1 ^ 2 + C.c3 ^ 2) / (2 * C.c14 * (1 - C.c13))
+
+/-- Squared propagation speed of the spin-0 longitudinal scalar breathing mode:
+`s₀² = c₁₂₃ (2 - c₁₄) / (c₁₄ (1 - c₁₃) (2 + c₁₃ + 3 c₂))`. -/
+noncomputable def AetherCouplings.spin0SpeedSq (C : AetherCouplings) : ℝ :=
+  C.c123 * (2 - C.c14) / (C.c14 * (1 - C.c13) * (2 + C.c13 + 3 * C.c2))
+
+/-- GW170817 / GRB 170817A constraint: the tensor graviton propagates at the speed of light
+(`s₂² = 1`) if and only if `c₁₃ = c₁ + c₃ = 0`. -/
+lemma AetherCouplings.spin2SpeedSq_eq_one_iff (C : AetherCouplings) (h : 1 - C.c13 ≠ 0) :
+    C.spin2SpeedSq = 1 ↔ C.c13 = 0 := by
+  simp only [AetherCouplings.spin2SpeedSq, div_eq_iff h]
+  constructor <;> intro h1 <;> linarith
+
+/-- When tensor gravitons are luminal (`c₁₃ = c₁ + c₃ = 0`), the spin-1 vector mode squared speed
+simplifies to `s₁² = c₁ / c₁₄`. -/
+lemma AetherCouplings.spin1SpeedSq_luminal_graviton (C : AetherCouplings) (hc13 : C.c13 = 0)
+    (hc14 : C.c14 ≠ 0) : C.spin1SpeedSq = C.c1 / C.c14 := by
+  have hc3 : C.c3 = -C.c1 := by
+    simp only [AetherCouplings.c13] at hc13
+    linarith
+  simp only [AetherCouplings.spin1SpeedSq, hc13, hc3]
+  field_simp [hc14]
+  ring
+
+/-- When tensor gravitons are luminal (`c₁₃ = 0`), the spin-0 scalar mode squared speed simplifies
+to `s₀² = c₂ (2 - c₁₄) / (c₁₄ (2 + 3 c₂))`. -/
+lemma AetherCouplings.spin0SpeedSq_luminal_graviton (C : AetherCouplings) (hc13 : C.c13 = 0) :
+    C.spin0SpeedSq = C.c2 * (2 - C.c14) / (C.c14 * (2 + 3 * C.c2)) := by
+  have hc123 : C.c123 = C.c2 := by
+    simp only [AetherCouplings.c123, AetherCouplings.c13] at *
+    linarith
+  simp only [AetherCouplings.spin0SpeedSq, hc13, hc123]
+  ring
+
+/-- Renormalized Newtonian gravitational constant measured in weak-field static gravity:
+`G_N = G_bare / (1 - c₁₄ / 2)`. -/
+noncomputable def AetherCouplings.effectiveNewtonG (C : AetherCouplings)
+    (G : GravitationalConstant) : ℝ :=
+  G.val / (1 - C.c14 / 2)
+
+/-- The effective Newtonian gravitational constant equals the bare action constant `G ≠ 0`
+if and only if `c₁₄ = c₁ + c₄ = 0`. -/
+lemma AetherCouplings.effectiveNewtonG_eq_bare_iff (C : AetherCouplings)
+    (G : GravitationalConstant) (hG : G.val ≠ 0) (hd : 1 - C.c14 / 2 ≠ 0) :
+    C.effectiveNewtonG G = G.val ↔ C.c14 = 0 := by
+  simp only [AetherCouplings.effectiveNewtonG, div_eq_iff hd]
+  constructor
+  · intro h
+    have h1 : G.val * (1 - C.c14 / 2) = G.val * 1 := by linarith
+    have h2 := mul_left_cancel₀ hG h1
+    linarith
+  · intro h
+    rw [h]
+    ring
 
 end EinsteinAether
 
