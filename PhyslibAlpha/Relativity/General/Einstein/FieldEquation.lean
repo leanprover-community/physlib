@@ -22,20 +22,28 @@ equation is `G_{μν} + Λ g_{μν} = (8 π G / c⁴) T_{μν}`. Here `G_{μν}`
 The equation is imposed at a point in the metric's domain. A solution on a region satisfies
 it at every point of that region.
 
+The source is given by its components in this chart. For a twice continuously differentiable
+metric and nonzero Newton's constant the equation forces these components to be symmetric.
+
 In four dimensions the traces of the Einstein tensor and the metric are `-R` and `4`.
 Thus only the trace of the matter source contributes to the scalar curvature at fixed `Λ`.
 These contractions use the inverse metric and require no derivatives of the matter fields.
+Substituting the scalar curvature back into the field equation expresses the Ricci tensor in
+terms of the trace-reversed source `T_{μν} - (T/2) g_{μν}` and the cosmological constant.
 
 ## ii. Key results
 
 - `CoordinateMetric.EinsteinFieldEquationAt` imposes the field equation on all components.
 - `CoordinateMetric.EinsteinFieldEquationAt.ricciScalar_eq` gives `R = 4 Λ - (8 π G / c⁴) T`,
   where `T` is the metric trace of the stress-energy tensor.
+- `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp` gives the equivalent trace-reversed
+  form of the field equation.
 
 ## iii. Table of contents
 
 - A. Stress-energy and the field equation
 - B. Scalar curvature
+- C. Trace reversal and vacuum
 
 ## iv. References
 
@@ -62,10 +70,20 @@ def EinsteinFieldEquationAt (C : CoordinateMetric 3) (c : SpeedOfLight) (Λ G : 
   x ∈ C.domain ∧ ∀ i j, C.einsteinComp x i j + Λ * C.gComp x i j =
     8 * Real.pi * G / (c : ℝ) ^ 4 * T x i j
 
-/-! ## B. Scalar curvature -/
-
 variable {C : CoordinateMetric 3} {c : SpeedOfLight} {Λ G : ℝ}
   {T : SpaceTime 3 → (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → ℝ} {x : SpaceTime 3}
+
+/-- A nonzero gravitational coupling forces the stress-energy components to be symmetric at
+interior points of a twice continuously differentiable metric. -/
+lemma EinsteinFieldEquationAt.stressEnergy_symm (h : C.EinsteinFieldEquationAt c Λ G T x)
+    (hdom : C.domain ∈ nhds x) (hg : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x)
+    (hG : G ≠ 0) (i j : Fin 1 ⊕ Fin 3) : T x i j = T x j i := by
+  have hκ : 8 * Real.pi * G / (c : ℝ) ^ 4 ≠ 0 :=
+    div_ne_zero (mul_ne_zero (by positivity) hG) (pow_ne_zero _ c.val_ne_zero)
+  apply mul_left_cancel₀ hκ
+  rw [← h.2 i j, ← h.2 j i, C.einsteinComp_symm hdom hg i j, C.gComp_symm x i j]
+
+/-! ## B. Scalar curvature -/
 
 /-- The trace of the four-dimensional field equation fixes the scalar curvature at the point. -/
 lemma EinsteinFieldEquationAt.ricciScalar_eq (h : C.EinsteinFieldEquationAt c Λ G T x) :
@@ -85,5 +103,40 @@ lemma EinsteinFieldEquationAt.ricciScalar_eq_of_trace_eq_zero
     (h : C.EinsteinFieldEquationAt c Λ G T x) (hT : C.stressEnergyTrace T x = 0) :
     C.ricciScalar x = 4 * Λ := by
   rw [h.ricciScalar_eq, hT, mul_zero, sub_zero]
+
+/-! ## C. Trace reversal and vacuum -/
+
+/-- In four dimensions the Einstein field equation is equivalent to the Ricci equation with
+trace-reversed stress-energy and a cosmological term. -/
+lemma einsteinFieldEquationAt_iff_ricciComp (hx : x ∈ C.domain) :
+    C.EinsteinFieldEquationAt c Λ G T x ↔
+      ∀ i j, C.ricciComp x i j = 8 * Real.pi * G / (c : ℝ) ^ 4 *
+        (T x i j - C.stressEnergyTrace T x / 2 * C.gComp x i j) + Λ * C.gComp x i j := by
+  constructor
+  · intro h i j
+    have he := h.2 i j
+    rw [einsteinComp_def, h.ricciScalar_eq] at he
+    linear_combination he
+  · intro h
+    have hr (i j) : C.ricciComp x i j = 8 * Real.pi * G / (c : ℝ) ^ 4 * T x i j +
+        (Λ - 8 * Real.pi * G / (c : ℝ) ^ 4 * C.stressEnergyTrace T x / 2) * C.gComp x i j := by
+      rw [h]
+      ring
+    have ht := C.ricciScalar_def x
+    simp_rw [hr] at ht
+    rw [C.sum_ginvComp_mul_add_gComp hx (T x)] at ht
+    have hR : C.ricciScalar x = 4 * Λ - 8 * Real.pi * G / (c : ℝ) ^ 4 *
+        C.stressEnergyTrace T x := by
+      rw [stressEnergyTrace] at ht ⊢
+      linear_combination ht
+    refine ⟨hx, fun i j => ?_⟩
+    rw [einsteinComp_def, hR, h]
+    ring
+
+/-- At a vacuum point the Ricci tensor is the cosmological constant times the metric. -/
+lemma einsteinFieldEquationAt_iff_of_vacuum (hx : x ∈ C.domain) (hT : ∀ i j, T x i j = 0) :
+    C.EinsteinFieldEquationAt c Λ G T x ↔ ∀ i j, C.ricciComp x i j = Λ * C.gComp x i j := by
+  rw [einsteinFieldEquationAt_iff_ricciComp hx]
+  simp [stressEnergyTrace, hT]
 
 end GeneralRelativity.CoordinateMetric
