@@ -5,11 +5,11 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
 public import PhyslibAlpha.Mathematics.Modules.ConjModule
 public import PhyslibAlpha.Mathematics.InvariantReduction
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.Analysis.Real.Pi.Irrational
+public import Physlib.Particles.StandardModel.GaugeGroup.Basic
 /-!
 # Gauge weight decompositions
 

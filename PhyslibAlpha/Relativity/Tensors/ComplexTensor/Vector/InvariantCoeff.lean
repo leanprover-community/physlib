@@ -5,8 +5,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Relativity.LorentzGroup.Boosts.Axis
-public import PhyslibAlpha.Relativity.SL2C.AxisRotations
 public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.Reynolds
 /-!
 # Invariant coefficient tensors of the complex vector representation

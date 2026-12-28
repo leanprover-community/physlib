@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.Mathematics.Analysis.LocalOperator
 public import PhyslibAlpha.Mathematics.Order.CausalRelation
-public import Mathlib.Order.BourbakiWitt
+public import Mathlib.Order.CompletePartialOrder
 
 /-!
 

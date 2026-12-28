@@ -5,8 +5,7 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Relativity.SL2C.AxisRotations
-public import PhyslibAlpha.Relativity.SL2C.Basic
+public import Physlib.Relativity.SL2C.Basic
 /-!
 # The cyclic rotation and the half turns
 

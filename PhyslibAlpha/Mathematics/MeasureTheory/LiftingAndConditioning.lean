@@ -5,10 +5,10 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import PhyslibAlpha.Mathematics.MeasureTheory.PositiveFunctionalIntegral
 public import PhyslibAlpha.Mathematics.MeasureTheory.IntegrationFunctional
-public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 /-!
 # Lifting, averaging and conditioning probability measures

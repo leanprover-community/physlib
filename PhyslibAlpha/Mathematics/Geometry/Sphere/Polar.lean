@@ -5,9 +5,13 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.SpaceAndTime.Space.Norm.Basic -- shake: keep
+public import Mathlib.Analysis.Fourier.Notation -- shake: keep
 public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-public import Physlib.SpaceAndTime.Space.Norm.Basic
 public import Physlib.SpaceAndTime.Space.Slice
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Physlib.SpaceAndTime.Space.Integrals.Basic
 /-!
 # Polar coordinates on balls of space
 

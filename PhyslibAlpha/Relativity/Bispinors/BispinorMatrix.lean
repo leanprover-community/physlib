@@ -5,9 +5,10 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
+public import PhyslibAlpha.Relativity.Fermions.Weyl.MetricPairing -- shake: keep
 public import Physlib.Relativity.SL2C.Basic
-public import PhyslibAlpha.Relativity.Fermions.Weyl.MetricPairing
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
+public import PhyslibAlpha.Mathematics.RepresentationTheory.SlotAction
 /-!
 # The action of `SL(2, ℂ)` on bispinor indices
 

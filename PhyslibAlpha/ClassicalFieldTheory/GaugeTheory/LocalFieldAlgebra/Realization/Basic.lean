@@ -228,7 +228,7 @@ lemma ιConnection_mem_adjoin_symbols (v : GaugeBoson.FieldDerivSpace G) :
   let f : LocalGaugeFieldAlgebra G →ₐ[ℝ] T.LocalFieldAlgebra :=
     (T.includeConnection.restrictScalars ℝ).comp Algebra.TensorProduct.includeRight
   have hle : Algebra.adjoin ℝ (⋃ s : Multiset (Fin 1 ⊕ Fin 3), ⋃ μ : Fin 1 ⊕ Fin 3,
-      Set.range (fun φ : Module.Dual ℝ G.lieSubalgebra =>
+      Set.range (fun φ : Module.Dual ℝ G.lieAlgebra =>
         LocalGaugeFieldAlgebra.iteratedJetDeriv G s (LocalGaugeFieldAlgebra.ofA G μ φ)))
       ≤ ((Algebra.adjoin ℂ (symbols T.gaugeField)).restrictScalars ℝ).comap f := by
     refine Algebra.adjoin_le ?_
@@ -244,7 +244,7 @@ lemma ιConnection_mem_adjoin_symbols (v : GaugeBoson.FieldDerivSpace G) :
 symbol family `∂_s ↦ f (∂_s ⊗ ·)`. If a subalgebra contains the gauge-field symbols and the
 covariant tower of that family, it contains the whole image of `f`. -/
 lemma symbolMap_mem_of_covDerivIter_mem {V : Type} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    [FiniteDimensional ℂ V] (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (f : SpaceTimeDerivAlgebraℂ ⊗[ℂ] Module.Dual ℂ V →ₗ[ℂ] T.LocalFieldAlgebra)
     {P : Subalgebra ℂ T.LocalFieldAlgebra} (hA : ∀ s μ ψ, T.gaugeField s μ ψ ∈ P)
     (hF : ∀ n (l : Fin n → (Fin 1 ⊕ Fin 3)) φ, GlobalGaugeGroup.covDerivIter
@@ -349,7 +349,7 @@ lemma exists_mem_localCovFieldAlgebra_map_eq (x : T.LocalFieldAlgebra)
     (hx : k.toAlgHom x ∈ repJet.invariants) :
     ∃ c ∈ T.LocalCovFieldAlgebra, k.toAlgHom c = k.toAlgHom x := by
   have hcS : ∀ (p : Multiset (Fin 1 ⊕ Fin 3)) (μ : Fin 1 ⊕ Fin 3)
-      (φ : Module.Dual ℝ G.lieSubalgebra),
+      (φ : Module.Dual ℝ G.lieAlgebra),
       ∀ y ∈ k.toAlgHom '' (T.LocalCovFieldAlgebra : Set T.LocalFieldAlgebra),
         Commute y (mapGaugeField (k.toAlgHom.comp T.includeConnection) p μ φ) := by
     rintro p μ φ _ ⟨c, -, rfl⟩

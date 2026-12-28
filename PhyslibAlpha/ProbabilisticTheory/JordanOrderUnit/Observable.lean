@@ -7,9 +7,11 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Operator
 public import PhyslibAlpha.ProbabilisticTheory.State.Basic
-public import PhyslibAlpha.ProbabilisticTheory.Effect.Sharp
 public import PhyslibAlpha.ProbabilisticTheory.Effect.Basic
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Statistics
+public import Mathlib.Data.EReal.Inv
+public import PhyslibAlpha.ProbabilisticTheory.Effect.Complement
+public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Basic
 
 /-!
 

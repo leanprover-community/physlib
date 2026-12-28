@@ -17,7 +17,7 @@ The base-point derivatives of the adjoint action of a gauge jet on the Lie algeb
 A gauge jet `U` acts on the gauge algebra of jets by the adjoint action `Ad_U`. What the
 transformation law of a gauge field `A_μ ↦ Ad_U A_μ + ω_μ(U)` sees of `Ad_U`, after differentiating
 `x` times and evaluating at the base point, is the physicists' `∂_x (Ad_U)^a_b|₀`, a linear map
-`adjointCoeff U x : G.lieSubalgebra →ₗ[ℝ] G.lieSubalgebra` on the constant gauge algebra, and its
+`adjointCoeff U x : G.lieAlgebra →ₗ[ℝ] G.lieAlgebra` on the constant gauge algebra, and its
 transpose `adjointDualCoeff U x` on the dual index carried by the field symbols. This file develops
 these coefficients for any global gauge group `G`, through its jet operations `G.evalLie`,
 `G.iteratedDerivJ`, `G.adjointJ` and `G.ofConstantLie`.
@@ -74,12 +74,12 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] (G : GlobalGaugeGroup κ)
   point. For `x = 0` this is the adjoint action of the value of `U`, and for `x ≠ 0` it sees
   the derivatives of the gauge transformation. -/
 noncomputable def adjointCoeff (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3)) :
-    G.lieSubalgebra →ₗ[ℝ] G.lieSubalgebra :=
+    G.lieAlgebra →ₗ[ℝ] G.lieAlgebra :=
   G.evalLie.toLinearMap ∘ₗ G.iteratedDerivJ x ∘ₗ
     G.adjointJ U ∘ₗ G.ofConstantLie
 
 lemma adjointCoeff_eq_evalLie (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3))
-    (a : G.lieSubalgebra) :
+    (a : G.lieAlgebra) :
     G.adjointCoeff U x a =
       G.evalLie (G.iteratedDerivJ x
         (G.adjointJ U (G.ofConstantLie a))) := rfl
@@ -111,7 +111,7 @@ lemma adjointCoeff_one (p : Multiset (Fin 1 ⊕ Fin 3)) :
 /-- The coefficients are derivations of the bracket up to convolution, by the iterated
   Leibniz rule for the jet bracket. -/
 lemma adjointCoeff_lie (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3))
-    (a b : G.lieSubalgebra) :
+    (a b : G.lieAlgebra) :
     G.adjointCoeff U x ⁅a, b⁆ =
       (x.antidiagonal.map fun p => ⁅G.adjointCoeff U p.1 a, G.adjointCoeff U p.2 b⁆).sum := by
   simp only [adjointCoeff_eq_evalLie]
@@ -133,7 +133,7 @@ lemma adjointCoeff_lie (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3))
 lemma adjointCoeff_cons (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3) (x : Multiset (Fin 1 ⊕ Fin 3)) :
     G.adjointCoeff U (μ ::ₘ x) =
       -((x.antidiagonal.map fun p =>
-        LieAlgebra.ad ℝ G.lieSubalgebra (G.evalLie
+        LieAlgebra.ad ℝ G.lieAlgebra (G.evalLie
           (G.iteratedDerivJ p.1 (-G.maurerCartan U μ))) ∘ₗ
           G.adjointCoeff U p.2).sum) := by
   refine LinearMap.ext fun a => ?_
@@ -156,7 +156,7 @@ lemma adjointCoeff_cons (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3) (x : Multis
   convolution over `s` with `μ` added on the right, and those with `μ` on the left unfold by
   `adjointCoeff_cons`. -/
 lemma sum_antidiagonal_cons_adjointCoeff (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3)
-    (s : Multiset (Fin 1 ⊕ Fin 3)) (y : Multiset (Fin 1 ⊕ Fin 3) → G.lieSubalgebra) :
+    (s : Multiset (Fin 1 ⊕ Fin 3)) (y : Multiset (Fin 1 ⊕ Fin 3) → G.lieAlgebra) :
     ((μ ::ₘ s).antidiagonal.map fun p => G.adjointCoeff U p.1 (y p.2)).sum =
       (s.antidiagonal.map fun p => G.adjointCoeff U p.1 (y (μ ::ₘ p.2))).sum
       - (s.antidiagonal.map fun p => (p.1.antidiagonal.map fun q =>
@@ -286,12 +286,12 @@ lemma adjointCoeff_mul (U V : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3)) 
 /-- The physicists' `∂_x (Ad_U)^a_b|₀` acting on the dual adjoint index of a gauge-field
   symbol, the transpose of `adjointCoeff U x`. -/
 noncomputable def adjointDualCoeff (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3)) :
-    Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] Module.Dual ℝ G.lieSubalgebra :=
+    Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] Module.Dual ℝ G.lieAlgebra :=
   (G.adjointCoeff U x).dualMap
 
 lemma adjointDualCoeff_apply (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3))
-    (φ : Module.Dual ℝ G.lieSubalgebra)
-    (a : G.lieSubalgebra) : G.adjointDualCoeff U x φ a = φ (G.adjointCoeff U x a) := rfl
+    (φ : Module.Dual ℝ G.lieAlgebra)
+    (a : G.lieAlgebra) : G.adjointDualCoeff U x φ a = φ (G.adjointCoeff U x a) := rfl
 
 /-- The zeroth dual coefficient is the dual of the adjoint action of the value of the
   jet. -/
@@ -309,10 +309,10 @@ lemma adjointDualCoeff_zero_of_evalGaugeJet_eq_one {U : G.gaugeJetGroup}
   minus the antidiagonal convolution of lower dual coefficients against `ad` of the derived
   Maurer–Cartan form. -/
 lemma adjointDualCoeff_cons (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3) (x : Multiset (Fin 1 ⊕ Fin 3))
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     G.adjointDualCoeff U (μ ::ₘ x) φ =
       -((x.antidiagonal.map fun p =>
-        G.adjointDualCoeff U p.2 (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra
+        G.adjointDualCoeff U p.2 (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra
           (G.evalLie (G.iteratedDerivJ p.1
             (-G.maurerCartan U μ))))).sum) := by
   refine LinearMap.ext fun a => ?_
@@ -327,9 +327,9 @@ lemma adjointDualCoeff_cons (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3) (x : Mu
   Leibniz cross terms of the gauge law against the commutator cross terms in the field
   strength. -/
 lemma adjointDualCoeff_singleton (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     G.adjointDualCoeff U {μ} φ =
-      -G.adjointDualCoeff U 0 (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra
+      -G.adjointDualCoeff U 0 (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra
         (G.evalLie (-G.maurerCartan U μ))) := by
   rw [show ({μ} : Multiset (Fin 1 ⊕ Fin 3)) = μ ::ₘ 0 from rfl, adjointDualCoeff_cons]
   simp [Multiset.antidiagonal_zero]
@@ -338,11 +338,11 @@ lemma adjointDualCoeff_singleton (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3)
   derived Maurer–Cartan form, and the once-derived coefficient against `ad` of the
   Maurer–Cartan form itself. -/
 lemma adjointDualCoeff_pair (U : G.gaugeJetGroup) (ρ μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     G.adjointDualCoeff U (ρ ::ₘ {μ}) φ =
-      -G.adjointDualCoeff U 0 (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra
+      -G.adjointDualCoeff U 0 (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra
         (G.evalLie (G.derivJ ρ (-G.maurerCartan U μ))))
-      - G.adjointDualCoeff U {ρ} (φ ∘ₗ LieAlgebra.ad ℝ G.lieSubalgebra
+      - G.adjointDualCoeff U {ρ} (φ ∘ₗ LieAlgebra.ad ℝ G.lieAlgebra
         (G.evalLie (-G.maurerCartan U μ))) := by
   have hanti : ({ρ} : Multiset (Fin 1 ⊕ Fin 3)).antidiagonal =
       {((0 : Multiset (Fin 1 ⊕ Fin 3)), ({ρ} : Multiset (Fin 1 ⊕ Fin 3))),

@@ -7,9 +7,10 @@ module
 
 public import PhyslibAlpha.Mathematics.Order.VectorLattice
 public import PhyslibAlpha.Mathematics.Order.StrongUnit
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Step approximation in vector lattices

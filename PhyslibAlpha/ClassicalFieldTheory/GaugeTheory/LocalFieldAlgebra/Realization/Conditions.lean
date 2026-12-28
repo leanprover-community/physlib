@@ -8,12 +8,13 @@ module
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SO
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Sp
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.OfMatrixRep
 public import Physlib.Relativity.Fermions.Weyl.LeftHanded
 public import Physlib.Relativity.Fermions.Weyl.RightHanded
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.Algebra.Group.Matrix
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 /-!
 
 # Conditions for the reduction of invariants

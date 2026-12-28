@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Kretschmann
+public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RiemannCurv
 
 /-!
 

@@ -9,6 +9,7 @@ public import Physlib.Relativity.Tensors.ComplexTensor.Metrics.Basic
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Metric
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Pre
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.InvariantCoeff
+public import PhyslibAlpha.Relativity.MinkowskiMatrix
 /-!
 # The metrics are the unique invariant tensors with two indices of one colour
 

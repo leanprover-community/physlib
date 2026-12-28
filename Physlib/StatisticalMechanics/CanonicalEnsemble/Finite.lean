@@ -6,6 +6,7 @@ Authors: Matteo Cipollina, Joseph Tooby-Smith
 module
 
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 /-!
 # Finite Canonical Ensemble
 
@@ -37,6 +38,7 @@ The main results proved in this file are:
   heat capacity `C_V` to the variance of energy fluctuations, is formally proven for these systems.
 - The **maximum entropy principle**: the canonical distribution has the largest entropy among all
   distributions with the same mean energy.
+- With a unique ground state, the distribution concentrates on it and entropy vanishes as `T → 0⁺`.
 
 This file also confirms that the `IsFinite` property is preserved under the composition of
 systems (addition, `nsmul`, and `congr`).
@@ -587,5 +589,80 @@ theorem maximum_entropy_principle (T : Temperature) (p : ι → ℝ) (hp0 : ∀ 
   linarith
 
 end MaximumEntropy
+
+/-! ## Zero-temperature limit -/
+
+section ZeroTemperatureLimit
+
+open Filter Topology
+
+variable [MeasurableSingletonClass ι] [IsFinite 𝓒] (i₀ : ι)
+  (hmin : ∀ j, j ≠ i₀ → 𝓒.energy i₀ < 𝓒.energy j)
+
+include hmin
+
+/-- The probability of each excited state tends to zero as `T → 0⁺`. -/
+lemma tendsto_probability_excited_state (j : ι) (hj : j ≠ i₀) :
+    Tendsto (fun T : Temperature => 𝓒.probability kB T j) (𝓝[≠] 0) (𝓝 0) := by
+  let : Nonempty ι := ⟨i₀⟩
+  have hβ := NNReal.tendsto_coe_atTop.2 (tendsto_β_nhdsWithin_zero kB)
+  have hgap := hβ.atTop_mul_const_of_neg (sub_neg.mpr (hmin j hj))
+  refine squeeze_zero (fun T => 𝓒.probability_nonneg_finite kB T j) ?_
+    (tendsto_exp_atBot.comp hgap)
+  intro T
+  have h := log_nonpos (𝓒.probability_nonneg_finite kB T i₀) (𝓒.probability_le_one kB T i₀)
+  apply le_exp_of_log_le
+  rw [log_probability] at h ⊢
+  linarith only [h]
+
+/-- The probability of the unique ground state tends to one as `T → 0⁺`. -/
+lemma tendsto_probability_unique_ground_state :
+    Tendsto (fun T : Temperature => 𝓒.probability kB T i₀) (𝓝[≠] 0) (𝓝 1) := by
+  classical
+  let : Nonempty ι := ⟨i₀⟩
+  let p := fun j (T : Temperature) => 𝓒.probability kB T j
+  have hsum := tendsto_finsetSum (f := p) (a := fun _ => 0) (Finset.univ.erase i₀)
+    (fun j hj => 𝓒.tendsto_probability_excited_state kB i₀ hmin j (Finset.ne_of_mem_erase hj))
+  rw [Finset.sum_const_zero] at hsum
+  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hsum
+  rw [sub_zero] at h
+  refine h.congr fun T => sub_eq_of_eq_add ?_
+  exact ((Finset.add_sum_erase Finset.univ (𝓒.probability kB T) (Finset.mem_univ i₀)).trans
+    (𝓒.sum_probability_eq_one kB T)).symm
+
+/-- The mean energy tends to the energy of the unique ground state as `T → 0⁺`. -/
+lemma tendsto_meanEnergy_unique_ground_state :
+    Tendsto (fun T : Temperature => 𝓒.meanEnergy kB T) (𝓝[≠] 0) (𝓝 (𝓒.energy i₀)) := by
+  classical
+  simp_rw [meanEnergy_of_fintype]
+  have h : (∑ j : ι, if j = i₀ then 𝓒.energy i₀ else 0) = 𝓒.energy i₀ := by simp
+  rw [← h]
+  refine tendsto_finsetSum _ fun j _ => ?_
+  by_cases hj : j = i₀
+  · subst j
+    simpa using (𝓒.tendsto_probability_unique_ground_state kB i₀ hmin).const_mul (𝓒.energy i₀)
+  simpa [hj] using (𝓒.tendsto_probability_excited_state kB i₀ hmin j hj).const_mul (𝓒.energy j)
+
+/-- For a unique ground state, the Shannon entropy tends to zero as `T → 0⁺`. -/
+lemma tendsto_shannonEntropy_unique_ground_state :
+    Tendsto (fun T : Temperature => 𝓒.shannonEntropy kB T) (𝓝[≠] 0) (𝓝 0) := by
+  let p := fun j (T : Temperature) => 𝓒.probability kB T j
+  have h (j : ι) : Tendsto (fun T => p j T * log (p j T)) (𝓝[≠] 0) (𝓝 0) := by
+    by_cases hj : j = i₀
+    · subst j
+      simpa only [Function.comp_def, log_one, mul_zero] using
+        (continuous_mul_log.tendsto 1).comp (𝓒.tendsto_probability_unique_ground_state kB i₀ hmin)
+    simpa only [Function.comp_def, zero_mul] using
+      (continuous_mul_log.tendsto 0).comp (𝓒.tendsto_probability_excited_state kB i₀ hmin j hj)
+  simpa only [entropy_of_fintype, Finset.sum_const_zero, mul_zero] using
+    (tendsto_finsetSum Finset.univ (fun j _ => h j)).const_mul (-(kB : ℝ))
+
+/-- For a unique ground state, the thermodynamic entropy tends to zero as `T → 0⁺`. -/
+lemma tendsto_thermodynamicEntropy_unique_ground_state :
+    Tendsto (fun T : Temperature => 𝓒.thermodynamicEntropy kB T) (𝓝[≠] 0) (𝓝 0) := by
+  simp_rw [thermodynamicEntropy_eq_shannonEntropy]
+  exact 𝓒.tendsto_shannonEntropy_unique_ground_state kB i₀ hmin
+
+end ZeroTemperatureLimit
 
 end CanonicalEnsemble

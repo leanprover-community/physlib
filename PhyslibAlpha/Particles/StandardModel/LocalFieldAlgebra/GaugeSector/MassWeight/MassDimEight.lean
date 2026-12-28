@@ -6,7 +6,6 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.GaugeSector.MassWeight.MassDimLTEight
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.InvariantReduction
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Invariants.Adjoint
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.ContractionTensor
 public import Mathlib.RepresentationTheory.Invariants

@@ -5,7 +5,9 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU
 /-!
 # The global gauge group SO(n)
 

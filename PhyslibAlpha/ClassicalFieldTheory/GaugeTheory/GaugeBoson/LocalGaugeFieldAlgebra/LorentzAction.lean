@@ -273,7 +273,7 @@ instance instIsLorentzDeriv :
 /-- The contragredient Lorentz action passes through a component covector to its spacetime
   slot. The adjoint index is Lorentz-inert. -/
 lemma _root_.GaugeBoson.repLorentzGroup_dual_componentDual (Λ : SL(2,ℂ))
-    (ω : Module.Dual ℝ Lorentz.CoVector) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (ω : Module.Dual ℝ Lorentz.CoVector) (φ : Module.Dual ℝ G.lieAlgebra) :
     (GaugeBoson.repLorentzGroup G).dual Λ ((GaugeBoson.componentDual G) ω φ)
       = (GaugeBoson.componentDual G) (Lorentz.CoVector.sl2Rep.dual Λ ω) φ := by
   refine LinearMap.ext fun v => ?_
@@ -292,7 +292,7 @@ lemma _root_.GaugeBoson.repLorentzGroup_dual_componentDual (Λ : SL(2,ℂ))
 /-- The gauge field is a Lorentz covector. The generator `A_μ^φ` mixes into the `A_a^φ`
   by the columns of the Lorentz matrix, with the adjoint index untouched. -/
 lemma repLorentzGroup_ofA (Λ : SL(2,ℂ)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     (repLorentzGroup G) Λ ((ofA G) μ φ)
       = ∑ a, ((Lorentz.SL2C.toLorentzGroup Λ).1 a μ) • (ofA G) a φ := by
   rw [ofA_apply, ofComponent_apply, repLorentzGroup_ι,
@@ -312,7 +312,7 @@ lemma repLorentzGroup_ofA (Λ : SL(2,ℂ)) (μ : Fin 1 ⊕ Fin 3)
 
 /-- The Lorentz law of the gauge-field generators on the complexification. -/
 lemma complexRepLorentzGroup_one_tmul_ofA (Λ : SL(2,ℂ)) (μ : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     (complexRepLorentzGroup G) Λ ((1 : ℂ) ⊗ₜ[ℝ] (ofA G) μ φ)
       = ∑ a, (((Lorentz.SL2C.toLorentzGroup Λ).1 a μ : ℝ) : ℂ) •
           ((1 : ℂ) ⊗ₜ[ℝ] (ofA G) a φ) := by

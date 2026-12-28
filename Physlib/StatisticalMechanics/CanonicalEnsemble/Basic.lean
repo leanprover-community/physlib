@@ -7,6 +7,8 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Physlib.Thermodynamics.Temperature.Basic
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 /-!
 # Canonical Ensemble: Core Definitions
 

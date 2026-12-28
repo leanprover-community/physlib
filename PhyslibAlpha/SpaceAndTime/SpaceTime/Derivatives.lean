@@ -6,8 +6,6 @@ Authors: Alex Vergara Gil
 module
 
 public import Physlib.SpaceAndTime.SpaceTime.Derivatives
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Tactic.Ring
 
 /-!
 
@@ -265,6 +263,17 @@ lemma deriv_sub_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} 
     funext y
     ring
   rw [h, deriv_add_at (μ := μ) (f := f) (g := fun y => -g y) hf hg.neg, SpaceTime.deriv_neg_at]
+  ring
+
+/-- Pointwise cube rule for `SpaceTime.deriv`: the derivative of `φ³` is `3 φ² · ∂φ`. -/
+lemma deriv_cube_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {φ : SpaceTime d → ℝ} {x : SpaceTime d}
+    (hφD : DifferentiableAt ℝ φ x) :
+    ∂_ μ (fun y => φ y ^ 3) x = 3 * φ x ^ 2 * ∂_ μ φ x := by
+  have hsq : DifferentiableAt ℝ (fun y => φ y * φ y) x := hφD.mul hφD
+  have hfun : (fun y => φ y ^ 3) = fun y => φ y * (φ y * φ y) := by
+    funext y
+    ring
+  rw [hfun, deriv_mul_at μ hφD hsq, deriv_mul_at μ hφD hφD]
   ring
 
 /-- Pointwise inverse rule for `SpaceTime.deriv`: the derivative of `φ⁻¹` is `-∂φ · (φ⁻¹)²`,

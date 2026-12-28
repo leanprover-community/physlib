@@ -5,9 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.BoundedIntegralCommute
-public import Mathlib.Analysis.RCLike.ContinuousMap
-public import Mathlib.Analysis.CStarAlgebra.ContinuousMap
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.ContinuousMap.Compact
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.BoundedIntegralAlgebra
 
 /-!
 

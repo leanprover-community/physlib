@@ -5,10 +5,12 @@ Authors: David Gross
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.Restrict
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap -- shake: keep
+public import Mathlib.Analysis.InnerProductSpace.StarOrder -- shake: keep
+public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.Restrict -- shake: keep
 public import PhyslibAlpha.ProbabilisticTheory.State.Basic
-public import Mathlib.Analysis.InnerProductSpace.StarOrder
-public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Normed.Algebra.GelfandRadius
 
 /-!
 

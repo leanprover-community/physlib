@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Basic
+public import Mathlib.Algebra.Lie.Semisimple.Defs
 
 /-!
 # Classification of irreducible sl₂ modules

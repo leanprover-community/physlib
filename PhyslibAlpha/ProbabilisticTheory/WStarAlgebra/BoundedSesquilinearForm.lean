@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Dual
 
 /-!
 

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.NormalizedBasis
+public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.TensorDecomposition
 
 /-!
 

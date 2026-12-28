@@ -8,8 +8,6 @@ module
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

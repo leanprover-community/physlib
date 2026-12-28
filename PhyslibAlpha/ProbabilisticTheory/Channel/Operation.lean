@@ -5,9 +5,10 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.Effect.Sharp
 public import PhyslibAlpha.ProbabilisticTheory.Channel.Normal
 public import PhyslibAlpha.ProbabilisticTheory.State.Basic
+public import Mathlib.Data.EReal.Inv
+public import PhyslibAlpha.ProbabilisticTheory.Effect.Interval
 
 /-!
 

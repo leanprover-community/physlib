@@ -8,11 +8,6 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Group
-import Mathlib.Tactic.NormNum
 
 /-!
 # Gauge changes on chains and triangle Wilson loops

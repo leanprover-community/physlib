@@ -6,7 +6,6 @@ Authors: Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Casimir
-public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
 /-!
 # The standard sl₂ triple
 

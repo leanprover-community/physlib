@@ -6,6 +6,8 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Physlib.Units.UnitDependent
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 /-!
 
 ## WithDim

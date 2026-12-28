@@ -5,7 +5,7 @@ Authors: Qianli Ma
 -/
 module
 
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Dynamics
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Differentiation
 
 /-!
 # Apsidal speeds on the Hohmann ellipse

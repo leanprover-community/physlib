@@ -5,12 +5,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Relativity.Tensors.ComplexTensor.Basic
-public import Physlib.Relativity.Tensors.RealTensor.Vector.Representation
-public import PhyslibAlpha.Mathematics.Modules.ConjModule
-public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
-public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
-public import PhyslibAlpha.Mathematics.MvPolynomialTranslation
+public import Mathlib.Combinatorics.Matroid.Init
+public import Physlib.Particles.StandardModel.GaugeGroup.Basic
 /-!
 # The gauge algebra of the Standard Model
 

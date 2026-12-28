@@ -5,7 +5,13 @@ Authors: Qianli Ma
 -/
 module
 
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.PhysicalUnits
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Algebra.Order.Field.Power
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Data.EReal.Inv
+public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 
 /-!
 # Planar states for the Hohmann comparison

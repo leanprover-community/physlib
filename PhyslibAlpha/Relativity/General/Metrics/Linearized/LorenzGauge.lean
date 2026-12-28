@@ -6,7 +6,6 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
-public import PhyslibAlpha.Relativity.General.Metrics.Linearized.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.TraceReversed
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 

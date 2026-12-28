@@ -5,8 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Physlib.ProbabilisticTheory.Channel.Effect
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Physlib.ProbabilisticTheory.Classical.Effect
 
 /-!
 # Measurements

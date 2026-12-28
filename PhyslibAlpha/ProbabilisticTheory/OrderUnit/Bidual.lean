@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.Mathematics.Order.PositiveDual.BidualLattice
 public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Lattice
+public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.PositiveDual
 
 /-!
 # The bidual of a system

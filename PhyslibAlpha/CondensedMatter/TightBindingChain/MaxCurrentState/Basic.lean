@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.Current.Eigenstates
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.Open.Uncertainty
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.State.Vector
 /-!
 
 # The maximal current state of the open tight binding chain

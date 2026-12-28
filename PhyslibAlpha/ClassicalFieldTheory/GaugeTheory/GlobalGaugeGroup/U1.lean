@@ -5,7 +5,7 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.U1
 public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
@@ -82,28 +82,26 @@ lemma mem_U1_iff {g : GeneralLinearGroup (Fin 1) ℂ} :
   with conjugate transpose the exponential of `−X`. -/
 lemma mem_lieAlgebra_U1 {X : Matrix (Fin 1) (Fin 1) ℂ} (hX : star X = -X) :
     X ∈ U1.lieAlgebra := by
-  intro t
+  refine mem_lieAlgebra_ofSubmonoid_iff.2 fun t => ?_
   have hY : star (t • X) = -(t • X) := by rw [star_smul, hX, star_trivial, smul_neg]
   have hu : NormedSpace.exp (t • X) * star (NormedSpace.exp (t • X)) = 1 := by
     rw [star_eq_conjTranspose, ← Matrix.exp_conjTranspose, ← star_eq_conjTranspose, hY,
       ← Matrix.exp_add_of_commute _ _ (Commute.refl (t • X)).neg_right, add_neg_cancel,
       NormedSpace.exp_zero]
-  exact ⟨⟨(isUnit_exp (t • X)).unit, mem_U1_iff_mem_unitaryGroup.2
-    (mem_unitaryGroup_iff.2 hu)⟩, rfl⟩
+  exact mem_unitaryGroup_iff.2 hu
 
 /-- A generator of `U(1)` is an imaginary scalar `i a` with `a` real. The entry of `exp (X)` is
   `exp (x)` and has modulus one, so `x` has vanishing real part. -/
 lemma exists_eq_I_smul_scalar_of_mem_lieAlgebra_U1 {X : Matrix (Fin 1) (Fin 1) ℂ}
     (hX : X ∈ U1.lieAlgebra) : ∃ a : ℝ, X = Complex.I • scalar (Fin 1) (a : ℂ) := by
-  obtain ⟨g, hg⟩ := hX 1
-  have hn := mem_U1_iff.mp g.2
+  obtain ⟨g, hg, hgX⟩ := mem_lieAlgebra_iff.1 hX 1
+  have hn := mem_U1_iff.mp hg
   have hdet : (NormedSpace.exp ((1 : ℝ) • X)).det = NormedSpace.exp X.trace := by
     rw [Matrix.det_exp, trace_smul]; simp
-  have hdet' : (g.1 : Matrix (Fin 1) (Fin 1) ℂ).det = (g.1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 := by
+  have hdet' : (g : Matrix (Fin 1) (Fin 1) ℂ).det = (g : Matrix (Fin 1) (Fin 1) ℂ) 0 0 := by
     simp
   have hre : (X 0 0).re = 0 := by
-    rw [← hdet', show (g.1 : Matrix (Fin 1) (Fin 1) ℂ) = _ from hg, hdet,
-      ← Complex.exp_eq_exp_ℂ] at hn
+    rw [← hdet', hgX, hdet, ← Complex.exp_eq_exp_ℂ] at hn
     simpa [Complex.norm_exp, Matrix.trace] using hn
   refine ⟨(X 0 0).im, ?_⟩
   rw [eq_scalar_fin_one X]

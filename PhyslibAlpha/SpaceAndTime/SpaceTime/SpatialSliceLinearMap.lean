@@ -5,8 +5,9 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Physlib.SpaceAndTime.Space.Derivatives.Basic
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Physlib.SpaceAndTime.SpaceTime.Basic
 
 /-!
 

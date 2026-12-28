@@ -6,6 +6,7 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.Basic
+public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
 /-!
 # The components of the fermion symbols
 
