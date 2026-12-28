@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 public import PhyslibAlpha.Relativity.Modified.EinsteinCartan.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -15,21 +16,23 @@ import Mathlib.Tactic.Ring
 
 # Metric compatibility and contorsion
 
-Metric-compatible affine connections and the contorsion tensor on the upstream
-`CoordinateMetric` and `SpaceTime` structures.
+Metric-compatible affine connections and the contorsion tensor on `CoordinateMetric` and
+`SpaceTime`.
 
 ## i. Overview
 
 For a base metric `C : CoordinateMetric d` at `x : SpaceTime d` with partial derivatives `dg`,
 every antisymmetric torsion tensor has a connection `Γ = Γ_LC + K`, where `Γ_LC` is the
-Levi-Civita connection built from `C.ginvComp x` and `dg`, and `K` is the contorsion tensor built
+Levi-Civita connection built from `C.ginvComp x` and `dg` (agreeing with `C.christoffel x` when
+`dg` is the coordinate partial derivative `∂_k g_{ij}`), and `K` is the contorsion tensor built
 from `C.gComp x`, `C.ginvComp x`, and the torsion.
 
 ## ii. Key results
 
 - `MetricCompatible`, `EinsteinCartanData.MetricCompatible` : metric compatibility.
-- `leviCivitaOfDeriv`, `leviCivitaOfDeriv_symm`, `leviCivitaOfDeriv_compatible` : Levi-Civita
-  connection from `dg`, symmetry and metric compatibility.
+- `leviCivitaOfDeriv`, `leviCivitaOfDeriv_eq_christoffel`, `leviCivitaOfDeriv_symm`,
+  `leviCivitaOfDeriv_compatible` : Levi-Civita connection from `dg`, agreement with
+  `CoordinateMetric.christoffel`, symmetry, and metric compatibility.
 - `contorsion`, `contorsion_torsion`, `leviCivita_add_contorsion_torsion` : contorsion and its
   torsion reconstruction.
 - `leviCivita_add_contorsion_compatible`, `connection_unique` : compatibility of the
@@ -57,7 +60,7 @@ namespace Modified
 
 namespace EinsteinCartan
 
-open CoordinateMetric
+open CoordinateMetric SpaceTime
 
 /-!
 
@@ -86,6 +89,22 @@ noncomputable def leviCivitaOfDeriv {d : ℕ} (C : CoordinateMetric d) (x : Spac
     (dg : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ) : AffineConnection d :=
   fun k i j => (1 / 2) * ∑ m : Fin 1 ⊕ Fin d,
     C.ginvComp x k m * (dg j m i + dg i m j - dg m i j)
+
+/-- Evaluating `leviCivitaOfDeriv` on the spacetime partial derivatives `∂_k g_{ij}` of a
+coordinate metric `C` at `x` reproduces `C.christoffel x`. -/
+lemma leviCivitaOfDeriv_eq_christoffel {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
+    (k i j : Fin 1 ⊕ Fin d) :
+    leviCivitaOfDeriv C x (fun a b c => ∂_ a (fun y => C.gComp y b c) x) k i j =
+      C.christoffel x k i j := by
+  rw [leviCivitaOfDeriv, C.christoffel_formula]
+  congr 1
+  refine Finset.sum_congr rfl fun m _ => ?_
+  have h1 : (fun y => C.gComp y m i) = (fun y => C.gComp y i m) :=
+    funext fun y => C.gComp_symm y m i
+  have h2 : (fun y => C.gComp y m j) = (fun y => C.gComp y j m) :=
+    funext fun y => C.gComp_symm y m j
+  rw [h1, h2]
+  ring
 
 /-- Symmetry of the Levi-Civita connection in its lower indices when `dg` is symmetric. -/
 lemma leviCivitaOfDeriv_symm {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)

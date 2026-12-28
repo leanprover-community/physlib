@@ -19,13 +19,13 @@ Affine connections, Einstein–Cartan data, and the torsion tensor.
 ## i. Overview
 
 An affine connection `Γ^k_{ij}` carries torsion `T^k_{ij} = Γ^k_{ij} - Γ^k_{ji}`. This module
-defines connections on the upstream four-dimensional Lorentz index set `Fin 1 ⊕ Fin d`,
+defines connections on the `(1 + d)`-dimensional Lorentz index set `Fin 1 ⊕ Fin d`,
 Einstein–Cartan data pairing a `CoordinateMetric d` at a `SpaceTime d` point with a torsionful
 connection, the torsion tensor, and its basic antisymmetry and vanishing properties.
 
 ## ii. Key results
 
-- `AffineConnection`, `EinsteinCartanData` : affine connections on the upstream spacetime index and
+- `AffineConnection`, `EinsteinCartanData` : affine connections on the spacetime index set and
   Einstein–Cartan data built from `CoordinateMetric` and `SpaceTime`.
 - `torsion`, `EinsteinCartanData.torsion` : torsion of a connection.
 - `torsion_antisymm`, `torsion_diag`, `torsion_eq_zero_of_symm` : torsion API.
@@ -37,12 +37,12 @@ connection, the torsion tensor, and its basic antisymmetry and vanishing propert
 ## iv. References
 
 * Élie Cartan, *Sur une généralisation de la notion de courbure de Riemann et les espaces à
-  torsion*, *Comptes Rendus de l'Académie des Sciences (Paris)* 174, pp. 593-595 (1922).
-  [ref: Cartan1922]
+  torsion*, *Comptes Rendus de l'Académie des Sciences (Paris)* 174, pp. 593-595 (1922)
+  (https://gallica.bnf.fr/ark:/12148/bpt6k3127j/f593.item). [ref: Cartan1922]
 * T. W. B. Kibble, *Lorentz Invariance and the Gravitational Field*, *Journal of Mathematical
-  Physics* 2, pp. 212-221 (1961), Sec. 2-4. [ref: Kibble1961]
+  Physics* 2, pp. 212-221 (1961), Sec. 2-4 (https://doi.org/10.1063/1.1703702). [ref: Kibble1961]
 * D. W. Sciama, *The Physical Structure of General Relativity*, *Reviews of Modern Physics* 36,
-  pp. 463-469 (1964). [ref: Sciama1964]
+  pp. 463-469 (1964), Sec. 2 (https://doi.org/10.1103/RevModPhys.36.463). [ref: Sciama1964]
 * I. L. Shapiro, *Physical Aspects of the Space-Time Torsion*, *Physics Reports* 357, pp. 113-213
   (2002), Sec. 2 (https://arxiv.org/pdf/hep-th/0103093#page=4). [ref: Shapiro2002torsion]
 -/
@@ -63,13 +63,13 @@ open CoordinateMetric
 
 -/
 
-/-- General `(1,2)` affine connection coefficients `Γ^k_{ij}` on the upstream `(1+d)`-dimensional
+/-- General `(1,2)` affine connection coefficients `Γ^k_{ij}` on the `(1 + d)`-dimensional
 Lorentz index set `Fin 1 ⊕ Fin d`. -/
 abbrev AffineConnection (d : ℕ) : Type :=
   Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ
 
-/-- Riemann–Cartan spacetime data pairing an upstream `CoordinateMetric d` at a base point
-`SpaceTime d` with a (generally torsionful) affine connection. -/
+/-- Riemann–Cartan spacetime data pairing a `CoordinateMetric d` at a base point `SpaceTime d`
+with a (generally torsionful) affine connection. -/
 structure EinsteinCartanData (d : ℕ) where
   /-- Nondegenerate spacetime metric on its coordinate chart. -/
   M : CoordinateMetric d
