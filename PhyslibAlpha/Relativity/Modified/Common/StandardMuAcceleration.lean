@@ -30,9 +30,9 @@ MOND phenomenology and TeVeS.
 - `standardMuAcceleration` : the explicit nonnegative acceleration solving
   `standardMu (a / a₀) a = g_N`.
 - `standardMuAcceleration_relation` : the relation it solves.
-- `standardMuAcceleration_nonneg`, `standardMuAcceleration_pos`,
-  `standardMuAcceleration_ge_newtonian`, `standardMuAcceleration_deep_bound` : its bounds.
-- `standardMuAcceleration_sq`, `standardMuAcceleration_fourth`,
+- `standardMuAcceleration_zero`, `standardMuAcceleration_nonneg`, `standardMuAcceleration_pos`,
+  `le_standardMuAcceleration`, `mul_le_standardMuAcceleration_sq` : its zero value and bounds.
+- `standardMuAcceleration_sq`, `standardMuAcceleration_pow_four`,
   `standardMuAcceleration_sq_eq_mul_sqrt` : its quartic and square-root forms.
 
 ## iii. Table of contents
@@ -44,6 +44,9 @@ MOND phenomenology and TeVeS.
 * Mordehai Milgrom, *A Modification of the Newtonian Dynamics as a Possible Alternative to the
   Hidden Mass Hypothesis*, *The Astrophysical Journal* 270, pp. 365-370 (1983), Sec. II
   (https://doi.org/10.1086/161130). [ref: Milgrom1983a]
+* Benoit Famaey and Stacy S. McGaugh, *Modified Newtonian Dynamics (MOND): Observational
+  Phenomenology and Relativistic Extensions*, *Living Reviews in Relativity* 15, 10 (2012),
+  Sec. 6.2 (https://arxiv.org/pdf/1112.3960#page=47). [ref: FamaeyMcGaugh2012]
 -/
 
 @[expose] public section
@@ -58,25 +61,28 @@ namespace Common
 
 ## A. Standard-interpolant acceleration
 
-For the standard interpolating function `standardMu`, the MOND relation
-`μ(a / a₀) a = g_N` reduces to the quartic `a⁴ = g_N² (a₀² + a²)`, whose nonnegative root is
-`a = √((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`. Here `a₀` is the MOND acceleration scale and `g_N`
-the Newtonian acceleration. These lemmas record this acceleration and its bounds once for the
-MOND phenomenology and TeVeS.
+The explicit nonnegative root of `a⁴ = g_N² (a₀² + a²)` and its algebraic identities, sign
+properties, and lower bounds.
 
 -/
 
-/-- Explicit acceleration solving `standardMu (a / a₀) a = g_N`: the nonnegative root
-`√((g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2)`. -/
+/-- The explicit nonnegative acceleration `√((gN² + √(gN⁴ + 4 gN² a0²)) / 2)` solving the
+standard-interpolant MOND relation for acceleration scale `a0` and Newtonian acceleration `gN`. -/
 noncomputable def standardMuAcceleration (a0 gN : ℝ) : ℝ :=
   Real.sqrt ((gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2)
 
-/-- For any `a₀` and `g_N`, the standard-interpolant acceleration is nonnegative. -/
+/-- The standard-interpolant acceleration vanishes when the Newtonian acceleration is zero. -/
+@[simp]
+lemma standardMuAcceleration_zero (a0 : ℝ) : standardMuAcceleration a0 0 = 0 := by
+  simp [standardMuAcceleration]
+
+/-- For any acceleration scale `a0` and Newtonian acceleration `gN`, the standard-interpolant
+acceleration is nonnegative. -/
 lemma standardMuAcceleration_nonneg (a0 gN : ℝ) : 0 ≤ standardMuAcceleration a0 gN :=
   Real.sqrt_nonneg _
 
-/-- The square of the standard-interpolant acceleration is
-`(g_N² + √(g_N⁴ + 4 g_N² a₀²)) / 2`. -/
+/-- The square of `standardMuAcceleration a0 gN` equals
+`(gN ^ 2 + √(gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2`. -/
 lemma standardMuAcceleration_sq (a0 gN : ℝ) :
     standardMuAcceleration a0 gN ^ 2 =
       (gN ^ 2 + Real.sqrt (gN ^ 4 + 4 * gN ^ 2 * a0 ^ 2)) / 2 := by
@@ -84,9 +90,9 @@ lemma standardMuAcceleration_sq (a0 gN : ℝ) :
   rw [Real.sq_sqrt]
   positivity
 
-/-- The standard-interpolant acceleration satisfies the quartic
-`a⁴ = g_N² (a₀² + a²)`. -/
-lemma standardMuAcceleration_fourth (a0 gN : ℝ) :
+/-- The fourth power of `standardMuAcceleration a0 gN` satisfies the quartic relation
+`standardMuAcceleration a0 gN ^ 4 = gN ^ 2 * (a0 ^ 2 + standardMuAcceleration a0 gN ^ 2)`. -/
+lemma standardMuAcceleration_pow_four (a0 gN : ℝ) :
     standardMuAcceleration a0 gN ^ 4 =
       gN ^ 2 * (a0 ^ 2 + standardMuAcceleration a0 gN ^ 2) := by
   have hsq := standardMuAcceleration_sq a0 gN
@@ -96,11 +102,12 @@ lemma standardMuAcceleration_fourth (a0 gN : ℝ) :
       (standardMuAcceleration a0 gN ^ 2) ^ 2 by ring, hsq]
   nlinarith [hroot]
 
-/-- The squared standard-interpolant acceleration equals `g_N √(a₀² + a²)`. -/
+/-- For nonnegative Newtonian acceleration `gN`, the square of `standardMuAcceleration a0 gN`
+equals `gN * √(a0 ^ 2 + standardMuAcceleration a0 gN ^ 2)`. -/
 lemma standardMuAcceleration_sq_eq_mul_sqrt {a0 gN : ℝ} (hgN : 0 ≤ gN) :
     standardMuAcceleration a0 gN ^ 2 =
       gN * Real.sqrt (a0 ^ 2 + standardMuAcceleration a0 gN ^ 2) := by
-  have hfourth := standardMuAcceleration_fourth a0 gN
+  have hfourth := standardMuAcceleration_pow_four a0 gN
   have htake : Real.sqrt ((standardMuAcceleration a0 gN ^ 2) ^ 2) =
       Real.sqrt (gN ^ 2 * (a0 ^ 2 + standardMuAcceleration a0 gN ^ 2)) := by
     rw [show (standardMuAcceleration a0 gN ^ 2) ^ 2 =
@@ -108,16 +115,15 @@ lemma standardMuAcceleration_sq_eq_mul_sqrt {a0 gN : ℝ} (hgN : 0 ≤ gN) :
   rw [Real.sqrt_sq (sq_nonneg _), Real.sqrt_mul (sq_nonneg gN), Real.sqrt_sq hgN] at htake
   exact htake
 
-/-- The standard-interpolant acceleration solves `standardMu (a / a₀) a = g_N`. -/
+/-- For positive acceleration scale `a0` and nonnegative Newtonian acceleration `gN`,
+`standardMuAcceleration a0 gN` solves the standard-interpolant MOND relation. -/
 lemma standardMuAcceleration_relation {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 ≤ gN) :
     standardMu (standardMuAcceleration a0 gN / a0) *
       standardMuAcceleration a0 gN = gN := by
   set g := standardMuAcceleration a0 gN
   have hsq := standardMuAcceleration_sq_eq_mul_sqrt (a0 := a0) hgN
-  have hsqrtpos : 0 < Real.sqrt (a0 ^ 2 + g ^ 2) := by
-    apply Real.sqrt_pos.mpr
-    have : 0 < a0 ^ 2 := by positivity
-    nlinarith [sq_nonneg g]
+  have hsqrtpos : 0 < Real.sqrt (a0 ^ 2 + g ^ 2) :=
+    Real.sqrt_pos.mpr (by positivity)
   have hmu : standardMu (g / a0) * g =
       g ^ 2 / Real.sqrt (a0 ^ 2 + g ^ 2) := by
     have hrewrite : (1 : ℝ) + (g / a0) ^ 2 = (a0 ^ 2 + g ^ 2) / a0 ^ 2 := by
@@ -135,7 +141,8 @@ lemma standardMuAcceleration_relation {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 ≤ 
       rw [div_eq_iff hsqrtpos.ne']
       exact hsq
 
-/-- For positive `a₀` and `g_N`, the standard-interpolant acceleration is positive. -/
+/-- For positive acceleration scale `a0` and positive Newtonian acceleration `gN`, the
+standard-interpolant acceleration is positive. -/
 lemma standardMuAcceleration_pos {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 < gN) :
     0 < standardMuAcceleration a0 gN := by
   rcases lt_or_eq_of_le (standardMuAcceleration_nonneg a0 gN) with h | h
@@ -146,12 +153,12 @@ lemma standardMuAcceleration_pos {a0 gN : ℝ} (ha0 : 0 < a0) (hgN : 0 < gN) :
     simp at hrel
     linarith
 
-/-- The standard-interpolant acceleration is at least the Newtonian source `g_N`. -/
-lemma standardMuAcceleration_ge_newtonian {a0 gN : ℝ} (ha0 : 0 < a0)
+/-- For positive acceleration scale `a0` and nonnegative Newtonian acceleration `gN`, the
+standard-interpolant acceleration is at least `gN`. -/
+lemma le_standardMuAcceleration {a0 gN : ℝ} (ha0 : 0 < a0)
     (hgN : 0 ≤ gN) : gN ≤ standardMuAcceleration a0 gN := by
-  rcases eq_or_lt_of_le hgN with h | h
-  · rw [← h]
-    simp [standardMuAcceleration]
+  rcases eq_or_lt_of_le hgN with rfl | h
+  · simp [standardMuAcceleration_zero]
   · have hgpos := standardMuAcceleration_pos (a0 := a0) (gN := gN) ha0 h
     have hrel := standardMuAcceleration_relation (a0 := a0) (gN := gN) ha0 hgN
     have hmu := (standardMu_bounds (div_pos hgpos ha0)).2
@@ -161,13 +168,14 @@ lemma standardMuAcceleration_ge_newtonian {a0 gN : ℝ} (ha0 : 0 < a0)
       _ ≤ standardMuAcceleration a0 gN := by
         simpa using (mul_lt_mul_of_pos_right hmu hgpos).le
 
-/-- Deep-MOND lower bound for the standard-interpolant acceleration: `a₀ g_N ≤ a²`. -/
-lemma standardMuAcceleration_deep_bound {a0 gN : ℝ} (ha0 : 0 ≤ a0)
+/-- For nonnegative acceleration scale `a0` and Newtonian acceleration `gN`, the product `a0 * gN`
+does not exceed the square of `standardMuAcceleration a0 gN`. -/
+lemma mul_le_standardMuAcceleration_sq {a0 gN : ℝ} (ha0 : 0 ≤ a0)
     (hgN : 0 ≤ gN) : a0 * gN ≤ standardMuAcceleration a0 gN ^ 2 := by
   rw [standardMuAcceleration_sq_eq_mul_sqrt (a0 := a0) hgN]
   have hle : a0 ≤ Real.sqrt (a0 ^ 2 + standardMuAcceleration a0 gN ^ 2) := by
     rw [Real.le_sqrt ha0 (by positivity)]
-    nlinarith [sq_nonneg (standardMuAcceleration a0 gN)]
+    exact le_add_of_nonneg_right (sq_nonneg _)
   calc
     a0 * gN = gN * a0 := by ring
     _ ≤ gN * Real.sqrt (a0 ^ 2 + standardMuAcceleration a0 gN ^ 2) :=

@@ -26,17 +26,18 @@ The simple and exponential interpolating functions with their bounds and limits.
 
 The simple interpolating function `μ(x) = x / (1 + x)` and the exponential interpolating
 function `μ(x) = 1 - exp(-x)` interpolate between `μ(x) ~ x` at low accelerations and
-`μ(x) → 1` in the Newtonian regime `x → ∞`. The shared standard interpolating function
-`standardMu` is defined in `Modified.Common.StandardMu`.
+`μ(x) → 1` in the Newtonian regime `x → ∞`. The standard interpolating function `standardMu` is
+defined in `Modified.Common.StandardMu`.
 
 ## ii. Key results
 
 - `simpleMu`, `exponentialMu` : the simple and exponential interpolating functions.
-- `simpleMu_bounds`, `simpleMu_le_self`, `simpleMu_tendsto_atTop`,
-  `tendsto_simpleMu_div_self` : bounds and limits of the simple interpolating function.
-- `exponentialMu_bounds`, `exponentialMu_le_self`, `exponentialMu_tendsto_atTop`,
-  `tendsto_exponentialMu_div_self` : bounds and limits of the exponential interpolating
-  function.
+- `simpleMu_zero`, `simpleMu_div`, `simpleMu_bounds`, `simpleMu_le_self`,
+  `tendsto_simpleMu_div_self`, `tendsto_simpleMu_atTop` : algebraic identities, bounds, and limits
+  of the simple interpolating function.
+- `exponentialMu_zero`, `exponentialMu_pos`, `exponentialMu_bounds`, `exponentialMu_le_self`,
+  `tendsto_exponentialMu_div_self`, `tendsto_exponentialMu_atTop` : bounds and limits of the
+  exponential interpolating function.
 
 ## iii. Table of contents
 
@@ -45,18 +46,11 @@ function `μ(x) = 1 - exp(-x)` interpolate between `μ(x) ~ x` at low accelerati
 ## iv. References
 
 * Mordehai Milgrom, *A Modification of the Newtonian Dynamics as a Possible Alternative to the
-  Hidden Mass Hypothesis*, *The Astrophysical Journal* 270, pp. 365-370 (1983), Sec. II.
-  [ref: Milgrom1983a]
-* Mordehai Milgrom, *A Modification of the Newtonian Dynamics: Implications for Galaxies*, *The
-  Astrophysical Journal* 270, pp. 371-383 (1983), Sec. II. [ref: Milgrom1983b]
-* Mordehai Milgrom, *A Modification of the Newtonian Dynamics: Implications for Galaxy Systems*,
-  *The Astrophysical Journal* 270, pp. 384-389 (1983). [ref: Milgrom1983c]
-* Jacob Bekenstein and Mordehai Milgrom, *Does the Missing Mass Problem Signal the Breakdown of
-  Newtonian Gravity?*, *The Astrophysical Journal* 286, pp. 7-14 (1984), Sec. II.
-  [ref: BekensteinMilgrom1984]
+  Hidden Mass Hypothesis*, *The Astrophysical Journal* 270, pp. 365-370 (1983), Sec. II
+  (https://doi.org/10.1086/161130). [ref: Milgrom1983a]
 * Benoit Famaey and Stacy S. McGaugh, *Modified Newtonian Dynamics (MOND): Observational
-  Phenomenology and Relativistic Extensions*, *Living Reviews in Relativity* (2012), Sec. 5-6
-  (https://arxiv.org/pdf/1112.3960#page=25). [ref: FamaeyMcGaugh2012]
+  Phenomenology and Relativistic Extensions*, *Living Reviews in Relativity* 15, 10 (2012),
+  Sec. 6.2 (https://arxiv.org/pdf/1112.3960#page=47). [ref: FamaeyMcGaugh2012]
 -/
 
 @[expose] public section
@@ -71,21 +65,25 @@ open GeneralRelativity.Modified.Common
 
 ## A. Interpolating functions
 
-The simple interpolating function `simpleMu`, the exponential interpolating function
-`exponentialMu`, and the shared standard interpolating function `standardMu` from
-`Modified.Common.StandardMu` interpolate between `μ(x) ~ x` at low accelerations and `μ(x) → 1`
-in the Newtonian regime `x → ∞`.
+Bounds, deep-MOND asymptotics (`x → 0`), and Newtonian limits (`x → ∞`) for `simpleMu` and
+`exponentialMu`.
 
 -/
 
-/-- The simple MOND interpolating function `μ(x) = x / (1 + x)`. -/
+/-- The simple MOND interpolating function `simpleMu x = x / (1 + x)`. -/
 noncomputable def simpleMu (x : ℝ) : ℝ := x / (1 + x)
 
 /-- The simple interpolating function vanishes at zero. -/
 lemma simpleMu_zero : simpleMu 0 = 0 := by
   simp [simpleMu]
 
-/-- For positive `x`, `0 < simpleMu x < 1`. -/
+/-- Evaluating `simpleMu` on an acceleration ratio `x / a0` gives `x / (a0 + x)`. -/
+lemma simpleMu_div {x a0 : ℝ} (ha0 : a0 ≠ 0) (hden : a0 + x ≠ 0) :
+    simpleMu (x / a0) = x / (a0 + x) := by
+  simp only [simpleMu]
+  field_simp [ha0, hden]
+
+/-- For positive acceleration ratio `x`, `simpleMu x` lies strictly between `0` and `1`. -/
 lemma simpleMu_bounds {x : ℝ} (hx : 0 < x) : 0 < simpleMu x ∧ simpleMu x < 1 := by
   have h1 : 0 < 1 + x := by linarith
   refine ⟨div_pos hx h1, ?_⟩
@@ -98,8 +96,7 @@ lemma simpleMu_le_self {x : ℝ} (hx : 0 ≤ x) : simpleMu x ≤ x := by
   rw [simpleMu, div_le_iff₀ h1]
   nlinarith [sq_nonneg x]
 
-/-- Weak-field (deep-MOND) limit of the simple interpolating function: `μ(x) / x → 1` as
-`x → 0` through nonzero values. -/
+/-- In the deep-MOND limit `x → 0` through nonzero values, `simpleMu x / x` approaches `1`. -/
 lemma tendsto_simpleMu_div_self :
     Filter.Tendsto (fun x => simpleMu x / x) (nhdsWithin 0 ({0}ᶜ : Set ℝ)) (nhds 1) := by
   have h : (fun x => simpleMu x / x) =ᶠ[nhdsWithin 0 ({0}ᶜ : Set ℝ)]
@@ -115,8 +112,8 @@ lemma tendsto_simpleMu_div_self :
     simpa using (hc.tendsto.mono_left (nhdsWithin_le_nhds (a := 0) (s := ({0}ᶜ : Set ℝ))))
   exact h'.congr' h.symm
 
-/-- In the Newtonian regime `x → ∞`, the simple interpolating function approaches `1`. -/
-lemma simpleMu_tendsto_atTop :
+/-- In the Newtonian regime `x → ∞`, `simpleMu x` approaches `1`. -/
+lemma tendsto_simpleMu_atTop :
     Filter.Tendsto simpleMu Filter.atTop (nhds 1) := by
   have hden : Filter.Tendsto (fun x : ℝ => 1 + x) Filter.atTop Filter.atTop :=
     Filter.tendsto_atTop.2 fun b => Filter.eventually_atTop.2 ⟨b - 1, fun x hx => by linarith⟩
@@ -131,21 +128,20 @@ lemma simpleMu_tendsto_atTop :
   field_simp
   ring
 
-/-- The exponential MOND interpolating function `μ(x) = 1 - exp(-x)`. -/
+/-- The exponential MOND interpolating function `exponentialMu x = 1 - exp (-x)`. -/
 noncomputable def exponentialMu (x : ℝ) : ℝ := 1 - Real.exp (-x)
 
 /-- The exponential interpolating function vanishes at zero. -/
 lemma exponentialMu_zero : exponentialMu 0 = 0 := by
   simp [exponentialMu]
 
-/-- The exponential interpolating function is positive for positive acceleration. -/
+/-- For positive acceleration ratio `x`, `exponentialMu x` is positive. -/
 lemma exponentialMu_pos {x : ℝ} (hx : 0 < x) : 0 < exponentialMu x := by
   simp only [exponentialMu]
   have h : Real.exp (-x) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
   linarith
 
-/-- For positive acceleration, the exponential interpolating function lies strictly between `0`
-and `1`. -/
+/-- For positive acceleration ratio `x`, `exponentialMu x` lies strictly between `0` and `1`. -/
 lemma exponentialMu_bounds {x : ℝ} (hx : 0 < x) :
     0 < exponentialMu x ∧ exponentialMu x < 1 := by
   refine ⟨exponentialMu_pos hx, ?_⟩
@@ -159,8 +155,8 @@ lemma exponentialMu_le_self (x : ℝ) : exponentialMu x ≤ x := by
   simp only [exponentialMu]
   linarith
 
-/-- Weak-field (deep-MOND) limit of the exponential interpolating function: `μ(x) / x → 1` as
-`x → 0` through nonzero values. -/
+/-- In the deep-MOND limit `x → 0` through nonzero values, `exponentialMu x / x` approaches
+`1`. -/
 lemma tendsto_exponentialMu_div_self :
     Filter.Tendsto (fun x => exponentialMu x / x) (nhdsWithin 0 ({0}ᶜ : Set ℝ)) (nhds 1) := by
   have hlin : HasDerivAt (fun x : ℝ => -x) (-1) 0 := hasDerivAt_neg' (0 : ℝ)
@@ -181,8 +177,8 @@ lemma tendsto_exponentialMu_div_self :
   simp only [neg_zero, zero_add, Real.exp_zero]
   ring
 
-/-- In the Newtonian regime `x → ∞`, the exponential interpolating function approaches `1`. -/
-lemma exponentialMu_tendsto_atTop :
+/-- In the Newtonian regime `x → ∞`, `exponentialMu x` approaches `1`. -/
+lemma tendsto_exponentialMu_atTop :
     Filter.Tendsto exponentialMu Filter.atTop (nhds 1) := by
   have hexp : Filter.Tendsto (fun x : ℝ => Real.exp (-x)) Filter.atTop (nhds 0) :=
     Real.tendsto_exp_neg_atTop_nhds_zero

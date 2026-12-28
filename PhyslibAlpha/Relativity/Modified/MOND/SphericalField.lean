@@ -6,10 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.Modified.MOND.Basic
-public import PhyslibAlpha.Relativity.Modified.MOND.StandardMOND
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import PhyslibAlpha.Relativity.Modified.MOND.PointMass
 
 /-!
 
@@ -20,16 +17,19 @@ The MOND field, enclosed flux, and deep-MOND circular speed of a spherical sourc
 ## i. Overview
 
 For a spherically symmetric source with enclosed mass `M(r)`, the Newtonian acceleration is
-`G M(r) / r²`. The standard-MOND field satisfies the same interpolating relation and enclosed-flux
-identity as the point-mass case, and in the deep-MOND regime its circular speed is
+`newtonianAcceleration G (M r) r`. The standard-MOND field reduces directly to the point-mass
+field evaluated at the enclosed mass `M(r)`, inheriting its interpolating relation and
+enclosed-flux identity, while in the deep-MOND regime its circular speed satisfies
 `v² = √(G M(r) a₀)`.
 
 ## ii. Key results
 
 - `sphericalNewtonianAcceleration`, `MONDTheory.standardSphericalField` : the Newtonian
   acceleration and standard-MOND field of an extended spherical source.
-- `MONDTheory.standardSphericalField_flux` : the enclosed flux `r² μ(g/a₀) g = G M(r)`.
-- `MONDTheory.spherical_deepMOND_circularSpeedSq` : the deep-MOND circular speed squared.
+- `MONDTheory.standardSphericalField_relation`, `MONDTheory.standardSphericalField_flux` : the
+  MOND relation and enclosed flux `r² μ(g/a₀) g = G M(r)`.
+- `MONDTheory.circularSpeedSq_deepMONDAcceleration_spherical` : the deep-MOND circular speed
+  squared.
 
 ## iii. Table of contents
 
@@ -37,19 +37,12 @@ identity as the point-mass case, and in the deep-MOND regime its circular speed 
 
 ## iv. References
 
-* Mordehai Milgrom, *A Modification of the Newtonian Dynamics as a Possible Alternative to the
-  Hidden Mass Hypothesis*, *The Astrophysical Journal* 270, pp. 365-370 (1983), Sec. II.
-  [ref: Milgrom1983a]
-* Mordehai Milgrom, *A Modification of the Newtonian Dynamics: Implications for Galaxies*, *The
-  Astrophysical Journal* 270, pp. 371-383 (1983), Sec. II. [ref: Milgrom1983b]
-* Mordehai Milgrom, *A Modification of the Newtonian Dynamics: Implications for Galaxy Systems*,
-  *The Astrophysical Journal* 270, pp. 384-389 (1983). [ref: Milgrom1983c]
 * Jacob Bekenstein and Mordehai Milgrom, *Does the Missing Mass Problem Signal the Breakdown of
-  Newtonian Gravity?*, *The Astrophysical Journal* 286, pp. 7-14 (1984), Sec. II.
-  [ref: BekensteinMilgrom1984]
+  Newtonian Gravity?*, *The Astrophysical Journal* 286, pp. 7-14 (1984), Sec. II
+  (https://doi.org/10.1086/162570). [ref: BekensteinMilgrom1984]
 * Benoit Famaey and Stacy S. McGaugh, *Modified Newtonian Dynamics (MOND): Observational
-  Phenomenology and Relativistic Extensions*, *Living Reviews in Relativity* (2012), Sec. 5-6
-  (https://arxiv.org/pdf/1112.3960#page=25). [ref: FamaeyMcGaugh2012]
+  Phenomenology and Relativistic Extensions*, *Living Reviews in Relativity* 15, 10 (2012),
+  Sec. 6.1 (https://arxiv.org/pdf/1112.3960#page=40). [ref: FamaeyMcGaugh2012]
 -/
 
 @[expose] public section
@@ -64,79 +57,66 @@ open GeneralRelativity.Modified.Common
 
 ## A. Extended spherical sources
 
-For a spherically symmetric source with enclosed mass `M(r)`, the Newtonian acceleration is
-`G M(r) / r²`. The standard-MOND field satisfies the same interpolating relation and enclosed-flux
-identity as the point-mass case, and in the deep-MOND regime its circular speed is
-`v² = √(G M(r) a₀)`.
+The enclosed-mass specialization of `newtonianAcceleration` and `MONDTheory.standardPointMassField`
+for a spherically symmetric mass profile `M : ℝ → ℝ`.
 
 -/
 
-/-- Newtonian acceleration `G M(r) / r²` of an extended spherical source with enclosed mass
-`M(r)`. -/
+/-- Newtonian acceleration `newtonianAcceleration G (M r) r` of an extended spherical source with
+enclosed mass profile `M`. -/
 noncomputable def sphericalNewtonianAcceleration (G : GravitationalConstant)
     (M : ℝ → ℝ) (r : ℝ) : ℝ :=
-  (G : ℝ) * M r / r ^ 2
+  newtonianAcceleration G (M r) r
 
-/-- Evaluation of the spherical Newtonian acceleration. -/
 lemma sphericalNewtonianAcceleration_eq (G : GravitationalConstant) (M : ℝ → ℝ) (r : ℝ) :
-    sphericalNewtonianAcceleration G M r = (G : ℝ) * M r / r ^ 2 := rfl
+    sphericalNewtonianAcceleration G M r = newtonianAcceleration G (M r) r := rfl
 
-/-- The standard-MOND field of an extended spherical source:
-`standardMONDAcceleration (G M(r) / r²)`. -/
+/-- The standard-MOND field `T.standardPointMassField G (M r) r` of an extended spherical source
+with enclosed mass profile `M`. -/
 noncomputable def MONDTheory.standardSphericalField (T : MONDTheory)
     (G : GravitationalConstant) (M : ℝ → ℝ) (r : ℝ) : ℝ :=
-  T.standardMONDAcceleration (sphericalNewtonianAcceleration G M r)
+  T.standardPointMassField G (M r) r
 
-/-- Evaluation of the standard-MOND field of an extended spherical source. -/
 lemma MONDTheory.standardSphericalField_eq (T : MONDTheory) (G : GravitationalConstant)
     (M : ℝ → ℝ) (r : ℝ) :
-    T.standardSphericalField G M r =
-      T.standardMONDAcceleration (sphericalNewtonianAcceleration G M r) := rfl
+    T.standardSphericalField G M r = T.standardPointMassField G (M r) r := rfl
 
-/-- The standard-MOND field of an extended spherical source satisfies the MOND relation with
-Newtonian source `G M(r) / r²`. -/
+/-- For positive acceleration scale `T.a0.val` and nonnegative enclosed mass `M r`,
+`T.standardSphericalField G M r` satisfies `T.Relation standardMu` with source
+`sphericalNewtonianAcceleration G M r`. -/
 lemma MONDTheory.standardSphericalField_relation (T : MONDTheory)
     (G : GravitationalConstant) (M : ℝ → ℝ) (r : ℝ) (ha0 : 0 < T.a0.val)
     (hM : 0 ≤ M r) :
     T.Relation standardMu (T.standardSphericalField G M r)
-      (sphericalNewtonianAcceleration G M r) := by
-  rw [MONDTheory.standardSphericalField_eq]
-  apply T.standardMONDAcceleration_relation ha0
-  exact div_nonneg (mul_nonneg (le_of_lt G.pos) hM) (sq_nonneg r)
+      (sphericalNewtonianAcceleration G M r) :=
+  T.standardPointMassField_relation G (M r) r ha0 hM
 
-/-- The enclosed spherical flux of the extended-source standard-MOND field is `r² μ(g / a₀) g =
-G M(r)`. -/
+/-- The enclosed spherical flux of `T.standardSphericalField G M r` equals `G.val * M r` at every
+nonzero radius `r`. -/
 lemma MONDTheory.standardSphericalField_flux (T : MONDTheory)
     (G : GravitationalConstant) (M : ℝ → ℝ) (r : ℝ) (ha0 : 0 < T.a0.val)
     (hM : 0 ≤ M r) (hr : r ≠ 0) :
     r ^ 2 * (standardMu (T.standardSphericalField G M r / T.a0.val) *
-      T.standardSphericalField G M r) = (G : ℝ) * M r := by
-  have hrel := T.standardSphericalField_relation G M r ha0 hM
-  have hfield : standardMu (T.standardSphericalField G M r / T.a0.val) *
-      T.standardSphericalField G M r = sphericalNewtonianAcceleration G M r := by
-    simpa [MONDTheory.Relation] using hrel
-  rw [hfield, sphericalNewtonianAcceleration_eq]
-  have hr2 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr
-  field_simp [hr2]
+      T.standardSphericalField G M r) = (G : ℝ) * M r :=
+  T.standardPointMassField_flux G (M r) r ha0 hM hr
 
-/-- Deep-MOND circular speed squared of an extended spherical source: `v² = √(G M(r) a₀)`. -/
-lemma MONDTheory.spherical_deepMOND_circularSpeedSq (T : MONDTheory)
+/-- For a spherical source with nonnegative enclosed mass `M r` at positive radius `r`, the
+deep-MOND squared circular speed equals `√(G.val * M r * T.a0.val)`. -/
+lemma MONDTheory.circularSpeedSq_deepMONDAcceleration_spherical (T : MONDTheory)
     (G : GravitationalConstant) (M : ℝ → ℝ) (r : ℝ) (ha0 : 0 < T.a0.val)
     (hM : 0 ≤ M r) (hr : 0 < r) :
     circularSpeedSq (T.deepMONDAcceleration (sphericalNewtonianAcceleration G M r)) r =
       Real.sqrt ((G : ℝ) * M r * T.a0.val) := by
-  have hgN : 0 ≤ (G : ℝ) * M r / r ^ 2 :=
-    div_nonneg (mul_nonneg (le_of_lt G.pos) hM) (sq_nonneg r)
+  have hgN := newtonianAcceleration_nonneg G hM r
   have hvnonneg : 0 ≤ circularSpeedSq
       (T.deepMONDAcceleration (sphericalNewtonianAcceleration G M r)) r := by
     rw [circularSpeedSq_eq]
     exact mul_nonneg (Real.sqrt_nonneg _) hr.le
-  have hflat : (circularSpeedSq
-      (T.deepMONDAcceleration (sphericalNewtonianAcceleration G M r)) r) ^ 2 =
+  have hflat : circularSpeedSq
+      (T.deepMONDAcceleration (sphericalNewtonianAcceleration G M r)) r ^ 2 =
       (G : ℝ) * M r * T.a0.val := by
-    simpa [circularSpeedSq_eq, sphericalNewtonianAcceleration_eq, newtonianAcceleration_eq,
-      mul_assoc, mul_left_comm, mul_comm] using
-      T.flat_rotation G (M r) r hr.ne' (mul_nonneg ha0.le hgN)
+    rw [circularSpeedSq_eq, sphericalNewtonianAcceleration_eq]
+    exact T.flat_rotation G (M r) r hr.ne' (mul_nonneg ha0.le hgN)
   rw [← hflat, Real.sqrt_sq hvnonneg]
 
 end MOND

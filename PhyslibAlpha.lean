@@ -1025,7 +1025,6 @@ public import PhyslibAlpha.Relativity.Modified.MOND.PointMass
 public import PhyslibAlpha.Relativity.Modified.MOND.SimpleMOND
 public import PhyslibAlpha.Relativity.Modified.MOND.SphericalField
 public import PhyslibAlpha.Relativity.Modified.MOND.StandardMOND
-public import PhyslibAlpha.Relativity.Modified.MondFieldTheory.Basic
 public import PhyslibAlpha.Relativity.Modified.Nordstrom.Basic
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
