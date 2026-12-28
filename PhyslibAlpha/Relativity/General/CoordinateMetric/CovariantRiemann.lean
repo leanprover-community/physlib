@@ -206,7 +206,7 @@ lemma covariantRiemann_first_bianchi {d : ℕ} (C : CoordinateMetric d) (x : Spa
   simp only [map_add, FunLike.coe_add, Pi.add_apply, map_zero, FunLike.coe_zero, Pi.zero_apply,
     permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
     covariantRiemann_basis_repr_apply]
-  repeat rw [IsReindexing.inv_cycle3]
+  repeat rw [IsReindexing.inv_cycle_last_three_eq]
   rw [← add_assoc]
   exact C.covariantRiemannComp_first_bianchi x (b 0) (b 1) (b 2) (b 3)
 

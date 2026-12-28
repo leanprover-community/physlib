@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
-public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import Physlib.Relativity.Tensors.Reindexing
 
 /-!
 
@@ -126,7 +126,7 @@ lemma einsteinTensorOfRiemannTensor_swap {d : ℕ}
         (c1 := ![Color.down, Color.down]) rfl rfl),
     einsteinTensorOfRiemannTensor_basis_repr, einsteinTensorOfRiemannTensor_basis_repr]
   simp only [basisIdxCongr_const, Equiv.refl_apply]
-  rw [IsReindexing.inv_swap, IsReindexing.inv_swap]
+  rw [IsReindexing.inv_swap_two_eq, IsReindexing.inv_swap_two_eq]
   simpa using (einsteinOfRiemannComp_symm g ginv hg hginv R (b 1) (b 0)).symm
 
 /-- The Einstein tensor of symmetric metric data contracted with a Riemann tensor, carrying the

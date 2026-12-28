@@ -181,7 +181,8 @@ indices. [62]
 8. Physlib/Relativity/Tensors/Basic.lean — `actionP`, `actionT`, `Pure.permP`, `permT`,
    `permT_equivariant`, `permT_permT`, `permT_injective`
 9. Physlib/Relativity/Tensors/Reindexing.lean — `IsReindexing`, `IsReindexing.toEquiv`,
-   `IsReindexing.inv`, `IsReindexing.comp`, `IsReindexing.symm`,
+   `IsReindexing.inv`, `IsReindexing.inv_eq_of_rightInverse`,
+   `IsReindexing.inv_eq_self_of_involutive`, `IsReindexing.comp`, `IsReindexing.symm`,
    `IsReindexing.append_congr_left`, `IsReindexing.append_congr_right`,
    `IsReindexing.append_swap`, `IsReindexing.succAbove`, `IsReindexing.succSuccAbove`
 10. Physlib/Relativity/Tensors/Product.lean — `Pure.prodP`, `prodT`, `prodT_basis`,

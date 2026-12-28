@@ -7,7 +7,7 @@ module
 
 public import PhyslibAlpha.Relativity.General.Riemann.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
-public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import Physlib.Relativity.Tensors.Reindexing
 
 /-!
 
@@ -120,7 +120,7 @@ lemma ricciTensorOfRiemannTensor_swap {d : ℕ}
         (c1 := ![Color.down, Color.down]) rfl rfl),
     ricciTensorOfRiemannTensor_basis_repr, ricciTensorOfRiemannTensor_basis_repr]
   simp only [basisIdxCongr_const, Equiv.refl_apply]
-  rw [IsReindexing.inv_swap, IsReindexing.inv_swap]
+  rw [IsReindexing.inv_swap_two_eq, IsReindexing.inv_swap_two_eq]
   simpa using (ricciOfRiemannComp_symm ginv hginv R (b 1) (b 0)).symm
 
 /-- The Ricci tensor of a symmetric inverse metric contracted with a Riemann tensor, carrying the

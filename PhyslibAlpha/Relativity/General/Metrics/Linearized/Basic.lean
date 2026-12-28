@@ -95,7 +95,7 @@ lemma hComp_symm (P : MetricPerturbation d) (x : SpaceTime d) (μ ν : Fin 1 ⊕
   have h := congrArg (fun t : ℝT[d, .down, .down] => (Tensor.basis _).repr t ![μ, ν])
     (P.symm x)
   simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
-    IsReindexing.inv_eq_of_rightInverse ![1, 0] ![1, 0] (by decide) (by decide)] at h
+    IsReindexing.inv_swap_two_eq] at h
   have hp : (fun i : Fin 2 => ![μ, ν] (![1, 0] i)) = ![ν, μ] := by
     ext i; fin_cases i <;> rfl
   simpa [hComp, hp] using h
