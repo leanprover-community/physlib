@@ -35,7 +35,8 @@ scalar-field sector of those mechanisms:
   (`CubicGalileon.density_hasDerivAt`);
 - shifting `φ' ↦ φ' + c` changes `(φ')² φ''` by a total derivative (`shift_total_derivative`);
 - on a coordinate chart the squared gradient `gradientSq` and the second-derivative contraction
-  `box` are invariant under constant shifts `φ ↦ φ + c`.
+  `box` are invariant under constant shifts `φ ↦ φ + c`, and the covariant cubic Galileon density
+  inherits that shift invariance.
 
 ## ii. Key results
 
@@ -45,8 +46,9 @@ scalar-field sector of those mechanisms:
 - `shift_total_derivative` : shifting velocity by `c` preserves total-derivative structure.
 - `shift`, `gradientSq`, `box` : constant shift `φ ↦ φ + c`, squared gradient
   `g^{μν} ∂_μ φ ∂_ν φ`, and second-derivative contraction `g^{μν} ∂_μ ∂_ν φ`.
-- `gradientSq_shift`, `box_shift`, `covariantDalembertian_shift` : constant-shift invariance of
-  the scalar-field invariants and the covariant d'Alembertian.
+- `gradientSq_shift`, `box_shift`, `covariantDalembertian_shift`,
+  `CubicGalileon.covariantDensity_shift` : constant-shift invariance of the scalar-field
+  invariants and the cubic Galileon density.
 - `box_eq_covariantDalembertian_add`, `box_eq_covariantDalembertian_of_const` : the coordinate
   second-derivative contraction, the covariant d'Alembertian, and their agreement for metrics
   constant near the point.
@@ -247,6 +249,20 @@ lemma covariantDalembertian_shift (C : CoordinateMetric d) (φ : SpaceTime d →
     fun ρ => congrFun (deriv_shift ρ φ c hφ) x
   simp only [hderiv] at hshift
   linarith
+
+/-- Covariant cubic Galileon density `c₃ (∂φ)² □φ` at a spacetime point, where `□` is the
+covariant d'Alembertian of the coordinate metric. -/
+noncomputable def CubicGalileon.covariantDensity (C : CubicGalileon)
+    (M : CoordinateMetric d) (φ : SpaceTime d → ℝ) (x : SpaceTime d) : ℝ :=
+  C.c3 * gradientSq M φ x * M.covariantDalembertian φ x
+
+/-- The covariant cubic Galileon density is invariant under constant shifts of the scalar field. -/
+lemma CubicGalileon.covariantDensity_shift (C : CubicGalileon)
+    (M : CoordinateMetric d) (φ : SpaceTime d → ℝ) (c : ℝ)
+    (hφ : Differentiable ℝ φ) (x : SpaceTime d) :
+    C.covariantDensity M (shift φ c) x = C.covariantDensity M φ x := by
+  simp [CubicGalileon.covariantDensity, gradientSq_shift M φ c hφ x,
+    covariantDalembertian_shift M φ c hφ x]
 
 end Galileon
 
