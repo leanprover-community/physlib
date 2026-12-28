@@ -72,6 +72,8 @@ together with the second-order equation; conversely, the second-order equation f
 first-order equation and the continuity equation wherever the scale factor is changing. [11]
 (See Dodelson and Schmidt {4} for the smooth, expanding universe.)
 
+The equation-of-state parameter w of a cosmic fluid is the ratio of its pressure to its energy
+density, P = w ρ c², and may depend on time; a constant w is a barotropic equation of state. [32]
 Under the barotropic equation of state P = w ρ c², the continuity equation implies the density
 scaling law ρ t = ρ t₀ (a t / a t₀)^(−3(1+w)), and conversely; dust, radiation and vacuum energy
 are special cases. When w varies in time, the continuity equation instead gives
@@ -169,8 +171,7 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 11. Physlib/Cosmology/FLRW/MatterContent.lean — `ContinuityEquation`,
    `deriv_firstOrderFriedmann`, `continuityEquation_of_friedmann`,
    `secondOrderFriedmann_of_continuityEquation`
-12. Physlib/Cosmology/FLRW/MatterContent.lean — `EquationOfStateParameter`,
-   `EquationOfStateParameter.const`, `CosmicFluid.EquationOfState`,
+12. Physlib/Cosmology/FLRW/MatterContent.lean — `CosmicFluid.EquationOfState`,
    `deriv_of_continuityEquation_eos`, `deriv_of_continuityEquation_barotropic`, `density_scaling`,
    `continuityEquation_of_scaling`, `density_scaling_dust`, `density_scaling_radiation`,
    `density_scaling_vacuum`, `density_eq_of_continuityEquation_eos`
@@ -230,13 +231,15 @@ the integral χ = c ∫ dz / H(z) in the redshift for a(t₀) = 1. [TODO]
 30. Physlib/Cosmology/FLRW/Solutions.lean — `lambdaCDMScaleFactor`,
    `deriv_lambdaCDMScaleFactor`, `hubbleConstant_lambdaCDMScaleFactor`,
    `lambdaCDMScaleFactor_firstOrderFriedmann`
-31. Physlib/Cosmology/FLRW/ChevallierPolarskiLinder.lean —
+31. Physlib/Cosmology/FLRW/EquationOfStateParameter/ChevallierPolarskiLinder.lean —
    `EquationOfStateParameter.chevallierPolarskiLinder`,
    `EquationOfStateParameter.chevallierPolarskiLinder_apply`,
    `EquationOfStateParameter.chevallierPolarskiLinder_self`,
    `EquationOfStateParameter.chevallierPolarskiLinder_zero`,
    `deriv_log_sub_eq_chevallierPolarskiLinder_mul_hubbleConstant`,
    `density_eq_of_chevallierPolarskiLinder`
+32. Physlib/Cosmology/FLRW/EquationOfStateParameter/Basic.lean — `EquationOfStateParameter`,
+   `EquationOfStateParameter.const`, `EquationOfStateParameter.const_apply`
 
 ## References
 

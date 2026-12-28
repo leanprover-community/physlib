@@ -6,6 +6,7 @@ Authors: Philippe Kevorkian, Jinzheng Li
 module
 
 public import Physlib.Cosmology.FLRW.Basic
+public import Physlib.Cosmology.FLRW.EquationOfStateParameter.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 
@@ -31,9 +32,9 @@ the lemma `FLRW.FriedmannSolution.continuityEquation`. For a barotropic equation
 `CosmicFluid.EquationOfState` lets the equation-of-state parameter `w` depend on time, as in
 models of dynamical dark energy, with constant `w` as its barotropic case (the
 Chevallier-Polarski-Linder parametrization is in
-`Physlib.Cosmology.FLRW.ChevallierPolarskiLinder`); and the cosmological constant is equivalent
-to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid stress-energy tensor is
-still a TODO item.
+`Physlib.Cosmology.FLRW.EquationOfStateParameter.ChevallierPolarskiLinder`); and the
+cosmological constant is equivalent to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The
+perfect-fluid stress-energy tensor is still a TODO item.
 
 Time derivatives of curves `Time → ℝ` are computed through the bridge
 `Time.hasDerivAt_mk_of_differentiableAt` to Mathlib's `HasDerivAt` on `ℝ`.
@@ -49,8 +50,6 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
   from the first-order equation and the continuity equation when `∂ₜ a ≠ 0`.
 - `FLRW.FriedmannSolution.continuityEquation`: the continuity equation holds on the interval of
   an FLRW model whose cosmic fluid solves the Friedmann equations.
-- `EquationOfStateParameter`: the equation-of-state parameter `w` as a function of time, with
-  `EquationOfStateParameter.const` the constant one.
 - `CosmicFluid.EquationOfState`: the condition `p = w ρ c²` on the pressure of a cosmic fluid,
   with an equation-of-state parameter `w` that may depend on time;
   `deriv_of_continuityEquation_eos`: under its continuity equation,
@@ -224,34 +223,6 @@ lemma _root_.Cosmology.FLRW.FriedmannSolution.continuityEquation {U : FLRW} {F :
 
 -/
 
-/-- The equation-of-state parameter `w` of a cosmic fluid as a function of cosmic time: the ratio
-  `p / (ρ c²)` of the pressure to the energy density. It is a structure and not the function type
-  `Time → ℝ`, because the scale factor, the density and the pressure are functions of time too. -/
-structure _root_.Cosmology.EquationOfStateParameter where
-  /-- The value of the equation-of-state parameter at each cosmic time. -/
-  val : Time → ℝ
-
-instance : CoeFun EquationOfStateParameter (fun _ => Time → ℝ) := ⟨fun w => w.val⟩
-
-/-- Two equation-of-state parameters with the same value at all times are equal. -/
-@[ext]
-lemma _root_.Cosmology.EquationOfStateParameter.ext {w w' : EquationOfStateParameter}
-    (h : ∀ t, w t = w' t) : w = w' := by
-  cases w
-  cases w'
-  congr
-  exact funext h
-
-/-- The constant equation-of-state parameter `w`, giving a barotropic equation of state: dust
-  (`w = 0`), radiation (`w = 1/3`) and vacuum energy (`w = -1`). -/
-def _root_.Cosmology.EquationOfStateParameter.const (w : ℝ) : EquationOfStateParameter :=
-  ⟨fun _ => w⟩
-
-/-- The constant equation-of-state parameter `w` has the value `w` at all times. -/
-@[simp]
-lemma _root_.Cosmology.EquationOfStateParameter.const_apply (w : ℝ) (t : Time) :
-    EquationOfStateParameter.const w t = w := rfl
-
 /-- The pressure `F.p` and the density `F.ρ` of the cosmic fluid `F` obey the equation of state
   `p = w ρ c²` at all times, with equation-of-state parameter `w`, which may depend on time. The
   pressure of a cosmic fluid is any function of time and this is a condition on it, so `w` is the
@@ -259,7 +230,8 @@ lemma _root_.Cosmology.EquationOfStateParameter.const_apply (w : ℝ) (t : Time)
   constant `w`, written `.const w`, is a barotropic equation of state: dust (`w = 0`), radiation
   (`w = 1/3`) and vacuum energy (`w = -1`). Dark-energy models such as the
   Chevallier-Polarski-Linder parametrization of
-  `Physlib.Cosmology.FLRW.ChevallierPolarskiLinder` let `w` evolve with the scale factor. -/
+  `Physlib.Cosmology.FLRW.EquationOfStateParameter.ChevallierPolarskiLinder` let `w` evolve with
+  the scale factor. -/
 def _root_.Cosmology.CosmicFluid.EquationOfState (F : CosmicFluid) (w : EquationOfStateParameter)
     (c : SpeedOfLight) : Prop :=
   ∀ t, F.p t = w t * F.ρ t * (c : ℝ) ^ 2
