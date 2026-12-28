@@ -151,7 +151,7 @@ lemma fermionMatterField_repLorentz_apply (w : ℕ)
 
 /-- The gauge algebra acts on a fermionic configuration species by species. -/
 lemma fermionMatterField_repAlgebra_apply (w : ℕ)
-    (h : ∀ i, (T.fermion i).massWeight = w) (c : G.lieSubalgebra) (v : T.FermionModule)
+    (h : ∀ i, (T.fermion i).massWeight = w) (c : G.lieAlgebra) (v : T.FermionModule)
     (i : T.FermionSpecies) :
     (T.fermionMatterField w h).repAlgebra c v i = (T.fermion i).repAlgebra c (v i) := by
   unfold fermionMatterField
@@ -180,7 +180,7 @@ lemma fermionMatterField_repLorentz_inclFermionValue (w : ℕ)
   fermionic matter field, for the same reason. The gauge algebra does not mix the
   species. -/
 lemma fermionMatterField_repAlgebra_inclFermionValue (w : ℕ)
-    (h : ∀ i, (T.fermion i).massWeight = w) (c : G.lieSubalgebra) (i : T.FermionSpecies)
+    (h : ∀ i, (T.fermion i).massWeight = w) (c : G.lieAlgebra) (i : T.FermionSpecies)
     (x : T.FermionValue i) :
     (T.fermionMatterField w h).repAlgebra c (T.inclFermionValue i x)
       = T.inclFermionValue i ((T.fermion i).repAlgebra c x) :=

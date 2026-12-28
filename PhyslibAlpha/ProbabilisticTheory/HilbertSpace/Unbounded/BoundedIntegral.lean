@@ -7,8 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.ScalarMeasure
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
-public import Mathlib.MeasureTheory.Integral.SetToL1.ChangeMeasure
-public import Mathlib.MeasureTheory.Integral.SetToL1.DominatedConvergence
+public import Mathlib.MeasureTheory.Integral.FinMeasAdditive
 
 /-!
 

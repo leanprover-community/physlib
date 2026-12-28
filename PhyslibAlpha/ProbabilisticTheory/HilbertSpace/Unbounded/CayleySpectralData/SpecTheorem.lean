@@ -6,6 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.CayleySpectralData.Basic
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensityVec
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.SpectralIntegral.SpecTheorem
 
 /-!
 

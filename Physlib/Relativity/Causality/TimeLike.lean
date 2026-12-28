@@ -11,6 +11,11 @@ public import Physlib.Relativity.Causality.Basic
 
 ## Properties of time like vectors
 
+## References
+
+* R. López, Differential Geometry of Curves and Surfaces in Lorentz-Minkowski space,
+  Proposition 1.7. https://arxiv.org/pdf/0810.3351v2#page=4 [ref: lopez_2014_lorentz_minkowski]
+
 -/
 
 @[expose] public section
@@ -64,23 +69,40 @@ lemma timelike_time_dominates_space {d : ℕ} {v : Vector d}
     exact lt_of_sub_pos h_norm_pos
   exact h
 
+/-- For two timelike vectors, the magnitude of the dot product of their spatial parts is less
+    than the magnitude of the product of their time components. -/
+lemma inner_spatialPart_mul_self_lt_of_timeLike {d : ℕ} {u v : Vector d}
+    (hu : causalCharacter u = .timeLike) (hv : causalCharacter v = .timeLike) :
+    ⟪u.spatialPart, v.spatialPart⟫_ℝ * ⟪u.spatialPart, v.spatialPart⟫_ℝ <
+      (u.timeComponent * v.timeComponent) * (u.timeComponent * v.timeComponent) :=
+  calc
+    _ ≤ ⟪u.spatialPart, u.spatialPart⟫_ℝ * ⟪v.spatialPart, v.spatialPart⟫_ℝ :=
+      real_inner_mul_inner_self_le _ _
+    _ < (u.timeComponent * u.timeComponent) * (v.timeComponent * v.timeComponent) :=
+      mul_lt_mul'' (timelike_time_dominates_space hu) (timelike_time_dominates_space hv)
+        real_inner_self_nonneg real_inner_self_nonneg
+    _ = _ := by ring
+
 /-- Two timelike vectors have nonzero Minkowski inner product. -/
 lemma minkowskiProduct_ne_zero_of_timeLike {d : ℕ} {u v : Vector d}
     (hu : causalCharacter u = .timeLike) (hv : causalCharacter v = .timeLike) :
     ⟪u, v⟫ₘ ≠ 0 := by
-  have hlt : ⟪u.spatialPart, v.spatialPart⟫_ℝ * ⟪u.spatialPart, v.spatialPart⟫_ℝ <
-      (u.timeComponent * v.timeComponent) * (u.timeComponent * v.timeComponent) := by
-    calc
-      _ ≤ ⟪u.spatialPart, u.spatialPart⟫_ℝ * ⟪v.spatialPart, v.spatialPart⟫_ℝ :=
-        real_inner_mul_inner_self_le _ _
-      _ < (u.timeComponent * u.timeComponent) * (v.timeComponent * v.timeComponent) :=
-        mul_lt_mul'' (timelike_time_dominates_space hu) (timelike_time_dominates_space hv)
-          real_inner_self_nonneg real_inner_self_nonneg
-      _ = _ := by ring
+  have hlt := inner_spatialPart_mul_self_lt_of_timeLike hu hv
   intro h
   rw [minkowskiProduct_eq_timeComponent_spatialPart, sub_eq_zero] at h
   rw [h] at hlt
   exact lt_irrefl _ hlt
+
+/-- Two timelike vectors have positive Minkowski product exactly when they lie in the same
+    time cone: both are future-directed or both are past-directed. -/
+lemma minkowskiProduct_pos_iff_of_timeLike {d : ℕ} {u v : Vector d}
+    (hu : causalCharacter u = .timeLike) (hv : causalCharacter v = .timeLike) :
+    0 < ⟪u, v⟫ₘ ↔ (isFutureDirected u ∧ isFutureDirected v) ∨
+      (isPastDirected u ∧ isPastDirected v) := by
+  have hlt := inner_spatialPart_mul_self_lt_of_timeLike hu hv
+  rw [minkowskiProduct_eq_timeComponent_spatialPart, isFutureDirected, isFutureDirected,
+    isPastDirected, isPastDirected, ← mul_pos_iff]
+  constructor <;> intro h <;> nlinarith
 
 /-- For nonzero timelike vectors, the time component is nonzero -/
 @[simp]

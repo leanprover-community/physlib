@@ -8,6 +8,7 @@ module
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.Electromagnetism.Dynamics.Basic
 public import Physlib.Mathematics.VariationalCalculus.HasVarGradient
+public import Lean.Meta.Tactic.Simp
 /-!
 
 # The kinetic term

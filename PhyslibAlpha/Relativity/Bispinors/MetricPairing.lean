@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.Relativity.Bispinors.ComplexifiedAction
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Metrics.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 /-!
 # The metric pairings of bispinor indices
 

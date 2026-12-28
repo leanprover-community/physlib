@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Matrix.PosSemidef
+public import PhyslibAlpha.Mathematics.TauCeti.LinearAlgebra.Matrix.PosSemidef
 
 /-!
 # Positive-definite functions on an involutive additive monoid

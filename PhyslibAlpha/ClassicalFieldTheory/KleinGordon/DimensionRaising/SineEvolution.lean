@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.DimensionRaising.Rotation
 public import PhyslibAlpha.Mathematics.MeasureTheory.RadialPlane
+public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.DimensionRaising.Descent
 
 /-!
 

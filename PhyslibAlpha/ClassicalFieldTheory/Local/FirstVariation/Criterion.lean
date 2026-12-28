@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.ClassicalFieldTheory.Local.FirstVariation.Density
 public import PhyslibAlpha.ClassicalFieldTheory.Local.FirstVariation.IntegrationByParts
 public import PhyslibAlpha.ClassicalFieldTheory.Local.FirstVariation.Regularity
+public import Physlib.Mathematics.VariationalCalculus.Basic
 /-!
 # First variation criteria
 

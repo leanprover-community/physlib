@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.Basic
-public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.RankOnePairing
+public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingSurjectivity
 
 /-!
 

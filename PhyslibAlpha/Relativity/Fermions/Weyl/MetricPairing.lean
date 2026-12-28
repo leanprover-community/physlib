@@ -5,7 +5,6 @@ Authors: Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 public import PhyslibAlpha.Mathematics.RepresentationTheory.SlotAction
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Metric
 public import Mathlib.Analysis.Complex.RealDeriv

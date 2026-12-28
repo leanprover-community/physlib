@@ -5,7 +5,6 @@ Authors: Trong-Nghia Be
 -/
 module
 
-public import Mathlib.Algebra.Order.Positive.Field
 public import Mathlib.Basic.Real.Basic
 /-!
 

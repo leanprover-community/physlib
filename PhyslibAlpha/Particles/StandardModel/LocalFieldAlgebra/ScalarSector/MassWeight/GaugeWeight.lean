@@ -9,6 +9,7 @@ public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.ScalarSecto
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.ScalarSector.DerivSubmodule.GaugeWeight
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Invariants.Basic
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.SU2Conjugation
+public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Basic
 /-!
 # The gauge weight decomposition of the Higgs mass-weight submodules
 

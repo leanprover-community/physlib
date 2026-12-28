@@ -404,7 +404,7 @@ lemma schwartzMap_slice_integral_iteratedFDeriv_apply {d : ℕ} (n : ℕ) (η : 
         funext x
         congr
         funext t
-        erw [SchwartzMap.iteratedLineDerivOp_eq_iteratedFDeriv]
+        exact SchwartzMap.iteratedLineDerivOp_eq_iteratedFDeriv.symm
       _ = ∫ (r : ℝ), (fderiv ℝ (fun x => ((LineDeriv.iteratedLineDerivOpCLM ℝ _ fun j =>
           (slice i).symm (0, Fin.tail y j)) η)
           ((slice i).symm (r, x))) x) (y 0) := by

@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.RetardedKernel.BoundaryValue
 public import PhyslibAlpha.Mathematics.Fourier.Marginal
+public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.RetardedKernel.Tempered
 
 /-!
 

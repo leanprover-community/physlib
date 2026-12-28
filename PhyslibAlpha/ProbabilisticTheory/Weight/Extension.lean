@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Basic
+public import Mathlib.Algebra.Order.Module.PositiveLinearMap
 
 /-!
 # Extending finite weights

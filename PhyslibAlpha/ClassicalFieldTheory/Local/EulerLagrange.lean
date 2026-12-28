@@ -5,7 +5,7 @@ Authors: Juan Jose Fernandez Morales
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.Local.Action
+public import PhyslibAlpha.ClassicalFieldTheory.Local.Lagrangian
 /-!
 # Local Euler-Lagrange operators
 

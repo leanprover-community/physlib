@@ -7,8 +7,9 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.BosonGenerators
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeFieldData.FermionGenerators
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeBoson.LocalGaugeFieldAlgebra.GaugeField
 public import PhyslibAlpha.Mathematics.AlgebraGeneration
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GaugeBoson.Basic
 /-!
 # The local field algebra of a gauge theory and its universal property
 

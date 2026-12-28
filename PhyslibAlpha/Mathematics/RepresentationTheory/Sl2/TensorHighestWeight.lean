@@ -6,7 +6,6 @@ Authors: Daniel Leonforte
 module
 
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.BivariateBasis
-public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.ClebschGordan
 
 /-!
 # Highest-weight vectors in tensor products of standard sl₂ modules

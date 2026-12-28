@@ -7,7 +7,7 @@ module
 
 public import Physlib.Relativity.Tensors.RealTensor.CoVector.Representation
 public import PhyslibAlpha.Mathematics.RepresentationDual
-public import PhyslibAlpha.Relativity.SL2C.Basic
+public import Physlib.Relativity.SL2C.Basic
 /-!
 # The representation of `SL(2, ℂ)` on real Lorentz covectors
 

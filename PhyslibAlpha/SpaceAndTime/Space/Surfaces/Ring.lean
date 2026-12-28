@@ -5,7 +5,8 @@ Authors: Joseph Tooby-Smith
 -/
 module
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.SphericalShell
-public import Physlib.SpaceAndTime.Space.Translations
+public import Physlib.SpaceAndTime.Space.IsDistBounded
+public import Physlib.SpaceAndTime.Space.Slice
 /-!
 
 # Ring surface in `Space 3`

@@ -5,7 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.Measurement.Postprocessing
+public import Mathlib.Probability.Kernel.Composition.CompNotation
+public import PhyslibAlpha.Mathematics.Probability.Kernel.Factorization
+public import PhyslibAlpha.ProbabilisticTheory.Measurement.Basic
 
 /-!
 # Preparation procedures

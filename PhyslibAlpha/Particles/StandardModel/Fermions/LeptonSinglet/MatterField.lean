@@ -127,7 +127,7 @@ lemma matterField_statistic : matterField.statistic = .fermionic := rfl
 
 /-- The action of the gauge algebra of the matter field of the charged-lepton singlet is the
   action matrix of its matrix representation. -/
-lemma matterField_repAlgebra (c : globalGaugeGroup.lieSubalgebra) :
+lemma matterField_repAlgebra (c : globalGaugeGroup.lieAlgebra) :
     matterField.repAlgebra c = MatrixRep.valEnd tensorEquiv (derivMat gaugeRep c) :=
   ofMatrixRep_repAlgebra _ _ _ _ _ c
 

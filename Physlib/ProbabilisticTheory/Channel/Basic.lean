@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Algebra.Order.Module.PositiveLinearMap
+public import Mathlib.Order.ScottContinuity
 public import Physlib.ProbabilisticTheory.Basic
 
 /-!
@@ -30,6 +31,8 @@ A channel `Φ : Channel P Q` is a unital positive linear map from
 - `Channel` : channels between observable spaces.
 - `Channel.id`, `Channel.comp` : the identity and composition of channels.
 - `Channel.IsNormal` : normal channels preserve suprema of increasing sequences.
+- `Channel.isNormal_of_upperScottContinuous` : a channel that preserves suprema of increasing
+  directed families is normal.
 - `Channel.ofLinearMap` : bundle a linear map after checking positivity and unitality.
 
 ## iii. Table of contents
@@ -143,5 +146,12 @@ def IsNormal (φ : Channel P Q) : Prop :=
 lemma IsNormal.comp {φ : Channel P Q} {ψ : Channel Q R} (hφ : φ.IsNormal)
     (hψ : ψ.IsNormal) : (ψ.comp φ).IsNormal :=
   fun f x hf hx ↦ hψ _ _ ((OrderHomClass.mono φ).comp hf) (hφ f x hf hx)
+
+/-- A channel that preserves suprema of increasing directed families is normal. -/
+lemma isNormal_of_upperScottContinuous {φ : Channel P Q} (hφ : UpperScottContinuous φ) :
+    φ.IsNormal := by
+  intro f x hf hx
+  rw [Set.range_comp]
+  exact hφ (Set.range_nonempty f) (directedOn_range.mpr hf.directed_le) hx
 
 end Channel

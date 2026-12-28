@@ -20,8 +20,9 @@ The modified Einstein residual `E_couple - 8 π G T` shared by the modified-grav
 In a modified-gravity theory the Einstein equation acquires stress contributions from the extra
 fields. Writing all of them as a single coupled Einstein-side quantity `E_couple`, one component of
 the field equation is `E_couple = 8 π G T`, with `G : GravitationalConstant` the gravitational
-constant and `T` the source component. This module records the residual and its vanishing condition
-once for all such theories.
+constant and `T` the source component. The equation is written in units with `c = 1`, so the
+prefactor is `8 π G` instead of `8 π G / c⁴`. This module records the residual and its vanishing
+condition once for all such theories.
 
 ## ii. Key results
 
@@ -61,12 +62,13 @@ source; it vanishes exactly when the modified Einstein equation holds.
 
 /-- One component of the modified Einstein equation `G_{μν} = 8 π G T_{μν}`, with the extra-field
 stress contributions folded into `Ecouple`, written as the residual `Ecouple - 8 π G T` where `G` is
-the gravitational constant. -/
+the gravitational constant. This expression assumes units with `c = 1`; with a general speed of
+light the source term carries the prefactor `8 π G / c⁴`. -/
 noncomputable def modifiedEinsteinResidual (G : GravitationalConstant) (Ecouple T : ℝ) : ℝ :=
   Ecouple - 8 * Real.pi * (G : ℝ) * T
 
 /-- The modified Einstein equation holds exactly when the coupled Einstein tensor equals `8 π G`
-times the source. -/
+times the source, in units with `c = 1`. -/
 lemma modifiedEinsteinResidual_eq_zero_iff (G : GravitationalConstant) (Ecouple T : ℝ) :
     modifiedEinsteinResidual G Ecouple T = 0 ↔ Ecouple = 8 * Real.pi * (G : ℝ) * T := by
   rw [modifiedEinsteinResidual, sub_eq_zero]

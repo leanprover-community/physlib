@@ -15,13 +15,16 @@ The rank-one operators `|x⟩⟨y|` span a dense subspace of the trace class.
 ## i. Overview
 
 The rank-one operator `|x⟩⟨y|` is trace class with trace norm `‖x‖ ‖y‖`. The trace of `A |x⟩⟨y|`
-is the matrix element `⟪y, A x⟫`. Every trace-class operator is a sum of rank-one operators that
-converges in the trace norm.
+is the matrix element `⟪y, A x⟫`. An operator is positive exactly when its traces with the
+rank-one projections `|x⟩⟨x|` are positive. Every trace-class operator is a sum of rank-one
+operators that converges in the trace norm.
 
 ## ii. Key results
 
 - `ContinuousLinearMap.TraceClass.rankOne` : the rank-one operator `|x⟩⟨y|` in the trace class.
 - `ContinuousLinearMap.TraceClass.trace_smul_rankOne` : the trace of `A |x⟩⟨y|` is `⟪y, A x⟫`.
+- `ContinuousLinearMap.TraceClass.nonneg_iff_trace_smul_rankOne_nonneg` : positivity is tested
+  on rank-one projections.
 - `ContinuousLinearMap.TraceClass.norm_rankOne` : its trace norm is `‖x‖ ‖y‖`.
 - `ContinuousLinearMap.TraceClass.dense_span_rankOne` : the rank-one operators span a dense
   subspace.
@@ -40,7 +43,7 @@ converges in the trace norm.
 
 @[expose] public section
 
-open scoped InnerProductSpace
+open scoped ComplexOrder InnerProductSpace
 
 namespace ContinuousLinearMap.TraceClass
 
@@ -67,6 +70,17 @@ lemma trace_smul_rankOne (A : H →L[ℂ] H) (x y : H) :
   obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
   refine (hasSum_trace _ b).unique ?_
   simpa [inner_smul_right] using b.hasSum_inner_mul_inner y (A x)
+
+/-- An operator is positive exactly when its traces with the rank-one projections `|x⟩⟨x|` are
+positive. -/
+lemma nonneg_iff_trace_smul_rankOne_nonneg {A : H →L[ℂ] H} :
+    0 ≤ A ↔ ∀ x : H, 0 ≤ trace (A • rankOne x x) := by
+  rw [nonneg_iff_isPositive, isPositive_iff_complex]
+  refine forall_congr' ?_
+  intro x
+  rw [trace_smul_rankOne, ← star_nonneg_iff (x := ⟪x, A x⟫_ℂ), Complex.star_def, inner_conj_symm,
+    Complex.nonneg_iff]
+  simp [Complex.ext_iff, eq_comm, and_comm]
 
 /-- The trace norm of `|x⟩⟨y|` is the product of the norms. -/
 @[simp]

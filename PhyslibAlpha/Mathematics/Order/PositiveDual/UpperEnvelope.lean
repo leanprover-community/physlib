@@ -5,8 +5,11 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.Mathematics.Order.PositiveDual.Basic
 public import PhyslibAlpha.Mathematics.Sublinear
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Module.Field
+public import Mathlib.Algebra.Order.Module.PositiveLinearMap
+public import Mathlib.Basic.NNReal.Defs
 
 /-!
 # Upper envelopes

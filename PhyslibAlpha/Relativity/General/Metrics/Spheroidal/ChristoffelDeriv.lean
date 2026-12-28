@@ -8,8 +8,6 @@ module
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelTable
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

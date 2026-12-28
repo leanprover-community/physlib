@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.Relativity.Bispinors.MetricPairing
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.InvariantCoeff
 public import PhyslibAlpha.Mathematics.LeviCivita.Basic
+public import PhyslibAlpha.Relativity.LorentzGroup.Basic
 /-!
 # The contraction tensors of four four-vector indices
 

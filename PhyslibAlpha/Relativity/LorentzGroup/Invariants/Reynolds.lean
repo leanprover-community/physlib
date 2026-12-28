@@ -5,11 +5,9 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Relativity.LorentzGroup.Basic
-public import PhyslibAlpha.Relativity.SL2C.AxisRotations
-public import Physlib.Relativity.Tensors.ComplexTensor.Metrics.Basic
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.LocalFieldAlgebra.Realization.Lorentz
+public import Physlib.Relativity.Tensors.ComplexTensor.Basic
 /-!
 # Reynolds elements for complex Lorentz tensors
 
