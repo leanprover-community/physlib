@@ -24,6 +24,7 @@ identically, explaining why conformally flat metrics cannot bend light rays.
 ## ii. Key results
 
 - `IsNullVector` : the null-cone predicate `g_{μν} v^μ v^ν = 0`
+- `isNullVector_iff` : the null-cone predicate written as the vanishing metric quadratic form
 - `isNullVector_conformal_iff` : invariance of the null cone under nonzero conformal rescalings
 
 ## iii. Table of contents
