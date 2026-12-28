@@ -20,10 +20,12 @@ For a metric `g` and covariant stress-energy components `T_{μν}` in the same c
 equation is `G_{μν} + Λ g_{μν} = (8 π G / c⁴) T_{μν}`. Here `G_{μν}` is the Einstein tensor,
 `Λ` is the cosmological constant, `G` is Newton's constant and `c` is the speed of light.
 The equation is imposed at a point in the metric's domain. A solution on a region satisfies
-it at every point of that region.
+it at every point of that region. Domain membership ensures the metric is invertible there.
+The Lorentzian signature and differentiability of a spacetime metric are separate conditions.
 
-The source is given by its components in this chart. For a twice continuously differentiable
-metric and nonzero Newton's constant the equation forces these components to be symmetric.
+The source is given by its components in this chart. At interior points of the metric domain,
+the equation forces these components to be symmetric if the metric is twice continuously
+differentiable and Newton's constant is nonzero.
 
 In four dimensions the traces of the Einstein tensor and the metric are `-R` and `4`.
 Thus only the trace of the matter source contributes to the scalar curvature at fixed `Λ`.
@@ -63,6 +65,11 @@ noncomputable def stressEnergyTrace {d : ℕ} (C : CoordinateMetric d)
     (T : SpaceTime d → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (x : SpaceTime d) : ℝ :=
   ∑ i, ∑ j, C.ginvComp x i j * T x i j
 
+/-- The stress-energy trace contracts both indices of the source with the inverse metric. -/
+lemma stressEnergyTrace_def {d : ℕ} (C : CoordinateMetric d)
+    (T : SpaceTime d → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (x : SpaceTime d) :
+    C.stressEnergyTrace T x = ∑ i, ∑ j, C.ginvComp x i j * T x i j := rfl
+
 /-- The Einstein field equation with source `T` and cosmological constant `Λ` holds at a regular
 chart point when every component satisfies `G_{μν} + Λ g_{μν} = (8 π G / c⁴) T_{μν}`. -/
 def EinsteinFieldEquationAt (C : CoordinateMetric 3) (c : SpeedOfLight) (Λ G : ℝ)
@@ -95,11 +102,11 @@ lemma EinsteinFieldEquationAt.ricciScalar_eq (h : C.EinsteinFieldEquationAt c Λ
   have ht := C.einsteinComp_trace_three h.1
   simp_rw [hG] at ht
   rw [C.sum_ginvComp_mul_add_gComp h.1 (T x)] at ht
-  rw [stressEnergyTrace]
+  rw [← C.stressEnergyTrace_def] at ht
   linear_combination ht
 
 /-- A trace-free matter source leaves the scalar curvature equal to `4 Λ`. -/
-lemma EinsteinFieldEquationAt.ricciScalar_eq_of_trace_eq_zero
+lemma EinsteinFieldEquationAt.ricciScalar_eq_of_stressEnergyTrace_eq_zero
     (h : C.EinsteinFieldEquationAt c Λ G T x) (hT : C.stressEnergyTrace T x = 0) :
     C.ricciScalar x = 4 * Λ := by
   rw [h.ricciScalar_eq, hT, mul_zero, sub_zero]
@@ -127,16 +134,17 @@ lemma einsteinFieldEquationAt_iff_ricciComp (hx : x ∈ C.domain) :
     rw [C.sum_ginvComp_mul_add_gComp hx (T x)] at ht
     have hR : C.ricciScalar x = 4 * Λ - 8 * Real.pi * G / (c : ℝ) ^ 4 *
         C.stressEnergyTrace T x := by
-      rw [stressEnergyTrace] at ht ⊢
+      rw [← C.stressEnergyTrace_def] at ht
       linear_combination ht
     refine ⟨hx, fun i j => ?_⟩
     rw [einsteinComp_def, hR, h]
     ring
 
-/-- At a vacuum point the Ricci tensor is the cosmological constant times the metric. -/
+/-- At a vacuum point the field equation holds exactly when the Ricci tensor equals the
+cosmological constant times the metric. -/
 lemma einsteinFieldEquationAt_iff_of_vacuum (hx : x ∈ C.domain) (hT : ∀ i j, T x i j = 0) :
     C.EinsteinFieldEquationAt c Λ G T x ↔ ∀ i j, C.ricciComp x i j = Λ * C.gComp x i j := by
   rw [einsteinFieldEquationAt_iff_ricciComp hx]
-  simp [stressEnergyTrace, hT]
+  simp [stressEnergyTrace_def, hT]
 
 end GeneralRelativity.CoordinateMetric
