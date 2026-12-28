@@ -1020,6 +1020,7 @@ public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
 public import PhyslibAlpha.Relativity.Modified.Nordstrom.Basic
 public import PhyslibAlpha.Relativity.Modified.Ostrogradsky.Basic
+public import PhyslibAlpha.Relativity.Modified.Ostrogradsky.ConstrainedGhost
 public import PhyslibAlpha.Relativity.Modified.Ostrogradsky.Hamiltonian
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
