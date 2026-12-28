@@ -1027,6 +1027,7 @@ public import PhyslibAlpha.Relativity.Modified.MOG.Christoffel
 public import PhyslibAlpha.Relativity.Modified.MOG.EinsteinCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.MOGSolution
 public import PhyslibAlpha.Relativity.Modified.MOG.ProcaPointSource
+public import PhyslibAlpha.Relativity.Modified.MOG.ProcaResidual
 public import PhyslibAlpha.Relativity.Modified.MOG.RicciCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.RiemannCurv
 public import PhyslibAlpha.Relativity.Modified.MOG.STVGAction

@@ -8,7 +8,7 @@ module
 public import Physlib.Units.WithDim.Basic
 public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
-public import PhyslibAlpha.Relativity.Modified.MOG.STVGAction
+public import PhyslibAlpha.Relativity.Modified.MOG.ProcaResidual
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
