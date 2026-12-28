@@ -5,8 +5,9 @@ Authors: Ruth Wang
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Field.Basic
 
 /-!
 

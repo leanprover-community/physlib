@@ -16,10 +16,9 @@ your PR aligns with it using the AI skill `/handbook-alignment`.
 6. [Placement of lemmas](#placement-of-lemmas)
 7. [Little math results](#little-math-results)
 8. [Namespaces](#namespaces)
-9. [Explain the why in documentation](#explain-the-why-in-documentation)
-10. [Variable names in docstrings](#variable-names-in-docstrings)
-11. [Generalizing review comments](#generalizing-review-comments)
-12. [Author lists](#author-lists)
+9. [Variable names in docstrings](#variable-names-in-docstrings)
+10. [Generalizing review comments](#generalizing-review-comments)
+11. [Author lists](#author-lists)
 
 <a id="dont-rush"></a>
 
@@ -102,15 +101,9 @@ Please don't put short, single-use math lemmas in physics files. However tidy it
 
 As a general rule each file should contain one namespace. If you are opening and closing namespaces throughout a file, then it is likely that your declarations are in the wrong place. There are exceptions to this rule, but these are rare, and likely do not hold in your case.
 
-<a id="explain-the-why-in-documentation"></a>
-
-## 9. Explain the why in documentation
-
-It's good to think about what someone coming to your code for the first time would need to understand. They may recognize the Lean statement but still wonder what it means physically, why you chose that definition, or which assumptions and conventions are in play. A few sentences on these points can make a big difference, and if your code builds on or relates to other parts of Physlib, pointing to them helps readers find their way around. Where the connection to familiar physics is subtle, a short example or heuristic argument may help. Keep it concise, and make clear where the motivation ends and the formal proof begins.
-
 <a id="variable-names-in-docstrings"></a>
 
-## 10. Variable names in docstrings
+## 9. Variable names in docstrings
 
 Be careful not to include variable names in docstrings without explanation. For example, avoid:
 
@@ -128,12 +121,12 @@ def energy (H : HarmonicOscillator) (x v : ℝ) : ℝ :=
 
 <a id="generalizing-review-comments"></a>
 
-## 11. Generalizing review comments
+## 10. Generalizing review comments
 
 When a reviewer asks for a change, look for other places where the same comment applies. They may have spotted only one example, or expected you to fix the rest yourself. One comment should be enough for every instance of the same issue. Before asking for another review, check every change yourself, including any made with AI.
 
 <a id="author-lists"></a>
 
-## 12. Author lists
+## 11. Author lists
 
 The author list on a file is there to help answer the question "Who should I contact if I have questions about this code?" Git and GitHub already tell us who wrote which parts. Hence, if you add your name, consider whether you would be happy to help someone understand the file or work on it, and remember to keep the names in alphabetical order by last name.

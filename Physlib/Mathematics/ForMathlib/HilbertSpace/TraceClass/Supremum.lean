@@ -1,0 +1,122 @@
+/-
+Copyright (c) 2026 Tom Ole Diem. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tom Ole Diem
+-/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.Normed.Module.WeakDual
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Duality
+
+/-!
+# Suprema of increasing families of operators
+
+For a trace-class operator `T` the trace `tr (A T)` of an increasing family of operators `A`
+converges to the trace of its supremum.
+
+## i. Overview
+
+If an increasing family of self-adjoint operators `A` has the supremum `B`, then `tr (A T)` tends
+to `tr (B T)` for every trace-class operator `T`.
+
+By the Banach–Alaoglu theorem a bounded family of operators `A` has a limit point `C` for which
+`tr (A T)` approaches `tr (C T)` for every trace-class operator `T`. For an increasing family
+every such limit point is the supremum.
+
+## ii. Key results
+
+- `ContinuousLinearMap.TraceClass.le_of_tendsto_trace_smul` : limits of the traces `tr (A T)` for
+  every trace-class operator `T` preserve the order of the operators `A`.
+- `ContinuousLinearMap.TraceClass.tendsto_trace_smul_of_isLUB` : the trace `tr (A T)` of an
+  increasing family of operators `A` converges to the trace of its supremum.
+
+## iii. Table of contents
+
+- A. Limits preserve the order
+- B. Increasing families converge to their supremum
+
+## iv. References
+
+* None.
+
+-/
+
+@[expose] public section
+
+open Filter Topology
+open scoped ComplexOrder
+
+namespace ContinuousLinearMap.TraceClass
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-! ## A. Limits preserve the order -/
+
+/-- For families of operators `Aᵢ` and `Bᵢ` whose traces `tr (Aᵢ T)` and `tr (Bᵢ T)` tend to
+`tr (C T)` and `tr (D T)` for every trace-class operator `T`, if eventually `Aᵢ ≤ Bᵢ`, then
+`C ≤ D`. -/
+lemma le_of_tendsto_trace_smul {ι : Type*} {l : Filter ι} [l.NeBot] {A B : ι → H →L[ℂ] H}
+    {C D : H →L[ℂ] H}
+    (hA : ∀ T : TraceClass H, Tendsto (fun i ↦ trace (A i • T)) l (𝓝 (trace (C • T))))
+    (hB : ∀ T : TraceClass H, Tendsto (fun i ↦ trace (B i • T)) l (𝓝 (trace (D • T))))
+    (h : ∀ᶠ i in l, A i ≤ B i) : C ≤ D := by
+  rw [← sub_nonneg, nonneg_iff_trace_smul_rankOne_nonneg]
+  intro x
+  have hx := (hB (rankOne x x)).sub (hA (rankOne x x))
+  simp only [← map_sub, ← sub_smul] at hx
+  exact ge_of_tendsto hx
+    (h.mono fun i hi ↦ nonneg_iff_trace_smul_rankOne_nonneg.mp (sub_nonneg.mpr hi) x)
+
+/-! ## B. Increasing families converge to their supremum -/
+
+/-- Along an ultrafilter the traces `tr (Aᵢ T)` of a family of operators `Aᵢ` of eventually bounded
+norm tend to `tr (C T)` for an operator `C`. This is the Banach–Alaoglu theorem. -/
+lemma exists_tendsto_trace_smul {ι : Type*} {U : Ultrafilter ι} {A : ι → H →L[ℂ] H} {r : ℝ}
+    (hA : ∀ᶠ i in U, ‖A i‖ ≤ r) : ∃ C : H →L[ℂ] H, ∀ T : TraceClass H,
+      Tendsto (fun i ↦ trace (A i • T)) U (𝓝 (trace (C • T))) := by
+  have hA' : ∀ᶠ i in U, StrongDual.toWeakDual (tracePairing (A i)) ∈
+      WeakDual.toStrongDual ⁻¹' Metric.closedBall 0 r := by
+    simpa [norm_tracePairing] using hA
+  obtain ⟨φ, -, hφ⟩ := (WeakDual.isCompact_closedBall (𝕜 := ℂ) 0 r).ultrafilter_le_nhds
+    (U.map fun i ↦ StrongDual.toWeakDual (tracePairing (A i))) (le_principal_iff.mpr hA')
+  obtain ⟨C, rfl⟩ := tracePairing_surjective (WeakDual.toStrongDual φ)
+  rw [Ultrafilter.coe_map] at hφ
+  exact ⟨C, fun T ↦ ((WeakDual.continuous_eval continuous_id T).tendsto _).comp hφ⟩
+
+variable {ι : Type*} [Preorder ι] {A : ι → selfAdjoint (H →L[ℂ] H)}
+  {B : selfAdjoint (H →L[ℂ] H)}
+
+/-- If `tr (Aᵢ T)` tends to `tr (C T)` for every trace-class operator `T` along an increasing
+family of self-adjoint operators `Aᵢ` with supremum `B`, then `C = B`. -/
+lemma eq_of_isLUB_of_tendsto_trace_smul (hA : Monotone A) (hB : IsLUB (Set.range A) B)
+    {l : Filter ι} [l.NeBot] (hl : l ≤ atTop) {C : H →L[ℂ] H}
+    (hC : ∀ T : TraceClass H, Tendsto (fun i ↦ trace ((A i : H →L[ℂ] H) • T)) l
+      (𝓝 (trace (C • T)))) : C = B := by
+  have hup : C ≤ B := le_of_tendsto_trace_smul hC (fun _ ↦ tendsto_const_nhds)
+    (.of_forall fun i ↦ hB.1 (Set.mem_range_self i))
+  have hCsa : IsSelfAdjoint C := by
+    simpa using (sub_nonneg.mpr hup).isSelfAdjoint.neg.add B.2
+  have hC' : (⟨C, hCsa⟩ : selfAdjoint (H →L[ℂ] H)) ∈ upperBounds (Set.range A) := by
+    rintro _ ⟨i, rfl⟩
+    exact le_of_tendsto_trace_smul (fun _ ↦ tendsto_const_nhds) hC
+      (Eventually.mono (hl (eventually_ge_atTop i)) fun _ hj ↦ hA hj)
+  exact le_antisymm hup (hB.2 hC')
+
+/-- If an increasing family of self-adjoint operators `Aᵢ` has the supremum `B`, then `tr (Aᵢ T)`
+tends to `tr (B T)` for every trace-class operator `T`. -/
+lemma tendsto_trace_smul_of_isLUB [Nonempty ι] (hA : Monotone A)
+    (hB : IsLUB (Set.range A) B) (T : TraceClass H) :
+    Tendsto (fun i ↦ trace ((A i : H →L[ℂ] H) • T)) atTop
+      (𝓝 (trace ((B : H →L[ℂ] H) • T))) := by
+  obtain ⟨i₀⟩ := ‹Nonempty ι›
+  refine (tendsto_iff_ultrafilter _ _ _).mpr ?_
+  intro U hU
+  obtain ⟨C, hC⟩ := exists_tendsto_trace_smul (A := fun i ↦ (A i : H →L[ℂ] H))
+    (Eventually.mono (hU (eventually_ge_atTop i₀)) fun i hi ↦
+      IsSelfAdjoint.norm_le_max_of_le_of_le (Subtype.coe_le_coe.mpr (hA hi))
+        (Subtype.coe_le_coe.mpr (hB.1 (Set.mem_range_self i))) (A i).2)
+  rw [← eq_of_isLUB_of_tendsto_trace_smul hA hB hU hC]
+  exact hC T
+
+end ContinuousLinearMap.TraceClass

@@ -4,8 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Tooby-Smith
 -/
 module
-public import Physlib.SpaceAndTime.Space.ConstantSliceDist
-public import Physlib.SpaceAndTime.Space.Norm.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Physlib.Mathematics.Distribution.TemperedDistribution
+public import Physlib.SpaceAndTime.Space.Module
 /-!
 
 # Spherical surfaces on Space

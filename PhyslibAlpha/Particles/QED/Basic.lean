@@ -5,12 +5,11 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import Physlib.Electromagnetism.Kinematics.GaugeTransformation
-public import Physlib.Electromagnetism.Dynamics.KineticTerm
-public import PhyslibAlpha.Relativity.SL2C.Basic
 public import PhyslibAlpha.Mathematics.MultisetAntidiagonal
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 public import Mathlib.Algebra.MvPolynomial.Derivation
+public import Physlib.Electromagnetism.Kinematics.EMPotential
+public import Physlib.Relativity.SL2C.Basic
 /-!
 # The jet algebras of quantum electrodynamics
 

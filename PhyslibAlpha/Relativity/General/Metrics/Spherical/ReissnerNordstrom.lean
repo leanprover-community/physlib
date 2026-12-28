@@ -7,8 +7,6 @@ module
 
 public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

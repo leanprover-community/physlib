@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import Mathlib.Probability.Kernel.Composition.Comp
 
 /-!
 # Factorization of Markov kernels

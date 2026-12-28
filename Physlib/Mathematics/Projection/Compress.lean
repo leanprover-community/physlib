@@ -5,7 +5,8 @@ Authors: Qianli Ma
 -/
 module
 
-public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.Algebra.Group.Idempotent
+public import Mathlib.Algebra.Star.SelfAdjoint
 
 /-!
 # Compression by a projection

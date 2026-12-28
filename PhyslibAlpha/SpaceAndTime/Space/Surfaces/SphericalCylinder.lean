@@ -5,7 +5,8 @@ Authors: Robert Sneiderman
 -/
 module
 
-public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Ring
+public import Physlib.SpaceAndTime.Space.Slice
+public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.SphericalShell
 /-!
 
 # Spherical cylinder surface in `Space 3`

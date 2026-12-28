@@ -5,7 +5,8 @@ Authors: Andrea Pari
 -/
 module
 
-public import Mathlib.Init
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Tactic.TypeStar
 /-!
 
 # Colors of tensor indices

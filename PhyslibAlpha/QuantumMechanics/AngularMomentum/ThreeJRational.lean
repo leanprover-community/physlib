@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Basic.Real.Sign
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.Wigner3jRational
+public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJSymmetry
 
 /-!
 

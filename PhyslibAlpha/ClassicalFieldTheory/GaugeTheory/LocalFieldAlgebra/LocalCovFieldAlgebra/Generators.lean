@@ -119,7 +119,7 @@ noncomputable def kindGenerators : FieldKind → Set T.LocalCovFieldAlgebra
       Set.range (covFermion T i l) ∪ Set.range (covConjFermion T i l)
 
 lemma covFieldStrength_mem_kindGenerators (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     covFieldStrength T l μ ν φ ∈ T.kindGenerators .gauge :=
   Set.mem_iUnion.mpr ⟨l, Set.mem_iUnion.mpr ⟨μ, Set.mem_iUnion.mpr ⟨ν, φ, rfl⟩⟩⟩
 
@@ -161,7 +161,7 @@ noncomputable def weightedGenerators : FieldKind → ℕ → Set T.LocalCovField
         Set.range (covFermion T i l) ∪ Set.range (covConjFermion T i l)
 
 lemma covFieldStrength_mem_weightedGenerators (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     covFieldStrength T l μ ν φ ∈ T.weightedGenerators .gauge (4 + 2 * l.length) :=
   Set.mem_iUnion.mpr ⟨l, Set.mem_iUnion.mpr ⟨rfl, Set.mem_iUnion.mpr ⟨μ,
     Set.mem_iUnion.mpr ⟨ν, φ, rfl⟩⟩⟩⟩
@@ -201,7 +201,7 @@ variable {T}
 /-- Case analysis on the covariant generators of a given kind and mass weight. -/
 lemma weightedGenerators_cases {P : FieldKind → ℕ → T.LocalCovFieldAlgebra → Prop}
     {k : FieldKind} {w : ℕ} {b : T.LocalCovFieldAlgebra} (hb : b ∈ T.weightedGenerators k w)
-    (hF : ∀ (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra),
+    (hF : ∀ (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra),
       P .gauge (4 + 2 * l.length) (covFieldStrength T l μ ν φ))
     (hψ : ∀ (i : T.FermionSpecies) {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3))
       (φ : Module.Dual ℂ (T.FermionValue i)),

@@ -17,9 +17,9 @@ In this module we develop the spectral theory for self-adjoint operators.
 
 ## ii. Key results
 
-- `resolventSet_eq_regularityDomain` : The resolvent set and regularity domain coincide. That is,
+- `resolventSet'_eq_regularityDomain` : The resolvent set and regularity domain coincide. That is,
     if `T - z • 1` has a continuous (equivalently, bounded) inverse then its range is all of `H`.
-- `mem_resolventSet_of_im_ne_zero` : every non-real `z` lies in the resolvent set of a
+- `mem_resolventSet'_of_im_ne_zero` : every non-real `z` lies in the resolvent set of a
     self-adjoint operator.
 - `sub_smul_surjective` : A self-adjoint `T` has `T - z • 1` surjective for every non-real `z`
     (in particular `T ± i • 1` are onto).
@@ -54,8 +54,8 @@ include hT
 ## A. Resolvent set
 -/
 
-lemma resolventSet_eq_regularityDomain : ρ T = T.regularityDomain := by
-  refine Subset.antisymm T.resolventSet_subset_regularityDomain fun z hz ↦ ?_
+lemma resolventSet'_eq_regularityDomain : ρ T = T.regularityDomain := by
+  refine Subset.antisymm T.resolventSet'_subset_regularityDomain fun z hz ↦ ?_
   obtain ⟨h_ker, h_cont⟩ := mem_regularityDomain_iff.mp hz
   refine ⟨h_ker, ?_, h_cont⟩
   have h_ker' : (T - conj z • 1).toFun.ker = ⊥ := by
@@ -68,26 +68,26 @@ lemma resolventSet_eq_regularityDomain : ρ T = T.regularityDomain := by
   simp [← h_orthog]
 
 /-- Every non-real `z` lies in the resolvent set of a self-adjoint operator. -/
-lemma mem_resolventSet_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) : z ∈ ρ T := by
-  rw [resolventSet_eq_regularityDomain hT]
+lemma mem_resolventSet'_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) : z ∈ ρ T := by
+  rw [resolventSet'_eq_regularityDomain hT]
   exact (isSymmetric hT).mem_regularityDomain_of_im_ne_zero hz
 
 /-- A self-adjoint operator has `T - z • 1` surjective for every non-real `z`: off the real
 axis a self-adjoint operator has `z` in its resolvent set, so `T - z • 1` has full range. -/
 lemma sub_smul_surjective {z : ℂ} (hz : z.im ≠ 0) : Function.Surjective (T - z • 1).toFun :=
-  LinearMap.range_eq_top.mp (mem_resolventSet_iff.mp (mem_resolventSet_of_im_ne_zero hT hz)).2.1
+  LinearMap.range_eq_top.mp (mem_resolventSet'_iff.mp (mem_resolventSet'_of_im_ne_zero hT hz)).2.1
 
 /-- `(T - z • 1).range = ⊤` is a sufficient condition for `z ∈ ρ T`
   (and it is a necessary condition by definition of `ρ`). -/
-lemma mem_resolventSet_of_range_eq_top {z : ℂ} (h : (T - z • 1).toFun.range = ⊤) : z ∈ ρ T := by
+lemma mem_resolventSet'_of_range_eq_top {z : ℂ} (h : (T - z • 1).toFun.range = ⊤) : z ∈ ρ T := by
   by_cases hz_im : z.im = 0
-  · rw [hT.isClosed.resolventSet_eq]
+  · rw [hT.isClosed.resolventSet'_eq]
     refine ⟨?_, h⟩
     have h_orthog := (isUnbounded hT).orthogonal_closure_sub_range z
     rwa [isSelfAdjoint_def.mp hT, hT.isClosed.closure_eq, conj_eq_iff_im.mpr hz_im, h,
       Submodule.top_orthogonal_eq_bot, Eq.comm, ← LinearMap.le_ker_iff_map, Submodule.ker_subtype,
       le_bot_iff] at h_orthog
-  · exact mem_resolventSet_of_im_ne_zero hT hz_im
+  · exact mem_resolventSet'_of_im_ne_zero hT hz_im
 
 /-!
 ## B. Spectrum
@@ -95,13 +95,13 @@ lemma mem_resolventSet_of_range_eq_top {z : ℂ} (h : (T - z • 1).toFun.range 
 
 /-- The spectrum of a self-adjoint operator is real. -/
 lemma spectrum_real : σ T ⊆ range ofReal := by
-  rw [spectrum_eq, resolventSet_eq_regularityDomain hT]
+  rw [spectrum_eq, resolventSet'_eq_regularityDomain hT]
   exact compl_subset_comm.mp (isSymmetric hT).compl_ofReal_subset_regularityDomain
 
 /-- The residual spectrum of a self-adjoint operator is empty. -/
 lemma residualSpectrum_eq_empty : σʳ T = ∅ :=
   eq_empty_iff_forall_notMem.mpr fun _ hz ↦ T.residualSpectrum_subset_spectrum hz
-    (resolventSet_eq_regularityDomain hT ▸ T.residualSpectrum_subset_regularityDomain hz)
+    (resolventSet'_eq_regularityDomain hT ▸ T.residualSpectrum_subset_regularityDomain hz)
 
 end IsSelfAdjoint
 

@@ -492,8 +492,7 @@ lemma orderedInsert_eq_insertIdx_orderedInsertPos {I : Type} (le1 : I → I → 
       ⟨((⟨↑(orderedInsertPos le1 r r0),
       orderedInsertPos_lt_length le1 r r0⟩ : Fin ((r).length + 1))).succAbove
       ⟨n', Nat.succ_lt_succ_iff.mp h0⟩, by
-          erw [← hr]
-          exact h2⟩ := by
+          exact hr ▸ h2⟩ := by
       rw [Fin.ext_iff]
       simp only
       simpa using hr
@@ -636,7 +635,9 @@ lemma eraseIdx_insertionSort {I : Type} (le1 : I → I → Prop) [DecidableRel l
       Equiv.trans_apply, equivCons_succ]
     have hOr := orderedInsert_eraseIdx_orderedInsertEquiv_fin_succ le1
       (List.insertionSort le1 r) r0 ((insertionSortEquiv le1 r) ⟨n, by simpa using hn⟩)
-    erw [hOr]
+    simp only [List.insertionSort] at hOr
+    simp only [List.foldr_cons]
+    rw [hOr]
     congr
     refine eraseIdx_insertionSort le1 n r _
     intro i j hij hn

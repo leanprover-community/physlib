@@ -6,13 +6,9 @@ Authors: Alex Vergara Gil
 module
 
 public import Physlib.Cosmology.FLRW.Basic
-public import Physlib.Cosmology.FLRW.MatterContent
 public import Physlib.Relativity.SpeedOfLight
 public import PhyslibAlpha.Cosmology.FLRW.FriedmannCurvature
 public import PhyslibAlpha.Cosmology.FLRW.PerfectFluidStressEnergy
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

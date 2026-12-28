@@ -5,8 +5,6 @@ Authors: Daniel Leonforte
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.Analysis.VonNeumannAlgebra.Basic
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Duality
 public import Physlib.Meta.TODO.Basic

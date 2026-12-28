@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Observable
-public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Quadratic.Fundamental
+public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.Power.Associative
 
 /-!
 

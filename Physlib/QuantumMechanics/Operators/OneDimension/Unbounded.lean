@@ -6,6 +6,8 @@ Authors: Joseph Tooby-Smith
 module
 
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.Basic
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 /-!
 
 # Unbounded operators

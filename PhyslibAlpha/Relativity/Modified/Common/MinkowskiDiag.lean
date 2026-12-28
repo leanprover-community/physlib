@@ -22,13 +22,13 @@ A flat-frame theory needs the diagonal entries of the Minkowski metric and the s
 squares over the spacetime index set `Fin 1 ⊕ Fin d`, where the timelike direction is `Sum.inl 0`
 and the spatial directions are `Sum.inr i`. The entries are the diagonal components of the
 Minkowski matrix `minkowskiMatrix` of `Physlib.Relativity.MinkowskiMatrix`, namely `+1` in the time
-direction and `-1` in each spatial direction. Every diagonal entry squares to `1`, and the sum of
-squares is the spacetime dimension `1 + d`.
+direction and `-1` in each spatial direction. Every diagonal entry squares to `1` by
+`minkowskiMatrix.η_apply_mul_η_apply_diag`, and the sum of squares is the spacetime dimension
+`1 + d`.
 
 ## ii. Key results
 
 - `minkowskiDiag` : the diagonal entries `η^{μμ}` in the `+---` convention.
-- `minkowskiDiag_sq` : every diagonal entry squares to `1`.
 - `sum_minkowskiDiag_sq` : the sum of squared diagonal entries is `1 + d`.
 
 ## iii. Table of contents
@@ -64,15 +64,10 @@ finite sums over the index set therefore reduce to the dimension count.
 def minkowskiDiag {d : ℕ} (μ : Fin 1 ⊕ Fin d) : ℝ :=
   minkowskiMatrix μ μ
 
-/-- Every diagonal Minkowski entry squares to `1`. -/
-@[simp] lemma minkowskiDiag_sq {d : ℕ} (μ : Fin 1 ⊕ Fin d) :
-    minkowskiDiag μ * minkowskiDiag μ = 1 :=
-  minkowskiMatrix.η_apply_mul_η_apply_diag μ
-
 /-- The sum of squared diagonal Minkowski entries is the spacetime dimension `d + 1`. -/
 lemma sum_minkowskiDiag_sq (d : ℕ) :
     (∑ μ : Fin 1 ⊕ Fin d, minkowskiDiag μ * minkowskiDiag μ) = (d : ℝ) + 1 := by
-  simp [minkowskiDiag_sq]
+  simp [minkowskiDiag]
   ring
 
 end Common

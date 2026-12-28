@@ -33,6 +33,7 @@ theory use the same function without repeating its properties.
   bounds `0 < μ(x) < 1` for positive acceleration.
 - `standardMu_le_self` : `μ(x) ≤ x` on the nonnegative axis.
 - `tendsto_standardMu_div_self` : the deep-MOND limit `μ(x) / x → 1` as `x → 0`.
+- `tendsto_standardMu_atTop` : the Newtonian limit `μ(x) → 1` as `x → ∞`.
 
 ## iii. Table of contents
 
@@ -89,8 +90,9 @@ lemma standardMu_bounds {x : ℝ} (hx : 0 < x) : 0 < standardMu x ∧ standardMu
 
 ## B. Elementary bounds and limits
 
-The standard interpolating function is bounded by the identity on the nonnegative axis and
-approaches `μ(x) ~ x` in the deep-MOND regime.
+The standard interpolating function is bounded by the identity on the nonnegative axis, approaches
+`μ(x) ~ x` in the deep-MOND regime at small arguments, and approaches `1` in the Newtonian regime
+at large arguments.
 
 -/
 
@@ -120,6 +122,48 @@ lemma tendsto_standardMu_div_self :
       continuous_const.div h2c (fun x => by positivity)
     simpa using (h3c.tendsto 0).mono_left (nhdsWithin_le_nhds (a := 0) (s := ({0}ᶜ : Set ℝ)))
   exact h'.congr' h.symm
+
+/-- Newtonian (large-argument) limit of the standard interpolating function: `μ(x) → 1` as
+`x → ∞`. -/
+lemma tendsto_standardMu_atTop : Filter.Tendsto standardMu Filter.atTop (nhds 1) := by
+  have heq : ∀ᶠ x : ℝ in Filter.atTop,
+      standardMu x = 1 / Real.sqrt (1 + (1 / x) ^ 2) := by
+    filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with x hx
+    have hsqrt : Real.sqrt (1 + (1 / x) ^ 2) = Real.sqrt (1 + x ^ 2) / x := by
+      have hleft : 0 ≤ Real.sqrt (1 + (1 / x) ^ 2) := Real.sqrt_nonneg _
+      have hright : 0 ≤ Real.sqrt (1 + x ^ 2) / x := by positivity
+      refine (sq_eq_sq₀ hleft hright).mp ?_
+      calc
+        (Real.sqrt (1 + (1 / x) ^ 2)) ^ 2 = 1 + (1 / x) ^ 2 :=
+          Real.sq_sqrt (by positivity)
+        _ = (1 + x ^ 2) / x ^ 2 := by
+          field_simp [ne_of_gt hx]
+          ring
+        _ = (Real.sqrt (1 + x ^ 2)) ^ 2 / x ^ 2 := by
+          rw [Real.sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + x ^ 2)]
+        _ = (Real.sqrt (1 + x ^ 2) / x) ^ 2 := by
+          rw [div_pow]
+    rw [standardMu, hsqrt]
+    have hsqrtpos : 0 < Real.sqrt (1 + x ^ 2) := Real.sqrt_pos.mpr (by positivity)
+    field_simp [ne_of_gt hx, ne_of_gt hsqrtpos]
+  have hinv : Filter.Tendsto (fun x : ℝ => 1 / x) Filter.atTop (nhds 0) := by
+    simpa only [one_div] using tendsto_inv_atTop_zero
+  have hsq : Filter.Tendsto (fun x : ℝ => (1 / x) ^ 2) Filter.atTop (nhds 0) := by
+    simpa using hinv.pow 2
+  have harg : Filter.Tendsto (fun x : ℝ => 1 + (1 / x) ^ 2) Filter.atTop (nhds 1) := by
+    have h := (tendsto_const_nhds (x := (1 : ℝ))).add hsq
+    simpa using h
+  have hcont : ContinuousAt (fun y : ℝ => 1 / Real.sqrt y) 1 :=
+    continuousAt_const.div Real.continuous_sqrt.continuousAt (by norm_num)
+  have hlim : Filter.Tendsto (fun x : ℝ => 1 / Real.sqrt (1 + (1 / x) ^ 2))
+      Filter.atTop (nhds 1) := by
+    have hcont_t : Filter.Tendsto (fun y : ℝ => 1 / Real.sqrt y) (nhds 1) (nhds 1) := by
+      simpa using hcont.tendsto
+    simpa only [Function.comp_def] using hcont_t.comp harg
+  have heq' : (fun x : ℝ => 1 / Real.sqrt (1 + (1 / x) ^ 2)) =ᶠ[Filter.atTop] standardMu := by
+    filter_upwards [heq] with x hx
+    exact hx.symm
+  exact Filter.Tendsto.congr' heq' hlim
 
 end Common
 

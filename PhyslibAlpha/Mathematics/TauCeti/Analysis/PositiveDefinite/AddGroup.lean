@@ -9,6 +9,7 @@ public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Continu
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Function.Closure
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Limits
 public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Normalize
+public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Function.Kernel
 
 /-!
 # Positive-definite functions on an additive commutative group

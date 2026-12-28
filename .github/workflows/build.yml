@@ -67,6 +67,10 @@ jobs:
           run: |
             bash -o pipefail -c "env LEAN_ABORT_ON_PANIC=1 lake build -KCI --iofail | tee stdout.log"
 
+      - name: check for import clashes
+        run: |
+          bash -o pipefail -c "env LEAN_ABORT_ON_PANIC=1 lake build -KCI --iofail ImportTest"
+
       - name: check file imports
         run: |
           bash -o pipefail -c "env LEAN_ABORT_ON_PANIC=1 lake exe check_file_imports"

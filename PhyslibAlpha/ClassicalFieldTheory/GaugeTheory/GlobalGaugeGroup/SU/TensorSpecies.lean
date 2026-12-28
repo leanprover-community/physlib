@@ -9,6 +9,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SU.
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.Analysis.RCLike.Lemmas
 /-!
 # The complex tensor species of `SU(N)`
 

@@ -8,7 +8,6 @@ module
 public import Physlib.Particles.StandardModel.Fermions.LeptonSinglet
 public import PhyslibAlpha.Mathematics.RepresentationDual
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.GaugeWeight
-public import Physlib.Relativity.Tensors.ComplexTensor.Basic
 /-!
 # Charged-lepton singlets
 

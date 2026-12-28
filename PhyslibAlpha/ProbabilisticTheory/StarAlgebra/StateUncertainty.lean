@@ -6,7 +6,9 @@ Authors: Eduardo Nava-Hernandez
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.GNS
-public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.Uncertainty
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Physlib.Mathematics.ForMathlib.PosSemidef
+public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.Lie
 
 /-!
 

@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.Measurement.Basic
-public import PhyslibAlpha.Mathematics.Probability.Kernel.Factorization
+public import PhyslibAlpha.ProbabilisticTheory.Classical.Channel
 
 /-!
 # Post-processing of measurements

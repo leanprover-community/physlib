@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Polar
+public import Mathlib.MeasureTheory.Measure.RegularityCompacts
 /-!
 # Spherical profiles and invariant sphere integrals
 

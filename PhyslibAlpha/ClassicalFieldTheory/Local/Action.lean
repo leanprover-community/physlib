@@ -6,7 +6,7 @@ Authors: Juan Jose Fernandez Morales
 module
 
 public import PhyslibAlpha.ClassicalFieldTheory.Local.Lagrangian
-public import PhyslibAlpha.ClassicalFieldTheory.Local.Variation
+public import Physlib.ClassicalFieldTheory.Local.Variation
 /-!
 # Local action functionals
 

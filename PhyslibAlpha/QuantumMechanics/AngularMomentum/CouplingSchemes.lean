@@ -5,7 +5,7 @@ Authors: Daniel Leonforte
 -/
 module
 
-public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ClebschGordanFormula
+public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ClebschGordanCoefficients
 
 /-!
 

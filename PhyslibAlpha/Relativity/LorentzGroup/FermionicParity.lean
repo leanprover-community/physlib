@@ -5,9 +5,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Relativity.SL2C.Basic
 public import Physlib.Relativity.Fermions.Weyl.RightHanded
-public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Basic
+public import Physlib.Relativity.Tensors.ComplexTensor.Vector.Basic
 /-!
 
 # Fermionic parity

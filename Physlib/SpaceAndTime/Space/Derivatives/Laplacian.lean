@@ -26,6 +26,9 @@ functions defined on `Space d`.
   isometry of `Space d`.
 - `laplacianVec_comp_linearIsometryEquiv` : The vector Laplacian commutes with composition by a
   linear isometry of `Space d`.
+- `laplacian_eq_sum_deriv_deriv` : The Laplacian of Mathlib of a function on `Space d` is the sum
+  of its second space derivatives.
+- `laplacian_eq_mathlib_laplacian` : Our Laplacian agrees with the Laplacian of Mathlib.
 
 ## iii. Table of contents
 
@@ -36,6 +39,7 @@ functions defined on `Space d`.
   - C.1. Laplacian of constant distributions
   - C.2. The Laplacian of a distribution on a test function
 - D. Composition with a linear isometry
+- E. The Laplacian of Mathlib in terms of space derivatives
 
 ## iv. References
 
@@ -182,5 +186,31 @@ lemma laplacianVec_comp_linearIsometryEquiv {d : ℕ} (f : Space d → Euclidean
     Δᵥ (fun y => f (R y)) x = Δᵥ f (R x) := by
   ext i
   exact laplacian_comp_linearIsometryEquiv (fun y => f y i) R x (hf i)
+
+/-!
+
+## E. The Laplacian of Mathlib in terms of space derivatives
+
+-/
+
+/-- The Laplacian of Mathlib of a function on `Space d` is the sum of its second space
+  derivatives at every point where the derivative of `f` is differentiable. -/
+lemma laplacian_eq_sum_deriv_deriv {d : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : Space d → F) (x : Space d) (hf : DifferentiableAt ℝ (fderiv ℝ f) x) :
+    Laplacian.laplacian f x = ∑ i, ∂[i] (∂[i] f) x := by
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f basis]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [deriv_eq, show ∂[i] f = fun z => fderiv ℝ f z (basis i) from funext (deriv_eq _ _),
+    fderiv_clm_apply hf (differentiableAt_const _)]
+  simp [iteratedFDeriv_two_apply]
+
+/-- Our Laplacian of a real-valued function agrees with the Laplacian of Mathlib at every point
+  where the derivative of `f` is differentiable. -/
+lemma laplacian_eq_mathlib_laplacian {d : ℕ} (f : Space d → ℝ) (x : Space d)
+    (hf : DifferentiableAt ℝ (fderiv ℝ f) x) : Δ f x = Laplacian.laplacian f x := by
+  simp [laplacian_eq_sum_snd_deriv, laplacian_eq_sum_deriv_deriv f x hf]
+
+TODO "Generalize `Space.laplacian` to functions valued in an `RCLike` field, so that
+  `laplacian_eq_mathlib_laplacian` also covers complex-valued functions."
 
 end Space

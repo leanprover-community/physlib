@@ -5,8 +5,9 @@ Authors: Daniel Leonforte
 -/
 module
 
-public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJ
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.MultipoleSumRule
+public import PhyslibAlpha.QuantumMechanics.AngularMomentum.CouplingSchemes
+public import PhyslibAlpha.QuantumMechanics.AngularMomentum.WignerEckart
 
 /-!
 

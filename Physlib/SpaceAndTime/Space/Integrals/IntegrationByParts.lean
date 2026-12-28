@@ -21,10 +21,12 @@ at infinity.
 
 - `integral_mul_deriv_schwartzMap` : `∫ g ∂ᵢψ = -∫ (∂ᵢ g) ψ`.
 - `integrable_norm_sq_deriv_schwartzMap` : `‖∂ᵢψ‖²` is integrable.
+- `integral_mul_deriv_of_integrable` : `∫ f ∂ᵢg = -∫ (∂ᵢ f) g` if the integrands are integrable.
 
 ## iii. Table of contents
 
 - A. Integration by parts against a Schwartz map
+- B. Integration by parts for integrable functions
 
 ## iv. References
 
@@ -64,5 +66,23 @@ lemma integrable_norm_sq_deriv_schwartzMap {d : ℕ} (i : Fin d) (ψ : SchwartzM
   (((SchwartzMap.fderivCLM ℝ (Space d) ℂ ψ).evalCLM ℝ (Space d) ℂ (basis i)).memLp 2 two_ne_zero
     volume)
     |>.integrable_norm_pow two_ne_zero
+
+/-!
+
+## B. Integration by parts for integrable functions
+
+-/
+
+/-- Integration by parts for differentiable functions whose products are integrable:
+`∫ f ∂ᵢg = -∫ (∂ᵢ f) g`. -/
+lemma integral_mul_deriv_of_integrable {d : ℕ} (i : Fin d) {f g : Space d → ℂ}
+    (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
+    (h₁ : Integrable fun x => ∂[i] f x * g x) (h₂ : Integrable fun x => f x * ∂[i] g x)
+    (h₃ : Integrable fun x => f x * g x) :
+    ∫ x, f x * ∂[i] g x = -∫ x, ∂[i] f x * g x :=
+  integral_bilinear_hasLineDerivAt_right_eq_neg_left_of_integrable
+    (B := ContinuousLinearMap.mul ℝ ℂ) h₁ h₂ h₃
+    (fun x _ => (hf x).hasFDerivAt.hasLineDerivAt (basis i))
+    (fun x _ => (hg x).hasFDerivAt.hasLineDerivAt (basis i))
 
 end Space

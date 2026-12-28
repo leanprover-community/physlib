@@ -6,6 +6,7 @@ Authors: Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.EffectivePotential
+public import Physlib.Particles.BeyondTheStandardModel.TwoHDM.GramMatrix
 /-!
 # Swapping the two Higgs doublets
 

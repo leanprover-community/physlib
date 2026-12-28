@@ -5,7 +5,7 @@ Authors: Eduardo Nava-Hernandez
 -/
 module
 
-public import PhyslibAlpha.CondensedMatter.Crystal.Examples.ThreeDimensional
+public import PhyslibAlpha.CondensedMatter.Crystal.Geometry
 
 /-!
 

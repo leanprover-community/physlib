@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.GroupTheory.GroupAction.Quotient
-public import PhyslibAlpha.QFT.Wick.Graph
 
 /-!
 # Symmetry factors of Wick diagrams

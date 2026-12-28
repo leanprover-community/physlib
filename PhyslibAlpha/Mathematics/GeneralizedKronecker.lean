@@ -11,9 +11,6 @@ public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.GroupTheory.Perm.Sign
 public import Physlib.Mathematics.KroneckerDelta.Basic
 import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 

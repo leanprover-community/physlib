@@ -5,11 +5,8 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 -/
 module
 
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.Basic
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.Components
-public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Invariants.Basic
-public import PhyslibAlpha.Relativity.Fermions.Weyl.Metric
-public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.InvariantReduction
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.ScalarSector.DerivSubmodule.Basic
 /-!
 # The symbols of the Yukawa blocks
 

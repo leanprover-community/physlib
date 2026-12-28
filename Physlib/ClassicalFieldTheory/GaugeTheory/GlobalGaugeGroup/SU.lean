@@ -6,6 +6,7 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Basic
+public import Mathlib.Topology.Algebra.Star.Unitary
 /-!
 # The global gauge group SU(n)
 

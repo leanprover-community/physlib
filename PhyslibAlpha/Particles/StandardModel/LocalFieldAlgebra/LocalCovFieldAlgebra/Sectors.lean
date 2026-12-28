@@ -6,6 +6,10 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.LocalCovFieldAlgebra.MassWeight
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.MassWeight.Basic
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.GaugeSector.MassWeight.Basic
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.LocalCovFieldAlgebra.Towers
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.ScalarSector.Basic
 /-!
 # The one-kind sectors of the Standard Model
 
@@ -62,12 +66,12 @@ namespace LocalCovFieldAlgebra
   functional on the Lie algebra of the global gauge group, is the tower `fieldStrength`,
   indexed by functionals on that Lie algebra. -/
 lemma covF_comp_gaugeAlgebraEquiv {n : ℕ} (l : Fin n → (Fin 1 ⊕ Fin 3))
-    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ globalGaugeGroup.lieSubalgebra) :
+    (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ globalGaugeGroup.lieAlgebra) :
     LocalCovFieldAlgebra.covF l μ ν
-        (φ ∘ₗ (gaugeAlgebraEquiv : GaugeAlgebra →ₗ[ℝ] globalGaugeGroup.lieSubalgebra))
+        (φ ∘ₗ (gaugeAlgebraEquiv : GaugeAlgebra →ₗ[ℝ] globalGaugeGroup.lieAlgebra))
       = fieldStrength l μ ν φ := by
   show fieldStrength l μ ν (gaugeDualToLie
-    (φ ∘ₗ (gaugeAlgebraEquiv : GaugeAlgebra →ₗ[ℝ] globalGaugeGroup.lieSubalgebra))) = _
+    (φ ∘ₗ (gaugeAlgebraEquiv : GaugeAlgebra →ₗ[ℝ] globalGaugeGroup.lieAlgebra))) = _
   congr 1
   exact LinearMap.ext fun x => congrArg φ (gaugeAlgebraEquiv.apply_symm_apply x)
 

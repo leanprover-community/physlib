@@ -47,6 +47,8 @@ In the `Basic` module:
 - `energy_dissipation_rate` computes the rate at which damping removes mechanical energy.
 - `energy_balance` gives the mechanical energy change over a finite time interval.
 - `energy_antitone` shows that mechanical energy is nonincreasing along a solution.
+- `energy_lt_of_pos` gives strict energy loss over any nontrivial interval with positive
+  damping and positive energy at the start.
 - `IsUnderdamped`, `IsCriticallyDamped`, and `IsOverdamped` define the three damping
   regimes from the discriminant `γ^2 - 4 * m * k`.
 - `angularFrequency` selects the real frequency parameter from the damping regime.
@@ -233,6 +235,36 @@ lemma energy_antitone (xₜ : Time → EuclideanSpace ℝ (Fin 1))
   · intro t
     exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr S.γ_nonneg)
       real_inner_self_nonneg
+
+open Filter Topology in
+/-- With positive damping, a smooth solution with positive energy at the start of a
+nontrivial time interval loses energy over that interval. -/
+lemma energy_lt_of_pos (xₜ : Time → EuclideanSpace ℝ (Fin 1))
+    (hEOM : S.EquationOfMotion xₜ) (hx : ContDiff ℝ ∞ xₜ)
+    (hγ : 0 < S.γ) {a b : Time} (hab : a < b) (hE : 0 < S.energy xₜ a) :
+    S.energy xₜ b < S.energy xₜ a := by
+  rw [Time.lt_def] at hab
+  have hanti := S.energy_antitone xₜ hEOM hx
+  refine lt_of_le_of_ne (hanti hab.le) ?_
+  intro heq
+  obtain ⟨c, hac, hcb⟩ := exists_between hab
+  have hconst : S.energy xₜ =ᶠ[𝓝 (⟨c⟩ : Time)] fun _ => S.energy xₜ a := by
+    filter_upwards [Time.toRealCLE.continuous.continuousAt (Ioo_mem_nhds hac hcb)] with t ht
+    exact hanti.eq_of_ge_of_le heq.symm ht.1.le ht.2.le
+  have hv : ∂ₜ xₜ =ᶠ[𝓝 (⟨c⟩ : Time)] fun _ => 0 := by
+    filter_upwards [hconst.eventuallyEq_nhds] with t ht
+    by_contra hne
+    apply (S.energy_not_conserved xₜ t hEOM hx hne hγ).ne
+    rw [Time.deriv_eq, ht.fderiv_eq]
+    simp
+  have ha : ∂ₜ (∂ₜ xₜ) ⟨c⟩ = 0 := by
+    rw [Time.deriv_eq, hv.fderiv_eq]
+    simp
+  have hpos : xₜ ⟨c⟩ = 0 := by
+    simpa [ha, hv.eq_of_nhds, smul_eq_zero, S.k_ne_zero] using hEOM ⟨c⟩
+  apply hE.ne'
+  rw [← hconst.eq_of_nhds, S.energy_eq_zero_iff]
+  exact ⟨hpos, hv.eq_of_nhds⟩
 
 /-- At nonnegative times the mechanical energy is bounded by its initial value. -/
 lemma energy_le_initial (xₜ : Time → EuclideanSpace ℝ (Fin 1))

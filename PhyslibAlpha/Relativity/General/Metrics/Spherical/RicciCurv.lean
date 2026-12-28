@@ -10,8 +10,6 @@ public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 

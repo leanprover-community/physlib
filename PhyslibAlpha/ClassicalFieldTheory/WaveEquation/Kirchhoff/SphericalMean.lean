@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ClassicalFieldTheory.WaveEquation.Kirchhoff.Phase
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Fourier
+public import PhyslibAlpha.ClassicalFieldTheory.WaveEquation.Kirchhoff.Setting
 /-!
 # Fourier transform and integrability of spherical means
 
