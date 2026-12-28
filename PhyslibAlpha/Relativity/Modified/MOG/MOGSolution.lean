@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Physlib.Units.WithDim.Basic
 public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
 public import PhyslibAlpha.Relativity.Modified.MOG.STVGAction
@@ -48,6 +49,7 @@ namespace GeneralRelativity.Modified
 
 namespace MOG
 
+open Dimension
 open GeneralRelativity.Modified.Common
 
 /-! ## A. Pointwise solution data -/
@@ -64,12 +66,12 @@ structure STVGSolutionData where
   T : ℝ
   /-- The divergence `div B` of the field strength. -/
   divB : ℝ
-  /-- The scalar mass field `μ`. -/
-  mu : ℝ
+  /-- The scalar mass field `μ`, of dimension `L⁻¹`. -/
+  mu : WithDim L𝓭⁻¹ ℝ
   /-- The massive-vector component `φ_ν`. -/
   phiComp : ℝ
 
-/-- A point at which the STVG field equations hold, with gravitational constant `D.G`. -/
+/-- A point at which the STVG field equations hold. -/
 structure IsMOGSolution (D : STVGSolutionData) : Prop where
   /-- The modified Einstein equation holds. -/
   einstein_eq : modifiedEinsteinResidual D.G D.Ecouple D.T = 0

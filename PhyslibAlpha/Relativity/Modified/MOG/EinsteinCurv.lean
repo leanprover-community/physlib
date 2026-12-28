@@ -120,7 +120,7 @@ the coupling, inverse range, gravitational constant, mass and radius. -/
 lemma MOGTheory.weakField_einstein_thetatheta (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).einsteinComp x (Sum.inr 1) (Sum.inr 1) =
-      radius x ^ 2 * (T.μ ^ 2 * T.yukawaCorrection G M (radius x)) := by
+      radius x ^ 2 * (T.μ.val ^ 2 * T.yukawaCorrection G M (radius x)) := by
   have hf := T.weakFieldMetric_differentiableAt G M hx
   rw [einstein_thetatheta (T.weakFieldMetric G M) x hx hf.continuousAt
       (T.weakFieldMetric_eventually_differentiableAt G M hx) hf hx.2.1
@@ -135,7 +135,7 @@ inverse range, gravitational constant, mass and radius, and `θ` is the polar an
 lemma MOGTheory.weakField_einstein_phiphi (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).einsteinComp x (Sum.inr 2) (Sum.inr 2) =
-      radius x ^ 2 * (T.μ ^ 2 * T.yukawaCorrection G M (radius x)) *
+      radius x ^ 2 * (T.μ.val ^ 2 * T.yukawaCorrection G M (radius x)) *
         Real.sin (polar x) ^ 2 := by
   have hf := T.weakFieldMetric_differentiableAt G M hx
   rw [einstein_phiphi (T.weakFieldMetric G M) x hx hf.continuousAt

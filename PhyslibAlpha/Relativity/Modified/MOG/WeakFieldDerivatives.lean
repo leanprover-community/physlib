@@ -106,7 +106,7 @@ identities for the potential and acceleration. -/
 lemma MOGTheory.weakFieldMetricFn_deriv_deriv (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) {r : ℝ} (hr : r ≠ 0) :
     deriv (deriv (fun s : ℝ => T.weakFieldMetricFn G M s)) r =
-      2 * (T.μ ^ 2 * T.yukawaCorrection G M r - (2 / r) * T.acceleration G M r) := by
+      2 * (T.μ.val ^ 2 * T.yukawaCorrection G M r - (2 / r) * T.acceleration G M r) := by
   have hpotdiff : DifferentiableAt ℝ (deriv (fun s : ℝ => T.potential G M s)) r := by
     have hacc_eq : deriv (fun s : ℝ => T.potential G M s) =ᶠ[nhds r]
         fun s : ℝ => T.acceleration G M s := by
@@ -151,7 +151,7 @@ lemma MOGTheory.weakFieldMetric_eventually_differentiableAt (T : MOGTheory)
 lemma MOGTheory.weakFieldMetric_deriv_deriv (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) {x : SpaceTime 3} (hx : x ∈ regular (T.weakFieldMetric G M)) :
     deriv (deriv (T.weakFieldMetric G M).metricFn) (radius x) =
-      2 * (T.μ ^ 2 * T.yukawaCorrection G M (radius x) -
+      2 * (T.μ.val ^ 2 * T.yukawaCorrection G M (radius x) -
         (2 / radius x) * T.acceleration G M (radius x)) :=
   T.weakFieldMetricFn_deriv_deriv G M hx.1
 

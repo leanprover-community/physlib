@@ -64,12 +64,12 @@ private lemma MOGTheory.weakFieldMetricFn_deriv_mul_deriv (T : MOGTheory)
       deriv (fun t : ℝ => T.weakFieldMetricFn G M t) s / 2) r =
       2 * T.acceleration G M r ^ 2 +
         T.weakFieldMetricFn G M r *
-          (T.μ ^ 2 * T.yukawaCorrection G M r - (2 / r) * T.acceleration G M r) := by
+          (T.μ.val ^ 2 * T.yukawaCorrection G M r - (2 / r) * T.acceleration G M r) := by
   have hf : HasDerivAt (fun s : ℝ => T.weakFieldMetricFn G M s)
       (2 * T.acceleration G M r) r :=
     T.weakFieldMetricFn_hasDerivAt G M r hr
   have hf' : HasDerivAt (deriv (fun s : ℝ => T.weakFieldMetricFn G M s))
-      (2 * (T.μ ^ 2 * T.yukawaCorrection G M r - (2 / r) * T.acceleration G M r)) r := by
+      (2 * (T.μ.val ^ 2 * T.yukawaCorrection G M r - (2 / r) * T.acceleration G M r)) r := by
     have h := (T.weakFieldMetricFn_deriv_differentiableAt G M hr).hasDerivAt
     rw [T.weakFieldMetricFn_deriv_deriv G M hr] at h
     exact h
@@ -86,7 +86,7 @@ private lemma MOGTheory.weakFieldMetric_deriv_mul_deriv (T : MOGTheory)
       deriv (T.weakFieldMetric G M).metricFn s / 2) (radius x) =
       2 * T.acceleration G M (radius x) ^ 2 +
         T.weakFieldMetricFn G M (radius x) *
-          (T.μ ^ 2 * T.yukawaCorrection G M (radius x) -
+          (T.μ.val ^ 2 * T.yukawaCorrection G M (radius x) -
             (2 / radius x) * T.acceleration G M (radius x)) :=
   T.weakFieldMetricFn_deriv_mul_deriv G M hx.1
 
@@ -140,7 +140,7 @@ lemma MOGTheory.weakField_riemann_ttrtr (T : MOGTheory) (G : GravitationalConsta
     (toCoordinateMetric (T.weakFieldMetric G M)).riemannComp x
         (Sum.inl 0) (Sum.inr 0) (Sum.inl 0) (Sum.inr 0) =
       (2 * T.acceleration G M (radius x) / radius x -
-          T.μ ^ 2 * T.yukawaCorrection G M (radius x)) /
+          T.μ.val ^ 2 * T.yukawaCorrection G M (radius x)) /
         T.weakFieldMetricFn G M (radius x) := by
   have hf := T.weakFieldMetric_differentiableAt G M hx
   have hf0 : T.weakFieldMetricFn G M (radius x) ≠ 0 := hx.2.1
@@ -161,7 +161,7 @@ lemma MOGTheory.weakField_riemann_rttr (T : MOGTheory) (G : GravitationalConstan
     (toCoordinateMetric (T.weakFieldMetric G M)).riemannComp x
         (Sum.inr 0) (Sum.inl 0) (Sum.inl 0) (Sum.inr 0) =
       -T.weakFieldMetricFn G M (radius x) *
-        (T.μ ^ 2 * T.yukawaCorrection G M (radius x) -
+        (T.μ.val ^ 2 * T.yukawaCorrection G M (radius x) -
           (2 / radius x) * T.acceleration G M (radius x)) := by
   have hf := T.weakFieldMetric_differentiableAt G M hx
   have hf0 : T.weakFieldMetricFn G M (radius x) ≠ 0 := hx.2.1

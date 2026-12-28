@@ -60,7 +60,7 @@ from the origin: `-Δ (q e^{-μr}/r) + μ² q e^{-μr}/r = 0`. -/
 lemma MOGTheory.radialProca_pointSourceProfile (T : MOGTheory) (q : ℝ) {r : ℝ}
     (hr : r ≠ 0) :
     -radialLaplacian (fun s : ℝ => T.procaPointSourceProfile q s) r +
-      T.μ ^ 2 * T.procaPointSourceProfile q r = 0 := by
+      T.μ.val ^ 2 * T.procaPointSourceProfile q r = 0 := by
   have hlin : radialLaplacian (fun s : ℝ => q * T.yukawaKernel s) r =
       q * radialLaplacian (fun s : ℝ => T.yukawaKernel s) r := by
     have hderiv : deriv (fun s : ℝ => q * T.yukawaKernel s) =

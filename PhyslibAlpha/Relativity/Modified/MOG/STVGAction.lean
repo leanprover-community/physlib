@@ -5,6 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
+public import Physlib.Units.WithDim.Basic
 public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
 public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
@@ -50,6 +51,7 @@ namespace GeneralRelativity.Modified
 
 namespace MOG
 
+open Dimension
 open GeneralRelativity.Modified.Common
 
 /-! ## A. The STVG action and Proca residual at a point -/
@@ -57,17 +59,19 @@ open GeneralRelativity.Modified.Common
 /-- The gravitational sector of the STVG action density at a point:
 `R / (16 π G) - B² / 4 + μ² φ² / 2 - V`, with `G` the gravitational constant, `B²` the squared
 field strength, `φ² = φ_μ φ^μ` and `V` the scalar potential. The matter coupling is not included. -/
-noncomputable def stvgActionDensity (G : GravitationalConstant) (R B2 phiSq mu V : ℝ) : ℝ :=
-  R / (16 * Real.pi * (G : ℝ)) - B2 / 4 + mu ^ 2 * phiSq / 2 - V
+noncomputable def stvgActionDensity (G : GravitationalConstant) (R B2 phiSq : ℝ)
+    (mu : WithDim L𝓭⁻¹ ℝ) (V : ℝ) : ℝ :=
+  R / (16 * Real.pi * (G : ℝ)) - B2 / 4 + mu.val ^ 2 * phiSq / 2 - V
 
 /-- The Proca field equation `div B + μ² φ = 0` in one frame component, with the divergence of the
 field strength and the vector component supplied. -/
-noncomputable def pointwiseProcaResidual (divB mu phiComp : ℝ) : ℝ :=
-  divB + mu ^ 2 * phiComp
+noncomputable def pointwiseProcaResidual (divB : ℝ) (mu : WithDim L𝓭⁻¹ ℝ)
+    (phiComp : ℝ) : ℝ :=
+  divB + mu.val ^ 2 * phiComp
 
 /-- At zero mass the pointwise Proca equation is the Maxwell equation `div B = 0`. -/
 lemma pointwiseProcaResidual_mu_zero_eq_zero_iff (divB phiComp : ℝ) :
-    pointwiseProcaResidual divB 0 phiComp = 0 ↔ divB = 0 := by
+    pointwiseProcaResidual divB (⟨0⟩ : WithDim L𝓭⁻¹ ℝ) phiComp = 0 ↔ divB = 0 := by
   simp [pointwiseProcaResidual]
 
 end MOG

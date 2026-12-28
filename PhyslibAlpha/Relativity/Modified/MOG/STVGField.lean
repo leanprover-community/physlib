@@ -63,7 +63,7 @@ namespace GeneralRelativity.Modified
 
 namespace MOG
 
-open SpaceTime
+open Dimension SpaceTime
 open GeneralRelativity.Modified.Common
 open TensorSpecies Tensor realLorentzTensor
 open scoped SpaceTime realLorentzTensor
@@ -264,7 +264,8 @@ kinetic and potential terms are passed as its potential argument. -/
 lemma STVGField.actionDensity_eq_stvgActionDensity (F : STVGField)
     (G : GravitationalConstant) (R : ℝ) (V : ℝ → ℝ) (x : SpaceTime 3) :
     F.actionDensity G R V x =
-      stvgActionDensity G R (F.fieldStrengthSquared x) (F.phiSquared x) (F.scalar x)
+      stvgActionDensity G R (F.fieldStrengthSquared x) (F.phiSquared x)
+        (⟨F.scalar x⟩ : WithDim L𝓭⁻¹ ℝ)
         (F.scalarGradientSquared x / 2 + V (F.scalar x)) := by
   simp only [STVGField.actionDensity, stvgActionDensity]
   ring

@@ -83,21 +83,21 @@ noncomputable def radialLaplacian (f : ℝ → ℝ) (r : ℝ) : ℝ :=
 
 /-- The Yukawa kernel `e^{-μr}/r` of a `MOGTheory`. -/
 noncomputable def MOGTheory.yukawaKernel (T : MOGTheory) (r : ℝ) : ℝ :=
-  Real.exp (-(T.μ * r)) / r
+  Real.exp (-(T.μ.val * r)) / r
 
 /-- The Yukawa correction `α G M e^{-μr}/r` to the MOG potential. -/
 noncomputable def MOGTheory.yukawaCorrection (T : MOGTheory) (G : GravitationalConstant)
     (M r : ℝ) : ℝ :=
-  T.α * (G.val * M) * T.yukawaKernel r
+  T.α.val * (G.val * M) * T.yukawaKernel r
 
 /-- The derivative of the Yukawa kernel is `-(μr + 1) e^{-μr} / r²`. -/
 lemma MOGTheory.hasDerivAt_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (fun s : ℝ => T.yukawaKernel s)
-      (-(T.μ * r + 1) * Real.exp (-(T.μ * r)) / r ^ 2) r := by
-  have hlin : HasDerivAt (fun s : ℝ => -(T.μ * s)) (-T.μ) r := by
-    simpa only [Pi.neg_def, id_eq, mul_one] using ((hasDerivAt_id r).const_mul T.μ).neg
-  have hexp : HasDerivAt (fun s : ℝ => Real.exp (-(T.μ * s)))
-      (Real.exp (-(T.μ * r)) * (-T.μ)) r :=
+      (-(T.μ.val * r + 1) * Real.exp (-(T.μ.val * r)) / r ^ 2) r := by
+  have hlin : HasDerivAt (fun s : ℝ => -(T.μ.val * s)) (-T.μ.val) r := by
+    simpa only [Pi.neg_def, id_eq, mul_one] using ((hasDerivAt_id r).const_mul T.μ.val).neg
+  have hexp : HasDerivAt (fun s : ℝ => Real.exp (-(T.μ.val * s)))
+      (Real.exp (-(T.μ.val * r)) * (-T.μ.val)) r :=
     hlin.exp
   have hdiv := hexp.div (hasDerivAt_id r) hr
   convert hdiv using 1
@@ -110,40 +110,40 @@ lemma MOGTheory.hasDerivAt_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r ≠ 0)
 /-- The derivative of the Yukawa kernel, as a `deriv` identity. -/
 lemma MOGTheory.deriv_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r ≠ 0) :
     deriv (fun s : ℝ => T.yukawaKernel s) r =
-      -(T.μ * r + 1) * Real.exp (-(T.μ * r)) / r ^ 2 :=
+      -(T.μ.val * r + 1) * Real.exp (-(T.μ.val * r)) / r ^ 2 :=
   (T.hasDerivAt_yukawaKernel hr).deriv
 
 /-- The derivative of the kernel derivative is
 `(μ² + 2μ/r + 2/r²) e^{-μr}/r`. -/
 lemma MOGTheory.hasDerivAt_deriv_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (deriv (fun s : ℝ => T.yukawaKernel s))
-      ((T.μ ^ 2 + 2 * T.μ / r + 2 / r ^ 2) *
-        Real.exp (-(T.μ * r)) / r) r := by
+      ((T.μ.val ^ 2 + 2 * T.μ.val / r + 2 / r ^ 2) *
+        Real.exp (-(T.μ.val * r)) / r) r := by
   have heq : (deriv (fun s : ℝ => T.yukawaKernel s)) =ᶠ[nhds r]
-      fun s : ℝ => -(T.μ * s + 1) * Real.exp (-(T.μ * s)) / s ^ 2 := by
+      fun s : ℝ => -(T.μ.val * s + 1) * Real.exp (-(T.μ.val * s)) / s ^ 2 := by
     filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
     exact T.deriv_yukawaKernel hs
-  have hone : HasDerivAt (fun s : ℝ => -(T.μ * s + 1)) (-T.μ) r := by
-    have h : HasDerivAt (fun s : ℝ => T.μ * s + 1) T.μ r := by
-      simpa using ((hasDerivAt_id r).const_mul T.μ).add_const 1
+  have hone : HasDerivAt (fun s : ℝ => -(T.μ.val * s + 1)) (-T.μ.val) r := by
+    have h : HasDerivAt (fun s : ℝ => T.μ.val * s + 1) T.μ.val r := by
+      simpa using ((hasDerivAt_id r).const_mul T.μ.val).add_const 1
     simpa only [Pi.neg_def] using h.neg
-  have hlin' : HasDerivAt (fun s : ℝ => -(T.μ * s)) (-T.μ) r := by
-    simpa only [Pi.neg_def, id_eq, mul_one] using ((hasDerivAt_id r).const_mul T.μ).neg
-  have hexp : HasDerivAt (fun s : ℝ => Real.exp (-(T.μ * s)))
-      (Real.exp (-(T.μ * r)) * (-T.μ)) r :=
+  have hlin' : HasDerivAt (fun s : ℝ => -(T.μ.val * s)) (-T.μ.val) r := by
+    simpa only [Pi.neg_def, id_eq, mul_one] using ((hasDerivAt_id r).const_mul T.μ.val).neg
+  have hexp : HasDerivAt (fun s : ℝ => Real.exp (-(T.μ.val * s)))
+      (Real.exp (-(T.μ.val * r)) * (-T.μ.val)) r :=
     hlin'.exp
   have hnum : HasDerivAt
-      (fun s : ℝ => -(T.μ * s + 1) * Real.exp (-(T.μ * s)))
-      ((-T.μ) * Real.exp (-(T.μ * r)) +
-        (-(T.μ * r + 1)) * (Real.exp (-(T.μ * r)) * (-T.μ))) r :=
+      (fun s : ℝ => -(T.μ.val * s + 1) * Real.exp (-(T.μ.val * s)))
+      ((-T.μ.val) * Real.exp (-(T.μ.val * r)) +
+        (-(T.μ.val * r + 1)) * (Real.exp (-(T.μ.val * r)) * (-T.μ.val))) r :=
     hone.mul hexp
   have hpow : HasDerivAt (fun s : ℝ => s ^ 2) (2 * r) r := by
     simpa using hasDerivAt_pow 2 r
   have hquot := hnum.div hpow (pow_ne_zero 2 hr)
   have hcongr : HasDerivAt
-      (fun s : ℝ => -(T.μ * s + 1) * Real.exp (-(T.μ * s)) / s ^ 2)
-      ((T.μ ^ 2 + 2 * T.μ / r + 2 / r ^ 2) *
-        Real.exp (-(T.μ * r)) / r) r := by
+      (fun s : ℝ => -(T.μ.val * s + 1) * Real.exp (-(T.μ.val * s)) / s ^ 2)
+      ((T.μ.val ^ 2 + 2 * T.μ.val / r + 2 / r ^ 2) *
+        Real.exp (-(T.μ.val * r)) / r) r := by
     convert hquot using 1
     field_simp [hr]
     ring
@@ -153,14 +153,14 @@ lemma MOGTheory.hasDerivAt_deriv_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r 
 `(∂_r² + 2/r ∂_r) (e^{-μr}/r) = μ² e^{-μr}/r`. -/
 lemma MOGTheory.radialLaplacian_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r ≠ 0) :
     radialLaplacian (fun s : ℝ => T.yukawaKernel s) r =
-      T.μ ^ 2 * T.yukawaKernel r := by
+      T.μ.val ^ 2 * T.yukawaKernel r := by
   have h1 := T.hasDerivAt_yukawaKernel hr
   have h2 := T.hasDerivAt_deriv_yukawaKernel hr
   have h1' : deriv (fun s : ℝ => T.yukawaKernel s) r =
-      -(T.μ * r + 1) * Real.exp (-(T.μ * r)) / r ^ 2 := h1.deriv
+      -(T.μ.val * r + 1) * Real.exp (-(T.μ.val * r)) / r ^ 2 := h1.deriv
   have h2' : deriv (deriv (fun s : ℝ => T.yukawaKernel s)) r =
-      (T.μ ^ 2 + 2 * T.μ / r + 2 / r ^ 2) *
-        Real.exp (-(T.μ * r)) / r := h2.deriv
+      (T.μ.val ^ 2 + 2 * T.μ.val / r + 2 / r ^ 2) *
+        Real.exp (-(T.μ.val * r)) / r := h2.deriv
   rw [radialLaplacian, h2', h1']
   simp only [MOGTheory.yukawaKernel]
   field_simp [hr]
@@ -171,34 +171,34 @@ lemma MOGTheory.radialLaplacian_yukawaKernel (T : MOGTheory) {r : ℝ} (hr : r �
 lemma MOGTheory.radialLaplacian_potential (T : MOGTheory) (G : GravitationalConstant)
     (M r : ℝ) (hr : r ≠ 0) :
     radialLaplacian (fun s : ℝ => T.potential G M s) r =
-      T.μ ^ 2 * T.yukawaCorrection G M r := by
+      T.μ.val ^ 2 * T.yukawaCorrection G M r := by
   have heq : deriv (fun s : ℝ => T.potential G M s) =ᶠ[nhds r]
-      fun s : ℝ => (1 + T.α) * (G.val * M) / s ^ 2
-        + T.α * (G.val * M) * deriv (fun t : ℝ => T.yukawaKernel t) s := by
+      fun s : ℝ => (1 + T.α.val) * (G.val * M) / s ^ 2
+        + T.α.val * (G.val * M) * deriv (fun t : ℝ => T.yukawaKernel t) s := by
     filter_upwards [isOpen_compl_singleton.mem_nhds (by simpa using hr)] with s hs
     rw [T.deriv_potential G M s hs, T.deriv_yukawaKernel hs]
     field_simp [hs]
     ring
   have hpow : HasDerivAt (fun s : ℝ => s ^ 2) (2 * r) r := by
     simpa using hasDerivAt_pow 2 r
-  have hC : HasDerivAt (fun s : ℝ => (1 + T.α) * (G.val * M) / s ^ 2)
-      (-(2 * ((1 + T.α) * (G.val * M))) / r ^ 3) r := by
+  have hC : HasDerivAt (fun s : ℝ => (1 + T.α.val) * (G.val * M) / s ^ 2)
+      (-(2 * ((1 + T.α.val) * (G.val * M))) / r ^ 3) r := by
     have hinv := hpow.inv (pow_ne_zero 2 hr)
-    have h := hinv.const_mul ((1 + T.α) * (G.val * M))
+    have h := hinv.const_mul ((1 + T.α.val) * (G.val * M))
     convert h using 1
     · funext s
       simp [div_eq_mul_inv]
     · field_simp [hr]
   have hD : HasDerivAt
-      (fun s : ℝ => T.α * (G.val * M) * deriv (fun t : ℝ => T.yukawaKernel t) s)
-      (T.α * (G.val * M) * ((T.μ ^ 2 + 2 * T.μ / r + 2 / r ^ 2) *
-        Real.exp (-(T.μ * r)) / r)) r :=
-    (T.hasDerivAt_deriv_yukawaKernel hr).const_mul (T.α * (G.val * M))
+      (fun s : ℝ => T.α.val * (G.val * M) * deriv (fun t : ℝ => T.yukawaKernel t) s)
+      (T.α.val * (G.val * M) * ((T.μ.val ^ 2 + 2 * T.μ.val / r + 2 / r ^ 2) *
+        Real.exp (-(T.μ.val * r)) / r)) r :=
+    (T.hasDerivAt_deriv_yukawaKernel hr).const_mul (T.α.val * (G.val * M))
   have hsum := hC.add hD
   have hsecond : deriv (deriv (fun s : ℝ => T.potential G M s)) r =
-      -(2 * ((1 + T.α) * (G.val * M))) / r ^ 3 +
-        T.α * (G.val * M) * ((T.μ ^ 2 + 2 * T.μ / r + 2 / r ^ 2) *
-          Real.exp (-(T.μ * r)) / r) := by
+      -(2 * ((1 + T.α.val) * (G.val * M))) / r ^ 3 +
+        T.α.val * (G.val * M) * ((T.μ.val ^ 2 + 2 * T.μ.val / r + 2 / r ^ 2) *
+          Real.exp (-(T.μ.val * r)) / r) := by
     rw [Filter.EventuallyEq.deriv_eq heq]
     exact hsum.deriv
   rw [radialLaplacian, hsecond, T.deriv_potential G M r hr]
@@ -211,7 +211,7 @@ lemma MOGTheory.radialLaplacian_potential (T : MOGTheory) (G : GravitationalCons
 lemma MOGTheory.deriv_deriv_potential (T : MOGTheory) (G : GravitationalConstant)
     (M r : ℝ) (hr : r ≠ 0) :
     deriv (deriv (fun s : ℝ => T.potential G M s)) r =
-      T.μ ^ 2 * T.yukawaCorrection G M r - (2 / r) * T.acceleration G M r := by
+      T.μ.val ^ 2 * T.yukawaCorrection G M r - (2 / r) * T.acceleration G M r := by
   have h := T.radialLaplacian_potential G M r hr
   rw [radialLaplacian, ← T.acceleration_eq_deriv_potential G M r hr] at h
   linarith

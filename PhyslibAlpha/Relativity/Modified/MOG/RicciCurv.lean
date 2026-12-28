@@ -89,7 +89,7 @@ lemma MOGTheory.weakField_ricci_tt (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).ricciComp x (Sum.inl 0) (Sum.inl 0) =
       T.weakFieldMetricFn G M (radius x) *
-        (T.μ ^ 2 * T.yukawaCorrection G M (radius x)) := by
+        (T.μ.val ^ 2 * T.yukawaCorrection G M (radius x)) := by
   have hf := T.weakFieldMetric_differentiableAt G M hx
   have hf0 : T.weakFieldMetricFn G M (radius x) ≠ 0 := hx.2.1
   rw [ricci_tt (T.weakFieldMetric G M) x hx hf.continuousAt
@@ -106,7 +106,7 @@ lemma MOGTheory.weakField_ricci_tt (T : MOGTheory) (G : GravitationalConstant)
 lemma MOGTheory.weakField_ricci_rr (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).ricciComp x (Sum.inr 0) (Sum.inr 0) =
-      -(T.μ ^ 2 * T.yukawaCorrection G M (radius x)) /
+      -(T.μ.val ^ 2 * T.yukawaCorrection G M (radius x)) /
         T.weakFieldMetricFn G M (radius x) := by
   have hf := T.weakFieldMetric_differentiableAt G M hx
   have hf0 : T.weakFieldMetricFn G M (radius x) ≠ 0 := hx.2.1
@@ -167,7 +167,7 @@ constant, mass and radius. -/
 lemma MOGTheory.weakField_ricciScalar (T : MOGTheory) (G : GravitationalConstant)
     (M : ℝ) (x : SpaceTime 3) (hx : x ∈ regular (T.weakFieldMetric G M)) :
     (toCoordinateMetric (T.weakFieldMetric G M)).ricciScalar x =
-      -2 * (T.μ ^ 2 * T.yukawaCorrection G M (radius x)) -
+      -2 * (T.μ.val ^ 2 * T.yukawaCorrection G M (radius x)) -
         4 * T.acceleration G M (radius x) / radius x -
         4 * T.potential G M (radius x) / radius x ^ 2 := by
   have hf := T.weakFieldMetric_differentiableAt G M hx
