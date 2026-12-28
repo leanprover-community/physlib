@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.JordanOrderUnit.JB.GeneratedByOne.Closed
+public import Mathlib.Algebra.Order.Monoid.Submonoid
 
 /-!
 

@@ -120,8 +120,7 @@ lemma linesInPlane_four (S : (PureU1 4).Sols) (hS : LineInPlaneCond S.1.1) :
     ConstAbsProp (S.val (0 : Fin 4), S.val (1 : Fin 4)) := by
   simp only [ConstAbsProp, Fin.isValue]
   by_contra hn
-  have hcube := pureU1_cube S
-  erw [Fin.sum_univ_four] at hcube
+  have hcube := (Fin.sum_univ_four (fun i : Fin 4 => S.val i ^ 3)).symm.trans (pureU1_cube S)
   rw [sq_eq_sq_iff_eq_or_eq_neg, not_or] at hn
   have l012 := hS 0 1 2 (ne_of_beq_false rfl) (ne_of_beq_false rfl) (ne_of_beq_false rfl)
   have l013 := hS 0 1 3 (ne_of_beq_false rfl) (ne_of_beq_false rfl) (ne_of_beq_false rfl)

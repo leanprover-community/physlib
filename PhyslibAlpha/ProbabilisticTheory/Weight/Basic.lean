@@ -6,7 +6,6 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.Cone
-public import PhyslibAlpha.ProbabilisticTheory.OrderUnit.PositiveDual
 
 /-!
 # Weights

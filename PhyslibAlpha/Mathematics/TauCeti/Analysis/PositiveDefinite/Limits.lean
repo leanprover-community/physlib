@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Function.Kernel
+public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.Basic
 
 /-!
 # Limits of positive-definite functions

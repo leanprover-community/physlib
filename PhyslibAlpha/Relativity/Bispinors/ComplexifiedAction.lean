@@ -9,6 +9,8 @@ public import PhyslibAlpha.Relativity.Bispinors.BispinorMatrix
 public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.CentreEigenspace
 public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Exponential
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.InvariantCoeff
+public import Mathlib.Analysis.Calculus.Deriv.Star
+public import PhyslibAlpha.Relativity.Fermions.Weyl.MetricPairing
 /-!
 # The complexified Lorentz group acting on Weyl tensors
 

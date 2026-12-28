@@ -5,8 +5,8 @@ Authors: Alex Meiburg
 -/
 module
 
+public import Mathlib.Analysis.Convex.Contractible -- shake: keep
 public import QuantumInfo.ForMathlib.HermitianMat.Order
-public import Mathlib.Analysis.Convex.Contractible
 
 /-! # Inner product of Hermitian Matrices
 

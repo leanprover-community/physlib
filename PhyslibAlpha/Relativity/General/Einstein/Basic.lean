@@ -6,6 +6,8 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import Batteries.Linter.Simp
+public import Physlib.Relativity.Tensors.RealTensor.Basic
 
 /-!
 

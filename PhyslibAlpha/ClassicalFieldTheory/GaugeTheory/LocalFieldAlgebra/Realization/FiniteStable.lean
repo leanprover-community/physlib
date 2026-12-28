@@ -198,7 +198,7 @@ local notation:max "L[" Λ "]" b:max a:max => (((SL2C.toLorentzGroup Λ).1 b a :
 
 /-- A constant gauge jet commutes with the Lorentz group on the field-strength tower. -/
 lemma repJet_repLorentzGroup_covDerivFieldStrength (g : G.toSubgroup) (Λ : SL(2,ℂ))
-    (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     T.repJet (G.gaugeJetOfConstant g) (T.repLorentzGroup Λ (T.covDerivFieldStrength l μ ν φ)) =
       T.repLorentzGroup Λ
         (T.repJet (G.gaugeJetOfConstant g) (T.covDerivFieldStrength l μ ν φ)) := by
@@ -321,7 +321,7 @@ lemma continuous_toLorentzGroup_apply (b a : Fin 1 ⊕ Fin 3) :
 /-- The adjoint representation of the gauge group has continuous coefficients. -/
 lemma continuousCoeff_adjointRep : ContinuousCoeff fun g : G.toSubgroup => G.adjointRep g := by
   intro a ψ
-  obtain ⟨F, hF⟩ := LinearMap.exists_extend (p := G.lieAlgebra) ψ
+  obtain ⟨F, hF⟩ := LinearMap.exists_extend (p := (G.lieAlgebra : Submodule ℝ (Matrix κ κ ℂ))) ψ
   have h (g : G.toSubgroup) : ψ (G.adjointRep g a) =
       F ((g : GeneralLinearGroup κ ℂ) * (a : Matrix κ κ ℂ) * ((g : GeneralLinearGroup κ ℂ)⁻¹ :
         GeneralLinearGroup κ ℂ)) := by
@@ -337,12 +337,12 @@ lemma continuousCoeff_adjointRep : ContinuousCoeff fun g : G.toSubgroup => G.adj
 
 /-- The field-strength tower is real-linear in its adjoint index. -/
 lemma covFieldStrength_eq_sum (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fin 3)
-    (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (φ : Module.Dual ℝ G.lieAlgebra) :
     covFieldStrength T l μ ν φ = ∑ j, ((Module.finBasis ℝ _ |>.repr φ j : ℝ) : ℂ) •
-      covFieldStrength T l μ ν (Module.finBasis ℝ (Module.Dual ℝ G.lieSubalgebra) j) := by
+      covFieldStrength T l μ ν (Module.finBasis ℝ (Module.Dual ℝ G.lieAlgebra) j) := by
   refine Subtype.ext ?_
   simp only [coe_covFieldStrength, AddSubmonoidClass.coe_finsetSum, Subalgebra.coe_smul]
-  conv_lhs => rw [← (Module.finBasis ℝ (Module.Dual ℝ G.lieSubalgebra)).sum_repr φ]
+  conv_lhs => rw [← (Module.finBasis ℝ (Module.Dual ℝ G.lieAlgebra)).sum_repr φ]
   rw [map_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_smul, ← algebraMap_smul ℂ]
@@ -350,11 +350,11 @@ lemma covFieldStrength_eq_sum (l : List (Fin 1 ⊕ Fin 3)) (μ ν : Fin 1 ⊕ Fi
 
 /-- The field-strength tower has a continuous span. -/
 lemma hasContinuousSpan_covFieldStrength (hGL : T.GaugeLorentzCompatible) {n : ℕ}
-    (l : Fin n → Fin 1 ⊕ Fin 3) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieSubalgebra) :
+    (l : Fin n → Fin 1 ⊕ Fin 3) (μ ν : Fin 1 ⊕ Fin 3) (φ : Module.Dual ℝ G.lieAlgebra) :
     HasContinuousSpan (repValue T) (repLorentzGroup T hGL)
       (covFieldStrength T (List.ofFn l) μ ν φ) := by
   let t (q : (Fin n → Fin 1 ⊕ Fin 3) × (Fin 1 ⊕ Fin 3) × (Fin 1 ⊕ Fin 3))
-      (x : Module.Dual ℝ G.lieSubalgebra) : T.LocalCovFieldAlgebra :=
+      (x : Module.Dual ℝ G.lieAlgebra) : T.LocalCovFieldAlgebra :=
     covFieldStrength T (List.ofFn q.1) q.2.1 q.2.2 x
   have ht (q : (Fin n → Fin 1 ⊕ Fin 3) × (Fin 1 ⊕ Fin 3) × (Fin 1 ⊕ Fin 3)) x :=
     covFieldStrength_eq_sum (T := T) (List.ofFn q.1) q.2.1 q.2.2 x

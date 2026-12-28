@@ -6,8 +6,8 @@ Authors: Qianli Ma
 module
 
 public import Physlib.ClassicalMechanics.OrbitalMechanics.VisViva
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Parameters
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Plane
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Circular orbits for the Hohmann transfer

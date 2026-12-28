@@ -5,8 +5,9 @@ Authors: Daniel Leonforte
 -/
 module
 
-public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Basic
+public import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
 /-!
 
 # The qubit

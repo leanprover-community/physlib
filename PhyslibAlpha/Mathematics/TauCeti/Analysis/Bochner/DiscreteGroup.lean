@@ -5,8 +5,9 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.PontryaginMeasure
 import PhyslibAlpha.Mathematics.TauCeti.Analysis.Bochner.LocallyCompactGroup
+public import PhyslibAlpha.Mathematics.TauCeti.Analysis.Fourier.Pontryagin.Measure
+public import PhyslibAlpha.Mathematics.TauCeti.Analysis.PositiveDefinite.AddGroup
 
 /-!
 # Bochner's theorem on discrete abelian groups

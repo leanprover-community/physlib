@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
-public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Mathlib.Algebra.Order.Module.PositiveLinearMap
 
 /-!
 # The Kadison–Schwarz inequality

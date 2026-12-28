@@ -9,10 +9,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import PhyslibAlpha.Cosmology.FLRW.Basic
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Ring
 
 /-!
 

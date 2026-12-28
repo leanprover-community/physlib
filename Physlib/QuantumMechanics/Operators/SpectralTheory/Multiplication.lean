@@ -100,7 +100,7 @@ lemma mulOperator_spectrum_eq_support_map {μ : Measure (Space d)} [SigmaFinite 
     {f : Space d → ℂ} (hf : AEStronglyMeasurable f μ) :
     σ (𝓜 μ f) = (μ.map f).support := by
   refine subset_antisymm (mulOperator_spectrum_subset_support_map hf) fun z hz hρ ↦ ?_
-  obtain ⟨c, hc, hlb⟩ := resolventSet_subset_regularityDomain _ hρ
+  obtain ⟨c, hc, hlb⟩ := resolventSet'_subset_regularityDomain _ hρ
   -- `f` is within `c / 2` of `z` on a measurable set `t` of finite, positive measure.
   have hg := hf.aemeasurable.measurable_mk
   have hpos := Metric.nhds_basis_ball.mem_measureSupport.mp hz (c / 2) (by positivity)

@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Measurement.Basic
+public import Physlib.ProbabilisticTheory.Classical.Channel
 
 /-!
 # Positive operator-valued measures

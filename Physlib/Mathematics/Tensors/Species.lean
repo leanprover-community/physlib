@@ -5,8 +5,8 @@ Authors: Andrea Pari
 -/
 module
 
+public import Physlib.Mathematics.ForMathlib.PerfectPairing -- shake: keep
 public import Mathlib.Analysis.RCLike.Basic
-public import Physlib.Mathematics.ForMathlib.PerfectPairing
 public import Physlib.Mathematics.ForMathlib.Representation
 public import Physlib.Mathematics.Tensors.Color
 /-!

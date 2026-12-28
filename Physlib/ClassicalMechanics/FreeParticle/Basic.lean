@@ -6,6 +6,8 @@ Authors: Pranav Magdum
 module
 
 public import Physlib.SpaceAndTime.Time.Derivatives
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 /-!
 # The Free Particle
 

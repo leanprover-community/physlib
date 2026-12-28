@@ -6,7 +6,8 @@ Authors: Tom Ole Diem
 module
 
 public import PhyslibAlpha.Mathematics.SpecialFunctions.SincPropagator.Basic
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 

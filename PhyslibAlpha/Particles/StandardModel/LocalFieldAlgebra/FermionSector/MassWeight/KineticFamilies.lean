@@ -8,6 +8,8 @@ module
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.FermionSector.MassWeight.MassDimLTEight
 public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Invariants.Basic
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.InvariantCoeff
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.InvariantReduction
+public import PhyslibAlpha.Relativity.Bispinors.Pauli.Basic
 /-!
 # The kinetic terms of the fermion sector
 

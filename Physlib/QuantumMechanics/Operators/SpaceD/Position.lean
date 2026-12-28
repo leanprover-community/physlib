@@ -87,7 +87,7 @@ notation "𝐱[" d' "]" => positionCLM (d := d')
 lemma positionCLM_apply_fun (ψ : 𝓢(Space d, ℂ)) : 𝐱 i ψ = (fun x : Space d ↦ x i) • ⇑ψ := by
   ext
   simp only [positionCLM]
-  erw [smulLeftCLM_apply_apply (g := Complex.ofRealCLM ∘ (coordCLM i)) (by fun_prop)]
+  rw [smulLeftCLM_apply_apply (by fun_prop)]
   simp [coordCLM_apply, coord_apply]
 
 @[simp]

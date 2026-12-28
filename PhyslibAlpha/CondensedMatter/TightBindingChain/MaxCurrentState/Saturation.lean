@@ -6,6 +6,7 @@ Authors: Eduardo Nava-Hernandez
 module
 
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.MaxCurrentState.Basic
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.State.VectorUncertainty
 /-!
 
 # Saturation of the uncertainty relation in the maximal current state

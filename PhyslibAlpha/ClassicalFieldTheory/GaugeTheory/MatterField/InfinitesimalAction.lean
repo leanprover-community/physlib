@@ -19,7 +19,7 @@ covariant derivative it implies.
 ## i. Overview
 
 The covariant derivative `∇_ρ F = [∂_ρ F] + A_ρ · F` of a matter family is built from
-an action `act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V` of the gauge algebra on the value space. For the
+an action `act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V` of the gauge algebra on the value space. For the
 covariant derivative to transform covariantly, `act` must be the *infinitesimal action*
 underlying the representation `rep` of the jet gauge group in which the family
 transforms — the physicists' statement that the matrices `i dρ(T^a)` generate `rep`.
@@ -97,7 +97,7 @@ namespace GlobalGaugeGroup
 open GaugeBoson (dualPairEquiv symm_comp_right)
 
 variable {repGauge : Representation ℂ G.gaugeJetGroup B}
-variable {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B}
+variable {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B}
   (hA : GaugeBoson.TransformsAsGaugeField G repGauge A)
   (hmul : ∀ (U : G.gaugeJetGroup) (b₁ b₂ : B), repGauge U (b₁ * b₂) = repGauge U b₁ * repGauge U b₂)
 
@@ -124,7 +124,7 @@ variable {A : Multiset (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → Module.Dual �
   These are exactly the identities consumed by the proof that the covariant
   derivative `covDerivAction` preserves the Leibniz transformation law of a family. -/
 structure IsInfinitesimalActionOf (G : GlobalGaugeGroup κ)
-    (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V)
+    (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V)
     (rep : Representation ℂ G.gaugeJetGroup (SpaceTimeAlgebra ⊗[ℂ] V)) : Prop where
   repCoeff_cons : ∀ (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3) (x : Multiset (Fin 1 ⊕ Fin 3)),
     repCoeff rep U (μ ::ₘ x) =
@@ -132,7 +132,7 @@ structure IsInfinitesimalActionOf (G : GlobalGaugeGroup κ)
         act (G.evalLie (G.iteratedDerivJ p.1
           (-G.maurerCartan U μ))) ∘ₗ
           repCoeff rep U p.2).sum)
-  repCoeff_act : ∀ (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3)) (c : G.lieSubalgebra),
+  repCoeff_act : ∀ (U : G.gaugeJetGroup) (x : Multiset (Fin 1 ⊕ Fin 3)) (c : G.lieAlgebra),
     repCoeff rep U x ∘ₗ act c =
       ((x.antidiagonal.map fun p =>
         act (G.adjointCoeff U p.1 c) ∘ₗ repCoeff rep U p.2).sum)
@@ -141,7 +141,7 @@ structure IsInfinitesimalActionOf (G : GlobalGaugeGroup κ)
   minus the antidiagonal convolution of dual coefficients against `act` of the
   derived Maurer–Cartan form — the analogue of `GlobalGaugeGroup.adjointDualCoeff_cons`. -/
 lemma IsInfinitesimalActionOf.repDualCoeff_cons
-    {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V}
+    {act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V}
     {rep : Representation ℂ G.gaugeJetGroup (SpaceTimeAlgebra ⊗[ℂ] V)}
     (h : IsInfinitesimalActionOf G act rep) (U : G.gaugeJetGroup) (μ : Fin 1 ⊕ Fin 3)
     (x : Multiset (Fin 1 ⊕ Fin 3)) (φ : Module.Dual ℂ V) :
@@ -168,7 +168,7 @@ lemma IsInfinitesimalActionOf.repDualCoeff_cons
 section MatterCovariance
 
 variable {rep : Representation ℂ G.gaugeJetGroup (SpaceTimeAlgebra ⊗[ℂ] V)}
-variable {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V}
+variable {act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V}
 variable [FiniteDimensional ℂ V]
 
 /-- The action of families against the dual representation coefficients, the
@@ -178,13 +178,13 @@ variable [FiniteDimensional ℂ V]
   `GaugeBoson.bracketFam_adjointDualCoeff`. -/
 lemma IsInfinitesimalActionOf.actionFam_repDualCoeff
     (h : IsInfinitesimalActionOf G act rep) (U : G.gaugeJetGroup)
-    (x : Multiset (Fin 1 ⊕ Fin 3)) (f : Module.Dual ℝ G.lieSubalgebra →ₗ[ℝ] B)
+    (x : Multiset (Fin 1 ⊕ Fin 3)) (f : Module.Dual ℝ G.lieAlgebra →ₗ[ℝ] B)
     (g : Module.Dual ℂ V →ₗ[ℂ] B) (φ : Module.Dual ℂ V) :
     actionFam act f g (repDualCoeff rep U x φ) =
       (x.antidiagonal.map fun p =>
         actionFam act (f ∘ₗ G.adjointDualCoeff U p.1)
           (g ∘ₗ repDualCoeff rep U p.2) φ).sum := by
-  have hT : ∀ (c : G.lieSubalgebra) (v : V), repCoeff rep U x (act c v) =
+  have hT : ∀ (c : G.lieAlgebra) (v : V), repCoeff rep U x (act c v) =
       (x.antidiagonal.map fun p =>
         act (G.adjointCoeff U p.1 c) (repCoeff rep U p.2 v)).sum := by
     intro c v
@@ -309,7 +309,7 @@ lemma IsInfinitesimalActionOf.repGauge_actionFamConv (hact : IsInfinitesimalActi
             F r.2 (repDualCoeff rep U⁻¹ r.1
               (φ ∘ₗ act (G.evalLie (G.iteratedDerivJ p.1
                 (-G.maurerCartan U⁻¹ ρ)))))).sum).sum := by
-  have hAlaw : ∀ (u : Multiset (Fin 1 ⊕ Fin 3)) (ψ : Module.Dual ℝ G.lieSubalgebra),
+  have hAlaw : ∀ (u : Multiset (Fin 1 ⊕ Fin 3)) (ψ : Module.Dual ℝ G.lieAlgebra),
       repGauge U (A u ρ ψ) =
         ((u.antidiagonal.map fun q => A q.2 ρ ∘ₗ G.adjointDualCoeff U⁻¹ q.1).sum) ψ
         + algebraMap ℂ B (ψ (G.evalLie
@@ -435,14 +435,14 @@ section ConjugateAction
 
 /-- The conjugate of an infinitesimal action. It is the same maps, read on the conjugate
   module, the generators of the conjugate representation. -/
-noncomputable def actionConj (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) :
-    G.lieSubalgebra →ₗ[ℝ] ConjModule V →ₗ[ℂ] ConjModule V where
+noncomputable def actionConj (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V) :
+    G.lieAlgebra →ₗ[ℝ] ConjModule V →ₗ[ℂ] ConjModule V where
   toFun c := ConjModule.endConj (act c)
   map_add' c₁ c₂ := by rw [map_add, ConjModule.endConj_add]
   map_smul' r c := by rw [map_smul, ConjModule.endConj_real_smul, RingHom.id_apply]
 
 @[simp]
-lemma actionConj_apply (act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V) (c : G.lieSubalgebra) :
+lemma actionConj_apply (act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V) (c : G.lieAlgebra) :
     actionConj act c = ConjModule.endConj (act c) := rfl
 
 /-- The identification of the jets of a conjugate field with the conjugates of the
@@ -464,7 +464,7 @@ lemma conjJetEquiv_conjEquiv_tmul (g : SpaceTimeAlgebra) (u : V) :
 section ConjRep
 
 variable {rep : Representation ℂ G.gaugeJetGroup (SpaceTimeAlgebra ⊗[ℂ] V)}
-variable {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V}
+variable {act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V}
 
 /-- The conjugate representation acts through `conjJetEquiv` by the original maps. -/
 lemma repConj_conjJetEquiv (rep : Representation ℂ G.gaugeJetGroup (SpaceTimeAlgebra ⊗[ℂ] V))
@@ -572,7 +572,7 @@ coefficient through coefficients of lower order.
 section Uniqueness
 
 variable {rep rep' : Representation ℂ G.gaugeJetGroup (SpaceTimeAlgebra ⊗[ℂ] V)}
-variable {act : G.lieSubalgebra →ₗ[ℝ] V →ₗ[ℂ] V}
+variable {act : G.lieAlgebra →ₗ[ℝ] V →ₗ[ℂ] V}
 
 /-- Two representations with the same infinitesimal action and the same base-point values
   of a gauge jet have the same Taylor coefficients at that jet. -/
@@ -711,7 +711,7 @@ def GaugeLorentzCommute : Prop :=
   on the identity component alone, so it says nothing about the other components of a
   disconnected gauge group. -/
 def GaugeLorentzCompatible : Prop :=
-  ∀ (c : G.lieSubalgebra) (Λ : SL(2,ℂ)) (v : M.V),
+  ∀ (c : G.lieAlgebra) (Λ : SL(2,ℂ)) (v : M.V),
     M.repAlgebra c (M.repLorentz Λ v) = M.repLorentz Λ (M.repAlgebra c v)
 
 variable {M} in

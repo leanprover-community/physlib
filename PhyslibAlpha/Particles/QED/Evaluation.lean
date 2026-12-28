@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.Particles.QED.FieldStrength
 public import PhyslibAlpha.Particles.QED.LorentzInvariance
 public import Physlib.Electromagnetism.Dynamics.IsExtrema
+public import Physlib.Electromagnetism.Kinematics.GaugeTransformation
 /-!
 # Evaluation of the photon jet algebra on a potential
 

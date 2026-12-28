@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingSurjectivity
+public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingNorm
 
 /-!
 

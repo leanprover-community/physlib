@@ -9,6 +9,8 @@ public import Physlib.Mathematics.ForMathlib.Integration.Basic
 public import Physlib.SpaceAndTime.Space.Module
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Batteries.Linter.Basic
+public import Batteries.Linter.Misc
 /-!
 
 # Integrals in Space

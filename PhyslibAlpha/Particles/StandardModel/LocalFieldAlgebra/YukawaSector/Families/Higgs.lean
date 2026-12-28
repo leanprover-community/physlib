@@ -6,6 +6,10 @@ Authors: Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith
 module
 
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.Families.Symbols
+public import Physlib.Relativity.Tensors.ComplexTensor.Metrics.Basic
+public import PhyslibAlpha.Particles.StandardModel.GaugeGroup.Invariants.Basic
+public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.Basic
+public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.Reynolds
 /-!
 # The Yukawa terms built on the Higgs symbol
 

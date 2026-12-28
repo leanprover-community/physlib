@@ -6,6 +6,7 @@ Authors: Robert Sneiderman
 module
 
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.SolidSphere
+public import Physlib.SpaceAndTime.Space.Slice
 /-!
 
 # Solid cylinder surface in `Space 3`

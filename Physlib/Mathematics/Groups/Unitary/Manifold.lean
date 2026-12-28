@@ -6,7 +6,6 @@ Authors: Nikolai Kashcheev
 module
 
 public import Physlib.Mathematics.ForMathlib.Geometry.Manifold.Sphere
-public import Mathlib.Topology.Algebra.Star.Unitary
 
 /-!
 # Geometry of the complex unitary group

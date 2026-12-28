@@ -9,8 +9,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 public import PhyslibAlpha.Mathematics.SymmetricAlgebra
 public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Basic
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Basic
-public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra.Action
+public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra.Basic
 /-!
 # Derivative algebras
 

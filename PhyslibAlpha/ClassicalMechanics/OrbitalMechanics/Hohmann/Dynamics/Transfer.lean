@@ -6,7 +6,6 @@ Authors: Qianli Ma
 module
 
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Impulses
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Invariants
 
 /-!
 # Joining the Hohmann coast to circular orbits

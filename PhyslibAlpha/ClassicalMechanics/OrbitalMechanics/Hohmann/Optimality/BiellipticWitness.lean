@@ -5,7 +5,9 @@ Authors: Qianli Ma
 -/
 module
 
-public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.H1Bridge
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Dynamics
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Dynamics.Impulses
+public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.Hohmann.Optimality.Bielliptic
 
 /-!
 # A physical bielliptic counterexample

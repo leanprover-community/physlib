@@ -6,9 +6,9 @@ Authors: Zhi Kai Pong
 module
 
 public import Mathlib.Analysis.ODE.ExistUnique
-public import Physlib.Mathematics.Calculus.Gradient
 public import PhyslibAlpha.ClassicalMechanics.NortonDome.PeanoExistence
 public import Physlib.SpaceAndTime.Time.Derivatives
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 /-!
 
 # Conservative Newtonian systems and determinism

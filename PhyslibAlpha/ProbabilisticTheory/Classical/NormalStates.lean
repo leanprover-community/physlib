@@ -7,6 +7,7 @@ module
 
 public import PhyslibAlpha.ProbabilisticTheory.Classical.LatticeObservables
 public import PhyslibAlpha.ProbabilisticTheory.Measurement.BornRule
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # States of a classical system

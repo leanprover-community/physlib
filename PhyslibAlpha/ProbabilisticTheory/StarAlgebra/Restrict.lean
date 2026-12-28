@@ -5,8 +5,10 @@ Authors: David Gross
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import PhyslibAlpha.ProbabilisticTheory.StarAlgebra.SelfAdjoint
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
 
 /-!
 

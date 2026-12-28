@@ -6,8 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import Physlib.Relativity.Tensors.RealTensor.Basic
 
 /-!
 

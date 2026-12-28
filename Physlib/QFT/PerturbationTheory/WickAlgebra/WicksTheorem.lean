@@ -88,7 +88,7 @@ theorem wicks_theorem : (φs : List 𝓕.FieldOp) → 𝓣(ofFieldOpList φs) =
         (eraseMaxTimeField φ φs).insertIdx (maxTimeFieldPosFin φ φs) (maxTimeField φ φs) := by
       simp only [eraseMaxTimeField, insertionSortDropMinPos, List.length_cons, Nat.succ_eq_add_one,
         maxTimeField, insertionSortMin, List.get_eq_getElem]
-      erw [insertIdx_eraseIdx_fin]
+      exact (insertIdx_eraseIdx_fin (φ :: φs) (insertionSortMinPos timeOrderRel φ φs)).symm
     conv_rhs => rw [wicks_theorem_congr h1, insertLift_sum]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [Algebra.smul_mul_assoc, mul_wickTerm_eq_sum

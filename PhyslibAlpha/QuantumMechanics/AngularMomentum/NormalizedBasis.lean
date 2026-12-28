@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
-public import PhyslibAlpha.QuantumMechanics.AngularMomentum.WignerEckart
+public import PhyslibAlpha.Mathematics.RepresentationTheory.Sl2.Schur
 
 /-!
 
