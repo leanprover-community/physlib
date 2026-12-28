@@ -266,27 +266,27 @@ structure STVGField.IsSolution (V' : ℝ → ℝ) (F : STVGField) (x : SpaceTime
   scalar : F.IsScalarSolution V' x
 
 /-- The constant STVG configuration with vector `c` and zero scalar mass field. -/
-noncomputable def constantField (c : Lorentz.CoVector 3) : STVGField where
+noncomputable def STVGField.constantField (c : Lorentz.CoVector 3) : STVGField where
   vector := fun _ => c
   scalar := fun _ => 0
 
 /-- A constant vector field has zero field strength. -/
-lemma constantField_fieldStrength (c : Lorentz.CoVector 3) (x : SpaceTime 3)
-    (μ ν : Fin 1 ⊕ Fin 3) : (constantField c).fieldStrength x μ ν = 0 := by
-  simp [STVGField.fieldStrength, constantField, SpaceTime.deriv_eq]
+lemma STVGField.constantField_fieldStrength (c : Lorentz.CoVector 3) (x : SpaceTime 3)
+    (μ ν : Fin 1 ⊕ Fin 3) : (STVGField.constantField c).fieldStrength x μ ν = 0 := by
+  simp [STVGField.fieldStrength, STVGField.constantField, SpaceTime.deriv_eq]
 
 /-- A constant vector field has zero flat divergence. -/
-lemma constantField_flatDivergence (c : Lorentz.CoVector 3) (x : SpaceTime 3)
-    (ν : Fin 1 ⊕ Fin 3) : (constantField c).flatDivergence x ν = 0 := by
-  simp only [STVGField.flatDivergence, constantField_fieldStrength]
+lemma STVGField.constantField_flatDivergence (c : Lorentz.CoVector 3) (x : SpaceTime 3)
+    (ν : Fin 1 ⊕ Fin 3) : (STVGField.constantField c).flatDivergence x ν = 0 := by
+  simp only [STVGField.flatDivergence, STVGField.constantField_fieldStrength]
   simp [SpaceTime.deriv_eq]
 
 /-- A constant vector field with zero scalar mass solves the Proca equation identically. -/
-lemma constantField_isProcaSolution (c : Lorentz.CoVector 3) (x : SpaceTime 3) :
-    (constantField c).IsProcaSolution x := by
+lemma STVGField.constantField_isProcaSolution (c : Lorentz.CoVector 3) (x : SpaceTime 3) :
+    (STVGField.constantField c).IsProcaSolution x := by
   intro ν
-  rw [STVGField.procaFieldResidual, constantField_flatDivergence]
-  simp [constantField]
+  rw [STVGField.procaFieldResidual, STVGField.constantField_flatDivergence]
+  simp [STVGField.constantField]
 
 /-!
 ## B. Gauge behaviour of the Proca equation
