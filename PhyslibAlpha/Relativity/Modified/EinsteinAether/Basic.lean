@@ -17,32 +17,38 @@ import Mathlib.Tactic.Ring
 
 /-!
 
-# Einstein–Aether coupling parameters and unit-timelike constraint
+# Einstein–Aether Lorentz-violating vector-tensor gravity
 
-Coupling constants and unit-timelike aether constraint of Einstein–Aether gravity.
+Jacobson–Mattingly unit-timelike aether field theory, coupling combinations, and kinetic tensor
+contraction with the quadratic Lagrangian density.
 
 ## i. Overview
 
 Einstein–Aether theory couples General Relativity to a dynamical unit-timelike vector field `u^a`
-("the aether") that selects a preferred rest frame at every spacetime event
-(`g_{ab} u^a u^b = 1` in the `+---` signature). This module defines the four dimensionless
-Jacobson–Mattingly coupling constants `c₁, c₂, c₃, c₄` in `AetherCouplings`, their physical linear
-combinations, the unit-timelike constraint, and its linearization around flat Minkowski spacetime.
+("the aether") that spontaneously breaks local Lorentz boost invariance by selecting a preferred
+rest frame at every spacetime event (`g_{ab} u^a u^b = 1` in the upstream `+---` signature). The
+most general quadratic derivative action is parameterized by four dimensionless coupling constants
+`c₁, c₂, c₃, c₄` in `AetherCouplings` via the kinetic tensor
+`K^{ab}_{cd} = c₁ g^{ab} g_{cd} + c₂ δ^a_c δ^b_d + c₃ δ^a_d δ^b_c - c₄ u^a u^b g_{cd}`.
+
 
 ## ii. Key results
 
-- `AetherCouplings`, `AetherCouplings.c13`, `AetherCouplings.c14`, `AetherCouplings.c123`,
-  `AetherCouplings.c1Sub3` : Jacobson–Mattingly coupling structure and physical linear combinations.
+- `AetherCouplings`, `AetherCouplings.c13`, `AetherCouplings.c14`, `AetherCouplings.c123` :
+  Jacobson–Mattingly coupling structure and physical linear combinations.
 - `IsUnitTimelike`, `minkowskiRestAether_unitTimelike`, `minkowskiRestAether_apply`,
   `linUnitTimelike_time_zero` : unit-timelike constraint `g_{ab} u^a u^b = 1` for the shared
-  `minkowskiRestAether`, its components, and the vanishing linearized time perturbation around the
+  `minkowskiRestAether`, its components, and vanishing linearized time perturbation around the
   Minkowski rest frame.
-- `minkowski_gComp_apply` : coordinate components `diag(1, -1, -1, -1)` of the flat Minkowski
-  metric.
+- `AetherCouplings.kineticTensor`, `AetherCouplings.lagrangian` : four-index aether kinetic
+  tensor `K^{ab}_{cd}` and quadratic derivative Lagrangian density on `SpaceTime 3`, with the
+  derivative `∇_a u^c` represented as a `(0, 1)` real Lorentz tensor.
+
 
 ## iii. Table of contents
 
 - A. Aether coupling parameters and unit-timelike vector constraint
+- B. Aether kinetic tensor and quadratic Lagrangian density
 
 ## iv. References
 
@@ -198,6 +204,52 @@ lemma linUnitTimelike_time_zero (P : Metrics.Linearized.MetricPerturbation 3)
         exact absurd (Finset.mem_univ (Sum.inl 0)) h
   rw [hsum, hh00] at hlin
   linarith
+
+/-!
+## B. Aether kinetic tensor and quadratic Lagrangian density
+
+Contracting `AetherCouplings.kineticTensor` against `∇u` gives the quadratic derivative Lagrangian
+whose Lagrange multiplier enforces `IsUnitTimelike M x u` on shell.
+-/
+
+/-- Four-index aether kinetic tensor
+`K^{ab}_{cd} = c₁ g^{ab} g_{cd} + c₂ δ^a_c δ^b_d + c₃ δ^a_d δ^b_c - c₄ u^a u^b g_{cd}`. -/
+noncomputable def AetherCouplings.kineticTensor (C : AetherCouplings) {d : ℕ}
+    (M : CoordinateMetric d) (x : SpaceTime d) (u : Lorentz.Vector d)
+    (a b c e : Fin 1 ⊕ Fin d) : ℝ :=
+  C.c1 * M.ginvComp x a b * M.gComp x c e
+    + C.c2 * (if a = c then 1 else 0) * (if b = e then 1 else 0)
+    + C.c3 * (if a = e then 1 else 0) * (if b = c then 1 else 0)
+    - C.c4 * u a * u b * M.gComp x c e
+
+/-- Quadratic aether kinetic invariant `K^{ab}_{cd} (∇_a u^c) (∇_b u^d)` for a covariant derivative
+tensor `du a c = ∇_a u^c`. -/
+noncomputable def AetherCouplings.kineticInvariant (C : AetherCouplings) {d : ℕ}
+    (M : CoordinateMetric d) (x : SpaceTime d) (u : Lorentz.Vector d)
+    (du : ℝT[d, .down, .up]) : ℝ :=
+  ∑ a : Fin 1 ⊕ Fin d, ∑ b : Fin 1 ⊕ Fin d,
+    ∑ c : Fin 1 ⊕ Fin d, ∑ e : Fin 1 ⊕ Fin d,
+      C.kineticTensor M x u a b c e * (Tensor.basis _).repr du ![a, c] *
+        (Tensor.basis _).repr du ![b, e]
+
+/-- Full Einstein–Aether Lagrangian density (excluding the `(16 π G_æ)⁻¹` overall factor):
+`ℒ_æ = R - K^{ab}_{cd} ∇_a u^c ∇_b u^d + λ (g_{ab} u^a u^b - 1)`. -/
+noncomputable def AetherCouplings.lagrangian (C : AetherCouplings) {d : ℕ}
+    (M : CoordinateMetric d) (x : SpaceTime d) (R : ℝ) (u : Lorentz.Vector d)
+    (du : ℝT[d, .down, .up]) (lam : ℝ) : ℝ :=
+  R - C.kineticInvariant M x u du
+    + lam * ((∑ a : Fin 1 ⊕ Fin d, ∑ b : Fin 1 ⊕ Fin d,
+        M.gComp x a b * u a * u b) - 1)
+
+/-- On the constraint surface `IsUnitTimelike M x u`, the Lagrange multiplier term in
+`C.lagrangian` vanishes identically. -/
+lemma AetherCouplings.lagrangian_on_shell (C : AetherCouplings) {d : ℕ}
+    (M : CoordinateMetric d) (x : SpaceTime d) (R : ℝ) (u : Lorentz.Vector d)
+    (du : ℝT[d, .down, .up]) (lam : ℝ) (hu : IsUnitTimelike M x u) :
+    C.lagrangian M x R u du lam = R - C.kineticInvariant M x u du := by
+  simp only [AetherCouplings.lagrangian, IsUnitTimelike] at hu ⊢
+  rw [hu]
+  ring
 
 end EinsteinAether
 
