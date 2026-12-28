@@ -19,9 +19,10 @@ Local coordinates at the identity with the usual normalization of boosts and rot
 
 ## i. Overview
 
-Cayley coordinates let us vary a frame along a generator `X` in `lorentzAlgebra d` while
-preserving the Minkowski product exactly. The Lorentz matrix with coordinates `t • X` has
-derivative `X` at `t = 0`.
+A Lorentz matrix preserves the Minkowski product, so its entries cannot vary independently.
+The Cayley chart assigns each transformation near the identity a unique generator `X`.
+Its boost and rotation components serve as independent coordinates.
+The curve of Lorentz transformations with coordinates `t • X` has derivative `X` at `t = 0`.
 
 ## ii. Key results
 
@@ -223,7 +224,8 @@ lemma coe_cayleyOpenPartialHomeomorph_apply {X : lorentzAlgebra d}
   rw [dite_eq_left ((mem_cayleyOpenPartialHomeomorph_source_iff _).mp h)]
 
 /-- The Cayley matrix of a generator preserves the Minkowski product on the chart domain. -/
-lemma cayley_mem_lorentzGroup (X : lorentzAlgebra d) (h : IsUnit (1 - (1 / 2 : ℝ) • X.val)) :
+lemma one_add_mul_one_sub_inv_mem_lorentzGroup (X : lorentzAlgebra d)
+    (h : IsUnit (1 - (1 / 2 : ℝ) • X.val)) :
     (1 + (1 / 2 : ℝ) • X.val) * (1 - (1 / 2 : ℝ) • X.val)⁻¹ ∈ LorentzGroup d := by
   have hs := (mem_cayleyOpenPartialHomeomorph_source_iff X).mpr h
   rw [← coe_cayleyOpenPartialHomeomorph_apply hs]
@@ -241,7 +243,7 @@ lemma coe_cayleyOpenPartialHomeomorph_symm_apply {L : LorentzGroup d}
 
 /-- For a Lorentz transformation `L` without eigenvalue `-1`, the matrix `(L - 1) * (L + 1)⁻¹`
 lies in the Lorentz algebra and gives half the Cayley coordinate. -/
-lemma half_cayleyCoordinates_mem_lorentzAlgebra (L : LorentzGroup d) (h : IsUnit (L.val + 1)) :
+lemma sub_one_mul_add_one_inv_mem_lorentzAlgebra (L : LorentzGroup d) (h : IsUnit (L.val + 1)) :
     (L.val - 1) * (L.val + 1)⁻¹ ∈ lorentzAlgebra d := by
   have hm := ((1 / 2 : ℝ) • (cayleyOpenPartialHomeomorph d).symm L).property
   rw [SetLike.val_smul, coe_cayleyOpenPartialHomeomorph_symm_apply
@@ -305,7 +307,7 @@ lemma analyticAt_cayleyCoordinates {A : Matrix (Fin 1 ⊕ Fin d) (Fin 1 ⊕ Fin 
 lemma cayleyCoordinates_val (L : LorentzGroup d) (h : IsUnit (L.val + 1)) :
     (cayleyCoordinates d L.val).val = (2 : ℝ) • ((L.val - 1) * (L.val + 1)⁻¹) := by
   simp only [cayleyCoordinates, Submodule.projectionOnto_apply_of_mem_left _
-    (half_cayleyCoordinates_mem_lorentzAlgebra L h)]
+    (sub_one_mul_add_one_inv_mem_lorentzAlgebra L h)]
   rfl
 
 /-- On Lorentz matrices the extension agrees with the inverse Cayley chart.
