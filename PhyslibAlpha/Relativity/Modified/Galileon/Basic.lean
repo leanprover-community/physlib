@@ -28,8 +28,8 @@ field equations. Its shift-symmetric subsector, the Galileon theories, remains s
 because higher-derivative interaction terms reduce to total derivatives under constant velocity
 shifts `φ' ↦ φ' + c`, while exact Galileon shift symmetry forbids a scalar potential.
 
-This module packages `CubicGalileon` and formalises the one-dimensional core and the curved-spacetime
-scalar-field sector of those mechanisms:
+This module packages `CubicGalileon` and formalises the one-dimensional core and the
+curved-spacetime scalar-field sector of those mechanisms:
 
 - `C.density v a t = C.c3 * (φ')² φ''` is the total derivative `d/dt (C.c3 * (φ')³ / 3)`
   (`CubicGalileon.density_hasDerivAt`);
