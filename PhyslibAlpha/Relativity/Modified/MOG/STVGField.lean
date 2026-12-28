@@ -7,7 +7,10 @@ module
 
 public import Physlib.Relativity.Tensors.RealTensor.CoVector.Basic
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
+public import PhyslibAlpha.Relativity.Modified.Common.FlatDalembertian
 public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
+public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiScalarGradientSquared
+public import PhyslibAlpha.Relativity.Modified.Common.ScalarGradient
 public import PhyslibAlpha.Relativity.Modified.MOG.STVGAction
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.FieldSimp
@@ -214,33 +217,10 @@ noncomputable def STVGField.fieldStrengthSquared (F : STVGField) (x : SpaceTime 
     minkowskiDiag μ * minkowskiDiag ν *
       F.fieldStrength x μ ν * F.fieldStrength x μ ν
 
-/-- The flat d'Alembertian `∂_0² - ∇² f = ∑ μ, η^{μμ} ∂_μ ∂_μ f` of a scalar field. -/
-noncomputable def flatDalembertian (f : SpaceTime 3 → ℝ) (x : SpaceTime 3) : ℝ :=
-  ∑ μ : Fin 1 ⊕ Fin 3,
-    minkowskiDiag μ * SpaceTime.deriv μ (SpaceTime.deriv μ f) x
-
-/-- The gradient `∂_μ f` of a scalar field as a lower-index real Lorentz tensor. -/
-noncomputable def scalarGradientTensor (f : SpaceTime 3 → ℝ) (x : SpaceTime 3) : ℝT[3, .down] :=
-  Tensor.ofComponents (S := realLorentzTensor 3) ![.down] fun b => SpaceTime.deriv (b 0) f x
-
-/-- Standard-basis components of `scalarGradientTensor` are the partial derivatives. -/
-@[simp]
-lemma scalarGradientTensor_basis_repr_apply (f : SpaceTime 3 → ℝ) (x : SpaceTime 3)
-    (b : ComponentIdx (S := realLorentzTensor 3) ![.down]) :
-    (Tensor.basis (S := realLorentzTensor 3) ![.down]).repr (scalarGradientTensor f x) b =
-      SpaceTime.deriv (b 0) f x := by
-  rw [← Tensor.componentMap_eq_repr, scalarGradientTensor, Tensor.componentMap_ofComponents]
-
-/-- The squared gradient `(∂μ)² = ∑ μ, η^{μμ} (∂_ μ μ)²` of a scalar field in the flat STVG
-frame. -/
-noncomputable def minkowskiScalarGradientSquared (f : SpaceTime 3 → ℝ) (x : SpaceTime 3) : ℝ :=
-  ∑ μ : Fin 1 ⊕ Fin 3,
-    minkowskiDiag μ * (SpaceTime.deriv μ f x) ^ 2
-
 /-- The scalar field gradient of an `STVGField` as a lower-index real Lorentz tensor. -/
 noncomputable def STVGField.scalarGradientTensor (F : STVGField) (x : SpaceTime 3) :
     ℝT[3, .down] :=
-  _root_.GeneralRelativity.Modified.MOG.scalarGradientTensor F.scalar x
+  _root_.GeneralRelativity.Modified.Common.scalarGradientTensor F.scalar x
 
 /-- The squared gradient of the scalar field of an `STVGField`. -/
 noncomputable def STVGField.scalarGradientSquared (F : STVGField) (x : SpaceTime 3) : ℝ :=
