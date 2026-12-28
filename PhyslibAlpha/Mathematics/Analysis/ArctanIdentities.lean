@@ -37,7 +37,8 @@ coordinate change of the paraboloidal chart.
 
 ## iv. References
 
-* None.
+* NIST Digital Library of Mathematical Functions, Sec. 4.23 (inverse trigonometric functions).
+  [ref: nist_dlmf]
 -/
 
 @[expose] public section

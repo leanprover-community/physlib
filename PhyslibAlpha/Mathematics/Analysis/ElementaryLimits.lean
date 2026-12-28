@@ -37,7 +37,8 @@ correction in the focal parameter `a`.
 
 ## iv. References
 
-* None.
+* NIST Digital Library of Mathematical Functions, Ch. 4 (elementary functions).
+  [ref: nist_dlmf]
 -/
 
 @[expose] public section

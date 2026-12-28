@@ -36,7 +36,8 @@ spheroidal-to-spherical transition uses the chart map `sphericalOfSpheroidal`.
 
 ## iv. References
 
-* None.
+* P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
+  [ref: morse_feshbach_1953]
 -/
 
 @[expose] public section

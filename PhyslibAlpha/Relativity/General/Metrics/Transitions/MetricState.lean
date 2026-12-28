@@ -30,7 +30,10 @@ chart and `∞` for the paraboloidal chart.
 
 ## iv. References
 
-* None.
+* P. M. Morse and H. Feshbach, *Methods of Theoretical Physics* (1953), Ch. 5 (Sec. 5.1).
+  [ref: morse_feshbach_1953]
+* R. M. Wald, *General Relativity* (1984), Ch. 6 (Sec. 6.1).
+  [ref: wald_1984_general_relativity]
 -/
 
 @[expose] public section
