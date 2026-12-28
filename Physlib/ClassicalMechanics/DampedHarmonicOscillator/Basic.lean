@@ -49,6 +49,9 @@ In the `Basic` module:
 - `energy_antitone` shows that mechanical energy is nonincreasing along a solution.
 - `energy_lt_of_pos` gives strict energy loss over any nontrivial interval with positive
   damping and positive energy at the start.
+- `energy_exp_lower_bound` bounds the energy below for nonnegative damping.
+- `energy_strict_bounds` gives strict lower and upper bounds for positive damping
+  and positive starting energy.
 - `IsUnderdamped`, `IsCriticallyDamped`, and `IsOverdamped` define the three damping
   regimes from the discriminant `γ^2 - 4 * m * k`.
 - `angularFrequency` selects the real frequency parameter from the damping regime.
@@ -73,6 +76,7 @@ In the `Solution` module:
 - B. The equation of motion and energy dissipation
   - B.1. The equation of motion
   - B.2. Energy dissipation
+  - B.3. Exponential energy bounds
 - C. Newton's second law
   - C.1. The force
   - C.2. Equation of motion if and only if Newton's second law
@@ -272,6 +276,109 @@ lemma energy_le_initial (xₜ : Time → EuclideanSpace ℝ (Fin 1))
     S.energy xₜ t ≤ S.energy xₜ 0 := by
   exact S.energy_antitone xₜ hEOM hx (a := (0 : Time).val) (b := t.val)
     (by simpa only [Time.zero_val] using ht)
+
+/-!
+
+### B.3. Exponential energy bounds
+
+Multiplying the energy by an exponential with rate `2γ/m` cancels the kinetic term in
+its derivative. The remaining potential term gives a lower bound for the energy.
+
+-/
+
+section EnergyBounds
+
+variable (xₜ : Time → EuclideanSpace ℝ (Fin 1))
+
+/-- Mechanical energy multiplied by an exponential of rate `c`. -/
+noncomputable def expWeightedEnergy (c t : ℝ) : ℝ :=
+  Real.exp (c * t) * S.energy xₜ ⟨t⟩
+
+/-- Express the weight at `a` relative to the weight at `b`. -/
+lemma expWeightedEnergy_eq (c a b : ℝ) :
+    S.expWeightedEnergy xₜ c a =
+      Real.exp (c * b) * (S.energy xₜ ⟨a⟩ * Real.exp (-c * (b - a))) := by
+  rw [expWeightedEnergy, mul_left_comm, ← Real.exp_add,
+    show c * b + -c * (b - a) = c * a by ring, mul_comm]
+
+variable (hEOM : S.EquationOfMotion xₜ) (hx : ContDiff ℝ ∞ xₜ)
+
+include hEOM hx
+
+/-- The derivative of the weighted energy combines the weight and the damping loss. -/
+lemma hasDerivAt_expWeightedEnergy (c t : ℝ) :
+    HasDerivAt (S.expWeightedEnergy xₜ c)
+      (Real.exp (c * t) * (c * S.energy xₜ ⟨t⟩ - S.γ * ‖∂ₜ xₜ ⟨t⟩‖ ^ 2)) t := by
+  have hd : HasDerivAt (fun s : ℝ => S.energy xₜ ⟨s⟩)
+      (-S.γ * ‖∂ₜ xₜ ⟨t⟩‖ ^ 2) t := by
+    convert Time.hasDerivAt_mk_of_differentiableAt
+      (S.energy_differentiable xₜ hx ⟨t⟩) using 1
+    rw [S.energy_dissipation_rate xₜ ⟨t⟩ hEOM hx, real_inner_self_eq_norm_sq]
+  convert (((hasDerivAt_id' t).const_mul c).exp).mul hd using 1
+  · rfl
+  · ring
+
+/-- At rate `2γ/m` the derivative depends only on the displacement and time. -/
+lemma hasDerivAt_expWeightedEnergy_two_mul (t : ℝ) :
+    HasDerivAt (S.expWeightedEnergy xₜ (2 * S.γ / S.m))
+      (Real.exp (2 * S.γ / S.m * t) * (S.γ * S.k / S.m * ‖xₜ ⟨t⟩‖ ^ 2)) t := by
+  convert S.hasDerivAt_expWeightedEnergy xₜ hEOM hx (2 * S.γ / S.m) t using 1
+  rw [S.energy_eq_norm_sq]
+  have hm := S.m_ne_zero
+  field_simp
+  ring
+
+/-- The energy weighted at rate `2γ/m` is nondecreasing. -/
+lemma expWeightedEnergy_monotone : Monotone (S.expWeightedEnergy xₜ (2 * S.γ / S.m)) := by
+  refine monotone_of_hasDerivAt_nonneg (S.hasDerivAt_expWeightedEnergy_two_mul xₜ hEOM hx) ?_
+  intro t
+  exact mul_nonneg (Real.exp_pos _).le
+    (mul_nonneg (div_nonneg (mul_nonneg S.γ_nonneg S.k_pos.le) S.m_pos.le) (sq_nonneg _))
+
+/-- A lower bound for mechanical energy over a forward interval, including zero damping. -/
+lemma energy_exp_lower_bound {a b : Time} (hab : a ≤ b) :
+    S.energy xₜ a * Real.exp (-(2 * S.γ / S.m) * (b -ᵥ a)) ≤ S.energy xₜ b := by
+  rw [Time.vsub_eq_val, ← mul_le_mul_iff_right₀ (Real.exp_pos (2 * S.γ / S.m * b.val)),
+    ← S.expWeightedEnergy_eq xₜ _ a.val b.val]
+  exact S.expWeightedEnergy_monotone xₜ hEOM hx ((Time.le_def a b).mp hab)
+
+open Filter Topology in
+/-- With positive damping and positive starting energy, both bounds are strict over
+every interval of positive length, even if the initial position or velocity vanishes. -/
+lemma energy_strict_bounds (hγ : 0 < S.γ) {a b : Time} (hab : a < b)
+    (hE : 0 < S.energy xₜ a) :
+    S.energy xₜ a * Real.exp (-(2 * S.γ / S.m) * (b -ᵥ a)) < S.energy xₜ b ∧
+      S.energy xₜ b < S.energy xₜ a := by
+  refine ⟨?_, S.energy_lt_of_pos xₜ hEOM hx hγ hab hE⟩
+  rw [Time.lt_def] at hab
+  let r := 2 * S.γ / S.m
+  have hmono := S.expWeightedEnergy_monotone xₜ hEOM hx
+  rw [Time.vsub_eq_val, ← mul_lt_mul_iff_right₀ (Real.exp_pos (r * b.val)),
+    ← S.expWeightedEnergy_eq xₜ _ a.val b.val]
+  refine lt_of_le_of_ne (hmono hab.le) ?_
+  intro heq
+  obtain ⟨c, hac, hcb⟩ := exists_between hab
+  have hc : S.expWeightedEnergy xₜ r =ᶠ[𝓝 c] fun _ => S.expWeightedEnergy xₜ r a.val := by
+    filter_upwards [Ioo_mem_nhds hac hcb] with t ht
+    exact hmono.eq_of_ge_of_le heq ht.1.le ht.2.le
+  have hzero : xₜ =ᶠ[𝓝 (⟨c⟩ : Time)] fun _ => 0 := by
+    filter_upwards [Time.toRealCLE.continuous.continuousAt hc.eventuallyEq_nhds] with t ht
+    have hz : _root_.deriv (S.expWeightedEnergy xₜ r) (Time.toRealCLE t) = 0 := by
+      rw [ht.deriv_eq, deriv_const']
+    by_contra hn
+    have hpos : 0 < _root_.deriv (S.expWeightedEnergy xₜ r) t.val := by
+      rw [(S.hasDerivAt_expWeightedEnergy_two_mul xₜ hEOM hx t.val).deriv]
+      exact mul_pos (Real.exp_pos _)
+        (mul_pos (div_pos (mul_pos hγ S.k_pos) S.m_pos) (pow_pos (norm_pos_iff.mpr hn) 2))
+    exact hpos.ne' hz
+  have hv : ∂ₜ xₜ ⟨c⟩ = 0 := by
+    rw [Time.deriv_eq, hzero.fderiv_eq]
+    simp
+  have hp := lt_of_lt_of_le (mul_pos hE (Real.exp_pos _))
+    (S.energy_exp_lower_bound xₜ hEOM hx ((Time.le_def a ⟨c⟩).mpr hac.le))
+  exact hp.ne' ((S.energy_eq_zero_iff xₜ ⟨c⟩).mpr ⟨hzero.eq_of_nhds, hv⟩)
+
+end EnergyBounds
 
 /-!
 ## C. Newton's second law
