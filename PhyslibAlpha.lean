@@ -1016,6 +1016,7 @@ public import PhyslibAlpha.Relativity.MinkowskiMatrix
 public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
 public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
 public import PhyslibAlpha.Relativity.Modified.Common.RestAether
+public import PhyslibAlpha.Relativity.Modified.Common.ScalarGradient
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMuAcceleration
 public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
