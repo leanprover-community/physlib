@@ -40,12 +40,15 @@ terms of the trace-reversed source `T_{μν} - (T/2) g_{μν}` and the cosmologi
   where `T` is the metric trace of the stress-energy tensor.
 - `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp` gives the equivalent trace-reversed
   form of the field equation.
+- `CoordinateMetric.einsteinTraceEquation_isDimensionallyCorrect` shows that changing units
+  preserves the scalar relation.
 
 ## iii. Table of contents
 
 - A. Stress-energy and the field equation
 - B. Scalar curvature
 - C. Trace reversal and vacuum
+- D. Units of the trace equation
 
 ## iv. References
 
@@ -146,5 +149,46 @@ lemma einsteinFieldEquationAt_iff_of_vacuum (hx : x ∈ C.domain) (hT : ∀ i j,
     C.EinsteinFieldEquationAt c Λ G T x ↔ ∀ i j, C.ricciComp x i j = Λ * C.gComp x i j := by
   rw [einsteinFieldEquationAt_iff_ricciComp hx]
   simp [stressEnergyTrace_def, hT]
+
+/-!
+
+## D. Units of the trace equation
+
+The scalar curvature and the cosmological constant have dimension `L⁻²`. The stress-energy trace
+has the dimension of pressure, `M L⁻¹ T⁻²`. Multiplying by Newton's constant of dimension
+`L³ M⁻¹ T⁻²` and dividing by the fourth power of the speed of light gives `L⁻²` again.
+
+-/
+
+open Dimension UnitDependent LTMCTUnitChoices
+
+/-- The trace equation with the dimensions of curvature, Newton's constant and pressure explicit. -/
+def EinsteinTraceEquation (R Λ : WithDim (L𝓭⁻¹ * L𝓭⁻¹) ℝ)
+    (G : WithDim (L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (c : SpeedOfLight)
+    (T : WithDim (M𝓭 * L𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) : Prop :=
+  R.val = 4 * Λ.val - 8 * Real.pi * G.val / (c : ℝ) ^ 4 * T.val
+
+/-- The trace equation holds in one system of units exactly when it holds in every system. -/
+lemma einsteinTraceEquation_isDimensionallyCorrect :
+    IsDimensionallyCorrect EinsteinTraceEquation := by
+  intro u v
+  funext R Λ G c T
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, EinsteinTraceEquation,
+    WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul, SpeedOfLight.scaleUnit_val,
+    eq_iff_iff, map_mul, map_inv, NNReal.coe_mul, NNReal.coe_inv]
+  have h (d : Dimension LTMCTDimensionBase) : (v.dimScale u d : ℝ) ≠ 0 :=
+    NNReal.coe_ne_zero.mpr (dimScale_ne_zero v u d)
+  field_simp [h]
+
+/-- A solution in units `u` still satisfies the trace equation after converting the scalars to
+units `v`. -/
+lemma EinsteinFieldEquationAt.einsteinTraceEquation_scaleUnit
+    (h : C.EinsteinFieldEquationAt c Λ G T x) (u v : LTMCTUnitChoices) :
+    EinsteinTraceEquation (scaleUnit u v ⟨C.ricciScalar x⟩) (scaleUnit u v ⟨Λ⟩)
+      (scaleUnit u v ⟨G⟩) (scaleUnit u v c) (scaleUnit u v ⟨C.stressEnergyTrace T x⟩) := by
+  have ht : EinsteinTraceEquation ⟨C.ricciScalar x⟩ ⟨Λ⟩ ⟨G⟩ c ⟨C.stressEnergyTrace T x⟩ :=
+    h.ricciScalar_eq
+  rw [← einsteinTraceEquation_isDimensionallyCorrect v u] at ht
+  exact ht
 
 end GeneralRelativity.CoordinateMetric
