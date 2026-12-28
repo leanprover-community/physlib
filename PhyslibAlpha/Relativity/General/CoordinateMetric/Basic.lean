@@ -54,6 +54,8 @@ differentiability from `g`.
   contraction identities on the regular domain.
 - `CoordinateMetric.sum_ginvComp_mul_gComp` : the trace of the metric,
   `∑ μ ν, g^{μν} g_{μν} = 1 + d`.
+- `CoordinateMetric.sum_ginvComp_mul_add_gComp` gives the trace of `a T + b g` in terms of
+  the trace of `T` and the spacetime dimension.
 - `CoordinateMetric.transpose_ginvMatrix`, `CoordinateMetric.ginvMatrix_mul_gMatrix` : symmetry of
   the inverse metric matrix and both matrix inverse relations on the regular domain.
 - `CoordinateMetric.contract_ginvComp_gComp` : recovering a vector from its metric-lowered
@@ -347,6 +349,17 @@ lemma sum_ginvComp_mul_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d
           Fintype.card_fin, nsmul_eq_mul, mul_one]
         push_cast
         ring
+
+/-- The metric trace of `a T + b g` is `a` times the trace of `T` plus `b` times the spacetime
+dimension, for any covariant components `T` at a regular point. -/
+lemma sum_ginvComp_mul_add_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) (T : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (a b : ℝ) :
+    (∑ i, ∑ j, C.ginvComp x i j * (a * T i j + b * C.gComp x i j)) =
+      a * (∑ i, ∑ j, C.ginvComp x i j * T i j) + b * ((d : ℝ) + 1) := by
+  rw [← C.sum_ginvComp_mul_gComp hx]
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  ring
 
 /-- Matrix product `gMatrix * ginvMatrix = 1` on the regular domain. -/
 lemma gMatrix_mul_ginvMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
