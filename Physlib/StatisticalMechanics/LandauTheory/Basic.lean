@@ -10,15 +10,16 @@ public import Physlib.Thermodynamics.Temperature.Basic
 
 # Landau theory of a scalar order parameter
 
-The Landau free energy `a (T - T_c) m² + s m⁴` and the order parameter that minimizes it.
+The Landau free energy `F₀(T) + a (T - T_c) m² + s m⁴` and the order parameter that minimizes it.
 
 ## i. Overview
 
 An order parameter `m` is zero in the disordered phase and nonzero in the ordered phase. An
 example is the magnetization of a ferromagnet. Landau theory expands the free energy in powers of
 `m` near the critical temperature `T_c`. When the system is symmetric under `m ↦ -m`, only even
-powers appear. To fourth order the free energy at temperature `T` is `a (T - T_c) m² + s m⁴`, up
-to a term that does not depend on `m`. The constants `a > 0` and `s > 0` depend on the material.
+powers appear. To fourth order the free energy at temperature `T` is
+`F₀(T) + a (T - T_c) m² + s m⁴`. The term `F₀(T)` does not depend on `m`, so it does not affect
+which `m` minimizes the free energy. The constants `a > 0` and `s > 0` depend on the material.
 This form is taken as the definition. It is not derived from a microscopic model.
 
 In equilibrium `m` minimizes the free energy. At or above `T_c` the only minimum is `m = 0`. Below
@@ -27,7 +28,7 @@ therefore grows as `(T_c - T)^{1/2}` below `T_c`.
 
 ## ii. Key results
 
-- `LandauTheory` : the critical temperature `T_c` and the coefficients `a` and `s`.
+- `LandauTheory` : the critical temperature `T_c`, the term `F₀` and the coefficients `a` and `s`.
 - `LandauTheory.freeEnergy` : the Landau free energy.
 - `LandauTheory.equilibriumOrderParameter` : the equilibrium order parameter `m₀`.
 - `LandauTheory.isMinOn_freeEnergy_iff` : the minima of the free energy are `m = ± m₀`.
@@ -50,11 +51,13 @@ therefore grows as `(T_c - T)^{1/2}` below `T_c`.
 
 open Real
 
-/-- A Landau theory with free energy `a (T - T_c) m² + s m⁴`, where `m` is the order parameter and
-`T` the temperature. -/
+/-- A Landau theory with free energy `F₀(T) + a (T - T_c) m² + s m⁴`, where `m` is the order
+parameter and `T` the temperature. -/
 structure LandauTheory where
   /-- The critical temperature `T_c`. -/
   Tc : Temperature
+  /-- The part `F₀(T)` of the free energy that does not depend on `m`. -/
+  F₀ : Temperature → ℝ
   /-- The coefficient `a` of `(T - T_c) m²`. -/
   a : ℝ
   /-- The coefficient `s` of `m⁴`. -/
@@ -70,10 +73,10 @@ variable (L : LandauTheory)
 
 /-! ## A. The Landau free energy -/
 
-/-- The Landau free energy `a (T - T_c) m² + s m⁴` at temperature `T` and order parameter `m`,
-measured from its value at `m = 0`. -/
+/-- The Landau free energy `F₀(T) + a (T - T_c) m² + s m⁴` at temperature `T` and order parameter
+`m`. -/
 noncomputable def freeEnergy (T : Temperature) (m : ℝ) : ℝ :=
-  L.a * ((T : ℝ) - L.Tc) * m ^ 2 + L.s * m ^ 4
+  L.F₀ T + L.a * ((T : ℝ) - L.Tc) * m ^ 2 + L.s * m ^ 4
 
 /-- The Landau free energy is unchanged when the order parameter `m` is reversed. -/
 lemma freeEnergy_neg (T : Temperature) (m : ℝ) : L.freeEnergy T (-m) = L.freeEnergy T m := by
@@ -107,10 +110,10 @@ lemma equilibriumOrderParameter_eq_mul_sqrt (T : Temperature) :
 
 /-! ## C. Minimizing the free energy -/
 
-/-- At or below `T_c` the free energy is `s (m² - m₀²)² - s m₀⁴`, where `m₀` is the equilibrium
-order parameter. -/
+/-- At or below `T_c` the free energy is `F₀(T) + s (m² - m₀²)² - s m₀⁴`, where `m₀` is the
+equilibrium order parameter. -/
 lemma freeEnergy_eq {T : Temperature} (hT : (T : ℝ) ≤ L.Tc) (m : ℝ) :
-    L.freeEnergy T m = L.s * (m ^ 2 - L.equilibriumOrderParameter T ^ 2) ^ 2
+    L.freeEnergy T m = L.F₀ T + L.s * (m ^ 2 - L.equilibriumOrderParameter T ^ 2) ^ 2
       - L.s * L.equilibriumOrderParameter T ^ 4 := by
   have := L.s_pos.ne'
   rw [show L.equilibriumOrderParameter T ^ 4 = (L.equilibriumOrderParameter T ^ 2) ^ 2 by ring,
@@ -142,7 +145,7 @@ lemma isMinOn_freeEnergy_iff (T : Temperature) (m : ℝ) :
   · simp [L.isMinOn_freeEnergy_iff_of_le hT, (L.equilibriumOrderParameter_eq_zero_iff T).mpr hT]
   · rw [← sq_eq_sq_iff_eq_or_eq_neg]
     simp only [isMinOn_univ_iff, L.freeEnergy_eq hT, sub_le_sub_iff_right,
-      mul_le_mul_iff_right₀ L.s_pos]
+      add_le_add_iff_left, mul_le_mul_iff_right₀ L.s_pos]
     refine ⟨fun h => ?_, fun h x => by simpa [h] using sq_nonneg _⟩
     simpa [sub_eq_zero] using (h (L.equilibriumOrderParameter T)).antisymm (by simp [sq_nonneg])
 
