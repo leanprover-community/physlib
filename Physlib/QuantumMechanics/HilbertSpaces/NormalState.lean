@@ -16,16 +16,16 @@ The normal states of a quantum system are its density operators.
 
 ## i. Overview
 
-A state of a quantum system gives every observable an expectation value. A unit vector `v` gives the
-values `⟪v, A v⟫`, but not every state comes from a vector. A thermal state is a mixture of energy
-levels. One half of an entangled pair has no state vector of its own.
+In quantum mechanics a state is given by a density operator `ρ`, and an observable `A` has the
+expectation value `tr (ρ A)`. More abstractly, a state is any assignment `ω` of expectation values
+to observables. This file shows that the two agree for normal states: every normal state is
+`ω A = tr (ρ A)` for exactly one density operator `ρ`.
 
-A density operator `ρ` describes all of these by `ω A = tr (ρ A)`. Every normal state `ω` has
-exactly one such `ρ`. Its matrix elements are `⟪y, ρ x⟫ = ω |x⟩⟨y|`.
+The density operator can be read off from the state. Its matrix elements are the expectation values
+`⟪y, ρ x⟫ = ω |x⟩⟨y|`.
 
-Normal means `UpperScottContinuous ω` in this file. This generalizes `ω.IsNormal` from increasing
-sequences of observables to all increasing families. On a separable Hilbert space they are the
-same.
+A state is normal if the expectation values of increasing observables `Aᵢ` with supremum `A`
+increase to the expectation value of `A`.
 
 ## ii. Key results
 
@@ -55,7 +55,12 @@ variable? {H : Type*} [QuantumHilbertSpace H] =>
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {ι : Type*} {ω φ : (quantum H).State}
 
-/-! ## A. The density operator of a normal state -/
+/-!
+## A. The density operator of a normal state
+
+Normality is `UpperScottContinuous ω`, which allows any increasing family of observables.
+`ω.IsNormal` only allows sequences. On a separable Hilbert space they are the same.
+-/
 
 /-- The operator of a state `ω` has the matrix elements `⟪y, B x⟫ = ω |x⟩⟨y|`. -/
 noncomputable def stateOperator (ω : (quantum H).State) : 𝓑(H) :=
