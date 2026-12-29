@@ -144,17 +144,6 @@ lemma isLUB_of_tendsto_trace_smul [IsDirectedOrder ι] [Nonempty ι] (hA : Monot
 
 /-! ## C. Positive operators as suprema of rank-one operators -/
 
-/-- The rank-one operator `|x⟩⟨x|` as a self-adjoint operator. -/
-noncomputable def selfRankOne (x : H) : selfAdjoint (H →L[ℂ] H) :=
-  ⟨InnerProductSpace.rankOne ℂ x x, (InnerProductSpace.isPositive_rankOne_self x).isSelfAdjoint⟩
-
-@[simp]
-lemma coe_selfRankOne (x : H) :
-    (selfRankOne x : H →L[ℂ] H) = InnerProductSpace.rankOne ℂ x x := rfl
-
-lemma selfRankOne_nonneg (x : H) : 0 ≤ selfRankOne x :=
-  nonneg_iff_isPositive.mpr (InnerProductSpace.isPositive_rankOne_self x)
-
 /-- For a Hilbert basis `bᵢ` the positive operator `C⋆ C` is the supremum of the finite sums of the
 rank-one operators `|C⋆ bᵢ⟩⟨C⋆ bᵢ|`. -/
 lemma isLUB_sum_selfRankOne {ι : Type*} (b : HilbertBasis ι ℂ H) (C : H →L[ℂ] H) :
@@ -178,15 +167,6 @@ lemma exists_seq_monotone_tendsto {α β : Type*} [Preorder α] [IsDirectedOrder
   let u : ℕ → α := Nat.rec (a 0) fun n x ↦ c x (a (n + 1))
   exact ⟨u, monotone_nat_of_le_succ fun _ ↦ hl _ _,
     hs.tendsto fun n ↦ ha n _ (by cases n <;> simp [u, hr])⟩
-
-/-- On a separable Hilbert space the order of operators is tested on a dense sequence of vectors. -/
-lemma le_iff_trace_smul_rankOne_denseSeq_le [SeparableSpace H] {A B : H →L[ℂ] H} :
-    A ≤ B ↔ ∀ n, trace (A • rankOne (denseSeq H n) (denseSeq H n)) ≤
-      trace (B • rankOne (denseSeq H n) (denseSeq H n)) := by
-  simp_rw [← sub_nonneg (b := A), nonneg_iff_trace_smul_rankOne_nonneg, trace_smul_rankOne,
-    ← sub_nonneg (b := ⟪_, A _⟫_ℂ), ← inner_sub_right, ← sub_apply]
-  refine ⟨fun h n ↦ h _, fun h x ↦ (denseRange_denseSeq H).induction_on x ?_ h⟩
-  exact isClosed_le continuous_const (continuous_id.inner (B - A).continuous)
 
 /-- On a separable Hilbert space a directed set of self-adjoint operators contains an increasing
 sequence with the same supremum. -/
