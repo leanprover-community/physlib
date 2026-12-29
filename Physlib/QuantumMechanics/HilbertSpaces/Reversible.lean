@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
-public import Physlib.QuantumMechanics.HilbertSpaces.Basic
+public import Physlib.QuantumMechanics.HilbertSpaces.Channel
 
 /-!
 # Reversible quantum channels
@@ -21,6 +21,8 @@ A reversible quantum channel sends an observable `A` to `U A U⋆` for a unitary
 unique up to a phase. So the reversible quantum channels form the projective unitary group of the
 Hilbert space.
 
+The reversible quantum channel `A ↦ U⋆ A U` evolves a density operator `ρ` to `U ρ U⋆`.
+
 ## ii. Key results
 
 - `QuantumMechanics.ProjectiveUnitary` : unitaries up to a global phase.
@@ -30,11 +32,14 @@ Hilbert space.
   projective unitaries.
 - `QuantumMechanics.extend_reversibleQuantumChannelEquiv_symm` : the reversible quantum channel
   of a unitary `U` sends `A` to `U A U⋆`.
+- `QuantumMechanics.toOperator_comap_reversible` : the channel `A ↦ U⋆ A U` evolves `ρ` to
+  `U ρ U⋆`.
 
 ## iii. Table of contents
 
 - A. The projective unitary group
 - B. Reversible quantum channels
+- C. The evolution of density operators
 
 ## iv. References
 
@@ -44,7 +49,8 @@ Hilbert space.
 
 @[expose] public section
 
-open ProbabilisticTheory
+open ProbabilisticTheory ContinuousLinearMap InnerProductSpace
+open scoped InnerProductSpace
 
 namespace QuantumMechanics
 
@@ -81,5 +87,29 @@ lemma extend_reversibleQuantumChannelEquiv_symm (U : unitary 𝓑(H)) (A : 𝓑(
     ((reversibleQuantumChannelEquiv H).symm U : QuantumChannel H H).1.extend A =
       U * A * star (U : 𝓑(H)) :=
   Channel.extend_ofStarAlgHom_apply _ A
+
+/-! ## C. The evolution of density operators -/
+
+/-- The reversible quantum channel of a unitary is normal. -/
+lemma upperScottContinuous_reversibleQuantumChannelEquiv_symm (U : unitary 𝓑(H)) :
+    UpperScottContinuous ((reversibleQuantumChannelEquiv H).symm U : QuantumChannel H H).1 :=
+  (Channel.reversibleOfStarAlgEquiv
+    (Unitary.conjStarAlgAut ℂ 𝓑(H) U)).upperScottContinuous_toChannel
+
+variable {H}
+
+/-- For the reversible quantum channel `Φ(A) = U⋆ A U` the density operator `Φ⋆ ρ` is
+`U ρ U⋆`. -/
+lemma toOperator_comap_reversible (U : unitary 𝓑(H)) (ρ : DensityOperator H) :
+    (ρ.comap (upperScottContinuous_reversibleQuantumChannelEquiv_symm H (star U))).1.toOperator =
+      U * ρ.1.toOperator * star (U : 𝓑(H)) := by
+  refine ContinuousLinearMap.ext fun x ↦ ext_inner_left ℂ fun y ↦ ?_
+  have h : star (U : 𝓑(H)) * rankOne ℂ x y * U =
+      rankOne ℂ (star (U : 𝓑(H)) x) (star (U : 𝓑(H)) y) := by
+    ext z
+    simp [star_eq_adjoint, adjoint_inner_left]
+  rw [DensityOperator.inner_comap, extend_reversibleQuantumChannelEquiv_symm, Unitary.coe_star,
+    star_star, h, TraceClass.trace_mulRight, TraceClass.trace_rankOne_smul]
+  simp [star_eq_adjoint, adjoint_inner_left]
 
 end QuantumMechanics
