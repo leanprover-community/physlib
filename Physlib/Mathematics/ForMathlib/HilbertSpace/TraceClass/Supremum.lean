@@ -175,6 +175,17 @@ lemma exists_directedOn_isLUB {A : selfAdjoint (H →L[ℂ] H)} (hA : 0 ≤ A) :
 
 /-! ## D. Increasing sequences on a separable Hilbert space -/
 
+/-- A limit along a directed order is the limit along an increasing sequence. -/
+lemma exists_seq_monotone_tendsto {α β : Type*} [Preorder α] [IsDirectedOrder α] [Nonempty α]
+    {l : Filter β} [l.IsCountablyGenerated] {f : α → β} (h : Tendsto f atTop l) :
+    ∃ u : ℕ → α, Monotone u ∧ Tendsto (f ∘ u) atTop l := by
+  obtain ⟨s, hs⟩ := l.exists_antitone_basis
+  choose a ha using fun n ↦ eventually_atTop.mp (h.eventually (hs.mem n))
+  choose c hl hr using exists_ge_ge (α := α)
+  let u : ℕ → α := Nat.rec (a 0) fun n x ↦ c x (a (n + 1))
+  exact ⟨u, monotone_nat_of_le_succ fun _ ↦ hl _ _,
+    hs.tendsto fun n ↦ ha n _ (by cases n <;> simp [u, hr])⟩
+
 /-- On a separable Hilbert space the order of operators is tested on a dense sequence of vectors. -/
 lemma le_iff_trace_smul_rankOne_denseSeq_le [SeparableSpace H] {A B : H →L[ℂ] H} :
     A ≤ B ↔ ∀ n, trace (A • rankOne (denseSeq H n) (denseSeq H n)) ≤
@@ -191,22 +202,13 @@ lemma exists_monotone_isLUB [SeparableSpace H] {d : Set (selfAdjoint (H →L[ℂ
     ∃ u : ℕ → selfAdjoint (H →L[ℂ] H), Monotone u ∧ (∀ n, u n ∈ d) ∧ IsLUB (Set.range u) B := by
   have := hdir.isDirectedOrder
   have := hd.to_subtype
-  let f (A : selfAdjoint (H →L[ℂ] H)) (n : ℕ) : ℂ :=
-    trace ((A : H →L[ℂ] H) • rankOne (denseSeq H n) (denseSeq H n))
-  have h : Tendsto (fun A : d ↦ f A) atTop (𝓝 (f B)) := tendsto_pi_nhds.mpr fun n ↦
-    tendsto_trace_smul_of_isLUB (Subtype.val_monotone (· ∈ d)) (by simpa using hB) _
-  have := atTop_neBot.mono h.le_comap
-  obtain ⟨a, ha⟩ := exists_seq_tendsto (comap (fun A : d ↦ f A) (𝓝 (f B)))
-  choose c hl hr using exists_ge_ge (α := d)
-  let u : ℕ → d := Nat.rec (a 0) fun n A ↦ c A (a (n + 1))
-  have hu (n : ℕ) : a n ≤ u n := by cases n <;> simp [u, hr]
-  refine ⟨Subtype.val ∘ u, (Subtype.val_monotone _).comp (monotone_nat_of_le_succ fun _ ↦ hl _ _),
-    fun n ↦ (u n).2, Set.forall_mem_range.mpr fun n ↦ hB.1 (u n).2, ?_⟩
+  obtain ⟨u, hu, hlim⟩ := exists_seq_monotone_tendsto (tendsto_pi_nhds.mpr fun n ↦
+    tendsto_trace_smul_of_isLUB (Subtype.val_monotone (· ∈ d)) (by simpa using hB)
+      (rankOne (denseSeq H n) (denseSeq H n)))
+  refine ⟨Subtype.val ∘ u, (Subtype.val_monotone _).comp hu, fun n ↦ (u n).2,
+    Set.forall_mem_range.mpr fun n ↦ hB.1 (u n).2, ?_⟩
   intro C hC
-  have haC (k : ℕ) : (a k : selfAdjoint (H →L[ℂ] H)) ≤ C :=
-    (Subtype.coe_le_coe.mpr (hu k)).trans (hC ⟨k, rfl⟩)
-  exact le_iff_trace_smul_rankOne_denseSeq_le.mpr <| Pi.le_def.mp <|
-    le_of_tendsto' (tendsto_comap_iff.mp ha) fun k ↦
-      le_iff_trace_smul_rankOne_denseSeq_le.mp (haC k)
+  exact le_iff_trace_smul_rankOne_denseSeq_le.mpr <| Pi.le_def.mp <| le_of_tendsto' hlim
+    fun k ↦ le_iff_trace_smul_rankOne_denseSeq_le.mp (hC ⟨k, rfl⟩)
 
 end ContinuousLinearMap.TraceClass
