@@ -56,6 +56,8 @@ differentiability from `g`.
   `∑ μ ν, g^{μν} g_{μν} = 1 + d`.
 - `CoordinateMetric.sum_ginvComp_mul_add_gComp` gives the trace of `a T + b g` in terms of
   the trace of `T` and the spacetime dimension.
+- `CoordinateMetric.stressEnergyTrace` contracts the covariant stress-energy components
+  with the inverse metric in any number of spatial dimensions.
 - `CoordinateMetric.transpose_ginvMatrix`, `CoordinateMetric.ginvMatrix_mul_gMatrix` : symmetry of
   the inverse metric matrix and both matrix inverse relations on the regular domain.
 - `CoordinateMetric.contract_ginvComp_gComp` : recovering a vector from its metric-lowered
@@ -300,6 +302,8 @@ lemma minkowski_g_eq {d : ℕ} (x y : SpaceTime d) : (minkowski d).g y = (minkow
 On the regular domain of a coordinate metric, the inverse metric matrix equals the matrix inverse
 of the covariant metric, the inverse metric tensor is symmetric, its components inherit
 differentiability at interior points, and the Kronecker-delta contraction identities hold.
+Contracting a covariant stress-energy tensor with the inverse metric gives its scalar trace.
+This contraction uses only the components at the point and requires no metric derivatives.
 
 -/
 
@@ -360,6 +364,16 @@ lemma sum_ginvComp_mul_add_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTi
   simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
+
+/-- The trace `g^{μν} T_{μν}` of the covariant stress-energy components in a metric chart. -/
+noncomputable def stressEnergyTrace {d : ℕ} (C : CoordinateMetric d)
+    (T : SpaceTime d → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (x : SpaceTime d) : ℝ :=
+  ∑ i, ∑ j, C.ginvComp x i j * T x i j
+
+/-- The stress-energy trace contracts both indices of the source with the inverse metric. -/
+lemma stressEnergyTrace_def {d : ℕ} (C : CoordinateMetric d)
+    (T : SpaceTime d → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (x : SpaceTime d) :
+    C.stressEnergyTrace T x = ∑ i, ∑ j, C.ginvComp x i j * T x i j := rfl
 
 /-- Matrix product `gMatrix * ginvMatrix = 1` on the regular domain. -/
 lemma gMatrix_mul_ginvMatrix {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}

@@ -93,16 +93,6 @@ lemma EinsteinFieldEquationAt.stressEnergy_symm (h : C.EinsteinFieldEquationAt c
 
 /-! ## B. Stress-energy trace and scalar curvature -/
 
-/-- The trace `g^{μν} T_{μν}` of the covariant stress-energy components in a metric chart. -/
-noncomputable def stressEnergyTrace {d : ℕ} (C : CoordinateMetric d)
-    (T : SpaceTime d → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (x : SpaceTime d) : ℝ :=
-  ∑ i, ∑ j, C.ginvComp x i j * T x i j
-
-/-- The stress-energy trace contracts both indices of the source with the inverse metric. -/
-lemma stressEnergyTrace_def {d : ℕ} (C : CoordinateMetric d)
-    (T : SpaceTime d → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (x : SpaceTime d) :
-    C.stressEnergyTrace T x = ∑ i, ∑ j, C.ginvComp x i j * T x i j := rfl
-
 /-- The trace of the four-dimensional field equation fixes the scalar curvature at the point. -/
 lemma EinsteinFieldEquationAt.ricciScalar_eq (h : C.EinsteinFieldEquationAt c Λ G T x) :
     C.ricciScalar x = 4 * Λ - 8 * Real.pi * G / (c : ℝ) ^ 4 * C.stressEnergyTrace T x := by

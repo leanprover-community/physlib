@@ -132,15 +132,16 @@ of light. The covariant stress-energy components use the same chart as the metri
 At an interior point where the metric is twice continuously differentiable and $G \ne 0$,
 the equation forces these components to be symmetric [27].
 
-Contracting with the inverse metric gives $R = 4\Lambda - \kappa T$, where
-$T = g^{\mu\nu}T_{\mu\nu}$. A trace-free source therefore gives $R = 4\Lambda$ [28].
-The scalar equation is preserved under changes of units [29].
+In any spacetime dimension the inverse metric gives the stress-energy trace
+$T = g^{\mu\nu}T_{\mu\nu}$ [28]. In four dimensions, contracting the field equation gives
+$R = 4\Lambda - \kappa T$. A trace-free source therefore gives $R = 4\Lambda$ [29].
+The scalar equation is preserved under changes of units [30].
 
 Substituting the trace back into the field equation gives the equivalent trace-reversed form
 $R_{\mu\nu} = \kappa (T_{\mu\nu} - \frac{1}{2} T g_{\mu\nu}) + \Lambda g_{\mu\nu}$.
-Contracting this equation recovers the same scalar curvature [30]. When every source component
+Contracting this equation recovers the same scalar curvature [31]. When every source component
 vanishes at the point, the field equation reduces to the vacuum condition
-$R_{\mu\nu} = \Lambda g_{\mu\nu}$ [30][23].
+$R_{\mu\nu} = \Lambda g_{\mu\nu}$ [31][23].
 
 ### Kretschmann scalar
 
@@ -281,15 +282,16 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
 27. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
     `CoordinateMetric.EinsteinFieldEquationAt`,
     `CoordinateMetric.EinsteinFieldEquationAt.stressEnergy_symm`
-28. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
-    `CoordinateMetric.stressEnergyTrace`, `CoordinateMetric.stressEnergyTrace_def`,
+28. PhyslibAlpha/Relativity/General/CoordinateMetric/Basic.lean —
+    `CoordinateMetric.stressEnergyTrace`, `CoordinateMetric.stressEnergyTrace_def`
+29. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
     `CoordinateMetric.EinsteinFieldEquationAt.ricciScalar_eq`,
     `CoordinateMetric.EinsteinFieldEquationAt.ricciScalar_eq_of_stressEnergyTrace_eq_zero`
-29. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
+30. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
     `CoordinateMetric.EinsteinTraceEquation`,
     `CoordinateMetric.einsteinTraceEquation_isDimensionallyCorrect`,
     `CoordinateMetric.EinsteinFieldEquationAt.einsteinTraceEquation_scaleUnit`
-30. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
+31. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
     `CoordinateMetric.ricciScalar_eq_of_ricciComp_eq`,
     `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp`,
     `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp_eq_of_vacuum`
