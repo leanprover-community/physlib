@@ -43,7 +43,6 @@ Hilbert space it then preserves suprema of all increasing families of observable
 @[expose] public section
 
 open ProbabilisticTheory ContinuousLinearMap
-open scoped InnerProductSpace
 
 namespace QuantumMechanics
 
@@ -84,11 +83,6 @@ lemma trace_comap (A : 𝓑(H)) :
     ((ρ.comap hΦ).1.mulRight A).trace = (ρ.1.mulRight (Φ.extend A)).trace := by
   rw [← extend_toState, toState_comap, State.extend_comap, ← extend_toState]
   rfl
-
-/-- The matrix elements of `Φ⋆ ρ` are `⟪y, Φ⋆ρ x⟫ = tr (ρ Φ(|x⟩⟨y|))`. -/
-lemma inner_comap (x y : H) : ⟪y, (ρ.comap hΦ).1.toOperator x⟫_ℂ =
-    (ρ.1.mulRight (Φ.extend (InnerProductSpace.rankOne ℂ x y))).trace := by
-  rw [← trace_comap, TraceClass.trace_mulRight, TraceClass.trace_rankOne_smul]
 
 end DensityOperator
 

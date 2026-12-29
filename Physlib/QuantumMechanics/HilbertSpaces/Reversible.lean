@@ -108,8 +108,9 @@ lemma toOperator_comap_reversible (U : unitary 𝓑(H)) (ρ : DensityOperator H)
       rankOne ℂ (star (U : 𝓑(H)) x) (star (U : 𝓑(H)) y) := by
     ext z
     simp [star_eq_adjoint, adjoint_inner_left]
-  rw [DensityOperator.inner_comap, extend_reversibleQuantumChannelEquiv_symm, Unitary.coe_star,
-    star_star, h, TraceClass.trace_mulRight, TraceClass.trace_rankOne_smul]
+  rw [← TraceClass.trace_rankOne_smul, ← TraceClass.trace_mulRight, DensityOperator.trace_comap,
+    extend_reversibleQuantumChannelEquiv_symm, Unitary.coe_star, star_star, h,
+    TraceClass.trace_mulRight, TraceClass.trace_rankOne_smul]
   simp [star_eq_adjoint, adjoint_inner_left]
 
 end QuantumMechanics
