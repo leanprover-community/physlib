@@ -347,12 +347,15 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.Commute
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.SumSmulPow
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Decomposition
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Rotation
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.LocallyConvex.WithSeminorms
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 public import PhyslibAlpha.Mathematics.ForMathlib.Data.Real.Unbounded
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 public import PhyslibAlpha.Mathematics.ForMathlib.Finset
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.IsManifold.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.Geometry.Manifold.VectorField.Pullback
 public import PhyslibAlpha.Mathematics.ForMathlib.RingTheory.TensorProduct.Derivation
 public import PhyslibAlpha.Mathematics.Fourier.Integral
 public import PhyslibAlpha.Mathematics.Fourier.Inversion
@@ -360,6 +363,7 @@ public import PhyslibAlpha.Mathematics.Fourier.LinearChange
 public import PhyslibAlpha.Mathematics.Fourier.Marginal
 public import PhyslibAlpha.Mathematics.Fourier.SchwartzDecay
 public import PhyslibAlpha.Mathematics.GeneralizedKronecker
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.Adjoint
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.MatrixClosedSubgroup
 public import PhyslibAlpha.Mathematics.Geometry.Simplex
