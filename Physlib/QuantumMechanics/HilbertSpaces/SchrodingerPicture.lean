@@ -6,38 +6,32 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
-public import Physlib.ProbabilisticTheory.Measurement.Distribution
 public import Physlib.QuantumMechanics.HilbertSpaces.NormalState
 
 /-!
-# The Schrödinger picture
+# The Schrödinger picture of a quantum system
 
-Evolving the state and evolving the observables predict the same measurement outcomes.
+A normal channel evolves density operators.
 
 ## i. Overview
 
-A channel `Φ` evolves the observables of a quantum system. This is the Heisenberg picture. In the
-Schrödinger picture the observables stay fixed and the density operator `ρ` evolves to a density
-operator `Φ⋆ ρ` with the same expectation values `tr (Φ⋆ρ A) = tr (ρ Φ(A))`. Every normal channel
-has a Schrödinger picture. For a unitary operator `U` the observable `A` evolves to `U⋆ A U` and
-the density operator `ρ` to `U ρ U⋆`.
+In the Heisenberg picture a channel `Φ` evolves the observables of a quantum system. In the
+Schrödinger picture the density operator `ρ` evolves to a density operator `Φ⋆ ρ` with the same
+expectation values `tr (Φ⋆ρ A) = tr (ρ Φ(A))`. Every normal channel has a Schrödinger picture.
 
-A measurement cannot tell the two pictures apart. The outcomes have the same probabilities.
+For a unitary operator `U` the observable `A` evolves to `U⋆ A U` and the density operator `ρ`
+evolves to `U ρ U⋆`.
 
 ## ii. Key results
 
 - `QuantumMechanics.schrodinger` : the density operator `Φ⋆ ρ` after a normal channel `Φ`.
-- `QuantumMechanics.distribution_schrodinger` : both pictures give the same distribution of
-  measurement outcomes.
-- `QuantumMechanics.measureReal_distribution_toState` : an event `s` has the probability
-  `tr (ρ E(s))` for the effect `E(s)` of the measurement.
+- `QuantumMechanics.trace_schrodinger` : both pictures give the same expectation values.
 - `QuantumMechanics.schrodinger_heisenberg` : a unitary `U` evolves `ρ` to `U ρ U⋆`.
 
 ## iii. Table of contents
 
 - A. Density operators after a channel
-- B. Measurement outcomes
-- C. Unitary evolution
+- B. Unitary evolution
 
 ## iv. References
 
@@ -76,27 +70,7 @@ lemma trace_schrodinger (A : 𝓑(H)) :
     ← DensityOperator.extend_toState]
   rfl
 
-/-! ## B. Measurement outcomes -/
-
-variable {X : Type*} [MeasurableSpace X] (M : (quantum H).Measurement X)
-
-/-- In the state of a density operator `ρ` an event `s` has the probability `tr (ρ E(s))` for the
-effect `E(s)` of the measurement. -/
-lemma measureReal_distribution_toState (ρ : DensityOperator H) (s : Classical.Event X) :
-    (M.distribution ρ.toState ρ.isNormal_toState : MeasureTheory.Measure X).real s =
-      (ρ.1.mulRight (M.effect s : 𝓑(H))).trace.re :=
-  (M.measureReal_distribution _ _ s).trans (ρ.toState_apply _)
-
-/-- Measuring `M` after the density operator has evolved gives the same distribution of outcomes as
-measuring the evolved `M`. -/
-lemma distribution_schrodinger :
-    M.distribution (schrodinger hΦ ρ).toState (schrodinger hΦ ρ).isNormal_toState =
-      (M.map Φ (Channel.isNormal_of_upperScottContinuous hΦ)).distribution
-        ρ.toState ρ.isNormal_toState := by
-  simp only [toState_schrodinger]
-  rfl
-
-/-! ## C. Unitary evolution -/
+/-! ## B. Unitary evolution -/
 
 /-- A unitary `U` evolves an observable `A` to `U⋆ A U`. -/
 noncomputable def heisenberg (U : unitary 𝓑(H)) : Channel (quantum H) (quantum H) :=

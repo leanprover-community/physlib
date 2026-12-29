@@ -17,15 +17,22 @@ In a normal state a measurement has a probability distribution of outcomes.
 
 The probability of an event is the expectation value of its effect.
 
+A channel evolves the observables in the Heisenberg picture and the states in the Schrödinger
+picture. A measurement cannot tell the two pictures apart because its outcomes have the same
+probabilities.
+
 ## ii. Key results
 
 - `ProbabilisticTheory.Measurement.distribution` : the distribution of outcomes.
 - `ProbabilisticTheory.Measurement.measureReal_distribution` : the probability of an event is the
   expectation value of its effect.
+- `ProbabilisticTheory.Measurement.distribution_comap` : the Schrödinger and the Heisenberg picture
+  give the same distribution of outcomes.
 
 ## iii. Table of contents
 
 - A. The distribution of outcomes
+- B. The Schrödinger and the Heisenberg picture
 
 ## iv. References
 
@@ -57,5 +64,13 @@ lemma measureReal_distribution (s : Event X) :
 lemma integral_distribution (f : Observables (measurable X)) :
     ∫ x, f x ∂(M.distribution ω hω : Measure X) = ω (M.toChannel f) :=
   DFunLike.congr_fun (ofDistribution_distribution (ω.comap M.toChannel) (M.isNormal.comp hω)) f
+
+/-! ## B. The Schrödinger and the Heisenberg picture -/
+
+/-- Measuring `M` in the evolved state gives the same distribution of outcomes as measuring the
+evolved `M` in the original state. -/
+lemma distribution_comap {Q : ProbabilisticTheory} {ω : Q.State} (hω : ω.IsNormal)
+    {Φ : Channel P Q} (hΦ : Φ.IsNormal) :
+    M.distribution (ω.comap Φ) (hΦ.comp hω) = (M.map Φ hΦ).distribution ω hω := rfl
 
 end ProbabilisticTheory.Measurement

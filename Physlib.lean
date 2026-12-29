@@ -524,6 +524,7 @@ public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Phase
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.PauliChannel
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.PauliGroup
 public import Physlib.QuantumMechanics.HilbertSpaces.Reversible
+public import Physlib.QuantumMechanics.HilbertSpaces.SchrodingerPicture
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.DirichletSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Fourier
@@ -533,7 +534,6 @@ public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.PositionStates
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.SchwartzSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.SobolevSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.TensorProducts.CompleteTensorProduct
-public import Physlib.QuantumMechanics.HilbertSpaces.SchrodingerPicture
 public import Physlib.QuantumMechanics.HilbertSpaces.VectorState
 public import Physlib.QuantumMechanics.Hydrogen.Basic
 public import Physlib.QuantumMechanics.Hydrogen.LaplaceRungeLenzVector

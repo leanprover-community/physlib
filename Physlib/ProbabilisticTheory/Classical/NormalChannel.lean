@@ -7,6 +7,8 @@ module
 
 public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Classical.NormalState
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Probability.Kernel.Deterministic
 public import Mathlib.Probability.Kernel.MeasurableIntegral
 
@@ -31,6 +33,8 @@ A normal channel is extreme exactly when its Markov kernel is deterministic.
 ## ii. Key results
 
 - `ProbabilisticTheory.Classical.ofKernel` : the channel of a Markov kernel.
+- `ProbabilisticTheory.Classical.ofDistribution_comap_ofKernel` : a Markov kernel evolves
+  probability distributions in the Schrödinger picture.
 - `ProbabilisticTheory.Classical.toKernel` : the Markov kernel of a normal channel.
 - `ProbabilisticTheory.Classical.kernelEquiv` : normal channels are Markov kernels.
 - `ProbabilisticTheory.Classical.isExtreme_iff_preservesSharp` : a normal classical channel is
@@ -106,6 +110,16 @@ lemma isNormal_ofKernel : IsNormal (ofKernel κ) := by
   apply isLUB_range_of_apply
   intro x
   exact isNormal_ofDistribution (κ x) f g hf hg
+
+/-- In the Schrödinger picture a probability distribution `μ` of configurations evolves by the
+Markov kernel `κ` to the distribution `κ ∘ₘ μ`. -/
+lemma ofDistribution_comap_ofKernel (μ : Measure Y) [IsProbabilityMeasure μ] :
+    (ofDistribution μ).comap (ofKernel κ) = ofDistribution (κ ∘ₘ μ) := by
+  ext f
+  have h := integrable f (κ ∘ₘ μ)
+  rw [Measure.comp_eq_comp_const_apply] at h
+  simp only [State.comap_apply, ofDistribution_apply, ofKernel_apply]
+  rw [Measure.comp_eq_comp_const_apply, Kernel.integral_comp h, Kernel.const_apply]
 
 /-! ## B. Markov kernels of normal channels -/
 

@@ -71,7 +71,8 @@ lemma toPositiveLinearMap_apply (ω : P.State) (A : P.Observables) :
 
 -/
 
-/-- Pull back a state by applying the channel before evaluating each observable. -/
+/-- Pull back a state by applying the channel before evaluating each observable. This is the
+Schrödinger picture of the channel. -/
 def comap (ω : Q.State) (f : Channel P Q) : P.State := ω.comp f
 
 @[simp]
