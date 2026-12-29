@@ -223,15 +223,8 @@ lemma coe_cayleyOpenPartialHomeomorph_apply {X : lorentzAlgebra d}
   dsimp only [cayleyOpenPartialHomeomorph]
   rw [dite_eq_left ((mem_cayleyOpenPartialHomeomorph_source_iff _).mp h)]
 
-/-- The Cayley matrix of a generator preserves the Minkowski product on the chart domain. -/
-lemma one_add_mul_one_sub_inv_mem_lorentzGroup (X : lorentzAlgebra d)
-    (h : IsUnit (1 - (1 / 2 : ℝ) • X.val)) :
-    (1 + (1 / 2 : ℝ) • X.val) * (1 - (1 / 2 : ℝ) • X.val)⁻¹ ∈ LorentzGroup d := by
-  have hs := (mem_cayleyOpenPartialHomeomorph_source_iff X).mpr h
-  rw [← coe_cayleyOpenPartialHomeomorph_apply hs]
-  exact (cayleyOpenPartialHomeomorph d X).property
-
-/-- The generator coordinate of a Lorentz transformation on the chart target. -/
+/-- For a Lorentz transformation `L` without eigenvalue `-1`, the inverse Cayley chart gives
+twice the matrix `(L - 1) * (L + 1)⁻¹`. -/
 lemma coe_cayleyOpenPartialHomeomorph_symm_apply {L : LorentzGroup d}
     (h : L ∈ (cayleyOpenPartialHomeomorph d).target) :
     ((cayleyOpenPartialHomeomorph d).symm L).val = (2 : ℝ) • ((L.val - 1) * (L.val + 1)⁻¹) := by
@@ -240,16 +233,6 @@ lemma coe_cayleyOpenPartialHomeomorph_symm_apply {L : LorentzGroup d}
   dsimp only [cayleyOpenPartialHomeomorph]
   rw [dite_eq_left ((mem_cayleyOpenPartialHomeomorph_target_iff _).mp h)]
   rfl
-
-/-- For a Lorentz transformation `L` without eigenvalue `-1`, the matrix `(L - 1) * (L + 1)⁻¹`
-lies in the Lorentz algebra and gives half the Cayley coordinate. -/
-lemma sub_one_mul_add_one_inv_mem_lorentzAlgebra (L : LorentzGroup d) (h : IsUnit (L.val + 1)) :
-    (L.val - 1) * (L.val + 1)⁻¹ ∈ lorentzAlgebra d := by
-  have hm := ((1 / 2 : ℝ) • (cayleyOpenPartialHomeomorph d).symm L).property
-  rw [SetLike.val_smul, coe_cayleyOpenPartialHomeomorph_symm_apply
-    ((mem_cayleyOpenPartialHomeomorph_target_iff _).mpr h), smul_smul,
-    show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul] at hm
-  exact hm
 
 /-- Zero belongs to the domain of the Cayley chart. -/
 lemma zero_mem_cayleyOpenPartialHomeomorph_source (d : ℕ) :
@@ -306,8 +289,11 @@ lemma analyticAt_cayleyCoordinates {A : Matrix (Fin 1 ⊕ Fin d) (Fin 1 ⊕ Fin 
 /-- On a Lorentz matrix with no eigenvalue `-1`, the projection leaves the inverse unchanged. -/
 lemma cayleyCoordinates_val (L : LorentzGroup d) (h : IsUnit (L.val + 1)) :
     (cayleyCoordinates d L.val).val = (2 : ℝ) • ((L.val - 1) * (L.val + 1)⁻¹) := by
-  simp only [cayleyCoordinates, Submodule.projectionOnto_apply_of_mem_left _
-    (sub_one_mul_add_one_inv_mem_lorentzAlgebra L h)]
+  have hm := ((1 / 2 : ℝ) • (cayleyOpenPartialHomeomorph d).symm L).property
+  rw [SetLike.val_smul, coe_cayleyOpenPartialHomeomorph_symm_apply
+    ((mem_cayleyOpenPartialHomeomorph_target_iff _).mpr h), smul_smul,
+    show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul] at hm
+  simp only [cayleyCoordinates, Submodule.projectionOnto_apply_of_mem_left _ hm]
   rfl
 
 /-- On Lorentz matrices the extension agrees with the inverse Cayley chart.
@@ -332,7 +318,8 @@ The curve with coordinates `-s • K` therefore has the same tangent at zero as 
 of rapidity `s`.
 -/
 
-/-- At zero the differential of the Cayley parametrization sends each generator to its matrix. -/
+/-- For a Lorentz generator `X`, the Cayley matrix with coordinates `t • X`
+has derivative `X` at `t = 0`. -/
 lemma hasFDerivAt_cayleyOpenPartialHomeomorph_zero (d : ℕ) :
     HasFDerivAt (fun X => (cayleyOpenPartialHomeomorph d X).val)
       (lorentzAlgebra d).subtypeL 0 := by
