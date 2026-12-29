@@ -107,8 +107,9 @@ lemma continuous_iff_isNormal {ω : P.State} :
     Continuous (ω ∘ (toWeakObservables {φ : P.State | φ.IsNormal}).symm) ↔ ω.IsNormal := by
   refine continuous_weakObservables_iff_mem_span (φ := ω.toLinearMap).trans
     ⟨fun h A B hA hB ↦ ?_, fun h ↦ Submodule.subset_span ⟨ω, h, rfl⟩⟩
-  exact isLUB_of_tendsto_atTop ((OrderHomClass.mono ω).comp hA) <| tendsto_apply_of_mem_span
-    (S := {φ | φ.IsNormal}) (fun φ hφ ↦ tendsto_atTop_isLUB ((OrderHomClass.mono φ).comp hA) (hφ A B hA hB)) h
+  exact isLUB_of_tendsto_atTop ((OrderHomClass.mono ω).comp hA) <|
+    tendsto_apply_of_mem_span (S := {φ | φ.IsNormal}) (fun φ hφ ↦
+      tendsto_atTop_isLUB ((OrderHomClass.mono φ).comp hA) (hφ A B hA hB)) h
 
 /-- A state preserves suprema of all increasing families exactly when it is continuous in the
 topology of the states with this property. -/
@@ -122,7 +123,8 @@ lemma continuous_iff_upperScottContinuous {ω : P.State} :
   have hmono (φ : P.State) : Monotone fun A : d ↦ φ A :=
     (OrderHomClass.mono φ).comp (Subtype.val_monotone _)
   rw [Set.image_eq_range]
-  exact isLUB_of_tendsto_atTop (hmono ω) <| tendsto_apply_of_mem_span
-    (S := {φ | UpperScottContinuous φ}) (fun φ hφ ↦ tendsto_atTop_isLUB (hmono φ) (Set.image_eq_range φ d ▸ hφ hd hdir hB)) h
+  exact isLUB_of_tendsto_atTop (hmono ω) <|
+    tendsto_apply_of_mem_span (S := {φ | UpperScottContinuous φ}) (fun φ hφ ↦
+      tendsto_atTop_isLUB (hmono φ) (Set.image_eq_range φ d ▸ hφ hd hdir hB)) h
 
 end ProbabilisticTheory.State
