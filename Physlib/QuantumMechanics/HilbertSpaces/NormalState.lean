@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Physlib.ProbabilisticTheory.State.Pairing
+public import Physlib.ProbabilisticTheory.State.WeakTopology
 public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
 
 /-!
@@ -32,11 +33,14 @@ increase to the expectation value of `A`.
 - `QuantumMechanics.densityOperator` : the density operator of a normal state.
 - `QuantumMechanics.inner_densityOperator` : the matrix elements of the density operator.
 - `QuantumMechanics.densityOperatorEquiv` : the normal states are the density operators.
+- `QuantumMechanics.tendsto_weakObservables_iff` : observables converge in all normal states when
+  `tr (ρ Aᵢ)` converges for every density operator `ρ`.
 
 ## iii. Table of contents
 
 - A. The density operator of a normal state
 - B. Normal states are density operators
+- C. Ultraweak convergence
 
 ## iv. References
 
@@ -46,7 +50,7 @@ increase to the expectation value of `A`.
 
 @[expose] public section
 
-open ProbabilisticTheory ContinuousLinearMap InnerProductSpace
+open ProbabilisticTheory ContinuousLinearMap InnerProductSpace Filter Topology
 open scoped ComplexOrder InnerProductSpace
 
 namespace QuantumMechanics
@@ -149,5 +153,19 @@ noncomputable def densityOperatorEquiv :
   invFun ρ := ⟨ρ.toState, ρ.upperScottContinuous_toState⟩
   left_inv ω := Subtype.ext (toState_densityOperator ω.2)
   right_inv := densityOperator_toState
+
+/-! ## C. Ultraweak convergence -/
+
+/-- Quantum observables converge in all normal states exactly when `tr (ρ Aᵢ)` converges to
+`tr (ρ B)` for every density operator `ρ`. This is ultraweak convergence. -/
+lemma tendsto_weakObservables_iff {l : Filter ι} {A : ι → (quantum H).Observables}
+    {B : (quantum H).Observables} :
+    Tendsto (fun i ↦ State.toWeakObservables {ω | UpperScottContinuous ω} (A i)) l
+        (𝓝 (State.toWeakObservables {ω | UpperScottContinuous ω} B)) ↔
+      ∀ ρ : DensityOperator H, Tendsto (fun i ↦ (ρ.1.mulRight (A i : 𝓑(H))).trace) l
+        (𝓝 (ρ.1.mulRight (B : 𝓑(H))).trace) := by
+  rw [State.tendsto_weakObservables_iff]
+  simp only [← DensityOperator.extend_toState, State.extend_apply, tendsto_ofReal_iff]
+  exact Subtype.forall'.trans densityOperatorEquiv.forall_congr_left
 
 end QuantumMechanics
