@@ -6,9 +6,9 @@ General Relativity describes gravitation as the curvature of a four-dimensional 
 spacetime whose metric is the fundamental dynamical field. This API formalises the coordinate form
 of that geometry for an explicit metric together with its inverse on a chart: the Levi-Civita
 Christoffel symbols, the Riemann curvature tensor with its algebraic symmetries, the Ricci tensor
-and scalar obtained by contracting it, the Einstein tensor with its metric trace and the resulting
-vacuum and Einstein-space conditions, and the Kretschmann curvature invariant, on top of the
-coordinate differentiation and combinatorial lemmas those constructions rest on.
+and scalar obtained by contracting it, the Einstein tensor and its trace, the field equations in
+vacuum and with matter, and the Kretschmann curvature invariant. These constructions use
+coordinate differentiation and combinatorial identities.
 
 ## Content (Alpha)
 
@@ -38,17 +38,17 @@ identity [7].
 ### Metric geometry
 
 A spacetime metric on a chart carries a covariant metric field, its contravariant inverse, and the
-open set on which the two contract to the Kronecker delta, with symmetry of the metric stored as a
+domain on which the two contract to the Kronecker delta, with symmetry of the metric stored as a
 field of the structure so that index symmetry never has to be reproved [8]{4}. Evaluating both
 fields in the standard basis gives the components of the metric and of its inverse, the
 corresponding matrices, and the componentwise contractions expressing the two-sided inverse; as a
 consequence the inverse metric matrix is the matrix inverse of the metric matrix, the inverse metric
 is symmetric on the regular domain, and its components are differentiable wherever the metric
 components are. Lowering the components of a vector with the metric and raising them again with the
-inverse metric returns the vector, and the full double contraction of the inverse metric against
-the metric equals one plus the number of spatial dimensions. A constant metric, and the
-four-dimensional Minkowski metric of signature (−, +, +, +), are built from a pair of mutually
-inverse component tensors and serve as the flat reference backgrounds [8].
+inverse metric returns the vector. The trace of the metric in $d$ spatial dimensions is $1+d$,
+so the metric trace of $a T + b g$ is $a$ times the trace of $T$ plus $b(1+d)$ [8]. A constant
+metric and the four-dimensional Minkowski metric of signature (−, +, +, +) are built from
+mutually inverse component tensors and serve as flat reference backgrounds [8].
 
 ### Christoffel symbols
 
@@ -123,6 +123,24 @@ Einstein equation is equivalent to Ricci flatness, and the equation with a cosmo
 equivalent to the Einstein-space condition that the Ricci tensor be the constant times the metric,
 with scalar curvature four times the constant [23]{2}.
 
+### Einstein field equation with matter
+
+The four-dimensional Einstein field equation holds at a point of the metric domain when
+$G_{\mu\nu} + \Lambda g_{\mu\nu} = \kappa T_{\mu\nu}$, with $\kappa = 8\pi G/c^4$.
+The covariant stress-energy components use the same chart as the metric [27]{3}. At an interior
+point where the metric is twice continuously differentiable and $G \ne 0$, the equation forces
+these components to be symmetric [27].
+
+Contracting with the inverse metric gives $R = 4\Lambda - \kappa T$, where
+$T = g^{\mu\nu}T_{\mu\nu}$. A trace-free source therefore gives $R = 4\Lambda$ [28].
+The scalar equation is preserved under changes of units [29].
+
+Substituting the trace back into the field equation gives the equivalent trace-reversed form
+$R_{\mu\nu} = \kappa (T_{\mu\nu} - \frac{1}{2} T g_{\mu\nu}) + \Lambda g_{\mu\nu}$.
+Contracting this equation recovers the same scalar curvature [30]. When every source component
+vanishes at the point, the field equation reduces to the vacuum condition
+$R_{\mu\nu} = \Lambda g_{\mu\nu}$ [30][23].
+
 ### Kretschmann scalar
 
 The Kretschmann scalar is the full contraction of the curvature with itself, a quadratic invariant
@@ -168,6 +186,7 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
    `CoordinateMetric.ginvMatrix`, `CoordinateMetric.gComp_symm`, `CoordinateMetric.ofInvLeft`,
    `CoordinateMetric.const`, `CoordinateMetric.minkowski`, `CoordinateMetric.sum_g_mul_ginv`,
    `CoordinateMetric.sum_ginv_mul_g`, `CoordinateMetric.sum_ginvComp_mul_gComp`,
+   `CoordinateMetric.sum_ginvComp_mul_add_gComp`,
    `CoordinateMetric.ginvMatrix_eq_inv`, `CoordinateMetric.ginv_symm`,
    `CoordinateMetric.ginvComp_differentiableAt`, `CoordinateMetric.contract_ginvComp_gComp`
 9. PhyslibAlpha/Relativity/General/CoordinateMetric/Christoffel.lean —
@@ -258,6 +277,21 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
 26. PhyslibAlpha/Relativity/General/CoordinateMetric/Kretschmann.lean —
     `CoordinateMetric.kretschmann`, `CoordinateMetric.kretschmann_def`,
     `CoordinateMetric.kretschmann_eq_kretschmannOfRiemann`, `CoordinateMetric.kretschmann_const`
+27. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
+    `CoordinateMetric.EinsteinFieldEquationAt`,
+    `CoordinateMetric.EinsteinFieldEquationAt.stressEnergy_symm`
+28. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
+    `CoordinateMetric.stressEnergyTrace`, `CoordinateMetric.stressEnergyTrace_def`,
+    `CoordinateMetric.EinsteinFieldEquationAt.ricciScalar_eq`,
+    `CoordinateMetric.EinsteinFieldEquationAt.ricciScalar_eq_of_stressEnergyTrace_eq_zero`
+29. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
+    `CoordinateMetric.EinsteinTraceEquation`,
+    `CoordinateMetric.einsteinTraceEquation_isDimensionallyCorrect`,
+    `CoordinateMetric.EinsteinFieldEquationAt.einsteinTraceEquation_scaleUnit`
+30. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
+    `CoordinateMetric.ricciScalar_eq_of_traceReversed`,
+    `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp`,
+    `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp_eq_of_vacuum`
 
 ## References
 
