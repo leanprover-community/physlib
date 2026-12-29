@@ -8,9 +8,7 @@ of that geometry for an explicit metric together with its inverse on a chart: th
 Christoffel symbols, the Riemann curvature tensor with its algebraic symmetries, the Ricci tensor
 and scalar obtained by contracting it, the Einstein tensor and its trace, the field equations in
 vacuum and with matter, and the Kretschmann curvature invariant. These constructions use
-coordinate differentiation and combinatorial identities.
-
-Beyond this core, it develops the
+coordinate differentiation and combinatorial identities. Beyond this core, it develops the
 covariant Hessian and d'Alembertian, conformal rescalings, linearized perturbations and
 weak-field solutions. It also gives a shared layer for static diagonal charts and the static
 spherical, spheroidal, paraboloidal, toroidal and hyperboloidal families, their curvature, the
