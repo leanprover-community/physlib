@@ -132,7 +132,8 @@ def SameHandedness : Prop :=
 
 -/
 
-/-- The frame at rest at the origin of space, with the standard basis as axes. -/
+/-- The frame at rest at the origin of space, with time origin zero and the standard basis as
+axes. -/
 def standard (d : ℕ) : ReferenceFrame d where
   timeOrigin := 0
   origin _ := 0

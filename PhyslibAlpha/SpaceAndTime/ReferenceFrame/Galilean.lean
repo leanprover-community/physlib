@@ -95,8 +95,9 @@ lemma Orthonormal.eventCoord_eq (ho : F.Orthonormal) (e : TimeAndSpace d) : F.ev
 -/
 
 /-- The element of the Galilean group which relates two inertial orthonormal frames `F` and `F'`. It
-consists of the rotation or reflection between the axes, and of the velocity and the origin of `F`
-as seen from `F'`. -/
+consists of the rotation or reflection which turns the components of a vector in `F` into those in
+`F'`, of the velocity of `F` relative to `F'`, and of the coordinates in `F'` of the time origin of
+`F` and of its spatial origin at that time. -/
 def galileanChange (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
     (ho' : F'.Orthonormal) : GalileanGroup d where
   rotation := linearIsometryEquivToOrthogonal

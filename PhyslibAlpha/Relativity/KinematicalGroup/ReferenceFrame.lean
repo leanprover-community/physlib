@@ -23,8 +23,7 @@ A `KinematicalGroup` describes inertial frames only through the transformations 
 absolute time. This module shows that the transformations between them form the Galilean example of
 a kinematical group.
 
-The rotations alone are the transformations between those of these frames which are at rest relative
-to each other. Lorentz boosts mix time and space, and do not relate two frames of this kind.
+Lorentz boosts mix time and space, and do not relate two frames of this kind.
 
 The frames are taken to be orthonormal, with a common origin and axes of the same handedness. A
 kinematical group consists of linear transformations, and contains no changes of units and no
@@ -32,10 +31,11 @@ reflections.
 
 ## ii. Key results
 
-- `KinematicalGroup.mem_galilean_iff_exists_coordChange` : The elements of the Galilean group are
-  the changes of coordinates from a given frame.
+- `KinematicalGroup.mem_galilean_iff_exists_coordChange` : The elements of
+  `KinematicalGroup.galilean` are the changes of coordinates from a given inertial orthonormal frame
+  to those with a common origin and axes of the same handedness.
 - `KinematicalGroup.coe_galilean_eq_setOf_coordChange` : They are the changes of coordinates between
-  any two frames.
+  any two inertial orthonormal frames with a common origin and axes of the same handedness.
 
 ## iii. Table of contents
 
