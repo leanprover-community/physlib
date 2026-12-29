@@ -22,7 +22,6 @@ operators that converges in the trace norm.
 ## ii. Key results
 
 - `ContinuousLinearMap.TraceClass.rankOne` : the rank-one operator `|x⟩⟨y|` in the trace class.
-- `ContinuousLinearMap.TraceClass.selfRankOne` : the operator `|x⟩⟨x|` as a self-adjoint operator.
 - `ContinuousLinearMap.TraceClass.trace_smul_rankOne` : the trace of `A |x⟩⟨y|` is `⟪y, A x⟫`.
 - `ContinuousLinearMap.TraceClass.nonneg_iff_trace_smul_rankOne_nonneg` : positivity is tested
   on rank-one projections.
@@ -44,7 +43,6 @@ operators that converges in the trace norm.
 
 @[expose] public section
 
-open TopologicalSpace
 open scoped ComplexOrder InnerProductSpace
 
 namespace ContinuousLinearMap.TraceClass
@@ -65,17 +63,6 @@ lemma toOperator_rankOne (x y : H) :
 
 variable [CompleteSpace H]
 
-/-- The rank-one operator `|x⟩⟨x|` as a self-adjoint operator. -/
-noncomputable def selfRankOne (x : H) : selfAdjoint (H →L[ℂ] H) :=
-  ⟨InnerProductSpace.rankOne ℂ x x, (InnerProductSpace.isPositive_rankOne_self x).isSelfAdjoint⟩
-
-@[simp]
-lemma coe_selfRankOne (x : H) :
-    (selfRankOne x : H →L[ℂ] H) = InnerProductSpace.rankOne ℂ x x := rfl
-
-lemma selfRankOne_nonneg (x : H) : 0 ≤ selfRankOne x :=
-  nonneg_iff_isPositive.mpr (InnerProductSpace.isPositive_rankOne_self x)
-
 /-- The trace of `A |x⟩⟨y|` is the matrix element `⟪y, A x⟫`. -/
 @[simp]
 lemma trace_smul_rankOne (A : H →L[ℂ] H) (x y : H) :
@@ -94,15 +81,6 @@ lemma nonneg_iff_trace_smul_rankOne_nonneg {A : H →L[ℂ] H} :
   rw [trace_smul_rankOne, ← star_nonneg_iff (x := ⟪x, A x⟫_ℂ), Complex.star_def, inner_conj_symm,
     Complex.nonneg_iff]
   simp [Complex.ext_iff, eq_comm, and_comm]
-
-/-- On a separable Hilbert space the order of operators is tested on a dense sequence of vectors. -/
-lemma le_iff_trace_smul_rankOne_denseSeq_le [SeparableSpace H] {A B : H →L[ℂ] H} :
-    A ≤ B ↔ ∀ n, trace (A • rankOne (denseSeq H n) (denseSeq H n)) ≤
-      trace (B • rankOne (denseSeq H n) (denseSeq H n)) := by
-  simp_rw [← sub_nonneg (b := A), nonneg_iff_trace_smul_rankOne_nonneg, trace_smul_rankOne,
-    ← sub_nonneg (b := ⟪_, A _⟫_ℂ), ← inner_sub_right, ← sub_apply]
-  refine ⟨fun h n ↦ h _, fun h x ↦ (denseRange_denseSeq H).induction_on x ?_ h⟩
-  exact isClosed_le continuous_const (continuous_id.inner (B - A).continuous)
 
 /-- The trace norm of `|x⟩⟨y|` is the product of the norms. -/
 @[simp]
