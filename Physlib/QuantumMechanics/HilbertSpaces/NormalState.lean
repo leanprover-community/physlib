@@ -78,19 +78,23 @@ lemma stateOperator_nonneg (ω : (quantum H).State) : 0 ≤ stateOperator ω := 
   rw [TraceClass.trace_smul_rankOne, inner_stateOperator]
   exact map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
 
+/-- In a normal state the expectation value of `C⋆ C` is the sum of the expectation values of the
+rank-one operators `|C⋆ bᵢ⟩⟨C⋆ bᵢ|` for a Hilbert basis `bᵢ`. -/
+lemma hasSum_apply_selfRankOne (hω : UpperScottContinuous ω) (b : HilbertBasis ι ℂ H) (C : 𝓑(H)) :
+    HasSum (fun i ↦ ω (TraceClass.selfRankOne (star C (b i))))
+      (ω ⟨star C * C, .star_mul_self C⟩) := by
+  refine hasSum_of_isLUB_of_nonneg _ (fun _ ↦ map_nonneg ω (TraceClass.selfRankOne_nonneg _)) ?_
+  simpa [← Set.range_comp, Function.comp_def] using hω (Set.range_nonempty _)
+    (directedOn_range.mpr (Finset.sum_mono_set_of_nonneg fun _ ↦
+      TraceClass.selfRankOne_nonneg _).directed_le) (TraceClass.isLUB_sum_selfRankOne b C)
+
 /-- The diagonal entries of the operator of a normal state sum to one. -/
 lemma hasSum_inner_stateOperator (hω : UpperScottContinuous ω) (b : HilbertBasis ι ℂ H) :
     HasSum (fun i ↦ ⟪b i, stateOperator ω (b i)⟫_ℂ) 1 := by
-  have hr (i : ι) : (0 : (quantum H).Observables) ≤
-      ⟨rankOne ℂ (b i) (b i), (isPositive_rankOne_self _).isSelfAdjoint⟩ :=
-    nonneg_iff_isPositive.mpr (isPositive_rankOne_self _)
-  have h := hω (Set.range_nonempty _) (directedOn_range.mpr
-    (Finset.sum_mono_set_of_nonneg hr).directed_le)
-    (by simpa using TraceClass.isLUB_sum_rankOne b 1)
-  have hs := hasSum_of_isLUB_of_nonneg _ (fun i ↦ map_nonneg ω (hr i))
-    (by simpa [← Set.range_comp, Function.comp_def] using h)
-  convert Complex.hasSum_ofReal.mpr hs
-  · exact (inner_stateOperator ω _ _).trans (State.extend_apply ω ⟨_, _⟩)
+  have h := hasSum_apply_selfRankOne hω b 1
+  simp only [star_one, one_mul] at h
+  convert Complex.hasSum_ofReal.mpr h
+  · exact (inner_stateOperator ω _ _).trans (State.extend_apply ω (TraceClass.selfRankOne _))
   · exact ω.extend_one.symm.trans (State.extend_apply ω 1)
 
 /-- The density operator `ρ` of a normal state `ω` has the matrix elements
@@ -113,25 +117,23 @@ lemma inner_densityOperator (hω : UpperScottContinuous ω) (x y : H) :
 
 /-! ## B. Normal states are density operators -/
 
-/-- Normal states with the same expectation values of all trace-class observables are equal. -/
+/-- Normal states with the same expectation values of all rank-one operators `|x⟩⟨x|` are equal. -/
 lemma ext_of_upperScottContinuous (hω : UpperScottContinuous ω) (hφ : UpperScottContinuous φ)
-    (h : ∀ A : (quantum H).Observables, (A : 𝓑(H)).IsTraceClass → ω A = φ A) : ω = φ := by
-  refine State.ext_of_effect_eq ?_
-  intro e
-  obtain ⟨d, hd, hdir, ht, he⟩ := TraceClass.exists_directedOn_isLUB e.2.1
-  refine (hω hd hdir he).unique ?_
-  rw [Set.image_congr fun A hA ↦ h A (ht A hA)]
-  exact hφ hd hdir he
+    (h : ∀ x : H, ω (TraceClass.selfRankOne x) = φ (TraceClass.selfRankOne x)) : ω = φ := by
+  obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
+  refine State.ext_of_effect_eq fun e ↦ ?_
+  obtain ⟨C, hC⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Subtype.coe_le_coe.mpr e.2.1)
+  rw [show (e : (quantum H).Observables) = ⟨star C * C, .star_mul_self C⟩ from Subtype.ext hC]
+  exact (hasSum_apply_selfRankOne hω b C).unique
+    (by simpa only [h] using hasSum_apply_selfRankOne hφ b C)
 
 /-- A normal state is the state of its density operator. -/
 @[simp]
 lemma toState_densityOperator (hω : UpperScottContinuous ω) :
     (densityOperator ω hω).toState = ω := by
-  refine ext_of_upperScottContinuous (DensityOperator.upperScottContinuous_toState _) hω ?_
-  intro A hA
-  rw [← Complex.ofReal_inj, ← State.extend_apply, ← State.extend_apply,
-    DensityOperator.extend_toState]
-  exact TraceClass.trace_predualEquiv_symm_smul _ (.ofOperator A.1 hA)
+  refine ext_of_upperScottContinuous (DensityOperator.upperScottContinuous_toState _) hω fun x ↦ ?_
+  rw [← Complex.ofReal_inj, ← State.extend_apply, ← State.extend_apply]
+  simp [TraceClass.trace_mulRight, TraceClass.trace_rankOne_smul, inner_densityOperator]
 
 /-- The density operator of the state of a density operator is the density operator itself. -/
 @[simp]

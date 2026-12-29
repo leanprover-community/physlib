@@ -50,13 +50,9 @@ families of observables exactly when it is normal. -/
 lemma upperScottContinuous_iff_isNormal [TopologicalSpace.SeparableSpace H]
     {P : ProbabilisticTheory} {Φ : Channel (quantum H) P} :
     UpperScottContinuous Φ ↔ Φ.IsNormal := by
-  refine ⟨Channel.isNormal_of_upperScottContinuous, ?_⟩
-  intro hΦ d hd hdir A hA
+  refine ⟨Channel.isNormal_of_upperScottContinuous, fun hΦ d hd hdir A hA ↦ ?_⟩
   obtain ⟨u, hu, hud, huA⟩ := TraceClass.exists_monotone_isLUB hd hdir hA
-  refine ⟨(OrderHomClass.mono Φ).mem_upperBounds_image hA.1, ?_⟩
-  intro B hB
-  refine (hΦ u A hu huA).2 (Set.forall_mem_range.mpr ?_)
-  intro n
-  exact hB (Set.mem_image_of_mem Φ (hud n))
+  exact ⟨(OrderHomClass.mono Φ).mem_upperBounds_image hA.1, fun B hB ↦
+    (hΦ u A hu huA).2 (Set.forall_mem_range.mpr fun n ↦ hB (Set.mem_image_of_mem Φ (hud n)))⟩
 
 end QuantumMechanics
