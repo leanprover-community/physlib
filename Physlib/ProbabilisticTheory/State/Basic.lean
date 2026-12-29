@@ -79,6 +79,11 @@ def comap (ω : Q.State) (f : Channel P Q) : P.State := ω.comp f
 lemma comap_apply (ω : Q.State) (f : Channel P Q) (x : P.Observables) :
     ω.comap f x = ω (f x) := rfl
 
+/-- A state that evolves by `Φ` and then by `Ψ` evolves by the channel `A ↦ Φ (Ψ A)`. The
+observables evolve in the reversed order. -/
+lemma comap_comap {R : ProbabilisticTheory} (ω : R.State) (Φ : Channel Q R) (Ψ : Channel P Q) :
+    (ω.comap Φ).comap Ψ = ω.comap (Φ.comp Ψ) := rfl
+
 /-!
 
 ## C. Pure states

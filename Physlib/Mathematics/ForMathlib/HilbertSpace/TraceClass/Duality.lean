@@ -80,4 +80,17 @@ noncomputable def predualEquiv : (H →L[ℂ] H) ≃ₗᵢ[ℂ] StrongDual ℂ (
 @[simp]
 lemma predualEquiv_apply (A : H →L[ℂ] H) : predualEquiv A = tracePairing A := rfl
 
+/-- The operator `A` of a functional `φ` on the trace class satisfies `tr (A T) = φ T`. -/
+@[simp]
+lemma trace_predualEquiv_symm_smul (φ : StrongDual ℂ (TraceClass H)) (T : TraceClass H) :
+    trace (predualEquiv.symm φ • T) = φ T :=
+  DFunLike.congr_fun (predualEquiv.apply_symm_apply φ) T
+
+/-- The operator of a functional `φ` on the trace class has the matrix elements
+`⟪y, A x⟫ = φ |x⟩⟨y|`. -/
+@[simp]
+lemma inner_predualEquiv_symm (φ : StrongDual ℂ (TraceClass H)) (x y : H) :
+    ⟪y, predualEquiv.symm φ x⟫_ℂ = φ (rankOne x y) := by
+  rw [← trace_smul_rankOne, trace_predualEquiv_symm_smul]
+
 end ContinuousLinearMap.TraceClass
