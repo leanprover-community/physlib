@@ -40,6 +40,8 @@ terms of the trace-reversed source `T_{μν} - (T/2) g_{μν}` and the cosmologi
   where `T` is the metric trace of the stress-energy tensor.
 - `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp` gives the equivalent trace-reversed
   form of the field equation.
+- `CoordinateMetric.ricciScalar_eq_of_ricciComp_eq` recovers the scalar curvature directly
+  from the trace-reversed Ricci equation.
 - `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp_eq_of_vacuum` recovers the
   Einstein-space condition `R_{μν} = Λ g_{μν}` when the source vanishes at the point.
 - `CoordinateMetric.einsteinTraceEquation_isDimensionallyCorrect` shows that changing units
@@ -65,11 +67,11 @@ namespace GeneralRelativity.CoordinateMetric
 
 /-! ## A. The field equation and source symmetry -/
 
-/-- The Einstein field equation with source `T` and cosmological constant `Λ` holds at a regular
-chart point when every component satisfies `G_{μν} + Λ g_{μν} = (8 π G / c⁴) T_{μν}`.
-The numerical values `Λ` and `G` use the same system of units as `c`, the metric and the source
-in this chart. Section D gives their dimensions and checks changes of units for the scalar
-trace equation. -/
+/-- At a point of the metric domain, the Einstein field equation relates the Einstein tensor
+`G_{μν}` to the stress-energy components `T_{μν}` by `G_{μν} + Λ g_{μν} = (8 π G / c⁴) T_{μν}`.
+The cosmological constant `Λ` and Newton's constant `G` are numerical values in the same
+system of units as the speed of light `c`, the metric and the source in this chart.
+Section D gives their dimensions and checks changes of units for the scalar trace equation. -/
 def EinsteinFieldEquationAt (C : CoordinateMetric 3) (c : SpeedOfLight) (Λ G : ℝ)
     (T : SpaceTime 3 → (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → ℝ) (x : SpaceTime 3) : Prop :=
   x ∈ C.domain ∧ ∀ i j, C.einsteinComp x i j + Λ * C.gComp x i j =
@@ -78,9 +80,9 @@ def EinsteinFieldEquationAt (C : CoordinateMetric 3) (c : SpeedOfLight) (Λ G : 
 variable {C : CoordinateMetric 3} {c : SpeedOfLight} {Λ G : ℝ}
   {T : SpaceTime 3 → (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → ℝ} {x : SpaceTime 3}
 
-/-- Suppose the metric and source satisfy the Einstein field equation at an interior point of
-the metric domain. If the metric is twice continuously differentiable there and `G ≠ 0`, then
-the stress-energy components are symmetric at that point. -/
+/-- At an interior point of the metric domain, the Einstein field equation forces the
+stress-energy components to be symmetric if the metric is twice continuously differentiable
+there and Newton's constant `G` is nonzero. -/
 lemma EinsteinFieldEquationAt.stressEnergy_symm (h : C.EinsteinFieldEquationAt c Λ G T x)
     (hdom : C.domain ∈ nhds x) (hg : ∀ i j, ContDiffAt ℝ 2 (fun y => C.gComp y i j) x)
     (hG : G ≠ 0) (i j : Fin 1 ⊕ Fin 3) : T x i j = T x j i := by
@@ -114,7 +116,8 @@ lemma EinsteinFieldEquationAt.ricciScalar_eq (h : C.EinsteinFieldEquationAt c Λ
   rw [← C.stressEnergyTrace_def] at ht
   linear_combination ht
 
-/-- A trace-free matter source leaves the scalar curvature equal to `4 Λ`. -/
+/-- For a trace-free source, the Einstein field equation gives a scalar curvature equal to
+four times the cosmological constant. -/
 lemma EinsteinFieldEquationAt.ricciScalar_eq_of_stressEnergyTrace_eq_zero
     (h : C.EinsteinFieldEquationAt c Λ G T x) (hT : C.stressEnergyTrace T x = 0) :
     C.ricciScalar x = 4 * Λ := by
@@ -124,7 +127,7 @@ lemma EinsteinFieldEquationAt.ricciScalar_eq_of_stressEnergyTrace_eq_zero
 
 /-- Contracting the trace-reversed Ricci equation in four dimensions gives the scalar
 curvature in terms of the cosmological constant and the stress-energy trace. -/
-lemma ricciScalar_eq_of_traceReversed (hx : x ∈ C.domain)
+lemma ricciScalar_eq_of_ricciComp_eq (hx : x ∈ C.domain)
     (h : ∀ i j, C.ricciComp x i j = 8 * Real.pi * G / (c : ℝ) ^ 4 *
       (T x i j - C.stressEnergyTrace T x / 2 * C.gComp x i j) + Λ * C.gComp x i j) :
     C.ricciScalar x = 4 * Λ - 8 * Real.pi * G / (c : ℝ) ^ 4 * C.stressEnergyTrace T x := by
@@ -150,7 +153,7 @@ lemma einsteinFieldEquationAt_iff_ricciComp (hx : x ∈ C.domain) :
     linear_combination he
   · intro h
     refine ⟨hx, fun i j => ?_⟩
-    rw [einsteinComp_def, ricciScalar_eq_of_traceReversed hx h, h]
+    rw [einsteinComp_def, ricciScalar_eq_of_ricciComp_eq hx h, h]
     ring
 
 /-- At a vacuum point the field equation holds exactly when the Ricci tensor equals the
@@ -175,7 +178,9 @@ and stress-energy components remain in the original chart and units.
 
 open Dimension UnitDependent LTMCTUnitChoices
 
-/-- The trace equation with the dimensions of curvature, Newton's constant and pressure explicit. -/
+/-- The scalar trace equation `R = 4 Λ - (8 π G / c⁴) T` relates the scalar curvature `R`
+to the cosmological constant `Λ` and the stress-energy trace `T`, which has the dimension
+of pressure. The coupling uses Newton's constant `G` and the speed of light `c`. -/
 def EinsteinTraceEquation (R Λ : WithDim (L𝓭⁻¹ * L𝓭⁻¹) ℝ)
     (G : WithDim (L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (c : SpeedOfLight)
     (T : WithDim (M𝓭 * L𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) : Prop :=

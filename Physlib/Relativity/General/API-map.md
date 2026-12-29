@@ -127,9 +127,10 @@ with scalar curvature four times the constant [23]{2}.
 
 The four-dimensional Einstein field equation holds at a point of the metric domain when
 $G_{\mu\nu} + \Lambda g_{\mu\nu} = \kappa T_{\mu\nu}$, with $\kappa = 8\pi G/c^4$.
-The covariant stress-energy components use the same chart as the metric [27]{3}. At an interior
-point where the metric is twice continuously differentiable and $G \ne 0$, the equation forces
-these components to be symmetric [27].
+Here $\Lambda$ is the cosmological constant, $G$ is Newton's constant and $c$ is the speed
+of light. The covariant stress-energy components use the same chart as the metric [27]{3}.
+At an interior point where the metric is twice continuously differentiable and $G \ne 0$,
+the equation forces these components to be symmetric [27].
 
 Contracting with the inverse metric gives $R = 4\Lambda - \kappa T$, where
 $T = g^{\mu\nu}T_{\mu\nu}$. A trace-free source therefore gives $R = 4\Lambda$ [28].
@@ -289,7 +290,7 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
     `CoordinateMetric.einsteinTraceEquation_isDimensionallyCorrect`,
     `CoordinateMetric.EinsteinFieldEquationAt.einsteinTraceEquation_scaleUnit`
 30. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
-    `CoordinateMetric.ricciScalar_eq_of_traceReversed`,
+    `CoordinateMetric.ricciScalar_eq_of_ricciComp_eq`,
     `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp`,
     `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp_eq_of_vacuum`
 
