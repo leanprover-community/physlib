@@ -53,7 +53,7 @@ variable [CompleteSpace P.Observables]
 
 /-- The integral `∫ f dE` of a bounded measurable function `f` on the outcomes against a POVM
 `E`. -/
-protected noncomputable def integral : Observables (measurable X) →L[ℝ] P.Observables :=
+noncomputable def integral : Observables (measurable X) →L[ℝ] P.Observables :=
   (integralOfAdditive (Subtype.val ∘ E.effect) E.effect_union).extendOfNorm observablesOfSimpleFunc
 
 /-- The integral of a function `f` with finitely many values is the sum of
