@@ -55,7 +55,7 @@ of pressure. The coupling uses Newton's constant `G` and the speed of light `c`.
 def EinsteinTraceEquation (R Λ : WithDim (L𝓭⁻¹ * L𝓭⁻¹) ℝ)
     (G : WithDim (L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (c : SpeedOfLight)
     (T : WithDim (M𝓭 * L𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) : Prop :=
-  R.val = 4 * Λ.val - 8 * Real.pi * G.val / (c : ℝ) ^ 4 * T.val
+  R.val = 4 * Λ.val - (einsteinCoupling G c).val * T.val
 
 /-- The trace equation holds in one system of units exactly when it holds in every system. -/
 lemma einsteinTraceEquation_isDimensionallyCorrect :

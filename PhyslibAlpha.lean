@@ -905,6 +905,7 @@ public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.ToRiemannTensor
 public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Einstein.ComponentEquation
+public import PhyslibAlpha.Relativity.General.Einstein.Coupling
 public import PhyslibAlpha.Relativity.General.Einstein.FieldEquation
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace

@@ -5,8 +5,7 @@ Authors: Hao Yang
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Physlib.Relativity.SpeedOfLight
+public import PhyslibAlpha.Relativity.General.Einstein.Coupling
 
 /-!
 
@@ -19,8 +18,8 @@ The Einstein field equation for a fixed pair of covariant indices is independent
 Metric components in a single chart can have different dimensions. For a fixed index pair,
 let `D` be the dimension of the metric component. The corresponding Einstein tensor component
 has dimension `D L⁻²` and the stress-energy component has dimension `D M L⁻¹ T⁻²`.
-Multiplication by `8 π G / c⁴` converts the latter to `D L⁻²`, the dimension of both terms on
-the curvature side of the field equation.
+Multiplication by `einsteinCoupling G c` converts the latter to `D L⁻²`, the dimension of both
+terms on the curvature side of the field equation.
 
 The dimension `D` is an input to the relation. The indices and the chart stay fixed during a
 change of units.
@@ -57,7 +56,7 @@ def EinsteinComponentEquation (D : Dimension LTMCTDimensionBase)
     (E : WithDim (D * (L𝓭⁻¹ * L𝓭⁻¹)) ℝ) (g : WithDim D ℝ) (Λ : WithDim (L𝓭⁻¹ * L𝓭⁻¹) ℝ)
     (G : WithDim (L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (c : SpeedOfLight)
     (T : WithDim (D * (M𝓭 * L𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹)) ℝ) : Prop :=
-  E.val + Λ.val * g.val = 8 * Real.pi * G.val / (c : ℝ) ^ 4 * T.val
+  E.val + Λ.val * g.val = (einsteinCoupling G c).val * T.val
 
 /-- The component equation is invariant under changes of units for any metric dimension. -/
 lemma einsteinComponentEquation_isDimensionallyCorrect (D : Dimension LTMCTDimensionBase) :
@@ -65,7 +64,7 @@ lemma einsteinComponentEquation_isDimensionallyCorrect (D : Dimension LTMCTDimen
   intro u v
   funext E g Λ G c T
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, EinsteinComponentEquation,
-    WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul, SpeedOfLight.scaleUnit_val,
+    einsteinCoupling_scaleUnit, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul,
     eq_iff_iff, map_mul, map_inv, NNReal.coe_mul, NNReal.coe_inv]
   have h (d : Dimension LTMCTDimensionBase) : (v.dimScale u d : ℝ) ≠ 0 :=
     NNReal.coe_ne_zero.mpr (dimScale_ne_zero v u d)
