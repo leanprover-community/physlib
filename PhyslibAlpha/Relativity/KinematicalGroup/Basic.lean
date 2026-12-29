@@ -36,9 +36,10 @@ Here inertial frames enter only through the transformations between them. Physli
 frames themselves, by `ClassicalMechanics.ReferenceFrame` and `ReferenceFrame.IsInertial` in
 `Physlib.SpaceAndTime.ReferenceFrame`. All those frames share one absolute time, so they correspond
 to the Galilean example only. The transformations between inertial orthonormal frames with a common
-origin of time and space and axes of the same handedness should be exactly the elements of
-`KinematicalGroup.galilean`. This is not proved here. Lorentz boosts mix time and space, and do not
-relate two frames of this kind.
+origin of time and space and axes of the same handedness are exactly the elements of
+`KinematicalGroup.galilean`. This is shown in
+`PhyslibAlpha.Relativity.KinematicalGroup.ReferenceFrame`. Lorentz boosts mix time and space, and do
+not relate two frames of this kind.
 
 ## ii. Key results
 

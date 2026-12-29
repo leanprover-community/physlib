@@ -1018,6 +1018,7 @@ public import PhyslibAlpha.Relativity.KinematicalGroup.Basic
 public import PhyslibAlpha.Relativity.KinematicalGroup.Classification
 public import PhyslibAlpha.Relativity.KinematicalGroup.IntervalSubgroup
 public import PhyslibAlpha.Relativity.KinematicalGroup.InvariantInterval
+public import PhyslibAlpha.Relativity.KinematicalGroup.ReferenceFrame
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Basic
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Galilean
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Interval
