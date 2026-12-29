@@ -411,7 +411,6 @@ public import Physlib.ProbabilisticTheory.State.Metric
 public import Physlib.ProbabilisticTheory.State.Pairing
 public import Physlib.ProbabilisticTheory.State.Separation
 public import Physlib.ProbabilisticTheory.State.Symmetry
-public import Physlib.ProbabilisticTheory.State.WeakTopology
 public import Physlib.ProbabilisticTheory.State.Weight
 public import Physlib.ProbabilisticTheory.Weight.Basic
 public import Physlib.ProbabilisticTheory.Weight.Extension
@@ -534,7 +533,7 @@ public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.PositionStates
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.SchwartzSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.SobolevSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.TensorProducts.CompleteTensorProduct
-public import Physlib.QuantumMechanics.HilbertSpaces.TimeEvolution
+public import Physlib.QuantumMechanics.HilbertSpaces.SchrodingerPicture
 public import Physlib.QuantumMechanics.HilbertSpaces.VectorState
 public import Physlib.QuantumMechanics.Hydrogen.Basic
 public import Physlib.QuantumMechanics.Hydrogen.LaplaceRungeLenzVector
