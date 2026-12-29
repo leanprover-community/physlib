@@ -5,8 +5,8 @@ Authors: Hao Yang
 -/
 module
 
-public import Physlib.Relativity.SpeedOfLight
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
+public import PhyslibAlpha.Relativity.General.Einstein.TraceEquation
 
 /-!
 
@@ -44,15 +44,16 @@ terms of the trace-reversed source `T_{μν} - (T/2) g_{μν}` and the cosmologi
   from the trace-reversed Ricci equation.
 - `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp_eq_of_vacuum` recovers the
   Einstein-space condition `R_{μν} = Λ g_{μν}` when the source vanishes at the point.
-- `CoordinateMetric.einsteinTraceEquation_isDimensionallyCorrect` shows that changing units
-  preserves the scalar relation.
+- `CoordinateMetric.EinsteinFieldEquationAt.einsteinComponentEquation_scaleUnit` and
+  `CoordinateMetric.EinsteinFieldEquationAt.einsteinTraceEquation_scaleUnit` show that changing
+  units preserves each component equation and the scalar trace equation.
 
 ## iii. Table of contents
 
 - A. The field equation and source symmetry
 - B. Stress-energy trace and scalar curvature
 - C. Trace reversal and vacuum
-- D. Units of the trace equation
+- D. Changing units
 
 ## iv. References
 
@@ -73,7 +74,7 @@ open Dimension
 `G_{μν}` to the stress-energy components `T_{μν}` by `G_{μν} + Λ g_{μν} = (8 π G / c⁴) T_{μν}`.
 The cosmological constant `Λ` has dimension `L⁻²` and Newton's constant `G` has dimension
 `L³ M⁻¹ T⁻²`. Their values, the speed of light `c` and the chart components must use the same
-system of units. Section D checks changes of units for the scalar trace equation. -/
+system of units. Section D treats changes of units for each component and for the trace. -/
 def EinsteinFieldEquationAt (C : CoordinateMetric 3) (c : SpeedOfLight)
     (Λ : WithDim (L𝓭⁻¹ * L𝓭⁻¹) ℝ) (G : WithDim (L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
     (T : SpaceTime 3 → (Fin 1 ⊕ Fin 3) → (Fin 1 ⊕ Fin 3) → ℝ) (x : SpaceTime 3) : Prop :=
@@ -161,37 +162,29 @@ lemma einsteinFieldEquationAt_iff_ricciComp_eq_of_vacuum (hx : x ∈ C.domain)
 
 /-!
 
-## D. Units of the trace equation
+## D. Changing units
 
-The scalar curvature and the cosmological constant have dimension `L⁻²`. The stress-energy trace
-has the dimension of pressure, `M L⁻¹ T⁻²`. Multiplying by Newton's constant of dimension
-`L³ M⁻¹ T⁻²` and dividing by the fourth power of the speed of light gives `L⁻²` again.
-The unit conversions below apply only to the scalar equation after contraction. The metric
-and stress-energy components remain in the original chart and units.
+For a fixed index pair, supply the dimension of the metric component in this chart.
+The corresponding Einstein and stress-energy components have that dimension times inverse
+area and pressure, respectively. The inverse metric removes the dependence on the index pair
+in the trace. Both results keep the chart fixed and convert the measured values at the point.
 
 -/
 
-open UnitDependent LTMCTUnitChoices
+open UnitDependent
 
-/-- The scalar trace equation `R = 4 Λ - (8 π G / c⁴) T` relates the scalar curvature `R`
-to the cosmological constant `Λ` and the stress-energy trace `T`, which has the dimension
-of pressure. The coupling uses Newton's constant `G` and the speed of light `c`. -/
-def EinsteinTraceEquation (R Λ : WithDim (L𝓭⁻¹ * L𝓭⁻¹) ℝ)
-    (G : WithDim (L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) (c : SpeedOfLight)
-    (T : WithDim (M𝓭 * L𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ) : Prop :=
-  R.val = 4 * Λ.val - 8 * Real.pi * G.val / (c : ℝ) ^ 4 * T.val
-
-/-- The trace equation holds in one system of units exactly when it holds in every system. -/
-lemma einsteinTraceEquation_isDimensionallyCorrect :
-    IsDimensionallyCorrect EinsteinTraceEquation := by
-  intro u v
-  funext R Λ G c T
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, EinsteinTraceEquation,
-    WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul, SpeedOfLight.scaleUnit_val,
-    eq_iff_iff, map_mul, map_inv, NNReal.coe_mul, NNReal.coe_inv]
-  have h (d : Dimension LTMCTDimensionBase) : (v.dimScale u d : ℝ) ≠ 0 :=
-    NNReal.coe_ne_zero.mpr (dimScale_ne_zero v u d)
-  field_simp [h]
+/-- Each component of a solution still satisfies the field equation after converting from
+units `u` to units `v`, for any dimension `D` of the chosen metric component. -/
+lemma EinsteinFieldEquationAt.einsteinComponentEquation_scaleUnit
+    (h : C.EinsteinFieldEquationAt c Λ G T x) (D : Dimension LTMCTDimensionBase)
+    (i j : Fin 1 ⊕ Fin 3) (u v : LTMCTUnitChoices) :
+    EinsteinComponentEquation D (scaleUnit u v ⟨C.einsteinComp x i j⟩)
+      (scaleUnit u v ⟨C.gComp x i j⟩) (scaleUnit u v Λ) (scaleUnit u v G)
+      (scaleUnit u v c) (scaleUnit u v ⟨T x i j⟩) := by
+  have hc : EinsteinComponentEquation D ⟨C.einsteinComp x i j⟩ ⟨C.gComp x i j⟩
+      Λ G c ⟨T x i j⟩ := h.2 i j
+  rw [← einsteinComponentEquation_isDimensionallyCorrect D v u] at hc
+  exact hc
 
 /-- A solution in units `u` still satisfies the trace equation after converting the scalars to
 units `v`. -/
