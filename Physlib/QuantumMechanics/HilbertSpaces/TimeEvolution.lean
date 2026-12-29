@@ -28,7 +28,9 @@ Hamiltonian is unbounded.
 - `QuantumMechanics.heisenberg` : the evolution `A ↦ U⋆ A U` of observables.
 - `QuantumMechanics.schrodinger` : the evolution `ρ ↦ U ρ U⋆` of density operators.
 - `QuantumMechanics.comap_heisenberg_toState` : both pictures give the same expectation values.
-- `QuantumMechanics.continuous_heisenberg` : expectation values are continuous in time.
+- `QuantumMechanics.continuous_toState_heisenberg` : expectation values are continuous in time.
+- `QuantumMechanics.continuous_toUltraweak_heisenberg` : observables evolve ultraweakly
+  continuously.
 
 ## iii. Table of contents
 
@@ -100,16 +102,18 @@ lemma continuous_trace_heisenberg (hU : ∀ x, Continuous fun t ↦ (U t : 𝓑(
   nlinarith [mul_nonneg (norm_nonneg A) (sq_nonneg (‖x n‖ - ‖y n‖)),
     mul_nonneg (norm_nonneg A) (add_nonneg (sq_nonneg ‖x n‖) (sq_nonneg ‖y n‖))]
 
-/-- If the vectors `U t x` depend continuously on the time `t` then so do the expectation values
-of every observable in all normal states. -/
-lemma continuous_heisenberg (hU : ∀ x, Continuous fun t ↦ (U t : 𝓑(H)) x)
-    (A : (quantum H).Observables) :
-    Continuous fun t ↦
-      State.toWeakObservables {ω | UpperScottContinuous ω} (heisenberg (U t) A) := by
-  refine continuous_iff_continuousAt.mpr fun t ↦ tendsto_weakObservables_iff.mpr fun ρ ↦ ?_
-  have h (s : ι) : (ρ.1.mulRight (heisenberg (U s) A : 𝓑(H))).trace =
-      ((star (U s : 𝓑(H)) * A * U s) • ρ.1).trace := by
-    rw [TraceClass.trace_mulRight, coe_heisenberg]
-  simpa only [h] using (continuous_trace_heisenberg hU ρ.1 A).tendsto t
+/-- The expectation value of an observable `A` in a density operator `ρ` is continuous in time. -/
+lemma continuous_toState_heisenberg (hU : ∀ x, Continuous fun t ↦ (U t : 𝓑(H)) x)
+    (ρ : DensityOperator H) (A : (quantum H).Observables) :
+    Continuous fun t ↦ ρ.toState (heisenberg (U t) A) := by
+  refine (Complex.continuous_re.comp (continuous_trace_heisenberg hU ρ.1 A)).congr fun t ↦ ?_
+  rw [DensityOperator.toState_apply, TraceClass.trace_mulRight, coe_heisenberg]
+  rfl
+
+/-- In the Heisenberg picture observables evolve ultraweakly continuously in time. -/
+lemma continuous_toUltraweak_heisenberg (hU : ∀ x, Continuous fun t ↦ (U t : 𝓑(H)) x)
+    (A : (quantum H).Observables) : Continuous fun t ↦ toUltraweak (heisenberg (U t) A) :=
+  continuous_iff_continuousAt.mpr fun t ↦ tendsto_toUltraweak_iff.mpr fun ρ ↦
+    (continuous_toState_heisenberg hU ρ A).tendsto t
 
 end QuantumMechanics
