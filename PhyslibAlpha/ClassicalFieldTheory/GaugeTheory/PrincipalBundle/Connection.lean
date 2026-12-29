@@ -52,6 +52,9 @@ flat connection `GaugeTheory.PrincipalConnection.trivial IB IG G B`.
 - `GaugeTheory.PrincipalConnection.horizontalSubspace` and
   `GaugeTheory.PrincipalConnection.horizontalPart` : the right-invariant horizontal distribution
   and horizontal-vertical splitting of `T_p P`.
+- `GaugeTheory.PrincipalConnection.horizontalPartCLM` and
+  `GaugeTheory.PrincipalConnection.mfderiv_rightTranslation_horizontalPart` : the horizontal
+  projection as a continuous linear map and its right-invariance.
 - `GaugeTheory.PrincipalConnection.pullback` : pullback of a principal connection along a smooth
   `G`-equivariant map of the total space.
 - `GaugeTheory.PrincipalConnection.pullbackPotential` and
@@ -78,7 +81,7 @@ flat connection `GaugeTheory.PrincipalConnection.trivial IB IG G B`.
 
 @[expose] public section
 
-open Bundle GroupLieAlgebra MulOpposite TauCeti
+open Bundle DifferentialForm GroupLieAlgebra MulOpposite TauCeti
 open scoped ContDiff Manifold RightActions
 
 namespace GaugeTheory
@@ -135,6 +138,33 @@ lemma mfderiv_proj_fundamentalVectorField (p : ManifoldTotalSpace G P)
   rw [hconst, mfderiv_const] at h
   exact h.symm
 
+variable {IB IG} in
+/-- Right translation `R_g` maps the fundamental vertical vector field `X#_p` to
+`(Ad_{g⁻¹} X)#_{p <• g}`. -/
+lemma mfderiv_rightTranslation_fundamentalVectorField
+    (p : ManifoldTotalSpace G P) (g : G) (X : GroupLieAlgebra IG G) :
+    mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p (fundamentalVectorField IB IG p X) =
+      fundamentalVectorField IB IG (p <• g) (adjoint IG g⁻¹ X) := by
+  have hcomp_eq : (· <• g) ∘ (fun h : G => p <• h) =
+      (fun k : G => (p <• g) <• k) ∘ (fun h : G => g⁻¹ * h * (g⁻¹)⁻¹) := by
+    funext h; simp [← mul_smul, ← MulOpposite.op_mul, mul_assoc]
+  have hR := (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiable
+    (by simp) (p <• (1 : G))
+  have hconj : MDifferentiableAt IG IG (fun h : G => g⁻¹ * h * (g⁻¹)⁻¹) 1 :=
+    ((contMDiff_mul_right (I := IG) (n := ∞) (a := (g⁻¹)⁻¹)).comp
+      (contMDiff_mul_left (I := IG) (n := ∞) (a := g⁻¹))).contMDiffAt.mdifferentiableAt (by simp)
+  have hL := hR.hasMFDerivAt.comp (1 : G) (PrincipalBundle.mdifferentiableAt_orbit
+    (IB := IB) (IG := IG) (n := ∞) (by simp) p 1).hasMFDerivAt
+  have hR' := (PrincipalBundle.mdifferentiableAt_orbit (IB := IB) (IG := IG) (n := ∞) (by simp)
+    (p <• g) (g⁻¹ * 1 * (g⁻¹)⁻¹)).hasMFDerivAt.comp (1 : G) hconj.hasMFDerivAt
+  have hX := congrArg (· X)
+    ((hL.congr_of_eventuallyEq (Filter.EventuallyEq.of_eq hcomp_eq.symm)).mfderiv.symm.trans
+      hR'.mfderiv)
+  exact ((congrArg (fun q => mfderiv (IB.prod IG) (IB.prod IG) (· <• g) q
+      (mfderiv IG (IB.prod IG) (fun h : G => p <• h) 1 X)) (by simp)).symm.trans hX).trans
+    (congrArg (fun u => mfderiv IG (IB.prod IG) (fun k : G => (p <• g) <• k) u
+      (mfderiv IG IG (fun h : G => g⁻¹ * h * (g⁻¹)⁻¹) 1 X)) (by simp))
+
 /-- The differential of the right action `(p, g) ↦ p <• g` splits into the differential of right
 translation plus the fundamental vertical vector field of the left Maurer–Cartan form:
 `d(rightAction)_{(p, g)} (v, w) = dR_g (v) + (θ_L(g)(w))#_{p • g}`. -/
@@ -161,6 +191,19 @@ lemma mfderiv_rightAction_apply (p : ManifoldTotalSpace G P) (g : G)
   have h := mfderiv_comp_apply_of_eq g horb_pg hmul (inv_mul_cancel g) vw.2
   rw [← heq] at h
   exact h
+
+/-- At `(p, 1)` the differential of the right action sends `(v, X)` to `v + X#_p`. -/
+lemma mfderiv_rightAction_one (p : ManifoldTotalSpace G P)
+    (v : TangentSpace (IB.prod IG) p) (X : GroupLieAlgebra IG G) :
+    mfderiv ((IB.prod IG).prod IG) (IB.prod IG)
+        (fun z : ManifoldTotalSpace G P × G => z.1 <• z.2) (p, 1) (v, X) =
+      v + fundamentalVectorField IB IG p X := by
+  have hright : (· <• (1 : G)) = (id : ManifoldTotalSpace G P → _) := by funext q; simp
+  refine (mfderiv_rightAction_apply IB IG p 1 (v, X)).trans ?_
+  rw [hright, mfderiv_id]
+  exact congrArg (v + ·) ((congrArg (fundamentalVectorField IB IG (p <• (1 : G)))
+    (leftMaurerCartan_one_apply IG X)).trans
+      (congrArg (fun q => fundamentalVectorField IB IG q X) (congrFun hright p)))
 
 end FundamentalVectorField
 
@@ -203,6 +246,12 @@ namespace PrincipalConnection
 
 attribute [simp] PrincipalConnection.vertical
 
+/-- The connection one-form is a differentiable `GroupLieAlgebra`-valued `1`-form at every point
+of the total space. -/
+lemma mdiffFormAt_form (c : PrincipalConnection IB IG G P) (p : ManifoldTotalSpace G P) :
+    MDiffFormAt (IB.prod IG) (ofLinear (IB.prod IG) c.form) p :=
+  mdiffFormAt_ofLinear_of_contMDiff_tangentSpace (n := ∞) (by simp) c.smooth p
+
 /-!
 ## C. Horizontal distribution and tangent splitting
 -/
@@ -223,6 +272,19 @@ noncomputable def horizontalPart (c : PrincipalConnection IB IG G P)
     (p : ManifoldTotalSpace G P) (v : TangentSpace (IB.prod IG) p) :
     TangentSpace (IB.prod IG) p :=
   v - fundamentalVectorField IB IG p (c.form p v)
+
+/-- The horizontal projection `v ↦ v - (c.form p v)#_p` as a continuous linear endomorphism of
+`T_p P`. -/
+noncomputable def horizontalPartCLM (c : PrincipalConnection IB IG G P)
+    (p : ManifoldTotalSpace G P) :
+    TangentSpace (IB.prod IG) p →L[ℝ] TangentSpace (IB.prod IG) p :=
+  ContinuousLinearMap.id ℝ (TangentSpace (IB.prod IG) p) -
+    (fundamentalVectorField IB IG p).comp (c.form p)
+
+@[simp]
+lemma horizontalPartCLM_apply (c : PrincipalConnection IB IG G P)
+    (p : ManifoldTotalSpace G P) (v : TangentSpace (IB.prod IG) p) :
+    c.horizontalPartCLM p v = c.horizontalPart p v := rfl
 
 @[simp]
 lemma form_horizontalPart (c : PrincipalConnection IB IG G P)
@@ -261,6 +323,15 @@ lemma rightTranslation_mem_horizontalSubspace (c : PrincipalConnection IB IG G P
     (hv : v ∈ c.horizontalSubspace p) (g : G) :
     mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v ∈ c.horizontalSubspace (p <• g) := by
   rw [mem_horizontalSubspace_iff, c.equivariant, (mem_horizontalSubspace_iff c p v).1 hv, map_zero]
+
+/-- The horizontal projection commutes with right translation: `dR_g (h v) = h (dR_g v)`. -/
+lemma mfderiv_rightTranslation_horizontalPart [PrincipalBundle G P]
+    (c : PrincipalConnection IB IG G P) (p : ManifoldTotalSpace G P) (g : G)
+    (v : TangentSpace (IB.prod IG) p) :
+    mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p (c.horizontalPart p v) =
+      c.horizontalPart (p <• g) (mfderiv (IB.prod IG) (IB.prod IG) (· <• g) p v) := by
+  rw [horizontalPart, horizontalPart, map_sub,
+    mfderiv_rightTranslation_fundamentalVectorField, c.equivariant]
 
 /-!
 ## D. Pullback along smooth equivariant bundle maps
@@ -328,6 +399,19 @@ lemma pullback_form_apply [PrincipalBundle G P] (c : PrincipalConnection IB IG G
     (heq : ∀ p (g : G), f (p <• g) = f p <• g)
     (p : ManifoldTotalSpace G P) (v : TangentSpace (IB.prod IG) p) :
     (c.pullback f hf heq).form p v = c.form (f p) (mfderiv (IB.prod IG) (IB.prod IG) f p v) := rfl
+
+/-- Smooth `G`-equivariant bundle maps intertwine the horizontal projections of `c.pullback f`
+and `c`. -/
+lemma mfderiv_equivariant_horizontalPart [PrincipalBundle G P]
+    (c : PrincipalConnection IB IG G P)
+    {f : ManifoldTotalSpace G P → ManifoldTotalSpace G P}
+    (hf : ContMDiff (IB.prod IG) (IB.prod IG) ∞ f)
+    (heq : ∀ p (g : G), f (p <• g) = f p <• g)
+    (p : ManifoldTotalSpace G P) (v : TangentSpace (IB.prod IG) p) :
+    mfderiv (IB.prod IG) (IB.prod IG) f p ((c.pullback f hf heq).horizontalPart p v) =
+      c.horizontalPart (f p) (mfderiv (IB.prod IG) (IB.prod IG) f p v) := by
+  rw [horizontalPart, horizontalPart, map_sub,
+    mfderiv_fundamentalVectorField_of_equivariant hf heq, pullback_form_apply]
 
 /-!
 ## E. Local gauge potentials and section changes

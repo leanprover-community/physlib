@@ -84,6 +84,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.OfMatrix
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Pi
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Prod
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Connection
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Curvature
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeAction
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeTransform
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Trivial

@@ -22,7 +22,9 @@ carrying fundamental vertical vector fields [31], and the gauge field is a princ
 a smooth Lie-algebra-valued one-form on the total space whose kernel defines a right-invariant
 horizontal distribution. [32] The smooth gauge transformations form a subgroup acting on principal
 connections by inverse pullback, transforming local gauge potentials along any smooth section by
-A ↦ Ad_U A − U^* θ_R. [33]
+A ↦ Ad_U A − U^* θ_R. [33] The curvature of the gauge field is a Lie-algebra-valued two-form Ω
+that transforms covariantly under gauge transformations, vanishes for the trivial connection, and
+satisfies Cartan's structure equation Ω(v, w) = dω(v, w) + ⁅ω(v), ω(w)⁆. [41]
 
 On any trivial principal bundle over a base manifold, gauge transformations are identified with
 continuous maps from the base to the structure group [23], and smooth gauge transformations with
@@ -220,6 +222,14 @@ is tracked in a GitHub issue {5}.
    `GaugeTheory.GaugePotential.instMulActionSmoothMap`, `GaugeTheory.GaugePotential.smul_form`,
    `GaugeTheory.PrincipalConnection.trivialPotential_smul`,
    `GaugeTheory.GaugePotential.toPrincipalConnection_smul`
+41. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Curvature.lean —
+   `GaugeTheory.PrincipalCurvature`, `GaugeTheory.FieldStrength`,
+   `GaugeTheory.PrincipalConnection.curvature`, `GaugeTheory.PrincipalConnection.curvature_smul`,
+   `GaugeTheory.PrincipalConnection.pullbackCurvature`,
+   `GaugeTheory.PrincipalConnection.pullbackCurvature_smul_gauge`,
+   `GaugeTheory.PrincipalConnection.curvature_trivial`,
+   `GaugeTheory.PrincipalConnection.curvature_eq_mextDeriv_add_bracket`,
+   `GaugeTheory.PrincipalConnection.pullbackCurvature_eq_mextDeriv_add_bracket`
 
 ## References
 
