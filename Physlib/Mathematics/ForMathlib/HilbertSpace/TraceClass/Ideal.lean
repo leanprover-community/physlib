@@ -108,6 +108,10 @@ def mulRight (A : H →L[ℂ] H) (T : TraceClass H) : TraceClass H :=
 @[simp] lemma toOperator_mulRight (A : H →L[ℂ] H) (T : TraceClass H) :
     toOperator (mulRight A T) = toOperator T * A := rfl
 
+lemma mulRight_mulRight (A B : H →L[ℂ] H) (T : TraceClass H) :
+    mulRight A (mulRight B T) = mulRight (B * A) T :=
+  toOperator_injective (mul_assoc _ _ _)
+
 end TraceClass
 
 end ContinuousLinearMap

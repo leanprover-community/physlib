@@ -49,8 +49,7 @@ The reversible quantum channel `A ↦ U⋆ A U` evolves a density operator `ρ` 
 
 @[expose] public section
 
-open ProbabilisticTheory ContinuousLinearMap InnerProductSpace
-open scoped InnerProductSpace
+open ProbabilisticTheory ContinuousLinearMap
 
 namespace QuantumMechanics
 
@@ -91,7 +90,7 @@ lemma extend_reversibleQuantumChannelEquiv_symm (U : unitary 𝓑(H)) (A : 𝓑(
 /-! ## C. The evolution of density operators -/
 
 /-- The reversible quantum channel of a unitary is normal. -/
-lemma upperScottContinuous_reversibleQuantumChannelEquiv_symm (U : unitary 𝓑(H)) :
+lemma upperScottContinuous_unitary (U : unitary 𝓑(H)) :
     UpperScottContinuous ((reversibleQuantumChannelEquiv H).symm U : QuantumChannel H H).1 :=
   (Channel.reversibleOfStarAlgEquiv
     (Unitary.conjStarAlgAut ℂ 𝓑(H) U)).upperScottContinuous_toChannel
@@ -101,16 +100,13 @@ variable {H}
 /-- For the reversible quantum channel `Φ(A) = U⋆ A U` the density operator `Φ⋆ ρ` is
 `U ρ U⋆`. -/
 lemma toOperator_comap_reversible (U : unitary 𝓑(H)) (ρ : DensityOperator H) :
-    (ρ.comap (upperScottContinuous_reversibleQuantumChannelEquiv_symm H (star U))).1.toOperator =
+    (ρ.comap (upperScottContinuous_unitary H (star U))).1.toOperator =
       U * ρ.1.toOperator * star (U : 𝓑(H)) := by
-  refine ContinuousLinearMap.ext fun x ↦ ext_inner_left ℂ fun y ↦ ?_
-  have h : star (U : 𝓑(H)) * rankOne ℂ x y * U =
-      rankOne ℂ (star (U : 𝓑(H)) x) (star (U : 𝓑(H)) y) := by
-    ext z
-    simp [star_eq_adjoint, adjoint_inner_left]
-  rw [← TraceClass.trace_rankOne_smul, ← TraceClass.trace_mulRight, DensityOperator.trace_comap,
-    extend_reversibleQuantumChannelEquiv_symm, Unitary.coe_star, star_star, h,
-    TraceClass.trace_mulRight, TraceClass.trace_rankOne_smul]
-  simp [star_eq_adjoint, adjoint_inner_left]
+  refine congrArg TraceClass.toOperator (a₂ := .mulRight (star (U : 𝓑(H))) ((U : 𝓑(H)) • ρ.1))
+    (TraceClass.traceFunctional_injective (ContinuousLinearMap.ext fun A ↦ ?_))
+  simp only [TraceClass.traceFunctional_apply, ← TraceClass.trace_mulRight A,
+    DensityOperator.trace_comap, extend_reversibleQuantumChannelEquiv_symm,
+    TraceClass.mulRight_mulRight]
+  simp [TraceClass.trace_mulRight, smul_smul]
 
 end QuantumMechanics

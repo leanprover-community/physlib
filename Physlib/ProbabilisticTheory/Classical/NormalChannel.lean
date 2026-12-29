@@ -116,10 +116,8 @@ state of the distribution `∫ κ x dμ(x)`. -/
 lemma ofDistribution_comap_ofKernel (μ : Measure Y) [IsProbabilityMeasure μ] :
     (ofDistribution μ).comap (ofKernel κ) = ofDistribution (κ ∘ₘ μ) := by
   ext f
-  have h := integrable f (κ ∘ₘ μ)
-  rw [Measure.comp_eq_comp_const_apply] at h
-  simp only [State.comap_apply, ofDistribution_apply, ofKernel_apply]
-  rw [Measure.comp_eq_comp_const_apply, Kernel.integral_comp h, Kernel.const_apply]
+  exact (Kernel.integral_comp (κ := Kernel.const Unit μ) (a := ())
+    (integrable f (κ ∘ₘ μ))).symm
 
 /-! ## B. Markov kernels of normal channels -/
 
