@@ -6,7 +6,6 @@ Authors: Elijah Cavan, Joseph Tooby-Smith
 module
 
 public import Physlib.SpaceAndTime.Space.Basic
-public import Physlib.Meta.TODO.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 
@@ -295,7 +294,5 @@ instance instFiniteDimensionalTangent (q : ConfigurationSpace) :
 end
 
 end LinearTriatomic
-
-TODO "Derive the frequencies of vibration of a symmetric linear triatomic molecule."
 
 end ClassicalMechanics
