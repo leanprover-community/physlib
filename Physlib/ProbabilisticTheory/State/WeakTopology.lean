@@ -28,9 +28,9 @@ A state is continuous for this convergence exactly when it is normal.
 - `ProbabilisticTheory.State.WeakObservables` : the observables with the topology of the
   expectation values in a set of states.
 - `ProbabilisticTheory.State.tendsto_weakObservables_iff` : convergence of the expectation values.
-- `ProbabilisticTheory.State.continuous_iff_isNormal` : the normal states are the continuous
+- `ProbabilisticTheory.State.continuousIn_iff_isNormal` : the normal states are the continuous
   states.
-- `ProbabilisticTheory.State.continuous_iff_upperScottContinuous` : the same for suprema of all
+- `ProbabilisticTheory.State.continuousIn_iff_upperScottContinuous` : the same for suprema of all
   increasing families.
 
 ## iii. Table of contents
@@ -100,11 +100,16 @@ lemma continuous_weakObservables_iff_mem_span {φ : P.Observables →ₗ[ℝ] �
   rw [← induced_to_pi]
   exact h.le_induced
 
+/-- A state `ω` is continuous in the states of `S` when its expectation values converge for all
+observables whose expectation values converge in `S`. -/
+def ContinuousIn (S : Set P.State) (ω : P.State) : Prop :=
+  Continuous (ω ∘ (toWeakObservables S).symm)
+
 /-! ## B. Normal states are continuous -/
 
-/-- A state is normal exactly when it is continuous in the topology of the normal states. -/
-lemma continuous_iff_isNormal {ω : P.State} :
-    Continuous (ω ∘ (toWeakObservables {φ : P.State | φ.IsNormal}).symm) ↔ ω.IsNormal := by
+/-- A state is normal exactly when it is continuous in the normal states. -/
+lemma continuousIn_iff_isNormal {ω : P.State} :
+    ω.ContinuousIn {φ | φ.IsNormal} ↔ ω.IsNormal := by
   refine continuous_weakObservables_iff_mem_span (φ := ω.toLinearMap).trans
     ⟨fun h A B hA hB ↦ ?_, fun h ↦ Submodule.subset_span ⟨ω, h, rfl⟩⟩
   exact isLUB_of_tendsto_atTop ((OrderHomClass.mono ω).comp hA) <|
@@ -112,10 +117,9 @@ lemma continuous_iff_isNormal {ω : P.State} :
       tendsto_atTop_isLUB ((OrderHomClass.mono φ).comp hA) (hφ A B hA hB)) h
 
 /-- A state preserves suprema of all increasing families exactly when it is continuous in the
-topology of the states with this property. -/
-lemma continuous_iff_upperScottContinuous {ω : P.State} :
-    Continuous (ω ∘ (toWeakObservables {φ : P.State | UpperScottContinuous φ}).symm) ↔
-      UpperScottContinuous ω := by
+states with this property. -/
+lemma continuousIn_iff_upperScottContinuous {ω : P.State} :
+    ω.ContinuousIn {φ | UpperScottContinuous φ} ↔ UpperScottContinuous ω := by
   refine continuous_weakObservables_iff_mem_span (φ := ω.toLinearMap).trans
     ⟨fun h d hd hdir B hB ↦ ?_, fun h ↦ Submodule.subset_span ⟨ω, h, rfl⟩⟩
   have := hdir.isDirectedOrder

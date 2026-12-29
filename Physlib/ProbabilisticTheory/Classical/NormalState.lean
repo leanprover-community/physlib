@@ -29,8 +29,8 @@ A probability distribution `μ` on the configuration space gives the normal stat
   state.
 - `ProbabilisticTheory.Classical.distributionEquiv` : normal states are probability
   distributions.
-- `ProbabilisticTheory.Classical.tendsto_weakObservables_iff` : observables converge in all normal
-  states when their averages converge for every probability distribution.
+- `ProbabilisticTheory.Classical.tendsto_toWeak_iff` : observables converge weakly when their
+  averages converge for every probability distribution.
 
 ## iii. Table of contents
 
@@ -187,14 +187,18 @@ lemma ofDistribution_injective {ν : Measure X} [IsProbabilityMeasure ν]
 
 /-! ## E. Convergence in all probability distributions -/
 
-/-- Classical observables converge in all normal states exactly when their averages converge for
-every probability distribution. -/
-lemma tendsto_weakObservables_iff {ι : Type*} {l : Filter ι} {f : ι → Observables (measurable X)}
+/-- A classical observable seen through its averages over probability distributions. -/
+noncomputable abbrev toWeak : Observables (measurable X) ≃ₗ[ℝ]
+    State.WeakObservables {ω : State (measurable X) | ω.IsNormal} :=
+  State.toWeakObservables _
+
+/-- Observables `fᵢ` converge weakly to `g` exactly when their averages `∫ fᵢ dμ` converge to
+`∫ g dμ` for every probability distribution `μ`. -/
+lemma tendsto_toWeak_iff {ι : Type*} {l : Filter ι} {f : ι → Observables (measurable X)}
     {g : Observables (measurable X)} :
-    Tendsto (fun i ↦ State.toWeakObservables {ω | ω.IsNormal} (f i)) l
-        (𝓝 (State.toWeakObservables {ω | ω.IsNormal} g)) ↔
-      ∀ μ : ProbabilityMeasure X, Tendsto (fun i ↦ ∫ x, f i x ∂μ) l (𝓝 (∫ x, g x ∂μ)) := by
-  rw [State.tendsto_weakObservables_iff]
-  exact Subtype.forall'.trans distributionEquiv.forall_congr_left
+    Tendsto (toWeak ∘ f) l (𝓝 (toWeak g)) ↔
+      ∀ μ : ProbabilityMeasure X, Tendsto (fun i ↦ ∫ x, f i x ∂μ) l (𝓝 (∫ x, g x ∂μ)) :=
+  State.tendsto_weakObservables_iff.trans
+    (Subtype.forall'.trans distributionEquiv.forall_congr_left)
 
 end ProbabilisticTheory.Classical
