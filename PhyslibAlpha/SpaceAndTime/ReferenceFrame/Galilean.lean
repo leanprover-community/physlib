@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Orientation
 public import Physlib.SpaceAndTime.GalileanGroup.Basic
 public import Physlib.SpaceAndTime.Space.EuclideanGroup.AffineGroup
 public import PhyslibAlpha.SpaceAndTime.ReferenceFrame.Coordinates
+public import PhyslibAlpha.SpaceAndTime.Space.ContMDiff
 import PhyslibAlpha.SpaceAndTime.GalileanGroup.Faithful
 
 /-!
@@ -24,7 +25,7 @@ Two inertial orthonormal frames differ by a rotation or reflection of their axes
 velocity, and by the choice of their origins of time and space. These data form an element of
 `GalileanGroup d`. This module shows that this element acts on time and space as the change of
 coordinates between the two frames. Conversely, every element of the Galilean group is the change of
-coordinates from a given inertial orthonormal frame to some other one.
+coordinates from a given inertial orthonormal frame to some inertial orthonormal frame.
 
 ## ii. Key results
 
@@ -34,10 +35,12 @@ coordinates from a given inertial orthonormal frame to some other one.
   coordinates.
 - `ClassicalMechanics.ReferenceFrame.galileanChange_mul_galileanChange` : Successive changes of
   frame multiply.
+- `ClassicalMechanics.ReferenceFrame.Orthonormal.transform` : The frame obtained from an inertial
+  orthonormal frame by a Galilean transformation.
 - `ClassicalMechanics.ReferenceFrame.exists_coordChange_eq_smul` : Every element of the Galilean
   group is the change of coordinates to some inertial orthonormal frame.
-- `ClassicalMechanics.ReferenceFrame.det_galileanChange_eq_one_iff` : It contains no reflection
-  exactly if the axes have the same handedness.
+- `ClassicalMechanics.ReferenceFrame.det_galileanChange_eq_one_iff` : The Galilean transformation
+  between two frames contains no reflection exactly if their axes have the same handedness.
 
 ## iii. Table of contents
 
@@ -98,10 +101,11 @@ lemma Orthonormal.eventCoord_eq (ho : F.Orthonormal) (e : TimeAndSpace d) : F.ev
 
 -/
 
-/-- The element of the Galilean group which relates two inertial orthonormal frames `F` and `F'`. It
-consists of the rotation or reflection which turns the components of a vector in `F` into those in
-`F'`, of the velocity of `F` relative to `F'`, and of the coordinates in `F'` of the time origin of
-`F` and of its spatial origin at that time. -/
+/-- The Galilean transformation from the coordinates in an inertial orthonormal frame `F` to those
+in an inertial orthonormal frame `F'`. It consists of the rotation or reflection which turns the
+components of a vector in `F` into those in `F'`, of the velocity of `F` relative to `F'`, given by
+its components along the axes of `F'`, and of the coordinates in `F'` of the time origin of `F` and
+of its spatial origin at that time. -/
 def galileanChange (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
     (ho' : F'.Orthonormal) : GalileanGroup d where
   rotation := linearIsometryEquivToOrthogonal
@@ -110,6 +114,42 @@ def galileanChange (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
   spaceTranslation :=
     (ho'.axes F.timeOrigin).repr (F.origin F.timeOrigin -ᵥ F'.origin F.timeOrigin)
   timeTranslation := ⟨F.timeOrigin -ᵥ F'.timeOrigin⟩
+
+lemma galileanChange_rotation (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
+    (ho' : F'.Orthonormal) : (galileanChange h ho h' ho').rotation =
+      linearIsometryEquivToOrthogonal
+        ((ho.axes F.timeOrigin).repr.symm.trans (ho'.axes F.timeOrigin).repr) := rfl
+
+/-- The rotation or reflection turns the components of a vector in `F` into its components in
+`F'`. -/
+lemma galileanChange_rotation_smul (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
+    (ho' : F'.Orthonormal) (w : EuclideanSpace ℝ (Fin d)) :
+    (galileanChange h ho h' ho').rotation • (ho.axes F.timeOrigin).repr w =
+      (ho'.axes F.timeOrigin).repr w := by
+  rw [galileanChange_rotation, ← orthogonalToLinearIsometryEquiv_apply,
+    orthogonalToLinearIsometryEquiv_right_inv, LinearIsometryEquiv.trans_apply,
+    LinearIsometryEquiv.symm_apply_apply]
+
+/-- The boost velocity is the velocity of `F` relative to `F'`, in components along the axes of
+`F'`. -/
+lemma galileanChange_velocity (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
+    (ho' : F'.Orthonormal) : (galileanChange h ho h' ho').velocity =
+      (ho'.axes F.timeOrigin).repr (h.velocity - h'.velocity) := rfl
+
+lemma galileanChange_spaceTranslation (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
+    (ho' : F'.Orthonormal) : (galileanChange h ho h' ho').spaceTranslation =
+      (ho'.axes F.timeOrigin).repr (F.origin F.timeOrigin -ᵥ F'.origin F.timeOrigin) := rfl
+
+lemma galileanChange_timeTranslation (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
+    (ho' : F'.Orthonormal) : (galileanChange h ho h' ho').timeTranslation =
+      ⟨F.timeOrigin -ᵥ F'.timeOrigin⟩ := rfl
+
+/-- The displacement between the origins of two inertial frames changes by the elapsed time
+multiplied by their relative velocity. -/
+lemma IsInertial.origin_vsub_origin (h : F.IsInertial) (h' : F'.IsInertial) (s t : Time) :
+    F.origin t -ᵥ F'.origin t =
+      (t -ᵥ s) • (h.velocity - h'.velocity) + (F.origin s -ᵥ F'.origin s) := by
+  rw [smul_sub, ← h.origin_vsub_eq, ← h'.origin_vsub_eq, vsub_sub_vsub_comm, sub_add_cancel]
 
 /-- The action of the Galilean group on space, in terms of vectors. -/
 private lemma actSpace_basis_repr_symm (g : GalileanGroup d) (t : Time)
@@ -130,20 +170,10 @@ lemma coordChange_eq_galileanChange_smul (h : F.IsInertial) (ho : F.Orthonormal)
   rw [coordChange_eventCoord, ho.eventCoord_eq, ho'.eventCoord_eq, h.axes_eq ho T F.timeOrigin,
     h'.axes_eq ho' T F.timeOrigin, GalileanGroup.smul_mk, actSpace_basis_repr_symm]
   refine Prod.ext (Time.ext ?_) (congrArg Space.basis.repr.symm ?_)
-  · simp [galileanChange, timeEquiv, Time.vsub_eq_val]
-  · simp only [galileanChange]
-    rw [← orthogonalToLinearIsometryEquiv_apply,
-      orthogonalToLinearIsometryEquiv_right_inv]
-    simp only [LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.symm_apply_apply]
-    rw [← map_smul, ← map_add, ← map_add]
-    congr 1
-    have h1 := h.origin_vsub_eq F.timeOrigin T
-    have h2 := h'.origin_vsub_eq F.timeOrigin T
-    rw [show F.timeEquiv.symm T = T -ᵥ F.timeOrigin from rfl, smul_sub, ← h1, ← h2]
-    rw [← vsub_add_vsub_cancel X (F.origin T) (F'.origin T),
-      ← vsub_add_vsub_cancel (F.origin T) (F.origin F.timeOrigin) (F'.origin T),
-      ← vsub_sub_vsub_cancel_right (F.origin F.timeOrigin) (F'.origin T) (F'.origin F.timeOrigin)]
-    abel
+  · simp [galileanChange_timeTranslation, timeEquiv_symm_apply, Time.vsub_eq_val]
+  · rw [galileanChange_rotation_smul, galileanChange_velocity, galileanChange_spaceTranslation,
+      timeEquiv_symm_apply, ← map_smul, ← map_add, ← map_add, add_assoc,
+      ← h.origin_vsub_origin h' F.timeOrigin T, vsub_add_vsub_cancel]
 
 /-!
 
@@ -185,9 +215,9 @@ lemma hasCommonOrigin_iff (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsIne
       (galileanChange h ho h' ho').spaceTranslation = 0 ∧
         (galileanChange h ho h' ho').timeTranslation = 0 := by
   have ht : (galileanChange h ho h' ho').timeTranslation = 0 ↔ F.timeOrigin = F'.timeOrigin := by
-    simp [galileanChange, Time.ext_iff, Time.vsub_eq_val, sub_eq_zero]
+    simp [galileanChange_timeTranslation, Time.ext_iff, Time.vsub_eq_val, sub_eq_zero]
   rw [ht]
-  simp only [galileanChange, map_eq_zero_iff _ (LinearIsometryEquiv.injective _),
+  simp only [galileanChange_spaceTranslation, map_eq_zero_iff _ (LinearIsometryEquiv.injective _),
     vsub_eq_zero_iff_eq]
   constructor
   · rintro ⟨h1, h2⟩
@@ -205,7 +235,7 @@ lemma det_galileanChange_eq_one_iff (h : F.IsInertial) (ho : F.Orthonormal) (h' 
     rw [Module.Basis.det_apply]
     congr 1
     ext i j
-    simp [galileanChange, linearIsometryEquivToOrthogonal, LinearMap.toMatrix_apply,
+    simp [galileanChange_rotation, linearIsometryEquivToOrthogonal, LinearMap.toMatrix_apply,
       Module.Basis.toMatrix_apply, - Orthonormal.axes_toBasis]
   have h2 : F.SameHandedness F' ↔
       (F'.basis F.timeOrigin).orientation = (F.basis F.timeOrigin).orientation := by
@@ -222,55 +252,79 @@ lemma det_galileanChange_eq_one_iff (h : F.IsInertial) (ho : F.Orthonormal) (h' 
 
 -/
 
-/-- The displacement of a smoothly moving point by a smooth vector is smooth. -/
-private lemma contMDiff_vadd_space {u : Time → EuclideanSpace ℝ (Fin d)} {o : Time → Space d}
-    (hu : ContMDiff 𝓘(ℝ) (𝓡 d) ∞ u) (ho : ContMDiff 𝓘(ℝ) (𝓡 d) ∞ o) :
-    ContMDiff 𝓘(ℝ) (𝓡 d) ∞ (fun t => u t +ᵥ o t) := by
-  rw [contMDiff_iff] at hu ho ⊢
-  refine ⟨hu.1.vadd ho.1, fun t x => ?_⟩
-  have h := (hu.2 t 0).add (ho.2 t x)
-  simp only [mfld_simps] at h ⊢
-  exact h
+/-- The axes of an orthonormal frame after a Galilean transformation. The components of a vector
+along the new axes arise from those along the old ones by the rotation or reflection contained in
+the transformation. -/
+def Orthonormal.transformAxes (ho : F.Orthonormal) (g : GalileanGroup d) :
+    OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d)) :=
+  .ofRepr ((ho.axes F.timeOrigin).repr.trans (orthogonalToLinearIsometryEquiv g.rotation))
 
-/-- Every element of the Galilean group relates a given inertial orthonormal frame to some inertial
-orthonormal frame. -/
-lemma exists_galileanChange_eq (h : F.IsInertial) (ho : F.Orthonormal) (g : GalileanGroup d) :
-    ∃ (F' : ReferenceFrame d) (h' : F'.IsInertial) (ho' : F'.Orthonormal),
-      galileanChange h ho h' ho' = g := by
-  let b : OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d)) :=
-    .ofRepr ((ho.axes F.timeOrigin).repr.trans
-      (orthogonalToLinearIsometryEquiv g.rotation))
-  let F' : ReferenceFrame d :=
-    { timeOrigin := (-g.timeTranslation.val) +ᵥ F.timeOrigin
-      origin := fun t => -(b.repr.symm (g.spaceTranslation + (t -ᵥ F.timeOrigin) • g.velocity)) +ᵥ
-        F.origin t
-      origin_smooth := contMDiff_vadd_space
-        (((b.repr.symm.toContinuousLinearEquiv.contDiff.contMDiff.comp
-          (contMDiff_const.add ((Time.contMDiff_vsub F.timeOrigin ∞).smul contMDiff_const))).neg))
-        F.origin_smooth
-      basis := fun _ => b.toBasis
-      basis_smooth := fun _ => contMDiff_const
-      gram_matrix_constant := fun _ _ => rfl }
-  have ho' : F'.Orthonormal := fun t => by simp [F']
-  obtain ⟨h', hv⟩ := h.of_relative_motion (other := F') (u := -(b.repr.symm g.velocity))
-    (fun t₁ t₂ => by
-      simp only [F', vadd_vsub, map_add, map_smul]
-      rw [← vsub_sub_vsub_cancel_right t₂ t₁ F.timeOrigin, sub_smul]
-      module) (fun _ _ => rfl)
-  have hb : ∀ t, ho'.axes t = b := fun t =>
-    DFunLike.coe_injective (by
-      rw [← OrthonormalBasis.coe_toBasis, ho'.axes_toBasis, ← OrthonormalBasis.coe_toBasis])
-  refine ⟨F', h', ho', GalileanGroup.ext ?_ ?_ ?_ ?_⟩
-  · simp only [galileanChange, hb]
-    rw [← orthogonalToLinearIsometryEquiv_left_inv g.rotation]
+/-- The frame obtained from an orthonormal frame `F` by a Galilean transformation. If `F` is
+inertial, then the Galilean transformation turns the coordinates of an event in `F` into those in
+the new frame. -/
+def Orthonormal.transform (ho : F.Orthonormal) (g : GalileanGroup d) : ReferenceFrame d where
+  timeOrigin := (-g.timeTranslation.val) +ᵥ F.timeOrigin
+  origin t := -((ho.transformAxes g).repr.symm
+    (g.spaceTranslation + (t -ᵥ F.timeOrigin) • g.velocity)) +ᵥ F.origin t
+  origin_smooth := Space.contMDiff_vadd
+    ((ho.transformAxes g).repr.symm.toContinuousLinearEquiv.contDiff.contMDiff.comp
+      (contMDiff_const.add
+        ((Time.contMDiff_vsub F.timeOrigin ∞).smul contMDiff_const))).neg F.origin_smooth
+  basis _ := (ho.transformAxes g).toBasis
+  basis_smooth _ := contMDiff_const
+  gram_matrix_constant _ _ := rfl
+
+lemma Orthonormal.transform_orthonormal (ho : F.Orthonormal) (g : GalileanGroup d) :
+    (ho.transform g).Orthonormal := fun _ => by
+  simp [Orthonormal.transform]
+
+lemma Orthonormal.transform_axes (ho : F.Orthonormal) (g : GalileanGroup d) (t : Time) :
+    (ho.transform_orthonormal g).axes t = ho.transformAxes g := by
+  refine DFunLike.coe_injective ?_
+  rw [← OrthonormalBasis.coe_toBasis, axes_toBasis, ← OrthonormalBasis.coe_toBasis]
+  rfl
+
+/-- The frame obtained from an inertial orthonormal frame by a Galilean transformation is inertial.
+Relative to the original frame it moves opposite to the boost velocity. -/
+lemma IsInertial.exists_transform_velocity_eq (h : F.IsInertial) (ho : F.Orthonormal)
+    (g : GalileanGroup d) : ∃ h' : (ho.transform g).IsInertial,
+      h'.velocity = h.velocity + -((ho.transformAxes g).repr.symm g.velocity) :=
+  h.of_relative_motion (fun t₁ t₂ => by
+    simp only [Orthonormal.transform, vadd_vsub, map_add, map_smul]
+    rw [← vsub_sub_vsub_cancel_right t₂ t₁ F.timeOrigin, sub_smul]
+    module) fun _ _ => rfl
+
+lemma IsInertial.transform_isInertial (h : F.IsInertial) (ho : F.Orthonormal)
+    (g : GalileanGroup d) : (ho.transform g).IsInertial :=
+  (h.exists_transform_velocity_eq ho g).choose
+
+lemma IsInertial.transform_velocity (h : F.IsInertial) (ho : F.Orthonormal)
+    (g : GalileanGroup d) : (h.transform_isInertial ho g).velocity =
+      h.velocity + -((ho.transformAxes g).repr.symm g.velocity) :=
+  (h.exists_transform_velocity_eq ho g).choose_spec
+
+/-- The Galilean transformation from an inertial orthonormal frame to the frame obtained from it by
+`g` is `g`. -/
+lemma galileanChange_transform (h : F.IsInertial) (ho : F.Orthonormal) (g : GalileanGroup d) :
+    galileanChange h ho (h.transform_isInertial ho g) (ho.transform_orthonormal g) = g := by
+  refine GalileanGroup.ext ?_ ?_ ?_ ?_
+  · rw [galileanChange_rotation, ho.transform_axes,
+      ← orthogonalToLinearIsometryEquiv_left_inv g.rotation]
     congr 1
     ext1 w
-    simp [b]
-  · simp [galileanChange, hb, hv]
-  · simp only [galileanChange, hb]
-    simp [F', vsub_vadd_eq_vsub_sub]
+    simp [Orthonormal.transformAxes]
+  · simp [galileanChange_velocity, ho.transform_axes, h.transform_velocity]
+  · rw [galileanChange_spaceTranslation, ho.transform_axes]
+    simp [Orthonormal.transform, vsub_vadd_eq_vsub_sub]
   · ext
-    simp [galileanChange, F', Time.vsub_eq_val]
+    simp [galileanChange_timeTranslation, Orthonormal.transform, Time.vsub_eq_val]
+
+/-- Every element of the Galilean group is the Galilean transformation from a given inertial
+orthonormal frame to some inertial orthonormal frame. -/
+lemma exists_galileanChange_eq (h : F.IsInertial) (ho : F.Orthonormal) (g : GalileanGroup d) :
+    ∃ (F' : ReferenceFrame d) (h' : F'.IsInertial) (ho' : F'.Orthonormal),
+      galileanChange h ho h' ho' = g :=
+  ⟨_, _, _, galileanChange_transform h ho g⟩
 
 /-- Every element of the Galilean group is the change of coordinates from a given inertial
 orthonormal frame to some inertial orthonormal frame. -/

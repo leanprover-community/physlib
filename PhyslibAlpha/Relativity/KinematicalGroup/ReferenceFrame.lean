@@ -20,14 +20,14 @@ space and axes of the same handedness are the elements of `KinematicalGroup.gali
 A `KinematicalGroup` describes inertial frames only through the transformations between them.
 `ClassicalMechanics.ReferenceFrame` describes the frames themselves, and
 `ClassicalMechanics.ReferenceFrame.IsInertial` selects the inertial ones. All these frames share one
-absolute time. This module shows that the transformations between them form the Galilean example of
+absolute time. This module shows that the transformations between the inertial orthonormal frames
+with a common origin of time and space and axes of the same handedness form the Galilean example of
 a kinematical group.
 
 Lorentz boosts mix time and space, and do not relate two frames of this kind.
 
-The frames are taken to be orthonormal, with a common origin and axes of the same handedness. A
-kinematical group consists of linear transformations, and contains no changes of units and no
-reflections.
+These conditions on the frames are needed because a kinematical group consists of linear
+transformations, and contains no changes of units and no reflections.
 
 ## ii. Key results
 

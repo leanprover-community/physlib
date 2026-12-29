@@ -26,7 +26,7 @@ elapsed since its time origin, and the components of the displacement from its s
 that instant. The frame need not be inertial or orthonormal here.
 
 Events and their coordinates are both described by `TimeAndSpace d`. The standard frame, which is
-at rest with the standard basis, assigns every event to itself.
+at rest with the standard basis, assigns to every event its own time and position as coordinates.
 
 ## ii. Key results
 
@@ -68,6 +68,8 @@ variable {d : ℕ} (F F' F'' : ReferenceFrame d)
 
 -/
 
+lemma timeEquiv_symm_apply (t : Time) : F.timeEquiv.symm t = t -ᵥ F.timeOrigin := rfl
+
 /-- The coordinates which a frame assigns to an event. The first one is the time elapsed since the
 time origin of the frame. The others are the components of the displacement from the spatial origin
 of the frame at the instant of the event. -/
@@ -90,9 +92,8 @@ lemma eventCoord_apply (e : TimeAndSpace d) : F.eventCoord e =
 
 -/
 
-/-- The event with the time coordinate `t` and the components of a frame vector `v` as position
-coordinates is displaced from the spatial origin of the frame by the displacement which `v`
-names. -/
+/-- The components of a displacement from the spatial origin of the frame, taken as position
+coordinates, give the point displaced from the origin by it. -/
 lemma eventCoord_symm_components (t : ℝ) (v : F.Vector) :
     F.eventCoord.symm (⟨t⟩, ⟨v.components⟩) =
       (F.timeEquiv t, Vector.dispEquiv t v +ᵥ F.origin (F.timeEquiv t)) := rfl

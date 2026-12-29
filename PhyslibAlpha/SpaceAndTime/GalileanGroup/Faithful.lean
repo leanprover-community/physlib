@@ -24,6 +24,7 @@ with the same action are therefore equal.
 
 - `GalileanGroup.eq_of_forall_smul_eq` : Two Galilean transformations with the same action on time
   and space are equal.
+- The instance `FaithfulSMul (GalileanGroup d) (Time × Space d)`.
 
 ## iii. Table of contents
 
