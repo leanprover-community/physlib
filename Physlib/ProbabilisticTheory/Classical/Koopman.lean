@@ -95,8 +95,8 @@ under `φ`. Both give the average `∫ f (φ y) dμ(y)`. -/
 lemma ofDistribution_comap_koopman (φ : Y → X) (hφ : Measurable φ) (μ : Measure Y)
     [IsProbabilityMeasure μ] :
     (ofDistribution μ).comap (koopman φ hφ) = ofDistribution (μ.map φ) := by
-  ext f
-  exact (integral_map hφ.aemeasurable (measurable_coe f).aestronglyMeasurable).symm
+  simp only [← ofKernel_deterministic, ofDistribution_comap_ofKernel,
+    Measure.deterministic_comp_eq_map hφ]
 
 /-! ## B. Extreme channels are Koopman channels -/
 

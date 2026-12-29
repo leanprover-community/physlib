@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
+public import Physlib.ProbabilisticTheory.Measurement.Distribution
 public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
 
 /-!
@@ -33,6 +34,8 @@ The channel `A ↦ U⋆ A U` evolves the state of a density operator `ρ` to the
 - `QuantumMechanics.extend_reversibleQuantumChannelEquiv_symm` : the reversible quantum channel
   of a unitary `U` sends `A` to `U A U⋆`.
 - `QuantumMechanics.comap_toState_conj` : the channel `A ↦ U⋆ A U` evolves `ρ` to `U ρ U⋆`.
+- `QuantumMechanics.distribution_conj` : a measurement of `U ρ U⋆` has the same outcomes as the
+  measurement of `ρ` with the effects `U⋆ E(s) U`.
 
 ## iii. Table of contents
 
@@ -114,5 +117,16 @@ lemma comap_toState_conj (U : unitary 𝓑(H)) (ρ : DensityOperator H) :
   rw [State.comap_apply, DensityOperator.toState_apply, DensityOperator.toState_apply, h,
     TraceClass.trace_mulRight, TraceClass.trace_mulRight, smul_smul, hA]
   rfl
+
+/-- An event with effect `E s` has the same probability `tr (U ρ U⋆ E s) = tr (ρ U⋆ E s U)` when the
+density operator evolves and when the measurement evolves. -/
+lemma distribution_conj {X : Type*} [MeasurableSpace X] (M : (quantum H).Measurement X)
+    (U : unitary 𝓑(H)) (ρ : DensityOperator H) :
+    M.distribution (ρ.conj U).toState (ρ.conj U).isNormal_toState =
+      (M.map _ (Channel.reversibleOfStarAlgEquiv
+        (Unitary.conjStarAlgAut ℂ 𝓑(H) (star U))).isNormal_toChannel).distribution
+          ρ.toState ρ.isNormal_toState := by
+  simp only [← comap_toState_conj]
+  exact M.distribution_comap _ _
 
 end QuantumMechanics
