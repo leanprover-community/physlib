@@ -1,14 +1,16 @@
 /-
 Copyright (c) 2026 Aadarsh Agarwal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Aadarsh Agarwal
+Authors: Aadarsh Agarwal, Michel Hua
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 /-!
 
-# The complete elliptic integral of the first kind
+# The elliptic integrals of the first kind
 
 This file may eventually be upstreamed to Mathlib.
 
@@ -33,6 +35,9 @@ More broadly, the complete integrals of the first and second kind give the magne
 circular current loop and the potential of a uniformly charged ring, and the second kind, `E`,
 gives the arc length of an ellipse. This file defines `K` so that such results can be stated.
 
+The incomplete integral `F(φ, m) = ∫ ψ in 0..φ, (1 - m sin² ψ) ^ (-1/2)` has a variable upper limit,
+so that `F(π/2, m) = K(m)`. It gives the time at which a swinging pendulum passes a given angle.
+
 For `m ≥ 1` the definition still elaborates, but its value is not Legendre's. At `m = 1` the
 integrand is `1 / cos φ`, which is not interval integrable on `[0, π/2]`, so the integral is `0`
 by `intervalIntegral.integral_undef`, whereas `K(1) = ∞`. For `m > 1` the radicand is negative on
@@ -55,6 +60,12 @@ here. Every lemma of this file about a general parameter therefore carries its d
 - `completeEllipticK_le` : for `0 ≤ m < 1`, `K m ≤ π / 2 * (1 - m) ^ (-1/2)`.
 - `continuousOn_completeEllipticK` : `K` is continuous on `(-∞, 1)`.
 - `continuousAt_completeEllipticK` : `K` is continuous at every `m < 1`.
+- `incompleteEllipticF` : the incomplete elliptic integral of the first kind.
+- `incompleteEllipticF_neg` : it is an odd function of the angle.
+- `hasDerivAt_incompleteEllipticF` : for `m < 1`, its derivative in the angle is the integrand.
+- `strictMono_incompleteEllipticF` : for `m < 1`, it is strictly increasing in the angle.
+- `incompleteEllipticF_add_pi` : for `m < 1`, it grows by `2 K m` when the angle grows by `π`.
+- `bijective_incompleteEllipticF` : for `m < 1`, it is a bijection of the real line.
 
 ## iii. Table of contents
 
@@ -62,11 +73,17 @@ here. Every lemma of this file about a general parameter therefore carries its d
 - B. Value at zero and positivity
 - C. Monotonicity and bounds in the parameter
 - D. Continuity on the domain
+- E. The incomplete integral
+  - E.1. Definition, special values and derivative
+  - E.2. Increase over a period
+  - E.3. Bijectivity
 
 ## iv. References
 
 * M. Abramowitz, I. A. Stegun, Handbook of Mathematical Functions, §17.3 (the parameter convention,
   17.3.1). [ref: abramowitz_stegun_1964]
+* M. Abramowitz, I. A. Stegun, Handbook of Mathematical Functions, §17.2 (the incomplete integral).
+  [ref: abramowitz_stegun_1964]
 * NIST DLMF §19.7(ii) (the reciprocal-modulus transformation). [ref: nist_dlmf]
 * Landau & Lifshitz, Mechanics, 3rd ed., §11, Problem 1 (the pendulum period as `K(k)`, modulus
   convention). [ref: landau_mechanics]
@@ -246,5 +263,116 @@ lemma continuousAt_completeEllipticK {m : ℝ} (hm : m < 1) : ContinuousAt compl
 /-- `completeEllipticK` is continuous at `m = 0`, an interior point of its domain `(-∞, 1)`. -/
 lemma continuousAt_completeEllipticK_zero : ContinuousAt completeEllipticK 0 :=
   continuousAt_completeEllipticK zero_lt_one
+
+/-!
+
+## E. The incomplete integral
+
+For `m < 1` the integrand is continuous, positive and `π`-periodic, so the integral up to a variable
+angle is a strictly increasing bijection of the real line.
+
+-/
+
+/-!
+
+### E.1. Definition, special values and derivative
+
+-/
+
+/-- The incomplete elliptic integral of the first kind in the parameter convention,
+`F(φ, m) = ∫ ψ in 0..φ, (1 - m sin² ψ) ^ (-1/2)`, with the integrand written as in
+`Real.completeEllipticK`. The parameter comes first, so that `incompleteEllipticF m` is a function
+of the angle. -/
+noncomputable def incompleteEllipticF (m φ : ℝ) : ℝ :=
+  ∫ ψ in (0 : ℝ)..φ, (1 - m * sin ψ ^ 2) ^ (-(1 / 2 : ℝ))
+
+/-- The incomplete integral vanishes at the angle `φ = 0`. -/
+@[simp]
+lemma incompleteEllipticF_zero (m : ℝ) : incompleteEllipticF m 0 = 0 :=
+  intervalIntegral.integral_same
+
+/-- At `φ = π / 2` the incomplete integral is the complete one. -/
+@[simp]
+lemma incompleteEllipticF_pi_div_two (m : ℝ) :
+    incompleteEllipticF m (π / 2) = completeEllipticK m := rfl
+
+/-- The incomplete integral is an odd function of the angle, `F(-φ, m) = -F(φ, m)`. -/
+@[simp]
+lemma incompleteEllipticF_neg (m φ : ℝ) :
+    incompleteEllipticF m (-φ) = -incompleteEllipticF m φ := by
+  have h := intervalIntegral.integral_comp_neg
+    (fun ψ => (1 - m * sin ψ ^ 2) ^ (-(1 / 2 : ℝ))) (a := 0) (b := φ)
+  simp only [sin_neg, neg_sq, neg_zero] at h
+  rw [incompleteEllipticF, incompleteEllipticF, h, intervalIntegral.integral_symm]
+
+/-- For `m < 1` the derivative of the incomplete integral with respect to the angle `φ` is its
+integrand `(1 - m sin² φ) ^ (-1/2)`. -/
+lemma hasDerivAt_incompleteEllipticF {m : ℝ} (hm : m < 1) (φ : ℝ) :
+    HasDerivAt (incompleteEllipticF m) ((1 - m * sin φ ^ 2) ^ (-(1 / 2 : ℝ))) φ :=
+  ((continuous_completeEllipticK_integrand hm).integral_hasStrictDerivAt 0 φ).hasDerivAt
+
+/-- For `m < 1` the incomplete integral is strictly increasing in the angle. -/
+lemma strictMono_incompleteEllipticF {m : ℝ} (hm : m < 1) : StrictMono (incompleteEllipticF m) :=
+  strictMono_of_hasDerivAt_pos (hasDerivAt_incompleteEllipticF hm) fun φ =>
+    rpow_pos_of_pos (completeEllipticK_radicand_pos hm φ) _
+
+/-!
+
+### E.2. Increase over a period
+
+-/
+
+/-- For `m < 1` the incomplete integral at the angle `φ = π` is twice the complete one,
+`F(π, m) = 2 K(m)`. -/
+lemma incompleteEllipticF_pi {m : ℝ} (hm : m < 1) :
+    incompleteEllipticF m π = 2 * completeEllipticK m := by
+  have hc := continuous_completeEllipticK_integrand hm
+  have h := intervalIntegral.integral_comp_sub_left
+    (fun ψ => (1 - m * sin ψ ^ 2) ^ (-(1 / 2 : ℝ))) (a := 0) (b := π / 2) π
+  simp only [sin_pi_sub, sub_zero, sub_half] at h
+  rw [incompleteEllipticF, ← intervalIntegral.integral_add_adjacent_intervals
+    (hc.intervalIntegrable 0 (π / 2)) (hc.intervalIntegrable _ _), ← h, ← completeEllipticK_def]
+  ring
+
+/-- The incomplete integral grows by `2 K(m)` when the angle grows by `π`. -/
+lemma incompleteEllipticF_add_pi {m : ℝ} (hm : m < 1) (φ : ℝ) :
+    incompleteEllipticF m (φ + π) = incompleteEllipticF m φ + 2 * completeEllipticK m := by
+  have hc := continuous_completeEllipticK_integrand hm
+  have hp : Function.Periodic (fun ψ => (1 - m * sin ψ ^ 2) ^ (-(1 / 2 : ℝ))) π := fun ψ => by
+    simp only [sin_add_pi, neg_sq]
+  have h := hp.intervalIntegral_add_eq φ 0
+  rw [zero_add] at h
+  rw [← incompleteEllipticF_pi hm, incompleteEllipticF, incompleteEllipticF, incompleteEllipticF,
+    ← h, intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable _ _)
+      (hc.intervalIntegrable _ _)]
+
+/-!
+
+### E.3. Bijectivity
+
+The integrand is at least `(1 + |m|) ^ (-1/2)`, so that `F` grows at least linearly.
+
+-/
+
+/-- For `m < 1` the incomplete integral, as a function of the angle, is a bijection of the real
+line. -/
+lemma bijective_incompleteEllipticF {m : ℝ} (hm : m < 1) :
+    Function.Bijective (incompleteEllipticF m) := by
+  refine ⟨(strictMono_incompleteEllipticF hm).injective, ?_⟩
+  have hd := hasDerivAt_incompleteEllipticF hm
+  have hdiff : Differentiable ℝ (incompleteEllipticF m) := fun φ => (hd φ).differentiableAt
+  have hc : 0 < (1 + |m|) ^ (-(1 / 2 : ℝ)) := by positivity
+  have hle (φ : ℝ) : (1 + |m|) ^ (-(1 / 2 : ℝ)) ≤ deriv (incompleteEllipticF m) φ := by
+    rw [(hd φ).deriv]
+    refine rpow_le_rpow_of_nonpos (completeEllipticK_radicand_pos hm φ) ?_ (by norm_num)
+    nlinarith [neg_abs_le m, abs_nonneg m, sin_sq_le_one φ, sq_nonneg (sin φ)]
+  have h := mul_sub_le_image_sub_of_le_deriv hdiff hle
+  refine hdiff.continuous.surjective ?_ ?_
+  · refine Filter.tendsto_atTop_mono' _ ?_ (Filter.tendsto_id.const_mul_atTop hc)
+    filter_upwards [Filter.eventually_ge_atTop 0] with φ hφ
+    simpa using h hφ
+  · refine Filter.tendsto_atBot_mono' _ ?_ (Filter.tendsto_id.const_mul_atBot hc)
+    filter_upwards [Filter.eventually_le_atBot 0] with φ hφ
+    simpa using h hφ
 
 end Real
