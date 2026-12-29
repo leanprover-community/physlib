@@ -16,24 +16,30 @@ The normal states of a quantum system are its density operators.
 
 ## i. Overview
 
-A density operator `ρ` gives the normal state in which an observable `A` has the expectation value
-`tr (ρ A)`. Every normal state `ω` arises this way from a unique density operator. Its matrix
-elements are the values `⟪y, ρ x⟫ = ω |x⟩⟨y|`.
+A state of a quantum system gives every observable an expectation value. A unit vector `v` gives the
+values `⟪v, A v⟫`, but not every state comes from a vector. A thermal state is a mixture of energy
+levels. One half of an entangled pair has no state vector of its own.
+
+A density operator `ρ` describes all of these by `ω A = tr (ρ A)`. Every normal state `ω` has
+exactly one such `ρ`. Its matrix elements are `⟪y, ρ x⟫ = ω |x⟩⟨y|`.
 
 ## ii. Key results
 
 - `QuantumMechanics.densityOperator` : the density operator of a normal state.
 - `QuantumMechanics.inner_densityOperator` : the matrix elements of the density operator.
 - `QuantumMechanics.densityOperatorEquiv` : the normal states are the density operators.
+- `QuantumMechanics.upperScottContinuous_iff_isNormal` : on a separable Hilbert space normality can be
+  tested on increasing sequences of observables.
 
 ## iii. Table of contents
 
 - A. The density operator of a normal state
 - B. Normal states are density operators
+- C. Normality on a separable Hilbert space
 
 ## iv. References
 
-* None.
+* B. C. Hall, Quantum Theory for Mathematicians, Theorem 19.9. [ref: hall2013quantum]
 
 -/
 
@@ -135,5 +141,21 @@ noncomputable def densityOperatorEquiv :
   invFun ρ := ⟨ρ.toState, ρ.upperScottContinuous_toState⟩
   left_inv ω := Subtype.ext (toState_densityOperator ω.2)
   right_inv := densityOperator_toState
+
+/-! ## C. Normality on a separable Hilbert space -/
+
+/-- On a separable Hilbert space a channel, such as a state, preserves suprema of all increasing
+families of observables exactly when it is normal. -/
+lemma upperScottContinuous_iff_isNormal [TopologicalSpace.SeparableSpace H]
+    {P : ProbabilisticTheory} {Φ : Channel (quantum H) P} :
+    UpperScottContinuous Φ ↔ Φ.IsNormal := by
+  refine ⟨Channel.isNormal_of_upperScottContinuous, ?_⟩
+  intro hΦ d hd hdir A hA
+  obtain ⟨u, hu, hud, huA⟩ := TraceClass.exists_monotone_isLUB hd hdir hA
+  refine ⟨(OrderHomClass.mono Φ).mem_upperBounds_image hA.1, ?_⟩
+  intro B hB
+  refine (hΦ u A hu huA).2 (Set.forall_mem_range.mpr ?_)
+  intro n
+  exact hB (Set.mem_image_of_mem Φ (hud n))
 
 end QuantumMechanics

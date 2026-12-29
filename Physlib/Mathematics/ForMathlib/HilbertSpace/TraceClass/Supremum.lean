@@ -26,6 +26,9 @@ every such limit point is the supremum.
 
 Every positive operator is the supremum of a directed set of trace-class operators.
 
+On a separable Hilbert space the supremum of a directed set of operators is already the supremum of
+an increasing sequence in the set.
+
 ## ii. Key results
 
 - `ContinuousLinearMap.TraceClass.le_of_tendsto_trace_smul` : limits of the traces `tr (A T)` for
@@ -34,12 +37,15 @@ Every positive operator is the supremum of a directed set of trace-class operato
   increasing family of operators `A` converges to the trace of its supremum.
 - `ContinuousLinearMap.TraceClass.exists_directedOn_isLUB` : every positive operator is the supremum
   of a directed set of trace-class operators.
+- `ContinuousLinearMap.TraceClass.exists_monotone_isLUB` : on a separable Hilbert space a directed
+  set of operators contains an increasing sequence with the same supremum.
 
 ## iii. Table of contents
 
 - A. Limits preserve the order
 - B. Increasing families converge to their supremum
 - C. Positive operators as suprema of trace-class operators
+- D. Increasing sequences on a separable Hilbert space
 
 ## iv. References
 
@@ -49,7 +55,7 @@ Every positive operator is the supremum of a directed set of trace-class operato
 
 @[expose] public section
 
-open Filter Topology
+open Filter Topology TopologicalSpace
 open scoped ComplexOrder
 
 namespace ContinuousLinearMap.TraceClass
@@ -166,5 +172,50 @@ lemma exists_directedOn_isLUB {A : selfAdjoint (H →L[ℂ] H)} (hA : 0 ≤ A) :
     simp only [AddSubgroup.val_finsetSum]
     exact (traceClassIdeal H).sum_mem fun i _ ↦
       (rankOne (star C (b i)) (star C (b i))).isTraceClass
+
+/-! ## D. Increasing sequences on a separable Hilbert space -/
+
+/-- Self-adjoint operators are ordered by the values `⟪A x, x⟫`. -/
+lemma le_iff_reApplyInnerSelf_le {A B : selfAdjoint (H →L[ℂ] H)} :
+    A ≤ B ↔ ∀ x, (A : H →L[ℂ] H).reApplyInnerSelf x ≤ (B : H →L[ℂ] H).reApplyInnerSelf x := by
+  rw [← Subtype.coe_le_coe, le_def, isPositive_def', and_iff_right (B.2.sub A.2)]
+  simp [reApplyInnerSelf_apply, inner_sub_left]
+
+/-- The values `⟪A x, x⟫` of a directed set of self-adjoint operators `A` come arbitrarily close to
+the value of the supremum. -/
+lemma exists_lt_reApplyInnerSelf {d : Set (selfAdjoint (H →L[ℂ] H))} (hd : d.Nonempty)
+    (hdir : DirectedOn (· ≤ ·) d) (hB : IsLUB d B) (x : H) {r : ℝ}
+    (hr : r < (B : H →L[ℂ] H).reApplyInnerSelf x) :
+    ∃ A : d, r < (A : H →L[ℂ] H).reApplyInnerSelf x := by
+  have := hdir.isDirectedOrder
+  have := hd.to_subtype
+  have h := (Complex.continuous_re.tendsto _).comp (tendsto_trace_smul_of_isLUB
+    (A := (Subtype.val : d → selfAdjoint (H →L[ℂ] H))) (B := B) (Subtype.val_monotone _)
+    (Subtype.range_coe.symm ▸ hB) (rankOne x x))
+  simp only [Function.comp_def, trace_smul_rankOne, ← RCLike.re_eq_complex_re,
+    inner_re_symm (𝕜 := ℂ) x] at h
+  exact (h.eventually (lt_mem_nhds hr)).exists
+
+/-- On a separable Hilbert space a directed set of self-adjoint operators contains an increasing
+sequence with the same supremum. -/
+lemma exists_monotone_isLUB [SeparableSpace H] {d : Set (selfAdjoint (H →L[ℂ] H))}
+    (hd : d.Nonempty) (hdir : DirectedOn (· ≤ ·) d) (hB : IsLUB d B) :
+    ∃ u : ℕ → selfAdjoint (H →L[ℂ] H), Monotone u ∧ (∀ n, u n ∈ d) ∧ IsLUB (Set.range u) B := by
+  have := hdir.isDirectedOrder
+  choose g hg using fun n m : ℕ ↦ exists_lt_reApplyInnerSelf hd hdir hB (denseSeq H n)
+    (sub_lt_self _ (Nat.one_div_pos_of_nat (n := m)))
+  choose c hl hr using fun A B : d ↦ exists_ge_ge A B
+  let u : ℕ → d := Nat.rec (g 0 0) fun n A ↦ c A (g n.unpair.1 n.unpair.2)
+  refine ⟨Subtype.val ∘ u, (Subtype.val_monotone _).comp (monotone_nat_of_le_succ fun n ↦ hl _ _),
+    fun n ↦ (u n).2, Set.forall_mem_range.mpr fun n ↦ hB.1 (u n).2, ?_⟩
+  intro C hC
+  refine le_iff_reApplyInnerSelf_le.mpr fun x ↦ (denseRange_denseSeq H).induction_on x
+    (isClosed_le (reApplyInnerSelf_continuous _) (reApplyInnerSelf_continuous _)) fun n ↦ ?_
+  refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
+  obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
+  have hC' : (g n m : selfAdjoint (H →L[ℂ] H)) ≤ C := by
+    simpa using (Subtype.coe_le_coe.mpr (hr (u (n.pair m)) (g (n.pair m).unpair.1
+      (n.pair m).unpair.2))).trans (hC ⟨n.pair m + 1, rfl⟩)
+  linarith [hg n m, le_iff_reApplyInnerSelf_le.mp hC' (denseSeq H n)]
 
 end ContinuousLinearMap.TraceClass
