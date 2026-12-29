@@ -6,12 +6,14 @@ Authors: Andrea Palessandro
 module
 
 public import Mathlib.Geometry.Manifold.GroupLieAlgebra
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.DifferentialForm
 
 /-!
 # Adjoint representation and Maurer–Cartan forms of a Lie group
 
-The adjoint action of a Lie group on its Lie algebra `GroupLieAlgebra I G` and the left and right
-Maurer–Cartan forms translating tangent vectors back to the identity.
+The adjoint action of a Lie group on its Lie algebra `GroupLieAlgebra I G`, the left and right
+Maurer–Cartan forms translating tangent vectors back to the identity, the Maurer–Cartan structure
+equation, and the infinitesimal adjoint representation `d(Ad)₁ = ad`.
 
 ## i. Overview
 
@@ -33,6 +35,11 @@ GroupLieAlgebra I G` is the derivative at `g` of right translation `h ↦ h * g�
 the matrix right logarithmic derivative `(∂U) U⁻¹`. It satisfies
 `θ_R g v = adjoint I g (θ_L g v)`, `θ_L g⁻¹ (d(inv) v) = - θ_R g v`, and the cocycle law
 `θ_R (g * h) (d(mul) (v, w)) = θ_R g v + adjoint I g (θ_R h w)`.
+
+The Maurer–Cartan equation at the identity follows from Cartan's formula on left-invariant
+vector fields. Left translation gives the equation at every point. Applying it to the product
+rule on `G × G` in the directions `(Y, 0)` and `(0, v)` gives the derivative of `g ↦ Ad_{g⁻¹} Y`.
+Composing with inversion then gives `d(Ad)₁ X Y = ⁅X, Y⁆`.
 
 ## ii. Key results
 
@@ -57,6 +64,11 @@ the matrix right logarithmic derivative `(∂U) U⁻¹`. It satisfies
 - `GroupLieAlgebra.contMDiff_leftMaurerCartan` : smoothness of the left Maurer–Cartan form on
   `TangentBundle I G`.
 - `GroupLieAlgebra.contMDiff_adjoint` : joint smoothness of `(g, X) ↦ adjoint I g X`.
+- `GroupLieAlgebra.mextDeriv_leftMaurerCartan` : the Maurer–Cartan equation
+  `dθ_L(v, w) = -⁅θ_L v, θ_L w⁆`.
+- `GroupLieAlgebra.mfderiv_inv_one` : the differential of inversion at the identity is `-id`.
+- `GroupLieAlgebra.mextDeriv_adjoint_one` and `GroupLieAlgebra.mextDeriv_adjoint_inv` : the
+  differential of the adjoint action is the Lie bracket (`d(Ad)₁ X Y = ⁅X, Y⁆`).
 
 ## iii. Table of contents
 
@@ -64,6 +76,8 @@ the matrix right logarithmic derivative `(∂U) U⁻¹`. It satisfies
 - B. The left Maurer–Cartan form
 - C. The right Maurer–Cartan form
 - D. Smoothness on the tangent bundle
+- E. The Maurer–Cartan equation
+- F. Differential of the adjoint action (`d(Ad) = ad`)
 
 ## iv. References
 
@@ -173,6 +187,14 @@ lemma leftMaurerCartan_apply (g : G) (v : TangentSpace I g) :
     leftMaurerCartan I g v =
       tangentSpaceCast I (g⁻¹ * g) (1 : G) (mfderiv I I (g⁻¹ * ·) g v) := rfl
 
+omit [LieGroup I n G] in
+@[simp]
+lemma leftMaurerCartan_one_apply (X : GroupLieAlgebra I G) :
+    leftMaurerCartan I (1 : G) X = X := by
+  rw [leftMaurerCartan_apply]
+  have hid : ((1 : G)⁻¹ * ·) = id := by ext x; simp
+  rw [hid, mfderiv_id]; rfl
+
 /-- Left-translating `X ∈ 𝔤` to `T_g G` and applying `θ_L` recovers `X`. -/
 lemma leftMaurerCartan_mfderiv_mul_left (hn : n ≠ 0) (g : G) (X : GroupLieAlgebra I G) :
     leftMaurerCartan I (g * 1) (mfderiv I I (g * ·) (1 : G) X) = X := by
@@ -223,7 +245,6 @@ lemma leftMaurerCartan_mfderiv_mul_right (hn : n ≠ 0) (g h : G) (v : TangentSp
   subst hgg
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Product rule for the left Maurer–Cartan form on `G × G`:
 `θ_L(g * h)(d(mul)(v, w)) = Ad_{h⁻¹}(θ_L(g)(v)) + θ_L(h)(w)`. -/
 lemma leftMaurerCartan_mfderiv_mul (hn : n ≠ 0) (g h : G)
@@ -284,7 +305,6 @@ lemma rightMaurerCartan_eq_adjoint_leftMaurerCartan (hn : n ≠ 0) (g : G) (v : 
   intro w
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Inverting a group element relates the left and right Maurer–Cartan forms with a minus sign:
 `θ_L(g⁻¹)(d(inv)_g v) = - θ_R(g)(v)`. -/
 lemma leftMaurerCartan_mfderiv_inv (hn : n ≠ 0) (g : G) (v : TangentSpace I g) :
@@ -320,7 +340,6 @@ lemma leftMaurerCartan_mfderiv_inv (hn : n ≠ 0) (g : G) (v : TangentSpace I g)
   rw [h1, h2, ← rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn g v] at hmc
   exact eq_neg_of_add_eq_zero_right hmc
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cocycle law for the right Maurer–Cartan form:**
 `θ_R(g * h)(d(mul)(v, w)) = θ_R(g)(v) + Ad_g(θ_R(h)(w))`. -/
 lemma rightMaurerCartan_mfderiv_mul (hn : n ≠ 0) (g h : G)
@@ -331,8 +350,8 @@ lemma rightMaurerCartan_mfderiv_mul (hn : n ≠ 0) (g h : G)
   rw [rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn,
     leftMaurerCartan_mfderiv_mul I hn, map_add,
     ← adjoint_mul_apply I hn, mul_inv_cancel_right,
-    ← rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn,
-    adjoint_mul_apply I hn, ← rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn]
+    ← rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn g vw.1,
+    adjoint_mul_apply I hn, ← rightMaurerCartan_eq_adjoint_leftMaurerCartan I hn h vw.2]
 
 end RightMaurerCartan
 
@@ -356,7 +375,6 @@ lemma contMDiff_mk_one_iff [IsManifold I 1 G] {EM HM M : Type*} [NormedAddCommGr
       (mem_achart_source H (1 : G)) (s x)
   rw [heq]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- For a smooth Lie group, the left Maurer–Cartan form is smooth as a map
 `TangentBundle I G → TangentBundle I G` landing in the fiber over `1`. -/
 lemma contMDiff_leftMaurerCartan [LieGroup I ∞ G] :
@@ -386,13 +404,14 @@ lemma contMDiff_leftMaurerCartan [LieGroup I ∞ G] :
   change leftMaurerCartan I v.proj v.snd ≍
     mfderiv (I.prod I) I (fun p : G × G => p.1⁻¹ * p.2) (v.proj, v.proj)
       ((equivTangentBundleProd I G I G).symm (⟨v.proj, 0⟩, v)).snd
-  rw [mfderiv_prod_eq_add_apply hmd]
-  have hfst : ((equivTangentBundleProd I G I G).symm (⟨v.proj, 0⟩, v)).snd.1 = 0 := rfl
+  rw [mfderiv_prod_eq_add_apply (p := (v.proj, v.proj))
+    (v := ((equivTangentBundleProd I G I G).symm (⟨v.proj, 0⟩, v)).snd) hmd]
+  have hfst : ((equivTangentBundleProd I G I G).symm (⟨v.proj, 0⟩, v)).snd.1 =
+    (0 : TangentSpace I v.proj) := rfl
   have hsnd : ((equivTangentBundleProd I G I G).symm (⟨v.proj, 0⟩, v)).snd.2 = v.snd := rfl
   rw [hfst, hsnd, map_zero, zero_add]
   exact heq_of_eqRec_eq (by rw [inv_mul_cancel]) rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- For a smooth Lie group, the adjoint action `(g, X) ↦ adjoint I g X` is jointly smooth on
 `G × E` (identifying `GroupLieAlgebra I G` with its model space `E`). -/
 lemma contMDiff_adjoint [LieGroup I ∞ G] :
@@ -423,10 +442,185 @@ lemma contMDiff_adjoint [LieGroup I ∞ G] :
   change adjoint I p.1 p.2 ≍
     mfderiv (I.prod I) I (fun q : G × G => q.1 * q.2 * q.1⁻¹) (p.1, 1)
       ((equivTangentBundleProd I G I G).symm (⟨p.1, 0⟩, ⟨1, p.2⟩)).snd
-  rw [mfderiv_prod_eq_add_apply hmd]
-  have hfst : ((equivTangentBundleProd I G I G).symm (⟨p.1, 0⟩, ⟨1, p.2⟩)).snd.1 = 0 := rfl
+  rw [mfderiv_prod_eq_add_apply (p := (p.1, 1))
+    (v := ((equivTangentBundleProd I G I G).symm (⟨p.1, 0⟩, ⟨1, p.2⟩)).snd) hmd]
+  have hfst : ((equivTangentBundleProd I G I G).symm (⟨p.1, 0⟩, ⟨1, p.2⟩)).snd.1 =
+    (0 : TangentSpace I p.1) := rfl
   have hsnd : ((equivTangentBundleProd I G I G).symm (⟨p.1, 0⟩, ⟨1, p.2⟩)).snd.2 = p.2 := rfl
   rw [hfst, hsnd, map_zero, zero_add]
   exact heq_of_eqRec_eq (by rw [hp1]) rfl
+
+/-!
+## E. The Maurer–Cartan equation
+-/
+
+attribute [local instance] IsManifold.minSmoothness_of_isRCLikeNormedField
+
+section MaurerCartanEquation
+
+open DifferentialForm
+
+/-- The left Maurer–Cartan form recovers the generator of a left-invariant vector field. -/
+@[simp]
+lemma leftMaurerCartan_mulInvariantVectorField [LieGroup I ∞ G] (g : G) (X : GroupLieAlgebra I G) :
+    leftMaurerCartan I g (mulInvariantVectorField X g) = X := by
+  have h := leftMaurerCartan_mfderiv_mul_left I (n := ∞) (by simp) g X
+  rwa [mul_one] at h
+
+private lemma mulInvariantVectorField_leftMaurerCartan [LieGroup I ∞ G]
+    (g : G) (v : TangentSpace I g) : mulInvariantVectorField (leftMaurerCartan I g v) g = v := by
+  have h1 := (mdifferentiableAt_mul_left I (n := ∞) (by simp) g (g⁻¹ * g)).hasMFDerivAt
+  have h2 := (mdifferentiableAt_mul_left I (n := ∞) (by simp) g⁻¹ g).hasMFDerivAt
+  have hcomp := (h1.comp g h2).congr_of_eventuallyEq
+    (Filter.EventuallyEq.of_eq (by ext h; simp : id = (g * ·) ∘ (g⁻¹ * ·)))
+  have hv := congrArg (· v) (hcomp.mfderiv.symm.trans (hasMFDerivAt_id (I := I) g).mfderiv)
+  exact (congrArg (fun u => (mfderiv I I (g * ·) u (mfderiv I I (g⁻¹ * ·) g v) : E))
+    (inv_mul_cancel g)).symm.trans hv
+
+/-- The left Maurer–Cartan form determines a tangent vector uniquely. -/
+lemma leftMaurerCartan_injective [LieGroup I ∞ G] (g : G) :
+    Function.Injective (leftMaurerCartan I g) := fun v w h => by
+  rw [← mulInvariantVectorField_leftMaurerCartan I g v, h, mulInvariantVectorField_leftMaurerCartan]
+
+/-- The left Maurer–Cartan form is a differentiable `GroupLieAlgebra`-valued `1`-form. -/
+lemma mdiffFormAt_leftMaurerCartan [LieGroup I ∞ G] (g : G) :
+    MDiffFormAt I (ofLinear I (leftMaurerCartan I (G := G))) g :=
+  mdiffFormAt_ofLinear_of_contMDiff_tangentSpace (n := ∞) (by simp)
+    (contMDiff_leftMaurerCartan I) g
+
+/-- At the identity, the Maurer–Cartan equation follows from the definition of the bracket. -/
+lemma mextDeriv_leftMaurerCartan_one [IsRCLikeNormedField 𝕜] [LieGroup I ∞ G]
+    (X Y : GroupLieAlgebra I G) :
+    mextDeriv I (ofLinear I (leftMaurerCartan I (G := G))) 1 ![X, Y] = -⁅X, Y⁆ := by
+  have : LieGroup I (minSmoothness 𝕜 3) G := LieGroup.of_le (n := ∞) (by simp)
+  have hid (V : GroupLieAlgebra I G) : mulInvariantVectorField V 1 = V :=
+    (leftMaurerCartan_one_apply I _).symm.trans (leftMaurerCartan_mulInvariantVectorField I 1 V)
+  have h := mextDeriv_ofLinear_apply_vectorField_of_const
+    (mdiffFormAt_leftMaurerCartan I (1 : G))
+    (mdifferentiableAt_mulInvariantVectorField X) (mdifferentiableAt_mulInvariantVectorField Y)
+    (fun x => leftMaurerCartan_mulInvariantVectorField I x X)
+    (fun x => leftMaurerCartan_mulInvariantVectorField I x Y)
+  rw [hid, hid] at h; exact h.trans (congrArg Neg.neg (leftMaurerCartan_one_apply I _))
+
+/-- The Maurer–Cartan structure equation `dθ_L(v, w) = -⁅θ_L v, θ_L w⁆`. -/
+lemma mextDeriv_leftMaurerCartan [IsRCLikeNormedField 𝕜] [LieGroup I ∞ G]
+    (g : G) (v w : TangentSpace I g) :
+    mextDeriv I (ofLinear I (leftMaurerCartan I (G := G))) g ![v, w] =
+      -⁅leftMaurerCartan I g v, leftMaurerCartan I g w⁆ := by
+  let θ := ofLinear I (leftMaurerCartan I (G := G))
+  have hinv : mpullback I I (g⁻¹ * ·) θ = θ := by
+    ext x ξ; exact leftMaurerCartan_mfderiv_mul_left_apply I (n := ∞) (by simp) g⁻¹ x (ξ 0)
+  have hnat := mextDeriv_mpullback (mdiffFormAt_leftMaurerCartan I (g⁻¹ * g))
+    (contMDiff_mul_left (I := I) (n := ∞) (a := g⁻¹) |>.contMDiffAt (x := g)) (by simp)
+  rw [hinv] at hnat; rw [hnat, mpullback_apply,
+    show (fun i : Fin 2 => mfderiv I I (g⁻¹ * ·) g (![v, w] i)) =
+      (![leftMaurerCartan I g v, leftMaurerCartan I g w] : Fin 2 → TangentSpace I (g⁻¹ * g)) by
+      funext i; fin_cases i <;> rfl]
+  exact (congrArg (fun a => mextDeriv I θ a ![_, _]) (inv_mul_cancel g)).trans
+    (mextDeriv_leftMaurerCartan_one I _ _)
+
+end MaurerCartanEquation
+
+/-!
+## F. Differential of the adjoint action (`d(Ad) = ad`)
+-/
+
+open DifferentialForm Filter
+
+section AdjointDeriv
+
+/-- The Lie bracket on `GroupLieAlgebra I G` is antisymmetric. -/
+lemma lie_swap (X Y : GroupLieAlgebra I G) : ⁅X, Y⁆ = -⁅Y, X⁆ := by
+  rw [GroupLieAlgebra.bracket_def, GroupLieAlgebra.bracket_def]
+  exact VectorField.mlieBracket_swap_apply
+
+/-- The Lie bracket on `GroupLieAlgebra I G` vanishes when its first argument is `0`. -/
+@[simp] lemma zero_lie_eq_zero (Y : GroupLieAlgebra I G) : ⁅(0 : GroupLieAlgebra I G), Y⁆ = 0 := by
+  have h0 : mulInvariantVectorField (0 : GroupLieAlgebra I G) = 0 := funext fun _ => map_zero _
+  rw [GroupLieAlgebra.bracket_def, h0, VectorField.mlieBracket_zero_left]; rfl
+
+/-- The differential of group inversion at the identity is `-id`. -/
+lemma mfderiv_inv_one [LieGroup I ∞ G] :
+    mfderiv I I (Inv.inv : G → G) (1 : G) = -ContinuousLinearMap.id 𝕜 _ := by
+  ext X
+  have hmc := leftMaurerCartan_mfderiv_inv I (n := ∞) (by simp) (1 : G) X
+  rw [rightMaurerCartan_eq_adjoint_leftMaurerCartan I (n := ∞) (by simp),
+    adjoint_one I (n := ∞) (by simp), ContinuousLinearMap.id_apply,
+    leftMaurerCartan_one_apply] at hmc
+  exact (leftMaurerCartan_one_apply I _).symm.trans ((congrArg (fun u : G =>
+    leftMaurerCartan I u (mfderiv I I (Inv.inv : G → G) (1 : G) X)) inv_one).symm.trans hmc)
+
+/-- For fixed `Y ∈ 𝔤`, `g ↦ Ad_g Y` is a differentiable `GroupLieAlgebra`-valued `0`-form. -/
+lemma mdiffFormAt_ofFun_adjoint [LieGroup I ∞ G] (g : G) (Y : GroupLieAlgebra I G) :
+    MDiffFormAt I (ofFun I fun h : G => adjoint I h Y) g :=
+  (mdiffFormAt_ofFun_of_mdifferentiableAt (((contMDiff_adjoint I).comp
+    (contMDiff_id.prodMk contMDiff_const)).contMDiffAt.mdifferentiableAt (by simp))).comp_clm
+    (tangentSpaceCastModel I (1 : G)).symm.toContinuousLinearMap
+
+/-- For fixed `Y ∈ 𝔤`, `g ↦ Ad_{g⁻¹} Y` is a differentiable `GroupLieAlgebra`-valued `0`-form. -/
+lemma mdiffFormAt_ofFun_adjoint_inv [LieGroup I ∞ G] (g : G) (Y : GroupLieAlgebra I G) :
+    MDiffFormAt I (ofFun I fun h : G => adjoint I h⁻¹ Y) g :=
+  (mdiffFormAt_ofFun_of_mdifferentiableAt (((contMDiff_adjoint I).comp
+    ((contMDiff_inv (I := I) (n := ∞)).prodMk contMDiff_const)).contMDiffAt.mdifferentiableAt
+      (by simp))).comp_clm (tangentSpaceCastModel I (1 : G)).symm.toContinuousLinearMap
+
+/-- Differentiating `h ↦ Ad_{h⁻¹} Y` at any `g : G` in direction `v` yields
+`-⁅θ_L(g)(v), Ad_{g⁻¹} Y⁆`. -/
+lemma mextDeriv_adjoint_inv [IsRCLikeNormedField 𝕜] [LieGroup I ∞ G]
+    (g : G) (v : TangentSpace I g) (Y : GroupLieAlgebra I G) :
+    mextDeriv I (ofFun I fun h : G => adjoint I h⁻¹ Y) g ![v] =
+      -⁅leftMaurerCartan I g v, adjoint I g⁻¹ Y⁆ := by
+  let θ := ofLinear I (leftMaurerCartan I (G := G))
+  let μ := fun z : G × G => z.1 * z.2
+  let α : ∀ z : G × G, TangentSpace (I.prod I) z →L[𝕜] GroupLieAlgebra I G :=
+    fun z => (leftMaurerCartan I (μ z)).comp (mfderiv (I.prod I) I μ z)
+  have hμ : ContMDiffAt (I.prod I) I ∞ μ (1, g) := (contMDiff_mul I ∞).contMDiffAt
+  have hθ := mdiffFormAt_leftMaurerCartan I (μ (1, g))
+  have hα : MDiffFormAt (I.prod I) (ofLinear (I.prod I) α) (1, g) := hθ.mpullback hμ (by simp)
+  have hnat := congrArg (· ![(Y, 0), (0, v)]) (mextDeriv_mpullback hθ hμ (by simp))
+  have hvert (x y : G) (u : TangentSpace I y) : α (x, y) (0, u) = leftMaurerCartan I y u :=
+    (leftMaurerCartan_mfderiv_mul I (n := ∞) (by simp) x y (0, u)).trans
+      ((congrArg (· + _) ((congrArg _ (map_zero (leftMaurerCartan I x))).trans (map_zero _))).trans
+        (zero_add _))
+  have hbase (y : G) : α (1, y) (Y, 0) = adjoint I y⁻¹ Y :=
+    (leftMaurerCartan_mfderiv_mul I (n := ∞) (by simp) 1 y (Y, 0)).trans
+      ((congrArg₂ (· + ·) (congrArg _ (leftMaurerCartan_one_apply I Y)) (map_zero _)).trans
+        (add_zero _))
+  have h := (mextDeriv_ofLinear_prod_base_vertical (α := α) Y v (β₂ := leftMaurerCartan I)
+    hvert hbase (mdiffFormAt_ofFun_adjoint_inv I g Y) hα).symm.trans hnat
+  rw [mpullback_apply] at h
+  let dμ := mfderiv (I.prod I) I μ (1, g)
+  have hpair : (fun i => dμ (![((Y, 0) : TangentSpace (I.prod I) ((1 : G), g)), (0, v)] i)) =
+      ![dμ (Y, 0), dμ (0, v)] := (FinVec.map_eq dμ ![(Y, 0), (0, v)]).symm
+  have h' := (h.trans (congrArg (mextDeriv I θ (μ (1, g))) hpair)).trans
+      (mextDeriv_leftMaurerCartan I (μ (1, g)) (dμ (Y, 0)) (dμ (0, v)))
+  exact (neg_injective (h'.trans (congrArg₂ (fun a b => -⁅a, b⁆) (hbase g) (hvert 1 g v)))).trans
+    (lie_swap I _ _)
+
+/-- Differentiating the adjoint action at the identity in direction `X` yields the Lie bracket
+`⁅X, Y⁆`. -/
+lemma mextDeriv_adjoint_one [IsRCLikeNormedField 𝕜] [LieGroup I ∞ G]
+    (X Y : GroupLieAlgebra I G) :
+    mextDeriv I (ofFun I fun g : G => adjoint I g Y) (1 : G) ![X] = ⁅X, Y⁆ := by
+  have heq : ofFun I (fun h : G => adjoint I h Y) =
+      mpullback I I Inv.inv (ofFun I fun h : G => adjoint I h⁻¹ Y) := by ext h v; simp
+  have hnat := congrArg (· ![X]) (mextDeriv_mpullback (r := ∞)
+    (by rw [inv_one]; exact mdiffFormAt_ofFun_adjoint_inv I 1 Y)
+    ((contMDiff_inv (I := I) (n := ∞)).contMDiffAt (x := (1 : G))) (by simp))
+  have h := mextDeriv_adjoint_inv I 1 X Y
+  rw [leftMaurerCartan_one_apply, inv_one, adjoint_one I (n := ∞) (by simp),
+    ContinuousLinearMap.id_apply] at h
+  rw [heq, hnat, mpullback_apply]
+  refine (congrArg (fun u : G => mextDeriv I (ofFun I fun h : G => adjoint I h⁻¹ Y) u
+      (fun i => mfderiv I I (Inv.inv : G → G) (1 : G) (![X] i))) inv_one).trans ?_
+  have hneg : (fun i : Fin 1 => mfderiv I I (Inv.inv : G → G) (1 : G) (![X] i)) =
+      Function.update (![X] : Fin 1 → TangentSpace I (1 : G)) 0 ((-1 : 𝕜) • X) := by
+    funext i; fin_cases i
+    exact (DFunLike.congr_fun (mfderiv_inv_one I (G := G)) X).trans (neg_one_smul 𝕜 X).symm
+  rw [hneg, ContinuousAlternatingMap.map_update_smul, neg_one_smul,
+    show Function.update (![X] : Fin 1 → TangentSpace I (1 : G)) 0 X = ![X] by
+      funext i; fin_cases i; rfl, h, neg_neg]
+
+end AdjointDeriv
 
 end GroupLieAlgebra
