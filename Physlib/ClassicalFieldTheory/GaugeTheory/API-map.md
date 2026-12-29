@@ -3,7 +3,7 @@
 ## Abstract
 
 A gauge theory is a type of field theory in which the Lagrangian is invariant under certain local
-transformations. These local transformations are dependent on the spacetime point, and a formally
+transformations. These local transformations are dependent on the spacetime point, and are formally
 defined in terms of a principal bundle with the gauge group as its fiber. The matter fields carry
 representations of the gauge group, and formally live in associated vector bundles. The gauge
 field is a connection on the principal bundle. Common examples include electromagnetism, where the
@@ -24,15 +24,18 @@ horizontal distribution. [32] The smooth gauge transformations form a subgroup a
 connections by inverse pullback, transforming local gauge potentials along any smooth section by
 A ↦ Ad_U A − U^* θ_R. [33]
 
-Over spacetime we work with the trivial bundle, the product of spacetime with the gauge
-group. [21] On the trivial bundle a connection is determined by its restriction to the identity
-section, the gauge potential A, a one-form on spacetime with values in the Lie algebra of the
-gauge group. [22] The gauge transformations of the trivial bundle are exactly the continuous maps
-from spacetime to the gauge group. [23] Transporting the connection by a smooth gauge
-transformation U and restricting it again gives the transformation law A ↦ Ad_U A − (∂U) U⁻¹, an
-action of the smooth gauge transformations on potentials. [24] For a unitary gauge group A is
-anti-Hermitian, so a = −i A is Hermitian. [25] In terms of a the law reads
-a ↦ U a U⁻¹ + i (∂U) U⁻¹. [26]
+On any trivial principal bundle over a base manifold, gauge transformations are identified with
+continuous maps from the base to the structure group [23], and smooth gauge transformations with
+smooth maps. [39] A smooth principal connection on the trivial bundle is determined by its
+restriction to the identity section, a smooth Lie-algebra-valued one-form — the gauge potential
+A. [22] Transporting the connection by a smooth gauge transformation U and restricting again
+defines an action on potentials given by A ↦ Ad_U A − U^* θ_R. [40]
+
+Over Minkowski spacetime we take a global gauge group as structure group, so gauge transformations
+and potentials on the trivial bundle are smooth matrix-valued fields on spacetime. [21] Under its
+real analytic matrix Lie group structure, the geometric action reduces to the matrix gauge
+transformation law A ↦ U A U⁻¹ − (∂U) U⁻¹. [24] For a unitary gauge group A is anti-Hermitian,
+so a = −i A is Hermitian. [25] In terms of a the law reads a ↦ U a U⁻¹ + i (∂U) U⁻¹. [26]
 
 ### Local formulation
 
@@ -55,14 +58,16 @@ add. [7] They commute with the action of the Lorentz group. [8]
 #### Global gauge groups
 
 We define a global gauge group of a gauge theory as a closed group of invertible complex matrices,
-a matrix Lie group, whose elements are the global gauge transformations. [15] A group cut out of the
-matrices by closed conditions, such as unitarity or a fixed determinant, is built from the closed
-submonoid those conditions define. For unitary conditions an invertible matrix lies in the group
-exactly when it satisfies them. [16] SU(n) is such a group, the special unitary n × n matrices
-acting on the n components of a field in the fundamental representation. [17] U(1) is the group
-of unitary 1 × 1 matrices, the phases acting on a charged field. [27] The product of two global
-gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in the two
-groups. [18]
+a matrix Lie group, whose elements are the global gauge transformations. [15] By the Matrix Closed
+Subgroup Theorem, every such group carries a real analytic Lie group structure modelled on its Lie
+algebra, for which smoothness of a map into the group is equivalent to entrywise smoothness. [38]
+A group cut out of the matrices by closed conditions, such as unitarity or a fixed determinant, is
+built from the closed submonoid those conditions define. For unitary conditions an invertible matrix
+lies in the group exactly when it satisfies them. [16] SU(n) is such a group, the special unitary
+n × n matrices acting on the n components of a field in the fundamental representation. [17] U(1)
+is the group of unitary 1 × 1 matrices, the phases acting on a charged field. [27] The product of
+two global gauge groups is the group of block-diagonal matrices diag(g₁, g₂), with g₁ and g₂ in
+the two groups. [18]
 
 The infinitesimal generators of a global gauge group G are the matrices X for which exp(t X) lies
 in G for every real t. [34] They are closed under sums, real multiples and the commutator
@@ -88,13 +93,12 @@ transformations. [13] Its structure equation ∂_μ ω_ν − ∂_ν ω_μ = [ω
 pure-gauge field has vanishing field strength. [14]
 
 On four-dimensional spacetime, taking the Taylor series at x defines a group homomorphism J
-from the smooth gauge transformations of the geometric formulation to G_J. The jet J(U) has
+from the smooth gauge transformations, as smooth maps from spacetime to G, to G_J. The jet J(U) has
 value U(x) at x and Maurer–Cartan form ω_μ(J(U)) = J((∂_μ U) U⁻¹). [29]
 
 Each component A_μ of a smooth gauge potential gives a Lie algebra jet J(A_μ). Transforming
 the potential by U and then taking its jet gives the same result as transforming the jet by
-J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). The same law holds for a connection on the
-trivial bundle via its potential on the identity section. [30]
+J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). [30]
 
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
@@ -109,13 +113,13 @@ factors and a central discrete subgroup of sixth roots of unity. [1] Its element
 
 #### The non-abelian theory
 
-A general gauge theory {4} admits an arbitrary Lie group as its structure group. [TODO] Its gauge
-field takes values in the Lie algebra of that group. [TODO] Matter fields carry a gauge-covariant
-derivative with a definite transformation law. [TODO] The gauge field has a Yang–Mills
-curvature. [TODO] That curvature transforms covariantly under gauge transformations. [TODO]
-The Yang–Mills action yields the Yang–Mills field equations. [TODO] A gauge field determines
-parallel transport along paths and holonomy around loops. [TODO] Progress on this API is tracked
-in a GitHub issue {5}.
+A general gauge theory {4} admits an arbitrary Lie group as its structure group. [32][33] Its
+gauge field takes values in the Lie algebra of that group. [22][32] Matter fields carry a
+gauge-covariant derivative with a definite transformation law. [TODO] The gauge field has a
+Yang–Mills curvature. [TODO] That curvature transforms covariantly under gauge transformations.
+[TODO] The Yang–Mills action yields the Yang–Mills field equations. [TODO] A gauge field
+determines parallel transport along paths and holonomy around loops. [TODO] Progress on this API
+is tracked in a GitHub issue {5}.
 
 ## Lean References
 
@@ -160,20 +164,22 @@ in a GitHub issue {5}.
    `GaugeTheory.GaugeTransform`
 20. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
    `GaugeTheory.GaugeTransform.instGroup`
-21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LocalGaugeTransform.lean —
-   `GlobalGaugeGroup.TrivialBundle`
-22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.TrivialConnection`, `GlobalGaugeGroup.GaugePotential`,
-   `GlobalGaugeGroup.TrivialConnection.potentialEquiv`
+21. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
+   `GlobalGaugeGroup.contDiff_val`, `GlobalGaugeGroup.contDiff_gaugePotential_val`
+22. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Trivial.lean —
+   `GaugeTheory.GaugePotential`, `GaugeTheory.PrincipalConnection.trivialPotential`,
+   `GaugeTheory.GaugePotential.toPrincipalConnection`,
+   `GaugeTheory.PrincipalConnection.trivialPotentialEquiv`
 23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
    `GaugeTheory.GaugeTransform.ofContinuousMap`, `GaugeTheory.GaugeTransform.trivialEquiv`
 24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.TrivialConnection.smul_form`,
-   `GlobalGaugeGroup.TrivialConnection.potential_smul`, `GlobalGaugeGroup.GaugePotential.smul_form`
+   `GlobalGaugeGroup.rightMaurerCartan_val`,
+   `GlobalGaugeGroup.groupLieAlgebra_adjoint_val`,
+   `GlobalGaugeGroup.gaugePotential_smul_form_val`
 25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.GaugePotential.isHermitian_neg_I_smul_form`
+   `GlobalGaugeGroup.isHermitian_neg_I_smul_gaugePotential_val`
 26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.GaugePotential.neg_I_smul_smul_form`
+   `GlobalGaugeGroup.neg_I_smul_gaugePotential_smul_form_val`
 27. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/U1.lean — `GlobalGaugeGroup.U1`,
    `GlobalGaugeGroup.mem_U1_iff_mem_unitaryGroup`, `GlobalGaugeGroup.U1.groupEquiv`
 28. Physlib/Particles/StandardModel/GaugeGroup/GlobalGaugeGroup.lean —
@@ -183,9 +189,7 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.gaugeJetAt`, `GlobalGaugeGroup.evalGaugeJet_gaugeJetAt`,
    `GlobalGaugeGroup.maurerCartan_gaugeJetAt`
 30. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
-   `GlobalGaugeGroup.GaugePotential.jetAt`, `GlobalGaugeGroup.GaugePotential.jetAt_smul`,
-   `GlobalGaugeGroup.GaugePotential.neg_I_smul_jetAt_smul`,
-   `GlobalGaugeGroup.TrivialConnection.jetAt`, `GlobalGaugeGroup.TrivialConnection.jetAt_smul`
+   `GlobalGaugeGroup.potentialJetAt`, `GlobalGaugeGroup.potentialJetAt_smul`
 31. PhyslibAlpha/Mathematics/TauCeti/Geometry/Manifold/FiberBundle/Principal.lean —
    `TauCeti.PrincipalBundle.contMDiffFiberBundle_iff`,
    `TauCeti.PrincipalBundle.contMDiff_op_smul`,
@@ -208,6 +212,16 @@ in a GitHub issue {5}.
    `GlobalGaugeGroup.lieAlgebra`, `GlobalGaugeGroup.lieAlgebra_coe_bracket`
 37. Physlib/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/LieAlgebra/Basic.lean —
    `GlobalGaugeGroup.star_eq_neg_of_mem_lieAlgebra`
+38. PhyslibAlpha/Mathematics/Geometry/Manifold/LieGroup/MatrixClosedSubgroup.lean —
+   `Matrix.ClosedSubgroupLieAlgebra`, `Matrix.ClosedSubgroup.instLieGroup`,
+   `Matrix.ClosedSubgroup.contMDiff_iff_entries`, `Matrix.ClosedSubgroup.lieMatrix`,
+   `Matrix.ClosedSubgroup.lieMatrix_mem`, `Matrix.ClosedSubgroup.mfderiv_coe_one`
+39. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Trivial.lean —
+   `GaugeTheory.smoothGaugeTransforms.trivialEquiv`
+40. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Trivial.lean —
+   `GaugeTheory.GaugePotential.instMulActionSmoothMap`, `GaugeTheory.GaugePotential.smul_form`,
+   `GaugeTheory.PrincipalConnection.trivialPotential_smul`,
+   `GaugeTheory.GaugePotential.toPrincipalConnection_smul`
 
 ## References
 
