@@ -26,18 +26,17 @@ place. The value `λ` plays the role of the energy `Eₙ` and `dμS(λ)` the rol
 `|n⟩⟨n|`. By the spectral theorem every self-adjoint operator has exactly one such `μS`. It replaces
 the diagonalization of a matrix.
 
-The spectral measure assigns to a set `A` of values the projection `μS A` onto the states in which
-the value of `H` lies in `A`. A measurement of `H` in the state of a unit vector `x` gives a value
-in `A` with probability `‖μS A x‖² = ⟪x, μS A x⟫`.
+The projection `μS A` keeps the part of a state with energy in `A`. For a normalized state `x` the
+probability to measure an energy in `A` is `‖μS A x‖²`.
 
-A Hilbert basis `|n⟩` has the spectral measure `μS A = ∑_{n ∈ A} |n⟩⟨n|`.
+For a Hilbert basis `|n⟩` the projection onto the levels in `A` is `μS A = ∑_{n ∈ A} |n⟩⟨n|`.
 
 ## ii. Key results
 
 - `SpectralMeasure` : A star projection-valued measure.
 - `comp_eq_of_inter` : For a spectral measure `μS` and measurable sets `A` and `B`,
     the composition `μS A ∘ μS B = μS (A ∩ B)`.
-- `measure` : The probability distribution of the outcomes of a measurement.
+- `measure` : The probability to measure a value in a set `A` in a given state.
 - `ofHilbertBasis` : The spectral measure of a Hilbert basis.
 
 ## iii. Table of contents
@@ -163,8 +162,8 @@ lemma commute (A B : Set α) : Commute (μS A) (μS B) := by
 ## C. The measure of a vector
 -/
 
-/-- The measure `A ↦ ‖μS A x‖²` of a vector `x`. For a unit vector it is the probability
-distribution of the outcomes of a measurement in the state of `x`. -/
+/-- The probability `‖μS A x‖²` to measure a value in `A` in the normalized state `x`, as a measure
+in `A`. -/
 def measure (x : H) : Measure α :=
   Measure.ofMeasurable (fun A _ ↦ ENNReal.ofReal (‖μS A x‖ ^ 2)) (by simp) (by
     intro A hA h
