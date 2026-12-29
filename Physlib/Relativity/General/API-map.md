@@ -127,8 +127,9 @@ with scalar curvature four times the constant [23]{2}.
 
 The four-dimensional Einstein field equation holds at a point of the metric domain when
 $G_{\mu\nu} + \Lambda g_{\mu\nu} = \kappa T_{\mu\nu}$, with $\kappa = 8\pi G/c^4$.
-Here $\Lambda$ is the cosmological constant, $G$ is Newton's constant and $c$ is the speed
-of light. The covariant stress-energy components use the same chart as the metric [27]{3}.
+The cosmological constant $\Lambda$ has dimension $L^{-2}$, Newton's constant $G$ has dimension
+$L^3 M^{-1} T^{-2}$ and $c$ is the speed of light. The covariant stress-energy components use
+the same chart as the metric [27]{3}.
 At an interior point where the metric is twice continuously differentiable and $G \ne 0$,
 the equation forces these components to be symmetric [27].
 
