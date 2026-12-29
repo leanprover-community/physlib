@@ -94,7 +94,7 @@ matrix is positive exactly inside a band gap. -/
 
 This does not mean defining standard terms. Here "transfer matrix" and "band gap" need no explanation, but "the discriminant" could be the discriminant of anything.
 
-To check this, read each docstring you have written without looking at the rest of the file. For each "the", "this" or "it", ask whether the docstring itself says which one is meant.
+To check this, read each docstring you have written without looking at the rest of the file.
 
 <a id="module-documentation-structure"></a>
 
@@ -149,21 +149,27 @@ Conjugation is an involution: conjugating twice returns the original tensor, up 
 Instead of the last of these, write
 
 ```quote
-Conjugating a tensor twice returns the original tensor, making conjugation an involution.
+Conjugation of tensors is an involution.
 ```
 
 <a id="lemma-one-sentence"></a>
 
 ## 8. Say what a lemma or theorem means in one sentence
 
-The documentation for a lemma or theorem should be one simple sentence saying what the result means physically. Here "simple" means that the sentence makes one statement. It can include a condition, such as "when the velocity vanishes", but it should not join on a second statement with "which", a colon or a semicolon. Use "and" to join two statements only when the lemma itself proves both. Otherwise, keep the main physical result and leave the rest to the Lean statement. Good examples include:
+The documentation for a lemma or theorem should be one simple sentence saying what the result means physically. Here "simple" means that the sentence makes one statement. It should not join on a second statement with "which", a colon or a semicolon. Use "and" to join two statements only when the lemma itself proves both. Otherwise, keep the main physical result and leave the rest to the Lean statement.
+
+The sentence must not claim different physics from what the lemma proves. Include a condition only if a physicist would be misled without it, such as "at constant entropy". Leave technical conditions, such as a list being nonempty or a denominator being nonzero, to the Lean statement.
+
+Add a second sentence only if the lemma includes a case where the Lean value is not the physical one, for example at zero temperature, where Physlib sets `β = 0`.
+
+Good examples include:
 
 ```quote
 The mechanical energy of the harmonic oscillator vanishes exactly when both displacement and velocity vanish.
 ```
 
 ```quote
-Any two smooth solutions of the damped harmonic oscillator's equation of motion with the same initial position and velocity are equal.
+Any two solutions of the damped harmonic oscillator's equation of motion with the same initial position and velocity are equal.
 ```
 
 <a id="leave-out-the-proof"></a>
