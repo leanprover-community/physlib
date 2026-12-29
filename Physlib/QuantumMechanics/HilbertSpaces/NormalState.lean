@@ -24,8 +24,8 @@ A density operator `ρ` describes all of these by `ω A = tr (ρ A)`. Every norm
 exactly one such `ρ`. Its matrix elements are `⟪y, ρ x⟫ = ω |x⟩⟨y|`.
 
 Normal means `UpperScottContinuous ω` in this file. This generalizes `ω.IsNormal` from increasing
-sequences of observables to all increasing families. On a separable Hilbert space both are the same
-by `upperScottContinuous_iff_isNormal`.
+sequences of observables to all increasing families. On a separable Hilbert space they are the
+same.
 
 ## ii. Key results
 
