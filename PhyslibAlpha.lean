@@ -1060,6 +1060,7 @@ public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Tensorial
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import PhyslibAlpha.SpaceAndTime.GalileanGroup.Faithful
 public import PhyslibAlpha.SpaceAndTime.ReferenceFrame.Coordinates
 public import PhyslibAlpha.SpaceAndTime.ReferenceFrame.Galilean
 public import PhyslibAlpha.SpaceAndTime.Space.Axisymmetric

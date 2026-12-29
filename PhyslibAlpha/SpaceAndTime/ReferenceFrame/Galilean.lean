@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Orientation
 public import Physlib.SpaceAndTime.GalileanGroup.Basic
 public import Physlib.SpaceAndTime.Space.EuclideanGroup.AffineGroup
 public import PhyslibAlpha.SpaceAndTime.ReferenceFrame.Coordinates
+import PhyslibAlpha.SpaceAndTime.GalileanGroup.Faithful
 
 /-!
 
@@ -31,6 +32,8 @@ coordinates from a given inertial orthonormal frame to some other one.
   relates two inertial orthonormal frames.
 - `ClassicalMechanics.ReferenceFrame.coordChange_eq_galileanChange_smul` : It acts as the change of
   coordinates.
+- `ClassicalMechanics.ReferenceFrame.galileanChange_mul_galileanChange` : Successive changes of
+  frame multiply.
 - `ClassicalMechanics.ReferenceFrame.exists_coordChange_eq_smul` : Every element of the Galilean
   group is the change of coordinates to some inertial orthonormal frame.
 - `ClassicalMechanics.ReferenceFrame.det_galileanChange_eq_one_iff` : It contains no reflection
@@ -40,8 +43,9 @@ coordinates from a given inertial orthonormal frame to some other one.
 
 - A. The axes of an inertial orthonormal frame
 - B. The Galilean transformation between two frames
-- C. Common origin and handedness
-- D. Every Galilean transformation is a change of coordinates
+- C. Identity, inverse and composition
+- D. Common origin and handedness
+- E. Every Galilean transformation is a change of coordinates
 
 ## iv. References
 
@@ -56,7 +60,7 @@ open scoped Manifold ContDiff
 
 namespace ClassicalMechanics.ReferenceFrame
 
-variable {d : ℕ} {F F' : ReferenceFrame d}
+variable {d : ℕ} {F F' F'' : ReferenceFrame d}
 
 /-!
 
@@ -143,7 +147,34 @@ lemma coordChange_eq_galileanChange_smul (h : F.IsInertial) (ho : F.Orthonormal)
 
 /-!
 
-## C. Common origin and handedness
+## C. Identity, inverse and composition
+
+-/
+
+/-- The Galilean transformation from a frame to itself is the identity. -/
+lemma galileanChange_self (h : F.IsInertial) (ho : F.Orthonormal) :
+    galileanChange h ho h ho = 1 :=
+  GalileanGroup.eq_of_forall_smul_eq fun p => by
+    rw [← coordChange_eq_galileanChange_smul, coordChange_self, Equiv.refl_apply, one_smul]
+
+/-- The Galilean transformation from `F` to `F'` followed by the one from `F'` to `F''` is the one
+from `F` to `F''`. -/
+lemma galileanChange_mul_galileanChange (h : F.IsInertial) (ho : F.Orthonormal)
+    (h' : F'.IsInertial) (ho' : F'.Orthonormal) (h'' : F''.IsInertial) (ho'' : F''.Orthonormal) :
+    galileanChange h' ho' h'' ho'' * galileanChange h ho h' ho' = galileanChange h ho h'' ho'' :=
+  GalileanGroup.eq_of_forall_smul_eq fun p => by
+    rw [mul_smul, ← coordChange_eq_galileanChange_smul, ← coordChange_eq_galileanChange_smul,
+      ← coordChange_eq_galileanChange_smul, ← coordChange_trans F F' F'', Equiv.trans_apply]
+
+/-- The Galilean transformation from `F'` to `F` is the inverse of the one from `F` to `F'`. -/
+lemma inv_galileanChange (h : F.IsInertial) (ho : F.Orthonormal) (h' : F'.IsInertial)
+    (ho' : F'.Orthonormal) :
+    (galileanChange h ho h' ho')⁻¹ = galileanChange h' ho' h ho :=
+  inv_eq_of_mul_eq_one_left (by rw [galileanChange_mul_galileanChange, galileanChange_self])
+
+/-!
+
+## D. Common origin and handedness
 
 -/
 
@@ -187,7 +218,7 @@ lemma det_galileanChange_eq_one_iff (h : F.IsInertial) (ho : F.Orthonormal) (h' 
 
 /-!
 
-## D. Every Galilean transformation is a change of coordinates
+## E. Every Galilean transformation is a change of coordinates
 
 -/
 
