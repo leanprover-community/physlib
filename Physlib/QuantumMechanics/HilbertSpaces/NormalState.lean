@@ -23,6 +23,10 @@ levels. One half of an entangled pair has no state vector of its own.
 A density operator `ρ` describes all of these by `ω A = tr (ρ A)`. Every normal state `ω` has
 exactly one such `ρ`. Its matrix elements are `⟪y, ρ x⟫ = ω |x⟩⟨y|`.
 
+Normal means `UpperScottContinuous ω` in this file. This generalizes `ω.IsNormal` from increasing
+sequences of observables to all increasing families. On a separable Hilbert space both are the same
+by `upperScottContinuous_iff_isNormal`.
+
 ## ii. Key results
 
 - `QuantumMechanics.densityOperator` : the density operator of a normal state.
