@@ -345,7 +345,10 @@ public import PhyslibAlpha.Mathematics.Distribution.Translation
 public import PhyslibAlpha.Mathematics.ExteriorAlgebra
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.Commute
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.SumSmulPow
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Decomposition
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Rotation
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+public import PhyslibAlpha.Mathematics.ForMathlib.Data.Real.Unbounded
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin
@@ -1007,6 +1010,14 @@ public import PhyslibAlpha.Relativity.General.Riemann.Kretschmann
 public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
+public import PhyslibAlpha.Relativity.KinematicalGroup.Basic
+public import PhyslibAlpha.Relativity.KinematicalGroup.Classification
+public import PhyslibAlpha.Relativity.KinematicalGroup.IntervalSubgroup
+public import PhyslibAlpha.Relativity.KinematicalGroup.InvariantInterval
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Basic
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Galilean
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Interval
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Lorentz
 public import PhyslibAlpha.Relativity.LorentzGroup.Basic
 public import PhyslibAlpha.Relativity.LorentzGroup.Boosts.Axis
 public import PhyslibAlpha.Relativity.LorentzGroup.FermionicParity
@@ -1049,6 +1060,7 @@ public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div
+public import PhyslibAlpha.SpaceAndTime.Space.EuclideanGroup.Isometry
 public import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Line
