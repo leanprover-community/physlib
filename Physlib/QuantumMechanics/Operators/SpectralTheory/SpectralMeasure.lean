@@ -48,7 +48,8 @@ For a Hilbert basis `|n⟩` the projection onto the levels in `A` is `μS A = �
 
 ## iv. References
 
-* Hall, Quantum Theory for Mathematicians. [ref: hall2013quantum]
+* B. C. Hall, Quantum Theory for Mathematicians, Definition 7.10 and Section 10.1.
+  [ref: hall2013quantum]
 -/
 
 @[expose] public section
