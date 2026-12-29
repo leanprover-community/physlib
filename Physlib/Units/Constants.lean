@@ -30,6 +30,9 @@ format of section A, an import above, a row in the table below and an `example` 
 | `gravitationalConstant` | `L³ M⁻¹ T⁻²` | `6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻²`, CODATA 2022 |
 | `boltzmannConstant` | `M L² T⁻² Θ⁻¹` | `1.380649 × 10⁻²³ J K⁻¹`, exact |
 
+The speed of light and the Boltzmann constant have exact SI values, while Newton's gravitational
+constant is measured against them.
+
 Not yet in this format: `Constants.h`, `Constants.ℏ` and `ChargeUnit.elementaryCharge`.
 
 - `exists_units_constants_eq_one` : There are units in which the speed of light, Newton's
