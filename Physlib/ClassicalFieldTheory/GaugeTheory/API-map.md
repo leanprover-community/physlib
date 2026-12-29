@@ -173,9 +173,7 @@ is tracked in a GitHub issue {5}.
 23. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/GaugeTransform.lean —
    `GaugeTheory.GaugeTransform.ofContinuousMap`, `GaugeTheory.GaugeTransform.trivialEquiv`
 24. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
-   `GlobalGaugeGroup.rightMaurerCartan_val`,
-   `GlobalGaugeGroup.groupLieAlgebra_adjoint_val`,
-   `GlobalGaugeGroup.gaugePotential_smul_form_val`
+   `GlobalGaugeGroup.rightMaurerCartan_val`, `GlobalGaugeGroup.gaugePotential_smul_form_val`
 25. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
    `GlobalGaugeGroup.isHermitian_neg_I_smul_gaugePotential_val`
 26. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/Connection.lean —
