@@ -39,16 +39,14 @@ identity [7].
 
 A spacetime metric on a chart carries a covariant metric field, its contravariant inverse, and the
 domain on which the two contract to the Kronecker delta, with symmetry of the metric stored as a
-field of the structure so that index symmetry never has to be reproved [8]{4}. Evaluating both
-fields in the standard basis gives the components of the metric and of its inverse, the
-corresponding matrices, and the componentwise contractions expressing the two-sided inverse; as a
-consequence the inverse metric matrix is the matrix inverse of the metric matrix, the inverse metric
-is symmetric on the regular domain, and its components are differentiable wherever the metric
-components are. Lowering the components of a vector with the metric and raising them again with the
-inverse metric returns the vector. The trace of the metric in $d$ spatial dimensions is $1+d$,
-so the metric trace of $a T + b g$ is $a$ times the trace of $T$ plus $b(1+d)$ [8]. A constant
-metric and the four-dimensional Minkowski metric of signature (−, +, +, +) are built from
-mutually inverse component tensors and serve as flat reference backgrounds [8].
+field of the structure [8]{4}. In the standard basis the component matrices are inverses on
+this domain, so the inverse metric is symmetric there. At an interior point of the domain,
+if all metric components are differentiable, so are the inverse metric components [8].
+At any point of the domain, lowering a vector's components with the metric and raising them
+again with the inverse metric returns the vector. In $d$ spatial dimensions the trace of the
+metric is $1+d$, so the trace of $a T + b g$ is $a$ times the trace of $T$ plus $b(1+d)$ [8].
+A constant metric and the four-dimensional Minkowski metric of signature (−, +, +, +) are
+built from mutually inverse component tensors and serve as flat reference backgrounds [8].
 
 ### Christoffel symbols
 
@@ -146,7 +144,8 @@ $R_{\mu\nu} = \Lambda g_{\mu\nu}$ [30][23].
 For a fixed pair of indices, let $D$ be the dimension of the metric component. The corresponding
 Einstein tensor component has dimension $D L^{-2}$ and the stress-energy component has dimension
 $D M L^{-1} T^{-2}$. The component equation is invariant under changes of units for any $D$ [31].
-The contracted equation has the same property because the metric trace is dimensionless [32].
+The trace of the metric is the dimensionless number $4$, so the same argument with $D = 1$
+gives unit invariance of the scalar trace equation [32].
 Both results apply to a solution at a point in the original chart [33].
 
 ### Kretschmann scalar
@@ -287,7 +286,7 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
     `CoordinateMetric.kretschmann_eq_kretschmannOfRiemann`, `CoordinateMetric.kretschmann_const`
 27. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
     `CoordinateMetric.EinsteinFieldEquationAt`,
-    `CoordinateMetric.EinsteinFieldEquationAt.stressEnergy_symm`
+    `CoordinateMetric.EinsteinFieldEquationAt.apply_eq_swap`
 28. PhyslibAlpha/Relativity/General/CoordinateMetric/Basic.lean —
     `CoordinateMetric.stressEnergyTrace`, `CoordinateMetric.stressEnergyTrace_def`
 29. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
@@ -295,7 +294,7 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
     `CoordinateMetric.EinsteinFieldEquationAt.ricciScalar_eq_of_stressEnergyTrace_eq_zero`
 30. PhyslibAlpha/Relativity/General/Einstein/FieldEquation.lean —
     `CoordinateMetric.ricciScalar_eq_of_ricciComp_eq`,
-    `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp`,
+    `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp_eq`,
     `CoordinateMetric.einsteinFieldEquationAt_iff_ricciComp_eq_of_vacuum`
 31. PhyslibAlpha/Relativity/General/Einstein/ComponentEquation.lean —
     `GeneralRelativity.EinsteinComponentEquation`,

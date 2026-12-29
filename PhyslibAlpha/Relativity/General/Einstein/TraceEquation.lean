@@ -20,8 +20,8 @@ In four spacetime dimensions the metric traces of the Einstein tensor and the me
 The scalar curvature `R` and the cosmological constant `Λ` have dimension `L⁻²`. The
 stress-energy trace `T` has the dimension of pressure, `M L⁻¹ T⁻²`.
 
-The metric trace is dimensionless. We can therefore apply the unit conversion for one
-component to the contracted quantities by taking the metric dimension to be `1`.
+The trace of the metric is the dimensionless number `4`, so the unit conversion for one
+component applies to the contracted quantities with `D = 1`.
 
 ## ii. Key results
 
