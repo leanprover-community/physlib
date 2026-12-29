@@ -163,8 +163,7 @@ lemma commute (A B : Set α) : Commute (μS A) (μS B) := by
 ## C. The measure of a vector
 -/
 
-/-- The probability `‖μS A x‖²` to measure a value in `A` in the normalized state `x`, as a measure
-in `A`. -/
+/-- The probability `‖μS A x‖²` to measure a value in `A` in the normalized state `x`. -/
 def measure (x : H) : Measure α :=
   Measure.ofMeasurable (fun A _ ↦ ENNReal.ofReal (‖μS A x‖ ^ 2)) (by simp) (by
     intro A hA h
