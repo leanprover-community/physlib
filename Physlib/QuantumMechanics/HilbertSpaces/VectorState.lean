@@ -92,8 +92,8 @@ lemma extend_vectorState_mk (v : H) (hv : v ≠ 0) (A : 𝓑(H)) :
 /-!
 ## B. Expectation values and fluctuations
 
-For a unit representative `v`, the normalization by `‖v‖²` drops out. In the ray state `ω`,
-a bounded self-adjoint observable `a` has fluctuation vector `a v - (ω a) • v`.
+In the ray state `ω` with unit representative `v`, the fluctuation vector of a bounded
+self-adjoint observable `a` is `a v - (ω a) • v`.
 Its squared norm gives the variance. The real part of the inner product of two such vectors
 gives the covariance. Restricting each observable to a domain containing `v` preserves both.
 -/
@@ -115,14 +115,16 @@ lemma vectorState_mk_apply_eq_expectedValue :
   simpa [LinearPMap.expectedValue_eq_re_inner, LinearMap.toPMap_apply] using
     (congrArg Complex.re h).symm
 
-/-- The centered observable gives the fluctuation vector of its restriction on a unit vector. -/
+/-- An observable and its restriction give the same fluctuation vector for any unit vector
+in the restricted domain. -/
 lemma centered_vectorState_mk_apply :
     ((ω).centered a : 𝓑(H)) v = LinearPMap.centered (a.val.toLinearMap.toPMap D) ⟨v, hD⟩ := by
   rw [State.coe_centered, LinearPMap.centered_eq,
     vectorState_mk_apply_eq_expectedValue v hv hn a hD]
   simp [LinearMap.toPMap_apply]
 
-/-- The mean of a centered product is the inner product of the two fluctuation vectors. -/
+/-- In a ray state, the expectation of the product of two centered observables equals the
+inner product of their fluctuation vectors on a unit representative. -/
 lemma extend_vectorState_mk_centered_mul :
     (ω).extend (((ω).centered a : 𝓑(H)) * (ω).centered b) =
       ⟪((ω).centered a : 𝓑(H)) v, ((ω).centered b : 𝓑(H)) v⟫_ℂ := by
@@ -131,7 +133,8 @@ lemma extend_vectorState_mk_centered_mul :
     ContinuousLinearMap.comp_apply]
   exact (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp ((ω).centered a).2) v _ |>.symm
 
-/-- The covariance in the ray state equals that of the restricted observables. -/
+/-- For a unit vector in both domains, the restricted observables have the same covariance
+as the original observables in the corresponding ray state. -/
 lemma covariance_vectorState_mk :
     (ω).covariance a b = LinearPMap.covariance (a.val.toLinearMap.toPMap D)
       (b.val.toLinearMap.toPMap E) ⟨v, hD⟩ hE := by
@@ -139,7 +142,8 @@ lemma covariance_vectorState_mk :
     ← centered_vectorState_mk_apply v hv hn b hE]
   exact congrArg Complex.re (extend_vectorState_mk_centered_mul v hv hn a b)
 
-/-- The variance in the ray state equals that of the restricted observable. -/
+/-- For a unit vector in its domain, the restricted observable has the same variance as
+the original observable in the corresponding ray state. -/
 lemma variance_vectorState_mk :
     (ω).variance a = LinearPMap.variance (a.val.toLinearMap.toPMap D) ⟨v, hD⟩ := by
   rw [State.variance_eq_covariance, covariance_vectorState_mk v hv hn a a hD hD,
