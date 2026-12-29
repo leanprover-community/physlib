@@ -6,6 +6,7 @@ Authors: Ralf Stephan
 module
 
 public import Mathlib.LinearAlgebra.Orientation
+public import Physlib.ClassicalMechanics.PointParticle.Basic
 public import Physlib.SpaceAndTime.ReferenceFrame
 public import Physlib.SpaceAndTime.Space.Module
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
@@ -30,6 +31,8 @@ at rest with the standard basis, assigns every event to itself.
 ## ii. Key results
 
 - `ClassicalMechanics.ReferenceFrame.eventCoord` : The coordinates of events in a frame.
+- `ClassicalMechanics.ReferenceFrame.eventCoord_pointInSpace` : The coordinates of a particle are
+  the components of its position in the frame.
 - `ClassicalMechanics.ReferenceFrame.coordChange` : The change of coordinates between two frames.
 - `ClassicalMechanics.ReferenceFrame.HasCommonOrigin` : Two frames have a common origin of time and
   space.
@@ -40,9 +43,10 @@ at rest with the standard basis, assigns every event to itself.
 ## iii. Table of contents
 
 - A. The coordinates of an event
-- B. The change of coordinates between two frames
-- C. Common origin and handedness
-- D. The standard frame
+- B. Vectors and particles
+- C. The change of coordinates between two frames
+- D. Common origin and handedness
+- E. The standard frame
 
 ## iv. References
 
@@ -82,7 +86,27 @@ lemma eventCoord_apply (e : TimeAndSpace d) : F.eventCoord e =
 
 /-!
 
-## B. The change of coordinates between two frames
+## B. Vectors and particles
+
+-/
+
+/-- The event with the time coordinate `t` and the components of a frame vector `v` as position
+coordinates is displaced from the spatial origin of the frame by the displacement which `v`
+names. -/
+lemma eventCoord_symm_components (t : ℝ) (v : F.Vector) :
+    F.eventCoord.symm (⟨t⟩, ⟨v.components⟩) =
+      (F.timeEquiv t, Vector.dispEquiv t v +ᵥ F.origin (F.timeEquiv t)) := rfl
+
+/-- The coordinates of the event at which a particle is at the time coordinate `t` are `t` and the
+components of the position of the particle in the frame. -/
+lemma eventCoord_pointInSpace (particle : F.Particle) (t : ℝ) :
+    F.eventCoord (F.timeEquiv t, particle.pointInSpace t) =
+      (⟨t⟩, ⟨(particle.pos t).components⟩) := by
+  rw [← Equiv.eq_symm_apply, eventCoord_symm_components, Particle.pointInSpace]
+
+/-!
+
+## C. The change of coordinates between two frames
 
 -/
 
@@ -109,7 +133,7 @@ lemma coordChange_trans :
 
 /-!
 
-## C. Common origin and handedness
+## D. Common origin and handedness
 
 -/
 
@@ -128,7 +152,7 @@ def SameHandedness : Prop :=
 
 /-!
 
-## D. The standard frame
+## E. The standard frame
 
 -/
 
