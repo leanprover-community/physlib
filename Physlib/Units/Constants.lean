@@ -5,7 +5,7 @@ Authors: Jinzheng Li
 -/
 module
 
-public import Physlib.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.StatisticalMechanics.BoltzmannConstant
 import Mathlib.Tactic.FieldSimp
@@ -35,8 +35,8 @@ constant is measured against them.
 
 Not yet in this format: `Constants.h`, `Constants.ℏ` and `ChargeUnit.elementaryCharge`.
 
-- `exists_units_constants_eq_one` : There are units in which the speed of light, Newton's
-  gravitational constant, and the Boltzmann constant are `1`.
+- `exists_units_constants_eq_one` : There are Planck units for `c`, `G` and the Boltzmann
+  constant, with these three constants equal to `1`.
 
 ## iii. Table of contents
 
@@ -102,16 +102,17 @@ TODO "Define `SI` from the defining constants, as the SI itself has been defined
 
 ## C. Planck units
 
-Planck units are units in which `c`, `ℏ`, `G` and `k_B` are all `1`; so far the lemma below covers
-`c`, `G` and `k_B`. Constants with independent dimensions can always be `1` together, while
-constants with dependent dimensions can only if their dimensionless ratios are `1`. So the lemma
-does not extend to every constant: `h` cannot join `ℏ`, and the electron mass cannot join `c`, `ℏ`
-and `G`.
+Planck units are units in which `c`, `ℏ`, `G` and `k_B` are all `1`. The lemma below constructs
+a partial Planck unit system: it sets `c`, `G` and `k_B` to `1`, but does not cover `ℏ`.
+Constants with independent dimensions can always be `1` together, while constants with dependent
+dimensions can only if their dimensionless ratios are `1`. So the lemma does not extend to every
+constant: `h` cannot join `ℏ`, and the electron mass cannot join `c`, `ℏ` and `G`.
 
 -/
 
-/-- There are units in which the speed of light, Newton's gravitational constant, and the Boltzmann
-constant are `1`. -/
+/-- The `c`, `G` and `k_B` conditions for Planck units are consistent: there are units in which
+the speed of light, Newton's gravitational constant, and the Boltzmann constant are `1` (`ℏ` is not
+included). -/
 lemma exists_units_constants_eq_one : ∃ u : LTMCTUnitChoices,
     (speedOfLight u).val = 1 ∧ (gravitationalConstant u).val = 1 ∧
       (boltzmannConstant u).val = 1 := by

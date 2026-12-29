@@ -370,7 +370,8 @@ the numerical oscillator, and has its derivative from the generic transport of d
    `BoltzmannConstant.instHasDim`, `boltzmannConstant`, `boltzmannConstant_in_SI`
 78. Physlib/Units/WithDim/Mass.lean — `Mass`
 79. Physlib/Units/WithDim/Velocity.lean — `Velocity`
-80. Physlib/Relativity/General/GravitationalConstant.lean — `GravitationalConstant`,
+80. Physlib/ClassicalMechanics/NewtonianGravity/GravitationalConstant.lean —
+   `GravitationalConstant`,
    `GravitationalConstant.instHasDim`, `gravitationalConstant`, `gravitationalConstant_in_SI`
 
 ## References
