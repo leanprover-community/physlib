@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
-public import Physlib.ProbabilisticTheory.State.Symmetry
 public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
 
 /-!
@@ -22,7 +21,7 @@ A reversible quantum channel sends an observable `A` to `U A U⋆` for a unitary
 unique up to a phase. So the reversible quantum channels form the projective unitary group of the
 Hilbert space.
 
-The same channel evolves the state of a density operator `ρ` to the state of `U ρ U⋆`.
+The channel `A ↦ U⋆ A U` evolves the state of a density operator `ρ` to the state of `U ρ U⋆`.
 
 ## ii. Key results
 
@@ -33,7 +32,7 @@ The same channel evolves the state of a density operator `ρ` to the state of `U
   projective unitaries.
 - `QuantumMechanics.extend_reversibleQuantumChannelEquiv_symm` : the reversible quantum channel
   of a unitary `U` sends `A` to `U A U⋆`.
-- `QuantumMechanics.smul_toState` : a unitary `U` evolves a density operator `ρ` to `U ρ U⋆`.
+- `QuantumMechanics.comap_toState_conj` : the channel `A ↦ U⋆ A U` evolves `ρ` to `U ρ U⋆`.
 
 ## iii. Table of contents
 
@@ -99,17 +98,21 @@ noncomputable def DensityOperator.conj (U : unitary 𝓑(H)) (ρ : DensityOperat
       simpa using star_right_conjugate_nonneg ρ.2.1 (U : 𝓑(H)), by
       simpa [TraceClass.trace_mulRight, smul_smul] using ρ.2.2⟩
 
-/-- The reversible transformation of a unitary `U` evolves the state of a density operator `ρ` to
-the state of `U ρ U⋆`. -/
-lemma smul_toState (U : unitary 𝓑(H)) (ρ : DensityOperator H) :
-    Channel.reversibleOfStarAlgEquiv (Unitary.conjStarAlgAut ℂ 𝓑(H) U) • ρ.toState =
+/-- The channel `A ↦ U⋆ A U` of a unitary `U` evolves the state of a density operator `ρ` to the
+state of `U ρ U⋆`. Both give the expectation value `tr (ρ U⋆ A U) = tr (U ρ U⋆ A)`. -/
+lemma comap_toState_conj (U : unitary 𝓑(H)) (ρ : DensityOperator H) :
+    ρ.toState.comap
+      (Channel.reversibleOfStarAlgEquiv (Unitary.conjStarAlgAut ℂ 𝓑(H) (star U))).toChannel =
       (ρ.conj U).toState := by
   ext A
   have h : (ρ.conj U).1.mulRight (A : 𝓑(H)) =
       .mulRight (star (U : 𝓑(H)) * A) ((U : 𝓑(H)) • ρ.1) :=
     TraceClass.toOperator_injective (by simp [DensityOperator.conj, mul_assoc])
-  rw [State.reversible_smul_apply, DensityOperator.toState_apply, DensityOperator.toState_apply, h,
-    TraceClass.trace_mulRight, TraceClass.trace_mulRight, smul_smul]
+  have hA : star (U : 𝓑(H)) * A * U =
+      Unitary.conjStarAlgAut ℂ 𝓑(H) (star U) (A : 𝓑(H)) := by
+    simp [Unitary.conjStarAlgAut_apply]
+  rw [State.comap_apply, DensityOperator.toState_apply, DensityOperator.toState_apply, h,
+    TraceClass.trace_mulRight, TraceClass.trace_mulRight, smul_smul, hA]
   rfl
 
 end QuantumMechanics

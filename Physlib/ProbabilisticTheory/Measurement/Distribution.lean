@@ -17,9 +17,9 @@ In a normal state a measurement has a probability distribution of outcomes.
 
 The probability of an event is the expectation value of its effect.
 
-A channel evolves the observables in the Heisenberg picture and the states in the Schrödinger
-picture. A measurement cannot tell the two pictures apart because its outcomes have the same
-probabilities.
+A channel `Φ` evolves a state `ω` to `ω ∘ Φ` in the Schrödinger picture and the effect `E s` of an
+event `s` to `Φ (E s)` in the Heisenberg picture. The event has the probability `ω (Φ (E s))` in
+both pictures.
 
 ## ii. Key results
 
@@ -67,8 +67,8 @@ lemma integral_distribution (f : Observables (measurable X)) :
 
 /-! ## B. The Schrödinger and the Heisenberg picture -/
 
-/-- Measuring `M` in the evolved state gives the same distribution of outcomes as measuring the
-evolved `M` in the original state. -/
+/-- An event `s` with effect `E s` has the probability `(ω ∘ Φ) (E s) = ω (Φ (E s))`. It is the same
+for the evolved state `ω ∘ Φ` and for the evolved effects `Φ (E s)`. -/
 lemma distribution_comap {Q : ProbabilisticTheory} {ω : Q.State} (hω : ω.IsNormal)
     {Φ : Channel P Q} (hΦ : Φ.IsNormal) :
     M.distribution (ω.comap Φ) (hΦ.comp hω) = (M.map Φ hΦ).distribution ω hω := rfl

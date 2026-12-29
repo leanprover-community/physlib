@@ -71,8 +71,8 @@ lemma toPositiveLinearMap_apply (ω : P.State) (A : P.Observables) :
 
 -/
 
-/-- Pull back a state by applying the channel before evaluating each observable. This is the
-Schrödinger picture of the channel. -/
+/-- A channel `Φ` evolves an observable `A` to `Φ A` in the Heisenberg picture and a state `ω` to
+`ω ∘ Φ` in the Schrödinger picture. Both give the expectation value `ω (Φ A)`. -/
 def comap (ω : Q.State) (f : Channel P Q) : P.State := ω.comp f
 
 @[simp]

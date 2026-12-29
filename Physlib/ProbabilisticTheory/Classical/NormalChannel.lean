@@ -111,8 +111,8 @@ lemma isNormal_ofKernel : IsNormal (ofKernel κ) := by
   intro x
   exact isNormal_ofDistribution (κ x) f g hf hg
 
-/-- In the Schrödinger picture a probability distribution `μ` of configurations evolves by the
-Markov kernel `κ` to the distribution `κ ∘ₘ μ`. -/
+/-- The channel of a Markov kernel `κ` evolves the state of a probability distribution `μ` to the
+state of the distribution `∫ κ x dμ(x)`. -/
 lemma ofDistribution_comap_ofKernel (μ : Measure Y) [IsProbabilityMeasure μ] :
     (ofDistribution μ).comap (ofKernel κ) = ofDistribution (κ ∘ₘ μ) := by
   ext f
