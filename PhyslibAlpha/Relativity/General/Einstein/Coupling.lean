@@ -68,8 +68,8 @@ lemma einsteinCoupling_val_ne_zero (hG : G.val ≠ 0) : (einsteinCoupling G c).v
 
 /-! ## B. Changes of units -/
 
-/-- Converting `G` and `c` to new units before computing the coupling gives the same result
-as converting the coupling itself. -/
+/-- Converting Newton's constant and the speed of light to new units before computing the
+Einstein coupling gives the same result as converting the coupling itself. -/
 lemma einsteinCoupling_scaleUnit (u v : LTMCTUnitChoices) :
     einsteinCoupling (scaleUnit u v G) (scaleUnit u v c) =
       scaleUnit u v (einsteinCoupling G c) := by
@@ -80,7 +80,8 @@ lemma einsteinCoupling_scaleUnit (u v : LTMCTUnitChoices) :
     NNReal.coe_ne_zero.mpr (dimScale_ne_zero u v d)
   field_simp [h]
 
-/-- The dependence of the Einstein coupling on `G` and `c` is dimensionally correct. -/
+/-- The Einstein coupling is a dimensionally correct function of Newton's constant and
+the speed of light. -/
 lemma einsteinCoupling_isDimensionallyCorrect : IsDimensionallyCorrect einsteinCoupling := by
   intro u v
   funext G c

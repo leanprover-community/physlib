@@ -72,8 +72,8 @@ open Dimension
 
 /-! ## A. The field equation and source symmetry -/
 
-/-- At a point of the metric domain, the Einstein field equation relates the Einstein tensor
-`G_{μν}` to the stress-energy components `T_{μν}` by `G_{μν} + Λ g_{μν} = (8 π G / c⁴) T_{μν}`.
+/-- At a point in the domain of a metric `g`, the Einstein tensor `G_{μν}` and the stress-energy
+components `T_{μν}` satisfy the field equation `G_{μν} + Λ g_{μν} = (8 π G / c⁴) T_{μν}`.
 The cosmological constant `Λ` has dimension `L⁻²` and Newton's constant `G` has dimension
 `L³ M⁻¹ T⁻²`. Their values, the speed of light `c` and the chart components must use the same
 system of units. Section D treats changes of units for each component and for the trace. -/
@@ -172,8 +172,8 @@ in the trace. Both results keep the chart fixed and convert the measured values 
 
 open UnitDependent
 
-/-- Each component of a solution still satisfies the field equation after converting from
-units `u` to units `v`, for any dimension `D` of the chosen metric component. -/
+/-- Each component of a solution still satisfies the field equation after a change of units,
+for any dimension of the chosen metric component in the fixed chart. -/
 lemma EinsteinFieldEquationAt.einsteinComponentEquation_scaleUnit
     (h : C.EinsteinFieldEquationAt c Λ G T x) (D : Dimension LTMCTDimensionBase)
     (i j : Fin 1 ⊕ Fin 3) (u v : LTMCTUnitChoices) :
@@ -185,8 +185,8 @@ lemma EinsteinFieldEquationAt.einsteinComponentEquation_scaleUnit
   rw [← einsteinComponentEquation_isDimensionallyCorrect D v u] at hc
   exact hc
 
-/-- A solution in units `u` still satisfies the trace equation after converting the scalars to
-units `v`. -/
+/-- A solution still satisfies the trace equation after converting the scalar quantities to
+a new system of units. -/
 lemma EinsteinFieldEquationAt.einsteinTraceEquation_scaleUnit
     (h : C.EinsteinFieldEquationAt c Λ G T x) (u v : LTMCTUnitChoices) :
     EinsteinTraceEquation (scaleUnit u v ⟨C.ricciScalar x⟩) (scaleUnit u v Λ)

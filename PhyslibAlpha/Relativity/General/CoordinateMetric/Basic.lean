@@ -354,8 +354,8 @@ lemma sum_ginvComp_mul_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d
         push_cast
         ring
 
-/-- The metric trace of `a T + b g` is `a` times the trace of `T` plus `b` times the spacetime
-dimension, for any covariant components `T` at a regular point. -/
+/-- For scalars `a` and `b`, covariant components `T` and metric `g` at a regular point, the
+trace of `a T + b g` is `a` times the trace of `T` plus `b` times the spacetime dimension. -/
 lemma sum_ginvComp_mul_add_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (hx : x ∈ C.domain) (T : (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (a b : ℝ) :
     (∑ i, ∑ j, C.ginvComp x i j * (a * T i j + b * C.gComp x i j)) =
@@ -365,7 +365,8 @@ lemma sum_ginvComp_mul_add_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTi
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 
-/-- The trace `g^{μν} T_{μν}` of the covariant stress-energy components in a metric chart. -/
+/-- The trace `g^{μν} T_{μν}` contracts the covariant stress-energy components `T_{μν}` with
+the inverse metric components `g^{μν}` in the same chart. -/
 noncomputable def stressEnergyTrace {d : ℕ} (C : CoordinateMetric d)
     (T : SpaceTime d → (Fin 1 ⊕ Fin d) → (Fin 1 ⊕ Fin d) → ℝ) (x : SpaceTime d) : ℝ :=
   ∑ i, ∑ j, C.ginvComp x i j * T x i j
