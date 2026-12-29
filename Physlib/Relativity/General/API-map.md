@@ -3,13 +3,19 @@
 ## Abstract (Alpha)
 
 General Relativity describes gravitation as the curvature of a four-dimensional Lorentzian
-spacetime whose metric is the fundamental dynamical field. This API formalises that geometry on a
-coordinate chart. It develops the coordinate metric, Christoffel symbols, Riemann, Ricci, Einstein
-and Kretschmann curvature, the covariant Hessian and d'Alembertian, conformal rescalings,
-linearized perturbations and weak-field solutions, and the field equations in vacuum and with
-matter. It also gives a shared layer for static diagonal charts and the static spherical,
-spheroidal, paraboloidal, toroidal and hyperboloidal families, their curvature, the Schwarzschild
-and Reissner–Nordström profiles, and Schwarzschild's incompressible fluid sphere junction.
+spacetime whose metric is the fundamental dynamical field. This API formalises the coordinate form
+of that geometry for an explicit metric together with its inverse on a chart: the Levi-Civita
+Christoffel symbols, the Riemann curvature tensor with its algebraic symmetries, the Ricci tensor
+and scalar obtained by contracting it, the Einstein tensor and its trace, the field equations in
+vacuum and with matter, and the Kretschmann curvature invariant. These constructions use
+coordinate differentiation and combinatorial identities.
+
+Beyond this core, it develops the
+covariant Hessian and d'Alembertian, conformal rescalings, linearized perturbations and
+weak-field solutions. It also gives a shared layer for static diagonal charts and the static
+spherical, spheroidal, paraboloidal, toroidal and hyperboloidal families, their curvature, the
+Schwarzschild and Reissner–Nordström profiles, and Schwarzschild's incompressible fluid sphere
+junction.
 
 ## Content (Alpha)
 
@@ -315,6 +321,10 @@ there, while the glued `g_rr` is continuous but not differentiable in the areal 
 one-sided derivatives differ [122].
 
 ### Roadmap
+
+A general static spherically symmetric metric with an arbitrary radial metric function, together
+with its coordinate Christoffel symbols and its closed-form Riemann, Ricci and Einstein curvature,
+is a planned extension of this API. [TODO]
 
 The maximal development of initial data — the globally hyperbolic development of a solution of the
 Einstein constraint equations — is a planned extension of this API. [TODO]
