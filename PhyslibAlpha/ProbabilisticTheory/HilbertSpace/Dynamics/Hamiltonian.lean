@@ -152,6 +152,10 @@ lemma smul_I_generator (ℏ : ℝ) (Hm : Observable (H →L[ℂ] H)) :
   congr 1
   simp [div_eq_mul_inv]
 
+/-- `G` is skew-adjoint: `G⋆ = -G`. -/
+lemma star_G (ℏ : ℝ) (Hm : Observable (H →L[ℂ] H)) : star (G ℏ Hm) = -G ℏ Hm := by
+  simp [G, star_smul, Hm.2.star_eq, Complex.conj_ofReal, neg_div]
+
 /-- The Hamiltonian flow satisfies the Heisenberg equation `d/dt αₜ(a) = ⁅αₜ(a), G⁆`. -/
 lemma hasDerivAt_hamiltonianFlow (ℏ : ℝ) (Hm : Observable (H →L[ℂ] H)) (a : H →L[ℂ] H)
     (t : ℝ) :
