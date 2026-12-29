@@ -31,13 +31,19 @@ continuous maps from the base to the structure group [23], and smooth gauge tran
 smooth maps. [39] A smooth principal connection on the trivial bundle is determined by its
 restriction to the identity section, a smooth Lie-algebra-valued one-form — the gauge potential
 A. [22] Transporting the connection by a smooth gauge transformation U and restricting again
-defines an action on potentials given by A ↦ Ad_U A − U^* θ_R. [40]
+defines an action on potentials given by A ↦ Ad_U A − U^* θ_R. [40] Pulling the curvature back
+along the identity section defines the Yang–Mills field strength
+F_A(v, w) = dA(v, w) + ⁅A(v), A(w)⁆. It transforms covariantly as F_{U • A} = Ad_U ∘ F_A
+and vanishes for zero and pure-gauge potentials. [42]
 
 Over Minkowski spacetime we take a global gauge group as structure group, so gauge transformations
 and potentials on the trivial bundle are smooth matrix-valued fields on spacetime. [21] Under its
 real analytic matrix Lie group structure, the geometric action reduces to the matrix gauge
-transformation law A ↦ U A U⁻¹ − (∂U) U⁻¹. [24] For a unitary gauge group A is anti-Hermitian,
-so a = −i A is Hermitian. [25] In terms of a the law reads a ↦ U a U⁻¹ + i (∂U) U⁻¹. [26]
+transformation law A ↦ U A U⁻¹ − (∂U) U⁻¹ [24], and the field strength reduces to
+F_A(v, w) = ∂_v A(w) − ∂_w A(v) + [A(v), A(w)] transforming as F_{U • A} = U F_A U⁻¹. [43] For a
+unitary gauge group A is anti-Hermitian, so a = −i A is Hermitian [25], transforms as
+a ↦ U a U⁻¹ + i (∂U) U⁻¹ [26], and has Hermitian physics field strength
+(-i) F_A(v, w) = ∂_v a(w) − ∂_w a(v) + i [a(v), a(w)]. [43]
 
 ### Local formulation
 
@@ -100,7 +106,9 @@ value U(x) at x and Maurer–Cartan form ω_μ(J(U)) = J((∂_μ U) U⁻¹). [29
 
 Each component A_μ of a smooth gauge potential gives a Lie algebra jet J(A_μ). Transforming
 the potential by U and then taking its jet gives the same result as transforming the jet by
-J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). [30]
+J(U): J(A_μ) ↦ J(U) J(A_μ) J(U)⁻¹ − ω_μ(J(U)). [30] Likewise, taking the Taylor series of the
+geometric field strength gives a Lie algebra jet J(F_{μν}) = ∂_μ J(A_ν) − ∂_ν J(A_μ) +
+[J(A_μ), J(A_ν)] that intertwines gauge covariance with the adjoint jet representation. [44]
 
 Every formal complex Taylor series is the Taylor series at x of a smooth complex-valued function
 on spacetime, by Borel's theorem. [TODO] For U(1) and SU(n), taking Taylor series identifies the
@@ -118,10 +126,10 @@ factors and a central discrete subgroup of sixth roots of unity. [1] Its element
 A general gauge theory {4} admits an arbitrary Lie group as its structure group. [32][33] Its
 gauge field takes values in the Lie algebra of that group. [22][32] Matter fields carry a
 gauge-covariant derivative with a definite transformation law. [TODO] The gauge field has a
-Yang–Mills curvature. [TODO] That curvature transforms covariantly under gauge transformations.
-[TODO] The Yang–Mills action yields the Yang–Mills field equations. [TODO] A gauge field
-determines parallel transport along paths and holonomy around loops. [TODO] Progress on this API
-is tracked in a GitHub issue {5}.
+Yang–Mills curvature. [41][42][43] That curvature transforms covariantly under gauge
+transformations. [41][42][43][44] The Yang–Mills action yields the Yang–Mills field equations.
+[TODO] A gauge field determines parallel transport along paths and holonomy around loops. [TODO]
+Progress on this API is tracked in a GitHub issue {5}.
 
 ## Lean References
 
@@ -230,6 +238,19 @@ is tracked in a GitHub issue {5}.
    `GaugeTheory.PrincipalConnection.curvature_trivial`,
    `GaugeTheory.PrincipalConnection.curvature_eq_mextDeriv_add_bracket`,
    `GaugeTheory.PrincipalConnection.pullbackCurvature_eq_mextDeriv_add_bracket`
+42. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/PrincipalBundle/Trivial.lean —
+   `GaugeTheory.GaugePotential.fieldStrength`, `GaugeTheory.GaugePotential.fieldStrength_smul`,
+   `GaugeTheory.GaugePotential.fieldStrength_pureGauge`,
+   `GaugeTheory.GaugePotential.fieldStrength_eq_mextDeriv_add_bracket`
+43. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/FieldStrength.lean —
+   `GlobalGaugeGroup.gaugePotential_fieldStrength_val`,
+   `GlobalGaugeGroup.contDiff_gaugePotential_fieldStrength_val`,
+   `GlobalGaugeGroup.gaugePotential_fieldStrength_smul_val`,
+   `GlobalGaugeGroup.neg_I_smul_gaugePotential_fieldStrength_val`,
+   `GlobalGaugeGroup.isHermitian_neg_I_smul_gaugePotential_fieldStrength_val`
+44. PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/JetMap.lean —
+   `GlobalGaugeGroup.fieldStrengthJetAt`, `GlobalGaugeGroup.evalLie_fieldStrengthJetAt`,
+   `GlobalGaugeGroup.fieldStrengthJetAt_eq`, `GlobalGaugeGroup.fieldStrengthJetAt_smul`
 
 ## References
 
