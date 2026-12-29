@@ -123,13 +123,18 @@ lemma extend_apply (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)) (A 
 lemma extend_one (Φ : Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ)) : Φ.extend 1 = 1 :=
   (Φ.extend_apply 1).trans (congrArg Subtype.val (map_one Φ))
 
-/-- A unital positive map between all operators restricts to a channel between observables. -/
-noncomputable def ofComplex (f : 𝒜 →ₚ[ℂ] ℬ) (h : f 1 = 1) :
-    Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ) where
+/-- A positive map between all operators restricts to a positive map between observables. -/
+noncomputable def restrict (f : 𝒜 →ₚ[ℂ] ℬ) :
+    (ofCStarAlgebra 𝒜).Observables →ₚ[ℝ] (ofCStarAlgebra ℬ).Observables where
   toFun x := ⟨f x, x.2.map' f⟩
   map_add' x y := Subtype.ext (map_add f (x : 𝒜) y)
   map_smul' r x := Subtype.ext (map_smul f (r : ℂ) (x : 𝒜))
   monotone' _ _ hxy := OrderHomClass.mono f hxy
+
+/-- A unital positive map between all operators restricts to a channel between observables. -/
+noncomputable def ofComplex (f : 𝒜 →ₚ[ℂ] ℬ) (h : f 1 = 1) :
+    Channel (ofCStarAlgebra 𝒜) (ofCStarAlgebra ℬ) where
+  toPositiveLinearMap := restrict f
   map_one' := Subtype.ext h
 
 /-- The restricted channel acts as the original map. -/
