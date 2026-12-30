@@ -277,6 +277,7 @@ public import Physlib.Meta.TransverseTactics
 public import Physlib.Optics.Basic
 public import Physlib.Optics.Frequency
 public import Physlib.Optics.Interface.Fresnel
+public import Physlib.Optics.Interface.Jones
 public import Physlib.Optics.Polarization.Basic
 public import Physlib.Optics.Polarization.CoherencyMatrix
 public import Physlib.Optics.Polarization.CoherencyStokes
@@ -496,6 +497,8 @@ public import Physlib.QFT.QED.AnomalyCancellation.VectorLike
 public import Physlib.QuantumMechanics.Blackbody.PlancksLaw
 public import Physlib.QuantumMechanics.FiniteTarget
 public import Physlib.QuantumMechanics.FreeParticle.Basic
+public import Physlib.QuantumMechanics.Hamiltonian.Basic
+public import Physlib.QuantumMechanics.Hamiltonian.Equiv
 public import Physlib.QuantumMechanics.HarmonicOscillator.Basic
 public import Physlib.QuantumMechanics.HarmonicOscillator.Eigenstates
 public import Physlib.QuantumMechanics.HarmonicOscillator.LadderOperators
@@ -520,6 +523,7 @@ public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Hadamard
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Pauli
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.Gates.Phase
 public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.PauliChannel
+public import Physlib.QuantumMechanics.HilbertSpaces.Qubit.PauliGroup
 public import Physlib.QuantumMechanics.HilbertSpaces.Reversible
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.DirichletSubmodule

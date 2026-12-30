@@ -30,7 +30,6 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Jet
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Jet
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.OneParameter
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LocalGaugeTransform
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.MaurerCartan
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Prod
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.SO
@@ -87,6 +86,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Prod
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Connection
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeAction
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeTransform
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Trivial
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.CausalPropagator
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Localization
@@ -247,7 +247,9 @@ public import PhyslibAlpha.CondensedMatter.Crystal.QuasiLocal
 public import PhyslibAlpha.CondensedMatter.Crystal.Reciprocal
 public import PhyslibAlpha.CondensedMatter.Crystal.Symmetry
 public import PhyslibAlpha.CondensedMatter.IsingModel.Basic
+public import PhyslibAlpha.CondensedMatter.IsingModel.CanonicalEnsemble
 public import PhyslibAlpha.CondensedMatter.IsingModel.Examples
+public import PhyslibAlpha.CondensedMatter.IsingModel.MeanField
 public import PhyslibAlpha.CondensedMatter.QuasiLocal.Gibbs
 public import PhyslibAlpha.CondensedMatter.QuasiLocal.GibbsSymmetry
 public import PhyslibAlpha.CondensedMatter.QuasiLocal.Instances
@@ -282,6 +284,8 @@ public import PhyslibAlpha.Cosmology.FLRW.Basic
 public import PhyslibAlpha.Cosmology.FLRW.ChristoffelForFriedmann
 public import PhyslibAlpha.Cosmology.FLRW.FriedmannCurvature
 public import PhyslibAlpha.Cosmology.FLRW.FriedmannEquations
+public import PhyslibAlpha.Cosmology.FLRW.HomogeneousScalarField.Basic
+public import PhyslibAlpha.Cosmology.FLRW.HomogeneousScalarField.KleinGordon
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
 public import PhyslibAlpha.Cosmology.FLRW.PerfectFluidStressEnergy
 public import PhyslibAlpha.Cosmology.FLRW.Perturbation
@@ -341,7 +345,10 @@ public import PhyslibAlpha.Mathematics.Distribution.Translation
 public import PhyslibAlpha.Mathematics.ExteriorAlgebra
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.Commute
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.SumSmulPow
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Decomposition
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Rotation
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+public import PhyslibAlpha.Mathematics.ForMathlib.Data.Real.Unbounded
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin
@@ -354,6 +361,7 @@ public import PhyslibAlpha.Mathematics.Fourier.Marginal
 public import PhyslibAlpha.Mathematics.Fourier.SchwartzDecay
 public import PhyslibAlpha.Mathematics.GeneralizedKronecker
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.Adjoint
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.MatrixClosedSubgroup
 public import PhyslibAlpha.Mathematics.Geometry.Simplex
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Fourier
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Polar
@@ -568,6 +576,10 @@ public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSecto
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.GaugeWeight
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.MassDimEight
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.MassDimLTEight
+public import PhyslibAlpha.Plasma.Basic
+public import PhyslibAlpha.Plasma.DebyeLength
+public import PhyslibAlpha.Plasma.InertialLength
+public import PhyslibAlpha.Plasma.PlasmaFrequency
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Alternative
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Derivation
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.NuclearInvolution
@@ -844,6 +856,7 @@ public import PhyslibAlpha.QuantumMechanics.AngularMomentum.ProjectionTheorem
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SelectionRules
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJ
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJRational
+public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJSpinHalf
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SixJSymmetry
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SpinHalf
 public import PhyslibAlpha.QuantumMechanics.AngularMomentum.SpinOrbit
@@ -900,9 +913,14 @@ public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.ToRiemannTensor
 public import PhyslibAlpha.Relativity.General.Einstein.Basic
+public import PhyslibAlpha.Relativity.General.Einstein.ComponentEquation
+public import PhyslibAlpha.Relativity.General.Einstein.Coupling
+public import PhyslibAlpha.Relativity.General.Einstein.FieldEquation
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
+public import PhyslibAlpha.Relativity.General.Einstein.TraceEquation
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
+public import PhyslibAlpha.Relativity.General.GravitationalConstant
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
@@ -996,6 +1014,14 @@ public import PhyslibAlpha.Relativity.General.Riemann.Kretschmann
 public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
+public import PhyslibAlpha.Relativity.KinematicalGroup.Basic
+public import PhyslibAlpha.Relativity.KinematicalGroup.Classification
+public import PhyslibAlpha.Relativity.KinematicalGroup.IntervalSubgroup
+public import PhyslibAlpha.Relativity.KinematicalGroup.InvariantInterval
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Basic
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Galilean
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Interval
+public import PhyslibAlpha.Relativity.LinearFrameTransformation.Lorentz
 public import PhyslibAlpha.Relativity.LorentzGroup.Basic
 public import PhyslibAlpha.Relativity.LorentzGroup.Boosts.Axis
 public import PhyslibAlpha.Relativity.LorentzGroup.FermionicParity
@@ -1003,6 +1029,11 @@ public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.CentreEigenspace
 public import PhyslibAlpha.Relativity.LorentzGroup.Invariants.Reynolds
 public import PhyslibAlpha.Relativity.LorentzMix
 public import PhyslibAlpha.Relativity.MinkowskiMatrix
+public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
+public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
+public import PhyslibAlpha.Relativity.Modified.Common.RestAether
+public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
+public import PhyslibAlpha.Relativity.Modified.Common.TorsionTrace
 public import PhyslibAlpha.Relativity.Modified.Nordstrom.Basic
 public import PhyslibAlpha.Relativity.PauliMatrices.Anticommuting
 public import PhyslibAlpha.Relativity.PauliMatrices.SelfAdjoint
@@ -1033,6 +1064,7 @@ public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div
+public import PhyslibAlpha.SpaceAndTime.Space.EuclideanGroup.Isometry
 public import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.Line

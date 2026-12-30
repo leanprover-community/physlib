@@ -7,11 +7,14 @@ Clear documentation makes it easier for people to navigate Physlib, to extend th
 1. [Write for a physicist, not a mathematician](#write-for-a-physicist)
 2. [Use standard terminology](#use-standard-terminology)
 3. [Keep it clear and concise](#keep-it-clear-and-concise)
-4. [Let the documentation tell a story](#tell-a-story)
+4. [Make each docstring stand alone](#docstrings-stand-alone)
 5. [Follow the module documentation structure](#module-documentation-structure)
 6. [Notation in the documentation](#notation-in-documentation)
 7. [Avoid complicated compound sentences](#compound-sentences)
-8. [Documentation for lemmas as one simple sentence](#lemma-one-sentence)
+8. [Say what a lemma or theorem means in one sentence](#lemma-one-sentence)
+9. [Leave the proof out of the documentation](#leave-out-the-proof)
+10. [Describe lemmas and theorems in words, not symbols](#lemma-words-not-symbols)
+11. [Leave technical lemmas undocumented](#technical-lemmas)
 
 <a id="write-for-a-physicist"></a>
 
@@ -58,11 +61,40 @@ Instead, write
 kinetic and potential energies. -/
 ```
 
-<a id="tell-a-story"></a>
+<a id="docstrings-stand-alone"></a>
 
-## 4. Let the documentation tell a story
+## 4. Make each docstring stand alone
 
-Each docstring should work on its own, independently of the others. But read straight through, the documentation in a file should tell a clear story, and it should be a physics story, not a maths story. A good check is to read all of the documentation in the file, even the parts you haven't edited.
+People often see a docstring without the rest of the file, for example by hovering over a name in their editor. A reader should be able to tell what every term in it refers to from the docstring alone. There are two common ways this goes wrong.
+
+The first is pointing to another result, with phrases such as "as above", "the previous lemma" or "the same is true". For example, avoid:
+
+```lean
+/-- The same is true for the potential energy. -/
+```
+
+Instead, write
+
+```lean
+/-- The potential energy of the harmonic oscillator is never negative. -/
+```
+
+The second is using a term that only an earlier docstring makes specific. This is easier to miss, because the sentence looks complete. For example, avoid:
+
+```lean
+/-- The discriminant is positive exactly inside a band gap. -/
+```
+
+if only an earlier docstring says which discriminant is meant. Instead, write
+
+```lean
+/-- The discriminant of the characteristic polynomial of the transfer
+matrix is positive exactly inside a band gap. -/
+```
+
+This does not mean defining standard terms. Here "transfer matrix" and "band gap" need no explanation, but "the discriminant" could be the discriminant of anything.
+
+To check this, read each docstring you have written without looking at the rest of the file.
 
 <a id="module-documentation-structure"></a>
 
@@ -77,17 +109,17 @@ Module documentation should follow the structure checked by the `module_doc_lint
 Any notation used in the documentation must match that used in the Lean code for the result. For example, the following would not be acceptable:
 
 ```lean
-/-- The canonical commutation relations [A(x), A(y)] = iω(x, y) 1. -/
-lemma commutation_relation (x y : V) : S x * S y - S y * S x = (I * ω x y) • 1 :=
-  S.commutation_relation' x y
+/-- The angular frequency of the harmonic oscillator, `ω = √(κ/m)`,
+where `κ` is the spring constant and `m` is the mass. -/
+noncomputable def ω : ℝ := √(S.k / S.m)
 ```
 
 whilst the following would:
 
 ```lean
-/-- The canonical commutation relations [A(x), A(y)] = iω(x, y) 1. -/
-lemma commutation_relation (x y : V) : A x * A y - A y * A x = (I * ω x y) • 1 :=
-  A.commutation_relation' x y
+/-- The angular frequency of the harmonic oscillator, `ω = √(k/m)`,
+where `k` is the spring constant and `m` is the mass. -/
+noncomputable def ω : ℝ := √(S.k / S.m)
 ```
 
 <a id="compound-sentences"></a>
@@ -114,26 +146,40 @@ The frequency of a transition from `n₂` up to `n₁`, with `n₂ < n₁`, is n
 Conjugation is an involution: conjugating twice returns the original tensor, up to the `bar_involution` recolouring (the identity permutation `permT`).
 ```
 
+Instead of the last of these, write
+
+```quote
+Conjugation of tensors is an involution.
+```
+
 <a id="lemma-one-sentence"></a>
 
-## 8. Documentation for lemmas as one simple sentence
+## 8. Say what a lemma or theorem means in one sentence
 
-In an ideal case, the documentation for a lemma should be one simple physics-oriented sentence where each variable or term introduced has its clear physical meaning elucidated. Not every lemma needs documentation.
+The documentation for a lemma or theorem should be one simple sentence saying what the result means physically. Here "simple" means that the sentence makes one statement. It should not join on a second statement with "which", a colon or a semicolon. Use "and" to join two statements only when the lemma itself proves both. Otherwise, keep the main physical result and leave the rest to the Lean statement.
 
-Good examples of this include:
+The sentence must not claim different physics from what the lemma proves. Include a condition only if a physicist would be misled without it, such as "at constant entropy". Leave technical conditions, such as a list being nonempty or a denominator being nonzero, to the Lean statement.
+
+Add a second sentence only if the lemma includes a case where the Lean value is not the physical one, for example at zero temperature, where Physlib sets `β = 0`.
+
+Good examples include:
 
 ```quote
-The mechanical energy vanishes exactly when both displacement and velocity vanish.
+The mechanical energy of the harmonic oscillator vanishes exactly when both displacement and velocity vanish.
 ```
 
 ```quote
-Any two smooth solutions of the damped equation of motion with the same initial position and velocity are equal.
+Any two solutions of the damped harmonic oscillator's equation of motion with the same initial position and velocity are equal.
 ```
 
-Bad examples of this include:
+<a id="leave-out-the-proof"></a>
+
+## 9. Leave the proof out of the documentation
+
+The documentation for a lemma or theorem should say what the result is, not how it is proved. For example, avoid:
 
 ```quote
-A free particle satisfying the equation of motion conserves kinetic energy.
+A free particle satisfying its equation of motion conserves kinetic energy.
 
 The proof follows the standard argument from classical mechanics:
 Newton's second law implies that the acceleration vanishes, which in
@@ -142,11 +188,36 @@ depends only on the square of the velocity, it follows that the kinetic
 energy is constant in time.
 ```
 
+Instead, write
+
+```quote
+A free particle satisfying its equation of motion conserves kinetic energy.
+```
+
+<a id="lemma-words-not-symbols"></a>
+
+## 10. Describe lemmas and theorems in words, not symbols
+
+The Lean statement already gives the precise formula, so the documentation for a lemma or theorem does not need to repeat it. Name the physical quantities instead, for example "the mechanical energy" and not `E`. If you do include a symbol, say what it is as you use it, as in "the amplitude `A`". For example, avoid:
+
+```quote
+If `S.EquationOfMotion xₜ` then `∂ₜ (S.energy xₜ) = 0`.
+```
+
+Instead, write
+
+```quote
+The energy of the harmonic oscillator is conserved along any trajectory satisfying its equation of motion.
+```
+
+<a id="technical-lemmas"></a>
+
+## 11. Leave technical lemmas undocumented
+
+Not every lemma needs documentation. Some lemmas are only technical steps, with no physical meaning of their own. If all you can write is the Lean statement again, leave the documentation out. For example, avoid:
+
 ```quote
 `(s, τ) ↦ h (s, τ +ᵥ t₀)` is smooth.
 ```
 
-```quote
-Adiabatic relation in logarithmic form: If S(Ua,Va,N) = S(Ub,Vb,N) with N fixed,
-then c * log (Ua/Ub) + log (Va/Vb) = 0.
-```
+This does not apply to a `theorem` or a definition, which must always have documentation.
