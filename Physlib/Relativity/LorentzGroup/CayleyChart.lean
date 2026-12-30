@@ -19,16 +19,18 @@ Local coordinates at the identity with the usual normalization of boosts and rot
 
 ## i. Overview
 
-A Lorentz matrix preserves the Minkowski product, so its entries cannot vary independently.
-The Cayley chart assigns each transformation near the identity a unique generator `X`.
-Its boost and rotation components serve as independent coordinates.
-The curve of Lorentz transformations with coordinates `t • X` has derivative `X` at `t = 0`.
+To vary a Lorentz transformation near the identity while preserving the Minkowski metric,
+we can use the boost and rotation components of a generator `X` as independent coordinates.
+The Cayley chart gives the transformation explicitly and recovers `X` from its matrix.
+For example, at coordinate `t • X` a particle's four-momentum `p` changes by
+`t • (X *ᵥ p)` to first order in `t`.
 
 ## ii. Key results
 
 * `LorentzGroup.cayleyOpenPartialHomeomorph` gives a local parametrization and its inverse.
 * `LorentzGroup.analyticAt_cayleyCoordinates` gives an analytic extension to ambient matrices.
-* `LorentzGroup.hasFDerivAt_cayleyOpenPartialHomeomorph_zero` gives the differential at zero.
+* `LorentzGroup.hasFDerivAt_cayleyOpenPartialHomeomorph_zero` identifies the differential
+  at zero with the inclusion of the Lorentz algebra into the space of matrices.
 
 ## iii. Table of contents
 
@@ -57,14 +59,17 @@ namespace LorentzGroup
 
 ### A.1. The Cayley chart
 
-For a generator `X`, set `Y = (1/2) • X`. Since `dual Y = -Y`, the matrices `1 + Y` and `1 - Y`
+In general `1 + X` preserves the Minkowski metric only to first order in the generator `X`.
+Set `Y = (1/2) • X`. Since `dual Y = -Y`, the matrices `1 + Y` and `1 - Y`
 are Minkowski duals. They commute, so `Λ = (1 + Y) * (1 - Y)⁻¹` preserves the metric when
 `1 - Y` is invertible.
 The inverse `X = 2 • ((Λ - 1) * (Λ + 1)⁻¹)` requires that `Λ` have no eigenvalue `-1`.
 
-For the boost generator `K` along axis `i`, take `K₀ᵢ = Kᵢ₀ = 1` and all other entries zero.
-With `X = -s • K` the chart gives `Λ₀₀ = (1 + s²/4) / (1 - s²/4)` for `s ≠ ±2`.
-For `|s| < 2`, the boost rapidity is `2 artanh(s/2)` and agrees with `s` to first order at zero.
+For example, how do we choose `X` for a boost of given rapidity along a spatial axis?
+Let `K` exchange the time basis vector with the one along this axis and send the rest to zero.
+For `X = -s • K` and `s ≠ ±2`, the chart gives
+`Λ₀₀ = (1 + s²/4) / (1 - s²/4)` and `Λ₀ᵢ = -s / (1 - s²/4)`, where `i` labels the axis.
+For `|s| < 2`, the rapidity is `r = 2 artanh(s/2)`, so a prescribed `r` requires `s = 2 tanh(r/2)`.
 For `|s| > 2` the transformation reverses time orientation.
 -/
 
@@ -266,9 +271,9 @@ lemma analyticAt_cayleyOpenPartialHomeomorph {X : lorentzAlgebra d}
 /-!
 ### A.3. Extension to ambient matrices
 
-Varying matrix entries independently can take us off the Lorentz group. To differentiate
-the inverse in these directions, we extend it by projecting onto the Lorentz algebra.
-On the chart target the inverse is already a generator.
+To differentiate the coordinates of a product in the chart target, we can extend the
+inverse analytically to nearby matrices. Projecting the inverse formula onto the
+Lorentz algebra gives this extension and leaves the coordinates unchanged on the target.
 -/
 
 /-- Inverse Cayley coordinates extended to real matrices `A` with `A + 1` invertible.
@@ -314,8 +319,8 @@ lemma cayleyOpenPartialHomeomorph_symm_eq_cayleyCoordinates (L : LorentzGroup d)
 ## B. The differential at the identity
 
 At zero the two factors of the Cayley transform each contribute half the generator.
-The curve with coordinates `-s • K` therefore has the same tangent at zero as the boost
-of rapidity `s`.
+In the example of A.1, the Cayley curve with coordinate `-s • K` and the boost of
+rapidity `s` both have tangent `-K` at `s = 0`.
 -/
 
 /-- For a Lorentz generator `X`, the Cayley matrix with coordinates `t • X`
