@@ -35,13 +35,9 @@ increase to the expectation value of `A`.
 
 ## iii. Table of contents
 
-- A. The density operator of a normal state
-  - A.1. The operator of a state
-  - A.2. The trace is one for a normal state
-  - A.3. The density operator
-- B. Normal states are density operators
-  - B.1. Rank-one operators determine a normal state
-  - B.2. The equivalence
+- A. The operator of a state
+- B. Normal states on rank-one operators
+- C. Normal states are density operators
 
 ## iv. References
 
@@ -60,14 +56,7 @@ variable? {H : Type*} [QuantumHilbertSpace H] =>
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {ι : Type*} {ω φ : (quantum H).State}
 
-/-!
-## A. The density operator of a normal state
-
-Normality is `UpperScottContinuous ω`, which allows any increasing family of observables.
-`ω.IsNormal` only allows sequences. On a separable Hilbert space they are the same.
--/
-
-/-! ### A.1. The operator of a state -/
+/-! ## A. The operator of a state -/
 
 /-- The operator `ρ` of a state `ω`, defined by its matrix elements `⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
 noncomputable def stateOperator (ω : (quantum H).State) : 𝓑(H) :=
@@ -85,7 +74,12 @@ lemma stateOperator_nonneg (ω : (quantum H).State) : 0 ≤ stateOperator ω := 
   rw [TraceClass.trace_smul_rankOne, inner_stateOperator]
   exact map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
 
-/-! ### A.2. The trace is one for a normal state -/
+/-!
+## B. Normal states on rank-one operators
+
+Normality is `UpperScottContinuous ω`, which allows any increasing family of observables.
+`ω.IsNormal` only allows sequences. On a separable Hilbert space they are the same.
+-/
 
 /-- In a normal state the expectation value of `C⋆ C` is the sum of the expectation values of the
 rank-one operators `|C⋆ bᵢ⟩⟨C⋆ bᵢ|` for a Hilbert basis `bᵢ`. -/
@@ -97,6 +91,16 @@ lemma hasSum_apply_selfRankOne (hω : UpperScottContinuous ω) (b : HilbertBasis
     (directedOn_range.mpr (Finset.sum_mono_set_of_nonneg fun _ ↦
       TraceClass.selfRankOne_nonneg _).directed_le) (TraceClass.isLUB_sum_selfRankOne b C)
 
+/-- Normal states with the same expectation values of all rank-one operators `|x⟩⟨x|` are equal. -/
+lemma ext_of_upperScottContinuous (hω : UpperScottContinuous ω) (hφ : UpperScottContinuous φ)
+    (h : ∀ x : H, ω (TraceClass.selfRankOne x) = φ (TraceClass.selfRankOne x)) : ω = φ := by
+  obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
+  refine State.ext_of_effect_eq fun e ↦ ?_
+  obtain ⟨C, hC⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Subtype.coe_le_coe.mpr e.2.1)
+  rw [show (e : (quantum H).Observables) = ⟨star C * C, .star_mul_self C⟩ from Subtype.ext hC]
+  exact (hasSum_apply_selfRankOne hω b C).unique
+    (by simpa only [h] using hasSum_apply_selfRankOne hφ b C)
+
 /-- The diagonal entries of the operator of a normal state sum to one. -/
 lemma hasSum_inner_stateOperator (hω : UpperScottContinuous ω) (b : HilbertBasis ι ℂ H) :
     HasSum (fun i ↦ ⟪b i, stateOperator ω (b i)⟫_ℂ) 1 := by
@@ -106,7 +110,7 @@ lemma hasSum_inner_stateOperator (hω : UpperScottContinuous ω) (b : HilbertBas
   · exact (inner_stateOperator ω _ _).trans (State.extend_apply ω (TraceClass.selfRankOne _))
   · exact ω.extend_one.symm.trans (State.extend_apply ω 1)
 
-/-! ### A.3. The density operator -/
+/-! ## C. Normal states are density operators -/
 
 namespace DensityOperator
 
@@ -127,26 +131,6 @@ noncomputable def ofState (ω : (quantum H).State) (hω : UpperScottContinuous �
 lemma inner_ofState (hω : UpperScottContinuous ω) (x y : H) :
     ⟪y, (ofState ω hω).1.toOperator x⟫_ℂ = ω.extend (rankOne ℂ x y) :=
   inner_stateOperator ω x y
-
-end DensityOperator
-
-/-! ## B. Normal states are density operators -/
-
-/-! ### B.1. Rank-one operators determine a normal state -/
-
-/-- Normal states with the same expectation values of all rank-one operators `|x⟩⟨x|` are equal. -/
-lemma ext_of_upperScottContinuous (hω : UpperScottContinuous ω) (hφ : UpperScottContinuous φ)
-    (h : ∀ x : H, ω (TraceClass.selfRankOne x) = φ (TraceClass.selfRankOne x)) : ω = φ := by
-  obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
-  refine State.ext_of_effect_eq fun e ↦ ?_
-  obtain ⟨C, hC⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Subtype.coe_le_coe.mpr e.2.1)
-  rw [show (e : (quantum H).Observables) = ⟨star C * C, .star_mul_self C⟩ from Subtype.ext hC]
-  exact (hasSum_apply_selfRankOne hω b C).unique
-    (by simpa only [h] using hasSum_apply_selfRankOne hφ b C)
-
-/-! ### B.2. The equivalence -/
-
-namespace DensityOperator
 
 /-- A normal state is the state of its density operator. -/
 @[simp]
