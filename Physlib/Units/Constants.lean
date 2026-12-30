@@ -110,9 +110,9 @@ constant: `h` cannot join `ℏ`, and the electron mass cannot join `c`, `ℏ` an
 
 -/
 
-/-- The `c`, `G` and `k_B` conditions for Planck units are consistent: there are units in which
-the speed of light, Newton's gravitational constant, and the Boltzmann constant are `1` (`ℏ` is not
-included). -/
+/-- There are units in which the speed of light, Newton's gravitational constant, and the
+Boltzmann constant are all `1`. This gives a partial Planck unit system: the reduced Planck
+constant `ℏ` is not set to `1`. -/
 lemma exists_units_constants_eq_one : ∃ u : LTMCTUnitChoices,
     (speedOfLight u).val = 1 ∧ (gravitationalConstant u).val = 1 ∧
       (boltzmannConstant u).val = 1 := by
