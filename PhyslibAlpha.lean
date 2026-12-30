@@ -1018,6 +1018,7 @@ public import PhyslibAlpha.Relativity.KinematicalGroup.Basic
 public import PhyslibAlpha.Relativity.KinematicalGroup.Classification
 public import PhyslibAlpha.Relativity.KinematicalGroup.IntervalSubgroup
 public import PhyslibAlpha.Relativity.KinematicalGroup.InvariantInterval
+public import PhyslibAlpha.Relativity.KinematicalGroup.ReferenceFrame
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Basic
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Galilean
 public import PhyslibAlpha.Relativity.LinearFrameTransformation.Interval
@@ -1059,7 +1060,11 @@ public import PhyslibAlpha.Relativity.Tensors.ComplexTensor.Vector.Tensorial
 public import PhyslibAlpha.Relativity.Tensors.Equivariant
 public import PhyslibAlpha.Relativity.Tensors.RealTensor.CoVector.Representation
 public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import PhyslibAlpha.SpaceAndTime.GalileanGroup.Faithful
+public import PhyslibAlpha.SpaceAndTime.ReferenceFrame.Coordinates
+public import PhyslibAlpha.SpaceAndTime.ReferenceFrame.Galilean
 public import PhyslibAlpha.SpaceAndTime.Space.Axisymmetric
+public import PhyslibAlpha.SpaceAndTime.Space.ContMDiff
 public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
