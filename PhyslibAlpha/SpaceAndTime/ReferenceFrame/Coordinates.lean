@@ -9,7 +9,9 @@ public import Mathlib.LinearAlgebra.Orientation
 public import Physlib.ClassicalMechanics.PointParticle.Basic
 public import Physlib.SpaceAndTime.ReferenceFrame
 public import Physlib.SpaceAndTime.Space.Module
+public import Physlib.SpaceAndTime.Time.Derivatives
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
+import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 
@@ -31,6 +33,8 @@ at rest with the standard basis, assigns to every event its own time and positio
 ## ii. Key results
 
 - `ClassicalMechanics.ReferenceFrame.eventCoord` : The coordinates of events in a frame.
+- `ClassicalMechanics.ReferenceFrame.hasDerivAt_comp_timeEquiv` : The derivative with respect to the
+  time coordinate of a frame is the time derivative.
 - `ClassicalMechanics.ReferenceFrame.eventCoord_pointInSpace` : The coordinates of a particle are
   the components of its position in the frame.
 - `ClassicalMechanics.ReferenceFrame.coordChange` : The change of coordinates between two frames.
@@ -70,6 +74,18 @@ variable {d : ℕ} (F F' F'' : ReferenceFrame d)
 
 lemma timeEquiv_symm_apply (t : Time) : F.timeEquiv.symm t = t -ᵥ F.timeOrigin := rfl
 
+open Time in
+/-- The derivative with respect to the time coordinate of a frame is the time derivative. -/
+lemma hasDerivAt_comp_timeEquiv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {w : Time → M}
+    (hw : Differentiable ℝ w) (t : ℝ) :
+    HasDerivAt (fun t => w (F.timeEquiv t)) (∂ₜ w (F.timeEquiv t)) t := by
+  have ht (s : ℝ) : F.timeEquiv s = toRealCLE.symm (s + F.timeOrigin.val) := by
+    ext
+    simp only [timeEquiv, map_add]
+    rfl
+  simp only [ht]
+  exact HasDerivAt.comp_add_const t F.timeOrigin.val (hasDerivAt_comp_toRealCLE_symm w _ (hw _))
+
 /-- The coordinates which a frame assigns to an event. The first one is the time elapsed since the
 time origin of the frame. The others are the components of the displacement from the spatial origin
 of the frame at the instant of the event. -/
@@ -104,6 +120,14 @@ lemma eventCoord_pointInSpace (particle : F.Particle) (t : ℝ) :
     F.eventCoord (F.timeEquiv t, particle.pointInSpace t) =
       (⟨t⟩, ⟨(particle.pos t).components⟩) := by
   rw [← Equiv.eq_symm_apply, eventCoord_symm_components, Particle.pointInSpace]
+
+variable {F} in
+/-- In an inertial frame the components of a vector stand for the same vector at all times. -/
+lemma IsInertial.dispIsometry_eq (h : F.IsInertial) (t t' : ℝ) :
+    Vector.dispIsometry (frame := F) t = Vector.dispIsometry t' :=
+  LinearIsometryEquiv.toLinearEquiv_injective <|
+    congrArg (fun b : Module.Basis _ ℝ _ => Vector.componentLinearEquiv.trans b.equivFun.symm)
+      (h.basis_constant (F.timeEquiv t) (F.timeEquiv t'))
 
 /-!
 
