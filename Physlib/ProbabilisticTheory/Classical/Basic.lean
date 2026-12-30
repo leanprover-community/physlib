@@ -93,6 +93,11 @@ noncomputable instance instFunLike : FunLike (Observables (classical S)) X ℝ w
         (congrFun (congrArg (⇑) (congrArg Subtype.val (toSelfAdjoint f).2)) x)
       rw [← re f, ← re g]; exact congrArg Complex.ofReal (congrFun h x)
 
+/-- Observables with the same value in every configuration are equal. -/
+@[ext]
+lemma ext {f g : Observables (classical S)} (h : ∀ x, f x = g x) : f = g :=
+  DFunLike.ext f g h
+
 /-- The function of an observable takes real values. -/
 lemma ofReal_apply (f : Observables (classical S)) (x : X) :
     (f x : ℂ) = ((toSelfAdjoint f).1 : lp (fun _ : X ↦ ℂ) ∞) x :=
@@ -120,6 +125,10 @@ instance : IsScalarTower ℝ (Observables (classical S)) (Observables (classical
 
 instance : SMulCommClass ℝ (Observables (classical S)) (Observables (classical S)) where
   smul_comm c f g := DFunLike.ext _ _ fun x ↦ by simp [mul_left_comm]
+
+/-- The observables of a classical system are a real algebra. -/
+noncomputable instance : Algebra ℝ (Observables (classical S)) :=
+  .ofModule smul_mul_assoc mul_smul_comm
 
 instance : IsPowApply ℕ (Observables (classical S)) where
   pow_apply f n x := by induction n <;> simp [pow_succ, *]

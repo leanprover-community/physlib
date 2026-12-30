@@ -22,17 +22,20 @@ therefore continuous.
 
 An observable lies between the positive and negative multiples of the certain outcome set by
 its order-unit norm. A channel preserves both inequalities and the certain outcome, so the
-same bound holds for its image.
+same bound holds for its image. Conversely every linear contraction that preserves the certain outcome
+is a channel.
 
 ## ii. Key results
 
 - `Channel.norm_apply_le`: Channels are contractions.
 - `Channel.continuous`: Channels are continuous.
 - `Channel.toContinuousLinearMap`: Channels as continuous linear maps.
+- `Channel.ofContraction`: Contractions that preserve the certain outcome are channels.
 
 ## iii. Table of contents
 
 - A. Contractivity and continuity
+- B. Contractions are channels
 
 ## iv. References
 
@@ -71,5 +74,22 @@ noncomputable def toContinuousLinearMap (T : Channel P Q) : P.Observables →L[�
 
 @[simp] lemma toContinuousLinearMap_apply (T : Channel P Q) (x : P.Observables) :
     T.toContinuousLinearMap x = T x := rfl
+
+/-! ## B. Contractions are channels -/
+
+/-- A linear contraction that preserves the certain outcome is a channel. It sends a positive
+observable `A` to a positive one because `A` is at most `‖A‖` away from `‖A‖ • 1`. -/
+def ofContraction (T : P.Observables →ₗ[ℝ] Q.Observables) (hT : ∀ A, ‖T A‖ ≤ ‖A‖)
+    (hone : T 1 = 1) : Channel P Q :=
+  .ofLinearMap T (by
+    intro A hA
+    have h : ‖‖A‖ • (1 : P.Observables) - A‖ ≤ ‖A‖ := by
+      refine orderUnitNorm_le ⟨norm_nonneg A, ?_, sub_le_self _ hA⟩
+      rw [neg_le_sub_iff_le_add]
+      exact (le_orderUnitNorm_smul_one A).trans
+        (le_add_of_nonneg_right (smul_nonneg (norm_nonneg A) one_nonneg))
+    have h' := (le_orderUnitNorm_smul_one (T (‖A‖ • 1 - A))).trans
+      (smul_le_smul_of_nonneg_right ((hT _).trans h) one_nonneg)
+    simpa [hone] using h') hone
 
 end Channel

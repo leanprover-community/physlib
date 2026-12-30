@@ -33,8 +33,8 @@ A normal channel is extreme exactly when its Markov kernel is deterministic.
 - `ProbabilisticTheory.Classical.ofKernel` : the channel of a Markov kernel.
 - `ProbabilisticTheory.Classical.toKernel` : the Markov kernel of a normal channel.
 - `ProbabilisticTheory.Classical.kernelEquiv` : normal channels are Markov kernels.
-- `ProbabilisticTheory.Classical.isExtreme_iff_preservesSharp` : a normal classical channel is
-  extreme exactly when it preserves sharp effects.
+- `ProbabilisticTheory.Classical.isExtreme_iff_preservesSharp` : a classical channel is extreme
+  exactly when it preserves sharp effects.
 - `ProbabilisticTheory.Classical.isExtreme_iff_isDeterministic` : an extreme normal channel has
   a deterministic kernel and conversely.
 
@@ -138,9 +138,7 @@ instance : IsMarkovKernel (toKernel K hK) where
 
 /-- A normal channel is the channel of its Markov kernel. -/
 lemma ofKernel_toKernel : ofKernel (toKernel K hK) = K := by
-  ext f
-  apply DFunLike.ext
-  intro x
+  ext f x
   exact DFunLike.congr_fun (ofDistribution_distribution _ (isNormal_dirac_comap K hK x)) f
 
 /-- A Markov kernel is the kernel of its channel. -/
@@ -161,7 +159,7 @@ noncomputable def kernelEquiv : {K : Channel (measurable X) (measurable Y) // Is
 
 /-! ## D. Extreme channels preserve sharp effects
 
-A normal classical channel is extreme exactly when it preserves sharp effects.
+A classical channel is extreme exactly when it preserves sharp effects.
 A sharp classical effect is the indicator of an event.
 
 -/
@@ -195,17 +193,12 @@ lemma preservesSharp_of_isExtreme {Φ : Channel (measurable X) (measurable Y)} (
     simpa only [he2.eq] using map_effect_mul_of_isExtreme h e (e : Observables (measurable X))
   exact (isSharp_iff_isStarProjection _).mpr ⟨congrArg Subtype.val hΦ.symm, (Φ.mapEffect e).1.2⟩
 
-/-- A normal classical channel is extreme exactly when it preserves sharp effects. -/
-lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} (hΦ : IsNormal Φ) :
+/-- A classical channel is extreme exactly when it preserves sharp effects. -/
+lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} :
     IsExtreme Φ ↔ PreservesSharp Φ := by
-  refine ⟨preservesSharp_of_isExtreme, fun h => isExtreme_iff_forall_mix_eq.mpr ?_⟩
-  intro Ψ Χ t ht0 ht1 hm
-  subst Φ
-  have hΨ : IsNormal Ψ := isNormal_of_mix ht0 hΦ
-  exact Channel.ext fun f => DFunLike.ext _ _ fun y =>
-    DFunLike.congr_fun (ext_of_isNormal (isNormal_dirac_comap Ψ hΨ y)
-      (isNormal_dirac_comap _ hΦ y) fun s =>
-        DFunLike.congr_fun (apply_eq_of_mix ht0 ht1 (h _ (isSharp_indicator s))) y) f
+  refine ⟨preservesSharp_of_isExtreme, fun h ↦ isExtreme_iff_forall_mix_eq.mpr ?_⟩
+  rintro Ψ Χ t ht0 ht1 rfl
+  exact ext_of_indicator fun s ↦ apply_eq_of_mix ht0 ht1 (h _ (isSharp_indicator s))
 
 /-! ## E. Extreme channels have deterministic kernels -/
 
@@ -235,7 +228,7 @@ lemma preservesSharp_of_isDeterministic {Φ : Channel (measurable X) (measurable
 /-- A normal classical channel is extreme exactly when its Markov kernel is deterministic. -/
 lemma isExtreme_iff_isDeterministic {Φ : Channel (measurable X) (measurable Y)}
     (hΦ : Φ.IsNormal) : Φ.IsExtreme ↔ IsDeterministic (toKernel Φ hΦ) :=
-  (isExtreme_iff_preservesSharp hΦ).trans
+  isExtreme_iff_preservesSharp.trans
     ⟨isDeterministic_of_preservesSharp hΦ, preservesSharp_of_isDeterministic hΦ⟩
 
 end ProbabilisticTheory.Classical
