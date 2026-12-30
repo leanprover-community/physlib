@@ -184,8 +184,8 @@ lemma cross_cross_of_norm_eq_one {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ 
     (x : EuclideanSpace ℝ (Fin 3)) : (x ⨯ₑ₃ b) ⨯ₑ₃ b = ⟪x, b⟫_ℝ • b - x := by
   rw [cross_cross_eq, real_inner_self_eq_norm_sq, hb, one_pow, one_smul]
 
-/-- Taking the cross product of a vector with `w` on the right twice reverses its part perpendicular
-to `w` and multiplies that part by the squared norm of `w`. -/
+/-- Taking the cross product with a vector `w` on the right twice reverses the part of a vector
+perpendicular to `w` and multiplies that part by the squared norm of `w`. -/
 lemma cross_cross_right_self :
     (v ⨯ₑ₃ w) ⨯ₑ₃ w = -(‖w‖ ^ 2 • (ℝ ∙ w)ᗮ.starProjection v) := by
   have h := Submodule.smul_starProjection_singleton ℝ (v := w) v
