@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
+public import Physlib.Relativity.General.Metrics.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.KretschmannValue
 
