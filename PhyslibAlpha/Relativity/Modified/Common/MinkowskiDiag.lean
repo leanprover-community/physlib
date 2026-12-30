@@ -66,7 +66,7 @@ def minkowskiDiag {d : ℕ} (μ : Fin 1 ⊕ Fin d) : ℝ :=
 /-- The sum of squared diagonal Minkowski entries is the spacetime dimension `d + 1`. -/
 lemma sum_minkowskiDiag_sq (d : ℕ) :
     (∑ μ : Fin 1 ⊕ Fin d, minkowskiDiag μ * minkowskiDiag μ) = (d : ℝ) + 1 :=
-  minkowskiMatrix.sum_η_apply_mul_η_apply_diag d
+  minkowskiMatrix.sum_diagonal_mul_self
 
 end Common
 
