@@ -28,7 +28,7 @@ The fields may depend on time and position. The equation of motion is a conditio
 space. A solution is a path that satisfies it and whose position and velocity are differentiable.
 The existence of solutions is not part of this module. In fields that depend on time but not on
 position, the position and the velocity at one time determine the solution. No regularity of the
-fields in time is needed for this. Fields that depend on position are not treated.
+fields in time is needed for this. Uniqueness in fields that depend on position is not treated.
 
 In `ClassicalMechanics.PointParticle.NewtonianSystem` the forces are recorded by their values along
 the motion, as functions of time in the coordinates of a reference frame. Here the force is given
@@ -45,7 +45,9 @@ conjugate therefore have the same trajectories in opposite fields.
 - `ChargedParticle.IsSolution` : A solution of the equation of motion.
 - `ChargedParticle.IsSolution.acceleration_eq` : The acceleration of the particle.
 - `ChargedParticle.isSolution_chargeConjugate_iff` : Reversal of the charge and the fields.
-- `ChargedParticle.IsSolution.unique` : Uniqueness of the solution with given initial data in
+- `ChargedParticle.IsSolution.norm_velocity_sub_conserved` : The difference between the velocities
+  of two solutions has constant magnitude in fields that do not depend on position.
+- `ChargedParticle.IsSolution.eq_of_initial` : Uniqueness of the solution with given initial data in
   fields that do not depend on position.
 
 ## iii. Table of contents
@@ -65,7 +67,7 @@ conjugate therefore have the same trajectories in opposite fields.
 
 namespace ClassicalMechanics
 
-open Time Electromagnetism Matrix
+open Time Electromagnetism
 
 namespace ChargedParticle
 
@@ -158,7 +160,7 @@ lemma norm_velocity_sub_conserved (hx : S.IsSolution (fun t _ => E t) (fun t _ =
 
 /-- Any two solutions of the equation of motion of a charged particle with the same position and
 velocity at one time are equal, in electric and magnetic fields that do not depend on position. -/
-lemma unique (hx : S.IsSolution (fun t _ => E t) (fun t _ => B t) x)
+lemma eq_of_initial (hx : S.IsSolution (fun t _ => E t) (fun t _ => B t) x)
     (hy : S.IsSolution (fun t _ => E t) (fun t _ => B t) y) {t₀ : Time} (hpos : x t₀ = y t₀)
     (hvel : ∂ₜᵥ x t₀ = ∂ₜᵥ y t₀) : x = y := by
   refine Time.eq_of_derivVec_eq hx.differentiable_position hy.differentiable_position

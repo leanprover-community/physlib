@@ -27,6 +27,7 @@ This module adds rules of calculus to the time derivative `∂ₜ` of
 - The velocity `∂ₜᵥ` of a path that is displaced by a time-dependent vector `w` is `∂ₜ w + ∂ₜᵥ x`.
   For example, the position of a gyrating particle is its gyrocenter displaced by the gyroradius
   vector.
+- Two paths with the same velocity at all times are equal if they meet at one time.
 
 ## ii. Key results
 
@@ -73,7 +74,6 @@ lemma deriv_comp_val {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {γ :
     {v : M} (h : HasDerivAt γ v t.val) : ∂ₜ (fun t => γ t.val) t = v :=
   deriv_comp_toRealCLE_of_hasDerivAt γ t v h
 
-/-- The time derivative of a difference is the difference of the time derivatives. -/
 lemma deriv_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f g : Time → M} {t : Time}
     (hf : DifferentiableAt ℝ f t) (hg : DifferentiableAt ℝ g t) :
     ∂ₜ (fun s => f s - g s) t = ∂ₜ f t - ∂ₜ g t := by
@@ -114,7 +114,7 @@ lemma eq_of_derivVec_eq {d : ℕ} {x y : Time → Space d} (hx : Differentiable 
   funext t
   have hconst := eq_of_deriv_eq_zero (hsx.sub hsy) (fun t => ?_) t t₀
   · simpa [h₀, sub_eq_zero] using hconst
-  · rw [Time.deriv_eq, fderiv_sub (hsx t) (hsy t), _root_.sub_apply,
+  · rw [Pi.sub_def, deriv_sub (hsx t) (hsy t), Time.deriv_eq, Time.deriv_eq,
       ← derivVec_eq_fderiv_vsub x (x t₀), ← derivVec_eq_fderiv_vsub y (x t₀), h, sub_self]
 
 end Time
