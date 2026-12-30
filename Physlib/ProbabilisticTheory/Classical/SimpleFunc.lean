@@ -9,16 +9,15 @@ public import Physlib.ProbabilisticTheory.Classical.Effect
 public import Mathlib.MeasureTheory.Function.SimpleFunc
 
 /-!
-# Classical observables with finitely many values
+# Discrete observables
 
-An observable with finitely many values is a finite linear combination of indicators of events.
+Classical observables that take finitely many values.
 
 ## i. Overview
 
-A measurable function with finitely many values is an observable of the classical system. It is the
-sum of its values, each multiplied by the indicator of the event on which the value is taken. The
-expectation values of all such observables are therefore fixed by the probabilities of events. The
-same holds for every channel from the classical system.
+The number of heads in ten coin tosses is a discrete observable. A discrete observable is fixed by
+the events on which it takes each of its values. Its expectation value is the sum of the values
+weighted by the probabilities of these events.
 
 ## ii. Key results
 
@@ -29,7 +28,7 @@ same holds for every channel from the classical system.
 
 ## iii. Table of contents
 
-- A. Observables with finitely many values
+- A. Discrete observables
 - B. Linear combinations of indicators
 
 ## iv. References
@@ -46,7 +45,7 @@ namespace ProbabilisticTheory.Classical
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-! ## A. Observables with finitely many values -/
+/-! ## A. Discrete observables -/
 
 /-- A function with finitely many values as an observable. -/
 noncomputable def observablesOfSimpleFunc : SimpleFunc X ℝ →ₗ[ℝ] Observables (measurable X) where
