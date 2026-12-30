@@ -33,8 +33,9 @@ At each point `p`, the kernel `c.horizontalSubspace p` is a right-invariant hori
 complementing the vertical directions: every tangent vector `v` splits as
 `c.horizontalPart p v + (c.form p v)#_p` with `dπ (c.horizontalPart p v) = dπ v`.
 
-Pulling `c` back along a smooth section `σ : B → ManifoldTotalSpace G P` gives the local gauge
-potential `c.pullbackPotential σ`. Changing the section by a smooth map `u : B → G` via
+Pulling `c` back along a smooth map `σ : M → ManifoldTotalSpace G P` gives a Lie-algebra-valued
+one-form `c.pullbackPotential σ`, the local gauge potential when `σ` is a section.
+Changing the map by a smooth `u : M → G` via
 `σ' b = σ b <• u b` transforms the potential by `A' = Ad_{u⁻¹} A + u^* θ_L`, where `θ_L` is the
 left Maurer–Cartan form (`GaugeTheory.PrincipalConnection.pullbackPotential_smul`). On the trivial
 bundle `Bundle.Trivial B G`, pulling back `θ_L` along the fiber projection defines the canonical
@@ -56,8 +57,9 @@ flat connection `GaugeTheory.PrincipalConnection.trivial IB IG G B`.
 - `GaugeTheory.PrincipalConnection.pullbackPotential` and
   `GaugeTheory.PrincipalConnection.pullbackPotential_smul` : local gauge potentials and their
   section-change transformation law.
-- `GaugeTheory.PrincipalConnection.trivial` : the canonical flat connection on
-  `Bundle.Trivial B G`.
+- `GaugeTheory.PrincipalConnection.trivialIdentitySection` and
+  `GaugeTheory.PrincipalConnection.trivial` : the identity section and canonical flat connection
+  on `Bundle.Trivial B G`.
 
 ## iii. Table of contents
 
@@ -331,53 +333,74 @@ lemma pullback_form_apply [PrincipalBundle G P] (c : PrincipalConnection IB IG G
 ## E. Local gauge potentials and section changes
 -/
 
-/-- The gauge potential on `B` obtained by pulling back a principal connection `c` along a smooth
-section `σ : B → ManifoldTotalSpace G P`: `A_b(v) = c.form (σ b) (dσ_b v)`. -/
+section PullbackPotential
+
+variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
+
+/-- Pull back the connection form along `σ : M → ManifoldTotalSpace G P`. For a section of
+the bundle this is the local gauge potential on the base. -/
 noncomputable def pullbackPotential (c : PrincipalConnection IB IG G P)
-    (σ : B → ManifoldTotalSpace G P) (b : B) :
-    TangentSpace IB b →L[ℝ] GroupLieAlgebra IG G :=
-  (c.form (σ b)).comp (mfderiv IB (IB.prod IG) σ b)
+    (σ : M → ManifoldTotalSpace G P) (b : M) :
+    TangentSpace IM b →L[ℝ] GroupLieAlgebra IG G :=
+  (c.form (σ b)).comp (mfderiv IM (IB.prod IG) σ b)
 
 lemma pullbackPotential_apply (c : PrincipalConnection IB IG G P)
-    (σ : B → ManifoldTotalSpace G P) (b : B) (v : TangentSpace IB b) :
-    c.pullbackPotential σ b v = c.form (σ b) (mfderiv IB (IB.prod IG) σ b v) := rfl
+    (σ : M → ManifoldTotalSpace G P) (b : M) (v : TangentSpace IM b) :
+    c.pullbackPotential σ b v = c.form (σ b) (mfderiv IM (IB.prod IG) σ b v) := rfl
 
-/-- The pullback potential along a smooth section is smooth as a map `TB → TG` over `1 : G`. -/
-lemma contMDiff_pullbackPotential (c : PrincipalConnection IB IG G P)
-    {σ : B → ManifoldTotalSpace G P} (hσ : ContMDiff IB (IB.prod IG) ∞ σ) :
-    ContMDiff IB.tangent IG.tangent ∞
-      (fun v : TangentBundle IB B =>
+/-- The pullback along a smooth map is smooth as a map `TM → TG` over `1 : G`. -/
+lemma contMDiff_pullbackPotential [IsManifold IM ∞ M] (c : PrincipalConnection IB IG G P)
+    {σ : M → ManifoldTotalSpace G P} (hσ : ContMDiff IM (IB.prod IG) ∞ σ) :
+    ContMDiff IM.tangent IG.tangent ∞
+      (fun v : TangentBundle IM M =>
         TotalSpace.mk' EG (1 : G) (c.pullbackPotential σ v.proj v.snd)) :=
   c.smooth.comp (hσ.contMDiff_tangentMap le_rfl)
 
-/-- **Section-change law for local potentials:** changing a smooth section `σ` to
-`σ' b = σ b <• u b` by a smooth map `u : B → G` transforms the pullback potential by
+/-- **Section-change law for local potentials:** changing a smooth map `σ` to
+`σ' b = σ b <• u b` by a smooth map `u : M → G` transforms the pullback potential by
 `A' = Ad_{u⁻¹} A + u^* θ_L`, where `θ_L` is the left Maurer–Cartan form. -/
 lemma pullbackPotential_smul [PrincipalBundle G P] (c : PrincipalConnection IB IG G P)
-    {σ : B → ManifoldTotalSpace G P} {u : B → G}
-    (hσ : ContMDiff IB (IB.prod IG) ∞ σ) (hu : ContMDiff IB IG ∞ u)
-    (b : B) (v : TangentSpace IB b) :
+    {σ : M → ManifoldTotalSpace G P} {u : M → G}
+    (hσ : ContMDiff IM (IB.prod IG) ∞ σ) (hu : ContMDiff IM IG ∞ u)
+    (b : M) (v : TangentSpace IM b) :
     c.pullbackPotential (fun x => σ x <• u x) b v =
       adjoint IG (u b)⁻¹ (c.pullbackPotential σ b v) +
-        leftMaurerCartan IG (u b) (mfderiv IB IG u b v) := by
+        leftMaurerCartan IG (u b) (mfderiv IM IG u b v) := by
   have hact := (PrincipalBundle.contMDiff_op_smul (IB := IB) (IG := IG) (n := ∞) (P := P))
     |>.contMDiffAt (x := (σ b, u b)) |>.mdifferentiableAt (by simp)
   have hσ_at := hσ.contMDiffAt (x := b) |>.mdifferentiableAt (by simp)
   have hu_at := hu.contMDiffAt (x := b) |>.mdifferentiableAt (by simp)
-  have hcomp_v : mfderiv IB (IB.prod IG) (fun x => σ x <• u x) b v =
+  have hcomp_v : mfderiv IM (IB.prod IG) (fun x => σ x <• u x) b v =
       mfderiv ((IB.prod IG).prod IG) (IB.prod IG)
         (fun z : ManifoldTotalSpace G P × G => z.1 <• z.2) (σ b, u b)
-        (mfderiv IB ((IB.prod IG).prod IG) (fun x => (σ x, u x)) b v) :=
+        (mfderiv IM ((IB.prod IG).prod IG) (fun x => (σ x, u x)) b v) :=
     mfderiv_comp_apply b hact (hσ_at.prodMk hu_at) v
   rw [pullbackPotential_apply, hcomp_v, mfderiv_rightAction_apply IB IG,
     mfderiv_prodMk hσ_at hu_at, map_add, pullbackPotential_apply]
   exact congrArg₂ (· + ·) (c.equivariant (σ b) (u b) _) (c.vertical _ _)
+
+end PullbackPotential
 
 /-!
 ## F. The canonical flat connection on the trivial bundle
 -/
 
 section Trivial
+
+/-- The canonical identity section `b ↦ (b, 1)` of `ManifoldTotalSpace G (Bundle.Trivial B G)`. -/
+def trivialIdentitySection (B G : Type*) [TopologicalSpace B] [TopologicalSpace G] [One G] :
+    B → ManifoldTotalSpace G (Bundle.Trivial B G) :=
+  fun b => ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨b, 1⟩
+
+lemma contMDiff_trivialIdentitySection (IB : ModelWithCorners ℝ EB HB)
+    (IG : ModelWithCorners ℝ EG HG) (B : Type*) [TopologicalSpace B] [ChartedSpace HB B]
+    (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [One G] :
+    ContMDiff IB (IB.prod IG) ∞ (trivialIdentitySection B G) :=
+  ((ManifoldTotalSpace.diffeomorphProd ∞ B G IB IG).symm.contMDiff.comp
+    (contMDiff_id.prodMk (contMDiff_const (c := (1 : G))))).congr fun x =>
+    (ManifoldTotalSpace.diffeomorphProd_symm_apply ∞ IB IG (x, 1)).symm
 
 variable (IB IG G B)
 
@@ -389,7 +412,7 @@ lemma contMDiff_trivialSnd :
   (contMDiff_snd.comp (ManifoldTotalSpace.diffeomorphProd ∞ B G IB IG).contMDiff).congr fun p =>
     (congrArg Prod.snd (ManifoldTotalSpace.diffeomorphProd_apply ∞ IB IG p)).symm
 
-private lemma trivialSnd_smul (p : ManifoldTotalSpace G (Bundle.Trivial B G)) (g : G) :
+lemma trivialSnd_smul (p : ManifoldTotalSpace G (Bundle.Trivial B G)) (g : G) :
     ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm (p <• g)).2 =
       ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm p).2 * g := by
   rw [ManifoldTotalSpace.homeomorph_symm_smul]
@@ -436,24 +459,20 @@ noncomputable def trivial : PrincipalConnection IB IG G (Bundle.Trivial B G) whe
 `b ↦ homeomorph ⟨b, 1⟩`. -/
 @[simp]
 lemma pullbackPotential_trivial_one (b : B) :
-    (trivial IB IG G B).pullbackPotential
-      (fun x : B => ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨x, 1⟩) b = 0 := by
+    (trivial IB IG G B).pullbackPotential (IM := IB) (trivialIdentitySection B G) b = 0 := by
   ext v
   rw [pullbackPotential_apply, zero_apply]
-  have hsec_smooth : ContMDiff IB (IB.prod IG) ∞
-      (fun x : B => ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨x, 1⟩) :=
-    ((ManifoldTotalSpace.diffeomorphProd ∞ B G IB IG).symm.contMDiff.comp
-      (contMDiff_id.prodMk (contMDiff_const (c := (1 : G))))).congr fun x =>
-      (ManifoldTotalSpace.diffeomorphProd_symm_apply ∞ IB IG (x, 1)).symm
-  have hsec := hsec_smooth.contMDiffAt (x := b) |>.mdifferentiableAt (by simp)
+  have hsec := (contMDiff_trivialIdentitySection IB IG B G).mdifferentiable (by simp) b
   have hsnd := (contMDiff_trivialSnd IB IG G B).contMDiffAt
-    (x := ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨b, 1⟩)
+    (x := trivialIdentitySection B G b)
     |>.mdifferentiableAt (by simp)
   have hcomp_eq : (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
       ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).2) ∘
-      (fun x : B => ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G) ⟨x, 1⟩) =
+      trivialIdentitySection B G =
       fun _ => (1 : G) := by
-    funext x; dsimp only [Function.comp_apply]; rw [Homeomorph.symm_apply_apply]
+    funext x
+    dsimp only [Function.comp_apply, trivialIdentitySection]
+    rw [Homeomorph.symm_apply_apply]
   have h0 (f : B → G) (hf : f = fun _ => 1) : mfderiv IB IG f b v = 0 := by
     subst f
     rw [mfderiv_const, zero_apply]
