@@ -23,7 +23,7 @@ along the second string. Its time derivative gives the relative velocity of the 
 - `ConfigurationSpace.toSpace` gives the two positions subject to the string length constraints.
 - `ConfigurationSpace.toSpace_injective` shows that they determine the configuration when both
   strings have nonzero length.
-- `deriv_spaceTrajectory_fst` and `deriv_spaceTrajectory_snd` give the two velocities.
+- `spaceTrajectory` gives the positions of the two bobs along a motion of the two angles.
 - `deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero` shows that the two bobs move with the
   same velocity when the second string is momentarily not rotating.
 - `norm_sq_deriv_spaceTrajectory_fst` and `norm_sq_deriv_spaceTrajectory_snd` give the squares of
