@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.State.Basic
 public import Physlib.ProbabilisticTheory.Effect.Metric
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
@@ -20,20 +21,21 @@ A state is just a positive linear functional — no continuity is assumed. It tu
 automatically bounded: `|ω A| ≤ ‖A‖`. Physically, a state can never predict
 an expectation value bigger than what the observable itself can read.
 
-That bound induces a genuine operator-norm distance between states, `dist`, making `P.State` a
-`MetricSpace`. It also defines `distToPure`, the infimum distance to the set of pure states.
+The distance between two states is the largest difference of their expectation values on observables
+with values between `-1` and `1`. The distance to the set of pure states vanishes for pure states.
 
 ## ii. Key results
 
 - `ProbabilisticTheory.State.abs_apply_le_orderUnitNorm` : a state's values are bounded by the
   order-unit norm.
-- `ProbabilisticTheory.State.dist` : the operator-norm distance between states.
+- `ProbabilisticTheory.State.dist_eq_iSup` : the distance between two states is the largest
+  difference of their expectation values.
 - `ProbabilisticTheory.State.distToPure` : a state's infimum distance to the set of pure states.
 
 ## iii. Table of contents
 
 - A. States are bounded by the order-unit norm
-- B. The state metric
+- B. The distance between states
 - C. Distance to pure states
 
 ## iv. References
@@ -69,75 +71,31 @@ lemma abs_apply_le_orderUnitNorm (ω : P.State) (A : P.Observables) : |ω A| ≤
   exact abs_le.mpr ⟨neg_le.mp (by simpa using apply_le_orderUnitNorm ω (-A)),
     apply_le_orderUnitNorm ω A⟩
 
-/-- Two states' predictions on any observable of order-unit norm at most `1` never differ by more
-than `2`. -/
-lemma abs_apply_sub_apply_le_two (ω φ : P.State) {A : P.Observables} (hA : orderUnitNorm A ≤ 1) :
-    |ω A - φ A| ≤ 2 := by
-  linarith [abs_sub (ω A) (φ A), abs_apply_le_orderUnitNorm ω A, abs_apply_le_orderUnitNorm φ A]
-
 /-!
 
-## B. The state metric
+## B. The distance between states
 
 -/
 
-/-- The values `|ω A - φ A|` of two states, restricted to the order-unit-norm unit ball, are
-bounded by `2`. -/
-lemma dist_bddAbove (ω φ : P.State) :
-    BddAbove (Set.range fun A : {A : P.Observables // orderUnitNorm A ≤ 1} => |ω A - φ A|) :=
-  ⟨2, by rintro _ ⟨A, rfl⟩; exact abs_apply_sub_apply_le_two ω φ A.2⟩
-
-instance instNonemptyOrderUnitBall : Nonempty {A : P.Observables // orderUnitNorm A ≤ 1} :=
-  ⟨0, by simp⟩
-
-/-- The operator-norm distance between two states: how far apart their predictions can get on an
-observable of order-unit norm at most `1`. -/
-noncomputable def dist (ω φ : P.State) : ℝ :=
-  ⨆ A : {A : P.Observables // orderUnitNorm A ≤ 1}, |ω A - φ A|
-
-/-- Distances between states are nonnegative. -/
-lemma dist_nonneg (ω φ : P.State) : 0 ≤ dist ω φ :=
-  le_trans (abs_nonneg _) (le_ciSup (dist_bddAbove ω φ) ⟨0, by simp⟩)
-
-/-- The whole state space has diameter at most `2`: it's a bounded metric space. -/
-lemma dist_le_two (ω φ : P.State) : dist ω φ ≤ 2 :=
-  ciSup_le fun A => abs_apply_sub_apply_le_two ω φ A.2
-
+/-- The order-unit norm of a real number is its absolute value. -/
 @[simp]
-lemma dist_self (ω : P.State) : dist ω ω = 0 := by
-  simp [dist]
+lemma _root_.ProbabilisticTheory.orderUnitNorm_real (r : real.Observables) :
+    orderUnitNorm r = |r| :=
+  eq_of_forall_ge_iff fun c ↦ by
+    rw [orderUnitNorm_le_iff, abs_le]
+    simpa using fun h₁ h₂ ↦ (by linarith : (0 : ℝ) ≤ c)
 
-/-- The state distance is symmetric. -/
-lemma dist_comm (ω φ : P.State) : dist ω φ = dist φ ω := by
-  simp only [dist, abs_sub_comm]
-
-/-- The state distance satisfies the triangle inequality. -/
-lemma dist_triangle (ω φ ψ : P.State) : dist ω ψ ≤ dist ω φ + dist φ ψ :=
-  ciSup_le fun A => (abs_sub_le _ _ _).trans
-    (add_le_add (le_ciSup (dist_bddAbove ω φ) A) (le_ciSup (dist_bddAbove φ ψ) A))
-
-/-- `dist` separates states: two states at distance `0` are equal. -/
-lemma eq_of_dist_eq_zero {ω φ : P.State} (h : dist ω φ = 0) : ω = φ := by
-  refine DFunLike.ext _ _ fun A => ?_
-  rcases eq_or_ne (orderUnitNorm A) 0 with hr | hr
-  · simp [orderUnitNorm_eq_zero_iff.mp hr]
-  · obtain ⟨B, hB1, hAB⟩ := exists_orderUnitNorm_le_one_smul_eq hr
-    have hB : |ω B - φ B| ≤ 0 := (le_ciSup (dist_bddAbove ω φ) ⟨B, hB1⟩).trans h.le
-    rw [← hAB, map_smul, map_smul, sub_eq_zero.mp (abs_nonpos_iff.mp hB)]
+/-- The distance between two states is the largest difference of their expectation values on
+observables of norm at most `1`. -/
+lemma dist_eq_iSup (ω φ : P.State) :
+    dist ω φ = ⨆ A : {A : P.Observables // orderUnitNorm A ≤ 1}, |ω A - φ A| :=
+  (Channel.dist_eq_iSup ω φ).trans (iSup_congr fun _ ↦ orderUnitNorm_real _)
 
 /-- A state's value at a doubled, re-centered effect (`effectEquiv`) is twice its value at
 the effect, minus one. -/
 lemma apply_effectEquiv (ψ : P.State) (e : P.Effect) :
     ψ (effectEquiv e) = 2 * ψ e - 1 := by
   simp [effectEquiv]
-
-/-- States, metrized by the operator norm induced by the order-unit norm on the observables. -/
-noncomputable instance instMetricSpace : MetricSpace P.State where
-  dist := dist
-  dist_self := dist_self
-  dist_comm := dist_comm
-  dist_triangle := dist_triangle
-  eq_of_dist_eq_zero := eq_of_dist_eq_zero
 
 /-!
 

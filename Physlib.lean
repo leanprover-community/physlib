@@ -172,6 +172,7 @@ public import Physlib.Mathematics.ForMathlib.CStarAlgebra.CommutativeCompletelyP
 public import Physlib.Mathematics.ForMathlib.CompactGroupHom
 public import Physlib.Mathematics.ForMathlib.CompletelyPositiveMap
 public import Physlib.Mathematics.ForMathlib.ComplexLinear
+public import Physlib.Mathematics.ForMathlib.ConvexSpace
 public import Physlib.Mathematics.ForMathlib.CountablySeparated
 public import Physlib.Mathematics.ForMathlib.Cutoff
 public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace

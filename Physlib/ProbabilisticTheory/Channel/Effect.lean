@@ -71,7 +71,7 @@ lemma apply_eq_of_mix {Ψ Χ : Channel P Q} {t : unitInterval} (ht0 : 0 < t) (ht
     {e : P.Effect} (he : IsSharp ((mix Ψ Χ t).mapEffect e)) :
     Ψ (e : P.Observables) = mix Ψ Χ t e :=
   (mem_extremePoints_iff_left.mp he).2 _ (Ψ.mapEffect e).2 _ (Χ.mapEffect e).2
-    ⟨t, 1 - t, ht0, sub_pos.mpr ht1, add_sub_cancel _ _, rfl⟩
+    ⟨t, 1 - t, ht0, sub_pos.mpr ht1, add_sub_cancel _ _, (mix_apply Ψ Χ t e).symm⟩
 
 /-! ## B. Channels are determined by sharp effects -/
 

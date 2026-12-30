@@ -29,8 +29,7 @@ afterwards, to upgrade this from a seminorm to a genuine norm.
 ## ii. Key results
 
 - `ProbabilisticTheory.orderUnitNorm_eq_zero_iff` : the order-unit norm separates points.
-- `ProbabilisticTheory.closedIciTopology` : the positive cone is closed in the order-unit-norm
-  topology.
+- `ProbabilisticTheory.orderClosedTopology` : limits preserve the order of observables.
 
 ## iii. Table of contents
 
@@ -231,15 +230,6 @@ lemma orderUnitNorm_smul (r : ℝ) (A : P.Observables) :
   · simp
   · rw [orderUnitNorm_smul_of_pos hr, abs_of_pos hr]
 
-/-- Rescaling any nonzero element down to the unit ball: `(orderUnitNorm A)⁻¹ • A` has norm at
-most `1`, and scaling it back up by `orderUnitNorm A` recovers `A`. -/
-lemma exists_orderUnitNorm_le_one_smul_eq {A : P.Observables} (hA : orderUnitNorm A ≠ 0) :
-    ∃ B : P.Observables, orderUnitNorm B ≤ 1 ∧ orderUnitNorm A • B = A := by
-  refine ⟨(orderUnitNorm A)⁻¹ • A, ?_, ?_⟩
-  · rw [orderUnitNorm_smul, abs_of_nonneg (inv_nonneg.mpr (orderUnitNorm_nonneg A)),
-      inv_mul_cancel₀ hA]
-  · rw [smul_smul, mul_inv_cancel₀ hA, one_smul]
-
 /-!
 
 ## D. The induced normed space
@@ -281,10 +271,11 @@ lemma isClosed_Ici_zero : IsClosed (Set.Ici (0 : P.Observables)) := by
   apply le_trans _ (le_smul_one_of_orderUnitNorm_lt hN)
   simpa using hx N
 
-/-- Every upper set `[a, ∞)` is closed in the order-unit-norm topology. -/
-scoped instance closedIciTopology : ClosedIciTopology P.Observables where
-  isClosed_Ici a := by
-    rw [← zero_add a, ← Set.preimage_sub_const_Ici]
-    exact isClosed_Ici_zero.preimage (continuous_sub_right a)
+/-- Limits preserve the order of observables. -/
+scoped instance orderClosedTopology : OrderClosedTopology P.Observables where
+  isClosed_le' := by
+    convert (isClosed_Ici_zero (P := P)).preimage (continuous_snd.sub continuous_fst) using 1
+    ext p
+    exact sub_nonneg.symm
 
 end ProbabilisticTheory

@@ -5,6 +5,8 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
+public import Mathlib.Geometry.Convex.Set
 public import Mathlib.Topology.UnitInterval
 public import Physlib.ProbabilisticTheory.Effect.Basic
 
@@ -36,6 +38,8 @@ actually run is itself a legitimate measurement.
 
 @[expose] public section
 
+open Convexity
+
 namespace ProbabilisticTheory.Effect
 
 variable {P : ProbabilisticTheory}
@@ -49,14 +53,21 @@ variable {P : ProbabilisticTheory}
 /-- The effect interval is convex. -/
 lemma convex : Convex ℝ P.Effect := convex_Icc 0 1
 
-/-- Randomize between two effects with probability `t` of testing the first. -/
-def mix (e f : P.Effect) (t : unitInterval) : P.Effect :=
-  ⟨(t : ℝ) • (e : P.Observables) + (1 - (t : ℝ)) • (f : P.Observables),
-    convex e.2 f.2 t.2.1 (sub_nonneg.mpr t.2.2) (by ring)⟩
+attribute [local instance] ConvexSpace.ofModule in
+/-- Choosing one of finitely many effects at random is an effect. -/
+noncomputable instance : ConvexSpace ℝ P.Effect :=
+  .subtype _ (.of_convexCombPair_mem fun _ _ ha hb hab _ hx _ hy ↦ by
+    simpa using convex hx hy ha hb hab)
 
+/-- Randomize between two effects with probability `t` of testing the first. -/
+noncomputable def mix (e f : P.Effect) (t : unitInterval) : P.Effect :=
+  convexCombPair (t : ℝ) (1 - t) t.2.1 (sub_nonneg.mpr t.2.2) (add_sub_cancel _ _) e f
+
+attribute [local instance] ConvexSpace.ofModule in
 /-- Evaluation of a mixture is the pointwise convex combination. -/
 @[simp]
 lemma coe_mix (e f : P.Effect) (t : unitInterval) :
-    ((mix e f t : P.Effect) : P.Observables) = (t : ℝ) • e.1 + (1 - (t : ℝ)) • f.1 := rfl
+    ((mix e f t : P.Effect) : P.Observables) = (t : ℝ) • e.1 + (1 - (t : ℝ)) • f.1 :=
+  (subtypeVal_convexCombPair ..).trans (convexCombPair_eq_sum ..)
 
 end ProbabilisticTheory.Effect

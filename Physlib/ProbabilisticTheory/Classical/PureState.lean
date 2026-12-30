@@ -65,6 +65,7 @@ lemma cond_eq_of_isPure (h : (ofDistribution μ).IsPure) {s : Set X} (hs : Measu
   have hmix : Channel.mix (ofDistribution μ[|s]) (ofDistribution μ[|sᶜ])
       ⟨μ.real s, measureReal_nonneg, measureReal_le_one⟩ = ofDistribution μ := by
     ext f
+    rw [Channel.mix_apply]
     change μ.real s * ∫ x, f x ∂μ[|s] + (1 - μ.real s) * ∫ x, f x ∂μ[|sᶜ] = ∫ x, f x ∂μ
     simp only [ProbabilityTheory.cond, integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul,
       ← measureReal_def, ← probReal_compl_eq_one_sub hs]
