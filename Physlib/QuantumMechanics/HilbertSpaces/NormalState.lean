@@ -35,8 +35,8 @@ increase to the expectation value of `A`.
 
 ## iii. Table of contents
 
-- A. The operator of a state
-- B. Normal states on rank-one operators
+- A. Normal states on rank-one operators
+- B. The operator of a state
 - C. Normal states are density operators
 
 ## iv. References
@@ -56,19 +56,8 @@ variable? {H : Type*} [QuantumHilbertSpace H] =>
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {ι : Type*} {ω φ : (quantum H).State}
 
-/-! ## A. The operator of a state -/
-
-/-- The operator `ρ` of a state `ω`, defined by its matrix elements `⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
-noncomputable def stateOperator (ω : (quantum H).State) : 𝓑(H) :=
-  TraceClass.predualEquiv.symm (ω.extend.toContinuousLinearMap.comp TraceClass.toOperatorL)
-
-/-- The operator of a state is positive. -/
-lemma stateOperator_nonneg (ω : (quantum H).State) : 0 ≤ stateOperator ω :=
-  TraceClass.predualEquiv_symm_nonneg fun x ↦
-    map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
-
 /-!
-## B. Normal states on rank-one operators
+## A. Normal states on rank-one operators
 
 Normality is `UpperScottContinuous ω`, which allows any increasing family of observables.
 `ω.IsNormal` only allows sequences. On a separable Hilbert space they are the same.
@@ -93,6 +82,17 @@ lemma ext_of_upperScottContinuous (hω : UpperScottContinuous ω) (hφ : UpperSc
   rw [show (e : (quantum H).Observables) = ⟨star C * C, .star_mul_self C⟩ from Subtype.ext hC]
   exact (hasSum_apply_selfRankOne hω b C).unique
     (by simpa only [h] using hasSum_apply_selfRankOne hφ b C)
+
+/-! ## B. The operator of a state -/
+
+/-- The operator `ρ` of a state `ω`, defined by its matrix elements `⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
+noncomputable def stateOperator (ω : (quantum H).State) : 𝓑(H) :=
+  TraceClass.predualEquiv.symm (ω.extend.toContinuousLinearMap.comp TraceClass.toOperatorL)
+
+/-- The operator of a state is positive. -/
+lemma stateOperator_nonneg (ω : (quantum H).State) : 0 ≤ stateOperator ω :=
+  TraceClass.predualEquiv_symm_nonneg fun x ↦
+    map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
 
 /-- The diagonal entries of the operator of a normal state sum to one. -/
 lemma hasSum_inner_stateOperator (hω : UpperScottContinuous ω) (b : HilbertBasis ι ℂ H) :
