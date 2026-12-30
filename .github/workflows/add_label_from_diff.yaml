@@ -79,3 +79,13 @@ jobs:
         # the PR number could be undefined in workflows triggered by 'push',
         # in which case we only log the applicable label and exit
         PR_NUMBER: ${{ github.event.pull_request.number }}
+
+  # Add the message PhyslibAlphaMessage.md to  PRs
+  physlib_alpha_note:
+    name: PhyslibAlpha note
+    needs: add_topic_label
+    if: github.event_name == 'pull_request_target'
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/PhyslibAlphaMessage.yml

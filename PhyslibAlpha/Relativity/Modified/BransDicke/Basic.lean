@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Physlib.Units.WithDim.Basic
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 import Mathlib.Tactic.FieldSimp
@@ -204,7 +204,7 @@ noncomputable def effectiveGravitationalConstant (T : BransDickeTheory)
 effective gravitational constant `Geff` and Newton's gravitational constant `G`. -/
 noncomputable def EffectiveGravitationalConstantLaw (T : BransDickeTheory)
     (G : GravitationalConstant)
-    (Geff : WithDim GravitationalConstant.gravitationalConstantDimension ℝ) : Prop :=
+    (Geff : WithDim (dim GravitationalConstant) ℝ) : Prop :=
   Geff.val = T.effectiveGravitationalConstant G
 
 /-- The effective gravitational constant relation is invariant under every change of units. -/
@@ -212,9 +212,10 @@ lemma effectiveGravitationalConstantLaw_isDimensionallyCorrect (T : BransDickeTh
     IsDimensionallyCorrect (EffectiveGravitationalConstantLaw T) := by
   simp only [isDimensionallyCorrect_fun_iff, UnitDependent.scaleUnit_apply_fun_left, funext_iff,
     EffectiveGravitationalConstantLaw, effectiveGravitationalConstant,
-    GravitationalConstant.scaleUnit_val, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
+    GravitationalConstant.scaleUnit_val, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul,
+    show dim GravitationalConstant = L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹ from rfl]
   intro u1 u2 G Geff
-  have hs : (↑((u2.dimScale u1) GravitationalConstant.gravitationalConstantDimension) : ℝ) ≠ 0 :=
+  have hs : (↑((u2.dimScale u1) (L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹)) : ℝ) ≠ 0 :=
     NNReal.coe_ne_zero.mpr (dimScale_ne_zero u2 u1 _)
   apply propext
   constructor <;> intro h

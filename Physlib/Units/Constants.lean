@@ -5,8 +5,10 @@ Authors: Jinzheng Li
 -/
 module
 
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.StatisticalMechanics.BoltzmannConstant
+import Mathlib.Tactic.FieldSimp
 /-!
 
 # Physical constants
@@ -25,12 +27,16 @@ format of section A, an import above, a row in the table below and an `example` 
 | Constant | Dimension | Value in SI units |
 |---|---|---|
 | `speedOfLight` | `L T⁻¹` | `299792458 m s⁻¹`, exact |
+| `gravitationalConstant` | `L³ M⁻¹ T⁻²` | `6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻²`, CODATA 2022 |
 | `boltzmannConstant` | `M L² T⁻² Θ⁻¹` | `1.380649 × 10⁻²³ J K⁻¹`, exact |
+
+The speed of light and the Boltzmann constant have exact SI values, while Newton's gravitational
+constant is measured against them.
 
 Not yet in this format: `Constants.h`, `Constants.ℏ` and `ChargeUnit.elementaryCharge`.
 
-- `exists_units_constants_eq_one` : There are units in which the speed of light and the Boltzmann
-  constant are `1`.
+- `exists_units_constants_eq_one` : There are Planck units for `c`, `G` and the Boltzmann
+  constant, with these three constants equal to `1`.
 
 ## iii. Table of contents
 
@@ -41,6 +47,10 @@ Not yet in this format: `Constants.h`, `Constants.ℏ` and `ChargeUnit.elementar
 ## iv. References
 
 * The defining constants of the SI. [ref: bipm_si_brochure_2019]
+* P. J. Mohr, D. B. Newell, B. N. Taylor, and E. Tiesinga, *CODATA Recommended Values of the
+  Fundamental Physical Constants: 2022*, *Reviews of Modern Physics* 97(2), 025002 (2025),
+  "Newtonian constant of gravitation" entry (https://physics.nist.gov/cgi-bin/cuu/Value?bg).
+  [ref: CODATA2022]
 
 ## A. The format of a constant
 
@@ -77,6 +87,9 @@ checks these against the definitions; it does not read the table.
 
 example : dim SpeedOfLight = L𝓭 * T𝓭⁻¹ ∧ (speedOfLight SI).val = 299792458 := ⟨rfl, by simp⟩
 
+example : dim GravitationalConstant = L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹ ∧
+    (gravitationalConstant SI).val = 6.67430e-11 := ⟨rfl, by simp⟩
+
 example : dim BoltzmannConstant = M𝓭 * L𝓭 * L𝓭 * T𝓭⁻¹ * T𝓭⁻¹ * Θ𝓭⁻¹ ∧
     (boltzmannConstant SI).val = 1.380649e-23 := ⟨rfl, by simp⟩
 
@@ -89,27 +102,63 @@ TODO "Define `SI` from the defining constants, as the SI itself has been defined
 
 ## C. Planck units
 
-Planck units are units in which `c`, `ℏ`, `G` and `k_B` are all `1`; so far the lemma below covers
-`c` and `k_B`. Constants with independent dimensions can always be `1` together, while constants
-with dependent dimensions can only if their dimensionless ratios are `1`. So the lemma does not
-extend to every constant: `h` cannot join `ℏ`, and the electron mass cannot join `c`, `ℏ` and `G`.
+Planck units are units in which `c`, `ℏ`, `G` and `k_B` are all `1`. The lemma below constructs
+a partial Planck unit system: it sets `c`, `G` and `k_B` to `1`, but does not cover `ℏ`.
+Constants with independent dimensions can always be `1` together, while constants with dependent
+dimensions can only if their dimensionless ratios are `1`. So the lemma does not extend to every
+constant: `h` cannot join `ℏ`, and the electron mass cannot join `c`, `ℏ` and `G`.
 
 -/
 
-/-- There are units in which the speed of light and the Boltzmann constant are `1`. -/
+/-- There are units in which the speed of light, Newton's gravitational constant, and the
+Boltzmann constant are all `1`. This gives a partial Planck unit system: the reduced Planck
+constant `ℏ` is not set to `1`. -/
 lemma exists_units_constants_eq_one : ∃ u : LTMCTUnitChoices,
-    (speedOfLight u).val = 1 ∧ (boltzmannConstant u).val = 1 := by
-  refine ⟨{SI with
-    length := PositiveRealUnitCore.scale 299792458 LengthUnit.meters
-    temperature := PositiveRealUnitCore.scale (299792458 ^ 2 / 1.380649e-23)
-      TemperatureUnit.kelvin}, ?_, ?_⟩
-  · change ((SI.dimScale _ (L𝓭 * T𝓭⁻¹) : ℝ≥0) : ℝ) * 299792458 = 1
-    simp only [map_mul, map_inv, NNReal.coe_mul, NNReal.coe_inv, dimScale_L𝓭, dimScale_T𝓭]
-    change (1 / (299792458 * 1) : ℝ) * (1 / 1)⁻¹ * 299792458 = 1
-    norm_num
-  · change ((SI.dimScale _ (M𝓭 * L𝓭 * L𝓭 * T𝓭⁻¹ * T𝓭⁻¹ * Θ𝓭⁻¹) : ℝ≥0) : ℝ) * 1.380649e-23 = 1
-    simp only [map_mul, map_inv, NNReal.coe_mul, NNReal.coe_inv, dimScale_L𝓭, dimScale_T𝓭,
-      dimScale_M𝓭, dimScale_Θ𝓭]
-    change (1 / 1 : ℝ) * (1 / (299792458 * 1)) * (1 / (299792458 * 1)) * (1 / 1)⁻¹ * (1 / 1)⁻¹ *
-      (1 / ((299792458 ^ 2 / 1.380649e-23) * 1))⁻¹ * 1.380649e-23 = 1
-    norm_num
+    (speedOfLight u).val = 1 ∧ (gravitationalConstant u).val = 1 ∧
+      (boltzmannConstant u).val = 1 := by
+  have hdiv : ∀ {U : Type} [PositiveRealUnitCore U] (x : U) (r : ℝ) (hr : 0 < r),
+      ((x / PositiveRealUnitCore.scale r x hr : ℝ≥0) : ℝ) = 1 / r := by
+    intro U _ x r hr
+    rw [PositiveRealUnitCore.self_div_scale]
+    rfl
+  let c := (speedOfLight SI).val
+  let G := (gravitationalConstant SI).val
+  let kB := (boltzmannConstant SI).val
+  have hc : 0 < (speedOfLight SI).val := (speedOfLight SI).pos
+  have hG : 0 < (gravitationalConstant SI).val := (gravitationalConstant SI).pos
+  have hkB : 0 < (boltzmannConstant SI).val := (boltzmannConstant SI).pos
+  let u : LTMCTUnitChoices := {SI with
+    length := PositiveRealUnitCore.scale c LengthUnit.meters hc
+    mass := PositiveRealUnitCore.scale (c ^ 3 / G) MassUnit.kilograms
+      (div_pos (pow_pos hc 3) hG)
+    temperature := PositiveRealUnitCore.scale (c ^ 3 / G * c ^ 2 / kB)
+      TemperatureUnit.kelvin
+      (div_pos (mul_pos (div_pos (pow_pos hc 3) hG) (pow_pos hc 2)) hkB)}
+  refine ⟨u, ?_, ?_, ?_⟩
+  · rw [speedOfLight.2 SI u, ← SpeedOfLight.positiveRealUnitCore_val,
+      PositiveRealUnitCore.val_units_smul]
+    rw [show dim SpeedOfLight = L𝓭 * T𝓭⁻¹ from rfl]
+    dsimp only [u, c, G, kB]
+    simp only [SpeedOfLight.positiveRealUnitCore_val, dimScaleUnits_coe, map_mul, map_inv,
+      NNReal.coe_mul, NNReal.coe_inv, dimScale_L𝓭, dimScale_T𝓭, SI_length, SI_time, hdiv,
+      PositiveRealUnitCore.div_self, NNReal.coe_one]
+    field_simp [ne_of_gt hc]
+  · rw [gravitationalConstant.2 SI u, ← GravitationalConstant.positiveRealUnitCore_val,
+      PositiveRealUnitCore.val_units_smul]
+    rw [show dim GravitationalConstant =
+      L𝓭 * L𝓭 * L𝓭 * M𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹ from rfl]
+    dsimp only [u, c, G, kB]
+    simp only [GravitationalConstant.positiveRealUnitCore_val, dimScaleUnits_coe, map_mul, map_inv,
+      NNReal.coe_mul, NNReal.coe_inv, dimScale_L𝓭, dimScale_M𝓭, dimScale_T𝓭, SI_length, SI_mass,
+      SI_time, hdiv, PositiveRealUnitCore.div_self, NNReal.coe_one]
+    field_simp [ne_of_gt hc, ne_of_gt hG]
+  · rw [boltzmannConstant.2 SI u, ← BoltzmannConstant.positiveRealUnitCore_val,
+      PositiveRealUnitCore.val_units_smul]
+    rw [show dim BoltzmannConstant =
+      M𝓭 * L𝓭 * L𝓭 * T𝓭⁻¹ * T𝓭⁻¹ * Θ𝓭⁻¹ from rfl]
+    dsimp only [u, c, G, kB]
+    simp only [BoltzmannConstant.positiveRealUnitCore_val, dimScaleUnits_coe, map_mul, map_inv,
+      NNReal.coe_mul, NNReal.coe_inv, dimScale_L𝓭, dimScale_T𝓭, dimScale_M𝓭, dimScale_Θ𝓭,
+      SI_length, SI_time, SI_mass, SI_temperature, hdiv, PositiveRealUnitCore.div_self,
+      NNReal.coe_one]
+    field_simp [ne_of_gt hc, ne_of_gt hG, ne_of_gt hkB]
