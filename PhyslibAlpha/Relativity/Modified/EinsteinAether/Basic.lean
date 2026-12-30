@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import PhyslibAlpha.Relativity.General.Metrics.Linearized.Basic
 public import PhyslibAlpha.Relativity.Modified.Common.RestAether
 import Mathlib.Tactic.FieldSimp
