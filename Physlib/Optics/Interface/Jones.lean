@@ -67,23 +67,19 @@ noncomputable def transmissionJonesMatrix (g : SnellGeometry I) : JonesMatrix :=
 
 lemma reflectionJonesMatrix_smul_s (g : SnellGeometry I) (v : JonesVector) :
     (g.reflectionJonesMatrix • v).val 0 = (g.reflectionCoeff .s : ℂ) * v.val 0 := by
-  simp [JonesMatrix.val_smul, reflectionJonesMatrix, WithLp.ofLp_smul, Matrix.smul_eq_mulVec,
-    Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  simp [reflectionJonesMatrix, WithLp.ofLp_smul, Matrix.smul_eq_mulVec, Matrix.mulVec_diagonal]
 
 lemma reflectionJonesMatrix_smul_p (g : SnellGeometry I) (v : JonesVector) :
     (g.reflectionJonesMatrix • v).val 1 = (g.reflectionCoeff .p : ℂ) * v.val 1 := by
-  simp [JonesMatrix.val_smul, reflectionJonesMatrix, WithLp.ofLp_smul, Matrix.smul_eq_mulVec,
-    Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  simp [reflectionJonesMatrix, WithLp.ofLp_smul, Matrix.smul_eq_mulVec, Matrix.mulVec_diagonal]
 
 lemma transmissionJonesMatrix_smul_s (g : SnellGeometry I) (v : JonesVector) :
     (g.transmissionJonesMatrix • v).val 0 = (g.transmissionCoeff .s : ℂ) * v.val 0 := by
-  simp [JonesMatrix.val_smul, transmissionJonesMatrix, WithLp.ofLp_smul, Matrix.smul_eq_mulVec,
-    Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  simp [transmissionJonesMatrix, WithLp.ofLp_smul, Matrix.smul_eq_mulVec, Matrix.mulVec_diagonal]
 
 lemma transmissionJonesMatrix_smul_p (g : SnellGeometry I) (v : JonesVector) :
     (g.transmissionJonesMatrix • v).val 1 = (g.transmissionCoeff .p : ℂ) * v.val 1 := by
-  simp [JonesMatrix.val_smul, transmissionJonesMatrix, WithLp.ofLp_smul, Matrix.smul_eq_mulVec,
-    Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  simp [transmissionJonesMatrix, WithLp.ofLp_smul, Matrix.smul_eq_mulVec, Matrix.mulVec_diagonal]
 
 /-- At Brewster incidence the reflected field has no p component, even for an
 incident superposition with arbitrary relative phase. -/
@@ -106,17 +102,17 @@ lemma intensity_balance (g : SnellGeometry I) (v : JonesVector) :
         ((I.n₂ * Real.cos g.θ₂) / (I.n₁ * Real.cos g.θ₁)) *
           (g.transmissionJonesMatrix • v).intensity =
       v.intensity := by
-  rw [JonesVector.intensity, JonesVector.intensity, JonesVector.intensity,
-    JonesVector.norm_eq_val, JonesVector.norm_eq_val, JonesVector.norm_eq_val,
-    PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2,
-    Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
+  simp only [JonesVector.intensity, JonesVector.norm_eq_val, PiLp.norm_sq_eq_of_L2,
+    Fin.sum_univ_two]
   rw [g.reflectionJonesMatrix_smul_s, g.reflectionJonesMatrix_smul_p,
     g.transmissionJonesMatrix_smul_s, g.transmissionJonesMatrix_smul_p]
   simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
-  have hs := g.reflectance_add_transmittance .s
-  have hp := g.reflectance_add_transmittance .p
-  rw [reflectance, transmittance] at hs hp
-  linear_combination ‖v.val 0‖ ^ 2 * hs + ‖v.val 1‖ ^ 2 * hp
+  calc
+    _ = (g.reflectance .s + g.transmittance .s) * ‖v.val 0‖ ^ 2 +
+          (g.reflectance .p + g.transmittance .p) * ‖v.val 1‖ ^ 2 := by
+        simp only [reflectance, transmittance]; ring
+    _ = ‖v.val 0‖ ^ 2 + ‖v.val 1‖ ^ 2 := by
+        simp [g.reflectance_add_transmittance]
 
 end SnellGeometry
 end Interface

@@ -7,7 +7,6 @@ module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
 public import Physlib.SpaceAndTime.Space.Integrals.IntegrationByParts
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 /-!
 
 # The integral of the Laplacian against a function on `Space d`
