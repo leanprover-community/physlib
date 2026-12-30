@@ -10,20 +10,26 @@ public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Basi
 
 # The Fierz identity for SU(n)
 
-The normalized generators give a completeness relation for traceless complex matrices.
+The Fierz identity expresses a sum over generators as a difference of two index pairings.
 
 ## i. Overview
 
-In the defining representation of `SU(n)`, the generators `T_a = λ_a / 2` satisfy
-`tr (T_a T_b) = δ_ab / 2`. Every complex matrix splits into a scalar matrix and a traceless
-matrix. The complex Gell-Mann basis expresses the traceless part in terms of the pairings
-`tr (M T_a)`. For the matrix unit `M = E_lk`, each pairing picks out the entry `(T_a)ₖₗ`.
-The `(i, j)` entry of the expansion then gives the Fierz identity.
+For the defining representation of `SU(n)`, take half of each generalized Gell-Mann matrix
+as a generator `T_a = λ_a / 2`. This gives the normalization `tr (T_a T_b) = δ_ab / 2`.
+
+Every complex `n × n` matrix `M` with `n > 0` splits into a scalar part and a traceless part.
+The trace fixes the scalar part `(tr M / n) I`. The pairings `tr (M T_a)` fix the traceless
+part in the complex Gell-Mann basis.
+
+For the matrix unit `M = E_lk`, each pairing picks out the entry `(T_a)ₖₗ`. The `(i, j)` entry
+of the expansion gives the Fierz identity. The term `δ_il δ_jk` comes from the matrix unit
+and the subtraction `δ_ij δ_kl / n` removes its scalar part.
 
 ## ii. Key results
 
 - `SULieAlgebra.trace_gellMannGenerator_mul` gives the trace normalization.
-- `SULieAlgebra.gellMannGenerator_expansion` reconstructs a matrix from its trace pairings.
+- `SULieAlgebra.gellMannGenerator_expansion` reconstructs a matrix from its trace and its
+  pairings with the generators.
 - `SULieAlgebra.fierz` gives the completeness relation in components.
 
 ## iii. Table of contents
@@ -35,7 +41,8 @@ The `(i, j)` entry of the expansion then gives the Fierz identity.
 ## iv. References
 
 * H. E. Haber, *Useful relations among the generators in the defining and adjoint representations
-  of SU(N)*, section 2, https://arxiv.org/pdf/1912.13302#page=2. [ref: Haber2021SU]
+  of SU(N)*, [equations (2)–(8)](https://arxiv.org/pdf/1912.13302#page=2) and
+  [equation (9)](https://arxiv.org/pdf/1912.13302#page=3). [ref: Haber2021SU]
 
 -/
 
@@ -53,7 +60,8 @@ variable {n : ℕ}
 
 -/
 
-/-- The generators `T_a = λ_a / 2` of the defining representation, in the Hermitian convention. -/
+/-- The Hermitian generator `T_a` of the defining representation is half the generalized
+Gell-Mann matrix `λ_a` with label `a`. -/
 noncomputable def gellMannGenerator (a : GellMannIndex n) : Matrix (Fin n) (Fin n) ℂ :=
   (1 / 2 : ℂ) • (gellMannMatrices a).1
 
@@ -81,7 +89,7 @@ lemma trace_gellMannGenerator_mul (a b : GellMannIndex n) :
 
 -/
 
-/-- Expanding the traceless part of a matrix in the normalized Gell-Mann generators. -/
+/-- The trace of a matrix fixes its scalar part and the generator pairings fix the remainder. -/
 lemma gellMannGenerator_expansion [NeZero n] (M : Matrix (Fin n) (Fin n) ℂ) :
     M = (M.trace / n) • 1 +
       ∑ a, (2 * (M * gellMannGenerator a).trace) • gellMannGenerator a := by
@@ -103,7 +111,8 @@ lemma gellMannGenerator_expansion [NeZero n] (M : Matrix (Fin n) (Fin n) ℂ) :
 
 -/
 
-/-- The Fierz completeness relation for the generators of `SU(n)` in the defining representation. -/
+/-- The Fierz identity gives the sum over the `SU(n)` generators for two pairs of matrix indices
+in the defining representation. -/
 lemma fierz [NeZero n] (i j k l : Fin n) :
     ∑ a, gellMannGenerator a i j * gellMannGenerator a k l =
       (1 / 2 : ℂ) * ((if i = l then 1 else 0) * (if j = k then 1 else 0) -

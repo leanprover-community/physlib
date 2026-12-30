@@ -453,6 +453,15 @@ lemma lie_gellMannMatrices {n : ℕ} (a b : GellMannIndex n) :
   rw [gellMannBasis_repr_apply, gellMannBasis_apply, gellMannStructureConst, adjointContr_symm]
   ring_nf
 
+/-- In the real Gell-Mann basis the entry in row `b` and column `c` of the infinitesimal
+  adjoint action of the generator `λ_a` is `-2 f_acb`. -/
+lemma toMatrix_ad_gellMannMatrices {n : ℕ} (a b c : GellMannIndex n) :
+    LinearMap.toMatrix gellMannBasis gellMannBasis (LieAlgebra.ad ℝ _ (gellMannMatrices a)) b c =
+      -2 * gellMannStructureConst a c b := by
+  rw [LinearMap.toMatrix_apply, gellMannBasis_apply, LieAlgebra.ad_apply, lie_gellMannMatrices]
+  simp_rw [← gellMannBasis_apply]
+  exact congrFun (gellMannBasis.repr_sum_self (fun i => -2 * gellMannStructureConst a c i)) b
+
 /-- The structure constants are antisymmetric in their first two indices. -/
 lemma gellMannStructureConst_swap {n : ℕ} (a b c : GellMannIndex n) :
     gellMannStructureConst b a c = -gellMannStructureConst a b c := by

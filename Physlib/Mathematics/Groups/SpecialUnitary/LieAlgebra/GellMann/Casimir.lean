@@ -15,7 +15,8 @@ The quadratic Casimirs in the defining and adjoint representations are `(n² - 1
 
 ## i. Overview
 
-The normalization `tr (T_a T_b) = T_R δ_ab` with `T_R = 1/2` fixes both color factors.
+In the defining representation the generators `T_a` satisfy `tr (T_a T_b) = T_R δ_ab`.
+The choice `T_R = 1/2` fixes the scale of both Casimirs.
 Contracting the middle two indices of the Fierz identity gives `∑ a, T_a² = C_F I`.
 The exchange term contributes `n/2` and the trace subtraction contributes `-1/(2n)`.
 
@@ -60,7 +61,7 @@ variable {n : ℕ}
 
 -/
 
-/-- The quadratic Casimir in the defining representation is `(n² - 1) / (2n)`. -/
+/-- The quadratic Casimir in the defining representation of `SU(n)` is `(n² - 1) / (2n)`. -/
 lemma sum_gellMannGenerator_sq [NeZero n] :
     ∑ a : GellMannIndex n, gellMannGenerator a ^ 2 =
       (((n : ℂ) ^ 2 - 1) / (2 * n)) • (1 : Matrix (Fin n) (Fin n) ℂ) := by
@@ -79,15 +80,8 @@ lemma sum_gellMannGenerator_sq [NeZero n] :
 
 -/
 
-/-- Entries of the infinitesimal adjoint action in the real Gell-Mann basis. -/
-lemma toMatrix_ad_gellMannMatrices (a b c : GellMannIndex n) :
-    LinearMap.toMatrix gellMannBasis gellMannBasis (ad ℝ _ (gellMannMatrices a)) b c =
-      -2 * gellMannStructureConst a c b := by
-  rw [LinearMap.toMatrix_apply, gellMannBasis_apply, ad_apply, lie_gellMannMatrices]
-  simp_rw [← gellMannBasis_apply]
-  exact congrFun (gellMannBasis.repr_sum_self (fun i => -2 * gellMannStructureConst a c i)) b
-
-/-- The Killing form in terms of the real, totally antisymmetric structure constants. -/
+/-- In the Gell-Mann basis the Killing form is minus four times the contraction of two
+antisymmetric structure constants. -/
 lemma killingForm_gellMannMatrices (a b : GellMannIndex n) :
     killingForm ℝ _ (gellMannMatrices a) (gellMannMatrices b) =
       -4 * ∑ c, ∑ d, gellMannStructureConst a c d * gellMannStructureConst b c d := by
