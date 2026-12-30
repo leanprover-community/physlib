@@ -43,7 +43,7 @@ variable {X : Type*} [MeasurableSpace X] {Q : ProbabilisticTheory}
 /-- Channels that agree on the indicators of all events are equal. -/
 lemma ext_of_indicator {φ ψ : Channel (measurable X) Q}
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) : φ = ψ := by
-  refine Channel.ext_of_isSharp fun e he ↦ ?_
+  refine Channel.ext_of_isSharp dense_span_sharp fun e he ↦ ?_
   obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
   obtain rfl : indicator s = e := congrArg Subtype.val hs
   exact h s
