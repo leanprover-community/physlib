@@ -8,6 +8,8 @@ brackets describe the evolution of observables. Symmetries give conserved quanti
 Liouville integrability requires sufficiently many independent conserved quantities in involution.
 The coordinate formulations of the harmonic oscillator, simple pendulum and central-force systems
 provide examples, alongside a symplectic vector-space formulation of moment maps and conservation.
+Symplecticity and phase-space volume preservation connect Hamiltonian dynamics to the foundations
+of statistical mechanics.
 
 ## Content (Alpha)
 
@@ -71,6 +73,31 @@ On a finite-dimensional real symplectic vector space, an affine infinitesimally 
 algebra action has a moment map whose components generate the action's vector fields through
 their symplectic gradients. [7] If an autonomous Hamiltonian is invariant under a generator, the
 corresponding moment-map component is constant along its Hamiltonian trajectories. [8]
+
+### Symplectic flows and volume preservation
+
+On a finite-dimensional real vector space, an injective differentiable
+map with symplectic derivative preserves the volume of measurable
+sets. [25]
+
+For a jointly twice continuously differentiable flow, the spatial
+Jacobian satisfies the variational equation. [26]
+
+Solutions of the Hamiltonian variational equation with symmetric
+Hessian and identity initial condition preserve the canonical
+symplectic form. [27]
+
+In finite-dimensional canonical coordinates, the derivative of a
+Hamiltonian vector field is the product of the canonical symplectic
+matrix and the symmetric Hessian of the Hamiltonian. [28]
+
+A jointly C² Hamiltonian flow with identity initial map preserves
+the canonical symplectic form on a connected open time domain
+(Poincaré's theorem). {7} [29]
+
+Consequently, it preserves the phase-space volume of measurable
+sets on which the flow map is injective (Liouville's theorem).
+{6} [30]
 
 ### Integrability
 
@@ -151,7 +178,23 @@ the momentum p = m v. [24]
 24. Physlib/ClassicalMechanics/PointParticle/Potential.lean — `ParticleInPotential.lagrangian`,
     `ParticleInPotential.hamiltonian`, `ParticleInPotential.gradient_lagrangian_velocity`,
     `ParticleInPotential.hamiltonian_eq_legendre`
-
+25. PhyslibAlpha/ClassicalMechanics/HamiltonianMechanics/PhaseSpaceVolume.lean —
+    `measure_image_eq_of_symplectic_fderivWithin`
+26. PhyslibAlpha/ClassicalMechanics/HamiltonianMechanics/FlowVariationalEquation.lean —
+    `hasDerivAt_spatial_fderiv`,
+    `hasDerivAt_spatial_jacobian`
+27. PhyslibAlpha/ClassicalMechanics/HamiltonianMechanics/SymplecticVariationalEquation.lean —
+    `transpose_J_mul_add_J_mul_eq_zero`,
+    `symplectic_of_hasDerivAt_mul`,
+    `symplectic_of_hamiltonian_variational_equation`
+28. PhyslibAlpha/ClassicalMechanics/HamiltonianMechanics/HamiltonianVectorField.lean —
+    `hamiltonianVectorField_coordinates`,
+    `transpose_hamiltonianHessian`,
+    `toMatrix_fderiv_hamiltonianVectorField`
+29. PhyslibAlpha/ClassicalMechanics/HamiltonianMechanics/PoincareTheorem.lean —
+    `symplectic_spatial_jacobian_of_hamiltonian_flow`
+30. PhyslibAlpha/ClassicalMechanics/HamiltonianMechanics/LiouvilleTheorem.lean —
+    `hamiltonian_flow_measure_image`
 ## References
 
 1. Configuration Space API map — Physlib/ClassicalMechanics/ConfigurationSpace/API-map.md
@@ -162,3 +205,5 @@ the momentum p = m v. [24]
 4. Simple pendulum API map — Physlib/ClassicalMechanics/Pendulum/SimplePendulum/API-map.md
 5. Lagrangian mechanics API map — Physlib/ClassicalMechanics/Lagrangian/API-map.md
 6. V. I. Arnold, *Mathematical Methods of Classical Mechanics*.
+7. E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*,
+   2nd ed., Springer (2006), Chapter VI, Section 2, Theorem 2.4.
