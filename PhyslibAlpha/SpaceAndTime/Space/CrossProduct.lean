@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 public import Physlib.SpaceAndTime.Space.CrossProduct
 /-!
 
@@ -35,6 +36,8 @@ vector. The curl of a cross product is in `PhyslibAlpha.SpaceAndTime.Space.Deriv
   perpendicular part.
 - `Space.cross_cross_of_norm_eq_one` : Taking the cross product with a unit vector twice reverses
   the perpendicular part.
+- `Space.cross_cross_right_self` : Taking the cross product with any vector twice reverses the
+  perpendicular part and multiplies it by the squared norm of that vector.
 - `Space.differentiable_fun_cross` : The cross product of differentiable functions is
   differentiable.
 - `Space.hasDerivAt_cross` : The product rule for functions of a real variable.
@@ -180,6 +183,16 @@ lemma norm_cross_of_norm_eq_one {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ =
 lemma cross_cross_of_norm_eq_one {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1)
     (x : EuclideanSpace ℝ (Fin 3)) : (x ⨯ₑ₃ b) ⨯ₑ₃ b = ⟪x, b⟫_ℝ • b - x := by
   rw [cross_cross_eq, real_inner_self_eq_norm_sq, hb, one_pow, one_smul]
+
+/-- Taking the cross product of a vector with `w` on the right twice reverses its part perpendicular
+to `w` and multiplies that part by the squared norm of `w`. For a unit vector `w` this is
+`Space.cross_cross_of_norm_eq_one`. -/
+lemma cross_cross_right_self :
+    (v ⨯ₑ₃ w) ⨯ₑ₃ w = -(‖w‖ ^ 2 • (ℝ ∙ w)ᗮ.starProjection v) := by
+  have h := Submodule.smul_starProjection_singleton ℝ (v := w) v
+  rw [RCLike.ofReal_real_eq_id, id_eq] at h
+  rw [cross_cross_eq, real_inner_self_eq_norm_sq, Submodule.starProjection_orthogonal_val,
+    smul_sub, neg_sub, h, real_inner_comm]
 
 /-!
 
