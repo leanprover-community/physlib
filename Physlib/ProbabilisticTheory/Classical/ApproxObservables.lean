@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.Mathematics.ForMathlib.DyadicApprox
-public import Physlib.ProbabilisticTheory.Classical.Effect
+public import Physlib.ProbabilisticTheory.Classical.SimpleFunc
 
 /-!
 # Approximation of classical observables

@@ -382,6 +382,7 @@ public import Physlib.ProbabilisticTheory.Classical.NormalChannel
 public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Physlib.ProbabilisticTheory.Classical.PureState
 public import Physlib.ProbabilisticTheory.Classical.Reversible
+public import Physlib.ProbabilisticTheory.Classical.SimpleFunc
 public import Physlib.ProbabilisticTheory.Classical.Simplex
 public import Physlib.ProbabilisticTheory.Effect.Basic
 public import Physlib.ProbabilisticTheory.Effect.Complement
@@ -394,8 +395,8 @@ public import Physlib.ProbabilisticTheory.LocalNet.Interaction.Sum
 public import Physlib.ProbabilisticTheory.LocalNet.QuasilocalOrder
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Measurement.Distribution
-public import Physlib.ProbabilisticTheory.Measurement.POVM
-public import Physlib.ProbabilisticTheory.Measurement.POVMChannel
+public import Physlib.ProbabilisticTheory.Measurement.POVM.Basic
+public import Physlib.ProbabilisticTheory.Measurement.POVM.Channel
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
 public import Physlib.ProbabilisticTheory.OrderUnit.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Cone

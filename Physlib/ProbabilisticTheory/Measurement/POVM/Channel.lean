@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Operator.Extend
 public import Physlib.Mathematics.ForMathlib.AdditiveSetFunction
-public import Physlib.ProbabilisticTheory.Measurement.POVM
+public import Physlib.ProbabilisticTheory.Measurement.POVM.Basic
 public import Physlib.ProbabilisticTheory.Classical.Channel
 
 /-!
