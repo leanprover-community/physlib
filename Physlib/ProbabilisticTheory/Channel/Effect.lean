@@ -7,7 +7,7 @@ module
 
 public import Physlib.ProbabilisticTheory.Channel.Convex
 public import Physlib.ProbabilisticTheory.Channel.Norm
-public import Physlib.ProbabilisticTheory.Effect.Sharp
+public import Physlib.ProbabilisticTheory.Effect.DenseSharp
 
 /-!
 # Effects under channels
@@ -73,7 +73,7 @@ lemma apply_eq_of_mix {Ψ Χ : Channel P Q} {t : unitInterval} (ht0 : 0 < t) (ht
 
 /-! ## B. Channels are determined by sharp effects -/
 
-variable [HasDenseSharpEffects P]
+variable [P.HasDenseSharpEffects]
 
 /-- Channels that agree on sharp effects are equal. -/
 lemma ext_of_isSharp {Φ Ψ : Channel P Q}

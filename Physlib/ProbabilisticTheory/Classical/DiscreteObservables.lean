@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Classical.Effect
+public import Physlib.ProbabilisticTheory.Effect.DenseSharp
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.MeasureTheory.Function.SimpleFunc
 
@@ -110,7 +111,7 @@ lemma observablesOfSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
     rw [Set.indicator_of_notMem (show x ∉ g ⁻¹' {y} from hy.symm), smul_zero]
 
 /-- Every classical observable is a limit of linear combinations of events. -/
-instance : HasDenseSharpEffects (measurable X) where
+instance : (measurable X).HasDenseSharpEffects where
   dense_span := by
     refine denseRange_observablesOfSimpleFunc.mono (Set.range_subset_iff.mpr fun g ↦ ?_)
     rw [observablesOfSimpleFunc_eq_sum_indicator]
