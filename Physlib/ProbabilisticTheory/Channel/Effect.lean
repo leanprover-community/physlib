@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Channel.Convex
+public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.Effect.Sharp
 
 /-!
@@ -26,10 +27,13 @@ sends `e` to a sharp effect then both channels send `e` to that same effect.
 - `Channel.PreservesSharp` : a channel preserving sharp effects.
 - `Channel.apply_eq_of_mix` : the components of a genuine mixture agree with it where it gives a
   sharp effect.
+- `Channel.ext_of_isSharp` : channels that agree on sharp effects are equal.
+- `Channel.isExtreme_of_preservesSharp` : a channel that preserves sharp effects is extreme.
 
 ## iii. Table of contents
 
 - A. Effects under channels
+- B. Channels are determined by sharp effects
 
 ## iv. References
 
@@ -66,5 +70,23 @@ lemma apply_eq_of_mix {Ψ Χ : Channel P Q} {t : unitInterval} (ht0 : 0 < t) (ht
     Ψ (e : P.Observables) = mix Ψ Χ t e :=
   (mem_extremePoints_iff_left.mp he).2 _ (Ψ.mapEffect e).2 _ (Χ.mapEffect e).2
     ⟨t, 1 - t, ht0, sub_pos.mpr ht1, add_sub_cancel _ _, rfl⟩
+
+/-! ## B. Channels are determined by sharp effects -/
+
+variable [HasDenseSharpEffects P]
+
+/-- Channels that agree on sharp effects are equal. -/
+lemma ext_of_isSharp {Φ Ψ : Channel P Q}
+    (h : ∀ e : P.Effect, IsSharp e → Φ (e : P.Observables) = Ψ e) : Φ = Ψ := by
+  have h' : Φ.toContinuousLinearMap = Ψ.toContinuousLinearMap :=
+    ContinuousLinearMap.ext_on HasDenseSharpEffects.dense_span fun A hA ↦ h ⟨A, hA.1⟩ hA
+  ext A
+  exact DFunLike.congr_fun h' A
+
+/-- A channel that preserves sharp effects is extreme. -/
+lemma isExtreme_of_preservesSharp {Φ : Channel P Q} (h : PreservesSharp Φ) : IsExtreme Φ := by
+  refine isExtreme_iff_forall_mix_eq.mpr ?_
+  rintro Ψ Χ t ht0 ht1 rfl
+  exact ext_of_isSharp fun e he ↦ apply_eq_of_mix ht0 ht1 (h e he)
 
 end Channel

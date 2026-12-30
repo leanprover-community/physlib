@@ -195,10 +195,8 @@ lemma preservesSharp_of_isExtreme {Φ : Channel (measurable X) (measurable Y)} (
 
 /-- A classical channel is extreme exactly when it preserves sharp effects. -/
 lemma isExtreme_iff_preservesSharp {Φ : Channel (measurable X) (measurable Y)} :
-    IsExtreme Φ ↔ PreservesSharp Φ := by
-  refine ⟨preservesSharp_of_isExtreme, fun h ↦ isExtreme_iff_forall_mix_eq.mpr ?_⟩
-  rintro Ψ Χ t ht0 ht1 rfl
-  exact ext_of_indicator fun s ↦ apply_eq_of_mix ht0 ht1 (h _ (isSharp_indicator s))
+    IsExtreme Φ ↔ PreservesSharp Φ :=
+  ⟨preservesSharp_of_isExtreme, isExtreme_of_preservesSharp⟩
 
 /-! ## E. Extreme channels have deterministic kernels -/
 

@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Physlib.ProbabilisticTheory.Effect.Complement
+public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Data.EReal.Inv
 
@@ -24,10 +25,12 @@ be written as a nontrivial mixture of two distinct effects. Sharp effects genera
 - `Effect.IsSharp` : an effect that cannot be written as a nontrivial mixture of two distinct
   effects.
 - `Effect.isSharp_complement_iff` : sharpness is preserved by taking the complement.
+- `HasDenseSharpEffects` : theories in which sharp effects span a dense subspace of the observables.
 
 ## iii. Table of contents
 
 - A. Sharp effects
+- B. Theories with enough sharp effects
 
 ## iv. References
 
@@ -75,5 +78,12 @@ lemma isSharp_complement_iff {e : P.Effect} : IsSharp (complement e) ↔ IsSharp
 /-- The certain outcome 1 is sharp. -/
 lemma isSharp_one : IsSharp (1 : P.Effect) :=
   complement_zero (P := P) ▸ isSharp_complement isSharp_zero
+
+/-! ## B. Theories with enough sharp effects -/
+
+/-- Every observable is a limit of linear combinations of sharp effects. -/
+class _root_.ProbabilisticTheory.HasDenseSharpEffects (P : ProbabilisticTheory) : Prop where
+  /-- The sharp effects span a dense subspace of the observables. -/
+  dense_span : Dense (Submodule.span ℝ (Set.extremePoints ℝ P.Effect) : Set P.Observables)
 
 end ProbabilisticTheory.Effect

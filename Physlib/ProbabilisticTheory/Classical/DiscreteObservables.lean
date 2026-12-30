@@ -109,4 +109,12 @@ lemma observablesOfSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
   · intro y _ hy
     rw [Set.indicator_of_notMem (show x ∉ g ⁻¹' {y} from hy.symm), smul_zero]
 
+/-- Every classical observable is a limit of linear combinations of events. -/
+instance : HasDenseSharpEffects (measurable X) where
+  dense_span := by
+    refine denseRange_observablesOfSimpleFunc.mono (Set.range_subset_iff.mpr fun g ↦ ?_)
+    rw [observablesOfSimpleFunc_eq_sum_indicator]
+    exact Submodule.sum_mem _ fun _ _ ↦
+      Submodule.smul_mem _ _ (Submodule.subset_span (isSharp_indicator _))
+
 end ProbabilisticTheory.Classical

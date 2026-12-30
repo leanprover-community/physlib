@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.Channel.Norm
+public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Classical.DiscreteObservables
 
 /-!
@@ -15,8 +15,7 @@ A channel from a classical system is determined by the indicators of events.
 
 ## i. Overview
 
-A channel is fixed on discrete observables by its values on events. Every observable is a limit of
-discrete observables and channels are continuous, so events determine the whole channel.
+The sharp effects of a classical system are its events and they determine every channel.
 
 ## ii. Key results
 
@@ -44,8 +43,9 @@ variable {X : Type*} [MeasurableSpace X] {Q : ProbabilisticTheory}
 /-- Channels that agree on the indicators of all events are equal. -/
 lemma ext_of_indicator {φ ψ : Channel (measurable X) Q}
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) : φ = ψ := by
-  refine DFunLike.coe_injective
-    (denseRange_observablesOfSimpleFunc.equalizer φ.continuous ψ.continuous (funext fun g ↦ ?_))
-  simp [observablesOfSimpleFunc_eq_sum_indicator, h]
+  refine Channel.ext_of_isSharp fun e he ↦ ?_
+  obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
+  obtain rfl : indicator s = e := congrArg Subtype.val hs
+  exact h s
 
 end ProbabilisticTheory.Classical
