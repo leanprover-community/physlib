@@ -62,17 +62,10 @@ variable {ι : Type*} {ω φ : (quantum H).State}
 noncomputable def stateOperator (ω : (quantum H).State) : 𝓑(H) :=
   TraceClass.predualEquiv.symm (ω.extend.toContinuousLinearMap.comp TraceClass.toOperatorL)
 
-/-- The matrix elements of the operator of a state `ω` are the values `ω |x⟩⟨y|`. -/
-lemma inner_stateOperator (ω : (quantum H).State) (x y : H) :
-    ⟪y, stateOperator ω x⟫_ℂ = ω.extend (rankOne ℂ x y) := by
-  simp [stateOperator]
-
 /-- The operator of a state is positive. -/
-lemma stateOperator_nonneg (ω : (quantum H).State) : 0 ≤ stateOperator ω := by
-  refine TraceClass.nonneg_iff_trace_smul_rankOne_nonneg.mpr ?_
-  intro x
-  rw [TraceClass.trace_smul_rankOne, inner_stateOperator]
-  exact map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
+lemma stateOperator_nonneg (ω : (quantum H).State) : 0 ≤ stateOperator ω :=
+  TraceClass.predualEquiv_symm_nonneg fun x ↦
+    map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
 
 /-!
 ## B. Normal states on rank-one operators
@@ -107,15 +100,15 @@ lemma hasSum_inner_stateOperator (hω : UpperScottContinuous ω) (b : HilbertBas
   have h := hasSum_apply_selfRankOne hω b 1
   simp only [star_one, one_mul] at h
   convert Complex.hasSum_ofReal.mpr h
-  · exact (inner_stateOperator ω _ _).trans (State.extend_apply ω (TraceClass.selfRankOne _))
+  · simpa [stateOperator] using State.extend_apply ω (TraceClass.selfRankOne _)
   · exact ω.extend_one.symm.trans (State.extend_apply ω 1)
 
 /-! ## C. Normal states are density operators -/
 
 namespace DensityOperator
 
-/-- The density operator `ρ` of a normal state `ω` has the matrix elements
-`⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
+/-- The density operator `ρ` of a normal state `ω`. It gives the expectation values
+`ω A = tr (ρ A)` and has the matrix elements `⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
 noncomputable def ofState (ω : (quantum H).State) (hω : UpperScottContinuous ω) :
     DensityOperator H :=
   ⟨.ofOperator (stateOperator ω) (by
@@ -126,11 +119,10 @@ noncomputable def ofState (ω : (quantum H).State) (hω : UpperScottContinuous �
       obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
       exact (TraceClass.hasSum_trace _ b).unique (hasSum_inner_stateOperator hω b)⟩
 
-/-- The matrix elements of the density operator of a normal state `ω` are the values
-`ω |x⟩⟨y|`. -/
+/-- The matrix elements of the density operator of a normal state. -/
 lemma inner_ofState (hω : UpperScottContinuous ω) (x y : H) :
-    ⟪y, (ofState ω hω).1.toOperator x⟫_ℂ = ω.extend (rankOne ℂ x y) :=
-  inner_stateOperator ω x y
+    ⟪y, (ofState ω hω).1.toOperator x⟫_ℂ = ω.extend (rankOne ℂ x y) := by
+  simp [ofState, stateOperator]
 
 /-- A normal state is the state of its density operator. -/
 @[simp]

@@ -38,7 +38,7 @@ unique `A`.
 
 @[expose] public section
 
-open scoped InnerProductSpace
+open scoped ComplexOrder InnerProductSpace
 
 namespace ContinuousLinearMap.TraceClass
 
@@ -92,5 +92,11 @@ lemma trace_predualEquiv_symm_smul (φ : StrongDual ℂ (TraceClass H)) (T : Tra
 lemma inner_predualEquiv_symm (φ : StrongDual ℂ (TraceClass H)) (x y : H) :
     ⟪y, predualEquiv.symm φ x⟫_ℂ = φ (rankOne x y) := by
   rw [← trace_smul_rankOne, trace_predualEquiv_symm_smul]
+
+/-- The operator of a functional is positive if the functional is positive on all `|x⟩⟨x|`. -/
+lemma predualEquiv_symm_nonneg {φ : StrongDual ℂ (TraceClass H)}
+    (h : ∀ x, 0 ≤ φ (rankOne x x)) : 0 ≤ predualEquiv.symm φ :=
+  nonneg_iff_trace_smul_rankOne_nonneg.mpr fun x ↦ by
+    simpa only [trace_predualEquiv_symm_smul] using h x
 
 end ContinuousLinearMap.TraceClass
