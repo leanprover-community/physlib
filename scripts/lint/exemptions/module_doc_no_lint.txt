@@ -7,7 +7,6 @@ Physlib/ClassicalMechanics/HarmonicOscillator/WithDim.lean
 Physlib/ClassicalMechanics/Lagrangian/TotalDerivativeEquivalence.lean
 Physlib/ClassicalMechanics/Mass/MassUnit.lean
 Physlib/ClassicalMechanics/OrbitalMechanics/VisViva.lean
-Physlib/ClassicalMechanics/Pendulum/CoplanarDoublePendulum.lean
 Physlib/ClassicalMechanics/Pendulum/MiscellaneousPendulumPivotMotions.lean
 Physlib/ClassicalMechanics/Pendulum/SlidingPendulum.lean
 Physlib/ClassicalMechanics/PointParticle/Basic.lean

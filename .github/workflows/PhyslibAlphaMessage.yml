@@ -1,0 +1,86 @@
+name: PhyslibAlpha note
+
+# Leaves the note `.github/PhyslibAlphaMessage.md` on a pull-request which is given the
+# `PhyslibAlpha` label, and adds the `awaiting-author` label to it.
+#
+# GitHub starts no workflow from an event made with the `GITHUB_TOKEN`, which has two consequences:
+#
+# - a label added by `add_label_from_diff.yaml` gives no `labeled` event, so that workflow calls
+#   this one directly. The `labeled` trigger is for labels added by hand;
+# - the `awaiting-author` line of the note is not seen by `labels_from_comment.yml`, so the label
+#   is added here.
+#
+# The note is left once per pull-request: it is found again by the `<!-- physlib-alpha-note -->`
+# marker which is the first line of `.github/PhyslibAlphaMessage.md`.
+
+on:
+  pull_request_target:
+    types: [labeled]
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  note:
+    name: Leave the PhyslibAlpha note
+    runs-on: ubuntu-latest
+    # When called from `add_label_from_diff.yaml` the event is `opened`, and the first step below
+    # checks for the label.
+    if: >-
+      github.repository == 'leanprover-community/physlib' &&
+      github.event_name == 'pull_request_target' &&
+      (github.event.action == 'opened' || github.event.label.name == 'PhyslibAlpha')
+    # One run at a time for each pull-request, so that two runs cannot both leave the note.
+    concurrency:
+      group: physlib-alpha-note-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write  # Only allow PR comments/labels
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR: ${{ github.event.pull_request.number }}
+
+    steps:
+      - name: Check whether the note is needed
+        id: check
+        env:
+          MARKER: <!-- physlib-alpha-note -->
+        run: |
+          needed=true
+          labels="${RUNNER_TEMP}/labels.txt"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" \
+            --jq '.[].name' > "${labels}"
+          if ! grep -qxF 'PhyslibAlpha' "${labels}"
+          then
+            echo "The pull-request does not have the PhyslibAlpha label."
+            needed=false
+          fi
+          comments="${RUNNER_TEMP}/comments.json"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" > "${comments}"
+          id=$(jq -r --arg marker "${MARKER}" \
+            '.[] | select(.user.login == "github-actions[bot]")
+                 | select(.body | startswith($marker)) | .id' "${comments}" | head -1)
+          if [ -n "${id}" ]
+          then
+            printf 'The note is already there, as comment %s.\n' "${id}"
+            needed=false
+          fi
+          printf 'needed=%s\n' "${needed}" >> "${GITHUB_OUTPUT}"
+
+      # Under `pull_request_target` this is the base branch, not the code of the pull-request.
+      - name: Checkout the text of the note
+        if: steps.check.outputs.needed == 'true'
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+
+      # The label comes first: if it fails there is no note yet, so a re-run does both.
+      - name: Add the awaiting-author label and leave the note
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" \
+            -f 'labels[]=awaiting-author'
+          gh pr comment "${PR}" --repo "${GITHUB_REPOSITORY}" \
+            --body-file .github/PhyslibAlphaMessage.md
