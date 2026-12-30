@@ -14,10 +14,70 @@ public import PhyslibAlpha.ClassicalMechanics.HamiltonianMechanics.SymplecticVar
 
 ## i. Overview
 
-The spatial Jacobian of a jointly twice continuously differentiable Hamiltonian
-flow satisfies the Hamiltonian variational equation. Symmetry of the Hessian
-implies that the Jacobian is symplectic throughout a connected open time domain
-containing the time of the identity initial map. The Hamiltonian may depend on time.
+For a Hamiltonian system with $n$ degrees of freedom, the canonical
+symplectic form
+
+$$
+\omega = \sum_{i=1}^{n} dq_i \wedge dp_i
+$$
+
+associates an oriented symplectic area with two infinitesimal phase-space
+perturbations $u$ and $v$:
+
+$$
+\omega(u,v) = \sum_{i=1}^{n}
+(u_{q_i}v_{p_i} - u_{p_i}v_{q_i}).
+$$
+
+Poincaré's theorem states that the symplectic form is preserved under
+Hamiltonian evolution:
+
+$$
+\omega(Mu,Mv) = \omega(u,v),
+$$
+
+where $M$ is the spatial Jacobian of the Hamiltonian flow. In the
+momentum-first convention $(p,q)$, this is expressed in matrix notation as
+
+$$
+M^{\mathsf T}JM = J, \qquad
+J = \begin{pmatrix} 0 & -I_n \\ I_n & 0 \end{pmatrix},
+$$
+
+where $I_n$ is the $n$-dimensional identity matrix.
+
+The proof follows the variational approach described by Hairer, Lubich
+and Wanner. Differentiating Hamilton's equations with respect to the
+initial state yields the variational equation
+
+$$
+\dot M = J D^2 H\, M.
+$$
+
+The symmetry of the Hamiltonian Hessian $D^2 H$ implies that
+
+$$
+\frac{d}{dt}(M^{\mathsf T}JM) = 0.
+$$
+
+Since the initial flow map is the identity, its spatial Jacobian is
+the identity matrix, and the symplectic condition follows.
+
+An alternative approach to Liouville's theorem uses the vanishing
+divergence of the Hamiltonian vector field and Jacobi's formula for
+the derivative of the determinant. The variational approach establishes
+the stronger result of symplecticity, from which preservation of
+phase-space volume follows.
+
+For systems with multiple degrees of freedom, symplecticity imposes
+constraints beyond volume preservation. This distinction is particularly
+relevant to geometric numerical integration, where symplectic integrators
+preserve the canonical geometric structure of Hamiltonian dynamics.
+
+The formalisation applies to jointly twice continuously differentiable
+flows of possibly time-dependent Hamiltonians in finite-dimensional
+canonical coordinates.
+
 
 ## ii. Key results
 

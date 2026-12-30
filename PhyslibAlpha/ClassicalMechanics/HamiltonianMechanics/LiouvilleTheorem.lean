@@ -13,10 +13,35 @@ public import PhyslibAlpha.ClassicalMechanics.HamiltonianMechanics.PoincareTheor
 
 ## i. Overview
 
-By Poincaré's theorem, the spatial Jacobian of a Hamiltonian flow is symplectic.
-Its determinant is therefore one, and the change-of-variables formula gives
-phase-space volume preservation on measurable sets on which the time map is
-injective. The result applies to jointly C² flows of time-dependent Hamiltonians.
+Liouville's theorem states that Hamiltonian evolution preserves
+phase-space volume, a fundamental result connecting classical mechanics
+with statistical mechanics.
+
+By Poincaré's theorem, the spatial Jacobian $M$ of a Hamiltonian flow
+is symplectic and therefore satisfies
+
+$$
+\det M = 1.
+$$
+
+The change-of-variables formula then gives
+
+$$
+\mu(F_t(A))
+= \int_A |\det D F_t(z)|\,d\mu(z)
+= \mu(A),
+$$
+
+where $F_t$ is the flow map and $A$ is a measurable region on which
+the map is injective.
+
+The formalisation applies to jointly twice continuously differentiable
+flows of possibly time-dependent Hamiltonians, with phase-space volume
+represented by an additive Haar measure.
+
+Volume preservation provides a foundation for the study of invariant
+measures, equilibrium ensembles and dynamical correlation functions
+in classical statistical mechanics.
 
 ## ii. Key results
 

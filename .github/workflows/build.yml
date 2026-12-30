@@ -119,6 +119,12 @@ jobs:
           run: |
             bash -o pipefail -c "env LEAN_ABORT_ON_PANIC=1 lake build -KCI --iofail PhyslibAlpha | tee stdout.log"
 
+      - name: Run regression tests
+        run: lake build -KCI --iofail PhyslibTest
+
+      - name: Verify physical examples
+        run: lake build -KCI --iofail PhyslibExamples
+
       - name: runLinter on PhyslibAlpha
         if: ${{ !cancelled() && (steps.alpha_build.outcome == 'success' || steps.alpha_build.outcome == 'failure') }}
         uses: liskin/gh-problem-matcher-wrap@e7b7beaaafa52524748b31a381160759d68d61fb # v3
