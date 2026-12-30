@@ -469,6 +469,8 @@ Qubit.Y_Z_anticomm
 Qubit.Z_X_anticomm
 
 [PhyslibAlpha]
+ClassicalMechanics.symplectic_spatial_jacobian_of_hamiltonian_flow
+ClassicalMechanics.hamiltonian_flow_measure_image
 ClassicalFieldTheory.Local.isCritical_iff_eulerLagrange_zero
 Electromagnetism.ThreeDimension.continuityEquation
 Electromagnetism.TempDistElectromagneticPotential.continuityEquation
