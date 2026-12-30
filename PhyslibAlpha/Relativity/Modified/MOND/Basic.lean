@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Physlib.Units.WithDim.Basic
 public import PhyslibAlpha.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -365,8 +365,7 @@ lemma newtonianAccelerationLaw_isDimensionallyCorrect :
   simp only [isDimensionallyCorrect_fun_iff, UnitDependent.scaleUnit_apply_fun,
     UnitDependent.scaleUnit_apply_fun_left, funext_iff, NewtonianAccelerationLaw,
     newtonianAcceleration_eq, GravitationalConstant.scaleUnit_val,
-    GravitationalConstant.gravitationalConstantDimension, WithDim.scaleUnit_val,
-    NNReal.smul_def, smul_eq_mul]
+    WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
   intro u1 u2 G M r gN
   have hL : (↑((u2.dimScale u1) L𝓭) : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr (dimScale_ne_zero u2 u1 _)
   have hM : (↑((u2.dimScale u1) M𝓭) : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr (dimScale_ne_zero u2 u1 _)
@@ -414,8 +413,7 @@ lemma baryonicTullyFisherLaw_isDimensionallyCorrect :
   simp only [isDimensionallyCorrect_fun_iff, UnitDependent.scaleUnit_apply_fun,
     UnitDependent.scaleUnit_apply_fun_left, funext_iff, BaryonicTullyFisherLaw,
     MONDTheory.scaleUnit_a0, GravitationalConstant.scaleUnit_val,
-    GravitationalConstant.gravitationalConstantDimension, WithDim.scaleUnit_val,
-    NNReal.smul_def, smul_eq_mul]
+    WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
   intro u1 u2 T G M v2
   have hL : (↑((u2.dimScale u1) L𝓭) : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr (dimScale_ne_zero u2 u1 _)
   have hM : (↑((u2.dimScale u1) M𝓭) : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr (dimScale_ne_zero u2 u1 _)
