@@ -77,8 +77,7 @@ noncomputable def toContinuousLinearMap (T : Channel P Q) : P.Observables →L[�
 
 /-! ## B. Contractions are channels -/
 
-/-- A linear contraction that preserves the certain outcome is a channel. It sends a positive
-observable `A` to a positive one because `A` is at most `‖A‖` away from `‖A‖ • 1`. -/
+/-- A linear contraction that preserves the certain outcome is a channel. -/
 def ofContraction (T : P.Observables →ₗ[ℝ] Q.Observables) (hT : ∀ A, ‖T A‖ ≤ ‖A‖)
     (hone : T 1 = 1) : Channel P Q :=
   .ofLinearMap T (by
