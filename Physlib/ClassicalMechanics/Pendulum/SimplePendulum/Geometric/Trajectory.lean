@@ -167,28 +167,13 @@ end Trajectory
 
 Along a differentiable lift `θ` the position of the bob is differentiable in time, and its
 velocity is `(ℓ cos θ, ℓ sin θ)` times the angular velocity: the vector tangent to the circle of
-radius `ℓ`. The two chain-rule computations for the sine and the cosine of the angle read from a
-lift are recorded first.
+radius `ℓ`.
 
 -/
 
 section velocity
 
 open Time
-
-/-- The time derivative of the sine of the angle read from a lift is the cosine of the angle
-  times the angular velocity. -/
-lemma deriv_sin_coord (θ : Time → EuclideanSpace ℝ (Fin 1)) (hθ : Differentiable ℝ θ)
-    (t : Time) : ∂ₜ (fun s => Real.sin (θ s 0)) t = Real.cos (θ t 0) * (∂ₜ θ t) 0 := by
-  rw [Time.deriv_eq, fderiv_sin, smul_apply, smul_eq_mul, ← Time.deriv_eq, Time.deriv_euclid hθ t]
-  fun_prop
-
-/-- The time derivative of the cosine of the angle read from a lift is minus the sine of the
-  angle times the angular velocity. -/
-lemma deriv_cos_coord (θ : Time → EuclideanSpace ℝ (Fin 1)) (hθ : Differentiable ℝ θ)
-    (t : Time) : ∂ₜ (fun s => Real.cos (θ s 0)) t = -Real.sin (θ t 0) * (∂ₜ θ t) 0 := by
-  rw [Time.deriv_eq, fderiv_cos, smul_apply, smul_eq_mul, ← Time.deriv_eq, Time.deriv_euclid hθ t]
-  fun_prop
 
 namespace Trajectory
 
@@ -212,11 +197,12 @@ lemma deriv_toSpace_ofLift (ℓ : ℝ) (θ : Time → EuclideanSpace ℝ (Fin 1)
   refine PiLp.ext fun i ↦ ?_
   fin_cases i <;> apply (Time.derivVec_space (by fun_prop) t _).trans
   · simp only [toSpace_ofLift, Fin.zero_eta, Matrix.cons_val_zero]
-    rw [Time.deriv_eq, fderiv_const_mul, smul_apply, smul_eq_mul, ← Time.deriv, deriv_sin_coord,
-      mul_assoc]
+    rw [Time.deriv_eq, fderiv_const_mul, fderiv_sin, smul_apply, smul_eq_mul, smul_apply,
+      smul_eq_mul, ← Time.deriv_eq, Time.deriv_euclid hθ t, mul_assoc]
     all_goals fun_prop
   · simp only [toSpace_ofLift, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero]
-    rw [Time.deriv_eq, fderiv_const_mul, smul_apply, smul_eq_mul, ← Time.deriv, deriv_cos_coord]
+    rw [Time.deriv_eq, fderiv_const_mul, fderiv_cos, smul_apply, smul_eq_mul, smul_apply,
+      smul_eq_mul, ← Time.deriv_eq, Time.deriv_euclid hθ t]
     ring
     all_goals fun_prop
 
