@@ -30,7 +30,7 @@ straight down.
   the two angles.
 - `ConfigurationSpace.potentialEnergy_eq_hanging_iff` shows that for positive string lengths the
   hanging configuration is the unique minimum of the potential energy.
-- `deriv_spaceTrajectory_fst` and `deriv_spaceTrajectory_snd` give the two velocities.
+- `spaceTrajectory` gives the positions of the two bobs along a motion of the two angles.
 - `deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero` shows that the two bobs move with the
   same velocity when the second string is momentarily not rotating.
 - `norm_sq_deriv_spaceTrajectory_fst` and `norm_sq_deriv_spaceTrajectory_snd` give the squares of
