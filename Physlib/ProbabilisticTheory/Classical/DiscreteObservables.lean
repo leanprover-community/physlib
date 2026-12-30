@@ -16,12 +16,7 @@ Classical observables that take finitely many values.
 
 ## i. Overview
 
-The number of heads in ten coin tosses is a discrete observable. A discrete observable is fixed by
-the events on which it takes each of its values. Its expectation value is the sum of the values
-weighted by the probabilities of these events.
-
-Every observable is a limit of discrete observables, because its values can be rounded to any
-precision. What holds for events therefore extends to all observables.
+Observables with finitely many values. Every observable is a limit of them.
 
 ## ii. Key results
 
