@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Basic.Real.Basic
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 
 /-!
 
