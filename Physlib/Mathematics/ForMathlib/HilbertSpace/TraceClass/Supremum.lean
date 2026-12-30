@@ -134,13 +134,11 @@ lemma tendsto_trace_smul_of_isLUB [Nonempty ι] (hA : Monotone A)
 of self-adjoint operators `Aᵢ`, then `B` is the supremum of the family. -/
 lemma isLUB_of_tendsto_trace_smul [IsDirectedOrder ι] [Nonempty ι] (hA : Monotone A)
     (h : ∀ T : TraceClass H, Tendsto (fun i ↦ trace ((A i : H →L[ℂ] H) • T)) atTop
-      (𝓝 (trace ((B : H →L[ℂ] H) • T)))) : IsLUB (Set.range A) B := by
-  refine ⟨Set.forall_mem_range.mpr ?_, ?_⟩
-  · intro i
-    exact le_of_tendsto_trace_smul (fun _ ↦ tendsto_const_nhds) h
-      ((eventually_ge_atTop i).mono fun _ hj ↦ hA hj)
-  · intro C hC
-    exact le_of_tendsto_trace_smul h (fun _ ↦ tendsto_const_nhds) (.of_forall fun i ↦ hC ⟨i, rfl⟩)
+      (𝓝 (trace ((B : H →L[ℂ] H) • T)))) : IsLUB (Set.range A) B :=
+  ⟨Set.forall_mem_range.mpr fun i ↦ le_of_tendsto_trace_smul (fun _ ↦ tendsto_const_nhds) h
+      ((eventually_ge_atTop i).mono fun _ hj ↦ hA hj),
+    fun _ hC ↦ le_of_tendsto_trace_smul h (fun _ ↦ tendsto_const_nhds)
+      (.of_forall fun i ↦ hC ⟨i, rfl⟩)⟩
 
 /-! ## C. Positive operators as suprema of rank-one operators -/
 
@@ -187,10 +185,8 @@ lemma exists_monotone_isLUB [SeparableSpace H] {d : Set (selfAdjoint (H →L[ℂ
   obtain ⟨u, hu, hlim⟩ := exists_seq_monotone_tendsto (tendsto_pi_nhds.mpr fun n ↦
     tendsto_trace_smul_of_isLUB (Subtype.val_monotone (· ∈ d)) (by simpa using hB)
       (rankOne (denseSeq H n) (denseSeq H n)))
-  refine ⟨Subtype.val ∘ u, (Subtype.val_monotone _).comp hu, fun n ↦ (u n).2,
-    Set.forall_mem_range.mpr fun n ↦ hB.1 (u n).2, ?_⟩
-  intro C hC
-  exact le_iff_trace_smul_rankOne_denseSeq_le.mpr <| Pi.le_def.mp <| le_of_tendsto' hlim
-    fun k ↦ le_iff_trace_smul_rankOne_denseSeq_le.mp (hC ⟨k, rfl⟩)
+  exact ⟨fun n ↦ u n, hu, fun n ↦ (u n).2, Set.forall_mem_range.mpr fun n ↦ hB.1 (u n).2,
+    fun C hC ↦ le_iff_trace_smul_rankOne_denseSeq_le.mpr <| Pi.le_def.mp <|
+      le_of_tendsto' hlim fun k ↦ le_iff_trace_smul_rankOne_denseSeq_le.mp (hC ⟨k, rfl⟩)⟩
 
 end ContinuousLinearMap.TraceClass

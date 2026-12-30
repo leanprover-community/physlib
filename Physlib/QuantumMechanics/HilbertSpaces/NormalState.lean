@@ -111,18 +111,13 @@ namespace DensityOperator
 `ω A = tr (ρ A)` and has the matrix elements `⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
 noncomputable def ofState (ω : (quantum H).State) (hω : UpperScottContinuous ω) :
     DensityOperator H :=
-  ⟨.ofOperator (stateOperator ω) (by
-      obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
-      exact (IsTraceClass.iff_summable_of_nonneg (stateOperator_nonneg ω) b).mpr
-        (hasSum_inner_stateOperator hω b).summable),
-    stateOperator_nonneg ω, by
-      obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
-      exact (TraceClass.hasSum_trace _ b).unique (hasSum_inner_stateOperator hω b)⟩
+  ofOperator (stateOperator_nonneg ω) (exists_hilbertBasis ℂ H).choose_spec.choose
+    (hasSum_inner_stateOperator hω _)
 
 /-- The matrix elements of the density operator of a normal state. -/
 lemma inner_ofState (hω : UpperScottContinuous ω) (x y : H) :
     ⟪y, (ofState ω hω).1.toOperator x⟫_ℂ = ω.extend (rankOne ℂ x y) := by
-  simp [ofState, stateOperator]
+  simp [ofState, ofOperator, stateOperator]
 
 /-- A normal state is the state of its density operator. -/
 @[simp]
