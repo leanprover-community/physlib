@@ -81,7 +81,7 @@ The charge enters through `Q²/r²`, so the profile agrees with Schwarzschild ex
 `ds² = -(1 - 2M/r + Q²/r²) dt² + (1 - 2M/r + Q²/r²)⁻¹ dr² + r² dΩ²`, as the member of the static
 spherical chart with radial metric function `f(r) = 1 - 2M/r + Q²/r²`. -/
 noncomputable def reissnerNordstrom (M Q : ℝ) : StaticSphericalMetric where
-  metricFn r := 1 - 2 * M / r + Q ^ 2 / r ^ 2
+  metricFn r := reissnerNordstromProfile M Q 1 1 r
 
 /-!
 
@@ -125,7 +125,9 @@ The point `r = 4M`, `θ = π/2` is outside the outer horizon, where the profile 
 statements of Section B are not vacuous. -/
 lemma reissnerNordstrom_pointAt_mem_regular (M Q : ℝ) (hM : M ≠ 0) :
     pointAt (4 * M) (Real.pi / 2) ∈ regular (reissnerNordstrom M Q) := by
-  have hval : 1 - 2 * M / (4 * M) + Q ^ 2 / (4 * M) ^ 2 = 1 / 2 + Q ^ 2 / (16 * M ^ 2) := by
+  have hval : reissnerNordstromProfile M Q 1 1 (4 * M) =
+      1 / 2 + Q ^ 2 / (16 * M ^ 2) := by
+    simp [reissnerNordstromProfile]
     field_simp [hM]
     ring
   refine ⟨mul_ne_zero (by norm_num) hM, ?_, by simp⟩

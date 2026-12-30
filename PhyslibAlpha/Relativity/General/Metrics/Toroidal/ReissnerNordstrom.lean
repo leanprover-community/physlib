@@ -92,7 +92,7 @@ chart metric with radial metric function the profile. -/
 noncomputable def reissnerNordstrom (a M Q : ℝ) : ToroidalMetric where
   a := a
 
-  metricFn r := 1 - 2 * M / r + Q ^ 2 / r ^ 2
+  metricFn r := reissnerNordstromProfile M Q 1 1 r
 
 /-!
 
@@ -193,10 +193,10 @@ lemma reissnerNordstrom_kretschmann (a M Q : ℝ) (x : SpaceTime 3)
       ^ 2) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromProfile_deriv M Q hr
+    by simpa [reissnerNordstrom] using reissnerNordstromProfile_deriv M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom a M Q).metricFn) (xiCoord x) =
       -4 * M / xiCoord x ^ 3 + 6 * Q ^ 2 / xiCoord x ^ 4 :=
-    reissnerNordstromProfile_deriv_deriv M Q hr
+    by simpa [reissnerNordstrom] using reissnerNordstromProfile_deriv_deriv M Q hr
   conv_lhs => rw [kretschmann_value (reissnerNordstrom a M Q) x hx
     (reissnerNordstromProfile_differentiableAt M Q hr).continuousAt
     (reissnerNordstromProfile_eventually_differentiableAt M Q hr)
@@ -228,7 +228,7 @@ lemma reissnerNordstrom_einstein_tt (a M Q : ℝ) (x : SpaceTime 3)
       / (2 * conformal x ^ 2 * Real.sinh (xiCoord x) * (reissnerNordstrom a M Q).a ^ 2) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromProfile_deriv M Q hr
+    by simpa [reissnerNordstrom] using reissnerNordstromProfile_deriv M Q hr
   conv_lhs => rw [einstein_tt (reissnerNordstrom a M Q) x hx
     (reissnerNordstromProfile_differentiableAt M Q hr).continuousAt
     (reissnerNordstromProfile_eventually_differentiableAt M Q hr)
@@ -263,7 +263,7 @@ lemma reissnerNordstrom_einstein_xixi (a M Q : ℝ) (x : SpaceTime 3)
       * (reissnerNordstrom a M Q).metricFn (xiCoord x)) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromProfile_deriv M Q hr
+    by simpa [reissnerNordstrom] using reissnerNordstromProfile_deriv M Q hr
   conv_lhs => rw [einstein_xixi (reissnerNordstrom a M Q) x hx
     (reissnerNordstromProfile_differentiableAt M Q hr).continuousAt
     (reissnerNordstromProfile_eventually_differentiableAt M Q hr)
@@ -287,10 +287,10 @@ lemma reissnerNordstrom_einstein_etaeta (a M Q : ℝ) (x : SpaceTime 3)
       * Real.sinh (xiCoord x)) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromProfile_deriv M Q hr
+    by simpa [reissnerNordstrom] using reissnerNordstromProfile_deriv M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom a M Q).metricFn) (xiCoord x) =
       -4 * M / xiCoord x ^ 3 + 6 * Q ^ 2 / xiCoord x ^ 4 :=
-    reissnerNordstromProfile_deriv_deriv M Q hr
+    by simpa [reissnerNordstrom] using reissnerNordstromProfile_deriv_deriv M Q hr
   conv_lhs => rw [einstein_etaeta (reissnerNordstrom a M Q) x hx
     (reissnerNordstromProfile_differentiableAt M Q hr).continuousAt
     (reissnerNordstromProfile_eventually_differentiableAt M Q hr)
@@ -320,10 +320,10 @@ lemma reissnerNordstrom_einstein_phiphi (a M Q : ℝ) (x : SpaceTime 3)
       ^ 4) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromProfile_deriv M Q hr
+    by simpa [reissnerNordstrom] using reissnerNordstromProfile_deriv M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom a M Q).metricFn) (xiCoord x) =
       -4 * M / xiCoord x ^ 3 + 6 * Q ^ 2 / xiCoord x ^ 4 :=
-    reissnerNordstromProfile_deriv_deriv M Q hr
+    by simpa [reissnerNordstrom] using reissnerNordstromProfile_deriv_deriv M Q hr
   conv_lhs => rw [einstein_phiphi (reissnerNordstrom a M Q) x hx
     (reissnerNordstromProfile_differentiableAt M Q hr).continuousAt
     (reissnerNordstromProfile_eventually_differentiableAt M Q hr)
