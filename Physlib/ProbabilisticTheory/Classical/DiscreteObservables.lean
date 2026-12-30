@@ -92,7 +92,8 @@ lemma denseRange_observablesOfSimpleFunc : DenseRange (observablesOfSimpleFunc (
 /-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
 @[simp]
 lemma observablesOfSimpleFunc_piecewise_eq_indicator (s : Event X) :
-    observablesOfSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) := by
+    observablesOfSimpleFunc (.piecewise s s.2 1 0) =
+      (indicator s : Observables (measurable X)) := by
   ext
   simp [Set.indicator, Set.piecewise]
 

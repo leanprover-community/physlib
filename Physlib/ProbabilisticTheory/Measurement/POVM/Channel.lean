@@ -49,8 +49,8 @@ variable {P : ProbabilisticTheory} {X : Type*} [MeasurableSpace X] (E : P.POVM X
 
 /-! ## A. The integral against a POVM -/
 
-/-- The sum of `r • E.effect (f⁻¹' {r})` over the values `r` of a discrete observable `f` has at most
-the norm of `f`. -/
+/-- The sum of `r • E.effect (f⁻¹' {r})` over the values `r` of a discrete observable `f` has at
+most the norm of `f`. -/
 lemma norm_sum_effect_le (f : SimpleFunc X ℝ) :
     ‖∑ r ∈ f.range, r • (E.effect ⟨f ⁻¹' {r}, f.measurableSet_fiber r⟩ : P.Observables)‖ ≤
       ‖observablesOfSimpleFunc f‖ := by

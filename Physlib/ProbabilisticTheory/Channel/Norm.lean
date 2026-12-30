@@ -22,8 +22,8 @@ therefore continuous.
 
 An observable lies between the positive and negative multiples of the certain outcome set by
 its order-unit norm. A channel preserves both inequalities and the certain outcome, so the
-same bound holds for its image. Conversely every linear contraction that preserves the certain outcome
-is a channel.
+same bound holds for its image. Conversely every linear contraction that preserves the certain
+outcome is a channel.
 
 ## ii. Key results
 
