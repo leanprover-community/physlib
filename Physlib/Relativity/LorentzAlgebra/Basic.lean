@@ -18,10 +18,9 @@ The generators of boosts and rotations in one time and `d` spatial dimensions.
 
 For a curve of Lorentz transformations with `Λ(0) = 1`, write `X = Λ'(0)`.
 Differentiating `Λᵀ η Λ = η` gives `Xᵀ η + η X = 0`.
-Conversely, `LorentzGroup.cayleyOpenPartialHomeomorph` realizes each such `X` as a matrix
-derivative at the identity without assuming a Lie group structure.
-The time-space entries of `X` give the boosts and the antisymmetric spatial block gives
-the rotations.
+The Lorentz algebra consists of all matrices satisfying this condition.
+Each pair of equal time-space entries gives one boost component.
+The antisymmetric spatial block gives the rotation components.
 
 ## ii. Key results
 

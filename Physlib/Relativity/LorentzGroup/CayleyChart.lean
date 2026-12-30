@@ -28,17 +28,17 @@ For example, at coordinate `t • X` a particle's four-momentum `p` changes by
 ## ii. Key results
 
 * `LorentzGroup.cayleyOpenPartialHomeomorph` gives a local parametrization and its inverse.
-* `LorentzGroup.analyticAt_cayleyCoordinates` gives an analytic extension to ambient matrices.
 * `LorentzGroup.hasFDerivAt_cayleyOpenPartialHomeomorph_zero` identifies the differential
   at zero with the inclusion of the Lorentz algebra into the space of matrices.
+* `LorentzGroup.analyticAt_cayleyCoordinates` gives an analytic extension to ambient matrices.
 
 ## iii. Table of contents
 
 - A. Cayley coordinates
   - A.1. The Cayley chart
   - A.2. Domains and matrix formulas
-  - A.3. Extension to ambient matrices
-- B. The differential at the identity
+  - A.3. The differential at the identity
+- B. Extension of the inverse to ambient matrices
 
 ## iv. References
 
@@ -269,7 +269,40 @@ lemma analyticAt_cayleyOpenPartialHomeomorph {X : lorentzAlgebra d}
   exact (coe_cayleyOpenPartialHomeomorph_apply hY).symm
 
 /-!
-### A.3. Extension to ambient matrices
+### A.3. The differential at the identity
+
+Differentiating the Cayley formula at zero gives half the generator from each factor.
+In the example of A.1, the Cayley curve with coordinate `-s • K` and the boost of
+rapidity `s` both have tangent `-K` at `s = 0`.
+-/
+
+/-- Every matrix `X` satisfying `Xᵀ η + η X = 0` occurs as the derivative at zero
+of the Lorentz curve through the identity with Cayley coordinate `t • X`. -/
+lemma hasFDerivAt_cayleyOpenPartialHomeomorph_zero (d : ℕ) :
+    HasFDerivAt (fun X => (cayleyOpenPartialHomeomorph d X).val)
+      (lorentzAlgebra d).subtypeL 0 := by
+  have h0 := zero_mem_cayleyOpenPartialHomeomorph_source d
+  have hC := (analyticAt_cayleyOpenPartialHomeomorph h0).differentiableAt.hasFDerivAt
+  let L := (1 / 2 : ℝ) • (lorentzAlgebra d).subtypeL
+  have hX := L.hasFDerivAt (x := 0)
+  have he := (hC.mul' (hX.const_sub 1)).unique
+    ((hX.const_add 1).congr_of_eventuallyEq (by
+      filter_upwards [(cayleyOpenPartialHomeomorph d).open_source.mem_nhds h0] with X hX'
+      simp only [Pi.mul_apply, coe_cayleyOpenPartialHomeomorph_apply hX']
+      exact cayleyOpenPartialHomeomorph.clear_denominator d _ _
+        ((mem_cayleyOpenPartialHomeomorph_source_iff _).mp hX')))
+  simp only [map_zero, sub_zero, cayleyOpenPartialHomeomorph_zero, lorentzGroupIsGroup_one_coe,
+    MulOpposite.op_one, one_smul] at he
+  apply hC.congr_fderiv
+  apply ContinuousLinearMap.ext
+  intro X
+  have h : 1 * -L X + _ = L X := DFunLike.congr_fun he X
+  rw [one_mul, neg_add_eq_iff_eq_add, ← two_smul ℝ] at h
+  exact h.trans (show (2 : ℝ) • ((1 / 2 : ℝ) • X.val) = X.val by
+    rw [smul_smul, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_smul])
+
+/-!
+## B. Extension of the inverse to ambient matrices
 
 To differentiate the coordinates of a product in the chart target, we can extend the
 inverse analytically to nearby matrices. Projecting the inverse formula onto the
@@ -314,38 +347,5 @@ lemma cayleyOpenPartialHomeomorph_symm_eq_cayleyCoordinates (L : LorentzGroup d)
     dsimp only [cayleyOpenPartialHomeomorph]
     simp only [dite_eq_right h, cayleyCoordinates, nonsing_inv_eq_ringInverse,
       Ring.inverse_non_unit _ h, mul_zero, map_zero, smul_zero]
-
-/-!
-## B. The differential at the identity
-
-At zero the two factors of the Cayley transform each contribute half the generator.
-In the example of A.1, the Cayley curve with coordinate `-s • K` and the boost of
-rapidity `s` both have tangent `-K` at `s = 0`.
--/
-
-/-- For a Lorentz generator `X`, the Cayley matrix with coordinates `t • X`
-has derivative `X` at `t = 0`. -/
-lemma hasFDerivAt_cayleyOpenPartialHomeomorph_zero (d : ℕ) :
-    HasFDerivAt (fun X => (cayleyOpenPartialHomeomorph d X).val)
-      (lorentzAlgebra d).subtypeL 0 := by
-  have h0 := zero_mem_cayleyOpenPartialHomeomorph_source d
-  have hC := (analyticAt_cayleyOpenPartialHomeomorph h0).differentiableAt.hasFDerivAt
-  let L := (1 / 2 : ℝ) • (lorentzAlgebra d).subtypeL
-  have hX := L.hasFDerivAt (x := 0)
-  have he := (hC.mul' (hX.const_sub 1)).unique
-    ((hX.const_add 1).congr_of_eventuallyEq (by
-      filter_upwards [(cayleyOpenPartialHomeomorph d).open_source.mem_nhds h0] with X hX'
-      simp only [Pi.mul_apply, coe_cayleyOpenPartialHomeomorph_apply hX']
-      exact cayleyOpenPartialHomeomorph.clear_denominator d _ _
-        ((mem_cayleyOpenPartialHomeomorph_source_iff _).mp hX')))
-  simp only [map_zero, sub_zero, cayleyOpenPartialHomeomorph_zero, lorentzGroupIsGroup_one_coe,
-    MulOpposite.op_one, one_smul] at he
-  apply hC.congr_fderiv
-  apply ContinuousLinearMap.ext
-  intro X
-  have h : 1 * -L X + _ = L X := DFunLike.congr_fun he X
-  rw [one_mul, neg_add_eq_iff_eq_add, ← two_smul ℝ] at h
-  exact h.trans (show (2 : ℝ) • ((1 / 2 : ℝ) • X.val) = X.val by
-    rw [smul_smul, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_smul])
 
 end LorentzGroup
