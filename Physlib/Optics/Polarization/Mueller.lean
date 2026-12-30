@@ -307,8 +307,8 @@ Outside the cone the result need not be positive semidefinite. -/
 noncomputable def rawToCoherency :
     (Fin 4 → ℝ) →ₗ[ℝ] Matrix (Fin 2) (Fin 2) ℂ where
   toFun v :=
-    !![(((v 0 + v 1) / 2 : ℝ) : ℂ), ((v 2 : ℂ) - Complex.I * (v 3 : ℂ)) / 2;
-      ((v 2 : ℂ) + Complex.I * (v 3 : ℂ)) / 2, (((v 0 - v 1) / 2 : ℝ) : ℂ)]
+    !![(v 0 + v 1) / 2, (v 2 - Complex.I * v 3) / 2;
+      (v 2 + Complex.I * v 3) / 2, (v 0 - v 1) / 2]
   map_add' u v := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp <;> ring
