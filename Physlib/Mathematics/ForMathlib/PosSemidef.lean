@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tom Ole Diem. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tom Ole Diem
+Authors: Tom Ole Diem, Tong Liu
 -/
 module
 
@@ -25,6 +25,8 @@ to the case `A = 1`.
 - `Matrix.norm_det_le_re_det` : `‖det B‖ ≤ det A` when `-A ≤ B ≤ A`.
 - `Matrix.abs_det_le_det_of_posSemidef` : `|det W| ≤ det S` when `S + i W` is positive
   semidefinite.
+- `Matrix.posSemidef_fin_two_iff` : principal-minor criterion for `2 × 2` complex Hermitian
+  matrices.
 
 ## iii. Table of contents
 
@@ -32,6 +34,7 @@ to the case `A = 1`.
 - B. Positive definite matrices
 - C. Positive semidefinite matrices
 - D. Real and imaginary parts
+- E. Two-by-two complex Hermitian matrices
 
 ## iv. References
 
@@ -134,5 +137,73 @@ lemma abs_det_le_det_of_posSemidef {S W : Matrix n n ℝ}
     show (W.map Complex.ofReal).det = W.det from (RingHom.map_det Complex.ofRealHom W).symm,
     show (S.map Complex.ofReal).det = S.det from (RingHom.map_det Complex.ofRealHom S).symm,
     Complex.norm_real, Real.norm_eq_abs, RCLike.re_to_complex, Complex.ofReal_re] at hd
+
+/-! ## E. Two-by-two complex Hermitian matrices -/
+
+private lemma posSemidef_of_positive_pivot (a d : ℝ) (z : ℂ) (haPos : 0 < a)
+    (hz : Complex.normSq z ≤ a * d) :
+    (!![(a : ℂ), z; star z, (d : ℂ)]).PosSemidef := by
+  have ha := haPos.le
+  have ha0 := haPos.ne'
+  let r : ℝ := d - Complex.normSq z / a
+  have hr : 0 ≤ r := by
+    dsimp [r]
+    rw [sub_nonneg, div_le_iff₀ haPos]
+    simpa [mul_comm] using hz
+  let D : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![(a : ℂ), (r : ℂ)]
+  let L : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 0; star z / (a : ℂ), 1]
+  have hD : D.PosSemidef := by
+    dsimp [D]
+    apply Matrix.PosSemidef.diagonal
+    intro i
+    fin_cases i <;> simp [ha, hr]
+  have hfactor : L * D * Lᴴ = !![(a : ℂ), z; star z, (d : ℂ)] := by
+    ext i j
+    fin_cases i <;> fin_cases j
+    all_goals
+      simp [L, D, Matrix.mul_apply, Matrix.vecMul_eq_sum, Matrix.diagonal_apply,
+        Fin.sum_univ_two, Complex.normSq_eq_conj_mul_self, r]
+    all_goals field_simp [ha0]
+    ring
+  rw [← hfactor]
+  exact hD.mul_mul_conjTranspose_same L
+
+/-- The two diagonal entries and the determinant characterize positivity in dimension two. -/
+lemma posSemidef_fin_two_iff (a d : ℝ) (z : ℂ) :
+    (!![(a : ℂ), z; star z, (d : ℂ)]).PosSemidef ↔
+      0 ≤ a ∧ 0 ≤ d ∧ Complex.normSq z ≤ a * d := by
+  constructor
+  · intro hM
+    have haC : (0 : ℂ) ≤ (a : ℂ) := by
+      simpa using hM.diag_nonneg (i := (0 : Fin 2))
+    have hdC : (0 : ℂ) ≤ (d : ℂ) := by
+      simpa using hM.diag_nonneg (i := (1 : Fin 2))
+    have ha : 0 ≤ a := by simpa using haC
+    have hd : 0 ≤ d := by simpa using hdC
+    have hdetC : (0 : ℂ) ≤ ((a * d - Complex.normSq z : ℝ) : ℂ) := by
+      simpa [Matrix.det_fin_two, Complex.star_def, Complex.mul_conj] using hM.det_nonneg
+    have hdet : 0 ≤ a * d - Complex.normSq z := by
+      simpa using (RCLike.nonneg_iff.mp hdetC).1
+    exact ⟨ha, hd, by linarith⟩
+  · rintro ⟨ha, hd, hz⟩
+    by_cases ha0 : a = 0
+    · have hnormSq : Complex.normSq z = 0 := by
+        apply le_antisymm
+        · simpa [ha0] using hz
+        · exact Complex.normSq_nonneg z
+      have hz0 : z = 0 := Complex.normSq_eq_zero.mp hnormSq
+      subst a
+      subst z
+      have hdiag : (Matrix.diagonal ![(0 : ℂ), (d : ℂ)]).PosSemidef := by
+        apply Matrix.PosSemidef.diagonal
+        intro i
+        fin_cases i <;> simp [hd]
+      have hmatrix :
+          Matrix.diagonal ![(0 : ℂ), (d : ℂ)] = !![(0 : ℂ), 0; 0, (d : ℂ)] := by
+        ext i j
+        fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal]
+      have htarget := hmatrix ▸ hdiag
+      simpa using htarget
+    · exact posSemidef_of_positive_pivot a d z (lt_of_le_of_ne ha (Ne.symm ha0)) hz
 
 end Matrix
