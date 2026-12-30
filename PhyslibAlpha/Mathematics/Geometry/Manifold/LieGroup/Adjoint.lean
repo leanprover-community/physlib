@@ -52,8 +52,11 @@ the matrix right logarithmic derivative `(∂U) U⁻¹`. It satisfies
 - `GroupLieAlgebra.rightMaurerCartan_eq_adjoint_leftMaurerCartan` : `θ_R g = Ad_g ∘ θ_L g`.
 - `GroupLieAlgebra.leftMaurerCartan_mfderiv_inv` : `θ_L(g⁻¹)(d(inv) v) = - θ_R(g)(v)`.
 - `GroupLieAlgebra.rightMaurerCartan_mfderiv_mul` : the cocycle law for `rightMaurerCartan`.
+- `GroupLieAlgebra.contMDiff_mk_one_iff` : smoothness of a map into the fiber `GroupLieAlgebra I G`
+  of `TangentBundle I G`.
 - `GroupLieAlgebra.contMDiff_leftMaurerCartan` : smoothness of the left Maurer–Cartan form on
   `TangentBundle I G`.
+- `GroupLieAlgebra.contMDiff_adjoint` : joint smoothness of `(g, X) ↦ adjoint I g X`.
 
 ## iii. Table of contents
 
@@ -337,6 +340,22 @@ end RightMaurerCartan
 ## D. Smoothness on the tangent bundle
 -/
 
+/-- A map landing in the fiber `TangentSpace I (1 : G) = E` of `TangentBundle I G` is `C^n` into
+the tangent bundle if and only if it is `C^n` into the model space `E`. -/
+lemma contMDiff_mk_one_iff [IsManifold I 1 G] {EM HM M : Type*} [NormedAddCommGroup EM]
+    [NormedSpace 𝕜 EM] [TopologicalSpace HM] [TopologicalSpace M] [ChartedSpace HM M]
+    {IM : ModelWithCorners 𝕜 EM HM} {n : ℕ∞ω} {s : M → E} :
+    ContMDiff IM I.tangent n (fun x => (TotalSpace.mk' E (1 : G) (s x) : TangentBundle I G)) ↔
+      ContMDiff IM 𝓘(𝕜, E) n s := by
+  refine forall_congr' fun x₀ => ?_
+  rw [contMDiffAt_totalSpace_iff, and_iff_right contMDiffAt_const]
+  have heq : (fun x => (trivializationAt E (TangentSpace I) (1 : G)
+      (TotalSpace.mk' E (1 : G) (s x) : TangentBundle I G)).2) = s := by
+    funext x
+    exact (tangentBundleCore I G).coordChange_self (achart H (1 : G)) (1 : G)
+      (mem_achart_source H (1 : G)) (s x)
+  rw [heq]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- For a smooth Lie group, the left Maurer–Cartan form is smooth as a map
 `TangentBundle I G → TangentBundle I G` landing in the fiber over `1`. -/
@@ -372,5 +391,42 @@ lemma contMDiff_leftMaurerCartan [LieGroup I ∞ G] :
   have hsnd : ((equivTangentBundleProd I G I G).symm (⟨v.proj, 0⟩, v)).snd.2 = v.snd := rfl
   rw [hfst, hsnd, map_zero, zero_add]
   exact heq_of_eqRec_eq (by rw [inv_mul_cancel]) rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- For a smooth Lie group, the adjoint action `(g, X) ↦ adjoint I g X` is jointly smooth on
+`G × E` (identifying `GroupLieAlgebra I G` with its model space `E`). -/
+lemma contMDiff_adjoint [LieGroup I ∞ G] :
+    ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜, E) ∞
+      (fun p : G × E => show E from adjoint I p.1 p.2) := by
+  rw [← contMDiff_mk_one_iff (I := I) (G := G)]
+  have hconj : ContMDiff (I.prod I) I ∞ (fun p : G × G => p.1 * p.2 * p.1⁻¹) :=
+    (contMDiff_fst.mul contMDiff_snd).mul ((contMDiff_inv (I := I) (n := ∞)).comp contMDiff_fst)
+  let F₁ : G × E → TangentBundle I G × TangentBundle I G :=
+    fun p => (TotalSpace.mk' E p.1 0, TotalSpace.mk' E (1 : G) p.2)
+  have hF₁ : ContMDiff (I.prod 𝓘(𝕜, E)) (I.tangent.prod I.tangent) ∞ F₁ :=
+    ((contMDiff_zeroSection 𝕜 (TangentSpace I)).comp contMDiff_fst).prodMk
+      ((contMDiff_mk_one_iff (I := I) (G := G) (s := Prod.snd)).2 contMDiff_snd)
+  let F₂ : TangentBundle I G × TangentBundle I G → TangentBundle (I.prod I) (G × G) :=
+    (equivTangentBundleProd I G I G).symm
+  have hF₂ : ContMDiff (I.tangent.prod I.tangent) (I.prod I).tangent ∞ F₂ :=
+    contMDiff_equivTangentBundleProd_symm
+  let F₃ : TangentBundle (I.prod I) (G × G) → TangentBundle I G :=
+    tangentMap (I.prod I) I (fun p : G × G => p.1 * p.2 * p.1⁻¹)
+  have hF₃ : ContMDiff (I.prod I).tangent I.tangent ∞ F₃ :=
+    hconj.contMDiff_tangentMap le_rfl
+  refine (hF₃.comp (hF₂.comp hF₁)).congr fun p => ?_
+  have hmd : MDifferentiableAt (I.prod I) I (fun q : G × G => q.1 * q.2 * q.1⁻¹) (p.1, 1) :=
+    hconj.contMDiffAt.mdifferentiableAt (by simp)
+  have hp1 : p.1 * 1 * p.1⁻¹ = 1 := by simp
+  refine TotalSpace.ext hp1.symm ?_
+  dsimp only [Function.comp_apply, F₃, F₂, F₁, tangentMap]
+  change adjoint I p.1 p.2 ≍
+    mfderiv (I.prod I) I (fun q : G × G => q.1 * q.2 * q.1⁻¹) (p.1, 1)
+      ((equivTangentBundleProd I G I G).symm (⟨p.1, 0⟩, ⟨1, p.2⟩)).snd
+  rw [mfderiv_prod_eq_add_apply hmd]
+  have hfst : ((equivTangentBundleProd I G I G).symm (⟨p.1, 0⟩, ⟨1, p.2⟩)).snd.1 = 0 := rfl
+  have hsnd : ((equivTangentBundleProd I G I G).symm (⟨p.1, 0⟩, ⟨1, p.2⟩)).snd.2 = p.2 := rfl
+  rw [hfst, hsnd, map_zero, zero_add]
+  exact heq_of_eqRec_eq (by rw [hp1]) rfl
 
 end GroupLieAlgebra
