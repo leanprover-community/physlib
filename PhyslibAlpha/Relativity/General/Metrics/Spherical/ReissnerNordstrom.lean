@@ -35,9 +35,10 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 ## ii. Key results
 
 - `Metrics.Spherical.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²`.
-- `Metrics.reissnerNordstromFn_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`, shared by every
-  chart of the family.
-- `Metrics.reissnerNordstromFn_deriv_differentiableAt` : `f'` is differentiable away from `r = 0`.
+- `Metrics.reissnerNordstromProfile_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`, shared by
+  every chart of the family.
+- `Metrics.reissnerNordstromProfile_deriv_differentiableAt` : `f'` is differentiable away from
+  `r = 0`.
 - `Metrics.Spherical.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` for `σ ≠ ν`.
 - `Metrics.Spherical.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` for `σ ≠ ν`.
 - `Metrics.Spherical.reissnerNordstrom_pointAt_mem_regular` : `r = 4M` and `θ = π/2` is regular.
@@ -96,20 +97,20 @@ lemma reissnerNordstrom_ricciComp_eq_zero (M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstrom M Q)) {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν) :
     (toCoordinateMetric (reissnerNordstrom M Q)).ricciComp x σ ν = 0 :=
   ricciComp_eq_zero_of_ne (reissnerNordstrom M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hx.1).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hx.1)
-    (reissnerNordstromFn_differentiableAt M Q hx.1) hx.2.1
-    (reissnerNordstromFn_deriv_differentiableAt M Q hx.1) hσν
+    (reissnerNordstromProfile_differentiableAt M Q hx.1).continuousAt
+    (reissnerNordstromProfile_eventually_differentiableAt M Q hx.1)
+    (reissnerNordstromProfile_differentiableAt M Q hx.1) hx.2.1
+    (reissnerNordstromProfile_deriv_differentiableAt M Q hx.1) hσν
 
 /-- The off-diagonal Einstein components of the Reissner–Nordström metric vanish. -/
 lemma reissnerNordstrom_einsteinComp_eq_zero (M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstrom M Q)) {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν) :
     (toCoordinateMetric (reissnerNordstrom M Q)).einsteinComp x σ ν = 0 :=
   einsteinComp_eq_zero_of_ne (reissnerNordstrom M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hx.1).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hx.1)
-    (reissnerNordstromFn_differentiableAt M Q hx.1) hx.2.1
-    (reissnerNordstromFn_deriv_differentiableAt M Q hx.1) hσν
+    (reissnerNordstromProfile_differentiableAt M Q hx.1).continuousAt
+    (reissnerNordstromProfile_eventually_differentiableAt M Q hx.1)
+    (reissnerNordstromProfile_differentiableAt M Q hx.1) hx.2.1
+    (reissnerNordstromProfile_deriv_differentiableAt M Q hx.1) hσν
 
 /-!
 
