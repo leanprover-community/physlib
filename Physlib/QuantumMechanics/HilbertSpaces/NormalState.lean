@@ -29,14 +29,19 @@ increase to the expectation value of `A`.
 
 ## ii. Key results
 
-- `QuantumMechanics.densityOperator` : the density operator of a normal state.
-- `QuantumMechanics.inner_densityOperator` : the matrix elements of the density operator.
-- `QuantumMechanics.densityOperatorEquiv` : the normal states are the density operators.
+- `QuantumMechanics.DensityOperator.ofState` : the density operator of a normal state.
+- `QuantumMechanics.DensityOperator.inner_ofState` : the matrix elements of the density operator.
+- `QuantumMechanics.DensityOperator.equivNormalState` : the density operators are the normal states.
 
 ## iii. Table of contents
 
 - A. The density operator of a normal state
+  - A.1. The operator of a state
+  - A.2. The trace is one for a normal state
+  - A.3. The density operator
 - B. Normal states are density operators
+  - B.1. Rank-one operators determine a normal state
+  - B.2. The equivalence
 
 ## iv. References
 
@@ -62,7 +67,9 @@ Normality is `UpperScottContinuous ω`, which allows any increasing family of ob
 `ω.IsNormal` only allows sequences. On a separable Hilbert space they are the same.
 -/
 
-/-- The operator of a state `ω` has the matrix elements `⟪y, B x⟫ = ω |x⟩⟨y|`. -/
+/-! ### A.1. The operator of a state -/
+
+/-- The operator `ρ` of a state `ω`, defined by its matrix elements `⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
 noncomputable def stateOperator (ω : (quantum H).State) : 𝓑(H) :=
   TraceClass.predualEquiv.symm (ω.extend.toContinuousLinearMap.comp TraceClass.toOperatorL)
 
@@ -77,6 +84,8 @@ lemma stateOperator_nonneg (ω : (quantum H).State) : 0 ≤ stateOperator ω := 
   intro x
   rw [TraceClass.trace_smul_rankOne, inner_stateOperator]
   exact map_nonneg ω.extend (nonneg_iff_isPositive.mpr (isPositive_rankOne_self x))
+
+/-! ### A.2. The trace is one for a normal state -/
 
 /-- In a normal state the expectation value of `C⋆ C` is the sum of the expectation values of the
 rank-one operators `|C⋆ bᵢ⟩⟨C⋆ bᵢ|` for a Hilbert basis `bᵢ`. -/
@@ -97,9 +106,13 @@ lemma hasSum_inner_stateOperator (hω : UpperScottContinuous ω) (b : HilbertBas
   · exact (inner_stateOperator ω _ _).trans (State.extend_apply ω (TraceClass.selfRankOne _))
   · exact ω.extend_one.symm.trans (State.extend_apply ω 1)
 
+/-! ### A.3. The density operator -/
+
+namespace DensityOperator
+
 /-- The density operator `ρ` of a normal state `ω` has the matrix elements
 `⟪y, ρ x⟫ = ω |x⟩⟨y|`. -/
-noncomputable def densityOperator (ω : (quantum H).State) (hω : UpperScottContinuous ω) :
+noncomputable def ofState (ω : (quantum H).State) (hω : UpperScottContinuous ω) :
     DensityOperator H :=
   ⟨.ofOperator (stateOperator ω) (by
       obtain ⟨_, b, _⟩ := exists_hilbertBasis ℂ H
@@ -111,11 +124,15 @@ noncomputable def densityOperator (ω : (quantum H).State) (hω : UpperScottCont
 
 /-- The matrix elements of the density operator of a normal state `ω` are the values
 `ω |x⟩⟨y|`. -/
-lemma inner_densityOperator (hω : UpperScottContinuous ω) (x y : H) :
-    ⟪y, (densityOperator ω hω).1.toOperator x⟫_ℂ = ω.extend (rankOne ℂ x y) :=
+lemma inner_ofState (hω : UpperScottContinuous ω) (x y : H) :
+    ⟪y, (ofState ω hω).1.toOperator x⟫_ℂ = ω.extend (rankOne ℂ x y) :=
   inner_stateOperator ω x y
 
+end DensityOperator
+
 /-! ## B. Normal states are density operators -/
+
+/-! ### B.1. Rank-one operators determine a normal state -/
 
 /-- Normal states with the same expectation values of all rank-one operators `|x⟩⟨x|` are equal. -/
 lemma ext_of_upperScottContinuous (hω : UpperScottContinuous ω) (hφ : UpperScottContinuous φ)
@@ -127,27 +144,33 @@ lemma ext_of_upperScottContinuous (hω : UpperScottContinuous ω) (hφ : UpperSc
   exact (hasSum_apply_selfRankOne hω b C).unique
     (by simpa only [h] using hasSum_apply_selfRankOne hφ b C)
 
+/-! ### B.2. The equivalence -/
+
+namespace DensityOperator
+
 /-- A normal state is the state of its density operator. -/
 @[simp]
-lemma toState_densityOperator (hω : UpperScottContinuous ω) :
-    (densityOperator ω hω).toState = ω := by
-  refine ext_of_upperScottContinuous (DensityOperator.upperScottContinuous_toState _) hω fun x ↦ ?_
+lemma toState_ofState (hω : UpperScottContinuous ω) :
+    (ofState ω hω).toState = ω := by
+  refine ext_of_upperScottContinuous (upperScottContinuous_toState _) hω fun x ↦ ?_
   rw [← Complex.ofReal_inj, ← State.extend_apply, ← State.extend_apply]
-  simp [TraceClass.trace_mulRight, TraceClass.trace_rankOne_smul, inner_densityOperator]
+  simp [TraceClass.trace_mulRight, TraceClass.trace_rankOne_smul, inner_ofState]
 
 /-- The density operator of the state of a density operator is the density operator itself. -/
 @[simp]
-lemma densityOperator_toState (ρ : DensityOperator H) :
-    densityOperator ρ.toState ρ.upperScottContinuous_toState = ρ :=
-  DensityOperator.toState_injective (toState_densityOperator _)
+lemma ofState_toState (ρ : DensityOperator H) :
+    ofState ρ.toState ρ.upperScottContinuous_toState = ρ :=
+  toState_injective (toState_ofState _)
 
-/-- The normal states of a quantum system are its density operators. Every normal state is the
+/-- The density operators of a quantum system are its normal states. Every normal state is the
 state `A ↦ tr (ρ A)` of exactly one density operator `ρ`. -/
-noncomputable def densityOperatorEquiv :
-    {ω : (quantum H).State // UpperScottContinuous ω} ≃ DensityOperator H where
-  toFun ω := densityOperator ω.1 ω.2
-  invFun ρ := ⟨ρ.toState, ρ.upperScottContinuous_toState⟩
-  left_inv ω := Subtype.ext (toState_densityOperator ω.2)
-  right_inv := densityOperator_toState
+noncomputable def equivNormalState :
+    DensityOperator H ≃ {ω : (quantum H).State // UpperScottContinuous ω} where
+  toFun ρ := ⟨ρ.toState, ρ.upperScottContinuous_toState⟩
+  invFun ω := ofState ω.1 ω.2
+  left_inv := ofState_toState
+  right_inv ω := Subtype.ext (toState_ofState ω.2)
+
+end DensityOperator
 
 end QuantumMechanics

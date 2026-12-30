@@ -33,7 +33,8 @@ operators that converges in the trace norm.
 ## iii. Table of contents
 
 - A. Rank-one operators
-- B. Density of the rank-one operators
+- B. The self-adjoint operators `|x⟩⟨x|`
+- C. Density of the rank-one operators
 
 ## iv. References
 
@@ -64,17 +65,6 @@ lemma toOperator_rankOne (x y : H) :
     toOperator (rankOne x y) = InnerProductSpace.rankOne ℂ x y := rfl
 
 variable [CompleteSpace H]
-
-/-- The rank-one operator `|x⟩⟨x|` as a self-adjoint operator. -/
-noncomputable def selfRankOne (x : H) : selfAdjoint (H →L[ℂ] H) :=
-  ⟨InnerProductSpace.rankOne ℂ x x, (InnerProductSpace.isPositive_rankOne_self x).isSelfAdjoint⟩
-
-@[simp]
-lemma coe_selfRankOne (x : H) :
-    (selfRankOne x : H →L[ℂ] H) = InnerProductSpace.rankOne ℂ x x := rfl
-
-lemma selfRankOne_nonneg (x : H) : 0 ≤ selfRankOne x :=
-  nonneg_iff_isPositive.mpr (InnerProductSpace.isPositive_rankOne_self x)
 
 /-- The trace of `A |x⟩⟨y|` is the matrix element `⟪y, A x⟫`. -/
 @[simp]
@@ -124,7 +114,20 @@ noncomputable def rankOneL : H →L[ℂ] H →L⋆[ℂ] TraceClass H :=
 @[simp]
 lemma rankOneL_apply (x y : H) : rankOneL x y = rankOne x y := rfl
 
-/-! ## B. Density of the rank-one operators -/
+/-! ## B. The self-adjoint operators `|x⟩⟨x|` -/
+
+/-- The rank-one operator `|x⟩⟨x|` as a self-adjoint operator. -/
+noncomputable def selfRankOne (x : H) : selfAdjoint (H →L[ℂ] H) :=
+  ⟨InnerProductSpace.rankOne ℂ x x, (InnerProductSpace.isPositive_rankOne_self x).isSelfAdjoint⟩
+
+@[simp]
+lemma coe_selfRankOne (x : H) :
+    (selfRankOne x : H →L[ℂ] H) = InnerProductSpace.rankOne ℂ x x := rfl
+
+lemma selfRankOne_nonneg (x : H) : 0 ≤ selfRankOne x :=
+  nonneg_iff_isPositive.mpr (InnerProductSpace.isPositive_rankOne_self x)
+
+/-! ## C. Density of the rank-one operators -/
 
 /-- A sum of rank-one operators converges in the trace norm. -/
 lemma hasSum_rankOne {x y : κ → H} {T : TraceClass H} (h : HasRankOneSum x y (toOperator T)) :
