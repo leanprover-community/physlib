@@ -112,13 +112,12 @@ lemma intensity_eq (C : CoherencyMatrix) :
     C.intensity = (C.mat 0 0).re + (C.mat 1 1).re := by
   simp [intensity, Matrix.trace_fin_two]
 
-lemma intensity_nonneg (C : CoherencyMatrix) : 0 ≤ C.intensity := by
-  rw [intensity_eq]
-  have h0 : (0 : ℝ) ≤ (C.mat 0 0).re :=
-    (RCLike.nonneg_iff.mp (C.posSemidef.diag_nonneg (i := (0 : Fin 2)))).1
-  have h1 : (0 : ℝ) ≤ (C.mat 1 1).re :=
-    (RCLike.nonneg_iff.mp (C.posSemidef.diag_nonneg (i := (1 : Fin 2)))).1
-  exact add_nonneg h0 h1
+lemma intensity_nonneg (C : CoherencyMatrix) : 0 ≤ C.intensity :=
+  (Complex.nonneg_iff.mp C.posSemidef.trace_nonneg).1
+
+/-- The diagonal entries of a coherency matrix are real. -/
+lemma diag_im_eq_zero (C : CoherencyMatrix) (i : Fin 2) : (C.mat i i).im = 0 :=
+  (Complex.nonneg_iff.mp (C.posSemidef.diag_nonneg (i := i))).2.symm
 
 end CoherencyMatrix
 
