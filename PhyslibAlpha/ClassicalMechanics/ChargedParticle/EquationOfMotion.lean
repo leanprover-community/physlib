@@ -151,7 +151,7 @@ lemma norm_velocity_sub_conserved (hx : S.IsSolution (fun t _ => E t) (fun t _ =
     ‖∂ₜᵥ x t - ∂ₜᵥ y t‖ = ‖∂ₜᵥ x t' - ∂ₜᵥ y t'‖ := by
   have hvx := hx.differentiable_velocity
   have hvy := hy.differentiable_velocity
-  refine Space.norm_eq_of_time_deriv_eq_cross (ω := fun t => (S.mass⁻¹ * S.charge) • B t)
+  refine Space.norm_eq_of_time_deriv_eq_cross (g := fun t => (S.mass⁻¹ * S.charge) • B t)
     (hvx.sub hvy) (fun t => ?_) t t'
   rw [Pi.sub_def, Time.deriv_sub (hvx t) (hvy t), hx.acceleration_eq, hy.acceleration_eq,
     lorentzForce, lorentzForce, Space.cross_sub_left, Space.cross_smul_right,
