@@ -33,6 +33,7 @@ This module adds rules of calculus to the time derivative `∂ₜ` of
 - `Time.eq_of_deriv_eq_zero` : A function of time with vanishing derivative is constant.
 - `Time.deriv_comp_val` : The derivative of a function of the real time coordinate.
 - `Time.deriv_comp_path` : The rate of change of a function of position along a path.
+- `Time.deriv_vsub_const` : The rate of change of the displacement from a fixed point to a path.
 - `Time.derivVec_vadd` : The velocity of a displaced path.
 
 ## iii. Table of contents
@@ -85,6 +86,12 @@ lemma deriv_comp_path {d : ℕ} {x : Time → Space d} {f : Space d → ℝ} {t 
   rw [Time.deriv_eq, fderiv_fun_comp t hf (hx t), ContinuousLinearMap.comp_apply,
     ← Time.deriv_eq, Space.fderiv_eq_sum_deriv, Space.grad_inner_eq]
   simp only [smul_eq_mul, derivVec_space hx, deriv_space hx]
+
+/-- The displacement from a fixed point to a point that moves on a path changes at the rate given by
+the velocity of the path. -/
+lemma deriv_vsub_const {d : ℕ} (x : Time → Space d) (p : Space d) (t : Time) :
+    ∂ₜ (fun s => x s -ᵥ p) t = ∂ₜᵥ x t := by
+  rw [Time.deriv_eq, derivVec_eq_fderiv_vsub x p]
 
 /-- The velocity of a path `x` displaced by a time-dependent vector `w` is the sum of the rate of
 change of `w` and the velocity of `x`. -/

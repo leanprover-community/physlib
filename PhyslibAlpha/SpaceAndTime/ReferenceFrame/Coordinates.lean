@@ -9,8 +9,8 @@ public import Mathlib.LinearAlgebra.Orientation
 public import Physlib.ClassicalMechanics.PointParticle.Basic
 public import Physlib.SpaceAndTime.ReferenceFrame
 public import Physlib.SpaceAndTime.Space.Module
-public import Physlib.SpaceAndTime.Time.Derivatives
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
+public import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
@@ -37,6 +37,8 @@ at rest with the standard basis, assigns to every event its own time and positio
   time coordinate of a frame is the time derivative.
 - `ClassicalMechanics.ReferenceFrame.eventCoord_pointInSpace` : The coordinates of a particle are
   the components of its position in the frame.
+- `ClassicalMechanics.ReferenceFrame.IsInertial.hasDerivAt_dispIsometry_symm_vsub_origin` : The
+  coordinates of a moving point change at the rate given by its velocity relative to the frame.
 - `ClassicalMechanics.ReferenceFrame.coordChange` : The change of coordinates between two frames.
 - `ClassicalMechanics.ReferenceFrame.HasCommonOrigin` : Two frames have a common origin of time and
   space.
@@ -48,9 +50,10 @@ at rest with the standard basis, assigns to every event its own time and positio
 
 - A. The coordinates of an event
 - B. Vectors and particles
-- C. The change of coordinates between two frames
-- D. Common origin and handedness
-- E. The standard frame
+- C. Moving points in an inertial frame
+- D. The change of coordinates between two frames
+- E. Common origin and handedness
+- F. The standard frame
 
 ## iv. References
 
@@ -77,14 +80,14 @@ lemma timeEquiv_symm_apply (t : Time) : F.timeEquiv.symm t = t -ᵥ F.timeOrigin
 open Time in
 /-- The derivative with respect to the time coordinate of a frame is the time derivative. -/
 lemma hasDerivAt_comp_timeEquiv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {w : Time → M}
-    (hw : Differentiable ℝ w) (t : ℝ) :
+    {t : ℝ} (hw : DifferentiableAt ℝ w (F.timeEquiv t)) :
     HasDerivAt (fun t => w (F.timeEquiv t)) (∂ₜ w (F.timeEquiv t)) t := by
   have ht (s : ℝ) : F.timeEquiv s = toRealCLE.symm (s + F.timeOrigin.val) := by
     ext
     simp only [timeEquiv, map_add]
     rfl
-  simp only [ht]
-  exact HasDerivAt.comp_add_const t F.timeOrigin.val (hasDerivAt_comp_toRealCLE_symm w _ (hw _))
+  simp only [ht] at hw ⊢
+  exact HasDerivAt.comp_add_const t F.timeOrigin.val (hasDerivAt_comp_toRealCLE_symm w _ hw)
 
 /-- The coordinates which a frame assigns to an event. The first one is the time elapsed since the
 time origin of the frame. The others are the components of the displacement from the spatial origin
@@ -121,6 +124,11 @@ lemma eventCoord_pointInSpace (particle : F.Particle) (t : ℝ) :
       (⟨t⟩, ⟨(particle.pos t).components⟩) := by
   rw [← Equiv.eq_symm_apply, eventCoord_symm_components, Particle.pointInSpace]
 
+/-- The point in space at which a particle is, in terms of its position in the frame. -/
+lemma Particle.pointInSpace_eq_dispIsometry (particle : F.Particle) (t : ℝ) :
+    particle.pointInSpace t = Vector.dispIsometry t (particle.pos t) +ᵥ F.origin (F.timeEquiv t) :=
+  rfl
+
 variable {F} in
 /-- In an inertial frame the components of a vector stand for the same vector at all times. -/
 lemma IsInertial.dispIsometry_eq (h : F.IsInertial) (t t' : ℝ) :
@@ -131,7 +139,60 @@ lemma IsInertial.dispIsometry_eq (h : F.IsInertial) (t t' : ℝ) :
 
 /-!
 
-## C. The change of coordinates between two frames
+## C. Moving points in an inertial frame
+
+-/
+
+section
+
+open Time
+
+variable {F}
+
+/-- The displacement from the origin of an inertial frame to a moving point changes at the rate
+given by the velocity of the point minus that of the frame. -/
+lemma IsInertial.hasDerivAt_vsub_origin (h : F.IsInertial) {x : Time → Space d}
+    (hx : Differentiable ℝ x) (t : ℝ) :
+    HasDerivAt (fun t => x (F.timeEquiv t) -ᵥ F.origin (F.timeEquiv t))
+      (∂ₜᵥ x (F.timeEquiv t) - h.velocity) t := by
+  have h1 := F.hasDerivAt_comp_timeEquiv (t := t)
+    ((Space.vsub_differentiable (F.origin F.timeOrigin)).comp hx _)
+  rw [Function.comp_def, Time.deriv_vsub_const] at h1
+  have h3 : HasDerivAt (fun t : ℝ => t • h.velocity) h.velocity t := by
+    simpa using (hasDerivAt_id t).smul_const h.velocity
+  refine (h1.sub h3).congr_of_eventuallyEq (.of_forall fun s => ?_)
+  have ho := h.origin_vsub_eq F.timeOrigin (F.timeEquiv s)
+  rw [← timeEquiv_symm_apply, AffineEquiv.symm_apply_apply] at ho
+  simp only [Pi.sub_apply]
+  rw [← ho, vsub_sub_vsub_cancel_right]
+
+/-- The coordinates of a moving point in an inertial frame change at the rate given by its velocity
+relative to the frame. -/
+lemma IsInertial.hasDerivAt_dispIsometry_symm_vsub_origin (h : F.IsInertial) {x : Time → Space d}
+    (hx : Differentiable ℝ x) (t : ℝ) :
+    HasDerivAt (fun t => (Vector.dispIsometry (frame := F) t).symm
+        (x (F.timeEquiv t) -ᵥ F.origin (F.timeEquiv t)))
+      ((Vector.dispIsometry t).symm (∂ₜᵥ x (F.timeEquiv t) - h.velocity)) t := by
+  simp only [h.dispIsometry_eq _ 0]
+  exact (Vector.dispIsometry 0).symm.toContinuousLinearEquiv.hasFDerivAt.comp_hasDerivAt t
+    (h.hasDerivAt_vsub_origin hx t)
+
+/-- The velocity of a moving point relative to an inertial frame changes at the rate given by the
+acceleration of the point. -/
+lemma IsInertial.hasDerivAt_dispIsometry_symm_derivVec_sub_velocity (h : F.IsInertial)
+    {x : Time → Space d} (hv : Differentiable ℝ (∂ₜᵥ x)) (t : ℝ) :
+    HasDerivAt (fun t => (Vector.dispIsometry (frame := F) t).symm
+        (∂ₜᵥ x (F.timeEquiv t) - h.velocity))
+      ((Vector.dispIsometry t).symm (∂ₜ (∂ₜᵥ x) (F.timeEquiv t))) t := by
+  simp only [h.dispIsometry_eq _ 0]
+  exact (Vector.dispIsometry 0).symm.toContinuousLinearEquiv.hasFDerivAt.comp_hasDerivAt t
+    ((F.hasDerivAt_comp_timeEquiv (hv _)).sub_const h.velocity)
+
+end
+
+/-!
+
+## D. The change of coordinates between two frames
 
 -/
 
@@ -158,7 +219,7 @@ lemma coordChange_trans :
 
 /-!
 
-## D. Common origin and handedness
+## E. Common origin and handedness
 
 -/
 
@@ -177,7 +238,7 @@ def SameHandedness : Prop :=
 
 /-!
 
-## E. The standard frame
+## F. The standard frame
 
 -/
 
