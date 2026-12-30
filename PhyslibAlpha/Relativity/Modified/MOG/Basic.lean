@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Physlib.Units.WithDim.Basic
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp

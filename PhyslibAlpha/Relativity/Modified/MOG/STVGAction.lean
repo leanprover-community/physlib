@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import Physlib.Units.WithDim.Basic
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!

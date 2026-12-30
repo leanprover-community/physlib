@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Order.Filter.AtTopBot.Defs
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
 public import PhyslibAlpha.Relativity.Modified.MOG.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
