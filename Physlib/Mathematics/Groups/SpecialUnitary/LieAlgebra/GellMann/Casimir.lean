@@ -87,7 +87,7 @@ lemma killingForm_gellMannMatrices (a b : GellMannIndex n) :
       -4 * ∑ c, ∑ d, gellMannStructureConst a c d * gellMannStructureConst b c d := by
   rw [killingForm_apply_apply, LinearMap.trace_eq_matrix_trace ℝ gellMannBasis,
     LinearMap.toMatrix_comp gellMannBasis gellMannBasis gellMannBasis, Matrix.trace]
-  simp only [diag_apply, Matrix.mul_apply, toMatrix_ad_gellMannMatrices, Finset.mul_sum]
+  simp only [diag_apply, Matrix.mul_apply, toMatrix_ad_gellMannMatrices_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
   rw [← gellMannStructureConst_cycle a d c, gellMannStructureConst_swap c d a,
     gellMannStructureConst_cycle]

@@ -455,7 +455,7 @@ lemma lie_gellMannMatrices {n : ℕ} (a b : GellMannIndex n) :
 
 /-- In the real Gell-Mann basis the entry in row `b` and column `c` of the infinitesimal
   adjoint action of the generator `λ_a` is `-2 f_acb`. -/
-lemma toMatrix_ad_gellMannMatrices {n : ℕ} (a b c : GellMannIndex n) :
+lemma toMatrix_ad_gellMannMatrices_apply {n : ℕ} (a b c : GellMannIndex n) :
     LinearMap.toMatrix gellMannBasis gellMannBasis (LieAlgebra.ad ℝ _ (gellMannMatrices a)) b c =
       -2 * gellMannStructureConst a c b := by
   rw [LinearMap.toMatrix_apply, gellMannBasis_apply, LieAlgebra.ad_apply, lie_gellMannMatrices]
