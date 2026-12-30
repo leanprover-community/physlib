@@ -32,6 +32,8 @@ separation fact.
 - `ProbabilisticTheory.State.sSup_abs_apply_eq_orderUnitNorm` : states determine the order-unit
   norm.
 - `ProbabilisticTheory.State.ext_of_forall_apply_eq` : states separate points.
+- `ProbabilisticTheory.State.ext_of_forall_comap_eq` : a channel is determined by the evolution of
+  the states.
 
 ## iii. Table of contents
 
@@ -136,5 +138,11 @@ lemma orderUnitNorm_one [Nontrivial P.Observables] : orderUnitNorm (1 : P.Observ
 lemma ext_of_forall_apply_eq {A B : P.Observables} (h : ∀ ω : P.State, ω A = ω B) : A = B := by
   apply le_antisymm <;> rw [← sub_nonneg, nonneg_iff_forall_state_nonneg] <;>
     intro ω <;> rw [map_sub, h ω, sub_self]
+
+/-- A channel is determined by the evolution `ω ↦ ω ∘ Φ` of the states. The Schrödinger and the
+Heisenberg picture therefore contain the same information. -/
+lemma ext_of_forall_comap_eq {Q : ProbabilisticTheory} {Φ Ψ : Channel P Q}
+    (h : ∀ ω : Q.State, ω.comap Φ = ω.comap Ψ) : Φ = Ψ :=
+  Channel.ext fun A ↦ ext_of_forall_apply_eq fun ω ↦ DFunLike.congr_fun (h ω) A
 
 end ProbabilisticTheory.State

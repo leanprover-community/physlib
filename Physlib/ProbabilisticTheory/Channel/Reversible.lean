@@ -157,6 +157,10 @@ def toChannel (e : Reversible P Q) : Channel P Q :=
 def toOrderIso (e : Reversible P Q) : P.Observables ≃o Q.Observables :=
   ⟨e.toLinearEquiv.toEquiv, e.map_le_map_iff'⟩
 
+/-- A reversible transformation preserves suprema of all increasing families. -/
+lemma upperScottContinuous_toChannel (e : Reversible P Q) : UpperScottContinuous e.toChannel :=
+  fun _ _ _ _ h ↦ e.toOrderIso.isLUB_image'.mpr h
+
 /-- A reversible transformation preserves least upper bounds, so its channel is normal. -/
 lemma isNormal_toChannel (e : Reversible P Q) : e.toChannel.IsNormal := by
   intro f x _ hx

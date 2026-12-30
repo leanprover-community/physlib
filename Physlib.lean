@@ -363,6 +363,7 @@ public import Physlib.ProbabilisticTheory.CStarAlgebra.Centered
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Commutator
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Density
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Effect
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Moment
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
@@ -389,6 +390,7 @@ public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Physlib.ProbabilisticTheory.Classical.PureState
 public import Physlib.ProbabilisticTheory.Classical.Reversible
 public import Physlib.ProbabilisticTheory.Classical.Simplex
+public import Physlib.ProbabilisticTheory.Classical.Weight
 public import Physlib.ProbabilisticTheory.Effect.Basic
 public import Physlib.ProbabilisticTheory.Effect.Complement
 public import Physlib.ProbabilisticTheory.Effect.Convex
@@ -414,6 +416,7 @@ public import Physlib.ProbabilisticTheory.State.Separation
 public import Physlib.ProbabilisticTheory.State.Symmetry
 public import Physlib.ProbabilisticTheory.State.Weight
 public import Physlib.ProbabilisticTheory.Weight.Basic
+public import Physlib.ProbabilisticTheory.Weight.Channel
 public import Physlib.ProbabilisticTheory.Weight.Extension
 public import Physlib.ProbabilisticTheory.Weight.State
 public import Physlib.QFT.AnomalyCancellation.Basic
@@ -507,10 +510,12 @@ public import Physlib.QuantumMechanics.HarmonicOscillator.OneDimension.Eigenfunc
 public import Physlib.QuantumMechanics.HarmonicOscillator.OneDimension.Examples
 public import Physlib.QuantumMechanics.HarmonicOscillator.OneDimension.TISE
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
+public import Physlib.QuantumMechanics.HilbertSpaces.Channel
 public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
 public import Physlib.QuantumMechanics.HilbertSpaces.Effect
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Operators
+public import Physlib.QuantumMechanics.HilbertSpaces.NormalState
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.Gaussians
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.PlaneWaves
@@ -532,6 +537,7 @@ public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.PositionStates
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.SchwartzSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.SobolevSubmodule
 public import Physlib.QuantumMechanics.HilbertSpaces.TensorProducts.CompleteTensorProduct
+public import Physlib.QuantumMechanics.HilbertSpaces.Trace
 public import Physlib.QuantumMechanics.HilbertSpaces.VectorState
 public import Physlib.QuantumMechanics.Hydrogen.Basic
 public import Physlib.QuantumMechanics.Hydrogen.LaplaceRungeLenzVector

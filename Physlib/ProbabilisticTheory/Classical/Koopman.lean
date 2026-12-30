@@ -27,6 +27,8 @@ The Koopman channels are exactly the extreme normal channels.
 - `ProbabilisticTheory.Classical.koopman` : the channel `f ↦ f ∘ φ` of a measurable map `φ`.
 - `ProbabilisticTheory.Classical.ofKernel_deterministic` : it is the channel of the deterministic
   Markov kernel of `φ`.
+- `ProbabilisticTheory.Classical.ofDistribution_comap_koopman` : it moves a probability distribution
+  to its image under `φ`.
 - `ProbabilisticTheory.Classical.isExtreme_koopman` : a Koopman channel is extreme.
 - `ProbabilisticTheory.Classical.exists_eq_koopman` : an extreme normal channel is a Koopman
   channel.
@@ -87,6 +89,14 @@ lemma ofKernel_deterministic (φ : Y → X) (hφ : Measurable φ) :
   intro x
   rw [ofKernel_apply, Kernel.deterministic_apply,
     integral_dirac' _ _ (measurable_coe f).stronglyMeasurable, coe_koopman, Function.comp_apply]
+
+/-- When every configuration `y` moves to `φ y`, a probability distribution `μ` moves to its image
+under `φ`. Both give the average `∫ f (φ y) dμ(y)`. -/
+lemma ofDistribution_comap_koopman (φ : Y → X) (hφ : Measurable φ) (μ : Measure Y)
+    [IsProbabilityMeasure μ] :
+    (ofDistribution μ).comap (koopman φ hφ) = ofDistribution (μ.map φ) := by
+  simp only [← ofKernel_deterministic, ofDistribution_comap_ofKernel,
+    Measure.deterministic_comp_eq_map hφ]
 
 /-! ## B. Extreme channels are Koopman channels -/
 

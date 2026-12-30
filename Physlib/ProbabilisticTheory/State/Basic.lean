@@ -71,12 +71,18 @@ lemma toPositiveLinearMap_apply (ω : P.State) (A : P.Observables) :
 
 -/
 
-/-- Pull back a state by applying the channel before evaluating each observable. -/
+/-- A channel `Φ` evolves an observable `A` to `Φ A` in the Heisenberg picture and a state `ω` to
+`ω ∘ Φ` in the Schrödinger picture. Both give the expectation value `ω (Φ A)`. -/
 def comap (ω : Q.State) (f : Channel P Q) : P.State := ω.comp f
 
 @[simp]
 lemma comap_apply (ω : Q.State) (f : Channel P Q) (x : P.Observables) :
     ω.comap f x = ω (f x) := rfl
+
+/-- A state that evolves by `Φ` and then by `Ψ` evolves by the channel `A ↦ Φ (Ψ A)`. The
+observables evolve in the reversed order. -/
+lemma comap_comap {R : ProbabilisticTheory} (ω : R.State) (Φ : Channel Q R) (Ψ : Channel P Q) :
+    (ω.comap Φ).comap Ψ = ω.comap (Φ.comp Ψ) := rfl
 
 /-!
 

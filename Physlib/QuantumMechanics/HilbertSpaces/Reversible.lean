@@ -8,7 +8,8 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
-public import Physlib.QuantumMechanics.HilbertSpaces.Basic
+public import Physlib.QuantumMechanics.HilbertSpaces.Channel
+public import Physlib.QuantumMechanics.HilbertSpaces.Trace
 
 /-!
 # Reversible quantum channels
@@ -21,6 +22,8 @@ A reversible quantum channel sends an observable `A` to `U A U⋆` for a unitary
 unique up to a phase. So the reversible quantum channels form the projective unitary group of the
 Hilbert space.
 
+The reversible quantum channel `A ↦ U⋆ A U` evolves a density operator `ρ` to `U ρ U⋆`.
+
 ## ii. Key results
 
 - `QuantumMechanics.ProjectiveUnitary` : unitaries up to a global phase.
@@ -30,11 +33,15 @@ Hilbert space.
   projective unitaries.
 - `QuantumMechanics.extend_reversibleQuantumChannelEquiv_symm` : the reversible quantum channel
   of a unitary `U` sends `A` to `U A U⋆`.
+- `QuantumMechanics.DensityOperator.comap_ofUnitary` : the channel `A ↦ U⋆ A U` evolves `ρ` to
+  `U ρ U⋆`.
+- `QuantumMechanics.DensityOperator.toState_ofUnitary` : `tr (ρ U⋆ A U) = tr (U ρ U⋆ A)`.
 
 ## iii. Table of contents
 
 - A. The projective unitary group
 - B. Reversible quantum channels
+- C. The evolution of density operators
 
 ## iv. References
 
@@ -44,7 +51,7 @@ Hilbert space.
 
 @[expose] public section
 
-open ProbabilisticTheory
+open ProbabilisticTheory ContinuousLinearMap
 
 namespace QuantumMechanics
 
@@ -81,5 +88,33 @@ lemma extend_reversibleQuantumChannelEquiv_symm (U : unitary 𝓑(H)) (A : 𝓑(
     ((reversibleQuantumChannelEquiv H).symm U : QuantumChannel H H).1.extend A =
       U * A * star (U : 𝓑(H)) :=
   Channel.extend_ofStarAlgHom_apply _ A
+
+/-! ## C. The evolution of density operators -/
+
+variable {H}
+
+namespace DensityOperator
+
+/-- The density operator `U ρ U⋆`. -/
+noncomputable def conj (U : unitary 𝓑(H)) (ρ : DensityOperator H) : DensityOperator H :=
+  ⟨.mulRight (star (U : 𝓑(H))) ((U : 𝓑(H)) • ρ.1),
+    by simpa using star_right_conjugate_nonneg ρ.2.1 (U : 𝓑(H)),
+    by simpa [TraceClass.trace_mulRight, smul_smul] using ρ.2.2⟩
+
+/-- The reversible channel `A ↦ U⋆ A U` evolves the density operator `ρ` to `U ρ U⋆`. -/
+lemma comap_ofUnitary (U : unitary 𝓑(H)) (ρ : DensityOperator H) :
+    ρ.comap (Channel.ofUnitary U).upperScottContinuous_toChannel = ρ.conj U := by
+  refine toState_injective (State.toWeight_injective ?_)
+  rw [toState_comap, State.toWeight_comap, ← traceWeight_withDensity, ← traceWeight_withDensity]
+  exact isTracial_traceWeight.withDensity_comap_ofUnitary U (PosCone.ofNonneg ρ.2.1)
+
+/-- The expectation value `tr (ρ U⋆ A U) = tr (U ρ U⋆ A)` is the same when the observable and when
+the density operator evolves. -/
+lemma toState_ofUnitary (U : unitary 𝓑(H)) (ρ : DensityOperator H) (A : (quantum H).Observables) :
+    ρ.toState (Channel.ofUnitary U A) = (ρ.conj U).toState A := by
+  rw [← comap_ofUnitary, toState_comap]
+  rfl
+
+end DensityOperator
 
 end QuantumMechanics
