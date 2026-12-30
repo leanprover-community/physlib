@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import Physlib.Units.WithDim.Basic
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMu
 public import PhyslibAlpha.Relativity.Modified.Common.StandardMuAcceleration
 import Mathlib.Tactic.FieldSimp

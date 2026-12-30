@@ -9,7 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Physlib.Relativity.MinkowskiMatrix
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
-public import PhyslibAlpha.Relativity.General.GravitationalConstant
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.NullVector
 public import PhyslibAlpha.Relativity.Modified.Common.EinsteinResidual
 public import PhyslibAlpha.Relativity.Modified.Common.MinkowskiDiag
