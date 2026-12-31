@@ -27,13 +27,16 @@ This module adds rules of calculus to the time derivative `∂ₜ` of
 - The velocity `∂ₜᵥ` of a path that is displaced by a time-dependent vector `w` is `∂ₜ w + ∂ₜᵥ x`.
   For example, the position of a gyrating particle is its gyrocenter displaced by the gyroradius
   vector.
+- Two paths with the same velocity at all times are equal if they meet at one time.
 
 ## ii. Key results
 
 - `Time.eq_of_deriv_eq_zero` : A function of time with vanishing derivative is constant.
 - `Time.deriv_comp_val` : The derivative of a function of the real time coordinate.
+- `Time.deriv_sub` : The time derivative of a difference.
 - `Time.deriv_comp_path` : The rate of change of a function of position along a path.
 - `Time.derivVec_vadd` : The velocity of a displaced path.
+- `Time.eq_of_derivVec_eq` : Paths with the same velocity that meet at one time are equal.
 
 ## iii. Table of contents
 
@@ -71,6 +74,12 @@ lemma deriv_comp_val {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {γ :
     {v : M} (h : HasDerivAt γ v t.val) : ∂ₜ (fun t => γ t.val) t = v :=
   deriv_comp_toRealCLE_of_hasDerivAt γ t v h
 
+lemma deriv_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f g : Time → M} {t : Time}
+    (hf : DifferentiableAt ℝ f t) (hg : DifferentiableAt ℝ g t) :
+    ∂ₜ (fun s => f s - g s) t = ∂ₜ f t - ∂ₜ g t := by
+  simp only [Time.deriv_eq]
+  rw [fderiv_fun_sub hf hg, _root_.sub_apply]
+
 /-!
 
 ## B. Paths in space
@@ -95,5 +104,17 @@ lemma derivVec_vadd {d : ℕ} {w : Time → EuclideanSpace ℝ (Fin d)} {x : Tim
   rw [derivVec_eq_fderiv_vsub _ (x t), derivVec_eq]
   simp only [vadd_vsub_assoc]
   rw [fderiv_fun_add (hw t) (hs t), _root_.add_apply, ← Time.deriv_eq]
+
+/-- Two paths in space with the same velocity at all times are equal if they meet at one time. -/
+lemma eq_of_derivVec_eq {d : ℕ} {x y : Time → Space d} (hx : Differentiable ℝ x)
+    (hy : Differentiable ℝ y) (h : ∀ t, ∂ₜᵥ x t = ∂ₜᵥ y t) {t₀ : Time} (h₀ : x t₀ = y t₀) :
+    x = y := by
+  have hsx : Differentiable ℝ fun t => x t -ᵥ x t₀ := (Space.vsub_differentiable _).comp hx
+  have hsy : Differentiable ℝ fun t => y t -ᵥ x t₀ := (Space.vsub_differentiable _).comp hy
+  funext t
+  have hconst := eq_of_deriv_eq_zero (hsx.sub hsy) (fun t => ?_) t t₀
+  · simpa [h₀, sub_eq_zero] using hconst
+  · rw [Pi.sub_def, deriv_sub (hsx t) (hsy t), Time.deriv_eq, Time.deriv_eq,
+      ← derivVec_eq_fderiv_vsub x (x t₀), ← derivVec_eq_fderiv_vsub y (x t₀), h, sub_self]
 
 end Time
