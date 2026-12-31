@@ -513,6 +513,8 @@ public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
 public import Physlib.QuantumMechanics.HilbertSpaces.Effect
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Operators
+public import Physlib.QuantumMechanics.HilbertSpaces.NormalChannel
+public import Physlib.QuantumMechanics.HilbertSpaces.NormalState
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.Gaussians
 public import Physlib.QuantumMechanics.HilbertSpaces.OneDimension.PlaneWaves
