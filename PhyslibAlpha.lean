@@ -822,6 +822,7 @@ public import PhyslibAlpha.ProbabilisticTheory.Weight.Basic
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Continuous
 public import PhyslibAlpha.ProbabilisticTheory.Weight.Extension
 public import PhyslibAlpha.QFT.ConformalFieldTheory.ScalarWard.Basic
+public import PhyslibAlpha.QFT.ConformalFieldTheory.ScalarWard.ThreePoint
 public import PhyslibAlpha.QFT.ConformalFieldTheory.ScalarWard.TwoPoint
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.Basic
 public import PhyslibAlpha.QFT.ConformalFieldTheory.TwistedFermion.CasimirEnergy
