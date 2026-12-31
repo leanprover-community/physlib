@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import PhyslibAlpha.KineticTheory.ThermalSpeed
+public import PhyslibAlpha.KineticTheory.VelocityDistributionOfEnergy
 public import PhyslibAlpha.Plasma.PlasmaFrequency
 public import Physlib.Units.WithDim.Basic
 /-!
@@ -29,13 +29,18 @@ In thermal equilibrium the density of the particles in an electrostatic potentia
 `Electromagnetism.screenedPotential`, with the screening wavenumber `1 / λ_D`.
 
 This module defines the Debye length of a `PlasmaSpecies`, relates it to the plasma frequency and
-shows the response to a small potential. The equilibrium density is taken as given.
+shows the response to a small potential. The equilibrium density is that of a distribution function
+which is an exponential function of the energy.
 
 ## ii. Key results
 
 - `PlasmaSpecies.debyeLength` : The Debye length.
 - `PlasmaSpecies.debyeLength_mul_plasmaFrequency` : The product of the Debye length and
   the plasma frequency is `KineticTheory.rmsVelocityComponent`.
+- `PlasmaSpecies.equilibriumChargeDensity_eq_charge_mul_density` : The charge density in thermal
+  equilibrium is that of an exponential function of the energy.
+- `PlasmaSpecies.equilibriumChargeDensity_strictAnti` : The charge density decreases with the
+  potential.
 - `PlasmaSpecies.hasDerivAt_equilibriumChargeDensity` : The response of the charge density to a
   small potential.
 
@@ -43,7 +48,7 @@ shows the response to a small potential. The equilibrium density is taken as giv
 
 - A. The Debye length
 - B. The relation to the plasma frequency
-- C. The response to a small potential
+- C. The charge density in thermal equilibrium
 - D. Dimensional correctness
 
 ## iv. References
@@ -113,7 +118,7 @@ lemma debyeLength_mul_plasmaFrequency :
 
 /-!
 
-## C. The response to a small potential
+## C. The charge density in thermal equilibrium
 
 -/
 
@@ -122,6 +127,16 @@ temperature `T`, at a place where the electrostatic potential is `φ`. The numbe
 species is that at zero potential. -/
 noncomputable def equilibriumChargeDensity (φ : ℝ) : ℝ :=
   S.charge * (S.numberDensity * Real.exp (-(S.charge * φ) / (kB * T)))
+
+/-- The charge density of a species in thermal equilibrium is that of a distribution function which
+is an exponential function of the energy. -/
+lemma equilibriumChargeDensity_eq_charge_mul_density (hT : 0 < (T : ℝ)) (φ : Space → ℝ)
+    (x : Space) : S.equilibriumChargeDensity kB T (φ x) =
+      S.charge * VelocityDistribution.density (S.velocityDistributionOfEnergy
+        (fun ε => S.numberDensity / (√Real.pi * thermalSpeed S.mass kB T) ^ 3 *
+          Real.exp (-ε / (kB * T))) φ x) := by
+  rw [ClassicalMechanics.ChargedParticle.density_velocityDistributionOfEnergy_exp _ _ hT,
+    equilibriumChargeDensity]
 
 /-- In thermal equilibrium the charge density decreases with a small electrostatic potential at a
 rate equal to the vacuum permittivity over the squared Debye length. -/
@@ -138,6 +153,19 @@ lemma hasDerivAt_equilibriumChargeDensity (hT : 0 < (T : ℝ)) :
   rw [div_pow, debyeLength_sq]
   simp only [mul_zero, neg_zero, zero_div, Real.exp_zero]
   field_simp
+
+/-- The charge density of a species in thermal equilibrium decreases with the electric
+potential. -/
+lemma equilibriumChargeDensity_strictAnti (hT : 0 < (T : ℝ)) :
+    StrictAnti (S.equilibriumChargeDensity kB T) := by
+  intro φ₁ φ₂ h
+  have hk : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
+  have hn := S.numberDensity_pos
+  have key {a b : ℝ} (hab : a < b) : S.numberDensity * Real.exp (-b / (kB * T)) <
+      S.numberDensity * Real.exp (-a / (kB * T)) := by gcongr
+  rcases lt_or_gt_of_ne S.charge_ne_zero with hq | hq
+  · exact mul_lt_mul_of_neg_left (key (mul_lt_mul_of_neg_left h hq)) hq
+  · exact mul_lt_mul_of_pos_left (key (mul_lt_mul_of_pos_left h hq)) hq
 
 /-!
 
