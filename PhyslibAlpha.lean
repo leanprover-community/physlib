@@ -1069,6 +1069,7 @@ public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div
+public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Laplacian
 public import PhyslibAlpha.SpaceAndTime.Space.EuclideanGroup.Isometry
 public import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
