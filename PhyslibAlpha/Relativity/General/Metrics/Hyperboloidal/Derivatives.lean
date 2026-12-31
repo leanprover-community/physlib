@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Hyperboloidal.Basic
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 

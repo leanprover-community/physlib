@@ -9,7 +9,7 @@ module
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelTable
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ChristoffelDeriv
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 
 /-!
 

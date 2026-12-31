@@ -7,7 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSlice
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 
 /-!
 
