@@ -131,9 +131,9 @@ lemma christoffel_differentiableAt {d : ℕ} (C : CoordinateMetric d) {x : Space
   simp only [christoffel_formula]
   refine (DifferentiableAt.fun_sum fun l _ =>
     (C.ginvComp_differentiableAt hdom hgD k l).fun_mul ?_).const_mul (1 / 2)
-  exact ((SpaceTime.deriv_differentiableAt i (hgC2 j l)).fun_add
-    (SpaceTime.deriv_differentiableAt j (hgC2 i l))).fun_sub
-    (SpaceTime.deriv_differentiableAt l (hgC2 i j))
+  exact ((SpaceTime.differentiableAt_deriv i (hgC2 j l)).fun_add
+    (SpaceTime.differentiableAt_deriv j (hgC2 i l))).fun_sub
+    (SpaceTime.differentiableAt_deriv l (hgC2 i j))
 
 /-- Christoffel symbols at a spacetime point depend only on the covariant metric in a neighborhood
 of that point and the inverse metric there. -/

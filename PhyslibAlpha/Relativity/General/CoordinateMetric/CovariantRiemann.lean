@@ -292,7 +292,7 @@ lemma covariantRiemannComp_skew_first {d : ℕ} (C : CoordinateMetric d) {x : Sp
     C.covariantRiemannComp x α σ μ ν = -C.covariantRiemannComp x σ α μ ν := by
   have hcomm : ∂_ μ (∂_ ν (fun z => C.gComp z α σ)) x -
       ∂_ ν (∂_ μ (fun z => C.gComp z α σ)) x = 0 := by
-    rw [SpaceTime.deriv_comm_at μ ν (hgC2 α σ)]; ring
+    rw [SpaceTime.deriv_commute_at μ ν (hgC2 α σ)]; ring
   have hadd := C.covariantRiemannComp_add_swap_eq_comm hdom hgC2 α σ μ ν
   rw [hcomm] at hadd
   exact eq_neg_of_add_eq_zero_left hadd

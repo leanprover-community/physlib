@@ -907,7 +907,7 @@ lemma deriv_christoffel_conformal_sq_shift {d : ℕ} (C : CoordinateMetric d)
     fun a b => (hgC2 a b).differentiableAt (by norm_num)
   have hφD : DifferentiableAt ℝ φ x := hc2.differentiableAt (by norm_num)
   have h2 : ∀ a, DifferentiableAt ℝ (fun y => ∂_ a φ y) x :=
-    fun a => SpaceTime.deriv_differentiableAt a hc2
+    fun a => SpaceTime.differentiableAt_deriv a hc2
   have hgd : ∀ a b, DifferentiableAt ℝ (fun y => C.ginvComp y a b) x :=
     fun a b => C.ginvComp_differentiableAt hdom hgD a b
   have hne : ∀ᶠ y in nhds x, φ y ≠ 0 := hφD.continuousAt.eventually_ne hφ
@@ -1059,7 +1059,7 @@ lemma ricciComp_conformal_sq_closed {d : ℕ} (C : CoordinateMetric d) (φ : Spa
     fun a b => (hgC2 a b).differentiableAt (by norm_num)
   have hφD : DifferentiableAt ℝ φ x := hc2.differentiableAt (by norm_num)
   have h2 : ∀ a, DifferentiableAt ℝ (fun y => ∂_ a φ y) x :=
-    fun a => SpaceTime.deriv_differentiableAt a hc2
+    fun a => SpaceTime.differentiableAt_deriv a hc2
   have hgd : ∀ a b, DifferentiableAt ℝ (fun y => C.ginvComp y a b) x :=
     fun a b => C.ginvComp_differentiableAt hdom hgD a b
   rw [ricciComp_conformal_sq_general C φ x hdom hgC2 hφ hc2 σ ν,
@@ -1149,7 +1149,7 @@ lemma ricciComp_conformal_sq_hessian_of_const {d : ℕ} (C : CoordinateMetric d)
       (∂_ i (fun y => ∂_ j φ y) x * φ x - ∂_ j φ x * ∂_ i φ x) / φ x ^ 2
         = (∂_ j (fun y => ∂_ i φ y) x * φ x - ∂_ i φ x * ∂_ j φ x) / φ x ^ 2 := by
     intro i j
-    rw [SpaceTime.deriv_comm_at i j hc2]
+    rw [SpaceTime.deriv_commute_at i j hc2]
     ring
   rw [ricciComp_conformal_sq_closed C φ x hdom hgC2 hφ hc2 σ ν]
   simp only [hgD0, hgd0, hΓ, mul_zero, zero_mul, Finset.sum_const_zero, sub_zero, add_zero]

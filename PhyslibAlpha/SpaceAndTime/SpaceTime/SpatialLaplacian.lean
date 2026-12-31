@@ -92,7 +92,7 @@ lemma spatialLaplacian_const_mul (c : ℝ) {Φ : SpaceTime 3 → ℝ} {x : Space
     filter_upwards [hΦ.eventually (by simp)] with y hy
     exact SpaceTime.deriv_const_mul_at (Sum.inr k) c (hy.differentiableAt (by norm_num))
   rw [SpaceTime.deriv_congr_nhds (Sum.inr k) hderiv,
-    SpaceTime.deriv_const_mul_at (Sum.inr k) c (SpaceTime.deriv_differentiableAt _ hΦ)]
+    SpaceTime.deriv_const_mul_at (Sum.inr k) c (SpaceTime.differentiableAt_deriv _ hΦ)]
 
 /-- Sign linearity of the spatial Laplacian: `∇²(-Φ) = -∇²Φ`. -/
 lemma spatialLaplacian_neg (Φ : SpaceTime 3 → ℝ) (x : SpaceTime 3) :
@@ -136,7 +136,7 @@ lemma spatialLaplacian_eq_space_laplacian (c : SpeedOfLight) (Φ : SpaceTime 3 �
       exact spaceDeriv_comp_spatialSliceEmbedding c Φ _ u k (hu.differentiableAt (by norm_num))
     rw [Space.deriv_eq_fderiv_basis, hcongr.fderiv_eq, ← Space.deriv_eq_fderiv_basis,
       spaceDeriv_comp_spatialSliceEmbedding c (∂_ (Sum.inr k) Φ) _ _ k
-        (SpaceTime.deriv_differentiableAt _ hΦx), hx]
+        (SpaceTime.differentiableAt_deriv _ hΦx), hx]
   rw [congrFun (Space.laplacian_eq_sum_snd_deriv
       (fun s => Φ (spatialSliceEmbedding c (SpaceTime.time c x) s))) (SpaceTime.space x),
     Fin.sum_univ_three, hsecond 0, hsecond 1, hsecond 2]

@@ -311,7 +311,7 @@ lemma sum_ginvComp_conformal_hessian_part {d : ℕ} (C : CoordinateMetric d)
         = (1 - (d : ℝ)) * ((φ x * (C.ginvComp x σ ν * ∂_ σ (fun y => ∂_ ν φ y) x)
             - C.ginvComp x σ ν * (∂_ σ φ x * ∂_ ν φ x)) / φ x ^ 2) := by
     intro σ ν
-    rw [SpaceTime.deriv_comm_at ν σ hc2]
+    rw [SpaceTime.deriv_commute_at ν σ hc2]
     field_simp
   rw [Finset.sum_congr rfl (fun σ _ => Finset.sum_congr rfl (fun ν _ => hterm σ ν))]
   have e1 : (∑ σ, ∑ ν, (1 - (d : ℝ)) * ((φ x * (C.ginvComp x σ ν * ∂_ σ (fun y => ∂_ ν φ y) x)

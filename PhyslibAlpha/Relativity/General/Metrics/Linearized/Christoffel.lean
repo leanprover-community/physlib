@@ -116,9 +116,9 @@ lemma differentiableAt_linearizedChristoffel {P : MetricPerturbation d} {x : Spa
         (∂_ μ (fun z => P.hComp z ν l) y + ∂_ ν (fun z => P.hComp z μ l) y
           - ∂_ l (fun z => P.hComp z μ ν) y)) x := by
     intro l
-    exact (hη l).mul (((SpaceTime.deriv_differentiableAt μ (hP ν l)).add
-      (SpaceTime.deriv_differentiableAt ν (hP μ l))).sub
-        (SpaceTime.deriv_differentiableAt l (hP μ ν)))
+    exact (hη l).mul (((SpaceTime.differentiableAt_deriv μ (hP ν l)).add
+      (SpaceTime.differentiableAt_deriv ν (hP μ l))).sub
+        (SpaceTime.differentiableAt_deriv l (hP μ ν)))
   simp only [linearizedChristoffel]
   have h := (DifferentiableAt.sum (u := Finset.univ) fun l _ => hterm l).const_mul (1 / 2)
   simpa only [Finset.sum_apply] using h

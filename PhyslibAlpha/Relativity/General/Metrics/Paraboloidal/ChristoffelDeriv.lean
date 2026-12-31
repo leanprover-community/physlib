@@ -393,7 +393,7 @@ lemma deriv_christoffel_tausigmatau_any (S : ParaboloidalMetric) (x : SpaceTime 
   have hn : ∀ μ : Fin 1 ⊕ Fin 3,
       ∂_ μ (fun y : SpaceTime 3 => radialCoord y) x = (if μ = Sum.inr 0 then 1 else 0) := by
     intro μ
-    simpa [radialCoord] using SpaceTime.deriv_apply_self (Sum.inr 0) μ x
+    simpa [radialCoord] using SpaceTime.deriv_coord_at (Sum.inr 0) μ x
   rw [hn, deriv_scale_any]
   rcases μ with i | j
   · fin_cases i
@@ -425,7 +425,7 @@ lemma deriv_christoffel_tautautau_any (S : ParaboloidalMetric) (x : SpaceTime 3)
   have hn : ∀ μ : Fin 1 ⊕ Fin 3,
       ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x = (if μ = Sum.inr 1 then 1 else 0) := by
     intro μ
-    simpa [polarAngle] using SpaceTime.deriv_apply_self (Sum.inr 1) μ x
+    simpa [polarAngle] using SpaceTime.deriv_coord_at (Sum.inr 1) μ x
   rw [hn, deriv_scale_any]
   rcases μ with i | j
   · fin_cases i
@@ -474,7 +474,7 @@ lemma deriv_christoffel_tauphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
       simpa [radialCoord] using deriv_sq_coord x (Sum.inr 0) μ
     have hp : ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x =
         (if μ = Sum.inr 1 then 1 else 0) := by
-      simpa [polarAngle] using SpaceTime.deriv_apply_self (Sum.inr 1) μ x
+      simpa [polarAngle] using SpaceTime.deriv_coord_at (Sum.inr 1) μ x
     rw [hs, hp]
     rcases μ with i | j
     · fin_cases i

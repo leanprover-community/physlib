@@ -83,14 +83,14 @@ lemma radius_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => radius y) x = if μ = Sum.inr 0 then 1 else 0 := by
   have h : (fun y : SpaceTime 3 => radius y) = fun y => y (Sum.inr 0) := rfl
   rw [h]
-  exact deriv_apply_self (d := 3) (Sum.inr 0) μ x
+  exact deriv_coord_at (d := 3) (Sum.inr 0) μ x
 
 /-- The polar coordinate `θ` varies only in its own slot. -/
 lemma polar_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => polar y) x = if μ = Sum.inr 1 then 1 else 0 := by
   have h : (fun y : SpaceTime 3 => polar y) = fun y => y (Sum.inr 1) := rfl
   rw [h]
-  exact deriv_apply_self (d := 3) (Sum.inr 1) μ x
+  exact deriv_coord_at (d := 3) (Sum.inr 1) μ x
 
 /-- The squared sine of the polar angle is differentiable everywhere. -/
 lemma differentiable_sin_polar_sq (x : SpaceTime 3) :

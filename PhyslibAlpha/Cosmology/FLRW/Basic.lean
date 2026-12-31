@@ -310,7 +310,7 @@ lemma radius_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => radius y) x = if μ = Sum.inr 0 then 1 else 0 := by
   have h : (fun y : SpaceTime 3 => radius y) = fun y => y (Sum.inr 0) := rfl
   rw [h]
-  exact SpaceTime.deriv_apply_self (Sum.inr 0) μ x
+  exact SpaceTime.deriv_coord_at (Sum.inr 0) μ x
 
 /-- The radius is differentiable everywhere. -/
 lemma differentiableAt_radius (x : SpaceTime 3) :
@@ -322,7 +322,7 @@ lemma time_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => time y) x = if μ = Sum.inl 0 then 1 else 0 := by
   have h : (fun y : SpaceTime 3 => time y) = fun y => y (Sum.inl 0) := rfl
   rw [h]
-  exact SpaceTime.deriv_apply_self (Sum.inl 0) μ x
+  exact SpaceTime.deriv_coord_at (Sum.inl 0) μ x
 
 /-- Chain rule for a profile of the time coordinate: `∂_μ (ψ ∘ t) = ψ'(t) δ_{μt}`. -/
 lemma deriv_comp_time_at (ψ : ℝ → ℝ) (ψ' : ℝ) (x : SpaceTime 3)

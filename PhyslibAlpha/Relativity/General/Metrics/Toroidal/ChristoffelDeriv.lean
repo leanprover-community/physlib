@@ -476,7 +476,7 @@ lemma deriv_christoffel_xietaeta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x 
   rw [hfun, SpaceTime.deriv_div_at μ hnum hden (pow_ne_zero 3 hD),
     SpaceTime.deriv_mul_at μ hA hsξ, SpaceTime.deriv_const_mul_at μ (S.a ^ 2) hF,
     deriv_metricFn_any S x hf, deriv_sinh_any,
-    SpaceTime.deriv_cube_at μ (differentiableAt_conformal (x := x)), deriv_conformal_any]
+    SpaceTime.deriv_pow_at μ (differentiableAt_conformal (x := x)) 3, deriv_conformal_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false })
   all_goals field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx]
 
@@ -541,7 +541,7 @@ lemma deriv_christoffel_xiphiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x 
     SpaceTime.deriv_sub_at μ (differentiableAt_const 1) hcξcη,
     SpaceTime.deriv_mul_at μ hcξ hcη, deriv_cosh_any, deriv_cos_any,
     SpaceTime.deriv_const_at,
-    SpaceTime.deriv_cube_at μ (differentiableAt_conformal (x := x)), deriv_conformal_any]
+    SpaceTime.deriv_pow_at μ (differentiableAt_conformal (x := x)) 3, deriv_conformal_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false })
   all_goals field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx]
   all_goals simp (config := { failIfUnchanged := false }) only [Real.sinh_sq]

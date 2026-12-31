@@ -77,7 +77,7 @@ lemma minkowskiDalembertian_const_mul (c : ℝ) {Φ : SpaceTime 3 → ℝ} {x : 
     exact SpaceTime.deriv_const_mul_at (Sum.inl 0) c (hy.differentiableAt (by norm_num))
   simp only [minkowskiDalembertian]
   rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) htime,
-    SpaceTime.deriv_const_mul_at (Sum.inl 0) c (SpaceTime.deriv_differentiableAt _ hΦ),
+    SpaceTime.deriv_const_mul_at (Sum.inl 0) c (SpaceTime.differentiableAt_deriv _ hΦ),
     spatialLaplacian_const_mul c hΦ]
   ring
 
