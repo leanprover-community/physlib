@@ -41,7 +41,7 @@ The year in the copyright line should be the year the file was first written. Do
 
 ## 4. List the people who can answer questions about the file
 
-An author is somebody who has contributed to the file enough that they could reasonably answer design and implementation questions about it. The author list tells others who to contact about the content of that specific Lean file. See also section 12, Author lists, in [Basic.md](Basic.md).
+An author is somebody who has contributed to the file enough that they could reasonably answer design and implementation questions about it. The author list on a file is there to help answer the question "Who should I contact if I have questions about this code?" Git and GitHub already tell us who wrote which parts. Hence, if you add your name, consider whether you would be happy to help someone understand the file or work on it.
 
 <a id="author-names"></a>
 

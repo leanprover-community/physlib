@@ -12,13 +12,11 @@ your PR aligns with it using the AI skill `/handbook-alignment`.
 2. [Build reusable foundations](#build-reusable-foundations)
 3. [Let API design and formalization inform each other](#let-api-design-and-formalization-inform-each-other)
 4. [Contribute in small coherent steps](#contribute-in-small-coherent-steps)
-5. [Use structures](#use-structures)
-6. [Placement of lemmas](#placement-of-lemmas)
-7. [Little math results](#little-math-results)
-8. [Namespaces](#namespaces)
-9. [Variable names in docstrings](#variable-names-in-docstrings)
-10. [Generalizing review comments](#generalizing-review-comments)
-11. [Author lists](#author-lists)
+5. [Placement of lemmas](#placement-of-lemmas)
+6. [Little math results](#little-math-results)
+7. [Namespaces](#namespaces)
+8. [Variable names in docstrings](#variable-names-in-docstrings)
+9. [Generalizing review comments](#generalizing-review-comments)
 
 <a id="dont-rush"></a>
 
@@ -44,66 +42,27 @@ When you're starting work in a new area, it's a good idea to sketch out a rough 
 
 A large project is often easier to develop through a series of small contributions. You might begin with a few reusable definitions and supporting lemmas, get feedback on them, and then move on to their applications. Try to give each PR a clear purpose so that a reviewer can understand it without having to untangle the whole project. A little explanation of where it fits, and what other work it depends on, can go a long way.
 
-<a id="use-structures"></a>
-
-## 5. Use structures
-
-It is often best, from the point of view of physics, to represent physical systems using structures. For example, suppose we were writing the energy of a harmonic oscillator. We could write it like this:
-
-```lean
-namespace HarmonicOscillator
-
-/-- The total energy of a harmonic oscillator with mass `m`
-and spring constant `k`, at position `x` and velocity `v`. -/
-def energy (m k : ℝ) (x v : ℝ) : ℝ :=
-  m * v ^ 2 / 2 + k * x ^ 2 / 2
-
-end HarmonicOscillator
-```
-
-But the following is usually better. The mass and spring constant are now part of the harmonic oscillator, and we can use that same oscillator in other definitions:
-
-```lean
-/-- The mass and spring constant of a harmonic oscillator. -/
-structure HarmonicOscillator where
-  m : ℝ
-  k : ℝ
-
-namespace HarmonicOscillator
-
-/-- The total energy of the harmonic oscillator
-at position `x` and velocity `v`. -/
-def energy (H : HarmonicOscillator) (x v : ℝ) : ℝ :=
-  H.m * v ^ 2 / 2 + H.k * x ^ 2 / 2
-
-end HarmonicOscillator
-```
-
-For when to use a `structure` rather than a `def` or an `abbrev`, and for ambient spaces such as a
-Hilbert space, see
-[Types and instances: `def`, `abbrev`, `structure` and `variable_alias`](TypesAndInstances.md).
-
 <a id="placement-of-lemmas"></a>
 
-## 6. Placement of lemmas
+## 5. Placement of lemmas
 
 One of the most common review comments on Physlib is about the placement of lemmas. As a general rule, every lemma about an object should go directly next to its definition. Lemmas are often placed just above where they are needed instead, which hides them from anyone else using the object, so the same facts get proved again.
 
 <a id="little-math-results"></a>
 
-## 7. Little math results
+## 6. Little math results
 
 Please don't put short, single-use math lemmas in physics files. However tidy it seems, a stray math result interrupts the progression of physics for the reader. If you need to write one, check whether the fact is already in Mathlib, perhaps as a special case of something more general. If it isn't, but it is genuinely general, state it in a usable form in the relevant mathematics file. If it only makes sense in context, state it in terms of the physical quantities involved, and if it is used just once, inline the proof.
 
 <a id="namespaces"></a>
 
-## 8. Namespaces
+## 7. Namespaces
 
 As a general rule each file should contain one namespace. If you are opening and closing namespaces throughout a file, then it is likely that your declarations are in the wrong place. There are exceptions to this rule, but these are rare, and likely do not hold in your case.
 
 <a id="variable-names-in-docstrings"></a>
 
-## 9. Variable names in docstrings
+## 8. Variable names in docstrings
 
 Be careful not to include variable names in docstrings without explanation. For example, avoid:
 
@@ -121,12 +80,6 @@ def energy (H : HarmonicOscillator) (x v : ℝ) : ℝ :=
 
 <a id="generalizing-review-comments"></a>
 
-## 10. Generalizing review comments
+## 9. Generalizing review comments
 
 When a reviewer asks for a change, look for other places where the same comment applies. They may have spotted only one example, or expected you to fix the rest yourself. One comment should be enough for every instance of the same issue. Before asking for another review, check every change yourself, including any made with AI.
-
-<a id="author-lists"></a>
-
-## 11. Author lists
-
-The author list on a file is there to help answer the question "Who should I contact if I have questions about this code?" Git and GitHub already tell us who wrote which parts. Hence, if you add your name, consider whether you would be happy to help someone understand the file or work on it, and remember to keep the names in alphabetical order by last name.
