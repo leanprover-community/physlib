@@ -170,6 +170,33 @@ lemma inv_equiv_symm_eq {n : ℕ} {c c1 : Fin n → C} (e : Equiv.Perm (Fin n))
   apply e.symm.injective
   rw [hx, Equiv.symm_apply_apply]
 
+/-- If `g` is a right inverse of the index relabelling `f`, then the inverse reindexing sends
+each index `i` to `g i`. -/
+lemma inv_eq_of_rightInverse {n m : ℕ} {c : Fin n → C} {c1 : Fin m → C}
+    (f : Fin m → Fin n) (g : Fin n → Fin m)
+    (hfg : Function.RightInverse g f) {hf : IsReindexing c c1 f} (i : Fin n) :
+    hf.inv f i = g i :=
+  hf.injective (by rw [IsReindexing.inv_apply_apply f hf, hfg])
+
+/-- If an index relabelling `f` is an involution, then the inverse reindexing sends each index `i`
+to `f i`. -/
+lemma inv_eq_self_of_involutive {n : ℕ} {c c1 : Fin n → C} (f : Fin n → Fin n)
+    (hf_inv : Function.Involutive f) {hf : IsReindexing c c1 f} (i : Fin n) :
+    hf.inv f i = f i :=
+  inv_eq_of_rightInverse f f hf_inv i
+
+/-- The inverse of the two-index swap `![1, 0]` is the swap itself. -/
+lemma inv_swap_two_eq {c c1 : Fin 2 → C} {hf : IsReindexing c c1 ![1, 0]} (i : Fin 2) :
+    hf.inv ![1, 0] i = ![1, 0] i :=
+  inv_eq_self_of_involutive ![1, 0] (fun j => by fin_cases j <;> rfl) i
+
+/-- The inverse of the cyclic permutation `![0, 3, 1, 2]` of the last three indices of a
+four-index tensor is `![0, 2, 3, 1]`. -/
+lemma inv_cycle_last_three_eq {c c1 : Fin 4 → C}
+    {hf : IsReindexing c c1 ![0, 3, 1, 2]} (i : Fin 4) :
+    hf.inv ![0, 3, 1, 2] i = ![0, 2, 3, 1] i :=
+  inv_eq_of_rightInverse ![0, 3, 1, 2] ![0, 2, 3, 1] (fun j => by fin_cases j <;> rfl) i
+
 lemma preserve_color {n m : ℕ} {c : Fin n → C} {c1 : Fin m → C}
     {σ : Fin m → Fin n} (h : IsReindexing c c1 σ) :
     ∀ (x : Fin m), c1 x = (c ∘ σ) x := by

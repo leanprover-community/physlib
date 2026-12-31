@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import Physlib.Relativity.Tensors.Reindexing
 public import Batteries.Linter.Simp
 public import Physlib.Relativity.Tensors.RealTensor.Basic
 
@@ -127,7 +127,7 @@ lemma basis_repr_skew_first {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
     (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hskew
   simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
     basisIdxCongr_const, Equiv.refl_apply,
-    IsReindexing.inv_eq_of_rightInverse ![1, 0, 2, 3] ![1, 0, 2, 3] (by decide) (by decide)] at h
+    IsReindexing.inv_eq_self_of_involutive ![1, 0, 2, 3] (fun j => by fin_cases j <;> rfl)] at h
   have hp : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![1, 0, 2, 3] i)) = ![σ, ρ, μ, ν] := by
     ext i; fin_cases i <;> rfl
   simpa [hp] using h
@@ -140,7 +140,7 @@ lemma basis_repr_skew_last {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
     (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hskew
   simp only [permT_basis_repr_symm_apply, map_neg, FunLike.coe_neg, Pi.neg_apply,
     basisIdxCongr_const, Equiv.refl_apply,
-    IsReindexing.inv_eq_of_rightInverse ![0, 1, 3, 2] ![0, 1, 3, 2] (by decide) (by decide)] at h
+    IsReindexing.inv_eq_self_of_involutive ![0, 1, 3, 2] (fun j => by fin_cases j <;> rfl)] at h
   have hp : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![0, 1, 3, 2] i)) = ![ρ, σ, ν, μ] := by
     ext i; fin_cases i <;> rfl
   simpa [hp] using h
@@ -152,7 +152,7 @@ lemma basis_repr_pair_symm {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
   have h := congrArg (fun t : ℝT[d, .down, .down, .down, .down] =>
     (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hpair
   simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
-    IsReindexing.inv_eq_of_rightInverse ![2, 3, 0, 1] ![2, 3, 0, 1] (by decide) (by decide)] at h
+    IsReindexing.inv_eq_self_of_involutive ![2, 3, 0, 1] (fun j => by fin_cases j <;> rfl)] at h
   have hp : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![2, 3, 0, 1] i)) = ![μ, ν, ρ, σ] := by
     ext i; fin_cases i <;> rfl
   simpa [hp] using h
@@ -167,7 +167,7 @@ lemma basis_repr_first_bianchi {d : ℕ} (T : ℝT[d, .down, .down, .down, .down
     (Tensor.basis _).repr t ![ρ, σ, μ, ν]) hbianchi
   simp only [map_add, FunLike.coe_add, Pi.add_apply, map_zero, FunLike.coe_zero, Pi.zero_apply,
     permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
-    IsReindexing.inv_eq_of_rightInverse ![0, 3, 1, 2] ![0, 2, 3, 1] (by decide) (by decide)] at h
+    IsReindexing.inv_cycle_last_three_eq] at h
   have h1 : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![0, 2, 3, 1] i)) = ![ρ, μ, ν, σ] := by
     ext i; fin_cases i <;> rfl
   have h2 : (fun i : Fin 4 => ![ρ, σ, μ, ν] (![0, 2, 3, 1] (![0, 2, 3, 1] i))) = ![ρ, ν, σ, μ] := by
@@ -234,7 +234,7 @@ lemma pair_symm_of_skew {d : ℕ} (T : ℝT[d, .down, .down, .down, .down])
   conv_rhs =>
     arg 2
     ext i
-    rw [IsReindexing.inv_eq_of_rightInverse ![2, 3, 0, 1] ![2, 3, 0, 1] (by decide) (by decide)]
+    rw [IsReindexing.inv_eq_self_of_involutive ![2, 3, 0, 1] (fun j => by fin_cases j <;> rfl)]
   have hperm : (fun i : Fin 4 => b (![2, 3, 0, 1] i)) = ![b 2, b 3, b 0, b 1] := by
     ext i; fin_cases i <;> rfl
   rw [hperm, hb]

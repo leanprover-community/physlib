@@ -185,8 +185,9 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
    `GeneralRelativity.secondDifference_tendsto_of_tendsto_site`
 4. PhyslibAlpha/Mathematics/Calculus/MatrixDeriv.lean — `DifferentiableAt.matrix_det`,
    `DifferentiableAt.matrix_adjugate`, `DifferentiableAt.matrix_inv`
-5. PhyslibAlpha/Relativity/Tensors/Reindexing.lean — `IsReindexing.inv_eq_of_rightInverse`,
-   `IsReindexing.inv_swap`, `IsReindexing.inv_cycle3`
+5. Physlib/Relativity/Tensors/Reindexing.lean — `IsReindexing.inv_eq_of_rightInverse`,
+   `IsReindexing.inv_eq_self_of_involutive`, `IsReindexing.inv_swap_two_eq`,
+   `IsReindexing.inv_cycle_last_three_eq`
 6. PhyslibAlpha/Mathematics/GeneralizedKronecker.lean —
    `GeneralizedKronecker.generalizedKroneckerDelta_eq_zero_of_lt`,
    `GeneralizedKronecker.generalizedKroneckerDelta_five_eq_sum_perm`

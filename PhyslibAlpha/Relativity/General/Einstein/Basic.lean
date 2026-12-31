@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.Tensors.Reindexing
+public import Physlib.Relativity.Tensors.Reindexing
 public import Batteries.Linter.Simp
 public import Physlib.Relativity.Tensors.RealTensor.Basic
 
@@ -99,7 +99,7 @@ lemma basis_repr_symm {d : ℕ} (T : ℝT[d, .down, .down])
   have h := congrArg (fun t : ℝT[d, .down, .down] =>
     (Tensor.basis _).repr t ![σ, ν]) hsymm
   simp only [permT_basis_repr_symm_apply, basisIdxCongr_const, Equiv.refl_apply,
-    IsReindexing.inv_swap] at h
+    IsReindexing.inv_swap_two_eq] at h
   have hp : (fun i : Fin 2 => ![σ, ν] (![1, 0] i)) = ![ν, σ] := by
     ext i; fin_cases i <;> rfl
   simpa [hp] using h
