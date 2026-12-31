@@ -206,6 +206,14 @@ lemma minkowskiProduct_basis_right {d : ℕ} (μ : Fin 1 ⊕ Fin d) (p : Vector 
     ⟪p, basis μ⟫ₘ = minkowskiMatrix μ μ * p μ := by
   rw [minkowskiProduct_symm, minkowskiProduct_basis_left]
 
+/-- The standard basis is orthonormal for the Minkowski product. -/
+lemma minkowskiProduct_basis_basis {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) :
+    ⟪basis μ, basis ν⟫ₘ = minkowskiMatrix μ ν := by
+  by_cases h : μ = ν
+  · subst h
+    simp
+  · simp [h]
+
 @[simp]
 lemma minkowskiProduct_eq_zero_forall_iff {d : ℕ} (p : Vector d) :
     (∀ q : Vector d, ⟪p, q⟫ₘ = 0) ↔ p = 0 := by
