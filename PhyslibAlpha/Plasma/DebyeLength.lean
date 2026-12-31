@@ -38,7 +38,7 @@ which is an exponential function of the energy.
 - `PlasmaSpecies.debyeLength_mul_plasmaFrequency` : The product of the Debye length and
   the plasma frequency is `KineticTheory.rmsVelocityComponent`.
 - `PlasmaSpecies.equilibriumChargeDensity_eq_charge_mul_density` : The charge density in thermal
-  equilibrium is that of an exponential function of the energy.
+  equilibrium is that of a distribution function which is an exponential function of the energy.
 - `PlasmaSpecies.equilibriumChargeDensity_strictAnti` : The charge density decreases with the
   potential.
 - `PlasmaSpecies.hasDerivAt_equilibriumChargeDensity` : The response of the charge density to a
