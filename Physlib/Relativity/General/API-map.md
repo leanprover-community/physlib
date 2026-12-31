@@ -223,11 +223,12 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
     `CoordinateMetric.toRiemannTensorOfC2_eq_flat_of_const`,
     `CoordinateMetric.toRiemannTensorOfLocallyConst`,
     `CoordinateMetric.minkowski_toRiemannTensorOfC2_eq_flat`
-13. Physlib/Relativity/General/Riemann/Basic.lean — `RiemannTensor`, `RiemannTensor.comp`,
-    `RiemannTensor.comp_skew_last`, `RiemannTensor.comp_skew_first`,
-    `RiemannTensor.comp_pair_symm`, `RiemannTensor.comp_first_bianchi`,
-    `RiemannTensor.zero_of_repeated_first`, `RiemannTensor.zero_of_repeated_last`,
-    `RiemannTensor.swap_mixed`, `RiemannTensor.pair_symm_of_skew`, `RiemannTensor.ofSkew`,
+13. Physlib/Relativity/General/Riemann/Basic.lean — `RiemannTensor`, `RiemannTensor.component`,
+    `RiemannTensor.component_skew_last`, `RiemannTensor.component_skew_first`,
+    `RiemannTensor.component_pair_symm`, `RiemannTensor.component_first_bianchi`,
+    `RiemannTensor.component_eq_zero_of_repeated_first`,
+    `RiemannTensor.component_eq_zero_of_repeated_last`,
+    `RiemannTensor.swap_both_pairs`, `RiemannTensor.pair_symm_of_skew`, `RiemannTensor.ofSkew`,
     `RiemannTensor.flat`, `RiemannTensor.ext`
 14. PhyslibAlpha/Relativity/General/Riemann/OfConnection.lean —
     `GeneralRelativity.riemannOfConnection`, `GeneralRelativity.riemannOfConnectionComp`,

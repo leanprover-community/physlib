@@ -62,9 +62,9 @@ Riemann tensor against the contravariant metric components. -/
 noncomputable def kretschmannOfRiemann {d : ℕ} (ginv : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
     (R : RiemannTensor d) : ℝ :=
   ∑ ρ : Fin 1 ⊕ Fin d, ∑ σ : Fin 1 ⊕ Fin d, ∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-    R.comp ρ σ μ ν *
+    R.component ρ σ μ ν *
       ∑ α : Fin 1 ⊕ Fin d, ∑ β : Fin 1 ⊕ Fin d, ∑ γ : Fin 1 ⊕ Fin d, ∑ δ : Fin 1 ⊕ Fin d,
-        ginv ρ α * ginv σ β * ginv μ γ * ginv ν δ * R.comp α β γ δ
+        ginv ρ α * ginv σ β * ginv μ γ * ginv ν δ * R.component α β γ δ
 
 /-- The Kretschmann scalar is the contraction `∑ ρ σ μ ν, R_{ρσμν} R^{ρσμν}`, with every index of
 the second copy raised by the inverse metric. -/
@@ -72,10 +72,10 @@ lemma kretschmannOfRiemann_def {d : ℕ} (ginv : Fin 1 ⊕ Fin d → Fin 1 ⊕ F
     (R : RiemannTensor d) :
     kretschmannOfRiemann ginv R =
       ∑ ρ : Fin 1 ⊕ Fin d, ∑ σ : Fin 1 ⊕ Fin d, ∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-        R.comp ρ σ μ ν *
+        R.component ρ σ μ ν *
           ∑ α : Fin 1 ⊕ Fin d, ∑ β : Fin 1 ⊕ Fin d, ∑ γ : Fin 1 ⊕ Fin d,
             ∑ δ : Fin 1 ⊕ Fin d,
-            ginv ρ α * ginv σ β * ginv μ γ * ginv ν δ * R.comp α β γ δ := rfl
+            ginv ρ α * ginv σ β * ginv μ γ * ginv ν δ * R.component α β γ δ := rfl
 
 /-- The flat Riemann tensor gives a vanishing Kretschmann scalar. -/
 @[simp]
