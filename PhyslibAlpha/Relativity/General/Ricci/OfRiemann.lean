@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Riemann.Basic
+public import Physlib.Relativity.General.Riemann.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import Physlib.Relativity.Tensors.Reindexing
 

@@ -223,7 +223,7 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
     `CoordinateMetric.toRiemannTensorOfC2_eq_flat_of_const`,
     `CoordinateMetric.toRiemannTensorOfLocallyConst`,
     `CoordinateMetric.minkowski_toRiemannTensorOfC2_eq_flat`
-13. PhyslibAlpha/Relativity/General/Riemann/Basic.lean — `RiemannTensor`, `RiemannTensor.comp`,
+13. Physlib/Relativity/General/Riemann/Basic.lean — `RiemannTensor`, `RiemannTensor.comp`,
     `RiemannTensor.comp_skew_last`, `RiemannTensor.comp_skew_first`,
     `RiemannTensor.comp_pair_symm`, `RiemannTensor.comp_first_bianchi`,
     `RiemannTensor.zero_of_repeated_first`, `RiemannTensor.zero_of_repeated_last`,
