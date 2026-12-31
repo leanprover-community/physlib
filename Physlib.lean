@@ -741,6 +741,7 @@ public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Star
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.TaylorSeries
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra.Action
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra.Basic
+public import Physlib.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import Physlib.SpaceAndTime.SpaceTime.TimeSlice
 public import Physlib.SpaceAndTime.Time.Basic
 public import Physlib.SpaceAndTime.Time.Derivatives

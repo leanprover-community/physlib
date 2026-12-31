@@ -5,8 +5,6 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Data.Nat.Choose.Multinomial
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 
 /-!
@@ -20,8 +18,8 @@ The displacement of a point of space inside its constant-time slice of spacetime
 The event at time `t` and place `s` is the origin `(t, 0)` of its slice plus a displacement that
 depends on `s` alone, `spatialSliceLinearMap c s`. That displacement is the linear part of the
 slice: a continuous linear map, whose value on the basis of space is the matching spatial basis of
-spacetime. This is what makes differentiating along a slice a chart derivative in a spatial
-direction, in `spaceDeriv_comp_spatialSliceEmbedding`.
+spacetime. This allows differentiating along a constant-time slice to be expressed as a chart
+derivative in a spatial direction.
 
 ## ii. Key results
 
