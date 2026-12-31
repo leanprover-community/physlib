@@ -15,16 +15,19 @@ The displacement of a point of space inside its constant-time slice of spacetime
 
 ## i. Overview
 
-The event at time `t` and place `s` is the origin `(t, 0)` of its slice plus a displacement that
-depends on `s` alone, `spatialSliceLinearMap c s`. That displacement is the linear part of the
-slice: a continuous linear map, whose value on the basis of space is the matching spatial basis of
-spacetime. This allows differentiating along a constant-time slice to be expressed as a chart
-derivative in a spatial direction.
+An event at a given time and spatial position is the spatial origin of its constant-time slice
+plus a purely spatial displacement. That displacement defines a continuous linear embedding
+`spatialSliceLinearMap` from `Space d` into `SpaceTime d`, mapping each spatial basis vector to
+the matching spatial basis vector of spacetime. This allows differentiating along a constant-time
+slice to be expressed as a spatial partial derivative on spacetime.
 
 ## ii. Key results
 
-- `spatialSliceLinearMap` : the linear part of the constant-time slice.
-- `spatialSliceLinearMap_basis` : on the spatial basis it is the spatial basis of spacetime.
+- `spatialSliceLinearMap` : the continuous linear embedding of space into a constant-time slice of
+  spacetime.
+- `spatialSliceLinearMap_apply` : evaluation of the embedding via `toTimeAndSpace`.
+- `spatialSliceLinearMap_basis` : the embedding maps each spatial basis vector to the corresponding
+  spatial basis vector of spacetime.
 
 ## iii. Table of contents
 
@@ -47,24 +50,27 @@ namespace SpaceTime
 
 ## A. The linear part of the slice
 
-Fixing the time leaves a copy of space inside spacetime, and moving within that copy is an affine
-map from space to spacetime. Its linear part is continuous and linear, and that linear part is the
-object of this module.
+Fixing time embeds space as a constant-time slice of spacetime; this section defines the
+continuous linear part of that embedding and evaluates it on the spatial basis.
 
 -/
 
-/-- The linear part of the slice map: the displacement of the event from the origin `(t, 0)` of the
-slice. -/
-noncomputable def spatialSliceLinearMap (c : SpeedOfLight) : Space 3 →L[ℝ] SpaceTime 3 :=
+/-- The continuous linear embedding of `d`-dimensional space into a constant-time slice of
+spacetime, giving the spatial displacement of an event from the spatial origin of its slice. -/
+noncomputable def spatialSliceLinearMap {d : ℕ} (c : SpeedOfLight := 1) :
+    Space d →L[ℝ] SpaceTime d :=
   (SpaceTime.toTimeAndSpace c).symm.toContinuousLinearMap ∘L
-    ContinuousLinearMap.inr ℝ Time (Space 3)
+    ContinuousLinearMap.inr ℝ Time (Space d)
 
-/-- On the spatial basis, the linear part of the slice is the spatial basis of spacetime. -/
-lemma spatialSliceLinearMap_basis (c : SpeedOfLight) (k : Fin 3) :
+@[simp]
+lemma spatialSliceLinearMap_apply {d : ℕ} (c : SpeedOfLight) (s : Space d) :
+    spatialSliceLinearMap c s = (SpaceTime.toTimeAndSpace c).symm (0, s) := rfl
+
+/-- The linear embedding of space into a constant-time slice maps each spatial basis vector to the
+corresponding spatial basis vector of spacetime. -/
+lemma spatialSliceLinearMap_basis {d : ℕ} (c : SpeedOfLight) (k : Fin d) :
     spatialSliceLinearMap c (Space.basis k) = Lorentz.Vector.basis (Sum.inr k) := by
-  have h := congrArg (SpaceTime.toTimeAndSpace c).symm
-    (SpaceTime.toTimeAndSpace_basis_inr (c := c) k)
-  simpa [spatialSliceLinearMap, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
-    using h.symm
+  rw [spatialSliceLinearMap_apply, ← SpaceTime.toTimeAndSpace_basis_inr (c := c) k,
+    ContinuousLinearEquiv.symm_apply_apply]
 
 end SpaceTime
