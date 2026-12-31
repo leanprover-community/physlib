@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Physlib.Relativity.MinkowskiMatrix
-import Mathlib.Tactic.Ring
 
 /-!
 
@@ -66,9 +65,8 @@ def minkowskiDiag {d : ℕ} (μ : Fin 1 ⊕ Fin d) : ℝ :=
 
 /-- The sum of squared diagonal Minkowski entries is the spacetime dimension `d + 1`. -/
 lemma sum_minkowskiDiag_sq (d : ℕ) :
-    (∑ μ : Fin 1 ⊕ Fin d, minkowskiDiag μ * minkowskiDiag μ) = (d : ℝ) + 1 := by
-  simp [minkowskiDiag]
-  ring
+    (∑ μ : Fin 1 ⊕ Fin d, minkowskiDiag μ * minkowskiDiag μ) = (d : ℝ) + 1 :=
+  minkowskiMatrix.sum_diagonal_mul_self
 
 end Common
 

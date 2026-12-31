@@ -159,6 +159,16 @@ lemma η_apply_mul_η_apply_diag (μ : Fin 1 ⊕ Fin d) : η μ μ * η μ μ = 
 lemma η_apply_sq_eq_one (μ : Fin 1 ⊕ Fin d) : η μ μ ^ 2 = 1 := by
   cases μ <;> simp [as_diagonal]
 
+/-- The sum of the squares of the diagonal entries of the Minkowski matrix equals the spacetime
+dimension. -/
+lemma sum_diagonal_sq :
+    (∑ μ : Fin 1 ⊕ Fin d, η μ μ ^ 2) = (d : ℝ) + 1 := by
+  simp [add_comm]
+
+lemma sum_diagonal_mul_self :
+    (∑ μ : Fin 1 ⊕ Fin d, η μ μ * η μ μ) = (d : ℝ) + 1 := by
+  simp [add_comm]
+
 /-!
 
 ### A.5. Symmetry properties of the Minkowski matrix
