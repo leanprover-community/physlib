@@ -8,7 +8,7 @@ module
 public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Units.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
-public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
+public import Physlib.Mathematics.Calculus.MatrixDeriv
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import Physlib.Relativity.Tensors.Reindexing
 
