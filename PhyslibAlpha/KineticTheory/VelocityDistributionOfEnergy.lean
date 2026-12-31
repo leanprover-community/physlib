@@ -42,7 +42,10 @@ then a Maxwellian, and the density is proportional to `exp (-q φ / (k_B T))`.
 
 ## iv. References
 
-* None.
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, Cambridge
+  University Press, 2017, Section 5.3, Solutions Based on Constants of the Motion, which starts on
+  page 155, equation (5.3.3) on page 156, for stationary distribution functions.
+  [ref: gurnett_bhattacharjee_2017]
 -/
 
 @[expose] public section

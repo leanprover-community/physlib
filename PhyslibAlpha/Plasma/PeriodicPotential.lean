@@ -48,7 +48,9 @@ distribution function does not decrease with energy or depends on more than the 
 
 ## iv. References
 
-* None.
+* I. B. Bernstein, J. M. Greene and M. D. Kruskal, Exact Nonlinear Plasma Oscillations, Physical
+  Review 108, 546 (1957), <https://doi.org/10.1103/PhysRev.108.546>, for potentials that do vary in
+  space, with other distribution functions. [ref: bernstein_greene_kruskal_1957]
 -/
 
 @[expose] public section
