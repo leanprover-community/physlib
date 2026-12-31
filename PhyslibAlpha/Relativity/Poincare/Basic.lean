@@ -24,6 +24,7 @@ The action on functions sends the support of a function to the image of the supp
 ## ii. Key results
 
 - `PoincareGroup` : the group of translations and Lorentz transformations.
+- `PoincareGroup.eq_of_forall_smul_eq` : the action on spacetime is faithful.
 - `PoincareGroup.IsOrthochronous` : the Lorentz part preserves the direction of time.
 - `PoincareGroup.act` : the action on functions of spacetime.
 - `PoincareGroup.tsupport_act` : the support of `g • u` is the image of the support of `u`.
@@ -46,6 +47,7 @@ None.
 
 ## B. The action on spacetime
 
+- `PoincareGroup.eq_of_forall_smul_eq` : the action is faithful.
 - `PoincareGroup.toHomeomorph` : each element is a homeomorphism of spacetime.
 
 ## C. Orthochronous elements
@@ -142,6 +144,21 @@ instance : MulAction (PoincareGroup d) (SpaceTime d) where
 /-- The action on a point. -/
 lemma smul_def (g : PoincareGroup d) (x : SpaceTime d) :
     g • x = g.lorentz • x + g.translation := rfl
+
+/-- The vectors between two transformed events are the Lorentz image of the original vector. -/
+lemma smul_sub_smul (g : PoincareGroup d) (p q : SpaceTime d) :
+    g • q - g • p = g.lorentz • (q - p) := by
+  rw [smul_def, smul_def, Lorentz.Vector.smul_sub]
+  abel
+
+/-- Two Poincaré transformations with the same action on every event are equal. -/
+lemma eq_of_forall_smul_eq {g h : PoincareGroup d} (H : ∀ x : SpaceTime d, g • x = h • x) :
+    g = h := by
+  have h1 : g.translation = h.translation := by simpa [smul_def] using H 0
+  exact PoincareGroup.ext h1 <| LorentzGroup.eq_of_action_vector_eq fun x => by
+    simpa [smul_def, h1] using H x
+
+instance : FaithfulSMul (PoincareGroup d) (SpaceTime d) := ⟨eq_of_forall_smul_eq⟩
 
 /-- Each element is a homeomorphism of spacetime. -/
 def toHomeomorph (g : PoincareGroup d) : SpaceTime d ≃ₜ SpaceTime d where

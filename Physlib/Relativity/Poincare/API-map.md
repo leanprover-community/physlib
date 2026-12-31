@@ -15,7 +15,8 @@ where $a$ is a spacetime translation and $\Lambda$ is a Lorentz transformation.
 The product and inverse are
 $(a,\Lambda)(b,M)=(a+\Lambda b,\Lambda M)$ and
 $(a,\Lambda)^{-1}=(-\Lambda^{-1}a,\Lambda^{-1})$.
-The action $g\cdot x=\Lambda x+a$ is a homeomorphism of spacetime. [1]
+The action $g\cdot x=\Lambda x+a$ is a homeomorphism of spacetime,
+and transformations with the same action on every event are equal. [1]
 The Lorentz group is described in {1}.
 
 ### Smooth fields
@@ -62,11 +63,25 @@ closed support lies in $U$, then $g\cdot T$ vanishes on $gU$. [11]
 For real-valued distributions, the delta distribution at $p$ transforms to the
 delta distribution at $g\cdot p$. [12]
 
+### Inertial frames
+
+An inertial frame of special relativity consists of an origin in spacetime and of
+a time axis and $d$ space axes which are orthonormal for the Minkowski product. It
+assigns coordinates to every event. [13] Two inertial frames agree on which events
+are simultaneous exactly if their time axes are equal or opposite. [14]
+
+The change of coordinates between two inertial frames is a Poincaré transformation,
+and these transformations compose like the changes of coordinates. Conversely,
+every Poincaré transformation leads from a given inertial frame to exactly one
+inertial frame. [15] The Lorentz part is orthochronous exactly if the two frames
+have the same orientation of time, and proper exactly if their axes have the same
+orientation in spacetime. [16]
+
 ## Lean References
 
 1. PhyslibAlpha/Relativity/Poincare/Basic.lean — `PoincareGroup`,
    `translation_mul`, `lorentz_mul`, `translation_inv`, `lorentz_inv`,
-   `smul_def`, `toHomeomorph`
+   `smul_def`, `smul_sub_smul`, `eq_of_forall_smul_eq`, `toHomeomorph`
 2. PhyslibAlpha/Relativity/Poincare/Basic.lean — `act`, `act_apply`, `act_one`,
    `act_mul`, `act_inv_act`
 3. PhyslibAlpha/Relativity/Poincare/Fields.lean — `contDiff_act`,
@@ -87,6 +102,15 @@ delta distribution at $g\cdot p$. [12]
     `actDist_apply`, `actDist_one`, `actDist_mul`
 11. PhyslibAlpha/Relativity/Poincare/Distributions.lean — `isVanishingOn_actDist`
 12. PhyslibAlpha/Relativity/Poincare/Distributions.lean — `actDist_delta`
+13. PhyslibAlpha/SpaceAndTime/SpaceTime/InertialFrame/Basic.lean — `InertialFrame`,
+    `eventCoord`, `coordChange`
+14. PhyslibAlpha/SpaceAndTime/SpaceTime/InertialFrame/Basic.lean — `Simultaneous`,
+    `simultaneous_iff`, `forall_simultaneous_iff`
+15. PhyslibAlpha/SpaceAndTime/SpaceTime/InertialFrame/Poincare.lean —
+    `poincareChange`, `coordChange_eq_poincareChange_smul`,
+    `poincareChange_mul_poincareChange`, `existsUnique_poincareChange_eq`
+16. PhyslibAlpha/SpaceAndTime/SpaceTime/InertialFrame/Poincare.lean —
+    `isOrthochronous_lorentzChange_iff`, `isProper_lorentzChange_iff`
 
 ## References
 
