@@ -12,9 +12,12 @@ public import PhyslibAlpha.QFT.ConformalFieldTheory.ScalarWard.Basic
 /-!
 # Scalar two-point functions
 
-In dimension at least two, the Ward identities fix the two-point function up to normalization.
+In dimension at least two, equal weights give a power law and unequal weights give zero.
 
 ## i. Overview
+
+For distinct insertions with unequal complex scaling dimensions, the two-point function
+vanishes in any dimension by `WardOnSeparated.twoPoint_eq_zero_of_ne`.
 
 For two scalar primaries of the same complex scaling dimension `Δ`, the normalized two-point
 function is the separation raised to the power `-2Δ`. We use the real logarithm of the
@@ -22,23 +25,26 @@ positive squared separation to specify this power unambiguously. We measure dist
 a fixed unit of length, so the logarithm acts on a dimensionless number. A change of unit
 can be absorbed into the overall normalization.
 
-We impose the Ward identities, including joint real differentiability, only at distinct points.
-Multiplying a solution by the power law with dimension `-Δ` gives a zero-weight solution.
+We require only joint real differentiability at distinct points and the four Ward identities.
+We assume neither radial dependence nor exchange symmetry.
+Multiplying an equal-weight solution by the power law with dimension `-Δ` removes both weights.
 Its derivative vanishes because translations, rotations and dilations span all motions
 of a separated pair. In dimension at least two, the space of separated pairs is connected,
-so one constant suffices. On a line, the two orderings lie in different components.
+so one constant suffices. On a line, the two orderings can have independent normalizations.
 
 ## ii. Key results
 
 - `twoPointPowerLaw_ward` verifies all four Ward identities in any dimension.
 - `WardOnSeparated.twoPoint_classification` proves uniqueness up to a complex constant
   in dimension at least two.
+- `WardOnSeparated.twoPoint_classification_all_weights` combines the equal-weight power law
+  with vanishing for unequal weights.
 
 ## iii. Table of contents
 
 - A. Squared separation
 - B. The power law and its Ward identities
-- C. Uniqueness up to normalization
+- C. Classification of scalar two-point functions
 
 ## iv. References
 
@@ -165,7 +171,7 @@ lemma twoPointPowerLaw_ward (Δ : ℂ) :
     simp [specialConformalWeight, Fin.sum_univ_two, mul_add]
 
 /-!
-## C. Uniqueness up to normalization
+## C. Classification of scalar two-point functions
 -/
 
 /-- The derivative of a zero-weight scalar two-point solution vanishes at distinct insertions. -/
@@ -235,6 +241,25 @@ lemma WardOnSeparated.twoPoint_classification (hd : 1 < d) {Δ : ℂ}
   have hx : Function.Injective (![1, 0] : Fin 2 → Fin d → ℝ) := by
     simp [Function.Injective, Fin.forall_fin_two, hone, Ne.symm hone]
   exact mul_right_cancel₀ (twoPointPowerLaw_ne_zero Δ _) ((ha _ hx).symm.trans (he _ hx))
+
+/-- In dimension at least two, a scalar two-point function at distinct points is a unique
+multiple of the power law for equal weights and vanishes for unequal weights. -/
+lemma WardOnSeparated.twoPoint_classification_all_weights (hd : 1 < d) {δ : Fin 2 → ℂ}
+    {G : (Fin 2 → Fin d → ℝ) → ℂ} (h : WardOnSeparated δ G) :
+    if δ 0 = δ 1 then
+      ∃! c : ℂ, ∀ x : Fin 2 → Fin d → ℝ, Function.Injective x →
+        G x = c * twoPointPowerLaw (δ 0) x
+    else
+      ∀ x : Fin 2 → Fin d → ℝ, Function.Injective x → G x = 0 := by
+  split
+  next he =>
+    have hδ : δ = fun _ => δ 0 := by
+      apply funext
+      rw [Fin.forall_fin_two]
+      exact ⟨rfl, he.symm⟩
+    rw [hδ] at h
+    exact h.twoPoint_classification hd
+  next hne => exact fun x hx => h.twoPoint_eq_zero_of_ne hx hne
 
 end ConformalFieldTheory.ScalarWard
 
