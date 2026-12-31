@@ -37,6 +37,7 @@ public import Physlib.ClassicalMechanics.Lagrangian.CriticalPoint
 public import Physlib.ClassicalMechanics.Lagrangian.FirstVariation
 public import Physlib.ClassicalMechanics.Lagrangian.TotalDerivativeEquivalence
 public import Physlib.ClassicalMechanics.Mass.MassUnit
+public import Physlib.ClassicalMechanics.NewtonianGravity.GravitationalConstant
 public import Physlib.ClassicalMechanics.OrbitalMechanics.VisViva
 public import Physlib.ClassicalMechanics.Pendulum.CoplanarDoublePendulum
 public import Physlib.ClassicalMechanics.Pendulum.MiscellaneousPendulumPivotMotions
@@ -185,6 +186,7 @@ public import Physlib.Mathematics.ForMathlib.Fin.Involutions
 public import Physlib.Mathematics.ForMathlib.Geometry.Manifold.Sphere
 public import Physlib.Mathematics.ForMathlib.HasTemperateGrowth
 public import Physlib.Mathematics.ForMathlib.Hermitian
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.HilbertBasis
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.Parseval
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.PolarDecomposition
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
@@ -277,6 +279,7 @@ public import Physlib.Meta.TransverseTactics
 public import Physlib.Optics.Basic
 public import Physlib.Optics.Frequency
 public import Physlib.Optics.Interface.Fresnel
+public import Physlib.Optics.Interface.Jones
 public import Physlib.Optics.Polarization.Basic
 public import Physlib.Optics.Polarization.CoherencyMatrix
 public import Physlib.Optics.Polarization.Jones

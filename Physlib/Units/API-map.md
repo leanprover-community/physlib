@@ -167,10 +167,12 @@ of the quantity it measures. The speed of light is such a constant. Its type con
 strictly positive reals, which is why it needs the scaling by a strictly positive factor, and it
 carries the dimension of a length over a time; its value in our world is exactly 299792458
 metres per second. [74][75] The Boltzmann constant is recorded in the same way, with the dimension
-of an energy over a temperature and an exact value in our world. [77] Newton's constant and
-Planck's constant are to be recorded in the same way. [TODO] There are units in which the speed
-of light and the Boltzmann constant are both one. [76] In Planck units Newton's constant and the
-reduced Planck constant are one as well. [TODO]
+of an energy over a temperature and an exact value in our world. [77] Newton's constant is
+recorded in the same way, with the dimension of a length cubed over mass over time squared and
+the measured CODATA 2022 value in our world. [80] Planck's constant is to be recorded in the
+same way. [TODO] There are units in which the speed of light, Newton's constant and the
+Boltzmann constant are all one. [76] In Planck units Newton's constant and the reduced Planck
+constant are one as well. [TODO]
 
 ### Calculus and dimensional correctness
 
@@ -368,6 +370,9 @@ the numerical oscillator, and has its derivative from the generic transport of d
    `BoltzmannConstant.instHasDim`, `boltzmannConstant`, `boltzmannConstant_in_SI`
 78. Physlib/Units/WithDim/Mass.lean — `Mass`
 79. Physlib/Units/WithDim/Velocity.lean — `Velocity`
+80. Physlib/ClassicalMechanics/NewtonianGravity/GravitationalConstant.lean —
+   `GravitationalConstant`,
+   `GravitationalConstant.instHasDim`, `gravitationalConstant`, `gravitationalConstant_in_SI`
 
 ## References
 
