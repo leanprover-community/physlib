@@ -1066,6 +1066,7 @@ public import PhyslibAlpha.SpaceAndTime.ReferenceFrame.Galilean
 public import PhyslibAlpha.SpaceAndTime.Space.Axisymmetric
 public import PhyslibAlpha.SpaceAndTime.Space.ContMDiff
 public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.Cutoff
 public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div

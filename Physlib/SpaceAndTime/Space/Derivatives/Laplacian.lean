@@ -29,6 +29,10 @@ functions defined on `Space d`.
 - `laplacian_eq_sum_deriv_deriv` : The Laplacian of Mathlib of a function on `Space d` is the sum
   of its second space derivatives.
 - `laplacian_eq_mathlib_laplacian` : Our Laplacian agrees with the Laplacian of Mathlib.
+- `laplacian_comp_smul` : The Laplacian of `x ↦ f (c • x)` is `c²` times the Laplacian of `f`
+  at `c • x`.
+- `laplacian_eq_zero_of_eventuallyEq_const` : The Laplacian vanishes where the function is
+  locally constant.
 
 ## iii. Table of contents
 
@@ -40,6 +44,8 @@ functions defined on `Space d`.
   - C.2. The Laplacian of a distribution on a test function
 - D. Composition with a linear isometry
 - E. The Laplacian of Mathlib in terms of space derivatives
+- F. Composition with a scalar multiple
+- G. Locally constant functions
 
 ## iv. References
 
@@ -212,5 +218,44 @@ lemma laplacian_eq_mathlib_laplacian {d : ℕ} (f : Space d → ℝ) (x : Space 
 
 TODO "Generalize `Space.laplacian` to functions valued in an `RCLike` field, so that
   `laplacian_eq_mathlib_laplacian` also covers complex-valued functions."
+
+/-!
+
+## F. Composition with a scalar multiple
+
+-/
+
+/-- The Laplacian of `x ↦ f (c • x)` at `x` is `c²` times the Laplacian of `f` at `c • x`. -/
+lemma laplacian_comp_smul {d : ℕ} (f : Space d → ℝ) (c : ℝ) (x : Space d)
+    (hf : DifferentiableAt ℝ (fderiv ℝ f) (c • x)) :
+    Δ (fun y => f (c • y)) x = c ^ 2 * Δ f (c • x) := by
+  simp only [laplacian_eq_sum_snd_deriv, deriv_eq_fderiv_fun, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have h1 : (fun y => fderiv ℝ (fun y => f (c • y)) y (basis i)) =
+      fun y => c * fderiv ℝ f (c • y) (basis i) := by
+    funext y
+    rw [fderiv_comp_smul]
+    simp
+  have hd : DifferentiableAt ℝ (fun y => fderiv ℝ f (c • y) (basis i)) x :=
+    (hf.clm_apply (differentiableAt_const _)).comp x (differentiableAt_id.const_smul c)
+  rw [h1, fderiv_const_mul hd, fderiv_comp_smul (f := fun z => fderiv ℝ f z (basis i))]
+  simp only [_root_.smul_apply, smul_eq_mul]
+  ring
+
+/-!
+
+## G. Locally constant functions
+
+-/
+
+/-- The Laplacian vanishes at a point near which the function is constant. -/
+lemma laplacian_eq_zero_of_eventuallyEq_const {d : ℕ} {f : Space d → ℝ} {y : Space d} {a : ℝ}
+    (h : f =ᶠ[nhds y] fun _ => a) : Δ f y = 0 := by
+  have h' : ∀ v : Space d, (fun z => fderiv ℝ f z v) =ᶠ[nhds y] fun _ => 0 := fun v => by
+    filter_upwards [h.eventually_nhds] with z (hz : f =ᶠ[nhds z] fun _ => a)
+    simp [hz.fderiv_eq]
+  rw [laplacian_eq_sum_snd_deriv]
+  simp only [deriv_eq_fderiv_fun]
+  exact Finset.sum_eq_zero fun i _ => by simp [(h' (basis i)).fderiv_eq]
 
 end Space
