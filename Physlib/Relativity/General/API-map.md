@@ -183,8 +183,8 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
 3. PhyslibAlpha/Mathematics/Analysis/SecondDifference.lean — `GeneralRelativity.secondDifference`,
    `GeneralRelativity.secondDifference_tendsto`,
    `GeneralRelativity.secondDifference_tendsto_of_tendsto_site`
-4. Physlib/Mathematics/Calculus/MatrixDeriv.lean — `DifferentiableAt.matrix_det`,
-   `DifferentiableAt.matrix_adjugate`, `DifferentiableAt.matrix_inv`
+4. Physlib/Mathematics/Calculus/MatrixDifferentiability.lean — `DifferentiableAt.matrix_det`,
+   `DifferentiableAt.matrix_adjugate_apply`, `DifferentiableAt.matrix_inv_apply`
 5. Physlib/Relativity/Tensors/Reindexing.lean — `IsReindexing.inv_eq_of_rightInverse`,
    `IsReindexing.inv_eq_self_of_involutive`, `IsReindexing.inv_swap_two_eq`,
    `IsReindexing.inv_cycle_last_three_eq`
