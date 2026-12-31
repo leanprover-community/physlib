@@ -27,6 +27,8 @@ under addition, nonnegative real scaling, and congruence `J C Jᴴ`, `CoherencyM
 ## ii. Key results
 
 - `Optics.CoherencyMatrix` : Bundled `2 × 2` complex positive-semidefinite coherency matrix.
+- `Optics.CoherencyMatrix.intensity` : Total intensity `Re (Tr C)` of a coherency matrix.
+- `Optics.CoherencyMatrix.intensity_nonneg` : Nonnegativity of coherency-matrix intensity.
 - `Optics.JonesVector.toCoherencyMatrix` : Outer product of a Jones vector with itself.
 - `Optics.JonesVector.toCoherencyMatrix_globalPhase` : Invariance under unit-norm global phase.
 - `Optics.JonesMatrix.actCoherencyMatrix` : `ℝ≥0`-linear congruence action `J C Jᴴ`.
@@ -101,6 +103,21 @@ instance instModuleNNReal : Module ℝ≥0 CoherencyMatrix where
   smul_add a C D := by ext : 1; simp
   add_smul a b C := by ext : 1; simp [add_smul]
   zero_smul C := by ext : 1; simp
+
+/-- Total intensity `Re (Tr C)` of a coherency matrix. -/
+def intensity (C : CoherencyMatrix) : ℝ :=
+  (C.mat.trace).re
+
+lemma intensity_eq (C : CoherencyMatrix) :
+    C.intensity = (C.mat 0 0).re + (C.mat 1 1).re := by
+  simp [intensity, Matrix.trace_fin_two]
+
+lemma intensity_nonneg (C : CoherencyMatrix) : 0 ≤ C.intensity :=
+  (Complex.nonneg_iff.mp C.posSemidef.trace_nonneg).1
+
+/-- The diagonal entries of a coherency matrix are real. -/
+lemma diag_im_eq_zero (C : CoherencyMatrix) (i : Fin 2) : (C.mat i i).im = 0 :=
+  (Complex.nonneg_iff.mp (C.posSemidef.diag_nonneg (i := i))).2.symm
 
 end CoherencyMatrix
 
