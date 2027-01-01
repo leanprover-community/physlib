@@ -387,7 +387,8 @@ lemma deriv_axialScale_ne (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 �
     ring
   simpa only [mul_assoc] using hAB
 
-/-- `∂_μ a²(sinh²ξ + sin²η)` along the two chart directions and zero otherwise. -/
+/-- The spacetime partial derivative of the scale `a²(sinh²ξ + sin²η)` is `2a² sinh ξ cosh ξ`
+along `ξ`, `2a² sin η cos η` along `η`, and zero elsewhere. -/
 lemma deriv_scale_any (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.scale y) x =
       (if μ = Sum.inr 0 then
@@ -406,7 +407,8 @@ lemma deriv_scale_any (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ F
     · rw [deriv_scale_ne S x μ hξ hη]
       simp [hξ, hη]
 
-/-- `∂_μ a² sinh²ξ sin²η` along the two chart directions and zero otherwise. -/
+/-- The spacetime partial derivative of the axial scale `a² sinh²ξ sin²η` is
+`2a² sinh ξ cosh ξ sin²η` along `ξ`, `2a² sinh²ξ sin η cos η` along `η`, and zero elsewhere. -/
 lemma deriv_axialScale_any (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.axialScale y) x =
       (if μ = Sum.inr 0 then

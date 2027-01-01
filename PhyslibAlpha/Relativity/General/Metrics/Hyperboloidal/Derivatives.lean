@@ -233,7 +233,8 @@ lemma deriv_inv_metricFn_ne (S : HyperboloidalMetric) (x : SpaceTime 3)
   rw [deriv_inv_metricFn_any S x hf hf0 μ]
   simp [hμ]
 
-/-- `∂_μ a²(cosh²μ - sin²ν)` along the two chart directions and zero otherwise. -/
+/-- The spacetime partial derivative of the scale `a²(cosh²μ - sin²ν)` is
+`2a² cosh μ sinh μ` along `μ`, `-2a² sin ν cos ν` along `ν`, and zero elsewhere. -/
 lemma deriv_scale_any (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.scale y) x =
       (if μ = Sum.inr 0 then
@@ -261,7 +262,8 @@ lemma deriv_scale_ne (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕
   rw [deriv_scale_any S x μ]
   simp [hξ, hη]
 
-/-- `∂_μ a² cosh²μ sin²ν` along the two chart directions and zero otherwise. -/
+/-- The spacetime partial derivative of the axial scale `a² cosh²μ sin²ν` is
+`2a² cosh μ sinh μ sin²ν` along `μ`, `2a² cosh²μ sin ν cos ν` along `ν`, and zero elsewhere. -/
 lemma deriv_axialScale_any (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.axialScale y) x =
       (if μ = Sum.inr 0 then

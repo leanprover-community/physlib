@@ -252,7 +252,8 @@ lemma deriv_inv_metricFn (S : ToroidalMetric) (x : SpaceTime 3)
   have := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
   by_cases hμ : μ = Sum.inr 0 <;> simpa [xiCoord, hμ] using this
 
-/-- `∂_ξ a²/D² = -2a² sinh ξ/D³`, `∂_η a²/D² = -2a² sin η/D³`, and zero otherwise. -/
+/-- The spacetime partial derivative of the scale `a²/D²`, where `D = cosh ξ - cos η`, is
+`-2a² sinh ξ/D³` along `ξ`, `-2a² sin η/D³` along `η`, and zero elsewhere. -/
 lemma deriv_scale_any (S : ToroidalMetric) (x : SpaceTime 3)
     (hD : Real.cosh (xiCoord x) - Real.cos (etaCoord x) ≠ 0) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.scale y) x =
@@ -273,8 +274,9 @@ lemma deriv_scale_any (S : ToroidalMetric) (x : SpaceTime 3)
     · simp only [hξ, hη]
       exact deriv_scale_ne S x μ hD hξ hη
 
-/-- `∂_ξ a² sinh²ξ/D² = 2a² sinh ξ(1 - cosh ξ cos η)/D³`, `∂_η a² sinh²ξ/D² =
--2a² sinh²ξ sin η/D³`, and zero otherwise. -/
+/-- The spacetime partial derivative of the axial scale `a² sinh²ξ/D²`, where
+`D = cosh ξ - cos η`, is `2a² sinh ξ(1 - cosh ξ cos η)/D³` along `ξ`,
+`-2a² sinh²ξ sin η/D³` along `η`, and zero elsewhere. -/
 lemma deriv_axialScale_any (S : ToroidalMetric) (x : SpaceTime 3)
     (hD : Real.cosh (xiCoord x) - Real.cos (etaCoord x) ≠ 0) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.axialScale y) x =
