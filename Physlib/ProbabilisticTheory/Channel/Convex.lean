@@ -36,6 +36,8 @@ tossing a coin between two different devices, so it adds no randomness of its ow
 
 - `Channel.perturbation_eq_zero_of_isExtreme` : an extreme channel admits only a zero two-sided
   perturbation.
+- `Channel.IsExtreme.eq_of_smul_le` : a channel with a positive multiple below an extreme channel
+  equals it.
 
 ## iii. Table of contents
 
@@ -147,5 +149,19 @@ lemma perturbation_eq_zero_of_isExtreme {Φ : Channel P Q} (h : IsExtreme Φ)
     (by change (1 / 2 : ℝ) < 1; norm_num) hm
   exact add_left_cancel (show Φ.toLinearMap + D = Φ.toLinearMap + 0 from
     (congrArg (fun Ψ : Channel P Q => Ψ.toLinearMap) hL).trans (add_zero _).symm)
+
+/-- If a positive multiple `t Ψ` of a channel lies below the extreme channel `Φ`, then
+`Ψ = Φ`. -/
+lemma IsExtreme.eq_of_smul_le {Φ Ψ : Channel P Q} (h : IsExtreme Φ) {t : ℝ} (ht : 0 < t)
+    (hle : ∀ A, 0 ≤ A → t • Ψ A ≤ Φ A) : Ψ = Φ := by
+  obtain ⟨s, hs, hst⟩ := exists_between (lt_min ht one_pos)
+  obtain ⟨hst, hs1⟩ := lt_min_iff.mp hst
+  have hr := sub_pos.mpr hs1
+  let Χ : Channel P Q := .ofLinearMap ((1 - s)⁻¹ • (Φ.toLinearMap - s • Ψ.toLinearMap))
+    (fun A hA ↦ smul_nonneg (inv_nonneg.mpr hr.le) (sub_nonneg.mpr
+      ((smul_le_smul_of_nonneg_right hst.le (map_nonneg Ψ hA)).trans (hle A hA))))
+    (by simp [inv_smul_eq_iff₀ hr.ne', sub_smul])
+  exact isExtreme_iff_forall_mix_eq.mp h Ψ Χ ⟨s, hs.le, hs1.le⟩ hs hs1 (toLinearMap_injective
+    ((congrArg _ (smul_inv_smul₀ hr.ne' _)).trans (add_sub_cancel _ _)))
 
 end Channel
