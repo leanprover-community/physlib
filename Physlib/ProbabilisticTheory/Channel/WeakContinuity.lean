@@ -16,14 +16,13 @@ An evolution is weakly continuous when every expectation value depends continuou
 
 ## i. Overview
 
-A particle moves along a line. If its position has a probability density then the probability to
-find it to the right of the origin changes continuously in time. For a particle at an exact position
-this probability jumps from zero to one when the particle passes the origin. Whether an evolution is
-continuous therefore depends on the states that are considered.
+An evolution is described by a channel `Φ t` for each time `t`. It is weakly continuous in a set
+`S` of states when the expectation value `ω (Φ t A)` is continuous in `t` for every state `ω` of `S`
+and every observable `A`. The observables do not have to be continuous in norm.
 
-An evolution is described by a channel `Φ t` for each time `t`. It is weakly continuous in a set `S`
-of states when the expectation value `ω (Φ t A)` is continuous in `t` for every state `ω` of `S` and
-every observable `A`.
+The set `S` matters. When a particle is translated the probability to find it in a region changes
+continuously if its position has a probability density. For a particle at an exact position this
+probability jumps.
 
 ## ii. Key results
 

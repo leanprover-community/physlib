@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.State.WeakTopology
 public import Physlib.ProbabilisticTheory.Classical.Channel
 public import Physlib.ProbabilisticTheory.Classical.Dirac
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -29,8 +28,6 @@ A probability distribution `μ` on the configuration space gives the normal stat
   state.
 - `ProbabilisticTheory.Classical.distributionEquiv` : normal states are probability
   distributions.
-- `ProbabilisticTheory.Classical.tendsto_weakObservables_iff` : observables converge in all normal
-  states when their averages converge for every probability distribution.
 
 ## iii. Table of contents
 
@@ -38,7 +35,6 @@ A probability distribution `μ` on the configuration space gives the normal stat
 - B. States of probability distributions
 - C. Probability distributions of normal states
 - D. Normal states are probability distributions
-- E. Convergence in all probability distributions
 
 ## iv. References
 
@@ -50,7 +46,7 @@ A probability distribution `μ` on the configuration space gives the normal stat
 
 namespace ProbabilisticTheory.Classical
 
-open MeasureTheory Filter Topology
+open MeasureTheory
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
@@ -184,16 +180,5 @@ lemma ofDistribution_injective {ν : Measure X} [IsProbabilityMeasure ν]
     (h : ofDistribution μ = ofDistribution ν) : μ = ν :=
   congrArg Subtype.val <| distributionEquiv.symm.injective
     (a₁ := ⟨μ, inferInstance⟩) (a₂ := ⟨ν, inferInstance⟩) (Subtype.ext h)
-
-/-! ## E. Convergence in all probability distributions -/
-
-/-- Observables converge in all normal states exactly when their averages converge for every
-probability distribution. -/
-lemma tendsto_weakObservables_iff {ι : Type*} {l : Filter ι} {f : ι → Observables (measurable X)}
-    {g : Observables (measurable X)} :
-    Tendsto (State.toWeakObservables {ω | ω.IsNormal} ∘ f) l (𝓝 (State.toWeakObservables _ g)) ↔
-      ∀ μ : ProbabilityMeasure X, Tendsto (fun i ↦ ∫ x, f i x ∂μ) l (𝓝 (∫ x, g x ∂μ)) :=
-  State.tendsto_weakObservables_iff.trans
-    (Subtype.forall'.trans distributionEquiv.forall_congr_left)
 
 end ProbabilisticTheory.Classical

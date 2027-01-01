@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Physlib.ProbabilisticTheory.State.Pairing
-public import Physlib.ProbabilisticTheory.State.WeakTopology
 public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
 
 /-!
@@ -33,15 +32,12 @@ increase to the expectation value of `A`.
 - `QuantumMechanics.DensityOperator.ofState` : the density operator of a normal state.
 - `QuantumMechanics.DensityOperator.inner_ofState` : the matrix elements of the density operator.
 - `QuantumMechanics.DensityOperator.equivNormalState` : the density operators are the normal states.
-- `QuantumMechanics.tendsto_weakObservables_iff` : observables converge in all normal states when
-  their expectation values converge in every density operator.
 
 ## iii. Table of contents
 
 - A. The operator of a state
 - B. Normal states on rank-one operators
 - C. Normal states are density operators
-- D. Convergence in all density operators
 
 ## iv. References
 
@@ -51,7 +47,7 @@ increase to the expectation value of `A`.
 
 @[expose] public section
 
-open ProbabilisticTheory ContinuousLinearMap InnerProductSpace Filter Topology
+open ProbabilisticTheory ContinuousLinearMap InnerProductSpace
 open scoped ComplexOrder InnerProductSpace
 
 namespace QuantumMechanics
@@ -147,17 +143,5 @@ noncomputable def equivNormalState :
   right_inv ω := Subtype.ext (toState_ofState ω.2)
 
 end DensityOperator
-
-/-! ## D. Convergence in all density operators -/
-
-/-- Observables converge in all normal states exactly when their expectation values converge in
-every density operator. This is ultraweak convergence. -/
-lemma tendsto_weakObservables_iff {l : Filter ι} {A : ι → (quantum H).Observables}
-    {B : (quantum H).Observables} :
-    Tendsto (State.toWeakObservables {ω | UpperScottContinuous ω} ∘ A) l
-        (𝓝 (State.toWeakObservables _ B)) ↔
-      ∀ ρ : DensityOperator H, Tendsto (fun i ↦ ρ.toState (A i)) l (𝓝 (ρ.toState B)) :=
-  State.tendsto_weakObservables_iff.trans
-    (Subtype.forall'.trans DensityOperator.equivNormalState.symm.forall_congr_left)
 
 end QuantumMechanics
