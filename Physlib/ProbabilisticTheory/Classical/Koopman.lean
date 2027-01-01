@@ -88,6 +88,13 @@ lemma ofKernel_deterministic (φ : Y → X) (hφ : Measurable φ) :
   rw [ofKernel_apply, Kernel.deterministic_apply,
     integral_dirac' _ _ (measurable_coe f).stronglyMeasurable, coe_koopman, Function.comp_apply]
 
+/-- A change of configuration moves the probability distribution of a state. -/
+lemma comap_koopman_ofDistribution (φ : Y → X) (hφ : Measurable φ) (μ : Measure Y)
+    [IsProbabilityMeasure μ] :
+    (ofDistribution μ).comap (koopman φ hφ) = ofDistribution (μ.map φ) := by
+  ext f
+  exact (integral_map hφ.aemeasurable (measurable_coe f).aestronglyMeasurable).symm
+
 /-! ## B. Extreme channels are Koopman channels -/
 
 /-- A Koopman channel is normal. -/
