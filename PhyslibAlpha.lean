@@ -586,6 +586,7 @@ public import PhyslibAlpha.ProbabilisticTheory.Algebra.Derivation
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.NuclearInvolution
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Statistics
 public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.Automorphism
+public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.CHSH
 public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.Commutative
 public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.ConjugationSymmetry
 public import PhyslibAlpha.ProbabilisticTheory.CStarAlgebra.GNS
