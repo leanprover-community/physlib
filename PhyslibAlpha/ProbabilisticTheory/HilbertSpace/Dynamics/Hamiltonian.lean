@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.Mathematics.ForMathlib.ContinuousCompletelyPositiveMap
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Dynamics.Automorphism
 
 /-!
@@ -28,6 +29,8 @@ unchanged, and this is the only freedom.
   uniquely.
 - `UnitaryOneParameterGroup.hamiltonianFlow_add_smul_one` : shifting the Hamiltonian by a constant
   leaves the flow unchanged.
+- `UnitaryOneParameterGroup.isCompletelyPositive_hamiltonianFlow` : the flow at each time is
+  completely positive.
 
 ## iii. Table of contents
 
@@ -37,6 +40,7 @@ unchanged, and this is the only freedom.
 - D. Differential characterization
 - E. Hamiltonians modulo scalar shifts
 - F. Classification up to star-automorphism conjugation
+- G. Complete positivity
 
 ## iv. References
 
@@ -306,6 +310,16 @@ lemma hamiltonianFlow_iff_exists_unitary (ℏ : ℝ) (hℏ : ℏ ≠ 0) [Nontriv
     apply hamiltonianFlow_map_add_smul_one ℏ (Unitary.conjStarAlgAut ℂ (H →L[ℂ] H) V) Hm K c
     apply Subtype.ext
     simpa [Unitary.conjStarAlgAut_apply] using hc
+
+/-! ## G. Complete positivity -/
+
+/-- The Hamiltonian flow at time `t` is completely positive: by `hamiltonianFlow_apply` it is the
+congruence `a ↦ U(t) a U(t)⋆`. -/
+lemma isCompletelyPositive_hamiltonianFlow (ℏ : ℝ) (Hm : Observable (H →L[ℂ] H)) (t : ℝ) :
+    (ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H) (unitaryEvolution ℏ Hm t : H →L[ℂ] H)
+      (star (unitaryEvolution ℏ Hm t : H →L[ℂ] H))).IsCompletelyPositive := by
+  simpa using ContinuousLinearMap.isCompletelyPositive_mulLeftRight_star
+    (star (unitaryEvolution ℏ Hm t : H →L[ℂ] H))
 
 end UnitaryOneParameterGroup
 
