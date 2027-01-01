@@ -6,6 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Algebra.Group.AddChar
+public import Physlib.ProbabilisticTheory.Channel.Reversible
 public import Physlib.ProbabilisticTheory.State.Metric
 public import Physlib.ProbabilisticTheory.State.WeakTopology
 
@@ -24,21 +25,24 @@ The set `S` matters. When a particle is translated the probability to find it in
 continuously if its position has a probability density. For a particle at an exact position this
 probability jumps.
 
+An evolution is Markovian when it has no memory. The channels then form a semigroup, so evolving for
+a time `s + t` is the same as evolving for `t` and then for `s`.
+
 ## ii. Key results
 
 - `Channel.IsWeaklyContinuous` : the expectation values in the states of `S` are continuous.
 - `Channel.isWeaklyContinuous_iff_continuous_toWeakObservables` : weak continuity is continuity of
   the evolving observables in the topology of the expectation values.
-- `Channel.isWeaklyContinuous_iff_continuousAt_one` : for a group of channels continuity at the
-  identity is enough.
-- `Channel.isWeaklyContinuous_of_continuousAt_zero` : a semigroup of channels is weakly continuous
+- `Channel.isWeaklyContinuous_iff_continuousAt_one` : for reversible evolutions continuity at
+  the identity is enough.
+- `Channel.isWeaklyContinuous_of_continuousAt_zero` : a Markovian evolution is weakly continuous
   when the states evolve continuously at time zero.
 
 ## iii. Table of contents
 
 - A. Weakly continuous evolutions
-- B. Groups of channels
-- C. Semigroups of channels
+- B. Reversible evolutions
+- C. Markovian evolutions
 
 ## iv. References
 
@@ -53,6 +57,7 @@ open ProbabilisticTheory Filter Topology NNReal
 namespace Channel
 
 variable {P Q : ProbabilisticTheory} {ι : Type*} [TopologicalSpace ι]
+  {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-! ## A. Weakly continuous evolutions -/
 
@@ -70,23 +75,23 @@ lemma isWeaklyContinuous_iff_continuous_toWeakObservables {S : Set Q.State}
     State.tendsto_weakObservables_iff]
   grind
 
-/-! ## B. Groups of channels -/
+/-! ## B. Reversible evolutions -/
 
-/-- A group of channels is weakly continuous exactly when the expectation values are continuous at
-the identity. -/
-lemma isWeaklyContinuous_iff_continuousAt_one {G : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] {S : Set P.State} {Φ : G →* Channel P P} :
-    IsWeaklyContinuous S Φ ↔ ∀ A, ∀ ω ∈ S, ContinuousAt (fun g ↦ ω (Φ g A)) 1 := by
+/-- A group of reversible transformations is weakly continuous exactly when the expectation values
+are continuous at the identity. -/
+lemma isWeaklyContinuous_iff_continuousAt_one {S : Set P.State} {Φ : G →* Reversible P P} :
+    IsWeaklyContinuous S (fun g ↦ (Φ g).toChannel) ↔
+      ∀ A, ∀ ω ∈ S, ContinuousAt (fun g ↦ ω (Φ g A)) 1 := by
   refine ⟨fun h A ω hω ↦ (h A ω hω).continuousAt, fun h A ω hω ↦ ?_⟩
   rw [continuous_iff_continuousAt]
   intro g
   rw [ContinuousAt, ← map_mul_right_nhds_one g, tendsto_map'_iff]
   simpa [Function.comp_def, ContinuousAt] using h (Φ g A) ω hω
 
-/-! ## C. Semigroups of channels -/
+/-! ## C. Markovian evolutions -/
 
-/-- A state that evolves continuously under a semigroup at time zero evolves continuously at all
-times. -/
+/-- A state that evolves continuously at time zero under a Markovian evolution evolves continuously
+at all times. -/
 lemma continuous_comap_of_continuousAt_zero {Φ : AddChar ℝ≥0 (Channel P P)} {ω : P.State}
     (h : ContinuousAt (fun t ↦ ω.comap (Φ t)) 0) : Continuous fun t ↦ ω.comap (Φ t) := by
   refine (Metric.uniformContinuous_iff.mpr fun ε hε ↦ ?_).continuous
@@ -100,8 +105,7 @@ lemma continuous_comap_of_continuousAt_zero {Φ : AddChar ℝ≥0 (Channel P P)}
   refine (State.dist_comap_le _ ω (Φ s)).trans_lt ?_
   simpa using @hball u (by simpa [NNReal.dist_eq] using hst)
 
-/-- A semigroup of channels is weakly continuous when the states evolve continuously at time
-zero. -/
+/-- A Markovian evolution is weakly continuous when the states evolve continuously at time zero. -/
 lemma isWeaklyContinuous_of_continuousAt_zero {Φ : AddChar ℝ≥0 (Channel P P)} {S : Set P.State}
     (h : ∀ ω ∈ S, ContinuousAt (fun t ↦ ω.comap (Φ t)) 0) : IsWeaklyContinuous S Φ := by
   intro A ω hω

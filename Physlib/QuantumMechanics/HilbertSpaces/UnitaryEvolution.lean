@@ -44,12 +44,13 @@ namespace QuantumMechanics
 
 variable? {H : Type*} [QuantumHilbertSpace H] =>
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {ι : Type*} [TopologicalSpace ι]
 
 /-! ## A. Continuity of expectation values -/
 
 /-- If state vectors evolve continuously then the expectation values of all observables in all
 density operators are continuous in time. -/
-lemma isWeaklyContinuous_ofUnitary {ι : Type*} [TopologicalSpace ι] {U : ι → unitary 𝓑(H)}
+lemma isWeaklyContinuous_ofUnitary {U : ι → unitary 𝓑(H)}
     (hU : ∀ x, Continuous fun t ↦ (U t : 𝓑(H)) x) :
     Channel.IsWeaklyContinuous (Set.range (DensityOperator.toState (H := H)))
       fun t ↦ (Channel.ofUnitary (U t)).toChannel := by

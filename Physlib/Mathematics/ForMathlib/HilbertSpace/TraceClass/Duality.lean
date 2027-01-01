@@ -43,6 +43,7 @@ open scoped ComplexOrder InnerProductSpace
 namespace ContinuousLinearMap.TraceClass
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  {ι : Type*} [TopologicalSpace ι]
 
 /-! ## A. The pairing with bounded operators -/
 
@@ -65,7 +66,7 @@ lemma norm_tracePairing (A : H →L[ℂ] H) : ‖tracePairing A‖ = ‖A‖ := 
 
 /-- If the matrix elements of bounded operators `A t` are continuous in `t` and the operators have a
 common bound then the traces `tr (A t T)` are continuous in `t`. -/
-lemma continuous_trace_smul {ι : Type*} [TopologicalSpace ι] {A : ι → H →L[ℂ] H} {C : NNReal}
+lemma continuous_trace_smul {A : ι → H →L[ℂ] H} {C : NNReal}
     (hC : ∀ t, ‖A t‖ ≤ C) (hA : ∀ x y : H, Continuous fun t ↦ ⟪y, A t x⟫_ℂ) (T : TraceClass H) :
     Continuous fun t ↦ trace (A t • T) := by
   have hspan : ∀ S ∈ Submodule.span ℂ (Set.range (Function.uncurry (rankOne (H := H)))),
