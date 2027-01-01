@@ -21,6 +21,8 @@ along the second string.
 ## ii. Key results
 
 - `ConfigurationSpace.toSpace` gives the two positions subject to the string length constraints.
+- `ConfigurationSpace.norm_toSpace_snd_mem_Icc` bounds the distance from the pivot to the second
+  bob by the difference and the sum of the two string lengths.
 - `ConfigurationSpace.toSpace_injective` shows that they determine the configuration when both
   strings have nonzero length.
 
@@ -92,6 +94,21 @@ lemma norm_toSpace_fst (q : ConfigurationSpace) :
 lemma norm_toSpace_snd_sub_fst (q : ConfigurationSpace) :
     ‖(toSpace P q).2 - (toSpace P q).1‖ = |P.ℓ₂| := by
   simp [toSpace]
+
+/-- The second bob is at least the difference and at most the sum of the two string lengths
+from the pivot. The bounds are reached when the strings point in opposite or equal
+directions. -/
+lemma norm_toSpace_snd_mem_Icc (q : ConfigurationSpace) :
+    ‖(toSpace P q).2‖ ∈ Set.Icc |(|P.ℓ₁| - |P.ℓ₂|)| (|P.ℓ₁| + |P.ℓ₂|) := by
+  set p := toSpace P q
+  have h₁ : ‖p.1‖ = |P.ℓ₁| := norm_toSpace_fst P q
+  have h₂ : ‖p.2 - p.1‖ = |P.ℓ₂| := norm_toSpace_snd_sub_fst P q
+  have hadd : ‖p.2‖ ≤ ‖p.2 - p.1‖ + ‖p.1‖ := by
+    simpa using norm_add_le (p.2 - p.1) p.1
+  have hfst : ‖p.1‖ ≤ ‖p.2‖ + ‖p.2 - p.1‖ := by
+    simpa using norm_sub_le p.2 (p.2 - p.1)
+  have hsub : ‖p.2 - p.1‖ ≤ ‖p.2‖ + ‖p.1‖ := norm_sub_le p.2 p.1
+  exact ⟨abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩, by linarith⟩
 
 /-- For nonzero string lengths, the two bob positions determine both string angles. -/
 lemma toSpace_injective (h₁ : P.ℓ₁ ≠ 0) (h₂ : P.ℓ₂ ≠ 0) :
