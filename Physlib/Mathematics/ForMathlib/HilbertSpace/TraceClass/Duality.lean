@@ -43,7 +43,6 @@ open scoped ComplexOrder InnerProductSpace
 namespace ContinuousLinearMap.TraceClass
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-  {ι : Type*} [TopologicalSpace ι]
 
 /-! ## A. The pairing with bounded operators -/
 
@@ -63,30 +62,6 @@ lemma norm_tracePairing (A : H →L[ℂ] H) : ‖tracePairing A‖ = ‖A‖ := 
   · intro x y hx hy
     rw [inner_re_symm]
     simpa [hx, hy] using (RCLike.re_le_norm _).trans ((tracePairing A).le_opNorm (rankOne x y))
-
-/-- If the matrix elements of bounded operators `A t` are continuous in `t` and the operators have a
-common bound then the traces `tr (A t T)` are continuous in `t`. -/
-lemma continuous_trace_smul {A : ι → H →L[ℂ] H} {C : NNReal}
-    (hC : ∀ t, ‖A t‖ ≤ C) (hA : ∀ x y : H, Continuous fun t ↦ ⟪y, A t x⟫_ℂ) (T : TraceClass H) :
-    Continuous fun t ↦ trace (A t • T) := by
-  have hspan : ∀ S ∈ Submodule.span ℂ (Set.range (Function.uncurry (rankOne (H := H)))),
-      Continuous fun t ↦ tracePairing (A t) S := by
-    intro S hS
-    induction hS using Submodule.span_induction with
-    | mem _ h =>
-      obtain ⟨⟨x, y⟩, rfl⟩ := h
-      simpa using hA x y
-    | zero => simpa using continuous_const
-    | add _ _ _ _ h₁ h₂ =>
-      simp only [map_add]
-      exact h₁.add h₂
-    | smul c _ _ h =>
-      simp only [map_smul]
-      exact h.const_smul c
-  exact (continuous_prod_of_dense_continuous_lipschitzWith
-    (fun p : TraceClass H × ι ↦ tracePairing (A p.2) p.1) C dense_span_rankOne hspan
-    fun t ↦ (tracePairing (A t)).lipschitzWith_of_opNorm_le
-      ((norm_tracePairing _).trans_le (hC t))).comp (.prodMk_right T)
 
 /-! ## B. The predual -/
 

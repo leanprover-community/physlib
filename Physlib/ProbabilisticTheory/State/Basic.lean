@@ -78,12 +78,6 @@ def comap (ω : Q.State) (f : Channel P Q) : P.State := ω.comp f
 lemma comap_apply (ω : Q.State) (f : Channel P Q) (x : P.Observables) :
     ω.comap f x = ω (f x) := rfl
 
-@[simp]
-lemma comap_one (ω : P.State) : ω.comap 1 = ω := rfl
-
-lemma comap_mul (ω : P.State) (f g : Channel P P) :
-    ω.comap (f * g) = (ω.comap f).comap g := rfl
-
 /-!
 
 ## C. Pure states

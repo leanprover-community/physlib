@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.State.Basic
 public import Physlib.ProbabilisticTheory.Effect.Metric
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
@@ -29,7 +28,6 @@ That bound induces a genuine operator-norm distance between states, `dist`, maki
 - `ProbabilisticTheory.State.abs_apply_le_orderUnitNorm` : a state's values are bounded by the
   order-unit norm.
 - `ProbabilisticTheory.State.dist` : the operator-norm distance between states.
-- `ProbabilisticTheory.State.dist_comap_le` : channels do not increase the distance between states.
 - `ProbabilisticTheory.State.distToPure` : a state's infimum distance to the set of pure states.
 
 ## iii. Table of contents
@@ -50,7 +48,7 @@ open Effect
 
 namespace ProbabilisticTheory.State
 
-variable {P Q : ProbabilisticTheory}
+variable {P : ProbabilisticTheory}
 
 /-!
 
@@ -140,11 +138,6 @@ noncomputable instance instMetricSpace : MetricSpace P.State where
   dist_comm := dist_comm
   dist_triangle := dist_triangle
   eq_of_dist_eq_zero := eq_of_dist_eq_zero
-
-/-- A channel does not increase the distance between two states. -/
-lemma dist_comap_le (ω φ : Q.State) (T : Channel P Q) :
-    Dist.dist (ω.comap T) (φ.comap T) ≤ Dist.dist ω φ :=
-  ciSup_le fun A ↦ le_ciSup (dist_bddAbove ω φ) ⟨T A, (T.orderUnitNorm_apply_le A).trans A.2⟩
 
 /-!
 
