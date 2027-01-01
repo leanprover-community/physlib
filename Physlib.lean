@@ -511,7 +511,8 @@ public import Physlib.QuantumMechanics.HarmonicOscillator.OneDimension.Examples
 public import Physlib.QuantumMechanics.HarmonicOscillator.OneDimension.TISE
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
-public import Physlib.QuantumMechanics.HilbertSpaces.Effect
+public import Physlib.QuantumMechanics.HilbertSpaces.Effect.Basic
+public import Physlib.QuantumMechanics.HilbertSpaces.Effect.Limit
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Basic
 public import Physlib.QuantumMechanics.HilbertSpaces.FiniteTarget.Operators
 public import Physlib.QuantumMechanics.HilbertSpaces.NormalChannel
@@ -563,7 +564,8 @@ public import Physlib.QuantumMechanics.Operators.SpectralTheory.EssentiallySelfA
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.KatoRellich
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.Multiplication
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.SelfAdjoint
-public import Physlib.QuantumMechanics.Operators.SpectralTheory.SpectralMeasure
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.SpectralMeasure.Basic
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.SpectralMeasure.PVM
 public import Physlib.QuantumMechanics.Operators.SpectralTheory.Symmetric
 public import Physlib.QuantumMechanics.Operators.StateObservables.ExpectedValue
 public import Physlib.QuantumMechanics.Operators.StateObservables.IsEigenvector

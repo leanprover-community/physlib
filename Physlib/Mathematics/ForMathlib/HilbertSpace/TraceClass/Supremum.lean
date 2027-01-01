@@ -132,11 +132,11 @@ lemma tendsto_trace_smul_of_isLUB [Nonempty ι] (hA : Monotone A)
 
 /-- If `tr (Aᵢ T)` tends to `tr (B T)` for every trace-class operator `T` along an increasing family
 of self-adjoint operators `Aᵢ`, then `B` is the supremum of the family. -/
-lemma isLUB_of_tendsto_trace_smul [IsDirectedOrder ι] [Nonempty ι] (hA : Monotone A)
-    (h : ∀ T : TraceClass H, Tendsto (fun i ↦ trace ((A i : H →L[ℂ] H) • T)) atTop
+lemma isLUB_of_tendsto_trace_smul (hA : Monotone A) {l : Filter ι} [l.NeBot] (hl : l ≤ atTop)
+    (h : ∀ T : TraceClass H, Tendsto (fun i ↦ trace ((A i : H →L[ℂ] H) • T)) l
       (𝓝 (trace ((B : H →L[ℂ] H) • T)))) : IsLUB (Set.range A) B :=
   ⟨Set.forall_mem_range.mpr fun i ↦ le_of_tendsto_trace_smul (fun _ ↦ tendsto_const_nhds) h
-      ((eventually_ge_atTop i).mono fun _ hj ↦ hA hj),
+      (hl ((eventually_ge_atTop i).mono fun _ hj ↦ hA hj)),
     fun _ hC ↦ le_of_tendsto_trace_smul h (fun _ ↦ tendsto_const_nhds)
       (.of_forall fun i ↦ hC ⟨i, rfl⟩)⟩
 
@@ -148,7 +148,7 @@ lemma isLUB_sum_selfRankOne {ι : Type*} (b : HilbertBasis ι ℂ H) (C : H →L
     IsLUB (Set.range fun s : Finset ι ↦ ∑ i ∈ s, selfRankOne (star C (b i)))
       ⟨star C * C, .star_mul_self C⟩ := by
   refine isLUB_of_tendsto_trace_smul
-    (Finset.sum_mono_set_of_nonneg fun _ ↦ selfRankOne_nonneg _) fun T ↦ ?_
+    (Finset.sum_mono_set_of_nonneg fun _ ↦ selfRankOne_nonneg _) le_rfl fun T ↦ ?_
   have h := hasSum_trace (mulRight (star C) (C • T)) b
   rw [trace_mulRight, ← mul_smul] at h
   simpa [HasSum, Finset.sum_smul, trace_rankOne_smul, star_eq_adjoint, adjoint_inner_left] using h

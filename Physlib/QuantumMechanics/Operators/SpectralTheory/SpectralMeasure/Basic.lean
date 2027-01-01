@@ -99,6 +99,15 @@ def toFun (A : Set α) : H →L[ℂ] H := (toUniformConvergenceCLM _ _ _).symm (
 
 instance instCoeFun : CoeFun (SpectralMeasure α H) fun _ ↦ Set α → H →L[ℂ] H := ⟨toFun⟩
 
+/-- Spectral measures with the same projections of measurable sets are equal. -/
+@[ext]
+lemma ext {μS νS : SpectralMeasure α H} (h : ∀ A, MeasurableSet A → μS A = νS A) : μS = νS := by
+  have h' : μS.toVectorMeasure = νS.toVectorMeasure := VectorMeasure.ext h
+  cases μS
+  cases νS
+  cases h'
+  rfl
+
 lemma isStarProjection (A : Set α) : IsStarProjection (μS A) := μS.isStarProjection' A
 
 @[simp]
