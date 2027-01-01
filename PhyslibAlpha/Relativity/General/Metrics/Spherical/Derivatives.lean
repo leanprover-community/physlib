@@ -22,9 +22,9 @@ symmetric spacetime are read off from how `diag(-f(r), f(r)⁻¹, r², r² sin²
 chart. This module computes those derivatives for `StaticSphericalMetric`: the components depend on
 the chart only through the radial coordinate `r` and the polar angle `θ`, so each partial
 derivative is a multiple of the Kronecker deltas `δ_{μr}` and `δ_{μθ}`, and it vanishes on the
-off-diagonal components. The tools are the chain rule `deriv_comp_coord` for a function of a single
-coordinate, its consequences `deriv_radius_sq` and `deriv_sin_sq` for the two profiles that occur,
-the product rule `deriv_mul_apply`, and linearity `deriv_neg_apply`.
+off-diagonal components. The tools are the chain rule `deriv_comp_coord_of_hasDerivAt` for a
+function of a single coordinate, its consequences `deriv_radius_sq` and `deriv_sin_sq` for the two
+profiles that occur, the product rule `deriv_mul_apply`, and linearity `deriv_neg_apply`.
 
 ## ii. Key results
 
@@ -74,7 +74,7 @@ namespace Metrics.Spherical
 Every component of a static spherically symmetric metric depends on the chart only through the
 coordinates `r` and `θ`, so its spacetime derivative is the ordinary derivative of a profile times
 the Kronecker delta of the differentiated slot. The profile derivatives itself come from the chain
-rule `SpaceTime.deriv_comp_coord`.
+rule `SpaceTime.deriv_comp_coord_of_hasDerivAt`.
 
 -/
 
@@ -105,7 +105,7 @@ lemma deriv_radius_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
   have hfun : (fun y : SpaceTime 3 => radius y ^ 2) = fun y => (fun s : ℝ => s ^ 2) (radius y) :=
     rfl
   rw [hfun]
-  exact deriv_comp_coord (fun s : ℝ => s ^ 2) (2 * radius x) (Sum.inr 0) x hd μ
+  simpa [radius] using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hd
 
 /-- The squared sine of the polar angle has polar derivative `2 sin θ cos θ`. -/
 lemma deriv_sin_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -119,8 +119,7 @@ lemma deriv_sin_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
   have hfun : (fun y : SpaceTime 3 => Real.sin (polar y) ^ 2) =
       fun y => (fun s : ℝ => Real.sin s ^ 2) (polar y) := rfl
   rw [hfun]
-  exact deriv_comp_coord (fun s : ℝ => Real.sin s ^ 2)
-    (2 * Real.sin (polar x) * Real.cos (polar x)) (Sum.inr 1) x hd μ
+  simpa [polar] using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1) hd
 
 /-- The `φφ` profile `r² sin²θ` has radial derivative `2r sin²θ` and polar derivative
 `2 r² sin θ cos θ`. -/
@@ -142,7 +141,7 @@ lemma deriv_comp_radius (ψ : ℝ → ℝ) (x : SpaceTime 3)
     ∂_ μ (fun y => ψ (radius y)) x = deriv ψ (radius x) * (if μ = Sum.inr 0 then 1 else 0) := by
   have h : (fun y : SpaceTime 3 => ψ (radius y)) = fun y => ψ (y (Sum.inr 0)) := rfl
   rw [h]
-  exact deriv_comp_coord ψ (deriv ψ (radius x)) (Sum.inr 0) x hψ.hasDerivAt μ
+  simpa using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hψ.hasDerivAt
 
 /-- Spacetime derivative of the `g_tt` profile `-f ∘ r`. -/
 lemma deriv_neg_metricFn_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
@@ -154,8 +153,7 @@ lemma deriv_neg_metricFn_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
   have h : (fun y : SpaceTime 3 => S.metricFn (radius y))
       = fun y => S.metricFn (y (Sum.inr 0)) := rfl
   rw [h]
-  exact deriv_comp_coord S.metricFn (deriv S.metricFn (radius x)) (Sum.inr 0) x
-    hf.hasDerivAt μ
+  simpa using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hf.hasDerivAt
 
 /-- Spacetime derivative of the `g_rr` profile `f⁻¹ ∘ r`. -/
 lemma deriv_inv_metricFn_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
@@ -214,8 +212,7 @@ lemma deriv_gComp_rr (S : StaticSphericalMetric) (x : SpaceTime 3)
   have h : (fun y : SpaceTime 3 => (S.metricFn (radius y))⁻¹)
       = fun y => (fun s : ℝ => (S.metricFn s)⁻¹) (y (Sum.inr 0)) := rfl
   rw [h]
-  exact deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹)
-    (deriv (fun s : ℝ => (S.metricFn s)⁻¹) (radius x)) (Sum.inr 0) x hd μ
+  simpa [radius] using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hd
 
 /-- The `θθ` component `r²` has radial derivative `2r`. -/
 lemma deriv_gComp_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3)

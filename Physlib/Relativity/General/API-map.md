@@ -179,7 +179,7 @@ Einstein constraint equations — is a planned extension of this API. [TODO]
    `contDiffAt_coordDeriv`, `coordDeriv_differentiableAt`
 2. Physlib/SpaceAndTime/SpaceTime/Derivatives.lean — `SpaceTime.deriv_eq_of_eventuallyEq`,
    `SpaceTime.deriv_const_apply`, `SpaceTime.deriv_add_apply`, `SpaceTime.deriv_mul_apply`,
-   `SpaceTime.deriv_sum`, `SpaceTime.differentiableAt_deriv`, `SpaceTime.deriv_commute_apply`
+   `SpaceTime.deriv_sum_apply`, `SpaceTime.differentiableAt_deriv`, `SpaceTime.deriv_commute_apply`
 3. PhyslibAlpha/Mathematics/Analysis/SecondDifference.lean — `GeneralRelativity.secondDifference`,
    `GeneralRelativity.secondDifference_tendsto`,
    `GeneralRelativity.secondDifference_tendsto_of_tendsto_site`

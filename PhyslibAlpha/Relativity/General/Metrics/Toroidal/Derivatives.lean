@@ -89,8 +89,7 @@ lemma deriv_gComp_tt_ne (S : ToroidalMetric) (x : SpaceTime 3) (i : Fin 1)
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ (Filter.Eventually.of_forall fun y => gComp_tt S y i)]
   have hderiv : HasDerivAt (fun s : ℝ => -(S.metricFn s))
       (-(deriv S.metricFn (xiCoord x))) (xiCoord x) := hf.hasDerivAt.neg
-  have hcomp := SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x
-    hderiv μ
+  have hcomp := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hderiv
   simp only [h] at hcomp
   simpa [xiCoord] using hcomp
 
@@ -103,8 +102,7 @@ lemma deriv_gComp_xixi_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕
   have hderiv : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (xiCoord x)) / (S.metricFn (xiCoord x)) ^ 2) (xiCoord x) :=
     hf.hasDerivAt.inv hf0
-  have hcomp := SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x
-    hderiv μ
+  have hcomp := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hderiv
   simp only [h] at hcomp
   simpa [xiCoord] using hcomp
 
@@ -120,7 +118,7 @@ lemma deriv_gComp_xixi_xi (S : ToroidalMetric) (x : SpaceTime 3)
       (-(deriv S.metricFn (xiCoord x)) / (S.metricFn (xiCoord x)) ^ 2) (xiCoord x) :=
     hf.hasDerivAt.inv hf0
   simpa [xiCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
 /-- `∂_ξ g_tt = -f'`. -/
 lemma deriv_gComp_tt_xi (S : ToroidalMetric) (x : SpaceTime 3) (i : Fin 1)
@@ -132,7 +130,7 @@ lemma deriv_gComp_tt_xi (S : ToroidalMetric) (x : SpaceTime 3) (i : Fin 1)
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (xiCoord x)))
       (xiCoord x) := hf.hasDerivAt.neg
   simpa [xiCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
 /-- `∂_μ g_ηη = 0` for any direction `μ` other than `ξ` and `η`. -/
 lemma deriv_gComp_etaeta_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
@@ -238,8 +236,8 @@ lemma deriv_metricFn_neg (S : ToroidalMetric) (x : SpaceTime 3)
       -(deriv S.metricFn (xiCoord x)) * (if μ = Sum.inr 0 then 1 else 0) := by
   have h : HasDerivAt (fun s : ℝ => -S.metricFn s) (-(deriv S.metricFn (xiCoord x)))
       (xiCoord x) := hf.hasDerivAt.neg
-  have := SpaceTime.deriv_comp_coord (fun s : ℝ => -S.metricFn s) _ (Sum.inr 0) x h μ
-  simpa only [xiCoord, mul_comm] using this
+  have := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
+  by_cases hμ : μ = Sum.inr 0 <;> simpa [xiCoord, hμ] using this
 
 /-- `∂_μ (f ∘ ξ)⁻¹ = -f'/f²` in the radial direction and zero otherwise. -/
 lemma deriv_inv_metricFn (S : ToroidalMetric) (x : SpaceTime 3)
@@ -251,8 +249,8 @@ lemma deriv_inv_metricFn (S : ToroidalMetric) (x : SpaceTime 3)
   have h : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (xiCoord x)) / (S.metricFn (xiCoord x)) ^ 2) (xiCoord x) :=
     hf.hasDerivAt.inv hf0
-  have := SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h μ
-  simpa only [xiCoord, mul_comm] using this
+  have := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
+  by_cases hμ : μ = Sum.inr 0 <;> simpa [xiCoord, hμ] using this
 
 /-- `∂_ξ a²/D² = -2a² sinh ξ/D³`, `∂_η a²/D² = -2a² sin η/D³`, and zero otherwise. -/
 lemma deriv_scale_any (S : ToroidalMetric) (x : SpaceTime 3)
@@ -303,9 +301,8 @@ lemma deriv_metricFn_any (S : ToroidalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (xiCoord x)) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => S.metricFn (xiCoord y)) x =
       deriv S.metricFn (xiCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
-  have h := SpaceTime.deriv_comp_coord S.metricFn (deriv S.metricFn (xiCoord x))
-    (Sum.inr 0) x hf.hasDerivAt μ
-  simpa only [xiCoord] using h
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hf.hasDerivAt
+  simpa [xiCoord] using h
 
 /-!
 

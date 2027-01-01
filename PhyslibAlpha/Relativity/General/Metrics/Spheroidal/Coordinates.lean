@@ -131,7 +131,7 @@ lemma deriv_neg_metricFn_radial (S : SpheroidalMetric) (x : SpaceTime 3)
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (radialCoord x)))
       (radialCoord x) := hf.hasDerivAt.neg
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
 /-- `∂_η (-f(ξ)) = 0`. -/
 lemma deriv_neg_metricFn_polar (S : SpheroidalMetric) (x : SpaceTime 3)
@@ -139,8 +139,7 @@ lemma deriv_neg_metricFn_polar (S : SpheroidalMetric) (x : SpaceTime 3)
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => -(S.metricFn (radialCoord y))) x = 0 := by
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (radialCoord x)))
       (radialCoord x) := hf.hasDerivAt.neg
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h
-    (Sum.inr 1)
+  have key := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 1) (Sum.inr 0) h
   have hne : ((Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp
   simpa [radialCoord, hne] using key
 
@@ -150,8 +149,7 @@ lemma deriv_neg_metricFn_time (S : SpheroidalMetric) (x : SpaceTime 3) (j : Fin 
     ∂_ (Sum.inl j) (fun y : SpaceTime 3 => -(S.metricFn (radialCoord y))) x = 0 := by
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (radialCoord x)))
       (radialCoord x) := hf.hasDerivAt.neg
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h
-    (Sum.inl j)
+  have key := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inl j) (Sum.inr 0) h
   have hne : ((Sum.inl j : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp
   simpa [radialCoord, hne] using key
 
@@ -165,7 +163,7 @@ lemma deriv_inv_metricFn_radial (S : SpheroidalMetric) (x : SpaceTime 3)
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) (radialCoord x) :=
     hf.hasDerivAt.inv hf0
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
 /-- `∂_η f(ξ)⁻¹ = 0`. -/
 lemma deriv_inv_metricFn_polar (S : SpheroidalMetric) (x : SpaceTime 3)
@@ -175,8 +173,7 @@ lemma deriv_inv_metricFn_polar (S : SpheroidalMetric) (x : SpaceTime 3)
   have h : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) (radialCoord x) :=
     hf.hasDerivAt.inv hf0
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h
-    (Sum.inr 1)
+  have key := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 1) (Sum.inr 0) h
   have hne : ((Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp
   simpa [radialCoord, hne] using key
 
@@ -188,8 +185,7 @@ lemma deriv_inv_metricFn_time (S : SpheroidalMetric) (x : SpaceTime 3) (j : Fin 
   have h : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) (radialCoord x) :=
     hf.hasDerivAt.inv hf0
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h
-    (Sum.inl j)
+  have key := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inl j) (Sum.inr 0) h
   have hne : ((Sum.inl j : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp
   simpa [radialCoord, hne] using key
 
@@ -202,7 +198,7 @@ lemma deriv_scale_radial (S : SpheroidalMetric) (x : SpaceTime 3) :
     (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
     (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
-  rw [SpaceTime.deriv_const_mul (f := fun y : SpaceTime 3 =>
+  rw [SpaceTime.deriv_const_mul_apply (f := fun y : SpaceTime 3 =>
     Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) (Sum.inr 0) (S.a ^ 2)
     (hsinh.add hsin)]
   congr 1
@@ -219,7 +215,7 @@ lemma deriv_scale_polar (S : SpheroidalMetric) (x : SpaceTime 3) :
     (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
     (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
-  rw [SpaceTime.deriv_const_mul (f := fun y : SpaceTime 3 =>
+  rw [SpaceTime.deriv_const_mul_apply (f := fun y : SpaceTime 3 =>
     Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) (Sum.inr 1) (S.a ^ 2)
     (hsinh.add hsin)]
   congr 1
@@ -237,7 +233,7 @@ lemma deriv_axialScale_radial (S : SpheroidalMetric) (x : SpaceTime 3) :
     (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
     (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
-  rw [SpaceTime.deriv_const_mul (f := fun y : SpaceTime 3 =>
+  rw [SpaceTime.deriv_const_mul_apply (f := fun y : SpaceTime 3 =>
     Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) (Sum.inr 0) (S.a ^ 2)
     (hsinh.mul hsin)]
   congr 1
@@ -255,7 +251,7 @@ lemma deriv_axialScale_polar (S : SpheroidalMetric) (x : SpaceTime 3) :
     (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
     (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
-  rw [SpaceTime.deriv_const_mul (f := fun y : SpaceTime 3 =>
+  rw [SpaceTime.deriv_const_mul_apply (f := fun y : SpaceTime 3 =>
     Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) (Sum.inr 1) (S.a ^ 2)
     (hsinh.mul hsin)]
   congr 1
@@ -279,7 +275,7 @@ lemma deriv_neg_metricFn_ne (S : SpheroidalMetric) (x : SpaceTime 3)
     ∂_ μ (fun y : SpaceTime 3 => -(S.metricFn (radialCoord y))) x = 0 := by
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (radialCoord x)))
       (radialCoord x) := hf.hasDerivAt.neg
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h μ
+  have key := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
   have hne : ((μ : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp [hμ]
   simpa [radialCoord, hne] using key
 
@@ -302,7 +298,7 @@ lemma deriv_inv_metricFn_ne (S : SpheroidalMetric) (x : SpaceTime 3)
   have h : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2)
       (radialCoord x) := hf.hasDerivAt.inv hf0
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h μ
+  have key := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
   have hne : ((μ : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp [hμ]
   simpa [radialCoord, hne] using key
 
@@ -326,8 +322,7 @@ lemma deriv_deriv_metricFn_ne (S : SpheroidalMetric) (x : SpaceTime 3)
     ∂_ μ (fun y : SpaceTime 3 => deriv S.metricFn (radialCoord y)) x = 0 := by
   have h : HasDerivAt (fun s : ℝ => deriv S.metricFn s)
       (deriv (deriv S.metricFn) (radialCoord x)) (radialCoord x) := hf'.hasDerivAt
-  have key := SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s) _
-    (Sum.inr 0) x h μ
+  have key := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
   have hne : ((μ : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp [hμ]
   simpa [radialCoord, hne] using key
 
@@ -340,8 +335,7 @@ lemma deriv_deriv_metricFn_any (S : SpheroidalMetric) (x : SpaceTime 3)
   · subst hξ
     have h : HasDerivAt (fun s : ℝ => deriv S.metricFn s)
         (deriv (deriv S.metricFn) (radialCoord x)) (radialCoord x) := hf'.hasDerivAt
-    have key := SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s) _
-      (Sum.inr 0) x h (Sum.inr 0)
+    have key := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
     simpa [radialCoord] using key
   · rw [deriv_deriv_metricFn_ne S x hf' μ hξ]
     simp [hξ]
@@ -360,10 +354,10 @@ lemma deriv_scale_ne (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fi
   have h2 : ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x = 0 := by
     simpa [polarAngle, hη] using deriv_sin_sq_coord (x := x) μ
   have hA : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+    rw [SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) hsinh, h1, mul_zero]
   have hB : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sin (polarAngle y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+    rw [SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) hsin, h2, mul_zero]
   have hAB : ∂_ μ (fun y : SpaceTime 3 =>
       S.a ^ 2 * Real.sinh (radialCoord y) ^ 2 + S.a ^ 2 * Real.sin (polarAngle y) ^ 2) x = 0 := by
@@ -385,7 +379,7 @@ lemma deriv_axialScale_ne (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 �
   have h2 : ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x = 0 := by
     simpa [polarAngle, hη] using deriv_sin_sq_coord (x := x) μ
   have hA : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+    rw [SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) hsinh, h1, mul_zero]
   have hAB : ∂_ μ (fun y : SpaceTime 3 => (S.a ^ 2 * Real.sinh (radialCoord y) ^ 2) *
       Real.sin (polarAngle y) ^ 2) x = 0 := by

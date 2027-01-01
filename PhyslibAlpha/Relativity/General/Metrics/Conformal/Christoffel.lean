@@ -160,9 +160,7 @@ lemma sum_ginv_mul_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
 lemma deriv_sq {d : ℕ} (φ : SpaceTime d → ℝ) (x : SpaceTime d) (hφD : DifferentiableAt ℝ φ x)
     (a : Fin 1 ⊕ Fin d) :
     ∂_ a (fun y => φ y ^ 2) x = 2 * φ x * ∂_ a φ x := by
-  have hfun : (fun y => φ y ^ 2) = fun y => φ y * φ y := by funext y; ring
-  rw [hfun, SpaceTime.deriv_mul_apply a hφD hφD]
-  ring
+  simpa using SpaceTime.deriv_pow_apply a hφD 2
 
 /-- The conformal correction of `g̃ = φ² g` written with the factor pulled out of the sum. -/
 lemma correction_sq {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTime d → ℝ) (x : SpaceTime d)
@@ -242,7 +240,7 @@ lemma deriv_partial_div {d : ℕ} (μ a : Fin 1 ⊕ Fin d) (φ : SpaceTime d →
     (hφD : DifferentiableAt ℝ φ x) :
     ∂_ μ (fun y => ∂_ a φ y / φ y) x =
       (∂_ μ (fun y => ∂_ a φ y) x * φ x - ∂_ a φ x * ∂_ μ φ x) / φ x ^ 2 :=
-  SpaceTime.deriv_div μ h2 hφD hφ
+  SpaceTime.deriv_div_apply μ h2 hφD hφ
 
 /-- Derivative of a function that vanishes unless a fixed proposition holds. -/
 lemma deriv_ite_zero {d : ℕ} (μ : Fin 1 ⊕ Fin d) (P : Prop) [Decidable P]

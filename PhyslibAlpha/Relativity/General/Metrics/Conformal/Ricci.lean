@@ -518,14 +518,14 @@ lemma deriv_conformalShift {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTime d 
       (fun y => C.gComp y i j * ∑ l, C.ginvComp y k l * (∂_ l φ y / φ y)) x :=
     (hgD i j).mul hsum
   simp only [conformalShift]
-  rw [SpaceTime.deriv_sub μ hadd hmul]
+  rw [SpaceTime.deriv_sub_apply μ hadd hmul]
   rw [SpaceTime.deriv_add_apply μ (hif (k = j) i) (hif (k = i) j)]
   rw [SpaceTime.deriv_mul_apply μ (hgD i j) hsum]
   rw [deriv_ite_zero μ (k = j) (g := fun y => ∂_ i φ y / φ y)]
   rw [deriv_ite_zero μ (k = i) (g := fun y => ∂_ j φ y / φ y)]
   rw [deriv_partial_div μ i φ x hφ (h2 i) hφD]
   rw [deriv_partial_div μ j φ x hφ (h2 j) hφD]
-  rw [SpaceTime.deriv_sum μ Finset.univ (fun l y => C.ginvComp y k l * (∂_ l φ y / φ y))
+  rw [SpaceTime.deriv_sum_apply μ Finset.univ (fun l y => C.ginvComp y k l * (∂_ l φ y / φ y))
     fun l _ => hterm l]
   have hsumEq : (∑ l, ∂_ μ (fun y => C.ginvComp y k l * (∂_ l φ y / φ y)) x)
       = ∑ l, (∂_ μ (fun y => C.ginvComp y k l) x * (∂_ l φ x / φ x)

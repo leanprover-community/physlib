@@ -330,7 +330,7 @@ lemma deriv_comp_time_at (ψ : ℝ → ℝ) (ψ' : ℝ) (x : SpaceTime 3)
     ∂_ μ (fun y => ψ (time y)) x = ψ' * (if μ = Sum.inl 0 then 1 else 0) := by
   have h : (fun y : SpaceTime 3 => ψ (time y)) = fun y => ψ (y (Sum.inl 0)) := rfl
   rw [h]
-  exact SpaceTime.deriv_comp_coord ψ ψ' (Sum.inl 0) x hψ μ
+  simpa using SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inl 0) hψ
 
 /-- Chain rule for a profile of the radius: `∂_μ (ψ ∘ r) = ψ'(r) δ_{μr}`. -/
 lemma deriv_comp_radius_at (ψ : ℝ → ℝ) (ψ' : ℝ) (x : SpaceTime 3)
@@ -338,7 +338,7 @@ lemma deriv_comp_radius_at (ψ : ℝ → ℝ) (ψ' : ℝ) (x : SpaceTime 3)
     ∂_ μ (fun y => ψ (radius y)) x = ψ' * (if μ = Sum.inr 0 then 1 else 0) := by
   have h : (fun y : SpaceTime 3 => ψ (radius y)) = fun y => ψ (y (Sum.inr 0)) := rfl
   rw [h]
-  exact SpaceTime.deriv_comp_coord ψ ψ' (Sum.inr 0) x hψ μ
+  simpa using SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hψ
 
 /-- Chain rule for a profile of the polar angle: `∂_μ (ψ ∘ θ) = ψ'(θ) δ_{μθ}`. -/
 lemma deriv_comp_polar_at (ψ : ℝ → ℝ) (ψ' : ℝ) (x : SpaceTime 3)
@@ -346,7 +346,7 @@ lemma deriv_comp_polar_at (ψ : ℝ → ℝ) (ψ' : ℝ) (x : SpaceTime 3)
     ∂_ μ (fun y => ψ (polar y)) x = ψ' * (if μ = Sum.inr 1 then 1 else 0) := by
   have h : (fun y : SpaceTime 3 => ψ (polar y)) = fun y => ψ (y (Sum.inr 1)) := rfl
   rw [h]
-  exact SpaceTime.deriv_comp_coord ψ ψ' (Sum.inr 1) x hψ μ
+  simpa using SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1) hψ
 
 /-- The time coordinate is differentiable everywhere. -/
 lemma differentiableAt_time (x : SpaceTime 3) :

@@ -150,7 +150,7 @@ lemma deriv_comp_polar (ψ : ℝ → ℝ) (x : SpaceTime 3)
     ∂_ μ (fun y => ψ (polar y)) x = deriv ψ (polar x) * (if μ = Sum.inr 1 then 1 else 0) := by
   have h : (fun y : SpaceTime 3 => ψ (polar y)) = fun y => ψ (y (Sum.inr 1)) := rfl
   rw [h]
-  exact deriv_comp_coord ψ (deriv ψ (polar x)) (Sum.inr 1) x hψ.hasDerivAt μ
+  simpa using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1) hψ.hasDerivAt
 
 /-- Near a regular point, `Γ^r_{θθ}` is the profile `-r f`. -/
 lemma eventual_christoffel_rthetatheta (S : StaticSphericalMetric) (x : SpaceTime 3)

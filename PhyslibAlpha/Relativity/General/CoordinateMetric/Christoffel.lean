@@ -386,9 +386,9 @@ lemma deriv_deriv_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
   have h2 : DifferentiableAt ℝ (fun y => ∑ β, C.christoffel y β q σ * C.gComp y α β) x :=
     DifferentiableAt.fun_sum fun β _ => (hΓD β q σ).mul (hgD α β)
   rw [SpaceTime.deriv_add_apply p h1 h2,
-    SpaceTime.deriv_sum p Finset.univ (fun β y => C.christoffel y β q α * C.gComp y β σ)
+    SpaceTime.deriv_sum_apply p Finset.univ (fun β y => C.christoffel y β q α * C.gComp y β σ)
       (fun β _ => (hΓD β q α).fun_mul (hgD β σ)),
-    SpaceTime.deriv_sum p Finset.univ (fun β y => C.christoffel y β q σ * C.gComp y α β)
+    SpaceTime.deriv_sum_apply p Finset.univ (fun β y => C.christoffel y β q σ * C.gComp y α β)
       (fun β _ => (hΓD β q σ).fun_mul (hgD α β))]
   simp_rw [C.deriv_christoffel_mul_g hdom hgC2, mul_add, Finset.mul_sum,
     Finset.sum_add_distrib, mul_assoc]

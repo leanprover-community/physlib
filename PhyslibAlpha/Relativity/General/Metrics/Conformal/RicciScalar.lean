@@ -111,7 +111,7 @@ lemma sum_ginvComp_mul_deriv_gComp_self {d : ℕ} (C : CoordinateMetric d) (x : 
       rw [C.ginvComp_symm hy σ ν, C.gComp_symm y ρ σ]
     have h0 : ∂_ ν (fun y => ∑ σ, C.ginvComp y σ ν * C.gComp y ρ σ) x = 0 := by
       rw [SpaceTime.deriv_eq_of_eventuallyEq ν hev, SpaceTime.deriv_const_apply]
-    rw [SpaceTime.deriv_sum ν Finset.univ (fun σ y => C.ginvComp y σ ν * C.gComp y ρ σ)
+    rw [SpaceTime.deriv_sum_apply ν Finset.univ (fun σ y => C.ginvComp y σ ν * C.gComp y ρ σ)
       (fun σ _ => (hgd σ ν).mul (hgD ρ σ)),
       Finset.sum_congr rfl (fun σ _ => SpaceTime.deriv_mul_apply ν (hgd σ ν) (hgD ρ σ)),
       Finset.sum_add_distrib] at h0

@@ -33,9 +33,10 @@ distribution on space-time can be sliced at a fixed instant. [10]
 
 ### Derivatives
 
-A function from space-time into a normed space can be differentiated along a coordinate, obeying
-pointwise locality, linearity, product, power, reciprocal, quotient, single-coordinate chain, and
-Schwarz commutation rules, and its derivatives assemble into a tensor. [4] A function from space-time into a manifold can be
+A function from space-time into a normed space can be differentiated along a coordinate, and its
+derivatives assemble into a tensor. These spacetime partial derivatives obey pointwise locality,
+linearity, product, power, reciprocal, quotient, single-coordinate chain, and Schwarz commutation
+rules. [4] A function from space-time into a manifold can be
 differentiated along a coordinate too, giving a tangent vector at its value. [5] A distribution
 on space-time valued in a normed space can be differentiated. [6] A distribution from space-time
 into a manifold is differentiable. [TODO]
@@ -46,10 +47,11 @@ into a manifold is differentiable. [TODO]
 2. Physlib/SpaceAndTime/SpaceTime/Basic.lean — `space`, `time`, `toTimeAndSpace`
 3. Physlib/SpaceAndTime/SpaceTime/Basic.lean — `space_equivariant`
 4. Physlib/SpaceAndTime/SpaceTime/Derivatives.lean — `deriv`, `deriv_coord_apply`,
-   `deriv_comp_coord`, `deriv_eq_of_eventuallyEq`, `deriv_const_apply`, `deriv_add_apply`,
-   `deriv_sum`, `deriv_neg`, `deriv_sub`, `deriv_const_smul_apply`, `deriv_const_mul`,
-   `deriv_mul_apply`, `deriv_pow`, `deriv_inv`, `deriv_div`, `contDiffAt_deriv`,
-   `differentiableAt_deriv`, `deriv_commute_apply`, `derivOfTensor`
+   `deriv_comp_coord_of_hasDerivAt`, `deriv_eq_of_eventuallyEq`, `deriv_const_apply`,
+   `deriv_add_apply`, `deriv_sum_apply`, `deriv_neg`, `deriv_sub_apply`, `deriv_const_smul_apply`,
+   `deriv_const_mul_apply`, `deriv_mul_apply`, `deriv_pow_apply`, `deriv_inv_apply`,
+   `deriv_div_apply`, `contDiffAt_deriv`, `differentiableAt_deriv`, `deriv_commute_apply`,
+   `derivOfTensor`
 5. Physlib/SpaceAndTime/SpaceTime/Derivatives.lean — `derivOfManifold`, `derivOfManifold_eq`
 6. Physlib/SpaceAndTime/SpaceTime/Derivatives.lean — `derivOfDist`, `derivOfDistTensor`
 7. Physlib/SpaceAndTime/SpaceTime/Basic.lean — `spaceTime_integral_eq_time_space_integral`,

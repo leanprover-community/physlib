@@ -97,7 +97,7 @@ is why the results can be stated without reference to a chart.
 
 /-- The derivative of the profile combination `f'/(2f)` carried by the symbols `Γ^t_{tξ}` and
 `Γ^ξ_{ξξ}` of a static diagonal chart, as a one-variable `HasDerivAt`, which is the form
-`SpaceTime.deriv_comp_coord` consumes. -/
+`SpaceTime.deriv_comp_coord_of_hasDerivAt` consumes. -/
 lemma hasDerivAt_derivFn_div_two_mul (f : ℝ → ℝ) (s : ℝ)
     (hf : DifferentiableAt ℝ f s) (hf' : DifferentiableAt ℝ (deriv f) s) (hf0 : f s ≠ 0) :
     HasDerivAt (fun u : ℝ => deriv f u / (2 * f u))
@@ -183,7 +183,7 @@ lemma deriv_sq_coord (x : SpaceTime 3) (ν μ : Fin 1 ⊕ Fin 3) :
     have hd := hasDerivAt_pow 2 (x ν)
     convert hd using 1
     ring
-  exact SpaceTime.deriv_comp_coord (fun s : ℝ => s ^ 2) _ ν x h μ
+  simpa using SpaceTime.deriv_comp_coord_of_hasDerivAt μ ν h
 
 /-- The derivative of a profile of the radial coordinate `Sum.inr 0`. -/
 lemma deriv_cosh_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -195,7 +195,7 @@ lemma deriv_cosh_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     have hd := (Real.hasDerivAt_cosh (x (Sum.inr 0))).pow 2
     convert hd using 1
     ring
-  exact SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cosh s ^ 2) _ (Sum.inr 0) x h μ
+  simpa using SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
 
 /-- The derivative of a profile of the radial coordinate `Sum.inr 0`. -/
 lemma deriv_sinh_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -207,7 +207,7 @@ lemma deriv_sinh_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     have hd := (Real.hasDerivAt_sinh (x (Sum.inr 0))).pow 2
     convert hd using 1
     ring
-  exact SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2) _ (Sum.inr 0) x h μ
+  simpa using SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
 
 /-- The derivative of a profile of the polar coordinate `Sum.inr 1`. -/
 lemma deriv_sin_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -219,7 +219,7 @@ lemma deriv_sin_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     have hd := (Real.hasDerivAt_sin (x (Sum.inr 1))).pow 2
     convert hd using 1
     ring
-  exact SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sin s ^ 2) _ (Sum.inr 1) x h μ
+  simpa using SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1) h
 
 /-- A `C²` profile read through one coordinate is `C²`. -/
 lemma contDiffAt_two_comp_coord (f : ℝ → ℝ) (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3)

@@ -80,7 +80,7 @@ Every component depends on the chart only through the time coordinate `t`, the r
 polar angle `θ`, so each partial derivative `∂_μ g_{ab}` is a multiple of the Kronecker deltas
 `δ_{μt}`, `δ_{μr}` and `δ_{μθ}`. The coordinate derivative API is in `Basic.lean`; here the metric
 profile derivatives follow from it together with the product and inverse rules
-`SpaceTime.deriv_mul_apply` and `SpaceTime.deriv_inv`.
+`SpaceTime.deriv_mul_apply` and `SpaceTime.deriv_inv_apply`.
 
 -/
 
@@ -121,7 +121,7 @@ lemma deriv_gComp_rr (S : FLRWSpacetime) (x : SpaceTime 3) (hx : x ∈ regular S
     (g := fun y => (1 - S.k * radius y ^ 2)⁻¹) (differentiableAt_a_sq_comp S x ha)
     ((differentiableAt_one_sub_k_radius_sq S x).inv hx.2.2.1)]
   rw [deriv_a_sq S x ha,
-    SpaceTime.deriv_inv μ (differentiableAt_one_sub_k_radius_sq S x) hx.2.2.1,
+    SpaceTime.deriv_inv_apply μ (differentiableAt_one_sub_k_radius_sq S x) hx.2.2.1,
     deriv_one_sub_k_radius_sq S x]
   field_simp [hx.2.2.1]
 
@@ -409,7 +409,7 @@ lemma deriv_a_mul_deriv_a_div_one_sub_k_radius_sq (S : FLRWSpacetime) (x : Space
           (1 - S.k * radius x ^ 2)) * (if μ = Sum.inl 0 then 1 else 0) +
         (S.a (time x) * deriv S.a (time x) * (2 * S.k * radius x) /
             (1 - S.k * radius x ^ 2) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) := by
-  rw [SpaceTime.deriv_div μ (f := fun y => S.a (time y) * deriv S.a (time y))
+  rw [SpaceTime.deriv_div_apply μ (f := fun y => S.a (time y) * deriv S.a (time y))
     (g := fun y => 1 - S.k * radius y ^ 2) (differentiableAt_a_mul_deriv_a S x ha1 ha2)
     (differentiableAt_one_sub_k_radius_sq S x) hx.2.2.1,
     deriv_a_mul_deriv_a S x ha1 ha2, deriv_one_sub_k_radius_sq S x]
@@ -458,7 +458,7 @@ lemma deriv_deriv_a_div_a (S : FLRWSpacetime) (x : SpaceTime 3) (hx : x ∈ regu
     ∂_ μ (fun y => deriv S.a (time y) / S.a (time y)) x =
       ((deriv (deriv S.a) (time x) * S.a (time x) - (deriv S.a (time x)) ^ 2) /
           (S.a (time x)) ^ 2) * (if μ = Sum.inl 0 then 1 else 0) := by
-  rw [SpaceTime.deriv_div μ (f := fun y => deriv S.a (time y)) (g := fun y => S.a (time y))
+  rw [SpaceTime.deriv_div_apply μ (f := fun y => deriv S.a (time y)) (g := fun y => S.a (time y))
     (ha2.comp x (differentiableAt_time x)) (differentiableAt_a_comp S x ha1) hx.1,
     deriv_comp_time_at (deriv S.a) (deriv (deriv S.a) (time x)) x ha2.hasDerivAt,
     deriv_comp_time_at (fun s : ℝ => S.a s) (deriv S.a (time x)) x ha1.hasDerivAt]
@@ -470,10 +470,10 @@ lemma deriv_k_mul_radius_div_one_sub_k_radius_sq (S : FLRWSpacetime) (x : SpaceT
     ∂_ μ (fun y => S.k * radius y / (1 - S.k * radius y ^ 2)) x =
       (S.k * (1 + S.k * radius x ^ 2) / (1 - S.k * radius x ^ 2) ^ 2) *
         (if μ = Sum.inr 0 then 1 else 0) := by
-  rw [SpaceTime.deriv_div μ (f := fun y => S.k * radius y)
+  rw [SpaceTime.deriv_div_apply μ (f := fun y => S.k * radius y)
     (g := fun y => 1 - S.k * radius y ^ 2) ((differentiableAt_radius x).const_mul S.k)
     (differentiableAt_one_sub_k_radius_sq S x) hx.2.2.1,
-    SpaceTime.deriv_const_mul μ S.k (f := fun y => radius y) (differentiableAt_radius x),
+    SpaceTime.deriv_const_mul_apply μ S.k (f := fun y => radius y) (differentiableAt_radius x),
     radius_deriv, deriv_one_sub_k_radius_sq S x]
   field_simp [hx.2.2.1]
   ring
@@ -524,7 +524,7 @@ lemma deriv_one_div_radius (S : FLRWSpacetime) (x : SpaceTime 3) (hx : x ∈ reg
   have hfun : (fun y : SpaceTime 3 => 1 / radius y) = fun y => (radius y)⁻¹ := by
     funext y
     rw [one_div]
-  rw [hfun, SpaceTime.deriv_inv μ (f := fun y => radius y) (differentiableAt_radius x) hx.2.1,
+  rw [hfun, SpaceTime.deriv_inv_apply μ (f := fun y => radius y) (differentiableAt_radius x) hx.2.1,
     radius_deriv]
   field_simp [hx.2.1]
 
@@ -546,7 +546,7 @@ lemma deriv_cos_div_sin (S : FLRWSpacetime) (x : SpaceTime 3) (hx : x ∈ regula
     (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => Real.cos (polar y) / Real.sin (polar y)) x =
       (-1 / Real.sin (polar x) ^ 2) * (if μ = Sum.inr 1 then 1 else 0) := by
-  rw [SpaceTime.deriv_div μ (f := fun y => Real.cos (polar y))
+  rw [SpaceTime.deriv_div_apply μ (f := fun y => Real.cos (polar y))
     (g := fun y => Real.sin (polar y))
     (Real.differentiableAt_cos.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x))
     (Real.differentiableAt_sin.comp x

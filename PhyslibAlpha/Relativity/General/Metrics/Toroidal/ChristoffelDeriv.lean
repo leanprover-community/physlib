@@ -28,9 +28,9 @@ expression in the two chart coordinates `ξ` and `η`.
 
 Three of the ten symbols take the profile `f(ξ)` alone — `Γ^t_{tξ}`, `Γ^ξ_{tt}` and `Γ^ξ_{ξξ}` —
 so their derivative is the ordinary derivative of a one-variable profile, read off through
-`SpaceTime.deriv_comp_coord`. `deriv_christoffel_comp_xi` packages that for an arbitrary
-profile, and `deriv_christoffel_of_zero` records that a symbol vanishing everywhere has vanishing
-derivative.
+`SpaceTime.deriv_comp_coord_of_hasDerivAt`. `deriv_christoffel_comp_xi` packages that for an
+arbitrary profile, and `deriv_christoffel_of_zero` records that a symbol vanishing everywhere has
+vanishing derivative.
 
 The other seven mix the two coordinates through the conformal factor `D = cosh ξ - cos η`, so no
 chain rule along a single coordinate reaches them. Each is written as a quotient of products of
@@ -118,9 +118,8 @@ lemma deriv_christoffel_comp_xi (S : ToroidalMetric) (x : SpaceTime 3)
     funext y
     exact h y
   rw [hc]
-  have hcomp := SpaceTime.deriv_comp_coord ψ (deriv ψ (xiCoord x)) (Sum.inr 0) x
-    hψ.hasDerivAt μ
-  simpa only [xiCoord] using hcomp
+  have hcomp := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hψ.hasDerivAt
+  simpa [xiCoord] using hcomp
 
 /-- The derivative of `Γ^t_{tξ} = f'/(2f)` in every direction is the derivative of its profile along
 `ξ` and zero in the other three. -/
@@ -211,9 +210,7 @@ lemma deriv_christoffel_ttxi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
       (xiCoord x) :=
     (GeneralRelativity.Metrics.hasDerivAt_derivFn_div_two_mul S.metricFn (xiCoord x)
       hf hf' hf0).differentiableAt
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s))
-    (deriv (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) (xiCoord x))
-    (Sum.inr 0) x hψ.hasDerivAt (Sum.inr 0)
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) hψ.hasDerivAt
   simpa [xiCoord] using h
 
 /-- The radial derivative of `Γ^ξ_{tt}` is the derivative of its profile `f f'/2`. -/
@@ -232,9 +229,7 @@ lemma deriv_christoffel_xitt (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
       (xiCoord x) :=
     (GeneralRelativity.Metrics.hasDerivAt_metricFn_mul_derivFn_div_two S.metricFn
       (xiCoord x) hf hf').differentiableAt
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2)
-    (deriv (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) (xiCoord x))
-    (Sum.inr 0) x hψ.hasDerivAt (Sum.inr 0)
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) hψ.hasDerivAt
   simpa [xiCoord] using h
 
 /-!
@@ -272,7 +267,7 @@ lemma deriv_christoffel_etaxieta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x 
     simp [christoffel]
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sinh (xiCoord y))) x :=
     (differentiableAt_sinh_xi (x := x)).neg
-  rw [hfun, SpaceTime.deriv_div μ hnum
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum
       (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
     SpaceTime.deriv_neg_apply, deriv_sinh_any, deriv_conformal_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false })
@@ -304,7 +299,7 @@ lemma deriv_christoffel_etaetaeta (S : ToroidalMetric) (x : SpaceTime 3)
     simp [christoffel]
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sin (etaCoord y))) x :=
     (differentiableAt_sin_eta (x := x)).neg
-  rw [hfun, SpaceTime.deriv_div μ hnum
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum
       (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
     SpaceTime.deriv_neg_apply, deriv_sin_any, deriv_conformal_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false })
@@ -341,7 +336,7 @@ lemma deriv_christoffel_etaphiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x
   have hsin' := differentiableAt_sin_eta (x := x)
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
       Real.sinh (xiCoord y) ^ 2 * Real.sin (etaCoord y)) x := hsinh2.mul hsin'
-  rw [hfun, SpaceTime.deriv_div μ hnum
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum
       (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
     SpaceTime.deriv_mul_apply μ hsinh2 hsin', deriv_sinh_sq_any, deriv_sin_any,
     deriv_conformal_any]
@@ -395,8 +390,8 @@ lemma deriv_christoffel_phixiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x 
     hsξ.mul (differentiableAt_conformal (x := x))
   have hD := conformal_ne_zero S hx
   have hs := sinh_ne_zero S hx
-  rw [hfun, SpaceTime.deriv_div μ hnum hg (mul_ne_zero hs hD),
-    SpaceTime.deriv_sub μ (differentiableAt_const 1) hcξcη,
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum hg (mul_ne_zero hs hD),
+    SpaceTime.deriv_sub_apply μ (differentiableAt_const 1) hcξcη,
     SpaceTime.deriv_mul_apply μ hcξ hcη, deriv_cosh_any, deriv_cos_any,
     SpaceTime.deriv_const_apply, SpaceTime.deriv_mul_apply μ hsξ
       (differentiableAt_conformal (x := x)), deriv_sinh_any, deriv_conformal_any]
@@ -429,7 +424,7 @@ lemma deriv_christoffel_phietaphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x
     simp [christoffel]
   have hnum : DifferentiableAt ℝ (fun y : SpaceTime 3 => -(Real.sin (etaCoord y))) x :=
     (differentiableAt_sin_eta (x := x)).neg
-  rw [hfun, SpaceTime.deriv_div μ hnum
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum
       (differentiableAt_conformal (x := x)) (conformal_ne_zero S hx),
     SpaceTime.deriv_neg_apply, deriv_sin_any, deriv_conformal_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false })
@@ -475,10 +470,10 @@ lemma deriv_christoffel_xietaeta (S : ToroidalMetric) (x : SpaceTime 3) (hx : x 
       (Real.cosh (xiCoord y) - Real.cos (etaCoord y)) ^ 3) x :=
     (differentiableAt_conformal (x := x)).pow 3
   have hD := conformal_ne_zero S hx
-  rw [hfun, SpaceTime.deriv_div μ hnum hden (pow_ne_zero 3 hD),
-    SpaceTime.deriv_mul_apply μ hA hsξ, SpaceTime.deriv_const_mul μ (S.a ^ 2) hF,
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum hden (pow_ne_zero 3 hD),
+    SpaceTime.deriv_mul_apply μ hA hsξ, SpaceTime.deriv_const_mul_apply μ (S.a ^ 2) hF,
     deriv_metricFn_any S x hf, deriv_sinh_any,
-    SpaceTime.deriv_pow μ (differentiableAt_conformal (x := x)) 3, deriv_conformal_any]
+    SpaceTime.deriv_pow_apply μ (differentiableAt_conformal (x := x)) 3, deriv_conformal_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false })
   all_goals field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx]
 
@@ -536,14 +531,14 @@ lemma deriv_christoffel_xiphiphi (S : ToroidalMetric) (x : SpaceTime 3) (hx : x 
     (differentiableAt_conformal (x := x)).pow 3
   have hD := conformal_ne_zero S hx
   rw [hfun, SpaceTime.deriv_neg_apply,
-    SpaceTime.deriv_div μ hnum hden (pow_ne_zero 3 hD),
+    SpaceTime.deriv_div_apply μ hnum hden (pow_ne_zero 3 hD),
     SpaceTime.deriv_mul_apply μ hprod hsub,
-    SpaceTime.deriv_mul_apply μ hA hsξ, SpaceTime.deriv_const_mul μ (S.a ^ 2) hF,
+    SpaceTime.deriv_mul_apply μ hA hsξ, SpaceTime.deriv_const_mul_apply μ (S.a ^ 2) hF,
     deriv_metricFn_any S x hf, deriv_sinh_any,
-    SpaceTime.deriv_sub μ (differentiableAt_const 1) hcξcη,
+    SpaceTime.deriv_sub_apply μ (differentiableAt_const 1) hcξcη,
     SpaceTime.deriv_mul_apply μ hcξ hcη, deriv_cosh_any, deriv_cos_any,
     SpaceTime.deriv_const_apply,
-    SpaceTime.deriv_pow μ (differentiableAt_conformal (x := x)) 3, deriv_conformal_any]
+    SpaceTime.deriv_pow_apply μ (differentiableAt_conformal (x := x)) 3, deriv_conformal_any]
   fin_cases μ <;> simp (config := { failIfUnchanged := false })
   all_goals field_simp [conformal_ne_zero S hx, sinh_ne_zero S hx]
   all_goals simp (config := { failIfUnchanged := false }) only [Real.sinh_sq]

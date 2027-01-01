@@ -483,7 +483,7 @@ lemma deriv_ginvComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     have hs : ∂_ μ (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m) x =
         ∑ ρ, (∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m
           + C.ginvComp x k ρ * ∂_ μ (fun y => C.gComp y ρ m) x) := by
-      rw [SpaceTime.deriv_sum μ Finset.univ (fun ρ y => C.ginvComp y k ρ * C.gComp y ρ m)
+      rw [SpaceTime.deriv_sum_apply μ Finset.univ (fun ρ y => C.ginvComp y k ρ * C.gComp y ρ m)
         fun ρ _ => (hgid k ρ).mul (hgD ρ m)]
       exact Finset.sum_congr rfl fun ρ _ => SpaceTime.deriv_mul_apply μ (hgid k ρ) (hgD ρ m)
     rw [hs, Finset.sum_add_distrib] at h0

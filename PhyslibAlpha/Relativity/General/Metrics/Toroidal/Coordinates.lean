@@ -26,9 +26,10 @@ on the two chart coordinates at once:
 `A² = a²/D²`, `B² = a² sinh²ξ/D²`.
 
 So a partial derivative of a scale vanishes in neither spatial direction, and no derivative can be
-read off from `SpaceTime.deriv_comp_coord` alone, which only reaches a one-variable function of a
-single coordinate. The work is therefore staged: the derivative of `D` in each direction, then of
-`D²`, then — through the inverse rule `SpaceTime.deriv_inv` — of the scale itself.
+read off from `SpaceTime.deriv_comp_coord_of_hasDerivAt` alone, which only reaches a one-variable
+function of a single coordinate. The work is therefore staged: the derivative of `D` in each
+direction, then of `D²`, then — through the inverse rule `SpaceTime.deriv_inv_apply` — of the scale
+itself.
 
 This is the layer below the metric components: it says nothing about `g`, and it is what
 `Toroidal/Derivatives.lean` differentiates the components of `g` with.
@@ -138,15 +139,15 @@ lemma differentiableAt_metricFn_xi (S : ToroidalMetric) (x : SpaceTime 3)
 lemma deriv_cosh_xi (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => Real.cosh (xiCoord y)) x =
       Real.sinh (xiCoord x) := by
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cosh s) (Real.sinh (xiCoord x))
-    (Sum.inr 0) x (Real.hasDerivAt_cosh (xiCoord x)) (Sum.inr 0)
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0)
+    (Real.hasDerivAt_cosh (xiCoord x))
   simpa [xiCoord] using h
 
 /-- `∂_η cosh ξ = 0`. -/
 lemma deriv_cosh_eta (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => Real.cosh (xiCoord y)) x = 0 := by
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cosh s) (Real.sinh (xiCoord x))
-    (Sum.inr 0) x (Real.hasDerivAt_cosh (xiCoord x)) (Sum.inr 1)
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 1) (Sum.inr 0)
+    (Real.hasDerivAt_cosh (xiCoord x))
   have hne : ((Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp
   simpa [xiCoord, hne] using h
 
@@ -154,31 +155,31 @@ lemma deriv_cosh_eta (x : SpaceTime 3) :
 lemma deriv_cos_eta (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => Real.cos (etaCoord y)) x =
       -Real.sin (etaCoord x) := by
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cos s) (-Real.sin (etaCoord x))
-    (Sum.inr 1) x (Real.hasDerivAt_cos (etaCoord x)) (Sum.inr 1)
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 1) (Sum.inr 1)
+    (Real.hasDerivAt_cos (etaCoord x))
   simpa [etaCoord] using h
 
 /-- `∂_ξ cos η = 0`. -/
 lemma deriv_cos_xi (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => Real.cos (etaCoord y)) x = 0 := by
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cos s) (-Real.sin (etaCoord x))
-    (Sum.inr 1) x (Real.hasDerivAt_cos (etaCoord x)) (Sum.inr 0)
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 1)
+    (Real.hasDerivAt_cos (etaCoord x))
   have hne : ((Sum.inr 0 : Fin 1 ⊕ Fin 3) = Sum.inr 1) = False := by simp
   simpa [etaCoord, hne] using h
 
 /-- `∂_μ cosh ξ = 0` for any direction `μ` other than `ξ`. -/
 lemma deriv_cosh_ne (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) (h : μ ≠ Sum.inr 0) :
     ∂_ μ (fun y : SpaceTime 3 => Real.cosh (xiCoord y)) x = 0 := by
-  have hd := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cosh s) (Real.sinh (xiCoord x))
-    (Sum.inr 0) x (Real.hasDerivAt_cosh (xiCoord x)) μ
+  have hd := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
+    (Real.hasDerivAt_cosh (xiCoord x))
   simp only [h] at hd
   simpa [xiCoord] using hd
 
 /-- `∂_μ cos η = 0` for any direction `μ` other than `η`. -/
 lemma deriv_cos_ne (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) (h : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 => Real.cos (etaCoord y)) x = 0 := by
-  have hd := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cos s) (-Real.sin (etaCoord x))
-    (Sum.inr 1) x (Real.hasDerivAt_cos (etaCoord x)) μ
+  have hd := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1)
+    (Real.hasDerivAt_cos (etaCoord x))
   simp only [h] at hd
   simpa [etaCoord] using hd
 
@@ -188,8 +189,7 @@ lemma deriv_sinh_sq_ne (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) (h : μ ≠ Sum.
   have hd : HasDerivAt (fun s : ℝ => Real.sinh s ^ 2)
       (2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x)) (xiCoord x) :=
     ((Real.hasDerivAt_sinh (xiCoord x)).pow 2).congr_deriv (by norm_num)
-  have hcomp := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2)
-    (2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x)) (Sum.inr 0) x hd μ
+  have hcomp := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hd
   simp only [h] at hcomp
   simpa [xiCoord] using hcomp
 
@@ -198,7 +198,7 @@ lemma deriv_conformal_xi (x : SpaceTime 3) :
     ∂_ (Sum.inr 0)
       (fun y : SpaceTime 3 => Real.cosh (xiCoord y) - Real.cos (etaCoord y)) x =
       Real.sinh (xiCoord x) := by
-  rw [SpaceTime.deriv_sub (Sum.inr 0)
+  rw [SpaceTime.deriv_sub_apply (Sum.inr 0)
     (f := fun y : SpaceTime 3 => Real.cosh (xiCoord y))
     (g := fun y : SpaceTime 3 => Real.cos (etaCoord y))
     (Real.differentiableAt_cosh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x))
@@ -210,7 +210,7 @@ lemma deriv_conformal_eta (x : SpaceTime 3) :
     ∂_ (Sum.inr 1)
       (fun y : SpaceTime 3 => Real.cosh (xiCoord y) - Real.cos (etaCoord y)) x =
       Real.sin (etaCoord x) := by
-  rw [SpaceTime.deriv_sub (Sum.inr 1)
+  rw [SpaceTime.deriv_sub_apply (Sum.inr 1)
     (f := fun y : SpaceTime 3 => Real.cosh (xiCoord y))
     (g := fun y : SpaceTime 3 => Real.cos (etaCoord y))
     (Real.differentiableAt_cosh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x))
@@ -221,33 +221,33 @@ lemma deriv_conformal_eta (x : SpaceTime 3) :
 lemma deriv_cosh_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => Real.cosh (xiCoord y)) x =
       Real.sinh (xiCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cosh s) (Real.sinh (xiCoord x))
-    (Sum.inr 0) x (Real.hasDerivAt_cosh (xiCoord x)) μ
-  simpa only [xiCoord] using h
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
+    (Real.hasDerivAt_cosh (xiCoord x))
+  simpa [xiCoord] using h
 
 /-- `∂_μ sinh ξ = cosh ξ` in the radial direction and zero in the other three. -/
 lemma deriv_sinh_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => Real.sinh (xiCoord y)) x =
       Real.cosh (xiCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s) (Real.cosh (xiCoord x))
-    (Sum.inr 0) x (Real.hasDerivAt_sinh (xiCoord x)) μ
-  simpa only [xiCoord] using h
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
+    (Real.hasDerivAt_sinh (xiCoord x))
+  simpa [xiCoord] using h
 
 /-- `∂_μ cos η = -sin η` in the angular direction and zero in the other three. -/
 lemma deriv_cos_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => Real.cos (etaCoord y)) x =
       -Real.sin (etaCoord x) * (if μ = Sum.inr 1 then 1 else 0) := by
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.cos s) (-Real.sin (etaCoord x))
-    (Sum.inr 1) x (Real.hasDerivAt_cos (etaCoord x)) μ
-  simpa only [etaCoord] using h
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1)
+    (Real.hasDerivAt_cos (etaCoord x))
+  simpa [etaCoord] using h
 
 /-- `∂_μ sin η = cos η` in the angular direction and zero in the other three. -/
 lemma deriv_sin_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y : SpaceTime 3 => Real.sin (etaCoord y)) x =
       Real.cos (etaCoord x) * (if μ = Sum.inr 1 then 1 else 0) := by
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sin s) (Real.cos (etaCoord x))
-    (Sum.inr 1) x (Real.hasDerivAt_sin (etaCoord x)) μ
-  simpa only [etaCoord] using h
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1)
+    (Real.hasDerivAt_sin (etaCoord x))
+  simpa [etaCoord] using h
 
 /-- `∂_μ sinh²ξ = 2 sinh ξ cosh ξ` in the radial direction and zero in the other three. -/
 lemma deriv_sinh_sq_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -257,16 +257,15 @@ lemma deriv_sinh_sq_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
   have hd : HasDerivAt (fun s : ℝ => Real.sinh s ^ 2)
       (2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x)) (xiCoord x) :=
     ((Real.hasDerivAt_sinh (xiCoord x)).pow 2).congr_deriv (by norm_num)
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2)
-    (2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x)) (Sum.inr 0) x hd μ
-  simpa only [xiCoord] using h
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hd
+  simpa [xiCoord] using h
 
 /-- The conformal factor is constant in the time and azimuthal directions. -/
 lemma deriv_conformal_ne (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (hξ : μ ≠ Sum.inr 0) (hη : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 =>
       Real.cosh (xiCoord y) - Real.cos (etaCoord y)) x = 0 := by
-  rw [SpaceTime.deriv_sub μ
+  rw [SpaceTime.deriv_sub_apply μ
     (f := fun y : SpaceTime 3 => Real.cosh (xiCoord y))
     (g := fun y : SpaceTime 3 => Real.cos (etaCoord y))
     (Real.differentiableAt_cosh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x))
@@ -279,7 +278,7 @@ lemma deriv_conformal_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
       Real.cosh (xiCoord y) - Real.cos (etaCoord y)) x =
       Real.sinh (xiCoord x) * (if μ = Sum.inr 0 then 1 else 0) +
         Real.sin (etaCoord x) * (if μ = Sum.inr 1 then 1 else 0) := by
-  rw [SpaceTime.deriv_sub μ
+  rw [SpaceTime.deriv_sub_apply μ
     (f := fun y : SpaceTime 3 => Real.cosh (xiCoord y))
     (g := fun y : SpaceTime 3 => Real.cos (etaCoord y))
     (Real.differentiableAt_cosh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x))
@@ -315,11 +314,11 @@ lemma deriv_scale_xi (S : ToroidalMetric) (x : SpaceTime 3)
     rw [hmul, deriv_conformal_xi]
     ring
   simp only [scale_eq, conformal, div_eq_mul_inv]
-  rw [SpaceTime.deriv_const_mul
+  rw [SpaceTime.deriv_const_mul_apply
       (f := fun y : SpaceTime 3 =>
         ((Real.cosh (xiCoord y) - Real.cos (etaCoord y)) ^ 2)⁻¹)
       (Sum.inr 0) (S.a ^ 2) (hf.inv hf0),
-    SpaceTime.deriv_inv (Sum.inr 0) hf hf0, hdf]
+    SpaceTime.deriv_inv_apply (Sum.inr 0) hf hf0, hdf]
   field_simp
 
 /-- `∂_η sinh²ξ = 0`. -/
@@ -328,8 +327,7 @@ lemma deriv_sinh_sq_eta (x : SpaceTime 3) :
   have hd : HasDerivAt (fun s : ℝ => Real.sinh s ^ 2)
       (2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x)) (xiCoord x) :=
     ((Real.hasDerivAt_sinh (xiCoord x)).pow 2).congr_deriv (by norm_num)
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2)
-    (2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x)) (Sum.inr 0) x hd (Sum.inr 1)
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 1) (Sum.inr 0) hd
   have hne : ((Sum.inr 1 : Fin 1 ⊕ Fin 3) = Sum.inr 0) = False := by simp
   simpa [xiCoord, hne] using h
 
@@ -355,11 +353,11 @@ lemma deriv_scale_eta (S : ToroidalMetric) (x : SpaceTime 3)
     rw [hmul, deriv_conformal_eta]
     ring
   simp only [scale_eq, conformal, div_eq_mul_inv]
-  rw [SpaceTime.deriv_const_mul
+  rw [SpaceTime.deriv_const_mul_apply
       (f := fun y : SpaceTime 3 =>
         ((Real.cosh (xiCoord y) - Real.cos (etaCoord y)) ^ 2)⁻¹)
       (Sum.inr 1) (S.a ^ 2) (hf.inv hf0),
-    SpaceTime.deriv_inv (Sum.inr 1) hf hf0, hdf]
+    SpaceTime.deriv_inv_apply (Sum.inr 1) hf hf0, hdf]
   field_simp
 
 /-- `∂_η B² = -2a² sinh²ξ sin η/D³`, for `D = cosh ξ - cos η`. -/
@@ -380,7 +378,7 @@ lemma deriv_axialScale_eta (S : ToroidalMetric) (x : SpaceTime 3)
       (S.a ^ 2)
   have hdf : ∂_ (Sum.inr 1)
       (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (xiCoord y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_const_mul
+    rw [SpaceTime.deriv_const_mul_apply
       (f := fun y : SpaceTime 3 => Real.sinh (xiCoord y) ^ 2) (Sum.inr 1) (S.a ^ 2)
       ((Real.differentiableAt_sinh.comp x
         (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2),
@@ -400,7 +398,7 @@ lemma deriv_axialScale_eta (S : ToroidalMetric) (x : SpaceTime 3)
       simp only [pow_two]
       rw [hmul, deriv_conformal_eta]
       ring
-    rw [SpaceTime.deriv_inv (Sum.inr 1) hf hf0, hsq]
+    rw [SpaceTime.deriv_inv_apply (Sum.inr 1) hf hf0, hsq]
     field_simp
   simp only [axialScale_eq, conformal, div_eq_mul_inv]
   rw [SpaceTime.deriv_mul_apply (Sum.inr 1)
@@ -418,8 +416,7 @@ lemma deriv_sinh_sq_xi (x : SpaceTime 3) :
   have hd : HasDerivAt (fun s : ℝ => Real.sinh s ^ 2)
       (2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x)) (xiCoord x) :=
     ((Real.hasDerivAt_sinh (xiCoord x)).pow 2).congr_deriv (by norm_num)
-  have h := SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s ^ 2)
-    (2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x)) (Sum.inr 0) x hd (Sum.inr 0)
+  have h := SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) hd
   simpa [xiCoord] using h
 
 /-- `∂_ξ B² = 2a² sinh ξ(1 - cosh ξ cos η)/D³`, for `D = cosh ξ - cos η`.
@@ -446,7 +443,7 @@ lemma deriv_axialScale_xi (S : ToroidalMetric) (x : SpaceTime 3)
   have hdf : ∂_ (Sum.inr 0)
       (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (xiCoord y) ^ 2) x =
       2 * S.a ^ 2 * Real.sinh (xiCoord x) * Real.cosh (xiCoord x) := by
-    rw [SpaceTime.deriv_const_mul
+    rw [SpaceTime.deriv_const_mul_apply
       (f := fun y : SpaceTime 3 => Real.sinh (xiCoord y) ^ 2) (Sum.inr 0) (S.a ^ 2)
       ((Real.differentiableAt_sinh.comp x
         (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2),
@@ -467,7 +464,7 @@ lemma deriv_axialScale_xi (S : ToroidalMetric) (x : SpaceTime 3)
       simp only [pow_two]
       rw [hmul, deriv_conformal_xi]
       ring
-    rw [SpaceTime.deriv_inv (Sum.inr 0) hf hf0, hsq]
+    rw [SpaceTime.deriv_inv_apply (Sum.inr 0) hf hf0, hsq]
     field_simp
   simp only [axialScale_eq, conformal, div_eq_mul_inv]
   rw [SpaceTime.deriv_mul_apply (Sum.inr 0)
@@ -500,7 +497,7 @@ lemma deriv_scale_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 
       (g := fun y : SpaceTime 3 => Real.cosh (xiCoord y) - Real.cos (etaCoord y)) hDd hDd
     have hsub : ∂_ μ
         (fun y : SpaceTime 3 => Real.cosh (xiCoord y) - Real.cos (etaCoord y)) x = 0 := by
-      rw [SpaceTime.deriv_sub μ
+      rw [SpaceTime.deriv_sub_apply μ
         (f := fun y : SpaceTime 3 => Real.cosh (xiCoord y))
         (g := fun y : SpaceTime 3 => Real.cos (etaCoord y))
         (Real.differentiableAt_cosh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x))
@@ -510,11 +507,11 @@ lemma deriv_scale_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 
     rw [hmul, hsub]
     ring
   simp only [scale_eq, conformal, div_eq_mul_inv]
-  rw [SpaceTime.deriv_const_mul
+  rw [SpaceTime.deriv_const_mul_apply
       (f := fun y : SpaceTime 3 =>
         ((Real.cosh (xiCoord y) - Real.cos (etaCoord y)) ^ 2)⁻¹)
       μ (S.a ^ 2) (hf.inv hf0),
-    SpaceTime.deriv_inv μ hf hf0, hdf]
+    SpaceTime.deriv_inv_apply μ hf hf0, hdf]
   ring
 
 /-- The axial scale does not depend on a direction `μ` other than `ξ` and `η`. -/
@@ -533,7 +530,7 @@ lemma deriv_axialScale_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕
       (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2)).const_mul
       (S.a ^ 2)
   have hdf : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (xiCoord y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_const_mul
+    rw [SpaceTime.deriv_const_mul_apply
       (f := fun y : SpaceTime 3 => Real.sinh (xiCoord y) ^ 2) μ (S.a ^ 2)
       ((Real.differentiableAt_sinh.comp x
         (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2),
@@ -549,7 +546,7 @@ lemma deriv_axialScale_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕
         (g := fun y : SpaceTime 3 => Real.cosh (xiCoord y) - Real.cos (etaCoord y)) hDd hDd
       have hsub : ∂_ μ
           (fun y : SpaceTime 3 => Real.cosh (xiCoord y) - Real.cos (etaCoord y)) x = 0 := by
-        rw [SpaceTime.deriv_sub μ
+        rw [SpaceTime.deriv_sub_apply μ
           (f := fun y : SpaceTime 3 => Real.cosh (xiCoord y))
           (g := fun y : SpaceTime 3 => Real.cos (etaCoord y))
           (Real.differentiableAt_cosh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x))
@@ -558,7 +555,7 @@ lemma deriv_axialScale_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕
       simp only [pow_two]
       rw [hmul, hsub]
       ring
-    rw [SpaceTime.deriv_inv μ hf hf0, hsq]
+    rw [SpaceTime.deriv_inv_apply μ hf hf0, hsq]
     ring
   simp only [axialScale_eq, conformal, div_eq_mul_inv]
   rw [SpaceTime.deriv_mul_apply μ

@@ -30,7 +30,7 @@ the same shape as the spherical chart's derivative layer.
 
 The seven angular symbols of section C carry an upper angular index, so they depend on both chart
 angles and are quotients by the scale `A²` or by the axial scale `B²`. Their derivatives come from
-the quotient rule `SpaceTime.deriv_div` together with the derivatives of the two scales and of
+the quotient rule `SpaceTime.deriv_div_apply` together with the derivatives of the two scales and of
 the elementary factors `sinh μ cosh μ` and `sin ν cos ν`. The sign of the `ν`-derivative of
 `A² = a²(cosh²μ - sin²ν)` is the only difference against the prolate spheroidal chart, and it
 flips every `ν`-derivative of the angular symbols.
@@ -90,11 +90,9 @@ lemma deriv_christoffel_ttmu_any (S : HyperboloidalMetric) (x : SpaceTime 3) (i 
         (2 * S.metricFn (radialCoord x)) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) := by
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ ?_]
   · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) _
-        (Sum.inr 0) x
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
         (GeneralRelativity.Metrics.hasDerivAt_derivFn_div_two_mul S.metricFn
           (radialCoord x) hf hf' hf0)
-        μ
   · filter_upwards [hd, hz] with y hdy hzy
     exact christoffel_ttmu S y i hdy hzy
 
@@ -126,10 +124,9 @@ lemma deriv_christoffel_mutt_any (S : HyperboloidalMetric) (x : SpaceTime 3) (i 
         (if μ = Sum.inr 0 then 1 else 0) := by
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ ?_]
   · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) _
-        (Sum.inr 0) x
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
         (GeneralRelativity.Metrics.hasDerivAt_metricFn_mul_derivFn_div_two S.metricFn
-          (radialCoord x) hf hf') μ
+          (radialCoord x) hf hf')
   · filter_upwards [hd] with y hdy
     exact christoffel_mutt S y i hdy
 
@@ -159,11 +156,9 @@ lemma deriv_christoffel_mumumu_any (S : HyperboloidalMetric) (x : SpaceTime 3)
         (2 * S.metricFn (radialCoord x)) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) := by
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ ?_]
   · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) _
-        (Sum.inr 0) x
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
         (GeneralRelativity.Metrics.hasDerivAt_neg_derivFn_div_two_mul S.metricFn
           (radialCoord x) hf hf' hf0)
-        μ
   · filter_upwards [hd, hz] with y hdy hzy
     exact christoffel_mumumu S y hdy hzy
 
@@ -251,7 +246,7 @@ lemma deriv_sinh_cosh_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     convert h using 1
     ring
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => Real.sinh s * Real.cosh s) _ (Sum.inr 0) x hφ μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hφ
 
 /-- `∂_μ (sin ν cos ν) = (cos²ν - sin²ν)` along `ν`, and zero otherwise. -/
 lemma deriv_sin_cos_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -264,7 +259,7 @@ lemma deriv_sin_cos_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     convert h using 1
     ring
   simpa [polarAngle] using
-    SpaceTime.deriv_comp_coord (fun p : ℝ => Real.sin p * Real.cos p) _ (Sum.inr 1) x hφ μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1) hφ
 
 /-- `∂_μ Γ^ν_{νμ}` for `Γ^ν_{νμ} = a² cosh μ sinh μ/A²`. -/
 lemma deriv_christoffel_numunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -296,8 +291,8 @@ lemma deriv_christoffel_numunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx :
       (fun y : SpaceTime 3 =>
         S.a ^ 2 * (Real.sinh (radialCoord y) * Real.cosh (radialCoord y))) x :=
     (differentiableAt_const _).mul (differentiableAt_sinh_cosh x)
-  rw [hfun, SpaceTime.deriv_div μ hnum (differentiableAt_scale S x) hx.2.1,
-    SpaceTime.deriv_const_mul μ (S.a ^ 2) (differentiableAt_sinh_cosh x),
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum (differentiableAt_scale S x) hx.2.1,
+    SpaceTime.deriv_const_mul_apply μ (S.a ^ 2) (differentiableAt_sinh_cosh x),
     deriv_sinh_cosh_any, deriv_scale_any]
   fin_cases μ <;> simp
 
@@ -330,9 +325,9 @@ lemma deriv_christoffel_nununu (S : HyperboloidalMetric) (x : SpaceTime 3)
       (fun y : SpaceTime 3 =>
         -(S.a ^ 2 * (Real.sin (polarAngle y) * Real.cos (polarAngle y)))) x :=
     ((differentiableAt_const _).mul (differentiableAt_sin_cos x)).neg
-  rw [hfun, SpaceTime.deriv_div μ hnum (differentiableAt_scale S x) hx.2.1,
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum (differentiableAt_scale S x) hx.2.1,
     SpaceTime.deriv_neg_apply,
-    SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+    SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y))
       (hf := differentiableAt_sin_cos x),
     deriv_sin_cos_any, deriv_scale_any]
@@ -373,7 +368,7 @@ lemma deriv_christoffel_nuphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx
         (Real.sin (polarAngle y) * Real.cos (polarAngle y))))) x :=
     ((differentiableAt_const (S.a ^ 2)).mul
       ((differentiableAt_cosh_sq x).mul (differentiableAt_sin_cos x))).neg
-  rw [hfun, SpaceTime.deriv_div μ hnum (differentiableAt_scale S x) hx.2.1,
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum (differentiableAt_scale S x) hx.2.1,
     SpaceTime.deriv_neg_apply,
     SpaceTime.deriv_mul_apply (μ := μ) (f := fun _ : SpaceTime 3 => S.a ^ 2)
       (g := fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2 *
@@ -415,7 +410,7 @@ lemma deriv_christoffel_mununu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx :
   have hf' : ∂_ μ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x =
       deriv S.metricFn (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
     simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord S.metricFn _ (Sum.inr 0) x hd.self_of_nhds.hasDerivAt μ
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hd.self_of_nhds.hasDerivAt
   have hAf : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => S.a ^ 2 * S.metricFn (radialCoord y)) x :=
     (differentiableAt_const (S.a ^ 2)).mul hf
@@ -424,7 +419,7 @@ lemma deriv_christoffel_mununu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx :
       (f := fun y : SpaceTime 3 => S.a ^ 2 * S.metricFn (radialCoord y))
       (g := fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y))
       (hf := hAf) (hg := differentiableAt_sinh_cosh x),
-    SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2) (f := fun y : SpaceTime 3 =>
+    SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2) (f := fun y : SpaceTime 3 =>
       S.metricFn (radialCoord y)) hf, deriv_sinh_cosh_any, hf']
   fin_cases μ
   · simp
@@ -472,9 +467,9 @@ lemma deriv_christoffel_muphiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx
   have hf' : ∂_ μ (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x =
       deriv S.metricFn (radialCoord x) * (if μ = Sum.inr 0 then 1 else 0) := by
     simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord S.metricFn _ (Sum.inr 0) x hd.self_of_nhds.hasDerivAt μ
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hd.self_of_nhds.hasDerivAt
   rw [hfun, SpaceTime.deriv_neg_apply,
-    SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+    SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => S.metricFn (radialCoord y) *
         (Real.sinh (radialCoord y) * Real.cosh (radialCoord y) *
           Real.sin (polarAngle y) ^ 2)) (hf := hf.mul hinner),
@@ -534,8 +529,8 @@ lemma deriv_christoffel_phimuphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx
       (fun y : SpaceTime 3 => S.a ^ 2 * (Real.sinh (radialCoord y) *
         Real.cosh (radialCoord y) * Real.sin (polarAngle y) ^ 2)) x :=
     (differentiableAt_const _).mul hinner
-  rw [hfun, SpaceTime.deriv_div μ hnum (differentiableAt_axialScale S x) hx.2.2,
-    SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum (differentiableAt_axialScale S x) hx.2.2,
+    SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y) *
         Real.sin (polarAngle y) ^ 2) (hf := hinner),
     SpaceTime.deriv_mul_apply (μ := μ) (f := fun y : SpaceTime 3 =>
@@ -589,8 +584,8 @@ lemma deriv_christoffel_phinuphi (S : HyperboloidalMetric) (x : SpaceTime 3)
       (fun y : SpaceTime 3 => S.a ^ 2 * (Real.cosh (radialCoord y) ^ 2 *
         (Real.sin (polarAngle y) * Real.cos (polarAngle y)))) x :=
     (differentiableAt_const _).mul hinner
-  rw [hfun, SpaceTime.deriv_div μ hnum (differentiableAt_axialScale S x) hx.2.2,
-    SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+  rw [hfun, SpaceTime.deriv_div_apply μ hnum (differentiableAt_axialScale S x) hx.2.2,
+    SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2 *
         (Real.sin (polarAngle y) * Real.cos (polarAngle y))) (hf := hinner),
     SpaceTime.deriv_mul_apply (μ := μ) (f := fun y : SpaceTime 3 =>

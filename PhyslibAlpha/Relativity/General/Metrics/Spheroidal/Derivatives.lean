@@ -77,7 +77,7 @@ lemma deriv_gComp_tt (S : SpheroidalMetric) (i : Fin 1) (μ : Fin 1 ⊕ Fin 3)
       (radialCoord x) := hf.hasDerivAt.neg
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ (Filter.Eventually.of_forall fun y => gComp_tt S y i)]
   simpa [radialCoord, neg_mul] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
 
 /-- The derivative of the radial component `f(ξ)⁻¹`. -/
 lemma deriv_gComp_xixi (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3)
@@ -90,7 +90,7 @@ lemma deriv_gComp_xixi (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3)
     hf.hasDerivAt.inv hf0
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ (Filter.Eventually.of_forall fun y => gComp_xixi S y)]
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
 
 /-- The derivative of the angular component `a²(sinh²ξ + sin²η)`. -/
 lemma deriv_gComp_etaeta (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3) :
@@ -107,7 +107,7 @@ lemma deriv_gComp_etaeta (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3) :
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ (Filter.Eventually.of_forall fun y => gComp_etaeta S y)]
   rw [show S.scale = fun y => S.a ^ 2 *
       (Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) from rfl]
-  rw [SpaceTime.deriv_const_mul (f := fun y => Real.sinh (radialCoord y) ^ 2 +
+  rw [SpaceTime.deriv_const_mul_apply (f := fun y => Real.sinh (radialCoord y) ^ 2 +
     Real.sin (polarAngle y) ^ 2) μ (S.a ^ 2) (hsinh.add hsin)]
   congr 1
   rw [SpaceTime.deriv_add_apply μ hsinh hsin]
@@ -130,7 +130,7 @@ lemma deriv_gComp_phiphi (S : SpheroidalMetric) (μ : Fin 1 ⊕ Fin 3) :
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ (Filter.Eventually.of_forall fun y => gComp_phiphi S y)]
   rw [show S.axialScale = fun y => S.a ^ 2 *
       (Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) from rfl]
-  rw [SpaceTime.deriv_const_mul (f := fun y => Real.sinh (radialCoord y) ^ 2 *
+  rw [SpaceTime.deriv_const_mul_apply (f := fun y => Real.sinh (radialCoord y) ^ 2 *
     Real.sin (polarAngle y) ^ 2) μ (S.a ^ 2) (hsinh.mul hsin)]
   congr 1
   rw [SpaceTime.deriv_mul_apply μ hsinh hsin]

@@ -120,7 +120,7 @@ lemma deriv_comp_radial_other (_S : ParaboloidalMetric) (x : SpaceTime 3) (φ : 
     (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) (hφ : HasDerivAt φ φ' (radialCoord x)) :
     ∂_ μ (fun y : SpaceTime 3 => φ (radialCoord y)) x = 0 := by
   simpa [radialCoord, hμ] using
-    SpaceTime.deriv_comp_coord φ φ' (Sum.inr 0) x hφ μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hφ
 
 /-- The negative profile has vanishing derivative off the radial direction. -/
 lemma deriv_neg_metricFn_other (S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
@@ -152,24 +152,22 @@ lemma deriv_neg_metricFn_radial (S : ParaboloidalMetric) (x : SpaceTime 3)
         (radialCoord x))
     simpa using h'
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => -S.metricFn s) (-deriv S.metricFn (radialCoord x))
-      (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
-private lemma deriv_scale_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x =
+/-- The spacetime partial derivative of the scale `A² = σ² + τ²` is `2σ` along `σ`, `2τ`
+along `τ`, and zero elsewhere. -/
+lemma deriv_scale_any (S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => S.scale y) x =
       (if μ = Sum.inr 0 then 2 * radialCoord x else 0) +
         (if μ = Sum.inr 1 then 2 * polarAngle x else 0) := by
   have hσ : DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x :=
     Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x
   have hτ : DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x :=
     Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x
-  rw [SpaceTime.deriv_add_apply μ (hσ.fun_pow 2) (hτ.fun_pow 2),
-    SpaceTime.deriv_pow μ hσ 2, SpaceTime.deriv_pow μ hτ 2]
-  have hdσ : ∂_ μ (fun y : SpaceTime 3 => radialCoord y) x = if μ = Sum.inr 0 then 1 else 0 :=
-    SpaceTime.deriv_coord_apply μ (Sum.inr 0) x
-  have hdτ : ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x = if μ = Sum.inr 1 then 1 else 0 :=
-    SpaceTime.deriv_coord_apply μ (Sum.inr 1) x
-  rw [hdσ, hdτ]
+  simp only [scale]
+  rw [SpaceTime.deriv_add_apply μ (hσ.fun_pow 2) (hτ.fun_pow 2)]
+  simp only [radialCoord, polarAngle,
+    Metrics.deriv_sq_coord x (Sum.inr 0) μ, Metrics.deriv_sq_coord x (Sum.inr 1) μ]
   split_ifs <;> simp
 
 private lemma deriv_axialScale_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -180,19 +178,15 @@ private lemma deriv_axialScale_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x
   have hτ : DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x :=
     Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x
-  rw [SpaceTime.deriv_mul_apply μ (hσ.fun_pow 2) (hτ.fun_pow 2),
-    SpaceTime.deriv_pow μ hσ 2, SpaceTime.deriv_pow μ hτ 2]
-  have hdσ : ∂_ μ (fun y : SpaceTime 3 => radialCoord y) x = if μ = Sum.inr 0 then 1 else 0 :=
-    SpaceTime.deriv_coord_apply μ (Sum.inr 0) x
-  have hdτ : ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x = if μ = Sum.inr 1 then 1 else 0 :=
-    SpaceTime.deriv_coord_apply μ (Sum.inr 1) x
-  rw [hdσ, hdτ]
+  rw [SpaceTime.deriv_mul_apply μ (hσ.fun_pow 2) (hτ.fun_pow 2)]
+  simp only [radialCoord, polarAngle,
+    Metrics.deriv_sq_coord x (Sum.inr 0) μ, Metrics.deriv_sq_coord x (Sum.inr 1) μ]
   split_ifs <;> simp <;> ring
 
 /-- The scale `A² = σ² + τ²` is constant along the time coordinate. -/
-lemma deriv_scale_time (_S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
+lemma deriv_scale_time (S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
     ∂_ (Sum.inl i) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x = 0 := by
-  simp [deriv_scale_any]
+  simpa [scale] using deriv_scale_any S x (Sum.inl i)
 
 /-- The axial scale `B² = σ²τ²` is constant along the time coordinate. -/
 lemma deriv_axialScale_time (_S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
@@ -206,15 +200,13 @@ lemma deriv_inv_metricFn_radial (S : ParaboloidalMetric) (x : SpaceTime 3)
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => (S.metricFn (radialCoord y))⁻¹) x =
       -deriv S.metricFn (radialCoord x) / S.metricFn (radialCoord x) ^ 2 := by
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹)
-      (-deriv S.metricFn (radialCoord x) / S.metricFn (radialCoord x) ^ 2) (Sum.inr 0) x
-      (hd.hasDerivAt.inv hf0) (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) (hd.hasDerivAt.inv hf0)
 
 /-- The scale `A² = σ² + τ²` differentiates to `2σ` along the radial coordinate. -/
-lemma deriv_scale_radial (_S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma deriv_scale_radial (S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x =
       radialCoord x * 2 := by
-  simp [deriv_scale_any, mul_comm]
+  simpa [scale, mul_comm] using deriv_scale_any S x (Sum.inr 0)
 
 /-- The axial scale `B² = σ²τ²` differentiates to `2στ²` along the radial coordinate. -/
 lemma deriv_axialScale_radial (_S : ParaboloidalMetric) (x : SpaceTime 3) :
@@ -224,10 +216,10 @@ lemma deriv_axialScale_radial (_S : ParaboloidalMetric) (x : SpaceTime 3) :
   simp [mul_comm]
 
 /-- The scale `A² = σ² + τ²` differentiates to `2τ` along the axial coordinate. -/
-lemma deriv_scale_polar (_S : ParaboloidalMetric) (x : SpaceTime 3) :
+lemma deriv_scale_polar (S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x =
       polarAngle x * 2 := by
-  simp [deriv_scale_any, mul_comm]
+  simpa [scale, mul_comm] using deriv_scale_any S x (Sum.inr 1)
 
 /-- The axial scale `B² = σ²τ²` differentiates to `2τσ²` along the axial coordinate. -/
 lemma deriv_axialScale_polar (_S : ParaboloidalMetric) (x : SpaceTime 3) :
@@ -237,10 +229,10 @@ lemma deriv_axialScale_polar (_S : ParaboloidalMetric) (x : SpaceTime 3) :
   simp [mul_comm]
 
 /-- The scale `A² = σ² + τ²` is constant along every coordinate other than the two axial ones. -/
-lemma deriv_scale_other (_S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+lemma deriv_scale_other (S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (h0 : μ ≠ Sum.inr 0) (h1 : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x = 0 := by
-  simp [deriv_scale_any, h0, h1]
+  simpa [scale, h0, h1] using deriv_scale_any S x μ
 
 /-- The axial scale `B² = σ²τ²` is constant along every coordinate other than the two axial ones.
 -/

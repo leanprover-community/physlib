@@ -314,7 +314,7 @@ lemma ricci_rr (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular
       (by intro y; simp [christoffel])]
   simp only [Fin.isValue, sub_self, christoffel, reduceIte, reduceCtorEq, and_false, and_true,
     or_self, mul_zero, and_self, or_false, Sum.inr.injEq, one_ne_zero, add_zero, Fin.reduceEq,
-    sub_zero, zero_ne_one, or_true, zero_sub, one_div, zero_add, _root_.deriv_inv]
+    sub_zero, zero_ne_one, or_true, zero_sub, one_div, zero_add, deriv_inv]
   field_simp [hx.1, hf0]
   ring
 

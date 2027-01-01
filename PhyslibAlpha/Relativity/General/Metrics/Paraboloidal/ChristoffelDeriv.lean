@@ -24,7 +24,7 @@ their derivative along `σ` is the ordinary derivative of a one-variable functio
 
 Those three one-variable derivatives are the shared profile lemmas of `Metrics.Basic`, so the
 lemmas here only identify the symbol with its closed form on a neighbourhood of the point, and then
-hand the shared `HasDerivAt` to the chain rule of `SpaceTime.deriv_comp_coord`.
+hand the shared `HasDerivAt` to the chain rule of `SpaceTime.deriv_comp_coord_of_hasDerivAt`.
 
 The three derivative lemmas below are stated with the eventual differentiability and nonvanishing
 of `f` as hypotheses, because the closed forms are only valid where the chart is regular; that is
@@ -94,11 +94,9 @@ lemma deriv_christoffel_ttsigma_any (S : ParaboloidalMetric) (x : SpaceTime 3) (
         (2 * S.metricFn (radialCoord x)) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) := by
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ ?_]
   · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => deriv S.metricFn s / (2 * S.metricFn s)) _
-        (Sum.inr 0) x
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
         (GeneralRelativity.Metrics.hasDerivAt_derivFn_div_two_mul S.metricFn (radialCoord x)
           hf hf' hf0)
-        μ
   · filter_upwards [hd, hz] with y hdy hzy
     exact christoffel_ttsigma S y i hdy hzy
 
@@ -130,11 +128,9 @@ lemma deriv_christoffel_sigmatt_any (S : ParaboloidalMetric) (x : SpaceTime 3) (
         (if μ = Sum.inr 0 then 1 else 0) := by
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ ?_]
   · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => S.metricFn s * deriv S.metricFn s / 2) _
-        (Sum.inr 0) x
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
         (GeneralRelativity.Metrics.hasDerivAt_metricFn_mul_derivFn_div_two S.metricFn
           (radialCoord x) hf hf')
-        μ
   · filter_upwards [hd] with y hdy
     exact christoffel_sigmatt S y i hdy
 
@@ -164,11 +160,9 @@ lemma deriv_christoffel_sigmasigmasigma_any (S : ParaboloidalMetric) (x : SpaceT
         (2 * S.metricFn (radialCoord x)) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) := by
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ ?_]
   · simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) _
-        (Sum.inr 0) x
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0)
         (GeneralRelativity.Metrics.hasDerivAt_neg_derivFn_div_two_mul S.metricFn (radialCoord x)
           hf hf' hf0)
-        μ
   · filter_upwards [hd, hz] with y hdy hzy
     exact christoffel_sigmasigmasigma S y hdy hzy
 
@@ -221,8 +215,7 @@ lemma deriv_christoffel_phisigmaphi_any (S : ParaboloidalMetric)
       ∂_ μ (fun y : SpaceTime 3 => (radialCoord y)⁻¹) x from
     SpaceTime.deriv_eq_of_eventuallyEq μ hev]
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => s⁻¹) (-(radialCoord x ^ 2)⁻¹) (Sum.inr 0) x
-      (hasDerivAt_inv hσ) μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) (hasDerivAt_inv hσ)
 
 /-- `∂_σ Γ^φ_{σφ} = -1/σ²`. -/
 lemma deriv_christoffel_phisigmaphi (S : ParaboloidalMetric)
@@ -257,8 +250,7 @@ lemma deriv_christoffel_phitauphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
       ∂_ μ (fun y : SpaceTime 3 => (polarAngle y)⁻¹) x from
     SpaceTime.deriv_eq_of_eventuallyEq μ hev]
   simpa [polarAngle] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => s⁻¹) (-(polarAngle x ^ 2)⁻¹) (Sum.inr 1) x
-      (hasDerivAt_inv hτ) μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1) (hasDerivAt_inv hτ)
 
 /-- `∂_τ Γ^φ_{τφ} = -1/τ²`. -/
 lemma deriv_christoffel_phitauphi (S : ParaboloidalMetric) (x : SpaceTime 3)
@@ -281,8 +273,7 @@ lemma deriv_christoffel_sigmatautau_any (S : ParaboloidalMetric) (x : SpaceTime 
   have hd : HasDerivAt (S.metricFn * id) _ (radialCoord x) :=
     hf.hasDerivAt.mul (hasDerivAt_id (radialCoord x))
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => -1 * (S.metricFn s * s)) _ (Sum.inr 0) x
-      (hd.const_mul (-1)) μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) (hd.const_mul (-1))
 
 /-- `∂_σ Γ^σ_{ττ} = -(f'σ + f)`. -/
 lemma deriv_christoffel_sigmatautau (S : ParaboloidalMetric) (x : SpaceTime 3)
@@ -323,14 +314,13 @@ lemma deriv_christoffel_sigmaphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 
     have hd : HasDerivAt (S.metricFn * id) _ (radialCoord x) :=
       hf.hasDerivAt.mul (hasDerivAt_id (radialCoord x))
     simpa [radialCoord] using
-      SpaceTime.deriv_comp_coord (fun s : ℝ => -1 * (S.metricFn s * s)) _ (Sum.inr 0) x
-        (hd.const_mul (-1)) μ
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) (hd.const_mul (-1))
   have hG' : ∂_ μ (fun y : SpaceTime 3 => polarAngle y ^ 2) x =
       (2 * polarAngle x) * (if μ = Sum.inr 1 then 1 else 0) := by
     have hp : HasDerivAt (fun t : ℝ => t ^ 2) (2 * polarAngle x) (polarAngle x) := by
       simpa using hasDerivAt_pow 2 (polarAngle x)
     simpa [polarAngle] using
-      SpaceTime.deriv_comp_coord (fun t : ℝ => t ^ 2) (2 * polarAngle x) (Sum.inr 1) x hp μ
+      SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1) hp
   have hsplit : ∀ (p : Prop) [Decidable p] (c : ℝ),
       (if p then c else 0) = c * (if p then 1 else 0) := by
     intro p _ c
@@ -354,22 +344,9 @@ lemma deriv_christoffel_sigmaphiphi (S : ParaboloidalMetric) (x : SpaceTime 3)
 
 The three symbols `Γ^τ_{στ} = σ/A²`, `Γ^τ_{ττ} = τ/A²` and `Γ^τ_{φφ} = -σ²τ/A²` are quotients by
 the scale `A² = σ² + τ²`, so their derivatives follow from the quotient rule
-`SpaceTime.deriv_div` once the derivatives of the numerator and of the scale are known.
+`SpaceTime.deriv_div_apply` once the derivatives of the numerator and of the scale are known.
 
 -/
-
-/-- `∂_μ (σ² + τ²)`: `2σ` along `σ`, `2τ` along `τ` and zero elsewhere. -/
-lemma deriv_scale_any (S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
-    ∂_ μ (fun y : SpaceTime 3 => S.scale y) x =
-      (if μ = Sum.inr 0 then 2 * radialCoord x else 0) +
-        (if μ = Sum.inr 1 then 2 * polarAngle x else 0) := by
-  rcases μ with i | j
-  · fin_cases i
-    simpa [scale] using deriv_scale_other S x (Sum.inl 0) (by simp) (by simp)
-  · fin_cases j
-    · simpa [scale, mul_comm] using deriv_scale_radial S x
-    · simpa [scale, mul_comm] using deriv_scale_polar S x
-    · simpa [scale] using deriv_scale_other S x (Sum.inr 2) (by simp) (by simp)
 
 /-- `∂_μ Γ^τ_{στ}`: `(τ² - σ²)/A⁴` along `σ` and `-2στ/A⁴` along `τ`. -/
 lemma deriv_christoffel_tausigmatau_any (S : ParaboloidalMetric) (x : SpaceTime 3)
@@ -389,7 +366,7 @@ lemma deriv_christoffel_tausigmatau_any (S : ParaboloidalMetric) (x : SpaceTime 
       ((Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x).pow 2)
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ
     (Filter.Eventually.of_forall fun y => christoffel_tausigmatau S y)]
-  rw [SpaceTime.deriv_div μ
+  rw [SpaceTime.deriv_div_apply μ
     (show DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x from
       Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x) hscale hA]
   have hn : ∀ μ : Fin 1 ⊕ Fin 3,
@@ -421,7 +398,7 @@ lemma deriv_christoffel_tautautau_any (S : ParaboloidalMetric) (x : SpaceTime 3)
       ((Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x).pow 2)
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ
     (Filter.Eventually.of_forall fun y => christoffel_tautautau S y)]
-  rw [SpaceTime.deriv_div μ
+  rw [SpaceTime.deriv_div_apply μ
     (show DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x from
       Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x) hscale hA]
   have hn : ∀ μ : Fin 1 ⊕ Fin 3,
@@ -458,7 +435,7 @@ lemma deriv_christoffel_tauphiphi_any (S : ParaboloidalMetric) (x : SpaceTime 3)
     rw [christoffel_tauphiphi S y]
     ring
   rw [SpaceTime.deriv_eq_of_eventuallyEq μ hcf]
-  rw [SpaceTime.deriv_div μ (by
+  rw [SpaceTime.deriv_div_apply μ (by
       show DifferentiableAt ℝ (fun y : SpaceTime 3 => -(radialCoord y ^ 2 * polarAngle y)) x
       exact (((Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).pow 2).mul
         (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).neg) hscale hA]

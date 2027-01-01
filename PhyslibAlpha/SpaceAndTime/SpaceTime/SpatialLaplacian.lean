@@ -79,7 +79,8 @@ lemma spatialLaplacian_add {Φ Ψ : SpaceTime 3 → ℝ} {x : SpaceTime 3}
     (hΦ : ContDiffAt ℝ 2 Φ x) (hΨ : ContDiffAt ℝ 2 Ψ x) :
     spatialLaplacian (fun y => Φ y + Ψ y) x = spatialLaplacian Φ x + spatialLaplacian Ψ x := by
   simp only [spatialLaplacian, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun k _ => SpaceTime.deriv_deriv_add (Sum.inr k) (Sum.inr k) hΦ hΨ
+  exact Finset.sum_congr rfl fun k _ =>
+    SpaceTime.deriv_deriv_add_apply (Sum.inr k) (Sum.inr k) hΦ hΨ
 
 /-- Scaling linearity of the spatial Laplacian: `∇²(cΦ) = c∇²Φ`. -/
 lemma spatialLaplacian_const_mul (c : ℝ) {Φ : SpaceTime 3 → ℝ} {x : SpaceTime 3}
@@ -90,9 +91,9 @@ lemma spatialLaplacian_const_mul (c : ℝ) {Φ : SpaceTime 3 → ℝ} {x : Space
   have hderiv : ∀ᶠ y in nhds x,
       ∂_ (Sum.inr k) (fun z => c * Φ z) y = c * ∂_ (Sum.inr k) Φ y := by
     filter_upwards [hΦ.eventually (by simp)] with y hy
-    exact SpaceTime.deriv_const_mul (Sum.inr k) c (hy.differentiableAt (by norm_num))
+    exact SpaceTime.deriv_const_mul_apply (Sum.inr k) c (hy.differentiableAt (by norm_num))
   rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr k) hderiv,
-    SpaceTime.deriv_const_mul (Sum.inr k) c (SpaceTime.differentiableAt_deriv _ hΦ)]
+    SpaceTime.deriv_const_mul_apply (Sum.inr k) c (SpaceTime.differentiableAt_deriv _ hΦ)]
 
 /-- Sign linearity of the spatial Laplacian: `∇²(-Φ) = -∇²Φ`. -/
 lemma spatialLaplacian_neg (Φ : SpaceTime 3 → ℝ) (x : SpaceTime 3) :

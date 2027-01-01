@@ -94,7 +94,7 @@ lemma deriv_gComp_tt_radial (S : HyperboloidalMetric) {x : SpaceTime 3} (i : Fin
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (radialCoord x)))
       (radialCoord x) := hf.hasDerivAt.neg
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
 /-- The derivative of `g_μμ` along the radial coordinate. -/
 lemma deriv_gComp_mumu_radial (S : HyperboloidalMetric) {x : SpaceTime 3}
@@ -108,7 +108,7 @@ lemma deriv_gComp_mumu_radial (S : HyperboloidalMetric) {x : SpaceTime 3}
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) (radialCoord x) :=
     hf.hasDerivAt.inv hf0
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
 /-!
 
@@ -127,11 +127,12 @@ lemma deriv_gComp_nunu_radial (S : HyperboloidalMetric) (x : SpaceTime 3) :
     (Filter.Eventually.of_forall fun y => gComp_nunu S y)]
   rw [show S.scale = fun y => S.a ^ 2 *
       (Real.cosh (radialCoord y) ^ 2 - Real.sin (polarAngle y) ^ 2) from rfl]
-  rw [SpaceTime.deriv_const_mul
+  rw [SpaceTime.deriv_const_mul_apply
     (f := fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2 - Real.sin (polarAngle y) ^ 2)
     (Sum.inr 0) (S.a ^ 2)
     ((differentiableAt_cosh_sq x).sub (differentiableAt_sin_sq x))]
-  rw [SpaceTime.deriv_sub (Sum.inr 0) (differentiableAt_cosh_sq x) (differentiableAt_sin_sq x)]
+  rw [SpaceTime.deriv_sub_apply (Sum.inr 0)
+    (differentiableAt_cosh_sq x) (differentiableAt_sin_sq x)]
   simp [deriv_cosh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
 
 /-- `∂_ν A² = -a²·2 sin ν cos ν`. -/
@@ -142,11 +143,12 @@ lemma deriv_gComp_nunu_polar (S : HyperboloidalMetric) (x : SpaceTime 3) :
     (Filter.Eventually.of_forall fun y => gComp_nunu S y)]
   rw [show S.scale = fun y => S.a ^ 2 *
       (Real.cosh (radialCoord y) ^ 2 - Real.sin (polarAngle y) ^ 2) from rfl]
-  rw [SpaceTime.deriv_const_mul
+  rw [SpaceTime.deriv_const_mul_apply
     (f := fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2 - Real.sin (polarAngle y) ^ 2)
     (Sum.inr 1) (S.a ^ 2)
     ((differentiableAt_cosh_sq x).sub (differentiableAt_sin_sq x))]
-  rw [SpaceTime.deriv_sub (Sum.inr 1) (differentiableAt_cosh_sq x) (differentiableAt_sin_sq x)]
+  rw [SpaceTime.deriv_sub_apply (Sum.inr 1)
+    (differentiableAt_cosh_sq x) (differentiableAt_sin_sq x)]
   simp [deriv_cosh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
 
 /-- `∂_μ B² = a²·2 cosh μ sinh μ sin²ν`. -/
@@ -158,7 +160,7 @@ lemma deriv_gComp_phiphi_radial (S : HyperboloidalMetric) (x : SpaceTime 3) :
     (Filter.Eventually.of_forall fun y => gComp_phiphi S y)]
   rw [show S.axialScale = fun y => S.a ^ 2 *
       (Real.cosh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) from rfl]
-  rw [SpaceTime.deriv_const_mul
+  rw [SpaceTime.deriv_const_mul_apply
     (f := fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2)
     (Sum.inr 0) (S.a ^ 2) ((differentiableAt_cosh_sq x).mul (differentiableAt_sin_sq x))]
   rw [SpaceTime.deriv_mul_apply (Sum.inr 0)
@@ -174,7 +176,7 @@ lemma deriv_gComp_phiphi_polar (S : HyperboloidalMetric) (x : SpaceTime 3) :
     (Filter.Eventually.of_forall fun y => gComp_phiphi S y)]
   rw [show S.axialScale = fun y => S.a ^ 2 *
       (Real.cosh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) from rfl]
-  rw [SpaceTime.deriv_const_mul
+  rw [SpaceTime.deriv_const_mul_apply
     (f := fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2)
     (Sum.inr 1) (S.a ^ 2) ((differentiableAt_cosh_sq x).mul (differentiableAt_sin_sq x))]
   rw [SpaceTime.deriv_mul_apply (Sum.inr 1)
@@ -200,7 +202,7 @@ lemma deriv_neg_metricFn_any (S : HyperboloidalMetric) (x : SpaceTime 3)
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (radialCoord x)))
       (radialCoord x) := hf.hasDerivAt.neg
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
 
 /-- `∂_μ (-f(μ))` vanishes away from the radial direction. -/
 lemma deriv_neg_metricFn_ne (S : HyperboloidalMetric) (x : SpaceTime 3)
@@ -221,7 +223,7 @@ lemma deriv_inv_metricFn_any (S : HyperboloidalMetric) (x : SpaceTime 3)
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) (radialCoord x) :=
     hf.hasDerivAt.inv hf0
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h μ
+    SpaceTime.deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) h
 
 /-- `∂_μ (f(μ)⁻¹)` vanishes away from the radial direction. -/
 lemma deriv_inv_metricFn_ne (S : HyperboloidalMetric) (x : SpaceTime 3)
@@ -245,10 +247,10 @@ lemma deriv_scale_any (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 �
       (fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2) x := differentiableAt_cosh_sq x
   have hsin : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x := differentiableAt_sin_sq x
-  rw [SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+  rw [SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
     (f := fun y : SpaceTime 3 =>
       Real.cosh (radialCoord y) ^ 2 - Real.sin (polarAngle y) ^ 2) (hcosh.sub hsin)]
-  rw [SpaceTime.deriv_sub μ hcosh hsin]
+  rw [SpaceTime.deriv_sub_apply μ hcosh hsin]
   simp only [radialCoord, polarAngle, deriv_cosh_sq_coord, deriv_sin_sq_coord]
   split_ifs <;> simp_all
 
@@ -275,7 +277,7 @@ lemma deriv_axialScale_any (S : HyperboloidalMetric) (x : SpaceTime 3) (μ : Fin
       (fun y : SpaceTime 3 => Real.cosh (radialCoord y) ^ 2) x := differentiableAt_cosh_sq x
   have hsin : DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x := differentiableAt_sin_sq x
-  rw [SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
+  rw [SpaceTime.deriv_const_mul_apply (μ := μ) (c := S.a ^ 2)
     (f := fun y : SpaceTime 3 =>
       Real.cosh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) (hcosh.mul hsin)]
   rw [SpaceTime.deriv_mul_apply μ hcosh hsin]

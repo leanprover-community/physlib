@@ -76,7 +76,7 @@ lemma deriv_gComp_tt_radial (S : ParaboloidalMetric) {x : SpaceTime 3} (i : Fin 
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (radialCoord x)))
       (radialCoord x) := hf.hasDerivAt.neg
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
 /-- The derivative of `g_σσ` along the radial coordinate. -/
 lemma deriv_gComp_sigmasigma_radial (S : ParaboloidalMetric) {x : SpaceTime 3}
@@ -90,7 +90,7 @@ lemma deriv_gComp_sigmasigma_radial (S : ParaboloidalMetric) {x : SpaceTime 3}
       (-(deriv S.metricFn (radialCoord x)) / (S.metricFn (radialCoord x)) ^ 2) (radialCoord x) :=
     hf.hasDerivAt.inv hf0
   simpa [radialCoord] using
-    SpaceTime.deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹) _ (Sum.inr 0) x h (Sum.inr 0)
+    SpaceTime.deriv_comp_coord_of_hasDerivAt (Sum.inr 0) (Sum.inr 0) h
 
 /-!
 
