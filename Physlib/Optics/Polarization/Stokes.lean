@@ -6,6 +6,7 @@ Authors: Tong Liu, Zhi Kai Pong
 module
 
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 
@@ -29,6 +30,7 @@ intensity scaling.
 ## ii. Key results
 
 - `Optics.StokesVector` : Bundled Stokes vector with `s0_nonneg` and `stokes_ineq`.
+- `Optics.StokesVector.toVec` : Coordinate embedding `StokesVector → (Fin 4 → ℝ)`.
 - `Optics.StokesVector.dot_le_mul_s0` : Cauchy–Schwarz bound on Stokes spatial components.
 - `Optics.StokesVector.instAddCommMonoid` : Incoherent superposition of Stokes vectors.
 - `Optics.StokesVector.instModuleNNReal` : Nonnegative intensity scaling cone structure.
@@ -186,6 +188,48 @@ instance instModuleNNReal : Module ℝ≥0 StokesVector where
   smul_add a u v := by ext <;> simp [mul_add]
   add_smul a b s := by ext <;> simp [add_mul]
   zero_smul s := by ext <;> simp
+
+/-- View a bundled Stokes vector as a four-component real coordinate vector `![s0, s1, s2, s3]`. -/
+def toVec (s : StokesVector) : Fin 4 → ℝ :=
+  ![s.s0, s.s1, s.s2, s.s3]
+
+@[simp]
+lemma toVec_zero_idx (s : StokesVector) : s.toVec 0 = s.s0 := rfl
+
+@[simp]
+lemma toVec_one_idx (s : StokesVector) : s.toVec 1 = s.s1 := rfl
+
+@[simp]
+lemma toVec_two_idx (s : StokesVector) : s.toVec 2 = s.s2 := rfl
+
+@[simp]
+lemma toVec_three_idx (s : StokesVector) : s.toVec 3 = s.s3 := rfl
+
+@[simp]
+lemma toVec_zero : (0 : StokesVector).toVec = 0 := by
+  funext i
+  match i with
+  | 0 | 1 | 2 | 3 => rfl
+
+@[simp]
+lemma toVec_add (u v : StokesVector) : (u + v).toVec = u.toVec + v.toVec := by
+  funext i
+  match i with
+  | 0 | 1 | 2 | 3 => rfl
+
+@[simp]
+lemma toVec_smul (a : ℝ≥0) (s : StokesVector) : (a • s).toVec = (a : ℝ) • s.toVec := by
+  funext i
+  match i with
+  | 0 | 1 | 2 | 3 => rfl
+
+lemma toVec_injective : Function.Injective toVec := by
+  intro u v h
+  ext
+  · exact congrFun h 0
+  · exact congrFun h 1
+  · exact congrFun h 2
+  · exact congrFun h 3
 
 /-!
 
