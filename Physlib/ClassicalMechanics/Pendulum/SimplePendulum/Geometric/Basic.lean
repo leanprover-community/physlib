@@ -324,6 +324,20 @@ lemma sin_ofAngle (θ : ℝ) : (ofAngle θ).sin = Real.sin θ := Real.Angle.sin_
 lemma cos_sq_add_sin_sq (q : ConfigurationSpace) : q.cos ^ 2 + q.sin ^ 2 = 1 :=
   Real.Angle.cos_sq_add_sin_sq q.angle
 
+/-- The cosine of the angle is at most one. -/
+lemma cos_le_one (q : ConfigurationSpace) : q.cos ≤ 1 := by
+  nlinarith [q.cos_sq_add_sin_sq, sq_nonneg q.sin, sq_nonneg (q.cos - 1)]
+
+/-- The cosine of the angle is one exactly when the rod points straight down. -/
+lemma cos_eq_one_iff (q : ConfigurationSpace) : q.cos = 1 ↔ q = ofAngle 0 := by
+  constructor
+  · intro h
+    rw [cos_angle, ← Real.Angle.cos_zero, Real.Angle.cos_eq_iff_eq_or_eq_neg] at h
+    ext
+    rcases h with h | h <;> simpa [ofAngle_angle] using h
+  · rintro rfl
+    simp
+
 /-- The cosine of the angle depends continuously on the configuration. -/
 @[fun_prop]
 lemma continuous_cos : Continuous (cos : ConfigurationSpace → ℝ) :=
