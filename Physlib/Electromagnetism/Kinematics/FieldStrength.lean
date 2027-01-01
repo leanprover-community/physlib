@@ -166,7 +166,7 @@ lemma toFieldStrength_eq_sum_basis {d} {A : ElectromagneticPotential d}
     LinearEquiv.symm_apply_apply, Equiv.symm_symm, deriv_basis_repr_apply, Finset.sum_sub_distrib]
   rfl
 
-/-- The statement that `F = F^{μν} eᵤ ⊗ eᵥ` written explicitly, with
+/-- The statement that `F = F^{μν} eᵤ ⊗ eᵥ` written explicitly,
   with the components given by `(η μ μ * ∂_ μ A x ν - η ν ν * ∂_ ν A x μ)`. -/
 lemma toFieldStrength_eq_sum_basis_single {d} {A : ElectromagneticPotential d}
     (hA : Differentiable ℝ A) (x : SpaceTime d) :

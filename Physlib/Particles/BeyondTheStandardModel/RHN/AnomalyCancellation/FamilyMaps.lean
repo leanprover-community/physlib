@@ -9,7 +9,7 @@ public import Physlib.Particles.BeyondTheStandardModel.RHN.AnomalyCancellation.B
 /-!
 # Family maps for the Standard Model for RHN ACCs
 
-We define the a series of maps between the charges for different numbers of families.
+We define a series of maps between the charges for different numbers of families.
 -/
 
 @[expose] public section

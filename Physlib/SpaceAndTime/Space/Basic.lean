@@ -10,7 +10,7 @@ public import Mathlib.Geometry.Manifold.Instances.Real
 
 # Space
 
-In this module, we define the the type `Space d` which corresponds
+In this module, we define the type `Space d` which corresponds
 to `d`-dimensional flat Euclidean space and prove some properties about it.
 
 The scope of this module is to define on `Space d` basic instances related translations and
@@ -40,7 +40,7 @@ with a field `val : Fin d → ℝ` :
 +---------------------------------------------------+---------+-------+-----------+
 
 The `structure` is the most conservative choice, as everything needs redefining. However,
-there is are two benefits of using it:
+there are two benefits of using it:
 
 1. It allows us to be precise about the instances we define on `Space d`, and makes
   future refactoring of those instances easier.
@@ -254,7 +254,7 @@ instance instNontrivial {d : ℕ} [NeZero d] : Nontrivial (Space d) where
 open Manifold Real
 
 /--
-`Space d` is homoemorphic to d-dimensional euclidean space. This is used to define the `IsManifold`
+`Space d` is homeomorphic to d-dimensional euclidean space. This is used to define the `IsManifold`
 instance on `Space d`.
 -/
 noncomputable def homEuclideanSpaceSpace (d : ℕ) : EuclideanSpace ℝ (Fin d) ≃ₜ Space d where

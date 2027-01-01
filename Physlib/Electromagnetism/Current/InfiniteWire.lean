@@ -125,7 +125,7 @@ noncomputable def infiniteWire (𝓕 : FreeSpace) (I : ℝ) :
 
 ### B.1. The scalar potential
 
-THe scalar potential of an infinite wire carrying a current `I` along the `x`-axis is zero:
+The scalar potential of an infinite wire carrying a current `I` along the `x`-axis is zero:
 
 $$V(t, x, y, z) = 0.$$
 

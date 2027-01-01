@@ -13,7 +13,7 @@ public import Physlib.QuantumMechanics.Operators.Unbounded
 ## i. Overview
 
 A symmetric operator `T` on an inner product space is one for which `⟪T x, y⟫ = ⟪x, T y⟫`
-for all `x` and `y` in its domain. When `H` is complete (a Hilbert space) this is a weaker notio
+for all `x` and `y` in its domain. When `H` is complete (a Hilbert space) this is a weaker notion
 than `T` being self-adjoint: it amounts to `T ≤ T†` rather than `T = T†`.
 
 This module is dedicated to defining the `IsSymmetric` property and collecting its basic properties.

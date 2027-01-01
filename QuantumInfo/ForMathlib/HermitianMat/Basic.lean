@@ -169,7 +169,7 @@ instance : ContinuousSMul R (HermitianMat n α) where
     change Continuous fun p : R × HermitianMat n α => p.1 • p.2.mat
     exact continuous_fst.smul (continuous_mat.comp continuous_snd)
 
---Shorcut instances:
+--Shortcut instances:
 instance : IsTopologicalAddGroup (HermitianMat n 𝕜) := inferInstance
 
 instance : ContinuousSMul ℝ (HermitianMat n ℂ) := inferInstance

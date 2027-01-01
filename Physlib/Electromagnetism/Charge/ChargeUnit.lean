@@ -58,7 +58,7 @@ open PositiveRealUnitCore
 ## Specific choices of charge units
 
 We define specific choices of charge units.
-We first define the notion of a columb to correspond to the charge unit with underlying value
+We first define the notion of a coulomb to correspond to the charge unit with underlying value
 equal to `1`. This is really down to a choice in the isomorphism between the set of metrics
 on the charge manifold and the positive reals.
 
