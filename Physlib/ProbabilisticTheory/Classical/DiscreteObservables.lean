@@ -49,8 +49,7 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-! ## A. Discrete observables -/
 
-/-- A function with finitely many values as an observable. Sums and products of discrete
-observables are again discrete. -/
+/-- A function with finitely many values as an observable. -/
 noncomputable def observablesOfSimpleFunc : SimpleFunc X ℝ →ₐ[ℝ] Observables (measurable X) :=
   .ofLinearMap
     { toFun g := ofFun g g.measurable (g.map abs).exists_forall_le
@@ -92,8 +91,8 @@ lemma observablesOfSimpleFunc_piecewise_eq_indicator (s : Event X) :
   ext
   simp [Set.indicator, Set.piecewise]
 
-/-- A discrete observable is the sum of its values times the indicators of the events on which it
-takes them. -/
+/-- A discrete observable `g` is the sum `g = ∑ y, y • 1_{g = y}` over its values `y`, where
+`1_{g = y}` is the indicator of the event that `g` takes the value `y`. -/
 lemma observablesOfSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
     observablesOfSimpleFunc g = ∑ y ∈ g.range,
       y • (indicator ⟨g ⁻¹' {y}, g.measurableSet_preimage _⟩ : Observables (measurable X)) := by
