@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Physlib.Electromagnetism.Dynamics.Basic
+public import Physlib.SpaceAndTime.Space.Integrals.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.MeasureTheory.Integral.Gamma
 /-!
 
 # The screened potential of a point charge
@@ -36,11 +38,13 @@ with the point charge, in the sense of distributions, is in
 - `Electromagnetism.screenedPotential_zero_wavenumber` : Without screening it is the Coulomb
   potential.
 - `Electromagnetism.tendsto_screenedPotential_atTop` : It is unbounded near a positive charge.
+- `Electromagnetism.integral_screenedPotential` : Its integral over space.
 
 ## iii. Table of contents
 
 - A. The potential and its radial equation
 - B. The singularity at the charge
+- C. The integral over space
 
 ## iv. References
 
@@ -56,7 +60,7 @@ with the point charge, in the sense of distributions, is in
 
 namespace Electromagnetism
 
-open Filter Topology
+open Filter MeasureTheory Topology
 
 /-!
 
@@ -124,5 +128,33 @@ lemma tendsto_screenedPotential_atTop (hQ : 0 < Q) :
   refine (hc.pos_mul_atTop (by positivity) tendsto_inv_nhdsGT_zero).congr fun r => ?_
   rw [screenedPotential, ← div_div (Q * Real.exp (-(k * r))) (4 * Real.pi * 𝓕.ε₀) r,
     div_eq_mul_inv _ r]
+
+/-!
+
+## C. The integral over space
+
+-/
+
+/-- The integral of the screened potential over space is the charge divided by the vacuum
+permittivity and the squared screening wavenumber. -/
+lemma integral_screenedPotential (hk : 0 < k) :
+    ∫ x : Space, screenedPotential 𝓕 Q k ‖x‖ = Q / (𝓕.ε₀ * k ^ 2) := by
+  have hε := 𝓕.ε₀_ne_zero
+  have hπ := Real.pi_ne_zero
+  have hint : ∫ r in Set.Ioi (0 : ℝ), r * Real.exp (-(k * r)) = 1 / k ^ 2 := by
+    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (r := k) two_pos hk
+    rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.Gamma_add_one one_ne_zero, Real.Gamma_one] at h
+    norm_num at h
+    rw [one_div, ← h]
+  have hpt (r : ℝ) (hr : r ∈ Set.Ioi (0 : ℝ)) : r ^ 2 • screenedPotential 𝓕 Q k r =
+      Q / (4 * Real.pi * 𝓕.ε₀) * (r * Real.exp (-(k * r))) := by
+    have hr0 : r ≠ 0 := (Set.mem_Ioi.mp hr).ne'
+    rw [screenedPotential, smul_eq_mul]
+    field_simp
+  rw [integral_fun_norm_addHaar volume (screenedPotential 𝓕 Q k), Space.finrank_eq_dim,
+    setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul, hint,
+    Space.volume_metricBall_three_real]
+  simp only [one_div, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat]
+  field_simp
 
 end Electromagnetism
