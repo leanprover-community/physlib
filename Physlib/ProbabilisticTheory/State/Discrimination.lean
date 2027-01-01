@@ -132,7 +132,7 @@ lemma ciSup_sub_eq_ciSup_abs_sub (ω₀ ω₁ : P.State) :
 lemma dist_eq_ciSup_abs_sub (ω₀ ω₁ : P.State) :
     dist ω₀ ω₁ =
       ⨆ e : P.Effect, |ω₀ (effectEquiv e) - ω₁ (effectEquiv e)| :=
-  effectEquiv.iSup_comp.symm
+  (dist_eq_iSup ω₀ ω₁).trans effectEquiv.iSup_comp.symm
 
 /-- The state distance is twice the largest state-value difference over all effects. -/
 lemma dist_eq_two_mul_ciSup_sub (ω₀ ω₁ : P.State) :

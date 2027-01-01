@@ -5,9 +5,12 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.Mathematics.ForMathlib.ConvexSpace
 public import Physlib.ProbabilisticTheory.Channel.Basic
+public import Mathlib.Algebra.Module.BigOperators
 public import Mathlib.Algebra.Order.Module.Field
 public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
 public import Mathlib.Topology.UnitInterval
 
 /-!
@@ -27,6 +30,8 @@ tossing a coin between two different devices, so it adds no randomness of its ow
 
 ## ii. Key results
 
+- `Channel.sConvexComb_apply` : the output of a random choice between finitely many channels is the
+  average of their outputs.
 - `Channel.mix` : choose between two channels with a specified probability.
 - `Channel.channelSpace_convex` : channels form a convex set of linear maps.
 - `Channel.mem_openSegment_iff_exists_mix` : genuine mixtures describe open segments.
@@ -51,7 +56,7 @@ tossing a coin between two different devices, so it adds no randomness of its ow
 
 @[expose] public section
 
-open ProbabilisticTheory unitInterval
+open ProbabilisticTheory Convexity unitInterval
 
 namespace Channel
 
@@ -59,20 +64,40 @@ variable {P Q : ProbabilisticTheory}
 
 /-! ## A. Mixing channels -/
 
+attribute [local instance] ConvexSpace.ofModule in
+/-- Choosing one of finitely many channels at random is a channel. -/
+noncomputable instance : ConvexSpace ℝ (Channel P Q) :=
+  toLinearMap_injective.convexSpace
+    (fun w ↦ .ofLinearMap (w.weights.sum fun Φ t ↦ t • Φ.toLinearMap)
+      (fun A hA ↦ by
+        simpa [Finsupp.sum] using
+          Finset.sum_nonneg fun Φ _ ↦ smul_nonneg (w.nonneg Φ) (map_nonneg Φ hA))
+      (by simpa [Finsupp.sum, ← Finset.sum_smul] using
+        (congrArg (· • (1 : Q.Observables)) w.total).trans (one_smul ℝ _)))
+    (fun w ↦ by rw [iConvexComb_eq_sum]; rfl)
+
+/-- The output of a random choice between channels is the average of their outputs. -/
+lemma sConvexComb_apply (w : StdSimplex ℝ (Channel P Q)) (A : P.Observables) :
+    w.sConvexComb A = w.weights.sum fun Φ t ↦ t • Φ A :=
+  LinearMap.sum_apply _ _ _
+
 /-- Choose the first channel with probability `t` and the second with probability `1 - t`. -/
-def mix (Φ Ψ : Channel P Q) (t : unitInterval) : Channel P Q :=
-  .ofLinearMap ((t : ℝ) • Φ.toLinearMap + (1 - (t : ℝ)) • Ψ.toLinearMap)
-    (fun A hA => add_nonneg (smul_nonneg t.2.1 (map_nonneg Φ hA))
-      (smul_nonneg (sub_nonneg.mpr t.2.2) (map_nonneg Ψ hA))) (by simp [← add_smul])
+noncomputable def mix (Φ Ψ : Channel P Q) (t : unitInterval) : Channel P Q :=
+  convexCombPair (t : ℝ) (1 - t) t.2.1 (sub_nonneg.mpr t.2.2) (add_sub_cancel _ _) Φ Ψ
 
 /-- A channel mixture acts by the corresponding convex combination of outputs. -/
 @[simp]
 lemma mix_apply (Φ Ψ : Channel P Q) (t : unitInterval) (A : P.Observables) :
-    mix Φ Ψ t A = (t : ℝ) • Φ A + (1 - (t : ℝ)) • Ψ A := rfl
+    mix Φ Ψ t A = (t : ℝ) • Φ A + (1 - (t : ℝ)) • Ψ A := by
+  classical
+  rw [mix, convexCombPair, sConvexComb_apply, StdSimplex.weights_duple,
+    Finsupp.sum_add_index' (by simp) (by simp [add_smul]), Finsupp.sum_single_index (by simp),
+    Finsupp.sum_single_index (by simp)]
 
 /-- The linear map of a channel mixture is the same convex combination of linear maps. -/
 lemma toLinearMap_mix (Φ Ψ : Channel P Q) (t : unitInterval) :
-    (mix Φ Ψ t).toLinearMap = (t : ℝ) • Φ.toLinearMap + (1 - (t : ℝ)) • Ψ.toLinearMap := rfl
+    (mix Φ Ψ t).toLinearMap = (t : ℝ) • Φ.toLinearMap + (1 - (t : ℝ)) • Ψ.toLinearMap :=
+  LinearMap.ext (mix_apply Φ Ψ t)
 
 /-- Swapping the channels swaps their probabilities. -/
 lemma mix_symm (Φ Ψ : Channel P Q) (t : unitInterval) : mix Φ Ψ t = mix Ψ Φ (σ t) := by
@@ -88,9 +113,10 @@ lemma isNormal_of_mix {Φ Ψ : Channel P Q} {t : unitInterval} (ht : 0 < t)
     exact OrderHomClass.mono Φ (ha.1 ⟨n, rfl⟩)
   apply (smul_le_smul_iff_of_pos_left (show 0 < (t : ℝ) from ht)).mp
   apply (add_le_add_iff_right ((1 - (t : ℝ)) • Ψ a)).mp
-  apply (h f a hf ha).2
+  refine (mix_apply Φ Ψ t a).symm.trans_le ((h f a hf ha).2 ?_)
   rintro _ ⟨n, rfl⟩
-  exact add_le_add (smul_le_smul_of_nonneg_left (hb ⟨n, rfl⟩) t.2.1)
+  exact (mix_apply Φ Ψ t (f n)).trans_le <| add_le_add
+    (smul_le_smul_of_nonneg_left (hb ⟨n, rfl⟩) t.2.1)
     (smul_le_smul_of_nonneg_left (OrderHomClass.mono Ψ (ha.1 ⟨n, rfl⟩)) (sub_nonneg.mpr t.2.2))
 
 /-! ## B. The convex channel space -/
@@ -141,6 +167,7 @@ lemma perturbation_eq_zero_of_isExtreme {Φ : Channel P Q} (h : IsExtreme Φ)
   let t : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
   have hm : mix L R t = Φ := by
     ext a
+    rw [mix_apply]
     change (1 / 2 : ℝ) • (Φ a + D a) + (1 - 1 / 2 : ℝ) • (Φ a - D a) = Φ a
     module
   have hL := isExtreme_iff_forall_mix_eq.mp h L R t (by change (0 : ℝ) < 1 / 2; norm_num)

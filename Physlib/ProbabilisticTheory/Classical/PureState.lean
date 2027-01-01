@@ -65,6 +65,7 @@ lemma cond_eq_of_isPure (h : (ofDistribution μ).IsPure) {s : Set X} (hs : Measu
   have hmix : Channel.mix (ofDistribution μ[|s]) (ofDistribution μ[|sᶜ])
       ⟨μ.real s, measureReal_nonneg, measureReal_le_one⟩ = ofDistribution μ := by
     ext f
+    rw [Channel.mix_apply]
     change μ.real s * ∫ x, f x ∂μ[|s] + (1 - μ.real s) * ∫ x, f x ∂μ[|sᶜ] = ∫ x, f x ∂μ
     simp only [ProbabilityTheory.cond, integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul,
       ← measureReal_def, ← probReal_compl_eq_one_sub hs]
@@ -96,7 +97,7 @@ lemma exists_eq_dirac_of_isPure {ω : State (measurable X)} (hn : ω.IsNormal) (
   have := isZeroOneMeasure_of_isPure _ (by rw [ofDistribution_distribution ω hn]; exact hp)
   obtain ⟨x, hx⟩ := IsZeroOneMeasure.exists_eq_dirac_of_countablySeparated (μ := distribution ω hn)
   use x
-  apply ext_of_isNormal hn (isNormal_dirac x)
+  apply ext_of_indicator
   intro s
   rw [← measureReal_distribution ω hn s, hx, ← ofDistribution_indicator, ofDistribution_dirac]
 

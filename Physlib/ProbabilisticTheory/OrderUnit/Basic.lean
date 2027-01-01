@@ -53,6 +53,8 @@ variable {P : ProbabilisticTheory}
 /-- The certain outcome is nonnegative. -/
 lemma one_nonneg : 0 ≤ (1 : P.Observables) := P.one_nonneg'
 
+instance : ZeroLEOneClass P.Observables := ⟨one_nonneg⟩
+
 /-- Every observable is bounded above by a natural multiple of the certain outcome. -/
 lemma exists_nsmul_one_le (B : P.Observables) : ∃ n : ℕ, B ≤ n • (1 : P.Observables) :=
   P.exists_nsmul_one_le' B

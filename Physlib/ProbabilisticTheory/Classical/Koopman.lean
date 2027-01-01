@@ -82,9 +82,7 @@ lemma coe_koopman (φ : Y → X) (hφ : Measurable φ) (f : Observables (measura
 /-- The Koopman channel of `φ` is the channel of the deterministic Markov kernel of `φ`. -/
 lemma ofKernel_deterministic (φ : Y → X) (hφ : Measurable φ) :
     ofKernel (Kernel.deterministic φ hφ) = koopman φ hφ := by
-  ext f
-  apply DFunLike.ext
-  intro x
+  ext f x
   rw [ofKernel_apply, Kernel.deterministic_apply,
     integral_dirac' _ _ (measurable_coe f).stronglyMeasurable, coe_koopman, Function.comp_apply]
 
