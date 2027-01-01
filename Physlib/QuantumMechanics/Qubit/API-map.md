@@ -56,8 +56,9 @@ by two complex matrices. [TODO]
 
 ### Measurement and distinguishability
 
-Measuring a qubit in the computational basis gives the two outcomes with probabilities, by the Born
-rule, equal to the squared norms of the components of the state. [TODO] The fidelity of two
+The core qubit Hilbert space has a standard orthonormal basis indexed by Fin 2. [12] Measuring a
+unit vector in this basis gives each outcome with probability equal to the squared norm of its
+amplitude, by the Born rule. [11] The fidelity of two
 states of a qubit has a closed form in terms of their traces and determinants. [TODO]
 
 ### Pairs and registers of qubits
@@ -98,6 +99,10 @@ the finite dimensional Hilbert space of a two-element type. [TODO]
 10. QuantumInfo/States/Pure/BargmannInvariant.lean — `bargmannInvariantThree`,
    `bargmannPhaseThree`, `bargmannPhaseThree_cyclic`, `bargmannPhaseThree_reverse`,
    `norm_bargmannInvariantThree_le_one`
+11. PhyslibAlpha/QuantumMechanics/Qubit/Measurement.lean — `PhyslibAlpha.Qubit.computationalBasisMeasurement`,
+   `PhyslibAlpha.Qubit.expectation_computationalBasisMeasurement_singleton`
+12. Physlib/QuantumMechanics/HilbertSpaces/Qubit/Basic.lean — `QuantumMechanics.Qubit`,
+    `QuantumMechanics.Qubit.basis`
 
 ## References
 
