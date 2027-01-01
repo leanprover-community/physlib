@@ -307,6 +307,7 @@ public import PhyslibAlpha.KineticTheory.VelocityDistribution.Entropy
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Gaussian
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.Moments
 public import PhyslibAlpha.KineticTheory.VelocityDistribution.RelativeEntropy
+public import PhyslibAlpha.KineticTheory.VelocityDistributionOfEnergy
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.Basic
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.HodgeDecomposition
 public import PhyslibAlpha.LatticeQFT.OpenSquareLattice.SpanningTree
@@ -580,6 +581,7 @@ public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSecto
 public import PhyslibAlpha.Plasma.Basic
 public import PhyslibAlpha.Plasma.DebyeLength
 public import PhyslibAlpha.Plasma.InertialLength
+public import PhyslibAlpha.Plasma.PeriodicPotential
 public import PhyslibAlpha.Plasma.PlasmaFrequency
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Alternative
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Derivation
@@ -1068,6 +1070,7 @@ public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div
+public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Laplacian
 public import PhyslibAlpha.SpaceAndTime.Space.EuclideanGroup.Isometry
 public import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 public import PhyslibAlpha.SpaceAndTime.Space.Surfaces.HalfPlane
