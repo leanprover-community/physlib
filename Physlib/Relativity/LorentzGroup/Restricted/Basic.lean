@@ -43,6 +43,11 @@ def restricted (d : ℕ) : Subgroup (LorentzGroup d) where
       by rw [IsProper, inv_eq_dual, det_dual, Λ_proper],
       by simp [IsOrthochronous, inv_eq_dual, h_dual]; exact Λ_ortho⟩
 
+/-- A Lorentz transformation belongs to the restricted Lorentz group exactly if it is proper and
+orthochronous. -/
+lemma mem_restricted_iff {d : ℕ} {Λ : LorentzGroup d} :
+    Λ ∈ restricted d ↔ IsProper Λ ∧ IsOrthochronous Λ := Iff.rfl
+
 lemma isOrthochronous_of_restricted {d : ℕ} (Λ : restricted d) :
     IsOrthochronous Λ.1 := Λ.2.2
 
