@@ -419,6 +419,7 @@ public import Physlib.ProbabilisticTheory.State.Metric
 public import Physlib.ProbabilisticTheory.State.Pairing
 public import Physlib.ProbabilisticTheory.State.Separation
 public import Physlib.ProbabilisticTheory.State.Symmetry
+public import Physlib.ProbabilisticTheory.State.WeakTopology
 public import Physlib.ProbabilisticTheory.State.Weight
 public import Physlib.ProbabilisticTheory.Weight.Basic
 public import Physlib.ProbabilisticTheory.Weight.Extension
