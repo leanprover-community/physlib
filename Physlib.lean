@@ -373,10 +373,12 @@ public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Traciality
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Uncertainty
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Uncorrelated
 public import Physlib.ProbabilisticTheory.Channel.Basic
 public import Physlib.ProbabilisticTheory.Channel.Convex
 public import Physlib.ProbabilisticTheory.Channel.Covariant
 public import Physlib.ProbabilisticTheory.Channel.Effect
+public import Physlib.ProbabilisticTheory.Channel.Extreme
 public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.Channel.Reversible
 public import Physlib.ProbabilisticTheory.Classical.ApproxObservables
@@ -395,6 +397,9 @@ public import Physlib.ProbabilisticTheory.Classical.Reversible
 public import Physlib.ProbabilisticTheory.Classical.Simplex
 public import Physlib.ProbabilisticTheory.Composite.Basic
 public import Physlib.ProbabilisticTheory.Composite.Marginal
+public import Physlib.ProbabilisticTheory.Composite.Product
+public import Physlib.ProbabilisticTheory.Composite.Purity
+public import Physlib.ProbabilisticTheory.Composite.Uncorrelated
 public import Physlib.ProbabilisticTheory.Effect.Basic
 public import Physlib.ProbabilisticTheory.Effect.Complement
 public import Physlib.ProbabilisticTheory.Effect.Convex
