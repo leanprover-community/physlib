@@ -8,6 +8,7 @@ module
 public import Physlib.ProbabilisticTheory.Channel.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
 public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Analysis.Normed.Operator.Extend
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.EReal.Inv
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
@@ -22,17 +23,21 @@ therefore continuous.
 
 An observable lies between the positive and negative multiples of the certain outcome set by
 its order-unit norm. A channel preserves both inequalities and the certain outcome, so the
-same bound holds for its image.
+same bound holds for its image. Conversely every linear contraction that preserves the certain
+outcome is a channel.
 
 ## ii. Key results
 
 - `Channel.norm_apply_le`: Channels are contractions.
 - `Channel.continuous`: Channels are continuous.
 - `Channel.toContinuousLinearMap`: Channels as continuous linear maps.
+- `Channel.ofContraction`: Contractions that preserve the certain outcome are channels.
+- `Channel.ofDense`: A contraction on a dense set of observables extends to a channel.
 
 ## iii. Table of contents
 
 - A. Contractivity and continuity
+- B. Contractions are channels
 
 ## iv. References
 
@@ -46,7 +51,8 @@ open ProbabilisticTheory
 
 namespace Channel
 
-variable {P Q : ProbabilisticTheory}
+variable {P Q : ProbabilisticTheory} {V : Type*} [AddCommGroup V] [Module ℝ V] [One V]
+  {e : V →ₗ[ℝ] P.Observables} {f : V →ₗ[ℝ] Q.Observables}
 
 /-- Unital positive linear maps are contractions for the order-unit norm. -/
 lemma orderUnitNorm_apply_le (T : Channel P Q) (x : P.Observables) :
@@ -71,5 +77,35 @@ noncomputable def toContinuousLinearMap (T : Channel P Q) : P.Observables →L[�
 
 @[simp] lemma toContinuousLinearMap_apply (T : Channel P Q) (x : P.Observables) :
     T.toContinuousLinearMap x = T x := rfl
+
+/-! ## B. Contractions are channels -/
+
+/-- A linear contraction that preserves the certain outcome is a channel. -/
+def ofContraction (T : P.Observables →ₗ[ℝ] Q.Observables) (hT : ∀ A, ‖T A‖ ≤ ‖A‖)
+    (hone : T 1 = 1) : Channel P Q :=
+  .ofLinearMap T (by
+    intro A hA
+    have h : ‖‖A‖ • (1 : P.Observables) - A‖ ≤ ‖A‖ := by
+      refine orderUnitNorm_le ⟨norm_nonneg A, ?_, sub_le_self _ hA⟩
+      rw [neg_le_sub_iff_le_add]
+      exact (le_orderUnitNorm_smul_one A).trans
+        (le_add_of_nonneg_right (smul_nonneg (norm_nonneg A) one_nonneg))
+    have h' := (le_orderUnitNorm_smul_one (T (‖A‖ • 1 - A))).trans
+      (smul_le_smul_of_nonneg_right ((hT _).trans h) one_nonneg)
+    simpa [hone] using h') hone
+
+/-- A contraction `f` that is only defined on a dense set of observables, embedded by `e`, extends
+to a channel. -/
+noncomputable def ofDense [CompleteSpace Q.Observables] (he : DenseRange e)
+    (hf : ∀ v, ‖f v‖ ≤ ‖e v‖) (he1 : e 1 = 1) (hf1 : f 1 = 1) : Channel P Q :=
+  have hf' (v : V) : ‖f v‖ ≤ 1 * ‖e v‖ := (hf v).trans_eq (one_mul _).symm
+  .ofContraction (f.extendOfNorm e).toLinearMap
+    (fun A ↦ (LinearMap.norm_extendOfNorm_apply_le he 1 hf' A).trans_eq (one_mul _))
+    (by simpa [he1, hf1] using LinearMap.extendOfNorm_eq he ⟨1, hf'⟩ 1)
+
+/-- The extended channel agrees with `f` on the dense set. -/
+lemma ofDense_apply [CompleteSpace Q.Observables] (he : DenseRange e) (hf : ∀ v, ‖f v‖ ≤ ‖e v‖)
+    (he1 : e 1 = 1) (hf1 : f 1 = 1) (v : V) : ofDense he hf he1 hf1 (e v) = f v :=
+  LinearMap.extendOfNorm_eq he ⟨1, fun v ↦ (hf v).trans_eq (one_mul _).symm⟩ v
 
 end Channel

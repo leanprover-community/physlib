@@ -84,7 +84,7 @@ noncomputable def povm : P.POVM X where
 lemma povm_injective : Injective (povm : P.Measurement X → P.POVM X) := by
   intro M N h
   apply toChannel_injective
-  apply ext_of_isNormal M.isNormal N.isNormal
+  apply ext_of_indicator
   intro s
   exact congrArg Subtype.val (congrFun (congrArg POVM.effect h) s)
 
