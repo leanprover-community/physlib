@@ -579,6 +579,7 @@ public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSecto
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.MassDimEight
 public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSector.MassDimLTEight
 public import PhyslibAlpha.Plasma.Basic
+public import PhyslibAlpha.Plasma.ColdStreamMode
 public import PhyslibAlpha.Plasma.DebyeLength
 public import PhyslibAlpha.Plasma.InertialLength
 public import PhyslibAlpha.Plasma.PeriodicPotential
