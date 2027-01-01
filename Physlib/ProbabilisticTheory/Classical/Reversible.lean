@@ -72,8 +72,8 @@ lemma coe_ofMeasurableEquiv (φ : Y ≃ᵐ X) (f : Observables (measurable X)) :
 /-- Moving configurations along `φ` and then `ψ` acts on observables by `ψ` and then `φ`. -/
 lemma ofMeasurableEquiv_trans (φ : Z ≃ᵐ Y) (ψ : Y ≃ᵐ X) :
     ofMeasurableEquiv (φ.trans ψ) = (ofMeasurableEquiv ψ).trans (ofMeasurableEquiv φ) := by
-  ext f
-  exact DFunLike.coe_injective rfl
+  ext f x
+  rfl
 
 /-! ## B. From reversible transformations to measurable bijections -/
 
@@ -127,8 +127,8 @@ noncomputable def reversibleEquiv : Reversible (measurable X) (measurable Y) ≃
   toFun T := toMeasurableEquiv T
   invFun φ := ofMeasurableEquiv φ
   left_inv T := by
-    ext f
-    exact DFunLike.coe_injective (apply_eq_comp T f).symm
+    ext f y
+    exact (congrFun (apply_eq_comp T f) y).symm
   right_inv φ := by
     ext y
     apply dirac_injective

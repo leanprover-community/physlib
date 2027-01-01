@@ -155,7 +155,7 @@ lemma measureReal_distribution (s : Event X) :
 
 /-- A normal state is the average over its distribution. -/
 lemma ofDistribution_distribution : ofDistribution (distribution ω hω) = ω := by
-  apply ext_of_isNormal (isNormal_ofDistribution _) hω
+  apply ext_of_indicator
   intro s
   rw [ofDistribution_indicator, measureReal_distribution]
 
