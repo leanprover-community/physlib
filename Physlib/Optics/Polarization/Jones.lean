@@ -31,10 +31,12 @@ structures along `equivMatrix`, and acts on `JonesVector` as a left `JonesMatrix
 - `Optics.JonesVector.equivEuclidean` : Equivalence with `EuclideanSpace ℂ (Fin 2)`.
 - `Optics.JonesVector.intensity` : Total intensity `‖v‖ ^ 2` of a Jones vector.
 - `Optics.JonesVector.intensity_nonneg` : Nonnegativity of the intensity.
+- `Optics.JonesVector.intensity_eq_inner` : Intensity as the Hermitian self-inner product.
 - `Optics.JonesMatrix` : A `2 × 2` complex Jones matrix with transferred `Ring` and `Algebra ℂ`.
 - `Optics.JonesMatrix.equivMatrix` : Equivalence with `Matrix (Fin 2) (Fin 2) ℂ`.
 - `Optics.JonesMatrix.ringEquivMatrix` : Ring equivalence with `Matrix (Fin 2) (Fin 2) ℂ`.
 - `Optics.JonesMatrix.algEquivMatrix` : `ℂ`-algebra equivalence with `Matrix (Fin 2) (Fin 2) ℂ`.
+- `Optics.JonesMatrix.instStarRing` : Conjugate-transpose `StarRing` structure (`J†`).
 - `Optics.JonesMatrix.instModuleJonesMatrix` : Linear module action `J • v` on `JonesVector`.
 
 ## iii. Table of contents
@@ -50,6 +52,8 @@ structures along `equivMatrix`, and acts on `JonesVector` as a left `JonesMatrix
 -/
 
 @[expose] public section
+
+open scoped InnerProductSpace Matrix
 
 namespace Optics
 
@@ -131,6 +135,12 @@ noncomputable def intensity (v : JonesVector) : ℝ :=
 lemma intensity_nonneg (v : JonesVector) : 0 ≤ v.intensity :=
   sq_nonneg _
 
+/-- The Hermitian inner product of a Jones vector with itself is its total intensity. -/
+lemma intensity_eq_inner (v : JonesVector) :
+    (v.intensity : ℂ) = ⟪v, v⟫_ℂ := by
+  rw [intensity, Complex.ofReal_pow]
+  exact (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) v).symm
+
 end JonesVector
 
 /-!
@@ -179,6 +189,20 @@ lemma mat_smul (c : ℂ) (A : JonesMatrix) : (c • A).mat = c • A.mat := rfl
 @[simp]
 lemma mat_mul (A B : JonesMatrix) : (A * B).mat = A.mat * B.mat := rfl
 
+instance : Star JonesMatrix where
+  star J := ⟨J.matᴴ⟩
+
+@[simp]
+lemma mat_star (J : JonesMatrix) : (star J).mat = J.matᴴ := rfl
+
+instance instStarRing : StarRing JonesMatrix where
+  star_involutive J := by ext : 1; simp
+  star_mul A B := by ext : 1; simp [Matrix.conjTranspose_mul]
+  star_add A B := by ext : 1; simp [Matrix.conjTranspose_add]
+
+/-- Adjoint (conjugate transpose) notation for a Jones matrix. -/
+scoped postfix:1024 "†" => (star : JonesMatrix → JonesMatrix)
+
 /-- The ring equivalence between `JonesMatrix` and `Matrix (Fin 2) (Fin 2) ℂ`. -/
 def ringEquivMatrix : JonesMatrix ≃+* Matrix (Fin 2) (Fin 2) ℂ where
   toEquiv := equivMatrix
@@ -213,6 +237,14 @@ instance instSMulCommClassJonesMatrix : SMulCommClass JonesMatrix ℂ JonesVecto
 
 instance instIsScalarTowerComplex : IsScalarTower ℂ JonesMatrix JonesVector where
   smul_assoc c J v := by apply JonesVector.ext; exact smul_assoc c J.mat v.val
+
+/-- The adjoint of a Jones matrix transposes its action in the Hermitian inner product. -/
+lemma inner_smul_right (J : JonesMatrix) (u v : JonesVector) :
+    ⟪u, J • v⟫_ℂ = ⟪J† • u, v⟫_ℂ := by
+  change ⟪u.val, J.mat • v.val⟫_ℂ = ⟪J.matᴴ • u.val, v.val⟫_ℂ
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_smul, Matrix.smul_eq_mulVec,
+    Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
+  rw [dotProduct_comm, Matrix.dotProduct_mulVec, dotProduct_comm]
 
 end JonesMatrix
 
