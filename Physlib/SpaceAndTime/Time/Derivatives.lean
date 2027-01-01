@@ -34,7 +34,9 @@ In this module we define and prove basic lemmas about derivatives of functions o
   real-valued curve `f : Time → ℝ`, stated at `t : Time` through the curve `τ ↦ f ⟨τ⟩` on `ℝ`.
 - `deriv_comp_neg` and `deriv_deriv_comp_neg` : The first and second time derivatives under the
   reversal of time `t ↦ -t`.
+- `deriv_smul_const` : The time derivative of a real function times a fixed vector.
 - `deriv_inner` : Product rule for `Time.deriv` of the real inner product.
+- `deriv_toLp_two` : The time derivative of a curve in the Euclidean plane, componentwise.
 - `eq_of_deriv_eq_zero_on` : A function with zero time derivative on an open preconnected set is
   constant there.
 
@@ -232,6 +234,13 @@ lemma deriv_smul (f : Time → EuclideanSpace ℝ (Fin d)) (k : ℝ)
   rw [deriv, fderiv_fun_const_smul]
   rfl
   fun_prop
+
+/-- The time derivative of a real function times a fixed vector is the time derivative of the
+function times that vector. -/
+lemma deriv_smul_const [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → ℝ}
+    (hf : DifferentiableAt ℝ f t) (a : M) : ∂ₜ (fun s => f s • a) t = ∂ₜ f t • a := by
+  rw [deriv, fderiv_smul_const hf]
+  rfl
 
 lemma deriv_neg [NormedAddCommGroup M] [NormedSpace ℝ M] (f : Time → M) :
     ∂ₜ (-f) t = -∂ₜ f t := by
@@ -431,6 +440,14 @@ lemma fderiv_euclid { μ} {f : Time→ EuclideanSpace ℝ (Fin n)}
   · simp [-EuclideanSpace.coe_proj]
   · fun_prop
   · fun_prop
+
+/-- The time derivative of a curve in the Euclidean plane given by its two components is the
+vector of the time derivatives of the components. -/
+lemma deriv_toLp_two {f g : Time → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
+    (t : Time) : ∂ₜ (fun s => !₂[f s, g s]) t = !₂[∂ₜ f t, ∂ₜ g t] := by
+  ext i
+  rw [← Time.deriv_euclid (differentiable_euclidean.mpr fun j => by fin_cases j <;> simpa)]
+  fin_cases i <;> simp
 
 lemma deriv_lorentzVector {d : ℕ} {f : Time → Lorentz.Vector d}
     (hf : Differentiable ℝ f) (t : Time) (i : Fin 1 ⊕ Fin d) :
