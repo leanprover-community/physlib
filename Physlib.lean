@@ -200,7 +200,6 @@ public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.RankOne
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Supremum
 public import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
 public import Physlib.Mathematics.ForMathlib.Integration.Basic
-public import Physlib.Mathematics.ForMathlib.Integration.TranslationContinuity
 public import Physlib.Mathematics.ForMathlib.IsCompact
 public import Physlib.Mathematics.ForMathlib.IsConst
 public import Physlib.Mathematics.ForMathlib.LieProductFormula
@@ -385,7 +384,6 @@ public import Physlib.ProbabilisticTheory.Classical.ApproxObservables
 public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Physlib.ProbabilisticTheory.Classical.Channel
 public import Physlib.ProbabilisticTheory.Classical.CompletelyPositive
-public import Physlib.ProbabilisticTheory.Classical.DensityState
 public import Physlib.ProbabilisticTheory.Classical.Dirac
 public import Physlib.ProbabilisticTheory.Classical.Effect
 public import Physlib.ProbabilisticTheory.Classical.Koopman
@@ -395,7 +393,6 @@ public import Physlib.ProbabilisticTheory.Classical.NormalState
 public import Physlib.ProbabilisticTheory.Classical.PureState
 public import Physlib.ProbabilisticTheory.Classical.Reversible
 public import Physlib.ProbabilisticTheory.Classical.Simplex
-public import Physlib.ProbabilisticTheory.Classical.Translation
 public import Physlib.ProbabilisticTheory.Effect.Basic
 public import Physlib.ProbabilisticTheory.Effect.Complement
 public import Physlib.ProbabilisticTheory.Effect.Convex

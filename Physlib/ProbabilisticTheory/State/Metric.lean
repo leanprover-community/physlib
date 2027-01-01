@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.State.Basic
 public import Physlib.ProbabilisticTheory.Effect.Metric
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
@@ -28,6 +29,7 @@ That bound induces a genuine operator-norm distance between states, `dist`, maki
 - `ProbabilisticTheory.State.abs_apply_le_orderUnitNorm` : a state's values are bounded by the
   order-unit norm.
 - `ProbabilisticTheory.State.dist` : the operator-norm distance between states.
+- `ProbabilisticTheory.State.dist_comap_le` : channels do not increase the distance between states.
 - `ProbabilisticTheory.State.distToPure` : a state's infimum distance to the set of pure states.
 
 ## iii. Table of contents
@@ -48,7 +50,7 @@ open Effect
 
 namespace ProbabilisticTheory.State
 
-variable {P : ProbabilisticTheory}
+variable {P Q : ProbabilisticTheory}
 
 /-!
 
@@ -138,6 +140,22 @@ noncomputable instance instMetricSpace : MetricSpace P.State where
   dist_comm := dist_comm
   dist_triangle := dist_triangle
   eq_of_dist_eq_zero := eq_of_dist_eq_zero
+
+/-- A channel does not increase the distance between two states. -/
+lemma dist_comap_le (ω φ : Q.State) (T : Channel P Q) :
+    Dist.dist (ω.comap T) (φ.comap T) ≤ Dist.dist ω φ :=
+  ciSup_le fun A ↦ le_ciSup (dist_bddAbove ω φ) ⟨T A, (T.orderUnitNorm_apply_le A).trans A.2⟩
+
+/-- The expectation value of an observable depends continuously on the state. -/
+@[fun_prop]
+lemma continuous_apply (A : P.Observables) : Continuous fun ω : P.State ↦ ω A := by
+  rcases eq_or_ne (orderUnitNorm A) 0 with hA | hA
+  · simpa [orderUnitNorm_eq_zero_iff.mp hA] using continuous_const
+  · obtain ⟨B, hB, hAB⟩ := exists_orderUnitNorm_le_one_smul_eq hA
+    have h : LipschitzWith 1 fun ω : P.State ↦ ω B :=
+      LipschitzWith.mk_one fun ω φ ↦ le_ciSup (dist_bddAbove ω φ) ⟨B, hB⟩
+    refine (h.continuous.const_mul (orderUnitNorm A)).congr fun ω ↦ ?_
+    rw [← smul_eq_mul, ← map_smul, hAB]
 
 /-!
 
