@@ -12,36 +12,32 @@ ongoing refactor.
 2. [`def`: a physics name for a mathematical type](#def)
 3. [`abbrev`: only when every instance carries the meaning](#abbrev)
 4. [`structure`: when the underlying type does not always carry the meaning](#structure)
-5. [Choice: when the fields have no physical meaning](#choice)
-6. [An additional class for a choice](#class-for-choice)
-7. [Physical ambient spaces: `variable_alias`](#variable-alias)
-8. [Theories on an ambient space: do not bundle](#do-not-bundle)
-9. [What Lean does with each](#what-lean-does)
+5. [An additional class for a choice](#class-for-choice)
+6. [Physical ambient spaces: `variable_alias`](#variable-alias)
+7. [Theories on an ambient space: do not bundle](#do-not-bundle)
+8. [What Lean does with each](#what-lean-does)
 
 <a id="quick-guide"></a>
 
 ## 1. Quick guide
 
-For a new type built on an existing mathematical type, ask three questions.
+For a new type built on an existing mathematical type, ask two questions.
 
 1. Does every term of the underlying type, in every context, carry the physics meaning of the
    new name?
 2. If so, does every instance on the underlying type, now or ever, also have a physical
    meaning?
-3. If the answer to question 1 is no, would each field of a `structure` make sense physically as a
-   map out of the new type?
 
-| Example | Underlying type | Question 1 | Question 2 | Question 3 | Use |
-|---|---|---|---|---|---|
-| A trajectory in `X` | `Time → X` | yes | no (`Mul`, for some `X`) | — | `def` |
-| The harmonic oscillator's trajectories | `Trajectory ConfigurationSpace` | yes | yes | — | `abbrev` |
-| A harmonic oscillator | `ℝ × ℝ` | no | — | yes (mass and spring constant) | `structure` |
-| Time | `ℝ` | no | — | no | [choice](#choice) |
+| Example | Underlying type | Question 1 | Question 2 | Keyword |
+|---|---|---|---|---|
+| A trajectory in `X` | `Time → X` | yes | no (`Mul`, for some `X`) | `def` |
+| The harmonic oscillator's trajectories | `Trajectory ConfigurationSpace` | yes | yes | `abbrev` |
+| A harmonic oscillator | `ℝ × ℝ` | no | — | `structure` |
 
 Physical ambient spaces, such as a Hilbert space, a configuration space or a phase space, are a
 different case. They are not a new type built on an old one: they are characterised by the type
-classes (instances) they carry. They are covered in [section 7](#variable-alias). How to treat a
-theory built on such a space is in [section 8](#do-not-bundle).
+classes (instances) they carry. They are covered in [section 6](#variable-alias). How to treat a
+theory built on such a space is in [section 7](#do-not-bundle).
 
 <a id="def"></a>
 
@@ -132,8 +128,7 @@ structure HarmonicOscillator where
 ```
 
 Each field gives a map which is part of the API. Here `HarmonicOscillator.m` takes a harmonic
-oscillator to its mass, and `HarmonicOscillator.k` takes it to its spring constant. If a field does
-not make sense in this way, use [choice](#choice) instead.
+oscillator to its mass, and `HarmonicOscillator.k` takes it to its spring constant.
 
 Definitions should then take the structure as an input, for example
 `energy (H : HarmonicOscillator)`, and not its fields separately, as in `energy (m k : ℝ)`.
@@ -148,47 +143,9 @@ numbers can be added, but adding two harmonic oscillators has no physical meanin
 every instance and basic lemma must be given explicitly, and that is usually the point: each one is
 a decision about the physics.
 
-<a id="choice"></a>
-
-## 5. Choice: when the fields have no physical meaning
-
-If you would define a `structure`, but its fields would not make sense physically as maps, define
-the type by choice instead. `Time` is an example. Writing
-
-```lean
-structure Time where
-  val : ℝ
-```
-
-would give a map `Time.val : Time → ℝ`, but physics does not assign a real number to a time until
-an origin and a unit have been chosen. Results could then use `Time.val`, and so depend on a choice
-which their statements do not show.
-
-Instead, define a `structure` in `Prop` which models the system, by saying what a type must satisfy
-to describe it. Then prove that such a type exists, and use choice to pick one. The planned design
-for `Time` is along the following lines:
-
-```lean
-structure IsTimeModel (T : Type) : Prop where
-  torsor : Nonempty (AddTorsor ℝ T)
-
-lemma exists_isTimeModel : ∃ T : Type, IsTimeModel T := ⟨ℝ, ⟨⟨inferInstance⟩⟩⟩
-
-def Time : Type := Classical.choose exists_isTimeModel
-
-noncomputable instance : AddTorsor ℝ Time :=
-  Classical.choice (Classical.choose_spec exists_isTimeModel).torsor
-```
-
-The real numbers are only used to prove that such a type exists, and Lean does not remember that
-they were used. All that is known about `Time` is what `IsTimeModel` says, so the model has to
-contain all of the physics. Also prove that any two types satisfying the model are equivalent, so
-that a reader can see that nothing depends on which one was picked.
-
-
 <a id="class-for-choice"></a>
 
-## 6. An additional class for a choice
+## 5. An additional class for a choice
 
 Give a class for a choice of an element of a type when physics does not fix that choice, but
 further instances on the type depend on it. The origin of `Time` is an example. Physics does not
@@ -224,7 +181,7 @@ def Time.Origin.restart (o₁ o₂ : Time.Origin) (x : Time → X) : Time → X 
 
 <a id="variable-alias"></a>
 
-## 7. Physical ambient spaces: `variable_alias`
+## 6. Physical ambient spaces: `variable_alias`
 
 The questions in the [quick guide](#quick-guide) do not apply to a physical ambient space. Such a
 space is still a type, but not a new type built on an old one: it is characterised by the type
@@ -274,7 +231,7 @@ and
 
 <a id="do-not-bundle"></a>
 
-## 8. Theories on an ambient space: do not bundle
+## 7. Theories on an ambient space: do not bundle
 
 Many theories consist of an ambient space with extra data, such as a configuration space with a
 Lagrangian. To study an individual theory, keep the ambient space and the data separate:
@@ -310,7 +267,7 @@ about an individual theory.
 
 <a id="what-lean-does"></a>
 
-## 9. What Lean does with each
+## 8. What Lean does with each
 
 Lean unfolds an `abbrev` automatically, so a type defined with it behaves exactly like the type
 it stands for, with all of its instances; see [`abbrev`](#abbrev) for when that is allowed.
