@@ -169,6 +169,7 @@ public import Physlib.Mathematics.Calculus.Wirtinger.Coordinate
 public import Physlib.Mathematics.Calculus.Wirtinger.Hessian
 public import Physlib.Mathematics.Distribution.PowMul
 public import Physlib.Mathematics.Distribution.TemperedDistribution
+public import Physlib.Mathematics.ForMathlib.AdditiveSetFunction
 public import Physlib.Mathematics.ForMathlib.Analytic
 public import Physlib.Mathematics.ForMathlib.CStarAlgebra.CommutativeCompletelyPositive
 public import Physlib.Mathematics.ForMathlib.CompactGroupHom
@@ -404,6 +405,8 @@ public import Physlib.ProbabilisticTheory.LocalNet.QuasilocalOrder
 public import Physlib.ProbabilisticTheory.Measurement.Basic
 public import Physlib.ProbabilisticTheory.Measurement.Distribution
 public import Physlib.ProbabilisticTheory.Measurement.POVM
+public import Physlib.ProbabilisticTheory.Measurement.POVMChannel
+public import Physlib.ProbabilisticTheory.Measurement.POVMMeasurement
 public import Physlib.ProbabilisticTheory.OrderUnit.Archimedean
 public import Physlib.ProbabilisticTheory.OrderUnit.Basic
 public import Physlib.ProbabilisticTheory.OrderUnit.Cone

@@ -18,10 +18,14 @@ The indicator of an event is the effect with value `1` on the event and `0` outs
 
 The effects of a classical theory are the observables with values between `0` and `1`. Each event
 gives such an effect, its indicator. For a sequence of disjoint events the partial sums of the
-indicators increase to the indicator of the union. Every indicator is a sharp effect.
+indicators increase to the indicator of the union. Every indicator is a sharp effect. An observable
+with finitely many values is a finite linear combination of indicators.
 
 The sharp effects are exactly the indicators. A sharp effect only takes the values `0` and `1`,
 so it is the indicator of the event on which it is `1`.
+
+If observables `fₙ` increase to an observable `g`, then for every `ε > 0` the events on which `fₙ`
+is within `ε` of `g` increase and exhaust all outcomes.
 
 ## ii. Key results
 
@@ -29,19 +33,26 @@ so it is the indicator of the event on which it is `1`.
 - `ProbabilisticTheory.Classical.isLUB_sum_indicator` : the partial sums of the indicators of
   disjoint events increase to the indicator of their union.
 - `ProbabilisticTheory.Classical.sharpEffectOrderIso` : the sharp effects are exactly the events.
+- `ProbabilisticTheory.Classical.eventSubLe` : the event that an observable is at most `ε` below
+  another.
+- `ProbabilisticTheory.Classical.iUnion_eventSubLe` : observables that increase to `g` are within
+  `ε` of `g` on events that exhaust all outcomes.
 
 ## iii. Table of contents
 
 - A. Indicators of events
 - B. Sharp effects are events
+- C. Events on which an observable is close to another
 
 ## iv. References
+
+* None.
 
 -/
 
 @[expose] public section
 
-open Set Function ProbabilisticTheory.Effect
+open Set Function MeasureTheory ProbabilisticTheory.Effect
 
 namespace ProbabilisticTheory.Classical
 
@@ -69,6 +80,32 @@ noncomputable def indicator (s : Event X) : Effect (measurable X) :=
 /-- The certain event has the certain effect. -/
 @[simp] lemma indicator_top : indicator (⊤ : Event X) = 1 :=
   Subtype.ext (DFunLike.ext _ _ fun x ↦ by simp)
+
+/-- The function that is `1` on an event and `0` elsewhere is the indicator of the event. -/
+@[simp]
+lemma observablesOfSimpleFunc_piecewise_eq_indicator (s : Event X) :
+    observablesOfSimpleFunc (.piecewise s s.2 1 0) = (indicator s : Observables (measurable X)) :=
+  DFunLike.ext _ _ (by simp [Set.indicator, Set.piecewise])
+
+/-- An observable with finitely many values is a finite linear combination of event indicators. -/
+lemma observablesOfSimpleFunc_eq_sum_indicator (g : SimpleFunc X ℝ) :
+    observablesOfSimpleFunc g = ∑ y ∈ g.range,
+      y • (indicator ⟨g ⁻¹' {y}, g.measurableSet_preimage _⟩ : Observables (measurable X)) := by
+  apply DFunLike.ext
+  intro x
+  simp only [sum_apply, smul_apply, coe_indicator, coe_observablesOfSimpleFunc]
+  symm
+  rw [Finset.sum_eq_single_of_mem (g x) (g.mem_range_self x)]
+  · simp
+  · intro y _ hy
+    rw [Set.indicator_of_notMem (show x ∉ g ⁻¹' {y} from hy.symm), smul_zero]
+
+/-- Channels that agree on the indicators of events agree on observables with finitely many
+values, which are finite combinations of indicators. -/
+lemma apply_observablesOfSimpleFunc_eq_of_indicator {Q : ProbabilisticTheory}
+    {φ ψ : Channel (measurable X) Q} (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s))
+    (g : SimpleFunc X ℝ) : φ (observablesOfSimpleFunc g) = ψ (observablesOfSimpleFunc g) := by
+  simp [observablesOfSimpleFunc_eq_sum_indicator, h]
 
 /-- The indicators of disjoint events add up to the indicator of their union. -/
 lemma indicator_union {s t : Event X} (h : Disjoint (s : Set X) t) :
@@ -156,5 +193,45 @@ noncomputable def sharpEffectOrderIso : Event X ≃o {e : Effect (measurable X) 
 @[simp]
 lemma coe_sharpEffectOrderIso_apply (s : Event X) :
     (sharpEffectOrderIso s : Effect (measurable X)) = indicator s := rfl
+
+/-! ## C. Events on which an observable is close to another -/
+
+/-- The event that `g - f ≤ ε`, on which the observable `f` is at most `ε` below `g`. -/
+def eventSubLe (g f : Observables (measurable X)) (ε : ℝ) : Event X :=
+  ⟨{x | g x - f x ≤ ε}, measurableSet_le ((measurable_coe g).sub (measurable_coe f))
+    measurable_const⟩
+
+lemma mem_eventSubLe {f g : Observables (measurable X)} {ε : ℝ} {x : X} :
+    x ∈ (eventSubLe g f ε : Set X) ↔ g x - f x ≤ ε := Iff.rfl
+
+variable {f : ℕ → Observables (measurable X)} {g : Observables (measurable X)} {ε : ℝ}
+
+/-- For increasing observables `f n` the events that `f n` is at most `ε` below `g` increase. -/
+lemma monotone_eventSubLe (hf : Monotone f) : Monotone fun n ↦ eventSubLe g (f n) ε := by
+  intro m n hmn x hx
+  exact (sub_le_sub_left (le_def.mp (hf hmn) x) _).trans hx
+
+/-- Observables that increase to `g` are within `ε` of `g` on events that exhaust all outcomes. -/
+lemma iUnion_eventSubLe (hg : IsLUB (range f) g) (hε : 0 < ε) :
+    Event.iUnion (fun n ↦ eventSubLe g (f n) ε) = ⊤ := by
+  refine Subtype.ext (eq_univ_of_forall ?_)
+  intro x
+  obtain ⟨_, ⟨n, rfl⟩, h, -⟩ := (isLUB_range_apply hg x).exists_between (sub_lt_self _ hε)
+  exact mem_iUnion.mpr ⟨n, sub_le_comm.mp h.le⟩
+
+/-- For `f₀ ≤ f` the difference `g - f` is at most `ε` on the event that `f` is at most `ε` below
+`g`. On the other outcomes it is at most `ε + K` for any `K ≥ ‖g - f₀‖`. -/
+lemma sub_le_add_smul_one_sub_indicator {f₀ f g : Observables (measurable X)} {ε K : ℝ}
+    (h₀ : f₀ ≤ f) (hε : 0 ≤ ε) (hK : ‖g - f₀‖ ≤ K) :
+    g - f ≤ ε • 1 + K • (1 - indicator (eventSubLe g f ε) : Observables (measurable X)) := by
+  refine le_def.mpr ?_
+  intro x
+  have h := (le_abs_self _).trans (((norm_le_iff (norm_nonneg (g - f₀))).mp le_rfl x).trans hK)
+  have h₀' := le_def.mp h₀ x
+  rw [sub_apply] at h
+  have h' : g x ≤ ε + K + f x := by linarith
+  by_cases hx : x ∈ (eventSubLe g f ε : Set X)
+  · simpa [hx] using sub_le_iff_le_add.mp (mem_eventSubLe.mp hx)
+  · simpa [hx] using h'
 
 end ProbabilisticTheory.Classical
