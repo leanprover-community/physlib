@@ -29,6 +29,8 @@ namespace Lorentz
 def ComplexVector.basis : Basis (Fin 1 ⊕ Fin 3) ℂ ComplexVector :=
   Basis.ofEquivFun ComplexVector.toFin13ℂEquiv
 
+instance : FiniteDimensional ℂ ComplexVector := Module.Finite.of_basis ComplexVector.basis
+
 @[simp]
 lemma ComplexVector.basis_toFin13ℂ (i :Fin 1 ⊕ Fin 3) :
     (ComplexVector.basis i).toFin13ℂ = Pi.single i 1 := by
@@ -95,6 +97,8 @@ lemma ComplexVector.basisFin4_apply_succ (i : Fin 3) :
 /-- The standard basis of complex covariant Lorentz vectors. -/
 def ComplexCoVector.basis : Basis (Fin 1 ⊕ Fin 3) ℂ ComplexCoVector :=
   Basis.ofEquivFun ComplexCoVector.toFin13ℂEquiv
+
+instance : FiniteDimensional ℂ ComplexCoVector := Module.Finite.of_basis ComplexCoVector.basis
 
 @[simp]
 lemma ComplexCoVector.basis_toFin13ℂ (i :Fin 1 ⊕ Fin 3) :
