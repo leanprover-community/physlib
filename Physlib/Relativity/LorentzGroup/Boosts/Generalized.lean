@@ -359,11 +359,8 @@ lemma generalizedBoost_isOrthochronous (u v : Velocity d) :
     id_isOrthochronous
 
 lemma generalizedBoost_mem_restricted (u v : Velocity d) :
-    generalizedBoost u v ∈ LorentzGroup.restricted d := by
-  rw [LorentzGroup.restricted]
-  apply And.intro
-  · exact generalizedBoost_isProper u v
-  · exact generalizedBoost_isOrthochronous u v
+    generalizedBoost u v ∈ LorentzGroup.restricted d :=
+  mem_restricted_iff.2 ⟨generalizedBoost_isProper u v, generalizedBoost_isOrthochronous u v⟩
 
 lemma generalizedBoost_inv (u v : Velocity d) :
     (generalizedBoost u v)⁻¹ = generalizedBoost v u := by
