@@ -32,6 +32,30 @@ transformations involving such a grid non-isometric: the same geometric displace
 different lengths, or a pair of displacements a different angle, merely by changing frames. Instead,
 the metric on frame vectors is pulled back from geometric displacement space through the frame
 basis. The usual component formulas are recovered for orthonormal frames.
+
+## Relation to Galilean frames
+
+The frames defined here are not frames of Galilean spacetime. They are defined relative to a fixed
+space `Space d`, whose points are the same at every time, and so each frame has an absolute
+velocity. In Galilean spacetime, points of space at different times cannot be identified without
+choosing a frame, and only the relative velocity of two frames has a meaning.
+
+The two are related as follows. Here a Galilean frame is an inertial frame of Galilean spacetime
+with orthonormal axes. Fix one Galilean frame `G₀`, and use it to identify Galilean spacetime with
+`Time × Space d`. Given any Galilean frame `G`, one then gets a `ReferenceFrame d` with
+
+- `timeOrigin` the time of the event which `G` takes as its origin,
+- `origin t` the point of `Space d` at which the spatial origin of `G` is at time `t`,
+- `basis t` the axes of `G`, which are the same for every `t`.
+
+This frame is inertial and orthonormal, and its velocity is the velocity of `G` relative to `G₀`.
+Conversely, every inertial and orthonormal `ReferenceFrame d` comes from exactly one Galilean frame
+in this way.
+
+The correspondence depends on the choice of `G₀`, which is the additional data contained in
+`Space d`. The change of coordinates between two Galilean frames does not depend on this choice, and
+is a Galilean transformation. A `ReferenceFrame d` which accelerates or rotates, or which has skewed
+axes, does not come from a Galilean frame.
 -/
 
 @[expose] public noncomputable section
@@ -76,7 +100,8 @@ def timeEquiv : ℝ ≃ᵃ[ℝ] Time :=
 def Orthonormal : Prop :=
   ∀ t, _root_.Orthonormal ℝ (frame.basis t)
 
-/-- The geometric velocity of the frame's origin at time coordinate `t`. -/
+/-- The velocity of the frame's origin at time coordinate `t`, relative to the fixed points of
+`Space d`. -/
 def velocity (t : ℝ) : EuclideanSpace ℝ (Fin d) :=
   mfderiv 𝓘(ℝ) (𝓡 d) frame.origin (frame.timeEquiv t) (1 : ℝ)
 
@@ -86,6 +111,12 @@ def velocity (t : ℝ) : EuclideanSpace ℝ (Fin d) :=
 In Newtonian mechanics, an inertial coordinate grid does not rotate or change scale, and its origin
 moves in a straight line at constant velocity. These conditions restrict the frame, not the
 particles described in that frame.
+
+The velocity and the rotation of a frame are measured relative to `Space d`. A point of `Space d` is
+the same point at every time, and this gives a standard of rest. Calling these frames inertial
+assumes that this standard of rest is itself inertial. Replacing it by one in uniform motion
+relative to it changes the velocity of every frame by the same constant, but does not change which
+frames are inertial.
 -/
 
 /-- Whether a reference frame is related to its initial grid by uniform translation alone. -/
@@ -137,12 +168,32 @@ end IsInertial
 /-!
 ## C. Vectors in a reference frame
 
-`frame.Vector` is the common coordinate carrier for vector quantities expressed relative to
-`frame`. It intentionally records the coordinate frame but not the physical dimension, so relative
-position, velocity, acceleration, force, momentum, and similar quantities can use the same
-componentwise calculations. Their different physical roles, units, and transformation laws must be
-supplied by the surrounding definitions. When a vector represents a displacement, `dispEquiv`
-converts its coordinates into the corresponding geometric displacement at a given time.
+An element of `frame.Vector` is the list of components of a spatial vector quantity,
+such as a force or a momentum, along the axes of `frame`.
+Two separate choices are needed to get from the physical quantity to these components.
+
+1. A choice of units. This identifies the values of the quantity with the space `V` of displacements
+  of `Space d`, which in Lean is `EuclideanSpace ℝ (Fin d)`. It does not depend on a frame.
+2. A choice of frame and time. The axes of the frame at time `t` are a basis of `V`, and so identify
+  `V` with `frame.Vector`. This is the inverse of `dispEquiv t`.
+
+For example, consider a force of 10 newtons pointing downwards in two-dimensional space, with
+lengths measured in metres.
+
+1. Since `1 N = 1 kg s⁻² × 1 m`, the force is `1 kg s⁻²` times a displacement of 10 metres
+  downwards. Once the unit `1 kg s⁻²` is fixed, the force is determined by this displacement, and
+  so the displacement can be used to represent it.
+2. In a frame whose axes are unit vectors pointing right and up, this displacement has components
+  `(0, -10)`. In a frame whose axes are unit vectors pointing up and left, it has components
+  `(-10, 0)`.
+
+The force is the same in both cases, and only its components differ. If the axes of the frame
+rotate, the components of this constant force change with time.
+
+The type frame.Vector does not record which quantity the components describe.
+This matters when changing between moving frames, since the components of a relative velocity
+then change differently from those of a force.
+
 -/
 
 /-- The `d` real components used to express a vector quantity relative to `frame`. -/
