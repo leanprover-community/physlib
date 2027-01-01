@@ -5,29 +5,49 @@ Authors: Shlok Vaibhav Singh
 -/
 module
 
-public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Geometric.Basic
+public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Geometric.PhysicalSpace
 /-!
 # Coplanar double pendulum
 
-Two angles determine the positions of the two bobs in a vertical plane.
+We derive the positions, velocities and gravitational potential energy of two bobs swinging in
+a vertical plane.
 
 ## i. Overview
 
 The first string hangs from a fixed pivot and the second starts at the first bob. We measure
 both angles from the downward vertical, so each string contributes the displacement of a
 simple pendulum. Subtracting the first bob's position from the second recovers the displacement
-along the second string.
+along the second string. Its time derivative gives the relative velocity of the bobs. The heights
+of the two bobs give the gravitational potential energy, which is lowest when both strings point
+straight down.
 
 ## ii. Key results
 
 - `ConfigurationSpace.toSpace` gives the two positions subject to the string length constraints.
 - `ConfigurationSpace.toSpace_injective` shows that they determine the configuration when both
   strings have nonzero length.
+- `ConfigurationSpace.potentialEnergy_eq` writes the potential energy in terms of the cosines of
+  the two angles.
+- `ConfigurationSpace.potentialEnergy_eq_hanging_iff` shows that for positive string lengths the
+  hanging configuration is the unique minimum of the potential energy.
+- `spaceTrajectory` gives the positions of the two bobs along a motion of the two angles.
+- `deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero` shows that the two bobs move with the
+  same velocity when the second string is momentarily not rotating.
+- `norm_sq_deriv_spaceTrajectory_fst` and `norm_sq_deriv_spaceTrajectory_snd` give the squares of
+  the two speeds.
+- `kineticEnergy_eq` writes the kinetic energy in terms of the two angles and angular
+  velocities.
+- `lagrangian_eq_kineticEnergy_sub_potentialEnergy` identifies the Lagrangian in the chart of
+  the two angles with the kinetic minus the potential energy along a motion.
+- `gradient_lagrangian_velocity_eq` and `gradient_lagrangian_position_eq` give the generalized
+  momenta and forces, the two gradients entering the Euler–Lagrange equations.
 
 ## iii. Table of contents
 
 - A. Configuration space
-- B. Relation to the Lagrangian
+- B. Gravitational potential energy
+- C. Velocities of the two bobs
+- D. The Lagrangian
 
 ## iv. References
 
@@ -40,12 +60,23 @@ noncomputable section
 
 namespace ClassicalMechanics
 
-/-- The fixed string lengths of a coplanar double pendulum. -/
+/-- The fixed data of a coplanar double pendulum: the string lengths, the masses of the two
+bobs and the gravitational acceleration. The masses and the gravitational acceleration are
+positive. -/
 structure CoplanarDoublePendulum where
   /-- Length of the string from the pivot to the first bob. -/
   ℓ₁ : ℝ
   /-- Length of the string from the first bob to the second bob. -/
   ℓ₂ : ℝ
+  /-- Mass of the first bob. -/
+  m₁ : ℝ
+  /-- Mass of the second bob. -/
+  m₂ : ℝ
+  /-- The gravitational acceleration. -/
+  g : ℝ
+  m₁_pos : 0 < m₁
+  m₂_pos : 0 < m₂
+  g_pos : 0 < g
 
 namespace CoplanarDoublePendulum
 
@@ -105,29 +136,261 @@ lemma toSpace_injective (h₁ : P.ℓ₁ ≠ 0) (h₂ : P.ℓ₂ ≠ 0) :
 end ConfigurationSpace
 
 /-!
-## B. Relation to the Lagrangian
+## B. Gravitational potential energy
 
-The following calculation gives the physical motivation for the position map. It has yet to
-be formalized. Differentiating the positions gives the velocities. Taking the pivot as the
-zero of gravitational potential energy, the kinetic and potential energies are
-$$
-\begin{aligned}
-T_1 &= \tfrac{1}{2}m_1(\dot{x}_1^2 + \dot{y}_1^2) = \tfrac{1}{2}m_1 l_1^2\dot{\phi}_1^2\\
-V_1 &= m_1 g y_1 = -m_1 g l_1\cos\phi_1\\
-T_2 &= \tfrac{1}{2}m_2(\dot{x}_2^2 + \dot{y}_2^2)
-    = \tfrac{1}{2}m_2\bigl(l_1^2\dot{\phi}_1^2 + l_2^2\dot{\phi}_2^2
-      + 2l_1 l_2\dot{\phi}_1\dot{\phi}_2\cos(\phi_1 - \phi_2)\bigr)\\
-V_2 &= m_2 g y_2 = -m_2 g\bigl(l_1\cos\phi_1 + l_2\cos\phi_2\bigr)
-\end{aligned}
-$$
-
-Combining these terms gives the Lagrangian $\mathcal{L} = T_1 + T_2 - V_1 - V_2$.
-$$
-\mathcal{L} = \tfrac{1}{2}(m_1 + m_2)l_1^2\dot{\phi}_1^2 + \tfrac{1}{2}m_2 l_2^2\dot{\phi}_2^2+
-  m_2 l_1 l_2\dot{\phi}_1\dot{\phi}_2\cos(\phi_1 - \phi_2)+
-  (m_1 + m_2)g l_1\cos\phi_1 + m_2 g l_2\cos\phi_2
-$$
+We take the pivot as the zero of height, so each bob contributes its mass times the
+gravitational acceleration times its height. Both strings pointing straight down is the
+lowest configuration. For positive string lengths it is the unique minimum of the potential
+energy.
 -/
+
+namespace ConfigurationSpace
+
+variable (P : CoplanarDoublePendulum)
+
+/-- The gravitational potential energy of the two bobs, with the pivot at height zero. -/
+def potentialEnergy (q : ConfigurationSpace) : ℝ :=
+  P.m₁ * P.g * (toSpace P q).1 1 + P.m₂ * P.g * (toSpace P q).2 1
+
+/-- The potential energy in terms of the cosines of the two angles. -/
+lemma potentialEnergy_eq (q : ConfigurationSpace) :
+    potentialEnergy P q =
+      -((P.m₁ + P.m₂) * P.g * P.ℓ₁ * q.φ₁.cos + P.m₂ * P.g * P.ℓ₂ * q.φ₂.cos) := by
+  simp only [potentialEnergy, toSpace, Space.add_apply,
+    SimplePendulum.ConfigurationSpace.toSpace_apply_one]
+  ring
+
+/-- The configuration in which both strings point straight down. -/
+def hanging : ConfigurationSpace :=
+  ⟨SimplePendulum.ConfigurationSpace.ofAngle 0, SimplePendulum.ConfigurationSpace.ofAngle 0⟩
+
+/-- The potential energy when both strings point straight down. -/
+lemma potentialEnergy_hanging :
+    potentialEnergy P hanging = -((P.m₁ + P.m₂) * P.g * P.ℓ₁ + P.m₂ * P.g * P.ℓ₂) := by
+  simp [potentialEnergy_eq, hanging]
+
+/-- For non-negative string lengths, no configuration has lower potential energy than the
+hanging one. -/
+lemma potentialEnergy_hanging_le (h₁ : 0 ≤ P.ℓ₁) (h₂ : 0 ≤ P.ℓ₂) (q : ConfigurationSpace) :
+    potentialEnergy P hanging ≤ potentialEnergy P q := by
+  have hc₁ := q.φ₁.cos_le_one
+  have hc₂ := q.φ₂.cos_le_one
+  have hm := add_pos P.m₁_pos P.m₂_pos
+  rw [potentialEnergy_hanging, potentialEnergy_eq]
+  nlinarith [mul_nonneg (mul_nonneg hm.le P.g_pos.le) h₁,
+    mul_nonneg (mul_nonneg P.m₂_pos.le P.g_pos.le) h₂,
+    mul_le_mul_of_nonneg_left hc₁ (mul_nonneg (mul_nonneg hm.le P.g_pos.le) h₁),
+    mul_le_mul_of_nonneg_left hc₂ (mul_nonneg (mul_nonneg P.m₂_pos.le P.g_pos.le) h₂)]
+
+/-- For positive string lengths, the hanging configuration is the only one with the minimal
+potential energy. -/
+lemma potentialEnergy_eq_hanging_iff (h₁ : 0 < P.ℓ₁) (h₂ : 0 < P.ℓ₂) (q : ConfigurationSpace) :
+    potentialEnergy P q = potentialEnergy P hanging ↔ q = hanging := by
+  refine ⟨fun h => ?_, fun h => h ▸ rfl⟩
+  have hc₁ := q.φ₁.cos_le_one
+  have hc₂ := q.φ₂.cos_le_one
+  have a₁ : 0 < (P.m₁ + P.m₂) * P.g * P.ℓ₁ :=
+    mul_pos (mul_pos (add_pos P.m₁_pos P.m₂_pos) P.g_pos) h₁
+  have a₂ : 0 < P.m₂ * P.g * P.ℓ₂ := mul_pos (mul_pos P.m₂_pos P.g_pos) h₂
+  rw [potentialEnergy_hanging, potentialEnergy_eq] at h
+  have e₁ : q.φ₁.cos = 1 := by nlinarith [mul_le_mul_of_nonneg_left hc₂ a₂.le]
+  have e₂ : q.φ₂.cos = 1 := by nlinarith [mul_le_mul_of_nonneg_left hc₁ a₁.le]
+  exact ConfigurationSpace.ext ((q.φ₁.cos_eq_one_iff).mp e₁) ((q.φ₂.cos_eq_one_iff).mp e₂)
+
+end ConfigurationSpace
+
+/-!
+## C. Velocities of the two bobs
+
+Each angle is given by a real-valued function of time, called a lift. The second string
+starts at the moving first bob, so its rotation gives the velocity of the second bob
+relative to the first. If the second angle is momentarily stationary, the two velocities
+coincide. Squaring the velocities gives the speeds, and hence the kinetic energy.
+-/
+
+open Time SimplePendulum.Trajectory
+
+variable (P : CoplanarDoublePendulum) (φ₁ φ₂ : Time → EuclideanSpace ℝ (Fin 1))
+
+/-- The two positions along the motion described by the lifted angles `φ₁` and `φ₂`. -/
+def spaceTrajectory (t : Time) : Space 2 × Space 2 :=
+  ConfigurationSpace.toSpace P ⟨ofLift φ₁ t, ofLift φ₂ t⟩
+
+/-- The path of the first bob is the path of a simple pendulum of length `ℓ₁`. -/
+lemma spaceTrajectory_fst_eq :
+    (fun s => (spaceTrajectory P φ₁ φ₂ s).1) = toSpace P.ℓ₁ (ofLift φ₁) := rfl
+
+/-- The path of the second bob is the sum of the paths of two simple pendulums, of lengths
+`ℓ₁` and `ℓ₂`. -/
+lemma spaceTrajectory_snd_eq :
+    (fun s => (spaceTrajectory P φ₁ φ₂ s).2) =
+      fun s => toSpace P.ℓ₁ (ofLift φ₁) s + toSpace P.ℓ₂ (ofLift φ₂) s := rfl
+
+/-- The first bob moves tangentially to the circle about the fixed pivot. -/
+lemma deriv_spaceTrajectory_fst (h₁ : Differentiable ℝ φ₁) (t : Time) :
+    ∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t =
+      !₂[P.ℓ₁ * Real.cos (φ₁ t 0) * (∂ₜ φ₁ t) 0, P.ℓ₁ * Real.sin (φ₁ t 0) * (∂ₜ φ₁ t) 0] :=
+  deriv_toSpace_ofLift P.ℓ₁ φ₁ h₁ t
+
+/-- The second bob's velocity is the first bob's velocity plus the tangential velocity
+due to rotation of the second string. -/
+lemma deriv_spaceTrajectory_snd (h₁ : Differentiable ℝ φ₁) (h₂ : Differentiable ℝ φ₂)
+    (t : Time) :
+    ∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).2) t =
+      ∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t +
+        !₂[P.ℓ₂ * Real.cos (φ₂ t 0) * (∂ₜ φ₂ t) 0, P.ℓ₂ * Real.sin (φ₂ t 0) * (∂ₜ φ₂ t) 0] := by
+  have hd₁ := differentiable_toSpace_ofLift P.ℓ₁ φ₁ h₁
+  have hd₂ := differentiable_toSpace_ofLift P.ℓ₂ φ₂ h₂
+  rw [spaceTrajectory_snd_eq, spaceTrajectory_fst_eq, ← deriv_toSpace_ofLift P.ℓ₂ φ₂ h₂ t,
+    derivVec_eq_deriv_vsub_zero (hd₁.fun_add hd₂), derivVec_eq_deriv_vsub_zero hd₁,
+    derivVec_eq_deriv_vsub_zero hd₂, Time.deriv_add _ _ (hd₁ t) (hd₂ t)]
+  ext i
+  simp [Space.vsub_apply]
+
+/-- When the second string has zero angular velocity, both bobs have the same velocity. -/
+lemma deriv_spaceTrajectory_snd_eq_fst_of_deriv_eq_zero (h₁ : Differentiable ℝ φ₁)
+    (h₂ : Differentiable ℝ φ₂) (t : Time) (h : (∂ₜ φ₂ t) 0 = 0) :
+    ∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).2) t =
+      ∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t := by
+  rw [deriv_spaceTrajectory_snd P φ₁ φ₂ h₁ h₂ t]
+  ext i
+  fin_cases i <;> simp [h]
+
+/-- The square of the speed of the first bob is `ℓ₁² φ̇₁²`. -/
+lemma norm_sq_deriv_spaceTrajectory_fst (h₁ : Differentiable ℝ φ₁) (t : Time) :
+    ‖∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t‖ ^ 2 = P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 := by
+  rw [deriv_spaceTrajectory_fst P φ₁ φ₂ h₁ t, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  linear_combination P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 * Real.sin_sq_add_cos_sq (φ₁ t 0)
+
+/-- The square of the speed of the second bob. The cross term comes from the motion of the
+first bob, which carries the second string with it. -/
+lemma norm_sq_deriv_spaceTrajectory_snd (h₁ : Differentiable ℝ φ₁) (h₂ : Differentiable ℝ φ₂)
+    (t : Time) :
+    ‖∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).2) t‖ ^ 2 =
+      P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 + P.ℓ₂ ^ 2 * ((∂ₜ φ₂ t) 0) ^ 2 +
+        2 * P.ℓ₁ * P.ℓ₂ * (∂ₜ φ₁ t) 0 * (∂ₜ φ₂ t) 0 * Real.cos (φ₁ t 0 - φ₂ t 0) := by
+  rw [deriv_spaceTrajectory_snd P φ₁ φ₂ h₁ h₂ t, deriv_spaceTrajectory_fst P φ₁ φ₂ h₁ t,
+    EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, Real.cos_sub]
+  simp only [Fin.isValue, PiLp.add_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  linear_combination P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 * Real.sin_sq_add_cos_sq (φ₁ t 0) +
+    P.ℓ₂ ^ 2 * ((∂ₜ φ₂ t) 0) ^ 2 * Real.sin_sq_add_cos_sq (φ₂ t 0)
+
+/-- The kinetic energy of the two bobs along the motion described by the lifted angles
+`φ₁` and `φ₂`. -/
+def kineticEnergy (t : Time) : ℝ :=
+  1 / 2 * P.m₁ * ‖∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).1) t‖ ^ 2 +
+    1 / 2 * P.m₂ * ‖∂ₜᵥ (fun s => (spaceTrajectory P φ₁ φ₂ s).2) t‖ ^ 2
+
+/-- The kinetic energy in terms of the two angles and angular velocities. The first string
+carries both bobs, so its angular velocity enters with the total mass. -/
+lemma kineticEnergy_eq (h₁ : Differentiable ℝ φ₁) (h₂ : Differentiable ℝ φ₂) (t : Time) :
+    kineticEnergy P φ₁ φ₂ t =
+      1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * ((∂ₜ φ₁ t) 0) ^ 2 +
+        1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * ((∂ₜ φ₂ t) 0) ^ 2 +
+        P.m₂ * P.ℓ₁ * P.ℓ₂ * (∂ₜ φ₁ t) 0 * (∂ₜ φ₂ t) 0 * Real.cos (φ₁ t 0 - φ₂ t 0) := by
+  rw [kineticEnergy, norm_sq_deriv_spaceTrajectory_fst P φ₁ φ₂ h₁ t,
+    norm_sq_deriv_spaceTrajectory_snd P φ₁ φ₂ h₁ h₂ t]
+  ring
+
+/-- The kinetic energy is non-negative. -/
+lemma kineticEnergy_nonneg (t : Time) : 0 ≤ kineticEnergy P φ₁ φ₂ t := by
+  have := P.m₁_pos
+  have := P.m₂_pos
+  rw [kineticEnergy]
+  positivity
+
+/-!
+## D. The Lagrangian
+
+The Lagrangian is the kinetic energy minus the potential energy. In the chart of the two
+angles it is a function of the angles `x` and the angular velocities `v`:
+$$
+L = \tfrac{1}{2}(m_1 + m_2)\ell_1^2\dot{\phi}_1^2 + \tfrac{1}{2}m_2 \ell_2^2\dot{\phi}_2^2
+  + m_2 \ell_1 \ell_2\dot{\phi}_1\dot{\phi}_2\cos(\phi_1 - \phi_2)
+  + (m_1 + m_2)g \ell_1\cos\phi_1 + m_2 g \ell_2\cos\phi_2.
+$$
+Along a motion it agrees with `kineticEnergy` minus `potentialEnergy`.
+Its gradients in the angular velocities and in the angles are the generalized momenta and
+forces.
+-/
+
+set_option linter.unusedVariables false in
+/-- The Lagrangian of the double pendulum in the chart of the two angles. The coordinates
+`x 0`, `x 1` are the two angles and `v 0`, `v 1` the two angular velocities. It does not
+depend on the time. -/
+@[nolint unusedArguments]
+def lagrangian (t : Time) (x v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * v 0 ^ 2 + 1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * v 1 ^ 2 +
+    P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * v 1 * Real.cos (x 0 - x 1) +
+    (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (x 0) + P.m₂ * P.g * P.ℓ₂ * Real.cos (x 1)
+
+/-- The potential energy along the motion described by the lifted angles. -/
+lemma potentialEnergy_ofLift (t : Time) :
+    ConfigurationSpace.potentialEnergy P ⟨ofLift φ₁ t, ofLift φ₂ t⟩ =
+      -((P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (φ₁ t 0) +
+        P.m₂ * P.g * P.ℓ₂ * Real.cos (φ₂ t 0)) := by
+  simp [ConfigurationSpace.potentialEnergy_eq, ofLift_apply]
+
+/-- Along a motion, the Lagrangian evaluated at the angles and angular velocities is the
+kinetic energy minus the potential energy of the two bobs. -/
+lemma lagrangian_eq_kineticEnergy_sub_potentialEnergy (h₁ : Differentiable ℝ φ₁)
+    (h₂ : Differentiable ℝ φ₂) (t : Time) :
+    lagrangian P t !₂[φ₁ t 0, φ₂ t 0] !₂[(∂ₜ φ₁ t) 0, (∂ₜ φ₂ t) 0] =
+      kineticEnergy P φ₁ φ₂ t -
+        ConfigurationSpace.potentialEnergy P ⟨ofLift φ₁ t, ofLift φ₂ t⟩ := by
+  rw [kineticEnergy_eq P φ₁ φ₂ h₁ h₂ t, potentialEnergy_ofLift]
+  simp only [lagrangian, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  ring
+
+/-- The gradient of the Lagrangian in the angular velocities: the generalized momenta
+conjugate to the two angles. Each momentum picks up a term from the other angular velocity,
+coupled through `cos (x 0 - x 1)`. -/
+lemma gradient_lagrangian_velocity_eq (t : Time) (x v : EuclideanSpace ℝ (Fin 2)) :
+    gradient (lagrangian P t x) v =
+      !₂[(P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * v 0 + P.m₂ * P.ℓ₁ * P.ℓ₂ * v 1 * Real.cos (x 0 - x 1),
+        P.m₂ * P.ℓ₂ ^ 2 * v 1 + P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * Real.cos (x 0 - x 1)] := by
+  set c := Real.cos (x 0 - x 1)
+  have hL : lagrangian P t x = fun w =>
+      1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * (w 0 * w 0) + 1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * (w 1 * w 1) +
+        P.m₂ * P.ℓ₁ * P.ℓ₂ * c * (w 0 * w 1) +
+        ((P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (x 0) + P.m₂ * P.g * P.ℓ₂ * Real.cos (x 1)) := by
+    funext w
+    simp only [lagrangian, c]
+    ring
+  have h₀ := hasGradientAt_coord (0 : Fin 2) v
+  have h₁ := hasGradientAt_coord (1 : Fin 2) v
+  rw [hL, (((((h₀.mul h₀).const_mul _).add ((h₁.mul h₁).const_mul _)).add
+    ((h₀.mul h₁).const_mul _)).add (hasGradientAt_const _ _)).gradient]
+  ext i
+  fin_cases i <;> simp <;> ring
+
+/-- The gradient of the Lagrangian in the angles: the generalized forces. Besides the
+gravitational torques, each angle feels the coupling term through `sin (x 0 - x 1)`. -/
+lemma gradient_lagrangian_position_eq (t : Time) (x v : EuclideanSpace ℝ (Fin 2)) :
+    gradient (fun y => lagrangian P t y v) x =
+      !₂[-(P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * v 1 * Real.sin (x 0 - x 1)) -
+          (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.sin (x 0),
+        P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * v 1 * Real.sin (x 0 - x 1) -
+          P.m₂ * P.g * P.ℓ₂ * Real.sin (x 1)] := by
+  have hL : (fun y => lagrangian P t y v) = fun y =>
+      P.m₂ * P.ℓ₁ * P.ℓ₂ * v 0 * v 1 * Real.cos (y 0 - y 1) +
+        (P.m₁ + P.m₂) * P.g * P.ℓ₁ * Real.cos (y 0) + P.m₂ * P.g * P.ℓ₂ * Real.cos (y 1) +
+        (1 / 2 * (P.m₁ + P.m₂) * P.ℓ₁ ^ 2 * v 0 ^ 2 + 1 / 2 * P.m₂ * P.ℓ₂ ^ 2 * v 1 ^ 2) := by
+    funext y
+    simp only [lagrangian]
+    ring
+  have h₀ := hasGradientAt_coord (0 : Fin 2) x
+  have h₁ := hasGradientAt_coord (1 : Fin 2) x
+  have hd := (Real.hasDerivAt_cos (x 0 - x 1)).comp_hasGradientAt (h₀.sub h₁)
+  have hc₀ := (Real.hasDerivAt_cos (x 0)).comp_hasGradientAt h₀
+  have hc₁ := (Real.hasDerivAt_cos (x 1)).comp_hasGradientAt h₁
+  rw [hL, ((((hd.const_mul _).add (hc₀.const_mul _)).add (hc₁.const_mul _)).add
+    (hasGradientAt_const _ _)).gradient]
+  ext i
+  fin_cases i <;> simp <;> ring
 
 end CoplanarDoublePendulum
 
