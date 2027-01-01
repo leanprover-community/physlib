@@ -33,17 +33,15 @@ increase to the expectation value of `A`.
 - `QuantumMechanics.DensityOperator.ofState` : the density operator of a normal state.
 - `QuantumMechanics.DensityOperator.inner_ofState` : the matrix elements of the density operator.
 - `QuantumMechanics.DensityOperator.equivNormalState` : the density operators are the normal states.
-- `QuantumMechanics.tendsto_toUltraweak_iff` : observables converge ultraweakly when their
-  expectation values converge in every density operator.
-- `QuantumMechanics.isUltraweaklyContinuous_iff` : the normal states are the ultraweakly continuous
-  states.
+- `QuantumMechanics.tendsto_weakObservables_iff` : observables converge in all normal states when
+  their expectation values converge in every density operator.
 
 ## iii. Table of contents
 
 - A. The operator of a state
 - B. Normal states on rank-one operators
 - C. Normal states are density operators
-- D. Normal states are ultraweakly continuous
+- D. Convergence in all density operators
 
 ## iv. References
 
@@ -150,31 +148,16 @@ noncomputable def equivNormalState :
 
 end DensityOperator
 
-/-! ## D. Normal states are ultraweakly continuous -/
+/-! ## D. Convergence in all density operators -/
 
-/-- A quantum observable seen through its expectation values in all density operators. -/
-noncomputable abbrev toUltraweak : (quantum H).Observables ≃ₗ[ℝ]
-    State.WeakObservables (Set.range (DensityOperator.toState (H := H))) :=
-  State.toWeakObservables _
-
-/-- Observables `Aᵢ` converge ultraweakly to `B` exactly when their expectation values converge in
-every density operator. -/
-lemma tendsto_toUltraweak_iff {l : Filter ι} {A : ι → (quantum H).Observables}
+/-- Observables converge in all normal states exactly when their expectation values converge in
+every density operator. This is ultraweak convergence. -/
+lemma tendsto_weakObservables_iff {l : Filter ι} {A : ι → (quantum H).Observables}
     {B : (quantum H).Observables} :
-    Tendsto (toUltraweak ∘ A) l (𝓝 (toUltraweak B)) ↔
+    Tendsto (State.toWeakObservables {ω | UpperScottContinuous ω} ∘ A) l
+        (𝓝 (State.toWeakObservables _ B)) ↔
       ∀ ρ : DensityOperator H, Tendsto (fun i ↦ ρ.toState (A i)) l (𝓝 (ρ.toState B)) :=
-  State.tendsto_weakObservables_iff.trans Set.forall_mem_range
-
-/-- A state is ultraweakly continuous when its expectation values converge for all ultraweakly
-convergent observables. -/
-def IsUltraweaklyContinuous (ω : (quantum H).State) : Prop :=
-  ω.ContinuousIn (Set.range DensityOperator.toState)
-
-/-- The normal states of a quantum system are the ultraweakly continuous states. -/
-lemma isUltraweaklyContinuous_iff : IsUltraweaklyContinuous ω ↔ UpperScottContinuous ω := by
-  have h : Set.range DensityOperator.toState = {φ : (quantum H).State | UpperScottContinuous φ} :=
-    Set.ext fun φ ↦ ⟨by rintro ⟨ρ, rfl⟩; exact ρ.upperScottContinuous_toState,
-      fun hφ ↦ ⟨_, DensityOperator.toState_ofState hφ⟩⟩
-  rw [IsUltraweaklyContinuous, h, State.continuousIn_iff_upperScottContinuous]
+  State.tendsto_weakObservables_iff.trans
+    (Subtype.forall'.trans DensityOperator.equivNormalState.symm.forall_congr_left)
 
 end QuantumMechanics
