@@ -15,6 +15,7 @@ Clear documentation makes it easier for people to navigate Physlib, to extend th
 9. [Leave the proof out of the documentation](#leave-out-the-proof)
 10. [Describe lemmas and theorems in words, not symbols](#lemma-words-not-symbols)
 11. [Leave technical lemmas undocumented](#technical-lemmas)
+12. [Start the overview with the physical context](#start-overview-with-context)
 
 <a id="write-for-a-physicist"></a>
 
@@ -221,3 +222,28 @@ Not every lemma needs documentation. Some lemmas are only technical steps, with 
 ```
 
 This does not apply to a `theorem` or a definition, which must always have documentation.
+
+<a id="start-overview-with-context"></a>
+
+## 12. Start the overview with the physical context
+
+Somebody opening a file should be able to understand its context straight away. The first paragraph of the overview in the module documentation should therefore do one of the following.
+
+1. If the file introduces a definition, start with the physics which motivates it, then say what it is. Where possible, use the physics to explain why its conditions are there.
+2. If the file develops a definition from elsewhere, recall that definition and the physics behind it, then say what the file adds.
+3. If the file is built around a result, state that result and why it matters physically.
+4. If the file is purely mathematical, say where it is used in physics.
+
+For example, in the first case, avoid:
+
+```quote
+In this module we define `QuantumChannel` and prove a number of lemmas about it.
+```
+
+Instead, write
+
+```quote
+A quantum system can evolve in time or be disturbed by noise from its environment. Such a change must keep the total probability equal to one. It must also never lead to a negative probability, even when the system is part of a larger one. A quantum channel is a map between observables which satisfies these two conditions, called preserving the identity and complete positivity.
+```
+
+To check this, read only the first paragraph of the overview. You should be able to say which of the four cases it follows, and point to the part that gives the physics.
