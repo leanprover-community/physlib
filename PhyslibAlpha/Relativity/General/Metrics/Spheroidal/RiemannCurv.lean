@@ -26,8 +26,8 @@ The two angular directions see the static part of the connection only, `Γ^ξ_{t
 spheroidal scales `A² = a²(sinh²ξ + sin²η)` and `B² = a² sinh²ξ sin²η`.
 
 Each component is computed from `CoordinateMetric.riemannComp_formula`. The two derivative terms are
-either zero-valued table entries, whose derivatives vanish by `SpaceTime.deriv_congr_nhds` together
-with `eventual_christoffel_eq`, or derivatives of the profile, which are the lemmas of
+either zero-valued table entries, whose derivatives vanish by `SpaceTime.deriv_eq_of_eventuallyEq`
+together with `eventual_christoffel_eq`, or derivatives of the profile, which are the lemmas of
 `Spheroidal/ChristoffelDeriv.lean`. The remaining contraction is expanded with
 `Fintype.sum_sum_type` and closed by `field_simp` and `ring`.
 
@@ -82,7 +82,7 @@ lemma eventual_metricFn_diff (S : SpheroidalMetric) {x : SpaceTime 3}
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s) :
     ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y) := by
   have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
-    (differentiableAt_coord (Sum.inr 0) x).continuousAt
+    (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).continuousAt
   exact hR.tendsto.eventually hd
 
 /-- The profile is eventually nonzero around a regular point, as it is continuous and nonzero
@@ -90,7 +90,7 @@ there. -/
 lemma eventually_metricFn_ne (S : SpheroidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0 :=
-  (hcont.comp (differentiableAt_coord (Sum.inr 0) x).continuousAt).eventually_ne hx.1
+  (hcont.comp (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).continuousAt).eventually_ne hx.1
 
 /-!
 
@@ -112,7 +112,8 @@ lemma riemann_txitxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)) x =
@@ -143,7 +144,8 @@ lemma riemann_xitxit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regu
     deriv_christoffel_xitt S x 0 hf hf' (eventual_metricFn_diff S hd)
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -171,11 +173,13 @@ lemma riemann_etatetat (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 1) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 1)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -195,11 +199,13 @@ lemma riemann_tetateta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 1) (Sum.inr 1)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 1) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 1)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 1)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -227,11 +233,13 @@ lemma riemann_phitphit (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -251,11 +259,13 @@ lemma riemann_tphitphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.re
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 2) (Sum.inr 2)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 2)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -293,7 +303,7 @@ lemma riemann_etaxietaxi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 1) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 1)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, deriv_christoffel_etaxieta_symm S x hx hcont hd (Sum.inr 0)]
@@ -327,7 +337,7 @@ lemma riemann_phixiphixi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, deriv_christoffel_phixiphi_symm S x hx hcont hd (Sum.inr 0)]
@@ -362,7 +372,7 @@ lemma riemann_xiphixiphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 2)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, deriv_christoffel_xiphiphi S x hx hcont hd (Sum.inr 0)]
@@ -395,7 +405,7 @@ lemma riemann_xietaxieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   have h2 : ∂_ (Sum.inr 1) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 1)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1)
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 1)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h2, deriv_christoffel_xietaeta S x hx hcont hd (Sum.inr 0)]
@@ -432,10 +442,10 @@ lemma riemann_phietaphieta (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [CoordinateMetric.riemannComp_formula]
   have h2 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 1) (Sum.inr 1)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
-  rw [h2, SpaceTime.deriv_congr_nhds (Sum.inr 1) (Filter.Eventually.of_forall (fun y =>
+  rw [h2, SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 1) (Filter.Eventually.of_forall (fun y =>
     CoordinateMetric.christoffel_symm S.toCoordinateMetric y (Sum.inr 2) (Sum.inr 2)
       (Sum.inr 1)))]
   rw [deriv_christoffel_phietaphi S x hx hcont hd (Sum.inr 1)]
@@ -468,7 +478,7 @@ lemma riemann_etaphietaphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [CoordinateMetric.riemannComp_formula]
   have h2 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inr 2)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h2, deriv_christoffel_etaphiphi S x hx hcont hd (Sum.inr 1)]
@@ -508,7 +518,7 @@ lemma riemann_xiphietaphi (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 1) (Sum.inr 2)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2)
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
       (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [deriv_christoffel_xiphiphi S x hx hcont hd (Sum.inr 1), h1]

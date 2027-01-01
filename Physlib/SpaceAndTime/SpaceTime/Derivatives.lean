@@ -39,11 +39,14 @@ distributions on `SpaceTime d`.
 - `derivOfTempDist` : The derivative of a tempered distribution on `SpaceTime d` along the
   `μ` coordinate.
 - `derivOfTempDist_commute` : Derivatives of tempered distributions on `SpaceTime d` commute.
-- `deriv_congr_nhds` : Locally equal scalar fields have equal spacetime partial derivatives.
-- `deriv_comp_coord`, `deriv_comp_coord_pair` : Single- and two-coordinate chain rules for
-  `SpaceTime.deriv`.
-- `differentiableAt_deriv`, `deriv_commute_at` : Local differentiability and Schwarz symmetry
-  of spacetime partial derivatives for locally `C²` scalar fields.
+- `deriv_eq_of_eventuallyEq` : Locally equal functions have equal spacetime partial derivatives.
+- `deriv_const_apply`, `deriv_add_apply`, `deriv_sum`, `deriv_neg`, `deriv_sub`,
+  `deriv_const_smul_apply`, `deriv_const_mul`, `deriv_mul_apply`, `deriv_pow`, `deriv_inv`,
+  `deriv_div` : Pointwise linearity, product, power, reciprocal and quotient rules for spacetime
+  partial derivatives.
+- `deriv_comp_coord` : Single-coordinate chain rule for `SpaceTime.deriv`.
+- `contDiffAt_deriv`, `differentiableAt_deriv`, `deriv_commute_apply` : Local regularity and
+  Schwarz symmetry of spacetime partial derivatives.
 
 ## iii. Table of contents
 
@@ -58,7 +61,6 @@ distributions on `SpaceTime d`.
   - A.8. Iterated derivatives
   - A.9. The product rule
   - A.10. Derivatives of maps into closed subspaces
-  - A.11. Pointwise and neighborhood rules for spacetime derivatives
 - B. Derivatives of distributions
   - B.1. Commutation of derivatives of distributions
   - B.2. Lorentz group action on derivatives of distributions
@@ -67,9 +69,7 @@ distributions on `SpaceTime d`.
 
 ## iv. References
 
-* R. M. Wald, *General Relativity* (1984), Ch. 2, Sec. 2.2. [ref: wald_1984_general_relativity]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 2, Manifolds
-  (https://arxiv.org/pdf/gr-qc/9712019#page=30). [ref: Carroll1997]
+* None.
 -/
 
 @[expose] public section
@@ -149,6 +149,20 @@ lemma derivOfManifold_const {E H N : Type} [NormedAddCommGroup E] [NormedSpace �
     derivOfManifold I μ (fun _ : SpaceTime d => n) y = 0 := by
   simp [derivOfManifold]
 
+/-- The spacetime partial derivative of a function at a point equals the one-variable derivative
+along the coordinate line through that point. -/
+lemma deriv_eq_deriv_comp_add_smul {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → M}
+    {x : SpaceTime d} (hf : DifferentiableAt ℝ f x) :
+    ∂_ μ f x = _root_.deriv (fun t : ℝ => f (x + t • Lorentz.Vector.basis μ)) 0 := by
+  have hpath : HasDerivAt (fun t : ℝ => x + t • Lorentz.Vector.basis μ)
+      (Lorentz.Vector.basis μ) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (Lorentz.Vector.basis μ)).const_add x
+  have hfx : HasFDerivAt f (fderiv ℝ f x) (x + (0 : ℝ) • Lorentz.Vector.basis μ) := by
+    simpa using hf.hasFDerivAt
+  rw [deriv_eq]
+  exact (hfx.comp_hasDerivAt 0 hpath).deriv.symm
+
 /-!
 
 ### A.2. Basic equality lemmas
@@ -195,6 +209,23 @@ lemma deriv_coord {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) :
   simp [coordCLM]
   split_ifs <;> rfl
 
+/-- The partial derivative of a spacetime coordinate with respect to another coordinate at a point
+is the Kronecker delta. -/
+lemma deriv_coord_apply {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) (x : SpaceTime d) :
+    ∂_ μ (fun y : SpaceTime d => y ν) x = if μ = ν then 1 else 0 := by
+  rw [deriv_coord]
+  split_ifs <;> rfl
+
+/-- The spacetime partial derivative of a scalar field depending on a single coordinate obeys the
+chain rule along that coordinate. -/
+lemma deriv_comp_coord {d : ℕ} (φ : ℝ → ℝ) (φ' : ℝ) (ν : Fin 1 ⊕ Fin d)
+    (x : SpaceTime d) (hφ : HasDerivAt φ φ' (x ν)) (μ : Fin 1 ⊕ Fin d) :
+    ∂_ μ (fun y : SpaceTime d => φ (y ν)) x = φ' * (if μ = ν then 1 else 0) := by
+  have h : HasFDerivAt (fun y : SpaceTime d => φ (y ν)) _ x :=
+    hφ.comp_hasFDerivAt x (Lorentz.Vector.coordCLM ν).hasFDerivAt
+  rw [deriv_eq, h.fderiv]
+  simp [Lorentz.Vector.coordCLM_apply, Lorentz.Vector.basis_apply]
+
 /-- Spacetime derivatives agree on a neighbourhood where two functions agree. -/
 lemma deriv_eventuallyEq {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
     (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → M} {x : SpaceTime d}
@@ -202,6 +233,14 @@ lemma deriv_eventuallyEq {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {
     ∂_ μ f =ᶠ[nhds x] ∂_ μ g := by
   filter_upwards [h.fderiv (𝕜 := ℝ)] with y hy
   simp only [deriv_eq, hy]
+
+/-- Two functions that agree in a neighborhood of a spacetime point have equal partial derivatives
+there. -/
+lemma deriv_eq_of_eventuallyEq {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → M} {x : SpaceTime d}
+    (h : f =ᶠ[nhds x] g) :
+    ∂_ μ f x = ∂_ μ g x :=
+  (deriv_eventuallyEq μ h).self_of_nhds
 
 /-- Shifting the argument by a constant commutes with spacetime differentiation. -/
 lemma deriv_comp_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
@@ -227,6 +266,20 @@ lemma deriv_const {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ
 lemma deriv_zero {d : ℕ} (μ : Fin 1 ⊕ Fin d) : SpaceTime.deriv μ (fun _ => (0 : ℝ)) = 0 :=
   deriv_const μ (0 : ℝ)
 
+/-- The spacetime partial derivative of a constant function vanishes at every point. -/
+lemma deriv_const_apply {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (m : M) (x : SpaceTime d) :
+    ∂_ μ (fun _ : SpaceTime d => m) x = 0 := by
+  simp [deriv_const]
+
+/-- The spacetime partial derivative of a sum of two functions at a point is the sum of their
+partial derivatives there. -/
+lemma deriv_add_apply {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → M} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
+    ∂_ μ (fun y => f y + g y) x = ∂_ μ f x + ∂_ μ g x := by
+  simp only [deriv_eq, fderiv_fun_add hf hg, add_apply]
+
 /-- Derivatives on spacetime distribute over addition. -/
 @[to_fun]
 lemma deriv_add {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
@@ -234,7 +287,47 @@ lemma deriv_add {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
     (hg : Differentiable ℝ g) :
     ∂_ μ (f + g) = ∂_ μ f + ∂_ μ g := by
   ext x
-  simp [deriv_eq, fderiv_add (hf x) (hg x)]
+  exact deriv_add_apply μ (hf x) (hg x)
+
+/-- The spacetime partial derivative of a finite sum of functions at a point is the sum of their
+partial derivatives there. -/
+lemma deriv_sum {ι : Type*} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (s : Finset ι) (f : ι → SpaceTime d → M) {x : SpaceTime d}
+    (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) x) :
+    ∂_ μ (fun y => ∑ i ∈ s, f i y) x = ∑ i ∈ s, ∂_ μ (f i) x := by
+  simp only [deriv_eq, fderiv_fun_sum hf, sum_apply]
+
+/-- Negating a function negates its spacetime partial derivative. -/
+@[to_fun]
+lemma deriv_neg {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → M) :
+    ∂_ μ (-f) = -∂_ μ f := by
+  ext x
+  simp only [deriv_eq, fderiv_neg, neg_apply, Pi.neg_apply]
+
+/-- Negating a function negates its spacetime partial derivative at every point. -/
+lemma deriv_neg_apply {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → M) (x : SpaceTime d) :
+    ∂_ μ (fun y => -f y) x = -∂_ μ f x := by
+  simp only [deriv_eq, fderiv_fun_neg, neg_apply]
+
+/-- The spacetime partial derivative of the difference of two functions at a point is the
+difference of their partial derivatives there. -/
+lemma deriv_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → M} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
+    ∂_ μ (fun y => f y - g y) x = ∂_ μ f x - ∂_ μ g x := by
+  simp only [deriv_eq, fderiv_fun_sub hf hg, sub_apply]
+
+/-- Scaling a function by a constant scales its spacetime partial derivative at a point by the
+same constant. -/
+lemma deriv_const_smul_apply {M R : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [Semiring R]
+    [Module R M] [SMulCommClass ℝ R M] [ContinuousConstSMul R M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (c : R) {f : SpaceTime d → M} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) :
+    ∂_ μ (fun y => c • f y) x = c • ∂_ μ f x := by
+  have h : fderiv ℝ (fun y => c • f y) x = c • fderiv ℝ f x := fderiv_const_smul hf c
+  simp only [deriv_eq, h, smul_apply]
 
 /-- Derivatives on spacetime commute with multiplication by a constant. -/
 lemma deriv_const_smul {M R : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [Semiring R]
@@ -242,7 +335,15 @@ lemma deriv_const_smul {M R : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] [
     (μ : Fin 1 ⊕ Fin d) (c : R) {f : SpaceTime d → M} (hf : Differentiable ℝ f) :
     ∂_ μ (c • f) = c • ∂_ μ f := by
   ext x
-  simp [deriv_eq, fderiv_const_smul (hf x) c]
+  exact deriv_const_smul_apply μ c (hf x)
+
+/-- Multiplying a function on the left by a constant multiplies its spacetime partial derivative
+at a point by the same constant. -/
+lemma deriv_const_mul {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) (c : 𝔸) {f : SpaceTime d → 𝔸}
+    {x : SpaceTime d} (hf : DifferentiableAt ℝ f x) :
+    ∂_ μ (fun y => c * f y) x = c * ∂_ μ f x := by
+  simp only [deriv_eq, fderiv_const_mul hf c, smul_apply, smul_eq_mul]
 
 /-- Derivatives on spacetime commute with continuous linear maps. -/
 lemma deriv_clm_comp {M N : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
@@ -289,6 +390,22 @@ lemma differentiable_deriv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     Differentiable ℝ (∂_ μ f) :=
   (contDiff_deriv μ f (n := 1) (by norm_cast)).differentiable one_ne_zero
 
+/-- If a function is `C^{n+1}` at a point, then its spacetime partial derivative is `C^n` there. -/
+@[fun_prop]
+lemma contDiffAt_deriv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    {n : WithTop ℕ∞} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} {x : SpaceTime d}
+    (hf : ContDiffAt ℝ (n + 1) f x) :
+    ContDiffAt ℝ n (∂_ μ f) x :=
+  (hf.fderiv_right (m := n) (by rfl)).clm_apply contDiffAt_const
+
+/-- The spacetime partial derivative of a function that is twice continuously differentiable at a
+point is differentiable there. -/
+@[fun_prop]
+lemma differentiableAt_deriv {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} {x : SpaceTime d} (hf : ContDiffAt ℝ 2 f x) :
+    DifferentiableAt ℝ (∂_ μ f) x :=
+  (contDiffAt_deriv μ (n := 1) (by norm_cast)).differentiableAt one_ne_zero
+
 /-- The `j`-th iterated Fréchet derivative of `∂_ μ f` is bounded by the evaluation norm of
   `Lorentz.Vector.basis μ` times the `(j + 1)`-th iterated Fréchet derivative of `f`. -/
 lemma norm_iteratedFDeriv_deriv_le {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
@@ -310,19 +427,35 @@ lemma norm_iteratedFDeriv_deriv_le {M : Type} [NormedAddCommGroup M] [NormedSpac
 
 -/
 
+/-- A second spacetime partial derivative at a point equals the second Fréchet derivative evaluated
+on the two coordinate basis vectors. -/
+lemma deriv_deriv_eq {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ ν : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} {x : SpaceTime d}
+    (hf : ContDiffAt ℝ 2 f x) :
+    ∂_ μ (∂_ ν f) x =
+      fderiv ℝ (fderiv ℝ f) x (Lorentz.Vector.basis μ) (Lorentz.Vector.basis ν) := by
+  have hdf' : DifferentiableAt ℝ (fderiv ℝ f) x :=
+    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  show fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis ν)) x (Lorentz.Vector.basis μ) = _
+  rw [fderiv_clm_apply hdf' (differentiableAt_const _)]
+  simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
+    ContinuousLinearMap.flip_apply]
+
+/-- Mixed second spacetime partial derivatives of a function that is twice continuously
+differentiable at a point commute there. -/
+lemma deriv_commute_apply {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ ν : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} {x : SpaceTime d}
+    (hf : ContDiffAt ℝ 2 f x) :
+    ∂_ μ (∂_ ν f) x = ∂_ ν (∂_ μ f) x := by
+  rw [deriv_deriv_eq μ ν hf, deriv_deriv_eq ν μ hf]
+  exact (hf.isSymmSndFDerivAt (by simp [minSmoothness_of_isRCLikeNormedField])).eq _ _
+
 /-- Derivatives on spacetime commute with one another (Clairaut's theorem). -/
 lemma deriv_commute {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
     (μ ν : Fin 1 ⊕ Fin d) (f : SpaceTime d → M) (hf : ContDiff ℝ 2 f) :
     ∂_ μ (∂_ ν f) = ∂_ ν (∂_ μ f) := by
   ext x
-  show fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis ν)) x (Lorentz.Vector.basis μ) =
-    fderiv ℝ (fun y => fderiv ℝ f y (Lorentz.Vector.basis μ)) x (Lorentz.Vector.basis ν)
-  rw [fderiv_clm_apply, fderiv_clm_apply]
-  simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
-    ContinuousLinearMap.flip_apply]
-  rw [IsSymmSndFDerivAt.eq]
-  · exact hf.contDiffAt.isSymmSndFDerivAt (by simp [minSmoothness_of_isRCLikeNormedField])
-  all_goals fun_prop
+  exact deriv_commute_apply μ ν hf.contDiffAt
 
 /-- For a smooth function, iterated derivatives along a list of directions do not depend on the
   order of the list. -/
@@ -487,6 +620,19 @@ lemma iteratedDeriv_cons {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {
     Multiset.coe_eq_coe.mp (by rw [Multiset.coe_toList, ← Multiset.cons_coe, Multiset.coe_toList])
   exact foldl_deriv_perm hp hf
 
+/-- The second spacetime partial derivative of a sum of two functions that are twice continuously
+differentiable at a point is the sum of their second partial derivatives there. -/
+lemma deriv_deriv_add {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
+    (μ ν : Fin 1 ⊕ Fin d) {f g : SpaceTime d → M} {x : SpaceTime d}
+    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
+    ∂_ μ (∂_ ν (fun y => f y + g y)) x = ∂_ μ (∂_ ν f) x + ∂_ μ (∂_ ν g) x := by
+  have hcongr : ∂_ ν (fun y => f y + g y) =ᶠ[nhds x] fun y => ∂_ ν f y + ∂_ ν g y := by
+    filter_upwards [hf.eventually (by simp), hg.eventually (by simp)] with y hyf hyg
+    exact deriv_add_apply ν (hyf.differentiableAt (by norm_num))
+      (hyg.differentiableAt (by norm_num))
+  rw [deriv_eq_of_eventuallyEq μ hcongr,
+    deriv_add_apply μ (differentiableAt_deriv ν hf) (differentiableAt_deriv ν hg)]
+
 /-- Iterated derivatives of smooth functions distribute over addition. -/
 lemma iteratedDeriv_add {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {d : ℕ}
     (s : Multiset (Fin 1 ⊕ Fin d)) {f g : SpaceTime d → M} (hf : ContDiff ℝ ∞ f)
@@ -616,13 +762,54 @@ of `SpaceTimeAlgebra.iteratedPDeriv_mul` for smooth functions.
 
 -/
 
+/-- The spacetime partial derivative of a product of two functions at a point obeys the Leibniz
+rule. -/
+lemma deriv_mul_apply {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → 𝔸} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
+    ∂_ μ (fun y => f y * g y) x = ∂_ μ f x * g x + f x * ∂_ μ g x := by
+  simp only [deriv_eq, fderiv_fun_mul' hf hg, add_apply, smul_apply, smul_eq_mul,
+    op_smul_eq_mul, add_comm]
+
 /-- The product rule for derivatives on spacetime. -/
 @[to_fun]
 lemma deriv_mul {𝔸 : Type} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {d : ℕ} (μ : Fin 1 ⊕ Fin d)
     {f g : SpaceTime d → 𝔸} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) :
     ∂_ μ (f * g) = ∂_ μ f * g + f * ∂_ μ g := by
   ext x
-  simp [deriv_eq, fderiv_mul' (hf x) (hg x), add_comm]
+  exact deriv_mul_apply μ (hf x) (hg x)
+
+/-- The spacetime partial derivative of a natural-number power of a function at a point obeys the
+power rule. -/
+lemma deriv_pow {𝔸 : Type} [NormedCommRing 𝔸] [NormedAlgebra ℝ 𝔸] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → 𝔸} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (n : ℕ) :
+    ∂_ μ (fun y => f y ^ n) x = n * f x ^ (n - 1) * ∂_ μ f x := by
+  simp only [deriv_eq, fderiv_fun_pow n hf, smul_apply, smul_eq_mul, nsmul_eq_mul]
+
+/-- The spacetime partial derivative of the reciprocal of a nonvanishing function at a point obeys
+the reciprocal rule. -/
+lemma deriv_inv {𝕂 : Type} [NormedField 𝕂] [NormedAlgebra ℝ 𝕂] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → 𝕂} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hfx : f x ≠ 0) :
+    ∂_ μ (fun y => (f y)⁻¹) x = -∂_ μ f x * (f x)⁻¹ * (f x)⁻¹ := by
+  have h : HasFDerivAt (fun y => (f y)⁻¹) _ x := (hasFDerivAt_inv' hfx).comp x hf.hasFDerivAt
+  rw [deriv_eq, h.fderiv, deriv_eq]
+  simp only [ContinuousLinearMap.comp_apply, neg_apply, ContinuousLinearMap.mulLeftRight_apply]
+  ring
+
+/-- The spacetime partial derivative of a quotient of two functions at a point obeys the quotient
+rule. -/
+lemma deriv_div {𝕂 : Type} [NormedField 𝕂] [NormedAlgebra ℝ 𝕂] {d : ℕ}
+    (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → 𝕂} {x : SpaceTime d}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (hgx : g x ≠ 0) :
+    ∂_ μ (fun y => f y / g y) x = (∂_ μ f x * g x - f x * ∂_ μ g x) / g x ^ 2 := by
+  have hdiv : (fun y => f y / g y) = fun y => f y * (g y)⁻¹ := by
+    funext y
+    exact div_eq_mul_inv (f y) (g y)
+  rw [hdiv, deriv_mul_apply μ hf (hg.fun_inv hgx), deriv_inv μ hg hgx]
+  field_simp
+  ring
 
 /-- The all-orders Leibniz rule for iterated derivatives of smooth functions on spacetime. -/
 @[to_fun]
@@ -679,219 +866,6 @@ lemma iteratedDeriv_mem_of_isClosed {M : Type} [NormedAddCommGroup M] [NormedSpa
   induction s.toList generalizing f with
   | nil => exact hmem x
   | cons μ l ih => exact ih (deriv_mem_of_isClosed hS μ hmem)
-
-/-!
-
-### A.11. Pointwise and neighborhood rules for spacetime derivatives
-
-Local algebraic, regularity, and symmetry properties of `SpaceTime.deriv` (`∂_ μ`) at a spacetime
-point.
-
--/
-
-/-- Two scalar fields that agree in a neighborhood of a spacetime point have equal partial
-derivatives there. -/
-lemma deriv_congr_nhds {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hfg : f =ᶠ[nhds x] g) :
-    ∂_ μ f x = ∂_ μ g x := by
-  rw [SpaceTime.deriv_eq, SpaceTime.deriv_eq, hfg.fderiv_eq]
-
-/-- The spacetime partial derivative of a constant scalar field vanishes at every point. -/
-lemma deriv_const_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) (x : SpaceTime d) :
-    ∂_ μ (fun _ : SpaceTime d => c) x = 0 := by
-  simp [SpaceTime.deriv_eq]
-
-/-- The spacetime partial derivative of a sum of two scalar fields is the sum of their partial
-derivatives. -/
-lemma deriv_add_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    ∂_ μ (fun y => f y + g y) x = ∂_ μ f x + ∂_ μ g x := by
-  simp only [SpaceTime.deriv_eq, fderiv_fun_add hf hg, add_apply]
-
-/-- The spacetime partial derivative of a product of two scalar fields obeys the Leibniz rule. -/
-lemma deriv_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    ∂_ μ (fun y => f y * g y) x = ∂_ μ f x * g x + f x * ∂_ μ g x := by
-  simp only [SpaceTime.deriv_eq, fderiv_fun_mul hf hg, add_apply, smul_apply, smul_eq_mul]
-  ring
-
-/-- Scaling a scalar field by a constant scales its spacetime partial derivative by the same
-constant. -/
-lemma deriv_const_mul_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hf : DifferentiableAt ℝ f x) :
-    ∂_ μ (fun y => c * f y) x = c * ∂_ μ f x := by
-  have h : HasFDerivAt (fun y : SpaceTime d => c * f y) (c • fderiv ℝ f x) x :=
-    hf.hasFDerivAt.const_mul c
-  rw [SpaceTime.deriv_eq, h.fderiv, SpaceTime.deriv_eq]
-  simp
-
-lemma deriv_neg_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) (f : SpaceTime d → ℝ) (x : SpaceTime d) :
-    ∂_ μ (fun y => -f y) x = -∂_ μ f x := by
-  rw [SpaceTime.deriv_eq, SpaceTime.deriv_eq]
-  have hfun : (fun y : SpaceTime d => -f y) = -f := rfl
-  rw [hfun, fderiv_neg]
-  simp
-
-/-- The spacetime partial derivative of a finite sum of scalar fields is the sum of their partial
-derivatives. -/
-lemma deriv_sum_at {d : ℕ} {ι : Type*} [Fintype ι] (μ : Fin 1 ⊕ Fin d)
-    (F : ι → SpaceTime d → ℝ) {x : SpaceTime d}
-    (hF : ∀ i, DifferentiableAt ℝ (F i) x) :
-    ∂_ μ (fun y => ∑ i, F i y) x = ∑ i, ∂_ μ (F i) x := by
-  simp only [SpaceTime.deriv_eq, fderiv_fun_sum (fun i _ => hF i), sum_apply]
-
-/-- The spacetime partial derivative of a scalar field along a coordinate direction equals the
-one-variable derivative along the coordinate line through the point. -/
-lemma deriv_eq_deriv_add_smul {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hf : DifferentiableAt ℝ f x) :
-    ∂_ μ f x = _root_.deriv (fun t : ℝ => f (x + t • Lorentz.Vector.basis μ)) 0 := by
-  have hpath : HasDerivAt (fun t : ℝ => x + t • Lorentz.Vector.basis μ)
-      (Lorentz.Vector.basis μ) 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (Lorentz.Vector.basis μ)).const_add x
-  have hfx : HasFDerivAt f (fderiv ℝ f x) (x + (0 : ℝ) • Lorentz.Vector.basis μ) := by
-    simpa using hf.hasFDerivAt
-  rw [SpaceTime.deriv_eq]
-  exact (hfx.comp_hasDerivAt 0 hpath).deriv.symm
-
-/-- The spacetime partial derivative of a scalar field depending on a single coordinate obeys the
-chain rule along that coordinate. -/
-lemma deriv_comp_coord {d : ℕ} (φ : ℝ → ℝ) (φ' : ℝ) (ν : Fin 1 ⊕ Fin d) (x : SpaceTime d)
-    (hφ : HasDerivAt φ φ' (x ν)) (μ : Fin 1 ⊕ Fin d) :
-    ∂_ μ (fun y : SpaceTime d => φ (y ν)) x = φ' * (if μ = ν then 1 else 0) := by
-  have hcoord : HasFDerivAt (fun y : SpaceTime d => y ν) (Lorentz.Vector.coordCLM ν) x :=
-    (Lorentz.Vector.coordCLM ν).hasFDerivAt
-  have h := hφ.hasFDerivAt.comp x hcoord
-  have hfderiv : fderiv ℝ (fun y : SpaceTime d => φ (y ν)) x
-      = ContinuousLinearMap.toSpanSingleton ℝ φ' ∘SL Lorentz.Vector.coordCLM ν := by
-    simpa [Function.comp_def] using h.fderiv
-  rw [SpaceTime.deriv_eq, hfderiv]
-  have hb : (Lorentz.Vector.coordCLM ν) (Lorentz.Vector.basis μ) =
-      if μ = ν then (1 : ℝ) else 0 := by
-    rw [Lorentz.Vector.coordCLM_apply, Lorentz.Vector.basis_apply]
-  simp [hb]
-
-/-- The partial derivative of a spacetime coordinate with respect to another coordinate is the
-Kronecker delta. -/
-lemma deriv_coord_at {d : ℕ} (ν μ : Fin 1 ⊕ Fin d) (x : SpaceTime d) :
-    ∂_ μ (fun y : SpaceTime d => y ν) x = if μ = ν then 1 else 0 := by
-  have h := deriv_comp_coord (fun s : ℝ => s) 1 ν x (hasDerivAt_id (x ν)) μ
-  simpa using h
-
-/-- The spacetime partial derivative of a scalar field depending on two coordinates is the sum of
-its one-variable partial derivatives along those directions. -/
-lemma deriv_comp_coord_pair {d : ℕ} (F : ℝ → ℝ → ℝ) (ν ν' : Fin 1 ⊕ Fin d) (x : SpaceTime d)
-    (hνν' : ν ≠ ν')
-    (hf : DifferentiableAt ℝ (fun y : SpaceTime d => F (y ν) (y ν')) x)
-    (μ : Fin 1 ⊕ Fin d) :
-    ∂_ μ (fun y : SpaceTime d => F (y ν) (y ν')) x =
-      (if μ = ν then _root_.deriv (fun s : ℝ => F s (x ν')) (x ν) else 0) +
-        (if μ = ν' then _root_.deriv (fun t : ℝ => F (x ν) t) (x ν') else 0) := by
-  have hcoord : ∀ (α : Fin 1 ⊕ Fin d) (t : ℝ),
-      (x + t • Lorentz.Vector.basis μ) α = x α + if μ = α then t else 0 := by
-    intro α t
-    simp [Lorentz.Vector.basis_apply]
-  rw [deriv_eq_deriv_add_smul μ hf]
-  simp_rw [hcoord]
-  by_cases h1 : μ = ν
-  · simp only [h1, hνν', ↓reduceIte, add_zero]
-    simpa using _root_.deriv_comp_const_add (f := fun s : ℝ => F s (x ν')) (x ν) 0
-  · by_cases h2 : μ = ν'
-    · simp only [h2, Ne.symm hνν', ↓reduceIte, zero_add, add_zero]
-      simpa using _root_.deriv_comp_const_add (f := fun t : ℝ => F (x ν) t) (x ν') 0
-    · simp [h1, h2]
-
-lemma differentiableAt_deriv {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hf : ContDiffAt ℝ 2 f x) :
-    DifferentiableAt ℝ (∂_ μ f) x :=
-  ((hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)).clm_apply
-    (differentiableAt_const _)
-
-lemma deriv_deriv_add_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
-    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
-    ∂_ μ (∂_ μ (fun y => f y + g y)) x = ∂_ μ (∂_ μ f) x + ∂_ μ (∂_ μ g) x := by
-  have hcongr : ∂_ μ (fun y => f y + g y) =ᶠ[nhds x]
-      fun y => ∂_ μ f y + ∂_ μ g y := by
-    filter_upwards [hf.eventually (by simp), hg.eventually (by simp)] with y hyf hyg
-    exact deriv_add_at μ (hyf.differentiableAt (by norm_num))
-      (hyg.differentiableAt (by norm_num))
-  rw [deriv_congr_nhds μ hcongr,
-    deriv_add_at μ (differentiableAt_deriv μ hf) (differentiableAt_deriv μ hg)]
-
-/-- Mixed second spacetime partial derivatives of a locally `C²` scalar field commute at a
-point. -/
-lemma deriv_commute_at {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ}
-    {x : SpaceTime d} (hf : ContDiffAt ℝ 2 f x) :
-    ∂_ μ (∂_ ν f) x = ∂_ ν (∂_ μ f) x := by
-  have hdf' : DifferentiableAt ℝ (fderiv ℝ f) x :=
-    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have h1 : ∂_ ν f = fun y => fderiv ℝ f y (Lorentz.Vector.basis ν) :=
-    funext (SpaceTime.deriv_eq ν f)
-  have h2 : ∂_ μ f = fun y => fderiv ℝ f y (Lorentz.Vector.basis μ) :=
-    funext (SpaceTime.deriv_eq μ f)
-  rw [SpaceTime.deriv_eq, SpaceTime.deriv_eq, h1, h2]
-  rw [(hdf'.hasFDerivAt.clm_apply (hasFDerivAt_const _ x)).fderiv,
-    (hdf'.hasFDerivAt.clm_apply (hasFDerivAt_const _ x)).fderiv]
-  simp only [ContinuousLinearMap.flip_apply, add_apply,
-    ContinuousLinearMap.comp_apply, zero_apply, map_zero, zero_add]
-  exact (hf.isSymmSndFDerivAt (by norm_num)).eq _ _
-
-lemma deriv_sub_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    ∂_ μ (fun y => f y - g y) x = ∂_ μ f x - ∂_ μ g x := by
-  have h : (fun y => f y - g y) = fun y => f y + -g y := by
-    funext y
-    ring
-  rw [h, deriv_add_at (μ := μ) (f := f) (g := fun y => -g y) hf hg.neg, SpaceTime.deriv_neg_at]
-  ring
-
-/-- The spacetime partial derivative of a natural-number power of a scalar field obeys the power
-rule. -/
-lemma deriv_pow_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {φ : SpaceTime d → ℝ} {x : SpaceTime d}
-    (hφD : DifferentiableAt ℝ φ x) (n : ℕ) :
-    ∂_ μ (fun y => φ y ^ n) x = n * φ x ^ (n - 1) * ∂_ μ φ x := by
-  induction n with
-  | zero =>
-    simp [deriv_const_at]
-  | succ k ih =>
-    have hfun : (fun y => φ y ^ (k + 1)) = fun y => φ y * φ y ^ k := by
-      funext y
-      ring
-    rw [hfun, deriv_mul_at μ hφD (hφD.fun_pow k), ih]
-    cases k with
-    | zero => simp
-    | succ m =>
-      push_cast
-      ring
-
-/-- The spacetime partial derivative of the reciprocal of a scalar field obeys the reciprocal
-rule. -/
-lemma deriv_inv_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {φ : SpaceTime d → ℝ} {x : SpaceTime d}
-    (hφD : DifferentiableAt ℝ φ x) (hφ : φ x ≠ 0) :
-    ∂_ μ (fun y => (φ y)⁻¹) x = -∂_ μ φ x * (φ x)⁻¹ * (φ x)⁻¹ := by
-  have hinvD : DifferentiableAt ℝ (fun y => (φ y)⁻¹) x := hφD.inv hφ
-  have hne : ∀ᶠ y in nhds x, φ y ≠ 0 := hφD.continuousAt.eventually_ne hφ
-  have hone : (fun y => φ y * (φ y)⁻¹) =ᶠ[nhds x] fun _ => (1 : ℝ) :=
-    hne.mono fun y hy => mul_inv_cancel₀ hy
-  have hzero : ∂_ μ (fun y => φ y * (φ y)⁻¹) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds μ hone]
-    exact SpaceTime.deriv_const_at μ 1 x
-  rw [SpaceTime.deriv_mul_at μ hφD hinvD] at hzero
-  field_simp at hzero ⊢
-  linarith
-
-/-- The spacetime partial derivative of a quotient of two scalar fields obeys the quotient rule. -/
-lemma deriv_div_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d → ℝ} {x : SpaceTime d}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (hgx : g x ≠ 0) :
-    ∂_ μ (fun y => f y / g y) x = (∂_ μ f x * g x - f x * ∂_ μ g x) / g x ^ 2 := by
-  have hdiv : (fun y => f y / g y) = fun y => f y * (g y)⁻¹ := by
-    funext y
-    rw [div_eq_mul_inv]
-  rw [hdiv]
-  rw [SpaceTime.deriv_mul_at (g := fun y => (g y)⁻¹) μ hf (hg.inv hgx)]
-  rw [SpaceTime.deriv_inv_at μ hg hgx]
-  rw [div_eq_mul_inv, pow_two]
-  field_simp
-  ring
 
 /-!
 

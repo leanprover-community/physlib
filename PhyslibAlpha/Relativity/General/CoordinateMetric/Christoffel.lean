@@ -143,7 +143,7 @@ lemma christoffel_congr_nhds {d : ℕ} {C₁ C₂ : CoordinateMetric d} (x : Spa
     C₁.christoffel x k i j = C₂.christoffel x k i j := by
   have hpd : ∀ (μ a b : Fin 1 ⊕ Fin d),
       ∂_ μ (fun y => C₁.gComp y a b) x = ∂_ μ (fun y => C₂.gComp y a b) x :=
-    fun μ a b => SpaceTime.deriv_congr_nhds μ
+    fun μ a b => SpaceTime.deriv_eq_of_eventuallyEq μ
       (hg.mono fun _ hy => congrArg (fun t : ℝT[d, .down, .down] =>
         (Tensor.basis _).repr t ![a, b]) hy)
   have hginv' : ∀ a b, C₁.ginvComp x a b = C₂.ginvComp x a b := fun a b =>
@@ -160,10 +160,10 @@ lemma christoffel_const {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     C.christoffel x k i j = 0 := by
   have hpd : ∀ (μ a b : Fin 1 ⊕ Fin d), ∂_ μ (fun y => C.gComp y a b) x = 0 := by
     intro μ a b
-    rw [SpaceTime.deriv_congr_nhds μ
+    rw [SpaceTime.deriv_eq_of_eventuallyEq μ
       (hg.mono fun _ hy => show C.gComp _ a b = C.gComp x a b from
         congrArg (fun t : ℝT[d, .down, .down] => (Tensor.basis _).repr t ![a, b]) hy),
-      SpaceTime.deriv_const_at]
+      SpaceTime.deriv_const_apply]
   rw [christoffel_formula]
   rw [Finset.sum_eq_zero (fun l _ => by rw [hpd i j l, hpd j i l, hpd l i j]; ring)]
   ring
@@ -270,7 +270,7 @@ private lemma sum_ginvComp_ginvComp_deriv_gComp_divergence {d : ℕ} (C : Coordi
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
   rw [C.ginvComp_symm hx,
-    SpaceTime.deriv_congr_nhds σ (Filter.Eventually.of_forall fun y => C.gComp_symm y l n)]
+    SpaceTime.deriv_eq_of_eventuallyEq σ (Filter.Eventually.of_forall fun y => C.gComp_symm y l n)]
   ring
 
 /-- The `∂_l g_{σν}` contraction of the inverse metric against the trace of the connection is
@@ -359,7 +359,7 @@ lemma deriv_christoffel_mul_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime 
           ∑ γ, C.christoffel x γ p c * C.gComp x b γ) := by
   have hgD := (hgC2 b c).differentiableAt two_ne_zero
   have hΓD := C.christoffel_differentiableAt hdom hgC2 β q a
-  rw [SpaceTime.deriv_mul_at p hΓD hgD,
+  rw [SpaceTime.deriv_mul_apply p hΓD hgD,
     C.metric_compatibility (mem_of_mem_nhds hdom) p b c]
 
 /-- Second spacetime partial derivative of a regular `C²` metric expanded via metric
@@ -380,16 +380,16 @@ lemma deriv_deriv_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     fun i j => (hgC2 i j).differentiableAt two_ne_zero
   have hΓD : ∀ k i j, DifferentiableAt ℝ (fun y => C.christoffel y k i j) x :=
     C.christoffel_differentiableAt hdom hgC2
-  rw [SpaceTime.deriv_congr_nhds p (C.metric_compatibility_nhds hdom α σ q)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq p (C.metric_compatibility_nhds hdom α σ q)]
   have h1 : DifferentiableAt ℝ (fun y => ∑ β, C.christoffel y β q α * C.gComp y β σ) x :=
     DifferentiableAt.fun_sum fun β _ => (hΓD β q α).mul (hgD β σ)
   have h2 : DifferentiableAt ℝ (fun y => ∑ β, C.christoffel y β q σ * C.gComp y α β) x :=
     DifferentiableAt.fun_sum fun β _ => (hΓD β q σ).mul (hgD α β)
-  rw [SpaceTime.deriv_add_at p h1 h2,
-    SpaceTime.deriv_sum_at p (fun β y => C.christoffel y β q α * C.gComp y β σ)
-      (fun β => (hΓD β q α).fun_mul (hgD β σ)),
-    SpaceTime.deriv_sum_at p (fun β y => C.christoffel y β q σ * C.gComp y α β)
-      (fun β => (hΓD β q σ).fun_mul (hgD α β))]
+  rw [SpaceTime.deriv_add_apply p h1 h2,
+    SpaceTime.deriv_sum p Finset.univ (fun β y => C.christoffel y β q α * C.gComp y β σ)
+      (fun β _ => (hΓD β q α).fun_mul (hgD β σ)),
+    SpaceTime.deriv_sum p Finset.univ (fun β y => C.christoffel y β q σ * C.gComp y α β)
+      (fun β _ => (hΓD β q σ).fun_mul (hgD α β))]
   simp_rw [C.deriv_christoffel_mul_g hdom hgC2, mul_add, Finset.mul_sum,
     Finset.sum_add_distrib, mul_assoc]
   ring

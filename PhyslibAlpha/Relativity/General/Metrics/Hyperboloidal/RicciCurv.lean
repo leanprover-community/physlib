@@ -98,7 +98,7 @@ lemma ricci_tt (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular
   repeat first
     | rw [deriv_christoffel_mutt_any S x 0 hf hf' (eventual_metricFn_diff S hd)]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -137,7 +137,7 @@ lemma ricci_mumu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
     | rw [deriv_christoffel_mumumu_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -173,7 +173,7 @@ lemma ricci_nunu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
     | rw [deriv_christoffel_phinuphi S x hx hcont hd]
     | rw [deriv_christoffel_phinuphi_symm S x]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -209,7 +209,7 @@ lemma ricci_phiphi (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.reg
     | rw [deriv_christoffel_nuphiphi S x hx hcont hd]
     | rw [deriv_christoffel_muphiphi S x hx hcont hd]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -247,7 +247,7 @@ lemma ricci_munu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
     | rw [deriv_christoffel_mumumu_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -275,7 +275,7 @@ lemma ricci_numu (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regul
     | rw [deriv_christoffel_phinuphi S x hx hcont hd]
     | rw [deriv_christoffel_phinuphi_symm S x]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -296,7 +296,7 @@ lemma ricci_tmu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
         (eventually_metricFn_ne S hx hcont)]
     | rw [deriv_christoffel_ttmu_symm S x 0]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -319,7 +319,7 @@ lemma ricci_mut_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
     | rw [deriv_christoffel_mumumu_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -334,7 +334,7 @@ lemma ricci_tnu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -353,7 +353,7 @@ lemma ricci_nut_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈ 
     | rw [deriv_christoffel_phinuphi S x hx hcont hd]
     | rw [deriv_christoffel_phinuphi_symm S x]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -368,7 +368,7 @@ lemma ricci_tphi_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -383,7 +383,7 @@ lemma ricci_phit_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x ∈
   rw [CoordinateMetric.ricciComp_formula]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -406,7 +406,7 @@ lemma ricci_muphi_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
     | rw [deriv_christoffel_mumumu_any S x hf hx.1 hf' (eventual_metricFn_diff S hd)
         (eventually_metricFn_ne S hx hcont)]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -423,7 +423,7 @@ lemma ricci_phimu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
   repeat first
     | rw [deriv_christoffel_phimuphi S x hx hcont hd]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -442,7 +442,7 @@ lemma ricci_nuphi_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
     | rw [deriv_christoffel_phinuphi S x hx hcont hd]
     | rw [deriv_christoffel_phinuphi_symm S x]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -459,7 +459,7 @@ lemma ricci_phinu_eq_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (hx : x �
   repeat first
     | rw [deriv_christoffel_phinuphi S x hx hcont hd]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]

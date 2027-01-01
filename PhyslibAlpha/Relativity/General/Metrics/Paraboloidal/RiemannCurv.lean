@@ -24,8 +24,8 @@ The axial directions pick up the paraboloidal scales `A² = σ² + τ²` and `B�
 connection, which is where this chart differs from the spheroidal and hyperboloidal ones.
 
 Each component is computed from `CoordinateMetric.riemannComp_formula`. The derivative terms are
-either vanishing table entries, whose derivatives are zero by `SpaceTime.deriv_congr_nhds` together
-with `eventual_christoffel_eq`, or derivatives of the profile, which are the lemmas of
+either vanishing table entries, whose derivatives are zero by `SpaceTime.deriv_eq_of_eventuallyEq`
+together with `eventual_christoffel_eq`, or derivatives of the profile, which are the lemmas of
 `Paraboloidal/ChristoffelDeriv.lean`. The remaining contraction is expanded with
 `Fintype.sum_sum_type` and closed by `field_simp` and `ring`.
 
@@ -91,7 +91,8 @@ lemma riemann_tsigmatsigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 0) (Sum.inr 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 0)) x =
@@ -124,7 +125,8 @@ lemma riemann_sigmatsigmat (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
     deriv_christoffel_sigmatt S x 0 hf hf' (eventual_metricFn_diff S hd)
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -154,11 +156,13 @@ lemma riemann_tauttaut (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 1) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 1)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 1) (Sum.inr 1) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -177,11 +181,13 @@ lemma riemann_ttauttau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 1) (Sum.inr 1)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 1) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 1)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 1)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -210,11 +216,13 @@ lemma riemann_phitphit (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inl 0) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inr 2) (Sum.inr 2) (Sum.inl 0)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -234,11 +242,13 @@ lemma riemann_tphitphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   rw [CoordinateMetric.riemannComp_formula]
   have h1 : ∂_ (Sum.inl 0) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inr 2) (Sum.inr 2)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   have h2 : ∂_ (Sum.inr 2) (fun y =>
       S.toCoordinateMetric.christoffel y (Sum.inl 0) (Sum.inl 0) (Sum.inr 2)) x = 0 := by
-    rw [SpaceTime.deriv_congr_nhds (Sum.inr 2) (eventual_christoffel_eq S x hx hcont hd _ _ _)]
+    rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 2)
+      (eventual_christoffel_eq S x hx hcont hd _ _ _)]
     simp [christoffel]
   rw [h1, h2]
   simp only [christoffel_eq S x hx hf]
@@ -273,7 +283,7 @@ lemma riemann_sigmatausigmatau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : 
   repeat first
     | rw [deriv_christoffel_sigmatautau_any S x hf]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -295,7 +305,7 @@ lemma riemann_tausigmatausigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : 
     | rw [deriv_christoffel_tausigmatau_any S x hx]
     | rw [deriv_christoffel_tausigmatau_symm S x]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -318,7 +328,7 @@ lemma riemann_sigmaphisigmaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : 
   repeat first
     | rw [deriv_christoffel_sigmaphiphi_any S x hf]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -339,7 +349,7 @@ lemma riemann_phisigmaphisigma (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : 
     | rw [deriv_christoffel_phisigmaphi_any S x hx]
     | rw [deriv_christoffel_phisigmaphi_symm S x]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -360,7 +370,7 @@ lemma riemann_tauphitauphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
   repeat first
     | rw [deriv_christoffel_tauphiphi_any S x hx]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -381,7 +391,7 @@ lemma riemann_phitauphitau (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
     | rw [deriv_christoffel_phitauphi_any S x hx]
     | rw [deriv_christoffel_phitauphi_symm S x]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -411,7 +421,7 @@ lemma riemann_sigmaphitauphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x 
   repeat first
     | rw [deriv_christoffel_sigmaphiphi_any S x hf]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]
@@ -432,7 +442,7 @@ lemma riemann_tauphisigmaphi (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x 
   repeat first
     | rw [deriv_christoffel_tauphiphi_any S x hx]
   repeat first
-    | (rw [SpaceTime.deriv_congr_nhds _
+    | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
           (eventual_christoffel_eq S x hx hcont hd _ _ _)];
        simp (config := { failIfUnchanged := false }) [christoffel])
   simp only [christoffel_eq S x hx hf]

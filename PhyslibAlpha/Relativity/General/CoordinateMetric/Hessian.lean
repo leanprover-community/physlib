@@ -110,7 +110,7 @@ lemma covariantHessian_symm {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTime d
   have hsum : (∑ ρ : Fin 1 ⊕ Fin d, C.christoffel x ρ σ ν * ∂_ ρ φ x)
       = ∑ ρ : Fin 1 ⊕ Fin d, C.christoffel x ρ ν σ * ∂_ ρ φ x :=
     Finset.sum_congr rfl fun ρ _ => by rw [C.christoffel_symm x ρ σ ν]
-  rw [covariantHessian_def, covariantHessian_def, SpaceTime.deriv_commute_at σ ν hφ, hsum]
+  rw [covariantHessian_def, covariantHessian_def, SpaceTime.deriv_commute_apply σ ν hφ, hsum]
 
 /-!
 

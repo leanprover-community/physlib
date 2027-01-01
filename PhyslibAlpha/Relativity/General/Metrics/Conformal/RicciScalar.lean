@@ -110,10 +110,10 @@ lemma sum_ginvComp_mul_deriv_gComp_self {d : ℕ} (C : CoordinateMetric d) (x : 
       refine (Finset.sum_congr rfl fun σ _ => ?_).trans (C.sum_ginv_mul_g hy ν ρ)
       rw [C.ginvComp_symm hy σ ν, C.gComp_symm y ρ σ]
     have h0 : ∂_ ν (fun y => ∑ σ, C.ginvComp y σ ν * C.gComp y ρ σ) x = 0 := by
-      rw [SpaceTime.deriv_congr_nhds ν hev, SpaceTime.deriv_const_at]
-    rw [SpaceTime.deriv_sum_at ν (fun σ y => C.ginvComp y σ ν * C.gComp y ρ σ)
-      (fun σ => (hgd σ ν).mul (hgD ρ σ)),
-      Finset.sum_congr rfl (fun σ _ => SpaceTime.deriv_mul_at ν (hgd σ ν) (hgD ρ σ)),
+      rw [SpaceTime.deriv_eq_of_eventuallyEq ν hev, SpaceTime.deriv_const_apply]
+    rw [SpaceTime.deriv_sum ν Finset.univ (fun σ y => C.ginvComp y σ ν * C.gComp y ρ σ)
+      (fun σ _ => (hgd σ ν).mul (hgD ρ σ)),
+      Finset.sum_congr rfl (fun σ _ => SpaceTime.deriv_mul_apply ν (hgd σ ν) (hgD ρ σ)),
       Finset.sum_add_distrib] at h0
     exact h0
   have hν : (∑ ν, ∑ σ, ∂_ ν (fun y => C.ginvComp y σ ν) x * C.gComp x ρ σ)
@@ -217,7 +217,7 @@ lemma sum_raised_div_deriv_ginv {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTi
     intro m
     rw [hZ m, Finset.mul_sum]
     refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [SpaceTime.deriv_congr_nhds ν (by
+    rw [SpaceTime.deriv_eq_of_eventuallyEq ν (by
       filter_upwards [hdom] with y hy
       exact C.ginvComp_symm hy m ν)]
   rw [sum_raised_mul C hx]
@@ -311,7 +311,7 @@ lemma sum_ginvComp_conformal_hessian_part {d : ℕ} (C : CoordinateMetric d)
         = (1 - (d : ℝ)) * ((φ x * (C.ginvComp x σ ν * ∂_ σ (fun y => ∂_ ν φ y) x)
             - C.ginvComp x σ ν * (∂_ σ φ x * ∂_ ν φ x)) / φ x ^ 2) := by
     intro σ ν
-    rw [SpaceTime.deriv_commute_at ν σ hc2]
+    rw [SpaceTime.deriv_commute_apply ν σ hc2]
     field_simp
   rw [Finset.sum_congr rfl (fun σ _ => Finset.sum_congr rfl (fun ν _ => hterm σ ν))]
   have e1 : (∑ σ, ∑ ν, (1 - (d : ℝ)) * ((φ x * (C.ginvComp x σ ν * ∂_ σ (fun y => ∂_ ν φ y) x)
@@ -830,7 +830,7 @@ lemma sum_grad_christoffel_trace {d : ℕ} (C : CoordinateMetric d) (φ : SpaceT
   have hswap : ∀ (l σ : Fin 1 ⊕ Fin d),
       ∂_ σ (fun y => C.ginvComp y l σ) x = ∂_ σ (fun y => C.ginvComp y σ l) x := by
     intro l σ
-    refine SpaceTime.deriv_congr_nhds σ ?_
+    refine SpaceTime.deriv_eq_of_eventuallyEq σ ?_
     filter_upwards [hdom] with y hy
     exact C.ginvComp_symm hy l σ
   have hterm : ∀ l : Fin 1 ⊕ Fin d,
@@ -890,7 +890,7 @@ lemma sum_ginvComp_ricciComp_conformal_sq {d : ℕ} (C : CoordinateMetric d)
   have hswap : ∀ (l σ : Fin 1 ⊕ Fin d),
       ∂_ σ (fun y => C.ginvComp y l σ) x = ∂_ σ (fun y => C.ginvComp y σ l) x := by
     intro l σ
-    refine SpaceTime.deriv_congr_nhds σ ?_
+    refine SpaceTime.deriv_eq_of_eventuallyEq σ ?_
     filter_upwards [hdom] with y hy
     exact C.ginvComp_symm hy l σ
   have hGmrel : Gm = -Aa - Gt := by

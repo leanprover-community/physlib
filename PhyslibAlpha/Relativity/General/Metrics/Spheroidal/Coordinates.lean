@@ -83,30 +83,34 @@ lemma differentiableAt_scale (S : SpheroidalMetric) (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => S.scale y) x := by
   simp only [scale]
   exact (differentiableAt_const _).mul
-    (((Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).add
-      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2))
+    (((Real.differentiableAt_sinh.comp x
+      (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2).add
+      ((Real.differentiableAt_sin.comp x
+        (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2))
 
 /-- The axial scale `a² sinh²ξ sin²η` is differentiable as a function of the point. -/
 lemma differentiableAt_axialScale (S : SpheroidalMetric) (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => S.axialScale y) x := by
   simp only [axialScale]
   exact (differentiableAt_const _).mul
-    (((Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2).mul
-      ((Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2))
+    (((Real.differentiableAt_sinh.comp x
+      (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2).mul
+      ((Real.differentiableAt_sin.comp x
+        (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2))
 
 /-- `sinh ξ cosh ξ` is differentiable as a function of the point. -/
 lemma differentiableAt_sinh_cosh (x : SpaceTime 3) :
     DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sinh (radialCoord y) * Real.cosh (radialCoord y)) x :=
-  (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).mul
-    (Real.differentiableAt_cosh.comp x (differentiableAt_coord (Sum.inr 0) x))
+  (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).mul
+    (Real.differentiableAt_cosh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x))
 
 /-- `sin η cos η` is differentiable as a function of the point. -/
 lemma differentiableAt_sin_cos (x : SpaceTime 3) :
     DifferentiableAt ℝ
       (fun y : SpaceTime 3 => Real.sin (polarAngle y) * Real.cos (polarAngle y)) x :=
-  (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).mul
-    (Real.differentiableAt_cos.comp x (differentiableAt_coord (Sum.inr 1) x))
+  (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).mul
+    (Real.differentiableAt_cos.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x))
 
 /-!
 
@@ -195,14 +199,14 @@ lemma deriv_scale_radial (S : SpheroidalMetric) (x : SpaceTime 3) :
         S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2)) x =
       S.a ^ 2 * (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x)) := by
   have hsinh : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x :=
-    (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2
+    (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
-    (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
-  rw [SpaceTime.deriv_const_mul_at (f := fun y : SpaceTime 3 =>
+    (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
+  rw [SpaceTime.deriv_const_mul (f := fun y : SpaceTime 3 =>
     Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) (Sum.inr 0) (S.a ^ 2)
     (hsinh.add hsin)]
   congr 1
-  rw [SpaceTime.deriv_add_at (Sum.inr 0) hsinh hsin]
+  rw [SpaceTime.deriv_add_apply (Sum.inr 0) hsinh hsin]
   simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
   simp
 
@@ -212,14 +216,14 @@ lemma deriv_scale_polar (S : SpheroidalMetric) (x : SpaceTime 3) :
         S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2)) x =
       S.a ^ 2 * (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x)) := by
   have hsinh : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x :=
-    (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2
+    (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
-    (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
-  rw [SpaceTime.deriv_const_mul_at (f := fun y : SpaceTime 3 =>
+    (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
+  rw [SpaceTime.deriv_const_mul (f := fun y : SpaceTime 3 =>
     Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) (Sum.inr 1) (S.a ^ 2)
     (hsinh.add hsin)]
   congr 1
-  rw [SpaceTime.deriv_add_at (Sum.inr 1) hsinh hsin]
+  rw [SpaceTime.deriv_add_apply (Sum.inr 1) hsinh hsin]
   simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
   simp
 
@@ -230,14 +234,14 @@ lemma deriv_axialScale_radial (S : SpheroidalMetric) (x : SpaceTime 3) :
       S.a ^ 2 * (2 * Real.sinh (radialCoord x) * Real.cosh (radialCoord x) *
         Real.sin (polarAngle x) ^ 2) := by
   have hsinh : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x :=
-    (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2
+    (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
-    (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
-  rw [SpaceTime.deriv_const_mul_at (f := fun y : SpaceTime 3 =>
+    (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
+  rw [SpaceTime.deriv_const_mul (f := fun y : SpaceTime 3 =>
     Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) (Sum.inr 0) (S.a ^ 2)
     (hsinh.mul hsin)]
   congr 1
-  rw [SpaceTime.deriv_mul_at (Sum.inr 0) hsinh hsin]
+  rw [SpaceTime.deriv_mul_apply (Sum.inr 0) hsinh hsin]
   simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
   simp
 
@@ -248,14 +252,14 @@ lemma deriv_axialScale_polar (S : SpheroidalMetric) (x : SpaceTime 3) :
       S.a ^ 2 * (Real.sinh (radialCoord x) ^ 2 *
         (2 * Real.sin (polarAngle x) * Real.cos (polarAngle x))) := by
   have hsinh : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x :=
-    (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2
+    (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
-    (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
-  rw [SpaceTime.deriv_const_mul_at (f := fun y : SpaceTime 3 =>
+    (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
+  rw [SpaceTime.deriv_const_mul (f := fun y : SpaceTime 3 =>
     Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) (Sum.inr 1) (S.a ^ 2)
     (hsinh.mul hsin)]
   congr 1
-  rw [SpaceTime.deriv_mul_at (Sum.inr 1) hsinh hsin]
+  rw [SpaceTime.deriv_mul_apply (Sum.inr 1) hsinh hsin]
   simp only [deriv_sinh_sq_coord, deriv_sin_sq_coord, radialCoord, polarAngle]
   simp
 
@@ -348,22 +352,22 @@ lemma deriv_scale_ne (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fi
     ∂_ μ (fun y : SpaceTime 3 =>
         S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2)) x = 0 := by
   have hsinh : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x :=
-    (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2
+    (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
-    (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
+    (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
   have h1 : ∂_ μ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x = 0 := by
     simpa [radialCoord, hξ] using deriv_sinh_sq_coord (x := x) μ
   have h2 : ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x = 0 := by
     simpa [polarAngle, hη] using deriv_sin_sq_coord (x := x) μ
   have hA : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_const_mul_at (μ := μ) (c := S.a ^ 2)
+    rw [SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) hsinh, h1, mul_zero]
   have hB : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sin (polarAngle y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_const_mul_at (μ := μ) (c := S.a ^ 2)
+    rw [SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) hsin, h2, mul_zero]
   have hAB : ∂_ μ (fun y : SpaceTime 3 =>
       S.a ^ 2 * Real.sinh (radialCoord y) ^ 2 + S.a ^ 2 * Real.sin (polarAngle y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_add_at μ (hsinh.const_mul _) (hsin.const_mul _), hA, hB]
+    rw [SpaceTime.deriv_add_apply μ (hsinh.const_mul _) (hsin.const_mul _), hA, hB]
     ring
   simpa only [mul_add] using hAB
 
@@ -373,19 +377,19 @@ lemma deriv_axialScale_ne (S : SpheroidalMetric) (x : SpaceTime 3) (μ : Fin 1 �
     ∂_ μ (fun y : SpaceTime 3 =>
         S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2)) x = 0 := by
   have hsinh : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x :=
-    (Real.differentiableAt_sinh.comp x (differentiableAt_coord (Sum.inr 0) x)).pow 2
+    (Real.differentiableAt_sinh.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x)).pow 2
   have hsin : DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x :=
-    (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
+    (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
   have h1 : ∂_ μ (fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) x = 0 := by
     simpa [radialCoord, hξ] using deriv_sinh_sq_coord (x := x) μ
   have h2 : ∂_ μ (fun y : SpaceTime 3 => Real.sin (polarAngle y) ^ 2) x = 0 := by
     simpa [polarAngle, hη] using deriv_sin_sq_coord (x := x) μ
   have hA : ∂_ μ (fun y : SpaceTime 3 => S.a ^ 2 * Real.sinh (radialCoord y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_const_mul_at (μ := μ) (c := S.a ^ 2)
+    rw [SpaceTime.deriv_const_mul (μ := μ) (c := S.a ^ 2)
       (f := fun y : SpaceTime 3 => Real.sinh (radialCoord y) ^ 2) hsinh, h1, mul_zero]
   have hAB : ∂_ μ (fun y : SpaceTime 3 => (S.a ^ 2 * Real.sinh (radialCoord y) ^ 2) *
       Real.sin (polarAngle y) ^ 2) x = 0 := by
-    rw [SpaceTime.deriv_mul_at μ (hsinh.const_mul _) hsin, hA, h2]
+    rw [SpaceTime.deriv_mul_apply μ (hsinh.const_mul _) hsin, hA, h2]
     ring
   simpa only [mul_assoc] using hAB
 
@@ -443,9 +447,9 @@ again.
 lemma contDiffAt_two_scale (S : SpheroidalMetric) (x : SpaceTime 3) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x := by
   have hsinh : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
-    Real.contDiff_sinh.contDiffAt.comp x (contDiffAt_coord (Sum.inr 0) 2 x)
+    Real.contDiff_sinh.contDiffAt.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x)
   have hsin : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sin (polarAngle y)) x :=
-    Real.contDiff_sin.contDiffAt.comp x (contDiffAt_coord (Sum.inr 1) 2 x)
+    Real.contDiff_sin.contDiffAt.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 1) x)
   have h : (fun y : SpaceTime 3 => S.scale y) =
       fun y => S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 + Real.sin (polarAngle y) ^ 2) := rfl
   rw [h]
@@ -455,9 +459,9 @@ lemma contDiffAt_two_scale (S : SpheroidalMetric) (x : SpaceTime 3) :
 lemma contDiffAt_two_axialScale (S : SpheroidalMetric) (x : SpaceTime 3) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.axialScale y) x := by
   have hsinh : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sinh (radialCoord y)) x :=
-    Real.contDiff_sinh.contDiffAt.comp x (contDiffAt_coord (Sum.inr 0) 2 x)
+    Real.contDiff_sinh.contDiffAt.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x)
   have hsin : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sin (polarAngle y)) x :=
-    Real.contDiff_sin.contDiffAt.comp x (contDiffAt_coord (Sum.inr 1) 2 x)
+    Real.contDiff_sin.contDiffAt.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 1) x)
   have h : (fun y : SpaceTime 3 => S.axialScale y) =
       fun y => S.a ^ 2 * (Real.sinh (radialCoord y) ^ 2 * Real.sin (polarAngle y) ^ 2) := rfl
   rw [h]

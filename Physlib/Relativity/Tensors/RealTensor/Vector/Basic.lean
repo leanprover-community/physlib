@@ -237,6 +237,11 @@ lemma coord_contDiff {n} {d : ℕ} (i : Fin 1 ⊕ Fin d) :
   (coordCLM i).contDiff
 
 @[fun_prop]
+lemma coord_contDiffAt {n} {d : ℕ} (i : Fin 1 ⊕ Fin d) (v : Vector d) :
+    ContDiffAt ℝ n (fun v : Vector d => v i) v :=
+  (coord_contDiff i).contDiffAt
+
+@[fun_prop]
 lemma coord_differentiable {d : ℕ} (i : Fin 1 ⊕ Fin d) :
     Differentiable ℝ (fun v : Vector d => v i) :=
   (coordCLM i).differentiable

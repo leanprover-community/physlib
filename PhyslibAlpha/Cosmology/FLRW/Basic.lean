@@ -310,19 +310,19 @@ lemma radius_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => radius y) x = if μ = Sum.inr 0 then 1 else 0 := by
   have h : (fun y : SpaceTime 3 => radius y) = fun y => y (Sum.inr 0) := rfl
   rw [h]
-  exact SpaceTime.deriv_coord_at (Sum.inr 0) μ x
+  exact SpaceTime.deriv_coord_apply μ (Sum.inr 0) x
 
 /-- The radius is differentiable everywhere. -/
 lemma differentiableAt_radius (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => radius y) x :=
-  SpaceTime.differentiableAt_coord (Sum.inr 0) x
+  Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x
 
 /-- The time coordinate `t` varies only in its own slot. -/
 lemma time_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => time y) x = if μ = Sum.inl 0 then 1 else 0 := by
   have h : (fun y : SpaceTime 3 => time y) = fun y => y (Sum.inl 0) := rfl
   rw [h]
-  exact SpaceTime.deriv_coord_at (Sum.inl 0) μ x
+  exact SpaceTime.deriv_coord_apply μ (Sum.inl 0) x
 
 /-- Chain rule for a profile of the time coordinate: `∂_μ (ψ ∘ t) = ψ'(t) δ_{μt}`. -/
 lemma deriv_comp_time_at (ψ : ℝ → ℝ) (ψ' : ℝ) (x : SpaceTime 3)
@@ -351,17 +351,17 @@ lemma deriv_comp_polar_at (ψ : ℝ → ℝ) (ψ' : ℝ) (x : SpaceTime 3)
 /-- The time coordinate is differentiable everywhere. -/
 lemma differentiableAt_time (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => time y) x :=
-  SpaceTime.differentiableAt_coord (Sum.inl 0) x
+  Lorentz.Vector.coord_differentiableAt (Sum.inl 0) x
 
 /-- The squared radius `r²` is differentiable everywhere. -/
 lemma differentiableAt_radius_sq (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => radius y ^ 2) x :=
-  (SpaceTime.differentiableAt_coord (Sum.inr 0) x).pow 2
+  (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).pow 2
 
 /-- The squared sine of the polar angle is differentiable everywhere. -/
 lemma differentiableAt_sin_polar_sq (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y : SpaceTime 3 => Real.sin (polar y) ^ 2) x :=
-  (Real.differentiableAt_sin.comp x (SpaceTime.differentiableAt_coord (Sum.inr 1) x)).pow 2
+  (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
 
 /-- The factor `1 - k r²` is differentiable everywhere. -/
 lemma differentiableAt_one_sub_k_radius_sq (S : FLRWSpacetime) (x : SpaceTime 3) :
@@ -432,7 +432,7 @@ lemma deriv_radius_sq_sin_polar_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
       (2 * radius x * Real.sin (polar x) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) +
         (radius x ^ 2 * (2 * Real.sin (polar x) * Real.cos (polar x))) *
           (if μ = Sum.inr 1 then 1 else 0) := by
-  rw [SpaceTime.deriv_mul_at μ (f := fun y => radius y ^ 2)
+  rw [SpaceTime.deriv_mul_apply μ (f := fun y => radius y ^ 2)
     (g := fun y => Real.sin (polar y) ^ 2) (differentiableAt_radius_sq x)
     (differentiableAt_sin_polar_sq x)]
   rw [deriv_radius_sq, deriv_sin_polar_sq]

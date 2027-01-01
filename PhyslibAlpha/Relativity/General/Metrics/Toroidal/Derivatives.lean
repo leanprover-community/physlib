@@ -86,7 +86,7 @@ lemma deriv_gComp_tt_ne (S : ToroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (μ : Fin 1 ⊕ Fin 3) (hf : DifferentiableAt ℝ S.metricFn (xiCoord x))
     (h : μ ≠ Sum.inr 0) :
     ∂_ μ (fun y : SpaceTime 3 => S.gComp y (Sum.inl i) (Sum.inl i)) x = 0 := by
-  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall fun y => gComp_tt S y i)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (Filter.Eventually.of_forall fun y => gComp_tt S y i)]
   have hderiv : HasDerivAt (fun s : ℝ => -(S.metricFn s))
       (-(deriv S.metricFn (xiCoord x))) (xiCoord x) := hf.hasDerivAt.neg
   have hcomp := SpaceTime.deriv_comp_coord (fun s : ℝ => -(S.metricFn s)) _ (Sum.inr 0) x
@@ -99,7 +99,7 @@ lemma deriv_gComp_xixi_ne (S : ToroidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕
     (hf : DifferentiableAt ℝ S.metricFn (xiCoord x)) (hf0 : S.metricFn (xiCoord x) ≠ 0)
     (h : μ ≠ Sum.inr 0) :
     ∂_ μ (fun y : SpaceTime 3 => S.gComp y (Sum.inr 0) (Sum.inr 0)) x = 0 := by
-  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall fun y => gComp_xixi S y)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (Filter.Eventually.of_forall fun y => gComp_xixi S y)]
   have hderiv : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (xiCoord x)) / (S.metricFn (xiCoord x)) ^ 2) (xiCoord x) :=
     hf.hasDerivAt.inv hf0
@@ -114,7 +114,8 @@ lemma deriv_gComp_xixi_xi (S : ToroidalMetric) (x : SpaceTime 3)
     (hf0 : S.metricFn (xiCoord x) ≠ 0) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inr 0) (Sum.inr 0)) x =
       -(deriv S.metricFn (xiCoord x)) / (S.metricFn (xiCoord x)) ^ 2 := by
-  rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (Filter.Eventually.of_forall fun y => gComp_xixi S y)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 0)
+    (Filter.Eventually.of_forall fun y => gComp_xixi S y)]
   have h : HasDerivAt (fun s : ℝ => (S.metricFn s)⁻¹)
       (-(deriv S.metricFn (xiCoord x)) / (S.metricFn (xiCoord x)) ^ 2) (xiCoord x) :=
     hf.hasDerivAt.inv hf0
@@ -126,7 +127,8 @@ lemma deriv_gComp_tt_xi (S : ToroidalMetric) (x : SpaceTime 3) (i : Fin 1)
     (hf : DifferentiableAt ℝ S.metricFn (xiCoord x)) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => S.gComp y (Sum.inl i) (Sum.inl i)) x =
       -(deriv S.metricFn (xiCoord x)) := by
-  rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (Filter.Eventually.of_forall fun y => gComp_tt S y i)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 0)
+    (Filter.Eventually.of_forall fun y => gComp_tt S y i)]
   have h : HasDerivAt (fun s : ℝ => -(S.metricFn s)) (-(deriv S.metricFn (xiCoord x)))
       (xiCoord x) := hf.hasDerivAt.neg
   simpa [xiCoord] using
@@ -216,7 +218,7 @@ lemma deriv_gComp_zero (S : ToroidalMetric) (x : SpaceTime 3)
     funext y
     simp [gComp, StaticDiagonal.gComp, h]
   rw [hf]
-  exact SpaceTime.deriv_const_at μ 0 x
+  exact SpaceTime.deriv_const_apply μ 0 x
 
 /-!
 
@@ -318,16 +320,16 @@ Kretschmann scalar of the chart needs the metric components to be `C²`.
 lemma contDiffAt_two_conformal (x : SpaceTime 3) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => conformal y) x := by
   have hc : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.cosh (xiCoord y)) x :=
-    Real.contDiff_cosh.contDiffAt.comp x (contDiffAt_coord (Sum.inr 0) 2 x)
+    Real.contDiff_cosh.contDiffAt.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x)
   have hs : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.cos (etaCoord y)) x :=
-    Real.contDiff_cos.contDiffAt.comp x (contDiffAt_coord (Sum.inr 1) 2 x)
+    Real.contDiff_cos.contDiffAt.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 1) x)
   simpa only [conformal] using hc.sub hs
 
 /-- A `C²` profile read through the radial coordinate is `C²`. -/
 lemma contDiffAt_two_metricFn_xi (S : ToroidalMetric) (x : SpaceTime 3)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (xiCoord x)) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (xiCoord y)) x :=
-  hc2.comp x (contDiffAt_coord (Sum.inr 0) 2 x)
+  hc2.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x)
 
 /-- The covariant metric components are `C²` at a regular point whose profile is. -/
 lemma contDiffAt_two_gComp (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -336,7 +338,7 @@ lemma contDiffAt_two_gComp (S : ToroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.
   have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (xiCoord y)) x :=
     contDiffAt_two_metricFn_xi S x hc2
   have hsinh : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sinh (xiCoord y)) x :=
-    Real.contDiff_sinh.contDiffAt.comp x (contDiffAt_coord (Sum.inr 0) 2 x)
+    Real.contDiff_sinh.contDiffAt.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x)
   have hD : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => conformal y) x :=
     contDiffAt_two_conformal x
   have hD2 : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (conformal y) ^ 2) x := hD.pow 2

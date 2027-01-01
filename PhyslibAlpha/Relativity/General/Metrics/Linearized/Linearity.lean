@@ -83,11 +83,11 @@ lemma linearizedChristoffel_add {P Q : MetricPerturbation d} {x : SpaceTime d}
           (∂_ μ (fun z => Q.hComp z ν l) x + ∂_ ν (fun z => Q.hComp z μ l) x
             - ∂_ l (fun z => Q.hComp z μ ν) x) := by
     intro l
-    rw [SpaceTime.deriv_add_at μ ((hP ν l).differentiableAt (by norm_num))
+    rw [SpaceTime.deriv_add_apply μ ((hP ν l).differentiableAt (by norm_num))
           ((hQ ν l).differentiableAt (by norm_num)),
-      SpaceTime.deriv_add_at ν ((hP μ l).differentiableAt (by norm_num))
+      SpaceTime.deriv_add_apply ν ((hP μ l).differentiableAt (by norm_num))
           ((hQ μ l).differentiableAt (by norm_num)),
-      SpaceTime.deriv_add_at l ((hP μ ν).differentiableAt (by norm_num))
+      SpaceTime.deriv_add_apply l ((hP μ ν).differentiableAt (by norm_num))
           ((hQ μ ν).differentiableAt (by norm_num))]
     ring
   simp only [hterm, Finset.sum_add_distrib]
@@ -109,10 +109,10 @@ lemma linearizedRiemann_add {P Q : MetricPerturbation d} {x : SpaceTime d}
     filter_upwards [hnear] with y hy
     exact linearizedChristoffel_add hy.1 hy.2 ρ μ σ
   rw [linearizedRiemann, linearizedRiemann, linearizedRiemann,
-    SpaceTime.deriv_congr_nhds μ hΓν, SpaceTime.deriv_congr_nhds ν hΓμ,
-    SpaceTime.deriv_add_at μ (differentiableAt_linearizedChristoffel hP ρ ν σ)
+    SpaceTime.deriv_eq_of_eventuallyEq μ hΓν, SpaceTime.deriv_eq_of_eventuallyEq ν hΓμ,
+    SpaceTime.deriv_add_apply μ (differentiableAt_linearizedChristoffel hP ρ ν σ)
       (differentiableAt_linearizedChristoffel hQ ρ ν σ),
-    SpaceTime.deriv_add_at ν (differentiableAt_linearizedChristoffel hP ρ μ σ)
+    SpaceTime.deriv_add_apply ν (differentiableAt_linearizedChristoffel hP ρ μ σ)
       (differentiableAt_linearizedChristoffel hQ ρ μ σ)]
   ring
 
@@ -174,9 +174,9 @@ lemma linearizedChristoffel_scale (c : ℝ) {P : MetricPerturbation d} {x : Spac
         (∂_ μ (fun z => P.hComp z ν l) x + ∂_ ν (fun z => P.hComp z μ l) x
           - ∂_ l (fun z => P.hComp z μ ν) x)) := by
     intro l
-    rw [SpaceTime.deriv_const_mul_at μ c ((hP ν l).differentiableAt (by norm_num)),
-      SpaceTime.deriv_const_mul_at ν c ((hP μ l).differentiableAt (by norm_num)),
-      SpaceTime.deriv_const_mul_at l c ((hP μ ν).differentiableAt (by norm_num))]
+    rw [SpaceTime.deriv_const_mul μ c ((hP ν l).differentiableAt (by norm_num)),
+      SpaceTime.deriv_const_mul ν c ((hP μ l).differentiableAt (by norm_num)),
+      SpaceTime.deriv_const_mul l c ((hP μ ν).differentiableAt (by norm_num))]
     ring
   simp only [linearizedChristoffel, MetricPerturbation.hComp_scale]
   rw [Finset.sum_congr rfl fun l _ => hpt l, ← Finset.mul_sum]
@@ -195,10 +195,10 @@ lemma linearizedRiemann_scale (c : ℝ) {P : MetricPerturbation d} {x : SpaceTim
       =ᶠ[nhds x] fun y => c * linearizedChristoffel P y ρ μ σ := by
     filter_upwards [hP.eventually] with y hy
     exact linearizedChristoffel_scale c hy ρ μ σ
-  rw [linearizedRiemann, linearizedRiemann, SpaceTime.deriv_congr_nhds μ hΓν,
-    SpaceTime.deriv_congr_nhds ν hΓμ,
-    SpaceTime.deriv_const_mul_at μ c (differentiableAt_linearizedChristoffel hP ρ ν σ),
-    SpaceTime.deriv_const_mul_at ν c (differentiableAt_linearizedChristoffel hP ρ μ σ)]
+  rw [linearizedRiemann, linearizedRiemann, SpaceTime.deriv_eq_of_eventuallyEq μ hΓν,
+    SpaceTime.deriv_eq_of_eventuallyEq ν hΓμ,
+    SpaceTime.deriv_const_mul μ c (differentiableAt_linearizedChristoffel hP ρ ν σ),
+    SpaceTime.deriv_const_mul ν c (differentiableAt_linearizedChristoffel hP ρ μ σ)]
   ring
 
 /-- The first-order Ricci tensor is homogeneous in the perturbation. -/

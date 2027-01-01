@@ -188,8 +188,8 @@ lemma riemannComp_eq_riemannOfConnectionComp_of_eventuallyEq {d : ℕ} (C : Coor
     (hd2 : ∂_ ν (fun y => G y ρ μ σ) x = dΓ ν ρ μ σ) :
     C.riemannComp x ρ σ μ ν = riemannOfConnectionComp (G x) dΓ ρ σ μ ν :=
   C.riemannComp_eq_riemannOfConnectionComp_of_eq (G x) dΓ x ρ σ μ ν hG
-    (by rw [SpaceTime.deriv_congr_nhds μ h1_eq, hd1])
-    (by rw [SpaceTime.deriv_congr_nhds ν h2_eq, hd2])
+    (by rw [SpaceTime.deriv_eq_of_eventuallyEq μ h1_eq, hd1])
+    (by rw [SpaceTime.deriv_eq_of_eventuallyEq ν h2_eq, hd2])
 
 /-!
 
@@ -208,7 +208,7 @@ lemma riemannComp_const {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
   have hc := fun a b c => C.christoffel_eventuallyEq_zero_of_const x hg a b c
   rw [C.riemannComp_eq_riemannOfConnectionComp_of_eventuallyEq (fun _ _ _ _ => 0) (fun _ _ _ _ => 0)
     x ρ σ μ ν (fun a b c => (hc a b c).eq_of_nhds) (hc ρ ν σ) (hc ρ μ σ)
-    (SpaceTime.deriv_const_at μ 0 x) (SpaceTime.deriv_const_at ν 0 x),
+    (SpaceTime.deriv_const_apply μ 0 x) (SpaceTime.deriv_const_apply ν 0 x),
     riemannOfConnectionComp_zero]
 
 /-- If the metric is constant in a neighborhood of a spacetime point, its coordinate Riemann

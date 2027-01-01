@@ -126,18 +126,6 @@ def coordCLM (μ : Fin 1 ⊕ Fin d) : SpaceTime d →L[ℝ] ℝ where
   cont := by
     fun_prop
 
-lemma differentiableAt_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) (x : SpaceTime d) :
-    DifferentiableAt ℝ (fun y : SpaceTime d => y ν) x :=
-  (coordCLM ν).differentiableAt
-
-lemma contDiff_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) (n : WithTop ℕ∞) :
-    ContDiff ℝ n (fun y : SpaceTime d => y ν) :=
-  (coordCLM ν).contDiff
-
-lemma contDiffAt_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) (n : WithTop ℕ∞) (x : SpaceTime d) :
-    ContDiffAt ℝ n (fun y : SpaceTime d => y ν) x :=
-  (contDiff_coord ν n).contDiffAt
-
 /-!
 
 ## D. Measures on `SpaceTime d`

@@ -225,7 +225,7 @@ lemma deriv_sin_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
 lemma contDiffAt_two_comp_coord (f : ℝ → ℝ) (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3)
     (hc2 : ContDiffAt ℝ 2 f (x ν)) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => f (y ν)) x :=
-  hc2.comp x (SpaceTime.contDiffAt_coord ν 2 x)
+  hc2.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) ν x)
 
 /-!
 

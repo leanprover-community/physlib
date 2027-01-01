@@ -214,7 +214,7 @@ lemma covariantRiemann_zero_tsigmattau (S : ParaboloidalMetric)
       | rw [deriv_christoffel_ttsigma_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
             (eventually_metricFn_ne S hx hcont)]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -240,7 +240,7 @@ lemma covariantRiemann_zero_tsigmatphi (S : ParaboloidalMetric)
       | rw [deriv_christoffel_ttsigma_any S x 0 hf hx.1 hf' (eventual_metricFn_diff S hd)
             (eventually_metricFn_ne S hx hcont)]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -262,7 +262,7 @@ lemma covariantRiemann_zero_tsigmasigmatau (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -284,7 +284,7 @@ lemma covariantRiemann_zero_tsigmasigmaphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -306,7 +306,7 @@ lemma covariantRiemann_zero_tsigmatauphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -327,7 +327,7 @@ lemma covariantRiemann_zero_ttautphi (S : ParaboloidalMetric) (x : SpaceTime 3) 
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -349,7 +349,7 @@ lemma covariantRiemann_zero_ttausigmatau (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -371,7 +371,7 @@ lemma covariantRiemann_zero_ttausigmaphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -393,7 +393,7 @@ lemma covariantRiemann_zero_ttautauphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -415,7 +415,7 @@ lemma covariantRiemann_zero_tphisigmatau (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -437,7 +437,7 @@ lemma covariantRiemann_zero_tphisigmaphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -459,7 +459,7 @@ lemma covariantRiemann_zero_tphitauphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -481,7 +481,7 @@ lemma covariantRiemann_zero_sigmatausigmaphi (S : ParaboloidalMetric)
     rw [CoordinateMetric.riemannComp_formula]
     simp only [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]
@@ -505,7 +505,7 @@ lemma covariantRiemann_zero_sigmatautauphi (S : ParaboloidalMetric)
     repeat first
       | rw [deriv_christoffel_sigmatautau_any S x hf]
     repeat first
-      | (rw [SpaceTime.deriv_congr_nhds _
+      | (rw [SpaceTime.deriv_eq_of_eventuallyEq _
             (eventual_christoffel_eq S x hx hcont hd _ _ _)];
          simp (config := { failIfUnchanged := false }) [christoffel])
     simp only [christoffel_eq S x hx hf]

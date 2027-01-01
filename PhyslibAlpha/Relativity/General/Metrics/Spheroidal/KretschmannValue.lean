@@ -89,7 +89,7 @@ neighbourhood of the point, and the spheroidal chart is regular on `S.regular`.
 lemma regular_mem_nhds (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : S.regular ∈ nhds x := by
   have hf : ContinuousAt (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
-    ContinuousAt.comp hcont (contDiffAt_coord (Sum.inr 0) 2 x).continuousAt
+    ContinuousAt.comp hcont (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x).continuousAt
   have hs : ContinuousAt (fun y : SpaceTime 3 => S.scale y) x :=
     (contDiffAt_two_scale S x).continuousAt
   have ha : ContinuousAt (fun y : SpaceTime 3 => S.axialScale y) x :=

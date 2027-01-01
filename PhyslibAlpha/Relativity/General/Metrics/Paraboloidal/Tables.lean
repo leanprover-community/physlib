@@ -155,31 +155,49 @@ lemma deriv_neg_metricFn_radial (S : ParaboloidalMetric) (x : SpaceTime 3)
     SpaceTime.deriv_comp_coord (fun s : ℝ => -S.metricFn s) (-deriv S.metricFn (radialCoord x))
       (Sum.inr 0) x h (Sum.inr 0)
 
+private lemma deriv_scale_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x =
+      (if μ = Sum.inr 0 then 2 * radialCoord x else 0) +
+        (if μ = Sum.inr 1 then 2 * polarAngle x else 0) := by
+  have hσ : DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x :=
+    Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x
+  have hτ : DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x :=
+    Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x
+  rw [SpaceTime.deriv_add_apply μ (hσ.fun_pow 2) (hτ.fun_pow 2),
+    SpaceTime.deriv_pow μ hσ 2, SpaceTime.deriv_pow μ hτ 2]
+  have hdσ : ∂_ μ (fun y : SpaceTime 3 => radialCoord y) x = if μ = Sum.inr 0 then 1 else 0 :=
+    SpaceTime.deriv_coord_apply μ (Sum.inr 0) x
+  have hdτ : ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x = if μ = Sum.inr 1 then 1 else 0 :=
+    SpaceTime.deriv_coord_apply μ (Sum.inr 1) x
+  rw [hdσ, hdτ]
+  split_ifs <;> simp
+
+private lemma deriv_axialScale_any (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x =
+      (if μ = Sum.inr 0 then 2 * radialCoord x * polarAngle x ^ 2 else 0) +
+        (if μ = Sum.inr 1 then 2 * polarAngle x * radialCoord x ^ 2 else 0) := by
+  have hσ : DifferentiableAt ℝ (fun y : SpaceTime 3 => radialCoord y) x :=
+    Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x
+  have hτ : DifferentiableAt ℝ (fun y : SpaceTime 3 => polarAngle y) x :=
+    Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x
+  rw [SpaceTime.deriv_mul_apply μ (hσ.fun_pow 2) (hτ.fun_pow 2),
+    SpaceTime.deriv_pow μ hσ 2, SpaceTime.deriv_pow μ hτ 2]
+  have hdσ : ∂_ μ (fun y : SpaceTime 3 => radialCoord y) x = if μ = Sum.inr 0 then 1 else 0 :=
+    SpaceTime.deriv_coord_apply μ (Sum.inr 0) x
+  have hdτ : ∂_ μ (fun y : SpaceTime 3 => polarAngle y) x = if μ = Sum.inr 1 then 1 else 0 :=
+    SpaceTime.deriv_coord_apply μ (Sum.inr 1) x
+  rw [hdσ, hdτ]
+  split_ifs <;> simp <;> ring
+
 /-- The scale `A² = σ² + τ²` is constant along the time coordinate. -/
 lemma deriv_scale_time (_S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
     ∂_ (Sum.inl i) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x = 0 := by
-  have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      (fun s t : ℝ => s ^ 2 + t ^ 2) (radialCoord y) (polarAngle y)) x := by
-    show DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      radialCoord y ^ 2 + polarAngle y ^ 2) x
-    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
-      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
-  simpa [radialCoord, polarAngle] using
-    SpaceTime.deriv_comp_coord_pair (fun s t : ℝ => s ^ 2 + t ^ 2) (Sum.inr 0) (Sum.inr 1) x
-      (by simp) hdiff (Sum.inl i)
+  simp [deriv_scale_any]
 
 /-- The axial scale `B² = σ²τ²` is constant along the time coordinate. -/
 lemma deriv_axialScale_time (_S : ParaboloidalMetric) (x : SpaceTime 3) (i : Fin 1) :
     ∂_ (Sum.inl i) (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x = 0 := by
-  have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      (fun s t : ℝ => s ^ 2 * t ^ 2) (radialCoord y) (polarAngle y)) x := by
-    show DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      radialCoord y ^ 2 * polarAngle y ^ 2) x
-    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).mul
-      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
-  simpa [radialCoord, polarAngle] using
-    SpaceTime.deriv_comp_coord_pair (fun s t : ℝ => s ^ 2 * t ^ 2) (Sum.inr 0) (Sum.inr 1) x
-      (by simp) hdiff (Sum.inl i)
+  simp [deriv_axialScale_any]
 
 /-- The inverse profile differentiates to minus the derivative over the profile squared. -/
 lemma deriv_inv_metricFn_radial (S : ParaboloidalMetric) (x : SpaceTime 3)
@@ -196,86 +214,40 @@ lemma deriv_inv_metricFn_radial (S : ParaboloidalMetric) (x : SpaceTime 3)
 lemma deriv_scale_radial (_S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x =
       radialCoord x * 2 := by
-  have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      (fun s t : ℝ => s ^ 2 + t ^ 2) (radialCoord y) (polarAngle y)) x := by
-    show DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      radialCoord y ^ 2 + polarAngle y ^ 2) x
-    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
-      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
-  simpa [radialCoord, polarAngle, mul_comm] using
-    SpaceTime.deriv_comp_coord_pair (fun s t : ℝ => s ^ 2 + t ^ 2) (Sum.inr 0) (Sum.inr 1) x
-      (by simp) hdiff (Sum.inr 0)
+  simp [deriv_scale_any, mul_comm]
 
 /-- The axial scale `B² = σ²τ²` differentiates to `2στ²` along the radial coordinate. -/
 lemma deriv_axialScale_radial (_S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 0) (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x =
       radialCoord x * 2 * polarAngle x ^ 2 := by
-  have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      (fun s t : ℝ => s ^ 2 * t ^ 2) (radialCoord y) (polarAngle y)) x := by
-    show DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      radialCoord y ^ 2 * polarAngle y ^ 2) x
-    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).mul
-      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
-  simpa [radialCoord, polarAngle, mul_assoc, mul_comm, mul_left_comm] using
-    SpaceTime.deriv_comp_coord_pair (fun s t : ℝ => s ^ 2 * t ^ 2) (Sum.inr 0) (Sum.inr 1) x
-      (by simp) hdiff (Sum.inr 0)
+  rw [deriv_axialScale_any]
+  simp [mul_comm]
 
 /-- The scale `A² = σ² + τ²` differentiates to `2τ` along the axial coordinate. -/
 lemma deriv_scale_polar (_S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x =
       polarAngle x * 2 := by
-  have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      (fun s t : ℝ => s ^ 2 + t ^ 2) (radialCoord y) (polarAngle y)) x := by
-    show DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      radialCoord y ^ 2 + polarAngle y ^ 2) x
-    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
-      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
-  simpa [radialCoord, polarAngle, mul_comm] using
-    SpaceTime.deriv_comp_coord_pair (fun s t : ℝ => s ^ 2 + t ^ 2) (Sum.inr 0) (Sum.inr 1) x
-      (by simp) hdiff (Sum.inr 1)
+  simp [deriv_scale_any, mul_comm]
 
 /-- The axial scale `B² = σ²τ²` differentiates to `2τσ²` along the axial coordinate. -/
 lemma deriv_axialScale_polar (_S : ParaboloidalMetric) (x : SpaceTime 3) :
     ∂_ (Sum.inr 1) (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x =
       polarAngle x * 2 * radialCoord x ^ 2 := by
-  have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      (fun s t : ℝ => s ^ 2 * t ^ 2) (radialCoord y) (polarAngle y)) x := by
-    show DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      radialCoord y ^ 2 * polarAngle y ^ 2) x
-    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).mul
-      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
-  simpa [radialCoord, polarAngle, mul_assoc, mul_comm, mul_left_comm] using
-    SpaceTime.deriv_comp_coord_pair (fun s t : ℝ => s ^ 2 * t ^ 2) (Sum.inr 0) (Sum.inr 1) x
-      (by simp) hdiff (Sum.inr 1)
+  rw [deriv_axialScale_any]
+  simp [mul_comm]
 
 /-- The scale `A² = σ² + τ²` is constant along every coordinate other than the two axial ones. -/
 lemma deriv_scale_other (_S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (h0 : μ ≠ Sum.inr 0) (h1 : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2 + polarAngle y ^ 2) x = 0 := by
-  have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      (fun s t : ℝ => s ^ 2 + t ^ 2) (radialCoord y) (polarAngle y)) x := by
-    show DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      radialCoord y ^ 2 + polarAngle y ^ 2) x
-    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).add
-      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
-  simpa [radialCoord, polarAngle, h0, h1] using
-    SpaceTime.deriv_comp_coord_pair (fun s t : ℝ => s ^ 2 + t ^ 2) (Sum.inr 0) (Sum.inr 1) x
-      (by simp) hdiff μ
+  simp [deriv_scale_any, h0, h1]
 
 /-- The axial scale `B² = σ²τ²` is constant along every coordinate other than the two axial ones.
 -/
 lemma deriv_axialScale_other (_S : ParaboloidalMetric) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
     (h0 : μ ≠ Sum.inr 0) (h1 : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y : SpaceTime 3 => radialCoord y ^ 2 * polarAngle y ^ 2) x = 0 := by
-  have hdiff : DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      (fun s t : ℝ => s ^ 2 * t ^ 2) (radialCoord y) (polarAngle y)) x := by
-    show DifferentiableAt ℝ (fun y : SpaceTime 3 =>
-      radialCoord y ^ 2 * polarAngle y ^ 2) x
-    exact ((differentiableAt_coord (Sum.inr 0) x).pow 2).mul
-      ((differentiableAt_coord (Sum.inr 1) x).pow 2)
-  simpa [radialCoord, polarAngle, h0, h1] using
-    SpaceTime.deriv_comp_coord_pair (fun s t : ℝ => s ^ 2 * t ^ 2) (Sum.inr 0) (Sum.inr 1) x
-      (by simp) hdiff μ
+  simp [deriv_axialScale_any, h0, h1]
 
 /-- The computed Christoffel symbols agree with the closed-form table. -/
 lemma christoffel_eq (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
@@ -319,22 +291,22 @@ neighbourhood, so that the derivative of a vanishing entry can be taken.
 lemma eventual_metricFn_diff (S : ParaboloidalMetric) {x : SpaceTime 3}
     (hd : ∀ᶠ s in nhds (radialCoord x), DifferentiableAt ℝ S.metricFn s) :
     ∀ᶠ y in nhds x, DifferentiableAt ℝ S.metricFn (radialCoord y) :=
-  (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd
+  (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).continuousAt.tendsto.eventually hd
 
 /-- The profile is eventually nonzero around a regular point. -/
 lemma eventually_metricFn_ne (S : ParaboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, S.metricFn (radialCoord y) ≠ 0 :=
-  (hcont.comp (differentiableAt_coord (Sum.inr 0) x).continuousAt).eventually_ne hx.1
+  (hcont.comp (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).continuousAt).eventually_ne hx.1
 
 /-- Regularity holds on a neighbourhood of a regular point at which the profile is continuous. -/
 lemma eventually_regular (S : ParaboloidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) :
     ∀ᶠ y in nhds x, y ∈ S.regular := by
   have hσ : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
-    (differentiableAt_coord (Sum.inr 0) x).continuousAt
+    (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).continuousAt
   have hτ : ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x :=
-    (differentiableAt_coord (Sum.inr 1) x).continuousAt
+    (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x).continuousAt
   refine StaticDiagonal.eventually_regular (components S) hx ?_
   intro i
   rcases i with _ | i
