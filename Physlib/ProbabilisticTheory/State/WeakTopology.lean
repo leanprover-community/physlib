@@ -15,19 +15,11 @@ Observables converge when their expectation values converge in every state of a 
 
 ## i. Overview
 
-Take the observable that asks whether a particle is within the distance `n` of the origin. As `n`
-grows its expectation value tends to one for every probability distribution of the particle. The
-observables still do not converge to the certain outcome in norm. For every `n` the particle can be
-farther away than `n` and then the expectation value is zero.
+Singling out a set `S` of states gives a weaker topology on the observables than the norm.
+Observables `Aᵢ` converge to `B` in this topology when the expectation values `ω Aᵢ` converge to
+`ω B` for every state `ω` of `S`. The observables do not have to converge in norm.
 
-An experiment measures expectation values. This file therefore defines a weaker convergence than the
-one in norm. Observables `Aᵢ` converge to `B` in a set `S` of states when the expectation values
-`ω Aᵢ` converge to `ω B` for every state `ω` of `S`. The set `S` contains the states that can be
-prepared, such as the density operators of a quantum system. This case is called ultraweak
-convergence.
-
-Time evolution needs this convergence as well. The expectation values of a system can be continuous
-in time while its observables are not continuous in norm.
+For the density operators of a quantum system this is the ultraweak topology.
 
 ## ii. Key results
 
