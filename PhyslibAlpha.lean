@@ -580,6 +580,7 @@ public import PhyslibAlpha.Particles.StandardModel.LocalFieldAlgebra.YukawaSecto
 public import PhyslibAlpha.Plasma.Basic
 public import PhyslibAlpha.Plasma.DebyeLength
 public import PhyslibAlpha.Plasma.InertialLength
+public import PhyslibAlpha.Plasma.LangmuirMode
 public import PhyslibAlpha.Plasma.PlasmaFrequency
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Alternative
 public import PhyslibAlpha.ProbabilisticTheory.Algebra.Derivation
