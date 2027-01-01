@@ -849,7 +849,7 @@ We define the pointwise norm-squared of a Higgs field.
 
 -/
 
-/-- Given an element `φ` of `HiggsField`, `normSq φ` is defined as the
+/-- Given an element `φ` of `HiggsField`, `normSq φ` is defined as
   the function `SpaceTime → ℝ` obtained by taking the square norm of the
   pointwise Higgs vector. In other words, `normSq φ x = ‖φ x‖ ^ 2`.
 

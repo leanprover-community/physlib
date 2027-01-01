@@ -394,7 +394,7 @@ TODO "Make the result `viableChargesMultiset` a safe definition, that is to
   This is the unique multiset without duplicates which satisfies:
   `completeness_of_isPhenoClosedQ5_isPhenoClosedQ10`.
 
-  Note this is fast for evaluation, but to slow with `decide`. -/
+  Note this is fast for evaluation, but too slow with `decide`. -/
 unsafe def viableChargesMultiset (S5 S10 : Finset 𝓩) :
     Multiset (ChargeSpectrum 𝓩) := (aux (completeMinSubset S5 S10) (completeMinSubset S5 S10)).dedup
 where

@@ -70,7 +70,7 @@ Exercise 3.4.2, 3.4.3: Asking (something like) `〈ψ∣H∣ψ〉= Ex[H.measure 
 Uncertainty principle
 ❓ Could do the state-dependent version given in the book. The averaged-case expectation value one comes as a result. But this would require defining + working with the Haar measure over kets.
 
-Exercise 3.4.4, 3.4.5: Longish story about uncertainty princple.
+Exercise 3.4.4, 3.4.5: Longish story about uncertainty principle.
 🤷 Won't prove the thing asked, it's a very specific thing.
 
 Exercise 3.5.1: This is askings for products of operators on qubits as tensor products.

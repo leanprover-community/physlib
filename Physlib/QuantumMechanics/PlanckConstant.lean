@@ -53,7 +53,7 @@ lemma h_pos : 0 < (h : ℝ) := h.2
 @[simp]
 lemma h_nonneg : 0 ≤ (h : ℝ) := le_of_lt h.2
 
-/-- Planck's constnat is not equal to zero. -/
+/-- Planck's constant is not equal to zero. -/
 @[simp]
 lemma h_ne_zero : (h : ℝ) ≠ 0 := ne_of_gt h.2
 

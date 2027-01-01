@@ -733,7 +733,7 @@ lemma helmholtzFreeEnergy_nsmul
   simp only [helmholtzFreeEnergy, partitionFunction_nsmul, Real.log_pow]
   ring
 
-/-- The dimensionless physical probability density. This is is the probability density w.r.t. the
+/-- The dimensionless physical probability density. This is the probability density w.r.t. the
 measure, obtained by dividing the phase space measure by the fundamental unit `h^dof`, making the
 probability density `ρ_phys = ρ_math * h^dof` dimensionless. -/
 noncomputable def physicalProbability (T : Temperature) (i : ι) : ℝ :=

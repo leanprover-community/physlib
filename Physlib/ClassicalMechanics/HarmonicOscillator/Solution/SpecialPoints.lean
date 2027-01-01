@@ -13,7 +13,7 @@ public import Physlib.ClassicalMechanics.HarmonicOscillator.Solution.AmplitudePh
 ## i. Overview
 
 We demonstrate particular results about solution trajectories such as return times and points when
-the position or veliocity becomes zero
+the position or velocity becomes zero
 
 ## ii. Key results
 
