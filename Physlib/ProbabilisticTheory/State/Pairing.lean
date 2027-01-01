@@ -23,6 +23,7 @@ by its probabilities in all states. The pairing therefore separates both sides.
 
 - `ProbabilisticTheory.State.apply_mem_Icc` : state–effect evaluation takes values in `[0, 1]`.
 - `ProbabilisticTheory.State.apply_mix` : evaluation is affine in the effect argument.
+- `ProbabilisticTheory.State.continuous_apply` : expectation values are continuous in the state.
 - `ProbabilisticTheory.State.ext_of_effect_eq` : effects separate states.
 - `ProbabilisticTheory.Effect.ext_of_forall_apply_eq` : states separate effects.
 
@@ -60,6 +61,17 @@ lemma apply_mem_Icc (ω : P.State) (e : P.Effect) : ω e ∈ Set.Icc 0 1 :=
 lemma apply_mix (ω : P.State) (e f : P.Effect) (t : unitInterval) :
     ω (Effect.mix e f t) = (t : ℝ) * ω e + (1 - (t : ℝ)) * ω f := by
   simp [Effect.coe_mix]
+
+/-- The expectation value of an observable depends continuously on the state. -/
+@[fun_prop]
+lemma continuous_apply (A : P.Observables) : Continuous fun ω : P.State ↦ ω A := by
+  rcases eq_or_ne (orderUnitNorm A) 0 with hA | hA
+  · simpa [orderUnitNorm_eq_zero_iff.mp hA] using continuous_const
+  · obtain ⟨B, hB, hAB⟩ := exists_orderUnitNorm_le_one_smul_eq hA
+    have h : LipschitzWith 1 fun ω : P.State ↦ ω B :=
+      LipschitzWith.mk_one fun ω φ ↦ le_ciSup (dist_bddAbove ω φ) ⟨B, hB⟩
+    refine (h.continuous.const_mul (orderUnitNorm A)).congr fun ω ↦ ?_
+    rw [← smul_eq_mul, ← map_smul, hAB]
 
 /-!
 

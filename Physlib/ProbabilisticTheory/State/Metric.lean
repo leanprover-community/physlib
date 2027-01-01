@@ -146,17 +146,6 @@ lemma dist_comap_le (ω φ : Q.State) (T : Channel P Q) :
     Dist.dist (ω.comap T) (φ.comap T) ≤ Dist.dist ω φ :=
   ciSup_le fun A ↦ le_ciSup (dist_bddAbove ω φ) ⟨T A, (T.orderUnitNorm_apply_le A).trans A.2⟩
 
-/-- The expectation value of an observable depends continuously on the state. -/
-@[fun_prop]
-lemma continuous_apply (A : P.Observables) : Continuous fun ω : P.State ↦ ω A := by
-  rcases eq_or_ne (orderUnitNorm A) 0 with hA | hA
-  · simpa [orderUnitNorm_eq_zero_iff.mp hA] using continuous_const
-  · obtain ⟨B, hB, hAB⟩ := exists_orderUnitNorm_le_one_smul_eq hA
-    have h : LipschitzWith 1 fun ω : P.State ↦ ω B :=
-      LipschitzWith.mk_one fun ω φ ↦ le_ciSup (dist_bddAbove ω φ) ⟨B, hB⟩
-    refine (h.continuous.const_mul (orderUnitNorm A)).congr fun ω ↦ ?_
-    rw [← smul_eq_mul, ← map_smul, hAB]
-
 /-!
 
 ## C. Distance to pure states

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Group.AddChar
 public import Physlib.ProbabilisticTheory.Channel.Reversible
-public import Physlib.ProbabilisticTheory.State.Metric
+public import Physlib.ProbabilisticTheory.State.Pairing
 public import Physlib.ProbabilisticTheory.State.WeakTopology
 
 /-!
