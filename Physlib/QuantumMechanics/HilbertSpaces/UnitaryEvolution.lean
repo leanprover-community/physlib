@@ -5,9 +5,9 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.CStarAlgebra.Reversible
 public import Physlib.ProbabilisticTheory.Channel.WeakContinuity
 public import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
+public import Physlib.QuantumMechanics.HilbertSpaces.Reversible
 
 /-!
 # Unitary evolution of quantum systems
@@ -23,8 +23,8 @@ continuous in norm.
 
 ## ii. Key results
 
-- `QuantumMechanics.isWeaklyContinuous_ofUnitary` : unitary evolution is weakly continuous in the
-  density operators.
+- `QuantumMechanics.isWeaklyContinuous_reversibleQuantumChannelEquiv_symm` : unitary evolution is
+  weakly continuous in the density operators.
 
 ## iii. Table of contents
 
@@ -50,10 +50,11 @@ variable {ι : Type*} [TopologicalSpace ι]
 
 /-- If state vectors evolve continuously then the expectation values of all observables in all
 density operators are continuous in time. -/
-lemma isWeaklyContinuous_ofUnitary {U : ι → unitary 𝓑(H)}
+lemma isWeaklyContinuous_reversibleQuantumChannelEquiv_symm {U : ι → unitary 𝓑(H)}
     (hU : ∀ x, Continuous fun t ↦ (U t : 𝓑(H)) x) :
     Channel.IsWeaklyContinuous (Set.range (DensityOperator.toState (H := H)))
-      fun t ↦ (Channel.ofUnitary (U t)).toChannel := by
+      fun t ↦ ((reversibleQuantumChannelEquiv H).symm ((U t)⁻¹ : unitary 𝓑(H)) :
+        QuantumChannel H H).1 := by
   rintro A _ ⟨ρ, rfl⟩
   have h : Continuous fun t ↦ ((star (U t) * A * U t : 𝓑(H)) • ρ.1).trace := by
     refine TraceClass.continuous_trace_smul (C := ‖(A : 𝓑(H))‖₊) ?_ ?_ ρ.1
@@ -64,6 +65,7 @@ lemma isWeaklyContinuous_ofUnitary {U : ι → unitary 𝓑(H)}
         (hU y).inner (𝕜 := ℂ) ((A : 𝓑(H)).continuous.comp (hU x))
   refine (Complex.continuous_re.comp h).congr fun t ↦ ?_
   rw [Function.comp_apply, DensityOperator.toState_apply, TraceClass.trace_mulRight,
-    Reversible.toChannel_apply, Channel.coe_ofUnitary, Unitary.coe_star]
+    ← Channel.extend_apply, extend_reversibleQuantumChannelEquiv_symm, ← Unitary.star_eq_inv,
+    ← Unitary.coe_star, star_star]
 
 end QuantumMechanics

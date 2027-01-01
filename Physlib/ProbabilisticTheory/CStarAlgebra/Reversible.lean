@@ -5,7 +5,6 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Mathlib.Algebra.Star.UnitaryStarAlgAut
 public import Physlib.ProbabilisticTheory.CStarAlgebra.CompletelyPositive
 
 /-!
@@ -27,14 +26,12 @@ transformation.
   positive in both directions are the ⋆-isomorphisms.
 - `Channel.completelyPositiveUnitsEquiv` : the invertible completely positive channels of a system
   are its ⋆-automorphisms.
-- `Channel.ofUnitary` : the reversible transformation `A ↦ U⋆ A U` of a unitary `U`.
 
 ## iii. Table of contents
 
 - A. Undoing a channel on all operators
 - B. Channels with completely positive inverses
 - C. Reversible transformations and ⋆-isomorphisms
-- D. Unitary transformations
 
 ## iv. References
 
@@ -133,16 +130,5 @@ noncomputable def completelyPositiveUnitsEquiv :
   left_inv u := Units.ext (Subtype.ext (ofComplex_extend u.1.1))
   right_inv E := StarAlgEquiv.ext (extend_ofStarAlgHom_apply E.toStarAlgHom)
   map_mul' u v := StarAlgEquiv.ext (DFunLike.congr_fun (extend_comp u.1.1 v.1.1) :)
-
-/-! ## D. Unitary transformations -/
-
-/-- The reversible transformation `A ↦ U⋆ A U` of a unitary `U`. -/
-noncomputable def ofUnitary (U : unitary 𝒜) : Reversible (ofCStarAlgebra 𝒜) (ofCStarAlgebra 𝒜) :=
-  reversibleOfStarAlgEquiv (Unitary.conjStarAlgAut ℂ 𝒜 (star U))
-
-@[simp]
-lemma coe_ofUnitary (U : unitary 𝒜) (A : (ofCStarAlgebra 𝒜).Observables) :
-    (ofUnitary U A : 𝒜) = star (U : 𝒜) * A * U :=
-  (Unitary.conjStarAlgAut_apply (S := ℂ) (star U) (A : 𝒜)).trans (by simp)
 
 end Channel
