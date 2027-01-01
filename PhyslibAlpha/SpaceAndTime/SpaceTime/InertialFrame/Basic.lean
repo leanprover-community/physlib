@@ -17,11 +17,15 @@ spacetime, and has its own notion of simultaneity.
 
 ## i. Overview
 
-The frames of `ClassicalMechanics.ReferenceFrame` share one absolute time. In special relativity
-every inertial frame has a time of its own. An inertial frame is given here by an event, which is
-its origin, and by a time axis and `d` space axes. Clocks at rest in the frame move through
-spacetime along the time axis. The axes are orthonormal for the Minkowski product, whose signature
-is `(+, -, …, -)`.
+The speed of light is the same for all observers who move without acceleration. They therefore
+cannot share one time, and each of them uses an inertial frame with a time of its own. An inertial
+frame is given by an event, which is its origin, and by a time axis and `d` space axes. Clocks at
+rest in the frame move through spacetime along the time axis. The axes are orthonormal for the
+Minkowski product. For this reason the interval between two events is given by the same formula in
+the coordinates of every inertial frame.
+
+The signature of the Minkowski product is `(+, -, …, -)`. The frames of
+`ClassicalMechanics.ReferenceFrame`, in contrast, share one absolute time.
 
 The time coordinate is a length, as in `SpaceTime`. The speed of light converts it to a time through
 `SpaceTime.toTimeAndSpace`. No restriction is made on the direction of time or on the handedness
@@ -37,7 +41,7 @@ common to all inertial frames.
 - `SpaceTime.InertialFrame.eventCoord` : The coordinates of events in a frame.
 - `SpaceTime.InertialFrame.coordChange` : The change of coordinates between two frames.
 - `SpaceTime.InertialFrame.SameTimeOrientation` : The time axes of two frames have the same
-  direction of time.
+  direction of time. This is a reflexive and symmetric relation.
 - `SpaceTime.InertialFrame.SameSpaceTimeOrientation` : The axes of two frames have the same
   orientation in spacetime.
 - `SpaceTime.InertialFrame.forall_simultaneous_iff` : The relativity of simultaneity.
@@ -95,7 +99,7 @@ variable {d : ℕ} (F F' F'' : InertialFrame d)
 
 -/
 
-/-- The components of a vector of spacetime along the axes of a frame. -/
+/-- The components of a vector of spacetime along the axes of an inertial frame. -/
 def components : Vector d ≃ₗ[ℝ] Vector d := F.basis.equiv Vector.basis (Equiv.refl _)
 
 @[simp]
@@ -135,14 +139,27 @@ lemma components_apply (v : Vector d) (μ : Fin 1 ⊕ Fin d) :
   rw [← F.minkowskiProduct_components, components_basis, minkowskiProduct_basis_left, ← mul_assoc,
     ← sq, minkowskiMatrix.η_apply_sq_eq_one, one_mul]
 
+/-- A vector which is orthogonal to all space axes of an inertial frame is a multiple of its time
+axis. -/
+lemma eq_smul_basis_inl_0_of_forall_minkowskiProduct_eq_zero {v : Vector d}
+    (h : ∀ i, ⟪F.basis (Sum.inr i), v⟫ₘ = 0) :
+    v = F.components v (Sum.inl 0) • F.basis (Sum.inl 0) := by
+  refine F.components.injective ?_
+  ext μ
+  rw [map_smul, components_basis, apply_smul]
+  match μ with
+  | Sum.inl 0 => simp
+  | Sum.inr i => simp [components_apply, h i]
+
 /-!
 
 ## C. The coordinates of an event
 
 -/
 
-/-- The coordinates which a frame assigns to an event. They are the components of the displacement
-from the origin of the frame. -/
+/-- The coordinates which an inertial frame assigns to an event. They are the components of the
+displacement from the origin of the frame. The type `SpaceTime d` is used both for the events and
+for their coordinates, so that the Poincaré group acts on the coordinates. -/
 def eventCoord : SpaceTime d ≃ SpaceTime d where
   toFun x := F.components (x - F.origin)
   invFun y := F.components.symm y + F.origin
@@ -158,11 +175,11 @@ lemma eventCoord_symm_apply (y : SpaceTime d) :
 lemma eventCoord_origin : F.eventCoord F.origin = 0 := by
   simp [eventCoord_apply]
 
-lemma eventCoord_sub (x y : SpaceTime d) :
+lemma eventCoord_sub_eventCoord (x y : SpaceTime d) :
     F.eventCoord x - F.eventCoord y = F.components (x - y) := by
   rw [eventCoord_apply, eventCoord_apply, ← map_sub, sub_sub_sub_cancel_right]
 
-/-- A frame is determined by the coordinates which it assigns to events. -/
+/-- An inertial frame is determined by the coordinates which it assigns to events. -/
 lemma eventCoord_injective : Function.Injective (eventCoord (d := d)) := by
   intro F F' h
   have h0 : F.origin = F'.origin := by
@@ -177,8 +194,8 @@ lemma eventCoord_injective : Function.Injective (eventCoord (d := d)) := by
 
 -/
 
-/-- The change of coordinates from the frame `F` to the frame `F'`. It maps the coordinates of an
-event in `F` to the coordinates of the same event in `F'`. -/
+/-- The change of coordinates from the inertial frame `F` to the inertial frame `F'`. It maps the
+coordinates of an event in `F` to the coordinates of the same event in `F'`. -/
 def coordChange : SpaceTime d ≃ SpaceTime d :=
   F.eventCoord.symm.trans F'.eventCoord
 
@@ -204,12 +221,19 @@ lemma coordChange_trans :
 
 -/
 
-/-- Two frames have the same orientation of time if the clocks at rest in one of them run forward
-in time in the other one. -/
+/-- Two inertial frames have the same orientation of time if the clocks at rest in one of them run
+forward in time in the other one. -/
 def SameTimeOrientation : Prop := 0 < ⟪F.basis (Sum.inl 0), F'.basis (Sum.inl 0)⟫ₘ
 
-/-- The axes of two frames have the same orientation in spacetime. For frames with the same
-orientation of time, this means that their space axes have the same handedness. -/
+lemma SameTimeOrientation.refl : F.SameTimeOrientation F := by
+  simp [SameTimeOrientation, F.minkowskiProduct_basis]
+
+variable {F F'} in
+lemma SameTimeOrientation.symm (h : F.SameTimeOrientation F') : F'.SameTimeOrientation F := by
+  rwa [SameTimeOrientation, minkowskiProduct_symm]
+
+/-- The axes of two inertial frames have the same orientation in spacetime. For frames with the
+same orientation of time, this means that their space axes have the same handedness. -/
 def SameSpaceTimeOrientation : Prop := F.basis.orientation = F'.basis.orientation
 
 /-!
@@ -218,13 +242,13 @@ def SameSpaceTimeOrientation : Prop := F.basis.orientation = F'.basis.orientatio
 
 -/
 
-/-- The frame with the zero of spacetime as origin and the standard basis as axes. -/
+/-- The inertial frame with the zero of spacetime as origin and the standard basis as axes. -/
 def standard (d : ℕ) : InertialFrame d where
   origin := 0
   basis := Vector.basis
   minkowskiProduct_basis := minkowskiProduct_basis_basis
 
-/-- In the standard frame, the coordinates of an event are its components in spacetime. -/
+/-- In the standard inertial frame, the coordinates of an event are its components in spacetime. -/
 lemma standard_eventCoord : (standard d).eventCoord = Equiv.refl _ := by
   ext1 x
   simp [eventCoord_apply, components, standard]
@@ -235,16 +259,17 @@ lemma standard_eventCoord : (standard d).eventCoord = Equiv.refl _ := by
 
 -/
 
-/-- Two events are simultaneous in a frame if their time coordinates in this frame agree. -/
+/-- Two events are simultaneous in an inertial frame if their time coordinates in this frame
+agree. -/
 def Simultaneous (x y : SpaceTime d) : Prop :=
   F.eventCoord x (Sum.inl 0) = F.eventCoord y (Sum.inl 0)
 
-/-- Two events are simultaneous in a frame exactly if their displacement is orthogonal to the time
-axis of the frame. -/
+/-- Two events are simultaneous in an inertial frame exactly if their displacement is orthogonal to
+the time axis of the frame. -/
 lemma simultaneous_iff (x y : SpaceTime d) :
     F.Simultaneous x y ↔ ⟪F.basis (Sum.inl 0), x - y⟫ₘ = 0 := by
   have h := F.components_apply (x - y) (Sum.inl 0)
-  rw [minkowskiMatrix.inl_0_inl_0, one_mul, ← eventCoord_sub, apply_sub] at h
+  rw [minkowskiMatrix.inl_0_inl_0, one_mul, ← eventCoord_sub_eventCoord, apply_sub] at h
   rw [Simultaneous, ← h, sub_eq_zero]
 
 /-- Two inertial frames agree on which events are simultaneous exactly if their time axes are equal
@@ -256,17 +281,10 @@ lemma forall_simultaneous_iff :
   simp only [simultaneous_iff]
   constructor
   · intro h
-    obtain ⟨a, ha⟩ : ∃ a, a = F.components (F'.basis (Sum.inl 0)) (Sum.inl 0) := ⟨_, rfl⟩
-    have h1 : F'.basis (Sum.inl 0) = a • F.basis (Sum.inl 0) := by
-      refine F.components.injective ?_
-      ext μ
-      rw [map_smul, components_basis, apply_smul]
-      match μ with
-      | Sum.inl 0 => simp [ha]
-      | Sum.inr i =>
-        have h2 := (h (F.basis (Sum.inr i)) 0).1 (by simp [F.minkowskiProduct_basis])
-        rw [sub_zero, minkowskiProduct_symm] at h2
-        simp [components_apply, h2]
+    obtain ⟨a, h1⟩ : ∃ a : ℝ, F'.basis (Sum.inl 0) = a • F.basis (Sum.inl 0) := by
+      refine ⟨_, F.eq_smul_basis_inl_0_of_forall_minkowskiProduct_eq_zero fun i => ?_⟩
+      have h2 := (h (F.basis (Sum.inr i)) 0).1 (by simp [F.minkowskiProduct_basis])
+      rwa [sub_zero, minkowskiProduct_symm] at h2
     have h3 := F'.minkowskiProduct_basis (Sum.inl 0) (Sum.inl 0)
     rw [h1, minkowskiProduct_smul_self, F.minkowskiProduct_basis, minkowskiMatrix.inl_0_inl_0,
       mul_one, sq, mul_self_eq_one_iff] at h3

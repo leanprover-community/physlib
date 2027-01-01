@@ -18,13 +18,17 @@ Poincaré group.
 
 ## i. Overview
 
-The change of coordinates between two inertial frames consists of a Lorentz transformation and a
-translation. The matrix of the Lorentz transformation contains the Minkowski products of the axes of
+Observers in different inertial frames assign different coordinates to the same event. The change
+of coordinates between two inertial frames is always a Poincaré transformation, that is, a Lorentz
+transformation followed by a translation. A law of physics which is unchanged by the Poincaré group
+therefore has the same form in every inertial frame.
+
+The matrix of the Lorentz transformation contains the Minkowski products of the axes of
 the two frames. The translation is given by the coordinates of the origin of the first frame in the
 second one.
 
 Conversely, every Poincaré transformation is the change of coordinates from a given frame to
-exactly one other frame.
+exactly one frame. In this way the Poincaré group acts on the inertial frames.
 
 The properties of the Lorentz transformation express relations between the two frames. The
 transformation is orthochronous if the frames have the same orientation of time, and proper if their
@@ -38,6 +42,8 @@ axes have the same orientation in spacetime.
 - `SpaceTime.InertialFrame.poincareChange_mul_poincareChange` : The composition law.
 - `SpaceTime.InertialFrame.transform_eventCoord` : A Poincaré transformation applied to a frame
   turns the coordinates in this frame into those in the new frame.
+- `SpaceTime.InertialFrame.transform_transform` : Two Poincaré transformations applied to a frame
+  one after the other have the same effect as their product.
 - `SpaceTime.InertialFrame.existsUnique_poincareChange_eq` : Every Poincaré transformation leads
   from a given frame to exactly one frame.
 - `SpaceTime.InertialFrame.lorentzChange_mem_restricted_iff` : The Lorentz transformation between
@@ -75,15 +81,15 @@ variable {d : ℕ} (F F' F'' : InertialFrame d)
 
 -/
 
-/-- The Lorentz transformation which turns the components of a vector in the frame `F` into those in
-the frame `F'`. -/
+/-- The Lorentz transformation which turns the components of a vector in the inertial frame `F` into
+those in the inertial frame `F'`. -/
 def lorentzChange : LorentzGroup d :=
   ⟨LinearMap.toMatrix Vector.basis Vector.basis
     (F.components.symm.trans F'.components : Vector d →ₗ[ℝ] Vector d),
     (isLorentz_iff_toMatrix_mem_lorentzGroup _).1 fun v w => by simp⟩
 
-/-- The Lorentz transformation between two frames turns the components of a vector in the first
-frame into its components in the second one. -/
+/-- The Lorentz transformation between two inertial frames turns the components of a vector in the
+first frame into its components in the second one. -/
 @[simp]
 lemma lorentzChange_smul_components (v : Vector d) :
     lorentzChange F F' • F.components v = F'.components v := by
@@ -104,9 +110,9 @@ lemma lorentzChange_inl_0_inl_0 : (lorentzChange F F').1 (Sum.inl 0) (Sum.inl 0)
     ⟪F.basis (Sum.inl 0), F'.basis (Sum.inl 0)⟫ₘ := by
   rw [lorentzChange_apply, minkowskiMatrix.inl_0_inl_0, one_mul, minkowskiProduct_symm]
 
-/-- The Poincaré transformation from the coordinates in the frame `F` to those in the frame `F'`. It
-consists of the Lorentz transformation between the components of vectors, and of the coordinates in
-`F'` of the origin of `F`. -/
+/-- The Poincaré transformation from the coordinates in the inertial frame `F` to those in the
+inertial frame `F'`. It consists of the Lorentz transformation between the components of vectors,
+and of the coordinates in `F'` of the origin of `F`. -/
 def poincareChange : PoincareGroup d where
   translation := F'.eventCoord F.origin
   lorentz := lorentzChange F F'
@@ -130,7 +136,7 @@ lemma coordChange_eq_poincareChange_smul (x : SpaceTime d) :
 
 -/
 
-/-- The Poincaré transformation from a frame to itself is the identity. -/
+/-- The Poincaré transformation from an inertial frame to itself is the identity. -/
 @[simp]
 lemma poincareChange_self : poincareChange F F = 1 :=
   PoincareGroup.eq_of_forall_smul_eq fun x => by
@@ -154,8 +160,8 @@ lemma inv_poincareChange : (poincareChange F F')⁻¹ = poincareChange F' F :=
 
 -/
 
-/-- The frame obtained from the frame `F` by a Poincaré transformation. The Poincaré transformation
-turns the coordinates of an event in `F` into those in the new frame. -/
+/-- The inertial frame obtained from the inertial frame `F` by a Poincaré transformation. The
+Poincaré transformation turns the coordinates of an event in `F` into those in the new frame. -/
 def transform (g : PoincareGroup d) : InertialFrame d where
   origin := F.eventCoord.symm (g⁻¹ • 0)
   basis := Vector.basis.map
@@ -187,8 +193,20 @@ event in the original frame into those in the new frame. -/
 @[simp]
 lemma transform_eventCoord (g : PoincareGroup d) (x : SpaceTime d) :
     (F.transform g).eventCoord x = g • F.eventCoord x := by
-  rw [eventCoord_apply, transform_components, ← eventCoord_sub, transform_origin,
-    Equiv.apply_symm_apply, ← PoincareGroup.smul_sub_smul, smul_inv_smul, sub_zero]
+  rw [eventCoord_apply, transform_components, ← eventCoord_sub_eventCoord,
+    transform_origin, Equiv.apply_symm_apply, ← PoincareGroup.smul_sub_smul,
+    smul_inv_smul, sub_zero]
+
+/-- The identity of the Poincaré group leaves every inertial frame unchanged. -/
+@[simp]
+lemma transform_one : F.transform 1 = F :=
+  eventCoord_injective (by ext1 x; simp)
+
+/-- Two Poincaré transformations applied to an inertial frame one after the other have the same
+effect as their product. -/
+lemma transform_transform (g h : PoincareGroup d) :
+    (F.transform g).transform h = F.transform (h * g) :=
+  eventCoord_injective (by ext1 x; simp [mul_smul])
 
 /-- The change of coordinates from an inertial frame to the frame obtained from it by a Poincaré
 transformation is that same Poincaré transformation. -/
@@ -198,8 +216,8 @@ lemma poincareChange_transform (g : PoincareGroup d) : poincareChange F (F.trans
   obtain ⟨x, rfl⟩ := F.eventCoord.surjective x
   rw [← coordChange_eq_poincareChange_smul, coordChange_eventCoord, transform_eventCoord]
 
-/-- Every Poincaré transformation is the transformation from a given frame to exactly one inertial
-frame. -/
+/-- Every Poincaré transformation is the transformation from a given inertial frame to exactly one
+inertial frame. -/
 lemma existsUnique_poincareChange_eq (g : PoincareGroup d) :
     ∃! F' : InertialFrame d, poincareChange F F' = g := by
   refine ⟨F.transform g, F.poincareChange_transform g, fun F' h => eventCoord_injective ?_⟩
@@ -214,22 +232,29 @@ lemma existsUnique_poincareChange_eq (g : PoincareGroup d) :
 
 -/
 
-/-- Two frames have the same origin exactly if the Poincaré transformation between them contains no
-translation. -/
+/-- Two inertial frames have the same origin exactly if the Poincaré transformation between them
+contains no translation. -/
 lemma poincareChange_translation_eq_zero_iff :
     (poincareChange F F').translation = 0 ↔ F.origin = F'.origin := by
   rw [poincareChange_translation, ← F'.eventCoord_origin, F'.eventCoord.injective.eq_iff]
 
-/-- The Lorentz transformation between two frames is orthochronous exactly if the frames have the
-same orientation of time. -/
+/-- The Lorentz transformation between two inertial frames is orthochronous exactly if the frames
+have the same orientation of time. -/
 lemma isOrthochronous_lorentzChange_iff :
     LorentzGroup.IsOrthochronous (lorentzChange F F') ↔ F.SameTimeOrientation F' := by
   rw [SameTimeOrientation, ← lorentzChange_inl_0_inl_0]
   refine ⟨fun h1 => ?_, fun h1 => h1.le⟩
   linarith [(LorentzGroup.isOrthochronous_iff_ge_one _).1 h1]
 
-/-- The Lorentz transformation between two frames is proper exactly if the axes of the frames have
-the same orientation in spacetime. -/
+variable {F F' F''} in
+lemma SameTimeOrientation.trans (h : F.SameTimeOrientation F') (h' : F'.SameTimeOrientation F'') :
+    F.SameTimeOrientation F'' := by
+  rw [← isOrthochronous_lorentzChange_iff] at h h' ⊢
+  rw [← poincareChange_lorentz, ← poincareChange_mul_poincareChange F F' F'']
+  exact LorentzGroup.isOrthochronous_mul h' h
+
+/-- The Lorentz transformation between two inertial frames is proper exactly if the axes of the
+frames have the same orientation in spacetime. -/
 lemma isProper_lorentzChange_iff :
     LorentzGroup.IsProper (lorentzChange F F') ↔ F.SameSpaceTimeOrientation F' := by
   have h : (lorentzChange F F').1.det = F'.basis.det F.basis := by
@@ -243,8 +268,8 @@ lemma isProper_lorentzChange_iff :
   rcases LorentzGroup.det_eq_one_or_neg_one (lorentzChange F F') with h1 | h1 <;>
     rw [h1] <;> norm_num
 
-/-- The Lorentz transformation between two frames belongs to the restricted Lorentz group exactly if
-the frames have the same orientation of time and of spacetime. -/
+/-- The Lorentz transformation between two inertial frames belongs to the restricted Lorentz group
+exactly if the frames have the same orientation of time and of spacetime. -/
 lemma lorentzChange_mem_restricted_iff : lorentzChange F F' ∈ LorentzGroup.restricted d ↔
     F.SameTimeOrientation F' ∧ F.SameSpaceTimeOrientation F' := by
   rw [LorentzGroup.mem_restricted_iff, isOrthochronous_lorentzChange_iff,

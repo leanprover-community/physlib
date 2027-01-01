@@ -73,7 +73,8 @@ are simultaneous exactly if their time axes are equal or opposite. [14]
 The change of coordinates between two inertial frames is a Poincaré transformation,
 and these transformations compose like the changes of coordinates. Conversely,
 every Poincaré transformation leads from a given inertial frame to exactly one
-inertial frame. [15] The Lorentz part is orthochronous exactly if the two frames
+inertial frame, and the Poincaré group acts on the inertial frames in this way. [15]
+The Lorentz part is orthochronous exactly if the two frames
 have the same orientation of time, and proper exactly if their axes have the same
 orientation in spacetime. [16]
 
@@ -108,7 +109,8 @@ orientation in spacetime. [16]
     `simultaneous_iff`, `forall_simultaneous_iff`
 15. PhyslibAlpha/SpaceAndTime/SpaceTime/InertialFrame/Poincare.lean —
     `poincareChange`, `coordChange_eq_poincareChange_smul`,
-    `poincareChange_mul_poincareChange`, `existsUnique_poincareChange_eq`
+    `poincareChange_mul_poincareChange`, `existsUnique_poincareChange_eq`,
+    `transform`, `transform_one`, `transform_transform`
 16. PhyslibAlpha/SpaceAndTime/SpaceTime/InertialFrame/Poincare.lean —
     `isOrthochronous_lorentzChange_iff`, `isProper_lorentzChange_iff`
 

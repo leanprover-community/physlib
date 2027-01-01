@@ -24,6 +24,9 @@ on space-time through the Lorentz group and on space through the Euclidean group
 spatial projection intertwines these two actions of one and the same special orthogonal
 rotation. [3]
 
+The inertial frames of special relativity, which assign coordinates to the events of space-time,
+are described together with the Poincaré group {5}.
+
 ### Integration and slicing
 
 Space-time carries the measure-space structure that integration over it uses: a Borel
@@ -64,3 +67,4 @@ into a manifold is differentiable. [TODO]
 2. Space API map — Physlib/SpaceAndTime/Space/API-map.md
 3. Time API map — Physlib/SpaceAndTime/Time/API-map.md
 4. Lorentz group API map — Physlib/Relativity/LorentzGroup/API-map.md
+5. Poincaré group API map — Physlib/Relativity/Poincare/API-map.md
