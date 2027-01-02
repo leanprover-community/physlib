@@ -162,6 +162,7 @@ public import Physlib.Mathematics.CStarAlgebra.CompletelyPositiveMap
 public import Physlib.Mathematics.Calculus.AdjFDeriv
 public import Physlib.Mathematics.Calculus.Divergence
 public import Physlib.Mathematics.Calculus.Gradient
+public import Physlib.Mathematics.Calculus.MatrixDifferentiability
 public import Physlib.Mathematics.Calculus.ParametricIntegration
 public import Physlib.Mathematics.Calculus.PartialDerivatives
 public import Physlib.Mathematics.Calculus.Wirtinger.Basic

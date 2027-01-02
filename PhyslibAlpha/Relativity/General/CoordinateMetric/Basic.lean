@@ -8,7 +8,7 @@ module
 public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Units.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
-public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
+public import Physlib.Mathematics.Calculus.MatrixDifferentiability
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
 public import Physlib.Relativity.Tensors.Reindexing
 
@@ -453,7 +453,8 @@ lemma ginvComp_differentiableAt {d : ℕ} (C : CoordinateMetric d) {x : SpaceTim
     (Matrix.isUnit_det_of_right_inverse (C.gMatrix_mul_ginvMatrix (mem_of_mem_nhds hdom))).ne_zero
   have heq : (fun y => C.ginvComp y a b) =ᶠ[nhds x] fun y => (C.gMatrix y)⁻¹ a b :=
     Filter.Eventually.mono hdom fun y hy => congrFun (congrFun (C.ginvMatrix_eq_inv hy) a) b
-  exact DifferentiableAt.congr_of_eventuallyEq (DifferentiableAt.matrix_inv hgD hdet_ne a b) heq
+  exact DifferentiableAt.congr_of_eventuallyEq
+    (DifferentiableAt.matrix_inv_apply hgD hdet_ne a b) heq
 
 open SpaceTime in
 /-- Derivative of the inverse metric components, the companion of metric compatibility:
