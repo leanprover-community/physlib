@@ -27,7 +27,8 @@ the continuity equation is derived from them; accordingly, the proposition
 `FLRW.FriedmannSolution` consists of the two Friedmann equations, and the continuity equation is
 the lemma `FLRW.FriedmannSolution.continuityEquation`. For a barotropic equation of state
 `p = w ρ c²` with constant `w`, the continuity equation gives the density scaling law
-`ρ ∝ a^(-3(1+w))`, specialised to dust, radiation and vacuum energy;
+`ρ ∝ a^(-3(1+w))` on the interval of an FLRW model, specialised to dust, radiation and vacuum
+energy;
 `CosmicFluid.EquationOfState` lets the equation-of-state parameter `w` depend on time, as in
 models of dynamical dark energy, with constant `w` as its barotropic case; and the cosmological
 constant is equivalent to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid
@@ -52,10 +53,13 @@ Time derivatives of curves `Time → ℝ` are computed through the bridge
   `deriv_of_continuityEquation_eos`: under its continuity equation,
   `∂ₜ ρ = -3 (1 + w) H ρ`; `density_eq_of_continuityEquation_eos`: on an open interval of time,
   if `f` is an antiderivative of `(1 + w) H`, then `ρ t = ρ t₀ exp(-3 (f t - f t₀))`.
-- `density_scaling`: under the barotropic
-  continuity equation at all times, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`;
-  `continuityEquation_of_scaling`: the converse; `density_scaling_dust`,
-  `density_scaling_radiation`, `density_scaling_vacuum`: `ρ ∝ a⁻³`, `ρ ∝ a⁻⁴`, `ρ` constant.
+- `density_scaling`: for a scale factor differentiable and positive on an open interval of
+  time, under the barotropic continuity equation on that interval,
+  `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))` for `t` and `t₀` in it;
+  `continuityEquation_of_scaling`: the converse.
+- `FLRW.density_scaling`, `FLRW.continuityEquation_of_scaling`: the same on the interval of an
+  FLRW model; `FLRW.density_scaling_dust`, `FLRW.density_scaling_radiation`,
+  `FLRW.density_scaling_vacuum`: `ρ ∝ a⁻³`, `ρ ∝ a⁻⁴`, `ρ` constant.
 - `firstOrderFriedmann_iff_lambdaFluid`, `secondOrderFriedmann_iff_lambdaFluid`: the Friedmann
   equations with `Λ` are the Friedmann equations without `Λ` for the fluid `ρ + ρ_Λ`, `p + p_Λ`,
   where `ρ_Λ = Λ c² / (8 π G)` and `p_Λ = - ρ_Λ c²` (`cosmologicalConstantDensity` and
@@ -259,8 +263,8 @@ lemma deriv_of_continuityEquation_barotropic {a : Time → ℝ} {F : CosmicFluid
 
 /-- The general solution of the continuity equation with `p = w ρ c²`, on an open interval `S`
   of time: if `f` is an antiderivative of `(1 + w) H` on `S`, then
-  `ρ t = ρ t₀ exp(-3 (f t - f t₀))` for `t` and `t₀` in `S`. Equivalently,
-  `d ln ρ / d ln a = -3 (1 + w)`. -/
+  `ρ t = ρ t₀ exp(-3 (f t - f t₀))` for `t` and `t₀` in `S`. Where `a` is differentiable and
+  nonzero, so that `H` is the derivative of `ln a`, this is `d ln ρ / d ln a = -3 (1 + w)`. -/
 lemma density_eq_of_continuityEquation_eos {a w f : Time → ℝ} {F : CosmicFluid}
     {c : SpeedOfLight} {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S)
     (hdρ : DifferentiableOn ℝ F.ρ S) (hdf : DifferentiableOn ℝ f S)
@@ -282,49 +286,81 @@ lemma density_eq_of_continuityEquation_eos {a w f : Time → ℝ} {F : CosmicFlu
   field_simp
   linear_combination h
 
-/-- The density scaling law: under the barotropic continuity equation at all times, with `a`
-  and `ρ` differentiable and `a > 0`, `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))`. This is the general
-  solution `density_eq_of_continuityEquation_eos` with the antiderivative `(1 + w) log a` of
-  `(1 + w) H`. -/
+/-- The density scaling law for a scale factor `a` on an open interval `S` of time: if `a` is
+  differentiable and positive on `S`, a fluid which has the barotropic equation of state
+  `p = w ρ c²` and obeys the continuity equation on `S` has
+  `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))` for `t` and `t₀` in `S`. -/
 lemma density_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ} {c : SpeedOfLight}
-    (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
-    (hp : F.EquationOfState (fun _ => w) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
-    (t t₀ : Time) :
-    F.ρ t = F.ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w))) := by
-  have hla : Differentiable ℝ (fun s => Real.log (a s)) := fun s => (hd1 s).log (hapos s).ne'
-  rw [density_eq_of_continuityEquation_eos (f := fun s => Real.log (a s) * (1 + w)) isOpen_univ
-    isPreconnected_univ hdρ.differentiableOn (hla.mul_const _).differentiableOn
-    (fun s _ => by
-      rw [Time.deriv_mul_const _ _ (hla s), deriv_log_eq_hubbleConstant (hd1 s) (hapos s).ne']
+    {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S) (hda : DifferentiableOn ℝ a S)
+    (hapos : ∀ s ∈ S, 0 < a s) (hdρ : DifferentiableOn ℝ F.ρ S)
+    (hp : F.EquationOfState (fun _ => w) c)
+    (hC : ∀ s ∈ S, ContinuityEquation a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ S)
+    (ht₀ : t₀ ∈ S) : F.ρ t = F.ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w))) := by
+  have hla : DifferentiableOn ℝ (fun s => Real.log (a s)) S :=
+    hda.log fun s hs => (hapos s hs).ne'
+  rw [density_eq_of_continuityEquation_eos (f := fun s => Real.log (a s) * (1 + w))
+    hS hS' hdρ (hla.mul_const _)
+    (fun s hs => by
+      rw [Time.deriv_mul_const _ _ (hla.differentiableAt (hS.mem_nhds hs)),
+        deriv_log_eq_hubbleConstant (hda.differentiableAt (hS.mem_nhds hs)) (hapos s hs).ne']
       ring)
-    hp (fun s _ => hC s) trivial trivial,
-    Real.rpow_def_of_pos (div_pos (hapos t) (hapos t₀)),
-    Real.log_div (hapos t).ne' (hapos t₀).ne']
+    hp hC ht ht₀,
+    Real.rpow_def_of_pos (div_pos (hapos t ht) (hapos t₀ ht₀)),
+    Real.log_div (hapos t ht).ne' (hapos t₀ ht₀).ne']
   congr 2
   ring
 
-/-- Conversely, `ρ = ρ₀ (a / a₀)^(-3(1+w))` satisfies the barotropic continuity equation at
-  all times, for `a` differentiable and positive. -/
+/-- The density scaling law on the interval of the FLRW model `U`: a fluid which has the
+  barotropic equation of state `p = w ρ c²` and obeys the continuity equation on `U.I` has
+  `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))` for `t` and `t₀` in `U.I`. -/
+lemma _root_.Cosmology.FLRW.density_scaling (U : FLRW) {F : CosmicFluid} {w : ℝ}
+    {c : SpeedOfLight} (hdρ : DifferentiableOn ℝ F.ρ U.I)
+    (hp : F.EquationOfState (fun _ => w) c)
+    (hC : ∀ s ∈ U.I, ContinuityEquation U.a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ U.I)
+    (ht₀ : t₀ ∈ U.I) : F.ρ t = F.ρ t₀ * (U.a t / U.a t₀) ^ (-(3 * (1 + w))) :=
+  FriedmannEquation.density_scaling U.isOpen_I (isPreconnected_of_ordConnected U.ordConnected_I)
+    U.differentiableOn_a U.a_pos hdρ hp hC ht ht₀
+
+/-- Conversely, on an open set `S` of time on which the scale factor `a` is differentiable and
+  positive, a density equal to `ρ₀ (a / a₀)^(-3(1+w))` for a reference value `a₀ > 0`, with the
+  barotropic equation of state `p = w ρ c²`, obeys the continuity equation. -/
 lemma continuityEquation_of_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ}
-    {c : SpeedOfLight} {ρ₀ a₀ : ℝ} (ha₀ : a₀ ≠ 0) (hd1 : Differentiable ℝ a)
-    (hapos : ∀ s, 0 < a s) (hρ : F.ρ = fun s => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w))))
-    (hp : F.EquationOfState (fun _ => w) c) (t : Time) :
+    {c : SpeedOfLight} {S : Set Time} {ρ₀ a₀ : ℝ} (hS : IsOpen S)
+    (hda : DifferentiableOn ℝ a S) (hapos : ∀ s ∈ S, 0 < a s) (ha₀ : 0 < a₀)
+    (hρ : ∀ s ∈ S, F.ρ s = ρ₀ * (a s / a₀) ^ (-(3 * (1 + w))))
+    (hp : F.EquationOfState (fun _ => w) c) {t : Time} (ht : t ∈ S) :
     ContinuityEquation a F.ρ F.p c t := by
+  have hev : F.ρ =ᶠ[𝓝 t] fun s => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w))) :=
+    Filter.eventually_of_mem (hS.mem_nhds ht) hρ
+  have hderiv : ∂ₜ F.ρ t = ∂ₜ (fun s => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w)))) t := by
+    rw [Time.deriv_eq, Time.deriv_eq, hev.fderiv_eq]
   unfold ContinuityEquation
-  rw [hp t, hρ]
+  rw [hp t, hderiv, hρ t ht]
   have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
+  have ha := (hapos t ht).ne'
+  have ha₀' := ha₀.ne'
+  have hA := hasDerivAt_mk_of_differentiableAt (hda.differentiableAt (hS.mem_nhds ht))
   obtain ⟨τ⟩ := t
-  have hA := hasDerivAt_mk_of_differentiableAt (hd1 ⟨τ⟩)
-  have hx : a ⟨τ⟩ / a₀ ≠ 0 := div_ne_zero (hapos ⟨τ⟩).ne' ha₀
+  have hx : a ⟨τ⟩ / a₀ ≠ 0 := div_ne_zero ha ha₀'
   have hP := ((hA.div_const a₀).rpow_const (p := -(3 * (1 + w))) (Or.inl hx)).const_mul ρ₀
   have hd : ∂ₜ (fun s : Time => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w)))) ⟨τ⟩
       = ρ₀ * (∂ₜ a ⟨τ⟩ / a₀ * -(3 * (1 + w)) * (a ⟨τ⟩ / a₀) ^ (-(3 * (1 + w)) - 1)) :=
     deriv_comp_toRealCLE_of_hasDerivAt (fun σ => ρ₀ * (a ⟨σ⟩ / a₀) ^ (-(3 * (1 + w)))) ⟨τ⟩ _ hP
   unfold hubbleConstant
   rw [hd, Real.rpow_sub_one hx]
-  have ha := (hapos ⟨τ⟩).ne'
   field_simp
   ring
+
+/-- Conversely, a density equal to `ρ₀ (a / a₀)^(-3(1+w))` on the interval of the FLRW model
+  `U`, for a reference value `a₀ > 0` of the scale factor, with the barotropic equation of state
+  `p = w ρ c²`, obeys the continuity equation on that interval. -/
+lemma _root_.Cosmology.FLRW.continuityEquation_of_scaling (U : FLRW) {F : CosmicFluid}
+    {w : ℝ} {c : SpeedOfLight} {ρ₀ a₀ : ℝ} (ha₀ : 0 < a₀)
+    (hρ : ∀ s ∈ U.I, F.ρ s = ρ₀ * (U.a s / a₀) ^ (-(3 * (1 + w))))
+    (hp : F.EquationOfState (fun _ => w) c) {t : Time} (ht : t ∈ U.I) :
+    ContinuityEquation U.a F.ρ F.p c t :=
+  FriedmannEquation.continuityEquation_of_scaling U.isOpen_I U.differentiableOn_a U.a_pos ha₀
+    hρ hp ht
 
 /-!
 
@@ -332,35 +368,35 @@ lemma continuityEquation_of_scaling {a : Time → ℝ} {F : CosmicFluid} {w : �
 
 -/
 
-/-- Dust, `w = 0`: `ρ ∝ a⁻³`. -/
-lemma density_scaling_dust {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
-    (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
-    (hp : F.EquationOfState (fun _ => 0) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
-    (t t₀ : Time) :
-    F.ρ t = F.ρ t₀ * (a t₀ / a t) ^ 3 := by
-  rw [density_scaling hd1 hdρ hapos hp hC t t₀]
-  have hx : 0 < a t / a t₀ := div_pos (hapos t) (hapos t₀)
+/-- Dust, `w = 0`: `ρ ∝ a⁻³` on the interval of the FLRW model `U`. -/
+lemma _root_.Cosmology.FLRW.density_scaling_dust (U : FLRW) {F : CosmicFluid}
+    {c : SpeedOfLight} (hdρ : DifferentiableOn ℝ F.ρ U.I)
+    (hp : F.EquationOfState (fun _ => 0) c)
+    (hC : ∀ s ∈ U.I, ContinuityEquation U.a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ U.I)
+    (ht₀ : t₀ ∈ U.I) : F.ρ t = F.ρ t₀ * (U.a t₀ / U.a t) ^ 3 := by
+  rw [U.density_scaling hdρ hp hC ht ht₀]
+  have hx : 0 < U.a t / U.a t₀ := div_pos (U.a_pos t ht) (U.a_pos t₀ ht₀)
   rw [show -(3 * (1 + (0 : ℝ))) = -((3 : ℕ) : ℝ) by norm_num, Real.rpow_neg hx.le,
     Real.rpow_natCast, ← inv_pow, inv_div]
 
-/-- Radiation, `w = 1/3`: `ρ ∝ a⁻⁴`. -/
-lemma density_scaling_radiation {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
-    (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
-    (hp : F.EquationOfState (fun _ => 1 / 3) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
-    (t t₀ : Time) :
-    F.ρ t = F.ρ t₀ * (a t₀ / a t) ^ 4 := by
-  rw [density_scaling hd1 hdρ hapos hp hC t t₀]
-  have hx : 0 < a t / a t₀ := div_pos (hapos t) (hapos t₀)
+/-- Radiation, `w = 1/3`: `ρ ∝ a⁻⁴` on the interval of the FLRW model `U`. -/
+lemma _root_.Cosmology.FLRW.density_scaling_radiation (U : FLRW) {F : CosmicFluid}
+    {c : SpeedOfLight} (hdρ : DifferentiableOn ℝ F.ρ U.I)
+    (hp : F.EquationOfState (fun _ => 1 / 3) c)
+    (hC : ∀ s ∈ U.I, ContinuityEquation U.a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ U.I)
+    (ht₀ : t₀ ∈ U.I) : F.ρ t = F.ρ t₀ * (U.a t₀ / U.a t) ^ 4 := by
+  rw [U.density_scaling hdρ hp hC ht ht₀]
+  have hx : 0 < U.a t / U.a t₀ := div_pos (U.a_pos t ht) (U.a_pos t₀ ht₀)
   rw [show -(3 * (1 + (1 / 3 : ℝ))) = -((4 : ℕ) : ℝ) by norm_num, Real.rpow_neg hx.le,
     Real.rpow_natCast, ← inv_pow, inv_div]
 
-/-- Vacuum energy, `w = -1`: `ρ` is constant. -/
-lemma density_scaling_vacuum {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
-    (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
-    (hp : F.EquationOfState (fun _ => -1) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
-    (t t₀ : Time) :
-    F.ρ t = F.ρ t₀ := by
-  rw [density_scaling hd1 hdρ hapos hp hC t t₀,
+/-- Vacuum energy, `w = -1`: `ρ` is constant on the interval of the FLRW model `U`. -/
+lemma _root_.Cosmology.FLRW.density_scaling_vacuum (U : FLRW) {F : CosmicFluid}
+    {c : SpeedOfLight} (hdρ : DifferentiableOn ℝ F.ρ U.I)
+    (hp : F.EquationOfState (fun _ => -1) c)
+    (hC : ∀ s ∈ U.I, ContinuityEquation U.a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ U.I)
+    (ht₀ : t₀ ∈ U.I) : F.ρ t = F.ρ t₀ := by
+  rw [U.density_scaling hdρ hp hC ht ht₀,
     show -(3 * (1 + (-1 : ℝ))) = 0 by norm_num, Real.rpow_zero, mul_one]
 
 /-!
