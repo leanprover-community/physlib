@@ -5,6 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 public import Physlib.ProbabilisticTheory.State.Basic
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Channel
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Traciality
@@ -113,6 +114,17 @@ lemma posSemidef_extend_mul (ω : (ofCStarAlgebra 𝒜).State) {ι : Type*} (a :
   simp [Finsupp.linearCombination_apply, Finsupp.sum, star_sum, Finset.sum_mul, Finset.mul_sum,
     mul_comm, mul_left_comm]
   exact Finset.sum_comm
+
+/-- If a projection `p` is certain in a state `ω`, that is `ω p = 1`, then `ω (p a p) = ω a` for
+every operator `a`. -/
+lemma extend_mul_mul_of_extend_eq_one (ω : (ofCStarAlgebra 𝒜).State) {p : 𝒜}
+    (hp : IsStarProjection p) (hω : ω.extend p = 1) (a : 𝒜) :
+    ω.extend (p * a * p) = ω.extend a := by
+  have h (b : 𝒜) : ω.extend (b * p) = ω.extend b := by
+    have h := PositiveLinearMap.norm_map_star_mul_sq_le ω.extend (star b) (1 - p)
+    rw [hp.one_sub.isSelfAdjoint.star_eq, hp.one_sub.isIdempotentElem.eq, map_sub, hω] at h
+    exact (sub_eq_zero.mp (by simpa [mul_sub] using h)).symm
+  rw [h, ← star_star (p * a), map_star, star_mul, hp.isSelfAdjoint.star_eq, h, map_star, star_star]
 
 /-! ## C. Tracial states -/
 

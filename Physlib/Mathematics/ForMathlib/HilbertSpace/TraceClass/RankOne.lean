@@ -26,6 +26,8 @@ operators that converges in the trace norm.
 - `ContinuousLinearMap.TraceClass.trace_smul_rankOne` : the trace of `A |x⟩⟨y|` is `⟪y, A x⟫`.
 - `ContinuousLinearMap.TraceClass.nonneg_iff_trace_smul_rankOne_nonneg` : positivity is tested
   on rank-one projections.
+- `ContinuousLinearMap.TraceClass.exists_rankOne_self_le` : a nonzero positive operator lies above
+  some `|x⟩⟨x|` with `x ≠ 0`.
 - `ContinuousLinearMap.TraceClass.norm_rankOne` : its trace norm is `‖x‖ ‖y‖`.
 - `ContinuousLinearMap.TraceClass.dense_span_rankOne` : the rank-one operators span a dense
   subspace.
@@ -116,6 +118,21 @@ lemma coe_selfRankOne (x : H) :
 
 lemma selfRankOne_nonneg (x : H) : 0 ≤ selfRankOne x :=
   nonneg_iff_isPositive.mpr (InnerProductSpace.isPositive_rankOne_self x)
+
+/-- A nonzero positive operator `T` satisfies `|x⟩⟨x| ≤ T` for some `x ≠ 0`. -/
+lemma exists_rankOne_self_le {T : H →L[ℂ] H} (hT : 0 ≤ T) (h0 : T ≠ 0) :
+    ∃ x : H, x ≠ 0 ∧ InnerProductSpace.rankOne ℂ x x ≤ T := by
+  have hS := CFC.sqrt_nonneg T
+  obtain ⟨v, hv⟩ : ∃ v, CFC.sqrt T v ≠ 0 :=
+    DFunLike.ne_iff.mp ((CFC.sqrt_eq_zero_iff T hT).not.mpr h0)
+  have hv0 : v ≠ 0 := fun h ↦ hv (by simp [h])
+  let u : H := ((‖v‖⁻¹ : ℝ) : ℂ) • v
+  refine ⟨CFC.sqrt T u, by simpa [u, hv0] using hv, ?_⟩
+  have h := conjugate_le_conjugate_of_nonneg
+    (InnerProductSpace.isStarProjection_rankOne_self (𝕜 := ℂ) (x := u)
+      (by simp [u, norm_smul, hv0])).le_one hS
+  rwa [mul_one, CFC.sqrt_mul_sqrt_self T hT, mul_def, mul_def, InnerProductSpace.comp_rankOne,
+    InnerProductSpace.rankOne_comp, hS.isSelfAdjoint.adjoint_eq] at h
 
 /-! ## C. Density of the rank-one operators -/
 
