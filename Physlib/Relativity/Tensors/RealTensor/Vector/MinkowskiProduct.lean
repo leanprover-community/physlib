@@ -5,6 +5,8 @@ Authors: Matteo Cipollina, Joseph Tooby-Smith
 -/
 module
 
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 /-!
@@ -225,6 +227,47 @@ lemma minkowskiProduct_eq_zero_forall_iff {d : ℕ} (p : Vector d) :
   · intro h
     subst h
     simp
+
+/-- The negated Minkowski product is non-degenerate as a bilinear form. -/
+lemma neg_minkowskiProduct_nondegenerate (d : ℕ) :
+    (-minkowskiProduct (d := d)).toBilinForm.Nondegenerate := by
+  have hsep : ∀ v : Vector d, (∀ w : Vector d, (-minkowskiProduct (d := d)).toBilinForm v w = 0) →
+      v = 0 := by
+    intro v hv
+    refine (minkowskiProduct_eq_zero_forall_iff v).mp fun w => ?_
+    simpa [ContinuousLinearMap.toBilinForm_apply] using hv w
+  refine ⟨hsep, fun w hw => hsep w fun v => ?_⟩
+  simpa [ContinuousLinearMap.toBilinForm_apply, minkowskiProduct_symm] using hw v
+
+lemma neg_minkowskiProduct_equiv_weightedSumSquares (d : ℕ) :
+    QuadraticMap.Equivalent
+      ((-minkowskiProduct (d := d)).toBilinForm.toQuadraticMap)
+      (QuadraticMap.weightedSumSquares ℝ (fun μ : Fin 1 ⊕ Fin d => -minkowskiMatrix μ μ)) := by
+  refine ⟨{
+    toLinearEquiv := valLinearEquiv d
+    map_app' := ?_ }⟩
+  intro v
+  rw [QuadraticMap.weightedSumSquares_apply, LinearMap.BilinMap.toQuadraticMap_apply,
+    ContinuousLinearMap.toBilinForm_apply]
+  have hneg : ((-minkowskiProduct (d := d)) v) v = -minkowskiProduct v v := by
+    simp
+  rw [hneg, minkowskiProduct_toCoord_minkowskiMatrix]
+  simp only [smul_eq_mul, neg_mul, Finset.sum_neg_distrib, mul_assoc]
+  rfl
+
+/-- The quadratic form of the negated Minkowski product has negative index one. -/
+lemma sigNeg_neg_minkowskiProduct_eq_one (d : ℕ) :
+    sigNeg ((-minkowskiProduct (d := d)).toBilinForm.toQuadraticMap) = 1 := by
+  rw [QuadraticForm.sigNeg_of_equiv_weightedSumSquares
+    (neg_minkowskiProduct_equiv_weightedSumSquares d)]
+  have hset : {μ : Fin 1 ⊕ Fin d | -minkowskiMatrix μ μ < 0} = {Sum.inl 0} := by
+    ext μ
+    rcases μ with i | i
+    · fin_cases i
+      simp
+    · simp [minkowskiMatrix.inr_i_inr_i]
+  rw [hset]
+  simp
 
 /-!
 
