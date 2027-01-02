@@ -381,6 +381,7 @@ public import Physlib.ProbabilisticTheory.Channel.Covariant
 public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.Channel.Reversible
+public import Physlib.ProbabilisticTheory.Channel.WeakContinuity
 public import Physlib.ProbabilisticTheory.Classical.ApproxObservables
 public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Physlib.ProbabilisticTheory.Classical.Channel
@@ -417,6 +418,7 @@ public import Physlib.ProbabilisticTheory.State.Metric
 public import Physlib.ProbabilisticTheory.State.Pairing
 public import Physlib.ProbabilisticTheory.State.Separation
 public import Physlib.ProbabilisticTheory.State.Symmetry
+public import Physlib.ProbabilisticTheory.State.WeakTopology
 public import Physlib.ProbabilisticTheory.State.Weight
 public import Physlib.ProbabilisticTheory.Weight.Basic
 public import Physlib.ProbabilisticTheory.Weight.Extension
