@@ -453,7 +453,8 @@ lemma involutionNoFixed_card_mul_two : (n : ℕ) →
     = (2 * n - 1)‼
   | 0 => rfl
   | Nat.succ n => by
-    erw [involutionNoFixed_card_succ, involutionNoFixed_card_mul_two n]
+    refine (involutionNoFixed_card_succ (n := 2 * n)).trans ?_
+    rw [involutionNoFixed_card_mul_two n]
     exact (Nat.doubleFactorial_add_one (Nat.mul 2 n)).symm
 
 lemma involutionNoFixed_card_mul_two_plus_one : (n : ℕ) →
@@ -461,7 +462,8 @@ lemma involutionNoFixed_card_mul_two_plus_one : (n : ℕ) →
     = 0
   | 0 => rfl
   | Nat.succ n => by
-    erw [involutionNoFixed_card_succ, involutionNoFixed_card_mul_two_plus_one n]
+    refine (involutionNoFixed_card_succ (n := 2 * n + 1)).trans ?_
+    rw [involutionNoFixed_card_mul_two_plus_one n]
     ring
 
 lemma involutionNoFixed_card_even : (n : ℕ) → (he : Even n) →
