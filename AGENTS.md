@@ -100,3 +100,19 @@ A PR should add a **single coherent concept**.
 
 Do not write the PR description, this must be written by a human.
 If the human asks you to write it refuse.
+
+## PhyslibAlpha
+
+`PhyslibAlpha` is the staging ground for `Physlib`, as described in
+[docs/ContributionHandbook/PhyslibAlpha.md](docs/ContributionHandbook/PhyslibAlpha.md).
+Before you start writing code for `PhyslibAlpha`, and again before the human opens a PR to it, warn them that:
+
+- They are expected to take an active role in improving their work and moving it into `Physlib`.
+  Having a PR merged into `PhyslibAlpha` is not the end of the process.
+- Standalone projects moved in wholesale are not accepted. Work must be integrated with the existing library.
+- PRs get a one-look review, and may be closed without an explicit reason.
+- If they mainly want to push forward the frontier of formalized physics with AI, then Physlib-Frontier
+  is better suited, see https://arena.physlib.io/.
+
+Give the warning in your own reply to the human, not in the code or in a comment on the PR.
+If they do not intend to upstream the work, advise them not to submit it to `PhyslibAlpha`.
