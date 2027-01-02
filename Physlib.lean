@@ -178,7 +178,6 @@ public import Physlib.Mathematics.ForMathlib.CountablySeparated
 public import Physlib.Mathematics.ForMathlib.Cutoff
 public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
 public import Physlib.Mathematics.ForMathlib.Distribution
-public import Physlib.Mathematics.ForMathlib.DyadicApprox
 public import Physlib.Mathematics.ForMathlib.Exponential
 public import Physlib.Mathematics.ForMathlib.FDerivCurry
 public import Physlib.Mathematics.ForMathlib.Fin
@@ -381,11 +380,11 @@ public import Physlib.ProbabilisticTheory.Channel.Covariant
 public import Physlib.ProbabilisticTheory.Channel.Effect
 public import Physlib.ProbabilisticTheory.Channel.Norm
 public import Physlib.ProbabilisticTheory.Channel.Reversible
-public import Physlib.ProbabilisticTheory.Classical.ApproxObservables
 public import Physlib.ProbabilisticTheory.Classical.Basic
 public import Physlib.ProbabilisticTheory.Classical.Channel
 public import Physlib.ProbabilisticTheory.Classical.CompletelyPositive
 public import Physlib.ProbabilisticTheory.Classical.Dirac
+public import Physlib.ProbabilisticTheory.Classical.DiscreteObservables
 public import Physlib.ProbabilisticTheory.Classical.Effect
 public import Physlib.ProbabilisticTheory.Classical.Koopman
 public import Physlib.ProbabilisticTheory.Classical.Measurable

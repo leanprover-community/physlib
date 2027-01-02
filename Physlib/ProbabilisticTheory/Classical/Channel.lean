@@ -5,26 +5,26 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.ProbabilisticTheory.Classical.ApproxObservables
+public import Physlib.ProbabilisticTheory.Channel.Effect
+public import Physlib.ProbabilisticTheory.Classical.DiscreteObservables
 
 /-!
 # Channels of classical systems
 
-A normal channel from a classical system is determined by the indicators of events.
+A channel from a classical system is determined by the indicators of events.
 
 ## i. Overview
 
-Every observable is the supremum of an increasing sequence of finite combinations of
-indicators. A normal channel preserves this supremum, so it is determined by the indicators.
+The sharp effects of a classical system are its events and they determine every channel.
 
 ## ii. Key results
 
-- `ProbabilisticTheory.Classical.ext_of_isNormal` : normal channels that agree on the indicators of
-  events are equal.
+- `ProbabilisticTheory.Classical.ext_of_indicator` : channels that agree on the indicators of events
+  are equal.
 
 ## iii. Table of contents
 
-- A. Normal channels are determined by events
+- A. Channels are determined by events
 
 ## iv. References
 
@@ -38,14 +38,14 @@ namespace ProbabilisticTheory.Classical
 
 variable {X : Type*} [MeasurableSpace X] {Q : ProbabilisticTheory}
 
-/-! ## A. Normal channels are determined by events -/
+/-! ## A. Channels are determined by events -/
 
-/-- Normal channels that agree on the indicators of all events are equal. -/
-lemma ext_of_isNormal {φ ψ : Channel (measurable X) Q} (hφ : φ.IsNormal) (hψ : ψ.IsNormal)
+/-- Channels that agree on the indicators of all events are equal. -/
+lemma ext_of_indicator {φ ψ : Channel (measurable X) Q}
     (h : ∀ s : Event X, φ (indicator s) = ψ (indicator s)) : φ = ψ := by
-  ext f
-  refine (hφ _ _ (monotone_approxObservables f) (isLUB_approxObservables f)).unique ?_
-  simpa only [Function.comp_def, approxObservables, apply_ofSimpleFunc_eq h] using
-    hψ _ _ (monotone_approxObservables f) (isLUB_approxObservables f)
+  refine Channel.ext_of_isSharp dense_span_sharp fun e he ↦ ?_
+  obtain ⟨s, hs⟩ := sharpEffectOrderIso.surjective ⟨e, he⟩
+  obtain rfl : indicator s = e := congrArg Subtype.val hs
+  exact h s
 
 end ProbabilisticTheory.Classical

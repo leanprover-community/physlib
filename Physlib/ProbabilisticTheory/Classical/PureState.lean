@@ -96,7 +96,7 @@ lemma exists_eq_dirac_of_isPure {ω : State (measurable X)} (hn : ω.IsNormal) (
   have := isZeroOneMeasure_of_isPure _ (by rw [ofDistribution_distribution ω hn]; exact hp)
   obtain ⟨x, hx⟩ := IsZeroOneMeasure.exists_eq_dirac_of_countablySeparated (μ := distribution ω hn)
   use x
-  apply ext_of_isNormal hn (isNormal_dirac x)
+  apply ext_of_indicator
   intro s
   rw [← measureReal_distribution ω hn s, hx, ← ofDistribution_indicator, ofDistribution_dirac]
 
