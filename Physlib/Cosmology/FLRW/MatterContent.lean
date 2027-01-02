@@ -291,18 +291,18 @@ lemma density_eq_of_continuityEquation_eos {a w f : Time → ℝ} {F : CosmicFlu
   `p = w ρ c²` and obeys the continuity equation on `S` has
   `ρ t = ρ t₀ (a t / a t₀)^(-3(1+w))` for `t` and `t₀` in `S`. -/
 lemma density_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ} {c : SpeedOfLight}
-    {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S) (hda : DifferentiableOn ℝ a S)
+    {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S) (hd1 : DifferentiableOn ℝ a S)
     (hapos : ∀ s ∈ S, 0 < a s) (hdρ : DifferentiableOn ℝ F.ρ S)
     (hp : F.EquationOfState (fun _ => w) c)
     (hC : ∀ s ∈ S, ContinuityEquation a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ S)
     (ht₀ : t₀ ∈ S) : F.ρ t = F.ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w))) := by
   have hla : DifferentiableOn ℝ (fun s => Real.log (a s)) S :=
-    hda.log fun s hs => (hapos s hs).ne'
+    hd1.log fun s hs => (hapos s hs).ne'
   rw [density_eq_of_continuityEquation_eos (f := fun s => Real.log (a s) * (1 + w))
     hS hS' hdρ (hla.mul_const _)
     (fun s hs => by
       rw [Time.deriv_mul_const _ _ (hla.differentiableAt (hS.mem_nhds hs)),
-        deriv_log_eq_hubbleConstant (hda.differentiableAt (hS.mem_nhds hs)) (hapos s hs).ne']
+        deriv_log_eq_hubbleConstant (hd1.differentiableAt (hS.mem_nhds hs)) (hapos s hs).ne']
       ring)
     hp hC ht ht₀,
     Real.rpow_def_of_pos (div_pos (hapos t ht) (hapos t₀ ht₀)),
@@ -326,7 +326,7 @@ lemma _root_.Cosmology.FLRW.density_scaling (U : FLRW) {F : CosmicFluid} {w : �
   barotropic equation of state `p = w ρ c²`, obeys the continuity equation. -/
 lemma continuityEquation_of_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ}
     {c : SpeedOfLight} {S : Set Time} {ρ₀ a₀ : ℝ} (hS : IsOpen S)
-    (hda : DifferentiableOn ℝ a S) (hapos : ∀ s ∈ S, 0 < a s) (ha₀ : 0 < a₀)
+    (hd1 : DifferentiableOn ℝ a S) (hapos : ∀ s ∈ S, 0 < a s) (ha₀ : 0 < a₀)
     (hρ : ∀ s ∈ S, F.ρ s = ρ₀ * (a s / a₀) ^ (-(3 * (1 + w))))
     (hp : F.EquationOfState (fun _ => w) c) {t : Time} (ht : t ∈ S) :
     ContinuityEquation a F.ρ F.p c t := by
@@ -339,7 +339,7 @@ lemma continuityEquation_of_scaling {a : Time → ℝ} {F : CosmicFluid} {w : �
   have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
   have ha := (hapos t ht).ne'
   have ha₀' := ha₀.ne'
-  have hA := hasDerivAt_mk_of_differentiableAt (hda.differentiableAt (hS.mem_nhds ht))
+  have hA := hasDerivAt_mk_of_differentiableAt (hd1.differentiableAt (hS.mem_nhds ht))
   obtain ⟨τ⟩ := t
   have hx : a ⟨τ⟩ / a₀ ≠ 0 := div_ne_zero ha ha₀'
   have hP := ((hA.div_const a₀).rpow_const (p := -(3 * (1 + w))) (Or.inl hx)).const_mul ρ₀
