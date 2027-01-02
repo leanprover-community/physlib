@@ -265,8 +265,11 @@ noncomputable def particleHorizon (c : SpeedOfLight) (t : Time) : ℝ :=
 noncomputable def eventHorizon (c : SpeedOfLight) (t : Time) : ℝ :=
   (c : ℝ) * ∫ τ in {τ : ℝ | (⟨τ⟩ : Time) ∈ U.I ∧ t.val < τ}, 1 / U.a ⟨τ⟩
 
-/-- The particle horizon of the flat power-law model `a = (t / t₀) ^ n` with `n < 1`, at `t > 0`, is
-  `c t₀^n t^(1 - n) / (1 - n)`. -/
+/-- For the flat power-law model `a = (t / t₀) ^ n` with `n < 1`, the integral of `c / a` over
+  the interval `(0, t)` of the model, for `t > 0`, is `c t₀^n t^(1 - n) / (1 - n)`. For
+  `0 < n < 1` the time `t.val = 0` is the Big Bang and this is the particle horizon. For `n ≤ 0`
+  it is not a Big Bang: at `n = 0` the model is Minkowski spacetime, where `t.val = 0` is only the
+  edge of the time chart and the value `c t` is not a physical horizon. -/
 lemma particleHorizon_powerLaw {t₀ : Time} {c : SpeedOfLight} (ht₀ : 0 < t₀.val) {n : ℝ}
     (hn : n < 1) {t : Time} (ht : 0 < t.val) :
     (powerLaw t₀ ht₀ n).particleHorizon c t
