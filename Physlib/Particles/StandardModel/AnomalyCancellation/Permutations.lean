@@ -49,14 +49,15 @@ def chargeMap (f : PermGroup n) : (SMCharges n).Charges →ₗ[ℚ] (SMCharges n
 def repCharges {n : ℕ} : Representation ℚ (PermGroup n) (SMCharges n).Charges where
   toFun f := chargeMap f⁻¹
   map_mul' f g := by
-    simp only [PermGroup]
     apply LinearMap.ext
     intro S
     rw [charges_eq_toSpecies_eq]
     intro i
-    simp only [mul_apply_eq_comp]
-    erw [toSMSpecies_toSpecies_inv, toSMSpecies_toSpecies_inv, toSMSpecies_toSpecies_inv]
-    rfl
+    refine (toSMSpecies_toSpecies_inv _ _).trans ?_
+    refine Eq.trans ?_ (toSMSpecies_toSpecies_inv i fun j =>
+      toSpecies j (toSpeciesEquiv.symm fun k => toSpecies k S ∘ ⇑(g⁻¹ k)) ∘ ⇑(f⁻¹ j)).symm
+    exact (congrArg (· ∘ ⇑(f⁻¹ i))
+      (toSMSpecies_toSpecies_inv i fun k => toSpecies k S ∘ ⇑(g⁻¹ k))).symm
   map_one' := by
     apply LinearMap.ext
     intro S
