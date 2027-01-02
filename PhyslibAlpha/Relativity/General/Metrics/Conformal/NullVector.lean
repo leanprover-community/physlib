@@ -24,6 +24,7 @@ identically, explaining why conformally flat metrics cannot bend light rays.
 ## ii. Key results
 
 - `IsNullVector` : the null-cone predicate `g_{μν} v^μ v^ν = 0`
+- `isNullVector_iff` : the null-cone predicate written as the vanishing metric quadratic form
 - `isNullVector_conformal_iff` : invariance of the null cone under nonzero conformal rescalings
 
 ## iii. Table of contents
@@ -72,6 +73,12 @@ A vector is null when the metric quadratic form vanishes on it.
 def IsNullVector {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (v : Fin 1 ⊕ Fin d → ℝ) : Prop :=
   (∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d, C.gComp x μ ν * v μ * v ν) = 0
+
+/-- Characterization of a null vector: the metric quadratic form vanishes. -/
+lemma isNullVector_iff {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
+    (v : Fin 1 ⊕ Fin d → ℝ) :
+    IsNullVector C x v ↔
+      (∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d, C.gComp x μ ν * v μ * v ν) = 0 := Iff.rfl
 
 /-!
 
