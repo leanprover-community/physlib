@@ -99,12 +99,6 @@ lemma causallyFollows_zero_smul {Λ : LorentzGroup d} (hΛ : LorentzGroup.IsOrth
     _ = ⟪Λ • u, Λ • (Λ⁻¹ • e)⟫ₘ := (minkowskiProduct_invariant _ _ Λ).symm
     _ = ⟪Λ • u, e⟫ₘ := by rw [smul_inv_smul]
 
-/-- The vectors between two transformed events are the Lorentz image of the original vector. -/
-lemma smul_sub_smul (g : PoincareGroup d) (p q : SpaceTime d) :
-    g • q - g • p = g.lorentz • (q - p) := by
-  rw [smul_def, smul_def, Lorentz.Vector.smul_sub]
-  abel
-
 end Cone
 
 section Order
