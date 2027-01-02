@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Riemann.Basic
+public import Physlib.Relativity.General.Riemann.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import Physlib.Relativity.Tensors.Reindexing
 
@@ -67,12 +67,12 @@ Ricci components `Ric_{σν}`.
 contravariant metric components. -/
 noncomputable def ricciOfRiemannComp {d : ℕ} (ginv : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
     (R : RiemannTensor d) (σ ν : Fin 1 ⊕ Fin d) : ℝ :=
-  ∑ k, ∑ l, ginv k l * R.comp k σ l ν
+  ∑ k, ∑ l, ginv k l * R.component k σ l ν
 
 /-- The Ricci components as the double sum `∑ k l, g^{kl} R_{kσlν}` against the inverse metric. -/
 lemma ricciOfRiemannComp_def {d : ℕ} (ginv : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
     (R : RiemannTensor d) (σ ν : Fin 1 ⊕ Fin d) :
-    ricciOfRiemannComp ginv R σ ν = ∑ k, ∑ l, ginv k l * R.comp k σ l ν := rfl
+    ricciOfRiemannComp ginv R σ ν = ∑ k, ∑ l, ginv k l * R.component k σ l ν := rfl
 
 /-- The Riemann contraction is symmetric in its two free indices when the inverse metric is
 symmetric: `Ric_{σν} = Ric_{νσ}`. -/
@@ -82,7 +82,7 @@ lemma ricciOfRiemannComp_symm {d : ℕ} (ginv : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fi
   simp only [ricciOfRiemannComp_def]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
-  rw [hginv l k, R.comp_pair_symm l σ k ν]
+  rw [hginv l k, R.component_pair_symm l σ k ν]
 
 /-- The all-covariant Ricci tensor of a Riemann tensor and an inverse metric, with components
 `Ric_{σν} = ∑ k l, g^{kl} R_{kσlν}`. -/
@@ -149,7 +149,7 @@ sum `∑ k, g^{kk} R_{kσkν}`. -/
 lemma ricciOfRiemannComp_eq_diag {d : ℕ} (ginv : Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ)
     (hdiag : ∀ k l, k ≠ l → ginv k l = 0) (R : RiemannTensor d)
     (σ ν : Fin 1 ⊕ Fin d) :
-    ricciOfRiemannComp ginv R σ ν = ∑ k, ginv k k * R.comp k σ k ν := by
+    ricciOfRiemannComp ginv R σ ν = ∑ k, ginv k k * R.component k σ k ν := by
   simp only [ricciOfRiemannComp_def]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Finset.sum_eq_single k]

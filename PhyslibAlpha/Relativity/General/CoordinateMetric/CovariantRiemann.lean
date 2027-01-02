@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
-import PhyslibAlpha.Relativity.General.Riemann.Basic
+import Physlib.Relativity.General.Riemann.Basic
 import Mathlib.Tactic.Ring
 
 /-!

@@ -95,7 +95,7 @@ lemma ricciComp_eq_ricciOfRiemannComp {d : ℕ} (C : CoordinateMetric d) {x : Sp
     C.ricciComp x σ ν =
       ricciOfRiemannComp (C.ginvComp x) (C.toRiemannTensorOfC2 hdom hgC2) σ ν := by
   have hx : x ∈ C.domain := mem_of_mem_nhds hdom
-  simp only [ricciComp_def, ricciOfRiemannComp, RiemannTensor.comp,
+  simp only [ricciComp_def, ricciOfRiemannComp, RiemannTensor.component,
     C.toRiemannTensorOfC2_tensor, C.covariantRiemann_basis_repr_apply,
     C.riemannComp_eq_sum_ginvComp_covariantRiemannComp hx]
   rw [Finset.sum_comm]

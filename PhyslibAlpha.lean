@@ -1011,7 +1011,6 @@ public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
-public import PhyslibAlpha.Relativity.General.Riemann.Basic
 public import PhyslibAlpha.Relativity.General.Riemann.Kretschmann
 public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere

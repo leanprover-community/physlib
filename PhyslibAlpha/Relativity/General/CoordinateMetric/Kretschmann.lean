@@ -94,9 +94,9 @@ lemma kretschmann_eq_kretschmannOfRiemann {d : ℕ} (C : CoordinateMetric d) {x 
       kretschmannOfRiemann (C.ginvComp x) (C.toRiemannTensorOfC2 hdom hgC2) := by
   have hcomp : ∀ (ρ σ μ ν : Fin 1 ⊕ Fin d),
       C.covariantRiemannComp x ρ σ μ ν =
-        (C.toRiemannTensorOfC2 hdom hgC2).comp ρ σ μ ν := by
+        (C.toRiemannTensorOfC2 hdom hgC2).component ρ σ μ ν := by
     intro ρ σ μ ν
-    simp [RiemannTensor.comp, C.covariantRiemann_basis_repr_apply]
+    simp [RiemannTensor.component, C.covariantRiemann_basis_repr_apply]
   simp only [kretschmann_def, kretschmannOfRiemann_def, hcomp]
 
 /-- If the metric is constant in a neighbourhood of a spacetime point, its Kretschmann scalar
