@@ -5,17 +5,15 @@ Authors: Andrea Palessandro
 -/
 module
 
+public import Physlib.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.LieAlgebra.Adjoint
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Trivial
 public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.MatrixClosedSubgroup
 
 /-!
 # Matrix gauge transformations and gauge potentials on spacetime
 
-Matrix-valued formulas for smooth gauge transformations and gauge potentials on Minkowski spacetime
-for a global gauge group `G`: the active gauge transformation law and the Hermitian physics
-convention `a = −i A`.
+Matrix formulas for gauge potentials and gauge transformations on spacetime.
 
 ## i. Overview
 
@@ -33,7 +31,7 @@ This file specializes the general geometric theory to matrix gauge groups, using
 - `GlobalGaugeGroup.contDiff_val`, `GlobalGaugeGroup.rightMaurerCartan_val`, and
   `GlobalGaugeGroup.contDiff_rightMaurerCartan_val`
   identify `U^* θ_R` with the smooth matrix right logarithmic derivative `(∂_v U)(x) U(x)⁻¹`.
-- `GlobalGaugeGroup.groupLieAlgebra_adjoint_val` identifies `GroupLieAlgebra.adjoint` with matrix
+- `Matrix.ClosedSubgroup.lieMatrix_adjoint` identifies `GroupLieAlgebra.adjoint` with matrix
   conjugation `X ↦ g X g⁻¹`, and `GlobalGaugeGroup.contDiff_gaugePotential_val` gives joint matrix
   smoothness of any geometric gauge potential.
 - `GlobalGaugeGroup.gaugePotential_smul_form_val` expresses the geometric gauge action
@@ -48,8 +46,6 @@ This file specializes the general geometric theory to matrix gauge groups, using
   matrix-valued map on spacetime.
 - `GlobalGaugeGroup.rightMaurerCartan_val` : the pullback right Maurer–Cartan form `U^* θ_R`
   equals the matrix right logarithmic derivative `(∂_v U)(x) U(x)⁻¹`.
-- `GlobalGaugeGroup.groupLieAlgebra_adjoint_val` : compatibility of `GroupLieAlgebra.adjoint` with
-  matrix conjugation `G.adjoint`.
 - `GlobalGaugeGroup.contDiff_gaugePotential_val` : matrix smoothness of a geometric
   `GaugeTheory.GaugePotential` on spacetime.
 - `GlobalGaugeGroup.gaugePotential_smul_form_val` : the matrix gauge transformation law
@@ -62,7 +58,7 @@ This file specializes the general geometric theory to matrix gauge groups, using
 ## iii. Table of contents
 
 - A. Smooth local gauge transformations
-- B. Adjoint action and matrix smoothness of gauge potentials
+- B. Matrix smoothness of gauge potentials
 - C. Matrix gauge transformation law and Hermitian physics convention
 
 ## iv. References
@@ -136,25 +132,8 @@ lemma contDiff_rightMaurerCartan_val
 end LocalGaugeTransform
 
 /-!
-## B. Adjoint action and matrix smoothness of gauge potentials
+## B. Matrix smoothness of gauge potentials
 -/
-
-/-- The Lie-group adjoint action `GroupLieAlgebra.adjoint` on `G.toSubgroup` agrees with matrix
-  conjugation `G.adjoint`. -/
-lemma groupLieAlgebra_adjoint_val {G : GlobalGaugeGroup κ} (g : G.toSubgroup)
-    (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra G) G.toSubgroup) :
-    lieMatrix G (GroupLieAlgebra.adjoint 𝓘(ℝ, ClosedSubgroupLieAlgebra G) g X) =
-      (G.adjoint g ⟨lieMatrix G X, lieMatrix_mem G X⟩ : Matrix κ κ ℂ) := by
-  let C := ContinuousLinearMap.mulLeftRight ℝ (Matrix κ κ ℂ) g.1 (↑g.1⁻¹ : Matrix κ κ ℂ)
-  have hval := (Matrix.ClosedSubgroup.contMDiff_coe G (r := ∞)).mdifferentiable (by simp) 1
-  have hconj := ((contMDiff_mul_right (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞)
-      (a := g⁻¹)).comp
-      (contMDiff_mul_left (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra G)) (n := ∞) (a := g))).contMDiffAt
-    (x := (1 : G.toSubgroup)) |>.mdifferentiableAt (by simp)
-  have h := mfderiv_comp_apply_of_eq (1 : G.toSubgroup) hval hconj (by simp) X
-  have hmat := C.hasFDerivAt.hasMFDerivAt.comp (1 : G.toSubgroup) hval.hasMFDerivAt
-  refine (h.trans (mfderiv_coe_one G _)).symm.trans ?_
-  exact (congrArg (fun L => L X) hmat.mfderiv).trans (congrArg C (mfderiv_coe_one G X))
 
 /-- A smooth geometric gauge potential on `SpaceTime d` valued in the Lie algebra of `G` is
   jointly smooth in `(x, v)` as a map into `Matrix κ κ ℂ`. -/
@@ -186,8 +165,8 @@ lemma gaugePotential_smul_form_val
     lieMatrix G ((U • A).form x v) =
       ((U x).1 : Matrix κ κ ℂ) * lieMatrix G (A.form x v) * (↑(U x).1⁻¹ : Matrix κ κ ℂ) -
       fderiv ℝ (fun y => ((U y).1 : Matrix κ κ ℂ)) x v * (↑(U x).1⁻¹ : Matrix κ κ ℂ) := by
-  rw [GaugeTheory.GaugePotential.smul_form U A x v, map_sub, groupLieAlgebra_adjoint_val,
-    rightMaurerCartan_val, GlobalGaugeGroup.adjoint_val]
+  rw [GaugeTheory.GaugePotential.smul_form U A x v, map_sub, lieMatrix_adjoint,
+    rightMaurerCartan_val]
 
 /-- In the physics convention `a = −i A`, the additive shift is `+i (∂U) U⁻¹`. The identity
   holds in the ambient matrices; `a` is Hermitian when the gauge group is unitary

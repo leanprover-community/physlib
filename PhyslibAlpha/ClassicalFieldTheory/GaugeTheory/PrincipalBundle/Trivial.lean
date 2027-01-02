@@ -6,20 +6,18 @@ Authors: Andrea Palessandro
 module
 
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.GaugeAction
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.PrincipalBundle.Curvature
 
 /-!
-# Trivial principal bundles: smooth gauge transformations and gauge potentials
+# Gauge transformations, potentials and field strength on trivial principal bundles
 
-Specializing smooth gauge transformations and principal connections to the trivial principal
-bundle `Bundle.Trivial B G` over an arbitrary smooth real manifold `B` and smooth real Lie group
-`G`.
+Gauge potentials and field strength on the base describe connections and curvature on the bundle.
 
 ## i. Overview
 
 On the trivial principal `G`-bundle `Bundle.Trivial B G` over a smooth real manifold `B`, the
-general geometric objects of `PrincipalBundle/Connection.lean` and
-`PrincipalBundle/GaugeAction.lean` reduce to base-space fields:
+general constructions of `PrincipalBundle/Connection.lean`, `PrincipalBundle/GaugeAction.lean`
+and `PrincipalBundle/Curvature.lean` reduce to base-space fields:
 
 - **Smooth gauge transformations:** `GaugeTheory.smoothGaugeTransforms.trivialEquiv` gives a group
   isomorphism `smoothGaugeTransforms IB IG G (Bundle.Trivial B G) ≃* C^∞⟮IB, B; IG, G⟯`, sending
@@ -35,6 +33,10 @@ general geometric objects of `PrincipalBundle/Connection.lean` and
   (`GaugeTheory.GaugePotential.smul_form`), and restriction to the identity section
   intertwines the geometric gauge action on principal connections with the local action on
   potentials (`GaugeTheory.PrincipalConnection.trivialPotential_smul`).
+- **Field strength:** `GaugeTheory.GaugePotential.fieldStrength` pulls back the curvature
+  two-form `Ω` of `A.toPrincipalConnection` along the identity section `σ₀`, yielding
+  non-abelian gauge covariance `F_{U • A} = Ad_U ∘ F_A`, flatness of zero and pure-gauge
+  potentials, and the local Yang–Mills formula `F_A(v, w) = dA(v, w) + ⁅A(v), A(w)⁆`.
 
 ## ii. Key results
 
@@ -51,12 +53,19 @@ general geometric objects of `PrincipalBundle/Connection.lean` and
   smooth gauge potentials.
 - `GaugeTheory.PrincipalConnection.trivialPotential_smul` : equivariance of `trivialPotential`
   under `smoothGaugeTransforms.trivialEquiv`.
+- `GaugeTheory.GaugePotential.fieldStrength` : Yang–Mills field strength two-form on `B`,
+  bundled as `GaugeTheory.FieldStrength`, defined as `σ₀^* Ω_{toPrincipalConnection A}`.
+- `GaugeTheory.GaugePotential.fieldStrength_smul` : gauge covariance
+  `(U • A).fieldStrength = U • A.fieldStrength`.
+- `GaugeTheory.GaugePotential.fieldStrength_eq_mextDeriv_add_bracket` : local Yang–Mills
+  formula `F_A(v, w) = dA(v, w) + ⁅A(v), A(w)⁆`.
 
 ## iii. Table of contents
 
 - A. Smooth gauge transformations of the trivial bundle
 - B. Smooth gauge potentials and trivial-bundle connections
 - C. Active gauge action on potentials and the commuting square
+- D. Field strength on the trivial bundle
 
 ## iv. References
 
@@ -66,7 +75,7 @@ general geometric objects of `PrincipalBundle/Connection.lean` and
 
 @[expose] public section
 
-open Bundle GroupLieAlgebra MulOpposite TauCeti
+open Bundle DifferentialForm GroupLieAlgebra MulOpposite TauCeti
 open scoped ContDiff Manifold RightActions
 
 namespace GaugeTheory
@@ -179,6 +188,23 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   {G : Type*} [TopologicalSpace G] [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
   {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
 
+/-- The zero gauge potential on `B`, corresponding to the canonical trivial connection on
+`Bundle.Trivial B G`. -/
+noncomputable instance GaugePotential.instZero : Zero (GaugePotential IB IG B G) where
+  zero :=
+    { form := fun _ => 0
+      smooth := (contMDiff_mk_one_iff (I := IG) (G := G)).2 contMDiff_const }
+
+@[simp]
+lemma GaugePotential.zero_form (b : B) :
+    (0 : GaugePotential IB IG B G).form b = 0 := rfl
+
+/-- A gauge potential is a differentiable `GroupLieAlgebra`-valued `1`-form at every point of the
+base manifold. -/
+lemma GaugePotential.mdiffFormAt_form (A : GaugePotential IB IG B G) (b : B) :
+    MDiffFormAt IB (ofLinear IB A.form) b :=
+  mdiffFormAt_ofLinear_of_contMDiff_tangentSpace (n := ∞) (by simp) A.smooth b
+
 /-- Restrict a principal connection on `Bundle.Trivial B G` to the canonical identity section
 `b ↦ (b, 1)` to obtain a smooth gauge potential on `B`. -/
 noncomputable def PrincipalConnection.trivialPotential
@@ -258,6 +284,13 @@ lemma GaugePotential.toPrincipalConnection_form_apply
             (fun q : ManifoldTotalSpace G (Bundle.Trivial B G) =>
               ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm q).proj) p v)) +
       (PrincipalConnection.trivial IB IG G B).form p v := rfl
+
+@[simp]
+lemma GaugePotential.toPrincipalConnection_zero :
+    (0 : GaugePotential IB IG B G).toPrincipalConnection =
+      PrincipalConnection.trivial IB IG G B := by
+  ext p v
+  simp [GaugePotential.toPrincipalConnection_form_apply]
 
 @[simp]
 lemma GaugePotential.trivialPotential_toPrincipalConnection
@@ -422,5 +455,72 @@ lemma GaugePotential.smul_form (U : C^∞⟮IB, B; IG, G⟯) (A : GaugePotential
   rw [hA]
 
 end GaugeAction
+
+/-!
+## D. Field strength on the trivial bundle
+-/
+
+section FieldStrength
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {EG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
+  {HG : Type*} [TopologicalSpace HG] {IG : ModelWithCorners ℝ EG HG}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
+
+/-- The Yang–Mills field strength of a smooth gauge potential, obtained by pulling the curvature of
+the corresponding trivial-bundle connection back along the identity section. -/
+noncomputable def GaugePotential.fieldStrength (A : GaugePotential IB IG B G) :
+    FieldStrength IB IG B G :=
+  A.toPrincipalConnection.pullbackCurvature (PrincipalConnection.trivialIdentitySection B G)
+
+/-- The field strength of the zero gauge potential vanishes identically. -/
+@[simp]
+lemma GaugePotential.fieldStrength_zero :
+    (0 : GaugePotential IB IG B G).fieldStrength = 0 := by
+  ext b v
+  rw [GaugePotential.fieldStrength, GaugePotential.toPrincipalConnection_zero,
+    PrincipalConnection.pullbackCurvature_form_apply, PrincipalConnection.curvature_trivial]; rfl
+
+/-- The field strength on a trivial bundle transforms covariantly under smooth gauge
+transformations. -/
+lemma GaugePotential.fieldStrength_smul [IsTopologicalGroup G]
+    (U : C^∞⟮IB, B; IG, G⟯) (A : GaugePotential IB IG B G) :
+    (U • A).fieldStrength = U • A.fieldStrength := by
+  ext b v
+  let f := smoothGaugeTransforms.trivialEquiv.symm U
+  have hU : f.1.toEquivariantMap ((ManifoldTotalSpace.homeomorph G (Bundle.Trivial B G)).symm
+      (PrincipalConnection.trivialIdentitySection B G b)) = U b := by
+    simp only [PrincipalConnection.trivialIdentitySection]
+    rw [Homeomorph.symm_apply_apply, smoothGaugeTransforms.toEquivariantMap_one]
+    exact congrArg (fun φ : C^∞⟮IB, B; IG, G⟯ => φ b) (MulEquiv.apply_symm_apply _ U)
+  rw [GaugePotential.fieldStrength, GaugePotential.toPrincipalConnection_smul,
+    FieldStrength.smul_form]
+  have h := A.toPrincipalConnection.pullbackCurvature_smul_gauge f
+    (PrincipalConnection.contMDiff_trivialIdentitySection IB IG B G) b v
+  rwa [hU] at h
+
+/-- Any gauge transform of the zero potential has vanishing field strength. -/
+@[simp]
+lemma GaugePotential.fieldStrength_pureGauge [IsTopologicalGroup G] (U : C^∞⟮IB, B; IG, G⟯) :
+    (U • (0 : GaugePotential IB IG B G)).fieldStrength = 0 := by
+  rw [GaugePotential.fieldStrength_smul, GaugePotential.fieldStrength_zero]
+  ext x v; simp
+
+/-- The local Yang–Mills formula expresses the field strength as the exterior derivative of the
+gauge potential plus the Lie bracket of its values. -/
+lemma GaugePotential.fieldStrength_eq_mextDeriv_add_bracket
+    (A : GaugePotential IB IG B G) (b : B) (v w : TangentSpace IB b) :
+    A.fieldStrength.form b ![v, w] =
+      mextDeriv IB (ofLinear IB A.form) b ![v, w] + ⁅A.form b v, A.form b w⁆ := by
+  have h := A.toPrincipalConnection.pullbackCurvature_eq_mextDeriv_add_bracket
+    (PrincipalConnection.contMDiff_trivialIdentitySection IB IG B G) b v w
+  have hpot : A.toPrincipalConnection.pullbackPotential
+      (PrincipalConnection.trivialIdentitySection B G) = A.form :=
+    congrArg GaugePotential.form (GaugePotential.trivialPotential_toPrincipalConnection A)
+  simpa [GaugePotential.fieldStrength, hpot] using h
+
+end FieldStrength
 
 end GaugeTheory

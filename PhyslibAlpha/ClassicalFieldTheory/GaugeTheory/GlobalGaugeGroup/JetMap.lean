@@ -6,14 +6,13 @@ Authors: Andrea Palessandro
 module
 
 public import Physlib.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.MatrixTaylorSeries
-public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.Connection
+public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.FieldStrength
 public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.GlobalGaugeGroup.JetOperations
 
 /-!
-# Jets of smooth gauge transformations and gauge potentials
+# Jets of smooth gauge transformations, potentials and field strength
 
-Taking Taylor series at a point sends smooth gauge transformations to gauge jets and smooth gauge
-potentials to Lie algebra jets.
+Taylor series at a point give jets of gauge transformations, potentials and field strength.
 
 ## i. Overview
 
@@ -36,6 +35,12 @@ value on the coordinate basis vector `e_μ`. The Taylor series `J(A_μ)` is a Li
 `a = −i A`, which is Hermitian when `G` is unitary, the law reads
 `J(a_μ) ↦ J(U) J(a_μ) J(U)⁻¹ + i ω_μ(J(U))`.
 
+Likewise, taking the Taylor series of the geometric field strength `F_{μν}(x) = F_A(x; e_μ, e_ν)`
+produces a Lie algebra jet `G.fieldStrengthJetAt x₀ A μ ν`. It agrees with the formal jet formula
+`∂_μ J(A_ν) − ∂_ν J(A_μ) + [J(A_μ), J(A_ν)]` (`GlobalGaugeGroup.fieldStrengthJetAt_eq`), is
+antisymmetric in `(μ, ν)`, and intertwines the geometric gauge action on potentials with the
+adjoint jet action `G.adjointJ (G.gaugeJetAt x₀ U)` (`GlobalGaugeGroup.fieldStrengthJetAt_smul`).
+
 ## ii. Key results
 
 - `GlobalGaugeGroup.gaugeJetAt` : the jet at `x₀` of a smooth local gauge map, as a group
@@ -48,11 +53,18 @@ value on the coordinate basis vector `e_μ`. The Taylor series `J(A_μ)` is a Li
   potential in direction `μ`.
 - `GlobalGaugeGroup.potentialJetAt_smul` : taking jets intertwines the geometric gauge action on
   potentials with `GlobalGaugeGroup.adjointJ` and `GlobalGaugeGroup.maurerCartan`.
+- `GlobalGaugeGroup.fieldStrengthJetAt` : the Lie algebra jet at `x₀` of the geometric field
+  strength in directions `(μ, ν)`.
+- `GlobalGaugeGroup.fieldStrengthJetAt_eq` : formal Yang–Mills formula
+  `∂_μ J(A_ν) − ∂_ν J(A_μ) + [J(A_μ), J(A_ν)]` on jets.
+- `GlobalGaugeGroup.fieldStrengthJetAt_smul` : taking jets intertwines gauge covariance of the
+  field strength with `GlobalGaugeGroup.adjointJ`.
 
 ## iii. Table of contents
 
 - A. Smooth gauge transformations to gauge jets
 - B. Smooth gauge potentials to Lie algebra jets
+- C. Field strength jets
 
 ## iv. References
 
@@ -277,5 +289,94 @@ lemma neg_I_smul_potentialJetAt_smul (x₀ : SpaceTime)
         Complex.I • (G.maurerCartan (G.gaugeJetAt x₀ U) μ : Matrix κ κ SpaceTimeAlgebra) := by
   rw [potentialJetAt_smul, AddSubgroupClass.coe_sub, adjointJ_val, smul_sub, mul_smul_comm,
     smul_mul_assoc, neg_smul, neg_smul, sub_neg_eq_add]
+
+/-!
+
+## C. Field strength jets
+
+-/
+
+/-- The Lie algebra jet at a spacetime point of the geometric field strength `F_A(·; e_μ, e_ν)`
+  of a smooth gauge potential, obtained by taking the entrywise Taylor series of its component. -/
+noncomputable def fieldStrengthJetAt (x₀ : SpaceTime)
+    (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
+      SpaceTime G.toSubgroup) (μ ν : Fin 1 ⊕ Fin 3) : G.jetLieSubalgebra :=
+  ⟨taylorSeriesMatrix x₀ fun x =>
+      lieMatrix G (A.fieldStrength.form x ![Lorentz.Vector.basis μ, Lorentz.Vector.basis ν]),
+    G.taylorSeriesMatrix_mem_jetLieAlgebra x₀
+      (contDiff_gaugePotential_fieldStrength_val A (Lorentz.Vector.basis μ)
+        (Lorentz.Vector.basis ν))
+      fun _ => lieMatrix_mem G _⟩
+
+@[simp]
+lemma fieldStrengthJetAt_val (x₀ : SpaceTime)
+    (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
+      SpaceTime G.toSubgroup) (μ ν : Fin 1 ⊕ Fin 3) :
+    (G.fieldStrengthJetAt x₀ A μ ν : Matrix κ κ SpaceTimeAlgebra) =
+      taylorSeriesMatrix x₀ fun x =>
+        lieMatrix G (A.fieldStrength.form x ![Lorentz.Vector.basis μ, Lorentz.Vector.basis ν]) :=
+  rfl
+
+/-- Evaluating the field strength jet at the base point recovers the field strength component at
+  that point. -/
+lemma evalLie_fieldStrengthJetAt (x₀ : SpaceTime)
+    (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
+      SpaceTime G.toSubgroup) (μ ν : Fin 1 ⊕ Fin 3) :
+    (G.evalLie (G.fieldStrengthJetAt x₀ A μ ν) : Matrix κ κ ℂ) =
+      lieMatrix G (A.fieldStrength.form x₀ ![Lorentz.Vector.basis μ, Lorentz.Vector.basis ν]) := by
+  rw [evalLie_val, fieldStrengthJetAt_val, mapMatrix_constantCoeff_taylorSeriesMatrix]
+
+/-- The jet of the geometric field strength equals the formal Yang–Mills combination of the
+  potential jets and their Lie bracket. -/
+lemma fieldStrengthJetAt_eq (x₀ : SpaceTime)
+    (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
+      SpaceTime G.toSubgroup) (μ ν : Fin 1 ⊕ Fin 3) :
+    G.fieldStrengthJetAt x₀ A μ ν =
+      G.derivJ μ (G.potentialJetAt x₀ A ν) - G.derivJ ν (G.potentialJetAt x₀ A μ) +
+        ⁅G.potentialJetAt x₀ A μ, G.potentialJetAt x₀ A ν⁆ := by
+  let a (ρ : Fin 1 ⊕ Fin 3) (x : SpaceTime) := lieMatrix G (A.form x (Lorentz.Vector.basis ρ))
+  have hA (ρ : Fin 1 ⊕ Fin 3) : ContDiff ℝ ∞ (a ρ) :=
+    (contDiff_gaugePotential_val A).comp (contDiff_id.prodMk contDiff_const)
+  have hd (σ ρ : Fin 1 ⊕ Fin 3) : ContDiff ℝ ∞ (∂_ σ (a ρ)) :=
+    SpaceTime.contDiff_deriv σ _ (ContDiff.of_le (n := ∞) (hA ρ) (by simp))
+  have hmul (σ ρ : Fin 1 ⊕ Fin 3) : ContDiff ℝ ∞ (a σ * a ρ) := (hA σ).mul (hA ρ)
+  apply Subtype.ext
+  rw [fieldStrengthJetAt_val, AddMemClass.coe_add, AddSubgroupClass.coe_sub,
+    LieSubalgebra.coe_bracket, Ring.lie_def, derivJ_potentialJetAt, derivJ_potentialJetAt,
+    potentialJetAt_val, potentialJetAt_val,
+    ← taylorSeriesMatrix_sub x₀ (hd μ ν) (hd ν μ),
+    ← taylorSeriesMatrix_mul x₀ (hA μ) (hA ν), ← taylorSeriesMatrix_mul x₀ (hA ν) (hA μ),
+    ← taylorSeriesMatrix_sub x₀ (hmul μ ν) (hmul ν μ),
+    ← taylorSeriesMatrix_add x₀
+      (show ContDiff ℝ ∞ (∂_ μ (a ν) - ∂_ ν (a μ)) from (hd μ ν).sub (hd ν μ))
+      (show ContDiff ℝ ∞ (a μ * a ν - a ν * a μ) from (hmul μ ν).sub (hmul ν μ))]
+  exact congrArg (taylorSeriesMatrix x₀) (funext fun x =>
+    gaugePotential_fieldStrength_val A x (Lorentz.Vector.basis μ) (Lorentz.Vector.basis ν))
+
+/-- The field strength jet is antisymmetric in its Lorentz indices. -/
+lemma fieldStrengthJetAt_swap (x₀ : SpaceTime)
+    (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
+      SpaceTime G.toSubgroup) (μ ν : Fin 1 ⊕ Fin 3) :
+    G.fieldStrengthJetAt x₀ A ν μ = -G.fieldStrengthJetAt x₀ A μ ν := by
+  rw [fieldStrengthJetAt_eq, fieldStrengthJetAt_eq, ← lie_skew (G.potentialJetAt x₀ A μ)]; abel
+
+/-- Taking jets intertwines the geometric gauge action on potentials with the adjoint
+  representation of the gauge jet group. -/
+lemma fieldStrengthJetAt_smul (x₀ : SpaceTime)
+    (U : C^∞⟮𝓘(ℝ, SpaceTime), SpaceTime; 𝓘(ℝ, ClosedSubgroupLieAlgebra G), G.toSubgroup⟯)
+    (A : GaugeTheory.GaugePotential 𝓘(ℝ, SpaceTime) 𝓘(ℝ, ClosedSubgroupLieAlgebra G)
+      SpaceTime G.toSubgroup) (μ ν : Fin 1 ⊕ Fin 3) :
+    G.fieldStrengthJetAt x₀ (U • A) μ ν =
+      G.adjointJ (G.gaugeJetAt x₀ U) (G.fieldStrengthJetAt x₀ A μ ν) := by
+  have hF := contDiff_gaugePotential_fieldStrength_val A
+    (Lorentz.Vector.basis μ) (Lorentz.Vector.basis ν)
+  have hUF : ContDiff ℝ ∞ ((fun x : SpaceTime => ((U x).1 : Matrix κ κ ℂ)) * _) :=
+    (contDiff_val U).mul hF
+  have hUinv : ContDiff ℝ ∞ fun x => (↑(U x).1⁻¹ : Matrix κ κ ℂ) := contDiff_val U⁻¹
+  apply Subtype.ext
+  simp only [fieldStrengthJetAt_val, adjointJ_val, gaugeJetAt_val, gaugeJetAt_inv_val]
+  rw [← taylorSeriesMatrix_mul x₀ (contDiff_val U) hF, ← taylorSeriesMatrix_mul x₀ hUF hUinv]
+  exact congrArg (taylorSeriesMatrix x₀) (funext fun x =>
+    gaugePotential_fieldStrength_smul_val U A x (Lorentz.Vector.basis μ) (Lorentz.Vector.basis ν))
 
 end GlobalGaugeGroup

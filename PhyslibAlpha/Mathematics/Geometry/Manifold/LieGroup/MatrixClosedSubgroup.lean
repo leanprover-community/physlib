@@ -16,6 +16,7 @@ public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
 public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Physlib.Mathematics.ForMathlib.LinearLieAlgebra
+public import PhyslibAlpha.Mathematics.Geometry.Manifold.LieGroup.Adjoint
 
 /-!
 # Real analytic Lie group structure on closed matrix subgroups
@@ -65,6 +66,9 @@ identity to its matrix (`Matrix.ClosedSubgroup.mfderiv_coe_one`).
   realization of tangent vectors at the identity in `H.linearLieAlgebra`.
 - `Matrix.ClosedSubgroup.contMDiff_coe` and `Matrix.ClosedSubgroup.mfderiv_coe_one` :
   regularity of the matrix inclusion and its derivative `lieMatrix H` at `1`.
+- `Matrix.ClosedSubgroup.lieMatrix_adjoint` and `Matrix.ClosedSubgroup.lieMatrix_bracket` :
+  compatibility of `lieMatrix H` with `GroupLieAlgebra.adjoint` (matrix conjugation `g X g⁻¹`)
+  and the Lie bracket (matrix commutator `X Y - Y X`).
 
 ## iii. Table of contents
 
@@ -685,6 +689,86 @@ lemma mfderiv_coe_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
     modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id, Set.range_id,
     fderivWithin_univ, chartAt_one_one, hcomp]
   exact congrArg (fun L => L X) hfderiv.fderiv
+
+/-- The Lie-group adjoint action on `H.toSubgroup` corresponds under `lieMatrix H` to matrix
+conjugation `X ↦ g X g⁻¹`. -/
+lemma lieMatrix_adjoint (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) (g : H.toSubgroup)
+    (X : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup) :
+    lieMatrix H (GroupLieAlgebra.adjoint 𝓘(ℝ, ClosedSubgroupLieAlgebra H) g X) =
+      (g.1 : Matrix κ κ ℂ) * lieMatrix H X * (↑g.1⁻¹ : Matrix κ κ ℂ) := by
+  let C := ContinuousLinearMap.mulLeftRight ℝ (Matrix κ κ ℂ) g.1 (↑g.1⁻¹ : Matrix κ κ ℂ)
+  have hval := (contMDiff_coe H (r := ∞)).mdifferentiable (by simp) (1 : H.toSubgroup)
+  have hconj := ((contMDiff_mul_right (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra H)) (n := ∞)
+      (a := g⁻¹)).comp
+      (contMDiff_mul_left (I := 𝓘(ℝ, ClosedSubgroupLieAlgebra H)) (n := ∞) (a := g))).contMDiffAt
+    (x := (1 : H.toSubgroup)) |>.mdifferentiableAt (by simp)
+  have h := mfderiv_comp_apply_of_eq (1 : H.toSubgroup) hval hconj (by simp) X
+  have hmat := C.hasFDerivAt.hasMFDerivAt.comp (1 : H.toSubgroup) hval.hasMFDerivAt
+  refine (h.trans (mfderiv_coe_one H _)).symm.trans ?_
+  exact (congrArg (fun L => L X) hmat.mfderiv).trans (congrArg C (mfderiv_coe_one H X))
+
+private lemma hasMFDerivAt_coe_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
+    HasMFDerivAt 𝓘(ℝ, ClosedSubgroupLieAlgebra H) (ambientModelWithCorners κ)
+      (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ)) 1 (lieMatrix H) :=
+  ((contMDiff_coe H (r := ∞)).mdifferentiable (by simp) 1).hasMFDerivAt.congr_mfderiv
+    (ContinuousLinearMap.ext (mfderiv_coe_one H))
+
+private lemma hasMFDerivAt_coe_inv_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ)) :
+    HasMFDerivAt 𝓘(ℝ, ClosedSubgroupLieAlgebra H) (ambientModelWithCorners κ)
+      (fun g : H.toSubgroup => (↑g.1⁻¹ : Matrix κ κ ℂ)) 1 (-lieMatrix H) := by
+  let IH := 𝓘(ℝ, ClosedSubgroupLieAlgebra H)
+  have hinv_deriv : HasMFDerivAt IH IH (Inv.inv : H.toSubgroup → H.toSubgroup) 1
+      (-ContinuousLinearMap.id ℝ _) := by
+    rw [← GroupLieAlgebra.mfderiv_inv_one IH (G := H.toSubgroup)]
+    exact ((contMDiff_inv (I := IH) (n := ∞)).contMDiffAt.mdifferentiableAt (by simp)).hasMFDerivAt
+  exact ((by rw [inv_one]; exact hasMFDerivAt_coe_one H :
+    HasMFDerivAt IH (ambientModelWithCorners κ) (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ))
+      (1 : H.toSubgroup)⁻¹ (lieMatrix H)).comp 1 hinv_deriv).congr_mfderiv
+    (ContinuousLinearMap.ext fun v => map_neg (lieMatrix H) v)
+
+/-- The derivative at the identity of matrix conjugation `g ↦ g M g⁻¹` on `H` is
+`X ↦ X M - M X`. -/
+private lemma hasMFDerivAt_conj_one (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
+    (M : Matrix κ κ ℂ) :
+    HasMFDerivAt 𝓘(ℝ, ClosedSubgroupLieAlgebra H) (ambientModelWithCorners κ)
+      (fun g : H.toSubgroup => (g.1 : Matrix κ κ ℂ) * M * (↑g.1⁻¹ : Matrix κ κ ℂ))
+      (1 : H.toSubgroup)
+      (((ContinuousLinearMap.mul ℝ (Matrix κ κ ℂ)).flip M).comp (lieMatrix H) -
+        (ContinuousLinearMap.mul ℝ (Matrix κ κ ℂ) M).comp (lieMatrix H)) := by
+  have hB : HasFDerivAt (fun p : Matrix κ κ ℂ × Matrix κ κ ℂ => p.1 * p.2)
+      ((ContinuousLinearMap.mul ℝ (Matrix κ κ ℂ) (1 * M)).comp (ContinuousLinearMap.snd ℝ _ _) +
+        ((ContinuousLinearMap.mul ℝ (Matrix κ κ ℂ)).flip 1).comp (ContinuousLinearMap.fst ℝ _ _))
+      (1 * M, (1 : Matrix κ κ ℂ)) :=
+    (hasFDerivAt_fst.mul' hasFDerivAt_snd).congr_fderiv (ContinuousLinearMap.ext fun _ => rfl)
+  refine (hB.hasMFDerivAt.comp (1 : H.toSubgroup)
+    ((((ContinuousLinearMap.mul ℝ (Matrix κ κ ℂ)).flip M).hasFDerivAt.hasMFDerivAt.comp
+      (1 : H.toSubgroup) (hasMFDerivAt_coe_one H)).prodMk
+        (hasMFDerivAt_coe_inv_one H))).congr_mfderiv (ContinuousLinearMap.ext fun X => ?_)
+  exact (by noncomm_ring : 1 * M * -lieMatrix H X + lieMatrix H X * M * 1 =
+    lieMatrix H X * M - M * lieMatrix H X)
+
+/-- The map `lieMatrix` intertwines the Lie-group bracket with the matrix commutator. -/
+lemma lieMatrix_bracket (H : ClosedSubgroup (GeneralLinearGroup κ ℂ))
+    (X Y : GroupLieAlgebra 𝓘(ℝ, ClosedSubgroupLieAlgebra H) H.toSubgroup) :
+    lieMatrix H ⁅X, Y⁆ = lieMatrix H X * lieMatrix H Y - lieMatrix H Y * lieMatrix H X := by
+  have : IsNormableSpace ℝ (Matrix κ κ ℂ) := isNormableSpace_of_finiteDimensional
+  let IH := 𝓘(ℝ, ClosedSubgroupLieAlgebra H)
+  have hfn : (fun g : H.toSubgroup => (lieMatrix H).compContinuousAlternatingMap
+        (DifferentialForm.ofFun IH (fun h => GroupLieAlgebra.adjoint IH h Y) g)) =
+      DifferentialForm.ofFun IH (fun g : H.toSubgroup =>
+        (g.1 : Matrix κ κ ℂ) * lieMatrix H Y * (↑g.1⁻¹ : Matrix κ κ ℂ)) :=
+    funext fun g => ContinuousAlternatingMap.ext fun _ => lieMatrix_adjoint H g Y
+  have hcomp := congrArg (· ![X]) (DifferentialForm.mextDeriv_comp_clm (lieMatrix H)
+    (GroupLieAlgebra.mdiffFormAt_ofFun_adjoint IH 1 Y))
+  change DifferentialForm.mextDeriv IH _ 1 ![X] =
+      lieMatrix H (DifferentialForm.mextDeriv IH
+        (DifferentialForm.ofFun IH fun h => GroupLieAlgebra.adjoint IH h Y) 1 ![X]) at hcomp
+  rw [GroupLieAlgebra.mextDeriv_adjoint_one IH X Y, hfn] at hcomp
+  refine hcomp.symm.trans ((DifferentialForm.mextDeriv_ofFun_eq_mfderiv
+    (I := IH) (G := Matrix κ κ ℂ) (hasMFDerivAt_conj_one H (lieMatrix H Y)).mdifferentiableAt
+    X).trans ?_)
+  exact congrArg (NormedSpace.fromTangentSpace _)
+    (congrArg (· X) (hasMFDerivAt_conj_one H (lieMatrix H Y)).mfderiv)
 
 end Derivatives
 
