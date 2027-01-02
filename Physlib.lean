@@ -280,6 +280,7 @@ public import Physlib.Optics.Basic
 public import Physlib.Optics.Frequency
 public import Physlib.Optics.Interface.Fresnel
 public import Physlib.Optics.Interface.Jones
+public import Physlib.Optics.Polarization.Bargmann
 public import Physlib.Optics.Polarization.Basic
 public import Physlib.Optics.Polarization.CoherencyMatrix
 public import Physlib.Optics.Polarization.CoherencyStokes
