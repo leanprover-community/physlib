@@ -6,7 +6,7 @@ It does not cover meta-programs, only standard additions of definitions and lemm
 This should not be taken as a definitive guide, as every PR will be different.
 
 There is some subjectivity in reviewing PRs, so instead of framing this in terms of hard-set rules,
-this review check list is framed in terms of questions a reviewer might want to ask themsevles
+this review check list is framed in terms of questions a reviewer might want to ask themselves
 when reviewing a PR.
 
 ## Level 1: Subject area

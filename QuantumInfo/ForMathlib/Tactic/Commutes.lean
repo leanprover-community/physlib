@@ -111,7 +111,7 @@ attribute [aesop unsafe apply 50% (rule_sets := [Commutes])]
 --TODO: In `Mathlib.Analysis.Normed.Algebra.Exponential`, tag
 --   `Commute.exp_left`, `Commute.exp_right`, `Commute.exp`
 
---TODO: In cfc-relatated files, tag `Commute.cfc`, `IsSelfAdjoint.commute_cfc`,
+--TODO: In cfc-related files, tag `Commute.cfc`, `IsSelfAdjoint.commute_cfc`,
 -- `Commute.cfc_real`, `cfc_commute_cfc`, `cfcₙ_commute_cfcₙ`, `Commute.expUnitary`
 
 attribute [aesop simp (rule_sets := [Commutes])]
@@ -121,7 +121,7 @@ attribute [aesop simp (rule_sets := [Commutes])]
   mul_one one_mul mul_zero zero_mul add_zero zero_add pow_one pow_zero
   one_pow zero_pow
 
---Chekcing that `commutes` can now prove several other lemmas, which were not part
+--Checking that `commutes` can now prove several other lemmas, which were not part
 -- of the set of rules given above.
 example : type_of% @Commute.natCast_mul_self := by
   commutes

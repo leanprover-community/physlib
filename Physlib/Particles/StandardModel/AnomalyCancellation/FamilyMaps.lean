@@ -9,7 +9,7 @@ public import Physlib.Particles.StandardModel.AnomalyCancellation.Basic
 /-!
 # Family maps for the Standard Model ACCs
 
-We define the a series of maps between the charges for different numbers of families.
+We define a series of maps between the charges for different numbers of families.
 
 -/
 

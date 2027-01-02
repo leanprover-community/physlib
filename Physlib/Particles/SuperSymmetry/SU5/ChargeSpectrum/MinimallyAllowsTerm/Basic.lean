@@ -157,7 +157,7 @@ lemma minimallyAllowsTerm_iff_powerset_filter_eq :
 
 ### A.5. Minimally allows term iff powerset allowing term has cardinal one
 
-A charge spectrum `x` minimally allows a term `T` if and only the
+A charge spectrum `x` minimally allows a term `T` if and only if
 the number of members of its powerset which allow `T` is one.
 
 -/

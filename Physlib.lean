@@ -283,6 +283,7 @@ public import Physlib.Optics.Interface.Jones
 public import Physlib.Optics.Polarization.CoherencyMatrix
 public import Physlib.Optics.Polarization.CoherencyStokes
 public import Physlib.Optics.Polarization.Jones
+public import Physlib.Optics.Polarization.JonesPassivity
 public import Physlib.Optics.Polarization.Mueller
 public import Physlib.Optics.Polarization.Stokes
 public import Physlib.Optics.Wavelength

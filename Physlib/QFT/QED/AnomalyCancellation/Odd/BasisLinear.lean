@@ -29,9 +29,9 @@ conditions.
 ## iii. Table of contents
 
 - A. Splitting the charges up into groups
-  - A.1. The symmetric split: Spltting the charges up via `(n + 1) + 1`
-  - A.2. The shifted split: Spltting the charges up via `1 + n + n`
-  - A.3. The shifte shifted split: Spltting the charges up via `((1+n)+1) + n.succ`
+  - A.1. The symmetric split: Splitting the charges up via `(n + 1) + 1`
+  - A.2. The shifted split: Splitting the charges up via `1 + n + n`
+  - A.3. The shifted shifted split: Splitting the charges up via `((1+n)+1) + n.succ`
   - A.4. Relating the splittings together
 - B. The unshifted plane
   - B.1. The basis vectors of the unshifted plane as charges
@@ -103,7 +103,7 @@ section theDeltas
 
 /-!
 
-### A.1. The symmetric split: Spltting the charges up via `(n + 1) + 1`
+### A.1. The symmetric split: Splitting the charges up via `(n + 1) + 1`
 
 -/
 
@@ -138,7 +138,7 @@ lemma sum_odd (S : Fin (2 * n + 1) → ℚ) :
 
 /-!
 
-### A.2. The shifted split: Spltting the charges up via `1 + n + n`
+### A.2. The shifted split: Splitting the charges up via `1 + n + n`
 
 -/
 
@@ -168,7 +168,7 @@ lemma sum_oddShift (S : Fin (2 * n + 1) → ℚ) :
 
 /-!
 
-### A.3. The shifted shifted split: Spltting the charges up via `((1+n)+1) + n.succ`
+### A.3. The shifted shifted split: Splitting the charges up via `((1+n)+1) + n.succ`
 
 -/
 

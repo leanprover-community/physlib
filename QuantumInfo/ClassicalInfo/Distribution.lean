@@ -256,7 +256,7 @@ def expect_val (X : RandVar α T) : T := by
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The expectation value of a random variable over `α = Fin 2` is the same as `Mixable.mix`
-with probabiliy weight `X.distr 0` -/
+with probability weight `X.distr 0` -/
 theorem expect_val_eq_mixable_mix (d : ProbDistribution (Fin 2)) (x₁ x₂ : T) :
     expect_val ⟨![x₁, x₂], d⟩ = Mixable.mix (d 0) x₁ x₂ := by
   apply Mixable.to_U_inj
