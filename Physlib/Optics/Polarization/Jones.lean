@@ -241,8 +241,8 @@ instance instIsScalarTowerComplex : IsScalarTower ℂ JonesMatrix JonesVector wh
 /-- The adjoint of a Jones matrix transposes its action in the Hermitian inner product. -/
 lemma inner_smul_right (J : JonesMatrix) (u v : JonesVector) :
     ⟪u, J • v⟫_ℂ = ⟪J† • u, v⟫_ℂ := by
-  change ⟪u.val, J.mat • v.val⟫_ℂ = ⟪J.matᴴ • u.val, v.val⟫_ℂ
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_smul, Matrix.smul_eq_mulVec,
+  simp only [JonesVector.inner_eq_val, val_smul, mat_star,
+    EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_smul, Matrix.smul_eq_mulVec,
     Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
   rw [dotProduct_comm, Matrix.dotProduct_mulVec, dotProduct_comm]
 

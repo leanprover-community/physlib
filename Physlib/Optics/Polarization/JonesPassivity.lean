@@ -23,6 +23,8 @@ matrix `1 - J† * J`, so passivity is equivalent to positive semidefiniteness o
 
 The normalization matters at a dielectric interface, where the transmitted power can carry
 an additional factor depending on the refractive indices and the propagation angles.
+The argument uses the intensity convention of `Physlib.Optics.Polarization.Jones` and
+the quadratic form criterion `Matrix.posSemidef_iff_dotProduct_mulVec` in Mathlib.
 
 ## ii. Key results
 
@@ -31,6 +33,7 @@ an additional factor depending on the refractive indices and the propagation ang
 - `Optics.JonesMatrix.lossMatrix_inner` : Intensity drop as a Hermitian quadratic form.
 - `Optics.JonesMatrix.IsPassive` : Physical intensity non-amplification predicate.
 - `Optics.JonesMatrix.isPassive_iff_posSemidef` : Equivalence with `lossMatrix` positivity.
+- `Optics.JonesMatrix.IsPassive.posSemidef` : Dot-notation corollary for passive matrices.
 - `Optics.JonesMatrix.isPassive_one` : The identity element is passive.
 - `Optics.JonesMatrix.isPassive_zero` : The zero element is passive.
 - `Optics.JonesMatrix.IsPassive.mul` : Closure of passive elements under composition.
@@ -42,8 +45,7 @@ an additional factor depending on the refractive indices and the propagation ang
 
 ## iv. References
 
-The argument uses the intensity convention of `Physlib.Optics.Polarization.Jones` and
-the quadratic form criterion `Matrix.posSemidef_iff_dotProduct_mulVec` in Mathlib.
+There are currently no external references for this file.
 
 -/
 
@@ -75,12 +77,8 @@ lemma lossMatrix_isHermitian (J : JonesMatrix) : J.lossMatrix.mat.IsHermitian :=
 /-- The Hermitian quadratic form of the loss matrix equals the intensity lost by the input. -/
 lemma lossMatrix_inner (J : JonesMatrix) (v : JonesVector) :
     ⟪v, J.lossMatrix • v⟫_ℂ = ((v.intensity - (J • v).intensity : ℝ) : ℂ) := by
-  rw [lossMatrix, sub_smul, one_smul, inner_sub_right, mul_smul, inner_smul_right, star_star,
-    Complex.ofReal_sub, v.intensity_eq_inner, (J • v).intensity_eq_inner]
-
-private lemma inner_eq_dotProduct (u v : JonesVector) :
-    ⟪u, v⟫_ℂ = star u.val.ofLp ⬝ᵥ v.val.ofLp := by
-  rw [JonesVector.inner_eq_val, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
+  rw [lossMatrix, sub_smul, one_smul, inner_sub_right, mul_smul, inner_smul_right]
+  simp [JonesVector.intensity_eq_inner]
 
 /-!
 
@@ -96,19 +94,16 @@ def IsPassive (J : JonesMatrix) : Prop :=
 /-- A Jones matrix is passive if and only if its loss matrix is positive semidefinite. -/
 lemma isPassive_iff_posSemidef (J : JonesMatrix) :
     J.IsPassive ↔ J.lossMatrix.mat.PosSemidef := by
-  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-  refine ⟨fun h => ⟨J.lossMatrix_isHermitian, fun x => ?_⟩, fun ⟨_, h⟩ v => ?_⟩
-  · let v : JonesVector := ⟨WithLp.toLp 2 x⟩
-    have hv : star x ⬝ᵥ (J.lossMatrix.mat *ᵥ x) = ⟪v, J.lossMatrix • v⟫_ℂ := by
-      rw [inner_eq_dotProduct, val_smul, WithLp.ofLp_smul, Matrix.smul_eq_mulVec]
-    rw [hv, lossMatrix_inner]
-    exact Complex.zero_le_real.mpr (sub_nonneg.mpr (h v))
-  · have hv := h v.val.ofLp
-    have hq : star v.val.ofLp ⬝ᵥ (J.lossMatrix.mat *ᵥ v.val.ofLp) =
-        ⟪v, J.lossMatrix • v⟫_ℂ := by
-      rw [inner_eq_dotProduct, val_smul, WithLp.ofLp_smul, Matrix.smul_eq_mulVec]
-    rw [hq, lossMatrix_inner] at hv
-    exact sub_nonneg.mp (Complex.zero_le_real.mp hv)
+  rw [IsPassive, Matrix.posSemidef_iff_dotProduct_mulVec,
+    and_iff_right J.lossMatrix_isHermitian]
+  refine (JonesVector.equivEuclidean.trans (WithLp.equiv 2 _)).forall_congr fun v => ?_
+  rw [← sub_nonneg, ← Complex.zero_le_real, ← lossMatrix_inner]
+  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, JonesVector.equivEuclidean]
+
+/-- A passive Jones matrix has a positive semidefinite loss matrix. -/
+lemma IsPassive.posSemidef {J : JonesMatrix} (hJ : J.IsPassive) :
+    J.lossMatrix.mat.PosSemidef :=
+  (isPassive_iff_posSemidef J).mp hJ
 
 /-- The identity Jones matrix is passive. -/
 lemma isPassive_one : (1 : JonesMatrix).IsPassive := by
