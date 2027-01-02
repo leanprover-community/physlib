@@ -31,8 +31,10 @@ symmetric, as is the Hamiltonian.
   `[H_N, aᵢ†] = ℏ ωᵢ aᵢ†`, `[H_N, Nᵢ] = 0`.
 - `sum_number_apply`: `H_N ψ = (1/2m) ∑ᵢ pᵢ (pᵢ ψ) + V ψ` on Schwartz maps;
   `hamiltonian_apply_schwartz`: the Hamiltonian of `Basic.lean` acts on Schwartz maps as `H_N`;
-  `hamiltonian_inner_schwartz`: it is symmetric on the Schwartz submodule.
-- `numberOperator_isSymmetric`: the number operators are symmetric.
+  `hamiltonian_domain_eq`, `hamiltonian_isSymmetric`: the Hamiltonian has domain
+  `SchwartzSubmodule d` and is symmetric.
+- `numberOperator_isSymmetric`: the number operators are symmetric (essential self-adjointness is
+  proved in `Eigenstates.lean`).
 
 ## iii. Table of contents
 
@@ -265,6 +267,34 @@ lemma hamiltonian_inner_schwartz (f g : 𝓢(Space d, ℂ))
     inner_smul_left, inner_smul_right, inner_add_left, inner_add_right, Q.numberCLM_inner,
     Complex.conj_ofReal, map_inv₀, map_ofNat]
 
+/-- The domain of the Hamiltonian is precisely the Schwartz submodule. -/
+lemma hamiltonian_domain_eq : Q.hamiltonian.domain = SchwartzSubmodule d := by
+  refine le_antisymm ?_ Q.schwartzSubmodule_le_hamiltonian_domain
+  rw [hamiltonain_eq, LinearPMap.add_domain, kineticOperator, LinearPMap.smul_domain,
+    momentumSqOperator_domain_eq]
+  exact inf_le_left
+
+/-- The Hamiltonian is densely defined. -/
+lemma hamiltonian_hasDenseDomain : Q.hamiltonian.HasDenseDomain := by
+  rw [LinearPMap.HasDenseDomain, Q.hamiltonian_domain_eq]
+  exact SchwartzSubmodule.dense d volume
+
+/-- The Hamiltonian is symmetric on its domain. -/
+lemma hamiltonian_isSymmetric : Q.hamiltonian.IsSymmetric := by
+  intro ψ φ
+  obtain ⟨f, hf⟩ := (schwartzEquiv volume).surjective
+    ⟨(ψ : Q.HS), Q.hamiltonian_domain_eq ▸ ψ.2⟩
+  obtain ⟨g, hg⟩ := (schwartzEquiv volume).surjective
+    ⟨(φ : Q.HS), Q.hamiltonian_domain_eq ▸ φ.2⟩
+  have hψ : ψ = ⟨schwartzEquiv volume f,
+      Q.schwartzSubmodule_le_hamiltonian_domain (schwartzEquiv volume f).2⟩ :=
+    Subtype.ext (by simpa using congrArg Subtype.val hf.symm)
+  have hφ : φ = ⟨schwartzEquiv volume g,
+      Q.schwartzSubmodule_le_hamiltonian_domain (schwartzEquiv volume g).2⟩ :=
+    Subtype.ext (by simpa using congrArg Subtype.val hg.symm)
+  rw [hψ, hφ]
+  exact Q.hamiltonian_inner_schwartz f g _ _
+
 /-!
 
 ## C. The number operators as unbounded operators
@@ -281,6 +311,10 @@ lemma numberOperator_apply (ψ : SchwartzSubmodule d) :
       schwartzEquiv volume (Q.numberCLM i ((schwartzEquiv volume).symm ψ)) :=
   rfl
 
+/-- The number operator is densely defined. -/
+lemma numberOperator_hasDenseDomain : (Q.numberOperator i).HasDenseDomain :=
+  SchwartzSubmodule.dense d volume
+
 /-!
 
 ## D. Symmetry
@@ -294,8 +328,6 @@ lemma numberOperator_isSymmetric : (Q.numberOperator i).IsSymmetric := by
   obtain ⟨g, rfl⟩ := (schwartzEquiv volume).surjective φ
   simp only [numberOperator_apply, LinearEquiv.symm_apply_apply]
   exact Q.numberCLM_inner i f g
-
-TODO "Prove that the number operators are essentially self-adjoint."
 
 end QuantumMechanics.HarmonicOscillator
 

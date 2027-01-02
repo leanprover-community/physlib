@@ -5,9 +5,11 @@ Authors: Philippe Kevorkian, Gregory J. Loges
 -/
 module
 
+public import Mathlib.Topology.MetricSpace.CauSeqFilter
 public import Physlib.Mathematics.InnerProductSpace.Gaussian
 public import Physlib.QuantumMechanics.HarmonicOscillator.NumberOperator
 public import Physlib.QuantumMechanics.HarmonicOscillator.OneDimension.Eigenfunction
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.EssentiallySelfAdjoint
 /-!
 
 # Energy eigenstates of the quantum harmonic oscillator
@@ -26,6 +28,14 @@ one quantum number, `aᵢ† ψₙ = √(nᵢ + 1) ψₙ₊ₑᵢ` and `aᵢ ψ�
 `H ψₙ = Eₙ ψₙ` with `Eₙ = ∑ᵢ ℏ ωᵢ (nᵢ + ½)` for the Hamiltonian of `Basic.lean`, which acts on
 Schwartz maps as `∑ᵢ ℏ ωᵢ (Nᵢ + ½)` (`hamiltonian_apply_schwartz`).
 
+Because the Hermite polynomials span all coordinate polynomials, any `L²` state orthogonal to every
+Cartesian eigenstate `ψₙ` has vanishing Fourier transform after multiplication by the ground-state
+Gaussian, and hence vanishes identically. The eigenstates therefore form a `HilbertBasis` of
+`Q.HS` (`eigenstateBasis`). It follows immediately that both the number operators and the
+Hamiltonian are essentially self-adjoint, that the spectrum and point spectrum of the self-adjoint
+Hamiltonian `Q.hamiltonian.closure` coincide with `Complex.ofReal '' Set.range Q.eigenEnergy`, and
+that the ground state `ψ₀` is non-degenerate.
+
 When the potential is isotropic another description of the energy eigenstates is possible;
 energy eigenspaces carry SO(d) representations and eigenfunctions can be written in terms of
 hyperspherical harmonics. In such cases the energies only depend on the radial quantum number.
@@ -36,6 +46,14 @@ hyperspherical harmonics. In such cases the energies only depend on the radial q
   `aᵢ ψₙ = √nᵢ ψₙ₋ₑᵢ`; `lowering_eigenfunction_zero`: `aᵢ ψ₀ = 0`.
 - `number_eigenfunction`: `Nᵢ ψₙ = nᵢ ψₙ`.
 - `sum_number_eigenfunction`, `hamiltonian_eigenstate`: `H ψₙ = Eₙ ψₙ`.
+- `eigenstates_orthonormal'`, `eigenstate_span_topologicalClosure`, `eigenstateBasis`: the
+  Cartesian eigenstates form an orthonormal `HilbertBasis` of `Q.HS`.
+- `numberOperator_isEssentiallySelfAdjoint`, `hamiltonian_isEssentiallySelfAdjoint`: the number
+  operators and the Hamiltonian are essentially self-adjoint.
+- `pointSpectrum_hamiltonian_closure`, `spectrum_hamiltonian_closure`: the point spectrum and full
+  spectrum of `Q.hamiltonian.closure` equal `Complex.ofReal '' Set.range Q.eigenEnergy`.
+- `mem_ker_hamiltonian_closure_sub_ground_iff`, `groundState_nondegenerate`: the ground-state
+  eigenspace of `Q.hamiltonian.closure` is one-dimensional and spanned by `Q.eigenstate 0`.
 
 ## iii. Table of contents
 
@@ -45,18 +63,20 @@ hyperspherical harmonics. In such cases the energies only depend on the radial q
   - A.3. Eigenstates
 - B. The ladder operators on the eigenfunctions
 - C. The eigenvalue equation
+- D. Completeness and Hilbert basis
+  - D.1. Real-valuedness and ground-state positivity
+  - D.2. Orthogonality against multivariate polynomials
+  - D.3. Vanishing Fourier transform and completeness
+- E. Essential self-adjointness, spectrum, and ground-state non-degeneracy
+  - E.1. Essential self-adjointness of number operators and Hamiltonian
+  - E.2. Closedness of the eigenvalue set and exact spectrum
+  - E.3. Non-degeneracy of the ground state
 
 ## iv. References
 
 * None.
 -/
 @[expose] public section
-
-TODO "Prove that the QHO eigenstates in the Cartesian basis (Hermite polynomials) are orthonormal."
-
-TODO "Prove that the (point) spectrum of the self-adjoint Hamiltonian is `Set.range Q.eigenEnergy`."
-
-TODO "Prove that the ground-state of the QHO is non-degenerate."
 
 TODO "Determine the energy eigenstates of the isotropic quantum harmonic oscillator
   in the 'spherical basis' in terms of spherical harmonics."
@@ -395,6 +415,632 @@ lemma hamiltonian_eigenstate (h : (Q.eigenstate n : Q.HS) ∈ Q.hamiltonian.doma
   have h1 := Q.hamiltonian_apply_schwartz (Q.eigenfunction n) h
   rw [sum_number_eigenfunction, map_smul, Submodule.coe_smul] at h1
   exact h1
+
+/-!
+
+## D. Completeness and Hilbert basis
+
+-/
+
+/-!
+
+### D.1. Real-valuedness and ground-state positivity
+
+-/
+
+/-- The normalization coefficients `Q.eigenCoeff n i` are strictly positive. -/
+lemma eigenCoeff_pos (i : Fin d) : 0 < Q.eigenCoeff n i := by
+  rw [eigenCoeff_eq]
+  have hpos : 0 < (2 : ℝ) ^ n i * (n i)! * √π * Q.ξ i :=
+    mul_pos (mul_pos (mul_pos (by positivity) (by positivity)) (by positivity)) (Q.ξ_pos i)
+  positivity
+
+/-- The normalization coefficients `Q.eigenCoeff n i` are nonzero. -/
+lemma eigenCoeff_ne_zero (i : Fin d) : Q.eigenCoeff n i ≠ 0 :=
+  (Q.eigenCoeff_pos n i).ne'
+
+/-- The Cartesian eigenfunctions take real values coerced to `ℂ`. -/
+lemma eigenfunction_apply_ofReal :
+    Q.eigenfunction n x =
+      ((∏ i, Q.eigenCoeff n i * physHermite (n i) (x i / Q.ξ i) *
+        Real.exp (-2⁻¹ * (x i / Q.ξ i) ^ 2) : ℝ) : ℂ) := by
+  rw [eigenfunction_apply, ofReal_prod]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [ofReal_mul, ofReal_mul, ofReal_exp]
+  push_cast
+  rfl
+
+/-- Complex conjugation fixes `Q.eigenfunction n x`. -/
+@[simp]
+lemma star_eigenfunction_apply :
+    starRingEnd ℂ (Q.eigenfunction n x) = Q.eigenfunction n x := by
+  rw [Q.eigenfunction_apply_ofReal, Complex.conj_ofReal]
+
+/-- Pointwise evaluation of the ground-state wavefunction `Q.eigenfunction 0`. -/
+lemma eigenfunction_zero_apply_ofReal :
+    Q.eigenfunction 0 x =
+      ((∏ i, Q.eigenCoeff 0 i * Real.exp (-2⁻¹ * (x i / Q.ξ i) ^ 2) : ℝ) : ℂ) := by
+  rw [Q.eigenfunction_apply_ofReal]
+  simp [physHermite_zero]
+
+/-- Pointwise norm of the ground-state wavefunction `Q.eigenfunction 0`. -/
+lemma norm_eigenfunction_zero_apply :
+    ‖Q.eigenfunction 0 x‖ =
+      ∏ i, Q.eigenCoeff 0 i * Real.exp (-2⁻¹ * (x i / Q.ξ i) ^ 2) := by
+  rw [Q.eigenfunction_zero_apply_ofReal, Complex.norm_real, Real.norm_of_nonneg]
+  exact Finset.prod_nonneg fun i _ =>
+    mul_nonneg (Q.eigenCoeff_pos 0 i).le (Real.exp_nonneg _)
+
+/-- The ground-state wavefunction `Q.eigenfunction 0` vanishes nowhere on `Space d`. -/
+lemma eigenfunction_zero_ne_zero : Q.eigenfunction 0 x ≠ 0 := by
+  rw [Q.eigenfunction_zero_apply_ofReal, ne_eq, Complex.ofReal_eq_zero, Finset.prod_eq_zero_iff]
+  rintro ⟨i, -, hi⟩
+  exact mul_ne_zero (Q.eigenCoeff_ne_zero 0 i) (Real.exp_ne_zero _) hi
+
+/-- Every eigenfunction factors into a nonzero constant times a product of Hermite polynomials
+multiplying the ground-state Gaussian `Q.eigenfunction 0`. -/
+lemma eigenfunction_eq_const_mul_hermite_mul_zero :
+    Q.eigenfunction n x =
+      (∏ i, ((Q.eigenCoeff n i / Q.eigenCoeff 0 i : ℝ) : ℂ)) *
+        ((∏ i, (physHermite (n i) (x i / Q.ξ i) : ℂ)) * Q.eigenfunction 0 x) := by
+  rw [Q.eigenfunction_apply_ofReal, Q.eigenfunction_zero_apply_ofReal]
+  push_cast
+  rw [← mul_assoc, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  have h0 : (Q.eigenCoeff 0 i : ℂ) ≠ 0 := by exact_mod_cast Q.eigenCoeff_ne_zero 0 i
+  field_simp
+
+/-!
+
+### D.2. Orthogonality against multivariate polynomials
+
+-/
+
+/-- Inner product of `Q.eigenstate n` with an `L²` vector `ψ` as an integral over `Space d`. -/
+lemma inner_eigenstate_eq_integral (ψ : Q.HS) :
+    ⟪(Q.eigenstate n : Q.HS), ψ⟫_ℂ = ∫ x, Q.eigenfunction n x * ψ x := by
+  rw [MeasureTheory.L2.inner_def]
+  refine MeasureTheory.integral_congr_ae ?_
+  filter_upwards [
+    SchwartzSubmodule.schwartzEquiv_coe_ae (μ := MeasureTheory.volume) (Q.eigenfunction n)
+  ] with x hx
+  rw [eigenstate_eq, hx, RCLike.inner_apply, Q.star_eigenfunction_apply, mul_comm]
+
+/-- Pointwise product of `Q.eigenfunction n` with any `ψ : Q.HS` is integrable on `Space d`. -/
+lemma integrable_eigenfunction_mul (ψ : Q.HS) :
+    MeasureTheory.Integrable (fun x => Q.eigenfunction n x * ψ x) :=
+  ((Q.eigenfunction n).memLp 2 two_ne_zero MeasureTheory.volume).integrable_mul
+    (MeasureTheory.Lp.memLp ψ)
+
+/-- Product of Hermite polynomials with `Q.eigenfunction 0 * ψ` is integrable for `ψ : Q.HS`. -/
+lemma integrable_prod_physHermite_mul_zero (ψ : Q.HS) :
+    MeasureTheory.Integrable (fun x =>
+      (∏ i, (physHermite (n i) (x i / Q.ξ i) : ℂ)) * (Q.eigenfunction 0 x * ψ x)) := by
+  set c : ℂ := ∏ i, ((Q.eigenCoeff n i / Q.eigenCoeff 0 i : ℝ) : ℂ)
+  have hc : c ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => by
+    exact_mod_cast div_ne_zero (Q.eigenCoeff_ne_zero n i) (Q.eigenCoeff_ne_zero 0 i)
+  have heq : (fun x => (∏ i, (physHermite (n i) (x i / Q.ξ i) : ℂ)) * (Q.eigenfunction 0 x * ψ x))
+      = fun x => c⁻¹ * (Q.eigenfunction n x * ψ x) := by
+    funext x
+    rw [Q.eigenfunction_eq_const_mul_hermite_mul_zero n x]
+    change _ = c⁻¹ * ((c * _) * ψ x)
+    rw [mul_assoc, inv_mul_cancel_left₀ hc, mul_assoc]
+  rw [heq]
+  exact (Q.integrable_eigenfunction_mul n ψ).const_mul c⁻¹
+
+/-- If `ψ` is orthogonal to every `Q.eigenstate n`, then `Q.eigenfunction 0 * ψ` integrates to zero
+against every product of rescaled Hermite polynomials. -/
+lemma integral_prod_physHermite_mul_zero_eq_zero {ψ : Q.HS}
+    (horth : ∀ m : Fin d → ℕ, ⟪(Q.eigenstate m : Q.HS), ψ⟫_ℂ = 0) :
+    ∫ x, (∏ i, (physHermite (n i) (x i / Q.ξ i) : ℂ)) * (Q.eigenfunction 0 x * ψ x) = 0 := by
+  set c : ℂ := ∏ i, ((Q.eigenCoeff n i / Q.eigenCoeff 0 i : ℝ) : ℂ)
+  have hc : c ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => by
+    exact_mod_cast div_ne_zero (Q.eigenCoeff_ne_zero n i) (Q.eigenCoeff_ne_zero 0 i)
+  have hint := horth n
+  rw [Q.inner_eigenstate_eq_integral n ψ] at hint
+  have hrew : (fun x => Q.eigenfunction n x * ψ x) = fun x =>
+      c * ((∏ i, (physHermite (n i) (x i / Q.ξ i) : ℂ)) * (Q.eigenfunction 0 x * ψ x)) := by
+    funext x
+    rw [Q.eigenfunction_eq_const_mul_hermite_mul_zero n x]
+    change (c * _) * ψ x = _
+    rw [mul_assoc, mul_assoc]
+  rw [hrew, MeasureTheory.integral_const_mul, mul_eq_zero] at hint
+  exact hint.resolve_left hc
+
+/-- Every coordinate monomial `∏ i, yᵢ ^ mᵢ` is a finite `ℂ`-linear combination of multivariate
+Hermite polynomials `∏ i, H_{kᵢ}(yᵢ)`. -/
+lemma exists_finset_prod_pow_eq_sum_prod_physHermite (m : Fin d → ℕ) :
+    ∃ (s : Finset (Fin d → ℕ)) (c : (Fin d → ℕ) → ℂ), ∀ y : Fin d → ℝ,
+      (∏ i, (y i : ℂ) ^ m i) =
+        ∑ k ∈ s, c k * ∏ i, (physHermite (k i) (y i) : ℂ) := by
+  have hspan (i : Fin d) : ∃ a : ℕ →₀ ℝ, ∀ t : ℝ,
+      t ^ m i = ∑ k ∈ a.support, a k * physHermite k t := by
+    obtain ⟨a, ha⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp
+      (polynomial_mem_physHermite_span (Polynomial.X ^ m i))
+    refine ⟨a, fun t => ?_⟩
+    have ht := congrFun ha t
+    simpa [Finsupp.sum] using ht.symm
+  choose a ha using hspan
+  refine ⟨Fintype.piFinset (fun i => (a i).support), fun k => ∏ i, (a i (k i) : ℂ), fun y => ?_⟩
+  have hy (i : Fin d) : (y i : ℂ) ^ m i =
+      ∑ k ∈ (a i).support, (a i k : ℂ) * (physHermite k (y i) : ℂ) := by
+    exact_mod_cast ha i (y i)
+  simp_rw [hy, Finset.prod_univ_sum, Finset.prod_mul_distrib]
+
+/-- Product of any coordinate monomial `∏ i, xᵢ ^ mᵢ` with `Q.eigenfunction 0 * ψ` is integrable. -/
+lemma integrable_prod_pow_mul_zero (m : Fin d → ℕ) (ψ : Q.HS) :
+    MeasureTheory.Integrable (fun x =>
+      (∏ i, (x i : ℂ) ^ m i) * (Q.eigenfunction 0 x * ψ x)) := by
+  obtain ⟨s, c, hc⟩ := exists_finset_prod_pow_eq_sum_prod_physHermite m
+  set ξp : ℂ := ∏ i, (Q.ξ i : ℂ) ^ m i
+  have heq : (fun x => (∏ i, (x i : ℂ) ^ m i) * (Q.eigenfunction 0 x * ψ x)) =
+      fun x => ∑ k ∈ s, (ξp * c k) *
+        ((∏ i, (physHermite (k i) (x i / Q.ξ i) : ℂ)) * (Q.eigenfunction 0 x * ψ x)) := by
+    funext x
+    have hx : (∏ i, (x i : ℂ) ^ m i) = ξp * ∏ i, ((x i / Q.ξ i : ℝ) : ℂ) ^ m i := by
+      rw [← Finset.prod_mul_distrib]
+      refine Finset.prod_congr rfl fun i _ => ?_
+      have hξ := Q.ξ_ofReal_ne_zero i
+      push_cast
+      rw [← mul_pow, mul_div_cancel₀ _ hξ]
+    rw [hx, hc (fun i => x i / Q.ξ i), Finset.mul_sum, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  rw [heq]
+  exact MeasureTheory.integrable_finsetSum s fun k _ =>
+    (Q.integrable_prod_physHermite_mul_zero k ψ).const_mul _
+
+/-- If `ψ` is orthogonal to every `Q.eigenstate n`, then `Q.eigenfunction 0 * ψ` integrates to zero
+against every coordinate monomial `∏ i, xᵢ ^ mᵢ`. -/
+lemma integral_prod_pow_mul_zero_eq_zero (m : Fin d → ℕ) {ψ : Q.HS}
+    (horth : ∀ k : Fin d → ℕ, ⟪(Q.eigenstate k : Q.HS), ψ⟫_ℂ = 0) :
+    ∫ x, (∏ i, (x i : ℂ) ^ m i) * (Q.eigenfunction 0 x * ψ x) = 0 := by
+  obtain ⟨s, c, hc⟩ := exists_finset_prod_pow_eq_sum_prod_physHermite m
+  set ξp : ℂ := ∏ i, (Q.ξ i : ℂ) ^ m i
+  have heq : (fun x => (∏ i, (x i : ℂ) ^ m i) * (Q.eigenfunction 0 x * ψ x)) =
+      fun x => ∑ k ∈ s, (ξp * c k) *
+        ((∏ i, (physHermite (k i) (x i / Q.ξ i) : ℂ)) * (Q.eigenfunction 0 x * ψ x)) := by
+    funext x
+    have hx : (∏ i, (x i : ℂ) ^ m i) = ξp * ∏ i, ((x i / Q.ξ i : ℝ) : ℂ) ^ m i := by
+      rw [← Finset.prod_mul_distrib]
+      refine Finset.prod_congr rfl fun i _ => ?_
+      have hξ := Q.ξ_ofReal_ne_zero i
+      push_cast
+      rw [← mul_pow, mul_div_cancel₀ _ hξ]
+    rw [hx, hc (fun i => x i / Q.ξ i), Finset.mul_sum, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  rw [heq, MeasureTheory.integral_finsetSum s fun k _ =>
+    (Q.integrable_prod_physHermite_mul_zero k ψ).const_mul _]
+  refine Finset.sum_eq_zero fun k _ => ?_
+  rw [MeasureTheory.integral_const_mul, Q.integral_prod_physHermite_mul_zero_eq_zero k horth,
+    mul_zero]
+
+/-!
+
+### D.3. Vanishing Fourier transform and completeness
+
+-/
+
+/-- Auxiliary oscillator with half the mass, whose ground state has squared length scale `2 ξᵢ²`
+and supplies an integrable `L²` Gaussian envelope for dominated convergence. -/
+private def halfMass : HarmonicOscillator d where
+  m := Q.m / 2
+  hm := half_pos Q.hm
+  ω := Q.ω
+  hω := Q.hω
+
+private lemma halfMass_ξ_sq (i : Fin d) : (Q.halfMass.ξ i) ^ 2 = 2 * (Q.ξ i) ^ 2 := by
+  rw [ξ_sq, ξ_sq]
+  show ℏ / (Q.m / 2 * Q.ω i) = 2 * (ℏ / (Q.m * Q.ω i))
+  ring
+
+/-- Product over coordinates of degree-`< N` Taylor polynomials of `exp (-2π i kᵢ xᵢ)`. -/
+private def expPartialProd (k : Space d) (N : ℕ) (x : Space d) : ℂ :=
+  ∏ i : Fin d, ∑ r ∈ Finset.range N,
+    (-2 * Real.pi * I * (k i : ℂ) * (x i : ℂ)) ^ r / (r ! : ℂ)
+
+private lemma tendsto_expPartialProd (k : Space d) (x : Space d) :
+    Filter.Tendsto (fun N => expPartialProd k N x) Filter.atTop
+      (nhds (cexp (↑(-2 * Real.pi * inner ℝ x k) * I))) := by
+  have hexp : cexp (↑(-2 * Real.pi * inner ℝ x k) * I) =
+      ∏ i : Fin d, cexp (-2 * Real.pi * I * (k i : ℂ) * (x i : ℂ)) := by
+    rw [← Complex.exp_sum, Space.inner_eq_sum]
+    congr 1
+    push_cast
+    rw [Finset.mul_sum, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  rw [hexp]
+  refine tendsto_finsetProd Finset.univ fun i _ => ?_
+  simp only [Complex.exp_def, Complex.exp']
+  exact CauSeq.tendsto_limit _
+
+private lemma norm_expPartialProd_le (k : Space d) (N : ℕ) (x : Space d) :
+    ‖expPartialProd k N x‖ ≤ ∏ i : Fin d, Real.exp (2 * Real.pi * |k i * x i|) := by
+  rw [expPartialProd, norm_prod]
+  refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ => ?_
+  calc
+    ‖∑ r ∈ Finset.range N, (-2 * Real.pi * I * (k i : ℂ) * (x i : ℂ)) ^ r / (r ! : ℂ)‖
+      ≤ ∑ r ∈ Finset.range N,
+          ‖-2 * (Real.pi : ℂ) * I * (k i : ℂ) * (x i : ℂ)‖ ^ r / (r ! : ℝ) :=
+        norm_sum_le_of_le _ fun r _ => by rw [norm_div, norm_pow, RCLike.norm_natCast]
+    _ ≤ Real.exp ‖-2 * (Real.pi : ℂ) * I * (k i : ℂ) * (x i : ℂ)‖ :=
+        Real.sum_le_exp_of_nonneg (norm_nonneg _) N
+    _ = Real.exp (2 * Real.pi * |k i * x i|) := by
+        congr 1
+        rw [show -2 * (Real.pi : ℂ) * I * (k i : ℂ) * (x i : ℂ) =
+          (-(2 * Real.pi * (k i * x i) : ℝ) : ℂ) * I by push_cast; ring]
+        rw [norm_mul, Complex.norm_I, mul_one, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+          abs_mul, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+
+private lemma norm_exp_abs_mul_eigenfunction_zero_le (k : Space d) (x : Space d) :
+    (∏ i : Fin d, Real.exp (2 * Real.pi * |k i * x i|)) * ‖Q.eigenfunction 0 x‖ ≤
+      (∏ i : Fin d, Real.exp ((2 * Real.pi * k i * Q.ξ i) ^ 2) *
+        (Q.eigenCoeff 0 i / Q.halfMass.eigenCoeff 0 i)) *
+        ‖Q.halfMass.eigenfunction 0 x‖ := by
+  rw [Q.norm_eigenfunction_zero_apply, Q.halfMass.norm_eigenfunction_zero_apply,
+    ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  refine Finset.prod_le_prod₀
+    (fun i _ => mul_nonneg (Real.exp_nonneg _)
+      (mul_nonneg (Q.eigenCoeff_pos 0 i).le (Real.exp_nonneg _)))
+    fun i _ => ?_
+  have hξ : 0 < Q.ξ i := Q.ξ_pos i
+  have hξ_ne : Q.ξ i ≠ 0 := hξ.ne'
+  have hhalf : (x i / Q.halfMass.ξ i) ^ 2 = 2⁻¹ * (x i / Q.ξ i) ^ 2 := by
+    rw [div_pow, div_pow, Q.halfMass_ξ_sq i]
+    ring
+  have hsq : 2 * Real.pi * |k i * x i| - 2⁻¹ * (x i / Q.ξ i) ^ 2 ≤
+      (2 * Real.pi * k i * Q.ξ i) ^ 2 - 2⁻¹ * (x i / Q.halfMass.ξ i) ^ 2 := by
+    rw [hhalf]
+    have hnonneg : 0 ≤ (|x i| / Q.ξ i - 4 * Real.pi * |k i| * Q.ξ i) ^ 2 := sq_nonneg _
+    have hexp1 : (|x i| / Q.ξ i) ^ 2 = (x i / Q.ξ i) ^ 2 := by
+      rw [div_pow, div_pow, sq_abs]
+    have hexp2 : (|x i| / Q.ξ i) * (4 * Real.pi * |k i| * Q.ξ i) =
+        4 * Real.pi * |k i * x i| := by
+      rw [abs_mul]
+      field_simp
+    have hexp3 : (4 * Real.pi * |k i| * Q.ξ i) ^ 2 =
+        4 * (2 * Real.pi * k i * Q.ξ i) ^ 2 := by
+      have hk2 : |k i| ^ 2 = k i ^ 2 := sq_abs (k i)
+      linear_combination 16 * Real.pi ^ 2 * Q.ξ i ^ 2 * hk2
+    linarith
+  have hc0 : Q.halfMass.eigenCoeff 0 i ≠ 0 := Q.halfMass.eigenCoeff_ne_zero 0 i
+  calc
+    Real.exp (2 * Real.pi * |k i * x i|) *
+        (Q.eigenCoeff 0 i * Real.exp (-2⁻¹ * (x i / Q.ξ i) ^ 2))
+      = Q.eigenCoeff 0 i *
+          Real.exp (2 * Real.pi * |k i * x i| - 2⁻¹ * (x i / Q.ξ i) ^ 2) := by
+        rw [mul_left_comm, ← Real.exp_add, sub_eq_add_neg, neg_mul]
+    _ ≤ Q.eigenCoeff 0 i *
+          Real.exp ((2 * Real.pi * k i * Q.ξ i) ^ 2 - 2⁻¹ * (x i / Q.halfMass.ξ i) ^ 2) :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hsq) (Q.eigenCoeff_pos 0 i).le
+    _ = Real.exp ((2 * Real.pi * k i * Q.ξ i) ^ 2) *
+          (Q.eigenCoeff 0 i / Q.halfMass.eigenCoeff 0 i) *
+          (Q.halfMass.eigenCoeff 0 i * Real.exp (-2⁻¹ * (x i / Q.halfMass.ξ i) ^ 2)) := by
+        rw [sub_eq_add_neg, Real.exp_add]
+        field_simp
+
+private lemma integral_expPartialProd_mul_eq_zero (k : Space d) (N : ℕ) {ψ : Q.HS}
+    (horth : ∀ m : Fin d → ℕ, ⟪(Q.eigenstate m : Q.HS), ψ⟫_ℂ = 0) :
+    ∫ x, expPartialProd k N x * (Q.eigenfunction 0 x * ψ x) = 0 := by
+  have heq : (fun x => expPartialProd k N x * (Q.eigenfunction 0 x * ψ x)) =
+      fun x => ∑ m ∈ Fintype.piFinset (fun _ : Fin d => Finset.range N),
+        (∏ i, (-2 * Real.pi * I * (k i : ℂ)) ^ m i / ((m i)! : ℂ)) *
+          ((∏ i, (x i : ℂ) ^ m i) * (Q.eigenfunction 0 x * ψ x)) := by
+    funext x
+    rw [expPartialProd, Finset.prod_univ_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    have hprod : (∏ i, (-2 * Real.pi * I * (k i : ℂ) * (x i : ℂ)) ^ m i / ((m i)! : ℂ)) =
+        (∏ i, (-2 * Real.pi * I * (k i : ℂ)) ^ m i / ((m i)! : ℂ)) *
+          ∏ i, (x i : ℂ) ^ m i := by
+      rw [← Finset.prod_mul_distrib]
+      refine Finset.prod_congr rfl fun i _ => ?_
+      rw [mul_pow, mul_div_right_comm]
+    rw [hprod, mul_assoc]
+  rw [heq, MeasureTheory.integral_finsetSum _ fun m _ =>
+    (Q.integrable_prod_pow_mul_zero m ψ).const_mul _]
+  refine Finset.sum_eq_zero fun m _ => ?_
+  rw [MeasureTheory.integral_const_mul, Q.integral_prod_pow_mul_zero_eq_zero m horth, mul_zero]
+
+/-- If `ψ : Q.HS` is orthogonal to every Cartesian eigenstate `Q.eigenstate n`, then the Fourier
+transform of `Q.eigenfunction 0 * ψ` vanishes identically on `Space d`. -/
+lemma fourier_eigenfunction_zero_mul_eq_zero {ψ : Q.HS}
+    (horth : ∀ m : Fin d → ℕ, ⟪(Q.eigenstate m : Q.HS), ψ⟫_ℂ = 0) :
+    FourierTransform.fourier (fun x => Q.eigenfunction 0 x * ψ x) = 0 := by
+  funext k
+  rw [Pi.zero_apply, Real.fourier_eq']
+  simp only [smul_eq_mul]
+  set C : ℝ := ∏ i : Fin d, Real.exp ((2 * Real.pi * k i * Q.ξ i) ^ 2) *
+    (Q.eigenCoeff 0 i / Q.halfMass.eigenCoeff 0 i)
+  let bound : Space d → ℝ := fun x => C * ‖Q.halfMass.eigenfunction 0 x * ψ x‖
+  have hdom : Filter.Tendsto
+      (fun N => ∫ x, expPartialProd k N x * (Q.eigenfunction 0 x * ψ x))
+      Filter.atTop
+      (nhds (∫ x, cexp (↑(-2 * Real.pi * inner ℝ x k) * I) * (Q.eigenfunction 0 x * ψ x))) := by
+    refine MeasureTheory.tendsto_integral_of_dominated_convergence bound ?_ ?_ ?_ ?_
+    · intro N
+      have hcont : Continuous (expPartialProd k N) := by
+        unfold expPartialProd
+        fun_prop
+      exact hcont.aestronglyMeasurable.mul (Q.integrable_eigenfunction_mul 0 ψ).1
+    · exact (Q.halfMass.integrable_eigenfunction_mul 0 ψ).norm.const_mul C
+    · intro N
+      filter_upwards with x
+      rw [norm_mul, norm_mul]
+      calc
+        ‖expPartialProd k N x‖ * (‖Q.eigenfunction 0 x‖ * ‖ψ x‖)
+          = (‖expPartialProd k N x‖ * ‖Q.eigenfunction 0 x‖) * ‖ψ x‖ := by ring
+        _ ≤ ((∏ i : Fin d, Real.exp (2 * Real.pi * |k i * x i|)) * ‖Q.eigenfunction 0 x‖) *
+              ‖ψ x‖ :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_right (norm_expPartialProd_le k N x) (norm_nonneg _))
+              (norm_nonneg _)
+        _ ≤ (C * ‖Q.halfMass.eigenfunction 0 x‖) * ‖ψ x‖ :=
+            mul_le_mul_of_nonneg_right
+              (Q.norm_exp_abs_mul_eigenfunction_zero_le k x) (norm_nonneg _)
+        _ = bound x := by rw [mul_assoc, ← norm_mul]
+    · filter_upwards with x
+      exact (tendsto_expPartialProd k x).mul_const _
+  have hzero : (fun N => ∫ x, expPartialProd k N x * (Q.eigenfunction 0 x * ψ x)) =
+      fun _ => (0 : ℂ) := funext fun N => Q.integral_expPartialProd_mul_eq_zero k N horth
+  rw [hzero] at hdom
+  exact tendsto_nhds_unique hdom tendsto_const_nhds
+
+/-- Any function in `L¹(Space d) ∩ L²(Space d)` whose Fourier transform vanishes identically is
+zero almost everywhere. -/
+private lemma ae_eq_zero_of_fourier_eq_zero {h : Space d → ℂ}
+    (hh_int : MeasureTheory.Integrable h)
+    (hh_memLp : MeasureTheory.MemLp h 2 MeasureTheory.volume)
+    (hfour : FourierTransform.fourier h = 0) :
+    h =ᵐ[MeasureTheory.volume] 0 := by
+  set w : SpaceDHilbertSpace d := hh_memLp.toLp h
+  have hfeq (g : Space d → ℂ) (u : Space d) :
+      FourierTransform.fourier g u =
+        VectorFourier.fourierIntegral Real.fourierChar MeasureTheory.volume
+          (innerₗ (Space d)) g u := by
+    rw [Real.fourier_eq', Real.vector_fourierIntegral_eq_integral_exp_smul]
+    rfl
+  have hw_schwartz : ∀ θ : 𝓢(Space d, ℂ), ⟪schwartzIncl MeasureTheory.volume θ, w⟫_ℂ = 0 := by
+    intro θ
+    let θc : 𝓢(Space d, ℂ) := θ.postcompCLM (𝕜 := ℝ) Complex.conjCLE.toContinuousLinearMap
+    let η : 𝓢(Space d, ℂ) := FourierTransform.fourierInv θc
+    have hη : FourierTransform.fourier (η : Space d → ℂ) = (θc : Space d → ℂ) := by
+      rw [← SchwartzMap.fourier_coe]
+      exact congrArg DFunLike.coe (FourierTransform.fourier_fourierInv_eq θc)
+    have hinner : ⟪schwartzIncl MeasureTheory.volume θ, w⟫_ℂ =
+        ∫ x, FourierTransform.fourier (η : Space d → ℂ) x * h x := by
+      rw [MeasureTheory.L2.inner_def]
+      refine MeasureTheory.integral_congr_ae ?_
+      filter_upwards [
+        SchwartzSubmodule.schwartzEquiv_coe_ae (μ := MeasureTheory.volume) θ,
+        hh_memLp.coeFn_toLp
+      ] with x hθ hw
+      rw [← SchwartzSubmodule.schwartzEquiv_apply_coe, hθ, hw, RCLike.inner_apply, mul_comm, hη]
+      rfl
+    have hlflip : (innerₗ (Space d)).flip = innerₗ (Space d) := by ext; simp
+    have hf := VectorFourier.integral_fourierIntegral_smul_eq_flip (L := innerₗ (Space d))
+      Real.continuous_fourierChar continuous_inner
+      (η.integrable (μ := MeasureTheory.volume)) hh_int
+    rw [hlflip] at hf
+    have hflip : ∫ x, FourierTransform.fourier (η : Space d → ℂ) x * h x =
+        ∫ k, η k * FourierTransform.fourier h k := by
+      simp_rw [hfeq]
+      simpa only [smul_eq_mul] using hf
+    rw [hinner, hflip, hfour]
+    simp
+  have hw_zero_on :
+      (SchwartzSubmodule d : Set (SpaceDHilbertSpace d)) ⊆
+        {u : SpaceDHilbertSpace d | ⟪u, w⟫_ℂ = 0} := by
+    rintro u ⟨θ, rfl⟩
+    exact hw_schwartz θ
+  have hclosed : _root_.IsClosed {u : SpaceDHilbertSpace d | ⟪u, w⟫_ℂ = 0} :=
+    isClosed_eq (continuous_id.inner continuous_const) continuous_const
+  have htop := closure_minimal hw_zero_on hclosed
+  rw [(SchwartzSubmodule.dense d MeasureTheory.volume).closure_eq] at htop
+  have hw_eq_zero : w = 0 := inner_self_eq_zero.mp (htop (Set.mem_univ w))
+  filter_upwards [hh_memLp.coeFn_toLp, MeasureTheory.Lp.coeFn_zero ℂ 2 MeasureTheory.volume]
+    with x hx hz
+  rw [← hx, show hh_memLp.toLp h = w from rfl, hw_eq_zero, hz]
+
+/-- An `L²` vector orthogonal to every Cartesian eigenstate `Q.eigenstate n` is zero. -/
+lemma eq_zero_of_orthogonal_eigenstate {ψ : Q.HS}
+    (horth : ∀ m : Fin d → ℕ, ⟪(Q.eigenstate m : Q.HS), ψ⟫_ℂ = 0) :
+    ψ = 0 := by
+  have hae := ae_eq_zero_of_fourier_eq_zero (Q.integrable_eigenfunction_mul 0 ψ)
+    (((Q.eigenfunction 0).memLp ⊤ ENNReal.top_ne_zero MeasureTheory.volume).mul
+      (MeasureTheory.Lp.memLp ψ))
+    (Q.fourier_eigenfunction_zero_mul_eq_zero horth)
+  rw [MeasureTheory.Lp.ext_iff]
+  filter_upwards [hae, MeasureTheory.Lp.coeFn_zero ℂ 2 MeasureTheory.volume] with x hx hz
+  rw [hz, Pi.zero_apply]
+  exact (mul_eq_zero.mp hx).resolve_left (Q.eigenfunction_zero_ne_zero x)
+
+/-- The Cartesian energy eigenstates form an orthonormal family in `Q.HS`. -/
+lemma eigenstates_orthonormal' : Orthonormal ℂ (fun n => (Q.eigenstate n : Q.HS)) := by
+  rw [orthonormal_iff_ite]
+  intro n n'
+  rw [Q.eigenstates_orthonormal n n', KroneckerDelta.kroneckerDelta]
+  split_ifs <;> simp
+
+/-- The orthogonal complement of the span of the Cartesian eigenstates is trivial. -/
+lemma eigenstate_span_orthogonal_eq_bot :
+    (Submodule.span ℂ (Set.range fun n => (Q.eigenstate n : Q.HS)))ᗮ = ⊥ := by
+  rw [Submodule.eq_bot_iff]
+  intro ψ hψ
+  refine Q.eq_zero_of_orthogonal_eigenstate fun n => ?_
+  exact (Submodule.mem_orthogonal _ _).mp hψ _ (Submodule.subset_span ⟨n, rfl⟩)
+
+/-- Completeness of the Cartesian energy eigenstates: the closure of their linear span is all of
+`Q.HS`. -/
+@[simp]
+lemma eigenstate_span_topologicalClosure :
+    (Submodule.span ℂ (Set.range fun n => (Q.eigenstate n : Q.HS))).topologicalClosure = ⊤ := by
+  rw [Submodule.topologicalClosure_eq_top_iff]
+  exact Q.eigenstate_span_orthogonal_eq_bot
+
+/-- The Cartesian energy eigenstates packaged as a `HilbertBasis` of `Q.HS`. -/
+def eigenstateBasis : HilbertBasis (Fin d → ℕ) ℂ Q.HS :=
+  HilbertBasis.mkOfOrthogonalEqBot Q.eigenstates_orthonormal' Q.eigenstate_span_orthogonal_eq_bot
+
+@[simp]
+lemma eigenstateBasis_apply : Q.eigenstateBasis n = (Q.eigenstate n : Q.HS) := by
+  simp [eigenstateBasis]
+
+/-!
+
+## E. Essential self-adjointness, spectrum, and ground-state non-degeneracy
+
+-/
+
+/-!
+
+### E.1. Essential self-adjointness of number operators and Hamiltonian
+
+-/
+
+/-- Eigenvalue equation for the unbounded number operator `Q.numberOperator i` on `Q.eigenstate n`.
+-/
+lemma numberOperator_eigenstate (i : Fin d) :
+    Q.numberOperator i (Q.eigenstate n) = ((n i : ℕ) : ℂ) • (Q.eigenstate n : Q.HS) := by
+  rw [numberOperator_apply, eigenstate_eq, LinearEquiv.symm_apply_apply, number_eigenfunction,
+    map_smul, Submodule.coe_smul]
+
+/-- Each number operator `Q.numberOperator i` is essentially self-adjoint on the Schwartz
+submodule. -/
+lemma numberOperator_isEssentiallySelfAdjoint (i : Fin d) :
+    (Q.numberOperator i).IsEssentiallySelfAdjoint :=
+  (Q.numberOperator_isSymmetric i).isEssentiallySelfAdjoint_of_hilbertBasis Q.eigenstateBasis
+    (fun n => Q.eigenstateBasis_apply n) (fun n => Q.numberOperator_eigenstate n i)
+
+/-- The Hamiltonian `Q.hamiltonian` is essentially self-adjoint on its domain (`SchwartzSubmodule`).
+-/
+lemma hamiltonian_isEssentiallySelfAdjoint : Q.hamiltonian.IsEssentiallySelfAdjoint :=
+  Q.hamiltonian_isSymmetric.isEssentiallySelfAdjoint_of_hilbertBasis Q.eigenstateBasis
+    (fun n => Q.eigenstateBasis_apply n)
+    (fun n => Q.hamiltonian_eigenstate n (Q.eigenstate_mem_hamiltonian_domain n))
+
+/-- The closure `Q.hamiltonian.closure` is self-adjoint. -/
+lemma hamiltonian_closure_isSelfAdjoint : IsSelfAdjoint Q.hamiltonian.closure :=
+  Q.hamiltonian_isEssentiallySelfAdjoint
+
+/-!
+
+### E.2. Closedness of the eigenvalue set and exact spectrum
+
+-/
+
+/-- Point spectrum of the symmetric Hamiltonian `Q.hamiltonian` before closure. -/
+lemma pointSpectrum_hamiltonian :
+    LinearPMap.pointSpectrum Q.hamiltonian = Complex.ofReal '' Set.range Q.eigenEnergy := by
+  rw [Q.hamiltonian_isSymmetric.pointSpectrum_eq_of_hilbertBasis Q.eigenstateBasis
+    (fun n => Q.eigenstateBasis_apply n)
+    (fun n => Q.hamiltonian_eigenstate n (Q.eigenstate_mem_hamiltonian_domain n))]
+  ext z
+  simp
+
+/-- Point spectrum of the self-adjoint Hamiltonian `Q.hamiltonian.closure`:
+`σᵖ Q.hamiltonian.closure = Complex.ofReal '' Set.range Q.eigenEnergy`. -/
+lemma pointSpectrum_hamiltonian_closure :
+    LinearPMap.pointSpectrum Q.hamiltonian.closure =
+      Complex.ofReal '' Set.range Q.eigenEnergy := by
+  rw [Q.hamiltonian_isSymmetric.pointSpectrum_closure_eq_of_hilbertBasis Q.eigenstateBasis
+    (fun n => Q.eigenstateBasis_apply n)
+    (fun n => Q.hamiltonian_eigenstate n (Q.eigenstate_mem_hamiltonian_domain n))]
+  ext z
+  simp
+
+/-- Every quantum-number tuple `n` satisfies `ℏ ωᵢ nᵢ ≤ Q.eigenEnergy n`. -/
+lemma mul_natCast_le_eigenEnergy (i : Fin d) :
+    ℏ * Q.ω i * (n i : ℝ) ≤ Q.eigenEnergy n := by
+  rw [eigenEnergy_eq]
+  have hle : ℏ * Q.ω i * (n i : ℝ) ≤ ℏ * Q.ω i * ((n i : ℝ) + 1 / 2) := by
+    have hpos : 0 < ℏ * Q.ω i := mul_pos ℏ_pos (Q.ω_pos i)
+    linarith
+  exact hle.trans (Finset.single_le_sum
+    (fun j _ => mul_nonneg (mul_nonneg ℏ_pos.le (Q.ω_nonneg j))
+      (add_nonneg (Nat.cast_nonneg _) (by norm_num)))
+    (Finset.mem_univ i))
+
+/-- The set of energy eigenvalues `Complex.ofReal '' Set.range Q.eigenEnergy` is closed in `ℂ`. -/
+lemma isClosed_range_ofReal_eigenEnergy :
+    _root_.IsClosed (Set.range fun n : Fin d → ℕ => (Q.eigenEnergy n : ℂ)) := by
+  refine IsSeqClosed.isClosed fun u z hu hlim => ?_
+  choose m hm using hu
+  have hre : Filter.Tendsto (fun k => Q.eigenEnergy (m k)) Filter.atTop (nhds z.re) := by
+    have h1 := (Complex.continuous_re.tendsto z).comp hlim
+    have heq : Complex.re ∘ u = fun k => Q.eigenEnergy (m k) := by
+      funext k
+      simp [← hm k]
+    rwa [heq] at h1
+  obtain ⟨B, hB⟩ := hre.bddAbove_range
+  let S : Finset (Fin d → ℕ) := Fintype.piFinset fun i =>
+    Finset.range (⌊max B 0 / (ℏ * Q.ω i)⌋₊ + 1)
+  have hmS (k : ℕ) : m k ∈ S := by
+    rw [Fintype.mem_piFinset]
+    intro i
+    rw [Finset.mem_range]
+    have hω : 0 < ℏ * Q.ω i := mul_pos ℏ_pos (Q.ω_pos i)
+    have hbound : (m k i : ℝ) ≤ max B 0 / (ℏ * Q.ω i) := by
+      rw [le_div_iff₀' hω]
+      exact (Q.mul_natCast_le_eigenEnergy (m k) i).trans
+        ((hB ⟨k, rfl⟩).trans (le_max_left B 0))
+    exact_mod_cast hbound.trans_lt (Nat.lt_floor_add_one (max B 0 / (ℏ * Q.ω i)))
+  have himg_closed : _root_.IsClosed ((fun n => (Q.eigenEnergy n : ℂ)) '' (S : Set (Fin d → ℕ))) :=
+    (S.finite_toSet.image _).isClosed
+  have hz_mem : z ∈ (fun n => (Q.eigenEnergy n : ℂ)) '' (S : Set (Fin d → ℕ)) :=
+    himg_closed.mem_of_tendsto hlim (Filter.Eventually.of_forall fun k => ⟨m k, hmS k, hm k⟩)
+  rcases hz_mem with ⟨n, -, rfl⟩
+  exact ⟨n, rfl⟩
+
+/-- Full spectrum of the self-adjoint Hamiltonian `Q.hamiltonian.closure`:
+`σ Q.hamiltonian.closure = Complex.ofReal '' Set.range Q.eigenEnergy`. -/
+lemma spectrum_hamiltonian_closure :
+    LinearPMap.spectrum Q.hamiltonian.closure = Complex.ofReal '' Set.range Q.eigenEnergy := by
+  rw [Q.hamiltonian_isSymmetric.spectrum_closure_eq_range_of_hilbertBasis Q.eigenstateBasis
+    (fun n => Q.eigenstateBasis_apply n)
+    (fun n => Q.hamiltonian_eigenstate n (Q.eigenstate_mem_hamiltonian_domain n))
+    Q.isClosed_range_ofReal_eigenEnergy]
+  ext z
+  simp
+
+/-!
+
+### E.3. Non-degeneracy of the ground state
+
+-/
+
+/-- Every excited state `n ≠ 0` has strictly greater energy than the ground state `0`. -/
+lemma eigenEnergy_zero_lt_of_ne_zero (hn : n ≠ 0) :
+    Q.eigenEnergy 0 < Q.eigenEnergy n :=
+  Q.eigenEnergy_strictMono (lt_of_le_of_ne (fun _ => Nat.zero_le _) hn.symm)
+
+/-- The ground-state eigenspace `ker (Q.hamiltonian.closure - E₀ • 1)` is spanned by
+`Q.eigenstate 0`. -/
+lemma mem_ker_hamiltonian_closure_sub_ground_iff
+    (ψ : (Q.hamiltonian.closure - (Q.eigenEnergy 0 : ℂ) • 1).domain) :
+    ψ ∈ (Q.hamiltonian.closure - (Q.eigenEnergy 0 : ℂ) • 1).toFun.ker ↔
+      (ψ : Q.HS) ∈ Submodule.span ℂ {(Q.eigenstate 0 : Q.HS)} := by
+  have h := Q.hamiltonian_isSymmetric.mem_ker_closure_sub_iff_mem_span_singleton_of_hilbertBasis
+    Q.eigenstateBasis (fun n => Q.eigenstateBasis_apply n)
+    (fun n => Q.hamiltonian_eigenstate n (Q.eigenstate_mem_hamiltonian_domain n))
+    (i₀ := (0 : Fin d → ℕ))
+    (fun n hn => Complex.ofReal_inj.not.mpr (Q.eigenEnergy_zero_lt_of_ne_zero n hn).ne') ψ
+  rwa [Q.eigenstateBasis_apply 0] at h
+
+/-- Non-degeneracy of the ground state: every eigenvector of the self-adjoint Hamiltonian
+`Q.hamiltonian.closure` with eigenvalue `Q.eigenEnergy 0` is a nonzero scalar multiple of
+`Q.eigenstate 0`. -/
+lemma groundState_nondegenerate {ψ : Q.hamiltonian.closure.domain}
+    (hψ : Q.hamiltonian.closure.IsEigenvector ψ (Q.eigenEnergy 0)) :
+    ∃ c : ℂ, c ≠ 0 ∧ (ψ : Q.HS) = c • (Q.eigenstate 0 : Q.HS) := by
+  let ψ' : (Q.hamiltonian.closure - (Q.eigenEnergy 0 : ℂ) • 1).domain :=
+    ⟨ψ, ψ.2, Submodule.mem_top⟩
+  have hker : ψ' ∈ (Q.hamiltonian.closure - (Q.eigenEnergy 0 : ℂ) • 1).toFun.ker := by
+    rw [LinearMap.mem_ker, LinearPMap.toFun_eq_coe, LinearPMap.sub_apply]
+    simpa [ψ'] using sub_eq_zero.mpr hψ.apply_eq
+  rw [Q.mem_ker_hamiltonian_closure_sub_ground_iff ψ', Submodule.mem_span_singleton] at hker
+  obtain ⟨c, hc⟩ := hker
+  refine ⟨c, ?_, hc.symm⟩
+  rintro rfl
+  exact hψ.ne_zero (by simpa [ψ'] using hc.symm)
 
 end HarmonicOscillator
 end QuantumMechanics
