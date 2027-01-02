@@ -64,13 +64,6 @@ Set `Y = (1/2) • X`. Since `dual Y = -Y`, the matrices `1 + Y` and `1 - Y`
 are Minkowski duals. They commute, so `Λ = (1 + Y) * (1 - Y)⁻¹` preserves the metric when
 `1 - Y` is invertible.
 The inverse `X = 2 • ((Λ - 1) * (Λ + 1)⁻¹)` requires that `Λ` have no eigenvalue `-1`.
-
-For example, how do we choose `X` for a boost of given rapidity along a spatial axis?
-Let `K` exchange the time basis vector with the one along this axis and send the rest to zero.
-For `X = -s • K` and `s ≠ ±2`, the chart gives
-`Λ₀₀ = (1 + s²/4) / (1 - s²/4)` and `Λ₀ᵢ = -s / (1 - s²/4)`, where `i` labels the axis.
-For `|s| < 2`, the rapidity is `r = 2 artanh(s/2)`, so a prescribed `r` requires `s = 2 tanh(r/2)`.
-For `|s| > 2` the transformation reverses time orientation.
 -/
 
 /-- The Cayley chart from generators `X` with invertible `1 - (1/2) • X` to Lorentz
@@ -271,13 +264,13 @@ lemma analyticAt_cayleyOpenPartialHomeomorph {X : lorentzAlgebra d}
 /-!
 ### A.3. The differential at the identity
 
-Differentiating the Cayley formula at zero gives half the generator from each factor.
-In the example of A.1, the Cayley curve with coordinate `-s • K` and the boost of
-rapidity `s` both have tangent `-K` at `s = 0`.
+For any Lorentz generator `X`, the curve with Cayley coordinate `t • X` passes through
+the identity with tangent `X`. Each factor in the Cayley formula contributes half of
+`X` to the derivative at zero.
 -/
 
-/-- Every matrix `X` satisfying `Xᵀ η + η X = 0` occurs as the derivative at zero
-of the Lorentz curve through the identity with Cayley coordinate `t • X`. -/
+/-- At zero the differential of the matrix-valued Cayley map sends each Lorentz generator
+to its matrix. -/
 lemma hasFDerivAt_cayleyOpenPartialHomeomorph_zero (d : ℕ) :
     HasFDerivAt (fun X => (cayleyOpenPartialHomeomorph d X).val)
       (lorentzAlgebra d).subtypeL 0 := by
@@ -304,9 +297,10 @@ lemma hasFDerivAt_cayleyOpenPartialHomeomorph_zero (d : ℕ) :
 /-!
 ## B. Extension of the inverse to ambient matrices
 
-To differentiate the coordinates of a product in the chart target, we can extend the
-inverse analytically to nearby matrices. Projecting the inverse formula onto the
-Lorentz algebra gives this extension and leaves the coordinates unchanged on the target.
+To treat matrix entries as independent variables, we extend the inverse chart to
+matrices `A` with `A + 1` invertible. The inverse formula need not give a generator
+off the Lorentz group. Projection onto the Lorentz algebra preserves analyticity
+and leaves the coordinates unchanged on the chart target.
 -/
 
 /-- Inverse Cayley coordinates extended to real matrices `A` with `A + 1` invertible.

@@ -19,8 +19,9 @@ The generators of boosts and rotations in one time and `d` spatial dimensions.
 For a curve of Lorentz transformations with `Λ(0) = 1`, write `X = Λ'(0)`.
 Differentiating `Λᵀ η Λ = η` gives `Xᵀ η + η X = 0`.
 The Lorentz algebra consists of all matrices satisfying this condition.
-Each pair of equal time-space entries gives one boost component.
-The antisymmetric spatial block gives the rotation components.
+The part of `X` that mixes time and space describes infinitesimal boosts.
+For each spatial axis, the entry in the time row equals the corresponding entry in the time column.
+The antisymmetric spatial block describes infinitesimal rotations.
 
 ## ii. Key results
 
