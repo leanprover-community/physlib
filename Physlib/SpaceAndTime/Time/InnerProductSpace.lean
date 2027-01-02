@@ -426,4 +426,10 @@ lemma fderiv_val (t : Time) : fderiv ℝ Time.val t 1 = 1 := by
   rw [show Time.val = ⇑toRealCLM from rfl, ContinuousLinearMap.fderiv]
   simp [toRealCLM]
 
+/-- A set of times which contains every time between any two of its members is preconnected. -/
+lemma isPreconnected_of_ordConnected {S : Set Time} (hS : S.OrdConnected) : IsPreconnected S := by
+  have h := (hS.preimage_mono (f := toRealCLE.symm) fun _ _ h => h).isPreconnected.image _
+    toRealCLE.symm.continuous.continuousOn
+  rwa [Set.image_preimage_eq _ toRealCLE.symm.surjective] at h
+
 end Time
