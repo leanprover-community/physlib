@@ -230,6 +230,8 @@ public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Contractions
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Adjoint
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Basic
+public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Casimir
+public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Fierz
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.SpecialCases
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.KillingForm
 public import Physlib.Mathematics.Groups.SpecialUnitary.Manifold
