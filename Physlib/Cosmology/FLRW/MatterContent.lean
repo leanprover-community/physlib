@@ -6,6 +6,7 @@ Authors: Philippe Kevorkian, Jinzheng Li
 module
 
 public import Physlib.Cosmology.FLRW.Basic
+public import Physlib.Cosmology.FLRW.EquationOfStateParameter.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 
@@ -29,9 +30,11 @@ the lemma `FLRW.FriedmannSolution.continuityEquation`. For a barotropic equation
 `p = w ρ c²` with constant `w`, the continuity equation gives the density scaling law
 `ρ ∝ a^(-3(1+w))`, specialised to dust, radiation and vacuum energy;
 `CosmicFluid.EquationOfState` lets the equation-of-state parameter `w` depend on time, as in
-models of dynamical dark energy, with constant `w` as its barotropic case; and the cosmological
-constant is equivalent to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The perfect-fluid
-stress-energy tensor is still a TODO item.
+models of dynamical dark energy, with constant `w` as its barotropic case (the
+Chevallier-Polarski-Linder parametrization is in
+`Physlib.Cosmology.FLRW.EquationOfStateParameter.ChevallierPolarskiLinder`); and the
+cosmological constant is equivalent to a `w = -1` fluid of density `ρ_Λ = Λ c² / (8 π G)`. The
+perfect-fluid stress-energy tensor is still a TODO item.
 
 Time derivatives of curves `Time → ℝ` are computed through the bridge
 `Time.hasDerivAt_mk_of_differentiableAt` to Mathlib's `HasDerivAt` on `ℝ`.
@@ -224,17 +227,20 @@ lemma _root_.Cosmology.FLRW.FriedmannSolution.continuityEquation {U : FLRW} {F :
   `p = w ρ c²` at all times, with equation-of-state parameter `w`, which may depend on time. The
   pressure of a cosmic fluid is any function of time and this is a condition on it, so `w` is the
   ratio `p / (ρ c²)` wherever `ρ ≠ 0`. A
-  constant `w`, written `fun _ => w`, is a barotropic equation of state: dust (`w = 0`), radiation
+  constant `w`, written `.const w`, is a barotropic equation of state: dust (`w = 0`), radiation
   (`w = 1/3`) and vacuum energy (`w = -1`). Dark-energy models such as the
-  Chevallier-Polarski-Linder parametrization let `w` evolve with the scale factor. -/
-def _root_.Cosmology.CosmicFluid.EquationOfState (F : CosmicFluid) (w : Time → ℝ)
+  Chevallier-Polarski-Linder parametrization of
+  `Physlib.Cosmology.FLRW.EquationOfStateParameter.ChevallierPolarskiLinder` let `w` evolve with
+  the scale factor. -/
+def _root_.Cosmology.CosmicFluid.EquationOfState (F : CosmicFluid) (w : EquationOfStateParameter)
     (c : SpeedOfLight) : Prop :=
   ∀ t, F.p t = w t * F.ρ t * (c : ℝ) ^ 2
 
 /-- Under the continuity equation with `p = w ρ c²`, `∂ₜ ρ = -3 (1 + w) H ρ`, with `w`
   evaluated at the same time. -/
-lemma deriv_of_continuityEquation_eos {a w : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
-    {t : Time} (hp : F.EquationOfState w c) (hC : ContinuityEquation a F.ρ F.p c t) :
+lemma deriv_of_continuityEquation_eos {a : Time → ℝ} {w : EquationOfStateParameter}
+    {F : CosmicFluid} {c : SpeedOfLight} {t : Time} (hp : F.EquationOfState w c)
+    (hC : ContinuityEquation a F.ρ F.p c t) :
     ∂ₜ F.ρ t = -3 * (1 + w t) * hubbleConstant a t * F.ρ t := by
   have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
   unfold ContinuityEquation at hC
@@ -246,7 +252,7 @@ lemma deriv_of_continuityEquation_eos {a w : Time → ℝ} {F : CosmicFluid} {c 
 
 /-- Under the barotropic continuity equation, `∂ₜ ρ = -3 (1 + w) H ρ`. -/
 lemma deriv_of_continuityEquation_barotropic {a : Time → ℝ} {F : CosmicFluid} {w : ℝ}
-    {c : SpeedOfLight} {t : Time} (hp : F.EquationOfState (fun _ => w) c)
+    {c : SpeedOfLight} {t : Time} (hp : F.EquationOfState (.const w) c)
     (hC : ContinuityEquation a F.ρ F.p c t) :
     ∂ₜ F.ρ t = -3 * (1 + w) * hubbleConstant a t * F.ρ t :=
   deriv_of_continuityEquation_eos hp hC
@@ -261,8 +267,8 @@ lemma deriv_of_continuityEquation_barotropic {a : Time → ℝ} {F : CosmicFluid
   of time: if `f` is an antiderivative of `(1 + w) H` on `S`, then
   `ρ t = ρ t₀ exp(-3 (f t - f t₀))` for `t` and `t₀` in `S`. Equivalently,
   `d ln ρ / d ln a = -3 (1 + w)`. -/
-lemma density_eq_of_continuityEquation_eos {a w f : Time → ℝ} {F : CosmicFluid}
-    {c : SpeedOfLight} {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S)
+lemma density_eq_of_continuityEquation_eos {a f : Time → ℝ} {w : EquationOfStateParameter}
+    {F : CosmicFluid} {c : SpeedOfLight} {S : Set Time} (hS : IsOpen S) (hS' : IsPreconnected S)
     (hdρ : DifferentiableOn ℝ F.ρ S) (hdf : DifferentiableOn ℝ f S)
     (hf : ∀ s ∈ S, ∂ₜ f s = (1 + w s) * hubbleConstant a s) (hp : F.EquationOfState w c)
     (hC : ∀ s ∈ S, ContinuityEquation a F.ρ F.p c s) {t t₀ : Time} (ht : t ∈ S)
@@ -288,14 +294,15 @@ lemma density_eq_of_continuityEquation_eos {a w f : Time → ℝ} {F : CosmicFlu
   `(1 + w) H`. -/
 lemma density_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ} {c : SpeedOfLight}
     (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
-    (hp : F.EquationOfState (fun _ => w) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
+    (hp : F.EquationOfState (.const w) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
     (t t₀ : Time) :
     F.ρ t = F.ρ t₀ * (a t / a t₀) ^ (-(3 * (1 + w))) := by
   have hla : Differentiable ℝ (fun s => Real.log (a s)) := fun s => (hd1 s).log (hapos s).ne'
   rw [density_eq_of_continuityEquation_eos (f := fun s => Real.log (a s) * (1 + w)) isOpen_univ
     isPreconnected_univ hdρ.differentiableOn (hla.mul_const _).differentiableOn
     (fun s _ => by
-      rw [Time.deriv_mul_const _ _ (hla s), deriv_log_eq_hubbleConstant (hd1 s) (hapos s).ne']
+      rw [Time.deriv_mul_const _ _ (hla s), deriv_log_eq_hubbleConstant (hd1 s) (hapos s).ne',
+        EquationOfStateParameter.const_apply]
       ring)
     hp (fun s _ => hC s) trivial trivial,
     Real.rpow_def_of_pos (div_pos (hapos t) (hapos t₀)),
@@ -308,10 +315,10 @@ lemma density_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ} {c : SpeedO
 lemma continuityEquation_of_scaling {a : Time → ℝ} {F : CosmicFluid} {w : ℝ}
     {c : SpeedOfLight} {ρ₀ a₀ : ℝ} (ha₀ : a₀ ≠ 0) (hd1 : Differentiable ℝ a)
     (hapos : ∀ s, 0 < a s) (hρ : F.ρ = fun s => ρ₀ * (a s / a₀) ^ (-(3 * (1 + w))))
-    (hp : F.EquationOfState (fun _ => w) c) (t : Time) :
+    (hp : F.EquationOfState (.const w) c) (t : Time) :
     ContinuityEquation a F.ρ F.p c t := by
   unfold ContinuityEquation
-  rw [hp t, hρ]
+  rw [hp t, EquationOfStateParameter.const_apply, hρ]
   have hc : (c : ℝ) ≠ 0 := c.val_ne_zero
   obtain ⟨τ⟩ := t
   have hA := hasDerivAt_mk_of_differentiableAt (hd1 ⟨τ⟩)
@@ -335,7 +342,7 @@ lemma continuityEquation_of_scaling {a : Time → ℝ} {F : CosmicFluid} {w : �
 /-- Dust, `w = 0`: `ρ ∝ a⁻³`. -/
 lemma density_scaling_dust {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
     (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
-    (hp : F.EquationOfState (fun _ => 0) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
+    (hp : F.EquationOfState (.const 0) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
     (t t₀ : Time) :
     F.ρ t = F.ρ t₀ * (a t₀ / a t) ^ 3 := by
   rw [density_scaling hd1 hdρ hapos hp hC t t₀]
@@ -346,7 +353,7 @@ lemma density_scaling_dust {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLigh
 /-- Radiation, `w = 1/3`: `ρ ∝ a⁻⁴`. -/
 lemma density_scaling_radiation {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
     (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
-    (hp : F.EquationOfState (fun _ => 1 / 3) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
+    (hp : F.EquationOfState (.const (1 / 3)) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
     (t t₀ : Time) :
     F.ρ t = F.ρ t₀ * (a t₀ / a t) ^ 4 := by
   rw [density_scaling hd1 hdρ hapos hp hC t t₀]
@@ -357,7 +364,7 @@ lemma density_scaling_radiation {a : Time → ℝ} {F : CosmicFluid} {c : SpeedO
 /-- Vacuum energy, `w = -1`: `ρ` is constant. -/
 lemma density_scaling_vacuum {a : Time → ℝ} {F : CosmicFluid} {c : SpeedOfLight}
     (hd1 : Differentiable ℝ a) (hdρ : Differentiable ℝ F.ρ) (hapos : ∀ s, 0 < a s)
-    (hp : F.EquationOfState (fun _ => -1) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
+    (hp : F.EquationOfState (.const (-1)) c) (hC : ∀ s, ContinuityEquation a F.ρ F.p c s)
     (t t₀ : Time) :
     F.ρ t = F.ρ t₀ := by
   rw [density_scaling hd1 hdρ hapos hp hC t t₀,
@@ -409,10 +416,10 @@ lemma secondOrderFriedmann_iff_lambdaFluid {a ρ p : Time → ℝ} {Λ G : ℝ} 
 /-- The cosmological constant obeys the barotropic equation of state with `w = -1`:
   `p_Λ = -ρ_Λ c²`. -/
 lemma equationOfState_cosmologicalConstant (Λ G : ℝ) (c : SpeedOfLight) :
-    (CosmicFluid.empty.addCosmologicalConstant Λ G c).EquationOfState (fun _ => -1) c := by
+    (CosmicFluid.empty.addCosmologicalConstant Λ G c).EquationOfState (.const (-1)) c := by
   intro t
   simp only [CosmicFluid.empty, CosmicFluid.addCosmologicalConstant,
-    cosmologicalConstantPressure, zero_add]
+    cosmologicalConstantPressure, zero_add, EquationOfStateParameter.const_apply]
   ring
 
 /-!
