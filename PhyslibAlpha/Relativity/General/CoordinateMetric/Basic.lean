@@ -9,7 +9,7 @@ public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Units.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 public import Physlib.Relativity.Tensors.Reindexing
 
 /-!
@@ -475,17 +475,17 @@ lemma deriv_ginvComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     intro m
     have h0 : ∂_ μ (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m) x = 0 := by
       have hc : ∂_ μ (fun _ : SpaceTime d => (if k = m then (1 : ℝ) else 0)) x = 0 :=
-        SpaceTime.deriv_const_at μ ((if k = m then (1 : ℝ) else 0)) x
+        SpaceTime.deriv_const_apply μ ((if k = m then (1 : ℝ) else 0)) x
       have hev : (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m)
           =ᶠ[nhds x] fun _ : SpaceTime d => (if k = m then (1 : ℝ) else 0) :=
         Filter.Eventually.mono hdom fun y hy => C.sum_ginv_mul_g hy k m
-      exact (SpaceTime.deriv_congr_nhds μ hev).trans hc
+      exact (SpaceTime.deriv_eq_of_eventuallyEq μ hev).trans hc
     have hs : ∂_ μ (fun y => ∑ ρ, C.ginvComp y k ρ * C.gComp y ρ m) x =
         ∑ ρ, (∂_ μ (fun y => C.ginvComp y k ρ) x * C.gComp x ρ m
           + C.ginvComp x k ρ * ∂_ μ (fun y => C.gComp y ρ m) x) := by
-      rw [SpaceTime.deriv_sum_at μ (fun ρ y => C.ginvComp y k ρ * C.gComp y ρ m)
-        fun ρ => (hgid k ρ).mul (hgD ρ m)]
-      exact Finset.sum_congr rfl fun ρ _ => SpaceTime.deriv_mul_at μ (hgid k ρ) (hgD ρ m)
+      rw [SpaceTime.deriv_sum_apply μ Finset.univ (fun ρ y => C.ginvComp y k ρ * C.gComp y ρ m)
+        fun ρ _ => (hgid k ρ).mul (hgD ρ m)]
+      exact Finset.sum_congr rfl fun ρ _ => SpaceTime.deriv_mul_apply μ (hgid k ρ) (hgD ρ m)
     rw [hs, Finset.sum_add_distrib] at h0
     linarith
   have hcollapse : (∑ ρ, ∂_ μ (fun y => C.ginvComp y k ρ) x *

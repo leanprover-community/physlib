@@ -94,11 +94,11 @@ lemma deriv_christoffel_of_zero (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hd : ∀ᶠ s in nhds (radius x), DifferentiableAt ℝ S.metricFn s)
     (k i j μ : Fin 1 ⊕ Fin 3) (h : ∀ y : SpaceTime 3, christoffel S y k i j = 0) :
     ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x = 0 := by
-  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (eventual_christoffel_eq S x hx hcont hd k i j)]
   have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun _ => 0 := by
     funext y
     exact h y
-  rw [hc, SpaceTime.deriv_const_at]
+  rw [hc, SpaceTime.deriv_const_apply]
 
 /-- The derivative of a symbol whose profile depends on the radius alone is `ψ'(r)` in the radial
 direction and vanishes in the other three, whichever index order the symbol is written in. -/
@@ -110,7 +110,7 @@ lemma deriv_christoffel_comp_radius (S : StaticSphericalMetric) (x : SpaceTime 3
     (hψ : DifferentiableAt ℝ ψ (radius x)) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x =
       deriv ψ (radius x) * (if μ = Sum.inr 0 then 1 else 0) := by
-  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (eventual_christoffel_eq S x hx hcont hd k i j)]
   have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun y => ψ (radius y) := by
     funext y
     exact h y
@@ -126,7 +126,7 @@ lemma deriv_christoffel_comp_polar (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hψ : DifferentiableAt ℝ ψ (polar x)) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x =
       deriv ψ (polar x) * (if μ = Sum.inr 1 then 1 else 0) := by
-  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (eventual_christoffel_eq S x hx hcont hd k i j)]
   have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun y => ψ (polar y) := by
     funext y
     exact h y
@@ -140,7 +140,8 @@ lemma deriv_christoffel_one_div_radius (S : StaticSphericalMetric) (x : SpaceTim
     (k i j : Fin 1 ⊕ Fin 3) (h : ∀ y : SpaceTime 3, christoffel S y k i j = 1 / radius y) :
     ∂_ (Sum.inr 0) (fun y => (toCoordinateMetric S).christoffel y k i j) x =
       deriv (fun s : ℝ => 1 / s) (radius x) := by
-  rw [SpaceTime.deriv_congr_nhds (Sum.inr 0) (eventual_christoffel_eq S x hx hcont hd k i j)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 0)
+    (eventual_christoffel_eq S x hx hcont hd k i j)]
   have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun y => 1 / radius y := by
     funext y
     exact h y
@@ -157,7 +158,8 @@ lemma deriv_christoffel_cot (S : StaticSphericalMetric) (x : SpaceTime 3)
     (h : ∀ y : SpaceTime 3, christoffel S y k i j = Real.cos (polar y) / Real.sin (polar y)) :
     ∂_ (Sum.inr 1) (fun y => (toCoordinateMetric S).christoffel y k i j) x =
       deriv (fun s : ℝ => Real.cos s / Real.sin s) (polar x) := by
-  rw [SpaceTime.deriv_congr_nhds (Sum.inr 1) (eventual_christoffel_eq S x hx hcont hd k i j)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inr 1)
+    (eventual_christoffel_eq S x hx hcont hd k i j)]
   have hc : (fun y : SpaceTime 3 => christoffel S y k i j) =
       fun y => Real.cos (polar y) / Real.sin (polar y) := by
     funext y
@@ -178,7 +180,7 @@ lemma deriv_christoffel_ttr_ne_radius (S : StaticSphericalMetric) (x : SpaceTime
       christoffel S y k i j = deriv S.metricFn (radius y) / (2 * S.metricFn (radius y)))
     (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) :
     ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x = 0 := by
-  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (eventual_christoffel_eq S x hx hcont hd k i j)]
   have hc : (fun y : SpaceTime 3 => christoffel S y k i j) =
       fun y => deriv S.metricFn (radius y) / (2 * S.metricFn (radius y)) := by
     funext y
@@ -196,7 +198,7 @@ lemma deriv_christoffel_one_div_radius_ne_radius (S : StaticSphericalMetric) (x 
     (k i j : Fin 1 ⊕ Fin 3) (h : ∀ y : SpaceTime 3, christoffel S y k i j = 1 / radius y)
     (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) :
     ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x = 0 := by
-  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (eventual_christoffel_eq S x hx hcont hd k i j)]
   have hc : (fun y : SpaceTime 3 => christoffel S y k i j) = fun y => 1 / radius y := by
     funext y
     exact h y
@@ -213,7 +215,7 @@ lemma deriv_christoffel_cot_ne_polar (S : StaticSphericalMetric) (x : SpaceTime 
     (h : ∀ y : SpaceTime 3, christoffel S y k i j = Real.cos (polar y) / Real.sin (polar y))
     (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 1) :
     ∂_ μ (fun y => (toCoordinateMetric S).christoffel y k i j) x = 0 := by
-  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_eq S x hx hcont hd k i j)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (eventual_christoffel_eq S x hx hcont hd k i j)]
   have hc : (fun y : SpaceTime 3 => christoffel S y k i j) =
       fun y => Real.cos (polar y) / Real.sin (polar y) := by
     funext y
@@ -232,7 +234,7 @@ lemma deriv_christoffel_rrr_ne_radius (S : StaticSphericalMetric) (x : SpaceTime
     (μ : Fin 1 ⊕ Fin 3) (hμ : μ ≠ Sum.inr 0) :
     ∂_ μ (fun y => (toCoordinateMetric S).christoffel y (Sum.inr 0) (Sum.inr 0) (Sum.inr 0)) x =
       0 := by
-  rw [SpaceTime.deriv_congr_nhds μ (eventual_christoffel_rrr S x hx hcont hd)]
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (eventual_christoffel_rrr S x hx hcont hd)]
   rw [deriv_comp_radius (fun s : ℝ => -(deriv S.metricFn s) / (2 * S.metricFn s)) x
     (hf'.neg.div (hf.const_mul 2) (mul_ne_zero two_ne_zero hf0)) μ]
   simp [hμ]

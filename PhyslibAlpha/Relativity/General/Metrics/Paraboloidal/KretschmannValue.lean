@@ -95,9 +95,9 @@ lemma contDiffAt_two_gComp (S : ParaboloidalMetric) (x : SpaceTime 3) (hx : x �
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
     ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
   have hσ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radialCoord y) x :=
-    SpaceTime.contDiffAt_coord (Sum.inr 0) 2 x
+    Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x
   have hτ : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => polarAngle y) x :=
-    SpaceTime.contDiffAt_coord (Sum.inr 1) 2 x
+    Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 1) x
   have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x :=
     contDiffAt_two_comp_coord S.metricFn x (Sum.inr 0) hc2
   have hscale : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x := by

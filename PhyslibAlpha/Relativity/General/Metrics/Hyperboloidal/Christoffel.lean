@@ -86,8 +86,8 @@ lemma christoffel_eq_diag (S : HyperboloidalMetric) (x : SpaceTime 3) (k i j : F
 lemma deriv_gComp_zero (S : HyperboloidalMetric) (x : SpaceTime 3) (a b : Fin 1 ⊕ Fin 3)
     (μ : Fin 1 ⊕ Fin 3) (h : a ≠ b) :
     ∂_ μ (fun y : SpaceTime 3 => S.gComp y a b) x = 0 := by
-  rw [SpaceTime.deriv_congr_nhds μ (Filter.Eventually.of_forall fun y => gComp_off S y h)]
-  exact SpaceTime.deriv_const_at μ 0 x
+  rw [SpaceTime.deriv_eq_of_eventuallyEq μ (Filter.Eventually.of_forall fun y => gComp_off S y h)]
+  exact SpaceTime.deriv_const_apply μ 0 x
 
 /-- `Γ^t_{tμ} = f'/(2f)`. -/
 lemma christoffel_ttmu (S : HyperboloidalMetric) (x : SpaceTime 3) (i : Fin 1)

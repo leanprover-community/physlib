@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Christoffel
 
 /-!
@@ -140,9 +140,9 @@ lemma sinh_sq_add_sin_sq_ne_zero (S : SpheroidalMetric) {x : SpaceTime 3}
 lemma eventually_regular (S : SpheroidalMetric) {x : SpaceTime 3} (hx : x ∈ S.regular)
     (hcont : ContinuousAt S.metricFn (radialCoord x)) : ∀ᶠ y in nhds x, y ∈ S.regular := by
   have hR : ContinuousAt (fun y : SpaceTime 3 => radialCoord y) x :=
-    (differentiableAt_coord (Sum.inr 0) x).continuousAt
+    (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).continuousAt
   have hP : ContinuousAt (fun y : SpaceTime 3 => polarAngle y) x :=
-    (differentiableAt_coord (Sum.inr 1) x).continuousAt
+    (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x).continuousAt
   refine StaticDiagonal.eventually_regular (components S) hx ?_
   intro i
   rcases i with _ | i
@@ -191,7 +191,8 @@ lemma eventual_christoffel_eq (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x �
     (fun y => S.toCoordinateMetric.christoffel y k i j) =ᶠ[nhds x]
       fun y => S.christoffel y k i j := by
   filter_upwards [eventually_regular S hx hcont,
-    (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd] with y hy hydiff
+    (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).continuousAt.tendsto.eventually hd]
+      with y hy hydiff
   exact christoffel_eq S y hy hydiff k i j
 
 end SpheroidalMetric

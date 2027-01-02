@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Christoffel
 
 /-!
@@ -108,7 +108,7 @@ lemma christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ r
       ginvComp_tt, ginvComp_rr, ginvComp_thetatheta, ginvComp_phiphi,
       reduceIte, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
       Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl,
-      deriv_inv_metricFn S hf hf0, SpaceTime.deriv_const_at, Sum.elim_inl, Sum.elim_inr,
+      deriv_inv_metricFn S hf hf0, SpaceTime.deriv_const_apply, Sum.elim_inl, Sum.elim_inr,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
       true_and, false_and, or_false, or_true, and_false]
     field_simp [hx.1, hx.2.2, hf0]
@@ -123,7 +123,8 @@ lemma eventual_christoffel_eq (S : StaticSphericalMetric) (x : SpaceTime 3)
     (fun y => (toCoordinateMetric S).christoffel y k i j)
       =ᶠ[nhds x] fun y => christoffel S y k i j := by
   filter_upwards [eventually_regular S hx hcont,
-    (differentiableAt_coord (Sum.inr 0) x).continuousAt.tendsto.eventually hd] with y hy hydiff
+    (Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).continuousAt.tendsto.eventually hd]
+      with y hy hydiff
   exact christoffel_eq S y hy hydiff hy.2.1 k i j
 
 end Metrics.Spherical

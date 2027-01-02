@@ -64,7 +64,7 @@ noncomputable def minkowskiDalembertian (Φ : SpaceTime 3 → ℝ) (x : SpaceTim
 lemma minkowskiDalembertian_zero (x : SpaceTime 3) :
     minkowskiDalembertian (fun _ : SpaceTime 3 => (0 : ℝ)) x = 0 := by
   have htime : ∂_ (Sum.inl 0) (fun _ : SpaceTime 3 => (0 : ℝ)) = fun _ => 0 :=
-    funext fun y => SpaceTime.deriv_const_at (Sum.inl 0) 0 y
+    funext fun y => SpaceTime.deriv_const_apply (Sum.inl 0) 0 y
   simp [minkowskiDalembertian, htime, spatialLaplacian_const]
 
 /-- Scaling linearity of the wave operator: `□(cΦ) = c□Φ`. -/
@@ -74,10 +74,10 @@ lemma minkowskiDalembertian_const_mul (c : ℝ) {Φ : SpaceTime 3 → ℝ} {x : 
   have htime : ∀ᶠ y in nhds x,
       ∂_ (Sum.inl 0) (fun z => c * Φ z) y = c * ∂_ (Sum.inl 0) Φ y := by
     filter_upwards [hΦ.eventually (by simp)] with y hy
-    exact SpaceTime.deriv_const_mul_at (Sum.inl 0) c (hy.differentiableAt (by norm_num))
+    exact SpaceTime.deriv_const_mul_apply (Sum.inl 0) c (hy.differentiableAt (by norm_num))
   simp only [minkowskiDalembertian]
-  rw [SpaceTime.deriv_congr_nhds (Sum.inl 0) htime,
-    SpaceTime.deriv_const_mul_at (Sum.inl 0) c (SpaceTime.deriv_differentiableAt _ hΦ),
+  rw [SpaceTime.deriv_eq_of_eventuallyEq (Sum.inl 0) htime,
+    SpaceTime.deriv_const_mul_apply (Sum.inl 0) c (SpaceTime.differentiableAt_deriv _ hΦ),
     spatialLaplacian_const_mul c hΦ]
   ring
 
@@ -85,9 +85,9 @@ lemma minkowskiDalembertian_const_mul (c : ℝ) {Φ : SpaceTime 3 → ℝ} {x : 
 lemma minkowskiDalembertian_neg (Φ : SpaceTime 3 → ℝ) (x : SpaceTime 3) :
     minkowskiDalembertian (fun y => -Φ y) x = -minkowskiDalembertian Φ x := by
   have htime : ∂_ (Sum.inl 0) (fun z => -Φ z) = fun y => -∂_ (Sum.inl 0) Φ y :=
-    funext fun y => SpaceTime.deriv_neg_at (Sum.inl 0) Φ y
+    funext fun y => SpaceTime.deriv_neg_apply (Sum.inl 0) Φ y
   simp only [minkowskiDalembertian]
-  rw [htime, SpaceTime.deriv_neg_at, spatialLaplacian_neg]
+  rw [htime, SpaceTime.deriv_neg_apply, spatialLaplacian_neg]
   ring
 
 /-- Additivity of the wave operator on `C²` scalar fields. -/
@@ -96,7 +96,7 @@ lemma minkowskiDalembertian_add {Φ Ψ : SpaceTime 3 → ℝ} {x : SpaceTime 3}
     minkowskiDalembertian (fun y => Φ y + Ψ y) x =
       minkowskiDalembertian Φ x + minkowskiDalembertian Ψ x := by
   simp only [minkowskiDalembertian]
-  rw [SpaceTime.deriv_deriv_add_at (Sum.inl 0) hΦ hΨ, spatialLaplacian_add hΦ hΨ]
+  rw [SpaceTime.deriv_deriv_add_apply (Sum.inl 0) (Sum.inl 0) hΦ hΨ, spatialLaplacian_add hΦ hΨ]
   ring
 
 /-- On a static field (`∂ₜΦ = 0`), the wave operator reduces to the spatial Laplacian. -/
@@ -105,7 +105,7 @@ lemma minkowskiDalembertian_eq_spatialLaplacian_of_static (Φ : SpaceTime 3 → 
     minkowskiDalembertian Φ x = spatialLaplacian Φ x := by
   have h0fun : ∂_ (Sum.inl 0) Φ = fun _ => 0 := funext hstat
   have h0deriv : ∂_ (Sum.inl 0) (∂_ (Sum.inl 0) Φ) x = 0 := by
-    rw [h0fun, SpaceTime.deriv_const_at]
+    rw [h0fun, SpaceTime.deriv_const_apply]
   simp [minkowskiDalembertian, h0deriv]
 
 end SpaceTime

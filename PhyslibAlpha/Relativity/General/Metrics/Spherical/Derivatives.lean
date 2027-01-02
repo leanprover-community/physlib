@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Basic
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 
 /-!
 
@@ -22,9 +22,9 @@ symmetric spacetime are read off from how `diag(-f(r), f(r)⁻¹, r², r² sin²
 chart. This module computes those derivatives for `StaticSphericalMetric`: the components depend on
 the chart only through the radial coordinate `r` and the polar angle `θ`, so each partial
 derivative is a multiple of the Kronecker deltas `δ_{μr}` and `δ_{μθ}`, and it vanishes on the
-off-diagonal components. The tools are the chain rule `deriv_comp_coord` for a function of a single
-coordinate, its consequences `deriv_radius_sq` and `deriv_sin_sq` for the two profiles that occur,
-the product rule `deriv_mul_at`, and linearity `deriv_neg_at`.
+off-diagonal components. The tools are the chain rule `deriv_comp_coord_of_hasDerivAt` for a
+function of a single coordinate, its consequences `deriv_radius_sq` and `deriv_sin_sq` for the two
+profiles that occur, the product rule `deriv_mul_apply`, and linearity `deriv_neg_apply`.
 
 ## ii. Key results
 
@@ -74,7 +74,7 @@ namespace Metrics.Spherical
 Every component of a static spherically symmetric metric depends on the chart only through the
 coordinates `r` and `θ`, so its spacetime derivative is the ordinary derivative of a profile times
 the Kronecker delta of the differentiated slot. The profile derivatives itself come from the chain
-rule `SpaceTime.deriv_comp_coord`.
+rule `SpaceTime.deriv_comp_coord_of_hasDerivAt`.
 
 -/
 
@@ -83,19 +83,19 @@ lemma radius_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => radius y) x = if μ = Sum.inr 0 then 1 else 0 := by
   have h : (fun y : SpaceTime 3 => radius y) = fun y => y (Sum.inr 0) := rfl
   rw [h]
-  exact deriv_apply_self (d := 3) (Sum.inr 0) μ x
+  exact deriv_coord_apply (d := 3) μ (Sum.inr 0) x
 
 /-- The polar coordinate `θ` varies only in its own slot. -/
 lemma polar_deriv (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => polar y) x = if μ = Sum.inr 1 then 1 else 0 := by
   have h : (fun y : SpaceTime 3 => polar y) = fun y => y (Sum.inr 1) := rfl
   rw [h]
-  exact deriv_apply_self (d := 3) (Sum.inr 1) μ x
+  exact deriv_coord_apply (d := 3) μ (Sum.inr 1) x
 
 /-- The squared sine of the polar angle is differentiable everywhere. -/
 lemma differentiable_sin_polar_sq (x : SpaceTime 3) :
     DifferentiableAt ℝ (fun y => Real.sin (polar y) ^ 2) x :=
-  (Real.differentiableAt_sin.comp x (differentiableAt_coord (Sum.inr 1) x)).pow 2
+  (Real.differentiableAt_sin.comp x (Lorentz.Vector.coord_differentiableAt (Sum.inr 1) x)).pow 2
 
 /-- The squared radius `r²` has radial derivative `2r`. -/
 lemma deriv_radius_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -105,7 +105,7 @@ lemma deriv_radius_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
   have hfun : (fun y : SpaceTime 3 => radius y ^ 2) = fun y => (fun s : ℝ => s ^ 2) (radius y) :=
     rfl
   rw [hfun]
-  exact deriv_comp_coord (fun s : ℝ => s ^ 2) (2 * radius x) (Sum.inr 0) x hd μ
+  simpa [radius] using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hd
 
 /-- The squared sine of the polar angle has polar derivative `2 sin θ cos θ`. -/
 lemma deriv_sin_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
@@ -119,8 +119,7 @@ lemma deriv_sin_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
   have hfun : (fun y : SpaceTime 3 => Real.sin (polar y) ^ 2) =
       fun y => (fun s : ℝ => Real.sin s ^ 2) (polar y) := rfl
   rw [hfun]
-  exact deriv_comp_coord (fun s : ℝ => Real.sin s ^ 2)
-    (2 * Real.sin (polar x) * Real.cos (polar x)) (Sum.inr 1) x hd μ
+  simpa [polar] using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 1) hd
 
 /-- The `φφ` profile `r² sin²θ` has radial derivative `2r sin²θ` and polar derivative
 `2 r² sin θ cos θ`. -/
@@ -129,9 +128,9 @@ lemma deriv_radius_sq_sin_sq (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
       (2 * radius x * Real.sin (polar x) ^ 2) * (if μ = Sum.inr 0 then 1 else 0) +
         (radius x ^ 2 * (2 * Real.sin (polar x) * Real.cos (polar x))) *
           (if μ = Sum.inr 1 then 1 else 0) := by
-  rw [SpaceTime.deriv_mul_at μ (f := fun y => radius y ^ 2)
+  rw [SpaceTime.deriv_mul_apply μ (f := fun y => radius y ^ 2)
     (g := fun y => Real.sin (polar y) ^ 2)
-    ((differentiableAt_coord (Sum.inr 0) x).pow 2) (differentiable_sin_polar_sq x)]
+    ((Lorentz.Vector.coord_differentiableAt (Sum.inr 0) x).pow 2) (differentiable_sin_polar_sq x)]
   rw [deriv_radius_sq, deriv_sin_sq]
   ring
 
@@ -142,20 +141,19 @@ lemma deriv_comp_radius (ψ : ℝ → ℝ) (x : SpaceTime 3)
     ∂_ μ (fun y => ψ (radius y)) x = deriv ψ (radius x) * (if μ = Sum.inr 0 then 1 else 0) := by
   have h : (fun y : SpaceTime 3 => ψ (radius y)) = fun y => ψ (y (Sum.inr 0)) := rfl
   rw [h]
-  exact deriv_comp_coord ψ (deriv ψ (radius x)) (Sum.inr 0) x hψ.hasDerivAt μ
+  simpa using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hψ.hasDerivAt
 
 /-- Spacetime derivative of the `g_tt` profile `-f ∘ r`. -/
 lemma deriv_neg_metricFn_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hf : DifferentiableAt ℝ S.metricFn (radius x)) (μ : Fin 1 ⊕ Fin 3) :
     ∂_ μ (fun y => -S.metricFn (radius y)) x =
       -(deriv S.metricFn (radius x) * (if μ = Sum.inr 0 then 1 else 0)) := by
-  rw [deriv_neg_at μ (fun y => S.metricFn (radius y)) x]
+  rw [deriv_neg_apply μ (fun y => S.metricFn (radius y)) x]
   congr 1
   have h : (fun y : SpaceTime 3 => S.metricFn (radius y))
       = fun y => S.metricFn (y (Sum.inr 0)) := rfl
   rw [h]
-  exact deriv_comp_coord S.metricFn (deriv S.metricFn (radius x)) (Sum.inr 0) x
-    hf.hasDerivAt μ
+  simpa using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hf.hasDerivAt
 
 /-- Spacetime derivative of the `g_rr` profile `f⁻¹ ∘ r`. -/
 lemma deriv_inv_metricFn_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
@@ -214,8 +212,7 @@ lemma deriv_gComp_rr (S : StaticSphericalMetric) (x : SpaceTime 3)
   have h : (fun y : SpaceTime 3 => (S.metricFn (radius y))⁻¹)
       = fun y => (fun s : ℝ => (S.metricFn s)⁻¹) (y (Sum.inr 0)) := rfl
   rw [h]
-  exact deriv_comp_coord (fun s : ℝ => (S.metricFn s)⁻¹)
-    (deriv (fun s : ℝ => (S.metricFn s)⁻¹) (radius x)) (Sum.inr 0) x hd μ
+  simpa [radius] using deriv_comp_coord_of_hasDerivAt μ (Sum.inr 0) hd
 
 /-- The `θθ` component `r²` has radial derivative `2r`. -/
 lemma deriv_gComp_thetatheta (S : StaticSphericalMetric) (x : SpaceTime 3)
@@ -277,7 +274,7 @@ hypotheses: the algebraic symmetries of the Riemann tensor only need the compone
 lemma contDiffAt_two_metricFn_radius (S : StaticSphericalMetric) (x : SpaceTime 3)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radius x)) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radius y)) x :=
-  hc2.comp x (contDiffAt_coord (Sum.inr 0) 2 x)
+  hc2.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x)
 
 /-- The covariant metric components are `C²` at a regular point whose radial profile is. -/
 lemma contDiffAt_two_gComp (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
@@ -285,9 +282,10 @@ lemma contDiffAt_two_gComp (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x
     ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => gComp S y i j) x := by
   have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radius y)) x :=
     contDiffAt_two_metricFn_radius S x hc2
-  have hr : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radius y) x := contDiffAt_coord (Sum.inr 0) 2 x
+  have hr : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radius y) x :=
+    Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 0) x
   have hs : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sin (polar y)) x :=
-    Real.contDiff_sin.contDiffAt.comp x (contDiffAt_coord (Sum.inr 1) 2 x)
+    Real.contDiff_sin.contDiffAt.comp x (Lorentz.Vector.coord_contDiffAt (n := 2) (Sum.inr 1) x)
   have htt : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => -(S.metricFn (radius y))) x := hf.neg
   have hrr : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (S.metricFn (radius y))⁻¹) x :=
     hf.inv hx.2.1

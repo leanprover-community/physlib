@@ -518,21 +518,21 @@ lemma deriv_conformalShift {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTime d 
       (fun y => C.gComp y i j * ∑ l, C.ginvComp y k l * (∂_ l φ y / φ y)) x :=
     (hgD i j).mul hsum
   simp only [conformalShift]
-  rw [SpaceTime.deriv_sub_at μ hadd hmul]
-  rw [SpaceTime.deriv_add_at μ (hif (k = j) i) (hif (k = i) j)]
-  rw [SpaceTime.deriv_mul_at μ (hgD i j) hsum]
+  rw [SpaceTime.deriv_sub_apply μ hadd hmul]
+  rw [SpaceTime.deriv_add_apply μ (hif (k = j) i) (hif (k = i) j)]
+  rw [SpaceTime.deriv_mul_apply μ (hgD i j) hsum]
   rw [deriv_ite_zero μ (k = j) (g := fun y => ∂_ i φ y / φ y)]
   rw [deriv_ite_zero μ (k = i) (g := fun y => ∂_ j φ y / φ y)]
   rw [deriv_partial_div μ i φ x hφ (h2 i) hφD]
   rw [deriv_partial_div μ j φ x hφ (h2 j) hφD]
-  rw [SpaceTime.deriv_sum_at μ (fun l y => C.ginvComp y k l * (∂_ l φ y / φ y))
-    fun l => hterm l]
+  rw [SpaceTime.deriv_sum_apply μ Finset.univ (fun l y => C.ginvComp y k l * (∂_ l φ y / φ y))
+    fun l _ => hterm l]
   have hsumEq : (∑ l, ∂_ μ (fun y => C.ginvComp y k l * (∂_ l φ y / φ y)) x)
       = ∑ l, (∂_ μ (fun y => C.ginvComp y k l) x * (∂_ l φ x / φ x)
           + C.ginvComp x k l *
             ((∂_ μ (fun y => ∂_ l φ y) x * φ x - ∂_ l φ x * ∂_ μ φ x) / φ x ^ 2)) := by
     refine Finset.sum_congr rfl fun l _ => ?_
-    rw [SpaceTime.deriv_mul_at μ (hgd k l) (hsp l), deriv_partial_div μ l φ x hφ (h2 l) hφD]
+    rw [SpaceTime.deriv_mul_apply μ (hgd k l) (hsp l), deriv_partial_div μ l φ x hφ (h2 l) hφD]
   rw [hsumEq]
 
 /-- First cross sum: the contracted shift at a lower index. -/
@@ -907,7 +907,7 @@ lemma deriv_christoffel_conformal_sq_shift {d : ℕ} (C : CoordinateMetric d)
     fun a b => (hgC2 a b).differentiableAt (by norm_num)
   have hφD : DifferentiableAt ℝ φ x := hc2.differentiableAt (by norm_num)
   have h2 : ∀ a, DifferentiableAt ℝ (fun y => ∂_ a φ y) x :=
-    fun a => SpaceTime.deriv_differentiableAt a hc2
+    fun a => SpaceTime.differentiableAt_deriv a hc2
   have hgd : ∀ a b, DifferentiableAt ℝ (fun y => C.ginvComp y a b) x :=
     fun a b => C.ginvComp_differentiableAt hdom hgD a b
   have hne : ∀ᶠ y in nhds x, φ y ≠ 0 := hφD.continuousAt.eventually_ne hφ
@@ -919,10 +919,10 @@ lemma deriv_christoffel_conformal_sq_shift {d : ℕ} (C : CoordinateMetric d)
       (hy a b).differentiableAt (by norm_num)
   rw [show ∂_ μ (fun y => (conformal C (fun z => φ z ^ 2)).christoffel y k i j) x
       = ∂_ μ (fun y => C.christoffel y k i j + conformalShift C φ y k i j) x from
-    SpaceTime.deriv_congr_nhds μ (by
+    SpaceTime.deriv_eq_of_eventuallyEq μ (by
       filter_upwards [hdom, hne, hgDn, hφDn] with y hy hny hgDy hφDy
       exact christoffel_conformal_sq_shift C φ y hy hny hφDy hgDy k i j),
-    SpaceTime.deriv_add_at μ (C.christoffel_differentiableAt hdom hgC2 k i j)
+    SpaceTime.deriv_add_apply μ (C.christoffel_differentiableAt hdom hgC2 k i j)
       (conformalShift_differentiableAt C φ x hφ hgD hgd h2 hφD k i j)]
 
 /-- The product of two components of the conformal connection `Γ(φ² g) = Γ(g) + S`: expanding
@@ -1011,7 +1011,7 @@ lemma ricciComp_conformal_sq_general {d : ℕ} (C : CoordinateMetric d) (φ : Sp
       = ∑ ρ : Fin 1 ⊕ Fin d, (∂_ ρ (fun y => conformalShift C φ y ρ σ ν) x
         - ∂_ ν (fun y => conformalShift C φ y ρ ρ σ) x) := by
     refine Finset.sum_congr rfl fun ρ _ => ?_
-    rw [SpaceTime.deriv_congr_nhds ρ
+    rw [SpaceTime.deriv_eq_of_eventuallyEq ρ
       (Filter.Eventually.of_forall fun y => shift_symm C φ y ρ ν σ)]
   rw [CoordinateMetric.ricciComp_formula]
   rw [Finset.sum_congr rfl (fun ρ _ => hF ρ)]
@@ -1059,7 +1059,7 @@ lemma ricciComp_conformal_sq_closed {d : ℕ} (C : CoordinateMetric d) (φ : Spa
     fun a b => (hgC2 a b).differentiableAt (by norm_num)
   have hφD : DifferentiableAt ℝ φ x := hc2.differentiableAt (by norm_num)
   have h2 : ∀ a, DifferentiableAt ℝ (fun y => ∂_ a φ y) x :=
-    fun a => SpaceTime.deriv_differentiableAt a hc2
+    fun a => SpaceTime.differentiableAt_deriv a hc2
   have hgd : ∀ a b, DifferentiableAt ℝ (fun y => C.ginvComp y a b) x :=
     fun a b => C.ginvComp_differentiableAt hdom hgD a b
   rw [ricciComp_conformal_sq_general C φ x hdom hgC2 hφ hc2 σ ν,
@@ -1137,8 +1137,8 @@ lemma ricciComp_conformal_sq_hessian_of_const {d : ℕ} (C : CoordinateMetric d)
     (differentiableAt_const (c := C.gComp x a b)).congr_of_eventuallyEq (hev a b)
   have hgD0 : ∀ (m a b : Fin 1 ⊕ Fin d), ∂_ m (fun y => C.gComp y a b) x = 0 := by
     intro m a b
-    rw [SpaceTime.deriv_congr_nhds m (hev a b)]
-    exact SpaceTime.deriv_const_at m _ x
+    rw [SpaceTime.deriv_eq_of_eventuallyEq m (hev a b)]
+    exact SpaceTime.deriv_const_apply m _ x
   have hgd0 : ∀ (m k l : Fin 1 ⊕ Fin d), ∂_ m (fun y => C.ginvComp y k l) x = 0 := by
     intro m k l
     rw [C.deriv_ginvComp hdom hgD m k l]
@@ -1149,7 +1149,7 @@ lemma ricciComp_conformal_sq_hessian_of_const {d : ℕ} (C : CoordinateMetric d)
       (∂_ i (fun y => ∂_ j φ y) x * φ x - ∂_ j φ x * ∂_ i φ x) / φ x ^ 2
         = (∂_ j (fun y => ∂_ i φ y) x * φ x - ∂_ i φ x * ∂_ j φ x) / φ x ^ 2 := by
     intro i j
-    rw [SpaceTime.deriv_comm_at i j hc2]
+    rw [SpaceTime.deriv_commute_apply i j hc2]
     ring
   rw [ricciComp_conformal_sq_closed C φ x hdom hgC2 hφ hc2 σ ν]
   simp only [hgD0, hgd0, hΓ, mul_zero, zero_mul, Finset.sum_const_zero, sub_zero, add_zero]

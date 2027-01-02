@@ -92,6 +92,16 @@ noncomputable def scale (_S : ParaboloidalMetric) (x : SpaceTime 3) : ℝ :=
 noncomputable def axialScale (_S : ParaboloidalMetric) (x : SpaceTime 3) : ℝ :=
   radialCoord x ^ 2 * polarAngle x ^ 2
 
+/-- The common scale written out in the chart coordinates. -/
+lemma scale_eq (S : ParaboloidalMetric) (x : SpaceTime 3) :
+    S.scale x = radialCoord x ^ 2 + polarAngle x ^ 2 :=
+  rfl
+
+/-- The axial scale written out in the chart coordinates. -/
+lemma axialScale_eq (S : ParaboloidalMetric) (x : SpaceTime 3) :
+    S.axialScale x = radialCoord x ^ 2 * polarAngle x ^ 2 :=
+  rfl
+
 /-- Spatial diagonal entries `(f(σ)⁻¹, σ² + τ², σ²τ²)` of the covariant metric. -/
 noncomputable def spatialDiag (S : ParaboloidalMetric) (x : SpaceTime 3) : Fin 3 → ℝ :=
   ![(S.metricFn (radialCoord x))⁻¹, S.scale x, S.axialScale x]
