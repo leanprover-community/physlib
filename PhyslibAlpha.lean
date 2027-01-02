@@ -1089,7 +1089,6 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeAlgebra.Matrix
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpaceTimeDerivAlgebra
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialLaplacian
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSlice
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import PhyslibAlpha.SpaceAndTime.Time.CaesiumClock
 public import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 public import PhyslibAlpha.SpaceAndTime.TimeAndSpace.FixedTime

@@ -6,7 +6,7 @@ Authors: Alex Vergara Gil
 module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
+public import Physlib.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 
 /-!
