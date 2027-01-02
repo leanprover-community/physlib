@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tom Ole Diem. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tom Ole Diem
+Authors: Tom Ole Diem, Nikolai Kashcheev
 -/
 module
 
@@ -22,6 +22,8 @@ Half its expectation is the imaginary part of the expectation of `a b`.
 
 - `ProbabilisticTheory.commutatorObservable` : the observable `-i ⁅a, b⁆`.
 - `ProbabilisticTheory.State.commutatorMatrix` : the matrix of half the commutator expectations.
+- `ProbabilisticTheory.State.extend_lie_eq_mul_commutatorObservable` : the complex commutator
+  expectation.
 
 ## iii. Table of contents
 
@@ -84,16 +86,24 @@ lemma commutatorObservable_centered (ω : (ofCStarAlgebra 𝒜).State) (a b : se
     smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
   module
 
+/-- The complex expectation of `⁅a, b⁆` is `i` times that of the observable `-i ⁅a, b⁆`. -/
+lemma extend_lie_eq_mul_commutatorObservable (ω : (ofCStarAlgebra 𝒜).State)
+    (a b : selfAdjoint 𝒜) :
+    ω.extend (⁅(a : 𝒜), (b : 𝒜)⁆) = Complex.I * (ω (commutatorObservable a b) : ℂ) := by
+  have h := ω.extend_apply (commutatorObservable a b)
+  rw [coe_commutatorObservable, map_neg, map_smul, smul_eq_mul] at h
+  rw [← h]
+  simp [mul_neg, ← mul_assoc, Complex.I_mul_I]
+
 /-- The imaginary part of the value of `ω` on a product of observables is half the value on the
 commutator observable `-i ⁅a, b⁆`. -/
 lemma im_extend_mul (ω : (ofCStarAlgebra 𝒜).State) (a b : selfAdjoint 𝒜) :
     (ω.extend ((a : 𝒜) * b)).im = ω (commutatorObservable a b) / 2 := by
-  have h := ω.extend_apply (commutatorObservable a b)
-  rw [coe_commutatorObservable, map_neg, map_smul, Ring.lie_def, map_sub, extend_mul_swap ω a b,
-    Complex.star_def, Complex.sub_conj] at h
-  have h' := congrArg Complex.re h
-  simp at h'
-  linarith
+  have h := congrArg Complex.im (ω.extend_lie_eq_mul_commutatorObservable a b)
+  rw [Ring.lie_def, map_sub, extend_mul_swap ω a b] at h
+  simp only [Complex.sub_im, Complex.star_def, Complex.conj_im, Complex.I_mul_im,
+    Complex.ofReal_re] at h
+  rw [← h, sub_neg_eq_add, add_self_div_two]
 
 end State
 
