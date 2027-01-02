@@ -30,6 +30,7 @@ public import Physlib.ClassicalMechanics.HarmonicOscillator.Solution.InitialData
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Solution.Periodicity
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Solution.SpecialPoints
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Solution.Uniqueness
+public import Physlib.ClassicalMechanics.HarmonicOscillator.VaryingStiffness
 public import Physlib.ClassicalMechanics.HarmonicOscillator.WithDim
 public import Physlib.ClassicalMechanics.Lagrangian.Basic
 public import Physlib.ClassicalMechanics.Lagrangian.Chart
