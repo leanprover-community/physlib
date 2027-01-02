@@ -193,6 +193,10 @@ noncomputable def _root_.Cosmology.FLRW.deSitter (a₀ σ Λ : ℝ) (c : SpeedOf
     fun_prop
   geometry := .Flat
 
+/-- The scale factor of the de Sitter model is `deSitterScaleFactor a₀ σ Λ c`. -/
+lemma _root_.Cosmology.FLRW.deSitter_a {a₀ σ Λ : ℝ} {c : SpeedOfLight} (ha₀ : 0 < a₀) :
+    (FLRW.deSitter a₀ σ Λ c ha₀).a = deSitterScaleFactor a₀ σ Λ c := rfl
+
 /-- The de Sitter model filled with the empty cosmic fluid solves the Friedmann equations with
   cosmological constant `Λ > 0`, for `σ = ±1`. -/
 lemma _root_.Cosmology.FLRW.friedmannSolution_deSitter {a₀ σ Λ : ℝ} (G : ℝ) (c : SpeedOfLight)
