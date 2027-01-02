@@ -97,7 +97,6 @@ Physlib/Meta/TODO/Basic.lean
 Physlib/Meta/TODO/Global.lean
 Physlib/Meta/TransverseTactics.lean
 Physlib/Optics/Basic.lean
-Physlib/Optics/Polarization/Basic.lean
 Physlib/Particles/BeyondTheStandardModel/GeorgiGlashow/Basic.lean
 Physlib/Particles/BeyondTheStandardModel/PatiSalam/Basic.lean
 Physlib/Particles/BeyondTheStandardModel/RHN/AnomalyCancellation/Basic.lean

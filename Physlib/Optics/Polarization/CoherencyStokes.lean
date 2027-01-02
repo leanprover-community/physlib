@@ -6,8 +6,9 @@ Authors: Tong Liu
 module
 
 public import Physlib.Mathematics.ForMathlib.PosSemidef
-public import Physlib.Optics.Polarization.Basic
 public import Physlib.Optics.Polarization.CoherencyMatrix
+public import Physlib.Optics.Polarization.Stokes
+public import Physlib.Relativity.PauliMatrices.Basic
 
 /-!
 
@@ -42,11 +43,15 @@ Stokes inequality via `s0² - s1² - s2² - s3² = 4 Re(det C)`.
 - `Optics.JonesVector.intensity_toCoherencyMatrix` : Coherency intensity equals `v.intensity`.
 - `Optics.JonesVector.isFullyPolarized_toStokes_iff` : The only exception is zero intensity.
 - `Optics.JonesVector.isOrthogonal_toStokes_iff` : Orthogonality agrees for nonzero inputs.
+- `Optics.stokesPauli` : Pauli matrices ordered for Stokes coordinates `![σ0, σ3, σ1, σ2]`.
+- `Optics.StokesVector.mat_toCoherencyMatrix_eq_sum` : Pauli expansion of coherency matrices.
+- `Optics.CoherencyMatrix.toStokes_toVec` : Trace extraction of Stokes coordinates.
 
 ## iii. Table of contents
 
 - A. Cone maps and round-trip equivalence
 - B. Jones states and polarization overlap
+- C. Pauli basis representation
 
 ## iv. References
 
@@ -58,7 +63,7 @@ Stokes inequality via `s0² - s1² - s2² - s3² = 4 Re(det C)`.
 @[expose] public section
 
 open Matrix
-open scoped ComplexOrder NNReal
+open scoped ComplexOrder NNReal PauliMatrix
 
 namespace Optics
 
@@ -234,5 +239,46 @@ lemma isOrthogonal_toStokes_iff {u v : JonesVector} (hu : u ≠ 0) (hv : v ≠ 0
       by linarith only [h, hz]⟩
 
 end JonesVector
+
+/-!
+
+## C. Pauli basis representation
+
+-/
+
+/-- The Pauli matrices ordered to match Stokes coordinates `(S₀, S₁, S₂, S₃)`:
+`![σ0, σ3, σ1, σ2]`. -/
+noncomputable def stokesPauli : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
+  ![σ0, σ3, σ1, σ2]
+
+/-- Every matrix in the Stokes-ordered Pauli basis is Hermitian. -/
+lemma stokesPauli_conjTranspose (i : Fin 4) : (stokesPauli i)ᴴ = stokesPauli i := by
+  fin_cases i <;> dsimp [stokesPauli] <;> exact PauliMatrix.pauliMatrix_selfAdjoint _
+
+/-- The Stokes-ordered Pauli basis is orthogonal under the Hilbert–Schmidt trace pairing. -/
+@[simp]
+lemma trace_stokesPauli_mul (i j : Fin 4) :
+    Matrix.trace (stokesPauli i * stokesPauli j) = if i = j then 2 else 0 := by
+  fin_cases i <;> fin_cases j <;> simp [stokesPauli, PauliMatrix.pauliMatrix] <;> norm_num
+
+/-- Expand a coherency matrix in the Stokes-ordered Pauli basis. -/
+lemma StokesVector.mat_toCoherencyMatrix_eq_sum (s : StokesVector) :
+    s.toCoherencyMatrix.mat =
+      (1 / 2 : ℂ) • ∑ j : Fin 4, (s.toVec j : ℂ) • stokesPauli j := by
+  rw [Fin.sum_univ_four]
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp [StokesVector.toCoherencyMatrix, stokesPauli, PauliMatrix.pauliMatrix] <;>
+    ring
+
+/-- Each Stokes coordinate of a coherency matrix is the real trace against the matching
+Pauli matrix. -/
+lemma CoherencyMatrix.toStokes_toVec (C : CoherencyMatrix) (i : Fin 4) :
+    C.toStokes.toVec i = (Matrix.trace (stokesPauli i * C.mat)).re := by
+  have h10 : C.mat 1 0 = star (C.mat 0 1) := (C.posSemidef.isHermitian.apply 1 0).symm
+  fin_cases i <;>
+    simp [CoherencyMatrix.toStokes, stokesPauli, PauliMatrix.pauliMatrix,
+      Matrix.trace_fin_two, Matrix.vecMul, dotProduct, Fin.sum_univ_two, h10] <;>
+    ring
 
 end Optics
