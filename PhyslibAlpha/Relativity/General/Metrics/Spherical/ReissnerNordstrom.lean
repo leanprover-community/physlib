@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
+public import Physlib.Relativity.General.Metrics.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild
 
 /-!
@@ -35,9 +35,10 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 ## ii. Key results
 
 - `Metrics.Spherical.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²`.
-- `Metrics.reissnerNordstromFn_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`, shared by every
-  chart of the family.
-- `Metrics.reissnerNordstromFn_deriv_differentiableAt` : `f'` is differentiable away from `r = 0`.
+- `Metrics.ReissnerNordstrom.deriv_profile` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`, shared by
+  every chart of the family.
+- `Metrics.ReissnerNordstrom.differentiableAt_deriv_profile` : `f'` is differentiable away from
+  `r = 0`.
 - `Metrics.Spherical.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` for `σ ≠ ν`.
 - `Metrics.Spherical.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` for `σ ≠ ν`.
 - `Metrics.Spherical.reissnerNordstrom_pointAt_mem_regular` : `r = 4M` and `θ = π/2` is regular.
@@ -53,8 +54,6 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 * R. M. Wald, *General Relativity* (1984), Ch. 6 (Sec. 6.1). [ref: wald_1984_general_relativity]
 * C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 31 (Sec. 31.2).
   [ref: mtw_1973_gravitation]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 7
-  (https://arxiv.org/pdf/gr-qc/9712019#page=168). [ref: Carroll1997]
 * S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 7
   (https://arxiv.org/pdf/gr-qc/9712019#page=168). [ref: Carroll1997]
 -/
@@ -80,7 +79,7 @@ The charge enters through `Q²/r²`, so the profile agrees with Schwarzschild ex
 `ds² = -(1 - 2M/r + Q²/r²) dt² + (1 - 2M/r + Q²/r²)⁻¹ dr² + r² dΩ²`, as the member of the static
 spherical chart with radial metric function `f(r) = 1 - 2M/r + Q²/r²`. -/
 noncomputable def reissnerNordstrom (M Q : ℝ) : StaticSphericalMetric where
-  metricFn r := 1 - 2 * M / r + Q ^ 2 / r ^ 2
+  metricFn := (ReissnerNordstrom.geometric M Q).profile
 
 /-!
 
@@ -96,20 +95,20 @@ lemma reissnerNordstrom_ricciComp_eq_zero (M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstrom M Q)) {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν) :
     (toCoordinateMetric (reissnerNordstrom M Q)).ricciComp x σ ν = 0 :=
   ricciComp_eq_zero_of_ne (reissnerNordstrom M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hx.1).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hx.1)
-    (reissnerNordstromFn_differentiableAt M Q hx.1) hx.2.1
-    (reissnerNordstromFn_deriv_differentiableAt M Q hx.1) hσν
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hx.1).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hx.1)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hx.1) hx.2.1
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hx.1) hσν
 
 /-- The off-diagonal Einstein components of the Reissner–Nordström metric vanish. -/
 lemma reissnerNordstrom_einsteinComp_eq_zero (M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ regular (reissnerNordstrom M Q)) {σ ν : Fin 1 ⊕ Fin 3} (hσν : σ ≠ ν) :
     (toCoordinateMetric (reissnerNordstrom M Q)).einsteinComp x σ ν = 0 :=
   einsteinComp_eq_zero_of_ne (reissnerNordstrom M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hx.1).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hx.1)
-    (reissnerNordstromFn_differentiableAt M Q hx.1) hx.2.1
-    (reissnerNordstromFn_deriv_differentiableAt M Q hx.1) hσν
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hx.1).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hx.1)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hx.1) hx.2.1
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hx.1) hσν
 
 /-!
 
@@ -124,7 +123,9 @@ The point `r = 4M`, `θ = π/2` is outside the outer horizon, where the profile 
 statements of Section B are not vacuous. -/
 lemma reissnerNordstrom_pointAt_mem_regular (M Q : ℝ) (hM : M ≠ 0) :
     pointAt (4 * M) (Real.pi / 2) ∈ regular (reissnerNordstrom M Q) := by
-  have hval : 1 - 2 * M / (4 * M) + Q ^ 2 / (4 * M) ^ 2 = 1 / 2 + Q ^ 2 / (16 * M ^ 2) := by
+  have hval : (ReissnerNordstrom.geometric M Q).profile (4 * M) =
+      1 / 2 + Q ^ 2 / (16 * M ^ 2) := by
+    simp only [ReissnerNordstrom.profile_geometric]
     field_simp [hM]
     ring
   refine ⟨mul_ne_zero (by norm_num) hM, ?_, by simp⟩

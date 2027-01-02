@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.Metrics.ReissnerNordstrom
+public import Physlib.Relativity.General.Metrics.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.EinsteinCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Toroidal.KretschmannValue
 import Mathlib.Tactic.FieldSimp
@@ -39,11 +39,11 @@ The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes au
 
 - `ToroidalMetric.reissnerNordstrom` : the profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the
   chart.
-- `reissnerNordstromFn_deriv` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`.
-- `reissnerNordstromFn_deriv_deriv` : `f'' = -4M/r³ + 6Q²/r⁴` away from `r = 0`.
-- `reissnerNordstromFn_deriv_differentiableAt` : `f'` is differentiable away from
+- `ReissnerNordstrom.deriv_profile` : `f' = 2M/r² - 2Q²/r³` away from `r = 0`.
+- `ReissnerNordstrom.deriv_deriv_profile` : `f'' = -4M/r³ + 6Q²/r⁴` away from `r = 0`.
+- `ReissnerNordstrom.differentiableAt_deriv_profile` : `f'` is differentiable away from
   `r = 0`.
-- `reissnerNordstromFn_contDiffAt` : `f` is `C²` away from `r = 0`.
+- `ReissnerNordstrom.contDiffAt_profile` : `f` is `C²` away from `r = 0`.
 - `ToroidalMetric.reissnerNordstrom_ricciComp_eq_zero` : `Ric_{σν} = 0` off the pair `(ξ, η)`.
 - `ToroidalMetric.reissnerNordstrom_einsteinComp_eq_zero` : `G_{σν} = 0` off the pair `(ξ, η)`.
 - `ToroidalMetric.reissnerNordstrom_kretschmann` : the value of the Kretschmann scalar for the
@@ -92,13 +92,13 @@ chart metric with radial metric function the profile. -/
 noncomputable def reissnerNordstrom (a M Q : ℝ) : ToroidalMetric where
   a := a
 
-  metricFn r := 1 - 2 * M / r + Q ^ 2 / r ^ 2
+  metricFn := (ReissnerNordstrom.geometric M Q).profile
 
 /-!
 
 ## B. Derivatives of the radial metric function
 
-The profile is the shared function `reissnerNordstromFn`, so its derivative and the
+The profile is the shared function `ReissnerNordstrom.profile`, so its derivative and the
 differentiability of `f` and of `f'` are the statements proved once for the whole family; the chart
 only has to note which profile it carries.
 
@@ -121,10 +121,10 @@ lemma reissnerNordstrom_ricciComp_eq_zero (a M Q : ℝ) (x : SpaceTime 3)
     (hξη : ¬(σ = Sum.inr 0 ∧ ν = Sum.inr 1)) (hηξ : ¬(σ = Sum.inr 1 ∧ ν = Sum.inr 0)) :
     (reissnerNordstrom a M Q).toCoordinateMetric.ricciComp x σ ν = 0 :=
   ricciComp_eq_zero_of_ne (reissnerNordstrom a M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
-    (reissnerNordstromFn_differentiableAt M Q hr)
-    (reissnerNordstromFn_deriv_differentiableAt M Q hr) hσν hξη hηξ
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hr) hσν hξη hηξ
 
 /-- The off-diagonal Einstein components of the Reissner–Nordström metric vanish off the pair
 `(ξ, η)`. -/
@@ -134,10 +134,10 @@ lemma reissnerNordstrom_einsteinComp_eq_zero (a M Q : ℝ) (x : SpaceTime 3)
     (hξη : ¬(σ = Sum.inr 0 ∧ ν = Sum.inr 1)) (hηξ : ¬(σ = Sum.inr 1 ∧ ν = Sum.inr 0)) :
     (reissnerNordstrom a M Q).toCoordinateMetric.einsteinComp x σ ν = 0 :=
   einsteinComp_eq_zero_of_ne (reissnerNordstrom a M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
-    (reissnerNordstromFn_differentiableAt M Q hr)
-    (reissnerNordstromFn_deriv_differentiableAt M Q hr) hσν hξη hηξ
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hr) hσν hξη hηξ
 
 /-!
 
@@ -193,16 +193,16 @@ lemma reissnerNordstrom_kretschmann (a M Q : ℝ) (x : SpaceTime 3)
       ^ 2) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromFn_deriv M Q hr
+    ReissnerNordstrom.deriv_profile_geometric M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom a M Q).metricFn) (xiCoord x) =
       -4 * M / xiCoord x ^ 3 + 6 * Q ^ 2 / xiCoord x ^ 4 :=
-    reissnerNordstromFn_deriv_deriv M Q hr
+    ReissnerNordstrom.deriv_deriv_profile_geometric M Q hr
   conv_lhs => rw [kretschmann_value (reissnerNordstrom a M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
-    (reissnerNordstromFn_differentiableAt M Q hr)
-    (reissnerNordstromFn_deriv_differentiableAt M Q hr)
-    (reissnerNordstromFn_contDiffAt M Q hr)]
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hr)
+    ((ReissnerNordstrom.geometric M Q).contDiffAt_profile hr)]
   simp only [h₁, h₂]
 
 /-- The time-time component of the Einstein tensor of the
@@ -228,12 +228,12 @@ lemma reissnerNordstrom_einstein_tt (a M Q : ℝ) (x : SpaceTime 3)
       / (2 * conformal x ^ 2 * Real.sinh (xiCoord x) * (reissnerNordstrom a M Q).a ^ 2) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromFn_deriv M Q hr
+    ReissnerNordstrom.deriv_profile_geometric M Q hr
   conv_lhs => rw [einstein_tt (reissnerNordstrom a M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
-    (reissnerNordstromFn_differentiableAt M Q hr)
-    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hr)]
   simp only [h₁]
 
 /-- The `ξξ` component of the Einstein tensor of the
@@ -263,12 +263,12 @@ lemma reissnerNordstrom_einstein_xixi (a M Q : ℝ) (x : SpaceTime 3)
       * (reissnerNordstrom a M Q).metricFn (xiCoord x)) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromFn_deriv M Q hr
+    ReissnerNordstrom.deriv_profile_geometric M Q hr
   conv_lhs => rw [einstein_xixi (reissnerNordstrom a M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
-    (reissnerNordstromFn_differentiableAt M Q hr)
-    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hr)]
   simp only [h₁]
 
 /-- The `ηη` component of the Einstein tensor of the
@@ -287,15 +287,15 @@ lemma reissnerNordstrom_einstein_etaeta (a M Q : ℝ) (x : SpaceTime 3)
       * Real.sinh (xiCoord x)) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromFn_deriv M Q hr
+    ReissnerNordstrom.deriv_profile_geometric M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom a M Q).metricFn) (xiCoord x) =
       -4 * M / xiCoord x ^ 3 + 6 * Q ^ 2 / xiCoord x ^ 4 :=
-    reissnerNordstromFn_deriv_deriv M Q hr
+    ReissnerNordstrom.deriv_deriv_profile_geometric M Q hr
   conv_lhs => rw [einstein_etaeta (reissnerNordstrom a M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
-    (reissnerNordstromFn_differentiableAt M Q hr)
-    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hr)]
   simp only [h₁, h₂]
 
 /-- The `φφ` component of the Einstein tensor of the
@@ -320,15 +320,15 @@ lemma reissnerNordstrom_einstein_phiphi (a M Q : ℝ) (x : SpaceTime 3)
       ^ 4) := by
   have h₁ : deriv (reissnerNordstrom a M Q).metricFn (xiCoord x) =
       2 * M / xiCoord x ^ 2 - 2 * Q ^ 2 / xiCoord x ^ 3 :=
-    reissnerNordstromFn_deriv M Q hr
+    ReissnerNordstrom.deriv_profile_geometric M Q hr
   have h₂ : deriv (deriv (reissnerNordstrom a M Q).metricFn) (xiCoord x) =
       -4 * M / xiCoord x ^ 3 + 6 * Q ^ 2 / xiCoord x ^ 4 :=
-    reissnerNordstromFn_deriv_deriv M Q hr
+    ReissnerNordstrom.deriv_deriv_profile_geometric M Q hr
   conv_lhs => rw [einstein_phiphi (reissnerNordstrom a M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
-    (reissnerNordstromFn_differentiableAt M Q hr)
-    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hr)]
   simp only [h₁, h₂]
 
 /-- The `ξη` component of the Einstein tensor of the
@@ -339,10 +339,10 @@ lemma reissnerNordstrom_einstein_xieta (a M Q : ℝ) (x : SpaceTime 3)
     Real.sin (etaCoord x) * (1 - Real.cosh (xiCoord x) * Real.cos (etaCoord x)) / (conformal
       x ^ 2 * Real.sinh (xiCoord x)) := by
   conv_lhs => rw [einstein_xieta (reissnerNordstrom a M Q) x hx
-    (reissnerNordstromFn_differentiableAt M Q hr).continuousAt
-    (reissnerNordstromFn_eventually_differentiableAt M Q hr)
-    (reissnerNordstromFn_differentiableAt M Q hr)
-    (reissnerNordstromFn_deriv_differentiableAt M Q hr)]
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr).continuousAt
+    ((ReissnerNordstrom.geometric M Q).eventually_differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_profile hr)
+    ((ReissnerNordstrom.geometric M Q).differentiableAt_deriv_profile hr)]
 
 end ToroidalMetric
 
