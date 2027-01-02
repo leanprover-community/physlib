@@ -119,7 +119,7 @@ structure LiouvilleIntegrableOn {d : ℕ}
 /-- An autonomous coordinate Hamiltonian and its Liouville integrability data, related to a
 Hamiltonian system on a coordinate domain. -/
 structure HamiltonianSystem.LiouvilleIntegrabilityData {d : ℕ}
-    (S : HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin d)) ⟨EuclideanSpace ℝ (Fin d)⟩)
+    (S : HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))
     (U : Set (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))) where
   /-- The autonomous Hamiltonian in momentum-position coordinates. -/
   coordinateHamiltonian : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ
@@ -135,7 +135,7 @@ structure HamiltonianSystem.LiouvilleIntegrabilityData {d : ℕ}
 inside the system's domain and, for every time, the system agrees there with an autonomous
 coordinate Hamiltonian satisfying the Liouville integrability conditions. -/
 def HamiltonianSystem.IsLiouvilleIntegrableOn {d : ℕ}
-    (S : HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin d)) ⟨EuclideanSpace ℝ (Fin d)⟩)
+    (S : HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))
     (U : Set (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))) : Prop :=
   Nonempty (S.LiouvilleIntegrabilityData U)
 

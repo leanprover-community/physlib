@@ -48,7 +48,10 @@ open Set
 open scoped Manifold ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
-  (I : ModelWithCorners ℝ E H) (M : ConfigurationSpace I)
+  (I : ModelWithCorners ℝ E H)
+variable? (M : Type*) [ConfigurationSpace I M] =>
+  (M : Type*) [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [BoundarylessManifold I M]
 
 /-!
 ## A. Variations
@@ -70,6 +73,7 @@ structure Variation (γ : Time → M) (t₀ t₁ : Time) where
 namespace Variation
 
 variable {I M} in
+omit [IsManifold I ∞ M] [BoundarylessManifold I M] in
 /-- A smooth curve admits the constant variation. -/
 lemma nonempty {γ : Time → M} {t₀ t₁ : Time} (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ) :
     Nonempty (Variation I γ t₀ t₁) :=
@@ -82,7 +86,7 @@ lemma nonempty {γ : Time → M} {t₀ t₁ : Time} (hγ : ContMDiff 𝓘(ℝ, �
 /-- A variation of a motion in a vector space `E` is smooth in its parameter `s` and the time `τ`
 since `t₀`. -/
 lemma contDiff_comp_vadd {γ : Time → E} {t₀ t₁ : Time}
-    (h : Variation (M := ⟨E⟩) 𝓘(ℝ, E) γ t₀ t₁) :
+    (h : Variation (M := E) 𝓘(ℝ, E) γ t₀ t₁) :
     ContDiff ℝ ∞ (fun p : ℝ × ℝ ↦ h.toFun (p.1, p.2 +ᵥ t₀)) := by
   have key (f : ℝ × ℝ → E) (hf : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, E) ∞ f) :
       ContDiff ℝ ∞ f := by
@@ -95,7 +99,7 @@ lemma contDiff_comp_vadd {γ : Time → E} {t₀ t₁ : Time}
 vanishing near the endpoints, gives a variation `h (s, τ +ᵥ t₀) = γ (τ +ᵥ t₀) + s • ψ τ • w`. -/
 lemma exists_bump {γ : Time → E} {t₀ t₁ : Time} (hγ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ∞ γ)
     {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hs : tsupport ψ ⊆ Ioo 0 (t₁ -ᵥ t₀)) (w : E) :
-    ∃ h : Variation (M := ⟨E⟩) 𝓘(ℝ, E) γ t₀ t₁,
+    ∃ h : Variation (M := E) 𝓘(ℝ, E) γ t₀ t₁,
       ∀ s τ, h.toFun (s, τ +ᵥ t₀) = γ (τ +ᵥ t₀) + s • (ψ τ • w) := by
   have hψt : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) ∞ (fun t : Time ↦ ψ (t -ᵥ t₀)) :=
     (Time.contMDiff_iff_contDiff_vadd _ t₀ ∞).2 (by simpa using hψ)
@@ -121,6 +125,7 @@ section Chart
 
 variable {I M}
 
+omit [BoundarylessManifold I M] in
 /-- Displacing the generalised coordinates of a motion `γ` by `σ s • Ψ t • w`, with `w` in the
 coordinate space `E`, gives a smooth family of motions `F (s, t)`. `γ` is displaced only at times in
 the closed set `Z`, where all the motions stay in the chart at `x` (`hZs`, `hZt`). -/
@@ -160,6 +165,7 @@ private lemma exists_contMDiff_chart_shift [I.Boundaryless] (x : M) {γ : Time �
     · simp [hZ]
     · simpa [hZ, hΨ0 _ hZ] using ((extChartAt I x).left_inv ht).symm
 
+omit [BoundarylessManifold I M] in
 /-- There is a variation of the motion `γ` whose generalised coordinates are those of `γ` plus
 `σ s • ψ τ • w`, with `w` in the coordinate space `E`. The time profile `ψ` vanishes near the
 endpoints. The amplitude `σ s` is `s` to first order and at most `ε` in size, keeping the motion in

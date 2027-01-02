@@ -20,7 +20,8 @@ particle's configuration space.
 
 ## ii. Key results
 
-- `ConfigurationSpace.pointParticle` bundles `Space d` as a smooth manifold without boundary.
+- `PointParticle.ConfigurationSpace` : physical space `Space d`, as the configuration space of the
+  particle.
 
 ## iii. Table of contents
 
@@ -42,9 +43,10 @@ open scoped Manifold
 -/
 
 /-- The configuration space of an unconstrained point particle in
-`d`-dimensional Euclidean space. -/
-noncomputable def ConfigurationSpace.pointParticle (d : ℕ) :
-    ConfigurationSpace (𝓡 d) where
-    carrier := Space d
+`d`-dimensional Euclidean space: physical space `Space d`. -/
+abbrev PointParticle.ConfigurationSpace (d : ℕ) : Type := Space d
+
+-- `Space d` has the instances of `ClassicalMechanics.ConfigurationSpace`.
+example (d : ℕ) : BoundarylessManifold (𝓡 d) (PointParticle.ConfigurationSpace d) := inferInstance
 
 end ClassicalMechanics

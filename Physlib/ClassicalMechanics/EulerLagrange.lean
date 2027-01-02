@@ -106,7 +106,7 @@ TODO "State `canonicalMomentum` and `eulerLagrange` for curves `Time → E` with
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-variable (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) (t₀ : Time)
+variable (S : LagrangianSystem 𝓘(ℝ, E) E) (t₀ : Time)
 
 /-- The canonical momentum `∂L/∂q̇` of a curve `q`. -/
 noncomputable def canonicalMomentum (q : ℝ → E) (τ : ℝ) : E →L[ℝ] ℝ :=
@@ -139,7 +139,7 @@ lemma eulerLagrange_congr {q g : ℝ → E} {τ : ℝ} (h : q =ᶠ[𝓝 τ] g) :
   rw [hσ.eq_of_nhds, hσ.deriv_eq]
 
 /-- The Euler-Lagrange covector only depends on the Lagrangian near the curve. -/
-lemma eulerLagrange_congr_lagrangian {S' : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩} {q : ℝ → E} {τ : ℝ}
+lemma eulerLagrange_congr_lagrangian {S' : LagrangianSystem 𝓘(ℝ, E) E} {q : ℝ → E} {τ : ℝ}
     {N : Set E} (hN : IsOpen N) (hq : ∀ᶠ σ in 𝓝 τ, q σ ∈ N)
     (h : ∀ p : ℝ × E × E, p.2.1 ∈ N → S.coord t₀ p = S'.coord t₀ p) :
     eulerLagrange S t₀ q τ = eulerLagrange S' t₀ q τ := by

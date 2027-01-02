@@ -57,7 +57,7 @@ namespace LagrangianSystem
 
 /-- The `s`-derivative of the integrand of the action splits into the Euler-Lagrange term and
 a total `τ`-derivative. -/
-lemma fderiv_action_integrand_apply (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) (t₀ : Time)
+lemma fderiv_action_integrand_apply (S : LagrangianSystem 𝓘(ℝ, E) E) (t₀ : Time)
     (hH : ContDiff ℝ ∞ H) (τ : ℝ) :
     fderiv ℝ (fun p : ℝ × ℝ ↦ S.coord t₀ (p.2, H p, fderiv ℝ H p (0, 1))) (0, τ) (1, 0) =
       eulerLagrange S t₀ (fun σ ↦ H (0, σ)) τ (fderiv ℝ H (0, τ) (1, 0)) +
@@ -80,14 +80,14 @@ lemma fderiv_action_integrand_apply (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) 
   abel
 
 /-- The integrand `L(τ, H, ∂τ H)` of the action is smooth. -/
-lemma contDiff_action_integrand (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) (t₀ : Time)
+lemma contDiff_action_integrand (S : LagrangianSystem 𝓘(ℝ, E) E) (t₀ : Time)
     (hH : ContDiff ℝ ∞ H) :
     ContDiff ℝ ∞ fun p : ℝ × ℝ ↦ S.coord t₀ (p.2, H p, fderiv ℝ H p (0, 1)) :=
   (S.contDiff_coord t₀).comp (contDiff_snd.prodMk (hH.prodMk
     ((hH.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const)))
 
 /-- First variation of `∫ L(τ, H, ∂τ H) dτ` along a variation fixing the endpoints. -/
-lemma hasDerivAt_integral_variation (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) (t₀ : Time)
+lemma hasDerivAt_integral_variation (S : LagrangianSystem 𝓘(ℝ, E) E) (t₀ : Time)
     (hH : ContDiff ℝ ∞ H)
     (T : ℝ) (h0 : ∀ s, H (s, 0) = H (0, 0)) (hT : ∀ s, H (s, T) = H (0, T)) :
     HasDerivAt
@@ -129,8 +129,8 @@ lemma hasDerivAt_integral_variation (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) 
 
 /-- The action of `t ↦ h (s, t)` is the integral over `[0, t₁ -ᵥ t₀]` of
 `S.coord t₀ (τ, q τ, q' τ)`, where `q τ = h (s, τ +ᵥ t₀)` and `q' = deriv q`. -/
-lemma action_variation_eq_integral (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) {γ : Time → E}
-    {t₀ t₁ : Time} (h : Variation (M := ⟨E⟩) 𝓘(ℝ, E) γ t₀ t₁) (ht : 0 ≤ t₁ -ᵥ t₀) (s : ℝ) :
+lemma action_variation_eq_integral (S : LagrangianSystem 𝓘(ℝ, E) E) {γ : Time → E}
+    {t₀ t₁ : Time} (h : Variation (M := E) 𝓘(ℝ, E) γ t₀ t₁) (ht : 0 ≤ t₁ -ᵥ t₀) (s : ℝ) :
     S.action (fun t ↦ h.toFun (s, t)) t₀ t₁ =
       ∫ τ in (0 : ℝ)..(t₁ -ᵥ t₀), S.coord t₀ (τ, h.toFun (s, τ +ᵥ t₀),
         fderiv ℝ (fun p : ℝ × ℝ ↦ h.toFun (p.1, p.2 +ᵥ t₀)) (s, τ) (0, 1)) := by
@@ -143,8 +143,8 @@ lemma action_variation_eq_integral (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) {
 /-- The `s`-derivative at `0` of the action of `t ↦ h (s, t)` is the integral over
 `[0, t₁ -ᵥ t₀]` of `eulerLagrange S t₀ q τ` applied to the derivative of `s ↦ h (s, τ +ᵥ t₀)` at
 `0`, where `q σ = h (0, σ +ᵥ t₀)`. -/
-lemma hasDerivAt_action_variation (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) {γ : Time → E}
-    {t₀ t₁ : Time} (h : Variation (M := ⟨E⟩) 𝓘(ℝ, E) γ t₀ t₁) (ht : 0 ≤ t₁ -ᵥ t₀) :
+lemma hasDerivAt_action_variation (S : LagrangianSystem 𝓘(ℝ, E) E) {γ : Time → E}
+    {t₀ t₁ : Time} (h : Variation (M := E) 𝓘(ℝ, E) γ t₀ t₁) (ht : 0 ≤ t₁ -ᵥ t₀) :
     HasDerivAt (fun s ↦ S.action (fun t ↦ h.toFun (s, t)) t₀ t₁)
       (∫ τ in (0 : ℝ)..(t₁ -ᵥ t₀),
         eulerLagrange S t₀ (fun σ ↦ h.toFun (0, σ +ᵥ t₀)) τ

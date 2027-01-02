@@ -56,7 +56,10 @@ open scoped Manifold ContDiff Bundle
 section NormedSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
-  (I : ModelWithCorners ℝ E H) (Q : ConfigurationSpace I)
+  (I : ModelWithCorners ℝ E H)
+variable? (Q : Type*) [ConfigurationSpace I Q] =>
+  (Q : Type*) [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I ∞ Q]
+  [BoundarylessManifold I Q]
 
 /-!
 ## A. States and their configurations
@@ -73,7 +76,10 @@ namespace PhaseSpace
 section NormedSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {Q : ConfigurationSpace I}
+  {I : ModelWithCorners ℝ E H}
+variable? {Q : Type*} [ConfigurationSpace I Q] =>
+  {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I ∞ Q]
+  [BoundarylessManifold I Q]
 
 /-- The configuration of a phase-space state. -/
 abbrev position (s : PhaseSpace I Q) : Q := s.proj
@@ -84,12 +90,15 @@ abbrev momentum (s : PhaseSpace I Q) : TangentSpace I s.position →L[ℝ] ℝ :
 /-- Construct a state from a configuration and its momentum covector. -/
 def mk (q : Q) (p : TangentSpace I q →L[ℝ] ℝ) : PhaseSpace I Q := ⟨q, p⟩
 
+omit [IsManifold I ∞ Q] [BoundarylessManifold I Q] in
 @[simp]
 lemma position_mk (q : Q) (p : TangentSpace I q →L[ℝ] ℝ) : (mk q p).position = q := rfl
 
+omit [IsManifold I ∞ Q] [BoundarylessManifold I Q] in
 @[simp]
 lemma momentum_mk (q : Q) (p : TangentSpace I q →L[ℝ] ℝ) : (mk q p).momentum = p := rfl
 
+omit [BoundarylessManifold I Q] in
 /-- The configuration projection from phase space is smooth. -/
 lemma contMDiff_position :
     ContMDiff (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) I ∞ (position : PhaseSpace I Q → Q) :=
@@ -98,6 +107,7 @@ lemma contMDiff_position :
 /-- The state with zero momentum at a given configuration. -/
 def zeroMomentum (q : Q) : PhaseSpace I Q := mk q 0
 
+omit [BoundarylessManifold I Q] in
 /-- Assigning zero momentum to each configuration is a smooth section of phase space. -/
 lemma contMDiff_zeroMomentum :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞ (zeroMomentum : Q → PhaseSpace I Q) :=
@@ -109,7 +119,7 @@ lemma contMDiff_zeroMomentum :
 
 variable (E)
 
-private lemma momentum_inCoordinates (q₀ : E) (s : PhaseSpace 𝓘(ℝ, E) ⟨E⟩) :
+private lemma momentum_inCoordinates (q₀ : E) (s : PhaseSpace 𝓘(ℝ, E) E) :
     ContinuousLinearMap.inCoordinates E (TangentSpace 𝓘(ℝ, E)) ℝ (Trivial E ℝ)
       q₀ s.position q₀ s.position s.momentum =
       s.momentum.comp (NormedSpace.fromTangentSpace s.position).symm.toContinuousLinearMap := by
@@ -122,7 +132,7 @@ private lemma momentum_inCoordinates (q₀ : E) (s : PhaseSpace 𝓘(ℝ, E) ⟨
 
 /-- Global covector-position coordinates on the phase space of a real normed space. -/
 noncomputable def normedSpaceDiffeomorph :
-    PhaseSpace 𝓘(ℝ, E) ⟨E⟩ ≃ₘ^∞ ⟮(𝓘(ℝ, E)).prod 𝓘(ℝ, E →L[ℝ] ℝ),
+    PhaseSpace 𝓘(ℝ, E) E ≃ₘ^∞ ⟮(𝓘(ℝ, E)).prod 𝓘(ℝ, E →L[ℝ] ℝ),
       𝓘(ℝ, (E →L[ℝ] ℝ) × E)⟯ (E →L[ℝ] ℝ) × E where
   toFun s := (s.momentum.comp (NormedSpace.fromTangentSpace s.position).symm.toContinuousLinearMap,
     s.position)
@@ -132,7 +142,7 @@ noncomputable def normedSpaceDiffeomorph :
   contMDiff_toFun := by
     intro s
     have h := (contMDiffAt_hom_bundle (IB := 𝓘(ℝ, E))
-      (id : PhaseSpace 𝓘(ℝ, E) ⟨E⟩ → _)).mp
+      (id : PhaseSpace 𝓘(ℝ, E) E → _)).mp
       (contMDiffAt_id : ContMDiffAt ((𝓘(ℝ, E)).prod 𝓘(ℝ, E →L[ℝ] ℝ))
         ((𝓘(ℝ, E)).prod 𝓘(ℝ, E →L[ℝ] ℝ)) ∞ id s)
     simp only [momentum_inCoordinates] at h
@@ -146,7 +156,7 @@ noncomputable def normedSpaceDiffeomorph :
       exact contDiffAt_fst.contMDiffAt
 
 @[simp]
-lemma normedSpaceDiffeomorph_apply (s : PhaseSpace 𝓘(ℝ, E) ⟨E⟩) :
+lemma normedSpaceDiffeomorph_apply (s : PhaseSpace 𝓘(ℝ, E) E) :
     normedSpaceDiffeomorph E s =
       (s.momentum.comp (NormedSpace.fromTangentSpace s.position).symm.toContinuousLinearMap,
         s.position) := rfl
@@ -160,7 +170,7 @@ variable {E}
 
 /-- The phase-space state on a normed space with momentum covector `p` and position `q`.
 The argument order agrees with the momentum-position coordinates of Hamilton's equations. -/
-def ofNormedSpace (p : E →L[ℝ] ℝ) (q : E) : PhaseSpace 𝓘(ℝ, E) ⟨E⟩ :=
+def ofNormedSpace (p : E →L[ℝ] ℝ) (q : E) : PhaseSpace 𝓘(ℝ, E) E :=
   (normedSpaceDiffeomorph E).symm (p, q)
 
 @[simp]
@@ -183,7 +193,7 @@ variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 /-- Global momentum-vector-position coordinates, using the real Hilbert-space Riesz map. -/
 noncomputable def innerProductSpaceDiffeomorph :
-    PhaseSpace 𝓘(ℝ, E) ⟨E⟩ ≃ₘ^∞ ⟮(𝓘(ℝ, E)).prod 𝓘(ℝ, E →L[ℝ] ℝ),
+    PhaseSpace 𝓘(ℝ, E) E ≃ₘ^∞ ⟮(𝓘(ℝ, E)).prod 𝓘(ℝ, E →L[ℝ] ℝ),
       𝓘(ℝ, E × E)⟯ E × E :=
   (normedSpaceDiffeomorph E).trans
     (((InnerProductSpace.toDual ℝ E).symm.toContinuousLinearEquiv.prodCongr
@@ -201,7 +211,7 @@ variable {E}
 /-- The phase-space state on a real Hilbert space with momentum vector `p` and position `q`.
 The Riesz map turns `p` into a momentum covector, with the same argument order as Hamilton's
 equations. -/
-def ofInnerProductSpace (p q : E) : PhaseSpace 𝓘(ℝ, E) ⟨E⟩ :=
+def ofInnerProductSpace (p q : E) : PhaseSpace 𝓘(ℝ, E) E :=
   (innerProductSpaceDiffeomorph E).symm (p, q)
 
 @[simp]

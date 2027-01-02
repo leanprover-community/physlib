@@ -122,7 +122,7 @@ lemma hamiltonian_eq_legendre (q v : E) :
 -/
 
 /-- The particle as a Lagrangian system on `E`. -/
-noncomputable def toLagrangianSystem : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩ :=
+noncomputable def toLagrangianSystem : LagrangianSystem 𝓘(ℝ, E) E :=
   LagrangianSystem.ofNormedSpace (fun x => S.lagrangian x.2.1 x.2.2) <| by
     refine (ContDiff.contMDiff (f := fun y : E × E => S.lagrangian y.1 y.2) ?_).comp contMDiff_snd
     exact (contDiff_const.mul (contDiff_snd.inner ℝ contDiff_snd)).sub
@@ -134,7 +134,7 @@ lemma coord_toLagrangianSystem (t₀ : Time) (x : ℝ × E × E) :
     S.toLagrangianSystem.coord t₀ x = S.lagrangian x.2.1 x.2.2 := rfl
 
 /-- The particle as a Hamiltonian system, defined on the whole phase space. -/
-noncomputable def toHamiltonianSystem [CompleteSpace E] : HamiltonianSystem 𝓘(ℝ, E) ⟨E⟩ :=
+noncomputable def toHamiltonianSystem [CompleteSpace E] : HamiltonianSystem 𝓘(ℝ, E) E :=
   HamiltonianSystem.ofInnerProductSpace Set.univ isOpen_univ
     (fun x => S.hamiltonian x.2.1 x.2.2) <| by
       refine (ContDiff.contMDiff (f := fun y : E × E => S.hamiltonian y.1 y.2) ?_).comp

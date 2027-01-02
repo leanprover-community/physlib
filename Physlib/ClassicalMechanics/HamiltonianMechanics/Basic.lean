@@ -49,7 +49,10 @@ open scoped Manifold ContDiff
 section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
-  (I : ModelWithCorners ℝ E M) (Q : ConfigurationSpace I)
+  (I : ModelWithCorners ℝ E M)
+variable? (Q : Type*) [ConfigurationSpace I Q] =>
+  (Q : Type*) [TopologicalSpace Q] [ChartedSpace M Q] [IsManifold I ∞ Q]
+  [BoundarylessManifold I Q]
 
 /-!
 ## A. Hamiltonian systems and their domains
@@ -75,7 +78,10 @@ namespace HamiltonianSystem
 section NormedSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
-  {I : ModelWithCorners ℝ E M} {Q : ConfigurationSpace I}
+  {I : ModelWithCorners ℝ E M}
+variable? {Q : Type*} [ConfigurationSpace I Q] =>
+  {Q : Type*} [TopologicalSpace Q] [ChartedSpace M Q] [IsManifold I ∞ Q]
+  [BoundarylessManifold I Q]
 
 /-!
 ## B. Coordinate constructors
@@ -101,7 +107,7 @@ variable (U : Set ((E →L[ℝ] ℝ) × E)) (hU : IsOpen U)
 
 /-- The Hamiltonian system on a normed space given by `H(t, p, q)` on an open domain `U`,
 with momentum `p` in the continuous dual. -/
-def ofNormedSpace : HamiltonianSystem 𝓘(ℝ, E) ⟨E⟩ :=
+def ofNormedSpace : HamiltonianSystem 𝓘(ℝ, E) E :=
   ofCoordinates (PhaseSpace.normedSpaceDiffeomorph E) U hU H hH
 
 /-- The coordinate constructor preserves membership in the Hamiltonian's domain. -/
@@ -131,7 +137,7 @@ variable (U : Set (E × E)) (hU : IsOpen U) (H : Time × E × E → ℝ)
 
 /-- The Hamiltonian system on a real Hilbert space given by `H(t, p, q)` on an open domain `U`,
 with momentum represented by a vector using the Riesz map. -/
-def ofInnerProductSpace : HamiltonianSystem 𝓘(ℝ, E) ⟨E⟩ :=
+def ofInnerProductSpace : HamiltonianSystem 𝓘(ℝ, E) E :=
   ofCoordinates (PhaseSpace.innerProductSpaceDiffeomorph E) U hU H hH
 
 /-- The vector-coordinate constructor preserves membership in the Hamiltonian's domain. -/
