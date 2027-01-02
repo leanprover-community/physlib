@@ -35,10 +35,13 @@ composition and is invariant under unit-modulus global phase.
 - `Optics.MuellerMatrix.ext_smul` : Extensionality of Mueller matrices via action on Stokes states.
 - `Optics.MuellerMatrix.instFaithfulSMulStokes` : Faithfulness of the Mueller action.
 - `Optics.JonesMatrix.toMueller` : Real `4 × 4` Mueller matrix induced by a `JonesMatrix`.
+- `Optics.JonesMatrix.mat_toMueller_apply` : Entrywise Pauli-trace formula for `toMueller`.
 - `Optics.JonesMatrix.toMueller_smul_toStokes` : Equivariance connecting `JonesVector` and
   `StokesVector`.
 - `Optics.JonesMatrix.toMuellerHom` : Multiplicative monoid homomorphism
   `JonesMatrix →* MuellerMatrix`.
+- `Optics.JonesMatrix.toMueller_smul` : Complex amplitude scaling law for `toMueller`.
+- `Optics.JonesMatrix.toMueller_zero` : The zero Jones matrix induces the zero Mueller matrix.
 - `Optics.JonesMatrix.toMueller_globalPhase` : Global phase invariance of `toMueller`.
 
 ## iii. Table of contents
@@ -217,18 +220,14 @@ end MuellerMatrix
 
 namespace JonesMatrix
 
-/-- Matrix entry expression for the Jones-induced Mueller map in the Stokes-ordered
-Pauli basis. -/
-private noncomputable def toMuellerMat (J : JonesMatrix) : Matrix (Fin 4) (Fin 4) ℝ :=
-  Matrix.of fun i j =>
-    (Matrix.trace (stokesPauli i * (J.mat * stokesPauli j * J.matᴴ))).re / 2
-
-private lemma toMuellerMat_mulVec (J : JonesMatrix) (s : StokesVector) :
-    J.toMuellerMat *ᵥ s.toVec = (J.actCoherencyMatrix s.toCoherencyMatrix).toStokes.toVec := by
+private lemma stokesPauli_trace_mulVec (J : JonesMatrix) (s : StokesVector) :
+    (Matrix.of fun i j =>
+      (Matrix.trace (stokesPauli i * (J.mat * stokesPauli j * J.matᴴ))).re / 2) *ᵥ s.toVec =
+      (J.actCoherencyMatrix s.toCoherencyMatrix).toStokes.toVec := by
   funext i
   rw [CoherencyMatrix.toStokes_toVec, mat_actCoherencyMatrix,
     StokesVector.mat_toCoherencyMatrix_eq_sum]
-  simp only [toMuellerMat, Matrix.mulVec, dotProduct, Matrix.of_apply,
+  simp only [Matrix.mulVec, dotProduct, Matrix.of_apply,
     Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul,
     Matrix.sum_mul, Matrix.trace_sum, smul_eq_mul,
     Complex.mul_re, Complex.re_sum, Complex.ofReal_re, Complex.ofReal_im,
@@ -243,21 +242,23 @@ noncomputable def toMueller (J : JonesMatrix) : MuellerMatrix where
   mat := Matrix.of fun i j =>
     (Matrix.trace (stokesPauli i * (J.mat * stokesPauli j * J.matᴴ))).re / 2
   s0_nonneg := fun s => by
-    change 0 ≤ (J.toMuellerMat *ᵥ s.toVec) 0
-    rw [toMuellerMat_mulVec]
+    rw [stokesPauli_trace_mulVec]
     exact (J.actCoherencyMatrix s.toCoherencyMatrix).toStokes.s0_nonneg
   stokes_ineq := fun s => by
-    change (J.toMuellerMat *ᵥ s.toVec) 1 ^ 2 + (J.toMuellerMat *ᵥ s.toVec) 2 ^ 2 +
-      (J.toMuellerMat *ᵥ s.toVec) 3 ^ 2 ≤ (J.toMuellerMat *ᵥ s.toVec) 0 ^ 2
-    rw [toMuellerMat_mulVec]
+    rw [stokesPauli_trace_mulVec]
     exact (J.actCoherencyMatrix s.toCoherencyMatrix).toStokes.stokes_ineq
 
+/-- Entrywise Pauli-trace formula for `JonesMatrix.toMueller`. -/
+lemma mat_toMueller_apply (J : JonesMatrix) (i j : Fin 4) :
+    J.toMueller.mat i j =
+      (Matrix.trace (stokesPauli i * (J.mat * stokesPauli j * J.matᴴ))).re / 2 := rfl
+
 @[simp]
-lemma toMueller_smul (J : JonesMatrix) (s : StokesVector) :
+lemma toMueller_smul_stokes (J : JonesMatrix) (s : StokesVector) :
     J.toMueller • s = (J.actCoherencyMatrix s.toCoherencyMatrix).toStokes :=
   StokesVector.toVec_injective (by
     rw [MuellerMatrix.toVec_smul]
-    exact toMuellerMat_mulVec J s)
+    exact stokesPauli_trace_mulVec J s)
 
 /-- The Jones–Mueller map intertwines the linear action on `JonesVector` with the
 Mueller action on the induced `StokesVector`. -/
@@ -287,20 +288,21 @@ noncomputable def toMuellerHom : JonesMatrix →* MuellerMatrix where
 @[simp]
 lemma toMuellerHom_apply (J : JonesMatrix) : toMuellerHom J = J.toMueller := rfl
 
+/-- Scaling a Jones matrix by a complex amplitude scales its Mueller matrix by `‖c‖₊ ^ 2`. -/
+lemma toMueller_smul (c : ℂ) (J : JonesMatrix) :
+    (c • J).toMueller = (‖c‖₊ ^ 2) • J.toMueller := by
+  ext i j
+  simp [mat_toMueller_apply, smul_smul, Complex.conj_mul', ← Complex.ofReal_pow, mul_div_assoc]
+
+/-- The zero Jones matrix induces the zero Mueller matrix. -/
+@[simp]
+lemma toMueller_zero : (0 : JonesMatrix).toMueller = 0 := by
+  simpa using toMueller_smul 0 (1 : JonesMatrix)
+
 /-- A unit-modulus global phase on a Jones matrix leaves its induced Mueller matrix unchanged. -/
 lemma toMueller_globalPhase (c : ℂ) (hc : ‖c‖ = 1) (J : JonesMatrix) :
     (c • J).toMueller = J.toMueller := by
-  have hc' : star c * c = 1 := by
-    rw [Complex.star_def, Complex.conj_mul', hc]
-    norm_num
-  apply MuellerMatrix.ext_smul
-  intro s
-  have hC : (c • J).actCoherencyMatrix s.toCoherencyMatrix =
-      J.actCoherencyMatrix s.toCoherencyMatrix := by
-    ext : 1
-    simp only [mat_actCoherencyMatrix, mat_smul, Matrix.conjTranspose_smul, Matrix.smul_mul,
-      Matrix.mul_smul, smul_smul, hc', one_smul]
-  simp [hC]
+  simp [toMueller_smul, show ‖c‖₊ = 1 from NNReal.eq hc]
 
 end JonesMatrix
 
