@@ -8,7 +8,7 @@
 
 ## An open-source, community, project to digitalize results from physics into Lean 4
 
-Ì
+
 
 [![](https://img.shields.io/badge/Getting-Started-darkgreen)](https://physlib.io/GettingStarted.html)
 [![](https://img.shields.io/badge/The-Website-darkgreen)](https://physlib.io)
