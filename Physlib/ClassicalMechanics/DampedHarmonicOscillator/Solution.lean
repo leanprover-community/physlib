@@ -34,6 +34,8 @@ case, polynomial for the critically damped case, and hyperbolic for the overdamp
 - `equationOfMotion_unique` proves that two smooth solutions with the same initial data agree, and
   `trajectories_unique` proves that the selected trajectory is the unique solution with the given
   initial conditions.
+- `energy_exp_lower_bound_iff` and `energy_exp_upper_bound_iff` characterize all
+  exponential rates that work uniformly with prefactor one.
 
 ## iii. Table of contents
 
@@ -46,6 +48,7 @@ case, polynomial for the critically damped case, and hyperbolic for the overdamp
 - C. Trajectories and equation of motion
   - C.1. The selected trajectory satisfies the equation of motion
   - C.2. Uniqueness of the solutions
+- D. Optimal exponential energy bounds
 
 ## iv. References
 
@@ -552,6 +555,87 @@ lemma trajectories_unique (IC : InitialConditions) (x : Time → EuclideanSpace 
     hEOM (S.trajectory_equationOfMotion IC) ?_ ?_
   · rw [hx0, S.trajectory_apply_zero IC]
   · rw [hv0, S.trajectory_velocity_at_zero IC]
+
+/-!
+
+## D. Optimal exponential energy bounds
+
+Fix the oscillator and compare the energy at `b` with the energy at `a` times
+`exp (-c * (b -ᵥ a))`, with no additional prefactor. To test a proposed rate on all
+solutions, it suffices to consider an initial crossing or a release from rest.
+
+-/
+
+/-- The initial rate of change of weighted energy separates the two initial data. -/
+lemma deriv_expWeightedEnergy_trajectory_zero (IC : InitialConditions) (c : ℝ) :
+    _root_.deriv (S.expWeightedEnergy (S.trajectory IC) c) 0 =
+      ((c * S.m - 2 * S.γ) * ‖IC.v₀‖ ^ 2 + c * S.k * ‖IC.x₀‖ ^ 2) / 2 := by
+  rw [(S.hasDerivAt_expWeightedEnergy _ (S.trajectory_equationOfMotion IC)
+    (S.trajectory_contDiff IC) c 0).deriv, S.energy_eq_norm_sq]
+  rw [show (⟨0⟩ : Time) = 0 from Time.ext Time.zero_val.symm, S.trajectory_apply_zero,
+    S.trajectory_velocity_at_zero, mul_zero, Real.exp_zero]
+  ring
+
+/-- The smallest rate giving a uniform exponential lower bound is `2γ/m`.
+A trajectory starting at the origin with unit speed rules out smaller rates. -/
+lemma energy_exp_lower_bound_iff (c : ℝ) :
+    (∀ x : Time → EuclideanSpace ℝ (Fin 1), S.EquationOfMotion x → ContDiff ℝ ∞ x →
+      ∀ a b : Time, a < b →
+        S.energy x a * Real.exp (-c * (b -ᵥ a)) ≤ S.energy x b) ↔
+      2 * S.γ / S.m ≤ c := by
+  constructor
+  · intro h
+    let IC : InitialConditions := ⟨0, EuclideanSpace.single 0 1⟩
+    have hm : Monotone (S.expWeightedEnergy (S.trajectory IC) c) := by
+      intro a b hab
+      rcases hab.eq_or_lt with rfl | hlt
+      · exact le_rfl
+      rw [S.expWeightedEnergy_eq _ c a b]
+      exact mul_le_mul_of_nonneg_left
+        (h _ (S.trajectory_equationOfMotion IC) (S.trajectory_contDiff IC)
+          ⟨a⟩ ⟨b⟩ ((Time.lt_def _ _).mpr hlt))
+        (Real.exp_pos _).le
+    have hd := hm.deriv_nonneg (x := 0)
+    rw [S.deriv_expWeightedEnergy_trajectory_zero] at hd
+    simp [IC] at hd
+    rw [div_le_iff₀ S.m_pos]
+    linarith
+  · intro h x he hx a b hab
+    refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_)
+      (S.energy_nonneg x a)) (S.energy_exp_lower_bound x he hx hab.le)
+    rw [Time.vsub_eq_val]
+    exact mul_le_mul_of_nonneg_right (neg_le_neg h) (sub_nonneg.mpr ((Time.le_def a b).mp hab.le))
+
+/-- The largest rate giving a uniform exponential upper bound is zero.
+A trajectory released from rest at unit displacement rules out positive rates. -/
+lemma energy_exp_upper_bound_iff (c : ℝ) :
+    (∀ x : Time → EuclideanSpace ℝ (Fin 1), S.EquationOfMotion x → ContDiff ℝ ∞ x →
+      ∀ a b : Time, a < b →
+        S.energy x b ≤ S.energy x a * Real.exp (-c * (b -ᵥ a))) ↔
+      c ≤ 0 := by
+  constructor
+  · intro h
+    let IC : InitialConditions := ⟨EuclideanSpace.single 0 1, 0⟩
+    have hm : Antitone (S.expWeightedEnergy (S.trajectory IC) c) := by
+      intro a b hab
+      rcases hab.eq_or_lt with rfl | hlt
+      · exact le_rfl
+      rw [S.expWeightedEnergy_eq _ c a b]
+      exact mul_le_mul_of_nonneg_left
+        (h _ (S.trajectory_equationOfMotion IC) (S.trajectory_contDiff IC)
+          ⟨a⟩ ⟨b⟩ ((Time.lt_def _ _).mpr hlt))
+        (Real.exp_pos _).le
+    have hd := hm.deriv_nonpos (x := 0)
+    rw [S.deriv_expWeightedEnergy_trajectory_zero] at hd
+    simp [IC] at hd
+    by_contra! hc
+    linarith [mul_pos hc S.k_pos]
+  · intro h x he hx a b hab
+    rw [Time.lt_def] at hab
+    rw [Time.vsub_eq_val]
+    refine (S.energy_antitone x he hx hab.le).trans ?_
+    exact le_mul_of_one_le_right (S.energy_nonneg x a)
+      (Real.one_le_exp_iff.mpr (mul_nonneg (neg_nonneg.mpr h) (sub_nonneg.mpr hab.le)))
 
 end DampedHarmonicOscillator
 
