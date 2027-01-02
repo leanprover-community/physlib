@@ -91,6 +91,16 @@ lemma isSharp_iff_isStarProjection (e : Effect (ofCStarAlgebra 𝒜)) :
     ← image_coe_eq_nonneg_inter_closedBall, IsSharp]
   exact (key (selfAdjoint.submodule ℝ 𝒜).injective_subtype).symm
 
+/-- An effect is sharp exactly when it equals its square. -/
+lemma isSharp_iff_mul_self_eq (e : Effect (ofCStarAlgebra 𝒜)) :
+    IsSharp e ↔ (e : 𝒜) * e = e :=
+  (isSharp_iff_isStarProjection e).trans ⟨fun h ↦ h.isIdempotentElem, fun h ↦ ⟨h, e.1.2⟩⟩
+
+/-- The square of an effect is at most the effect itself. -/
+lemma mul_self_le (e : Effect (ofCStarAlgebra 𝒜)) : (e : 𝒜) * e ≤ e :=
+  CStarAlgebra.mul_self_le_of_nonneg_of_norm_le_one e.2.1
+    ((CStarAlgebra.norm_le_one_iff_of_nonneg _ e.2.1).mpr e.2.2)
+
 /-- The effect of a projection is sharp. -/
 lemma isSharp_ofProjection {P : 𝒜} (hP : IsStarProjection P) : IsSharp (ofProjection hP) :=
   (isSharp_iff_isStarProjection _).mpr hP

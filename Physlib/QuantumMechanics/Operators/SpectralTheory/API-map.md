@@ -103,9 +103,9 @@ of the measure); for a continuous multiplier it is the closure of the range. [15
 11. Physlib/QuantumMechanics/Operators/SpectralTheory/SelfAdjoint.lean — `spectrum_real`,
    `residualSpectrum_eq_empty`
 12. Physlib/QuantumMechanics/Operators/SpectralTheory/SelfAdjoint.lean — `unitaryConj_isSelfAdjoint`
-13. Physlib/QuantumMechanics/Operators/SpectralTheory/SpectralMeasure.lean — `SpectralMeasure`,
+13. Physlib/QuantumMechanics/Operators/SpectralTheory/SpectralMeasure/Basic.lean — `SpectralMeasure`,
    `isStarProjection`, `univ`, `hasSum_apply`
-14. Physlib/QuantumMechanics/Operators/SpectralTheory/SpectralMeasure.lean — `comp_self`,
+14. Physlib/QuantumMechanics/Operators/SpectralTheory/SpectralMeasure/Basic.lean — `comp_self`,
    `comp_of_disjoint`, `comp_eq_of_inter`, `commute`, `measure`, `ofHilbertBasis`
 15. Physlib/QuantumMechanics/Operators/SpectralTheory/Multiplication.lean — `mulOperator_spectrum_eq_support_map`,
    `mulOperator_spectrum_subset_support_map`, `mulOperator_spectrum_eq_closure_range`

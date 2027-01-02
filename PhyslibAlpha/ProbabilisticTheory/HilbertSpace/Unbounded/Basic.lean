@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.SpectralTheory.SpectralMeasure
+public import Physlib.QuantumMechanics.Operators.SpectralTheory.SpectralMeasure.Basic
 public import Mathlib.Analysis.InnerProductSpace.WeakOperatorTopology
 public import Mathlib.MeasureTheory.VectorMeasure.Operations
 public import Batteries.Linter.Basic

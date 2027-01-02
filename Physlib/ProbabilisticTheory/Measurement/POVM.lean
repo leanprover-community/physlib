@@ -48,6 +48,7 @@ variable (P : ProbabilisticTheory) (X : Type*) [MeasurableSpace X]
 /-! ## A. Positive operator-valued measures -/
 
 /-- A positive operator-valued measure assigns an effect to every event. -/
+@[ext]
 structure POVM where
   /-- The effect of an event. -/
   effect : Event X → P.Effect
@@ -56,11 +57,20 @@ structure POVM where
   /-- Effects of disjoint events add up. -/
   effect_union {s t : Event X} (h : Disjoint (s : Set X) t) :
     (effect (s ∪ t) : P.Observables) = effect s + effect t
-  /-- Effects of increasing events increase to the effect of their union. -/
-  isLUB_effect_iUnion {s : ℕ → Event X} (hs : Monotone s) :
-    IsLUB (Set.range (Subtype.val ∘ effect ∘ s)) (effect (Event.iUnion s))
+  /-- Effects of countably many disjoint events add up to the effect of their union. -/
+  isLUB_sum_effect {s : ℕ → Event X} (hs : Pairwise (Disjoint on fun n ↦ (s n : Set X))) :
+    IsLUB (Set.range fun N ↦ ∑ n ∈ Finset.range N, (effect (s n) : P.Observables))
+      (effect (Event.iUnion s))
+
+/-- The impossible event has the zero effect. -/
+@[simp]
+lemma POVM.effect_bot {P : ProbabilisticTheory} {X : Type*} [MeasurableSpace X] (E : P.POVM X) :
+    (E.effect ⊥ : P.Observables) = 0 := by
+  have h := E.effect_union (s := ⊥) (t := ⊥) (by simp)
+  rwa [show (⊥ ∪ ⊥ : Event X) = ⊥ from sup_idem _, left_eq_add] at h
 
 /-- A projection-valued measure is a POVM with sharp effects. -/
+@[ext]
 structure PVM extends P.POVM X where
   /-- Every event has a sharp effect. -/
   isSharp (s : Event X) : Effect.IsSharp (effect s)
@@ -76,9 +86,10 @@ noncomputable def povm : P.POVM X where
   effect := M.effect
   effect_top := Subtype.ext (by simp)
   effect_union h := by simp [indicator_union h]
-  isLUB_effect_iUnion hs :=
-    M.isNormal _ _ ((Subtype.val_monotone _).comp (monotone_indicator.comp hs))
-      (isLUB_indicator_iUnion hs)
+  isLUB_sum_effect hs := by
+    simpa [Function.comp_def] using M.isNormal _ _
+      ((Finset.sum_mono_set_of_nonneg fun n ↦ (indicator _).2.1).comp Finset.range_mono)
+      (isLUB_sum_indicator hs)
 
 /-- A measurement is determined by its POVM. -/
 lemma povm_injective : Injective (povm : P.Measurement X → P.POVM X) := by
