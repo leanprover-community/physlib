@@ -69,7 +69,10 @@ open Set Topology Metric intervalIntegral
 open scoped Manifold ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : ConfigurationSpace I}
+  {I : ModelWithCorners ℝ E H}
+variable? {M : Type*} [ConfigurationSpace I M] =>
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [BoundarylessManifold I M]
 
 namespace LagrangianSystem
 
@@ -89,6 +92,7 @@ def IsCriticalPoint (γ : Time → M) (t₀ t₁ : Time) : Prop :=
   ContMDiff 𝓘(ℝ, ℝ) I ∞ γ ∧ ∀ h : Variation I γ t₀ t₁,
     HasDerivAt (fun s ↦ S.action (fun t ↦ h.toFun (s, t)) t₀ t₁) 0 0
 
+omit [BoundarylessManifold I M] in
 /-- For `t₁ ≤ t₀` the action is zero, so every smooth motion is a critical point. -/
 lemma isCriticalPoint_of_vsub_nonpos (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ) (h : t₁ -ᵥ t₀ ≤ 0) :
     S.IsCriticalPoint γ t₀ t₁ :=
@@ -102,7 +106,7 @@ end Definition
 
 section NormedSpace
 
-variable (S : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) {γ : Time → E} {t₀ t₁ : Time}
+variable (S : LagrangianSystem 𝓘(ℝ, E) E) {γ : Time → E} {t₀ t₁ : Time}
 
 /-- A smooth motion in a vector space `E` solving the Euler-Lagrange equations strictly between `t₀`
 and `t₁` is a critical point of the action. -/
@@ -169,13 +173,14 @@ end NormedSpace
 ### B.1. First variation in a chart
 -/
 
+omit [BoundarylessManifold I M] in
 /-- Displacing a motion `γ` changes the action integrand equally on the configuration space and in
 generalised coordinates. `γs s` is the displaced motion, `Hc (s, ·)` its coordinates in the space
 `E`, and `S'` a system on `E` with the Lagrangian of `S` in the chart. The integrands agree where
 `γ` is displaced, and are independent of `s` elsewhere. -/
 private lemma action_integrand_sub_eq [I.Boundaryless] (S : LagrangianSystem I M) (x : M)
     {γ : Time → M} {t₀ : Time} (hγ : ContMDiff 𝓘(ℝ, ℝ) I ∞ γ)
-    {S' : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩} {N : Set E} (hN : N ⊆ (extChartAt I x).target)
+    {S' : LagrangianSystem 𝓘(ℝ, E) E} {N : Set E} (hN : N ⊆ (extChartAt I x).target)
     (hLN : ∀ p : ℝ × E × E, p.2.1 ∈ N → S'.coord t₀ p = S.chartLagrangian x t₀ p)
     {q : ℝ → E} {C : Set ℝ}
     (hCs : ∀ τ ∈ C, γ (τ +ᵥ t₀) ∈ (extChartAt I x).source)
@@ -218,6 +223,7 @@ private lemma action_integrand_sub_eq [I.Boundaryless] (S : LagrangianSystem I M
     rw [Time.tangentMap_eq_of_eventuallyEq (hevs s), Time.tangentMap_eq_of_eventuallyEq (hevs 0),
       hHev.eq_of_nhds, ← hd, ← hd, hHev.deriv_eq]
 
+omit [BoundarylessManifold I M] in
 /-- Hamilton's principle in generalised coordinates: at a critical point `γ`, the Euler-Lagrange
 expression integrates to zero against any displacement `ψ τ • w`, with `w` in the coordinate space
 `E` and `ψ` supported in a compact set `C` of times. `q` gives the coordinates of `γ` near `C`, and
@@ -225,7 +231,7 @@ expression integrates to zero against any displacement `ψ τ • w`, with `w` i
 private lemma integral_eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundaryless]
     (S : LagrangianSystem I M) (x : M) {γ : Time → M} {t₀ t₁ : Time}
     (hc : S.IsCriticalPoint γ t₀ t₁) (hT : 0 ≤ t₁ -ᵥ t₀)
-    {S' : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩} {N : Set E} (hNo : IsOpen N)
+    {S' : LagrangianSystem 𝓘(ℝ, E) E} {N : Set E} (hNo : IsOpen N)
     (hN : N ⊆ (extChartAt I x).target)
     (hLN : ∀ p : ℝ × E × E, p.2.1 ∈ N → S'.coord t₀ p = S.chartLagrangian x t₀ p) {q : ℝ → E}
     (hq : ContDiff ℝ ∞ q) {C : Set ℝ} (hC : IsCompact C)
@@ -276,6 +282,7 @@ private lemma integral_eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundar
 ### B.2. Euler-Lagrange equations in a chart
 -/
 
+omit [BoundarylessManifold I M] in
 /-- Euler-Lagrange equations in generalised coordinates: the coordinates `q` of a critical point
 satisfy `∂L/∂q - d/dt ∂L/∂q̇ = 0` at any time `τ₀` strictly between the endpoints. `L` is the
 Lagrangian of a system `S'` on the coordinate space `E`, equal to that of `S` in the chart near
@@ -283,7 +290,7 @@ Lagrangian of a system `S'` on the coordinate space `E`, equal to that of `S` in
 lemma eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundaryless] [FiniteDimensional ℝ E]
     (S : LagrangianSystem I M) {γ : Time → M} {t₀ t₁ : Time}
     (hc : S.IsCriticalPoint γ t₀ t₁) (x : M) {τ₀ : ℝ} (hτ : τ₀ ∈ Ioo 0 (t₁ -ᵥ t₀))
-    (hx : γ (τ₀ +ᵥ t₀) ∈ (extChartAt I x).source) (S' : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩)
+    (hx : γ (τ₀ +ᵥ t₀) ∈ (extChartAt I x).source) (S' : LagrangianSystem 𝓘(ℝ, E) E)
     {N : Set E} (hNo : IsOpen N) (hqN : extChartAt I x (γ (τ₀ +ᵥ t₀)) ∈ N)
     (hS' : ∀ p : ℝ × E × E, p.2.1 ∈ N → S'.coord t₀ p = S.chartLagrangian x t₀ p) :
     eulerLagrange S' t₀ (fun σ : ℝ ↦ extChartAt I x (γ (σ +ᵥ t₀))) τ₀ = 0 := by
@@ -325,13 +332,14 @@ lemma eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundaryless] [FiniteDim
       fun p hp ↦ (hS' p hp.1).trans (hS'' p hp.2).symm]
   exact hzero τ₀ hτ₀K
 
+omit [BoundarylessManifold I M] in
 /-- `eulerLagrange_eq_zero_of_isCriticalPoint_chart` with the system `S'` on the coordinate space
 `E` constructed. -/
 lemma exists_eulerLagrange_eq_zero_of_isCriticalPoint_chart [I.Boundaryless]
     [FiniteDimensional ℝ E] (S : LagrangianSystem I M) {γ : Time → M} {t₀ t₁ : Time}
     (hc : S.IsCriticalPoint γ t₀ t₁) (x : M) {τ₀ : ℝ} (hτ : τ₀ ∈ Ioo 0 (t₁ -ᵥ t₀))
     (hx : γ (τ₀ +ᵥ t₀) ∈ (extChartAt I x).source) :
-    ∃ (S' : LagrangianSystem 𝓘(ℝ, E) ⟨E⟩) (N : Set E), IsOpen N ∧
+    ∃ (S' : LagrangianSystem 𝓘(ℝ, E) E) (N : Set E), IsOpen N ∧
       extChartAt I x (γ (τ₀ +ᵥ t₀)) ∈ N ∧
       (∀ p : ℝ × E × E, p.2.1 ∈ N → S'.coord t₀ p = S.chartLagrangian x t₀ p) ∧
       eulerLagrange S' t₀ (fun σ : ℝ ↦ extChartAt I x (γ (σ +ᵥ t₀))) τ₀ = 0 := by

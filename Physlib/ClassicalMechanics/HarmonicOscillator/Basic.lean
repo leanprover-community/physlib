@@ -798,7 +798,7 @@ lemma hamiltonian_eq_comp_snd : (fun x : Time × EuclideanSpace ℝ (Fin 1) ×
 open scoped Manifold in
 /-- The harmonic oscillator as a Hamiltonian system, defined on the whole phase space. -/
 noncomputable def toHamiltonianSystem :
-    HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin 1)) ⟨EuclideanSpace ℝ (Fin 1)⟩ :=
+    HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin 1)) (EuclideanSpace ℝ (Fin 1)) :=
   HamiltonianSystem.ofInnerProductSpace Set.univ isOpen_univ
     (fun x => S.hamiltonian x.1 x.2.1 x.2.2) (by
       rw [hamiltonian_eq_comp_snd]

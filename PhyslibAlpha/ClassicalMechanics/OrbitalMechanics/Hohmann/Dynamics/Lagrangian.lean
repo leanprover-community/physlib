@@ -81,7 +81,7 @@ private lemma contDiff_coastLagrangian (p : Parameters) : ContDiff ℝ ∞ (coas
       (fun qv ↦ (Real.sqrt_pos.2 (regularizedRadiusSq_pos p qv.1)).ne'))
 
 /-- The Lagrangian system on the plane that agrees with the Kepler Lagrangian on the coast. -/
-def lagrangianSystem (p : Parameters) : LagrangianSystem 𝓘(ℝ, ℂ) ⟨ℂ⟩ :=
+def lagrangianSystem (p : Parameters) : LagrangianSystem 𝓘(ℝ, ℂ) ℂ :=
   LagrangianSystem.ofNormedSpace (fun qv ↦ coastLagrangian p qv.2)
     ((contMDiff_iff_contDiff.mpr (contDiff_coastLagrangian p)).comp contMDiff_snd)
 

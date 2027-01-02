@@ -149,7 +149,7 @@ lemma contDiffOn_hamiltonian :
 
 /-- The Hamiltonian system of a central force, defined away from the centre of force. -/
 noncomputable def toHamiltonianSystem :
-    HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ⟨EuclideanSpace ℝ (Fin 3)⟩ :=
+    HamiltonianSystem 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) (EuclideanSpace ℝ (Fin 3)) :=
   HamiltonianSystem.ofInnerProductSpace {x | x.2 ≠ 0}
     (isOpen_ne.preimage continuous_snd) (fun x ↦ S.hamiltonian x.2.1 x.2.2)
     (S.contDiffOn_hamiltonian.contMDiffOn.comp contMDiff_snd.contMDiffOn (fun _ hx ↦ hx.2))
