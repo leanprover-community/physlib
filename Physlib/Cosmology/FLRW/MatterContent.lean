@@ -460,6 +460,16 @@ lemma equationOfState_cosmologicalConstant (Λ G : ℝ) (c : SpeedOfLight) :
 TODO "Define the perfect-fluid stress-energy tensor
   `T_{μν} = (ρ + P/c²) u_μ u_ν + P g_{μν}` for the FLRW metric."
 
+TODO "Derive the matter and radiation scalings assumed as hypotheses in
+  `Physlib.Cosmology.FLRW.ReducedHubble` (for example in
+  `FLRW.FriedmannSolution.sq_hubbleConstant_eq_mul_densityParameters`) from
+  `density_scaling_dust` and `density_scaling_radiation`, for matter and radiation that each
+  obey the continuity equation on the interval of the model."
+
+TODO "Restrict `CosmicFluid.EquationOfState` to a set of times, so that `density_scaling` and
+  `continuityEquation_of_scaling` need `p = w ρ c²` only on the interval on which their other
+  hypotheses hold."
+
 TODO "Derive the non-independence of the two Friedmann equations and the continuity equation
   (`continuityEquation_of_friedmann`, `secondOrderFriedmann_of_continuityEquation`) from the
   contracted Bianchi identity `∇_ν Gᵘᵛ = 0`, once the FLRW metric is defined."
