@@ -28,6 +28,12 @@ moreLeanArgs = ["-Dweak.says.verify=true"]
 [[lean_lib]]
 name = "ImportTest"
 
+[[lean_lib]]
+name = "PhyslibTest"
+
+[[lean_lib]]
+name = "PhyslibExamples"
+
 [[lean_exe]]
 name = "get_cache"
 srcDir = "scripts/dev"
